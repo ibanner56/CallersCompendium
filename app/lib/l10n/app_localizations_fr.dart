@@ -14049,10 +14049,14 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Le calendrier contient plus de $count événements. Seuls les $count premiers ont été lus.',
+          'Le calendrier contient plus de $count événements à venir ou récurrents. Seuls les $count premiers ont été lus.',
     );
     return '$_temp0';
   }
+
+  @override
+  String get calendarImportDeviceTimeZoneNote =>
+      'Les heures que votre calendrier enregistre en UTC sont affichées dans le fuseau horaire de cet appareil. Si vous importez depuis un autre fuseau horaire, ces événements gardent les heures de ce fuseau.';
 
   @override
   String get calendarSettingsHeader => 'Calendrier';
@@ -15242,8 +15246,23 @@ class AppLocalizationsFr extends AppLocalizations {
       'Afficher, ajouter, modifier, réordonner et supprimer vos règles.';
 
   @override
-  String get eventRulesEmpty =>
-      'Aucune règle pour l’instant. Une règle utilise l’une de vos recherches enregistrées pour dire de quelles danses elle parle.';
+  String get eventRulesEmptyTitle => 'Aucune règle pour l’instant';
+
+  @override
+  String get eventRulesEmptyBody =>
+      'Une règle utilise l’une de vos recherches enregistrées pour dire de quelles danses elle parle. Choisissez Nouvelle règle… pour en ajouter une.';
+
+  @override
+  String get eventRulesLoadError =>
+      'Impossible de charger vos règles. Rien n’a été modifié. Réessayez.';
+
+  @override
+  String get eventRuleDeleteFailed =>
+      'Impossible de supprimer la règle. Réessayez.';
+
+  @override
+  String get eventRuleMoveFailed =>
+      'Impossible de déplacer la règle. Réessayez.';
 
   @override
   String get eventRulesNewRule => 'Nouvelle règle…';

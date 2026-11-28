@@ -13899,10 +13899,14 @@ class AppLocalizationsDa extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Kalenderen har mere end $count begivenheder. Kun de første $count blev læst.',
+          'Kalenderen har mere end $count kommende eller gentagne begivenheder. Kun de første $count blev læst.',
     );
     return '$_temp0';
   }
+
+  @override
+  String get calendarImportDeviceTimeZoneNote =>
+      'Tidspunkter, som din kalender gemmer i UTC, vises i denne enheds tidszone. Importerer du, mens du er i en anden tidszone, beholder disse begivenheder den tidszones tidspunkter.';
 
   @override
   String get calendarSettingsHeader => 'Kalender';
@@ -15083,8 +15087,21 @@ class AppLocalizationsDa extends AppLocalizations {
       'Se, tilføj, rediger, omarranger og slet dine regler.';
 
   @override
-  String get eventRulesEmpty =>
-      'Ingen regler endnu. En regel bruger en af dine gemte søgninger til at sige, hvilke danse den gælder.';
+  String get eventRulesEmptyTitle => 'Ingen regler endnu';
+
+  @override
+  String get eventRulesEmptyBody =>
+      'En regel bruger en af dine gemte søgninger til at sige, hvilke danse den gælder. Vælg Ny regel… for at tilføje en.';
+
+  @override
+  String get eventRulesLoadError =>
+      'Kunne ikke indlæse dine regler. Intet blev ændret. Prøv igen.';
+
+  @override
+  String get eventRuleDeleteFailed => 'Kunne ikke slette reglen. Prøv igen.';
+
+  @override
+  String get eventRuleMoveFailed => 'Kunne ikke flytte reglen. Prøv igen.';
 
   @override
   String get eventRulesNewRule => 'Ny regel…';

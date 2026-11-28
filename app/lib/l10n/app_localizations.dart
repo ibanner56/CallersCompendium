@@ -20214,8 +20214,14 @@ abstract class AppLocalizations {
   /// Note in the calendar import preview when the feed is over the event cap.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, other{The calendar has more than {count} events. Only the first {count} were read.}}'**
+  /// **'{count, plural, other{The calendar has more than {count} upcoming or repeating events. Only the first {count} were read.}}'**
   String calendarImportTruncated(int count);
+
+  /// Note in the calendar import preview when an event's time is kept in UTC and so shown in the device's own time zone (pre-release audit finding E1-03).
+  ///
+  /// In en, this message translates to:
+  /// **'Times your calendar keeps in UTC are shown in this device\'s time zone. If you import while in another time zone, those events keep that zone\'s times.'**
+  String get calendarImportDeviceTimeZoneNote;
 
   /// Settings ▸ Program subsection heading for the calendar import.
   ///
@@ -21837,11 +21843,35 @@ abstract class AppLocalizations {
   /// **'View, add, edit, reorder and delete your rules.'**
   String get eventRulesManageSubtitle;
 
-  /// Shown in the event rules manager when there are no rules (#2340).
+  /// Heading of the event rules manager's empty state, shown when there are no rules (#2340).
   ///
   /// In en, this message translates to:
-  /// **'No rules yet. A rule uses one of your saved searches to say which dances it means.'**
-  String get eventRulesEmpty;
+  /// **'No rules yet'**
+  String get eventRulesEmptyTitle;
+
+  /// Body of the event rules manager's empty state, under eventRulesEmptyTitle and above a New rule… button (eventRulesNewRule), whose label it quotes (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'A rule uses one of your saved searches to say which dances it means. Choose New rule… to add one.'**
+  String get eventRulesEmptyBody;
+
+  /// Shown in the event rules manager, with a Try again button, when the rules cannot be read.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your rules. Nothing was changed. Try again.'**
+  String get eventRulesLoadError;
+
+  /// Snackbar in the event rules manager when deleting a rule fails; the rule is still there.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete the rule. Try again.'**
+  String get eventRuleDeleteFailed;
+
+  /// Snackbar in the event rules manager when moving a rule up or down fails; the rule goes back to where it was.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t move the rule. Try again.'**
+  String get eventRuleMoveFailed;
 
   /// Button in the rules manager, and the pinned first line of a program's rule picker, that opens the rule editor for a new rule (#2340).
   ///

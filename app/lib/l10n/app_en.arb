@@ -18721,7 +18721,7 @@
       }
     }
   },
-  "calendarImportTruncated": "{count, plural, other{The calendar has more than {count} events. Only the first {count} were read.}}",
+  "calendarImportTruncated": "{count, plural, other{The calendar has more than {count} upcoming or repeating events. Only the first {count} were read.}}",
   "@calendarImportTruncated": {
     "description": "Note in the calendar import preview when the feed is over the event cap.",
     "placeholders": {
@@ -18729,6 +18729,10 @@
         "type": "int"
       }
     }
+  },
+  "calendarImportDeviceTimeZoneNote": "Times your calendar keeps in UTC are shown in this device's time zone. If you import while in another time zone, those events keep that zone's times.",
+  "@calendarImportDeviceTimeZoneNote": {
+    "description": "Note in the calendar import preview when an event's time is kept in UTC and so shown in the device's own time zone (pre-release audit finding E1-03)."
   },
   "calendarSettingsHeader": "Calendar",
   "@calendarSettingsHeader": {
@@ -20347,9 +20351,25 @@
   "@eventRulesManageSubtitle": {
     "description": "Subtitle of the Manage rules row (#2340, #2341)."
   },
-  "eventRulesEmpty": "No rules yet. A rule uses one of your saved searches to say which dances it means.",
-  "@eventRulesEmpty": {
-    "description": "Shown in the event rules manager when there are no rules (#2340)."
+  "eventRulesEmptyTitle": "No rules yet",
+  "@eventRulesEmptyTitle": {
+    "description": "Heading of the event rules manager's empty state, shown when there are no rules (#2340)."
+  },
+  "eventRulesEmptyBody": "A rule uses one of your saved searches to say which dances it means. Choose New rule… to add one.",
+  "@eventRulesEmptyBody": {
+    "description": "Body of the event rules manager's empty state, under eventRulesEmptyTitle and above a New rule… button (eventRulesNewRule), whose label it quotes (#2340)."
+  },
+  "eventRulesLoadError": "Couldn't load your rules. Nothing was changed. Try again.",
+  "@eventRulesLoadError": {
+    "description": "Shown in the event rules manager, with a Try again button, when the rules cannot be read."
+  },
+  "eventRuleDeleteFailed": "Couldn't delete the rule. Try again.",
+  "@eventRuleDeleteFailed": {
+    "description": "Snackbar in the event rules manager when deleting a rule fails; the rule is still there."
+  },
+  "eventRuleMoveFailed": "Couldn't move the rule. Try again.",
+  "@eventRuleMoveFailed": {
+    "description": "Snackbar in the event rules manager when moving a rule up or down fails; the rule goes back to where it was."
   },
   "eventRulesNewRule": "New rule…",
   "@eventRulesNewRule": {

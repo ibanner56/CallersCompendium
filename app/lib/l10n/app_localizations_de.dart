@@ -14011,10 +14011,14 @@ class AppLocalizationsDe extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Der Kalender hat mehr als $count Termine. Nur die ersten $count wurden gelesen.',
+          'Der Kalender hat mehr als $count anstehende oder wiederkehrende Termine. Nur die ersten $count wurden gelesen.',
     );
     return '$_temp0';
   }
+
+  @override
+  String get calendarImportDeviceTimeZoneNote =>
+      'Zeiten, die dein Kalender in UTC speichert, werden in der Zeitzone dieses Geräts angezeigt. Wenn du in einer anderen Zeitzone importierst, behalten diese Termine die Zeiten jener Zeitzone.';
 
   @override
   String get calendarSettingsHeader => 'Kalender';
@@ -15205,8 +15209,23 @@ class AppLocalizationsDe extends AppLocalizations {
       'Deine Regeln ansehen, hinzufügen, bearbeiten, neu anordnen und löschen.';
 
   @override
-  String get eventRulesEmpty =>
-      'Noch keine Regeln. Eine Regel verwendet eine deiner gespeicherten Suchen, um zu sagen, welche Tänze sie meint.';
+  String get eventRulesEmptyTitle => 'Noch keine Regeln';
+
+  @override
+  String get eventRulesEmptyBody =>
+      'Eine Regel verwendet eine deiner gespeicherten Suchen, um zu sagen, welche Tänze sie meint. Wähle Neue Regel…, um eine hinzuzufügen.';
+
+  @override
+  String get eventRulesLoadError =>
+      'Deine Regeln konnten nicht geladen werden. Es wurde nichts geändert. Versuche es erneut.';
+
+  @override
+  String get eventRuleDeleteFailed =>
+      'Die Regel konnte nicht gelöscht werden. Versuche es erneut.';
+
+  @override
+  String get eventRuleMoveFailed =>
+      'Die Regel konnte nicht verschoben werden. Versuche es erneut.';
 
   @override
   String get eventRulesNewRule => 'Neue Regel…';
