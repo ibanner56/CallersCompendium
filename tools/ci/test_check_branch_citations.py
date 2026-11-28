@@ -24,12 +24,15 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 from check_branch_citations import (  # noqa: E402
+    DECISIONS_FILE,
     dart_comment_lines,
     find_citations,
     in_scope,
     main,
+    recorded_questions,
     scan_file,
     scan_tree,
+    sheet_citations,
 )
 
 FAILURES: list[str] = []
@@ -226,6 +229,128 @@ def test_scope() -> None:
     check("tool dart outside roots", in_scope("tools/x.dart") is None)
 
 
+def _sheet(text: str, recorded: set[int]) -> list[str]:
+    lines = list(enumerate(text.splitlines(), start=1))
+    return [hit for _, hit in sheet_citations(lines, frozenset(recorded))]
+
+
+def test_decision_sheet_citations() -> None:
+    print("decision-sheet citations (rule 5):")
+    # Each shape below is one that was on main when the rule was added.
+    shapes = {
+        "sheet then question": "(the maintainer, decision sheet question 18).",
+        "sheet, then question": "(the audit's decision sheet, question 28, answer b,",
+        "question of the sheet, wrapped": (
+            "the maintainer's answer to question 43 of the pre-release audit's\n"
+            "decision sheet, 2026-11-27: nothing asks during a performance"
+        ),
+        "two questions, wrapped": (
+            "(their answers to questions 36 and 42 of the pre-release\n"
+            "audit's decision sheet, 2026-11-27)."
+        ),
+        "sheet then question, wrapped": "(the maintainer, decision sheet\nquestion 18): see",
+        "questions with a list": "decision sheet questions 14\nand 48).",
+    }
+    expected_numbers = {
+        "sheet then question": [18],
+        "sheet, then question": [28],
+        "question of the sheet, wrapped": [43],
+        "two questions, wrapped": [36, 42],
+        "sheet then question, wrapped": [18],
+        "questions with a list": [14, 48],
+    }
+    for name, text in shapes.items():
+        nums = expected_numbers[name]
+        check(f"{name}: answered when recorded", _sheet(text, set(nums)) == [])
+        missing = _sheet(text, set())
+        check(
+            f"{name}: flagged when not recorded",
+            sorted(missing) == sorted(
+                f"question {n} has no record in {DECISIONS_FILE}" for n in nums
+            ),
+            f"{missing}",
+        )
+    check(
+        "a date after a question is not a second question",
+        _sheet("(audit decision sheet, question 49, 2026-11-28).", {49}) == [],
+    )
+    check(
+        "only the unrecorded one of two is flagged",
+        _sheet("questions 36 and 42 of the audit's decision sheet", {36})
+        == [f"question 42 has no record in {DECISIONS_FILE}"],
+    )
+    unnumbered = _sheet("as the pre-release audit's decision sheet says.", set(range(1, 99)))
+    check(
+        "the audit's sheet with no question is flagged",
+        len(unnumbered) == 1 and "names no question" in unnumbered[0],
+        f"{unnumbered}",
+    )
+    check(
+        "a decision sheet that is not the audit's is left alone",
+        _sheet("The maintainer answered all of them on a decision sheet.", set()) == [],
+    )
+    check(
+        "comment lines that are not adjacent are not joined",
+        sheet_citations(
+            [(3, "see the audit's decision sheet"), (9, "question 12 of it")],
+            frozenset({12}),
+        )
+        == [(3, "names no question: \"audit's decision sheet\"")],
+    )
+    found = scan_file(
+        "docs/a.md",
+        "> The maintainer chose this rule (question 37 of the audit's\n"
+        "> decision sheet, answer c).\n",
+        frozenset(),
+    )
+    check(
+        "a blockquote wrapped across lines is read like prose",
+        [(f[1], f[3]) for f in found]
+        == [(1, f"question 37 has no record in {DECISIONS_FILE}")],
+        f"{found}",
+    )
+    check(
+        "without a record set, scan_file leaves rule 5 out",
+        scan_file("docs/a.md", "decision sheet question 5\n") == [],
+    )
+    check(
+        "the record itself is not read",
+        scan_file(DECISIONS_FILE, "the pre-release audit's decision sheet\n", frozenset()) == [],
+    )
+    dart = scan_file(
+        "app/lib/a.dart",
+        "final s = 'decision sheet question 9';\n/// decision sheet question 9.\n",
+        frozenset(),
+    )
+    check(
+        "Dart: the comment is read, the string is not",
+        [(f[1], f[3]) for f in dart]
+        == [(2, f"question 9 has no record in {DECISIONS_FILE}")],
+        f"{dart}",
+    )
+
+
+def test_decision_sheet_tree() -> None:
+    print("decision-sheet citations, whole tree:")
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        _git(root, "init", "-q")
+        (root / "docs").mkdir()
+        (root / "docs/a.md").write_text("ruled on (decision sheet question 3).\n")
+        _git(root, "add", "docs")
+        check("no record: the citation is flagged", main(["--root", str(root)]) == 1)
+        record = root / DECISIONS_FILE
+        record.parent.mkdir(parents=True)
+        record.write_text("# Decisions\n\n## Question 2: two\n\n## Question 30: thirty\n")
+        check(
+            "a heading for another question does not answer it",
+            main(["--root", str(root)]) == 1,
+        )
+        check("headings are read", recorded_questions(root) == frozenset({2, 30}))
+        record.write_text(record.read_text() + "\n## Question 3: three\n")
+        check("once recorded, the citation passes", main(["--root", str(root)]) == 0)
+
+
 def _git(cwd: Path, *args: str) -> None:
     subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True)
 
@@ -267,6 +392,8 @@ def main_() -> int:
     test_dart_comments_only()
     test_scope()
     test_tree()
+    test_decision_sheet_citations()
+    test_decision_sheet_tree()
     if FAILURES:
         print(f"\n{len(FAILURES)} failure(s):")
         for f in FAILURES:

@@ -44,6 +44,18 @@ tests for the legitimate text each one must leave alone):
    on ``main``; ``docs/dev/README.md`` says so.
 4. "the audit branch" -- the wording the 2026-10 citations used in place of
    a name.
+5. A citation of the pre-release audit's decision sheet that the record on
+   ``main`` cannot answer. The sheet was a private page in the audit lead's
+   session; the maintainer's answers to it are recorded on ``main`` in
+   ``DECISIONS_FILE``, one ``## Question N:`` heading each (the maintainer's
+   decision, 2026-11-28, the sheet's question 63). So "decision sheet
+   question N" and "question N of the pre-release audit's decision sheet"
+   (also "questions N and M", across a line wrap) must name an N that has a
+   heading there, and a mention of the audit's decision sheet must name a
+   question at all. A decision sheet mentioned without "audit" -- the ones
+   ADR-006 and ADR-007 describe -- is not this sheet and is left alone. Read
+   over the whole file (a Dart file's comments only), so a citation wrapped
+   across lines is one citation; ``DECISIONS_FILE`` itself is not read.
 
 Deliberately NOT a rule: a conventional branch name (``feat/…``, ``fix/…``)
 on its own. Implementation plans in ``docs/design/`` name the branch each
@@ -112,6 +124,27 @@ _RANGE_SPLIT_RE = re.compile(r"\.{2,3}")
 _TAG_RE = re.compile(r"v\d[\w.+-]*")
 # Rule 4.
 _AUDIT_BRANCH_RE = re.compile(r"\baudit[\s-]+branch(?:es)?\b", re.IGNORECASE)
+# Rule 5. The record of the pre-release audit's decision sheet, and the shapes
+# that cite a question on it.
+DECISIONS_FILE = "docs/dev/audits/2026-11-pre-release/maintainer-decisions.md"
+_DECISIONS_HEADING_RE = re.compile(r"^## Question (\d+):", re.MULTILINE)
+# A question number has at most three digits, so the date in "question 49,
+# 2026-11-28" is not read as a second question.
+_QUESTION_NUMS = r"(\d{1,3}(?!\d)(?:\s*(?:,|and|&)\s*\d{1,3}(?![\d-]))*)"
+_SHEET_THEN_QUESTION_RE = re.compile(
+    r"decision\s+sheet[\s,;:(]*questions?\s+" + _QUESTION_NUMS, re.IGNORECASE
+)
+_QUESTION_THEN_SHEET_RE = re.compile(
+    r"\bquestions?\s+" + _QUESTION_NUMS
+    + r"\s+of\s+(?:the\s+)?(?:[\w'’-]+\s+){0,3}?decision\s+sheet",
+    re.IGNORECASE,
+)
+_AUDIT_SHEET_RE = re.compile(
+    r"\baudit(?:'s|’s)?\s+decision\s+sheet", re.IGNORECASE
+)
+# Joins two comment lines that are not adjacent: `\s` does not match it, so no
+# citation is read across the gap.
+_GAP = "\n\0\n"
 # Rule 2's shape test: a ref name with a separator, no spaces or punctuation
 # that a code identifier or expression would carry, and no file extension.
 _BRANCH_SHAPE_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_/-]*(?:\.[0-9]+)*[A-Za-z0-9_/-]*")
@@ -257,7 +290,75 @@ def find_citations(text: str) -> list[tuple[str, str]]:
     return hits
 
 
-def scan_file(path: str, content: str) -> list[tuple[str, int, str, str]]:
+def recorded_questions(root: Path) -> frozenset[int]:
+    """The question numbers [DECISIONS_FILE] has a heading for (none if absent)."""
+    record = root / DECISIONS_FILE
+    if not record.is_file():
+        return frozenset()
+    text = record.read_text(encoding="utf-8")
+    return frozenset(int(n) for n in _DECISIONS_HEADING_RE.findall(text))
+
+
+def _numbers(group: str) -> list[int]:
+    return [int(n) for n in re.findall(r"\d+", group)]
+
+
+def sheet_citations(
+    lines: list[tuple[int, str]], recorded: frozenset[int]
+) -> list[tuple[int, str]]:
+    """(line, finding) for each rule-5 citation in [lines] the record can't answer.
+
+    [lines] are (1-based line, text) pairs: a document's lines or a Dart file's
+    comment lines. They are read as one text, so a citation wrapped across
+    adjacent lines is one citation.
+    """
+    parts: list[str] = []
+    starts: list[tuple[int, int]] = []  # (offset in text, line number)
+    offset = 0
+    prev = None
+    for lineno, text in lines:
+        if prev is not None:
+            sep = "\n" if lineno == prev + 1 else _GAP
+            parts.append(sep)
+            offset += len(sep)
+        starts.append((offset, lineno))
+        parts.append(text)
+        offset += len(text)
+        prev = lineno
+    text = "".join(parts)
+
+    def line_at(pos: int) -> int:
+        line = starts[0][1] if starts else 1
+        for start, lineno in starts:
+            if start > pos:
+                break
+            line = lineno
+        return line
+
+    found: list[tuple[int, str]] = []
+    covered: list[tuple[int, int]] = []
+    for regex in (_SHEET_THEN_QUESTION_RE, _QUESTION_THEN_SHEET_RE):
+        for m in regex.finditer(text):
+            covered.append(m.span())
+            for n in _numbers(m.group(1)):
+                if n not in recorded:
+                    found.append(
+                        (line_at(m.start()), f"question {n} has no record in {DECISIONS_FILE}")
+                    )
+    for m in _AUDIT_SHEET_RE.finditer(text):
+        sheet = m.end() - len("decision sheet")
+        if any(a <= sheet < b for a, b in covered):
+            continue
+        found.append(
+            (line_at(m.start()), f"names no question: \"{' '.join(m.group(0).split())}\"")
+        )
+    return sorted(set(found))
+
+
+def scan_file(
+    path: str, content: str, recorded: frozenset[int] | None = None
+) -> list[tuple[str, int, str, str]]:
+    """Every citation in one file. Rule 5 runs only when [recorded] is given."""
     kind = in_scope(path)
     if kind is None:
         return []
@@ -265,6 +366,15 @@ def scan_file(path: str, content: str) -> list[tuple[str, int, str, str]]:
         lines = dart_comment_lines(content)
     else:
         lines = list(enumerate(content.splitlines(), start=1))
+    sheet_found: list[tuple[str, int, str, str]] = []
+    if recorded is not None and path != DECISIONS_FILE:
+        doc_lines = (
+            [(n, t.lstrip("> ") if kind == "doc" else t) for n, t in lines]
+        )
+        sheet_found = [
+            (path, line, "decision-sheet", hit)
+            for line, hit in sheet_citations(doc_lines, recorded)
+        ]
     # A citation can be wrapped across two lines ("on the audit\nbranch"), so
     # each line is also read joined to the next; a hit found only in the join
     # is reported on the first line.
@@ -286,11 +396,12 @@ def scan_file(path: str, content: str) -> list[tuple[str, int, str, str]]:
                 continue
             seen.add((key_line, hit))
             found.append((path, key_line, rule, hit))
-    return found
+    return found + sheet_found
 
 
 def scan_tree(root: Path) -> list[tuple[str, int, str, str]]:
     files = tracked_files(root)
+    recorded = recorded_questions(root)
     findings: list[tuple[str, int, str, str]] = []
     for path in files:
         if in_scope(path) is None:
@@ -302,7 +413,7 @@ def scan_tree(root: Path) -> list[tuple[str, int, str, str]]:
             content = full.read_text(encoding="utf-8")
         except UnicodeDecodeError:
             continue
-        findings.extend(scan_file(path, content))
+        findings.extend(scan_file(path, content, recorded))
     return findings
 
 
@@ -315,18 +426,35 @@ def main(argv: list[str]) -> int:
         return 2
     findings = scan_tree(root)
     if not findings:
-        print("branch citations: none outside main (docs and code comments)")
+        print(
+            "branch citations: none outside main (docs and code comments); "
+            "every decision-sheet citation has its record on main"
+        )
         return 0
-    print(
-        f"branch citations: {len(findings)} reference(s) to a branch other "
-        "than main.\n"
-        "Design documentation on main must not point to files or recorded "
-        "decisions on another branch (maintainer's rule, 2026-11-12). Bring "
-        "the cited record onto main and cite it there, or cite the merged PR "
-        "(#N), or a commit SHA that is on main, instead of its branch.\n"
-    )
-    for path, line, rule, hit in findings:
-        print(f"  {path}:{line}: [{rule}] {hit}")
+    branch = [f for f in findings if f[2] != "decision-sheet"]
+    sheet = [f for f in findings if f[2] == "decision-sheet"]
+    if branch:
+        print(
+            f"branch citations: {len(branch)} reference(s) to a branch other "
+            "than main.\n"
+            "Design documentation on main must not point to files or recorded "
+            "decisions on another branch (maintainer's rule, 2026-11-12). Bring "
+            "the cited record onto main and cite it there, or cite the merged PR "
+            "(#N), or a commit SHA that is on main, instead of its branch.\n"
+        )
+        for path, line, rule, hit in branch:
+            print(f"  {path}:{line}: [{rule}] {hit}")
+    if sheet:
+        print(
+            f"\ndecision-sheet citations: {len(sheet)} the record on main "
+            "can't answer.\n"
+            "The pre-release audit's decision sheet was a private page; its "
+            f"answers are recorded in {DECISIONS_FILE}, one '## Question N:' "
+            "heading each. Cite a question that has a heading there, or record "
+            "the new answer there first.\n"
+        )
+        for path, line, rule, hit in sheet:
+            print(f"  {path}:{line}: [{rule}] {hit}")
     return 1
 
 
