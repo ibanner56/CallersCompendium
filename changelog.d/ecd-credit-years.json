@@ -3,7 +3,10 @@
   "user_visible": true,
   "app": {
     "added": [
-      "For an English dance, Composed and Interpreted in are a year, and each sits beside its names: Authors with Composed, Interpreted by with Interpreted in. On a narrow screen, or with large text, the year goes under the names."
+      "For an English dance, Interpreted in is a year, and each date sits beside its names: Authors with Composed, Interpreted by with Interpreted in. On a narrow screen, or with large text, the year goes under the names."
+    ],
+    "changed": [
+      "For an English dance, Composed is now just a year. A month and day it already holds are no longer shown, and are removed when you next edit the year."
     ]
   }
 }

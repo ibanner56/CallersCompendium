@@ -67,13 +67,17 @@ relies on (§2). Update this section when that tag is cut.
  `taxonomy … 23 → 27`); the gate checks them separately.
 - [ ] Every pending `changelog.d/*.json` fragment validates, has the required
  app/core audience entries, and is included in the reviewed compiler diff.
-- [ ] The app notes describe the difference from the **last release**, not the
- cycle's history. Each PR wrote its fragment against `main` as it then was, so
- a **Changed** or **Fixed** entry can describe a change to, or a bug in, a
- feature that is itself new in this release. Read every Changed and Fixed
- entry: fold one about a new feature into the **Added** entry that introduces
- it, reworded as how the feature works, and delete a Fixed entry for a bug no
- release shipped. Keep an entry whose meaning is unclear, and ask its author.
+- [ ] The app notes describe the difference from the **last published tag**
+ (for a stable cut, the beta it promotes: a bug fixed since that beta did
+ ship), not the cycle's history. Each PR wrote its fragment against `main` as
+ it then was, so a **Changed** or **Fixed** entry can describe a change to, or
+ a bug in, a feature that is itself new in this release. Read every Changed
+ and Fixed entry against that tag (`git show v<tag>:<path>`, or its changelog
+ section): fold one about a new feature into the **Added** entry that
+ introduces it, reworded as how the feature works, and delete a Fixed entry
+ for a bug no release shipped. An entry that extends something the tag
+ already had, such as a feature reaching a dance type that already existed,
+ stays Changed. Keep an entry whose meaning is unclear, and ask its author.
 - [ ] The required shared `## [X.Y.Z]` section exists for **both** beta and stable.
  The compiler establishes it from pending fragments; beta-to-stable fixes are
  added to that same section from later pending fragments.
