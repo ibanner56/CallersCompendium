@@ -5574,7 +5574,7 @@
   },
   "commonDeletedSnack": "\"{title}\" deleted.",
   "@commonDeletedSnack": {
-    "description": "Snackbar confirming that an item was deleted, quoting its name or title. Used for dances and for other named items: dialects, custom themes, custom fields, custom figures, walkthrough snippets and shorthand tokens.",
+    "description": "Snackbar confirming that an item was deleted, quoting its name or title. Used for dances and for other named items: dialects, custom themes, custom fields, custom figures, walkthrough snippets, shorthand tokens and event rules (a rule by its nickname, else its sentence). An Undo prompt names its item so that one prompt can be told from the last.",
     "placeholders": {
       "title": {
         "type": "String",
@@ -20374,10 +20374,6 @@
   "eventRulesNewRule": "New rule…",
   "@eventRulesNewRule": {
     "description": "Button in the rules manager, and the pinned first line of a program's rule picker, that opens the rule editor for a new rule (#2340)."
-  },
-  "eventRuleDeletedSnack": "Rule deleted.",
-  "@eventRuleDeletedSnack": {
-    "description": "Snackbar after deleting an event rule, with Undo (#2340)."
   },
   "eventRuleEditorNewTitle": "New rule",
   "@eventRuleEditorNewTitle": {

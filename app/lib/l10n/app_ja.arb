@@ -14422,10 +14422,6 @@
   "@eventRulesNewRule": {
     "x-sourceSha256": "57c61a0f800a60cd4a0213c6ef982b4c320537317d438280a783f0c24658e74d"
   },
-  "eventRuleDeletedSnack": "ルールを削除しました。",
-  "@eventRuleDeletedSnack": {
-    "x-sourceSha256": "d7ab32709a53d67976a901a14142c0a09be405a44b46bf619533b64f03131f54"
-  },
   "eventRuleEditorNewTitle": "新しいルール",
   "@eventRuleEditorNewTitle": {
     "x-sourceSha256": "99cd24efe9831454061e38f29bb3786c8f58e03a9b4d31b9995ecc0117fd4260"

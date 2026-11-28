@@ -15231,9 +15231,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get eventRulesNewRule => 'Neue Regel…';
 
   @override
-  String get eventRuleDeletedSnack => 'Regel gelöscht.';
-
-  @override
   String get eventRuleEditorNewTitle => 'Neue Regel';
 
   @override

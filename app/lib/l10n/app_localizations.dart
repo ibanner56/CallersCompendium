@@ -6802,7 +6802,7 @@ abstract class AppLocalizations {
   /// **'Add \"{tagName}\" to the Collection filters'**
   String commonShowDancesTaggedTooltip(String tagName);
 
-  /// Snackbar confirming that an item was deleted, quoting its name or title. Used for dances and for other named items: dialects, custom themes, custom fields, custom figures, walkthrough snippets and shorthand tokens.
+  /// Snackbar confirming that an item was deleted, quoting its name or title. Used for dances and for other named items: dialects, custom themes, custom fields, custom figures, walkthrough snippets, shorthand tokens and event rules (a rule by its nickname, else its sentence). An Undo prompt names its item so that one prompt can be told from the last.
   ///
   /// In en, this message translates to:
   /// **'\"{title}\" deleted.'**
@@ -21878,12 +21878,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New rule…'**
   String get eventRulesNewRule;
-
-  /// Snackbar after deleting an event rule, with Undo (#2340).
-  ///
-  /// In en, this message translates to:
-  /// **'Rule deleted.'**
-  String get eventRuleDeletedSnack;
 
   /// Title of the rule editor for a new event rule (#2340).
   ///
