@@ -1002,6 +1002,71 @@ void main() {
       );
     });
 
+    test('an override moved into the window from an occurrence beyond it is '
+        'offered on its new date', () {
+      final p = plan(
+        _cal([
+          [
+            'UID:r',
+            'DTSTART:20300615T190000',
+            'RRULE:FREQ=WEEKLY',
+            'SUMMARY:Weekly',
+          ],
+          [
+            'UID:r',
+            // Saturday 3 August, past day 30; moved to Sunday 7 July.
+            'RECURRENCE-ID:20300803T190000',
+            'DTSTART:20300707T190000',
+            'SUMMARY:Moved in',
+          ],
+        ]),
+      );
+      expect(
+        [
+          for (final c in p.candidates)
+            if (c.title == 'Moved in') (c.date, c.eventKey),
+        ],
+        [(utcDay(2030, 7, 7), calendarEventKey('r', '20300803T190000'))],
+      );
+    });
+
+    test('FREQ=YEARLY repeats once a year: one occurrence within day 30, and '
+        'one key per anniversary across a 12-month window', () {
+      // The second anniversary is a year on, past day 30.
+      final offered = plan(
+        _cal([
+          [
+            'UID:y',
+            'DTSTART:20290620T190000',
+            'RRULE:FREQ=YEARLY',
+            'SUMMARY:Festival',
+          ],
+        ]),
+      );
+      expect(
+        [for (final c in offered.candidates) (c.date, c.eventKey)],
+        [(utcDay(2030, 6, 20), calendarEventKey('y', '20300620T190000'))],
+      );
+      // The known keys run from 31 days back to the end of the window, so
+      // a 12-month window holds two anniversaries: 1 June 2030 and 2031.
+      final known = plan(
+        _cal([
+          [
+            'UID:y',
+            'DTSTART:20290601T190000',
+            'RRULE:FREQ=YEARLY',
+            'SUMMARY:Festival',
+          ],
+        ]),
+        windowMonths: 12,
+      );
+      expect(known.candidates, isEmpty);
+      expect(known.knownKeys, {
+        calendarEventKey('y', '20300601T190000'),
+        calendarEventKey('y', '20310601T190000'),
+      });
+    });
+
     test('an override whose series is not in the feed is offered on its own '
         'date', () {
       final p = plan(
