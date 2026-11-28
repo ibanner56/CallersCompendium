@@ -320,6 +320,15 @@ void main() {
       tester,
       find.byKey(const ValueKey('event-rules-empty')),
     );
+    // The prompt names the rule it would bring back, so it can be told apart
+    // from the prompt of the rule deleted before it.
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('event-rule-undo-snackbar')),
+        matching: find.text('"Two Beckets" deleted.'),
+      ),
+      findsOneWidget,
+    );
     await tester.tap(find.byKey(const ValueKey('event-rule-undo')));
     await tester.pumpAndSettle();
     await pumpUntilFound(tester, find.text('Two Beckets'));

@@ -9,6 +9,7 @@ import 'program_editor_screen.dart';
 import 'program_summary_screen.dart';
 import 'programs_list_screen.dart';
 import '../theme/app_breakpoints.dart';
+import '../utils/app_scaffold_messenger.dart';
 
 /// Responsive Programs shell (`docs/design/ux.md` §4), mirroring
 /// [CollectionShell].
@@ -130,7 +131,7 @@ class _ProgramsShellState extends State<ProgramsShell> {
       children: [
         SizedBox(
           width: ProgramsShell.listPaneWidth,
-          child: ScaffoldMessenger(
+          child: AppScaffoldMessenger(
             child: ProgramsListScreen(
               key: _listKey,
               onSelectProgram: _onSelectProgram,
@@ -145,7 +146,7 @@ class _ProgramsShellState extends State<ProgramsShell> {
         ),
         const VerticalDivider(width: 1, thickness: 1),
         Expanded(
-          child: ScaffoldMessenger(
+          child: AppScaffoldMessenger(
             child: selectedId != null
                 ? ProgramSummaryPane(
                     key: ValueKey('summary-$selectedId'),

@@ -15191,9 +15191,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get eventRulesNewRule => 'Nieuwe regel…';
 
   @override
-  String get eventRuleDeletedSnack => 'Regel verwijderd.';
-
-  @override
   String get eventRuleEditorNewTitle => 'Nieuwe regel';
 
   @override
