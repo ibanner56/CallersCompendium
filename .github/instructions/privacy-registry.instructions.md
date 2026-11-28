@@ -41,7 +41,8 @@ covering:
   by name in the ratchet, never by narrowing the pattern),
 - settings keys built at runtime from a declared `…KeyPrefix` constant, and
 - the key argument of every `settings.get` / `set` / `remove` / `contains`
-  (and the restore and prefix variants) and of every `persistSetting(...)`:
+  (and the restore and prefix variants) and of every `persistSetting(...)`
+  anywhere under `app/lib` or `packages/*/lib`, `app/lib/main.dart` included:
   it must be one of those declarations, an alias of one, a literal built from
   a declared prefix, or a computed key named in the ratchet's
   `computedKeyArguments`. Only receivers named `settings` / `_settings` are

@@ -35,8 +35,11 @@ import 'package:flutter_test/flutter_test.dart';
 /// `settings` / `_settings` receiver's `get`, `set`, `remove`, `contains`, …,
 /// or as the key of `persistSetting(...)`: that argument must be a
 /// declaration these patterns found, a prefix-built literal, or a computed key
-/// named in [computedKeyArguments]. Every `SettingsRepository` variable in
-/// `lib/` must be named `settings` or `_settings`, so those calls are seen.
+/// named in [computedKeyArguments]. Every `SettingsRepository` variable
+/// must be named `settings` or `_settings`, so those calls are seen. These two
+/// call checks read every file under `app/lib` and `packages/*/lib`, including
+/// the top-level files (`app/lib/main.dart`) that the declaration scan's
+/// `lib/src` roots leave out.
 ///
 /// Not followed: a key that reaches one of those calls through another
 /// helper's parameter (`_loadSetting(key: ...)` in the defaults section,
@@ -180,6 +183,37 @@ void main() {
       }
     }
     return roots;
+  }
+
+  /// The files the call and receiver checks read: everything under
+  /// [sourceRoots], plus the `.dart` files directly in `app/lib` and each
+  /// `packages/*/lib` (today `main.dart`, which makes settings calls of its
+  /// own, and core's library exports).
+  List<File> callScanFiles() {
+    final files = <File>[
+      for (final root in sourceRoots())
+        for (final entity in root.listSync(recursive: true))
+          if (entity is File && entity.path.endsWith('.dart')) entity,
+    ];
+    final libs = [Directory('lib')];
+    final packagesDir = Directory('../packages');
+    if (packagesDir.existsSync()) {
+      for (final entity in packagesDir.listSync()) {
+        if (entity is Directory) libs.add(Directory('${entity.path}/lib'));
+      }
+    }
+    for (final lib in libs) {
+      if (!lib.existsSync()) continue;
+      for (final entity in lib.listSync()) {
+        if (entity is File && entity.path.endsWith('.dart')) files.add(entity);
+      }
+    }
+    expect(
+      files.map((f) => f.path),
+      contains('lib/main.dart'),
+      reason: 'the call checks must read app/lib/main.dart',
+    );
+    return files;
   }
 
   /// Every declared exact settings key, mapped to the file it was found in.
@@ -367,18 +401,14 @@ void main() {
     );
     final offenders = <String>[];
     var seen = 0;
-    for (final root in sourceRoots()) {
-      for (final entity in root.listSync(recursive: true)) {
-        if (entity is! File || !entity.path.endsWith('.dart')) continue;
-        final source = blankComments(entity.readAsStringSync());
-        for (final m in declaration.allMatches(source)) {
-          seen++;
-          final name = m.group(1)!;
-          if (name != 'settings' && name != '_settings') {
-            final line =
-                '\n'.allMatches(source.substring(0, m.start)).length + 1;
-            offenders.add('$name  // ${entity.path}:$line');
-          }
+    for (final entity in callScanFiles()) {
+      final source = blankComments(entity.readAsStringSync());
+      for (final m in declaration.allMatches(source)) {
+        seen++;
+        final name = m.group(1)!;
+        if (name != 'settings' && name != '_settings') {
+          final line = '\n'.allMatches(source.substring(0, m.start)).length + 1;
+          offenders.add('$name  // ${entity.path}:$line');
         }
       }
     }
@@ -408,38 +438,35 @@ void main() {
     final unresolved = <String>[];
     final usedComputed = <String>{};
     var calls = 0;
-    for (final root in sourceRoots()) {
-      for (final entity in root.listSync(recursive: true)) {
-        if (entity is! File || !entity.path.endsWith('.dart')) continue;
-        final source = blankComments(entity.readAsStringSync());
-        for (final match in [
-          ...settingsCall.allMatches(source),
-          // Not persistSetting's own declaration (`String key` names a
-          // parameter, it does not pass one).
-          for (final m in persistSettingCall.allMatches(source))
-            if (!RegExp(r'^\s+[A-Za-z_]').hasMatch(source.substring(m.end))) m,
-        ]) {
-          calls++;
-          final argument = match.group(1)!;
-          final line =
-              '\n'.allMatches(source.substring(0, match.start)).length + 1;
-          final where = '${entity.path}:$line';
-          if (argument.startsWith("'") || argument.startsWith('"')) {
-            // A literal key bypasses every declaration. One built from a
-            // declared prefix (`'$savedSearchKeyPrefix$id'`) is fine: the
-            // prefix is classified.
-            final body = argument.substring(1, argument.length - 1);
-            final head = interpolationHead.firstMatch(body)?.group(1);
-            if (head == null || !prefixNames.contains(head)) {
-              unresolved.add('$argument  // $where (literal key)');
-            }
-          } else if (names.contains(argument)) {
-            continue;
-          } else if (computedKeyArguments.containsKey(argument)) {
-            usedComputed.add(argument);
-          } else {
-            unresolved.add('$argument  // $where');
+    for (final entity in callScanFiles()) {
+      final source = blankComments(entity.readAsStringSync());
+      for (final match in [
+        ...settingsCall.allMatches(source),
+        // Not persistSetting's own declaration (`String key` names a
+        // parameter, it does not pass one).
+        for (final m in persistSettingCall.allMatches(source))
+          if (!RegExp(r'^\s+[A-Za-z_]').hasMatch(source.substring(m.end))) m,
+      ]) {
+        calls++;
+        final argument = match.group(1)!;
+        final line =
+            '\n'.allMatches(source.substring(0, match.start)).length + 1;
+        final where = '${entity.path}:$line';
+        if (argument.startsWith("'") || argument.startsWith('"')) {
+          // A literal key bypasses every declaration. One built from a
+          // declared prefix (`'$savedSearchKeyPrefix$id'`) is fine: the
+          // prefix is classified.
+          final body = argument.substring(1, argument.length - 1);
+          final head = interpolationHead.firstMatch(body)?.group(1);
+          if (head == null || !prefixNames.contains(head)) {
+            unresolved.add('$argument  // $where (literal key)');
           }
+        } else if (names.contains(argument)) {
+          continue;
+        } else if (computedKeyArguments.containsKey(argument)) {
+          usedComputed.add(argument);
+        } else {
+          unresolved.add('$argument  // $where');
         }
       }
     }
