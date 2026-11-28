@@ -189,7 +189,7 @@ void main() {
         accepted: {first, second},
         now: _t1,
       ),
-      throwsA(anything),
+      throwsA(predicate((e) => '$e'.contains('simulated write failure'))),
     );
     for (final id in [first, second]) {
       final p = (await repos.programs.getById(id))!;
@@ -203,6 +203,12 @@ void main() {
         reason: id == first ? 'the first update is put back' : 'not written',
       );
     }
+    // The first was written, then put back: the put-back is a fresh write.
+    expect(
+      (await repos.programs.getById(first))!.updatedAt,
+      isNot(before[first]!.updatedAt),
+      reason: 'the first update was written before the second failed',
+    );
   });
 
   test(

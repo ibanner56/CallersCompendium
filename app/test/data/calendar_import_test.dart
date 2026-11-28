@@ -138,7 +138,10 @@ void main() {
           "WHEN NEW.title = 'Contra B' "
           "BEGIN SELECT RAISE(ABORT, 'simulated write failure'); END",
         );
-        await expectLater(_importAll(repos, preview), throwsA(anything));
+        await expectLater(
+          _importAll(repos, preview),
+          throwsA(predicate((e) => '$e'.contains('simulated write failure'))),
+        );
         expect(
           await repos.programs.listAll(includeDeleted: true),
           isEmpty,

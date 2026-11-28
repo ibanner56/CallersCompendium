@@ -41,10 +41,14 @@ covering:
   by name in the ratchet, never by narrowing the pattern),
 - settings keys built at runtime from a declared `…KeyPrefix` constant, and
 - the key argument of every `settings.get` / `set` / `remove` / `contains`
-  (and the restore and prefix variants): it must be one of those declarations,
-  an alias of one, a literal built from a declared prefix, or a computed key
-  named in the ratchet's `computedKeyArguments` (a local called `key` is not
-  traced).
+  (and the restore and prefix variants) and of every `persistSetting(...)`:
+  it must be one of those declarations, an alias of one, a literal built from
+  a declared prefix, or a computed key named in the ratchet's
+  `computedKeyArguments`. Only receivers named `settings` / `_settings` are
+  read, and the ratchet fails on a `SettingsRepository` variable named
+  otherwise. A key passed through another helper's parameter
+  (`_loadSetting(key: ...)`, the calendar tiles' `_write(key, ...)`,
+  `_defaultText(repos, key)`) is not followed to its callers.
 
 The failure mode is a red CI run rather than a silent leak. This exists because
 the boundary used to be prose and prose did not hold — see
