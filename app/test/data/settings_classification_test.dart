@@ -31,10 +31,18 @@ import 'package:flutter_test/flutter_test.dart';
 /// and core's un-prefixed `…DoneKey` migration markers are both settings keys.
 ///
 /// A key declared in a shape neither pattern sees (a name not ending in
-/// `Key`, a getter, a function) is caught at its use instead: every key
-/// argument passed to a `settings` / `_settings` receiver's `get`, `set`,
-/// `remove`, `contains`, … must be a declaration these patterns found, a
-/// prefix-built literal, or a computed key named in [computedKeyArguments].
+/// `Key`, a getter, a function) is caught where it is passed to a
+/// `settings` / `_settings` receiver's `get`, `set`, `remove`, `contains`, …,
+/// or as the key of `persistSetting(...)`: that argument must be a
+/// declaration these patterns found, a prefix-built literal, or a computed key
+/// named in [computedKeyArguments]. Every `SettingsRepository` variable in
+/// `lib/` must be named `settings` or `_settings`, so those calls are seen.
+///
+/// Not followed: a key that reaches one of those calls through another
+/// helper's parameter (`_loadSetting(key: ...)` in the defaults section,
+/// `_write(key, ...)` in the calendar tiles, `_defaultText(repos, key)` in
+/// calendar import). Today each of their callers passes a declared `k…Key`;
+/// a key with another name passed through them is not seen here.
 ///
 /// Adding either without classifying it fails here.
 void main() {
@@ -345,6 +353,45 @@ void main() {
     );
   });
 
+  /// `persistSetting(repos.settings, kFooKey, value)`: the shared write
+  /// helper. Captures the key argument (the second) as [settingsCall] does.
+  final persistSettingCall = RegExp(
+    r"""\bpersistSetting\s*\(\s*[^,()]+(?:\([^()]*\))?[^,()]*,\s*"""
+    r"""('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)""",
+  );
+
+  test('every SettingsRepository variable is named settings or _settings', () {
+    // The call check below sees calls on those two names only.
+    final declaration = RegExp(
+      r'\bSettingsRepository\??\s+(?!get\b)([A-Za-z_]\w*)\s*[;,)=]',
+    );
+    final offenders = <String>[];
+    var seen = 0;
+    for (final root in sourceRoots()) {
+      for (final entity in root.listSync(recursive: true)) {
+        if (entity is! File || !entity.path.endsWith('.dart')) continue;
+        final source = blankComments(entity.readAsStringSync());
+        for (final m in declaration.allMatches(source)) {
+          seen++;
+          final name = m.group(1)!;
+          if (name != 'settings' && name != '_settings') {
+            final line =
+                '\n'.allMatches(source.substring(0, m.start)).length + 1;
+            offenders.add('$name  // ${entity.path}:$line');
+          }
+        }
+      }
+    }
+    expect(seen, greaterThan(5), reason: 'the declaration scan found none');
+    expect(
+      offenders,
+      isEmpty,
+      reason:
+          'Name these settings or _settings, or teach the call check below '
+          'the new name: its calls are otherwise invisible to it.',
+    );
+  });
+
   test('every key passed to a settings call is a declaration this test sees', () {
     final names = declaredNames();
     final prefixNames = <String>{
@@ -365,7 +412,13 @@ void main() {
       for (final entity in root.listSync(recursive: true)) {
         if (entity is! File || !entity.path.endsWith('.dart')) continue;
         final source = blankComments(entity.readAsStringSync());
-        for (final match in settingsCall.allMatches(source)) {
+        for (final match in [
+          ...settingsCall.allMatches(source),
+          // Not persistSetting's own declaration (`String key` names a
+          // parameter, it does not pass one).
+          for (final m in persistSettingCall.allMatches(source))
+            if (!RegExp(r'^\s+[A-Za-z_]').hasMatch(source.substring(m.end))) m,
+        ]) {
           calls++;
           final argument = match.group(1)!;
           final line =

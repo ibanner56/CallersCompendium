@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:compendium_app/src/data/backup_document.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,7 +12,10 @@ import 'package:flutter_test/flutter_test.dart';
 /// of the `app` object had nothing to reconcile against, and adding one left
 /// every backup test green. This pins the set: a section [backupToJson] writes
 /// that is not listed here fails until someone has written down what it
-/// carries, and a listed one it no longer writes fails as stale.
+/// carries, and a listed one it no longer writes fails as stale. Both what a
+/// full document writes and the keys written in the source are checked, so a
+/// section written only when the document has some is caught even before a
+/// test fills it.
 ///
 /// The note is the place to say how the section's contents are kept inside
 /// the boundary. It is not a classification: the fields themselves are
@@ -109,4 +114,63 @@ void main() {
             as Map<String, Object?>;
     expect(app.keys.toSet(), {'dialects', 'themes', 'settings'});
   });
+
+  test('every key written in the app map of backupToJson is listed', () {
+    // A section written only when the document has some (as glossary and
+    // event rules are) is missed by the runtime test above unless _fullDoc
+    // fills it, so the source is read too: each key at the top of the
+    // `'app': {` map in backupToJson.
+    final written = appMapKeysIn(
+      File('lib/src/data/backup_document.dart').readAsStringSync(),
+    );
+    expect(written, containsAll(['dialects', 'settings']));
+    expect(written.toSet(), _appSections.keys.toSet());
+  });
+
+  test(
+    'the source reader sees a conditional section and skips nested keys',
+    () {
+      const source = '''
+Map<String, Object?> backupToJson(BackupDocument doc) => {
+  'app': {
+    'dialects': {'custom': [], 'activeRef': null},
+    'settings': doc.settings,
+    if (doc.hasFoo)
+      'foo': {'inner': 1},
+  },
+};
+''';
+      expect(appMapKeysIn(source), ['dialects', 'settings', 'foo']);
+    },
+  );
+}
+
+/// The keys at the top of the `'app': {` map in [source]'s `backupToJson`,
+/// in order: string keys at that map's own nesting depth only.
+List<String> appMapKeysIn(String source) {
+  final fn = source.indexOf('backupToJson(');
+  expect(fn, isNonNegative, reason: 'backupToJson not found');
+  final open = source.indexOf("'app': {", fn);
+  expect(open, isNonNegative, reason: "the 'app' map not found");
+  final keys = <String>[];
+  var depth = 0;
+  for (var i = source.indexOf('{', open); i < source.length; i++) {
+    final c = source[i];
+    if ('{[('.contains(c)) {
+      depth++;
+    } else if ('}])'.contains(c)) {
+      depth--;
+      if (depth == 0) break;
+    } else if (c == "'" && depth == 1) {
+      final end = source.indexOf("'", i + 1);
+      final key = RegExp(r'^\s*:').hasMatch(source.substring(end + 1))
+          ? source.substring(i + 1, end)
+          : null;
+      if (key != null) keys.add(key);
+      i = end;
+    } else if (c == "'") {
+      i = source.indexOf("'", i + 1);
+    }
+  }
+  return keys;
 }
