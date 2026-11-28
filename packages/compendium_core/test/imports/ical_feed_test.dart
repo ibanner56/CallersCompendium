@@ -1002,6 +1002,95 @@ void main() {
       );
     });
 
+    test('an override moved into the window from an occurrence beyond it is '
+        'offered on its new date', () {
+      final p = plan(
+        _cal([
+          [
+            'UID:r',
+            'DTSTART:20300615T190000',
+            'RRULE:FREQ=WEEKLY',
+            'SUMMARY:Weekly',
+          ],
+          [
+            'UID:r',
+            // Saturday 3 August, past day 30; moved to Sunday 7 July.
+            'RECURRENCE-ID:20300803T190000',
+            'DTSTART:20300707T190000',
+            'SUMMARY:Moved in',
+          ],
+        ]),
+      );
+      expect(
+        [
+          for (final c in p.candidates)
+            if (c.title == 'Moved in') (c.date, c.eventKey),
+        ],
+        [(utcDay(2030, 7, 7), calendarEventKey('r', '20300803T190000'))],
+      );
+    });
+
+    test('FREQ=YEARLY repeats once a year: one occurrence within day 30, and '
+        'one key per anniversary across a 12-month window', () {
+      // The second anniversary is a year on, past day 30.
+      final offered = plan(
+        _cal([
+          [
+            'UID:y',
+            'DTSTART:20290620T190000',
+            'RRULE:FREQ=YEARLY',
+            'SUMMARY:Festival',
+          ],
+        ]),
+      );
+      expect(
+        [for (final c in offered.candidates) (c.date, c.eventKey)],
+        [(utcDay(2030, 6, 20), calendarEventKey('y', '20300620T190000'))],
+      );
+      // The known keys run from 31 days back to the end of the window, so
+      // a 12-month window holds two anniversaries: 1 June 2030 and 2031.
+      final known = plan(
+        _cal([
+          [
+            'UID:y',
+            'DTSTART:20290601T190000',
+            'RRULE:FREQ=YEARLY',
+            'SUMMARY:Festival',
+          ],
+        ]),
+        windowMonths: 12,
+      );
+      expect(known.candidates, isEmpty);
+      expect(known.knownKeys, {
+        calendarEventKey('y', '20300601T190000'),
+        calendarEventKey('y', '20310601T190000'),
+      });
+    });
+
+    test('an override whose series is not in the feed is offered on its own '
+        'date', () {
+      final p = plan(
+        _cal([
+          [
+            'UID:r',
+            'RECURRENCE-ID:20300622T190000',
+            'DTSTART:20300623T190000',
+            'SUMMARY:Moved to Sunday',
+          ],
+        ]),
+      );
+      expect(
+        [for (final c in p.candidates) (c.date, c.title, c.eventKey)],
+        [
+          (
+            utcDay(2030, 6, 23),
+            'Moved to Sunday',
+            calendarEventKey('r', '20300622T190000'),
+          ),
+        ],
+      );
+    });
+
     test('a rule part outside the supported set yields no programs and a '
         'preview entry', () {
       final p = plan(
@@ -1023,6 +1112,23 @@ void main() {
       );
       expect(p.candidates, isEmpty);
       expect(p.unreadableSeries, ['Odd one', 'Hourly', 'Positional weekly']);
+    });
+
+    test('under a title filter, an unreadable series is listed, and stops '
+        'programs being judged missing, only when its title matches', () {
+      CalendarImportPlan withUnreadable(String title) => plan(
+        _cal([
+          ['UID:a', 'DTSTART:20300620', 'SUMMARY:Contra A'],
+          ['UID:u', 'DTSTART:20300615', 'SUMMARY:$title', 'RRULE:FREQ=HOURLY'],
+        ]),
+        titleFilter: 'contra',
+      );
+      final matching = withUnreadable('Contra night');
+      expect(matching.unreadableSeries, ['Contra night']);
+      expect(matching.canJudgeMissing, isFalse);
+      final other = withUnreadable('Yoga');
+      expect(other.unreadableSeries, isEmpty);
+      expect(other.canJudgeMissing, isTrue);
     });
 
     test('WKST is read, and moves weeks for an every-other-week rule', () {
