@@ -3,10 +3,7 @@
   "user_visible": true,
   "app": {
     "added": [
-      "English dances offer a Longways formation, a longways set of no set number of couples."
-    ],
-    "changed": [
-      "A Caller's Companion dance read as English that is danced in a Becket formation now comes across as a longways set described as \"Becket\" (\"Becket CCW\" for counterclockwise), still reading a circle \"half way\" as two places. Convert English dances reads a Becket dance the same way."
+      "English dances offer a Longways formation, a longways set of no set number of couples. A Caller's Companion dance read as English that is danced in a Becket formation, and a Becket dance Convert English dances converts, comes across as a longways set described as \"Becket\" (\"Becket CCW\" for counterclockwise), still reading a circle \"half way\" as two places."
     ]
   },
   "core": {

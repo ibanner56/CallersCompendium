@@ -3,7 +3,7 @@
   "user_visible": true,
   "app": {
     "added": [
-      "A contra figure's dancers can now be the previous or next neighbors' role1s or role2s, such as \"prev larks\" and \"next robins\", worded with your dialect's role terms. Each is listed straight after its neighbors. An older version of the app does not know them: it marks a figure that holds one as invalid, and opening that figure there replaces the value with the default."
+      "A contra figure's dancers can be the previous or next neighbors' larks or robins, such as \"prev larks\" and \"next robins\", worded with your dialect's role terms, and a chain can be by them too. Each is listed straight after its neighbors, and a program's grid counts them in the larks' or robins' column. An older version of the app does not know them: it marks a figure that holds one as invalid, and opening that figure there replaces the value with the default."
     ]
   },
   "core": {

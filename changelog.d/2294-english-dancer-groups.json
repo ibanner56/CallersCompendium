@@ -3,11 +3,10 @@
   "user_visible": true,
   "app": {
     "added": [
-      "A figure of your own made for English offers English's groups of dancers, such as the ends, the top and the corners, for a group or a pair of dancers, as a default and in a dance. An older version of the app can't read an English figure that holds a group only English has: it is marked Needs repair there, and kept as it is."
+      "A figure of your own made for English offers English's groups of dancers, such as the ends, the top and the corners, for a group or a pair of dancers, as a default and in a dance. Switching an English figure to the app's figure of the same name says that a use of a group of dancers the app's figure lacks keeps its wording instead of switching. An older version of the app can't read an English figure that holds a group only English has: it is marked Needs repair there, and kept as it is."
     ],
     "changed": [
-      "A figure of your own made for English no longer offers the two groups only contra has, third corners and opposites; an English figure that already holds one of those needs repair.",
-      "Switching an English figure to the app's figure of the same name says that a use of a group of dancers the app's figure lacks keeps its wording instead of switching."
+      "A figure of your own made for English no longer offers the two groups only contra has, third corners and opposites; an English figure that already holds one of those needs repair."
     ]
   },
   "core": {

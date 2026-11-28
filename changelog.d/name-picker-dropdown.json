@@ -3,7 +3,7 @@
   "user_visible": true,
   "app": {
     "changed": [
-      "Authors, Interpreted by and Tags in the dance editor are now drop-down lists: the field reads the chosen names, and opening it shows everyone with a checkbox, a search box, a Create row for a new name, and a pencil to edit a person's details. The row of removable chips is gone."
+      "Authors and Tags in the dance editor are now drop-down lists, as Interpreted by is: the field reads the chosen names, and a screen reader reads an empty one as \"Choose…\"; opening it shows everyone with a checkbox, a search box, a Create row for a new name, and a pencil to edit a person's details. The row of removable chips is gone."
     ]
   }
 }

@@ -3,7 +3,7 @@
   "user_visible": true,
   "app": {
     "added": [
-      "Each type of dance (contra, English country dance, square) now has its own dialects and its own active dialect. Choose the type at the top of Settings ▸ Dialect, and every dance reads in the dialect of its own type.",
+      "Each type of dance (contra, English country dance, square) has its own dialects and its own active dialect. Choose the type at the top of Settings ▸ Dialect, and every dance reads in the dialect of its own type. A figure, combination or term of your own reads in the dialect of the type it is made for: in the Glossary, the figure editor and detail, the Custom Figures screen, the program matrix's column for it, and a sync conflict on it; and when you import someone else's figures, the note that a figure's name is already taken checks that dialect. A shorthand, and a walkthrough snippet in Settings or in a sync conflict on it, reads in the dialect of the type of the figure it stands for, and the figure editor shows its fields again in the new dialect when you change the type a figure is made for. A dialect's Move substitutions and Move wording templates offer only your own figures made for its type.",
       "The new-dance Type setting can be Last used, so a new dance starts as the type of the last new dance you saved."
     ]
   },

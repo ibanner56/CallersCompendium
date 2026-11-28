@@ -3,8 +3,7 @@
   "user_visible": true,
   "app": {
     "fixed": [
-      "Importing a Caller's Companion .USR file again no longer clears the pay, Perform dialect, event rules or calendar link of the programs it updates. Like the venue, times and archived state, which it already kept, they can't be written in a .USR file, so the program keeps them.",
-      "A Caller's Companion dance whose name holds a very long run of spaces no longer holds up the import for minutes."
+      "Importing a Caller's Companion .USR file again no longer clears the pay or Perform dialect of the programs it updates. A .USR file can't hold them, so the program keeps them, as it keeps its venue, times, archived state, event rules and calendar link."
     ]
   },
   "core": {
