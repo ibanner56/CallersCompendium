@@ -34,11 +34,17 @@ Any new database column, settings key, or data-entry surface must be classified
 covering:
 
 - database columns,
-- settings keys declared as a top-level `const String …Key = '…';` — any
-  identifier ending in `Key`, `k`-prefixed or not, under `app/lib/src` or any
-  `packages/*/lib/src` (a non-settings constant of that shape is excluded by
-  name in the ratchet, never by narrowing the pattern), and
-- settings keys built at runtime from a declared `…KeyPrefix` constant.
+- settings keys declared as `const String …Key = '…';` — any identifier
+  ending in `Key`, `k`-prefixed or not, under `app/lib/src` or any
+  `packages/*/lib/src`, at top level or as a `static` member, `const` or
+  `final`, typed or untyped (a non-settings constant of that shape is excluded
+  by name in the ratchet, never by narrowing the pattern),
+- settings keys built at runtime from a declared `…KeyPrefix` constant, and
+- the key argument of every `settings.get` / `set` / `remove` / `contains`
+  (and the restore and prefix variants): it must be one of those declarations,
+  an alias of one, a literal built from a declared prefix, or a computed key
+  named in the ratchet's `computedKeyArguments` (a local called `key` is not
+  traced).
 
 The failure mode is a red CI run rather than a silent leak. This exists because
 the boundary used to be prose and prose did not hold — see

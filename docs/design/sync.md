@@ -65,7 +65,9 @@ a gap.
 **Settings keys are different, and the serialiser must handle it.** Their half
 of the ratchet walks the source for `const String …Key = '…';` declarations
 (originally only `k…Key`; widened after the 2026 audit found core's un-prefixed
-migration markers escaping it), so it covers only keys that exist as declared
+migration markers escaping it, and again in the pre-release audit to untyped,
+`final` and `static` member declarations and to the keys passed to
+`SettingsRepository` calls), so it covers only keys that exist as declared
 constants. The editor drafts do not:
 they are built at runtime from a prefix (`editor_draft:<id>`,
 `program_editor_draft:<id>`) whose constants are named `…KeyPrefix` and are not
