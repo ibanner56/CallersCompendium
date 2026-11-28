@@ -332,8 +332,8 @@ void main() {
     expect(find.byKey(const ValueKey('undo-failed-snackbar')), findsOneWidget);
   });
 
-  testWidgets("Undo after Reset to defaults keeps a peer's kept part that "
-      'synced in meanwhile', (tester) async {
+  testWidgets("Undo after Reset to defaults leaves another device's value "
+      'that synced in meanwhile', (tester) async {
     final h = await _pump(
       tester,
       const SuggestionSettingsScreen(),
@@ -347,13 +347,23 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('suggestion-settings-reset')));
     await tester.pumpAndSettle();
 
-    // Another device's value arrives: the default choices, plus a part this
-    // build does not read, which it must keep.
-    h.settings.value = readSuggestionSettings({
+    // Another device's value is applied, as sync applies it: written with
+    // that device's later stamp, and the live value reloaded. It has the
+    // default choices, and a part this build does not read.
+    final resetAt = (await h.repos.settings.updatedAtOf(
+      kSuggestionSettingsKey,
+    ))!;
+    final peer = {
       'version': 1,
       'factors': <String, Object?>{},
       'peerOnly': 'kept',
-    });
+    };
+    await h.repos.settings.set(
+      kSuggestionSettingsKey,
+      peer,
+      at: resetAt.add(const Duration(minutes: 1)),
+    );
+    h.settings.value = readSuggestionSettings(peer);
     await tester.pumpAndSettle();
 
     await tester.tap(
@@ -362,8 +372,49 @@ void main() {
     await tester.pumpAndSettle();
 
     final stored = (await _stored(h)).settings;
-    expect(stored.matrixVariety, SuggestionWeight.off);
+    expect(stored.hasDefaultChoices, isTrue);
     expect(stored.toJson()['peerOnly'], 'kept');
+    expect(find.byKey(const ValueKey('undo-failed-snackbar')), findsOneWidget);
+  });
+
+  testWidgets('Undo after Reset to defaults writes nothing over a backup '
+      'restored into the same library', (tester) async {
+    final h = await _pump(
+      tester,
+      const SuggestionSettingsScreen(),
+      read: readSuggestionSettings({
+        'version': 1,
+        'factors': {
+          'matrixVariety': {'weight': 'off'},
+        },
+      }),
+    );
+    await tester.tap(find.byKey(const ValueKey('suggestion-settings-reset')));
+    await tester.pumpAndSettle();
+
+    // A Replace restore of a backup made earlier, with the default choices:
+    // written into this same library at the backup's own stamp, then the
+    // live value reloaded.
+    final resetAt = (await h.repos.settings.updatedAtOf(
+      kSuggestionSettingsKey,
+    ))!;
+    final restored = {'version': 1, 'factors': <String, Object?>{}};
+    await h.repos.settings.setFromRestore(
+      kSuggestionSettingsKey,
+      restored,
+      at: resetAt.subtract(const Duration(days: 1)),
+    );
+    h.settings.value = readSuggestionSettings(restored);
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.byKey(const ValueKey('suggestion-settings-reset-undo')),
+    );
+    await tester.pumpAndSettle();
+
+    expect((await _stored(h)).settings.hasDefaultChoices, isTrue);
+    expect(h.settings.value.settings.hasDefaultChoices, isTrue);
+    expect(find.byKey(const ValueKey('undo-failed-snackbar')), findsOneWidget);
   });
 
   testWidgets('Undo after Reset to defaults still writes once the screen has '

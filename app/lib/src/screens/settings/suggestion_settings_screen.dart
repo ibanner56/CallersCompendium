@@ -275,9 +275,6 @@ class SuggestionSettingsScreen extends StatelessWidget {
                         ).context;
                         final accessibleNavigation =
                             MediaQuery.accessibleNavigationOf(context);
-                        // The library the reset was made in: after a restore or
-                        // a reset to a clean install, Undo must not write the
-                        // old choices into the new one.
                         final library = RepositoriesScope.of(context);
                         final before = settings;
                         // Nothing written (a newer build's value arrived):
@@ -285,6 +282,13 @@ class SuggestionSettingsScreen extends StatelessWidget {
                         if (!await _save(context, before.resetChoices())) {
                           return;
                         }
+                        // The stored value's stamp as the reset left it. Any
+                        // later write of it moves the stamp: a choice made
+                        // here, another device's value applied by sync, a
+                        // backup restored into this library.
+                        final resetStamp = await library.settings.updatedAtOf(
+                          kSuggestionSettingsKey,
+                        );
                         showUndoSnackBar(
                           messenger,
                           message: l10n.suggestionsResetDone,
@@ -295,17 +299,27 @@ class SuggestionSettingsScreen extends StatelessWidget {
                             'suggestion-settings-reset-undo',
                           ),
                           onUndo: () async {
-                            // Puts back only the six choices, onto what is
-                            // held now, so a peer's kept parts that synced in
-                            // meanwhile survive. A choice made since the reset,
-                            // here or on another device, is not overwritten:
-                            // Undo reports that it failed instead.
+                            // Only while the value is still the one the reset
+                            // wrote: nothing written since, here or by another
+                            // device, is overwritten, and nothing is written
+                            // into a library restored or reset to a clean
+                            // install meanwhile. Undo reports that it failed
+                            // instead.
                             if (!rootContext.mounted ||
                                 !identical(
                                   RepositoriesScope.of(rootContext),
                                   library,
-                                )) {
-                              throw StateError('the library has changed');
+                                ) ||
+                                await library.settings.updatedAtOf(
+                                      kSuggestionSettingsKey,
+                                    ) !=
+                                    resetStamp) {
+                              throw StateError(
+                                'suggestion settings changed since the reset',
+                              );
+                            }
+                            if (!rootContext.mounted) {
+                              throw StateError('the app has closed');
                             }
                             final current = SuggestionSettingsScope.notifierOf(
                               rootContext,
