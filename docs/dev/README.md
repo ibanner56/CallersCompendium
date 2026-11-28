@@ -73,12 +73,20 @@ whose only record is on a branch loses its provenance with it. So:
   the check below cannot tell (CI checks out a single commit).
 - Naming the branch a *planned* piece of work will be built on, in a plan
   table, is fine: that names work, not a place where a record lives.
+- A decision recorded only on a private page or in a session has no record on
+  `main` either. The November 2026 pre-release audit's decision sheet was such
+  a page; its answers are recorded in
+  [`audits/2026-11-pre-release/maintainer-decisions.md`](audits/2026-11-pre-release/maintainer-decisions.md),
+  one heading per question, so "decision sheet question N" can be looked up
+  there.
 
 `python3 tools/ci/check_branch_citations.py` enforces the common shapes of this
 in every Markdown file, the text files under `docs/`, and the comments of
-hand-written Dart. Its docstring lists exactly what it flags, what it knowingly
-misses, and the one exempt path: the audit record, whose logs name the session
-branches its work was built on and must stay byte-for-byte.
+hand-written Dart, and checks that every citation of the pre-release audit's
+decision sheet names a question that has a heading in that record. Its
+docstring lists exactly what it flags, what it knowingly misses, and the one
+exempt path: the October audit record, whose logs name the session branches its
+work was built on and must stay byte-for-byte.
 
 ## Generated files: read the source, not the rendering
 
