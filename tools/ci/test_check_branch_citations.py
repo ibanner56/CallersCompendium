@@ -279,23 +279,30 @@ def test_decision_sheet_citations() -> None:
         _sheet("questions 36 and 42 of the audit's decision sheet", {36})
         == [f"question 42 has no record in {DECISIONS_FILE}"],
     )
-    unnumbered = _sheet("as the pre-release audit's decision sheet says.", set(range(1, 99)))
     check(
-        "the audit's sheet with no question is flagged",
-        len(unnumbered) == 1 and "names no question" in unnumbered[0],
-        f"{unnumbered}",
-    )
-    check(
-        "a decision sheet that is not the audit's is left alone",
-        _sheet("The maintainer answered all of them on a decision sheet.", set()) == [],
+        "prose about a decision sheet, naming no question, is left alone",
+        _sheet(
+            "The maintainer answered all of them on a decision sheet. The "
+            "pre-release audit's decision sheet was a private page.",
+            set(),
+        )
+        == [],
     )
     check(
         "comment lines that are not adjacent are not joined",
         sheet_citations(
-            [(3, "see the audit's decision sheet"), (9, "question 12 of it")],
-            frozenset({12}),
+            [(3, "see the audit's decision sheet"), (9, "question 12 and more")],
+            frozenset(),
         )
-        == [(3, "names no question: \"audit's decision sheet\"")],
+        == [],
+    )
+    check(
+        "adjacent comment lines are joined",
+        sheet_citations(
+            [(3, "see the audit's decision sheet"), (4, "question 12 and more")],
+            frozenset(),
+        )
+        == [(3, f"question 12 has no record in {DECISIONS_FILE}")],
     )
     found = scan_file(
         "docs/a.md",
@@ -315,7 +322,7 @@ def test_decision_sheet_citations() -> None:
     )
     check(
         "the record itself is not read",
-        scan_file(DECISIONS_FILE, "the pre-release audit's decision sheet\n", frozenset()) == [],
+        scan_file(DECISIONS_FILE, "decision sheet question 7\n", frozenset()) == [],
     )
     dart = scan_file(
         "app/lib/a.dart",

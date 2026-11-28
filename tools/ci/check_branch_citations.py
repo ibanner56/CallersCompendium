@@ -51,11 +51,12 @@ tests for the legitimate text each one must leave alone):
    decision, 2026-11-28, the sheet's question 63). So "decision sheet
    question N" and "question N of the pre-release audit's decision sheet"
    (also "questions N and M", across a line wrap) must name an N that has a
-   heading there, and a mention of the audit's decision sheet must name a
-   question at all. A decision sheet mentioned without "audit" -- the ones
-   ADR-006 and ADR-007 describe -- is not this sheet and is left alone. Read
-   over the whole file (a Dart file's comments only), so a citation wrapped
-   across lines is one citation; ``DECISIONS_FILE`` itself is not read.
+   heading there. Read over the whole file (a Dart file's comments only), so a
+   citation wrapped across lines is one citation; ``DECISIONS_FILE`` itself is
+   not read. Known misses: a citation of the sheet that names no question
+   ("the audit's decision sheet, 2026-11-27") -- prose that describes the sheet
+   reads the same, and none occurred when the rule was added -- and one that
+   names a question in another wording ("the sheet's question 63").
 
 Deliberately NOT a rule: a conventional branch name (``feat/…``, ``fix/…``)
 on its own. Implementation plans in ``docs/design/`` name the branch each
@@ -138,9 +139,6 @@ _QUESTION_THEN_SHEET_RE = re.compile(
     r"\bquestions?\s+" + _QUESTION_NUMS
     + r"\s+of\s+(?:the\s+)?(?:[\w'’-]+\s+){0,3}?decision\s+sheet",
     re.IGNORECASE,
-)
-_AUDIT_SHEET_RE = re.compile(
-    r"\baudit(?:'s|’s)?\s+decision\s+sheet", re.IGNORECASE
 )
 # Joins two comment lines that are not adjacent: `\s` does not match it, so no
 # citation is read across the gap.
@@ -336,22 +334,13 @@ def sheet_citations(
         return line
 
     found: list[tuple[int, str]] = []
-    covered: list[tuple[int, int]] = []
     for regex in (_SHEET_THEN_QUESTION_RE, _QUESTION_THEN_SHEET_RE):
         for m in regex.finditer(text):
-            covered.append(m.span())
             for n in _numbers(m.group(1)):
                 if n not in recorded:
                     found.append(
                         (line_at(m.start()), f"question {n} has no record in {DECISIONS_FILE}")
                     )
-    for m in _AUDIT_SHEET_RE.finditer(text):
-        sheet = m.end() - len("decision sheet")
-        if any(a <= sheet < b for a, b in covered):
-            continue
-        found.append(
-            (line_at(m.start()), f"names no question: \"{' '.join(m.group(0).split())}\"")
-        )
     return sorted(set(found))
 
 
