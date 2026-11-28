@@ -3,7 +3,7 @@
   "user_visible": true,
   "app": {
     "added": [
-      "English country dances are timed in bars: the dance editor takes and shows each figure's length in bars, including half bars where the tune allows them (not in triple time), and the dance's page and Perform show bars too.",
+      "English country dances are timed in bars: the dance editor takes and shows each figure's length in bars, including half bars where the tune allows them (not in triple time), and the dance's page and Perform show bars too. Bars count by the dance's Meter (two beats a bar in 2/2, 6/8 or 6/4, three in 3/2, 3/4 or 9/4), or by its phrase structure when no meter is given.",
       "An English sequence can take its bars as a whole, as in \"A, B and C in bars 1–4\": fill in Bars for all, and leave a figure's own bars empty. The editor warns when the figures' bars don't fit.",
       "The dance editor warns when a dance holds figures of another type than its own, such as English figures in a dance changed to contra."
     ]

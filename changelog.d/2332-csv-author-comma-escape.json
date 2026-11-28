@@ -1,11 +1,6 @@
 {
   "id": "2332-csv-author-comma-escape",
-  "user_visible": true,
-  "app": {
-    "fixed": [
-      "An author whose name has a comma (like \"Smith, John\") no longer splits in two when you import the dances spreadsheet the app exported. The export writes that comma as \\, in the authors and interpreters columns, and the import reads it back. A name that itself holds \"and\", \"with\", &, /, + or ; is still split there."
-    ]
-  },
+  "user_visible": false,
   "core": {
     "added": [
       "unescapeNameListItem reads \\, as a comma and \\\\ as a backslash in one name, the reverse of escapeNameListItem.",

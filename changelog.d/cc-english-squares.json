@@ -2,8 +2,8 @@
   "id": "cc-english-squares",
   "user_visible": true,
   "app": {
-    "changed": [
-      "When you tell the app a Caller's Companion file holds English country dances, a dance typed Square, or with a Square formation, now comes across as an English dance in a square set, such as Newcastle, instead of a square dance; it keeps what Caller's Companion said of its formation and its repeat order, and one in a big circle stays a circle. A dance typed Circle Mixer comes across as a circle marked as a mixer."
+    "added": [
+      "When you tell the app a Caller's Companion file holds English country dances, a dance typed Square, or with a Square formation, comes across as an English dance in a square set, such as Newcastle; it keeps what Caller's Companion said of its formation and its repeat order, and one in a big circle stays a circle. A dance typed Circle Mixer comes across as a circle marked as a mixer."
     ]
   },
   "core": {

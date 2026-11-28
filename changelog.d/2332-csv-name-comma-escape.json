@@ -1,11 +1,6 @@
 {
   "id": "2332-csv-name-comma-escape",
-  "user_visible": true,
-  "app": {
-    "fixed": [
-      "A tag or tune whose name has a comma (like \"Hey, Ho\") no longer splits in two when you import the dances spreadsheet the app exported. The export writes that comma as \\, and the import reads it back."
-    ]
-  },
+  "user_visible": false,
   "core": {
     "added": [
       "joinNameList, splitNameList, escapeNameListItem and csvNameListSeparator write and read a comma-separated list of names in which a comma inside a name is written \\, and a backslash \\\\."
