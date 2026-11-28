@@ -290,6 +290,63 @@ void main() {
     });
   });
 
+  testWidgets('Import removes the new drafts again when applying an update '
+      'fails, so it is all or nothing (pre-release audit finding TESTS-04)', (
+    tester,
+  ) async {
+    await withClock(fixed, () async {
+      final repos = openTestRepositories();
+      await repos.settings.set(kCalendarFeedUrlKey, _secret);
+      final at = DateTime.utc(2030, 6, 1);
+      final existing = Program(
+        id: 'p',
+        title: 'Contra P',
+        eventDate: DateTime.utc(2030, 6, 20),
+        calendarEventKey: calendarEventKey('p', ''),
+        calendarFeedDigest: CalendarFeedSource(_secret).newDigest(),
+        calendarEventFingerprint: calendarEventFingerprint(
+          title: 'Contra P',
+          date: DateTime.utc(2030, 6, 20),
+        ),
+        calendarWrittenAt: at,
+        createdAt: at,
+        updatedAt: at,
+      );
+      await repos.programs.create(existing);
+      await pump(
+        tester,
+        repos,
+        CalendarImportScreen(
+          fetcher: (_) async => _cal([
+            // Moved: an update offer for P.
+            ['UID:p', 'DTSTART;VALUE=DATE:20300627', 'SUMMARY:Contra P'],
+            // New: a draft.
+            ['UID:n', 'DTSTART;VALUE=DATE:20300628', 'SUMMARY:Contra N'],
+          ]),
+          toLocal: (u) => u,
+        ),
+      );
+      await tester.tap(find.byKey(const ValueKey('calendar-import-fetch')));
+      await tester.pumpAndSettle();
+      expect(find.text('Contra N'), findsOneWidget);
+      // The drafts are written first; then P's update fails.
+      await repos.db.customStatement(
+        'CREATE TRIGGER fail_update BEFORE UPDATE ON programs '
+        "WHEN OLD.id = 'p' "
+        "BEGIN SELECT RAISE(ABORT, 'simulated write failure'); END",
+      );
+      await tester.tap(find.byKey(const ValueKey('calendar-import-commit')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text("Couldn't import from the calendar. Try again."),
+        findsOneWidget,
+      );
+      final left = await repos.programs.listAll(includeDeleted: true);
+      expect(left.map((p) => p.id), ['p'], reason: 'no draft is left');
+      expect(left.single.eventDate, DateTime.utc(2030, 6, 20));
+    });
+  });
+
   testWidgets('Settings shows the address as set, never its text', (
     tester,
   ) async {

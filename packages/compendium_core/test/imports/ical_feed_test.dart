@@ -1002,6 +1002,30 @@ void main() {
       );
     });
 
+    test('an override whose series is not in the feed is offered on its own '
+        'date', () {
+      final p = plan(
+        _cal([
+          [
+            'UID:r',
+            'RECURRENCE-ID:20300622T190000',
+            'DTSTART:20300623T190000',
+            'SUMMARY:Moved to Sunday',
+          ],
+        ]),
+      );
+      expect(
+        [for (final c in p.candidates) (c.date, c.title, c.eventKey)],
+        [
+          (
+            utcDay(2030, 6, 23),
+            'Moved to Sunday',
+            calendarEventKey('r', '20300622T190000'),
+          ),
+        ],
+      );
+    });
+
     test('a rule part outside the supported set yields no programs and a '
         'preview entry', () {
       final p = plan(
@@ -1023,6 +1047,23 @@ void main() {
       );
       expect(p.candidates, isEmpty);
       expect(p.unreadableSeries, ['Odd one', 'Hourly', 'Positional weekly']);
+    });
+
+    test('under a title filter, an unreadable series is listed, and stops '
+        'programs being judged missing, only when its title matches', () {
+      CalendarImportPlan withUnreadable(String title) => plan(
+        _cal([
+          ['UID:a', 'DTSTART:20300620', 'SUMMARY:Contra A'],
+          ['UID:u', 'DTSTART:20300615', 'SUMMARY:$title', 'RRULE:FREQ=HOURLY'],
+        ]),
+        titleFilter: 'contra',
+      );
+      final matching = withUnreadable('Contra night');
+      expect(matching.unreadableSeries, ['Contra night']);
+      expect(matching.canJudgeMissing, isFalse);
+      final other = withUnreadable('Yoga');
+      expect(other.unreadableSeries, isEmpty);
+      expect(other.canJudgeMissing, isTrue);
     });
 
     test('WKST is read, and moves weeks for an every-other-week rule', () {
