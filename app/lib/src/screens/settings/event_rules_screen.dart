@@ -159,7 +159,7 @@ class _EventRulesScreenState extends State<EventRulesScreen> {
       messenger,
       key: const ValueKey('event-rule-undo-snackbar'),
       actionKey: const ValueKey('event-rule-undo'),
-      message: l10n.eventRuleDeletedSnack,
+      message: l10n.commonDeletedSnack(label),
       undoLabel: l10n.commonUndo,
       undoFailedMessage: l10n.commonUndoFailed,
       accessibleNavigation: accessibleNavigation,

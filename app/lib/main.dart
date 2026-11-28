@@ -149,6 +149,7 @@ import 'src/theme/destructive_button_style.dart';
 import 'src/theme/keyboard_dismiss.dart';
 import 'src/update/update_controller.dart';
 import 'src/update/update_scope.dart';
+import 'src/utils/app_scaffold_messenger.dart';
 import 'src/utils/undo_snack_bar.dart';
 import 'src/widgets/app_bootstrap.dart';
 import 'src/widgets/app_closing_overlay.dart';
@@ -3492,9 +3493,11 @@ class _CompendiumAppState extends State<CompendiumApp>
     // custom theme — and both are MaterialApp properties, so the MaterialApp
     // must rebuild when either changes. The locale is likewise a MaterialApp
     // property (drives `locale:`), so it joins the merge too.
-    // Above MaterialApp, not among the scopes folded into its builder: the
-    // Undo prompt reads it from the ScaffoldMessenger's context, and
-    // MaterialApp builds its ScaffoldMessenger above the builder.
+    // Above MaterialApp: the Undo prompt reads it from the
+    // ScaffoldMessenger's context. The app's messenger (AppScaffoldMessenger)
+    // sits inside the builder, under the folded scopes, so this would also be
+    // found there; it stays here because widget tests mount it above a bare
+    // MaterialApp, whose stock messenger is above the builder.
     return UndoPromptDurationScope(
       notifier: _undoPromptSecondsNotifier,
       child: ListenableBuilder(
@@ -3553,7 +3556,6 @@ class _CompendiumAppState extends State<CompendiumApp>
             scrollBehavior: const AppScrollBehavior(),
             navigatorKey: _navigatorKey,
             navigatorObservers: [_performObserver],
-            scaffoldMessengerKey: _messengerKey,
             // Replacing these drops Flutter's defaults (arrows, Escape, …), so
             // spread them back in.
             // Esc in [appShortcuts] replaces the default's binding; see
@@ -3619,7 +3621,10 @@ class _CompendiumAppState extends State<CompendiumApp>
               FileDialogLabels.bind(AppLocalizations.of(context));
               final override = _reduceMotionNotifier.value;
               final scoped = _appScopeWrappers().reversed.fold<Widget>(
-                child!,
+                // The app's own messenger, not MaterialApp's (which sits
+                // above this builder, with no Scaffold under it now): it folds
+                // repeats of a plain notice into one.
+                AppScaffoldMessenger(key: _messengerKey, child: child!),
                 (inner, wrap) => wrap(inner),
               );
               // Always present, so the tree keeps one shape whatever the switch says.
