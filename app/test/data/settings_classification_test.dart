@@ -37,8 +37,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// declaration these patterns found, a prefix-built literal, or a computed key
 /// named in [computedKeyArguments]. Every `SettingsRepository` variable
 /// must be named `settings` or `_settings`, so those calls are seen. These two
-/// call checks read every file under `app/lib` and `packages/*/lib`, including
-/// the top-level files (`app/lib/main.dart`) that the declaration scan's
+/// call checks read every `.dart` file under `app/lib` and `packages/*/lib`,
+/// at any depth, including `app/lib/main.dart`, which the declaration scans'
 /// `lib/src` roots leave out.
 ///
 /// Not followed: a key that reaches one of those calls through another
@@ -185,16 +185,12 @@ void main() {
     return roots;
   }
 
-  /// The files the call and receiver checks read: everything under
-  /// [sourceRoots], plus the `.dart` files directly in `app/lib` and each
-  /// `packages/*/lib` (today `main.dart`, which makes settings calls of its
-  /// own, and core's library exports).
+  /// The files the call and receiver checks read: every `.dart` file under
+  /// `app/lib` and each `packages/*/lib`, at any depth. That is wider than
+  /// [sourceRoots] (the `lib/src` roots the declaration scans read): it takes
+  /// in `app/lib/main.dart`, which makes settings calls of its own, core's
+  /// library entry points, and `app/lib/l10n`.
   List<File> callScanFiles() {
-    final files = <File>[
-      for (final root in sourceRoots())
-        for (final entity in root.listSync(recursive: true))
-          if (entity is File && entity.path.endsWith('.dart')) entity,
-    ];
     final libs = [Directory('lib')];
     final packagesDir = Directory('../packages');
     if (packagesDir.existsSync()) {
@@ -202,14 +198,14 @@ void main() {
         if (entity is Directory) libs.add(Directory('${entity.path}/lib'));
       }
     }
-    for (final lib in libs) {
-      if (!lib.existsSync()) continue;
-      for (final entity in lib.listSync()) {
-        if (entity is File && entity.path.endsWith('.dart')) files.add(entity);
-      }
-    }
+    final files = <File>[
+      for (final lib in libs)
+        if (lib.existsSync())
+          for (final entity in lib.listSync(recursive: true))
+            if (entity is File && entity.path.endsWith('.dart')) entity,
+    ];
     expect(
-      files.map((f) => f.path),
+      files.map((f) => f.path.replaceAll(r'\', '/')),
       contains('lib/main.dart'),
       reason: 'the call checks must read app/lib/main.dart',
     );

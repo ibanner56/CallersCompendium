@@ -798,9 +798,10 @@ one naming a record the restore brought back is still correct.
 Every row is per-installation protocol state, meaningless on another device, and
 adding them means a schema change **beyond the sync migration** — which the
 implementation issue
-must account for rather than discover. Note also that the settings ratchet scans
-only `app/lib/src`, so if the sync client lives elsewhere its keys are not
-covered by the existing guard and the ratchet's scope must be widened.
+must account for rather than discover. The settings ratchet's declaration scans
+read `app/lib/src` and every `packages/*/lib/src`; its call checks read all of
+`app/lib` and `packages/*/lib`. A sync client outside those trees would need the
+ratchet's scope widened.
 
 ## Wire format
 
