@@ -740,7 +740,18 @@ bar and a half of two beats would be 4½ beats in 3/2, or a count would pass the
 64 beats a figure can hold), or a figure is one of your combinations, no count
 changes: the message says the figures now read in the new bars, so check them.
 Counts left like that still mean the bars you entered them in, so typing the
-Meter back leaves them as they were, until you change one of them.
+Meter back leaves them as they were, until you change one of them. A phrase's
+beats to the bar work the same way: changing a named phrase's **Beats per
+bar**, or typing a structure such as `4*8*3` with no Meter, keeps each figure's
+bars, counted in the bars of the phrase it falls in. So does any other phrase
+edit that changes how the figures are counted in bars: where the phrases
+differ in beats to the bar, a phrase's **Bars** or whether it plays **Once**
+or **Twice** moves the bars the later figures fall in; removing the last named
+phrase of a dance with no **Meter** falls back to two beats a bar; and **Name
+the phrases** on a structure whose parts don't group gives every phrase the
+first part's beats. Each keeps the figures' bars, or says it couldn't, with
+the same message and **Undo**. Changing a phrase's bars or plays when every
+phrase has the same beats to the bar changes no count.
 A Meter given while the dance was another type is
 applied to the phrases the same way when you make it English, unless it states
 the same beats to the bar as it did when you changed the dance from English
@@ -758,8 +769,13 @@ number of half bars where it falls shows in beats. The count is stored in
 beats when you enter it, so a figure that ends up in another phrase, because a
 figure before it was lengthened or removed, is read there: in the bars of that
 phrase, or in beats where it no longer comes to whole or half bars. The dance's page and Perform show bars too, and so
-do the dance's warnings, its calling card, and its figures when you share, copy
-or print it, alone or with a program. A calling card prints bare numbers, so if
+do the dance's warnings, the running **Total** under the figures (see
+[Keep an eye on the beats](#keep-an-eye-on-the-beats)), a screen reader
+reading a figure, its calling card, and its figures when you share, copy
+or print it, alone or with a program. A printed or shared card gives an
+English dance's phrase structure in words: named phrases as *AAB (A 4 bars,
+B 8 bars)*, with the beats to the bar where the phrases differ in meter
+(*A 4 bars of 3 beats*), and phrases with no names as *4 phrases of 8 bars*. A calling card prints bare numbers, so if
 any count on it is not a whole number of half bars, the whole card stays in
 beats.
 
@@ -768,7 +784,8 @@ bars 1–4". Fill in **Bars for all** at the top of the sequence, and leave the
 **Bars** of any figure in it empty to give that figure no timing of its own.
 Leave **Bars for all** empty and the sequence adds up its figures' bars, as a
 contra sequence does; emptying it gives each figure with no bars its move's
-usual length. A figure that leaves the sequence, by ungrouping it or turning
+usual length. **Bars for all** takes at least half a bar, or a whole bar where
+half a bar is refused, as in triple time; 0 would leave its figures no time. A figure that leaves the sequence, by ungrouping it or turning
 it into another kind of group, takes its usual length too. If every figure has bars of its own and they don't add
 up to **Bars for all**, or the figures with bars already fill it, the sequence
 and the dance's warnings say so. Changing the dance to a contra puts its
@@ -806,7 +823,10 @@ still** row, such as those a new dance starts with, isn't counted.
 
 Under the figure list the app shows a running **Total** against what the dance's
 [phrase structure](./glossary.md#phrase-structure) expects, and says **Over by**
-or **Under by** when the two disagree. It is a nudge, not a rule — you can save a
+or **Under by** when the two disagree. An English dance's Total and its
+difference are in bars, as its figures are, wherever both the figures and the
+phrase structure come to whole or half bars from the top; otherwise they are in
+beats. It is a nudge, not a rule — you can save a
 dance whose beats do not add up, and sometimes that is the honest transcription.
 A saved dance whose beats do not add up shows the same warning above its figures
 on the dance's page, because the section labels (A1, A2, B1, B2) are then worked
@@ -850,12 +870,18 @@ another where there is not.
   takes you straight to the figures: it opens the first figure still to
   fill, ready for you to type its move, or starts the first one. On a dance
   you're editing, or a new one whose figures are all set, the key is
-  **Done**.
+  **Done**. Saving with no title, even from the bottom of the figures, goes
+  back to the top and says **Title is required**, as it says of a phrase
+  structure that doesn't read.
 - **Authors** — the [author](./glossary.md#author) or authors of the dance.
   Tap the field to open the list of people: check each author, type in the
   search box to narrow the list, or choose **Create** to add someone new. The
   pencil beside a name edits that person's details. **Interpreted by** works
-  the same way, and so does **Tags**, without the pencil.
+  the same way, and so does **Tags**, without the pencil. The closed field
+  lists the names you chose, set apart with commas, or with semicolons when a
+  name has a comma of its own, such as *Sharp, Cecil; Shaw, Pat*; the
+  collection list, the dance page, Perform and printed cards join authors and
+  interpreters the same way.
 - For an **English (ECD)** dance, the credits for its original and its
   interpretation come next, each as names with a year beside them: **Authors**
   with **Composed**, then **Interpreted by** with **Interpreted in**. Many
@@ -947,7 +973,8 @@ another where there is not.
   and C. A phrase's beats to the bar start as the dance's **Meter** gives them
   (a meter naming several meters gives each new phrase the first phrase's), and
   you can set each phrase's own, such as 3 for an A in 3/4 and 2 for a B in
-  6/8: the dance is then counted in bars phrase by phrase (see
+  6/8: the dance is then counted in bars phrase by phrase, and each figure
+  keeps its bars (see
   [English dances are timed in bars](#english-dances-are-timed-in-bars)).
   Changing the **Meter** to one that now states other beats to the bar sets
   every phrase to them, keeping each one's bars, but only while the phrases
@@ -983,7 +1010,9 @@ another where there is not.
   **Barnes books**, and its Perform card as *Barnes: BIII p. 92*. It shows as you
   typed it, as the title does, everywhere, printed and shared cards included:
   **Auto-convert all discouraged terms** leaves it alone, so a tune named in
-  it, such as *Ladies of London*, keeps its name.
+  it, such as *Ladies of London*, keeps its name. Unlike the title, it is a
+  plain field: the editor does not strike discouraged words in it as you
+  type.
 
 ### Notes
 
@@ -1122,8 +1151,10 @@ last saved version.
 
 The draft is written about half a second after you stop typing, and at once
 when you switch away from the app on a phone or tablet, or close it on a
-computer, so even the last few keystrokes are kept. Drafts stay on your device; they are never uploaded, shared,
-or included in exports.
+computer, so even the last few keystrokes are kept. Drafts stay on your device:
+the app never uploads or shares them or puts them in an export, though your
+[device's own backup](./backup-portability.md#your-devices-own-backup) can copy
+them with the rest of the app's data.
 
 If the app cannot write the draft — the device is out of storage space, for
 example — a small cloud-with-a-slash icon appears in the top bar of the dance

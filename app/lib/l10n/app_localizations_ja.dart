@@ -114,6 +114,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get appBootstrapReleasesLink => 'Releases ページを開く';
 
   @override
+  String get appBootstrapBugReportLink => '不具合を報告';
+
+  @override
+  String appBootstrapEmailLink(String address) {
+    return '$address にメールする';
+  }
+
+  @override
   String migrationDowngradeVersions(int fileVersion, int appVersion) {
     final intl.NumberFormat fileVersionNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -3876,7 +3884,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get crashFallbackBody =>
-      'アプリのこの部分で予期しないエラーが発生しました。詳細はデバイスの外に出ないローカル診断ログ（設定 ▸ 診断）に保存されました。前の画面に戻って、もう一度お試しください。';
+      'アプリのこの部分で予期しないエラーが発生しました。詳細は、アプリがどこにも送信しないローカル診断ログ（設定 ▸ 診断）に保存されました。前の画面に戻って、もう一度お試しください。';
 
   @override
   String get crashFallbackCopied => 'コピーしました';
@@ -5042,6 +5050,26 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String exportPhrasesOfBars(int phrases, String bars) {
+    String _temp0 = intl.Intl.pluralLogic(
+      phrases,
+      locale: localeName,
+      other: '$phrasesフレーズ',
+    );
+    return '$barsの$_temp0';
+  }
+
+  @override
+  String exportBarsOfBeats(String bars, int beats) {
+    String _temp0 = intl.Intl.pluralLogic(
+      beats,
+      locale: localeName,
+      other: '$beats拍',
+    );
+    return '$_temp0の$bars';
+  }
+
+  @override
   String get exportNamedPhraseSeparator => '、';
 
   @override
@@ -5069,6 +5097,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String danceEditorBarsSpanRangeError(String min, int max) {
+    return '$min〜$max小節で入力してください';
+  }
+
+  @override
   String danceEditorHalfBarRefused(int beatsPerBar) {
     return '1小節$beatsPerBar拍では小節単位で入力してください';
   }
@@ -5092,6 +5125,13 @@ class AppLocalizationsJa extends AppLocalizations {
     );
     return '拍数は変更していません。小節数をそのまま保てないフィギュアがあるため、1小節$_temp0で読み直されます。確認してください。';
   }
+
+  @override
+  String get danceEditorPhraseFigureBarsKept => '各フィギュアの小節数が変わらないよう拍数を変更しました。';
+
+  @override
+  String get danceEditorPhraseFigureBarsNotKept =>
+      '拍数は変更していません。小節数をそのまま保てないフィギュアがあるため、各フレーズの小節で読み直されます。確認してください。';
 
   @override
   String get danceEditorSequenceSpanLabel => '全体の小節';
@@ -6709,7 +6749,7 @@ class AppLocalizationsJa extends AppLocalizations {
     String importGap,
     String importGapText,
     String progression,
-    int beats,
+    String timing,
     String hasNote,
     String note,
   ) {
@@ -6721,16 +6761,11 @@ class AppLocalizationsJa extends AppLocalizations {
       'yes': '、プログレッション',
       'other': '',
     });
-    String _temp2 = intl.Intl.pluralLogic(
-      beats,
-      locale: localeName,
-      other: '$beats拍',
-    );
-    String _temp3 = intl.Intl.selectLogic(hasNote, {
+    String _temp2 = intl.Intl.selectLogic(hasNote, {
       'yes': '、ノート: $note',
       'other': '',
     });
-    return '$main$_temp0$_temp1、$_temp2$_temp3';
+    return '$main$_temp0$_temp1、$timing$_temp2';
   }
 
   @override
@@ -8395,6 +8430,17 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String importReviewReimportRemovesWarning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'そのうち$count件はダンスの形式が変わり、Barnes 掲載箇所または「インプロパーで始まる」の印が削除されます（各行に表示）。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String importReviewWarningPrefix(String message) {
     return '警告: $message';
   }
@@ -9757,18 +9803,13 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String danceEditorCompoundExpandsTo(int count, int beats) {
+  String danceEditorCompoundExpandsTo(int count, String timing) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count個のフィギュア',
     );
-    String _temp1 = intl.Intl.pluralLogic(
-      beats,
-      locale: localeName,
-      other: '$beats拍',
-    );
-    return 'ダンスを保存すると$_temp0（$_temp1）になります。';
+    return 'ダンスを保存すると$_temp0（$timing）になります。';
   }
 
   @override
@@ -9785,7 +9826,7 @@ class AppLocalizationsJa extends AppLocalizations {
     String importGapText,
     String progression,
     String hasMove,
-    int beats,
+    String timing,
     String hasNote,
     String note,
     int position,
@@ -9799,20 +9840,15 @@ class AppLocalizationsJa extends AppLocalizations {
       'yes': '、プログレッション',
       'other': '',
     });
-    String _temp2 = intl.Intl.pluralLogic(
-      beats,
-      locale: localeName,
-      other: '$beats拍',
-    );
-    String _temp3 = intl.Intl.selectLogic(hasMove, {
-      'yes': '、$_temp2',
+    String _temp2 = intl.Intl.selectLogic(hasMove, {
+      'yes': '、$timing',
       'other': '',
     });
-    String _temp4 = intl.Intl.selectLogic(hasNote, {
+    String _temp3 = intl.Intl.selectLogic(hasNote, {
       'yes': '、ノート: $note',
       'other': '',
     });
-    return '$main$_temp0$_temp1$_temp3$_temp4。$total件中フィギュア$position。';
+    return '$main$_temp0$_temp1$_temp2$_temp3。$total件中フィギュア$position。';
   }
 
   @override
@@ -9902,20 +9938,14 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String danceEditorSequenceGroupSemantic(int count, int beats) {
+  String danceEditorSequenceGroupSemantic(int count, String timing) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$countフィギュア',
       one: '1フィギュア',
     );
-    String _temp1 = intl.Intl.pluralLogic(
-      beats,
-      locale: localeName,
-      other: '$beats拍',
-      one: '1拍',
-    );
-    return 'シーケンスグループ、順に$_temp0、合計$_temp1。';
+    return 'シーケンスグループ、順に$_temp0、合計$timing。';
   }
 
   @override
@@ -9971,20 +10001,14 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String danceEditorModifierGroupSemantic(num beats, num count) {
+  String danceEditorModifierGroupSemantic(String timing, num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$countフィギュア',
       one: '1フィギュア',
     );
-    String _temp1 = intl.Intl.pluralLogic(
-      beats,
-      locale: localeName,
-      other: '$beats拍',
-      one: '1拍',
-    );
-    return 'モディファイアグループ、$_temp0、$_temp1。';
+    return 'モディファイアグループ、$_temp0、$timing。';
   }
 
   @override
@@ -10021,18 +10045,13 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String danceEditorMeanwhileGroupSemantic(int count, int beats) {
+  String danceEditorMeanwhileGroupSemantic(int count, String timing) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count件の同時進行フィギュア',
     );
-    String _temp1 = intl.Intl.pluralLogic(
-      beats,
-      locale: localeName,
-      other: '共有$beats拍',
-    );
-    return '同時進行グループ、$_temp0、$_temp1。';
+    return '同時進行グループ、$_temp0、共有$timing。';
   }
 
   @override
@@ -10113,6 +10132,30 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String danceEditorUnderByBeats(int beats) {
     return '$beats拍不足';
+  }
+
+  @override
+  String danceEditorBarTotal(
+    String total,
+    String expected,
+    int expectedHalfBars,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      expectedHalfBars,
+      locale: localeName,
+      other: '小節',
+    );
+    return '合計: $total / $expected$_temp0';
+  }
+
+  @override
+  String danceEditorOverByBars(String count) {
+    return '$count超過';
+  }
+
+  @override
+  String danceEditorUnderByBars(String count) {
+    return '$count不足';
   }
 
   @override
@@ -13295,10 +13338,14 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'カレンダーに$count件を超える予定があります。最初の$count件だけを読み取りました。',
+      other: 'カレンダーに今後の予定または繰り返しの予定が$count件を超えてあります。最初の$count件だけを読み取りました。',
     );
     return '$_temp0';
   }
+
+  @override
+  String get calendarImportDeviceTimeZoneNote =>
+      'カレンダーがUTCで保存している時刻は、このデバイスのタイムゾーンで表示されます。別のタイムゾーンにいるときにインポートすると、その予定にはそのタイムゾーンの時刻が使われます。';
 
   @override
   String get calendarSettingsHeader => 'カレンダー';
@@ -14441,13 +14488,23 @@ class AppLocalizationsJa extends AppLocalizations {
   String get eventRulesManageSubtitle => 'ルールを表示、追加、編集、並べ替え、削除します。';
 
   @override
-  String get eventRulesEmpty => 'ルールはまだありません。ルールは保存した検索を使って、対象のダンスを指定します。';
+  String get eventRulesEmptyTitle => 'ルールはまだありません';
+
+  @override
+  String get eventRulesEmptyBody =>
+      'ルールは保存した検索を使って、対象のダンスを指定します。追加するには「新しいルール…」を選んでください。';
+
+  @override
+  String get eventRulesLoadError => 'ルールを読み込めませんでした。何も変更されていません。もう一度お試しください。';
+
+  @override
+  String get eventRuleDeleteFailed => 'ルールを削除できませんでした。もう一度お試しください。';
+
+  @override
+  String get eventRuleMoveFailed => 'ルールを移動できませんでした。もう一度お試しください。';
 
   @override
   String get eventRulesNewRule => '新しいルール…';
-
-  @override
-  String get eventRuleDeletedSnack => 'ルールを削除しました。';
 
   @override
   String get eventRuleEditorNewTitle => '新しいルール';
@@ -14874,13 +14931,23 @@ class AppLocalizationsJa extends AppLocalizations {
   String get programTemplateSlotRuleBadge => 'スロットのルール';
 
   @override
-  String programTemplateSlotEditTooltip(String name) {
-    return '$nameを編集';
+  String programTemplateSlotEditTooltip(int position, String name) {
+    return 'スロット$position、$name：編集';
   }
 
   @override
-  String programTemplateSlotDeleteTooltip(String name) {
-    return '$nameを削除';
+  String programTemplateSlotDeleteTooltip(int position, String name) {
+    return 'スロット$position、$name：削除';
+  }
+
+  @override
+  String programTemplateSlotMoveUpTooltip(int position, String name) {
+    return 'スロット$position、$name：上に移動';
+  }
+
+  @override
+  String programTemplateSlotMoveDownTooltip(int position, String name) {
+    return 'スロット$position、$name：下に移動';
   }
 
   @override

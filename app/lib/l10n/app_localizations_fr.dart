@@ -123,6 +123,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ouvrir la page des versions (Releases)';
 
   @override
+  String get appBootstrapBugReportLink => 'Signaler un bug';
+
+  @override
+  String appBootstrapEmailLink(String address) {
+    return 'Écrire à $address';
+  }
+
+  @override
   String migrationDowngradeVersions(int fileVersion, int appVersion) {
     final intl.NumberFormat fileVersionNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -4139,7 +4147,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get crashFallbackBody =>
-      'Cette partie de l’application a rencontré une erreur inattendue. Les détails ont été enregistrés dans un journal de diagnostic local (Réglages ▸ Diagnostics) qui ne quitte jamais votre appareil. Revenez en arrière et réessayez.';
+      'Cette partie de l’application a rencontré une erreur inattendue. Les détails ont été enregistrés dans un journal de diagnostic local (Réglages ▸ Diagnostics) que l’application n’envoie jamais nulle part. Revenez en arrière et réessayez.';
 
   @override
   String get crashFallbackCopied => 'Copié';
@@ -5355,6 +5363,28 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String exportPhrasesOfBars(int phrases, String bars) {
+    String _temp0 = intl.Intl.pluralLogic(
+      phrases,
+      locale: localeName,
+      other: '$phrases phrases',
+      one: '1 phrase',
+    );
+    return '$_temp0 de $bars';
+  }
+
+  @override
+  String exportBarsOfBeats(String bars, int beats) {
+    String _temp0 = intl.Intl.pluralLogic(
+      beats,
+      locale: localeName,
+      other: '$beats temps',
+      one: '1 temps',
+    );
+    return '$bars à $_temp0';
+  }
+
+  @override
   String get exportNamedPhraseSeparator => ', ';
 
   @override
@@ -5384,6 +5414,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String danceEditorBarsSpanRangeError(String min, int max) {
+    return 'Saisissez de $min à $max mesures';
+  }
+
+  @override
   String danceEditorHalfBarRefused(int beatsPerBar) {
     return 'Mesures entières seulement, avec $beatsPerBar temps par mesure';
   }
@@ -5409,6 +5444,14 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return 'Temps des figures inchangés : toutes les figures ne pouvaient pas garder exactement leurs mesures, elles se lisent donc en mesures de $_temp0. Vérifiez-les.';
   }
+
+  @override
+  String get danceEditorPhraseFigureBarsKept =>
+      'Les temps des figures ont été modifiés pour que chacune garde ses mesures.';
+
+  @override
+  String get danceEditorPhraseFigureBarsNotKept =>
+      'Temps des figures inchangés : toutes les figures ne pouvaient pas garder exactement leurs mesures, elles se lisent donc dans les mesures de chaque phrase. Vérifiez-les.';
 
   @override
   String get danceEditorSequenceSpanLabel => 'Mesures pour l’ensemble';
@@ -7081,7 +7124,7 @@ class AppLocalizationsFr extends AppLocalizations {
     String importGap,
     String importGapText,
     String progression,
-    int beats,
+    String timing,
     String hasNote,
     String note,
   ) {
@@ -7093,17 +7136,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'yes': ', progression',
       'other': '',
     });
-    String _temp2 = intl.Intl.pluralLogic(
-      beats,
-      locale: localeName,
-      other: '$beats temps',
-      one: '1 temps',
-    );
-    String _temp3 = intl.Intl.selectLogic(hasNote, {
+    String _temp2 = intl.Intl.selectLogic(hasNote, {
       'yes': ', note : $note',
       'other': '',
     });
-    return '$main$_temp0$_temp1, $_temp2$_temp3';
+    return '$main$_temp0$_temp1, $timing$_temp2';
   }
 
   @override
@@ -8856,6 +8893,19 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String importReviewReimportRemovesWarning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count d’entre elles changent de forme de danse et perdent leur référence Barnes ou leur marque « Commence improper », comme l’indiquent leurs lignes.',
+      one:
+          'L’une d’elles change de forme de danse et perd sa référence Barnes ou sa marque « Commence improper », comme l’indique sa ligne.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String importReviewWarningPrefix(String message) {
     return 'Avertissement : $message';
   }
@@ -10289,20 +10339,14 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String danceEditorCompoundExpandsTo(int count, int beats) {
+  String danceEditorCompoundExpandsTo(int count, String timing) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count figures',
       one: '1 figure',
     );
-    String _temp1 = intl.Intl.pluralLogic(
-      beats,
-      locale: localeName,
-      other: '$beats temps',
-      one: '1 temps',
-    );
-    return 'Devient $_temp0 ($_temp1) à l’enregistrement de la danse.';
+    return 'Devient $_temp0 ($timing) à l’enregistrement de la danse.';
   }
 
   @override
@@ -10320,7 +10364,7 @@ class AppLocalizationsFr extends AppLocalizations {
     String importGapText,
     String progression,
     String hasMove,
-    int beats,
+    String timing,
     String hasNote,
     String note,
     int position,
@@ -10334,21 +10378,15 @@ class AppLocalizationsFr extends AppLocalizations {
       'yes': ', progression',
       'other': '',
     });
-    String _temp2 = intl.Intl.pluralLogic(
-      beats,
-      locale: localeName,
-      other: '$beats temps',
-      one: '1 temps',
-    );
-    String _temp3 = intl.Intl.selectLogic(hasMove, {
-      'yes': ', $_temp2',
+    String _temp2 = intl.Intl.selectLogic(hasMove, {
+      'yes': ', $timing',
       'other': '',
     });
-    String _temp4 = intl.Intl.selectLogic(hasNote, {
+    String _temp3 = intl.Intl.selectLogic(hasNote, {
       'yes': ', note : $note',
       'other': '',
     });
-    return '$main$_temp0$_temp1$_temp3$_temp4. Figure $position sur $total.';
+    return '$main$_temp0$_temp1$_temp2$_temp3. Figure $position sur $total.';
   }
 
   @override
@@ -10441,20 +10479,14 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String danceEditorSequenceGroupSemantic(int count, int beats) {
+  String danceEditorSequenceGroupSemantic(int count, String timing) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count figures',
       one: '1 figure',
     );
-    String _temp1 = intl.Intl.pluralLogic(
-      beats,
-      locale: localeName,
-      other: '$beats temps',
-      one: '1 temps',
-    );
-    return 'Groupe de séquence, $_temp0 dans l’ordre, $_temp1 au total.';
+    return 'Groupe de séquence, $_temp0 dans l’ordre, $timing au total.';
   }
 
   @override
@@ -10510,20 +10542,14 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String danceEditorModifierGroupSemantic(num beats, num count) {
+  String danceEditorModifierGroupSemantic(String timing, num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count figures',
       one: '1 figure',
     );
-    String _temp1 = intl.Intl.pluralLogic(
-      beats,
-      locale: localeName,
-      other: '$beats temps',
-      one: '1 temps',
-    );
-    return 'Groupe de modificateurs, $_temp0, $_temp1.';
+    return 'Groupe de modificateurs, $_temp0, $timing.';
   }
 
   @override
@@ -10562,20 +10588,14 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String danceEditorMeanwhileGroupSemantic(int count, int beats) {
+  String danceEditorMeanwhileGroupSemantic(int count, String timing) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count figures simultanées',
       one: '1 figure simultanée',
     );
-    String _temp1 = intl.Intl.pluralLogic(
-      beats,
-      locale: localeName,
-      other: '$beats temps partagés',
-      one: '1 temps partagé',
-    );
-    return 'Groupe simultané, $_temp0, $_temp1.';
+    return 'Groupe simultané, $_temp0, partageant $timing.';
   }
 
   @override
@@ -10658,6 +10678,32 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String danceEditorUnderByBeats(int beats) {
     return 'Manque de $beats temps';
+  }
+
+  @override
+  String danceEditorBarTotal(
+    String total,
+    String expected,
+    int expectedHalfBars,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      expectedHalfBars,
+      locale: localeName,
+      other: 'mesures',
+      two: 'mesure',
+      one: 'mesure',
+    );
+    return 'Total : $total / $expected $_temp0';
+  }
+
+  @override
+  String danceEditorOverByBars(String count) {
+    return 'Dépassement de $count';
+  }
+
+  @override
+  String danceEditorUnderByBars(String count) {
+    return 'Manque de $count';
   }
 
   @override
@@ -14003,10 +14049,14 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Le calendrier contient plus de $count événements. Seuls les $count premiers ont été lus.',
+          'Le calendrier contient plus de $count événements à venir ou récurrents. Seuls les $count premiers ont été lus.',
     );
     return '$_temp0';
   }
+
+  @override
+  String get calendarImportDeviceTimeZoneNote =>
+      'Les heures que votre calendrier enregistre en UTC sont affichées dans le fuseau horaire de cet appareil. Si vous importez depuis un autre fuseau horaire, ces événements gardent les heures de ce fuseau.';
 
   @override
   String get calendarSettingsHeader => 'Calendrier';
@@ -15196,14 +15246,26 @@ class AppLocalizationsFr extends AppLocalizations {
       'Afficher, ajouter, modifier, réordonner et supprimer vos règles.';
 
   @override
-  String get eventRulesEmpty =>
-      'Aucune règle pour l’instant. Une règle utilise l’une de vos recherches enregistrées pour dire de quelles danses elle parle.';
+  String get eventRulesEmptyTitle => 'Aucune règle pour l’instant';
+
+  @override
+  String get eventRulesEmptyBody =>
+      'Une règle utilise l’une de vos recherches enregistrées pour dire de quelles danses elle parle. Choisissez Nouvelle règle… pour en ajouter une.';
+
+  @override
+  String get eventRulesLoadError =>
+      'Impossible de charger vos règles. Rien n’a été modifié. Réessayez.';
+
+  @override
+  String get eventRuleDeleteFailed =>
+      'Impossible de supprimer la règle. Réessayez.';
+
+  @override
+  String get eventRuleMoveFailed =>
+      'Impossible de déplacer la règle. Réessayez.';
 
   @override
   String get eventRulesNewRule => 'Nouvelle règle…';
-
-  @override
-  String get eventRuleDeletedSnack => 'Règle supprimée.';
 
   @override
   String get eventRuleEditorNewTitle => 'Nouvelle règle';
@@ -15674,13 +15736,23 @@ class AppLocalizationsFr extends AppLocalizations {
   String get programTemplateSlotRuleBadge => 'Règle de créneau';
 
   @override
-  String programTemplateSlotEditTooltip(String name) {
-    return 'Modifier $name';
+  String programTemplateSlotEditTooltip(int position, String name) {
+    return 'Créneau $position, $name : modifier';
   }
 
   @override
-  String programTemplateSlotDeleteTooltip(String name) {
-    return 'Supprimer $name';
+  String programTemplateSlotDeleteTooltip(int position, String name) {
+    return 'Créneau $position, $name : supprimer';
+  }
+
+  @override
+  String programTemplateSlotMoveUpTooltip(int position, String name) {
+    return 'Créneau $position, $name : déplacer vers le haut';
+  }
+
+  @override
+  String programTemplateSlotMoveDownTooltip(int position, String name) {
+    return 'Créneau $position, $name : déplacer vers le bas';
   }
 
   @override

@@ -144,6 +144,20 @@
   "@appBootstrapReleasesLink": {
     "description": "Button on the terminal startup screens (newer data, backup could not be made, data could not be moved) that opens the project's GitHub Releases page in the browser, where newer builds and the migration-bridge build can be downloaded."
   },
+  "appBootstrapBugReportLink": "Report a bug",
+  "@appBootstrapBugReportLink": {
+    "description": "Button on every startup error screen, under Copy details, that opens the project's Bug report form on GitHub in the browser, where the user can paste the copied details. Offered before the email link."
+  },
+  "appBootstrapEmailLink": "Email {address}",
+  "@appBootstrapEmailLink": {
+    "description": "Button on every startup error screen, after Report a bug, that opens a new email to the project's address in the user's mail app, for someone who would rather not use GitHub. {address} is the email address itself and is never translated.",
+    "placeholders": {
+      "address": {
+        "type": "String",
+        "example": "compendium@contra.dance"
+      }
+    }
+  },
   "migrationDowngradeVersions": "Your data uses storage format {fileVersion}. This version of the app reads up to format {appVersion}.",
   "@migrationDowngradeVersions": {
     "description": "Second line of the newer-data startup screen. {fileVersion} is the storage format version recorded in the user's data file, {appVersion} the highest storage format version this build can read; both are plain integers. Helps a bug report and tells the user how far behind the app is.",
@@ -5123,9 +5137,9 @@
   "@crashFallbackTitle": {
     "description": "Title shown in the friendly crash fallback widget when a subtree fails to build."
   },
-  "crashFallbackBody": "This part of the app hit an unexpected error. The details were saved to a local diagnostics log (Settings ▸ Diagnostics) that never leaves your device. Go back and try again.",
+  "crashFallbackBody": "This part of the app hit an unexpected error. The details were saved to a local diagnostics log (Settings ▸ Diagnostics) that the app never sends anywhere. Go back and try again.",
   "@crashFallbackBody": {
-    "description": "Body text in the friendly crash fallback widget explaining that details were saved locally only."
+    "description": "Body text in the friendly crash fallback widget explaining that the details were saved to a log on this device that the app never sends anywhere. Not 'never leaves your device': the device's own backup (Android backup, iCloud) can copy the app's data, the log included."
   },
   "crashFallbackCopied": "Copied",
   "@crashFallbackCopied": {
@@ -5560,7 +5574,7 @@
   },
   "commonDeletedSnack": "\"{title}\" deleted.",
   "@commonDeletedSnack": {
-    "description": "Snackbar confirming that an item was deleted, quoting its name or title. Used for dances and for other named items: dialects, custom themes, custom fields, custom figures, walkthrough snippets and shorthand tokens.",
+    "description": "Snackbar confirming that an item was deleted, quoting its name or title. Used for dances and for other named items: dialects, custom themes, custom fields, custom figures, walkthrough snippets, shorthand tokens and event rules (a rule by its nickname, else its sentence). An Undo prompt names its item so that one prompt can be told from the last.",
     "placeholders": {
       "title": {
         "type": "String",
@@ -6789,6 +6803,34 @@
       }
     }
   },
+  "exportPhrasesOfBars": "{phrases, plural, =1{1 phrase} other{{phrases} phrases}} of {bars}",
+  "@exportPhrasesOfBars": {
+    "description": "On a printed card, a run of an English dance's phrases that have no names: {phrases} of them, each {bars} long ({bars} is already a count of bars with its unit, such as \"8 bars\"), so 4*8*3 prints \"4 phrases of 8 bars\".",
+    "placeholders": {
+      "phrases": {
+        "type": "int",
+        "example": "4"
+      },
+      "bars": {
+        "type": "String",
+        "example": "8 bars"
+      }
+    }
+  },
+  "exportBarsOfBeats": "{bars} of {beats, plural, =1{1 beat} other{{beats} beats}}",
+  "@exportBarsOfBeats": {
+    "description": "On a printed card, a phrase's bars with the beats to the bar, for an English tune whose phrases differ in meter: {bars} is a count of bars with its unit, such as \"4 bars\", and {beats} the beats in each bar, as in \"4 bars of 3 beats\".",
+    "placeholders": {
+      "bars": {
+        "type": "String",
+        "example": "4 bars"
+      },
+      "beats": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
   "exportNamedPhraseSeparator": ", ",
   "@exportNamedPhraseSeparator": {
     "description": "Between two phrases' lengths inside exportNamedPhrases, such as the comma and space in \"A 4 bars, B 8 bars\". Use the locale's list separator; keep any trailing space it needs."
@@ -6826,6 +6868,20 @@
       }
     }
   },
+  "danceEditorBarsSpanRangeError": "Enter from {min} to {max} bars",
+  "@danceEditorBarsSpanRangeError": {
+    "description": "Error under the Bars for all field of an English sequence when the text is less than the smallest span it takes: {min} is half a bar (½), or 1 where the tune is in triple time and half a bar is refused, and {max} the most whole bars it takes.",
+    "placeholders": {
+      "min": {
+        "type": "String",
+        "example": "½"
+      },
+      "max": {
+        "type": "int",
+        "example": "32"
+      }
+    }
+  },
   "danceEditorHalfBarRefused": "Whole bars only, with {beatsPerBar} beats to the bar",
   "@danceEditorHalfBarRefused": {
     "description": "Error under a bars field when half a bar is entered in a tune whose bar has an odd number of beats, such as triple time.",
@@ -6837,7 +6893,7 @@
   },
   "danceEditorMeterFigureBarsKept": "Figure counts changed so each figure keeps its bars, now with {beatsPerBar, plural, =1{1 beat} other{{beatsPerBar} beats}} to the bar.",
   "@danceEditorMeterFigureBarsKept": {
-    "description": "Message with an Undo button, shown when an English country dance's Meter is typed or changed after its figures: each figure's count in beats was changed so that it lasts as many bars as before, in bars of the new meter's beats.",
+    "description": "Message with an Undo button, shown when an English country dance's Meter is typed or changed after its figures, or a change to its phrases (a phrase's beats to the bar, the last named phrase removed, or Name the phrases on a structure whose parts don't group) leaves them all with the same beats to the bar: each figure's count in beats was changed so that it lasts as many bars as before, in bars of the new beats.",
     "placeholders": {
       "beatsPerBar": {
         "type": "int"
@@ -6846,12 +6902,20 @@
   },
   "danceEditorMeterFigureBarsNotKept": "Figure counts not changed: not every figure could keep its bars exactly, so they now read in bars of {beatsPerBar, plural, =1{1 beat} other{{beatsPerBar} beats}}. Check them.",
   "@danceEditorMeterFigureBarsNotKept": {
-    "description": "Message with an Undo button, shown when an English country dance's Meter is typed or changed after its figures and some figure's count cannot last the same number of bars in the new meter as a whole number of beats (such as a bar and a half moving into three beats to the bar): no count was changed, so the figures' lengths in bars now read differently.",
+    "description": "Message with an Undo button, shown when an English country dance's Meter is typed or changed after its figures, or a change to its phrases leaves them all with the same beats to the bar, and some figure's count cannot last the same number of bars in the new bars as a whole number of beats (such as a bar and a half moving into three beats to the bar): no count was changed, so the figures' lengths in bars now read differently.",
     "placeholders": {
       "beatsPerBar": {
         "type": "int"
       }
     }
+  },
+  "danceEditorPhraseFigureBarsKept": "Figure counts changed so each figure keeps its bars.",
+  "@danceEditorPhraseFigureBarsKept": {
+    "description": "Message with an Undo button, shown when a change to an English country dance's phrases (a phrase's beats to the bar, bars or plays) leaves its phrases with different beats to the bar: each figure's count in beats was changed so that it lasts as many bars as before, in the bars of the phrase it falls in."
+  },
+  "danceEditorPhraseFigureBarsNotKept": "Figure counts not changed: not every figure could keep its bars exactly, so they now read in each phrase's bars. Check them.",
+  "@danceEditorPhraseFigureBarsNotKept": {
+    "description": "Message with an Undo button, shown when a change to an English country dance's phrases leaves them with different beats to the bar and some figure's count cannot last the same number of bars as a whole number of beats: no count was changed, so the figures' lengths in bars now read differently."
   },
   "danceEditorSequenceSpanLabel": "Bars for all",
   "@danceEditorSequenceSpanLabel": {
@@ -9210,9 +9274,9 @@
   "@performProgression": {
     "description": "Tooltip on the progression marker icon shown beside a progressing figure on the perform-mode card."
   },
-  "performFigureSemantic": "{main}{importGap, select, yes{, {importGapText}} other{}}{progression, select, yes{, progression} other{}}, {beats, plural, =1{1 beat} other{{beats} beats}}{hasNote, select, yes{, note: {note}} other{}}",
+  "performFigureSemantic": "{main}{importGap, select, yes{, {importGapText}} other{}}{progression, select, yes{, progression} other{}}, {timing}{hasNote, select, yes{, note: {note}} other{}}",
   "@performFigureSemantic": {
-    "description": "Screen-reader label for one figure row on the perform-mode card: the figure text, an optional import-gap note, an optional progression marker, the beat count, and an optional caller note.",
+    "description": "Screen-reader label for one figure row on the perform-mode card: the figure text, an optional import-gap note, an optional progression marker, the count, and an optional caller note. {timing} is the count as the screen shows it, such as \"16 beats\", or \"4 bars\" for an English dance.",
     "placeholders": {
       "main": {
         "type": "String",
@@ -9230,9 +9294,9 @@
         "type": "String",
         "example": "no"
       },
-      "beats": {
-        "type": "int",
-        "example": "16"
+      "timing": {
+        "type": "String",
+        "example": "4 bars"
       },
       "hasNote": {
         "type": "String",
@@ -11450,6 +11514,15 @@
       }
     }
   },
+  "importReviewReimportRemovesWarning": "{count, plural, =1{1 of them becomes another dance form and loses its Barnes reference or Starts improper mark, as its row says.} other{{count} of them become another dance form and lose their Barnes reference or Starts improper mark, as their rows say.}}",
+  "@importReviewReimportRemovesWarning": {
+    "description": "Last sentence of the re-import warning above Import: how many of the dances being re-imported are English dances that the incoming figures make another form (such as contra), which removes their Barnes reference (where the tune is printed in the Barnes books; 'Barnes' is a name and stays as is) or their Starts improper mark (danceEditorImproperLabel). Each such row names which of the two it loses (danceReimportFormChangeNotice).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "importReviewWarningPrefix": "Warning: {message}",
   "@importReviewWarningPrefix": {
     "description": "Screen-reader label that prefixes the overwrite-warning message with 'Warning:'.",
@@ -13400,17 +13473,17 @@
       }
     }
   },
-  "danceEditorCompoundExpandsTo": "Becomes {count, plural, =1{1 figure} other{{count} figures}} ({beats, plural, =1{1 beat} other{{beats} beats}}) when the dance is saved.",
+  "danceEditorCompoundExpandsTo": "Becomes {count, plural, =1{1 figure} other{{count} figures}} ({timing}) when the dance is saved.",
   "@danceEditorCompoundExpandsTo": {
-    "description": "Under a custom figure being edited in a dance: how many figures, and how many beats, it is replaced by when the dance is saved.",
+    "description": "Under a custom figure being edited in a dance: how many figures it is replaced by, and how long they are when the dance is saved. {timing} is the count as the screen shows it, such as \"16 beats\", or \"4 bars\" for an English dance.",
     "placeholders": {
       "count": {
         "type": "int",
         "example": "4"
       },
-      "beats": {
-        "type": "int",
-        "example": "8"
+      "timing": {
+        "type": "String",
+        "example": "4 bars"
       }
     }
   },
@@ -13422,9 +13495,9 @@
   "@danceEditorIncompleteFigure": {
     "description": "Shown on a dance's figure row (AUTH-2) that saving would leave out because it is not complete: a group (meanwhile, modifier or sequence) with fewer than two of its figures filled in, a modifier group with no Core, a group holding such a group, or a row with no move that holds something other than a note. Matches the Warnings entry validationIncompleteFigure. 'Save' is the editor's Save button (commonSave)."
   },
-  "danceEditorFigureSummarySemantic": "{main}{importGap, select, yes{, {importGapText}} other{}}{progression, select, yes{, progression} other{}}{hasMove, select, yes{, {beats, plural, =1{1 beat} other{{beats} beats}}} other{}}{hasNote, select, yes{, note: {note}} other{}}. Figure {position} of {total}.",
+  "danceEditorFigureSummarySemantic": "{main}{importGap, select, yes{, {importGapText}} other{}}{progression, select, yes{, progression} other{}}{hasMove, select, yes{, {timing}} other{}}{hasNote, select, yes{, note: {note}} other{}}. Figure {position} of {total}.",
   "@danceEditorFigureSummarySemantic": {
-    "description": "Composite screen-reader label for a figure row, including optional import-gap, progression, beats, and note details plus row position.",
+    "description": "Composite screen-reader label for a figure row, including optional import-gap, progression, count, and note details plus row position. {timing} is the count as the screen shows it, such as \"16 beats\", or \"4 bars\" for an English dance.",
     "placeholders": {
       "main": {
         "type": "String",
@@ -13446,9 +13519,9 @@
         "type": "String",
         "example": "yes"
       },
-      "beats": {
-        "type": "int",
-        "example": "16"
+      "timing": {
+        "type": "String",
+        "example": "4 bars"
       },
       "hasNote": {
         "type": "String",
@@ -13604,17 +13677,17 @@
       }
     }
   },
-  "danceEditorSequenceGroupSemantic": "Sequence group, {count, plural, =1{1 figure} other{{count} figures}} in order, {beats, plural, =1{1 beat} other{{beats} beats}} in total.",
+  "danceEditorSequenceGroupSemantic": "Sequence group, {count, plural, =1{1 figure} other{{count} figures}} in order, {timing} in total.",
   "@danceEditorSequenceGroupSemantic": {
-    "description": "Screen-reader label for a sequence group's expanded editor region. The beat count is the total of its figures' own counts.",
+    "description": "Screen-reader label for a sequence group's expanded editor region. The count is the total of its figures' own counts, or the span the sequence states. {timing} is the group's count as its row shows it, such as \"16 beats\", or \"4 bars\" for an English dance.",
     "placeholders": {
       "count": {
         "type": "int",
         "example": "3"
       },
-      "beats": {
-        "type": "int",
-        "example": "16"
+      "timing": {
+        "type": "String",
+        "example": "16 beats"
       }
     }
   },
@@ -13703,12 +13776,13 @@
       }
     }
   },
-  "danceEditorModifierGroupSemantic": "Modifier group, {count, plural, =1{1 figure} other{{count} figures}}, {beats, plural, =1{1 beat} other{{beats} beats}}.",
+  "danceEditorModifierGroupSemantic": "Modifier group, {count, plural, =1{1 figure} other{{count} figures}}, {timing}.",
   "@danceEditorModifierGroupSemantic": {
-    "description": "Accessibility label for a modifier group. Placeholders stay declared beats, then count: that order is the generated method's parameter order, and its caller passes them positionally.",
+    "description": "Accessibility label for a modifier group. Placeholders stay declared timing, then count: that order is the generated method's parameter order, and its caller passes them positionally. {timing} is the group's count as its row shows it, such as \"16 beats\", or \"4 bars\" for an English dance.",
     "placeholders": {
-      "beats": {
-        "type": "num"
+      "timing": {
+        "type": "String",
+        "example": "16 beats"
       },
       "count": {
         "type": "num"
@@ -13763,17 +13837,17 @@
       }
     }
   },
-  "danceEditorMeanwhileGroupSemantic": "Meanwhile group, {count, plural, =1{1 concurrent figure} other{{count} concurrent figures}}, {beats, plural, =1{1 shared beat} other{{beats} shared beats}}.",
+  "danceEditorMeanwhileGroupSemantic": "Meanwhile group, {count, plural, =1{1 concurrent figure} other{{count} concurrent figures}}, sharing {timing}.",
   "@danceEditorMeanwhileGroupSemantic": {
-    "description": "Screen-reader label for a meanwhile group's expanded editor region, making explicit that the beat count is SHARED across all sides, not per side.",
+    "description": "Screen-reader label for a meanwhile group's expanded editor region, making explicit that the count is SHARED across all sides, not per side. {timing} is the group's count as its row shows it, such as \"16 beats\", or \"4 bars\" for an English dance.",
     "placeholders": {
       "count": {
         "type": "int",
         "example": "2"
       },
-      "beats": {
-        "type": "int",
-        "example": "16"
+      "timing": {
+        "type": "String",
+        "example": "16 beats"
       }
     }
   },
@@ -13914,6 +13988,44 @@
       "beats": {
         "type": "int",
         "example": "4"
+      }
+    }
+  },
+  "danceEditorBarTotal": "Total: {total} / {expected} {expectedHalfBars, plural, =1{bar} =2{bar} other{bars}}",
+  "@danceEditorBarTotal": {
+    "description": "Summary of an English dance's figures in bars versus the phrase structure's bars: {total} and {expected} are counts as written, such as 32 or 31½; {expectedHalfBars} is {expected} in half bars, which picks the plural (1 is half a bar, 2 is one bar).",
+    "placeholders": {
+      "total": {
+        "type": "String",
+        "example": "8"
+      },
+      "expected": {
+        "type": "String",
+        "example": "32"
+      },
+      "expectedHalfBars": {
+        "type": "int",
+        "example": "64"
+      }
+    }
+  },
+  "danceEditorOverByBars": "Over by {count}",
+  "@danceEditorOverByBars": {
+    "description": "Under the total: an English dance's figures are longer than its phrase structure by {count}, a count of bars with its unit, such as \"4 bars\" or \"½ bar\".",
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "example": "4 bars"
+      }
+    }
+  },
+  "danceEditorUnderByBars": "Under by {count}",
+  "@danceEditorUnderByBars": {
+    "description": "Under the total: an English dance's figures are shorter than its phrase structure by {count}, a count of bars with its unit, such as \"4 bars\" or \"½ bar\".",
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "example": "4 bars"
       }
     }
   },
@@ -18609,7 +18721,7 @@
       }
     }
   },
-  "calendarImportTruncated": "{count, plural, other{The calendar has more than {count} events. Only the first {count} were read.}}",
+  "calendarImportTruncated": "{count, plural, other{The calendar has more than {count} upcoming or repeating events. Only the first {count} were read.}}",
   "@calendarImportTruncated": {
     "description": "Note in the calendar import preview when the feed is over the event cap.",
     "placeholders": {
@@ -18617,6 +18729,10 @@
         "type": "int"
       }
     }
+  },
+  "calendarImportDeviceTimeZoneNote": "Times your calendar keeps in UTC are shown in this device's time zone. If you import while in another time zone, those events keep that zone's times.",
+  "@calendarImportDeviceTimeZoneNote": {
+    "description": "Note in the calendar import preview when an event's time is kept in UTC and so shown in the device's own time zone (pre-release audit finding E1-03)."
   },
   "calendarSettingsHeader": "Calendar",
   "@calendarSettingsHeader": {
@@ -20235,17 +20351,29 @@
   "@eventRulesManageSubtitle": {
     "description": "Subtitle of the Manage rules row (#2340, #2341)."
   },
-  "eventRulesEmpty": "No rules yet. A rule uses one of your saved searches to say which dances it means.",
-  "@eventRulesEmpty": {
-    "description": "Shown in the event rules manager when there are no rules (#2340)."
+  "eventRulesEmptyTitle": "No rules yet",
+  "@eventRulesEmptyTitle": {
+    "description": "Heading of the event rules manager's empty state, shown when there are no rules (#2340)."
+  },
+  "eventRulesEmptyBody": "A rule uses one of your saved searches to say which dances it means. Choose New rule… to add one.",
+  "@eventRulesEmptyBody": {
+    "description": "Body of the event rules manager's empty state, under eventRulesEmptyTitle and above a New rule… button (eventRulesNewRule), whose label it quotes (#2340)."
+  },
+  "eventRulesLoadError": "Couldn't load your rules. Nothing was changed. Try again.",
+  "@eventRulesLoadError": {
+    "description": "Shown in the event rules manager, with a Try again button, when the rules cannot be read."
+  },
+  "eventRuleDeleteFailed": "Couldn't delete the rule. Try again.",
+  "@eventRuleDeleteFailed": {
+    "description": "Snackbar in the event rules manager when deleting a rule fails; the rule is still there."
+  },
+  "eventRuleMoveFailed": "Couldn't move the rule. Try again.",
+  "@eventRuleMoveFailed": {
+    "description": "Snackbar in the event rules manager when moving a rule up or down fails; the rule goes back to where it was."
   },
   "eventRulesNewRule": "New rule…",
   "@eventRulesNewRule": {
     "description": "Button in the rules manager, and the pinned first line of a program's rule picker, that opens the rule editor for a new rule (#2340)."
-  },
-  "eventRuleDeletedSnack": "Rule deleted.",
-  "@eventRuleDeletedSnack": {
-    "description": "Snackbar after deleting an event rule, with Undo (#2340)."
   },
   "eventRuleEditorNewTitle": "New rule",
   "@eventRuleEditorNewTitle": {
@@ -20837,23 +20965,59 @@
   "@programTemplateSlotRuleBadge": {
     "description": "Screen-reader label of the icon on a slot rule in the program template editor, and its subtitle while the saved searches load, or when the latest read of them failed and its saved search was not among those last read; while it is the subtitle, the icon has no label of its own, so a screen reader reads it once (#2338)."
   },
-  "programTemplateSlotEditTooltip": "Edit {name}",
+  "programTemplateSlotEditTooltip": "Slot {position}, {name}: edit",
   "@programTemplateSlotEditTooltip": {
-    "description": "Tooltip and screen-reader label of the Edit button on a slot rule's row in the program template editor; {name} is the row's own label, so the buttons of one row can be told from the next (pre-release audit finding D1a-06).",
+    "description": "Tooltip and screen-reader label of the Edit button on a slot rule's row in the program template editor. {position} is the slot's place in the list, counting from 1, and {name} the row's own label, so two slot rules with the same label can be told apart (pre-release audit finding D1a-06; the maintainer's ruling, 2026-11-28).",
     "placeholders": {
+      "position": {
+        "type": "int",
+        "example": "3"
+      },
       "name": {
         "type": "String",
         "example": "Easy opener"
       }
     }
   },
-  "programTemplateSlotDeleteTooltip": "Delete {name}",
+  "programTemplateSlotDeleteTooltip": "Slot {position}, {name}: delete",
   "@programTemplateSlotDeleteTooltip": {
-    "description": "Tooltip and screen-reader label of the Delete button on a slot's row in the program template editor (a dance, note, break or slot rule); {name} is the row's own label, such as the dance's title, so the buttons of one row can be told from the next (pre-release audit finding D1a-06).",
+    "description": "Tooltip and screen-reader label of the Delete button on a slot's row in the program template editor. {position} is the slot's place in the list, counting from 1, and {name} the row's own label, as on its other buttons.",
     "placeholders": {
+      "position": {
+        "type": "int",
+        "example": "3"
+      },
       "name": {
         "type": "String",
-        "example": "Chorus Jig"
+        "example": "Break"
+      }
+    }
+  },
+  "programTemplateSlotMoveUpTooltip": "Slot {position}, {name}: move up",
+  "@programTemplateSlotMoveUpTooltip": {
+    "description": "Tooltip and screen-reader label of the Move up button on a slot's row in the program template editor. {position} is the slot's place in the list, counting from 1, and {name} the row's own label, as on its other buttons.",
+    "placeholders": {
+      "position": {
+        "type": "int",
+        "example": "3"
+      },
+      "name": {
+        "type": "String",
+        "example": "Break"
+      }
+    }
+  },
+  "programTemplateSlotMoveDownTooltip": "Slot {position}, {name}: move down",
+  "@programTemplateSlotMoveDownTooltip": {
+    "description": "Tooltip and screen-reader label of the Move down button on a slot's row in the program template editor. {position} is the slot's place in the list, counting from 1, and {name} the row's own label, as on its other buttons.",
+    "placeholders": {
+      "position": {
+        "type": "int",
+        "example": "3"
+      },
+      "name": {
+        "type": "String",
+        "example": "Break"
       }
     }
   },

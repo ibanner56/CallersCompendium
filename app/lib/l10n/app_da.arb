@@ -132,6 +132,14 @@
   "@appBootstrapReleasesLink": {
     "x-sourceSha256": "aa932a0163205c8c118c750181bfdc29c51c68f28a545e66dfdf06cb25ce9fb9"
   },
+  "appBootstrapBugReportLink": "Rapportér en fejl",
+  "@appBootstrapBugReportLink": {
+    "x-sourceSha256": "f75e0bd8ff2369251bc8767de55dd8c0bcb3efd1dbc34041bfca4058f9edf0ef"
+  },
+  "appBootstrapEmailLink": "Send e-mail til {address}",
+  "@appBootstrapEmailLink": {
+    "x-sourceSha256": "9e537fc54df73ab84fb572f70641a065b775dc49953e2538e1619efda013b3c4"
+  },
   "migrationDowngradeVersions": "Dine data bruger lagringsformat {fileVersion}. Denne version af appen kan læse op til format {appVersion}.",
   "@migrationDowngradeVersions": {
     "x-sourceSha256": "e98535aaca5822fdd932b29a528215a0c8cb34647f524f6818da24899f6b538a"
@@ -4100,9 +4108,9 @@
   "@crashFallbackTitle": {
     "x-sourceSha256": "8f57c66fd319b8791131188ba4d99ec2acfbfa4c163fa2619b636df3550dd244"
   },
-  "crashFallbackBody": "Denne del af appen stødte på en uventet fejl. Detaljerne blev gemt i en lokal diagnostiklog (Indstillinger ▸ Diagnostik), der aldrig forlader din enhed. Gå tilbage og prøv igen.",
+  "crashFallbackBody": "Denne del af appen stødte på en uventet fejl. Detaljerne blev gemt i en lokal diagnostiklog (Indstillinger ▸ Diagnostik), som appen aldrig sender nogen steder hen. Gå tilbage og prøv igen.",
   "@crashFallbackBody": {
-    "x-sourceSha256": "cd6f68c73b3c2787820f5718ad32da5f46fb8cbc3a2118cabd52661160020182"
+    "x-sourceSha256": "3bed66f33c77d41cd2da4526321ed13f64a936c5f8e7bfc22ef01ecfc92b0d90"
   },
   "crashFallbackCopied": "Kopieret",
   "@crashFallbackCopied": {
@@ -5316,6 +5324,14 @@
   "@exportNamedPhrases": {
     "x-sourceSha256": "6e23f847cf631cba44e5527430ca33c1bbc4601a0baa3b666316ec7100121909"
   },
+  "exportPhrasesOfBars": "{phrases, plural, =1{1 frase} other{{phrases} fraser}} på {bars}",
+  "@exportPhrasesOfBars": {
+    "x-sourceSha256": "a5fc6e852e22719b520ff09870833a509a26c2932c166d5be070e716834eab63"
+  },
+  "exportBarsOfBeats": "{bars} à {beats, plural, =1{1 slag} other{{beats} slag}}",
+  "@exportBarsOfBeats": {
+    "x-sourceSha256": "0a1d6b88d1e154c4f42490efb109a2798d5425b29e8e011eba70b73f73158ca0"
+  },
   "exportNamedPhraseSeparator": ", ",
   "@exportNamedPhraseSeparator": {
     "x-sourceSha256": "0a07f659461970d8d8dcefe4fff96a1745599810dc7d47391e95c803b7b2072c"
@@ -5340,6 +5356,10 @@
   "@danceEditorBarsRangeError": {
     "x-sourceSha256": "c1d6b8e804fee78f756507d4d4d8b7bc40c25df7ac2a78e4f5f4dfdf3f2209de"
   },
+  "danceEditorBarsSpanRangeError": "Skriv fra {min} til {max} takter",
+  "@danceEditorBarsSpanRangeError": {
+    "x-sourceSha256": "b1113edfbb721f2eb58504de35ed93a267c45d02a223dd6b55595a96e7271be8"
+  },
   "danceEditorHalfBarRefused": "Kun hele takter med {beatsPerBar} slag pr. takt",
   "@danceEditorHalfBarRefused": {
     "x-sourceSha256": "93140ef37e7658ae19604224df5f4f69822740dcf1121a0648c365663385774b"
@@ -5351,6 +5371,14 @@
   "danceEditorMeterFigureBarsNotKept": "Slagantallet er ikke ændret: ikke alle figurer kunne beholde deres takter præcist, så de læses nu i takter med {beatsPerBar, plural, =1{1 slag} other{{beatsPerBar} slag}}. Tjek dem.",
   "@danceEditorMeterFigureBarsNotKept": {
     "x-sourceSha256": "efc7fb0ae0879a42dc8ca78dac63969b6dad4a686b93bc5fffa490eb031faee1"
+  },
+  "danceEditorPhraseFigureBarsKept": "Figurernes slagantal er ændret, så hver figur beholder sine takter.",
+  "@danceEditorPhraseFigureBarsKept": {
+    "x-sourceSha256": "7f173c9d15cd6e5e6112ba33791f167b564691612300398388a80463e5e263d3"
+  },
+  "danceEditorPhraseFigureBarsNotKept": "Slagantallet er ikke ændret: ikke alle figurer kunne beholde deres takter præcist, så de læses nu i hver frases takter. Tjek dem.",
+  "@danceEditorPhraseFigureBarsNotKept": {
+    "x-sourceSha256": "8bf80d3ed6a16a78210ec436b1a61fd53fda3656c39d43fab151e2d872142b58"
   },
   "danceEditorSequenceSpanLabel": "Takter i alt",
   "@danceEditorSequenceSpanLabel": {
@@ -6918,9 +6946,9 @@
   "@performProgression": {
     "x-sourceSha256": "f193d07c37765ecb1de9acb1af52d788851273a68ddd8b3791e4288c5e85ef77"
   },
-  "performFigureSemantic": "{main}{importGap, select, yes{, {importGapText}} other{}}{progression, select, yes{, progression} other{}}, {beats, plural, =1{1 slag} other{{beats} slag}}{hasNote, select, yes{, note: {note}} other{}}",
+  "performFigureSemantic": "{main}{importGap, select, yes{, {importGapText}} other{}}{progression, select, yes{, progression} other{}}, {timing}{hasNote, select, yes{, note: {note}} other{}}",
   "@performFigureSemantic": {
-    "x-sourceSha256": "8d80202ff6be06e607cc29eda341e32192b8990564c815166530272d593245a9"
+    "x-sourceSha256": "993f7be3aa91fb297d1a21d4908f7cf4bd231c154b2c9386b51720c5dfefe311"
   },
   "programsSelectTitle": "Vælg et program",
   "@programsSelectTitle": {
@@ -8562,6 +8590,10 @@
   "@importReviewReimportTitleWarning": {
     "x-sourceSha256": "f1695458fa6aac28fb41eb780c35447bbbab515fceffe9ce59dd8866c14c0e4f"
   },
+  "importReviewReimportRemovesWarning": "{count, plural, =1{1 af dem får en anden danseform og mister sin Barnes-henvisning eller markering Starter improper, som dens række viser.} other{{count} af dem får en anden danseform og mister deres Barnes-henvisning eller markering Starter improper, som deres rækker viser.}}",
+  "@importReviewReimportRemovesWarning": {
+    "x-sourceSha256": "3bd6dcb210e55143abec4c67880a29c51fee28c9fdfc2439acb1240a90e0dcd8"
+  },
   "importReviewWarningPrefix": "Advarsel: {message}",
   "@importReviewWarningPrefix": {
     "x-sourceSha256": "bc349610f5be4b2da9ca53a9aaaa12b2701afbf54d5988b920d8f331c41f5f0a"
@@ -9886,9 +9918,9 @@
   "@danceEditorCompoundSemantic": {
     "x-sourceSha256": "24498eb89526ea5fa53aab4ce10493fcb73caadfba10f08eb270271d88f317be"
   },
-  "danceEditorCompoundExpandsTo": "Bliver til {count, plural, =1{1 figur} other{{count} figurer}} ({beats, plural, =1{1 slag} other{{beats} slag}}), når dansen gemmes.",
+  "danceEditorCompoundExpandsTo": "Bliver til {count, plural, =1{1 figur} other{{count} figurer}} ({timing}), når dansen gemmes.",
   "@danceEditorCompoundExpandsTo": {
-    "x-sourceSha256": "e1e59e23f7602c299e99da09509da61d362a2d51216e964a0fdf7f0d85a6732d"
+    "x-sourceSha256": "6659b0dda494b4a7344193e7a6b1c4b05d0342a65903ec1044cfbb5704793685"
   },
   "danceEditorCompoundUnavailable": "Din figur kan ikke udvides: Den er slettet eller ændret, eller den accepterer ikke disse værdier. Ved gemning bevares kun dens navn, beats, note og progressionsmarkering.",
   "@danceEditorCompoundUnavailable": {
@@ -9898,9 +9930,9 @@
   "@danceEditorIncompleteFigure": {
     "x-sourceSha256": "a94c6fd28cd88d631dc65171fee6a1ec2665e1d82ac33275a06a7fc64d24b7f3"
   },
-  "danceEditorFigureSummarySemantic": "{main}{importGap, select, yes{, {importGapText}} other{}}{progression, select, yes{, progression} other{}}{hasMove, select, yes{, {beats, plural, =1{1 slag} other{{beats} slag}}} other{}}{hasNote, select, yes{, note: {note}} other{}}. Figur {position} af {total}.",
+  "danceEditorFigureSummarySemantic": "{main}{importGap, select, yes{, {importGapText}} other{}}{progression, select, yes{, progression} other{}}{hasMove, select, yes{, {timing}} other{}}{hasNote, select, yes{, note: {note}} other{}}. Figur {position} af {total}.",
   "@danceEditorFigureSummarySemantic": {
-    "x-sourceSha256": "e6e055515213aca43227e08180eedb9332836f9adc9dff767e7e5b0d47d55858"
+    "x-sourceSha256": "3914e9effeb040d5f8dfe8f4ec81609daa9d95a9cb8fd8dd73c985dd7357bbd4"
   },
   "danceEditorActivateToEditHint": "Aktiver for at redigere",
   "@danceEditorActivateToEditHint": {
@@ -9994,9 +10026,9 @@
   "@danceEditorSequenceGroupLabel": {
     "x-sourceSha256": "7e4967a5972cb2a9a45945a1f8f1df5edaa478ec05637dd024badf9f3001a4a5"
   },
-  "danceEditorSequenceGroupSemantic": "Sekvensgruppe, {count, plural, =1{1 figur} other{{count} figurer}} i rækkefølge, {beats, plural, =1{1 slag} other{{beats} slag}} i alt.",
+  "danceEditorSequenceGroupSemantic": "Sekvensgruppe, {count, plural, =1{1 figur} other{{count} figurer}} i rækkefølge, {timing} i alt.",
   "@danceEditorSequenceGroupSemantic": {
-    "x-sourceSha256": "6c9161a37b5d51850e47b10e53cd288ec44e7216c6b5ac18fdbb93a8520cad11"
+    "x-sourceSha256": "379574cf8af029a03f56b50e36c660416498bcb03690cfd6d86663c1eda2ffd0"
   },
   "danceEditorSequenceTotalBeats": "{beats, plural, =1{1 slag i alt} other{{beats} slag i alt}}",
   "@danceEditorSequenceTotalBeats": {
@@ -10034,9 +10066,9 @@
   "@danceEditorModifierGroupLabel": {
     "x-sourceSha256": "5fbaec7eb90bb422be9b4c33a4dc92db129cae61869384f857c3779a7d09d10b"
   },
-  "danceEditorModifierGroupSemantic": "Modifikatorgruppe, {count, plural, =1{1 figur} other{{count} figurer}}, {beats, plural, =1{1 slag} other{{beats} slag}}.",
+  "danceEditorModifierGroupSemantic": "Modifikatorgruppe, {count, plural, =1{1 figur} other{{count} figurer}}, {timing}.",
   "@danceEditorModifierGroupSemantic": {
-    "x-sourceSha256": "cd51d1dc40abb37be2cffa2a77bcd1e183374a5c89b26312f31a2223b03784f5"
+    "x-sourceSha256": "d79126e8fc54e0abbc294a089b0693e192bdfea17971172bc5cf2b47c33ed888"
   },
   "danceEditorAddModifierChild": "Tilføj modifikator",
   "@danceEditorAddModifierChild": {
@@ -10070,9 +10102,9 @@
   "@danceEditorMeanwhileGroupLabel": {
     "x-sourceSha256": "182377025ac57fc5f2a7008a610a8c7a268dda54f8f347f02758ccdc58a73dc1"
   },
-  "danceEditorMeanwhileGroupSemantic": "Samtidig gruppe, {count, plural, =1{1 samtidig figur} other{{count} samtidige figurer}}, {beats, plural, =1{1 delt slag} other{{beats} delte slag}}.",
+  "danceEditorMeanwhileGroupSemantic": "Samtidig gruppe, {count, plural, =1{1 samtidig figur} other{{count} samtidige figurer}}, deler {timing}.",
   "@danceEditorMeanwhileGroupSemantic": {
-    "x-sourceSha256": "1e8c980ae2f65dceccb93859c9320eee887f40cd63dbbaba3c4b0e2490491f28"
+    "x-sourceSha256": "5db458c33f2241131c95a9250d7a50aad649320be1da2abdbf4e8967ea43cdcd"
   },
   "danceEditorMeanwhileSideLabel": "Side {number}",
   "@danceEditorMeanwhileSideLabel": {
@@ -10145,6 +10177,18 @@
   "danceEditorUnderByBeats": "Under med {beats} slag",
   "@danceEditorUnderByBeats": {
     "x-sourceSha256": "2931d84e5fea1cad70a43acbef80c3039fe87f2242a58ee8a43148bb688e44a7"
+  },
+  "danceEditorBarTotal": "Total: {total} / {expected} {expectedHalfBars, plural, =1{takt} =2{takt} other{takter}}",
+  "@danceEditorBarTotal": {
+    "x-sourceSha256": "8d3acf824d9b296450f12d34ea96a84e1994e2f2f5b9d80a0539969339cebc76"
+  },
+  "danceEditorOverByBars": "Over med {count}",
+  "@danceEditorOverByBars": {
+    "x-sourceSha256": "bc3aac712ae79358e1cb21192519b924200b9bab2ab89ae5365862f4f4975582"
+  },
+  "danceEditorUnderByBars": "Under med {count}",
+  "@danceEditorUnderByBars": {
+    "x-sourceSha256": "36100aa122206dfc32ee18932672652a3275e69ecf18a0fd727ad041d0185fd7"
   },
   "danceEditorLessTooltip": "Færre",
   "@danceEditorLessTooltip": {
@@ -13270,9 +13314,13 @@
   "@calendarImportSkippedNoUid": {
     "x-sourceSha256": "957369e2925755b73b3b208a96574ba86511d5a84e9536ac01dd88d77eecff3c"
   },
-  "calendarImportTruncated": "{count, plural, other{Kalenderen har mere end {count} begivenheder. Kun de første {count} blev læst.}}",
+  "calendarImportTruncated": "{count, plural, other{Kalenderen har mere end {count} kommende eller gentagne begivenheder. Kun de første {count} blev læst.}}",
   "@calendarImportTruncated": {
-    "x-sourceSha256": "9d05f4e12d75a6e091de66518cbca2f6f8929efa055f5030b2bfb3da1a685554"
+    "x-sourceSha256": "e259d180e87099b5a90772abb86cd9a16f22460fd3e839f3402db947eb52f421"
+  },
+  "calendarImportDeviceTimeZoneNote": "Tidspunkter, som din kalender gemmer i UTC, vises i denne enheds tidszone. Importerer du, mens du er i en anden tidszone, beholder disse begivenheder den tidszones tidspunkter.",
+  "@calendarImportDeviceTimeZoneNote": {
+    "x-sourceSha256": "e01a04f38d5b91bfa1de8ca5e7582144cdc8a0e657a3338977189b9c3ff8f71e"
   },
   "calendarSettingsHeader": "Kalender",
   "@calendarSettingsHeader": {
@@ -14350,17 +14398,29 @@
   "@eventRulesManageSubtitle": {
     "x-sourceSha256": "e3201fa38d2cc62d010cbcd6d873777c0e5034d2c8c0a7c95b31fe0ab26ebe57"
   },
-  "eventRulesEmpty": "Ingen regler endnu. En regel bruger en af dine gemte søgninger til at sige, hvilke danse den gælder.",
-  "@eventRulesEmpty": {
-    "x-sourceSha256": "3e6f22b9afd7db701d5f8741327bb290a4c1d0153bb03d774729b4ec697b75ab"
+  "eventRulesEmptyTitle": "Ingen regler endnu",
+  "@eventRulesEmptyTitle": {
+    "x-sourceSha256": "d29cf782366d138c1caa5421be061a9bd8a9d6607c3a6b8ca9f0d5ea986e5db8"
+  },
+  "eventRulesEmptyBody": "En regel bruger en af dine gemte søgninger til at sige, hvilke danse den gælder. Vælg Ny regel… for at tilføje en.",
+  "@eventRulesEmptyBody": {
+    "x-sourceSha256": "c8c922348a950f211fff1f9082d6c080d9a9177e9b4aafdba21b09fdf4025650"
+  },
+  "eventRulesLoadError": "Kunne ikke indlæse dine regler. Intet blev ændret. Prøv igen.",
+  "@eventRulesLoadError": {
+    "x-sourceSha256": "de39c42c3186347986451402e7e3204f779611f5962ca734c73b3e1a18a390c2"
+  },
+  "eventRuleDeleteFailed": "Kunne ikke slette reglen. Prøv igen.",
+  "@eventRuleDeleteFailed": {
+    "x-sourceSha256": "38f5cce45721fdc140146228b8afba21fce0bdfd9aef46e9337a211d1525f361"
+  },
+  "eventRuleMoveFailed": "Kunne ikke flytte reglen. Prøv igen.",
+  "@eventRuleMoveFailed": {
+    "x-sourceSha256": "838a24e89e0977cacbe775caba43859768ee91bccc3b3353131320dd2ef44232"
   },
   "eventRulesNewRule": "Ny regel…",
   "@eventRulesNewRule": {
     "x-sourceSha256": "57c61a0f800a60cd4a0213c6ef982b4c320537317d438280a783f0c24658e74d"
-  },
-  "eventRuleDeletedSnack": "Reglen er slettet.",
-  "@eventRuleDeletedSnack": {
-    "x-sourceSha256": "d7ab32709a53d67976a901a14142c0a09be405a44b46bf619533b64f03131f54"
   },
   "eventRuleEditorNewTitle": "Ny regel",
   "@eventRuleEditorNewTitle": {
@@ -14710,13 +14770,21 @@
   "@programTemplateSlotRuleBadge": {
     "x-sourceSha256": "d3c802c982976b306a8676af4f5bc4811ecfbe9275f29e1ec1bab7a826d2f751"
   },
-  "programTemplateSlotEditTooltip": "Rediger {name}",
+  "programTemplateSlotEditTooltip": "Slot {position}, {name}: rediger",
   "@programTemplateSlotEditTooltip": {
-    "x-sourceSha256": "2313fe21ea84567f451e913cae39bd4ef9775a83458b23f3f440c2108e5363a1"
+    "x-sourceSha256": "75f7f529ed01f6c425886734edaa138df2b4d14a3b3ef367ab998db0a64d3125"
   },
-  "programTemplateSlotDeleteTooltip": "Slet {name}",
+  "programTemplateSlotDeleteTooltip": "Slot {position}, {name}: slet",
   "@programTemplateSlotDeleteTooltip": {
-    "x-sourceSha256": "3cf8146e529f1e4296d40d7ea32ffc63bc2647d416851ed43921bfedf3097cb3"
+    "x-sourceSha256": "482bf3c757428bc1b69a88488f99a26289afd806b32323131d13706dfa08f2bb"
+  },
+  "programTemplateSlotMoveUpTooltip": "Slot {position}, {name}: flyt op",
+  "@programTemplateSlotMoveUpTooltip": {
+    "x-sourceSha256": "67c4d607d116067555823f4eeaf1a94bec08604c446685b41f51713c037cef14"
+  },
+  "programTemplateSlotMoveDownTooltip": "Slot {position}, {name}: flyt ned",
+  "@programTemplateSlotMoveDownTooltip": {
+    "x-sourceSha256": "c8689033ba4b637fc72f839aeaec1a6061f91f3e7b4bffcd0e1a01bb0fafcd85"
   },
   "programTemplateSlotRuleSubtitle": "Udfyldes fra den gemte søgning \"{name}\"",
   "@programTemplateSlotRuleSubtitle": {

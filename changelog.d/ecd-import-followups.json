@@ -2,9 +2,11 @@
   "id": "ecd-import-followups",
   "user_visible": true,
   "app": {
-    "changed": [
+    "added": [
       "In an English dance, a line with several bar ranges, such as \"(5-8) circle left (9-12) circle right\", is counted across all of them, and kept as written.",
-      "An English dance imported from Caller's Companion takes its meter only from a real meter in the Music field, not a track number such as \"Track 3/4 of CD\", and reads \"A 3/2 hornpipe\" as a hornpipe rather than a tune in A.",
+      "An English dance imported from Caller's Companion takes its meter only from a real meter in the Music field, not a track number such as \"Track 3/4 of CD\", and reads \"A 3/2 hornpipe\" as a hornpipe rather than a tune in A."
+    ],
+    "changed": [
       "The re-import warnings in the import review say that re-importing can change a dance's form.",
       "A dialect's Move substitutions and Move wording templates offer only your own figures for that dialect's dance form."
     ]

@@ -60,7 +60,7 @@ class DanceEditorController extends ChangeNotifier {
        meterController = _lingo(dialects),
        musicalKeyController = _lingo(dialects),
        alternateTitlesController = _lingo(dialects),
-       barnesReferenceController = _lingo(dialects),
+       barnesReferenceController = TextEditingController(),
        repeatOrderTextController = _lingo(dialects),
        newPartnerTextController = _lingo(dialects),
        tuneController = _lingo(dialects),
@@ -254,8 +254,11 @@ class DanceEditorController extends ChangeNotifier {
   final LingoTextEditingController alternateTitlesController;
 
   /// Editor for where the tune is printed in the Barnes books
-  /// ([Dance.barnesReference]), free text.
-  final LingoTextEditingController barnesReferenceController;
+  /// ([Dance.barnesReference]), free text kept and shown as typed. A plain
+  /// field, not a terminology one: it names a tune's printing, so a word the
+  /// dialect discourages in it ("Gypsy", "Ladies") is part of a name, not
+  /// the user's own wording (the maintainer's ruling, 2026-11-28).
+  final TextEditingController barnesReferenceController;
 
   /// Editors for what `other` means for a square's repeat order and new
   /// partner ([Dance.repeatOrderText], [Dance.newPartnerText]). Kept as typed
@@ -286,7 +289,6 @@ class DanceEditorController extends ChangeNotifier {
     meterController,
     musicalKeyController,
     alternateTitlesController,
-    barnesReferenceController,
     repeatOrderTextController,
     newPartnerTextController,
     tuneController,
@@ -921,6 +923,7 @@ class DanceEditorController extends ChangeNotifier {
       _form = dance.form;
       _statedBeatsPerBarSeen = _statedBeatsPerBarApplied;
       _countsLeftInBars = null;
+      _stepBars = null;
       _followForm();
       _formationShape = dance.formation.shape;
       _progression = dance.progression;
@@ -1538,6 +1541,7 @@ class DanceEditorController extends ChangeNotifier {
     // and making it English applies the Meter as for a dance just opened.
     _statedBeatsPerBarSeen = _statedBeatsPerBarApplied;
     _countsLeftInBars = null;
+    _stepBars = null;
     _formationShape = s.formationShape;
     _improper = s.improper;
     _progression = s.progression;
@@ -1633,7 +1637,7 @@ class DanceEditorController extends ChangeNotifier {
     _undoTimer?.cancel();
     if (!_applyingSnapshot && _loaded) {
       _undoStack.push(captureSnapshot());
-      _noteMeterStep(debounced: debounced);
+      _noteFigureBarsStep(debounced: debounced);
     }
   }
 
@@ -1644,11 +1648,11 @@ class DanceEditorController extends ChangeNotifier {
     _undoTimer = Timer(_debounce, () {
       if (!_disposed && !_applyingSnapshot && _loaded) {
         _undoStack.push(captureSnapshot());
-        _noteMeterStep(debounced: true);
+        _noteFigureBarsStep(debounced: true);
         _notify(); // Refresh canUndo/canRedo button states.
       }
     });
-    _staleMeterChangeOnEdit();
+    _staleFigureBarsChangeOnEdit();
   }
 
   /// Pushes a text edit still waiting out [scheduleUndoPush]'s debounce, so
@@ -1984,7 +1988,10 @@ class DanceEditorController extends ChangeNotifier {
     // Meter changes nothing (ADR-006 §9.2 point 8). Unlike a Meter typed in
     // an English dance ([onMeterChanged]), it changes no figure's count: the
     // other form counted them in beats, not in bars to keep.
-    if (from != value) _countsLeftInBars = null;
+    if (from != value) {
+      _countsLeftInBars = null;
+      _stepBars = null;
+    }
     if (from != value && offersNamedPhrases) {
       final perBar = statedBeatsPerBar;
       if (perBar != _statedBeatsPerBarSeen) {
@@ -3019,7 +3026,13 @@ class DanceEditorController extends ChangeNotifier {
   /// Sets the phrase structure text, as the named phrases (English dances) or
   /// the phrase rows (other forms) write it. A
   /// [typed] change (a bar count, or the meter) is debounced into one undo
-  /// step with the typing around it; any other is its own undo step.
+  /// step with the typing around it; any other (a phrase added or removed,
+  /// Once or Twice, Name the phrases) is its own undo step.
+  ///
+  /// Either way, in an English dance, an edit that changes how the figures
+  /// are counted in bars keeps each figure's length in bars, or says it
+  /// could not, as [onPhraseChanged] does; an untyped edit's own undo step
+  /// holds the edit and the counts, so the notice's Undo takes back both.
   void setPhraseStructureText(String raw, {bool typed = true}) {
     if (phraseController.text == raw) return;
     phraseController.text = raw;
@@ -3027,11 +3040,26 @@ class DanceEditorController extends ChangeNotifier {
       onPhraseChanged();
       return;
     }
+    final before = _phraseStructure;
+    final stepBefore = _undoStack.current;
     recomputeWarnings();
-    pushUndoNow();
+    final change = _keepFigureBarsAcrossPhrases(before, stepBefore);
+    // The step pushed now is this edit's own, so it holds the change.
+    _figureBarsChangeOwnsPush = change != null;
+    try {
+      pushUndoNow();
+    } finally {
+      _figureBarsChangeOwnsPush = false;
+    }
     _notify();
     scheduleAutosave();
   }
+
+  /// Set while an untyped phrase edit that changed the figures' counts pushes
+  /// its own undo step ([setPhraseStructureText]), so that step is recorded
+  /// as the change's ([_noteFigureBarsStep]) rather than as an edit of
+  /// another kind.
+  bool _figureBarsChangeOwnsPush = false;
 
   /// The beats in a bar the Meter stated when it last counted the dance's bars
   /// (loaded, restored or edited while the dance was English), so that
@@ -3065,19 +3093,19 @@ class DanceEditorController extends ChangeNotifier {
   /// the beats of the bars it showed, when each one can keep them exactly
   /// ([rescaleFigureBars]). The Meter, the phrases and the counts are one undo
   /// step, with the typing around them as before. The result says what
-  /// happened to the counts, for the editor's notice ([meterBarsChange]), or
+  /// happened to the counts, for the editor's notice ([figureBarsChange]), or
   /// is null when the bars stayed as long as they were or no figure has a
   /// count to change.
-  MeterBarsChange? onMeterChanged() {
+  FigureBarsChange? onMeterChanged() {
     // Another form's Meter counts no bars; [setForm] applies it if the dance
     // is made English. Its figures are counted in beats, so none is changed.
     if (!offersNamedPhrases) {
       onTextEdited();
       return null;
     }
-    // The bar length the figures were read in, before this edit: the Meter's
-    // as it last counted the bars, else the phrases'.
-    final barBefore = _barBeatsFor(_phraseStructure, _statedBeatsPerBarSeen);
+    // How the figures were read before this edit: by the Meter as it last
+    // counted the bars, else by the phrases.
+    final before = _timingFor(_phraseStructure, _statedBeatsPerBarSeen);
     final perBar = statedBeatsPerBar;
     final changed = perBar != _statedBeatsPerBarSeen;
     _statedBeatsPerBarSeen = perBar;
@@ -3093,76 +3121,159 @@ class DanceEditorController extends ChangeNotifier {
     }
     // Reads the phrases again ([phraseStructure]).
     recomputeWarnings();
-    final barAfter = _barBeatsFor(_phraseStructure, perBar);
-    // Counts an earlier Meter edit could not move keep the bars they were
-    // entered in, while none of them has changed since.
-    final left = _countsLeftInBars;
-    _countsLeftInBars = null;
-    final from =
-        left != null && listEquals(left.counts, figureCounts(figureDrafts))
-        ? left.barBeats
-        : barBefore;
-    MeterBarsChange? change;
-    if (from != null && barAfter != null && from != barAfter) {
-      final outcome = rescaleFigureBars(figureDrafts, from: from, to: barAfter);
-      if (outcome != FigureBarsRescale.unchanged) {
-        change = MeterBarsChange._(outcome, barAfter, stepBefore);
-      }
-      if (outcome == FigureBarsRescale.notExact) {
-        _countsLeftInBars = (
-          barBeats: from,
-          counts: figureCounts(figureDrafts),
-        );
-      }
-      if (outcome == FigureBarsRescale.rescaled) recomputeWarnings();
-    }
-    if (change != null) {
-      _meterBarsChange = change;
-    } else if (_meterBarsChange case final shown?
-        when barAfter != shown.beatsPerBar) {
-      // The figures no longer read in the bars the notice names (a Meter
-      // typed back, say): its message is no longer true.
-      shown._stale = true;
-    }
+    final after = _timingFor(_phraseStructure, perBar);
+    // A Meter the bars do not follow (phrases that differ in beats to the
+    // bar, or the same beats in other words) leaves the counts alone.
+    final change = before == after
+        ? null
+        : _keepFigureBars(before, after, stepBefore);
     _notify();
     scheduleUndoPush();
     scheduleAutosave();
     return change;
   }
 
-  /// The beats in a bar an English dance set to [structure] counts its figures
-  /// by, when the Meter states [stated] beats (or none), or null when its
-  /// phrases differ in beats to the bar and count them phrase by phrase: the
-  /// rule [danceBeatsPerBar] reads from the Meter's text.
-  static int? _barBeatsFor(PhraseStructure structure, int? stated) {
-    final byPhrases = danceBeatsPerBar(DanceForm.ecd, structure);
-    return byPhrases == null ? null : stated ?? byPhrases;
+  /// Keeps each figure's length in bars across an edit after which the
+  /// figures are read by [after] where they were read by [before]
+  /// ([rescaleFigureBars]), and records what that did for the notice
+  /// ([figureBarsChange]): the change, or null when no count needed changing.
+  /// [stepBefore] is the undo step the edit's own step follows.
+  ///
+  /// Callers call it only when [before] and [after] differ.
+  ///
+  /// Within one undo step still waiting out its debounce, each edit counts
+  /// from where the step started ([_stepBars]): the counts go back to what
+  /// they were then, and are moved again from those bars, so typing `12` in
+  /// a phrase's beats to the bar is not two moves, through 1 and then to 12,
+  /// but one. Counts an earlier step could not move keep the bars they were
+  /// entered in while none of them has changed since ([_countsLeftInBars]).
+  /// With no new change, a notice whose figures no longer read the way it
+  /// says (a Meter typed back, say) goes stale. Callers read the phrases
+  /// ([recomputeWarnings]) before, and notify after.
+  FigureBarsChange? _keepFigureBars(
+    BarTiming before,
+    BarTiming after,
+    EditorSnapshot? stepBefore,
+  ) {
+    final step = _stepBars;
+    final left = _countsLeftInBars;
+    _countsLeftInBars = null;
+    final counts = figureCounts(figureDrafts);
+    final BarTiming from;
+    final Map<FigureDraft, int> originals;
+    if (step != null &&
+        identical(step.stepBefore, stepBefore) &&
+        (_undoTimer?.isActive ?? false) &&
+        listEquals(step.counts, counts)) {
+      from = step.timing;
+      originals = step.originals;
+      for (final MapEntry(key: draft, value: beats) in originals.entries) {
+        draft.params['beats'] = beats;
+      }
+    } else {
+      from = left != null && listEquals(left.counts, counts)
+          ? left.timing
+          : before;
+      originals = {};
+    }
+    final outcome = from == after
+        ? FigureBarsRescale.unchanged
+        : rescaleFigureBars(
+            figureDrafts,
+            from: from,
+            to: after,
+            originals: originals,
+          );
+    FigureBarsChange? change;
+    if (outcome != FigureBarsRescale.unchanged) {
+      change = FigureBarsChange._(outcome, after, stepBefore);
+    }
+    if (outcome == FigureBarsRescale.notExact) {
+      _countsLeftInBars = (timing: from, counts: figureCounts(figureDrafts));
+    }
+    _stepBars = (
+      stepBefore: stepBefore,
+      timing: from,
+      originals: originals,
+      counts: figureCounts(figureDrafts),
+    );
+    if (originals.isNotEmpty) recomputeWarnings();
+    if (change != null) {
+      _figureBarsChange = change;
+    } else if (_figureBarsChange case final shown?
+        when after != shown._timing) {
+      // The figures no longer read in the bars the notice names: its
+      // message is no longer true.
+      shown._stale = true;
+    }
+    return change;
   }
 
-  /// The bar length the figures' counts were entered in, and the counts
-  /// ([figureCounts]), when a Meter edit could not move them into its bars
-  /// ([FigureBarsRescale.notExact]): the next Meter edit counts from those
+  /// How an English dance set to [structure] counts its figures in bars when
+  /// the Meter states [stated] beats to the bar (or none): the rule
+  /// [barTimingFor] reads from the Meter's text, by phrase where the phrases
+  /// differ in beats to the bar. The phrases' names are left out: they count
+  /// no bars, so renaming a phrase is not a change of timing.
+  static BarTiming _timingFor(PhraseStructure structure, int? stated) {
+    final perBar = danceBeatsPerBar(DanceForm.ecd, structure);
+    return perBar == null
+        ? BarTiming.byPhrase(_unnamed(structure))
+        : BarTiming.fixed(stated ?? perBar);
+  }
+
+  /// [structure] with the same parts, phrases, bars and beats to the bar, and
+  /// no names.
+  static PhraseStructure _unnamed(PhraseStructure structure) {
+    if (!structure.isNamed) return structure;
+    return PhraseStructure.parse(
+      structure.components
+          .map((c) => '${c.phraseCount}*${c.bars}*${c.beatsPerBar}')
+          .join(' + '),
+    );
+  }
+
+  /// How the figures' counts were read when they were entered, and the
+  /// counts ([figureCounts]), when an edit could not move them into its bars
+  /// ([FigureBarsRescale.notExact]): the next such edit counts from those
   /// bars while the counts are as that edit left them, so a Meter typed back,
   /// or edited in place through meters they cannot follow, does not move
   /// them as if they had been entered in the bars they were left in. Null
   /// when the counts mean the bars they read in. Not in a snapshot: an undo,
   /// a redo, a restored draft or a change of form forgets it.
-  ({int barBeats, List<Object?> counts})? _countsLeftInBars;
+  ({BarTiming timing, List<Object?> counts})? _countsLeftInBars;
 
-  /// What the latest Meter edit did to the figures' counts, for the notice
-  /// the editor shows ([onMeterChanged]), or null when none has changed them.
-  MeterBarsChange? get meterBarsChange => _meterBarsChange;
-  MeterBarsChange? _meterBarsChange;
+  /// Where the undo step waiting out its debounce started, for the edits
+  /// [_keepFigureBars] makes in it: the undo step before it, how the figures
+  /// were read then, each count changed since with the value it had then,
+  /// and the counts as the last of those edits left them ([figureCounts]).
+  /// It applies only while that step is still waiting and no count has
+  /// changed otherwise. Not in a snapshot: an undo, a redo, a restored draft
+  /// or a change of form forgets it.
+  ({
+    EditorSnapshot? stepBefore,
+    BarTiming timing,
+    Map<FigureDraft, int> originals,
+    List<Object?> counts,
+  })?
+  _stepBars;
+
+  /// What the latest edit that keeps the figures' bars did to their counts
+  /// (a Meter edit, [onMeterChanged], or a phrase edit that changes how the
+  /// figures are counted in bars, [onPhraseChanged] and
+  /// [setPhraseStructureText]), for the notice the editor shows, or null when
+  /// none has changed them.
+  FigureBarsChange? get figureBarsChange => _figureBarsChange;
+  FigureBarsChange? _figureBarsChange;
 
   /// Whether [change] is still the latest undo step, so that one [undo]
   /// takes back that edit and the typing debounced with it and nothing
   /// else: its step is still waiting out the debounce, or it is the newest
   /// step, and no other edit has been made since. An edit that makes a step
-  /// of its own while the Meter's waits (choosing a form, adding a figure)
-  /// takes the Meter's typing into its step, so the change can no longer be
-  /// undone alone.
-  bool canUndoMeterChange(MeterBarsChange change) {
-    if (_disposed || change._stale || !identical(change, _meterBarsChange)) {
+  /// of its own while the change's waits (choosing a form, adding a figure)
+  /// takes its typing into that step, so the change can no longer be undone
+  /// alone.
+  bool canUndoFigureBarsChange(FigureBarsChange change) {
+    if (_disposed || change._stale || !identical(change, _figureBarsChange)) {
       return false;
     }
     final pending = _undoTimer?.isActive ?? false;
@@ -3172,38 +3283,38 @@ class DanceEditorController extends ChangeNotifier {
     };
   }
 
-  /// Records which step holds the latest Meter change, as one is pushed: the
-  /// one its debounce, or an undo's flush of it, pushes. Any other push while
-  /// it waits takes it into an edit of another kind.
-  void _noteMeterStep({required bool debounced}) {
-    final change = _meterBarsChange;
+  /// Records which step holds the latest change, as one is pushed: the one
+  /// its debounce, or an undo's flush of it, pushes, or the untyped phrase
+  /// edit's own ([_figureBarsChangeOwnsPush]). Any other push while it waits
+  /// takes it into an edit of another kind.
+  void _noteFigureBarsStep({required bool debounced}) {
+    final change = _figureBarsChange;
     if (change == null || change._step != null || change._stale) return;
     if (!identical(_undoStack.previous, change._stepBefore)) return;
-    if (debounced) {
+    if (debounced || _figureBarsChangeOwnsPush) {
       change._step = _undoStack.current;
     } else {
       change._stale = true;
     }
   }
 
-  /// An edit after the Meter's step has been pushed means the notice's Undo
+  /// An edit after the change's step has been pushed means the notice's Undo
   /// would take back that edit instead: says so at once, so the editor can
   /// put the notice away, rather than when the edit's own step is pushed.
-  void _staleMeterChangeOnEdit() {
-    final change = _meterBarsChange;
+  void _staleFigureBarsChangeOnEdit() {
+    final change = _figureBarsChange;
     if (change == null || change._stale || change._step == null) return;
-    if (canUndoMeterChange(change)) return;
+    if (canUndoFigureBarsChange(change)) return;
     change._stale = true;
     _notify();
   }
 
-  /// Takes back [change] with the Meter, phrases and typing of its undo step,
-  /// as one [undo] does, while it is still the latest step
-  /// ([canUndoMeterChange]). Returns whether it did: once a later edit or an
-  /// Undo has moved the history on, the notice's Undo must not take back
-  /// that instead.
-  bool undoMeterChange(MeterBarsChange change) {
-    if (!canUndoMeterChange(change)) return false;
+  /// Takes back [change] with the edit and typing of its undo step, as one
+  /// [undo] does, while it is still the latest step ([canUndoFigureBarsChange]).
+  /// Returns whether it did: once a later edit or an Undo has moved the
+  /// history on, the notice's Undo must not take back that instead.
+  bool undoFigureBarsChange(FigureBarsChange change) {
+    if (!canUndoFigureBarsChange(change)) return false;
     undo();
     return true;
   }
@@ -3260,12 +3371,45 @@ class DanceEditorController extends ChangeNotifier {
     return unnamed == PhraseStructure.standard ? '' : unnamed.raw;
   }
 
-  /// The phrase-structure field changed.
+  /// The phrase-structure field changed, or a phrase row as typed
+  /// ([setPhraseStructureText]).
+  ///
+  /// In an English dance, any edit that changes how the figures are counted
+  /// in bars keeps each figure's length in bars as a Meter edit does
+  /// ([onMeterChanged]): rescaled when every count can keep it exactly,
+  /// otherwise the notice, in one undo step (the maintainer's ruling,
+  /// 2026-11-28, which extends the earlier one on a phrase's beats to the
+  /// bar to every edit that changes bar timing). That is a named phrase's
+  /// Beats per bar, or a
+  /// structure typed with no Meter, such as `4*8*3`; and, where the phrases
+  /// differ in beats to the bar, a phrase's Bars or plays, which move the
+  /// bars later figures fall in. An edit that leaves the timing as it was
+  /// changes no count.
   void onPhraseChanged() {
+    final before = _phraseStructure;
+    final stepBefore = _undoStack.current;
     recomputeWarnings();
+    _keepFigureBarsAcrossPhrases(before, stepBefore);
     _notify();
     scheduleUndoPush();
     scheduleAutosave();
+  }
+
+  /// Keeps the figures' bars ([_keepFigureBars]) across a phrase edit from
+  /// [before] to the phrases as they now read, when the dance is English and
+  /// the edit changed how its figures are counted in bars ([_timingFor]).
+  /// Callers read the phrases ([recomputeWarnings]) before. Returns the
+  /// change, or null when no count changed.
+  FigureBarsChange? _keepFigureBarsAcrossPhrases(
+    PhraseStructure before,
+    EditorSnapshot? stepBefore,
+  ) {
+    if (!offersNamedPhrases) return null;
+    final stated = statedBeatsPerBar;
+    final timingBefore = _timingFor(before, stated);
+    final timingAfter = _timingFor(_phraseStructure, stated);
+    if (timingBefore == timingAfter) return null;
+    return _keepFigureBars(timingBefore, timingAfter, stepBefore);
   }
 
   /// A prose / custom text or number field changed (title, hook, notes,
@@ -3313,18 +3457,27 @@ class DanceEditorController extends ChangeNotifier {
   }
 }
 
-/// What an English dance's Meter edit did to its figures' counts
-/// ([DanceEditorController.onMeterChanged]), for the notice the editor shows.
-final class MeterBarsChange {
-  MeterBarsChange._(this.outcome, this.beatsPerBar, this._stepBefore);
+/// What an English dance's Meter edit, or a phrase edit that changes how its
+/// figures are counted in bars, did to its figures' counts
+/// ([DanceEditorController.onMeterChanged],
+/// [DanceEditorController.onPhraseChanged],
+/// [DanceEditorController.setPhraseStructureText]), for the notice the editor
+/// shows.
+final class FigureBarsChange {
+  FigureBarsChange._(this.outcome, this._timing, this._stepBefore);
 
   /// [FigureBarsRescale.rescaled]: every count keeps its length in bars;
   /// [FigureBarsRescale.notExact]: none was changed, so the figures now read
   /// in the new bars.
   final FigureBarsRescale outcome;
 
-  /// The beats in a bar the figures are now counted in.
-  final int beatsPerBar;
+  /// How the figures are now counted in bars.
+  final BarTiming _timing;
+
+  /// The beats in a bar the figures are now counted in, or null where the
+  /// phrases differ in beats to the bar and each bar is as long as its
+  /// phrase's.
+  int? get beatsPerBar => _timing.isFixed ? _timing.beatsPerBarAt(0) : null;
 
   /// The undo step before the one holding this edit.
   final EditorSnapshot? _stepBefore;

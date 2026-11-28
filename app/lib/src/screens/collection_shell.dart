@@ -25,6 +25,7 @@ import 'custom_fields_screen.dart';
 import 'import_review_screen.dart';
 import 'recently_deleted_screen.dart';
 import '../theme/app_breakpoints.dart';
+import '../utils/app_scaffold_messenger.dart';
 
 /// Responsive collection shell (`docs/design/ux.md` — list/detail split pane
 /// for desktop/tablet; `docs/ROADMAP.md` deferred follow-up
@@ -677,7 +678,7 @@ class _CollectionShellState extends State<CollectionShell> {
         // in the correct pane and are never duplicated across both.
         SizedBox(
           width: CollectionShell.listPaneWidth,
-          child: ScaffoldMessenger(
+          child: AppScaffoldMessenger(
             child: DanceListScreen(
               key: _listKey,
               isActive: widget.isActive,
@@ -696,7 +697,7 @@ class _CollectionShellState extends State<CollectionShell> {
         ),
         const VerticalDivider(width: 1, thickness: 1),
         Expanded(
-          child: ScaffoldMessenger(
+          child: AppScaffoldMessenger(
             key: _detailMessengerKey,
             child: _buildDetailPane(),
           ),

@@ -2661,6 +2661,55 @@ void main() {
       return repos;
     }
 
+    // The maintainer's ruling, 2026-11-28: any edit that changes bar timing
+    // keeps the figures' bars, with the notice and its one-step Undo.
+    testWidgets('Twice on a phrase in other beats to the bar keeps the '
+        'figures\' bars, and the notice\'s Undo takes it back', (tester) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        Dance(
+          id: 'd2',
+          title: 'Mixed Dance',
+          form: DanceForm.ecd,
+          phraseStructure: 'A:1*4*3 + B:1*8*2',
+          formation: const Formation(FormationShape.dupleMinor),
+          figures: [
+            testFigure(move: 'ecd_circle', params: {'beats': 12}),
+            testFigure(move: 'ecd_circle', params: {'beats': 8}),
+          ],
+          createdAt: _now,
+          updatedAt: _now,
+        ),
+      );
+      await _pumpEditor(tester, repos, danceId: 'd2');
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('named-phrase-0-plays')),
+      );
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const ValueKey('named-phrase-0-plays')),
+          matching: find.text('Twice'),
+        ),
+      );
+      await tester.pump();
+      expect(
+        find.text('Figure counts changed so each figure keeps its bars.'),
+        findsOneWidget,
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.byKey(const ValueKey('meter-bars-notice-undo')));
+      await tester.pumpAndSettle();
+      final saved = await _saveAndRead(tester, repos, 'd2');
+      expect(saved.phraseStructure.raw, 'A:1*4*3 + B:1*8*2');
+      expect(
+        [
+          for (final f in (saved.figuresSource as DecodedFigures).figures)
+            f.beats,
+        ],
+        [12, 8],
+      );
+    });
+
     testWidgets('an English dance times its figures in bars of its meter, '
         'and follows the meter as it is edited', (tester) async {
       final repos = openTestRepositories();
@@ -2984,6 +3033,28 @@ void main() {
         await _pumpEditor(tester, repos, danceId: 'd3');
         expect(fieldText(tester, 'named-phrase-0-beats'), '3');
         expect(fieldText(tester, 'named-phrase-1-beats'), '2');
+      });
+
+      testWidgets("a phrase's beats to the bar keep its figures' bars, and a "
+          'notice says so (question 48)', (tester) async {
+        // One figure of 4 bars of two beats, in A.
+        final repos = await ecdDance(
+          meter: '',
+          phraseStructure: 'A:2*4*2 + B:1*8*2',
+        );
+        await _pumpEditor(tester, repos, danceId: 'd3');
+        await setBeatsPerBar(tester, 0, '3');
+        expect(
+          find.text('Figure counts changed so each figure keeps its bars.'),
+          findsOneWidget,
+        );
+        await tester.pumpAndSettle();
+        expect(await savedStructure(tester, repos), 'A:2*4*3 + B:1*8*2');
+        final saved = await repos.dances.getById('d3');
+        expect(
+          (saved!.figuresSource as DecodedFigures).figures.single.beats,
+          12,
+        );
       });
 
       testWidgets('a caller sets one phrase\'s beats to the bar, and the other '
@@ -3949,6 +4020,35 @@ void main() {
       final saved = await repos.dances.getById('d1');
       expect(saved!.alternateTitles, ['Monymusk', 'Sir Archibald Grant']);
       expect(saved.barnesReference, 'BIII p. 92');
+    });
+
+    // The maintainer's ruling, 2026-11-28: the Barnes reference is a plain
+    // text field, so a tune's name in it is not struck as a discouraged term.
+    testWidgets('the Barnes reference is a plain field: a discouraged word '
+        'in a tune name is neither struck nor hinted', (tester) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        _dance(id: 'd1', title: 'Money Musk').copyWith(form: DanceForm.ecd),
+      );
+      await _pumpEditor(tester, repos, danceId: 'd1');
+      await _expandMoreDetails(tester);
+
+      final barnes = find.byKey(const ValueKey('barnes-reference-field'));
+      await tester.enterText(barnes, 'Ladies of London, BIII p. 92');
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey('barnes-reference-lingo-hint')),
+        findsNothing,
+      );
+      final controller = tester.widget<TextFormField>(barnes).controller!;
+      expect(controller, isNot(isA<LingoTextEditingController>()));
+      await tester.tap(find.byKey(const ValueKey('save-dance')));
+      await tester.pumpAndSettle();
+      expect(
+        (await repos.dances.getById('d1'))!.barnesReference,
+        'Ladies of London, BIII p. 92',
+      );
     });
 
     testWidgets('other titles stop at the bounds a saved dance keeps, so '

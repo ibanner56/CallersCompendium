@@ -1,0 +1,10 @@
+{
+  "id": "snackbar-repeats-fold",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "The same notice several times in a row, such as \"Sync decision applied.\" after several decisions, now shows once, instead of once for each time, each for its full time.",
+      "The Undo prompt after deleting an event rule now names the rule, as other deletions already do, so you can tell which rule Undo would bring back."
+    ]
+  }
+}

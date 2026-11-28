@@ -304,6 +304,18 @@ abstract class AppLocalizations {
   /// **'Open the Releases page'**
   String get appBootstrapReleasesLink;
 
+  /// Button on every startup error screen, under Copy details, that opens the project's Bug report form on GitHub in the browser, where the user can paste the copied details. Offered before the email link.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a bug'**
+  String get appBootstrapBugReportLink;
+
+  /// Button on every startup error screen, after Report a bug, that opens a new email to the project's address in the user's mail app, for someone who would rather not use GitHub. {address} is the email address itself and is never translated.
+  ///
+  /// In en, this message translates to:
+  /// **'Email {address}'**
+  String appBootstrapEmailLink(String address);
+
   /// Second line of the newer-data startup screen. {fileVersion} is the storage format version recorded in the user's data file, {appVersion} the highest storage format version this build can read; both are plain integers. Helps a bug report and tells the user how far behind the app is.
   ///
   /// In en, this message translates to:
@@ -6268,10 +6280,10 @@ abstract class AppLocalizations {
   /// **'Couldn\'t show this part of the app'**
   String get crashFallbackTitle;
 
-  /// Body text in the friendly crash fallback widget explaining that details were saved locally only.
+  /// Body text in the friendly crash fallback widget explaining that the details were saved to a log on this device that the app never sends anywhere. Not 'never leaves your device': the device's own backup (Android backup, iCloud) can copy the app's data, the log included.
   ///
   /// In en, this message translates to:
-  /// **'This part of the app hit an unexpected error. The details were saved to a local diagnostics log (Settings ▸ Diagnostics) that never leaves your device. Go back and try again.'**
+  /// **'This part of the app hit an unexpected error. The details were saved to a local diagnostics log (Settings ▸ Diagnostics) that the app never sends anywhere. Go back and try again.'**
   String get crashFallbackBody;
 
   /// Button label in the crash fallback widget after copying error details to the clipboard.
@@ -6790,7 +6802,7 @@ abstract class AppLocalizations {
   /// **'Add \"{tagName}\" to the Collection filters'**
   String commonShowDancesTaggedTooltip(String tagName);
 
-  /// Snackbar confirming that an item was deleted, quoting its name or title. Used for dances and for other named items: dialects, custom themes, custom fields, custom figures, walkthrough snippets and shorthand tokens.
+  /// Snackbar confirming that an item was deleted, quoting its name or title. Used for dances and for other named items: dialects, custom themes, custom fields, custom figures, walkthrough snippets, shorthand tokens and event rules (a rule by its nickname, else its sentence). An Undo prompt names its item so that one prompt can be told from the last.
   ///
   /// In en, this message translates to:
   /// **'\"{title}\" deleted.'**
@@ -8096,6 +8108,18 @@ abstract class AppLocalizations {
   /// **'{order} ({bars})'**
   String exportNamedPhrases(String order, String bars);
 
+  /// On a printed card, a run of an English dance's phrases that have no names: {phrases} of them, each {bars} long ({bars} is already a count of bars with its unit, such as "8 bars"), so 4*8*3 prints "4 phrases of 8 bars".
+  ///
+  /// In en, this message translates to:
+  /// **'{phrases, plural, =1{1 phrase} other{{phrases} phrases}} of {bars}'**
+  String exportPhrasesOfBars(int phrases, String bars);
+
+  /// On a printed card, a phrase's bars with the beats to the bar, for an English tune whose phrases differ in meter: {bars} is a count of bars with its unit, such as "4 bars", and {beats} the beats in each bar, as in "4 bars of 3 beats".
+  ///
+  /// In en, this message translates to:
+  /// **'{bars} of {beats, plural, =1{1 beat} other{{beats} beats}}'**
+  String exportBarsOfBeats(String bars, int beats);
+
   /// Between two phrases' lengths inside exportNamedPhrases, such as the comma and space in "A 4 bars, B 8 bars". Use the locale's list separator; keep any trailing space it needs.
   ///
   /// In en, this message translates to:
@@ -8132,23 +8156,41 @@ abstract class AppLocalizations {
   /// **'Enter whole or half bars, up to {max}'**
   String danceEditorBarsRangeError(int max);
 
+  /// Error under the Bars for all field of an English sequence when the text is less than the smallest span it takes: {min} is half a bar (½), or 1 where the tune is in triple time and half a bar is refused, and {max} the most whole bars it takes.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter from {min} to {max} bars'**
+  String danceEditorBarsSpanRangeError(String min, int max);
+
   /// Error under a bars field when half a bar is entered in a tune whose bar has an odd number of beats, such as triple time.
   ///
   /// In en, this message translates to:
   /// **'Whole bars only, with {beatsPerBar} beats to the bar'**
   String danceEditorHalfBarRefused(int beatsPerBar);
 
-  /// Message with an Undo button, shown when an English country dance's Meter is typed or changed after its figures: each figure's count in beats was changed so that it lasts as many bars as before, in bars of the new meter's beats.
+  /// Message with an Undo button, shown when an English country dance's Meter is typed or changed after its figures, or a change to its phrases (a phrase's beats to the bar, the last named phrase removed, or Name the phrases on a structure whose parts don't group) leaves them all with the same beats to the bar: each figure's count in beats was changed so that it lasts as many bars as before, in bars of the new beats.
   ///
   /// In en, this message translates to:
   /// **'Figure counts changed so each figure keeps its bars, now with {beatsPerBar, plural, =1{1 beat} other{{beatsPerBar} beats}} to the bar.'**
   String danceEditorMeterFigureBarsKept(int beatsPerBar);
 
-  /// Message with an Undo button, shown when an English country dance's Meter is typed or changed after its figures and some figure's count cannot last the same number of bars in the new meter as a whole number of beats (such as a bar and a half moving into three beats to the bar): no count was changed, so the figures' lengths in bars now read differently.
+  /// Message with an Undo button, shown when an English country dance's Meter is typed or changed after its figures, or a change to its phrases leaves them all with the same beats to the bar, and some figure's count cannot last the same number of bars in the new bars as a whole number of beats (such as a bar and a half moving into three beats to the bar): no count was changed, so the figures' lengths in bars now read differently.
   ///
   /// In en, this message translates to:
   /// **'Figure counts not changed: not every figure could keep its bars exactly, so they now read in bars of {beatsPerBar, plural, =1{1 beat} other{{beatsPerBar} beats}}. Check them.'**
   String danceEditorMeterFigureBarsNotKept(int beatsPerBar);
+
+  /// Message with an Undo button, shown when a change to an English country dance's phrases (a phrase's beats to the bar, bars or plays) leaves its phrases with different beats to the bar: each figure's count in beats was changed so that it lasts as many bars as before, in the bars of the phrase it falls in.
+  ///
+  /// In en, this message translates to:
+  /// **'Figure counts changed so each figure keeps its bars.'**
+  String get danceEditorPhraseFigureBarsKept;
+
+  /// Message with an Undo button, shown when a change to an English country dance's phrases leaves them with different beats to the bar and some figure's count cannot last the same number of bars as a whole number of beats: no count was changed, so the figures' lengths in bars now read differently.
+  ///
+  /// In en, this message translates to:
+  /// **'Figure counts not changed: not every figure could keep its bars exactly, so they now read in each phrase\'s bars. Check them.'**
+  String get danceEditorPhraseFigureBarsNotKept;
 
   /// Label of the field giving the bars a whole sequence takes in an English country dance, as in 'A, B and C in bars 1–4'.
   ///
@@ -10526,16 +10568,16 @@ abstract class AppLocalizations {
   /// **'Progression'**
   String get performProgression;
 
-  /// Screen-reader label for one figure row on the perform-mode card: the figure text, an optional import-gap note, an optional progression marker, the beat count, and an optional caller note.
+  /// Screen-reader label for one figure row on the perform-mode card: the figure text, an optional import-gap note, an optional progression marker, the count, and an optional caller note. {timing} is the count as the screen shows it, such as "16 beats", or "4 bars" for an English dance.
   ///
   /// In en, this message translates to:
-  /// **'{main}{importGap, select, yes{, {importGapText}} other{}}{progression, select, yes{, progression} other{}}, {beats, plural, =1{1 beat} other{{beats} beats}}{hasNote, select, yes{, note: {note}} other{}}'**
+  /// **'{main}{importGap, select, yes{, {importGapText}} other{}}{progression, select, yes{, progression} other{}}, {timing}{hasNote, select, yes{, note: {note}} other{}}'**
   String performFigureSemantic(
     String main,
     String importGap,
     String importGapText,
     String progression,
-    int beats,
+    String timing,
     String hasNote,
     String note,
   );
@@ -13000,6 +13042,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 of them also takes the file\'s title and credit.} other{{count} of them also take the file\'s title and credit.}}'**
   String importReviewReimportTitleWarning(int count);
 
+  /// Last sentence of the re-import warning above Import: how many of the dances being re-imported are English dances that the incoming figures make another form (such as contra), which removes their Barnes reference (where the tune is printed in the Barnes books; 'Barnes' is a name and stays as is) or their Starts improper mark (danceEditorImproperLabel). Each such row names which of the two it loses (danceReimportFormChangeNotice).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 of them becomes another dance form and loses its Barnes reference or Starts improper mark, as its row says.} other{{count} of them become another dance form and lose their Barnes reference or Starts improper mark, as their rows say.}}'**
+  String importReviewReimportRemovesWarning(int count);
+
   /// Screen-reader label that prefixes the overwrite-warning message with 'Warning:'.
   ///
   /// In en, this message translates to:
@@ -15007,11 +15055,11 @@ abstract class AppLocalizations {
   /// **'{summary}, your figure{unavailable, select, yes{, can\'t be expanded} other{}}'**
   String danceEditorCompoundSemantic(String summary, String unavailable);
 
-  /// Under a custom figure being edited in a dance: how many figures, and how many beats, it is replaced by when the dance is saved.
+  /// Under a custom figure being edited in a dance: how many figures it is replaced by, and how long they are when the dance is saved. {timing} is the count as the screen shows it, such as "16 beats", or "4 bars" for an English dance.
   ///
   /// In en, this message translates to:
-  /// **'Becomes {count, plural, =1{1 figure} other{{count} figures}} ({beats, plural, =1{1 beat} other{{beats} beats}}) when the dance is saved.'**
-  String danceEditorCompoundExpandsTo(int count, int beats);
+  /// **'Becomes {count, plural, =1{1 figure} other{{count} figures}} ({timing}) when the dance is saved.'**
+  String danceEditorCompoundExpandsTo(int count, String timing);
 
   /// Shown on a dance's figure row that is one of the user's own custom figures when it can no longer be expanded into figures; the dance then saves it as a custom figure whose text is the name.
   ///
@@ -15025,17 +15073,17 @@ abstract class AppLocalizations {
   /// **'Not complete, so Save leaves it out.'**
   String get danceEditorIncompleteFigure;
 
-  /// Composite screen-reader label for a figure row, including optional import-gap, progression, beats, and note details plus row position.
+  /// Composite screen-reader label for a figure row, including optional import-gap, progression, count, and note details plus row position. {timing} is the count as the screen shows it, such as "16 beats", or "4 bars" for an English dance.
   ///
   /// In en, this message translates to:
-  /// **'{main}{importGap, select, yes{, {importGapText}} other{}}{progression, select, yes{, progression} other{}}{hasMove, select, yes{, {beats, plural, =1{1 beat} other{{beats} beats}}} other{}}{hasNote, select, yes{, note: {note}} other{}}. Figure {position} of {total}.'**
+  /// **'{main}{importGap, select, yes{, {importGapText}} other{}}{progression, select, yes{, progression} other{}}{hasMove, select, yes{, {timing}} other{}}{hasNote, select, yes{, note: {note}} other{}}. Figure {position} of {total}.'**
   String danceEditorFigureSummarySemantic(
     String main,
     String importGap,
     String importGapText,
     String progression,
     String hasMove,
-    int beats,
+    String timing,
     String hasNote,
     String note,
     int position,
@@ -15180,11 +15228,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, other{Sequence ({count} figures)}}'**
   String danceEditorSequenceGroupLabel(int count);
 
-  /// Screen-reader label for a sequence group's expanded editor region. The beat count is the total of its figures' own counts.
+  /// Screen-reader label for a sequence group's expanded editor region. The count is the total of its figures' own counts, or the span the sequence states. {timing} is the group's count as its row shows it, such as "16 beats", or "4 bars" for an English dance.
   ///
   /// In en, this message translates to:
-  /// **'Sequence group, {count, plural, =1{1 figure} other{{count} figures}} in order, {beats, plural, =1{1 beat} other{{beats} beats}} in total.'**
-  String danceEditorSequenceGroupSemantic(int count, int beats);
+  /// **'Sequence group, {count, plural, =1{1 figure} other{{count} figures}} in order, {timing} in total.'**
+  String danceEditorSequenceGroupSemantic(int count, String timing);
 
   /// Read-only line in a sequence group's editor giving the sum of its figures' beats. Unlike a meanwhile or modifier, a sequence has no shared beats field: each figure edits its own.
   ///
@@ -15240,11 +15288,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, other{Modifier ({count} figures)}}'**
   String danceEditorModifierGroupLabel(num count);
 
-  /// Accessibility label for a modifier group. Placeholders stay declared beats, then count: that order is the generated method's parameter order, and its caller passes them positionally.
+  /// Accessibility label for a modifier group. Placeholders stay declared timing, then count: that order is the generated method's parameter order, and its caller passes them positionally. {timing} is the group's count as its row shows it, such as "16 beats", or "4 bars" for an English dance.
   ///
   /// In en, this message translates to:
-  /// **'Modifier group, {count, plural, =1{1 figure} other{{count} figures}}, {beats, plural, =1{1 beat} other{{beats} beats}}.'**
-  String danceEditorModifierGroupSemantic(num beats, num count);
+  /// **'Modifier group, {count, plural, =1{1 figure} other{{count} figures}}, {timing}.'**
+  String danceEditorModifierGroupSemantic(String timing, num count);
 
   /// Button label for adding another figure to a modifier group.
   ///
@@ -15294,11 +15342,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, other{Meanwhile ({count} sides)}}'**
   String danceEditorMeanwhileGroupLabel(int count);
 
-  /// Screen-reader label for a meanwhile group's expanded editor region, making explicit that the beat count is SHARED across all sides, not per side.
+  /// Screen-reader label for a meanwhile group's expanded editor region, making explicit that the count is SHARED across all sides, not per side. {timing} is the group's count as its row shows it, such as "16 beats", or "4 bars" for an English dance.
   ///
   /// In en, this message translates to:
-  /// **'Meanwhile group, {count, plural, =1{1 concurrent figure} other{{count} concurrent figures}}, {beats, plural, =1{1 shared beat} other{{beats} shared beats}}.'**
-  String danceEditorMeanwhileGroupSemantic(int count, int beats);
+  /// **'Meanwhile group, {count, plural, =1{1 concurrent figure} other{{count} concurrent figures}}, sharing {timing}.'**
+  String danceEditorMeanwhileGroupSemantic(int count, String timing);
 
   /// Compact heading for one concurrent side within a meanwhile group's editor.
   ///
@@ -15407,6 +15455,28 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Under by {beats} beats'**
   String danceEditorUnderByBeats(int beats);
+
+  /// Summary of an English dance's figures in bars versus the phrase structure's bars: {total} and {expected} are counts as written, such as 32 or 31½; {expectedHalfBars} is {expected} in half bars, which picks the plural (1 is half a bar, 2 is one bar).
+  ///
+  /// In en, this message translates to:
+  /// **'Total: {total} / {expected} {expectedHalfBars, plural, =1{bar} =2{bar} other{bars}}'**
+  String danceEditorBarTotal(
+    String total,
+    String expected,
+    int expectedHalfBars,
+  );
+
+  /// Under the total: an English dance's figures are longer than its phrase structure by {count}, a count of bars with its unit, such as "4 bars" or "½ bar".
+  ///
+  /// In en, this message translates to:
+  /// **'Over by {count}'**
+  String danceEditorOverByBars(String count);
+
+  /// Under the total: an English dance's figures are shorter than its phrase structure by {count}, a count of bars with its unit, such as "4 bars" or "½ bar".
+  ///
+  /// In en, this message translates to:
+  /// **'Under by {count}'**
+  String danceEditorUnderByBars(String count);
 
   /// Tooltip for decrementing a numeric figure parameter.
   ///
@@ -20144,8 +20214,14 @@ abstract class AppLocalizations {
   /// Note in the calendar import preview when the feed is over the event cap.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, other{The calendar has more than {count} events. Only the first {count} were read.}}'**
+  /// **'{count, plural, other{The calendar has more than {count} upcoming or repeating events. Only the first {count} were read.}}'**
   String calendarImportTruncated(int count);
+
+  /// Note in the calendar import preview when an event's time is kept in UTC and so shown in the device's own time zone (pre-release audit finding E1-03).
+  ///
+  /// In en, this message translates to:
+  /// **'Times your calendar keeps in UTC are shown in this device\'s time zone. If you import while in another time zone, those events keep that zone\'s times.'**
+  String get calendarImportDeviceTimeZoneNote;
 
   /// Settings ▸ Program subsection heading for the calendar import.
   ///
@@ -21767,23 +21843,41 @@ abstract class AppLocalizations {
   /// **'View, add, edit, reorder and delete your rules.'**
   String get eventRulesManageSubtitle;
 
-  /// Shown in the event rules manager when there are no rules (#2340).
+  /// Heading of the event rules manager's empty state, shown when there are no rules (#2340).
   ///
   /// In en, this message translates to:
-  /// **'No rules yet. A rule uses one of your saved searches to say which dances it means.'**
-  String get eventRulesEmpty;
+  /// **'No rules yet'**
+  String get eventRulesEmptyTitle;
+
+  /// Body of the event rules manager's empty state, under eventRulesEmptyTitle and above a New rule… button (eventRulesNewRule), whose label it quotes (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'A rule uses one of your saved searches to say which dances it means. Choose New rule… to add one.'**
+  String get eventRulesEmptyBody;
+
+  /// Shown in the event rules manager, with a Try again button, when the rules cannot be read.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your rules. Nothing was changed. Try again.'**
+  String get eventRulesLoadError;
+
+  /// Snackbar in the event rules manager when deleting a rule fails; the rule is still there.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete the rule. Try again.'**
+  String get eventRuleDeleteFailed;
+
+  /// Snackbar in the event rules manager when moving a rule up or down fails; the rule goes back to where it was.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t move the rule. Try again.'**
+  String get eventRuleMoveFailed;
 
   /// Button in the rules manager, and the pinned first line of a program's rule picker, that opens the rule editor for a new rule (#2340).
   ///
   /// In en, this message translates to:
   /// **'New rule…'**
   String get eventRulesNewRule;
-
-  /// Snackbar after deleting an event rule, with Undo (#2340).
-  ///
-  /// In en, this message translates to:
-  /// **'Rule deleted.'**
-  String get eventRuleDeletedSnack;
 
   /// Title of the rule editor for a new event rule (#2340).
   ///
@@ -22307,17 +22401,29 @@ abstract class AppLocalizations {
   /// **'Slot rule'**
   String get programTemplateSlotRuleBadge;
 
-  /// Tooltip and screen-reader label of the Edit button on a slot rule's row in the program template editor; {name} is the row's own label, so the buttons of one row can be told from the next (pre-release audit finding D1a-06).
+  /// Tooltip and screen-reader label of the Edit button on a slot rule's row in the program template editor. {position} is the slot's place in the list, counting from 1, and {name} the row's own label, so two slot rules with the same label can be told apart (pre-release audit finding D1a-06; the maintainer's ruling, 2026-11-28).
   ///
   /// In en, this message translates to:
-  /// **'Edit {name}'**
-  String programTemplateSlotEditTooltip(String name);
+  /// **'Slot {position}, {name}: edit'**
+  String programTemplateSlotEditTooltip(int position, String name);
 
-  /// Tooltip and screen-reader label of the Delete button on a slot's row in the program template editor (a dance, note, break or slot rule); {name} is the row's own label, such as the dance's title, so the buttons of one row can be told from the next (pre-release audit finding D1a-06).
+  /// Tooltip and screen-reader label of the Delete button on a slot's row in the program template editor. {position} is the slot's place in the list, counting from 1, and {name} the row's own label, as on its other buttons.
   ///
   /// In en, this message translates to:
-  /// **'Delete {name}'**
-  String programTemplateSlotDeleteTooltip(String name);
+  /// **'Slot {position}, {name}: delete'**
+  String programTemplateSlotDeleteTooltip(int position, String name);
+
+  /// Tooltip and screen-reader label of the Move up button on a slot's row in the program template editor. {position} is the slot's place in the list, counting from 1, and {name} the row's own label, as on its other buttons.
+  ///
+  /// In en, this message translates to:
+  /// **'Slot {position}, {name}: move up'**
+  String programTemplateSlotMoveUpTooltip(int position, String name);
+
+  /// Tooltip and screen-reader label of the Move down button on a slot's row in the program template editor. {position} is the slot's place in the list, counting from 1, and {name} the row's own label, as on its other buttons.
+  ///
+  /// In en, this message translates to:
+  /// **'Slot {position}, {name}: move down'**
+  String programTemplateSlotMoveDownTooltip(int position, String name);
 
   /// Subtitle of a slot rule in the program template editor: the saved search that says which dances it means (#2338).
   ///

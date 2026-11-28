@@ -636,8 +636,8 @@ none of them carries contact people in the first place.
 
 ### Files the app hands to the share sheet
 
-To share a dance or program file, a spreadsheet, a calendar file or a backup,
-the app first writes it to its own temporary folder and hands it to the share
+To share a dance or program file, a spreadsheet, a calendar file, a backup, a
+diagnostics log or a recovery copy of your data, the app first writes it to its own temporary folder and hands it to the share
 sheet from there. It isn't deleted the moment the share sheet closes, because
 the app you shared to may not have finished reading it yet. Instead it's
 deleted the next time you share one of these files, or the next time the app
@@ -647,8 +647,10 @@ saved.
 
 ### A note on diagnostics
 
-The app's diagnostics log is separate from exports. It never leaves your device
-unless you export it yourself, and an exported log has your content removed
+The app's diagnostics log is separate from exports. It leaves your device only
+when you export it yourself, or when your
+[device's own backup](./backup-portability.md#your-devices-own-backup) copies
+the app's data, and an exported log has your content removed
 unless you choose otherwise. [Settings ▸ Diagnostics](./settings.md#diagnostics)
 explains what the log contains and what **Include full detail** changes.
 
