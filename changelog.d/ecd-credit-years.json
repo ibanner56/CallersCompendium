@@ -2,8 +2,11 @@
   "id": "ecd-credit-years",
   "user_visible": true,
   "app": {
+    "added": [
+      "For an English dance, Interpreted in is a year, beside Interpreted by (under it on a narrow screen or with large text)."
+    ],
     "changed": [
-      "For an English dance, Composed and Interpreted in are now just a year, and each sits beside its names: Authors with Composed, Interpreted by with Interpreted in. On a narrow screen, or with large text, the year goes under the names."
+      "For an English dance, Composed is now just a year, beside Authors (under them on a narrow screen or with large text). A month and day it already holds are no longer shown, and are removed when you next edit the year."
     ]
   }
 }

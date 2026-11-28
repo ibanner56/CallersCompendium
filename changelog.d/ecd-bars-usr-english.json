@@ -4,10 +4,9 @@
   "app": {
     "added": [
       "Importing a Caller's Companion .USR file asks once whether its dances are English country dances. Yes brings every dance across as an English dance, with its meter and key from the Music field.",
-      "In an English dance, a line that starts with a bar range, such as \"1-4 partners set and turn single\" or \"(5-8) circle left\", counts those bars by the dance's meter: 8 beats in 2/2, 12 in 3/2. The bars are the count; a line that also gives a count in beats is kept as written. This applies to typing figures, to Caller's Companion imports, to Re-check unrecognized figures and to Convert English dances."
+      "In an English dance, a line that starts with a bar range, such as \"1-4 partners set and turn single\" or \"(5-8) circle left\", counts those bars by the dance's meter: 8 beats in 2/2, 12 in 3/2. The bars are the count; a line that also gives a count in beats is kept as written. This applies to typing figures, to Caller's Companion imports, to Re-check unrecognized figures and to Convert English dances. Where the phrases differ in beats per bar, each bar counts by the phrase it falls in, from where the line is placed."
     ],
     "changed": [
-      "An English dance's Bars count by its Meter (two beats a bar in 2/2, 6/8 or 6/4, three in 3/2, 3/4 or 9/4), falling back to the phrase structure when no meter is given.",
       "Re-importing a dance takes its dance form along with its figures, so a Caller's Companion dance first imported as contra and re-imported as English becomes English, and takes the file's meter and key if it had none."
     ]
   },
