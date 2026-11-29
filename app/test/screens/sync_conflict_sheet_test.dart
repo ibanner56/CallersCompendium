@@ -940,6 +940,31 @@ void main() {
       expect(find.text('A1'), findsNothing);
     });
 
+    // Decision sheet question 66's note: an imported dancer word kept as a
+    // note is stored as its canonical token and shown in the reader's
+    // dialect, here too.
+    testWidgets('a figure that differs only in its note shows the note in '
+        'role words, not as stored', (tester) async {
+      final repos = await _pump(tester, size: const Size(400, 1400));
+      await tester.runAsync(
+        () => _queueDanceTie(
+          repos,
+          local: [
+            Figure(move: 'swing', params: const {'beats': 16}, note: 'role2s'),
+          ],
+          remote: [
+            Figure(move: 'swing', params: const {'beats': 16}, note: 'role1s'),
+          ],
+        ),
+      );
+      await _open(tester);
+
+      expect(find.textContaining('robins'), findsOneWidget);
+      expect(find.textContaining('larks'), findsOneWidget);
+      expect(find.textContaining('role2s'), findsNothing);
+      expect(find.textContaining('role1s'), findsNothing);
+    });
+
     testWidgets('a use of a figure of your own shows the figure\'s current '
         'wording, not the line its dance stored (#1023)', (tester) async {
       await _pump(

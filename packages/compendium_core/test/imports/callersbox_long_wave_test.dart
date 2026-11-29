@@ -531,6 +531,43 @@ void main() {
     });
 
     test(
+      'where the wave\'s line cannot be put back whole, the wave stays '
+      'the bare long waves, stating no role (decision sheet question 67)',
+      () async {
+        // Two forming lines join into one wave first, so no one line holds it.
+        void expectUnstated(List<Figure> figures, int at) {
+          final wave = figures[at];
+          expect(wave.move, 'form_long_waves');
+          expect(wave.params['who'], ParamVocab.unspecified);
+          expect(wave.params.containsKey('balance'), isFalse);
+          expect(figures[at + 1].isCustom, isTrue);
+          expect(
+            figures[at + 1].params['text'],
+            'Balance long wave in center (zz)',
+          );
+        }
+
+        final within = await _import({
+          'A1': [
+            '(4) Form long wave (release left hands)',
+            '(0) Form long wave',
+            '(4) Balance long wave in center (zz)',
+          ],
+        });
+        expectUnstated(within, 0);
+        final across = await _import({
+          'A1': [
+            '(8) Neighbor swing',
+            '(0) Form long wave (release left hands)',
+            '(0) Form long wave',
+          ],
+          'A2': ['(4) Balance long wave in center (zz)'],
+        });
+        expectUnstated(across, 1);
+      },
+    );
+
+    test(
       'dance 8066: across a phrase, Ones … in center (1R) is refused, and '
       'the wave\'s line stays as written (decision sheet question 67)',
       () async {

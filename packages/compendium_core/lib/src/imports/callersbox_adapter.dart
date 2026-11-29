@@ -409,7 +409,6 @@ class CallersBoxAdapter implements SourceAdapter {
       // and so does the balance.
       figures[figures.length - 1] = wave;
       _putWaveLineBackAsText(figures, wave, waveLines);
-      if (!identical(balance, first)) next[0] = balance;
       return;
     }
     if (folded == null) {
@@ -1077,7 +1076,8 @@ class CallersBoxAdapter implements SourceAdapter {
         // the centre wave (#2331, the follower decides). The wave is replaced
         // before the fold is tried; when the fold refuses that balance, the
         // wave's line stays text instead (decision sheet question 67, below),
-        // stating neither the centre wave's defaults nor the long waves.
+        // stating neither the centre wave's defaults nor the long waves (or,
+        // where the line cannot be found whole, the bare long waves).
         //
         // A `for all` balance after a bare long wave keeps both lines as text,
         // as `form long wave for all in center` already is (maintainer
@@ -2074,9 +2074,11 @@ class CallersBoxAdapter implements SourceAdapter {
   /// says `in [the] center` and not `for all` ([_inCenterFollower]). When it
   /// cannot be read into the wave, the wave's line stays text rather than
   /// taking the centre wave's defaults, or a role the line does not state
-  /// (decision sheet question 67, the maintainer's note: "When the deciding
-  /// line can't be read, leave as a custom figure"). Where the line cannot be
-  /// found whole, the wave stays the bare long waves, stating no role.
+  /// (decision sheet question 67: the maintainer's note, "When the deciding
+  /// line can't be read, leave as a custom figure", governs where it is more
+  /// specific than the option's wording). Where the line cannot be found
+  /// whole, the wave stays the bare long waves, stating no role, as the
+  /// option's wording has it.
   static bool _decidesBareWave(Figure wave, Figure balance) =>
       _isBareLongWave(wave) &&
       _isBalanceWaveLine(balance) &&

@@ -4,7 +4,7 @@
   "app": {
     "fixed": [
       "In a dance imported from The Caller's Box, a balance line that names its dancers, such as \"Women balance wave of four\" after \"Pass the ocean\", now keeps the dancer word as a note on the wave, shown in your own role words. Before, it was dropped.",
-      "In a dance imported from The Caller's Box, when the balance after \"form long wave\" says \"in center\" but can't be read, the \"form long wave\" line now stays as written. Before, it became a wave in the center with roles and a balance the source didn't state."
+      "In a dance imported from The Caller's Box, when the balance after \"form long wave\" says \"in center\" but can't be read, the \"form long wave\" line now stays as written. Before, it became a wave in the center with roles and a balance the source didn't state, or, when the balance named a role and said more (\"Men balance long wave in center and slide left\"), a long wave that kept neither its line as written nor a role."
     ]
   },
   "core": {
