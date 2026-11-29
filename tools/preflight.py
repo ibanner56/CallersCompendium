@@ -215,7 +215,8 @@ STEPS: tuple[Step, ...] = (
     ),
     Step(
         "branch-citations",
-        "docs and code comments cite no git branch but main (the cited record is on main)",
+        "docs and code comments cite no git branch but main, and every decision-sheet "
+        "question they cite has its record on main",
         (
             py("tools/ci/test_check_branch_citations.py"),
             py("tools/ci/check_branch_citations.py"),

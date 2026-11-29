@@ -14,6 +14,7 @@ rendering.
 | What does reviewing a design here keep catching? | [design-review.md](design-review.md) — the habits, and the findings they came from |
 | Why does this rule exist? | [agents/incidents.md](agents/incidents.md) |
 | Where is a 2026-10 audit finding or maintainer decision recorded? | [`audits/2026-10-behavior/`](audits/2026-10-behavior/README.md) — the October 2026 behaviour audit, kept as a historical record (see [Citing a record](#citing-a-record)) |
+| What did the maintainer decide on the November 2026 pre-release audit's decision sheet? | [`audits/2026-11-pre-release/maintainer-decisions.md`](audits/2026-11-pre-release/maintainer-decisions.md) — one heading per question, so "decision sheet question N" resolves there |
 | How do I contribute / set up the toolchain? | [`CONTRIBUTING.md`](../../CONTRIBUTING.md) |
 | What is planned, and what is done? | [`docs/ROADMAP.md`](../ROADMAP.md) (open work), [`docs/ROADMAP-archive.md`](../ROADMAP-archive.md) (completed phases) |
 | Why is the stack what it is? | [`docs/adr/`](../adr/) — 001 stack, 002 distribution/update channels, 003 Linux packaging, 004 Device Sync and the Athenaeum server, 005 difficulty vocabulary, 006 English country dance grammar, 007 square dance grammar, 008 Rubric choreography checking and assistance |
@@ -82,11 +83,13 @@ whose only record is on a branch loses its provenance with it. So:
 
 `python3 tools/ci/check_branch_citations.py` enforces the common shapes of this
 in every Markdown file, the text files under `docs/`, and the comments of
-hand-written Dart, and checks that every citation of the pre-release audit's
-decision sheet names a question that has a heading in that record. Its
-docstring lists exactly what it flags, what it knowingly misses, and the one
-exempt path: the October audit record, whose logs name the session branches its
-work was built on and must stay byte-for-byte.
+hand-written Dart. In the same files it checks that a citation of the
+pre-release audit's decision sheet, in its two common wordings ("decision sheet
+question N", "question N of the … decision sheet"), names a question that has a
+heading in that record. Its docstring lists exactly what it flags, what it
+knowingly misses, and the exempt paths: the October audit record, whose logs
+name the session branches its work was built on and must stay byte-for-byte,
+and, for the decision-sheet check only, the November record itself.
 
 ## Generated files: read the source, not the rendering
 
