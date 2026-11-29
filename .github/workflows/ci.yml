@@ -420,8 +420,9 @@ jobs:
         run: ./gradlew :app:testDebugUnitTest
 
   # PR-only single-source gate on compendium_core's schema. A schemaVersion
-  # bump in database.dart must ship a migration test/fixture in the same PR; a
-  # retired version's fixture, dump or schema class may not come back; and a
+  # bump in database.dart must ship migration evidence (the migration test, a
+  # fixture, or a drift schema dump) in the same PR; a retired version's
+  # fixture, dump or schema class may not come back; and a
   # released version's drift schema dump or schema class (one at or below the
   # newest v* tag's schema) may not change, except a dump regenerated to equal
   # JSON. Needs full history to diff against the PR base, and the release tags,
