@@ -356,7 +356,7 @@ void main() {
       expect(controller.phraseController.text, '6*8*2');
     });
 
-    // Decision sheet question 74: an undo step taken while the dance was
+    // An undo step taken while the dance was
     // contra forgot the beats the Meter had last given the phrases, so
     // choosing English again applied the unchanged Meter to phrases set by
     // hand.

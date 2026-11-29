@@ -123,7 +123,7 @@ bool isNewDanceEditorDraftKey(String key) {
 ///   value decodes as the default.
 /// - `meterBeatsApplied` (a whole number of beats in a bar, or `null`): the
 ///   beats the Meter last gave an English dance's phrases
-///   ([EditorSnapshot.meterBeatsApplied]; decision sheet question 74). A
+///   ([EditorSnapshot.meterBeatsApplied]). A
 ///   draft without it, or with a value that is not a positive whole number,
 ///   reads it as unknown, and the editor takes it from the Meter as for a
 ///   dance just opened, as every build did before it was recorded; a build

@@ -1540,7 +1540,7 @@ class DanceEditorController extends ChangeNotifier {
     // The beats the Meter last gave the phrases come back with the snapshot,
     // so an undo or a restored draft while the dance is another form does
     // not make choosing English again apply an unchanged Meter to phrases
-    // set by hand (decision sheet question 74). A draft written before they
+    // set by hand (ADR-006 §9.2 point 8). A draft written before they
     // were recorded applies the Meter as for a dance just opened.
     _statedBeatsPerBarSeen = switch (s.meterBeatsApplied) {
       final known? => known.beatsPerBar,

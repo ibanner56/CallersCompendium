@@ -314,7 +314,6 @@ void main() {
       expect(rd.targetDanceId, 'd-target');
     });
 
-    // Decision sheet question 74.
     test('the beats the Meter last gave the phrases round-trip, and a draft '
         'without them reads them as unknown', () {
       ({int? beatsPerBar})? roundTrip(({int? beatsPerBar})? applied) =>

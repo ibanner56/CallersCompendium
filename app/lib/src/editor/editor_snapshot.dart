@@ -401,7 +401,7 @@ class EditorSnapshot {
   /// The beats in a bar the Meter stated when it last set an English dance's
   /// phrases, so that a dance restored while it is another form and then
   /// made English again leaves phrases set by hand as they are while the
-  /// Meter is unchanged (ADR-006 §9.2 point 8; decision sheet question 74).
+  /// Meter is unchanged (ADR-006 §9.2 point 8).
   /// Its `beatsPerBar` is null when the Meter has set no phrases since the
   /// dance was opened as another form, or states no one meter. `null`
   /// itself means unknown — a draft written before this was recorded — and
