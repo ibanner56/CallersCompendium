@@ -435,7 +435,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # full history so we can diff against the PR base
-      - name: Guard schema bumps ship a migration test, and released versions stay frozen
+      - name: Guard schema bumps ship migration evidence, and released versions stay frozen
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: python3 tools/ci/check_schema_migration.py "$BASE_SHA"

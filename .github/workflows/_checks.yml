@@ -93,9 +93,9 @@ jobs:
       # citation of the pre-release audit's decision sheet ("decision sheet
       # question N") to name a question recorded on main, in
       # docs/dev/audits/2026-11-pre-release/maintainer-decisions.md (the
-      # maintainer's decision, 2026-11-28). This step covers the Dart comments
-      # in code PRs; branch-citations.yml runs the same pair for Markdown-only
-      # PRs, which skip this job.
+      # maintainer's decision, 2026-11-28). On a code PR this step scans the
+      # whole tree, Markdown and Dart comments alike; branch-citations.yml runs
+      # the same pair for Markdown-only PRs, which skip this job.
       - name: Test the branch-citation ratchet
         run: python3 tools/ci/test_check_branch_citations.py
       - name: Guard branch citations (docs and comments cite only main)
