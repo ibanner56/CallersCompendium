@@ -265,7 +265,12 @@ class DataClassification {
     required this.egress,
     this.note,
     this.isIdentity = false,
-  });
+    this.notInShareFiles = false,
+  }) : assert(
+         !notInShareFiles || egress == EgressClass.shareable,
+         'Only a shareable field can be left out of share files: every other '
+         'class already keeps a field out of them.',
+       );
 
   /// The data category.
   final DpvTerm term;
@@ -279,6 +284,25 @@ class DataClassification {
   /// Whether this field is a record or relational identity and must never be
   /// rewritten as content.
   final bool isIdentity;
+
+  /// Whether a [EgressClass.shareable] field is left out of the share files a
+  /// caller sends to another caller (a dance or program share bundle), while
+  /// Device Sync and the caller's own backups still carry it.
+  ///
+  /// Egress class cannot say this: [EgressClass.deviceLocal] would stop sync,
+  /// which these fields need. So the field stays shareable, this flag records
+  /// the exception, and the share-bundle builders strip it
+  /// (`app/lib/src/export/share_sanitization.dart`). The app's share-file
+  /// egress test (`app/test/privacy/share_bundle_egress_test.dart`) derives
+  /// its checks from this flag: a flagged field it cannot find absent from both
+  /// share bundles fails it.
+  ///
+  /// It says nothing about Device Sync, backups or the CSV exports: the
+  /// dances CSV keeps the rating and the programs CSV keeps pay.
+  ///
+  /// Maintainer decision: the audit's decision sheet, question 70 (pre-release
+  /// audit finding PRIV-06), 2026-11-29.
+  final bool notInShareFiles;
 
   /// Why this classification. A reviewer should not have to guess why a
   /// personal-data field is [EgressClass.shareable].
@@ -301,10 +325,11 @@ class DataClassification {
       other.term == term &&
       other.subject == subject &&
       other.egress == egress &&
+      other.notInShareFiles == notInShareFiles &&
       other.note == note;
 
   @override
-  int get hashCode => Object.hash(term, subject, egress, note);
+  int get hashCode => Object.hash(term, subject, egress, notInShareFiles, note);
 
   @override
   String toString() =>

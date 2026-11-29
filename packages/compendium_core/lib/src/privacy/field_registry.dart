@@ -52,6 +52,7 @@ const _userGlossaryNotes = DataClassification(
   term: DpvTerm.nonPersonal,
   subject: DataSubject.none,
   egress: EgressClass.shareable,
+  notInShareFiles: true,
   note:
       "The user's own notes on a glossary entry (#709), classified as the "
       "entry's other text is (see user_glossary_entries.definition), for the "
@@ -395,6 +396,7 @@ final Map<String, DataClassification> fieldClassifications = {
     term: DpvTerm.nonPersonal,
     subject: DataSubject.appUser,
     egress: EgressClass.shareable,
+    notInShareFiles: true,
     note:
         "The caller's own curatorial star rating (1..5) of the dance: their "
         'opinion, not choreography, so the subject is the app user. Egress: '
@@ -647,6 +649,7 @@ final Map<String, DataClassification> fieldClassifications = {
     term: DpvTerm.nonPersonal,
     subject: DataSubject.appUser,
     egress: EgressClass.shareable,
+    notInShareFiles: true,
     note:
         'Name of a dialect from the caller\'s own library (user-authored '
         'text, like custom_dialects and active_dialect_ref, which are '
@@ -663,6 +666,7 @@ final Map<String, DataClassification> fieldClassifications = {
     term: DpvTerm.income,
     subject: DataSubject.appUser,
     egress: EgressClass.shareable,
+    notInShareFiles: true,
     note:
         'What the caller is paid for the program (DPV pd:Income). The '
         'subject is the app user: it is their own earnings, not a fact about '
@@ -685,6 +689,7 @@ final Map<String, DataClassification> fieldClassifications = {
     term: DpvTerm.income,
     subject: DataSubject.appUser,
     egress: EgressClass.shareable,
+    notInShareFiles: true,
     note:
         'ISO 4217 code that programs.pay_minor_units is denominated in; '
         'meaningless without it, so it carries the same classification, '
@@ -725,6 +730,7 @@ final Map<String, DataClassification> fieldClassifications = {
     term: DpvTerm.nonPersonal,
     subject: DataSubject.none,
     egress: EgressClass.shareable,
+    notInShareFiles: true,
     note:
         'When the caller archived the program (schema v42); NULL means not '
         'archived. A lifecycle stamp like programs.deleted_at, classified the '
@@ -740,6 +746,7 @@ final Map<String, DataClassification> fieldClassifications = {
     term: DpvTerm.unclassifiedPersonal,
     subject: DataSubject.thirdParty,
     egress: EgressClass.shareable,
+    notInShareFiles: true,
     note:
         'The calendar event a program was imported from (#2352, schema v42): '
         'a SHA-256 digest of the event\'s UID and recurrence id, never the '
@@ -759,6 +766,7 @@ final Map<String, DataClassification> fieldClassifications = {
     term: DpvTerm.nonPersonal,
     subject: DataSubject.none,
     egress: EgressClass.shareable,
+    notInShareFiles: true,
     note:
         'What the calendar import last wrote from an event (#2354, schema '
         'v42): truncated hashes of its title, date, venue label (the stored '
@@ -774,6 +782,7 @@ final Map<String, DataClassification> fieldClassifications = {
     term: DpvTerm.nonPersonal,
     subject: DataSubject.none,
     egress: EgressClass.shareable,
+    notInShareFiles: true,
     note:
         'The updated_at the calendar import last wrote (#2354, schema v42), '
         'classified like the record stamps: it says when, not who. Shareable '
@@ -784,6 +793,7 @@ final Map<String, DataClassification> fieldClassifications = {
     term: DpvTerm.nonPersonal,
     subject: DataSubject.appUser,
     egress: EgressClass.shareable,
+    notInShareFiles: true,
     note:
         'The event rules (#2340) the caller applied to this program, as a '
         'JSON array of event_rules ids. The caller\'s own planning data, '
@@ -796,6 +806,7 @@ final Map<String, DataClassification> fieldClassifications = {
     term: DpvTerm.nonPersonal,
     subject: DataSubject.none,
     egress: EgressClass.shareable,
+    notInShareFiles: true,
     note:
         'Why the calendar flags the program (#2354, schema v42): cancelled, '
         'missing, or NULL. A label about the program, not a person. Shareable '
@@ -808,6 +819,7 @@ final Map<String, DataClassification> fieldClassifications = {
     term: DpvTerm.unclassifiedPersonal,
     subject: DataSubject.appUser,
     egress: EgressClass.shareable,
+    notInShareFiles: true,
     note:
         'Which calendar the program was imported from (pre-release audit '
         'finding E1-01, schema v42), so an import compares a program only '
@@ -863,6 +875,7 @@ final Map<String, DataClassification> fieldClassifications = {
     term: DpvTerm.nonPersonal,
     subject: DataSubject.appUser,
     egress: EgressClass.shareable,
+    notInShareFiles: true,
     note:
         'The saved search an unfilled placeholder slot is to be filled from '
         '(#2338, schema v42): the id of one of the caller\'s own saved '

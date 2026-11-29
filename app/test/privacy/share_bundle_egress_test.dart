@@ -24,6 +24,13 @@
 /// out; a field that genuinely should travel belongs in the registry as
 /// `shareable`, with its reason, rather than in a carve-out here.
 ///
+/// The second group does the same for the `shareable` columns the registry
+/// marks [DataClassification.notInShareFiles]: Device Sync and backups carry
+/// them, but neither share bundle may. Its probes are reconciled against the
+/// flag, so a newly flagged column fails here until a probe finds it absent
+/// from both bundles (pre-release audit finding PRIV-06; decision sheet
+/// question 70).
+///
 /// Scope note: the six `venues.contact*` columns are opt-in, not never-share.
 /// The guard exports with **no** consent granted (the default), which is the
 /// state the boundary must hold unconditionally; the opt-in path is asserted
@@ -32,6 +39,7 @@ library;
 
 import 'dart:convert';
 
+import 'package:compendium_app/src/export/dance_share_bundle.dart';
 import 'package:compendium_app/src/export/program_pdf.dart';
 import 'package:compendium_app/src/export/program_share_bundle.dart';
 import 'package:compendium_app/src/export/share_sanitization.dart';
@@ -274,7 +282,269 @@ List<Map<String, Object?>> _entities(String json, String list) {
   return [for (final e in entries) (e as Map).cast<String, Object?>()];
 }
 
+/// How one flagged column is detected in a share bundle, and whether the
+/// fixture sets it (so a probe that cannot fire is caught).
+class _ShareFileProbe {
+  const _ShareFileProbe(this.entityList, this.leaked, this.isSet);
+
+  /// The archive's top-level array the column's row lands in.
+  final String entityList;
+
+  /// True when [entity] still carries the field.
+  final bool Function(Map<String, Object?> entity) leaked;
+
+  /// True when the unsanitised fixture holds a value for the field.
+  final bool Function() isSet;
+}
+
+bool _hasKey(Map<String, Object?> entity, String key) =>
+    entity.containsKey(key) && entity[key] != null;
+
+/// A program with every flagged column set, holding a placeholder slot and a
+/// dance slot.
+final _flaggedProgram = Program(
+  id: 'p2',
+  title: 'Saturday Contra',
+  dialectName: 'LEAK_DIALECT',
+  payMinorUnits: 98765,
+  payCurrency: 'USD',
+  archivedAt: DateTime.utc(2025, 12, 31),
+  calendarEventKey: 'e1' * 32,
+  calendarEventFingerprint: 'LEAK_FINGERPRINT',
+  calendarWrittenAt: DateTime.utc(2025, 12, 30),
+  calendarFlag: 'cancelled',
+  calendarFeedDigest: 'f2' * 32,
+  eventRuleIds: const ['rule-id-leak'],
+  slots: [
+    ProgramSlot(id: 's1', position: 0, danceId: 'd2'),
+    ProgramSlot(
+      id: 's2',
+      position: 1,
+      text: 'Easy opener',
+      placeholderSearchId: 'search-id-leak',
+    ),
+  ],
+  createdAt: _now,
+  updatedAt: _now,
+);
+
+/// A figure of the caller's own, with notes, that [_ratedDance] uses.
+final _ownFigure = UserGlossaryEntry(
+  id: 'uf1',
+  kindName: UserGlossaryEntryKind.customFigure.name,
+  name: 'Own figure',
+  definition: 'A figure.',
+  description: 'Of my own.',
+  notes: 'LEAK_FIGURE_NOTES',
+  payload: const {
+    'form': 'contra',
+    'template': '{move}',
+    'defaultBeats': 8,
+    'params': <Object?>[],
+  },
+  createdAt: _now,
+);
+
+final _ratedDance = Dance(
+  id: 'd2',
+  title: 'Petronella',
+  rating: 4,
+  figures: [userFigureUseFigure(id: 'uf1', args: const {}, text: 'Own figure')],
+  createdAt: _now,
+  updatedAt: _now,
+);
+
+/// Registry column -> how to find it in a share bundle. Reconciled against
+/// [DataClassification.notInShareFiles] below, so it cannot fall behind.
+final Map<String, _ShareFileProbe> _shareFileProbes = {
+  'programs.dialect_name': _ShareFileProbe(
+    'programs',
+    (e) => _hasKey(e, 'dialectName'),
+    () => _flaggedProgram.dialectName != null,
+  ),
+  'programs.pay_minor_units': _ShareFileProbe(
+    'programs',
+    (e) => _hasKey(e, 'payMinorUnits'),
+    () => _flaggedProgram.payMinorUnits != null,
+  ),
+  'programs.pay_currency': _ShareFileProbe(
+    'programs',
+    (e) => _hasKey(e, 'payCurrency'),
+    () => _flaggedProgram.payCurrency != null,
+  ),
+  'programs.archived_at': _ShareFileProbe(
+    'programs',
+    (e) => _hasKey(e, 'archivedAt'),
+    () => _flaggedProgram.archivedAt != null,
+  ),
+  'programs.calendar_event_key': _ShareFileProbe(
+    'programs',
+    (e) => _hasKey(e, 'calendarEventKey'),
+    () => _flaggedProgram.calendarEventKey != null,
+  ),
+  'programs.calendar_event_fingerprint': _ShareFileProbe(
+    'programs',
+    (e) => _hasKey(e, 'calendarEventFingerprint'),
+    () => _flaggedProgram.calendarEventFingerprint != null,
+  ),
+  'programs.calendar_written_at': _ShareFileProbe(
+    'programs',
+    (e) => _hasKey(e, 'calendarWrittenAt'),
+    () => _flaggedProgram.calendarWrittenAt != null,
+  ),
+  'programs.calendar_flag': _ShareFileProbe(
+    'programs',
+    (e) => _hasKey(e, 'calendarFlag'),
+    () => _flaggedProgram.calendarFlag != null,
+  ),
+  'programs.calendar_feed_digest': _ShareFileProbe(
+    'programs',
+    (e) => _hasKey(e, 'calendarFeedDigest'),
+    () => _flaggedProgram.calendarFeedDigest != null,
+  ),
+  'programs.event_rule_ids': _ShareFileProbe(
+    'programs',
+    (e) => (e['eventRuleIds'] as List?)?.isNotEmpty ?? false,
+    () => _flaggedProgram.eventRuleIds.isNotEmpty,
+  ),
+  // A slot is written inside its program.
+  'program_slots.placeholder_search_id': _ShareFileProbe(
+    'programs',
+    (e) => [
+      for (final slot in (e['slots'] as List?) ?? const [])
+        (slot as Map).cast<String, Object?>(),
+    ].any((slot) => _hasKey(slot, 'placeholderSearchId')),
+    () => _flaggedProgram.slots.any((s) => s.placeholderSearchId != null),
+  ),
+  'dances.rating': _ShareFileProbe(
+    'dances',
+    (e) => _hasKey(e, 'rating'),
+    () => _ratedDance.rating != null,
+  ),
+  'user_glossary_entries.notes': _ShareFileProbe(
+    'userFigures',
+    (e) => _hasKey(e, 'notes'),
+    () => _ownFigure.notes != null,
+  ),
+};
+
+/// Every column the registry leaves out of share files.
+Set<String> _notInShareFileColumns() => {
+  for (final entry in fieldClassifications.entries)
+    if (entry.value.notInShareFiles) entry.key,
+};
+
+String _flaggedProgramBundle() => buildProgramShareBundle(
+  _flaggedProgram,
+  blankedDanceSlotText: 'Deleted dance',
+  danceFor: (id) => id == 'd2' ? _ratedDance : null,
+  choreographerFor: (_) => null,
+  tagFor: (_) => null,
+  publishedSourceFor: (_) => null,
+  customFieldFor: (_) => null,
+  venueFor: (_) => null,
+  userFigureFor: (id) => id == 'uf1' ? _ownFigure : null,
+  now: _now,
+);
+
+String _ratedDanceBundle() => buildDanceShareBundle(
+  _ratedDance,
+  now: _now,
+  choreographerFor: (_) => null,
+  tagFor: (_) => null,
+  publishedSourceFor: (_) => null,
+  customFieldFor: (_) => null,
+  userFigureFor: (id) => id == 'uf1' ? _ownFigure : null,
+);
+
 void main() {
+  group('share files leave out every notInShareFiles column', () {
+    test('every flagged column has a probe', () {
+      final missing =
+          _notInShareFileColumns()
+              .difference(_shareFileProbes.keys.toSet())
+              .toList()
+            ..sort();
+      expect(
+        missing,
+        isEmpty,
+        reason:
+            'These columns are marked notInShareFiles in the privacy '
+            'registry, but this test does not know how to look for them in a '
+            'share bundle, so nothing would stop them being shared. Add a '
+            '_ShareFileProbe for each, set it in the fixture, and strip it in '
+            'share_sanitization.dart:\n  ${missing.join('\n  ')}',
+      );
+    });
+
+    test('no probe describes a column that is no longer flagged', () {
+      final stale =
+          _shareFileProbes.keys
+              .toSet()
+              .difference(_notInShareFileColumns())
+              .toList()
+            ..sort();
+      expect(
+        stale,
+        isEmpty,
+        reason:
+            'These probes no longer match a notInShareFiles registry column. '
+            'Delete them, or restore the flag:\n  ${stale.join('\n  ')}',
+      );
+    });
+
+    test('the fixture sets every probed column', () {
+      final unset = [
+        for (final MapEntry(:key, :value) in _shareFileProbes.entries)
+          if (!value.isSet()) key,
+      ]..sort();
+      expect(
+        unset,
+        isEmpty,
+        reason:
+            'The fixture leaves these probed columns unset, so their probes '
+            'can never fire:\n  ${unset.join('\n  ')}',
+      );
+    });
+
+    test('each bundle carries the records the probes look in', () {
+      // Not satisfiable by sharing nothing: the program bundle holds the
+      // program, its dance and the dance's own figure; the dance bundle holds
+      // the dance and its figure.
+      final program = _flaggedProgramBundle();
+      expect(_entities(program, 'programs').single['id'], 'p2');
+      expect(_entities(program, 'dances').single['id'], 'd2');
+      expect(_entities(program, 'userFigures').single['id'], 'uf1');
+      final dance = _ratedDanceBundle();
+      expect(_entities(dance, 'dances').single['id'], 'd2');
+      expect(_entities(dance, 'userFigures').single['id'], 'uf1');
+    });
+
+    test('neither share bundle carries a flagged column', () {
+      final leaked = <String>{};
+      for (final (name, json) in [
+        ('program bundle', _flaggedProgramBundle()),
+        ('dance bundle', _ratedDanceBundle()),
+      ]) {
+        _shareFileProbes.forEach((column, probe) {
+          for (final entity in _entities(json, probe.entityList)) {
+            if (probe.leaked(entity)) leaked.add('$column  // $name');
+          }
+        });
+      }
+      expect(
+        leaked.toList()..sort(),
+        isEmpty,
+        reason:
+            'These columns are marked notInShareFiles in the privacy '
+            'registry, but a share bundle carried them. Strip them in '
+            'app/lib/src/export/share_sanitization.dart, not in the archive '
+            'codec, which also writes backups and sync bodies:\n  '
+            '${leaked.join('\n  ')}',
+      );
+    });
+  });
+
   group('share-bundle egress ratchet', () {
     test('every non-shareable archive column has a probe', () {
       final missing =
