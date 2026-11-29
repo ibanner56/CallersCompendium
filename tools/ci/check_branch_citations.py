@@ -51,8 +51,8 @@ tests for the legitimate text each one must leave alone):
    decision, 2026-11-28, the sheet's question 63). So "decision sheet
    question N" and "question N of the pre-release audit's decision sheet"
    (also "questions N, M, and P", "questions N or M", "questions N-M" and
-   "questions N to M", across a line wrap) must name an N that has a heading
-   there. Read over the whole file (a Dart file's comments only), so a
+   "questions N to M", across a line wrap; only the plural takes a list or a
+   range) must name an N that has a heading there. Read over the whole file (a Dart file's comments only), so a
    citation wrapped across lines is one citation, but not across a blank line;
    ``DECISIONS_FILE`` itself is not read. Known misses: a citation of the sheet
    that names no question ("the audit's decision sheet, 2026-11-27") -- prose
@@ -60,9 +60,11 @@ tests for the legitimate text each one must leave alone):
    was added -- and one that names a question in another wording ("the
    sheet's question 63"). Known false positive: another document's decision
    sheet cited in the same words ("question 3 of ADR-007's decision sheet")
-   is checked against this record, so a number it lacks is flagged. None
-   occurred when the rule was added; name such a question without the words
-   "decision sheet" ("ADR-007's question 3").
+   is checked against this record, so a number it lacks is flagged; so is a
+   count after "to" ("decision sheet questions 14 to 80 dances" reads
+   questions 14 to 80). Neither occurred when the rule was added; name such a
+   question without the words "decision sheet" ("ADR-007's question 3"), and
+   reword the count.
 
 Deliberately NOT a rule: a conventional branch name (``feat/…``, ``fix/…``)
 on its own. Implementation plans in ``docs/design/`` name the branch each
@@ -136,21 +138,27 @@ _AUDIT_BRANCH_RE = re.compile(r"\baudit[\s-]+branch(?:es)?\b", re.IGNORECASE)
 DECISIONS_FILE = "docs/dev/audits/2026-11-pre-release/maintainer-decisions.md"
 _DECISIONS_HEADING_RE = re.compile(r"^## Question (\d+):", re.MULTILINE)
 # A question number has at most three digits, so the date in "question 49,
-# 2026-11-28" is not read as a second question. Numbers are joined by commas
-# (a serial comma too), "and", "or" or "&"; "64-70", "64–70" and "64 to 70"
-# are ranges.
+# 2026-11-28" is not read as a second question. Only the plural "questions"
+# takes a list or a range, so "question 18, 128 programs" and "question 49 --
+# 100 dances" each name one question. A list is joined by commas (a serial
+# comma too), "and", "or" or "&". A range is "64-70" or "64–70" with no
+# spaces, or "64 to 70": a spaced dash is the usual parenthetical dash.
 _QUESTION_NUM = r"\d{1,3}(?!\d)"
-_QUESTION_RANGE = _QUESTION_NUM + r"(?:\s*(?:-|–|—|\bto\b)\s*" + _QUESTION_NUM + r")?"
-_QUESTION_SEP = r"\s*(?:,\s*(?:(?:and|or|&)\b\s*)?|\band\b|\bor\b|&)\s*"
-_QUESTION_NUMS = (
-    "(" + _QUESTION_RANGE + "(?:" + _QUESTION_SEP + _QUESTION_RANGE + ")*)"
+_QUESTION_RANGE = (
+    _QUESTION_NUM + r"(?:[-–]" + _QUESTION_NUM + r"|\s+to\s+" + _QUESTION_NUM + r")?"
 )
-_RANGE_RE = re.compile(r"(\d+)(?:\s*(?:-|–|—|to)\s*(\d+))?")
+_QUESTION_SEP = r"\s*(?:,\s*(?:(?:and|or)\b\s*|&\s*)?|\band\b|\bor\b|&)\s*"
+_QUESTION_NUMS = (
+    r"(?:question\s+(?P<one>" + _QUESTION_NUM + r")"
+    r"|questions\s+(?P<many>" + _QUESTION_RANGE
+    + "(?:" + _QUESTION_SEP + _QUESTION_RANGE + ")*))"
+)
+_RANGE_RE = re.compile(r"(\d+)(?:[-–](\d+)|\s+to\s+(\d+))?")
 _SHEET_THEN_QUESTION_RE = re.compile(
-    r"decision\s+sheet[\s,;:(]*questions?\s+" + _QUESTION_NUMS, re.IGNORECASE
+    r"decision\s+sheet[\s,;:(]*" + _QUESTION_NUMS, re.IGNORECASE
 )
 _QUESTION_THEN_SHEET_RE = re.compile(
-    r"\bquestions?\s+" + _QUESTION_NUMS
+    r"\b" + _QUESTION_NUMS
     + r"\s+of\s+(?:the\s+)?(?:[\w'’-]+\s+){0,3}?decision\s+sheet",
     re.IGNORECASE,
 )
@@ -316,7 +324,8 @@ def _numbers(group: str) -> list[int]:
     out: list[int] = []
     for m in _RANGE_RE.finditer(group):
         lo = int(m.group(1))
-        hi = int(m.group(2)) if m.group(2) else lo
+        end = m.group(2) or m.group(3)
+        hi = int(end) if end else lo
         # A reversed or implausibly long range is read as its two ends.
         out.extend(range(lo, hi + 1) if lo <= hi <= lo + 100 else (lo, hi))
     return out
@@ -360,7 +369,7 @@ def sheet_citations(
     found: list[tuple[int, str]] = []
     for regex in (_SHEET_THEN_QUESTION_RE, _QUESTION_THEN_SHEET_RE):
         for m in regex.finditer(text):
-            for n in _numbers(m.group(1)):
+            for n in _numbers(m.group("one") or m.group("many")):
                 if n not in recorded:
                     found.append(
                         (line_at(m.start()), f"question {n} has no record in {DECISIONS_FILE}")

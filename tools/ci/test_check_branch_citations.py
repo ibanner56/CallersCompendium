@@ -285,6 +285,7 @@ def test_decision_sheet_citations() -> None:
         ),
         "or": ("decision sheet questions 14 or 71", [71]),
         "&": ("decision sheet questions 14 & 71", [71]),
+        "a comma and &": ("decision sheet questions 14, & 71", [71]),
         "a range with an en dash": ("decision sheet questions 69\u201372", [71, 72]),
         "a range with a hyphen": ("decision sheet questions 69-72", [71, 72]),
         "a range with 'to'": ("decision sheet questions 69 to 72", [71, 72]),
@@ -293,6 +294,21 @@ def test_decision_sheet_citations() -> None:
     for name, (text, nums) in lists.items():
         found = _sheet(text, recorded_to_70)
         check(f"{name}: every number is read", sorted(found) == unrecorded(*nums), f"{found}")
+    check(
+        "a list or range wider than 100 is read as its two ends",
+        _sheet("decision sheet questions 1-200", recorded_to_70) == unrecorded(200),
+    )
+    one_number = {
+        "a parenthetical em dash": "(decision sheet question 49 \u2014 100 dances were checked)",
+        "a spaced en dash": "decision sheet question 7 \u2013 75 programs",
+        "a spaced en dash, plural": "decision sheet questions 7 \u2013 75 programs",
+        "a spaced hyphen, plural": "decision sheet questions 7 - 120 programs",
+        "'to' after the singular": "decision sheet question 18 to 80 dances",
+        "a count after a comma": "decision sheet question 18, 128 programs",
+    }
+    for name, text in one_number.items():
+        found = _sheet(text, recorded_to_70)
+        check(f"{name}: one question, no range or list", found == [], f"{found}")
     check(
         "'to' with no number after it is not a range",
         _sheet("decision sheet question 7 to the maintainer", {7}) == [],
