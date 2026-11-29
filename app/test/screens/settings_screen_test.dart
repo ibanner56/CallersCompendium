@@ -2082,6 +2082,71 @@ void main() {
       }
     });
 
+    // Pre-release audit finding F-12: a keyboard seen once must not be
+    // assumed forever. Leaving the app and coming back forgets it, so a
+    // tablet whose keyboard was detached meanwhile is a phone again.
+    testWidgets('after the app is left and opened again, a tablet whose '
+        'keyboard was used waits for a key before it focuses the search box', (
+      tester,
+    ) async {
+      HardwareKeyboardPresence.debugReset();
+      addTearDown(HardwareKeyboardPresence.debugReset);
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      Future<void> lifecycle(List<AppLifecycleState> states) async {
+        for (final state in states) {
+          tester.binding.handleAppLifecycleStateChanged(state);
+        }
+        await tester.pump();
+      }
+
+      bool searchFocused() => tester
+          .widget<EditableText>(
+            find.descendant(
+              of: find.byKey(const ValueKey('theme-search')),
+              matching: find.byType(EditableText),
+            ),
+          )
+          .focusNode
+          .hasFocus;
+      try {
+        await _pumpSettings(tester, section: 'appearance');
+        HardwareKeyboardPresence.ensureListening();
+        await tester.sendKeyEvent(LogicalKeyboardKey.keyA);
+        await tester.pumpAndSettle();
+
+        // A trip to the system's control centre is not leaving the app.
+        await lifecycle(const [
+          AppLifecycleState.inactive,
+          AppLifecycleState.resumed,
+        ]);
+        await _openThemeScreen(tester);
+        expect(searchFocused(), isTrue);
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+
+        await lifecycle(const [
+          AppLifecycleState.inactive,
+          AppLifecycleState.hidden,
+          AppLifecycleState.paused,
+          AppLifecycleState.hidden,
+          AppLifecycleState.inactive,
+          AppLifecycleState.resumed,
+        ]);
+        await _openThemeScreen(tester);
+        expect(searchFocused(), isFalse);
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+
+        // A keyboard used again is assumed again.
+        await tester.sendKeyEvent(LogicalKeyboardKey.keyB);
+        await tester.pumpAndSettle();
+        await _openThemeScreen(tester);
+        expect(searchFocused(), isTrue);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+
     testWidgets('a search announces how many themes match', (tester) async {
       final handle = tester.ensureSemantics();
       await _pumpSettings(tester, section: 'appearance');
