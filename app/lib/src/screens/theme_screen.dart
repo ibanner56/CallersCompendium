@@ -183,10 +183,9 @@ class _ThemeScreenState extends State<ThemeScreen> {
     // active again only if the built-in selection has not changed since,
     // even if it has changed back. (Tapping the built-in theme already
     // selected changes nothing, so it does not count.) The listener goes when
-    // Undo runs or can no longer run: a later prompt that carries this Undo
-    // (see showUndoSnackBar) keeps it until that prompt closes too. A prompt
-    // cleared from the queue before it ever showed never closes, and then
-    // leaves this listener behind.
+    // Undo runs or can no longer run (`onGone`): a later prompt that carries
+    // this Undo, or offers it again, keeps it until the user lets that prompt
+    // go too.
     final selection = AppThemeScope.notifierOf(context);
     var chosenSince = false;
     void onChosen() => chosenSince = true;

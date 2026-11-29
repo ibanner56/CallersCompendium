@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:compendium_app/src/data/undo_prompt_duration_scope.dart';
+import 'package:compendium_app/src/utils/app_scaffold_messenger.dart';
 import 'package:compendium_app/src/utils/undo_snack_bar.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -1075,6 +1076,47 @@ void main() {
       await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));
       await tester.pumpAndSettle();
       expect(ran, ['A']);
+      expect(gone, 0);
+    });
+
+    testWidgets('a prompt still waiting when a plain message clears the queue '
+        'is offered again behind that message', (tester) async {
+      // The app's own messenger, which says what it drops.
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          builder: (context, child) => AppScaffoldMessenger(child: child!),
+          home: Scaffold(body: SizedBox.expand(key: body)),
+        ),
+      );
+      final messenger = ScaffoldMessenger.of(body.currentContext!);
+      final ran = <String>[];
+      var gone = 0;
+      show(
+        messenger,
+        'A',
+        onUndo: () => ran.add('A'),
+        onlyWayBack: true,
+        onGone: () => gone++,
+      );
+      await tester.pumpAndSettle();
+      show(messenger, 'B', onUndo: () => ran.add('B'), onlyWayBack: true);
+      // A is still leaving, B waits behind it: a plain message clears both.
+      await tester.pump();
+      messenger
+        ..clearSnackBars()
+        ..showSnackBar(const SnackBar(content: Text('Saved.')));
+      await tester.pumpAndSettle();
+      expect(find.text('Saved.'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      expect(find.text('B deleted.'), findsOneWidget);
+      expect(find.text('Undo also restores 1 earlier delete.'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));
+      await tester.pumpAndSettle();
+      expect(ran, ['B', 'A']);
       expect(gone, 0);
     });
 
