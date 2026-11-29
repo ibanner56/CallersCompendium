@@ -1,6 +1,9 @@
 # ADR-002: Distribution & update channels
 
-- **Status**: Proposed
+- **Status**: Accepted (29 November 2026), with the errata below recording
+  where what shipped differs from the text. The maintainer decided to record
+  the differences as errata and accept it (decision sheet question 68,
+  `docs/dev/audits/2026-11-pre-release/maintainer-decisions.md`).
 - **Erratum (2026-10-29)**: §5 below says the check "fails silently offline —
   a missing network is a no-op, never an error dialog". That stands for the
   **automatic** check. A **manual** "Check for updates" is a user-initiated
@@ -29,6 +32,61 @@
   is left as written. The maintainer decided this (`updater-install-kind`,
   option (a), 2026-10-29; the end-of-support part, "Notice only, in #2045",
   2026-10-30).
+- **Errata (2026-11-29)**: these record where what shipped differs from the
+  text below. The text is left as written.
+  - **The manifest is signed, and the check makes two requests.** §1 and §5 say
+    the check is "a plain HTTPS `GET` of the static manifest and nothing more".
+    It also fetches a detached signature, `<channel>.json.sig`, from the same
+    host, and refuses a manifest that is unsigned or whose Ed25519 signature
+    does not verify against the keys the app pins (`checkManifest` in
+    `app/lib/src/update/update_service.dart`; `fetchUpdateManifestSignature` in
+    `update_fetcher.dart`; `kUpdateManifestPublicKeys` in `update_config.dart`).
+    The release signs each manifest and will not publish without the signing
+    key (`UPDATE_SIGNING_KEY` in `.github/workflows/release.yml`). The second
+    request follows the same §5 rules: no query, no identifier.
+  - **No arm64 builds.** §2's asset table lists `x64` and `arm64` for Linux and
+    Windows. The release matrix builds `x64` only for both
+    (`.github/workflows/release.yml`), and `docs/dev/releasing.md` records
+    arm64 as deferred. The client still recognises `arm64`, so an arm64 Linux
+    or Windows machine finds no artifact to offer.
+  - **A beta release publishes only `beta.json`.** §1 says each release
+    publishes `stable.json` and `beta.json`. A `-beta` tag publishes
+    `beta.json` alone; a stable tag publishes both, and its `beta.json`
+    describes the stable build (`manifest_channels` in
+    `.github/workflows/release.yml`; `build_channel_manifests` in
+    `tools/release/gen_release_metadata.py`).
+  - **A store copy reads its own build's channel.** §3 says only a user who
+    opts into beta fetches `beta.json`. A copy installed from an app store
+    has no channel choice: it reads `beta.json` when its own build is a beta,
+    whatever the setting says (`UpdateController.channel` in
+    `app/lib/src/update/update_controller.dart`).
+  - **No API fallback.** §1 and the Rationale keep the GitHub API as a
+    fallback for when the static manifest is unavailable. The client has no
+    such path: a manifest it cannot fetch is reported as a failed check.
+  - **The download seam is not Flutter-free.** §4 and §8 call the
+    download, verify and handoff seams Flutter-free.
+    `artifact_downloader.dart` imports `app/lib/src/data/migration_guard.dart`,
+    which imports Flutter and the app's database code. The verify and handoff
+    seams are Flutter-free.
+  - **iOS declares entitlements.** §6 says no entitlements are declared. The
+    app and its share extension each declare an App Group,
+    `group.org.callerscompendium.compendiumApp`
+    (`app/ios/Runner/Runner.entitlements`,
+    `app/ios/ShareExtension/ShareExtension.entitlements`), and the share
+    extension has its own bundle id,
+    `org.callerscompendium.compendiumApp.ShareExtension`.
+  - **Store uploads are a separate, approved job.** §6 says the iOS build leg
+    uploads to TestFlight. The build leg only exports the signed `.ipa`; a
+    separate `publish_mobile` job, behind the `release-publication`
+    environment's approval, uploads it with `xcrun altool`, and uploads the
+    Android `.aab` to Google Play, by default to the internal track as a
+    draft, which §6 does not mention (`.github/workflows/release.yml`).
+  - **The schema version has moved on.** §7 says migrations are forward-only
+    "today (`schemaVersion` 9)", and calls the backup a "logical v9-schema"
+    export. Those figures date from when this ADR was written; the schema is
+    now version `kCompendiumSchemaVersion` in
+    `packages/compendium_core/lib/src/storage/database.dart`. The
+    forward-only rule and the safeguards §7 lists still hold.
 - **Roadmap item**: 7.1
 - **Deciders**: @ibanner56
 

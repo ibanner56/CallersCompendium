@@ -976,7 +976,7 @@ Section 9 says 'Material changes will also be noted in the app's release notes.'
 
 **User impact:** Readers of the ADR index and roadmap get an out-of-date picture of what is decided and shipped. No user impact.
 
-**Outcome:** Fixed in part in #2582 (S18): the roadmap line and the broken anchor. ADR-002 and ADR-005 still read Proposed: the maintainer's answer to question 68 (a), errata then Accepted, is queued for S26.
+**Outcome:** Fixed in part in #2582 (S18): the roadmap line and the broken anchor. The rest by S26, under the maintainer's answer to question 68 (a): each of ADR-002 and ADR-005 records what shipped differently as dated errata, and both read Accepted.
 
 ## E1-01: Importing from a different calendar address labels every upcoming program imported from the first calendar "No longer in your calendar"
 
