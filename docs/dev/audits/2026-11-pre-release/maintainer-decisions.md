@@ -2,7 +2,7 @@
 
 The maintainer (ibanner56) answered these questions on the pre-release audit's decision sheet, a private page in the audit lead's session, between 2026-11-26 22:07 UTC and 2026-11-29 16:15 UTC. Code comments, tests and documents on `main` cite them as "decision sheet question N"; each has a heading below.
 
-Each entry gives the question as the sheet put it, the options it offered, the option the maintainer chose, and the maintainer's own note verbatim where they left one. *(differs from the recommendation)* marks a choice other than the one the sheet recommended. The recommendations, and the wording of every question, were the audit lead's (an agent's), not the maintainer's. "S" numbers (S18, S26, ...) name the audit's fix sessions.
+Each entry gives the question as the sheet put it, the options it offered, the option the maintainer chose (or says that none was chosen), and the maintainer's own note verbatim where they left one. A paragraph in italics is the audit lead's, not the maintainer's. *(differs from the recommendation)* marks a choice other than the one the sheet recommended. The recommendations, and the wording of every question, were the audit lead's (an agent's), not the maintainer's. "S" numbers (S18, S26, ...) name the audit's fix sessions.
 
 ## Question 1: English and square dances lose the caller's dialect after the update
 
@@ -955,7 +955,7 @@ Thirteen synced fields are deliberately left out of the files you share with oth
 
 **The maintainer's note:** "Agreed but some of these should be synced, including archive timestamps and calendar sync settings - if this is just talking about csv exports that you send to someone else and not device sync, then I agree."
 
-*The lead's reading of the note, relayed with it to the fix session: the question concerns the files a caller shares with another caller, not Device Sync, which keeps syncing all thirteen fields, so the note's condition holds.*
+*The audit lead's reading of the note, relayed with it to fix session S33: question 70 is about the share files a caller sends to another caller, not Device Sync, which keeps syncing all thirteen fields, the archived date and the five calendar fields included; the lead took that to meet the note's condition. The note says "csv exports": the share files are not the programs CSV, which only option (b), not chosen, would have checked. The lead read "calendar sync settings" as the five calendar fields; the calendar import's own settings, such as its address, are not among the thirteen and stay on each device, and the lead asked the maintainer which was meant.*
 
 ## Question 71: Eight findings that no fix session or question covered
 
