@@ -1269,9 +1269,10 @@ class _ParamDropdown extends StatelessWidget {
   /// humanized.
   final ParamSpec spec;
 
-  /// The parameter's full DOMAIN, as [figureParamChoices] reports it — which
-  /// may include [ParamVocab.unspecified]. Not the same thing as the list the
-  /// user may pick from; see [build].
+  /// The values [advancedFigureParamChoices] lists: the parameter's DOMAIN as
+  /// [figureParamChoices] reports it, less any value stored under an alias
+  /// listed as a move — which may still include [ParamVocab.unspecified]. Not
+  /// the same thing as the list the user may pick from; see [build].
   final List<String> choices;
   final Dialect dialect;
   final VoidCallback onChanged;

@@ -14,8 +14,8 @@ import '../theme/app_motion.dart';
 import '../theme/app_spacing.dart';
 import 'export_guard.dart';
 
-/// Whether a dances CSV export is between its first await and its delivery's
-/// end. One runs at a time: a second tap while the rows are built is ignored.
+/// Whether a dances CSV export is loading and building its rows. One runs at a
+/// time: a second tap while the rows are built is ignored.
 bool _exportInFlight = false;
 
 /// Exports dances as a CSV spreadsheet (#2332) and asks how to deliver it.
@@ -37,7 +37,8 @@ bool _exportInFlight = false;
 /// keeps drawing, and encoded on a worker isolate. If that takes longer than
 /// [progressDelay], a progress dialog that cannot be dismissed covers the
 /// screen until the rows are ready; it closes before the Save or Share choice.
-/// While one export runs, another call returns at once without exporting.
+/// While one export is building its rows, another call returns at once
+/// without exporting.
 /// [buildSlice] is [buildDancesCsvRowsInSlices]'s `slice`.
 Future<void> exportDancesCsv(
   BuildContext context, {
@@ -72,6 +73,16 @@ Future<void> exportDancesCsv(
   final progressLabel = l10n.exportCsvInProgress;
 
   _exportInFlight = true;
+  // Released once the rows are encoded: from there the choice dialog and the
+  // save or share sheet are modal, and a delivery that never completes must
+  // not disable the export for the rest of the run.
+  var released = false;
+  void release() {
+    if (released) return;
+    released = true;
+    _exportInFlight = false;
+  }
+
   Route<void>? progress;
   final showProgress = Timer(progressDelay, () {
     if (!navigator.mounted) return;
@@ -111,6 +122,7 @@ Future<void> exportDancesCsv(
         csv = await encodeCsvOffUiIsolate(rows);
       } finally {
         closeProgress();
+        release();
       }
       if (!context.mounted) return;
       await delivery.deliver(
@@ -124,7 +136,7 @@ Future<void> exportDancesCsv(
     }, source: source);
   } finally {
     closeProgress();
-    _exportInFlight = false;
+    release();
   }
 }
 

@@ -1065,7 +1065,8 @@ The combined view has two tabs:
   dance of the selected programs, the programs in date order, and two on one
   day by start time (a program with no start time after the timed ones that
   day; programs with no date last, by title). Each program's dances are a block headed by its title
-  and date; on a phone, each dance names its program instead. **Introduced
+  and date, on up to two lines; if even that cuts it short, touch and hold the
+  heading to read it whole. On a phone, each dance names its program instead. **Introduced
   here** marks the first time a move appears across the whole set. The
   adjacent-dance alert works within each program just as on its own matrix, and
   is never raised between the last dance of one program and the first dance of

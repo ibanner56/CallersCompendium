@@ -831,7 +831,12 @@ void main() {
   group('built in slices', () {
     final figures = [
       Figure(move: 'allemande', params: const {'who': 'role1s', 'beats': 8}),
-      Figure(move: 'zoom', params: const {'who': 'neighbors'}),
+      userFigureUseFigure(
+        id: userFigure.id,
+        args: const {'who': 'neighbors'},
+        text: 'neighbors zoom',
+        beats: 8,
+      ),
       Figure(move: 'swing', params: const {'who': 'partners', 'beats': 16}),
     ];
     final library = [

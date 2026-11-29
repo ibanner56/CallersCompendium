@@ -133,4 +133,29 @@ void main() {
 
     expect(log.events, ['choice']);
   });
+
+  testWidgets('a delivery that never finishes does not disable the next '
+      'export', (tester) async {
+    final repos = await library(1);
+    final context = await pumpHost(tester, repos, _DialogLog());
+
+    var asked = 0;
+    final delivery = CsvExportDelivery(
+      choicePicker: (context, {notice}) {
+        asked++;
+        // The first choice is never answered, as a lost share result.
+        return asked == 1
+            ? Completer<CsvExportChoice?>().future
+            : Future.value(null);
+      },
+    );
+    unawaited(exportDancesCsv(context, source: 'test', delivery: delivery));
+    await tester.pumpAndSettle();
+    expect(asked, 1);
+
+    final second = exportDancesCsv(context, source: 'test', delivery: delivery);
+    await tester.pumpAndSettle();
+    await second;
+    expect(asked, 2);
+  });
 }

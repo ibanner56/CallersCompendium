@@ -30,8 +30,10 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   Guide buttons take the destinations' pill (filled only while selected; Search
   never is). Search's ⌘K / Ctrl K hint shows only when a hardware keyboard is
   likely present: always on macOS, Windows and Linux, and on iOS and Android
-  from the first letter, Tab, Control, Command or Alt key (keys an on-screen
-  keyboard or Android's volume and Back buttons also send do not count). From 900 px, list/detail split panes, where the row open in
+  from the first letter, Tab, Control, Command or Alt key until the app is
+  next hidden (sent to the background or the screen locked), then again from
+  the next such key (keys an on-screen keyboard or Android's volume and Back
+  buttons also send do not count). From 900 px, list/detail split panes, where the row open in
   the detail pane carries a `primary` bar down its left edge (plus a `primary`
   title; `selectedRowShape`, issue #2156 — a bar and not a fill, because the
   gallery palettes leave text no contrast to spare for a fill under it). In
