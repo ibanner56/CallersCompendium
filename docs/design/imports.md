@@ -2082,7 +2082,8 @@ has to be judged in its own context.
   next phrase, the one fold that crosses a section, since the wave takes no
   beats — a balance whose other words that wave cannot carry (`Men balance
   long wave`, `… for all`) stays custom, and one that says `in center` makes
-  the pair the centre wave, `form_a_long_wave`, as `form long wave in center`
+  the pair the centre wave (or, when that balance cannot be read into it,
+  leaves the wave's line as text, decision sheet question 67), `form_a_long_wave`, as `form long wave in center`
   reads; when that balance names a role (`Men balance long wave in center`),
   that role forms the centre wave and balances it, maintainer ruling
   2026-11-24; when a slide follows the balance of a `form_short_waves` or
@@ -3113,9 +3114,20 @@ role stepping in.
    figure is not (`long` on a short wave or pass the ocean, `short` or `of
    four` on a long wave, `in center` on anything but `form_a_long_wave`),
    when the line's head is not that phrase, or when the rest is longer than
-   `kMaxClauseNote`. A dancer on the phrase is left to the dancer guard: a
-   move with no `who` (`pass_the_ocean`) still takes such a balance without
-   it.
+   `kMaxClauseNote`. A dancer on the phrase is left to the dancer guard where
+   the figure has a `who`; a move with no `who` (`pass_the_ocean`) still
+   takes such a balance, and keeps the dancer word as the note's first part
+   (`Women balance wave of four` → note `role2s`, decision sheet question 66),
+   stored as its canonical token so every surface shows it in the reader's
+   dialect.
+
+   When the in-centre balance that would decide a bare `form long wave`
+   (#2331) is refused (an annotation that does not decode, a role's line
+   with more on it, a leftover the wave cannot hold), the wave's whole
+   source line stays custom text, as the `for all` ruling keeps it, rather
+   than taking the centre wave's defaults (decision sheet question 67; dance
+   8066's `Ones balance long wave in center (1R)`). Where that line cannot be
+   found whole, the wave stays the bare long waves, stating no role.
 3. **Promotion** — whatever is left becomes the form figure on its own. This is
    the implicit case (an allemande or shoulder round leaves the dancers in the
    wave the very next line balances): the forming is a fact the source implies,

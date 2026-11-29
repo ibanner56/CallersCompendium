@@ -515,8 +515,24 @@ void main() {
       expect(_total(figures), 32);
     });
 
+    test('within a phrase, an in-center balance that cannot be read keeps '
+        'the wave\'s line as written (decision sheet question 67)', () async {
+      final figures = await _import({
+        'A1': [
+          '(8) Neighbor swing',
+          '(4) Form long wave',
+          '(4) Balance long wave in center (zz)',
+        ],
+      });
+      expect(figures.map((f) => f.isCustom), [false, true, true]);
+      expect(figures[1].params['text'], 'Form long wave');
+      expect(figures[2].params['text'], 'Balance long wave in center (zz)');
+      expect(_total(figures), 16);
+    });
+
     test(
-      'dance 8066: across a phrase, Ones … in center (1R) is refused',
+      'dance 8066: across a phrase, Ones … in center (1R) is refused, and '
+      'the wave\'s line stays as written (decision sheet question 67)',
       () async {
         final figures = await _import({
           'A1': [
@@ -530,10 +546,21 @@ void main() {
             '(4) Neighbor allemande left 1',
           ],
         });
-        expect(figures[2].move, 'form_a_long_wave');
-        expect(figures[2].params, isEmpty);
+        // The balance that would decide the wave cannot be read into it, so
+        // the wave states no role defaults: its line stays text.
+        expect(figures[1].isCustom, isTrue);
+        expect(
+          figures[1].params['text'],
+          'Ones do si do 1 & 1/4; form long wave',
+        );
+        expect(figures[2].isCustom, isTrue);
         expect(figures[3].isCustom, isTrue);
-        expect(figures.any((f) => f.move == 'form_long_waves'), isFalse);
+        expect(
+          figures.any(
+            (f) => f.move == 'form_a_long_wave' || f.move == 'form_long_waves',
+          ),
+          isFalse,
+        );
         expect(_total(figures), 32);
       },
     );

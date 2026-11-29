@@ -1,0 +1,16 @@
+{
+  "id": "s31-tcb-dancer-note-unread-centre-wave",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "In a dance imported from The Caller's Box, a balance line that names its dancers, such as \"Women balance wave of four\" after \"Pass the ocean\", now keeps the dancer word as a note on the wave, shown in your own role words. Before, it was dropped.",
+      "In a dance imported from The Caller's Box, when the balance after \"form long wave\" says \"in center\" but can't be read, the \"form long wave\" line now stays as written. Before, it became a wave in the center with roles and a balance the source didn't state."
+    ]
+  },
+  "core": {
+    "fixed": [
+      "The Caller's Box adapter's trailing balance-wave fold keeps a balance line's dancer word as the note's first part (its canonical token) when the folded figure has no `who` to state it.",
+      "The Caller's Box adapter puts a bare `form long wave`'s whole line back as custom text when the in-centre balance that would decide it (#2331) is refused, within a phrase or across one; where the line cannot be found whole, the wave stays the bare long waves."
+    ]
+  }
+}
