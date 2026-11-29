@@ -214,6 +214,34 @@ void main() {
     expect(find.byKey(const ValueKey('venue-manager-tile-v1')), findsOneWidget);
   });
 
+  testWidgets('a second delete keeps the first one\'s Undo '
+      '(pre-release audit finding F-04)', (tester) async {
+    // Nothing else in the app brings a deleted venue back, so the second
+    // prompt must not take the first one's Undo away.
+    final repos = openTestRepositories();
+    await repos.venues.upsert(Venue(id: 'v1', name: 'Grange Hall'));
+    await repos.venues.upsert(Venue(id: 'v2', name: 'Town Hall'));
+    await _pump(tester, repos);
+
+    await tester.tap(find.byKey(const ValueKey('venue-manager-delete-v1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('venue-manager-delete-v2')));
+    await tester.pumpAndSettle();
+    expect(await repos.venues.getById('v1'), isNull);
+    expect(await repos.venues.getById('v2'), isNull);
+    expect(find.byType(SnackBar), findsOneWidget);
+    expect(
+      find.text('"Town Hall" deleted. Undo also restores 1 earlier delete.'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(const ValueKey('venue-delete-undo')));
+    await tester.pumpAndSettle();
+
+    expect((await repos.venues.getById('v1'))?.name, 'Grange Hall');
+    expect((await repos.venues.getById('v2'))?.name, 'Town Hall');
+  });
+
   testWidgets('asks first when "Confirm before delete" is on', (tester) async {
     final repos = openTestRepositories();
     await repos.venues.upsert(Venue(id: 'v1', name: 'Grange Hall'));
