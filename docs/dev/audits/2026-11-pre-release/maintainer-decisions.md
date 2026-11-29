@@ -1,6 +1,6 @@
-# Maintainer decisions, pre-release audit (2026-11-26 to 2026-11-28)
+# Maintainer decisions, pre-release audit (2026-11-26 to 2026-11-29)
 
-The maintainer (ibanner56) answered these questions on the pre-release audit's decision sheet, a private page in the audit lead's session, between 2026-11-26 22:07 UTC and 2026-11-28 13:36 UTC. Code comments, tests and documents on `main` cite them as "decision sheet question N"; each has a heading below.
+The maintainer (ibanner56) answered these questions on the pre-release audit's decision sheet, a private page in the audit lead's session, between 2026-11-26 22:07 UTC and 2026-11-29 16:15 UTC. Code comments, tests and documents on `main` cite them as "decision sheet question N"; each has a heading below.
 
 Each entry gives the question as the sheet put it, the options it offered, the option the maintainer chose, and the maintainer's own note verbatim where they left one. *(differs from the recommendation)* marks a choice other than the one the sheet recommended. The recommendations, and the wording of every question, were the audit lead's (an agent's), not the maintainer's. "S" numbers (S18, S26, ...) name the audit's fix sessions.
 
@@ -880,7 +880,7 @@ Question 60's option said "Make it a plain text field, like the title." That res
 - (a) Make the Title and Other titles plain too.
 - (b) Keep the nudge on the Title fields.
 
-**Decision:** not answered when this record was written.
+**Decision:** (a) Make the Title and Other titles plain too. Answered 2026-11-29 16:08 UTC.
 
 ## Question 66: A dancer word lost when a balance folds into pass the ocean
 
@@ -893,7 +893,9 @@ In a Caller's Box import, "Women balance wave of four" folds into the pass-the-o
 - (a) Keep the dancer word as a note on the folded figure, as 57 does for other words.
 - (b) Leave it as the tests pin it.
 
-**Decision:** not answered when this record was written.
+**Decision:** (a) Keep the dancer word as a note on the folded figure, as 57 does for other words. Answered 2026-11-29 16:09 UTC.
+
+**The maintainer's note:** "But be sure to display the note in the user’s dialect"
 
 ## Question 67: A wave read with default roles when the line that would decide it can't be read
 
@@ -906,7 +908,9 @@ Under your #2331 ruling the line after a bare "form long wave … in center" dec
 - (a) When the deciding line can't be read, leave the wave unstated (the long waves, no role defaults).
 - (b) Leave it as it is.
 
-**Decision:** not answered when this record was written.
+**Decision:** (a) When the deciding line can't be read, leave the wave unstated (the long waves, no role defaults). Answered 2026-11-29 16:10 UTC.
+
+**The maintainer's note:** "When the deciding line can’t be read, leave as a custom figure"
 
 ## Question 68: ADR-002 and ADR-005: mark them Accepted
 
@@ -920,7 +924,7 @@ Your answer to 26 was to mark ADR-002 and ADR-005 Accepted. S18 left them Propos
 - (b) Change the code to match the ADRs, then mark them Accepted.
 - (c) Leave them Proposed for now.
 
-**Decision:** not answered when this record was written.
+**Decision:** (a) Record the differences as errata in each ADR, then mark them Accepted. Answered 2026-11-29 16:10 UTC.
 
 ## Question 69: French "1½ mesures": loosen a translation check to fix it?
 
@@ -932,7 +936,7 @@ French should say "1½ mesure" (singular below 2). The bar-count strings choose 
 - (b) Keep the check; satisfy it with an empty nested rule in all six languages.
 - (c) Leave "1½ mesures".
 
-**Decision:** not answered when this record was written.
+**Decision:** (a) Loosen the check: a translation may use a placeholder the string declares even if English doesn't. Then fix French. Answered 2026-11-29 16:11 UTC.
 
 ## Question 70: Record "synced, but left out of share files" in the privacy registry
 
@@ -947,4 +951,87 @@ Thirteen synced fields are deliberately left out of the files you share with oth
 - (c) No registry change: a test that lists the 13 by name.
 - (d) Defer it.
 
-**Decision:** not answered when this record was written.
+**Decision:** (a) Add a "not in share files" flag to the registry, set on the 13 fields; the generated doc shows them as "shareable (not in share files)" with a count in its summary; the share-file test derives its checks from the flag. Answered 2026-11-29 16:13 UTC.
+
+**The maintainer's note:** "Agreed but some of these should be synced, including archive timestamps and calendar sync settings - if this is just talking about csv exports that you send to someone else and not device sync, then I agree."
+
+*The lead's reading of the note, relayed with it to the fix session: the question concerns the files a caller shares with another caller, not Device Sync, which keeps syncing all thirteen fields, so the note's condition holds.*
+
+## Question 71: Eight findings that no fix session or question covered
+
+**Findings:** F-04, E1-08, E1-09, GAPC-03, D3-09, H-09, D1b-07, F-12
+
+Reconciling the ledger for the final report, I found eight findings that triage sent neither to a fix session nor to this sheet. That was my miss. Two are minor. F-04: deleting several venues, dialects, custom themes or shorthands in a row keeps Undo for the last one only, and with Confirm before delete off (the default) an earlier mis-tap is permanent. E1-08: exporting all dances as CSV from Settings freezes the screen for a second or more on a large library, and a second tap starts a second export. The other six are nits: E1-09, GAPC-03, D3-09 and H-09, and two that need a device, D1b-07 and F-12.
+
+**Options:**
+
+- (a) Fix F-04 before the tag, in one session; the other seven after the release.
+- (b) Fix F-04 and E1-08 before the tag; the other six after the release.
+- (c) All eight after the release.
+
+**Decision:** no option chosen; the maintainer answered with a note. Answered 2026-11-29 16:14 UTC.
+
+**The maintainer's note:** "Fix all of them now."
+
+## Question 72: The coverage step crashes in local preflight runs
+
+Six times during the audit, a full local preflight failed in core-tests while coverage was being gathered, after thousands of passing tests and with no test failing: `getVM: (112) Service has disappeared`, or `Service connection disposed`. Each time, a re-run of the same tree passed. The cause is unknown. The leads are the `-j` in `tools/ci/run_core_tests_with_coverage.py` and the coverage package version.
+
+**Options:**
+
+- (a) After the release, one session investigates: it tries a lower `-j` and the coverage package version, and reports with evidence before changing anything.
+- (b) Preflight retries that one error once, and reports both runs.
+- (c) Leave it.
+
+**Decision:** no option chosen; the maintainer answered with a note. Answered 2026-11-29 16:14 UTC.
+
+**The maintainer's note:** "Fix it now"
+
+## Question 73: Question 5's simulator and emulator checks
+
+**Findings:** E2-02, F-07, F-01, E2-05
+
+Your answer to question 5 was to run the device checks, and your note said the real-device tests come after the release. Part of question 5's list needs only a simulator or an emulator: E2-02 and part of F-07 on an iOS simulator, F-01 and E2-05 on an Android emulator. They need your Mac attached to a session; this container can't run them.
+
+**Options:**
+
+- (a) Run them with the real-device tests, after the release.
+- (b) Before the tag: you attach your Mac to a session, and I run them from a step list.
+
+**Decision:** (b) Before the tag: you attach your Mac to a session, and I run them from a step list. *(differs from the recommendation, (a))* Answered 2026-11-29 16:14 UTC.
+
+## Question 74: Undo after switching an English dance to contra flattens its hand-set phrases
+
+S3 found this while fixing English phrase structure (#2563). On an English dance whose phrases you set by hand: change the type to contra, make another edit and undo it, then choose English again. The Meter now flattens the hand-set phrases, though it never changed. The fix stores the Meter's beats in the editor's undo snapshot, which is also the format the autosave draft is saved in. That is a persisted format, so it is yours to decide. The Meter field is new in this release.
+
+**Options:**
+
+- (a) Fix it after the release, with a change to the draft format.
+- (b) Fix it before the tag.
+- (c) Leave it as a known limitation.
+
+**Decision:** (b) Fix it before the tag. *(differs from the recommendation, (a))* Answered 2026-11-29 16:14 UTC.
+
+## Question 75: Workflow comments that describe the old checks
+
+Two merged PRs changed what CI checks without changing the workflow comments that describe the checks, because workflow files are yours. `_checks.yml` (the branch-citation step) and `branch-citations.yml` describe only branch citations, not #2624's decision-sheet check. `ci.yml`'s schema-guard job comment and step name, and `_checks.yml`'s schema step, describe only the bump-evidence check, not #2607's released-version freeze.
+
+**Options:**
+
+- (a) I open one PR that updates those comments and the step name, held for you to merge.
+- (b) You edit them yourself.
+- (c) Leave them.
+
+**Decision:** (a) I open one PR that updates those comments and the step name, held for you to merge. Answered 2026-11-29 16:14 UTC.
+
+## Question 76: Bring the audit's findings onto main
+
+109 files on main cite an audit finding by its ID, for example "pre-release audit finding E1-01". The findings are recorded only in the audit ledger, a private page like this one, so those citations have the gap that question 63 closed for this sheet. Question 63 covered this sheet's questions only.
+
+**Options:**
+
+- (a) A PR adds `docs/dev/audits/2026-11-pre-release/findings.md`: one heading per finding, with what it found, its severity and its outcome. I read every entry for privacy before it goes up.
+- (b) As a, plus a check that every finding ID cited on main has a heading there.
+- (c) Leave the citations as they are.
+
+**Decision:** (a) A PR adds `docs/dev/audits/2026-11-pre-release/findings.md`: one heading per finding, with what it found, its severity and its outcome. I read every entry for privacy before it goes up. *(differs from the recommendation, (b))* Answered 2026-11-29 16:15 UTC.
