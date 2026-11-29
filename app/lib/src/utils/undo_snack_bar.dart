@@ -222,11 +222,12 @@ class _UndoPrompt {
   /// moment, which a later prompt must not drop unseen.
   bool waits = false;
 
-  /// This prompt again, for [undos] only.
+  /// This prompt again, for [undos] only (copied: the caller may change
+  /// its own list afterwards).
   _UndoPrompt copyWith(List<_PendingUndo> undos) => _UndoPrompt(
     messenger,
     shown,
-    pending: undos,
+    pending: [...undos],
     key: key,
     actionKey: actionKey,
     extraActions: extraActions,
@@ -335,14 +336,13 @@ class _UndoPrompt {
         reason == SnackBarClosedReason.hide ||
         reason == SnackBarClosedReason.remove;
     if (byApp && messenger.mounted) {
-      final again = waits && !cameIn
-          ? orphans
-          : [
-              for (final undo in orphans)
-                if (undo.onlyWayBack) undo,
-            ];
+      final whole = waits && !cameIn;
+      final again = [
+        for (final undo in orphans)
+          if (whole || undo.onlyWayBack) undo,
+      ];
       if (again.isNotEmpty) {
-        (identical(again, orphans)
+        (whole
                 ? copyWith(again)
                 : _UndoPrompt(messenger, shown, pending: again))
             .show(replace: false);
