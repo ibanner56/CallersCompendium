@@ -445,22 +445,42 @@ void main() {
             reason: '"${paragraph.text.toPlainText()}" is cut short',
           );
         }
-        // The whole label is also a tooltip, for a title too long to fit.
-        expect(
-          tester
-              .widgetList<Tooltip>(
-                find.ancestor(
-                  of: find.byKey(
-                    const ValueKey('program-matrix-block-heading'),
-                  ),
-                  matching: find.byType(Tooltip),
-                ),
-              )
-              .map((t) => t.message),
-          headings,
-        );
       });
     }
+
+    testWidgets('a block heading too long for two lines offers its whole '
+        'label on long-press', (tester) async {
+      await loadBundledFonts();
+      final repos = openTestRepositories();
+      await repos.dances.create(dance('jig', 'Chorus Jig', 'balance'));
+      const title =
+          'Fall Ball Saturday afternoon workshop with the visiting caller '
+          'and band';
+      for (final id in ['a', 'b']) {
+        await repos.programs.create(
+          program(
+            id,
+            '$title $id',
+            date: DateTime.utc(2026, 11, 28),
+            danceIds: const ['jig'],
+          ),
+        );
+      }
+      await pumpCombined(tester, repos, {'a', 'b'});
+      final label = blockHeadings(tester).first;
+      expect(label, contains('$title a · '));
+      await tester.longPress(
+        find.byKey(const ValueKey('program-matrix-block-heading')).first,
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text(label),
+        ),
+        findsOneWidget,
+      );
+    });
 
     testWidgets('at phone width each dance names its program, with no '
         'section badge', (tester) async {

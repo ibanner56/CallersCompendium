@@ -291,7 +291,8 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   and re-worked when one changes; nothing is stored and no callers are shown.
   Matrix is the program matrix over every dance, programs in event-date order,
   one day's by start time (untimed after timed; undated last, by title), each program a block under a heading row with its
-  title and date (a header to assistive technology; on the phone layout each
+  title and date in up to two lines, the whole label a long-press away when
+  that cuts it (a header to assistive technology; on the phone layout each
   dance chip names its program instead). No row shows the 1st/2nd section badge.
   Program boundaries separate dances as breaks do, so the adjacent-dance alert
   never crosses programs; Introduced here is computed once across the set. The
