@@ -65,8 +65,10 @@ a gap.
 **Settings keys are different, and the serialiser must handle it.** Their half
 of the ratchet walks the source for `const String …Key = '…';` declarations
 (originally only `k…Key`; widened after the 2026 audit found core's un-prefixed
-migration markers escaping it), so it covers only keys that exist as declared
-constants. The editor drafts do not:
+migration markers escaping it, and again in the pre-release audit to untyped,
+`final` and `static` member declarations and to the keys passed to calls on
+a `settings` / `_settings` receiver and to `persistSetting`), so it covers
+only keys that exist as declared constants. The editor drafts do not:
 they are built at runtime from a prefix (`editor_draft:<id>`,
 `program_editor_draft:<id>`) whose constants are named `…KeyPrefix` and are not
 matched by that pattern.
@@ -796,9 +798,10 @@ one naming a record the restore brought back is still correct.
 Every row is per-installation protocol state, meaningless on another device, and
 adding them means a schema change **beyond the sync migration** — which the
 implementation issue
-must account for rather than discover. Note also that the settings ratchet scans
-only `app/lib/src`, so if the sync client lives elsewhere its keys are not
-covered by the existing guard and the ratchet's scope must be widened.
+must account for rather than discover. The settings ratchet's declaration scans
+read `app/lib/src` and every `packages/*/lib/src`; its call checks read all of
+`app/lib` and `packages/*/lib`. A sync client outside those trees would need the
+ratchet's scope widened.
 
 ## Wire format
 

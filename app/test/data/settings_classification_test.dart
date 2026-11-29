@@ -20,8 +20,32 @@ import 'package:flutter_test/flutter_test.dart';
 ///   for keys built at runtime per-entity (`editor_draft:<id>`), resolved
 ///   against [settingsPrefixClassifications].
 ///
+/// Each shape is matched in all the ways Dart lets it be written with a
+/// string-literal value (PRIV-06): top-level or a class member (`static`),
+/// `const` or `final`, with or without the `String` type. Before that, an
+/// untyped `const syncExcludeImportsKey = '...'` (core's `sync_storage.dart`)
+/// was invisible here and classified only because the app declares a typed
+/// twin.
+///
 /// The identifier before `Key` is unconstrained: the app's `k…Key` constants
 /// and core's un-prefixed `…DoneKey` migration markers are both settings keys.
+///
+/// A key declared in a shape neither pattern sees (a name not ending in
+/// `Key`, a getter, a function) is caught where it is passed to a
+/// `settings` / `_settings` receiver's `get`, `set`, `remove`, `contains`, …,
+/// or as the key of `persistSetting(...)`: that argument must be a
+/// declaration these patterns found, a prefix-built literal, or a computed key
+/// named in [computedKeyArguments]. Every `SettingsRepository` variable
+/// must be named `settings` or `_settings`, so those calls are seen. These two
+/// call checks read every `.dart` file under `app/lib` and `packages/*/lib`,
+/// at any depth, including `app/lib/main.dart`, which the declaration scans'
+/// `lib/src` roots leave out.
+///
+/// Not followed: a key that reaches one of those calls through another
+/// helper's parameter (`_loadSetting(key: ...)` in the defaults section,
+/// `_write(key, ...)` in the calendar tiles, `_defaultText(repos, key)` in
+/// calendar import). Today each of their callers passes a declared `k…Key`;
+/// a key with another name passed through them is not seen here.
 ///
 /// Adding either without classifying it fails here.
 void main() {
@@ -43,17 +67,22 @@ void main() {
   /// followed by `=`, and in a `KeyPrefix` name it is followed by `Prefix`
   /// instead. [prefixDeclaration] matches that shape; the two patterns never
   /// match the same declaration.
+  ///
+  /// Accepts every way of writing that declaration with a literal value: at
+  /// top level or indented (a class member, or a local), optionally `static`,
+  /// `const` or `final`, typed `String` or untyped. A value containing `$`
+  /// is an interpolation, computed at runtime, and is not a declaration.
   final declaration = RegExp(
-    r"""^const\s+String\s+(\w*Key)\s*=\s*(['"])([^'"]+)\2\s*;""",
+    r"""^[ \t]*(?:static\s+)?(?:const|final)\s+(?:String\s+)?(\w*Key)\s*=\s*(['"])([^'"$]+)\2\s*;""",
     multiLine: true,
   );
 
   /// Matches `const String somethingKeyPrefix = 'some_prefix:';` — the
   /// runtime-built-key declaration shape this issue is about. Same
-  /// unconstrained identifier as [declaration], and see there for why the two
-  /// patterns don't overlap.
+  /// unconstrained identifier and the same accepted declaration forms as
+  /// [declaration], and see there for why the two patterns don't overlap.
   final prefixDeclaration = RegExp(
-    r"""^const\s+String\s+(\w*KeyPrefix)\s*=\s*(['"])([^'"]+)\2\s*;""",
+    r"""^[ \t]*(?:static\s+)?(?:const|final)\s+(?:String\s+)?(\w*KeyPrefix)\s*=\s*(['"])([^'"$]+)\2\s*;""",
     multiLine: true,
   );
 
@@ -83,6 +112,35 @@ void main() {
     // The payload key of a term's source citation (#1023): part of a
     // glossary entry, classified with `user_glossary_entries.payload_json`.
     'glossaryTermSourceKey',
+    // A built-in filter section's id (`CollectionFacetIds.musicalKey`): a
+    // value stored *inside* the hidden-facets setting, not a settings key.
+    'musicalKey',
+    // Validation error codes (`CompoundIssueCodes`/`UserFigureIssueCodes`
+    // `.badParamKey`): reported to the editor, never persisted as a key.
+    'badParamKey',
+    // A local sentinel map key in the Caller's Companion program importer.
+    'setCallerKey',
+  };
+
+  /// Non-constant expressions passed as the key to a settings call, each with
+  /// the declared key or prefix it is built from. This test does not follow
+  /// the expression to its source; the list exists so that a *new* computed
+  /// key argument fails until someone has traced it to a classified
+  /// declaration and named it here.
+  ///
+  /// `key` is the generic local or parameter name and cannot be traced
+  /// textually. It is listed rather than skipped so the gap is visible: a
+  /// settings call that passes a local named `key` is not checked here.
+  const computedKeyArguments = <String, String>{
+    'key': 'a local or parameter (generic name; not traced)',
+    'draftKey': 'danceEditorDraftKey: kDanceEditorDraftKeyPrefix + id',
+    '_draftKey': 'programEditorDraftKey: kProgramEditorDraftKeyPrefix + id',
+    '_customKey': 'customDialectsKeyFor(form) (DialectLibraryController)',
+    '_activeKey': 'activeDialectRefKeyFor(form) (DialectLibraryController)',
+    'frameKey': 'kWindowFrameKey, injectable for tests (WindowService)',
+    'search.settingsKey': 'savedSearchKeyPrefix + id (SavedSearch)',
+    'programTemplateKey': 'kProgramTemplateKeyPrefix + id',
+    'syncCapabilityRecordKey': 'syncCapabilityKeyPrefix + deviceId',
   };
 
   /// Replaces comment bodies with blanks so a commented-out declaration is not
@@ -127,6 +185,33 @@ void main() {
     return roots;
   }
 
+  /// The files the call and receiver checks read: every `.dart` file under
+  /// `app/lib` and each `packages/*/lib`, at any depth. That is wider than
+  /// [sourceRoots] (the `lib/src` roots the declaration scans read): it takes
+  /// in `app/lib/main.dart`, which makes settings calls of its own, core's
+  /// library entry points, and `app/lib/l10n`.
+  List<File> callScanFiles() {
+    final libs = [Directory('lib')];
+    final packagesDir = Directory('../packages');
+    if (packagesDir.existsSync()) {
+      for (final entity in packagesDir.listSync()) {
+        if (entity is Directory) libs.add(Directory('${entity.path}/lib'));
+      }
+    }
+    final files = <File>[
+      for (final lib in libs)
+        if (lib.existsSync())
+          for (final entity in lib.listSync(recursive: true))
+            if (entity is File && entity.path.endsWith('.dart')) entity,
+    ];
+    expect(
+      files.map((f) => f.path.replaceAll(r'\', '/')),
+      contains('lib/main.dart'),
+      reason: 'the call checks must read app/lib/main.dart',
+    );
+    return files;
+  }
+
   /// Every declared exact settings key, mapped to the file it was found in.
   Map<String, String> declaredKeys() {
     final found = <String, String>{};
@@ -157,6 +242,64 @@ void main() {
     }
     return found;
   }
+
+  /// Matches a `…Key` / `…KeyPrefix` declared as another constant's name
+  /// rather than a literal: `const String kCompoundShorthandsKey =
+  /// compoundShorthandsSettingKey;`. Its value is whatever the target holds,
+  /// so it counts as declared only when the target is (see [declaredNames]).
+  final aliasDeclaration = RegExp(
+    r"""^[ \t]*(?:static\s+)?(?:const|final)\s+(?:String\s+)?(\w*Key(?:Prefix)?)\s*=\s*([A-Za-z_]\w*)\s*;""",
+    multiLine: true,
+  );
+
+  /// The names of every declaration [declaration] or [prefixDeclaration]
+  /// accepted (exclusions removed), plus each [aliasDeclaration] whose target
+  /// is one of them: the identifiers a settings call may pass.
+  Set<String> declaredNames() {
+    final names = <String>{};
+    final aliases = <String, String>{};
+    for (final root in sourceRoots()) {
+      for (final entity in root.listSync(recursive: true)) {
+        if (entity is! File || !entity.path.endsWith('.dart')) continue;
+        final source = blankComments(entity.readAsStringSync());
+        for (final match in declaration.allMatches(source)) {
+          if (notSettingsKeys.contains(match.group(1))) continue;
+          names.add(match.group(1)!);
+        }
+        for (final match in prefixDeclaration.allMatches(source)) {
+          names.add(match.group(1)!);
+        }
+        for (final match in aliasDeclaration.allMatches(source)) {
+          aliases[match.group(1)!] = match.group(2)!;
+        }
+      }
+    }
+    // Resolve alias chains to a fixed point. An alias of a constant neither
+    // pattern saw stays unresolved, and a settings call passing it fails.
+    var grew = true;
+    while (grew) {
+      grew = false;
+      for (final entry in aliases.entries) {
+        if (!names.contains(entry.key) && names.contains(entry.value)) {
+          names.add(entry.key);
+          grew = true;
+        }
+      }
+    }
+    return names;
+  }
+
+  /// A call on a receiver named `settings` or `_settings` (the names every
+  /// `SettingsRepository` field, local and getter in `lib/` uses, including
+  /// `repos.settings`) that takes a key or prefix as its first argument.
+  /// Captures that argument's leading token: a string literal, or an
+  /// identifier chain (`kFooKey`, `search.settingsKey`, `programTemplateKey`
+  /// of `programTemplateKey(id)`).
+  final settingsCall = RegExp(
+    r"""\b_?settings\s*[?!]?\s*\.\s*"""
+    r"""(?:get|set|remove|contains|setFromRestore|removeFromRestore|updatedAtOf|keysWithPrefix|keysWithPrefixNewestFirst)"""
+    r"""\s*\(\s*('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)""",
+  );
 
   test('every declared settings key is classified', () {
     final declared = declaredKeys();
@@ -237,6 +380,119 @@ void main() {
           'These entries in settingsPrefixClassifications name prefixes no '
           'longer declared as a k…KeyPrefix constant. Remove them, or the '
           'catalogue documents settings that do not exist.',
+    );
+  });
+
+  /// `persistSetting(repos.settings, kFooKey, value)`: the shared write
+  /// helper. Captures the key argument (the second) as [settingsCall] does.
+  final persistSettingCall = RegExp(
+    r"""\bpersistSetting\s*\(\s*[^,()]+(?:\([^()]*\))?[^,()]*,\s*"""
+    r"""('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)""",
+  );
+
+  test('every SettingsRepository variable is named settings or _settings', () {
+    // The call check below sees calls on those two names only.
+    final declaration = RegExp(
+      r'\bSettingsRepository\??\s+(?!get\b)([A-Za-z_]\w*)\s*[;,)=]',
+    );
+    final offenders = <String>[];
+    var seen = 0;
+    for (final entity in callScanFiles()) {
+      final source = blankComments(entity.readAsStringSync());
+      for (final m in declaration.allMatches(source)) {
+        seen++;
+        final name = m.group(1)!;
+        if (name != 'settings' && name != '_settings') {
+          final line = '\n'.allMatches(source.substring(0, m.start)).length + 1;
+          offenders.add('$name  // ${entity.path}:$line');
+        }
+      }
+    }
+    expect(seen, greaterThan(5), reason: 'the declaration scan found none');
+    expect(
+      offenders,
+      isEmpty,
+      reason:
+          'Name these settings or _settings, or teach the call check below '
+          'the new name: its calls are otherwise invisible to it.',
+    );
+  });
+
+  test('every key passed to a settings call is a declaration this test sees', () {
+    final names = declaredNames();
+    final prefixNames = <String>{
+      for (final root in sourceRoots())
+        for (final entity in root.listSync(recursive: true))
+          if (entity is File && entity.path.endsWith('.dart'))
+            for (final match in prefixDeclaration.allMatches(
+              blankComments(entity.readAsStringSync()),
+            ))
+              match.group(1)!,
+    };
+    final interpolationHead = RegExp(r'^\$\{?([A-Za-z_]\w*)');
+
+    final unresolved = <String>[];
+    final usedComputed = <String>{};
+    var calls = 0;
+    for (final entity in callScanFiles()) {
+      final source = blankComments(entity.readAsStringSync());
+      for (final match in [
+        ...settingsCall.allMatches(source),
+        // Not persistSetting's own declaration (`String key` names a
+        // parameter, it does not pass one).
+        for (final m in persistSettingCall.allMatches(source))
+          if (!RegExp(r'^\s+[A-Za-z_]').hasMatch(source.substring(m.end))) m,
+      ]) {
+        calls++;
+        final argument = match.group(1)!;
+        final line =
+            '\n'.allMatches(source.substring(0, match.start)).length + 1;
+        final where = '${entity.path}:$line';
+        if (argument.startsWith("'") || argument.startsWith('"')) {
+          // A literal key bypasses every declaration. One built from a
+          // declared prefix (`'$savedSearchKeyPrefix$id'`) is fine: the
+          // prefix is classified.
+          final body = argument.substring(1, argument.length - 1);
+          final head = interpolationHead.firstMatch(body)?.group(1);
+          if (head == null || !prefixNames.contains(head)) {
+            unresolved.add('$argument  // $where (literal key)');
+          }
+        } else if (names.contains(argument)) {
+          continue;
+        } else if (computedKeyArguments.containsKey(argument)) {
+          usedComputed.add(argument);
+        } else {
+          unresolved.add('$argument  // $where');
+        }
+      }
+    }
+
+    expect(
+      calls,
+      greaterThan(50),
+      reason:
+          'Found almost no settings calls: the call pattern has probably '
+          'drifted from how SettingsRepository is used, which would make this '
+          'check silently vacuous.',
+    );
+    expect(
+      unresolved,
+      isEmpty,
+      reason:
+          'These settings calls pass a key this ratchet cannot resolve to a '
+          'classified declaration. Declare the key as a `…Key` / `…KeyPrefix` '
+          'constant (and classify it in settings_registry.dart), or, for a '
+          'key computed from one, name the expression in '
+          'computedKeyArguments with the declaration it is built from:\n\n'
+          '${unresolved.join('\n')}\n',
+    );
+    expect(
+      computedKeyArguments.keys.toSet().difference(usedComputed).toList()
+        ..sort(),
+      isEmpty,
+      reason:
+          'These computedKeyArguments entries no longer appear in any '
+          'settings call. Remove them so the list stays an honest record.',
     );
   });
 }

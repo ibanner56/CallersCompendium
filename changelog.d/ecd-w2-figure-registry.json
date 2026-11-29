@@ -4,7 +4,7 @@
   "app": {
     "added": [
       "English Country Dance figures: when you edit a dance whose form is English, the figure picker now offers its own figures, such as set, turn single (including cloverleaf), cast, lead, siding, back-to-back, the heys for three, four and six, contra corners, petronella, pull by, and poussette, pushed or drawn. Who dances can name several groups at once (\"twos and threes\"), and a figure you pick leaves unstated anything you don't fill in.",
-      "Advanced search can find dances by English figures too; where an English figure shares a contra figure's name, the picker labels it with its form, such as \"circle · English (ECD)\"."
+      "Advanced search can find dances by English figures too. In a Has figure row, in the dance list and in the program builder's dance picker, your own figures are named, offered and found by typing in the dialect of the type each was made for, as the Glossary shows them, while the moves beside them read in contra's dialect. Where two figures of different types share a name, the picker labels each with its type, such as \"circle · English (ECD)\" or \"Hey · Contra\", and typing that exact name lists the built-in move first."
     ]
   },
   "core": {

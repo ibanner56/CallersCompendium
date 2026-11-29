@@ -3,7 +3,7 @@
   "user_visible": true,
   "app": {
     "added": [
-      "You can keep several program templates, one for each kind of evening you call, in Settings ▸ Defaults ▸ Program defaults ▸ Program templates: add, rename, duplicate, reorder and delete them (with Undo), and choose a Default template or Blank program. The first template you add becomes the default unless you chose Blank program.",
+      "You can keep several program templates, one for each kind of evening you call, in Settings ▸ Defaults ▸ Program defaults ▸ Program templates: add, rename, duplicate, reorder and delete them (with Undo), and choose a Default template or Blank program. The first template you add becomes the default unless you chose Blank program. If you delete your Default template, the first template left in your list takes its place until you choose another, so New program and calendar-import drafts still start from a template; Undo of the delete gives the old default back, unless you have added, duplicated or reordered templates since.",
       "With two or more templates, New program asks which one to start from, with your Default template first. With one template or none it opens the builder straight away, as before.",
       "Each template syncs to your other devices as its own setting, so editing two different templates on two devices keeps both edits. Templates wait to sync until every device in the store has a version of the app that knows them."
     ],

@@ -1012,7 +1012,7 @@ implied otherwise.
   `badCertificateCallback`, `SecurityContext` construction,
   `setTrustedCertificates` and equivalents — over the same roots and with the
   same comment-stripping as `app/test/data/settings_classification_test.dart`
-  (`:64`–`:73`, `:85`–`:102`); and two **single-definition** source scans, one
+  (its `sourceRoots` and `blankComments`); and two **single-definition** source scans, one
   asserting that sync-ID normalisation (contract 5) exists once and is imported
   by both W5 and W10, the other that `normalizeTitle` (contract 6) is the only
   title-normalising definition in the tree **and that every sync call site

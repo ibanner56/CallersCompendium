@@ -155,6 +155,62 @@ void main() {
     expect(undone.isUntouchedCalendarDraft, isTrue);
   });
 
+  test('a write failing partway puts back the programs already updated '
+      '(pre-release audit finding TESTS-04)', () async {
+    final repos = openTestRepositories();
+    await _importNew(
+      repos,
+      _cal([
+        ['UID:a', 'DTSTART;VALUE=DATE:20300620', 'SUMMARY:Contra A'],
+        ['UID:b', 'DTSTART;VALUE=DATE:20300621', 'SUMMARY:Contra B'],
+      ]),
+    );
+    final before = {for (final p in await repos.programs.listAll()) p.id: p};
+    final preview = await _preview(
+      repos,
+      _cal([
+        ['UID:a', 'DTSTART;VALUE=DATE:20300627', 'SUMMARY:Contra A moved'],
+        ['UID:b', 'DTSTART;VALUE=DATE:20300628', 'SUMMARY:Contra B moved'],
+      ]),
+    );
+    expect(preview.changes, hasLength(2));
+    // Updates are written in the order offered: the second one fails.
+    final first = preview.changes[0].program.id;
+    final second = preview.changes[1].program.id;
+    await repos.db.customStatement(
+      'CREATE TRIGGER fail_second_update BEFORE UPDATE ON programs '
+      "WHEN OLD.id = '$second' "
+      "BEGIN SELECT RAISE(ABORT, 'simulated write failure'); END",
+    );
+    await expectLater(
+      applyCalendarUpdates(
+        repos,
+        preview: preview,
+        accepted: {first, second},
+        now: _t1,
+      ),
+      throwsA(predicate((e) => '$e'.contains('simulated write failure'))),
+    );
+    for (final id in [first, second]) {
+      final p = (await repos.programs.getById(id))!;
+      expect(
+        (p.eventDate, p.title, p.calendarEventFingerprint),
+        (
+          before[id]!.eventDate,
+          before[id]!.title,
+          before[id]!.calendarEventFingerprint,
+        ),
+        reason: id == first ? 'the first update is put back' : 'not written',
+      );
+    }
+    // The first was written, then put back: the put-back is a fresh write.
+    expect(
+      (await repos.programs.getById(first))!.updatedAt,
+      isNot(before[first]!.updatedAt),
+      reason: 'the first update was written before the second failed',
+    );
+  });
+
   test(
     'closing the review without Import leaves every program unchanged',
     () async {
