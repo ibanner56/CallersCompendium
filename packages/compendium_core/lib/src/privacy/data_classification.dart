@@ -285,17 +285,25 @@ class DataClassification {
   /// rewritten as content.
   final bool isIdentity;
 
-  /// Whether a [EgressClass.shareable] field is left out of the share files a
-  /// caller sends to another caller (a dance or program share bundle), while
-  /// Device Sync and the caller's own backups still carry it.
+  /// Whether a [EgressClass.shareable] field holding the caller's own data is
+  /// deliberately withheld from the share files a caller sends to another
+  /// caller (a dance or program share bundle), while Device Sync and the
+  /// caller's own backups still carry it.
+  ///
+  /// Not set on structural fields the archive format never writes at all
+  /// (such as `existence_at`, or a figure's `updated_at` in a share bundle's
+  /// `userFigures`): those are left out of every archive, not withheld from
+  /// share files.
   ///
   /// Egress class cannot say this: [EgressClass.deviceLocal] would stop sync,
   /// which these fields need. So the field stays shareable, this flag records
-  /// the exception, and the share-bundle builders strip it
-  /// (`app/lib/src/export/share_sanitization.dart`). The app's share-file
-  /// egress test (`app/test/privacy/share_bundle_egress_test.dart`) derives
-  /// its checks from this flag: a flagged field it cannot find absent from both
-  /// share bundles fails it.
+  /// the exception, and the share bundles leave it out: the share sanitizers
+  /// (`app/lib/src/export/share_sanitization.dart`) strip the program and
+  /// dance fields, and the archive's share-only `userFigures` writer
+  /// (`archiveUserFigureToJson`) never writes a figure's notes. The app's
+  /// share-file egress test (`app/test/privacy/share_bundle_egress_test.dart`)
+  /// derives its checks from this flag: a flagged field without a probe, or
+  /// one found in a share bundle that carries its record, fails it.
   ///
   /// It says nothing about Device Sync, backups or the CSV exports: the
   /// dances CSV keeps the rating and the programs CSV keeps pay.

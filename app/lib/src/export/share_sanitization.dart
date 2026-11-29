@@ -49,10 +49,11 @@ Choreographer sanitizeChoreographerForShare(Choreographer choreographer) =>
 /// and Backup keep them; share files drop them". Egress class cannot express
 /// that split, so the strip lives here, in the share bundles, rather than in
 /// the archive codec's share mode, which the import-side re-encodes also use.
-/// The registry records the split with `notInShareFiles` instead, on this
-/// field and on every field [sanitizeProgramForShare] strips, and
+/// The registry records the split with `notInShareFiles` instead: on this
+/// field, on every field [sanitizeProgramForShare] strips, and on a figure's
+/// notes, which the archive's share-only figure writer leaves out.
 /// `test/privacy/share_bundle_egress_test.dart` checks each flagged field is
-/// absent from both share bundles.
+/// absent from every share bundle that carries its record.
 ///
 /// The dances CSV export (#2332) is the one output a user sends on that keeps
 /// the rating, by the maintainer's decision; it reads the rating from the

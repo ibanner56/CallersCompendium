@@ -1,4 +1,5 @@
-/// Egress ratchet for the program share bundle (issue #853).
+/// Egress ratchets for the program and dance share bundles (issue #853;
+/// pre-release audit finding PRIV-06).
 ///
 /// The privacy registry
 /// (`packages/compendium_core/lib/src/privacy/field_registry.dart`) says which
@@ -24,12 +25,13 @@
 /// out; a field that genuinely should travel belongs in the registry as
 /// `shareable`, with its reason, rather than in a carve-out here.
 ///
-/// The second group does the same for the `shareable` columns the registry
-/// marks [DataClassification.notInShareFiles]: Device Sync and backups carry
-/// them, but neither share bundle may. Its probes are reconciled against the
-/// flag, so a newly flagged column fails here until a probe finds it absent
-/// from both bundles (pre-release audit finding PRIV-06; decision sheet
-/// question 70).
+/// A second group, run first, does the same for the `shareable` columns the
+/// registry marks [DataClassification.notInShareFiles]: Device Sync and
+/// backups carry them, but no share bundle may. Its probes are reconciled
+/// against the flag, so a newly flagged column fails here until a probe finds
+/// it absent from every share bundle that carries its record: the program and
+/// slot columns from the program bundle, a dance's rating and a figure's notes
+/// from both (pre-release audit finding PRIV-06; decision sheet question 70).
 ///
 /// Scope note: the six `venues.contact*` columns are opt-in, not never-share.
 /// The guard exports with **no** consent granted (the default), which is the
@@ -59,8 +61,8 @@ const _archiveTables = {
   'venues',
   // The user's own new figures the dances use (#1023, `userFigures`). Every
   // column is `shareable`, so nothing here needs a probe; a figure's notes
-  // are left out of a bundle all the same
-  // (`export/user_figures_share_bundle_test.dart`).
+  // are left out of a bundle all the same, and the notInShareFiles group
+  // below has a probe for them.
   'user_glossary_entries',
 };
 
@@ -283,7 +285,8 @@ List<Map<String, Object?>> _entities(String json, String list) {
 }
 
 /// How one flagged column is detected in a share bundle, and whether the
-/// fixture sets it (so a probe that cannot fire is caught).
+/// fixture sets it. 'each probe fires on the unsanitised records' checks the
+/// probe itself against an archive written without the share strips.
 class _ShareFileProbe {
   const _ShareFileProbe(this.entityList, this.leaked, this.isSet);
 
@@ -507,6 +510,37 @@ void main() {
       );
     });
 
+    test('each probe fires on the unsanitised records', () {
+      // A probe that names the wrong JSON key would pass everything else here.
+      // Written without the share sanitizers, every flagged column must show.
+      // A figure's notes are the exception: archiveUserFigureToJson never
+      // writes them in any mode, so there is no unsanitised form to look in.
+      const notWrittenByAnyArchive = {'user_glossary_entries.notes'};
+      final raw = encodeArchive(
+        CompendiumArchive(
+          exportedAt: _now,
+          programs: [_flaggedProgram],
+          dances: [_ratedDance],
+          userFigures: [_ownFigure],
+        ),
+        mode: ArchiveSerializationMode.share,
+      );
+      final silent = [
+        for (final MapEntry(:key, :value) in _shareFileProbes.entries)
+          if (!notWrittenByAnyArchive.contains(key) &&
+              !_entities(raw, value.entityList).any(value.leaked))
+            key,
+      ]..sort();
+      expect(
+        silent,
+        isEmpty,
+        reason:
+            'These probes do not find their column even in an archive '
+            'written without the share strips, so they could never fail:\n  '
+            '${silent.join('\n  ')}',
+      );
+    });
+
     test('each bundle carries the records the probes look in', () {
       // Not satisfiable by sharing nothing: the program bundle holds the
       // program, its dance and the dance's own figure; the dance bundle holds
@@ -539,7 +573,8 @@ void main() {
             'These columns are marked notInShareFiles in the privacy '
             'registry, but a share bundle carried them. Strip them in '
             'app/lib/src/export/share_sanitization.dart, not in the archive '
-            'codec, which also writes backups and sync bodies:\n  '
+            'codec\'s backup or sync paths (a figure\'s notes are left out by '
+            'the share-only archiveUserFigureToJson):\n  '
             '${leaked.join('\n  ')}',
       );
     });

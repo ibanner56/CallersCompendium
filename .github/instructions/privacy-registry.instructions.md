@@ -74,7 +74,11 @@ files stays `shareable`: `deviceLocal` means never serialised and would stop
 Device Sync. Strip it in the share bundle builders
 (`app/lib/src/export/share_sanitization.dart`), not in the archive codec, whose
 share mode the import-side re-encodes also use, and say so in the note
-(`programs.pay_minor_units`, `dances.rating`).
+(`programs.pay_minor_units`, `dances.rating`). Set `notInShareFiles: true` on
+its entry and add a `_ShareFileProbe` for it in
+`app/test/privacy/share_bundle_egress_test.dart`: that test checks only flagged
+fields, and fails on a flagged field without a probe (decision sheet question
+70).
 
 Record **why** in the entry's `note`, and say who decided it if it was
 contested. `data_classification_note_test.dart` requires a non-empty note on

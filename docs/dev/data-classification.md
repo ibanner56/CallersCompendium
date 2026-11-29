@@ -44,7 +44,11 @@ column, and CI will stop you.
    `shareable`. A test requires a note, in the three registries below, on every
    entry that is not `shareable`, every `shareable` entry whose subject is not
    `none`, and every third-party entry; the app-user preference settings, which
-   share one note-free classification, are the only exemption.
+   share one note-free classification, are the only exemption. A `shareable`
+   field that sync and backups carry but share files must leave out also sets
+   `notInShareFiles: true` and gets a probe in
+   `app/test/privacy/share_bundle_egress_test.dart` (see the egress section
+   below).
 4. Regenerate this document:
 
    ```sh
@@ -103,13 +107,16 @@ fields, its applied event rules, a placeholder's saved search, a dance's rating,
 and the notes on a figure of their own. Device Sync and the caller's own backups
 carry them, so they cannot be `deviceLocal`. But the share files a caller sends
 to another caller (a dance or program share bundle) leave them out. The
-registry records this with `notInShareFiles`, and the catalogue shows those
-fields as "shareable (not in share files)", with their count in the summary.
-`app/test/privacy/share_bundle_egress_test.dart` derives its checks from the
-flag: every flagged field must be absent from both share bundles. The flag says
-nothing about the CSV exports: the dances CSV keeps the rating, and the
-programs CSV keeps pay (maintainer decision, the pre-release audit's decision
-sheet, question 70, 2026-11-29).
+registry records this with `notInShareFiles` (maintainer decision, the
+pre-release audit's decision sheet, question 70, 2026-11-29), and the catalogue
+shows those fields as "shareable (not in share files)", with their count in the
+summary. `app/test/privacy/share_bundle_egress_test.dart` derives its checks
+from the flag: every flagged field must be absent from every share bundle that
+carries its record. Structural fields the archive format never writes at all
+(such as `existence_at`) are not flagged. The flag says nothing about the CSV
+exports, which have their own rulings: the dances CSV keeps the rating (#2332),
+and the programs CSV keeps pay (ruling 2, 2026-11-22; see
+`programs.pay_minor_units`).
 
 ## Vocabulary
 
