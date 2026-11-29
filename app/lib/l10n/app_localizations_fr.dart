@@ -4182,6 +4182,17 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible d’annuler. Vérifiez le résultat, puis réessayez.';
 
   @override
+  String commonUndoAlsoRestores(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Annuler restaure aussi $count suppressions précédentes.',
+      one: 'Annuler restaure aussi 1 suppression précédente.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get commonDelete => 'Supprimer';
 
   @override

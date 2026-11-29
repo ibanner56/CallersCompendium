@@ -186,6 +186,8 @@ class _VenueManagerScreenState extends State<VenueManagerScreen> {
       messenger,
       key: const ValueKey('venue-delete-undo-snackbar'),
       actionKey: const ValueKey('venue-delete-undo'),
+      // Nothing else brings it back: a later prompt carries this Undo.
+      onlyWayBack: true,
       message: l10n.commonDeletedSnack(venue.name),
       undoLabel: l10n.commonUndo,
       undoFailedMessage: l10n.commonUndoFailed,

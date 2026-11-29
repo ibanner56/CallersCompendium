@@ -268,6 +268,8 @@ class _CustomFieldsScreenState extends State<CustomFieldsScreen> {
         messenger,
         key: const ValueKey('delete-success-snackbar'),
         actionKey: const ValueKey('custom-field-delete-undo'),
+        // Nothing else brings it back: a later prompt carries this Undo.
+        onlyWayBack: true,
         message: l10n.commonDeletedSnack(def.label),
         undoLabel: l10n.commonUndo,
         undoFailedMessage: l10n.commonUndoFailed,

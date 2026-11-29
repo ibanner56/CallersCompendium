@@ -4120,6 +4120,17 @@ class AppLocalizationsDa extends AppLocalizations {
       'Kunne ikke fortryde det. Tjek resultatet, og prøv igen.';
 
   @override
+  String commonUndoAlsoRestores(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Fortryd gendanner også $count tidligere sletninger.',
+      one: 'Fortryd gendanner også 1 tidligere sletning.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get commonDelete => 'Slet';
 
   @override

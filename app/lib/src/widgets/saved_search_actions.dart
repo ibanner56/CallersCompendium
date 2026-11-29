@@ -437,6 +437,8 @@ class SavedSearchActions {
         messenger,
         key: const ValueKey('saved-search-undo-snackbar'),
         actionKey: const ValueKey('saved-search-undo'),
+        // Nothing else brings it back: a later prompt carries this Undo.
+        onlyWayBack: true,
         message: l10n.savedSearchDeletedSnack(label),
         undoLabel: l10n.commonUndo,
         undoFailedMessage: l10n.commonUndoFailed,

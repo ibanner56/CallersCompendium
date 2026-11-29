@@ -3917,6 +3917,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get commonUndoFailed => '元に戻せませんでした。結果を確認してから、もう一度お試しください。';
 
   @override
+  String commonUndoAlsoRestores(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '元に戻すと、その前に削除した$count件も復元されます。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get commonDelete => '削除';
 
   @override

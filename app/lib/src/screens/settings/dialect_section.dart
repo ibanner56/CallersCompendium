@@ -291,6 +291,8 @@ class _DialectLibrarySection extends StatelessWidget {
     showUndoSnackBar(
       messenger,
       actionKey: const ValueKey('dialect-delete-undo'),
+      // Nothing else brings it back: a later prompt carries this Undo.
+      onlyWayBack: true,
       message: l10n.commonDeletedSnack(removed.name),
       undoLabel: l10n.commonUndo,
       undoFailedMessage: l10n.commonUndoFailed,

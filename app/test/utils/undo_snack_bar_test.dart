@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/l10n_harness.dart';
+
 /// Pumps a minimal Scaffold whose button shows an undo prompt via
 /// [showUndoSnackBar], so we can exercise the helper's dismissal behavior in
 /// isolation (issue #463).
@@ -856,5 +858,185 @@ void main() {
       expect(find.text('Row deleted.'), findsNothing);
       expect(undone.value, 0);
     });
+  });
+
+  // Pre-release audit findings F-04 and E1-09.
+  group('an earlier prompt\'s Undo', () {
+    final body = GlobalKey();
+
+    Future<ScaffoldMessengerState> pump(WidgetTester tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          home: Scaffold(body: SizedBox.expand(key: body)),
+        ),
+      );
+      return ScaffoldMessenger.of(body.currentContext!);
+    }
+
+    ScaffoldFeatureController<SnackBar, SnackBarClosedReason> show(
+      ScaffoldMessengerState messenger,
+      String name, {
+      required FutureOr<void> Function() onUndo,
+      bool onlyWayBack = false,
+      bool replace = true,
+      bool accessibleNavigation = false,
+      VoidCallback? onGone,
+    }) => showUndoSnackBar(
+      messenger,
+      message: '$name deleted.',
+      undoLabel: 'Undo',
+      undoFailedMessage: '$name failed.',
+      accessibleNavigation: accessibleNavigation,
+      duration: const Duration(seconds: 3),
+      actionKey: ValueKey('undo-$name'),
+      onUndo: onUndo,
+      onlyWayBack: onlyWayBack,
+      replace: replace,
+      onGone: onGone,
+    );
+
+    testWidgets('is carried by the next prompt when it is the only way back; '
+        'one Undo runs both, newest first', (tester) async {
+      final messenger = await pump(tester);
+      final ran = <String>[];
+      show(messenger, 'A', onUndo: () => ran.add('A'), onlyWayBack: true);
+      await tester.pumpAndSettle();
+      show(messenger, 'B', onUndo: () => ran.add('B'), onlyWayBack: true);
+      await tester.pumpAndSettle();
+      show(messenger, 'C', onUndo: () => ran.add('C'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(
+        find.text('C deleted. Undo also restores 2 earlier deletes.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const ValueKey('undo-C')));
+      await tester.pumpAndSettle();
+      expect(ran, ['C', 'B', 'A']);
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('is replaced, as before, when something else brings it back', (
+      tester,
+    ) async {
+      final messenger = await pump(tester);
+      final ran = <String>[];
+      show(messenger, 'A', onUndo: () => ran.add('A'));
+      await tester.pumpAndSettle();
+      show(messenger, 'B', onUndo: () => ran.add('B'), onlyWayBack: true);
+      await tester.pumpAndSettle();
+      expect(find.text('B deleted.'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('undo-B')));
+      await tester.pumpAndSettle();
+      expect(ran, ['B']);
+    });
+
+    testWidgets('goes when the prompt carrying it times out, and only then', (
+      tester,
+    ) async {
+      final messenger = await pump(tester);
+      final ran = <String>[];
+      var gone = 0;
+      show(
+        messenger,
+        'A',
+        onUndo: () => ran.add('A'),
+        onlyWayBack: true,
+        onGone: () => gone++,
+      );
+      await tester.pumpAndSettle();
+      show(messenger, 'B', onUndo: () => ran.add('B'), onlyWayBack: true);
+      await tester.pumpAndSettle();
+      expect(gone, 0, reason: 'B carries it');
+
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsNothing);
+      expect(gone, 1);
+      expect(ran, isEmpty);
+
+      // Gone means gone: a later prompt carries nothing.
+      show(messenger, 'C', onUndo: () => ran.add('C'), onlyWayBack: true);
+      await tester.pumpAndSettle();
+      expect(find.text('C deleted.'), findsOneWidget);
+    });
+
+    testWidgets('an undo that ran is neither gone nor carried', (tester) async {
+      final messenger = await pump(tester);
+      final ran = <String>[];
+      var gone = 0;
+      show(
+        messenger,
+        'A',
+        onUndo: () => ran.add('A'),
+        onlyWayBack: true,
+        onGone: () => gone++,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('undo-A')));
+      await tester.pumpAndSettle();
+      show(messenger, 'B', onUndo: () => ran.add('B'), onlyWayBack: true);
+      await tester.pumpAndSettle();
+      expect(find.text('B deleted.'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('undo-B')));
+      await tester.pumpAndSettle();
+      expect(ran, ['A', 'B']);
+      expect(gone, 0);
+    });
+
+    testWidgets('a carried undo that fails does not stop the others', (
+      tester,
+    ) async {
+      final messenger = await pump(tester);
+      final ran = <String>[];
+      show(
+        messenger,
+        'A',
+        onUndo: () => throw StateError('disk full'),
+        onlyWayBack: true,
+      );
+      await tester.pumpAndSettle();
+      show(messenger, 'B', onUndo: () => ran.add('B'), onlyWayBack: true);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('undo-B')));
+      await tester.pumpAndSettle();
+      expect(ran, ['B']);
+      expect(find.text('A failed.'), findsOneWidget);
+    });
+
+    testWidgets('with replace false, the new prompt waits behind it, and the '
+        'undo key stays with the one showing', (tester) async {
+      final messenger = await pump(tester);
+      final ran = <String>[];
+      show(
+        messenger,
+        'A',
+        onUndo: () => ran.add('A'),
+        accessibleNavigation: true,
+      );
+      await tester.pumpAndSettle();
+      show(messenger, 'B', onUndo: () => ran.add('B'), replace: false);
+      await tester.pumpAndSettle();
+      expect(find.text('A deleted.'), findsOneWidget);
+      expect(find.text('B deleted.'), findsNothing);
+
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyZ);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pumpAndSettle();
+      expect(ran, ['A']);
+      expect(find.text('B deleted.'), findsOneWidget);
+
+      // Once in, the waiting prompt takes the key.
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyZ);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pumpAndSettle();
+      expect(ran, ['A', 'B']);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
   });
 }
