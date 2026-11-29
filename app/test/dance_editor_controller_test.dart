@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:compendium_core/compendium_core.dart';
 import 'package:compendium_core/testing.dart' show testFigure;
 import 'package:flutter_test/flutter_test.dart';
@@ -352,6 +354,144 @@ void main() {
       controller.onMeterChanged();
       controller.setForm(DanceForm.ecd);
       expect(controller.phraseController.text, '6*8*2');
+    });
+
+    // An undo step taken while the dance was
+    // contra forgot the beats the Meter had last given the phrases, so
+    // choosing English again applied the unchanged Meter to phrases set by
+    // hand.
+    test('an undo while the dance is another form keeps phrases the Meter '
+        'left alone', () async {
+      final repos = openTestRepositories();
+      // Set to 2 beats a bar by hand under a Meter of 3/4.
+      final controller = await openEnglish(
+        repos,
+        meter: '3/4',
+        phraseStructure: '6*8*2',
+      );
+      addTearDown(controller.dispose);
+      controller.setForm(DanceForm.contra);
+      controller.titleController.text = 'Triple Time, reworked';
+      controller.onTextEdited();
+      controller.pushUndoNow();
+      controller.undo();
+      expect(controller.form, DanceForm.contra);
+      controller.setForm(DanceForm.ecd);
+      expect(controller.phraseController.text, '6*8*2');
+      // Redo, back to the contra step, forgets it no more than undo does.
+      controller.undo(); // contra
+      controller.undo(); // English, as loaded
+      controller.redo(); // contra
+      expect(controller.form, DanceForm.contra);
+      controller.setForm(DanceForm.ecd);
+      expect(controller.phraseController.text, '6*8*2');
+    });
+
+    test('a draft restored while the dance is another form keeps phrases the '
+        'Meter left alone', () async {
+      final repos = openTestRepositories();
+      final first = await openEnglish(
+        repos,
+        meter: '3/4',
+        phraseStructure: '6*8*2',
+      );
+      first.setForm(DanceForm.contra);
+      expect(await draftPersisted(repos, first.draftKey), isTrue);
+      await settleDebounce();
+      first.dispose();
+
+      final second = DanceEditorController(
+        repositories: repos,
+        danceId: 'd1',
+        dialects: DialectsByForm.all(Dialect.larksRobins),
+        debounce: testDebounce,
+      );
+      addTearDown(second.dispose);
+      await second.load(
+        dance: await repos.dances.getById('d1'),
+        fieldDefs: const [],
+      );
+      second.applyRestoredDraft(second.pendingDraft!);
+      expect(second.form, DanceForm.contra);
+      second.setForm(DanceForm.ecd);
+      expect(second.phraseController.text, '6*8*2');
+    });
+
+    test('a draft written before it recorded the Meter\'s beats still '
+        'restores, and the Meter applies as for a dance just opened', () async {
+      final repos = openTestRepositories();
+      final first = await openEnglish(
+        repos,
+        meter: '3/4',
+        phraseStructure: '6*8*2',
+      );
+      first.setForm(DanceForm.contra);
+      expect(await draftPersisted(repos, first.draftKey), isTrue);
+      await settleDebounce();
+      first.dispose();
+      // The draft as a build before the key wrote it.
+      final json =
+          jsonDecode(await repos.settings.get('editor_draft:d1') as String)
+              as Map<String, Object?>;
+      json.remove('meterBeatsApplied');
+      await repos.settings.set('editor_draft:d1', jsonEncode(json));
+
+      final second = DanceEditorController(
+        repositories: repos,
+        danceId: 'd1',
+        dialects: DialectsByForm.all(Dialect.larksRobins),
+        debounce: testDebounce,
+      );
+      addTearDown(second.dispose);
+      await second.load(
+        dance: await repos.dances.getById('d1'),
+        fieldDefs: const [],
+      );
+      second.applyRestoredDraft(second.pendingDraft!);
+      expect(second.form, DanceForm.contra);
+      expect(second.phraseController.text, '6*8*2');
+      expect(second.meterController.text, '3/4');
+      second.setForm(DanceForm.ecd);
+      expect(second.phraseController.text, '6*8*3');
+    });
+
+    test('an English draft written before it recorded the Meter\'s beats '
+        'takes them from its Meter', () async {
+      final repos = openTestRepositories();
+      final first = await openEnglish(
+        repos,
+        meter: '3/4',
+        phraseStructure: '6*8*2',
+      );
+      first.titleController.text = 'Triple Time, reworked';
+      first.onTextEdited();
+      expect(await draftPersisted(repos, first.draftKey), isTrue);
+      await settleDebounce();
+      first.dispose();
+      final json =
+          jsonDecode(await repos.settings.get('editor_draft:d1') as String)
+              as Map<String, Object?>;
+      expect(json.remove('meterBeatsApplied'), 3);
+      await repos.settings.set('editor_draft:d1', jsonEncode(json));
+
+      final second = DanceEditorController(
+        repositories: repos,
+        danceId: 'd1',
+        dialects: DialectsByForm.all(Dialect.larksRobins),
+        debounce: testDebounce,
+      );
+      addTearDown(second.dispose);
+      await second.load(
+        dance: await repos.dances.getById('d1'),
+        fieldDefs: const [],
+      );
+      second.applyRestoredDraft(second.pendingDraft!);
+      expect(second.titleController.text, 'Triple Time, reworked');
+      // The Meter's 3/4 counted these phrases, so a word added to it is no
+      // change to them.
+      second.meterController.text = '3/4 waltz';
+      second.onMeterChanged();
+      expect(second.phraseController.text, '6*8*2');
     });
 
     test('a contra dance saved with a Meter takes its beats when it is made '

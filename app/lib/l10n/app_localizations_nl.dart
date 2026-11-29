@@ -14086,6 +14086,9 @@ class AppLocalizationsNl extends AppLocalizations {
       'Deze spreadsheet kon niet worden gemaakt. Probeer het opnieuw.';
 
   @override
+  String get exportCsvInProgress => 'Spreadsheet wordt voorbereid…';
+
+  @override
   String get csvDancesFileStem => 'dansen';
 
   @override

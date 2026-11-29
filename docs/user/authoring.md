@@ -755,9 +755,8 @@ phrase has the same beats to the bar changes no count.
 A Meter given while the dance was another type is
 applied to the phrases the same way when you make it English, unless it states
 the same beats to the bar as it did when you changed the dance from English
-since opening it (an **Undo** or **Redo** that lands on a step where the dance
-was not English forgets it); the figures keep their counts in beats, as that
-type counted them. A structure whose parts have different
+since opening it (an **Undo** or **Redo**, or a draft you restore, remembers
+that too); the figures keep their counts in beats, as that type counted them. A structure whose parts have different
 beats to the bar is never rewritten from the Meter, and neither are its figures'
 counts, which it counts phrase by phrase (see **Phrases** below). A
 tune whose phrases have different numbers of beats to the

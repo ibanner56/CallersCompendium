@@ -14008,6 +14008,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get exportCsvError => 'Kunne ikke lave dette regneark. Prøv igen.';
 
   @override
+  String get exportCsvInProgress => 'Forbereder regnearket…';
+
+  @override
   String get csvDancesFileStem => 'danse';
 
   @override

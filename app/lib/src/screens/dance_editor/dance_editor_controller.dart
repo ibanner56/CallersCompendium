@@ -1484,6 +1484,7 @@ class DanceEditorController extends ChangeNotifier {
       figureDrafts.map(FigureDraftSnapshot.fromDraft),
     ),
     textDialect: _activeDialect,
+    meterBeatsApplied: (beatsPerBar: _statedBeatsPerBarSeen),
   );
 
   /// Restores working state from [s], resyncing all text controllers.
@@ -1536,10 +1537,15 @@ class DanceEditorController extends ChangeNotifier {
 
     // Enum fields.
     _form = s.form;
-    // Snapshots (also the autosave draft's format) do not carry it, so a
-    // restored non-English dance forgets the Meter it had when last English,
-    // and making it English applies the Meter as for a dance just opened.
-    _statedBeatsPerBarSeen = _statedBeatsPerBarApplied;
+    // The beats the Meter last gave the phrases come back with the snapshot,
+    // so an undo or a restored draft while the dance is another form does
+    // not make choosing English again apply an unchanged Meter to phrases
+    // set by hand (ADR-006 §9.2 point 8). A draft written before they
+    // were recorded applies the Meter as for a dance just opened.
+    _statedBeatsPerBarSeen = switch (s.meterBeatsApplied) {
+      final known? => known.beatsPerBar,
+      null => _statedBeatsPerBarApplied,
+    };
     _countsLeftInBars = null;
     _stepBars = null;
     _formationShape = s.formationShape;
@@ -3069,8 +3075,10 @@ class DanceEditorController extends ChangeNotifier {
   /// bars, so making it English applies it.
   int? _statedBeatsPerBarSeen;
 
-  /// What [_statedBeatsPerBarSeen] starts as for the dance as loaded or
-  /// restored: the Meter's beats for an English dance, else none.
+  /// What [_statedBeatsPerBarSeen] starts as for the dance as loaded, or
+  /// restored from a draft that does not record it
+  /// ([EditorSnapshot.meterBeatsApplied]): the Meter's beats for an English
+  /// dance, else none.
   int? get _statedBeatsPerBarApplied =>
       offersNamedPhrases ? statedBeatsPerBar : null;
 

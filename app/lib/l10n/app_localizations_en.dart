@@ -13952,6 +13952,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportCsvError => 'Couldn\'t make this spreadsheet. Try again.';
 
   @override
+  String get exportCsvInProgress => 'Preparing the spreadsheet…';
+
+  @override
   String get csvDancesFileStem => 'dances';
 
   @override

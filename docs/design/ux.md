@@ -30,8 +30,10 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   Guide buttons take the destinations' pill (filled only while selected; Search
   never is). Search's ⌘K / Ctrl K hint shows only when a hardware keyboard is
   likely present: always on macOS, Windows and Linux, and on iOS and Android
-  from the first letter, Tab, Control, Command or Alt key (keys an on-screen
-  keyboard or Android's volume and Back buttons also send do not count). From 900 px, list/detail split panes, where the row open in
+  from the first letter, Tab, Control, Command or Alt key until the app is
+  next hidden (sent to the background or the screen locked), then again from
+  the next such key (keys an on-screen keyboard or Android's volume and Back
+  buttons also send do not count). From 900 px, list/detail split panes, where the row open in
   the detail pane carries a `primary` bar down its left edge (plus a `primary`
   title; `selectedRowShape`, issue #2156 — a bar and not a fill, because the
   gallery palettes leave text no contrast to spare for a fill under it). In
@@ -291,7 +293,8 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   and re-worked when one changes; nothing is stored and no callers are shown.
   Matrix is the program matrix over every dance, programs in event-date order,
   one day's by start time (untimed after timed; undated last, by title), each program a block under a heading row with its
-  title and date (a header to assistive technology; on the phone layout each
+  title and date in up to two lines, the whole label a long-press away when
+  that cuts it (a header to assistive technology; on the phone layout each
   dance chip names its program instead). No row shows the 1st/2nd section badge.
   Program boundaries separate dances as breaks do, so the adjacent-dance alert
   never crosses programs; Introduced here is computed once across the set. The

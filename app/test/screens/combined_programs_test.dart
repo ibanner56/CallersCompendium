@@ -8,11 +8,13 @@ import 'package:compendium_core/compendium_core.dart';
 import 'package:compendium_core/testing.dart' show testFigure;
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf/pdf.dart' show PdfPageFormat;
 import 'package:printing/printing.dart' show LayoutCallback;
 
 import '../support/l10n_harness.dart';
+import '../support/real_fonts.dart';
 import '../support/test_repositories.dart';
 
 /// Weekends and series (#2349): selecting programs on the Programs list and
@@ -379,6 +381,105 @@ void main() {
       expect(headings[1], startsWith('Sunday afternoon · '));
       // The single-program section badge is not shown.
       expect(find.text('1st'), findsNothing);
+    });
+
+    // Pre-release audit finding D1b-07: two sessions of a weekend share a
+    // title's start and differ by the rest of it and the date, so the heading
+    // must not cut the date off a title of ordinary length.
+    for (final scale in [1.0, 1.3]) {
+      testWidgets("a block heading shows a weekend session's whole title and "
+          'date at text scale $scale', (tester) async {
+        await loadBundledFonts();
+        final repos = openTestRepositories();
+        await repos.dances.create(dance('jig', 'Chorus Jig', 'balance'));
+        await repos.programs.create(
+          program(
+            'sat-pm',
+            'Fall Ball Saturday afternoon',
+            date: DateTime.utc(2026, 11, 28),
+            danceIds: const ['jig'],
+          ),
+        );
+        await repos.programs.create(
+          program(
+            'sat-eve',
+            'Fall Ball Saturday evening',
+            date: DateTime.utc(2026, 11, 28),
+            danceIds: const ['jig'],
+          ),
+        );
+        await tester.binding.setSurfaceSize(const Size(1200, 1200));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: testLocalizationsDelegates,
+            supportedLocales: testSupportedLocales,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: TextScaler.linear(scale)),
+              child: RepositoriesScope(repositories: repos, child: child!),
+            ),
+            home: const CombinedProgramsScreen(
+              programIds: {'sat-pm', 'sat-eve'},
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+
+        final headings = blockHeadings(tester);
+        expect(headings, [
+          startsWith('Fall Ball Saturday afternoon · '),
+          startsWith('Fall Ball Saturday evening · '),
+        ]);
+        for (final paragraph in tester.renderObjectList<RenderParagraph>(
+          find.descendant(
+            of: find.byKey(const ValueKey('program-matrix-block-heading')),
+            matching: find.byType(RichText),
+          ),
+        )) {
+          expect(
+            paragraph.didExceedMaxLines,
+            isFalse,
+            reason: '"${paragraph.text.toPlainText()}" is cut short',
+          );
+        }
+      });
+    }
+
+    testWidgets('a block heading too long for two lines offers its whole '
+        'label on long-press', (tester) async {
+      await loadBundledFonts();
+      final repos = openTestRepositories();
+      await repos.dances.create(dance('jig', 'Chorus Jig', 'balance'));
+      const title =
+          'Fall Ball Saturday afternoon workshop with the visiting caller '
+          'and band';
+      for (final id in ['a', 'b']) {
+        await repos.programs.create(
+          program(
+            id,
+            '$title $id',
+            date: DateTime.utc(2026, 11, 28),
+            danceIds: const ['jig'],
+          ),
+        );
+      }
+      await pumpCombined(tester, repos, {'a', 'b'});
+      final label = blockHeadings(tester).first;
+      expect(label, contains('$title a · '));
+      await tester.longPress(
+        find.byKey(const ValueKey('program-matrix-block-heading')).first,
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text(label),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('at phone width each dance names its program, with no '

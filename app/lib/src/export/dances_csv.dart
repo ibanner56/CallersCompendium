@@ -102,6 +102,10 @@ String buildDancesCsv(
 ///
 /// A custom field's header is its label, made unique and distinct from every
 /// built-in column by [customFieldCsvHeaders] (labels are not unique).
+///
+/// Builds the whole sheet in one synchronous call. The export action uses
+/// [buildDancesCsvRowsInSlices], which returns the same rows without holding
+/// the UI isolate for the whole library.
 List<List<String>> buildDancesCsvRows(
   Iterable<Dance> dances, {
   required AppLocalizations l10n,
@@ -110,23 +114,134 @@ List<List<String>> buildDancesCsvRows(
   bool canonicalizeDiscouragedTerms = false,
   DancesCsvLookups lookups = const DancesCsvLookups(),
 }) {
-  final sharedFields = [
-    for (final field in lookups.customFields)
-      if (customFieldLeavesIn(field, ArchiveSerializationMode.share)) field,
-  ];
-  final customHeaders = customFieldCsvHeaders(
-    sharedFields,
-    csvReservedHeaders([l10n, AppLocalizationsEn()]),
+  final sheet = _DancesCsvSheet(
+    dances,
+    l10n: l10n,
+    dialects: dialects,
+    renderer: renderer,
+    canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+    lookups: lookups,
   );
-  final labels = danceExportLabels(l10n);
-  final sorted = [...dances]
-    ..sort((a, b) {
-      // Accents folded, as the Collection sorts, so École files with E.
-      final byTitle = foldForTitleMatch(
-        a.title,
-      ).compareTo(foldForTitleMatch(b.title));
-      return byTitle != 0 ? byTitle : a.id.compareTo(b.id);
-    });
+  return [sheet.header, for (final dance in sheet.sorted) sheet.row(dance)];
+}
+
+/// The rows [buildDancesCsvRows] returns, built on the calling isolate but in
+/// slices: after each dance, once [slice] has passed since the last yield, it
+/// waits for a zero-length timer so frames and taps are handled between
+/// slices. Rendering every figure of a library-sized collection takes about a
+/// second even on a desktop, which as one call freezes the app; sliced, the
+/// UI keeps drawing (the export's progress dialog among it).
+///
+/// The rows are identical to [buildDancesCsvRows]'s: both build each row with
+/// the same code, in the same order. Only when the event loop gets control
+/// differs. [slice] of [Duration.zero] yields after every dance (tests).
+Future<List<List<String>>> buildDancesCsvRowsInSlices(
+  Iterable<Dance> dances, {
+  required AppLocalizations l10n,
+  required DialectsByForm dialects,
+  required FigureRenderer renderer,
+  bool canonicalizeDiscouragedTerms = false,
+  DancesCsvLookups lookups = const DancesCsvLookups(),
+  Duration slice = dancesCsvBuildSlice,
+}) async {
+  final sheet = _DancesCsvSheet(
+    dances,
+    l10n: l10n,
+    dialects: dialects,
+    renderer: renderer,
+    canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+    lookups: lookups,
+  );
+  final rows = <List<String>>[sheet.header];
+  final clock = Stopwatch()..start();
+  for (final dance in sheet.sorted) {
+    rows.add(sheet.row(dance));
+    if (clock.elapsed >= slice) {
+      await Future<void>.delayed(Duration.zero);
+      clock.reset();
+    }
+  }
+  return rows;
+}
+
+/// How long [buildDancesCsvRowsInSlices] builds rows before it lets the event
+/// loop run: half a 60 Hz frame.
+const dancesCsvBuildSlice = Duration(milliseconds: 8);
+
+/// What every row of one dances sheet shares: the header, the sorted dances
+/// and the lookups each row reads. [row] builds one dance's row.
+class _DancesCsvSheet {
+  _DancesCsvSheet(
+    Iterable<Dance> dances, {
+    required this.l10n,
+    required this.dialects,
+    required this.renderer,
+    required this.canonicalizeDiscouragedTerms,
+    required this.lookups,
+  }) {
+    sharedFields = [
+      for (final field in lookups.customFields)
+        if (customFieldLeavesIn(field, ArchiveSerializationMode.share)) field,
+    ];
+    final customHeaders = customFieldCsvHeaders(
+      sharedFields,
+      csvReservedHeaders([l10n, AppLocalizationsEn()]),
+    );
+    labels = danceExportLabels(l10n);
+    sorted = [...dances]
+      ..sort((a, b) {
+        // Accents folded, as the Collection sorts, so École files with E.
+        final byTitle = foldForTitleMatch(
+          a.title,
+        ).compareTo(foldForTitleMatch(b.title));
+        return byTitle != 0 ? byTitle : a.id.compareTo(b.id);
+      });
+
+    header = [
+      l10n.csvColumnTitle,
+      l10n.csvColumnAuthors,
+      l10n.csvColumnComposed,
+      l10n.csvColumnInterpreters,
+      l10n.csvColumnInterpreted,
+      l10n.csvColumnForm,
+      l10n.csvColumnFormation,
+      l10n.csvColumnProgression,
+      l10n.csvColumnLevel,
+      l10n.csvColumnMixedLevel,
+      l10n.csvColumnMixer,
+      l10n.csvColumnStatus,
+      l10n.csvColumnRating,
+      l10n.csvColumnTags,
+      l10n.csvColumnTunes,
+      l10n.csvColumnMeter,
+      l10n.csvColumnKey,
+      l10n.csvColumnBarnes,
+      l10n.danceEditorSquareKindLabel,
+      l10n.danceEditorRepeatOrderLabel,
+      l10n.danceEditorNewPartnerLabel,
+      l10n.danceEditorSingingLabel,
+      l10n.csvColumnSources,
+      l10n.csvColumnHook,
+      l10n.csvColumnCallingNotes,
+      l10n.csvColumnWalkthrough,
+      l10n.csvColumnFigures,
+      for (final field in sharedFields) customHeaders[field.id]!,
+    ];
+  }
+
+  final AppLocalizations l10n;
+  final DialectsByForm dialects;
+  final FigureRenderer renderer;
+  final bool canonicalizeDiscouragedTerms;
+  final DancesCsvLookups lookups;
+
+  /// The custom fields that leave in a share file, in column order.
+  late final List<CustomFieldDef> sharedFields;
+  late final DanceExportLabels labels;
+
+  /// The dances by folded title, then id.
+  late final List<Dance> sorted;
+  late final List<String> header;
 
   List<String> namesOf(List<String> ids) => [
     for (final id in ids)
@@ -146,39 +261,8 @@ List<List<String>> buildDancesCsvRows(
     return value == null ? '' : formatCustomFieldValue(l10n, value);
   }
 
-  final header = [
-    l10n.csvColumnTitle,
-    l10n.csvColumnAuthors,
-    l10n.csvColumnComposed,
-    l10n.csvColumnInterpreters,
-    l10n.csvColumnInterpreted,
-    l10n.csvColumnForm,
-    l10n.csvColumnFormation,
-    l10n.csvColumnProgression,
-    l10n.csvColumnLevel,
-    l10n.csvColumnMixedLevel,
-    l10n.csvColumnMixer,
-    l10n.csvColumnStatus,
-    l10n.csvColumnRating,
-    l10n.csvColumnTags,
-    l10n.csvColumnTunes,
-    l10n.csvColumnMeter,
-    l10n.csvColumnKey,
-    l10n.csvColumnBarnes,
-    l10n.danceEditorSquareKindLabel,
-    l10n.danceEditorRepeatOrderLabel,
-    l10n.danceEditorNewPartnerLabel,
-    l10n.danceEditorSingingLabel,
-    l10n.csvColumnSources,
-    l10n.csvColumnHook,
-    l10n.csvColumnCallingNotes,
-    l10n.csvColumnWalkthrough,
-    l10n.csvColumnFigures,
-    for (final field in sharedFields) customHeaders[field.id]!,
-  ];
-
-  final rows = <List<String>>[header];
-  for (final dance in sorted) {
+  /// [dance]'s row, in [header]'s column order.
+  List<String> row(Dance dance) {
     final authorNames = namesOf(dance.authorIds);
     final dialect = dialects.forDance(dance);
     final cardDialect = dialectForDance(
@@ -208,7 +292,7 @@ List<List<String>> buildDancesCsvRows(
             cardDialect,
           )
         : renderer.renderFreeText(text, cardDialect);
-    rows.add([
+    return [
       dance.title.trim(),
       joinNameList(authorNames),
       dance.composedOn?.serialize() ?? '',
@@ -266,9 +350,8 @@ List<List<String>> buildDancesCsvRows(
         canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
       ).join('\n'),
       for (final field in sharedFields) customValue(field, dance),
-    ]);
+    ];
   }
-  return rows;
 }
 
 /// The file name for a dances CSV exported on [date]: `<stem>_yyyy-MM-dd.csv`,

@@ -220,6 +220,7 @@ class EditorSnapshot {
     required this.figureDrafts,
     this.stagedTags = const [],
     this.textDialect,
+    this.meterBeatsApplied,
     this.savedAt,
     this.baseUpdatedAt,
   });
@@ -281,6 +282,7 @@ class EditorSnapshot {
         : List.unmodifiable(figureDrafts),
     stagedTags: stagedTags,
     textDialect: textDialect ?? this.textDialect,
+    meterBeatsApplied: meterBeatsApplied,
     savedAt: savedAt ?? this.savedAt,
     baseUpdatedAt: baseUpdatedAt ?? this.baseUpdatedAt,
   );
@@ -395,6 +397,16 @@ class EditorSnapshot {
   /// means unknown — a draft written before this was recorded — and the text
   /// is taken to be in the active dialect.
   final Dialect? textDialect;
+
+  /// The beats in a bar the Meter stated when it last set an English dance's
+  /// phrases, so that a dance restored while it is another form and then
+  /// made English again leaves phrases set by hand as they are while the
+  /// Meter is unchanged (ADR-006 §9.2 point 8).
+  /// Its `beatsPerBar` is null when the Meter has set no phrases since the
+  /// dance was opened as another form, or states no one meter. `null`
+  /// itself means unknown — a draft written before this was recorded — and
+  /// the editor then reads it from the Meter as for a dance just opened.
+  final ({int? beatsPerBar})? meterBeatsApplied;
 
   /// When this snapshot was written as an autosave draft; `null` for an
   /// in-memory undo entry, or a draft written before this was recorded.

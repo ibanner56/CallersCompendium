@@ -14158,6 +14158,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get exportCsvError => 'Impossible de créer ce tableur. Réessayez.';
 
   @override
+  String get exportCsvInProgress => 'Préparation du tableur…';
+
+  @override
   String get csvDancesFileStem => 'danses';
 
   @override

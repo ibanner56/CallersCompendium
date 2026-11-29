@@ -13418,6 +13418,10 @@
   "@exportCsvError": {
     "x-sourceSha256": "21b8afe4fe7c2b1fc10215848d2ac1d35e0162304bc9ea5a3b3a490f2355ded7"
   },
+  "exportCsvInProgress": "表計算ファイルを準備しています…",
+  "@exportCsvInProgress": {
+    "x-sourceSha256": "55e920c25fec8ae994c84edd6728f5341c2cf3203af18ede653bd8be957cfd07"
+  },
   "csvDancesFileStem": "ダンス",
   "@csvDancesFileStem": {
     "x-sourceSha256": "7802798a6c0852e490313b5ffe51d742aa927904e95aa53f4555f3b77ec5fc25"
