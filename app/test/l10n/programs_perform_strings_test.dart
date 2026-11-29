@@ -184,7 +184,7 @@ void main() {
         'no',
         '',
         'yes',
-        l10n.danceFigureBars('4', 8),
+        l10n.danceFigureBars('4', 8, 4),
         'yes',
         'clap',
       ),
@@ -202,5 +202,27 @@ void main() {
       ),
       'x, Custom figure, 4 beats',
     );
+  });
+
+  // Decision sheet question 69: French counts bars as singular below 2
+  // ("1½ mesure"), from the whole bars, which English does not use.
+  test('French bar counts are singular below 2, and English as before', () {
+    final fr = lookupAppLocalizations(const Locale('fr'));
+    final en = lookupAppLocalizations(const Locale('en'));
+    String frBars(String text, int half) =>
+        fr.danceFigureBars(text, half, half ~/ 2);
+    String enBars(String text, int half) =>
+        en.danceFigureBars(text, half, half ~/ 2);
+    expect(frBars('½', 1), '½ mesure');
+    expect(frBars('1', 2), '1 mesure');
+    expect(frBars('1½', 3), '1½ mesure');
+    expect(frBars('2', 4), '2 mesures');
+    expect(frBars('2½', 5), '2½ mesures');
+    expect(enBars('½', 1), '½ bar');
+    expect(enBars('1', 2), '1 bar');
+    expect(enBars('1½', 3), '1½ bars');
+    expect(fr.danceEditorBarTotal('8', '1½', 3, 1), 'Total : 8 / 1½ mesure');
+    expect(fr.danceEditorBarTotal('8', '32', 64, 32), 'Total : 8 / 32 mesures');
+    expect(en.danceEditorBarTotal('8', '1½', 3, 1), 'Total: 8 / 1½ bars');
   });
 }

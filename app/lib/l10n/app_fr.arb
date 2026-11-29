@@ -5340,7 +5340,7 @@
   "@exportLabelSeparator": {
     "x-sourceSha256": "45822f54a0d0e030f75698c9252f1345982e743c9466806048f542467b3ca4f9"
   },
-  "danceFigureBars": "{halfBars, plural, =1{{bars} mesure} =2{{bars} mesure} other{{bars} mesures}}",
+  "danceFigureBars": "{halfBars, plural, =1{{bars} mesure} other{{wholeBars, plural, one{{bars} mesure} other{{bars} mesures}}}}",
   "@danceFigureBars": {
     "x-sourceSha256": "032e08ee5ee7e58a2100ce26ef840a137682a824c2dcbe8f36fefbae76971c86"
   },
@@ -10178,7 +10178,7 @@
   "@danceEditorUnderByBeats": {
     "x-sourceSha256": "2931d84e5fea1cad70a43acbef80c3039fe87f2242a58ee8a43148bb688e44a7"
   },
-  "danceEditorBarTotal": "Total : {total} / {expected} {expectedHalfBars, plural, =1{mesure} =2{mesure} other{mesures}}",
+  "danceEditorBarTotal": "Total : {total} / {expected} {expectedHalfBars, plural, =1{mesure} other{{expectedWholeBars, plural, one{mesure} other{mesures}}}}",
   "@danceEditorBarTotal": {
     "x-sourceSha256": "8d3acf824d9b296450f12d34ea96a84e1994e2f2f5b9d80a0539969339cebc76"
   },

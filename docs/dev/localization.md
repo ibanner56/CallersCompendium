@@ -503,7 +503,12 @@ A model-agnostic pipeline with three subcommands:
   `app_en.arb`: keys must be a subset of the template; every message must keep
   the **same ICU arguments/placeholders** as the source (locale-specific plural
   categories such as `zero`/`few`/`many` are allowed, but a dropped, added, or
-  renamed placeholder — or a plural→plain change — fails); each present value's
+  renamed placeholder — or a plural→plain change — fails). One exception: a
+  translation may also use a placeholder the English `@key` declares though
+  the English text does not use it, and one it uses as a plural must be
+  declared a number (decision sheet question 69: French counts "1½ mesure"
+  from the whole bars, which `danceFigureBars` declares for it as
+  `wholeBars`). Each present value's
   `@key.x-sourceSha256` must match the current English source; `@@locale` must
   match the filename; any other copied `@key` metadata must equal the
   template's; and each value passes a content-safety scan (no C0/C1 control

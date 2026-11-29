@@ -250,7 +250,11 @@ CsvValueVocabulary csvValueVocabulary(
   barWords: {
     for (final l10n in languages)
       for (final halfBars in const [0, 1])
-        csvFold(l10n.danceFigureBars('8', halfBars).replaceAll(_digits, '')),
+        csvFold(
+          l10n
+              .danceFigureBars('8', halfBars, halfBars ~/ 2)
+              .replaceAll(_digits, ''),
+        ),
   },
   forms: {
     for (final l10n in languages)

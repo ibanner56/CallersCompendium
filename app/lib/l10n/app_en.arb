@@ -6841,12 +6841,15 @@
   },
   "danceFigureBars": "{halfBars, plural, =1{{bars} bar} =2{{bars} bar} other{{bars} bars}}",
   "@danceFigureBars": {
-    "description": "A figure's length in bars, for an English country dance: {bars} is the count as written, such as 4 or 1½; {halfBars} is the same count in half bars, which picks the plural (1 is half a bar, 2 is one bar).",
+    "description": "A figure's length in bars, for an English country dance: {bars} is the count as written, such as 4 or 1½; {halfBars} is the same count in half bars, which picks the plural (1 is half a bar, 2 is one bar). {wholeBars} is the whole bars in it (1 for 1½): English does not use it, but a language whose plural follows the whole number may, such as French (singular below 2: 1½ mesure).",
     "placeholders": {
       "bars": {
         "type": "String"
       },
       "halfBars": {
+        "type": "int"
+      },
+      "wholeBars": {
         "type": "int"
       }
     }
@@ -13993,7 +13996,7 @@
   },
   "danceEditorBarTotal": "Total: {total} / {expected} {expectedHalfBars, plural, =1{bar} =2{bar} other{bars}}",
   "@danceEditorBarTotal": {
-    "description": "Summary of an English dance's figures in bars versus the phrase structure's bars: {total} and {expected} are counts as written, such as 32 or 31½; {expectedHalfBars} is {expected} in half bars, which picks the plural (1 is half a bar, 2 is one bar).",
+    "description": "Summary of an English dance's figures in bars versus the phrase structure's bars: {total} and {expected} are counts as written, such as 32 or 31½; {expectedHalfBars} is {expected} in half bars, which picks the plural (1 is half a bar, 2 is one bar). {expectedWholeBars} is the whole bars in {expected} (1 for 1½): English does not use it, but a language whose plural follows the whole number may, such as French (singular below 2).",
     "placeholders": {
       "total": {
         "type": "String",
@@ -14006,6 +14009,10 @@
       "expectedHalfBars": {
         "type": "int",
         "example": "64"
+      },
+      "expectedWholeBars": {
+        "type": "int",
+        "example": "32"
       }
     }
   },

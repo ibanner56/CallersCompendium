@@ -1,6 +1,7 @@
 import 'calendar_import_settings.dart' show kCalendarFeedUrlKey;
 import 'calendar_startup.dart'
     show kCalendarLastResultKey, kCalendarStartupFailuresKey;
+
 import 'package:compendium_core/compendium_core.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 

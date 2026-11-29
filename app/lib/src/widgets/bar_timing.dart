@@ -131,7 +131,11 @@ String timingLabel(
   );
   return counted == null
       ? l10n.danceFigureBeats(beats)
-      : l10n.danceFigureBars(counted.text, counted.halfBars);
+      : l10n.danceFigureBars(
+          counted.text,
+          counted.halfBars,
+          counted.halfBars ~/ 2,
+        );
 }
 
 /// The count field of a figure timed in bars: shows its beats as bars and

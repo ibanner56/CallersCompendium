@@ -5391,15 +5391,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get exportLabelSeparator => ' : ';
 
   @override
-  String danceFigureBars(String bars, int halfBars) {
+  String danceFigureBars(String bars, int halfBars, int wholeBars) {
     String _temp0 = intl.Intl.pluralLogic(
-      halfBars,
+      wholeBars,
       locale: localeName,
       other: '$bars mesures',
-      two: '$bars mesure',
       one: '$bars mesure',
     );
-    return '$_temp0';
+    String _temp1 = intl.Intl.pluralLogic(
+      halfBars,
+      locale: localeName,
+      other: '$_temp0',
+      one: '$bars mesure',
+    );
+    return '$_temp1';
   }
 
   @override
@@ -10685,15 +10690,21 @@ class AppLocalizationsFr extends AppLocalizations {
     String total,
     String expected,
     int expectedHalfBars,
+    int expectedWholeBars,
   ) {
     String _temp0 = intl.Intl.pluralLogic(
-      expectedHalfBars,
+      expectedWholeBars,
       locale: localeName,
       other: 'mesures',
-      two: 'mesure',
       one: 'mesure',
     );
-    return 'Total : $total / $expected $_temp0';
+    String _temp1 = intl.Intl.pluralLogic(
+      expectedHalfBars,
+      locale: localeName,
+      other: '$_temp0',
+      one: 'mesure',
+    );
+    return 'Total : $total / $expected $_temp1';
   }
 
   @override

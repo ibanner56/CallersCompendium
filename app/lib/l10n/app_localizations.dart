@@ -8132,11 +8132,11 @@ abstract class AppLocalizations {
   /// **': '**
   String get exportLabelSeparator;
 
-  /// A figure's length in bars, for an English country dance: {bars} is the count as written, such as 4 or 1½; {halfBars} is the same count in half bars, which picks the plural (1 is half a bar, 2 is one bar).
+  /// A figure's length in bars, for an English country dance: {bars} is the count as written, such as 4 or 1½; {halfBars} is the same count in half bars, which picks the plural (1 is half a bar, 2 is one bar). {wholeBars} is the whole bars in it (1 for 1½): English does not use it, but a language whose plural follows the whole number may, such as French (singular below 2: 1½ mesure).
   ///
   /// In en, this message translates to:
   /// **'{halfBars, plural, =1{{bars} bar} =2{{bars} bar} other{{bars} bars}}'**
-  String danceFigureBars(String bars, int halfBars);
+  String danceFigureBars(String bars, int halfBars, int wholeBars);
 
   /// Label of a figure's length field in the dance editor for an English country dance, which is timed in bars rather than beats.
   ///
@@ -15456,7 +15456,7 @@ abstract class AppLocalizations {
   /// **'Under by {beats} beats'**
   String danceEditorUnderByBeats(int beats);
 
-  /// Summary of an English dance's figures in bars versus the phrase structure's bars: {total} and {expected} are counts as written, such as 32 or 31½; {expectedHalfBars} is {expected} in half bars, which picks the plural (1 is half a bar, 2 is one bar).
+  /// Summary of an English dance's figures in bars versus the phrase structure's bars: {total} and {expected} are counts as written, such as 32 or 31½; {expectedHalfBars} is {expected} in half bars, which picks the plural (1 is half a bar, 2 is one bar). {expectedWholeBars} is the whole bars in {expected} (1 for 1½): English does not use it, but a language whose plural follows the whole number may, such as French (singular below 2).
   ///
   /// In en, this message translates to:
   /// **'Total: {total} / {expected} {expectedHalfBars, plural, =1{bar} =2{bar} other{bars}}'**
@@ -15464,6 +15464,7 @@ abstract class AppLocalizations {
     String total,
     String expected,
     int expectedHalfBars,
+    int expectedWholeBars,
   );
 
   /// Under the total: an English dance's figures are longer than its phrase structure by {count}, a count of bars with its unit, such as "4 bars" or "½ bar".

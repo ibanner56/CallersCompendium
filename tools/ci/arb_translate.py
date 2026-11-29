@@ -27,7 +27,9 @@ Subcommands
               (values plus per-key English-source markers, template key order).
 ``validate``  Gate a locale (or ``--all``) against the template: subset keys,
               ICU argument/placeholder parity (allowing locale-specific plural
-              categories), English-source freshness, metadata integrity, a sane
+              categories, and a placeholder the English ``@key`` declares
+              though the English text does not use it), English-source
+              freshness, metadata integrity, a sane
               ``@@locale``, and a content-safety scan (control/bidi-override
               chars, dangerous URI schemes). Exit non-zero on any error;
               ``::error::`` annotations.
@@ -576,7 +578,8 @@ def validate_locale(arb_dir: Path, template: dict, locale: str) -> tuple[list[st
             v_args = None
         if t_args is not None and v_args is not None:
             errors.extend(
-                f"{path.name}: {key!r} {p}" for p in _parity(t_args, v_args)
+                f"{path.name}: {key!r} {p}"
+                for p in _parity(t_args, v_args, declared_placeholders(template, key))
             )
         # Content safety.
         for sev, msg in scan_value(value):
@@ -600,14 +603,40 @@ def validate_locale(arb_dir: Path, template: dict, locale: str) -> tuple[list[st
     return errors, warnings
 
 
-def _parity(t_args: dict[str, str], v_args: dict[str, str]) -> list[str]:
+_NUMERIC_PLACEHOLDER_TYPES = {"int", "num", "double"}
+
+
+def _parity(
+    t_args: dict[str, str],
+    v_args: dict[str, str],
+    declared: dict | None = None,
+) -> list[str]:
+    """Problems with a translation's ICU arguments [v_args] against the English
+    source's [t_args].
+
+    A translation must use every argument English uses, with the same kind. It
+    may also use a placeholder the string [declared]s in the template's
+    ``@key`` metadata although English does not use it (decision sheet question
+    69: French says "1½ mesure", singular below 2, which only a whole-bar count
+    can choose). Such a placeholder used as a plural must be declared a number.
+    Any other added argument is refused: it is an injection vector.
+    """
+    declared = declared or {}
     problems: list[str] = []
     missing = set(t_args) - set(v_args)
     extra = set(v_args) - set(t_args)
     if missing:
         problems.append("drops placeholder(s): " + ", ".join(sorted(missing)))
-    if extra:
-        problems.append("adds unknown placeholder(s): " + ", ".join(sorted(extra)))
+    unknown = sorted(name for name in extra if name not in declared)
+    if unknown:
+        problems.append("adds unknown placeholder(s): " + ", ".join(unknown))
+    for name in sorted(extra - set(unknown)):
+        spec = declared[name]
+        kind = spec.get("type") if isinstance(spec, dict) else None
+        if v_args[name] == "plural" and kind not in _NUMERIC_PLACEHOLDER_TYPES:
+            problems.append(
+                f"declared placeholder {name!r} is {kind}, not a number for plural"
+            )
     for name in set(t_args) & set(v_args):
         if t_args[name] != v_args[name]:
             problems.append(

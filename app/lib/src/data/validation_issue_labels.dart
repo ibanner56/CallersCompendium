@@ -99,7 +99,7 @@ String? _localizedValidation(
       final bars = timing.barsTextAt(start, beats);
       return bars == null
           ? null
-          : l10n.danceFigureBars(bars.text, bars.halfBars);
+          : l10n.danceFigureBars(bars.text, bars.halfBars, bars.halfBars ~/ 2);
     }
 
     final texts = [for (final (:start, :beats) in counts) one(start, beats)];

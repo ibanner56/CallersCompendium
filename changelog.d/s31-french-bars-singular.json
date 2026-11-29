@@ -1,0 +1,9 @@
+{
+  "id": "s31-french-bars-singular",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "In French, a figure's length and the bar total of an English dance now say \"1½ mesure\", singular below 2 bars, as French does. Before, they read \"1½ mesures\"."
+    ]
+  }
+}
