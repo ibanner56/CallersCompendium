@@ -14110,6 +14110,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Diese Tabelle konnte nicht erstellt werden. Versuche es erneut.';
 
   @override
+  String get exportCsvInProgress => 'Tabelle wird vorbereitet…';
+
+  @override
   String get csvDancesFileStem => 'tänze';
 
   @override

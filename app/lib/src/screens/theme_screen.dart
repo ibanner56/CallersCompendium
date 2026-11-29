@@ -280,10 +280,11 @@ class _ThemeScreenState extends State<ThemeScreen> {
               AppSpacing.md,
               AppSpacing.xs,
             ),
-            // Focused on arrival where a hardware keyboard is likely (desktop, or
-            // a tablet once its keyboard has been used), so a caller can type
-            // straight away; on a phone the on-screen keyboard would cover the
-            // gallery, so the field waits for a tap there.
+            // Focused on arrival where a hardware keyboard is likely (desktop,
+            // or a tablet whose keyboard has been used since the app was last
+            // brought back), so a caller can type straight away; on a phone the
+            // on-screen keyboard would cover the gallery, so the field waits
+            // for a tap there.
             child: HardwareKeyboardPresence.builder(
               builder: (context, keyboard) => TextField(
                 key: const ValueKey('theme-search'),

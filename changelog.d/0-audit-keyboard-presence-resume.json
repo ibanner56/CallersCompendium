@@ -1,0 +1,9 @@
+{
+  "id": "0-audit-keyboard-presence-resume",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "On an iPad or Android tablet, a hardware keyboard you used is no longer assumed for good: once you leave the app and come back, Settings ▸ Appearance ▸ Theme no longer puts the cursor in its search box (raising the on-screen keyboard), and the rail's Search button hides its ⌘K or Ctrl K hint, until you press a letter, Tab, Control, Command or Alt on a keyboard again."
+    ]
+  }
+}

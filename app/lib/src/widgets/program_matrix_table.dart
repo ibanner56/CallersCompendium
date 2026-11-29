@@ -147,11 +147,19 @@ class ProgramMatrixTable extends StatefulWidget {
       2 * MediaQuery.textScalerOf(context).scale(rowLineHeight) +
       rowVerticalPadding;
 
-  /// A program block's heading row (#2349) under the ambient text scale: one
-  /// line of the heading and padding, the same height in the pinned column
-  /// and the scrolling body so their rows stay aligned.
+  /// The most lines a program block's heading shows before it ellipsizes (and
+  /// offers its full text on long-press): two, so a weekend session's title
+  /// and its date both fit, where on one line the date was the first thing
+  /// cut (pre-release audit finding D1b-07).
+  static const int blockHeadingMaxLines = 2;
+
+  /// A program block's heading row (#2349) under the ambient text scale:
+  /// [blockHeadingMaxLines] lines of the heading and padding, the same height
+  /// in the pinned column and the scrolling body so their rows stay aligned.
   static double blockHeadingHeightFor(BuildContext context) =>
-      MediaQuery.textScalerOf(context).scale(rowLineHeight) + 2 * AppSpacing.xs;
+      blockHeadingMaxLines *
+          MediaQuery.textScalerOf(context).scale(rowLineHeight) +
+      2 * AppSpacing.xs;
 
   /// The column-header strip's height under the ambient text scale: the full
   /// 48dp hide-column button on top (it does not scale: it is a touch target),
@@ -801,9 +809,11 @@ class _FullTextOnLongPress extends StatelessWidget {
 }
 
 /// A program block's heading on a matrix over several programs (#2349): the
-/// program's title and date across the pinned dance and formation columns, a
-/// header to assistive technology. The body beside it is an empty strip of
-/// the same height ([ProgramMatrixTable.blockHeadingHeightFor]).
+/// program's title and date across the pinned dance and formation columns, in
+/// up to [ProgramMatrixTable.blockHeadingMaxLines] lines with the full label a
+/// long-press away when even that cuts it, and a header to assistive
+/// technology. The body beside it is an empty strip of the same height
+/// ([ProgramMatrixTable.blockHeadingHeightFor]).
 class _BlockHeading extends StatelessWidget {
   const _BlockHeading({required this.label});
 
@@ -834,10 +844,9 @@ class _BlockHeading extends StatelessWidget {
             ),
             const SizedBox(width: 6),
             Expanded(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              child: _FullTextOnLongPress(
+                text: label,
+                maxLines: ProgramMatrixTable.blockHeadingMaxLines,
                 style: theme.textTheme.labelLarge?.copyWith(
                   color: theme.colorScheme.onSecondaryContainer,
                 ),

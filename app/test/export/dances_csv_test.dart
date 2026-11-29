@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:ui' show Locale;
 
@@ -823,6 +824,82 @@ void main() {
       ).single[en.danceEditorSingingLabel],
       en.commonYes,
     );
+  });
+
+  // Pre-release audit finding E1-08: the export builds its rows in slices so
+  // the UI isolate is not held for the whole library.
+  group('built in slices', () {
+    final figures = [
+      Figure(move: 'allemande', params: const {'who': 'role1s', 'beats': 8}),
+      userFigureUseFigure(
+        id: userFigure.id,
+        args: const {'who': 'neighbors'},
+        text: 'neighbors zoom',
+        beats: 8,
+      ),
+      Figure(move: 'swing', params: const {'who': 'partners', 'beats': 16}),
+    ];
+    final library = [
+      for (var i = 0; i < 40; i++)
+        dance(
+          id: 'd$i',
+          title: i.isEven ? 'École $i' : 'Ecole, "the" ${40 - i}',
+          rating: i % 6 == 0 ? null : i % 6,
+          figures: figures,
+          callingNotes: 'line one\nline =two $i',
+          customFields: [
+            CustomFieldValue(fieldId: sharedField.id, value: 'Fall $i'),
+            CustomFieldValue(fieldId: privateField.id, value: 'secret $i'),
+          ],
+        ),
+      dance(id: 'sq', title: 'Square').copyWith(form: DanceForm.square),
+    ];
+    final renderer = FigureRenderer(
+      shippedTaxonomies.anyForm,
+      userFigures: UserFigureCatalog.fromEntries([userFigure]),
+    );
+
+    Future<List<List<String>>> sliced(Duration slice, AppLocalizations l10n) =>
+        buildDancesCsvRowsInSlices(
+          library,
+          l10n: l10n,
+          dialects: DialectsByForm.all(Dialect.larksRobins),
+          renderer: renderer,
+          lookups: lookups,
+          slice: slice,
+        );
+
+    for (final locale in [const Locale('en'), const Locale('ja')]) {
+      test('give the same bytes as the one-call build, in '
+          '${locale.toLanguageTag()}', () async {
+        final l10n = lookupAppLocalizations(locale);
+        final whole = buildDancesCsv(
+          library,
+          l10n: l10n,
+          dialects: DialectsByForm.all(Dialect.larksRobins),
+          renderer: renderer,
+          lookups: lookups,
+        );
+        expect(readCsv(whole), hasLength(library.length + 1));
+        for (final slice in [Duration.zero, dancesCsvBuildSlice]) {
+          expect(
+            encodeCsv(await sliced(slice, l10n)),
+            whole,
+            reason: 'slice $slice',
+          );
+        }
+      });
+    }
+
+    test('let the event loop run between slices', () async {
+      // A timer that ticks on every turn of the event loop. A build that
+      // never yields completes before it ticks once.
+      var ticks = 0;
+      final ticker = Timer.periodic(Duration.zero, (_) => ticks++);
+      addTearDown(ticker.cancel);
+      await sliced(Duration.zero, en);
+      expect(ticks, greaterThanOrEqualTo(library.length ~/ 2));
+    });
   });
 
   test('the file name is the localized stem and the date', () {

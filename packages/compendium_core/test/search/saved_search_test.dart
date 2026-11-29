@@ -724,6 +724,27 @@ void main() {
         ),
         {'figureParam:balance.hand=unspecified'},
       );
+      // Pre-release audit finding D3-09: values the Advanced panel does not
+      // offer because the figure's id already says them, or because they are
+      // stored under an alias listed as a move, can never match.
+      expectMissing(
+        "a param the figure's id already names (a pass through's pass type)",
+        (s) => s.advanced.children.add(
+          BuilderFigure(move: 'pass_through', params: {'passType': 'by'}),
+        ),
+        {'figureParam:pass_through.passType=by'},
+      );
+      expectMissing(
+        'a value stored under an alias listed as a move (forward and back in '
+        'long lines is stored as long_lines)',
+        (s) => s.advanced.children.add(
+          BuilderFigure(
+            move: 'forward_and_back',
+            params: {'formation': 'longLines'},
+          ),
+        ),
+        {'figureParam:forward_and_back.formation=longLines'},
+      );
       expectMissing(
         'a figure of your own that was deleted',
         (s) => s.advanced.children.add(

@@ -8,8 +8,13 @@ import 'package:flutter/services.dart';
 /// - On **macOS, Windows and Linux** a keyboard is assumed.
 /// - On **iOS, Android and Fuchsia** (a tablet, usually) none is assumed until
 ///   a key that only a hardware keyboard sends is pressed, and from then on,
-///   for the rest of the run, one is. An iPad with no keyboard therefore shows
-///   no "⌘K" hint, and one with a keyboard shows it from the first such key.
+///   until the app is next hidden (sent to the background, or the screen
+///   locked), one is. An iPad with no keyboard therefore shows no "⌘K" hint,
+///   and one with a keyboard shows it from the first such key. A keyboard
+///   detached while the app is away is not assumed when it comes back; one
+///   still attached is assumed again from its next such key. A brief
+///   interruption that does not hide the app (a system dialog, the control
+///   centre) forgets nothing.
 ///
 /// Only a letter, Tab, or a Control, Command (Meta) or Alt key counts. Other
 /// key events also reach the app without a keyboard: an on-screen keyboard
@@ -24,6 +29,7 @@ import 'package:flutter/services.dart';
 abstract final class HardwareKeyboardPresence {
   static final ValueNotifier<bool> _keyPressed = ValueNotifier<bool>(false);
   static bool _listening = false;
+  static AppLifecycleListener? _lifecycle;
 
   static final Set<LogicalKeyboardKey> _keyboardOnlyKeys = {
     LogicalKeyboardKey.tab,
@@ -66,6 +72,11 @@ abstract final class HardwareKeyboardPresence {
     if (_listening) return;
     _listening = true;
     HardwareKeyboard.instance.addHandler(_onKey);
+    // Flutter reports no keyboard being detached, so what a key press taught
+    // is forgotten each time the app is hidden and learned again after.
+    _lifecycle ??= AppLifecycleListener(
+      onHide: () => _keyPressed.value = false,
+    );
   }
 
   /// Rebuilds [builder] with whether a hardware keyboard is likely present.
@@ -84,10 +95,13 @@ abstract final class HardwareKeyboardPresence {
 
   /// Forgets any key press seen, so each test starts from a fresh run. The
   /// test binding also drops every key handler between tests, so the handler
-  /// is added again on next use.
+  /// is added again on next use; the lifecycle listener is disposed here and
+  /// added again with it.
   @visibleForTesting
   static void debugReset() {
     _keyPressed.value = false;
     _listening = false;
+    _lifecycle?.dispose();
+    _lifecycle = null;
   }
 }
