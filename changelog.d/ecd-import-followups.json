@@ -7,8 +7,7 @@
       "An English dance imported from Caller's Companion takes its meter only from a real meter in the Music field, not a track number such as \"Track 3/4 of CD\", and reads \"A 3/2 hornpipe\" as a hornpipe rather than a tune in A."
     ],
     "changed": [
-      "The re-import warnings in the import review say that re-importing can change a dance's form.",
-      "A dialect's Move substitutions and Move wording templates offer only your own figures for that dialect's dance form."
+      "The re-import warnings in the import review say that re-importing can change a dance's form. A row set to Re-import onto says when the re-import changes that dance's form and names what that removes, its Barnes reference or Starts improper mark, and the note above Import counts those dances."
     ]
   },
   "core": {

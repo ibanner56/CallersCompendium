@@ -7,6 +7,7 @@ import '../../data/persisted_preference.dart';
 import '../../data/repositories_scope.dart';
 import '../../data/suggestions_scope.dart';
 import '../../theme/app_spacing.dart';
+import '../../utils/undo_snack_bar.dart';
 import '../../widgets/app_dropdown_field.dart';
 import '../../widgets/collapsible_section.dart';
 import '../../widgets/picker_suggestions.dart' show suggestionFactorTitle;
@@ -90,9 +91,18 @@ class SuggestionsSection extends StatelessWidget {
 class SuggestionSettingsScreen extends StatelessWidget {
   const SuggestionSettingsScreen({super.key});
 
-  Future<void> _save(BuildContext context, SuggestionSettings settings) async {
+  /// Saves [settings], unless a newer build's value is held or nothing
+  /// changes; whether it saved. Undo passes the root navigator's context,
+  /// which stays mounted after this screen closes and sits below the app's
+  /// scopes.
+  static Future<bool> _save(
+    BuildContext context,
+    SuggestionSettings settings,
+  ) async {
     final notifier = SuggestionSettingsScope.notifierOf(context);
-    if (notifier.value.isNewer || notifier.value.settings == settings) return;
+    if (notifier.value.isNewer || notifier.value.settings == settings) {
+      return false;
+    }
     final repos = RepositoriesScope.of(context);
     final next = (settings: settings, isNewer: false);
     notifier.value = next;
@@ -101,6 +111,7 @@ class SuggestionSettingsScreen extends StatelessWidget {
       kSuggestionSettingsKey,
       encodeSuggestionSettings(next),
     );
+    return true;
   }
 
   @override
@@ -252,10 +263,85 @@ class SuggestionSettingsScreen extends StatelessWidget {
                 label: Text(l10n.suggestionsResetDefaults),
                 onPressed: editable && !settings.hasDefaultChoices
                     ? () async {
+                        // Reset can be undone, so it acts at once and offers
+                        // Undo rather than asking first (ux.md, "Undo
+                        // everywhere, destructive confirms only where undo is
+                        // impossible").
                         final messenger = ScaffoldMessenger.of(context);
-                        await _save(context, settings.resetChoices());
-                        messenger.showSnackBar(
-                          SnackBar(content: Text(l10n.suggestionsResetDone)),
+                        // Undo can run after this screen has closed.
+                        final rootContext = Navigator.of(
+                          context,
+                          rootNavigator: true,
+                        ).context;
+                        final accessibleNavigation =
+                            MediaQuery.accessibleNavigationOf(context);
+                        final library = RepositoriesScope.of(context);
+                        final before = settings;
+                        // Nothing written (a newer build's value arrived):
+                        // nothing to announce or undo.
+                        if (!await _save(context, before.resetChoices())) {
+                          return;
+                        }
+                        // The stored value's stamp as the reset left it. Any
+                        // later write of it moves the stamp: a choice made
+                        // here, another device's value applied by sync, a
+                        // backup restored into this library.
+                        final resetStamp = await library.settings.updatedAtOf(
+                          kSuggestionSettingsKey,
+                        );
+                        showUndoSnackBar(
+                          messenger,
+                          message: l10n.suggestionsResetDone,
+                          undoLabel: l10n.commonUndo,
+                          undoFailedMessage: l10n.commonUndoFailed,
+                          accessibleNavigation: accessibleNavigation,
+                          actionKey: const ValueKey(
+                            'suggestion-settings-reset-undo',
+                          ),
+                          onUndo: () async {
+                            // Only while the value is still the one the reset
+                            // wrote: nothing written since, here or by another
+                            // device, is overwritten, and nothing is written
+                            // into a library restored or reset to a clean
+                            // install meanwhile. Undo reports that it failed
+                            // instead.
+                            if (!rootContext.mounted ||
+                                !identical(
+                                  RepositoriesScope.of(rootContext),
+                                  library,
+                                ) ||
+                                await library.settings.updatedAtOf(
+                                      kSuggestionSettingsKey,
+                                    ) !=
+                                    resetStamp) {
+                              throw StateError(
+                                'suggestion settings changed since the reset',
+                              );
+                            }
+                            if (!rootContext.mounted) {
+                              throw StateError('the app has closed');
+                            }
+                            final current = SuggestionSettingsScope.notifierOf(
+                              rootContext,
+                            ).value;
+                            if (current.isNewer ||
+                                !current.settings.hasDefaultChoices) {
+                              throw StateError(
+                                'suggestion choices changed since the reset',
+                              );
+                            }
+                            await _save(
+                              rootContext,
+                              current.settings.copyWith(
+                                matrixVariety: before.matrixVariety,
+                                formationBalance: before.formationBalance,
+                                difficultyCurve: before.difficultyCurve,
+                                curveShape: before.curveShape,
+                                venueRecency: before.venueRecency,
+                                venueWindow: before.venueWindow,
+                              ),
+                            );
+                          },
                         );
                       }
                     : null,

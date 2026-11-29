@@ -120,6 +120,46 @@ void main() {
       expect(ids, [for (final p in programs) p.id]);
     });
 
+    test(
+      'a write failing partway removes the drafts already written, so '
+      'Import is all or nothing (pre-release audit finding TESTS-04)',
+      () async {
+        final repos = openTestRepositories();
+        final preview = await _preview(
+          repos,
+          _cal([
+            ['UID:a', 'DTSTART;VALUE=DATE:20300620', 'SUMMARY:Contra A'],
+            ['UID:b', 'DTSTART;VALUE=DATE:20300627', 'SUMMARY:Contra B'],
+          ]),
+        );
+        // The second draft's INSERT fails, after the first was written.
+        await repos.db.customStatement(
+          'CREATE TRIGGER fail_second_draft BEFORE INSERT ON programs '
+          "WHEN NEW.title = 'Contra B' "
+          "BEGIN SELECT RAISE(ABORT, 'simulated write failure'); END",
+        );
+        await expectLater(
+          _importAll(repos, preview),
+          throwsA(predicate((e) => '$e'.contains('simulated write failure'))),
+        );
+        expect(
+          await repos.programs.listAll(includeDeleted: true),
+          isEmpty,
+          reason: 'the first draft goes too',
+        );
+      },
+    );
+
+    test('an occurrence the feed lists twice is offered once, and imports '
+        'one draft', () async {
+      final repos = openTestRepositories();
+      final event = ['UID:a', 'DTSTART;VALUE=DATE:20300620', 'SUMMARY:Contra'];
+      final preview = await _preview(repos, _cal([event, event]));
+      expect(preview.entries, hasLength(1));
+      await _importAll(repos, preview);
+      expect(await repos.programs.listAll(), hasLength(1));
+    });
+
     test('Undo moves the untouched drafts to Recently deleted and keeps an '
         'edited one, so a startup run adding drafts does not add them back '
         '(pre-release audit finding E1-05)', () async {
