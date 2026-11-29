@@ -34,9 +34,10 @@
   2026-10-30).
 - **Errata (2026-11-29)**: these record where what shipped differs from the
   text below. The text is left as written.
-  - **The manifest is signed, and the check makes two requests.** §1 and §5 say
-    the check is "a plain HTTPS `GET` of the static manifest and nothing more".
-    It also fetches a detached signature, `<channel>.json.sig`, from the same
+  - **The manifest is signed, and the check makes a second request.** §1 calls
+    the check "a plain HTTPS `GET`" of the manifest, and §5 says "and nothing
+    more". Once the manifest is fetched, the check also fetches a detached
+    signature, `<channel>.json.sig`, from the same
     host, and refuses a manifest that is unsigned or whose Ed25519 signature
     does not verify against the keys the app pins (`checkManifest` in
     `app/lib/src/update/update_service.dart`; `fetchUpdateManifestSignature` in
@@ -47,8 +48,10 @@
   - **No arm64 builds.** §2's asset table lists `x64` and `arm64` for Linux and
     Windows. The release matrix builds `x64` only for both
     (`.github/workflows/release.yml`), and `docs/dev/releasing.md` records
-    arm64 as deferred. The client still recognises `arm64`, so an arm64 Linux
-    or Windows machine finds no artifact to offer.
+    arm64 as deferred. No shipped build runs as arm64 code (the client reads the
+    running binary's architecture), so the client's `arm64` handling is reached
+    only by a copy built from source, which is shown the release page but no
+    download.
   - **A beta release publishes only `beta.json`.** §1 says each release
     publishes `stable.json` and `beta.json`. A `-beta` tag publishes
     `beta.json` alone; a stable tag publishes both, and its `beta.json`
@@ -62,7 +65,8 @@
     `app/lib/src/update/update_controller.dart`).
   - **No API fallback.** §1 and the Rationale keep the GitHub API as a
     fallback for when the static manifest is unavailable. The client has no
-    such path: a manifest it cannot fetch is reported as a failed check.
+    such path: a manifest it cannot fetch makes the check fail, reported on a
+    manual check and silent on the automatic one.
   - **The download seam is not Flutter-free.** §4 and §8 call the
     download, verify and handoff seams Flutter-free.
     `artifact_downloader.dart` imports `app/lib/src/data/migration_guard.dart`,
@@ -75,18 +79,25 @@
     `app/ios/ShareExtension/ShareExtension.entitlements`), and the share
     extension has its own bundle id,
     `org.callerscompendium.compendiumApp.ShareExtension`.
+  - **iOS is a public TestFlight beta.** §6 says iOS goes first to TestFlight's
+    internal testers, with no App Review wait. iOS ships as a public TestFlight
+    open beta that anyone joins by link (`README.md`,
+    `docs/user/installation.md`), which is external testing and so goes
+    through Apple's beta review.
   - **Store uploads are a separate, approved job.** §6 says the iOS build leg
     uploads to TestFlight. The build leg only exports the signed `.ipa`; a
     separate `publish_mobile` job, behind the `release-publication`
     environment's approval, uploads it with `xcrun altool`, and uploads the
     Android `.aab` to Google Play, by default to the internal track as a
     draft, which §6 does not mention (`.github/workflows/release.yml`).
-  - **The schema version has moved on.** §7 says migrations are forward-only
-    "today (`schemaVersion` 9)", and calls the backup a "logical v9-schema"
-    export. Those figures date from when this ADR was written; the schema is
-    now version `kCompendiumSchemaVersion` in
-    `packages/compendium_core/lib/src/storage/database.dart`. The
-    forward-only rule and the safeguards §7 lists still hold.
+  - **The schema version has moved on.** "Context" says the schema version is
+    "currently **9**" with no downgrade guard, and §7 says migrations are
+    forward-only "today (`schemaVersion` 9)" and calls the backup a "logical
+    v9-schema" export. Those describe the app when this ADR was written: the
+    schema is now version `kCompendiumSchemaVersion` in
+    `packages/compendium_core/lib/src/storage/database.dart`, and the
+    downgrade guard §7 adds exists. The forward-only rule and the safeguards
+    §7 lists still hold.
 - **Roadmap item**: 7.1
 - **Deciders**: @ibanner56
 

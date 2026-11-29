@@ -18,9 +18,9 @@
   day to match.
 - **Erratum (2026-11-29)**: "Rationale" says creating levels automatically for
   importer strings was rejected. A Caller's Companion `.USR` import creates one
-  in a single case: a dance with several of Caller's Companion's levels checked,
-  which reads as a combined level named from its scale, such as
-  "Easy/Intermediate". The import reuses a live level of that name, ignoring
+  in a single case: a dance with levels checked at two or more different steps
+  of Caller's Companion's scale, which reads as a combined level named from
+  that scale, such as "Easy/Intermediate". The import reuses a live level of that name, ignoring
   case and spacing, or restores a deleted one, and otherwise creates it, placed
   among the receiver's levels by Caller's Companion's scale. Undoing the import
   removes the levels it created and deletes again those it restored, unless a
@@ -28,7 +28,10 @@
   `callers_companion_mapping.dart`; `_resolveDifficultyLevels` and
   `_placeLevels` in `callers_companion_usr_import.dart`; issue #1973). A label
   that matches no level and is not such a combination still stays unspecified
-  with a warning, as "Decision" says. The text below is left as written.
+  with a warning, as "Decision" says. The name matching and the placement are
+  maintainer decisions, and restoring a deleted level the author's call, as
+  recorded in `docs/design/imports.md` ("Caller's Companion migration"). The
+  text below is left as written.
 - **Roadmap item**: Issue #1200
 - **Deciders**: Maintainers
 
