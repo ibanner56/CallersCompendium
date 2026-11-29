@@ -69,7 +69,6 @@ Future<void> exportDancesCsv(
       );
 
   final navigator = Navigator.of(context, rootNavigator: true);
-  final animationStyle = AppMotion.styleFor(context);
   final progressLabel = l10n.exportCsvInProgress;
 
   _exportInFlight = true;
@@ -89,7 +88,7 @@ Future<void> exportDancesCsv(
     final route = DialogRoute<void>(
       context: navigator.context,
       barrierDismissible: false,
-      animationStyle: animationStyle,
+      animationStyle: AppMotion.styleFor(navigator.context),
       builder: (_) => _DancesCsvProgressDialog(label: progressLabel),
     );
     progress = route;
