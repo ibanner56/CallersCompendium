@@ -455,6 +455,45 @@ void main() {
       expect(second.phraseController.text, '6*8*3');
     });
 
+    test('an English draft written before it recorded the Meter\'s beats '
+        'takes them from its Meter', () async {
+      final repos = openTestRepositories();
+      final first = await openEnglish(
+        repos,
+        meter: '3/4',
+        phraseStructure: '6*8*2',
+      );
+      first.titleController.text = 'Triple Time, reworked';
+      first.onTextEdited();
+      expect(await draftPersisted(repos, first.draftKey), isTrue);
+      await settleDebounce();
+      first.dispose();
+      final json =
+          jsonDecode(await repos.settings.get('editor_draft:d1') as String)
+              as Map<String, Object?>;
+      expect(json.remove('meterBeatsApplied'), 3);
+      await repos.settings.set('editor_draft:d1', jsonEncode(json));
+
+      final second = DanceEditorController(
+        repositories: repos,
+        danceId: 'd1',
+        dialects: DialectsByForm.all(Dialect.larksRobins),
+        debounce: testDebounce,
+      );
+      addTearDown(second.dispose);
+      await second.load(
+        dance: await repos.dances.getById('d1'),
+        fieldDefs: const [],
+      );
+      second.applyRestoredDraft(second.pendingDraft!);
+      expect(second.titleController.text, 'Triple Time, reworked');
+      // The Meter's 3/4 counted these phrases, so a word added to it is no
+      // change to them.
+      second.meterController.text = '3/4 waltz';
+      second.onMeterChanged();
+      expect(second.phraseController.text, '6*8*2');
+    });
+
     test('a contra dance saved with a Meter takes its beats when it is made '
         'English', () async {
       final repos = openTestRepositories();
