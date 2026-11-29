@@ -274,6 +274,39 @@ def test_decision_sheet_citations() -> None:
         "a date after a question is not a second question",
         _sheet("(audit decision sheet, question 49, 2026-11-28).", {49}) == [],
     )
+    def unrecorded(*nums: int) -> list[str]:
+        return [f"question {n} has no record in {DECISIONS_FILE}" for n in nums]
+
+    lists = {
+        "a serial comma": ("decision sheet questions 14, 48, and 71", [71]),
+        "a serial comma, question first": (
+            "questions 36, 42, and 71 of the audit's decision sheet",
+            [71],
+        ),
+        "or": ("decision sheet questions 14 or 71", [71]),
+        "&": ("decision sheet questions 14 & 71", [71]),
+        "a range with an en dash": ("decision sheet questions 69\u201372", [71, 72]),
+        "a range with a hyphen": ("decision sheet questions 69-72", [71, 72]),
+        "a range with 'to'": ("decision sheet questions 69 to 72", [71, 72]),
+    }
+    recorded_to_70 = set(range(1, 71))
+    for name, (text, nums) in lists.items():
+        found = _sheet(text, recorded_to_70)
+        check(f"{name}: every number is read", sorted(found) == unrecorded(*nums), f"{found}")
+    check(
+        "'to' with no number after it is not a range",
+        _sheet("decision sheet question 7 to the maintainer", {7}) == [],
+    )
+    check(
+        "a reversed range is read as its two ends",
+        sorted(_sheet("decision sheet questions 72-71", recorded_to_70))
+        == unrecorded(71, 72),
+    )
+    check(
+        "a blank line ends the citation",
+        _sheet("## Ruled on the decision sheet\n\nQuestions 71 and 72 follow.", set())
+        == [],
+    )
     check(
         "only the unrecorded one of two is flagged",
         _sheet("questions 36 and 42 of the audit's decision sheet", {36})
@@ -348,9 +381,14 @@ def test_decision_sheet_tree() -> None:
         check("no record: the citation is flagged", main(["--root", str(root)]) == 1)
         record = root / DECISIONS_FILE
         record.parent.mkdir(parents=True)
-        record.write_text("# Decisions\n\n## Question 2: two\n\n## Question 30: thirty\n")
+        record.write_text(
+            "# Decisions\n\n## Question 2: two\n\n## Question 30: thirty\n\n"
+            "### Question 3: a lower heading\n\nAs question 3 asks, and\n"
+            "Question 3: in a paragraph.\n"
+        )
         check(
-            "a heading for another question does not answer it",
+            "a heading for another question, or a mention that is not a "
+            "second-level heading, does not answer it",
             main(["--root", str(root)]) == 1,
         )
         check("headings are read", recorded_questions(root) == frozenset({2, 30}))

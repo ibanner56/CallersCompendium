@@ -440,7 +440,7 @@ You approved these changes in question 6. #2575 makes PR CI run the tag-time rel
 
 **Decision:** (a) Yes: S12 syncs each with main, waits for CI and the review on the synced head, then merges. Answered 2026-11-27 13:39 UTC.
 
-*This is the text the maintainer answered. Four minutes later the maintainer merged #2571 by hand, and the sheet's text was narrowed to #2575 alone; the answer's meaning was unchanged.*
+*This is the text the maintainer answered, at 13:39 UTC. At 13:40 the maintainer merged #2571 by hand, and at 13:43 the audit lead narrowed the sheet's text to #2575 alone. In the lead's judgement that left the answer's meaning unchanged: S12 merged what remained.*
 
 ## Question 33: Read #2572 (review permission mode) and let it merge
 

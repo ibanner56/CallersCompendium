@@ -50,13 +50,19 @@ tests for the legitimate text each one must leave alone):
    ``DECISIONS_FILE``, one ``## Question N:`` heading each (the maintainer's
    decision, 2026-11-28, the sheet's question 63). So "decision sheet
    question N" and "question N of the pre-release audit's decision sheet"
-   (also "questions N and M", across a line wrap) must name an N that has a
-   heading there. Read over the whole file (a Dart file's comments only), so a
-   citation wrapped across lines is one citation; ``DECISIONS_FILE`` itself is
-   not read. Known misses: a citation of the sheet that names no question
-   ("the audit's decision sheet, 2026-11-27") -- prose that describes the sheet
-   reads the same, and none occurred when the rule was added -- and one that
-   names a question in another wording ("the sheet's question 63").
+   (also "questions N, M, and P", "questions N or M", "questions N-M" and
+   "questions N to M", across a line wrap) must name an N that has a heading
+   there. Read over the whole file (a Dart file's comments only), so a
+   citation wrapped across lines is one citation, but not across a blank line;
+   ``DECISIONS_FILE`` itself is not read. Known misses: a citation of the sheet
+   that names no question ("the audit's decision sheet, 2026-11-27") -- prose
+   that describes the sheet reads the same, and none occurred when the rule
+   was added -- and one that names a question in another wording ("the
+   sheet's question 63"). Known false positive: another document's decision
+   sheet cited in the same words ("question 3 of ADR-007's decision sheet")
+   is checked against this record, so a number it lacks is flagged. None
+   occurred when the rule was added; name such a question without the words
+   "decision sheet" ("ADR-007's question 3").
 
 Deliberately NOT a rule: a conventional branch name (``feat/…``, ``fix/…``)
 on its own. Implementation plans in ``docs/design/`` name the branch each
@@ -130,8 +136,16 @@ _AUDIT_BRANCH_RE = re.compile(r"\baudit[\s-]+branch(?:es)?\b", re.IGNORECASE)
 DECISIONS_FILE = "docs/dev/audits/2026-11-pre-release/maintainer-decisions.md"
 _DECISIONS_HEADING_RE = re.compile(r"^## Question (\d+):", re.MULTILINE)
 # A question number has at most three digits, so the date in "question 49,
-# 2026-11-28" is not read as a second question.
-_QUESTION_NUMS = r"(\d{1,3}(?!\d)(?:\s*(?:,|and|&)\s*\d{1,3}(?![\d-]))*)"
+# 2026-11-28" is not read as a second question. Numbers are joined by commas
+# (a serial comma too), "and", "or" or "&"; "64-70", "64–70" and "64 to 70"
+# are ranges.
+_QUESTION_NUM = r"\d{1,3}(?!\d)"
+_QUESTION_RANGE = _QUESTION_NUM + r"(?:\s*(?:-|–|—|\bto\b)\s*" + _QUESTION_NUM + r")?"
+_QUESTION_SEP = r"\s*(?:,\s*(?:(?:and|or|&)\b\s*)?|\band\b|\bor\b|&)\s*"
+_QUESTION_NUMS = (
+    "(" + _QUESTION_RANGE + "(?:" + _QUESTION_SEP + _QUESTION_RANGE + ")*)"
+)
+_RANGE_RE = re.compile(r"(\d+)(?:\s*(?:-|–|—|to)\s*(\d+))?")
 _SHEET_THEN_QUESTION_RE = re.compile(
     r"decision\s+sheet[\s,;:(]*questions?\s+" + _QUESTION_NUMS, re.IGNORECASE
 )
@@ -298,7 +312,14 @@ def recorded_questions(root: Path) -> frozenset[int]:
 
 
 def _numbers(group: str) -> list[int]:
-    return [int(n) for n in re.findall(r"\d+", group)]
+    """The question numbers in a matched list, each range expanded."""
+    out: list[int] = []
+    for m in _RANGE_RE.finditer(group):
+        lo = int(m.group(1))
+        hi = int(m.group(2)) if m.group(2) else lo
+        # A reversed or implausibly long range is read as its two ends.
+        out.extend(range(lo, hi + 1) if lo <= hi <= lo + 100 else (lo, hi))
+    return out
 
 
 def sheet_citations(
@@ -308,13 +329,16 @@ def sheet_citations(
 
     [lines] are (1-based line, text) pairs: a document's lines or a Dart file's
     comment lines. They are read as one text, so a citation wrapped across
-    adjacent lines is one citation.
+    adjacent lines is one citation. A blank line ends a paragraph: no citation
+    is read across it.
     """
     parts: list[str] = []
     starts: list[tuple[int, int]] = []  # (offset in text, line number)
     offset = 0
     prev = None
     for lineno, text in lines:
+        if not text.strip():
+            continue
         if prev is not None:
             sep = "\n" if lineno == prev + 1 else _GAP
             parts.append(sep)
