@@ -370,7 +370,9 @@ dance.
 - **Every dance:** **Settings ▸ General ▸ Backup & restore ▸ Export dances as
   a spreadsheet**.
 
-Then choose **Save** or **Share**, or **Cancel** to export nothing. On Linux
+A large collection takes a moment to turn into a spreadsheet; while it does,
+**Preparing the spreadsheet…** is shown. Then choose **Save** or **Share**, or
+**Cancel** to export nothing. On Linux
 the second button reads **Save as…** instead of **Share** and saves the file
 through the system dialog, because there is no file share sheet to open.
 

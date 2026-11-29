@@ -20361,6 +20361,12 @@ abstract class AppLocalizations {
   /// **'Couldn\'t make this spreadsheet. Try again.'**
   String get exportCsvError;
 
+  /// Text in the progress dialog shown while a dances spreadsheet (CSV) export is being built, before the Save or Share choice. No percentage is shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing the spreadsheet…'**
+  String get exportCsvInProgress;
+
   /// Start of the file name of an exported dances CSV spreadsheet, before the date (for example dances_2026-11-23.csv). Lower case; a single word if possible.
   ///
   /// In en, this message translates to:

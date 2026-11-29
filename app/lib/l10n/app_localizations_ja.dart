@@ -13430,6 +13430,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get exportCsvError => 'この表計算ファイルを作成できませんでした。もう一度お試しください。';
 
   @override
+  String get exportCsvInProgress => '表計算ファイルを準備しています…';
+
+  @override
   String get csvDancesFileStem => 'ダンス';
 
   @override
