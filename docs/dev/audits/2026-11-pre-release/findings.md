@@ -2,9 +2,9 @@
 
 The pre-release audit read the 210 PRs merged after `v0.10.0-beta` (#2204 to #2554) and recorded these 190 findings. Code comments, tests and documents on `main` cite them as "pre-release audit finding X"; each has a heading below. The audit's ledger, where they were first recorded, was a private page in the audit lead's session.
 
-Each entry gives the finding's title, its severity and state, the PRs it concerns, where it was found, what was found, its effect on users, and what became of it. Locations are at the audit commit (`523d849e`, or `8c4a56f5` for findings named L-) and have moved since. The auditors' evidence and reproductions are not included: they lived in the audit's scratch space and are gone. Severity is the review panel's, where it reviewed the finding. "S" numbers (S12, S26, ...) name the audit's fix sessions. Findings, severities and outcomes were written by agents (the auditors, the panel and the audit lead); the maintainer's own decisions are in [maintainer-decisions.md](maintainer-decisions.md).
+Each entry gives the finding's title, its severity and state, the PRs it concerns, where it was found, what was found, its effect on users, and what became of it. Locations are at the audit commit (`523d849e`, or `8c4a56f5` for findings named L-) and have moved since. The auditors' evidence and reproductions are left out, because most relied on the audit's scratch space, which is gone; L10N-02 and L10N-05 carry theirs, which their text refers to and which cites only the repository. Severity is the review panel's where it reviewed the finding, and otherwise the auditor's (duplicates, merged before the panel, and BASE-01). In outcomes, "S" numbers (S12, S26, ...) name the audit's fix sessions, and "question N" the decision sheet's questions. Inside a finding's text, labels such as M17, L08, N01, T06, U05, A10 or S01 to S15 (in TESTS-11) name an auditor's mutants and probes, whose lists are not kept. Findings, severities and outcomes were written by agents (the auditors, the panel and the audit lead); the maintainer's own decisions are in [maintainer-decisions.md](maintainer-decisions.md).
 
-States: *accepted* (confirmed or judged likely), *plausible* (needs a device or a reproduction to settle), *duplicate* (merged into another finding) and *rejected* (judged not a defect, or settled by the maintainer).
+States, as the panel set them: *accepted* (confirmed or judged likely), *plausible* (credible but not shown to happen in this release; many need a device or a reproduction to settle), *duplicate* (merged into another finding) and *rejected* (judged not a defect, or settled by the maintainer).
 
 ## A1-01: After the update every English and square dance reads in Larks/Robins: the dialect a caller had chosen or built is not carried to the new per-type dialects, and cannot be copied across
 
@@ -76,7 +76,7 @@ genderedRoleWordIn(text, inProse: true) skips "man" and "men" because they are e
 
 **User impact:** Readers of the ADR (it invites outside reviewers) get a wrong count and a stale description of the present; no behaviour is affected.
 
-**Outcome:** Routed to S26, whose PRs merged: #2598, #2599, #2609, #2616, #2621, #2623.
+**Outcome:** Routed to S26, whose PRs merged: #2598, #2599, #2607, #2609, #2616, #2621, #2623.
 
 ## A1-07: No app test builds its repositories with the per-form taxonomy registry the app runs with; the shared helper uses contra's alone
 
@@ -196,7 +196,7 @@ ADR-006 section 5.5 says the app "converts between bars and beats through the da
 
 **User impact:** A reader checking the code against the ADR is told the phrase structure is the source of a bar's length. The changelog line reaches release notes with the wrong control name.
 
-**Outcome:** Routed to S26, whose PRs merged: #2598, #2599, #2609, #2616, #2621, #2623.
+**Outcome:** Routed to S26, whose PRs merged: #2598, #2599, #2607, #2609, #2616, #2621, #2623.
 
 ## B-01: Turning a square's Free form switch back to what its kind gives is not saved for an existing dance, so the switch is stuck
 
@@ -748,7 +748,7 @@ EventRuleRepository.create throws EventRuleInvalid('limit') once the device hold
 
 **User impact:** Readers of the release notes see two sentences that disagree about whether rules are ever added for them. The rest misleads maintainers only.
 
-**Outcome:** Routed to S1, whose PRs merged: #2560.
+**Outcome:** Fixed: the changelog statement in #2560 (S1); statements 1, 2, 4 and 5 in #2598 (S26).
 
 ## D3-01: With the Collection scrolled, tapping a pinned search tool opens its panel off screen above the list, so nothing appears to happen
 
@@ -904,7 +904,7 @@ Each PR wrote its fragment against the state of main at the time, so the compile
 
 **User impact:** Every reader of the release notes. Nothing misbehaves; the notes are longer and harder to trust than they need to be for what the maintainer wants to be a welcome release.
 
-**Outcome:** Routed to S26, whose PRs merged: #2598, #2599, #2609, #2616, #2621, #2623.
+**Outcome:** Routed to S26, whose PRs merged: #2598, #2599, #2607, #2609, #2616, #2621, #2623.
 
 ## DOCS-04: Two user-guide lists were not extended for this release: what an older version refuses to restore, and what waits to sync until every device is updated
 
@@ -916,7 +916,7 @@ Each PR wrote its fragment against the state of main at the time, so the compile
 
 **User impact:** A caller who sets a start time on one program and then tries to restore that backup on a device still on 0.10.0 is refused, and the guide's list of reasons does not include theirs. Uncommon; low harm, since the restore changes nothing.
 
-**Outcome:** Routed to S26, whose PRs merged: #2598, #2599, #2609, #2616, #2621, #2623.
+**Outcome:** Routed to S26, whose PRs merged: #2598, #2599, #2607, #2609, #2616, #2621, #2623.
 
 ## DOCS-05: The domain-model design doc still says English and square dances are reserved and their taxonomies unpopulated, and its Dance table lists none of this release's dance fields
 
@@ -928,7 +928,7 @@ docs/dev/README.md sends 'What does the data model look like?' to this file. Thr
 
 **User impact:** A contributor or reviewing agent reading the data-model doc concludes ECD and squares are not implemented and misses 13 persisted fields. No user impact.
 
-**Outcome:** Routed to S26, whose PRs merged: #2598, #2599, #2609, #2616, #2621, #2623.
+**Outcome:** Routed to S26, whose PRs merged: #2598, #2599, #2607, #2609, #2616, #2621, #2623.
 
 ## DOCS-06: The line-citation ratchet reports 0 stale of 31 while several citations land on unrelated code, two of them re-pointed to another wrong line in this cycle
 
@@ -976,7 +976,7 @@ Section 9 says 'Material changes will also be noted in the app's release notes.'
 
 **User impact:** Readers of the ADR index and roadmap get an out-of-date picture of what is decided and shipped. No user impact.
 
-**Outcome:** Routed to S18, whose PRs merged: #2582.
+**Outcome:** Fixed in part in #2582 (S18): the roadmap line and the broken anchor. ADR-002 and ADR-005 still read Proposed: the maintainer's answer to question 68 (a), errata then Accepted, is queued for S26.
 
 ## E1-01: Importing from a different calendar address labels every upcoming program imported from the first calendar "No longer in your calendar"
 
@@ -1120,7 +1120,7 @@ Occurrences are matched to overrides and exclusions by their written text. (1) A
 
 **User impact:** Cosmetic or documentary; listed so they are not rediscovered.
 
-**Outcome:** Fixed in part: #2574 (S6), and the part d comment in #2615 (S32); parts a and b are follow-ups that S18 recorded.
+**Outcome:** Fixed: parts a and b in #2574 (S6), part c in #2582 (S18), part d in #2615 (S32). Part e concerns two merged PR bodies and has no fix.
 
 ## E2-01: The Show code release note still says a shown code cannot be opened in the app, which the same release makes false
 
@@ -1144,7 +1144,7 @@ Both pickers call file_selector's openFile. On iOS that plugin presents the docu
 
 **User impact:** An iPhone caller who photographed cards earlier, or was sent a screenshot of a code, cannot pick it from the place it lives. Take a photo and Scan a dance code still work, so the feature is narrowed, not broken. Likely for every iPhone user who tries the picture route.
 
-**Outcome:** Routed to S13, whose PRs merged: #2576.
+**Outcome:** Routed to S13, whose PRs merged: #2576. The simulator check is part of the maintainer's answer to question 73 (b), before the tag.
 
 ## E2-03: Scan a dance code has never read a real photograph, and photo-like pictures of real-size codes miss about one time in five in simulation
 
@@ -1216,7 +1216,7 @@ readTextDocument and textDocumentToCsv run on the UI isolate, at first read and 
 
 **User impact:** Unlikely with a caller's real notes file; a very large or odd file makes the screen look hung for a few seconds on a computer, longer on a phone.
 
-**Outcome:** Routed to S30, whose PRs merged: #2605, #2612.
+**Outcome:** Fixed in part in #2605 (S30): the quadratic fold. Reading a 25 MiB file of short lines on the UI isolate was deferred.
 
 ## E2-09: The picture picker's file-type filter is named "Images" in English in every language
 
@@ -1252,7 +1252,7 @@ The screen shown when the stored library is below the schema floor (kMinSupporte
 
 **User impact:** An Android caller who skipped from v0.7.x follows the screen's primary, reassuring instruction and has to uninstall to do it, which deletes the whole library the screen said could be recovered. An iPhone caller reaches a dead end. Few people are likely to still be on v0.7.x, but for each of them this is total loss while being told the opposite.
 
-**Outcome:** Routed to S15, whose PRs merged: #2579, #2584.
+**Outcome:** Routed to S15, whose PRs merged: #2579, #2584. The emulator check is part of the maintainer's answer to question 73 (b), before the tag.
 
 ## F-02: Six text-entry surfaces added after the typed-text PRs still throw typed text away on a stray tap, Esc or Back; the worst is "Add figures from text", which can hold a whole pasted or photographed dance
 
@@ -1324,7 +1324,7 @@ Every drop-down in the app (61 AppDropdownField call sites, including all the Se
 
 **User impact:** If any of these tools cannot activate the node, a blind or switch user cannot change any select-only drop-down on a phone or tablet: language, date format, dance type, formation, program status and the rest. The same migration already lost mouse clicks once (#2315) for a reason its tests did not model.
 
-**Outcome:** Fixed in part: S16 (#2581) named the searchable drop-down arrows; the missing tap action needs a Flutter change (questions 40 and 52; the maintainer files upstream).
+**Outcome:** Not fixed: #2581 (S16) fixed the sibling TESTS-06 and showed the tap action cannot be added from outside Flutter's DropdownMenu. The maintainer files it upstream (questions 40 and 52), and issue #2603 tracks it (question 53). The simulator check is part of the maintainer's answer to question 73 (b), before the tag.
 
 ## F-08: The new launch screens have never been drawn on any device; three things may look wrong when they are
 
@@ -1360,7 +1360,7 @@ PR #2226 records the maintainer's choice of tagline with the reasoning: '"The ca
 
 **User impact:** Readers of the design doc get the old rule; the user guide under-describes a setting. No behaviour is wrong.
 
-**Outcome:** Routed to S26, whose PRs merged: #2598, #2599, #2609, #2616, #2621, #2623.
+**Outcome:** Routed to S26, whose PRs merged: #2598, #2599, #2607, #2609, #2616, #2621, #2623.
 
 ## F-11: The colour dialog applies "-12345" and "+12345" as colours instead of rejecting them
 
@@ -1540,7 +1540,7 @@ contraTaxonomyVersion is 39 at v0.10.0-beta and 40 on the baseline. The tag-time
 
 **User impact:** Certain unless a line is added: the release-preparation PR is green and merges, the tag is pushed, and 'Resolve release metadata' fails before anything builds. The tag has to be deleted, a second PR has to add the line (the compiler then merges it into the existing section), and the tag pushed again. It fails closed, so no user is affected; the cost is a release-day round trip of the kind this audit is meant to prevent.
 
-**Outcome:** Fixed in PR #2560 (merged as 031eef32).
+**Outcome:** Fixed in PR #2560 (merged as 031eef32): the release-note line. The pre-tag guard against a missing taxonomy line is #2575 (S12, question 32).
 
 ## H-02: The compiled release notes do not tell users that the first launch rebuilds the search index, and the schema lines read in the wrong order
 
@@ -1588,7 +1588,7 @@ The check calls a citation stale only when its line is blank, comment-only, past
 
 **User impact:** Readers and agents following a design doc to code land on the wrong lines, in documents the repository treats as verified by a gate. No effect on the app.
 
-**Outcome:** Routed to S26, whose PRs merged: #2598, #2599, #2609, #2616, #2621, #2623.
+**Outcome:** Routed to S26, whose PRs merged: #2598, #2599, #2607, #2609, #2616, #2621, #2623.
 
 ## H-06: The 'do not bump an unreleased version twice' gate does not watch the square taxonomy version, although the ledger gate does and the version is unreleased
 
@@ -1612,7 +1612,7 @@ While main is ahead of the last tag, CONTRIBUTING.md tells contributors to put n
 
 **User impact:** Not a defect in this release. It is a trap for the first schema change after it: a branch started before the tag, or an author following the 'amend vNext' section from memory, would break every upgraded install without a red check. Likelihood low, consequence a launch-time failure for all users.
 
-**Outcome:** Fixed in PR #2607 (S26), merged by the maintainer as 92d8cfde on 2026-11-29.
+**Outcome:** Fixed in PR #2607 (S26), merged by the maintainer as 92d8cfde on 2026-11-29; the contributor-docs half is in #2598 (S26).
 
 ## H-08: The Claude review action bump changed the meaning of the tool allow-list the review workflow relies on, and the workflow and its docs were not updated
 
@@ -1636,7 +1636,7 @@ Three things, the first two by design and stated in #2295. (1) 'Release PR title
 
 **User impact:** On the next release PR only if its title is wrong at some point. The correct form is easy to get right, and the last four release PRs did. If it goes wrong: either a mis-titled commit on main (auto-merge path), or a blocked merge script and an extra push and review round (direct path).
 
-**Outcome:** Routed to S35 on the maintainer's answer to question 71 ("Fix all of them now."), 2026-11-29. H-09's PR is held for the maintainer to merge (merge-rules chapter).
+**Outcome:** Routed to S35 on the maintainer's answer to question 71 ("Fix all of them now."), 2026-11-29; no PR yet. Its fix edits docs/dev/agents/merging.md, so the audit lead asked S35 to hold that PR for the maintainer to merge.
 
 ## H-10: The screenshot rule's fallback for contributors without a device names a golden-test command, and the repository has no golden tests
 
@@ -1648,7 +1648,7 @@ Both files say: no device? 'a golden from `fvm flutter test --update-goldens` is
 
 **User impact:** An external contributor following the fallback gets nothing to attach. Rare; no effect on the app.
 
-**Outcome:** Routed to S26, whose PRs merged: #2598, #2599, #2609, #2616, #2621, #2623.
+**Outcome:** Routed to S26, whose PRs merged: #2598, #2599, #2607, #2609, #2616, #2621, #2623.
 
 ## H-11: The preflight script's own usage example names a step that does not exist
 
@@ -1660,7 +1660,7 @@ The docstring shows `python3 tools/preflight.py --only privacy fixtures`. There 
 
 **User impact:** A copied example fails with a clear message. Trivial.
 
-**Outcome:** Routed to S26, whose PRs merged: #2598, #2599, #2609, #2616, #2621, #2623.
+**Outcome:** Routed to S26, whose PRs merged: #2598, #2599, #2607, #2609, #2616, #2621, #2623.
 
 ## L-01: A Caller's Companion English line that writes each count after its figure is now split so each count lands on the next figure, and the first figure loses its count
 
@@ -1796,7 +1796,7 @@ Concrete errors a native reviewer would correct, as opposed to preferences.
 
 **User impact:** Visible to users of those three languages on Settings > General, the Convert English dances preview, the program builder and the CSV column mapper. None changes meaning.
 
-**Outcome:** Routed to S17, whose PRs merged: #2580.
+**Outcome:** Fixed in part in #2580 (S17): items 1 to 4, and most of item 6 (38 lines of app_fr.arb still use a straight apostrophe on 2026-11-29). Item 5, the French "1½ mesures", was deferred (#2580, #2614); the maintainer's answer to question 69 (a) is queued for S31.
 
 ## L10N-06: Lists and sentences shown on screen are still joined with hard-coded ", ", "; " and " ": the Japanese punctuation fix covered printed and shared cards only
 
@@ -1882,7 +1882,7 @@ The row is `Row(children: [Flexible(child: Text(dialect.name)), SizedBox, _prese
 
 **Outcome:** Routed to S17, whose PRs merged: #2580.
 
-## MIG-01: Un-archiving a program on one device leaves it archived on the caller's other device and puts a sync conflict in the review queue of both; the same happens when a program's time, last event rule, calendar flag, pay or dialect is cleared, or an event rule's nickname removed.
+## MIG-01: Un-archiving a program on one device leaves it archived on the caller's other device and puts a sync conflict in the review queue of both; the same happens when a program's time, last event rule, calendar flag, pay or dialect is cleared, or an event rule's nickname removed
 
 **Severity:** should-fix · **State:** accepted · **PRs:** #2218, #2403, #2413, #2421, #2521, #2525
 
@@ -1894,7 +1894,7 @@ A program body leaves a key out when its value is empty: archivedAt, startMinute
 
 **Outcome:** Fixed in PR #2562 (merged as 2d0cce58). Run against the v0.10.0-beta build: an older device's edit keeps the new values.
 
-## MIG-02: The server changelog tells self-hosters that archived and calendar-imported programs need the new server; twenty more new record keys, a new record kind and about twenty new settings keys are refused by an older server too, and are not mentioned.
+## MIG-02: The server changelog tells self-hosters that archived and calendar-imported programs need the new server; twenty more new record keys, a new record kind and about twenty new settings keys are refused by an older server too, and are not mentioned
 
 **Severity:** minor · **State:** duplicate · **PRs:** #2249, #2251, #2375, #2403, #2455, #2482, #2515, #2521, #2525
 
@@ -1906,7 +1906,7 @@ The Athenaeum server rejects (422) any record carrying a key its generated allow
 
 **Outcome:** Merged into SEC-02 before the panel; judged with it.
 
-## MIG-03: Main must not be released before 30 November 2026, and only two pull request descriptions say so.
+## MIG-03: Main must not be released before 30 November 2026, and only two pull request descriptions say so
 
 **Severity:** minor · **State:** accepted · **PRs:** #2540, #2542
 
@@ -1918,7 +1918,7 @@ Raising the schema floor to v40 (#2540) and stamping userFigures at archive v8 (
 
 **Outcome:** Fixed in PR #2560 (merged as 031eef32).
 
-## MIG-04: Restoring a backup made before saved searches existed keeps the caller's event rules but deletes the saved searches those rules use, and reports nothing.
+## MIG-04: Restoring a backup made before saved searches existed keeps the caller's event rules but deletes the saved searches those rules use, and reports nothing
 
 **Severity:** minor · **State:** duplicate · **PRs:** #2521, #2401
 
@@ -1930,7 +1930,7 @@ A restore removes every backup-eligible settings key the backup does not hold. S
 
 **Outcome:** Merged into D2-01 before the panel; judged with it.
 
-## MIG-05: When two copies of one dance are joined at first sync, a later copy from a device still on v0.10.0 wipes the meter, key and square fields the newer device's copy had.
+## MIG-05: When two copies of one dance are joined at first sync, a later copy from a device still on v0.10.0 wipes the meter, key and square fields the newer device's copy had
 
 **Severity:** minor · **State:** accepted · **PRs:** #2249, #2455
 
@@ -1942,7 +1942,7 @@ _mergeDanceBodies takes meter, musicalKey, interpretedOn and the seven square fi
 
 **Outcome:** Routed to S14, whose PRs merged: #2578, #2583, #2586.
 
-## MIG-06: No test opens a database written by v0.10.0-beta, the release nearly every upgrading user is on; the one real-release fixture is from v0.8.0 and holds nothing that later releases added.
+## MIG-06: No test opens a database written by v0.10.0-beta, the release nearly every upgrading user is on; the one real-release fixture is from v0.8.0 and holds nothing that later releases added
 
 **Severity:** minor · **State:** accepted · predates `v0.10.0-beta` · **PRs:** #2540
 
@@ -1954,7 +1954,7 @@ The floor fixture v40.sqlite is the only starting file with real rows. Its four 
 
 **Outcome:** Routed to S33, whose PRs merged: #2618, #2619, #2622.
 
-## MIG-07: A comment in the migration says the atomicity test throws after the v41 step; since #2540 the test throws inside the v42 step.
+## MIG-07: A comment in the migration says the atomicity test throws after the v41 step; since #2540 the test throws inside the v42 step
 
 **Severity:** nit · **State:** accepted · **PRs:** #2540
 
@@ -1964,9 +1964,9 @@ The floor fixture v40.sqlite is the only starting file with real rows. Its four 
 
 **User impact:** None for users. A reader checking the transaction's coverage is pointed at the wrong step.
 
-**Outcome:** Routed to S26, whose PRs merged: #2598, #2599, #2609, #2616, #2621, #2623.
+**Outcome:** Routed to S26, whose PRs merged: #2598, #2599, #2607, #2609, #2616, #2621, #2623.
 
-## MIG-08: A dance given one of the new formation shapes or named phrases on an updated device is replaced everywhere by the old copy if the caller then edits that dance on a device still on v0.10.0; the recorded decision and the pending release note describe only 'skips it until updated'.
+## MIG-08: A dance given one of the new formation shapes or named phrases on an updated device is replaced everywhere by the old copy if the caller then edits that dance on a device still on v0.10.0; the recorded decision and the pending release note describe only 'skips it until updated'
 
 **Severity:** should-fix · **State:** accepted · **PRs:** #2249
 
@@ -2048,7 +2048,7 @@ Ratchet strength, by mutation on 523d849e. What goes red, as it should: a schema
 
 **User impact:** No user-visible defect today: every key and field now in the tree is classified and stripped where its note says. The risk is the next one: a settings key written as a class constant or without `String`, a backup section, or a private program column added without its by-name strip test ships silently, which is how the venue address shipped before #853.
 
-**Outcome:** Fixed in part: parts 1 and 2 in #2622 (S33). Part 3 is the maintainer's answer to question 70 (a), 2026-11-29, queued for S33.
+**Outcome:** Fixed in part: parts 1 and 2 in #2622 (S33). Part 3 is queued for S33 on the maintainer's answer to question 70 (a), 2026-11-29, which came with a condition; the record of that answer gives the lead's reading of it.
 
 ## PRIV-07: The scrubbed diagnostics export has no redaction term for this release's new free text: other titles, music fields, rule nicknames, saved searches, template names, the calendar title filter
 
@@ -2072,7 +2072,7 @@ The Athenaeum server refuses (422) any record or settings key its own build does
 
 **User impact:** Who: anyone whose sync server is older than their app. The hosted server is deployed before clients by the release workflow (docs/dev/release-checklist.md:133-136), so its users are affected only if that order slips. A self-hoster who reads the changelog and judges the update optional loses sync from each updated device at its first new dance: the device keeps receiving, shows 'The sync server refused what this device sent', and shares nothing until the server is updated. Nothing is lost on the device.
 
-**Outcome:** Fixed in PR #2560 (merged as 031eef32).
+**Outcome:** Wording fixed in #2560 (S1): the release notes and the server changelog now say the server must be updated first. The app still stops all uploads at one refused record; changing that was parked under question 10, with the maintainer's note "The server deploys before the app in the release pipeline".
 
 ## SEC-02: The deploy-the-server-first rule is written out for three of the six new sync capabilities and for none of the 35 ungated keys and fields
 

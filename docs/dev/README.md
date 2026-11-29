@@ -83,7 +83,8 @@ whose only record is on a branch loses its provenance with it. So:
   there. Its findings, cited as "pre-release audit finding X", were on another
   private page, the audit's ledger; they are recorded in
   [`audits/2026-11-pre-release/findings.md`](audits/2026-11-pre-release/findings.md),
-  one heading per finding.
+  one heading per finding. No gate checks finding citations against it: the
+  maintainer chose the record without a check (decision sheet question 76).
 
 `python3 tools/ci/check_branch_citations.py` enforces the common shapes of this
 in every Markdown file, the text files under `docs/`, and the comments of
@@ -93,7 +94,8 @@ question N", "question N of the … decision sheet"), names a question that has 
 heading in that record. Its docstring lists exactly what it flags, what it
 knowingly misses, and the exempt paths: the October audit record, whose logs
 name the session branches its work was built on and must stay byte-for-byte,
-and, for the decision-sheet check only, the November record itself.
+and, for the decision-sheet check only, the November decisions record itself
+(`maintainer-decisions.md`).
 
 ## Generated files: read the source, not the rendering
 
