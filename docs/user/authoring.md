@@ -871,7 +871,10 @@ another where there is not.
   you're editing, or a new one whose figures are all set, the key is
   **Done**. Saving with no title, even from the bottom of the figures, goes
   back to the top and says **Title is required**, as it says of a phrase
-  structure that doesn't read.
+  structure that doesn't read. The title is a plain field: it names the
+  dance, so the editor does not strike a discouraged word in it (such as
+  *Gypsy* in *Gypsy Hill*), and every view shows it as you typed it. The
+  same goes for **Other titles**.
 - **Authors** — the [author](./glossary.md#author) or authors of the dance.
   Tap the field to open the list of people: check each author, type in the
   search box to narrow the list, or choose **Create** to add someone new. The
@@ -1009,7 +1012,7 @@ another where there is not.
   **Barnes books**, and its Perform card as *Barnes: BIII p. 92*. It shows as you
   typed it, as the title does, everywhere, printed and shared cards included:
   **Auto-convert all discouraged terms** leaves it alone, so a tune named in
-  it, such as *Ladies of London*, keeps its name. Unlike the title, it is a
+  it, such as *Ladies of London*, keeps its name. Like the title, it is a
   plain field: the editor does not strike discouraged words in it as you
   type.
 

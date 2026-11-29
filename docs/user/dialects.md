@@ -319,7 +319,9 @@ match how you phrase things from the stage.
 Each dialect keeps a list of [discouraged terms](./glossary.md#discouraged-term)
 — words you would rather not use. When you type one of these while writing a
 dance, the editor flags it (it shows the word struck through) so you can
-reconsider, but it never blocks you or changes your text. The list starts with
+reconsider, but it never blocks you or changes your text. Names are left
+alone: the **Title**, **Other titles** and **Barnes reference** fields don't
+flag them. The list starts with
 some common examples and is yours to edit, add to, or clear; **Restore defaults**
 brings back the starting list.
 
