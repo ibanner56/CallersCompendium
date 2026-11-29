@@ -48,10 +48,12 @@
   - **No arm64 builds.** §2's asset table lists `x64` and `arm64` for Linux and
     Windows. The release matrix builds `x64` only for both
     (`.github/workflows/release.yml`), and `docs/dev/releasing.md` records
-    arm64 as deferred. No shipped build runs as arm64 code (the client reads the
-    running binary's architecture), so the client's `arm64` handling is reached
-    only by a copy built from source, which is shown the release page but no
-    download.
+    arm64 as deferred. No shipped Linux or Windows build runs as arm64 code (the
+    client reads the running binary's architecture), so on those platforms the
+    client's `arm64` handling is reached only by a copy built from source,
+    which is shown the release page but no download. (The macOS and Android
+    builds are universal: on arm64 hardware they run as arm64 and take the
+    `universal` artifact.)
   - **A beta release publishes only `beta.json`.** §1 says each release
     publishes `stable.json` and `beta.json`. A `-beta` tag publishes
     `beta.json` alone; a stable tag publishes both, and its `beta.json`
