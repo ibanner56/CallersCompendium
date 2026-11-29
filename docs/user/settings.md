@@ -86,7 +86,12 @@ The **General** section gathers everyday behavior into small groups.
   **Undo**, wherever the keyboard focus is, except in a text field or the
   dance editor, where it undoes your typing or your last edit; it does
   nothing while a dialog covers the message. With a screen reader running the
-  message always stays until you act on it or close it.
+  message always stays until you act on it or close it. Deleting a venue,
+  custom field, shorthand, dialect, custom theme, walkthrough snippet, matrix
+  column, program template, event rule or saved search can't be undone any
+  other way, so if another **Undo** message comes up while its message still
+  shows, the new message says so ("Undo also restores 1 earlier delete") and
+  its **Undo** puts that delete back too.
 
 These are the highlights; the [Accessibility guide](./accessibility.md) gives you
 the full picture.
@@ -249,7 +254,8 @@ sharing, Perform mode, calling history, and your calendar.
 - **Manage venues** — browse, edit, and delete your saved venue records. You can
   also add a venue on the fly while editing a program (when reusable venue records
   are on). Deleting a venue offers **Undo**; it doesn't go to Recently deleted,
-  so once the message has gone you can't restore it on its own. To keep you
+  so once no message offers its **Undo** any more (a later **Undo** message
+  carries it, see **Undo prompt**) you can't restore it on its own. To keep you
   from stranding a program, a venue can't be deleted while any program is still linked to it; change or remove the venue on
   those programs first, then delete it. A program in **Recently deleted**
   doesn't count, so it won't stop you deleting the venue, and restoring that
@@ -483,6 +489,10 @@ as draft programs.
     programs are there, until they leave it for good (after the time set in
     [Recently deleted](#recently-deleted), 30 days unless you change it). A
     draft you have started filling in is kept.
+
+  Either way, if another message is showing when the run finishes (the
+  **Undo** of something you just deleted, say), this one waits until it has
+  gone.
 
   Either way it never changes a program you already have. If an event you
   imported has changed or been canceled, the message only counts it ("1 change
