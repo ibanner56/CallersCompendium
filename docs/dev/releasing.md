@@ -328,7 +328,15 @@ and produces no Android artifact.
    `app/pubspec.yaml`'s version (`docs(release): prepare v0.10.0-beta` for the
    `v0.10.0-beta` tag); when the PR changes the pubspec version, CI checks the PR title, not the
    commit subjects (a stable promotion of an existing beta changes no version, so
-   its title is not checked). Never use
+   its title is not checked). That check (`Release PR title`) is not a required
+   status, so nothing on GitHub stops a PR it failed from merging: do not enable
+   auto-merge on a release-preparation PR; merge it once every check on its head
+   is green ([merging.md](agents/merging.md#merging-as-an-agent)). If the check
+   fails, fix the title by editing it, then push a commit to the branch (merging
+   `main` into it is one). Editing starts a new run that passes, but the failed
+   run stays among the head's check runs, and `check_pr_review_gates.py ci`
+   keeps failing on it until the head changes; re-running the failed run does
+   not help, since it replays the event that carried the old title. Never use
    `chore(release)` unless a maintainer explicitly overrides the convention.
    This applies even when preparation changes version literals, issue-template
    metadata, or generated changelogs. This repo squash-merges, so what you want
