@@ -1120,6 +1120,48 @@ void main() {
       expect(gone, 0);
     });
 
+    testWidgets('a waiting replace-false prompt a plain message clears comes '
+        'back with a working Undo', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          builder: (context, child) => AppScaffoldMessenger(child: child!),
+          home: Scaffold(body: SizedBox.expand(key: body)),
+        ),
+      );
+      final messenger = ScaffoldMessenger.of(body.currentContext!);
+      final ran = <String>[];
+      var gone = 0;
+      show(
+        messenger,
+        'A',
+        onUndo: () => ran.add('A'),
+        accessibleNavigation: true,
+      );
+      await tester.pumpAndSettle();
+      show(
+        messenger,
+        'S',
+        onUndo: () => ran.add('S'),
+        replace: false,
+        onGone: () => gone++,
+      );
+      await tester.pumpAndSettle();
+      messenger
+        ..clearSnackBars()
+        ..showSnackBar(const SnackBar(content: Text('Saved.')));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      expect(find.text('S deleted.'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('undo-S')));
+      await tester.pumpAndSettle();
+      expect(ran, ['S']);
+      expect(gone, 0);
+    });
+
     testWidgets('goes with a messenger that is taken away', (tester) async {
       // As a split view's pane messenger is when the window narrows.
       await tester.pumpWidget(
