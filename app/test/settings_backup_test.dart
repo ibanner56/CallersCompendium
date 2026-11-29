@@ -1637,6 +1637,48 @@ void main() {
     expect(fileName, endsWith('.csv'));
     expect(find.textContaining(fileName!), findsOneWidget);
   });
+
+  // Pre-release audit finding E1-08: a second tap while the first export is
+  // still building must not start a second export (two choice dialogs).
+  testWidgets('a second tap on Export dances as a spreadsheet while one is '
+      'running starts no second export', (tester) async {
+    final repos = openTestRepositories();
+    await repos.dances.create(_dance('d1', 'Alpha'));
+
+    var asked = 0;
+    await _pumpGeneral(
+      tester,
+      repos,
+      csvExportDelivery: CsvExportDelivery(
+        choicePicker: (context, {notice}) async {
+          asked++;
+          return null;
+        },
+      ),
+    );
+
+    final button = find.byKey(const ValueKey('export-dances-csv-button'));
+    await tester.scrollUntilVisible(
+      button,
+      300,
+      scrollable: find
+          .ancestor(
+            of: find.byKey(const ValueKey('backup-export-button')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(button);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(asked, 1, reason: 'one export, one choice dialog');
+
+    // Once it has finished, the button exports again.
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(asked, 2);
+  });
 }
 
 final class _UnmeteredNetwork implements SyncNetworkClassifier {
