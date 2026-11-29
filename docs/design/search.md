@@ -1059,10 +1059,15 @@ broadens an AND, narrows an OR and, under **None of**, inverts. Reported are a
 deleted tag, author, source, level, venue record or custom field; a custom field
 whose type changed (it would refuse to build) or whose choice was removed; a
 figure of your own that was deleted; and a figure parameter the
-Advanced panel could not show and clear: one the move does not declare (or an
-alias pins), one without a closed domain, or one outside the **selectable**
-domain (`figureParamSelectableChoices`, so a stored `unspecified` is refused as
-the panel refuses it). A typed venue (`text:` key) names
+Advanced panel could not show and clear: one the move does not declare, one
+the figure's id already says (an alias pins it, or `Taxonomy.isParamNamedById`
+names it: a pass through's `passType`), one without a closed domain, one
+outside the **selectable** domain (`figureParamSelectableChoices`, so a stored
+`unspecified` is refused as the panel refuses it), or a value stored under an
+alias listed as a move instead (a forward and back's `formation: longLines` is
+stored as `long_lines`, so a leaf for it could never match). The panel's side
+of that rule is `advancedFigureParamChoices`; a test sweeps the shipped
+taxonomy to keep the two in step. A typed venue (`text:` key) names
 no record and is never missing. Ids are read through the aliases first
 (`id_aliases`, losing id to surviving id, chains followed, a cycle left as it was
 and reported), so a saved search that a peer edited with a merged-away id reads
