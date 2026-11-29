@@ -17,6 +17,7 @@ EditorSnapshot _minimalSnapshot({
   List<FigureDraftSnapshot> figureDrafts = const [],
   List<Tag> stagedTags = const [],
   FormationShape formationShape = FormationShape.dupleImproper,
+  ({int? beatsPerBar})? meterBeatsApplied,
 }) => EditorSnapshot(
   title: 'Test',
   hook: '',
@@ -35,6 +36,7 @@ EditorSnapshot _minimalSnapshot({
   customValues: const {},
   figureDrafts: figureDrafts,
   stagedTags: stagedTags,
+  meterBeatsApplied: meterBeatsApplied,
 );
 
 // ---------------------------------------------------------------------------
@@ -310,6 +312,36 @@ void main() {
         (l) => l.kind == LinkKind.relatedDance,
       );
       expect(rd.targetDanceId, 'd-target');
+    });
+
+    // Decision sheet question 74.
+    test('the beats the Meter last gave the phrases round-trip, and a draft '
+        'without them reads them as unknown', () {
+      ({int? beatsPerBar})? roundTrip(({int? beatsPerBar})? applied) =>
+          decodeDraft(
+            encodeDraft(_minimalSnapshot(meterBeatsApplied: applied)),
+          ).meterBeatsApplied;
+      expect(roundTrip((beatsPerBar: 3)), (beatsPerBar: 3));
+      expect(roundTrip((beatsPerBar: null)), (beatsPerBar: null));
+      expect(roundTrip(null), isNull);
+      expect(
+        jsonDecode(encodeDraft(_minimalSnapshot())) as Map,
+        isNot(contains('meterBeatsApplied')),
+      );
+
+      ({int? beatsPerBar})? decodeWith(Object? value) {
+        final json =
+            jsonDecode(encodeDraft(_minimalSnapshot())) as Map<String, Object?>
+              ..['meterBeatsApplied'] = value;
+        return decodeDraft(jsonEncode(json)).meterBeatsApplied;
+      }
+
+      expect(decodeWith(6), (beatsPerBar: 6));
+      expect(decodeWith(null), (beatsPerBar: null));
+      expect(decodeWith(0), isNull);
+      expect(decodeWith(-2), isNull);
+      expect(decodeWith('3'), isNull);
+      expect(decodeWith(2.5), isNull);
     });
 
     test('snapshot with no links round-trips cleanly', () {

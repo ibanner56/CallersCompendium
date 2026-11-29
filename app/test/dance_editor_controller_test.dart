@@ -379,8 +379,9 @@ void main() {
       controller.setForm(DanceForm.ecd);
       expect(controller.phraseController.text, '6*8*2');
       // Redo, back to the contra step, forgets it no more than undo does.
-      controller.undo();
-      controller.redo();
+      controller.undo(); // contra
+      controller.undo(); // English, as loaded
+      controller.redo(); // contra
       expect(controller.form, DanceForm.contra);
       controller.setForm(DanceForm.ecd);
       expect(controller.phraseController.text, '6*8*2');
