@@ -220,7 +220,8 @@ class DanceEditorController extends ChangeNotifier {
 
   bool _disposed = false;
 
-  // ---- Prose (lingo-styled) text controllers ----
+  // ---- Prose text controllers: lingo-styled, except the plain ones whose
+  // docs say so (the title, other titles and the Barnes reference) ----
 
   /// The dance's title, a plain field: a title names the dance, so a word
   /// the dialect discourages in it is part of a name, not the caller's own
