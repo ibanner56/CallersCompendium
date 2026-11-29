@@ -15,6 +15,7 @@ rendering.
 | Why does this rule exist? | [agents/incidents.md](agents/incidents.md) |
 | Where is a 2026-10 audit finding or maintainer decision recorded? | [`audits/2026-10-behavior/`](audits/2026-10-behavior/README.md) — the October 2026 behaviour audit, kept as a historical record (see [Citing a record](#citing-a-record)) |
 | What did the maintainer decide on the November 2026 pre-release audit's decision sheet? | [`audits/2026-11-pre-release/maintainer-decisions.md`](audits/2026-11-pre-release/maintainer-decisions.md) — one heading per question, so "decision sheet question N" resolves there |
+| What did the November 2026 pre-release audit find, and what became of each finding? | [`audits/2026-11-pre-release/findings.md`](audits/2026-11-pre-release/findings.md) — one heading per finding, so "pre-release audit finding X" resolves there |
 | How do I contribute / set up the toolchain? | [`CONTRIBUTING.md`](../../CONTRIBUTING.md) |
 | What is planned, and what is done? | [`docs/ROADMAP.md`](../ROADMAP.md) (open work), [`docs/ROADMAP-archive.md`](../ROADMAP-archive.md) (completed phases) |
 | Why is the stack what it is? | [`docs/adr/`](../adr/) — 001 stack, 002 distribution/update channels, 003 Linux packaging, 004 Device Sync and the Athenaeum server, 005 difficulty vocabulary, 006 English country dance grammar, 007 square dance grammar, 008 Rubric choreography checking and assistance |
@@ -79,7 +80,11 @@ whose only record is on a branch loses its provenance with it. So:
   a page; its answers are recorded in
   [`audits/2026-11-pre-release/maintainer-decisions.md`](audits/2026-11-pre-release/maintainer-decisions.md),
   one heading per question, so "decision sheet question N" can be looked up
-  there.
+  there. Its findings, cited as "pre-release audit finding X", were on another
+  private page, the audit's ledger; they are recorded in
+  [`audits/2026-11-pre-release/findings.md`](audits/2026-11-pre-release/findings.md),
+  one heading per finding. No gate checks finding citations against it: the
+  maintainer chose the record without a check (decision sheet question 76).
 
 `python3 tools/ci/check_branch_citations.py` enforces the common shapes of this
 in every Markdown file, the text files under `docs/`, and the comments of
@@ -89,7 +94,8 @@ question N", "question N of the … decision sheet"), names a question that has 
 heading in that record. Its docstring lists exactly what it flags, what it
 knowingly misses, and the exempt paths: the October audit record, whose logs
 name the session branches its work was built on and must stay byte-for-byte,
-and, for the decision-sheet check only, the November record itself.
+and, for the decision-sheet check only, the November decisions record itself
+(`maintainer-decisions.md`).
 
 ## Generated files: read the source, not the rendering
 
