@@ -4149,6 +4149,17 @@ class AppLocalizationsNl extends AppLocalizations {
       'Dat kon niet ongedaan worden gemaakt. Controleer het resultaat en probeer het opnieuw.';
 
   @override
+  String commonUndoAlsoRestores(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ongedaan maken herstelt ook $count eerdere verwijderingen.',
+      one: 'Ongedaan maken herstelt ook 1 eerdere verwijdering.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get commonDelete => 'Verwijderen';
 
   @override

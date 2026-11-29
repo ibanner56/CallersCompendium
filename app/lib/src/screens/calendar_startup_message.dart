@@ -60,6 +60,10 @@ void presentCalendarStartupOutcome({
 ///   deleted, so the next start does not add them back (the maintainer's
 ///   choice).
 ///
+/// Either way the message waits behind a snackbar already showing rather
+/// than replace it: the run ends at no moment the caller chose, and an Undo
+/// prompt it replaced would lose its Undo (pre-release audit finding E1-09).
+///
 /// Either way, upstream changes and cancellations (#2354) are only counted
 /// ("1 change needs you") with **Review**; the startup run never applies
 /// them.
@@ -108,6 +112,10 @@ void showCalendarStartupMessage({
     accessibleNavigation: accessibleNavigation,
     onUndo: () =>
         undoCalendarImportDrafts(repositories, added, now: clock.now().toUtc()),
+    // Nobody asked for this message at this moment: it waits behind a prompt
+    // already showing rather than take away that prompt's Undo (pre-release
+    // audit finding E1-09).
+    replace: false,
     extraActions: [
       TextButton(
         key: const ValueKey('calendar-startup-show'),

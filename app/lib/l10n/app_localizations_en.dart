@@ -4087,6 +4087,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t undo that. Check the result, then try again.';
 
   @override
+  String commonUndoAlsoRestores(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Undo also restores $count earlier deletes.',
+      one: 'Undo also restores 1 earlier delete.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get commonDelete => 'Delete';
 
   @override

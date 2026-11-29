@@ -777,7 +777,10 @@ class _EntrySubtitle extends StatelessWidget {
 
 /// Shows [message] with an Undo that runs [onUndo], for a rename, merge or
 /// delete made in a manager or the dance editor. The snackbar is the only
-/// Undo (D-N2-5).
+/// Undo (D-N2-5); [delete] marks a delete, which a later Undo prompt then
+/// carries rather than replaces (`showUndoSnackBar`'s `onlyWayBack`). A
+/// rename or merge is not marked: the carried prompt calls what it brings
+/// back an earlier delete.
 ///
 /// An Undo that core refuses because a live entry has taken a name it would
 /// give back ([ReferenceUndoConflictException]) says so, naming the name,
@@ -788,6 +791,7 @@ void showLibraryUndoSnackBar(
   required String keyPrefix,
   required String message,
   required Future<void> Function() onUndo,
+  bool delete = false,
 }) {
   final l10n = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
@@ -799,6 +803,7 @@ void showLibraryUndoSnackBar(
     undoLabel: l10n.commonUndo,
     undoFailedMessage: l10n.commonUndoFailed,
     accessibleNavigation: MediaQuery.accessibleNavigationOf(context),
+    onlyWayBack: delete,
     onUndo: () async {
       try {
         await onUndo();

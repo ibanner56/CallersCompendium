@@ -1,0 +1,11 @@
+{
+  "id": "0-audit-undo-prompts-carry",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "Deleting a venue, custom field, tag, author, source, difficulty level, shorthand, dialect, custom theme, walkthrough snippet, matrix column, program template, event rule or saved search and then doing something else that offers Undo no longer loses the first delete's Undo: the new message says \"Undo also restores 1 earlier delete.\", and its Undo puts both back. If the app takes that message away itself, the delete's Undo comes back after whatever message shows then.",
+      "The message the startup calendar import shows now waits until a message already on screen has gone, instead of replacing it and taking away the Undo of something you had just deleted.",
+      "Undoing Mark all performed in the program editor after another edit no longer turns a slot for a permanently deleted dance into a plain note."
+    ]
+  }
+}

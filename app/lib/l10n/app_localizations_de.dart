@@ -4159,6 +4159,17 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das konnte nicht rückgängig gemacht werden. Prüfe das Ergebnis und versuche es dann erneut.';
 
   @override
+  String commonUndoAlsoRestores(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rückgängig stellt auch $count frühere Löschungen wieder her.',
+      one: 'Rückgängig stellt auch 1 frühere Löschung wieder her.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get commonDelete => 'Löschen';
 
   @override

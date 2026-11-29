@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'undo_snack_bar.dart';
+
 /// The app's [ScaffoldMessenger]: the stock one, except that a plain notice
 /// is not queued again right behind an identical one.
 ///
@@ -87,10 +89,18 @@ class AppScaffoldMessengerState extends ScaffoldMessengerState {
   }
 
   @override
+  void dispose() {
+    undoPromptsMessengerGone(this);
+    super.dispose();
+  }
+
+  @override
   void clearSnackBars() {
     // The messenger drops the queued ones without ever closing them, so
-    // their entries would otherwise stay, and absorb their message for good.
+    // their entries would otherwise stay, and absorb their message for good;
+    // and an Undo prompt among them would take its Undo with it unseen.
     if (_shown.length > 1) _shown.removeRange(1, _shown.length);
+    undoPromptsQueueCleared(this);
     // Hides the current one, through [hideCurrentSnackBar].
     super.clearSnackBars();
   }

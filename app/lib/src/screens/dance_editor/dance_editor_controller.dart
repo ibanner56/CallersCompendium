@@ -51,7 +51,7 @@ class DanceEditorController extends ChangeNotifier {
        _dialects = dialects,
        // A new dance starts as contra until [load] reads its form.
        _activeDialect = dialects.forForm(DanceForm.contra),
-       titleController = _lingo(dialects),
+       titleController = TextEditingController(),
        hookController = _lingo(dialects),
        notesController = _lingo(dialects),
        walkthroughController = _lingo(dialects),
@@ -59,7 +59,7 @@ class DanceEditorController extends ChangeNotifier {
        formationDetailController = _lingo(dialects),
        meterController = _lingo(dialects),
        musicalKeyController = _lingo(dialects),
-       alternateTitlesController = _lingo(dialects),
+       alternateTitlesController = TextEditingController(),
        barnesReferenceController = TextEditingController(),
        repeatOrderTextController = _lingo(dialects),
        newPartnerTextController = _lingo(dialects),
@@ -220,8 +220,14 @@ class DanceEditorController extends ChangeNotifier {
 
   bool _disposed = false;
 
-  // ---- Prose (lingo-styled) text controllers ----
-  final LingoTextEditingController titleController;
+  // ---- Prose text controllers: lingo-styled, except the plain ones whose
+  // docs say so (the title, other titles and the Barnes reference) ----
+
+  /// The dance's title, a plain field: a title names the dance, so a word
+  /// the dialect discourages in it is part of a name, not the caller's own
+  /// wording, and is neither struck nor hinted (decision sheet question 65;
+  /// pre-release audit finding GAPE-04). Every display shows it as typed.
+  final TextEditingController titleController;
 
   /// Focus node for the title field, so the screen can request focus on a new
   /// dance once the form has built (the field's own `autofocus` loses to the
@@ -251,7 +257,8 @@ class DanceEditorController extends ChangeNotifier {
 
   /// Editor for the dance's other titles ([Dance.alternateTitles]), one per
   /// line; saving drops blank lines and repeats ([normalizeAlternateTitles]).
-  final LingoTextEditingController alternateTitlesController;
+  /// A plain field, as the title is (decision sheet question 65).
+  final TextEditingController alternateTitlesController;
 
   /// Editor for where the tune is printed in the Barnes books
   /// ([Dance.barnesReference]), free text kept and shown as typed. A plain
@@ -280,7 +287,6 @@ class DanceEditorController extends ChangeNotifier {
   /// Every lingo-styled prose controller, including the per-custom-field ones,
   /// so a dialect change can restyle them all in one pass.
   Iterable<LingoTextEditingController> get _proseLingoControllers => [
-    titleController,
     hookController,
     notesController,
     walkthroughController,
@@ -288,7 +294,6 @@ class DanceEditorController extends ChangeNotifier {
     formationDetailController,
     meterController,
     musicalKeyController,
-    alternateTitlesController,
     repeatOrderTextController,
     newPartnerTextController,
     tuneController,

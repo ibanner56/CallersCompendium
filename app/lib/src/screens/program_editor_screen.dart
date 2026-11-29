@@ -1927,38 +1927,56 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
     await _refreshLinkedVenue(id);
   }
 
+  /// [local]'s slot with every field the editor left as it was at
+  /// [atReadStart] taken from [live] instead, field by field (as
+  /// `program_slot_rebase.dart`'s `_mergeFields` does). Every field is
+  /// passed: one left out takes the constructor's default, which for
+  /// [ProgramSlot.isPurgedDance] turned a deleted dance's slot into a plain
+  /// note (pre-release audit finding GAPC-03).
   ProgramSlot _mergeUndoSlot({
     required ProgramSlot atReadStart,
     required ProgramSlot local,
     required ProgramSlot live,
-  }) => ProgramSlot(
-    id: local.id,
-    position: local.position == atReadStart.position
-        ? live.position
-        : local.position,
-    danceId: local.danceId == atReadStart.danceId
+  }) {
+    final danceId = local.danceId == atReadStart.danceId
         ? live.danceId
-        : local.danceId,
-    text: local.text == atReadStart.text ? live.text : local.text,
-    isAlt: local.isAlt == atReadStart.isAlt ? live.isAlt : local.isAlt,
-    guestCaller: local.guestCaller == atReadStart.guestCaller
-        ? live.guestCaller
-        : local.guestCaller,
-    walkthroughMinutes:
-        local.walkthroughMinutes == atReadStart.walkthroughMinutes
-        ? live.walkthroughMinutes
-        : local.walkthroughMinutes,
-    danceMinutes: local.danceMinutes == atReadStart.danceMinutes
-        ? live.danceMinutes
-        : local.danceMinutes,
-    performedAt: local.performedAt == atReadStart.performedAt
-        ? live.performedAt
-        : local.performedAt,
-    placeholderSearchId:
-        local.placeholderSearchId == atReadStart.placeholderSearchId
-        ? live.placeholderSearchId
-        : local.placeholderSearchId,
-  );
+        : local.danceId;
+    final text = local.text == atReadStart.text ? live.text : local.text;
+    final isPurgedDance = local.isPurgedDance == atReadStart.isPurgedDance
+        ? live.isPurgedDance
+        : local.isPurgedDance;
+    return ProgramSlot(
+      id: local.id,
+      position: local.position == atReadStart.position
+          ? live.position
+          : local.position,
+      danceId: danceId,
+      text: text,
+      // Only a slot left with text and no dance can be a deleted dance's: a
+      // mix that took the dance from one side keeps no marker.
+      isPurgedDance: isPurgedDance == true && (danceId != null || text == null)
+          ? false
+          : isPurgedDance,
+      isAlt: local.isAlt == atReadStart.isAlt ? live.isAlt : local.isAlt,
+      guestCaller: local.guestCaller == atReadStart.guestCaller
+          ? live.guestCaller
+          : local.guestCaller,
+      walkthroughMinutes:
+          local.walkthroughMinutes == atReadStart.walkthroughMinutes
+          ? live.walkthroughMinutes
+          : local.walkthroughMinutes,
+      danceMinutes: local.danceMinutes == atReadStart.danceMinutes
+          ? live.danceMinutes
+          : local.danceMinutes,
+      performedAt: local.performedAt == atReadStart.performedAt
+          ? live.performedAt
+          : local.performedAt,
+      placeholderSearchId:
+          local.placeholderSearchId == atReadStart.placeholderSearchId
+          ? live.placeholderSearchId
+          : local.placeholderSearchId,
+    );
+  }
 
   Program _mergeUndoProgram({
     required Program atReadStart,

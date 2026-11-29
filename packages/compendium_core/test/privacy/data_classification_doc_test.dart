@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:compendium_core/compendium_core.dart';
 import 'package:compendium_core/src/privacy/data_classification_doc.dart';
 import 'package:test/test.dart';
 
@@ -45,6 +46,42 @@ void main() {
           'lib/src/privacy/field_registry.dart. Regenerate it:\n\n'
           '  fvm dart run '
           'packages/compendium_core/tool/generate_data_classification_doc.dart\n',
+    );
+  });
+
+  test('a column left out of share files is marked, and counted in the '
+      'summary (decision sheet question 70)', () {
+    final flagged = [
+      for (final entry in fieldClassifications.entries)
+        if (entry.value.notInShareFiles) entry.key,
+    ];
+    expect(flagged, isNotEmpty);
+    final rendered = renderFieldCatalogue().split('\n');
+    String row(String column) {
+      final parts = column.split('.');
+      return rendered.singleWhere(
+        (line) => line.startsWith('| `${parts[0]}` | `${parts[1]}` |'),
+      );
+    }
+
+    for (final column in fieldClassifications.keys) {
+      expect(
+        row(column).contains('| shareable (not in share files) |'),
+        flagged.contains(column),
+        reason: column,
+      );
+    }
+    final shareable = fieldClassifications.values
+        .where((c) => c.egress == EgressClass.shareable)
+        .length;
+    expect(
+      rendered,
+      contains(
+        startsWith(
+          '**${fieldClassifications.length} columns**: $shareable shareable '
+          '(${flagged.length} not in share files),',
+        ),
+      ),
     );
   });
 

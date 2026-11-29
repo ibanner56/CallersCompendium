@@ -173,17 +173,16 @@ void main() {
     });
 
     test('a role balance with more on its line is refused, and the bare wave '
-        'states no role or balance', () async {
+        'stays its line as written', () async {
       // The fold would drop the extra words or annotation, so the balance stays
-      // custom. The bare wave stays the long waves it was: the centre wave's
-      // defaults would make it the robins' wave, already balanced, ahead of
-      // the larks' balance line (pre-release audit finding C-06).
+      // custom. The line that would decide the bare wave cannot be read into
+      // it, so the wave's line stays text too, stating no role or balance
+      // (pre-release audit finding C-06; decision sheet question 67).
       void expectRefused(List<Figure> figures, String balance) {
         expect(figures, hasLength(2), reason: balance);
         final wave = figures.first;
-        expect(wave.move, 'form_long_waves', reason: balance);
-        expect(wave.params['who'], ParamVocab.unspecified, reason: balance);
-        expect(wave.params['balance'], isNot(isTrue), reason: balance);
+        expect(wave.isCustom, isTrue, reason: balance);
+        expect(wave.params['text'], 'Form long wave', reason: balance);
         expect(figures.last.isCustom, isTrue, reason: balance);
         expect(
           figures.last.params['text'],

@@ -431,6 +431,8 @@ class _ProgramTemplatesScreenState extends State<ProgramTemplatesScreen> {
       messenger,
       key: const ValueKey('program-template-delete-undo-snackbar'),
       actionKey: const ValueKey('program-template-delete-undo'),
+      // Nothing else brings it back: a later prompt carries this Undo.
+      onlyWayBack: true,
       message: l10n.commonDeletedSnack(name),
       undoLabel: l10n.commonUndo,
       undoFailedMessage: l10n.commonUndoFailed,

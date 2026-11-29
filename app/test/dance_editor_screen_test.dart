@@ -5625,33 +5625,50 @@ void main() {
       return parts;
     }
 
-    testWidgets(
-      'Title strikes through a discouraged term but not a normal one',
-      (tester) async {
-        final repos = openTestRepositories();
-        await _pumpEditor(tester, repos);
-        await tester.enterText(
-          find.byKey(const ValueKey('title-field')),
-          'gents swing',
-        );
-        await tester.pump();
+    // Decision sheet question 65 (pre-release audit finding GAPE-04): a
+    // title names the dance, so a discouraged word in it is part of a name.
+    testWidgets('Title and Other titles are plain fields: a discouraged '
+        'word is neither struck nor hinted, and saves as typed', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(_dance(id: 'd1', title: 'Old'));
+      await _pumpEditor(tester, repos, danceId: 'd1');
+      await tester.enterText(
+        find.byKey(const ValueKey('title-field')),
+        'Gents of Gypsy Hill',
+      );
+      await _expandMoreDetails(tester);
+      await tester.enterText(
+        find.byKey(const ValueKey('alternate-titles-field')),
+        'Ladies Delight',
+      );
+      await tester.pump();
 
-        final parts = lingoParts(tester, 'title-field');
-        final gents = parts.firstWhere(
-          (p) => p.$1.toLowerCase() == 'gents',
-          orElse: () => ('', null),
+      expect(find.byKey(const ValueKey('title-lingo-hint')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('alternate-titles-lingo-hint')),
+        findsNothing,
+      );
+      for (final key in ['title-field', 'alternate-titles-field']) {
+        final editable = tester.widget<EditableText>(
+          find.descendant(
+            of: find.byKey(ValueKey(key)),
+            matching: find.byType(EditableText),
+          ),
         );
-        expect(gents.$2, TextDecoration.lineThrough);
-        // A non-discouraged word keeps no strike-through decoration.
-        final swing = parts.firstWhere(
-          (p) => p.$1.toLowerCase().contains('swing'),
-          orElse: () => ('', null),
+        expect(
+          editable.controller,
+          isNot(isA<LingoTextEditingController>()),
+          reason: key,
         );
-        expect(swing.$2, isNot(TextDecoration.lineThrough));
-        // Accessible, non-visual signal is present.
-        expect(find.byKey(const ValueKey('title-lingo-hint')), findsOneWidget);
-      },
-    );
+      }
+      await tester.tap(find.byKey(const ValueKey('save-dance')));
+      await tester.pumpAndSettle();
+      final saved = (await repos.dances.getById('d1'))!;
+      expect(saved.title, 'Gents of Gypsy Hill');
+      expect(saved.alternateTitles, ['Ladies Delight']);
+    });
 
     testWidgets('Calling notes strikes through a discouraged term', (
       tester,
@@ -5679,16 +5696,16 @@ void main() {
       final repos = openTestRepositories();
       await _pumpEditor(tester, repos);
       await tester.enterText(
-        find.byKey(const ValueKey('title-field')),
+        find.byKey(const ValueKey('notes-field')),
         'happy swing',
       );
       await tester.pump();
 
-      final parts = lingoParts(tester, 'title-field');
+      final parts = lingoParts(tester, 'notes-field');
       for (final p in parts) {
         expect(p.$2, isNot(TextDecoration.lineThrough));
       }
-      expect(find.byKey(const ValueKey('title-lingo-hint')), findsNothing);
+      expect(find.byKey(const ValueKey('notes-lingo-hint')), findsNothing);
     });
   });
 

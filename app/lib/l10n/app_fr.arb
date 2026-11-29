@@ -4152,6 +4152,10 @@
   "@commonUndoFailed": {
     "x-sourceSha256": "e10956ec63c225f047950779827cff618012f8b9487508a0fcbf01222bfb6c8a"
   },
+  "commonUndoAlsoRestores": "{count, plural, =1{Annuler restaure aussi 1 suppression précédente.} other{Annuler restaure aussi {count} suppressions précédentes.}}",
+  "@commonUndoAlsoRestores": {
+    "x-sourceSha256": "8a5c23b5ba25325555186eebaf5828761ae5e03db9c0ed57598db6578d6e3adc"
+  },
   "commonDelete": "Supprimer",
   "@commonDelete": {
     "x-sourceSha256": "e2d0a54968ead24efc0dffa6ac78fc606dceec34a0f586177a74a54cc2272cf8"

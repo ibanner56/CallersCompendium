@@ -28,8 +28,10 @@ import '../widgets/adaptive_fab.dart';
 /// `VenueRepository.delete` tombstones via `stampExistenceTransition` unless
 /// `permanent: true`, which this screen never passes, and Undo calls
 /// `VenueRepository.restore` on the same row. Venues have no entry in the
-/// recently-deleted screen, so once the Undo prompt has gone nothing in the
-/// app brings one back, while the row itself survives.
+/// recently-deleted screen, so the prompt is marked `onlyWayBack`: a later
+/// Undo prompt carries this Undo rather than replacing it (see
+/// `showUndoSnackBar`). Once no prompt holds it any more, nothing in the app
+/// brings the venue back, while the row itself survives.
 ///
 /// The distinction is load-bearing in both directions: the tombstone write is
 /// what re-emits on the watched stream below (a hard delete would too, but the
@@ -186,6 +188,8 @@ class _VenueManagerScreenState extends State<VenueManagerScreen> {
       messenger,
       key: const ValueKey('venue-delete-undo-snackbar'),
       actionKey: const ValueKey('venue-delete-undo'),
+      // Nothing else brings it back: a later prompt carries this Undo.
+      onlyWayBack: true,
       message: l10n.commonDeletedSnack(venue.name),
       undoLabel: l10n.commonUndo,
       undoFailedMessage: l10n.commonUndoFailed,

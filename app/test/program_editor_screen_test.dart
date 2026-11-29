@@ -4181,6 +4181,61 @@ void main() {
     expect(saved.dialectName, 'Leads/Follows');
   });
 
+  testWidgets('persisted Undo keeps a deleted-dance slot through the merge '
+      '(pre-release audit finding GAPC-03)', (tester) async {
+    // As above: an edit during the live read sends Undo through
+    // `_mergeUndoSlots`, which rebuilds every slot. A slot holding the title
+    // of a dance since deleted for good must come out still marked so, not
+    // as a plain note.
+    final delayed = openTestRepositoriesWithDelayedPrograms();
+    await delayed.repos.dances.create(_dance(id: 'd1', title: 'Newly Called'));
+    await delayed.repos.programs.create(
+      _program(
+        id: 'p1',
+        slots: [
+          ProgramSlot(id: 's0', position: 0, danceId: 'd1'),
+          ProgramSlot(
+            id: 's1',
+            position: 1,
+            text: 'Long Gone Reel',
+            isPurgedDance: true,
+          ),
+        ],
+      ),
+    );
+    await _pumpBuilder(
+      tester,
+      delayed.repos,
+      programId: 'p1',
+      autoCommit: true,
+    );
+
+    await tester.tap(find.byKey(const ValueKey('mark-all-performed')));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    delayed.programs.holdNextRead();
+    await tester.tap(find.byType(SnackBarAction));
+    await delayed.programs.readStarted;
+    await tester.pump();
+
+    final slotEditor = tester.widget<ProgramSlotListEditor>(
+      find.byType(ProgramSlotListEditor),
+    );
+    slotEditor.onSlotChanged(0, slotEditor.slots.first.copyWith(isAlt: true));
+    await tester.pump();
+    delayed.programs.releaseRead();
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+
+    final saved = await delayed.repos.programs.getById('p1');
+    expect(saved!.slots.first.isAlt, isTrue);
+    expect(saved.slots.first.performedAt, isNull);
+    final purged = saved.slots.singleWhere((slot) => slot.id == 's1');
+    expect(purged.danceId, isNull);
+    expect(purged.text, 'Long Gone Reel');
+    expect(purged.isPurgedDance, isTrue);
+  });
+
   testWidgets('persisted Undo keeps a calendar record a remote write set '
       '(pre-release audit finding E1-01)', (tester) async {
     // As above: the editor never edits the calendar fields, so a value a

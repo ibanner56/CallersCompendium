@@ -513,11 +513,6 @@ class DanceEditorForm extends StatelessWidget {
                       ? l10n.danceEditorTitleRequired
                       : null,
                 ),
-                LingoDiscouragedHint(
-                  controller: controller.titleController,
-                  dialect: dialect,
-                  fieldKey: 'title',
-                ),
                 const SizedBox(height: AppSpacing.sm),
                 _buildSetup(context),
               ],
@@ -1484,11 +1479,6 @@ class DanceEditorForm extends StatelessWidget {
                   helperText: l10n.danceEditorAlternateTitlesHelper,
                 ),
                 onChanged: (_) => controller.onTextEdited(),
-              ),
-              LingoDiscouragedHint(
-                controller: controller.alternateTitlesController,
-                dialect: dialect,
-                fieldKey: 'alternate-titles',
               ),
               const SizedBox(height: AppSpacing.md),
               EnumDropdown<DanceStatus>(

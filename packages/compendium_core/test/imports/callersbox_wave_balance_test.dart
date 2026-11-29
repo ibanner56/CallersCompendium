@@ -510,7 +510,8 @@ void main() {
       () async {
         // pass_the_ocean has no `who` param (waveWho is null), so the mismatch
         // guard short-circuits and the fold proceeds regardless of the balance
-        // line's dancer prefix.
+        // line's dancer prefix. The figure cannot state the dancer, so the
+        // word is kept as its note (decision sheet question 66).
         final figures = await _figuresFor([
           '(4) Pass the ocean',
           '(4) Women balance wave of four',
@@ -519,9 +520,47 @@ void main() {
         expect(figures.single.move, 'pass_the_ocean');
         expect(figures.single.params['balance'], isTrue);
         expect(figures.single.params['beats'], 8);
+        expect(figures.single.note, 'role2s');
         expect(_totalBeats(figures), 8);
       },
     );
+
+    test('the dancer word kept as a note shows in the reader\'s dialect '
+        '(decision sheet question 66)', () async {
+      final figures = await _figuresFor([
+        '(4) Pass the ocean',
+        '(4) Women balance wave of four, then slide left',
+      ]);
+      final note = figures.single.note!;
+      expect(note, 'role2s; then slide left');
+      final renderer = FigureRenderer(contraTaxonomy);
+      expect(
+        renderer.renderFreeText(note, Dialect.larksRobins),
+        'robins; then slide left',
+      );
+      expect(
+        renderer.renderFreeText(note, Dialect.leadsFollows),
+        'follows; then slide left',
+      );
+    });
+
+    test('a couple word is kept as a note the same way', () async {
+      final figures = await _figuresFor([
+        '(4) Pass the ocean',
+        '(4) Ones balance the wave',
+      ]);
+      expect(figures.single.move, 'pass_the_ocean');
+      expect(figures.single.note, 'Ones');
+    });
+
+    test('a dancer the wave states adds no note', () async {
+      final figures = await _figuresFor([
+        '(4) Form long wave in center',
+        '(4) Women balance long wave in center',
+      ]);
+      expect(figures.single.move, 'form_a_long_wave');
+      expect(figures.single.note, isNull);
+    });
 
     test('a dancer-qualified balance whose prefix DISAGREES with the wave who '
         'does NOT fold, stays custom', () async {

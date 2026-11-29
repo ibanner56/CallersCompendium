@@ -854,16 +854,10 @@ class SyncConflictComparison extends StatelessWidget {
     // Each version's figures read in its own form's dialect (ADR-006 §9.1,
     // point 1); a body that names no form it knows reads in contra's.
     final renderer = UserFiguresScope.rendererOf(context);
-    final mine = _sectionedLines(
-      _local,
-      _bodyDialect(context, _local),
-      renderer,
-    );
-    final theirs = _sectionedLines(
-      other,
-      _bodyDialect(context, other),
-      renderer,
-    );
+    final mineDialect = _bodyDialect(context, _local);
+    final theirDialect = _bodyDialect(context, other);
+    final mine = _sectionedLines(_local, mineDialect, renderer);
+    final theirs = _sectionedLines(other, theirDialect, renderer);
     if (mine == null || theirs == null) {
       return [_note(context, l10n.syncConflictFiguresUnreadable)];
     }
@@ -879,8 +873,8 @@ class SyncConflictComparison extends StatelessWidget {
       if (left != null && right != null && left.text == right.text) {
         // The same figure in words; what differs is a detail the summary
         // leaves out: a note, its own walkthrough or wording, its beats.
-        localText = _figureDetails(l10n, left);
-        otherText = _figureDetails(l10n, right);
+        localText = _figureDetails(l10n, left, renderer, mineDialect);
+        otherText = _figureDetails(l10n, right, renderer, theirDialect);
         if (localText == otherText) {
           localText = left.text;
           otherText = l10n.syncConflictFigureDetailsDiffer(right.text);
@@ -987,15 +981,23 @@ class SyncConflictComparison extends StatelessWidget {
     return _versions(context, l10n, label: label, local: local, other: theirs);
   }
 
-  /// A figure in words with the details its summary leaves out.
-  String _figureDetails(AppLocalizations l10n, _FigureLine line) {
+  /// A figure in words with the details its summary leaves out. Its note is
+  /// shown with its role words in [dialect], as every other surface shows a
+  /// figure's note (decision sheet question 66's note: an imported dancer
+  /// word is stored as its canonical token, such as `role2s`).
+  String _figureDetails(
+    AppLocalizations l10n,
+    _FigureLine line,
+    FigureRenderer renderer,
+    Dialect dialect,
+  ) {
     final figure = line.figure;
     final beats = figure.params['beats'];
     return [
       line.text,
       if (beats is int) l10n.danceFigureBeats(beats),
       if (figure.note case final note? when note.trim().isNotEmpty)
-        l10n.danceFigureNote(note),
+        l10n.danceFigureNote(renderer.renderFreeText(note, dialect)),
       if (figure.walkthroughOverride case final text?
           when text.trim().isNotEmpty)
         l10n.syncConflictFigureWalkthrough(text),
