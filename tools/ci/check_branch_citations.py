@@ -62,9 +62,10 @@ tests for the legitimate text each one must leave alone):
    sheet cited in the same words ("question 3 of ADR-007's decision sheet")
    is checked against this record, so a number it lacks is flagged; so is a
    count after "to" ("decision sheet questions 14 to 80 dances" reads
-   questions 14 to 80). Neither occurred when the rule was added; name such a
-   question without the words "decision sheet" ("ADR-007's question 3"), and
-   reword the count.
+   questions 14 to 80), or after a comma or "and" in a plural list ("decision
+   sheet questions 14 and 48, 120 dances" reads question 120). None occurred
+   when the rule was added; name such a question without the words "decision
+   sheet" ("ADR-007's question 3"), and reword the count.
 
 Deliberately NOT a rule: a conventional branch name (``feat/…``, ``fix/…``)
 on its own. Implementation plans in ``docs/design/`` name the branch each

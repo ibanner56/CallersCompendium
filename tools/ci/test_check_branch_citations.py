@@ -309,6 +309,18 @@ def test_decision_sheet_citations() -> None:
     for name, text in one_number.items():
         found = _sheet(text, recorded_to_70)
         check(f"{name}: one question, no range or list", found == [], f"{found}")
+    # Documented false positives: a count after "to", or after a list
+    # separator, in a plural list is read as a question.
+    check(
+        "a count after 'to' in a plural list is read as questions",
+        _sheet("decision sheet questions 14 to 72 dances", recorded_to_70)
+        == unrecorded(71, 72),
+    )
+    check(
+        "a count after a comma in a plural list is read as a question",
+        _sheet("decision sheet questions 14 and 48, 120 dances", recorded_to_70)
+        == unrecorded(120),
+    )
     check(
         "'to' with no number after it is not a range",
         _sheet("decision sheet question 7 to the maintainer", {7}) == [],
