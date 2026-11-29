@@ -382,6 +382,26 @@ void undoPromptsQueueCleared(ScaffoldMessengerState messenger) {
   });
 }
 
+/// For [AppScaffoldMessengerState.dispose]: [messenger] is going with its
+/// snackbars, which never report closing (a split view's pane messenger when
+/// the window narrows). Their undos can no longer run, so each one not held
+/// by a prompt elsewhere has gone ([showUndoSnackBar]'s `onGone`).
+void undoPromptsMessengerGone(ScaffoldMessengerState messenger) {
+  final shown = _ShownUndoPrompts._byMessenger[messenger];
+  if (shown == null) return;
+  final prompts = [...shown._prompts];
+  for (final prompt in prompts) {
+    prompt._end();
+  }
+  for (final prompt in prompts) {
+    for (final undo in prompt.pending) {
+      if (undo.taken) continue;
+      undo.taken = true;
+      undo.onGone?.call();
+    }
+  }
+}
+
 /// The Undo prompts one messenger is showing or holding in its queue.
 class _ShownUndoPrompts {
   static final Expando<_ShownUndoPrompts> _byMessenger = Expando();

@@ -94,7 +94,8 @@ The **General** section gathers everyday behavior into small groups.
   ("Undo also restores 1 earlier delete.") and its **Undo** puts that delete
   back too. If the app takes such a message away itself, rather than you
   closing it or letting it time out, its **Undo** comes back after whatever
-  message shows then.
+  message shows then. On a wide screen showing two panes, a message in a pane
+  goes with the pane if the window narrows to one.
 
 These are the highlights; the [Accessibility guide](./accessibility.md) gives you
 the full picture.

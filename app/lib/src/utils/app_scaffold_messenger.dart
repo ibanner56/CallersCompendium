@@ -89,6 +89,12 @@ class AppScaffoldMessengerState extends ScaffoldMessengerState {
   }
 
   @override
+  void dispose() {
+    undoPromptsMessengerGone(this);
+    super.dispose();
+  }
+
+  @override
   void clearSnackBars() {
     // The messenger drops the queued ones without ever closing them, so
     // their entries would otherwise stay, and absorb their message for good;

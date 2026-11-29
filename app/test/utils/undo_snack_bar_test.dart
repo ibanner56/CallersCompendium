@@ -1120,6 +1120,30 @@ void main() {
       expect(gone, 0);
     });
 
+    testWidgets('goes with a messenger that is taken away', (tester) async {
+      // As a split view's pane messenger is when the window narrows.
+      await tester.pumpWidget(
+        MaterialApp(
+          home: AppScaffoldMessenger(
+            child: Scaffold(body: SizedBox.expand(key: body)),
+          ),
+        ),
+      );
+      final messenger = ScaffoldMessenger.of(body.currentContext!);
+      var gone = 0;
+      show(
+        messenger,
+        'A',
+        onUndo: () {},
+        onlyWayBack: true,
+        onGone: () => gone++,
+      );
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+      await tester.pumpAndSettle();
+      expect(gone, 1);
+    });
+
     testWidgets('closed by the user, it is gone', (tester) async {
       final messenger = await pump(tester);
       var gone = 0;

@@ -6346,7 +6346,7 @@ abstract class AppLocalizations {
   /// **'Couldn\'t undo that. Check the result, then try again.'**
   String get commonUndoFailed;
 
-  /// Sentence added to an Undo prompt's message when its Undo will also bring back deletes made just before it, whose own prompts it replaced. Those items (venues, custom fields, dialects, themes, shorthands, snippets, matrix columns, templates, rules, saved searches) have no other way back, so their Undo is carried into the newest prompt instead of being lost. Joined after the prompt's own message, for example: '"Town Hall" deleted. Undo also restores 1 earlier delete.'
+  /// Line shown under an Undo prompt's message when its Undo will also bring back deletes made just before it, whose own prompts it replaced. Those items (venues, custom fields, tags, authors, sources, difficulty levels, dialects, themes, shorthands, snippets, matrix columns, templates, rules, saved searches) have no other way back, so their Undo is carried into the newest prompt instead of being lost. A full sentence on its own line, for example under '"Town Hall" deleted.'
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{Undo also restores 1 earlier delete.} other{Undo also restores {count} earlier deletes.}}'**
