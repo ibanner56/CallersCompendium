@@ -603,7 +603,9 @@ def validate_locale(arb_dir: Path, template: dict, locale: str) -> tuple[list[st
     return errors, warnings
 
 
-_NUMERIC_PLACEHOLDER_TYPES = {"int", "num", "double"}
+# The types gen-l10n accepts for a plural and for a select argument.
+_PLURAL_PLACEHOLDER_TYPES = {"int", "num"}
+_SELECT_PLACEHOLDER_TYPES = {"String"}
 
 
 def _parity(
@@ -618,8 +620,9 @@ def _parity(
     may also use a placeholder the string [declared]s in the template's
     ``@key`` metadata although English does not use it (decision sheet question
     69: French says "1½ mesure", singular below 2, which only a whole-bar count
-    can choose). Such a placeholder used as a plural must be declared a number.
-    Any other added argument is refused: it is an injection vector.
+    can choose). Such a placeholder must be declared a type gen-l10n accepts
+    for its use: ``int`` or ``num`` for a plural, ``String`` for a select. Any
+    other added argument is refused: it is an injection vector.
     """
     declared = declared or {}
     problems: list[str] = []
@@ -633,9 +636,13 @@ def _parity(
     for name in sorted(extra - set(unknown)):
         spec = declared[name]
         kind = spec.get("type") if isinstance(spec, dict) else None
-        if v_args[name] == "plural" and kind not in _NUMERIC_PLACEHOLDER_TYPES:
+        if v_args[name] == "plural" and kind not in _PLURAL_PLACEHOLDER_TYPES:
             problems.append(
-                f"declared placeholder {name!r} is {kind}, not a number for plural"
+                f"declared placeholder {name!r} is {kind}, not int or num for plural"
+            )
+        if v_args[name] == "select" and kind not in _SELECT_PLACEHOLDER_TYPES:
+            problems.append(
+                f"declared placeholder {name!r} is {kind}, not a String for select"
             )
     for name in set(t_args) & set(v_args):
         if t_args[name] != v_args[name]:

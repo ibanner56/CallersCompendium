@@ -249,7 +249,9 @@ CsvValueVocabulary csvValueVocabulary(
   },
   barWords: {
     for (final l10n in languages)
-      for (final halfBars in const [0, 1])
+      // Half a bar and two bars: singular and plural in every language, as
+      // French counts 0 bars singular ("0 mesure").
+      for (final halfBars in const [1, 4])
         csvFold(
           l10n
               .danceFigureBars('8', halfBars, halfBars ~/ 2)

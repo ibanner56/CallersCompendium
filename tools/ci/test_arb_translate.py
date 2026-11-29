@@ -168,15 +168,25 @@ def _parity_cases() -> None:
     assert a._parity(t, a.parse_icu(
         "{wholeBars, plural, one{{bars} mesure} other{{bars} mesures}}"
     ), declared) == ["drops placeholder(s): halfBars"]
-    # A declared placeholder used as a plural must be a number.
+    # One English already uses keeps its kind, as before.
     assert a._parity(
         t, {**v, "bars": "plural"}, declared
     ) == ["placeholder 'bars' changed kind (simple -> plural)"]
+    # An added one must suit its use as gen-l10n reads it: a plural on an
+    # int or num (not a String, nor a double), a select on a String.
+    assert a._parity(
+        t, {**v, "wholeBars": "select"}, declared
+    ) == ["declared placeholder 'wholeBars' is int, not a String for select"]
+    assert a._parity(
+        {"name": "simple"},
+        {"name": "simple", "ratio": "plural"},
+        {"name": {"type": "String"}, "ratio": {"type": "double"}},
+    ) == ["declared placeholder 'ratio' is double, not int or num for plural"]
     assert a._parity(
         {"name": "simple"},
         {"name": "simple", "label": "plural"},
         {"name": {"type": "String"}, "label": {"type": "String"}},
-    ) == ["declared placeholder 'label' is String, not a number for plural"]
+    ) == ["declared placeholder 'label' is String, not int or num for plural"]
 
 
 # ---------------------------------------------------------------------------

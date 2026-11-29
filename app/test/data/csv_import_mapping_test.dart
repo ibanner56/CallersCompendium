@@ -109,6 +109,13 @@ void main() {
         expect(vocab.barWords, contains(words));
       }
     }
+    // French counts 0 bars singular, so its plural is only read from a count
+    // that is plural in French too (2 bars).
+    final french = csvValueVocabulary([
+      lookupAppLocalizations(const Locale('fr')),
+    ]);
+    expect(french.barWords, contains(csvFold('mesure')));
+    expect(french.barWords, contains(csvFold('mesures')));
   });
 
   test('no target takes an author\'s email or location', () {

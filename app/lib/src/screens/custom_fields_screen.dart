@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import '../widgets/reorder_move_buttons.dart';
-
 import 'package:compendium_core/compendium_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';

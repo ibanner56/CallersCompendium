@@ -220,7 +220,9 @@ metadata block with a `description`; use ICU placeholders/plurals where relevant
 `app/test/l10n/arb_key_convention_test.dart` enforces the mechanical part on
 `app_en.arb`: lowerCamelCase keys, a non-empty `description` on every key, no
 orphaned `@key` block, and every ICU argument declared and typed in
-`@key.placeholders` (and every declared placeholder used). The area prefix is
+`@key.placeholders` (and every declared placeholder used, by English or, as
+`wholeBars` is by French, by a translation: decision sheet question 69). The
+area prefix is
 **not** asserted: the leading segments in use are an observation, and listing
 them would make each new feature area a failing build.
 
@@ -415,7 +417,8 @@ You do **not** need to write code to translate the app.
    marker you set by hand asserts a translation is current without anyone having
    read the English it claims to match. Leave the keys unchanged, and keep every
    ICU placeholder (e.g. `{example}`) and plural form intact — only the
-   surrounding words change.
+   surrounding words change, except where a string declares a placeholder for
+   a language whose grammar needs it (see `validate` below).
 
    This step means *translate*, not *fill in*. Never leave (or paste) the
    **English** value in a locale ARB to make a key look done: a key carrying

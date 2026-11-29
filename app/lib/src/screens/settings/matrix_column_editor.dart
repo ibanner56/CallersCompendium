@@ -8,7 +8,6 @@
 // Parameterized and compound columns are created here; both custom kinds
 // share the ordered list, rename, hide, and cleanup behavior.
 import '../../widgets/reorder_move_buttons.dart';
-
 import 'package:compendium_core/compendium_core.dart';
 import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter/material.dart';
