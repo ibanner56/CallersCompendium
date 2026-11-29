@@ -333,10 +333,13 @@ and produces no Android artifact.
    auto-merge on a release-preparation PR; merge it once every check on its head
    is green ([merging.md](agents/merging.md#merging-as-an-agent)). If the check
    fails, fix the title by editing it, then push a commit to the branch (merging
-   `main` into it is one). Editing starts a new run that passes, but the failed
-   run stays among the head's check runs, and `check_pr_review_gates.py ci`
-   keeps failing on it until the head changes; re-running the failed run does
-   not help, since it replays the event that carried the old title. Never use
+   `main` into it is one) and clear the gates again on the new head. Editing
+   starts a new run that passes, but the failed run stays among the head's
+   check runs, and `check_pr_review_gates.py ci` keeps failing on it until the
+   head changes (the per-suite listing described under
+   [#2222](agents/incidents.md#2222-a-relabelled-review-left-ci-red)). A re-run
+   of the failed run reads the title from the event that started it, so it is
+   expected to fail again; that has not been tried here. Never use
    `chore(release)` unless a maintainer explicitly overrides the convention.
    This applies even when preparation changes version literals, issue-template
    metadata, or generated changelogs. This repo squash-merges, so what you want

@@ -194,8 +194,9 @@ sessions take both without a prompt.
   Otherwise the PR can merge as soon as CI on the new head goes green, before
   that head has been reviewed.
 
-  **Not for a PR that changes `app/pubspec.yaml`.** Its title is checked by the
-  `Release PR title` workflow, which is not a required status and is not in
+  **Not for a PR that changes `app/pubspec.yaml`.** The `Release PR title`
+  workflow runs on it (and checks the title when the version changed), and it
+  is not a required status and is not in
   `Merge gate`'s `needs`, so auto-merge does not wait for it: a release PR with
   a wrong title would merge, and a squash commit's subject cannot be changed
   afterwards. Wait for CI and take the next path, where `ci` reads every check
