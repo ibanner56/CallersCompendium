@@ -4,7 +4,7 @@ The pre-release audit read the 210 PRs merged after `v0.10.0-beta` (#2204 to #25
 
 Each entry gives the finding's title, its severity and state, the PRs it concerns, where it was found, what was found, its effect on users, and what became of it. Locations are at the audit commit (`523d849e`, or `8c4a56f5` for findings named L-) and have moved since. The auditors' evidence and reproductions are left out, because most relied on the audit's scratch space, which is gone; L10N-02 and L10N-05 carry theirs, which their text refers to and which cites only the repository. Severity is the review panel's where it reviewed the finding, and otherwise the auditor's (duplicates, merged before the panel, and BASE-01). In outcomes, "S" numbers (S12, S26, ...) name the audit's fix sessions, and "question N" the decision sheet's questions. Inside a finding's text, labels such as M17, L08, N01, T06, U05, A10 or S01 to S15 (in TESTS-11) name an auditor's mutants and probes, whose lists are not kept. Findings, severities and outcomes were written by agents (the auditors, the panel and the audit lead); the maintainer's own decisions are in [maintainer-decisions.md](maintainer-decisions.md).
 
-States, as the panel set them: *accepted* (confirmed or judged likely), *plausible* (credible but not shown to happen in this release; many need a device or a reproduction to settle), *duplicate* (merged into another finding) and *rejected* (judged not a defect, or settled by the maintainer).
+States, as the panel set them (for duplicates and BASE-01, as the auditors set them): *accepted* (confirmed or judged likely), *plausible* (credible but not shown to happen in this release; many need a device or a reproduction to settle), *duplicate* (merged into another finding) and *rejected* (judged not a defect, or settled by the maintainer).
 
 ## A1-01: After the update every English and square dance reads in Larks/Robins: the dialect a caller had chosen or built is not carried to the new per-type dialects, and cannot be copied across
 
@@ -1636,7 +1636,7 @@ Three things, the first two by design and stated in #2295. (1) 'Release PR title
 
 **User impact:** On the next release PR only if its title is wrong at some point. The correct form is easy to get right, and the last four release PRs did. If it goes wrong: either a mis-titled commit on main (auto-merge path), or a blocked merge script and an extra push and review round (direct path).
 
-**Outcome:** Routed to S35 on the maintainer's answer to question 71 ("Fix all of them now."), 2026-11-29; no PR yet. Its fix edits docs/dev/agents/merging.md, so the audit lead asked S35 to hold that PR for the maintainer to merge.
+**Outcome:** Routed to S35 on the maintainer's answer to question 71 ("Fix all of them now."), 2026-11-29; no PR yet. Its fix will edit docs/dev/agents/merging.md, so the audit lead asked S35 to hold that PR for the maintainer to merge.
 
 ## H-10: The screenshot rule's fallback for contributors without a device names a golden-test command, and the repository has no golden tests
 
@@ -1796,7 +1796,7 @@ Concrete errors a native reviewer would correct, as opposed to preferences.
 
 **User impact:** Visible to users of those three languages on Settings > General, the Convert English dances preview, the program builder and the CSV column mapper. None changes meaning.
 
-**Outcome:** Fixed in part in #2580 (S17): items 1 to 4, and most of item 6 (38 lines of app_fr.arb still use a straight apostrophe on 2026-11-29). Item 5, the French "1½ mesures", was deferred (#2580, #2614); the maintainer's answer to question 69 (a) is queued for S31.
+**Outcome:** Fixed in part in #2580 (S17): items 1 to 4 and 6 (the straight apostrophes left in app_fr.arb are in the product names, which #2580 kept as written, and in three English descriptions). Item 5, the French "1½ mesures", was deferred (#2580, #2614); the maintainer's answer to question 69 (a) is queued for S31.
 
 ## L10N-06: Lists and sentences shown on screen are still joined with hard-coded ", ", "; " and " ": the Japanese punctuation fix covered printed and shared cards only
 
