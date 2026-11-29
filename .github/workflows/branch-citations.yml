@@ -1,8 +1,13 @@
-# Documentation and code comments cite no git branch but `main`.
+# Documentation and code comments cite no git branch but `main`, and a citation
+# of the pre-release audit's decision sheet names a question recorded on `main`.
 #
 # The maintainer's rule (2026-11-12): "Design documentation on `main` should
-# not point to files or recorded decisions on another branch." See
-# tools/ci/check_branch_citations.py for what counts as a citation.
+# not point to files or recorded decisions on another branch." The decision
+# sheet was a private page; the maintainer's answers to it are recorded in
+# docs/dev/audits/2026-11-pre-release/maintainer-decisions.md (the maintainer's
+# decision, 2026-11-28), so "decision sheet question N" must name a question
+# that has a heading there. See tools/ci/check_branch_citations.py for what
+# counts as a citation.
 #
 # This lives in its own workflow, like agent-context.yml and
 # docs-bundle-check.yml and for the same reason: ci.yml skips _checks.yml, where

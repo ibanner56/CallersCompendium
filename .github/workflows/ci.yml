@@ -419,9 +419,14 @@ jobs:
         working-directory: app/android
         run: ./gradlew :app:testDebugUnitTest
 
-  # PR-only single-source gate: a schemaVersion bump in compendium_core's
-  # database.dart must ship a migration test/fixture in the same PR. Needs full
-  # history to diff against the PR base. See tools/ci/check_schema_migration.py.
+  # PR-only single-source gate on compendium_core's schema. A schemaVersion
+  # bump in database.dart must ship a migration test/fixture in the same PR; a
+  # retired version's fixture, dump or schema class may not come back; and a
+  # released version's drift schema dump or schema class (one at or below the
+  # newest v* tag's schema) may not change, except a dump regenerated to equal
+  # JSON. Needs full history to diff against the PR base, and the release tags,
+  # which the same full checkout fetches; with no tag the gate fails. See
+  # tools/ci/check_schema_migration.py.
   schema-guard:
     name: Schema migration gate
     if: github.event_name == 'pull_request'
@@ -430,7 +435,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # full history so we can diff against the PR base
-      - name: Guard schemaVersion bumps ship a migration test/fixture
+      - name: Guard schema bumps ship a migration test, and released versions stay frozen
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: python3 tools/ci/check_schema_migration.py "$BASE_SHA"
