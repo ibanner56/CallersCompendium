@@ -285,9 +285,11 @@ A few smaller settings and behaviors round out the experience:
   again, so it doesn't go while you're tabbing toward it; and you needn't tab
   there at all: **Ctrl-Z** (**Cmd-Z** on a Mac) presses its **Undo**. With a
   screen reader running, it stays until you act on it or close it. A delete
-  nothing else can bring back (a venue, dialect or custom theme, for example)
-  keeps its **Undo** when another message replaces its own: the new message
-  says "Undo also restores 1 earlier delete", and its **Undo** puts both back.
+  nothing else can bring back (a venue, tag, dialect or custom theme, for
+  example) keeps its **Undo** when another **Undo** message replaces its own:
+  the new message says "Undo also restores 1 earlier delete.", and its
+  **Undo** puts both back. If the app takes its message away itself, its
+  **Undo** comes back after whatever message shows then.
 - **Meaning is never carried by color alone.** Statuses and special slots — like
   an [alt](./glossary.md#alt) — always include an icon and a text label as well as
   color, so nothing depends on being able to distinguish hues. That holds for the

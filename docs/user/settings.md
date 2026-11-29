@@ -87,11 +87,14 @@ The **General** section gathers everyday behavior into small groups.
   dance editor, where it undoes your typing or your last edit; it does
   nothing while a dialog covers the message. With a screen reader running the
   message always stays until you act on it or close it. Deleting a venue,
-  custom field, shorthand, dialect, custom theme, walkthrough snippet, matrix
-  column, program template, event rule or saved search can't be undone any
-  other way, so if another **Undo** message comes up while its message still
-  shows, the new message says so ("Undo also restores 1 earlier delete") and
-  its **Undo** puts that delete back too.
+  custom field, tag, author, source, difficulty level, shorthand, dialect,
+  custom theme, walkthrough snippet, matrix column, program template, event
+  rule or saved search can't be undone any other way, so if another **Undo**
+  message comes up while its message still shows, the new message says so
+  ("Undo also restores 1 earlier delete.") and its **Undo** puts that delete
+  back too. If the app takes such a message away itself, rather than you
+  closing it or letting it time out, its **Undo** comes back after whatever
+  message shows then.
 
 These are the highlights; the [Accessibility guide](./accessibility.md) gives you
 the full picture.

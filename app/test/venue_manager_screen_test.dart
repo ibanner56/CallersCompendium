@@ -230,10 +230,8 @@ void main() {
     expect(await repos.venues.getById('v1'), isNull);
     expect(await repos.venues.getById('v2'), isNull);
     expect(find.byType(SnackBar), findsOneWidget);
-    expect(
-      find.text('"Town Hall" deleted. Undo also restores 1 earlier delete.'),
-      findsOneWidget,
-    );
+    expect(find.text('"Town Hall" deleted.'), findsOneWidget);
+    expect(find.text('Undo also restores 1 earlier delete.'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('venue-delete-undo')));
     await tester.pumpAndSettle();

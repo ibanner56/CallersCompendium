@@ -1294,6 +1294,8 @@ class _DifficultyLevelsEditorState extends State<DifficultyLevelsEditor> {
         undoLabel: l10n.commonUndo,
         undoFailedMessage: l10n.commonUndoFailed,
         accessibleNavigation: MediaQuery.accessibleNavigationOf(context),
+        // Nothing else brings it back: a later prompt carries this Undo.
+        onlyWayBack: true,
         onUndo: () async {
           await levels.restore(level.id, at: DateTime.now().toUtc());
           if (mounted) await _reload();

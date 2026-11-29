@@ -909,8 +909,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(SnackBar), findsOneWidget);
+      expect(find.text('C deleted.'), findsOneWidget);
       expect(
-        find.text('C deleted. Undo also restores 2 earlier deletes.'),
+        find.text('Undo also restores 2 earlier deletes.'),
         findsOneWidget,
       );
       await tester.tap(find.byKey(const ValueKey('undo-C')));
@@ -1006,6 +1007,93 @@ void main() {
       await tester.pumpAndSettle();
       expect(ran, ['B']);
       expect(find.text('A failed.'), findsOneWidget);
+    });
+
+    testWidgets('a prompt waiting with replace false is not dropped unseen by '
+        'a later prompt; it waits behind that one instead', (tester) async {
+      final messenger = await pump(tester);
+      final ran = <String>[];
+      show(
+        messenger,
+        'A',
+        onUndo: () => ran.add('A'),
+        onlyWayBack: true,
+        accessibleNavigation: true,
+      );
+      await tester.pumpAndSettle();
+      show(messenger, 'S', onUndo: () => ran.add('S'), replace: false);
+      await tester.pumpAndSettle();
+      show(messenger, 'B', onUndo: () => ran.add('B'), onlyWayBack: true);
+      await tester.pumpAndSettle();
+      expect(find.text('B deleted.'), findsOneWidget);
+      expect(find.text('S deleted.'), findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey('undo-B')));
+      await tester.pumpAndSettle();
+      expect(ran, ['B', 'A']);
+      expect(find.text('S deleted.'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('undo-S')));
+      await tester.pumpAndSettle();
+      expect(ran, ['B', 'A', 'S']);
+    });
+
+    testWidgets('comes back on its own when the app closes the prompt '
+        'carrying it', (tester) async {
+      final messenger = await pump(tester);
+      final ran = <String>[];
+      var gone = 0;
+      show(
+        messenger,
+        'A',
+        onUndo: () => ran.add('A'),
+        onlyWayBack: true,
+        onGone: () => gone++,
+      );
+      await tester.pumpAndSettle();
+      // The owner of the next prompt withdraws it (as the dance editor's
+      // figure-bars notice is withdrawn by the next edit).
+      final b = show(messenger, 'B', onUndo: () => ran.add('B'));
+      await tester.pumpAndSettle();
+      expect(find.text('Undo also restores 1 earlier delete.'), findsOneWidget);
+      b.close();
+      await tester.pumpAndSettle();
+      expect(find.text('A deleted.'), findsOneWidget);
+      expect(gone, 0);
+
+      // And again behind a plain message that clears the queue.
+      messenger
+        ..clearSnackBars()
+        ..showSnackBar(const SnackBar(content: Text('Saved.')));
+      await tester.pumpAndSettle();
+      expect(find.text('Saved.'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      expect(find.text('A deleted.'), findsOneWidget);
+
+      // Shown again without the original's keys.
+      expect(find.byType(SnackBar), findsOneWidget);
+      await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));
+      await tester.pumpAndSettle();
+      expect(ran, ['A']);
+      expect(gone, 0);
+    });
+
+    testWidgets('closed by the user, it is gone', (tester) async {
+      final messenger = await pump(tester);
+      var gone = 0;
+      show(
+        messenger,
+        'A',
+        onUndo: () {},
+        onlyWayBack: true,
+        accessibleNavigation: true,
+        onGone: () => gone++,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.close));
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsNothing);
+      expect(gone, 1);
     });
 
     testWidgets('with replace false, the new prompt waits behind it, and the '
