@@ -1048,6 +1048,8 @@ The last record PR of this round updates 13 outcome lines in `docs/dev/audits/20
 
 **Decision:** (a) You allow it: answer here and I retry once. If the safety check refuses again, add a Bash allow rule for `git commit` and `git push` in this environment's settings. Then I run the full preflight, get a fresh-eyes review, open the PR (closing nothing) and drive it to merge. Answered 2026-11-30 22:34 UTC.
 
+*By the time the record PR was cut, every PR the question names had merged, so no outcome line says held.*
+
 ## Question 78: ADR-002 promises "no fingerprinting User-Agent", but the update check sends Dart's default
 
 **Findings:** DOCS-09
@@ -1077,6 +1079,8 @@ Your answer to question 72 was to fix the local preflight's coverage-step crash 
 
 **Decision:** (a) Yes: you merge #2628. Answered 2026-11-30 22:36 UTC.
 
+*#2628 had already merged, at 05:12 UTC on 30 November, before this answer was given.*
+
 ## Question 80: What did "calendar sync settings" mean in your note on question 70?
 
 **Findings:** PRIV-06
@@ -1092,7 +1096,7 @@ Your note on question 70 said: "Agreed but some of these should be synced, inclu
 
 **The maintainer's note:** "Settings related to syncing a calendar should persist across all a user’s devices"
 
-*Syncing the feed address conflicts with two written promises: the privacy policy says the app does not send the calendar address to us, and ADR-004 says fields that are not shareable do not sync, because Device Sync is not end-to-end encrypted and its server can read what it stores. The sync server also refuses any settings key its own build does not know, so a newly synced key needs a server update first. The lead put the ways of doing this safely back to the maintainer as a further question on the sheet before changing anything.*
+*Syncing the feed address conflicts with two written promises: the privacy policy says the app does not send the calendar address to us, and ADR-004 says fields that are not shareable do not sync, because Device Sync is not end-to-end encrypted and its server can read what it stores. The sync server also refuses any settings key that its own build does not classify as shareable, so a newly synced key needs a server update first. The lead put the ways of doing this safely back to the maintainer as a further question on the sheet before changing anything.*
 
 ## Question 81: Tests that pass or fail on the machine's speed (`wording_conditions_test.dart`)
 
@@ -1106,4 +1110,4 @@ Two tests in `packages/compendium_core/test/dialect/wording_conditions_test.dart
 
 **Decision:** (a) Add the step counter and replace all four time limits with a count. Answered 2026-11-30 22:37 UTC.
 
-*The audit lead recommended doing this after the release, because the tests had not failed at normal load, and read the answer as accepting that.*
+*The question did not ask when. The audit lead recommended doing it after the release, because the tests had not failed at normal load, and asked the maintainer to confirm the timing.*

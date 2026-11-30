@@ -976,7 +976,7 @@ Section 9 says 'Material changes will also be noted in the app's release notes.'
 
 **User impact:** Readers of the ADR index and roadmap get an out-of-date picture of what is decided and shipped. No user impact.
 
-**Outcome:** Fixed: the roadmap line and the broken anchor in #2582 (S18); ADR-002 and ADR-005 record what shipped differently as errata and read Accepted in #2636 (S26), on the maintainer's answer to question 68 (a).
+**Outcome:** Fixed in part: the roadmap line and the broken anchor in #2582 (S18); ADR-002 and ADR-005 read Accepted, with errata recording what shipped differently, in #2636 (S26), on the maintainer's answer to question 68 (a). #2636 left one difference out of ADR-002's errata, as privacy wording: the update check's User-Agent. The maintainer's answer to question 78 has fix session S38 change it and record it.
 
 ## E1-01: Importing from a different calendar address labels every upcoming program imported from the first calendar "No longer in your calendar"
 
@@ -1084,7 +1084,7 @@ In Add-drafts mode the message is shown with showUndoSnackBar, whose first act i
 
 **User impact:** Rare for sighted users (the earlier prompt lasts a few seconds), likely for screen-reader users who act in the first minute: the Undo for their delete vanishes. The item is still in Recently deleted, so nothing is lost for good.
 
-**Outcome:** Fixed in #2629 (S34), on the maintainer's answer to question 71 ("Fix all of them now.").
+**Outcome:** Fixed in part in #2629 (S34), on the maintainer's answer to question 71 ("Fix all of them now."): the startup message now waits behind an Undo prompt instead of replacing it. Holding it back while Perform is open was deferred (#2629).
 
 ## E1-10: A response cut off mid-file still counts as "the whole calendar", so programs whose events were in the lost part are flagged gone
 
@@ -1480,7 +1480,7 @@ PR #2370 passes the meter and key, and PR #2384 the Barnes reference, through th
 
 **User impact:** Only a reference that holds a tune or book name containing a discouraged term is affected ('Ladies', 'Gypsy'); the book-and-page form the guide suggests is not. Where it happens the caller reads a tune name on stage that no book prints, and the printed card says the same. Rare, and nothing stored changes.
 
-**Outcome:** Routed to S27, whose PRs merged: #2601, #2610. The Title and Other titles fields became plain in #2637 (S31), on the maintainer's answer to question 65 (a).
+**Outcome:** Routed to S27, whose PRs merged: #2601, #2610. In the dance editor, the Barnes field became plain in #2614 (S31), on the maintainer's answer to question 60 (a), and the Title and Other titles fields in #2637 (S31), on question 65 (a).
 
 ## GAPE-05: No test covers the dance list handing each form's dialect to the Advanced search; only the program builder's picker is guarded
 
@@ -1636,7 +1636,7 @@ Three things, the first two by design and stated in #2295. (1) 'Release PR title
 
 **User impact:** On the next release PR only if its title is wrong at some point. The correct form is easy to get right, and the last four release PRs did. If it goes wrong: either a mis-titled commit on main (auto-merge path), or a blocked merge script and an extra push and review round (direct path).
 
-**Outcome:** Fixed in #2630 (S35), on the maintainer's answer to question 71 ("Fix all of them now."). It edits docs/dev/agents/merging.md, so the audit lead held it for the maintainer, who merged it.
+**Outcome:** Fixed in the process docs in #2630 (S35), on the maintainer's answer to question 71 ("Fix all of them now."): merging.md and the release guides now say a release-preparation PR is not auto-merged, and how to correct a wrong title. The title check itself still does not stop a merge; #2630 left that sturdier fix, a workflow or ruleset change, to the maintainer. It edits docs/dev/agents/merging.md, so the audit lead held it for the maintainer, who merged it.
 
 ## H-10: The screenshot rule's fallback for contributors without a device names a golden-test command, and the repository has no golden tests
 
