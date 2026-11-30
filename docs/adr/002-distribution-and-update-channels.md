@@ -100,6 +100,29 @@
     `packages/compendium_core/lib/src/storage/database.dart`, and the
     downgrade guard §7 adds exists. The forward-only rule and the safeguards
     §7 lists still hold.
+- **Erratum (2026-11-30)**: §5 promises "no fingerprinting User-Agent".
+  Every update-check request (the manifest, its signature and the desktop
+  artifact download, redirect hops included) now carries the User-Agent
+  `CallersCompendium`: the app's name only, with no version, OS or
+  architecture (`kUpdateUserAgent` in `app/lib/src/update/update_config.dart`).
+  It is the same for every install and version, so it identifies the app but
+  not the version, the device or the person. Earlier releases set no
+  User-Agent of their own, so Dart's HTTP client sent its default,
+  `Dart/<major>.<minor> (dart:io)`, which names the Dart SDK the app was built
+  with. The change itself discloses something once: while users move to the
+  release that sends the app name, the host can tell a copy that predates it
+  (Dart's default) from one that has it (the app name). The maintainer decided
+  to send the app name and accepted that disclosure (decision sheet
+  question 78). The exact token is not the maintainer's wording: the display
+  name, "Caller's Compendium", cannot be sent as-is because a User-Agent
+  product token cannot contain a space (RFC 9110 §10.1.5), and the apostrophe
+  is dropped as well, to keep the token plain. The rest of §5 is unchanged: no
+  query, no identifier, no app version, no OS or architecture. §1's reason for
+  not using the GitHub API (the API needs a `User-Agent`) and the Rationale's
+  contrast with "an API call that carries a User-Agent" were written when the
+  app set no User-Agent of its own. Read them as being about a User-Agent that
+  can tell users apart. This one cannot, because every install sends the same
+  value.
 - **Roadmap item**: 7.1
 - **Deciders**: @ibanner56
 
