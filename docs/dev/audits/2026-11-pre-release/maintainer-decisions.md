@@ -955,7 +955,7 @@ Thirteen synced fields are deliberately left out of the files you share with oth
 
 **The maintainer's note:** "Agreed but some of these should be synced, including archive timestamps and calendar sync settings - if this is just talking about csv exports that you send to someone else and not device sync, then I agree."
 
-*The audit lead's reading of the note, relayed with it to fix session S33: question 70 is about the share files a caller sends to another caller, not Device Sync, which keeps syncing all thirteen fields, the archived date and the five calendar fields included; the lead took that to meet the note's condition. The note says "csv exports": the share files are not the programs CSV, which only option (b), not chosen, would have checked. The lead read "calendar sync settings" as the five calendar fields. The calendar import's own settings are not among the thirteen: its address and its startup run stay on each device, and its date window and title filter sync like other preferences. The lead asked the maintainer which was meant; the answer is question 80: the calendar import's own settings, not the five fields.*
+*The audit lead's reading of the note, relayed with it to fix session S33: question 70 is about the share files a caller sends to another caller, not Device Sync, which keeps syncing all thirteen fields, the archived date and the five calendar fields included; the lead took that to meet the note's condition. The note says "csv exports": the share files are not the programs CSV, which only option (b), not chosen, would have checked. The lead read "calendar sync settings" as the five calendar fields. The calendar import's own settings are not among the thirteen: its address and its startup run stay on each device, and its date window and title filter sync like other preferences. The lead asked the maintainer which was meant; the answer is question 80: the calendar import's own settings, not the five fields. The maintainer later withdrew that request (question 82).*
 
 ## Question 71: Eight findings that no fix session or question covered
 
@@ -1096,7 +1096,7 @@ Your note on question 70 said: "Agreed but some of these should be synced, inclu
 
 **The maintainer's note:** "Settings related to syncing a calendar should persist across all a user’s devices"
 
-*Syncing the feed address conflicts with two written promises: the privacy policy says the app does not send the calendar address to us, and ADR-004 says fields that are not shareable do not sync, because Device Sync is not end-to-end encrypted and its server can read what it stores. The sync server also refuses any settings key that its own build does not classify as shareable, so a newly synced key needs a server update first. The lead put the ways of doing this safely back to the maintainer as a further question on the sheet before changing anything.*
+*Syncing the feed address conflicts with two written promises: the privacy policy says the app does not send the calendar address to us, and ADR-004 says fields that are not shareable do not sync, because Device Sync is not end-to-end encrypted and its server can read what it stores. The sync server also refuses any settings key that its own build does not classify as shareable, so a newly synced key needs a server update first. The lead put the ways of doing this safely back to the maintainer as question 82 before changing anything. There the maintainer chose (d) and withdrew this request: the calendar import's address, startup run and startup mode stay device-local.*
 
 ## Question 81: Tests that pass or fail on the machine's speed (`wording_conditions_test.dart`)
 
@@ -1127,4 +1127,4 @@ Your answer to question 80 was that settings related to syncing a calendar shoul
 
 **Decision:** (d) Leave it as it is: each device sets up its own calendar. *(differs from the recommendation, (b))* Answered 2026-11-30 23:26 UTC.
 
-*In chat, shortly after, the maintainer added: "Given your write up, I'd opt to take my request back and leave them device local". This withdraws the request in the answer to question 80: the calendar import's address, startup run and startup mode stay on each device, and nothing changes.*
+*In chat, shortly after, the maintainer added: "Given your write up, I'd opt to take my request back and leave them device local". This withdraws the request in the answer to question 80: the calendar import's address, startup run and startup mode stay device-local, so none of them syncs, and the address is also left out of backups, as before. Nothing changes.*
