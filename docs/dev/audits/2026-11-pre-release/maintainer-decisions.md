@@ -1,6 +1,6 @@
 # Maintainer decisions, pre-release audit (2026-11-26 to 2026-11-30)
 
-The maintainer (ibanner56) answered these questions on the pre-release audit's decision sheet, a private page in the audit lead's session, between 2026-11-26 22:07 UTC and 2026-11-30 22:37 UTC. Code comments, tests and documents on `main` cite them as "decision sheet question N"; each has a heading below.
+The maintainer (ibanner56) answered these questions on the pre-release audit's decision sheet, a private page in the audit lead's session, between 2026-11-26 22:07 UTC and 2026-11-30 23:26 UTC. Code comments, tests and documents on `main` cite them as "decision sheet question N"; each has a heading below.
 
 Each entry gives the question as the sheet put it, the options it offered, the option the maintainer chose (or says that none was chosen), and the maintainer's own note verbatim where they left one. A paragraph in italics is the audit lead's, not the maintainer's. *(differs from the recommendation)* marks a choice other than the one the sheet recommended. The recommendations, and the wording of every question, were the audit lead's (an agent's), not the maintainer's. "S" numbers (S18, S26, ...) name the audit's fix sessions.
 
@@ -1111,3 +1111,20 @@ Two tests in `packages/compendium_core/test/dialect/wording_conditions_test.dart
 **Decision:** (a) Add the step counter and replace all four time limits with a count. Answered 2026-11-30 22:37 UTC.
 
 *The question did not ask when. The audit lead recommended doing it after the release, because the tests had not failed at normal load, and asked the maintainer to confirm the timing.*
+
+## Question 82: How should the calendar import's address and startup run follow you to your other devices?
+
+**Findings:** PRIV-06
+
+Your answer to question 80 was that settings related to syncing a calendar should persist across all your devices. Two already do: the date window and the title filter. Three don't: the calendar's address, whether the import runs at startup, and the startup mode. The address is the hard part. A private calendar's address contains an access token, so anyone who has the address can read the calendar. Device Sync is not end-to-end encrypted: ADR-004 rejected encryption to keep the app free of export-compliance filings, so whoever runs the sync server (ours by default, or one you run yourself) can read everything that syncs, and ADR-004's rule is that private fields don't sync at all. The privacy policy, in both its store and website copies, says the app "does not send the address to us", and by your decision of 22 November the address is also left out of backup files. The startup run is kept per device on purpose: it is consent to a network request at every launch, like the automatic update check. Syncing it means turning it on anywhere turns it on everywhere, which is what your answer asks for.
+
+**Options:**
+
+- (a) Sync all three through Device Sync, as they are.
+- (b) Sync the startup run and mode; move the address between your devices directly, never through the server. A device that has the address offers "Set up another device", showing it as a QR code (the app can already read a dance's QR code with the camera) or as text to copy, and the other device takes it once.
+- (c) Sync only the startup run and mode. Each device still asks for the address once.
+- (d) Leave it as it is: each device sets up its own calendar.
+
+**Decision:** (d) Leave it as it is: each device sets up its own calendar. *(differs from the recommendation, (b))* Answered 2026-11-30 23:26 UTC.
+
+*In chat, shortly after, the maintainer added: "Given your write up, I'd opt to take my request back and leave them device local". This withdraws the request in the answer to question 80: the calendar import's address, startup run and startup mode stay on each device, and nothing changes.*
