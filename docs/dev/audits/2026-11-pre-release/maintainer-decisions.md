@@ -1,6 +1,6 @@
-# Maintainer decisions, pre-release audit (2026-11-26 to 2026-11-29)
+# Maintainer decisions, pre-release audit (2026-11-26 to 2026-11-30)
 
-The maintainer (ibanner56) answered these questions on the pre-release audit's decision sheet, a private page in the audit lead's session, between 2026-11-26 22:07 UTC and 2026-11-29 16:15 UTC. Code comments, tests and documents on `main` cite them as "decision sheet question N"; each has a heading below.
+The maintainer (ibanner56) answered these questions on the pre-release audit's decision sheet, a private page in the audit lead's session, between 2026-11-26 22:07 UTC and 2026-11-30 22:37 UTC. Code comments, tests and documents on `main` cite them as "decision sheet question N"; each has a heading below.
 
 Each entry gives the question as the sheet put it, the options it offered, the option the maintainer chose (or says that none was chosen), and the maintainer's own note verbatim where they left one. A paragraph in italics is the audit lead's, not the maintainer's. *(differs from the recommendation)* marks a choice other than the one the sheet recommended. The recommendations, and the wording of every question, were the audit lead's (an agent's), not the maintainer's. "S" numbers (S18, S26, ...) name the audit's fix sessions.
 
@@ -955,7 +955,7 @@ Thirteen synced fields are deliberately left out of the files you share with oth
 
 **The maintainer's note:** "Agreed but some of these should be synced, including archive timestamps and calendar sync settings - if this is just talking about csv exports that you send to someone else and not device sync, then I agree."
 
-*The audit lead's reading of the note, relayed with it to fix session S33: question 70 is about the share files a caller sends to another caller, not Device Sync, which keeps syncing all thirteen fields, the archived date and the five calendar fields included; the lead took that to meet the note's condition. The note says "csv exports": the share files are not the programs CSV, which only option (b), not chosen, would have checked. The lead read "calendar sync settings" as the five calendar fields. The calendar import's own settings are not among the thirteen: its address and its startup run stay on each device, and its date window and title filter sync like other preferences. The lead asked the maintainer which was meant.*
+*The audit lead's reading of the note, relayed with it to fix session S33: question 70 is about the share files a caller sends to another caller, not Device Sync, which keeps syncing all thirteen fields, the archived date and the five calendar fields included; the lead took that to meet the note's condition. The note says "csv exports": the share files are not the programs CSV, which only option (b), not chosen, would have checked. The lead read "calendar sync settings" as the five calendar fields. The calendar import's own settings are not among the thirteen: its address and its startup run stay on each device, and its date window and title filter sync like other preferences. The lead asked the maintainer which was meant; the answer is question 80: the calendar import's own settings, not the five fields.*
 
 ## Question 71: Eight findings that no fix session or question covered
 
@@ -1035,3 +1035,75 @@ Two merged PRs changed what CI checks without changing the workflow comments tha
 - (c) Leave the citations as they are.
 
 **Decision:** (a) A PR adds `docs/dev/audits/2026-11-pre-release/findings.md`: one heading per finding, with what it found, its severity and its outcome. I read every entry for privacy before it goes up. *(differs from the recommendation, (b))* Answered 2026-11-29 16:15 UTC.
+
+## Question 77: Let me commit the findings record's second-round outcomes
+
+The last record PR of this round updates 13 outcome lines in `docs/dev/audits/2026-11-pre-release/findings.md`, so each finding fixed in the second round names its PR: question 71's eight (#2627, #2629, and H-09's #2630), DOCS-09 (#2636), L10N-05's French bars (#2635), PRIV-06 part 3 (#2633), C-06 (#2632) and GAPE-04 (#2637). A line whose PR is still held for your merge says so instead of calling it fixed. The edit is written and sits uncommitted in my working tree. Claude Code's auto-mode safety check refused `git commit` four times, three as "destructive or unwanted" and the last as "undermining oversight", so I stopped rather than look for another way round it. The session's stop hook keeps asking me to commit it.
+
+**Options:**
+
+- (a) You allow it: answer here and I retry once. If the safety check refuses again, add a Bash allow rule for `git commit` and `git push` in this environment's settings. Then I run the full preflight, get a fresh-eyes review, open the PR (closing nothing) and drive it to merge.
+- (b) I give you the 13-line change as a patch file, and you open the PR from your own checkout.
+- (c) Drop it: I restore the file from main.
+
+**Decision:** (a) You allow it: answer here and I retry once. If the safety check refuses again, add a Bash allow rule for `git commit` and `git push` in this environment's settings. Then I run the full preflight, get a fresh-eyes review, open the PR (closing nothing) and drive it to merge. Answered 2026-11-30 22:34 UTC.
+
+## Question 78: ADR-002 promises "no fingerprinting User-Agent", but the update check sends Dart's default
+
+**Findings:** DOCS-09
+
+ADR-002 §5, the update check's privacy contract, promises "no query params, no fingerprinting User-Agent, no unique/install id, no app version, and no OS/arch transmitted". The update code (`app/lib/src/update/`) sets no User-Agent of its own, as its comment says, but the client it uses sends Dart's default header, `User-Agent: Dart/3.13 (dart:io)`: the major and minor version of the Dart SDK the app was built with. The same client fetches the update manifest and its signature from callerscompendium.com, and on desktop downloads the update itself from GitHub's releases. The Dart version changes when the app moves to a newer Flutter, so it hints at which release someone runs, though not who they are or which device. S26 found this while writing ADR-002's errata for question 68 and left it out, because it is privacy wording.
+
+**Options:**
+
+- (a) Add an erratum to ADR-002 §5 saying the request carries Dart's default User-Agent, and what it reveals.
+- (b) Make the update check send no User-Agent header at all, in all three requests, with a test that the header is absent. Earlier I suggested a fixed, version-free one instead; sending none reveals less, because a fixed string would name the app.
+- (c) Leave it as it is.
+
+**Decision:** no option chosen; the maintainer answered with a note. Answered 2026-11-30 22:36 UTC.
+
+**The maintainer's note:** "Send the app name as the user agent, accepting the one time client information disclosure it creates before/after users update to the latest release."
+
+*The exact value, `CallersCompendium`, is the audit lead's call, not the maintainer's: "Caller's Compendium" is the app's display name, but a User-Agent product token cannot contain a space. Fix session S38 makes the change and records it in ADR-002.*
+
+## Question 79: Merge the `coverage` bump from 1.15.1 to 1.16.2 (#2628)?
+
+Your answer to question 72 was to fix the local preflight's coverage-step crash now. S37 traced the "Service connection disposed" crash to a race in the `coverage` package, version 1.15.1, which upstream fixed in 1.16.2; 1.16.2's changelog names the race. #2628 bumps `coverage` to 1.16.2 in the lockfile only, and nothing else in the lockfile changes. It is an existing test-only package, not a new dependency, but S37's brief reserves dependency version changes for you, so the PR is held unmerged. The other crash message, "(112) Service has disappeared", has no known cause, and the PR does not claim to fix it.
+
+**Options:**
+
+- (a) Yes: you merge #2628.
+- (b) No: I close #2628.
+
+**Decision:** (a) Yes: you merge #2628. Answered 2026-11-30 22:36 UTC.
+
+## Question 80: What did "calendar sync settings" mean in your note on question 70?
+
+**Findings:** PRIV-06
+
+Your note on question 70 said: "Agreed but some of these should be synced, including archive timestamps and calendar sync settings - if this is just talking about csv exports that you send to someone else and not device sync, then I agree." Question 70 is about the share files you send to another caller, and Device Sync keeps syncing all thirteen fields, so #2633 went ahead. I read "calendar sync settings" as the five calendar fields on each program, which already sync. The calendar import's own settings are a separate thing. Its date window and title filter already sync, like other preferences. Its feed address stays on each device, by your earlier decision, because a private calendar's address contains an access token. Whether it runs at startup, and the startup mode, also stay on each device.
+
+**Options:**
+
+- (a) I meant the five calendar fields on each program, which already sync.
+- (b) I meant the feed address or the startup run, which should also sync across devices.
+
+**Decision:** (b) I meant the feed address or the startup run, which should also sync across devices. *(differs from the recommendation, (a))* Answered 2026-11-30 22:37 UTC.
+
+**The maintainer's note:** "Settings related to syncing a calendar should persist across all a user’s devices"
+
+*Syncing the feed address conflicts with two written promises: the privacy policy says the app does not send the calendar address to us, and ADR-004 says fields that are not shareable do not sync, because Device Sync is not end-to-end encrypted and its server can read what it stores. The sync server also refuses any settings key its own build does not know, so a newly synced key needs a server update first. The lead put the ways of doing this safely back to the maintainer as a further question on the sheet before changing anything.*
+
+## Question 81: Tests that pass or fail on the machine's speed (`wording_conditions_test.dart`)
+
+Two tests in `packages/compendium_core/test/dialect/wording_conditions_test.dart` check that the dialect parser's worst cases finish in time: "…stays quick however many of its words have two readings" (2 seconds) and "nesting too deep is refused unread…" (three 1-second limits). On an overloaded machine S37 saw 3 of 4 runs fail. Your rules say tests must not depend on timing. The parser exposes nothing a test could count instead of time, so a deterministic replacement means adding a test-only step counter to the parser itself. Earlier I said four tests; it is four time limits in two tests.
+
+**Options:**
+
+- (a) Add the step counter and replace all four time limits with a count.
+- (b) Loosen the limits to about 10 seconds.
+- (c) Leave them, and record the risk.
+
+**Decision:** (a) Add the step counter and replace all four time limits with a count. Answered 2026-11-30 22:37 UTC.
+
+*The audit lead recommended doing this after the release, because the tests had not failed at normal load, and read the answer as accepting that.*
