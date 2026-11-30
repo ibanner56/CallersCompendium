@@ -45,7 +45,10 @@ MockClient _redirectOnceClient(
   required String body,
 }) {
   return MockClient((request) async {
-    seen.add(Map.of(request.headers));
+    // Keys lowercased: header names are case-insensitive on the wire.
+    seen.add({
+      for (final e in request.headers.entries) e.key.toLowerCase(): e.value,
+    });
     if (seen.length == 1) {
       return http.Response('', 302, headers: {'location': redirectTo});
     }

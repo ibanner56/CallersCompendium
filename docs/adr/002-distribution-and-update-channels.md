@@ -113,14 +113,15 @@
   release that sends the app name, the host can tell a copy that predates it
   (Dart's default) from one that has it (the app name). The maintainer decided
   to send the app name and accepted that disclosure (decision sheet
-  question 78). The exact token is not the maintainer's wording: the display
-  name, "Caller's Compendium", cannot be sent as-is because a User-Agent
-  product token cannot contain a space (RFC 9110 §10.1.5), and the apostrophe
-  is dropped as well, to keep the token plain. The rest of §5 is unchanged: no
-  query, no identifier, no app version, no OS or architecture. §1's reason for
-  not using the GitHub API (the API needs a `User-Agent`) and the Rationale's
-  contrast with "an API call that carries a User-Agent" were written when the
-  app set no User-Agent of its own. Read them as being about a User-Agent that
+  question 78). The exact token was the pre-release audit's lead agent's
+  call, not the maintainer's: the display name, "Caller's Compendium", cannot
+  be sent as-is because a User-Agent product token cannot contain a space
+  (RFC 9110 §10.1.5), and the apostrophe is dropped as well, to keep the token
+  plain; adding the version was rejected because §5 promises no app version.
+  The rest of §5 is unchanged: no query, no identifier, no app version, no OS
+  or architecture. §1's reason for not using the GitHub API (the API needs a
+  `User-Agent`) and the Rationale's contrast with "an API call that carries a
+  User-Agent" were written when the app set no User-Agent of its own. Read them as being about a User-Agent that
   can tell users apart. This one cannot, because every install sends the same
   value.
 - **Roadmap item**: 7.1
