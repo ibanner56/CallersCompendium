@@ -1048,7 +1048,7 @@ The last record PR of this round updates 13 outcome lines in `docs/dev/audits/20
 
 **Decision:** (a) You allow it: answer here and I retry once. If the safety check refuses again, add a Bash allow rule for `git commit` and `git push` in this environment's settings. Then I run the full preflight, get a fresh-eyes review, open the PR (closing nothing) and drive it to merge. Answered 2026-11-30 22:34 UTC.
 
-*By the time the record PR was cut, every PR the question names had merged, so no outcome line says held.*
+*By the time the record PR was cut, every PR the question names had merged, so no outcome line says a PR is still held.*
 
 ## Question 78: ADR-002 promises "no fingerprinting User-Agent", but the update check sends Dart's default
 
