@@ -316,7 +316,11 @@ How the values come in:
   so does a line longer than 2,000 characters, which is not read at all. A
   figure's note comes back as the app's own export writes it: on the next line,
   indented further, under a figure line that ends with its count, such as
-  `(16 beats)`. Any other indented line is a figure of its own.
+  `(16 beats)`. Any other indented line is a figure of its own. In a cell with
+  several lines, a line that calls two figures with one count, such as
+  `(8) Partner swing; cast down`, gives that count to the pair, as a Caller's
+  Box line does; give each figure its own count, `Partner swing (4 beats); cast
+  down (4 beats)`, and each keeps it.
 - **Formation** can carry a detail after a dash, as the app's own export
   writes one: `Duple minor, improper — first corners cross` comes in as that
   formation with the detail "first corners cross". A dance whose formation the
