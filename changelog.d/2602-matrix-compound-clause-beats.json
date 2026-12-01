@@ -1,0 +1,9 @@
+{
+  "id": "2602-matrix-compound-clause-beats",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "In the program matrix, a dance imported with two figures called on one line (such as \"Partner swing; cast down\") no longer places every later figure four beats late, so its phrase labels and same-figure collision checks match the dance."
+    ]
+  }
+}
