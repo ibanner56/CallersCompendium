@@ -2215,15 +2215,18 @@ const Map<String, String> _singleDancerCouples = {
 /// defaulted right shoulder.
 FigureMatch? _passBy(String text) {
   final s = _Scan(text);
-  // The display's subjects too (`neighbor`, #2121), but only with a stated
-  // shoulder: `neighbor pass by` alone is left to the shared recognizer, which
-  // reads a stated "pass by" in every front end (#2591).
+  // The display's subjects too (`neighbor`, #2121), but only with the shoulder
+  // phrase the display always writes. Any other line with one (`neighbor pass
+  // by`, `neighbor pass by left`) is left to the shared grammar, which reads a
+  // stated "pass by" in order and with nothing else on the line (#2591),
+  // rather than kept here with its leftover words as a note.
   final contraDbWho = _subject(s);
   final who = contraDbWho ?? _displaySubject(s);
   if (who == null) return null;
   if (!s.eatPhrase('pass by')) return null;
   final params = <String, Object?>{'who': who};
-  final side = _shoulderPhrase(s) ?? _bareSide(s);
+  final side =
+      _shoulderPhrase(s) ?? (contraDbWho == null ? null : _bareSide(s));
   if (side == null && contraDbWho == null) return null;
   if (side != null) params['shoulder'] = side;
   // A stated direction, as the display writes it after the shoulder (taxonomy
@@ -3163,7 +3166,9 @@ String? _shoulderPhrase(_Scan s) {
 /// Consumes a bare side after `pass by`, `[the] left|right
 /// [shoulder|shoulders]`, or a lone `L`/`R` straight after it (#2591, as the
 /// shared reader spells one after a move, maintainer decision on #1975),
-/// returning it; consumes nothing and returns null when no side follows.
+/// returning it. Consumes nothing and returns null when no side follows, or
+/// when a hand does (`pass by the right hand`): a stated hand is not a
+/// shoulder.
 String? _bareSide(_Scan s) {
   final save = s.pos;
   final letter = switch (s.peek()) {
@@ -3171,18 +3176,23 @@ String? _bareSide(_Scan s) {
     'r' => 'right',
     _ => null,
   };
+  final String? side;
   if (letter != null) {
-    s.take();
-    return letter;
+    side = letter;
+  } else {
+    s.eat('the');
+    side = _leftRight(s.peek());
   }
-  s.eat('the');
-  final side = _leftRight(s.peek());
   if (side == null) {
     s.reset(save);
     return null;
   }
   s.take();
-  if (!s.eat('shoulders')) s.eat('shoulder');
+  if (s.peek() == 'hand' || s.peek() == 'hands') {
+    s.reset(save);
+    return null;
+  }
+  if (letter == null && !s.eat('shoulders')) s.eat('shoulder');
   return side;
 }
 

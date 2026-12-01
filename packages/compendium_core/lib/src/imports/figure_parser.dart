@@ -1399,6 +1399,10 @@ final List<_Recognizer> _recognizers = [
   // requires an explicit side and empty leftover, so it declines "pass through",
   // "pass the ocean", and "cross trail through" and never shadows them.
   _passCrossBy,
+  // "[who] pass by [side [shoulders]] [across|along]" (#2591): the move named,
+  // so the side is optional; the words must come in that order with nothing
+  // else, so it claims no line the recognizers above read.
+  _passByNamed,
   // The unified gate (taxonomy v22; was `rotation_gate`, issue #294). Structures
   // ONLY a gate line that fully resolves to (pair, direction, turn) — the TCB
   // shape. The ContraDB shape (`<who> gate <whom> to face <dir>`) is handled by
@@ -3392,47 +3396,75 @@ _Match? _tradePassBy(List<String> w) {
 
 /// Tier B: TCB writes "Men pass left" / "Women pass right" / "Men cross by
 /// right" / "Partner pass right" — all a pass-by, unified onto `pass_by` with
-/// the stated `who` and the left/right `shoulder`. For those a side is
-/// REQUIRED: a bare "pass"/"cross by" is left for the more specific pass
-/// recognizers ("pass through", "pass the ocean", "cross trail through") and
-/// otherwise falls to custom, so this never mis-claims them (each declines here
-/// because a side is absent and/or tokens are left over).
-///
-/// A line that names the move, "pass by", needs no side (#2591), as a bare
-/// "trade by" needs none in [_tradePassBy]: it is the app's own wording
-/// (`role1s pass by right shoulders`, with an optional `across`/`along` after
-/// it for a stated `where`, taxonomy v40), so a figure written in the app's
-/// words reads back through every front end, and an unstated shoulder keeps
-/// the taxonomy default. A bare side after it (`pass by left`, `pass by L`)
-/// is the shoulder.
+/// the stated `who` and the left/right `shoulder`. A side is REQUIRED: a bare
+/// "pass"/"cross by" is left for the more specific pass recognizers
+/// ("pass through", "pass the ocean", "cross trail through") and otherwise
+/// falls to custom, so this never mis-claims them (each declines here because a
+/// side is absent and/or tokens are left over). A line that names the move,
+/// "pass by", is [_passByNamed]'s: here its `by` is left over.
 _Match? _passCrossBy(List<String> w) {
   final who = _takeDancer(w);
-  final namesMove = _consumePhrase(w, ['pass', 'by']);
-  final ok =
-      namesMove ||
-      _consumePhrase(w, ['pass']) ||
-      _consumePhrase(w, ['cross', 'by']);
+  final ok = _consumePhrase(w, ['pass']) || _consumePhrase(w, ['cross', 'by']);
   if (!ok) return null;
   final who2 = who ?? _takeDancer(w);
   final shoulder = _takeSide(w);
-  if (shoulder == null && !namesMove) return null;
+  if (shoulder == null) return null;
   _consumePhrase(w, ['shoulder']);
   _consumePhrase(w, ['shoulders']);
-  String? dir;
-  if (namesMove) {
-    if (_consumePhrase(w, ['across'])) {
-      dir = 'across';
-    } else if (_consumePhrase(w, ['along'])) {
-      dir = 'along';
-    }
-  }
   _dropFiller(w);
   if (w.isNotEmpty) return null;
   return _Match(
     'pass_by',
-    {'who': ?who2, 'shoulder': ?shoulder, 'where': ?dir},
+    {'who': ?who2, 'shoulder': shoulder},
     null,
     who2 == null,
+  );
+}
+
+/// A line that names the move: `[<who>] pass by [[the] <side>
+/// [shoulder|shoulders]] [across|along]`, in that order and with nothing else
+/// on the line (#2591). It is the app's own wording (`role1s pass by right
+/// shoulders`, the direction its display of a stated `where`, taxonomy v40),
+/// so a figure written in the app's words reads back through every front end.
+/// The side is optional, as a bare "trade by" needs none in [_tradePassBy]:
+/// an unstated shoulder keeps the taxonomy default. A bare side is the
+/// shoulder (`pass by left`, and `pass by L`, which `_normalize` spells), but
+/// a stated hand (`pass by left hand`) is left over and declines, and so is a
+/// dancer after the move (`pass by the ladies` names whom they pass, not who).
+_Match? _passByNamed(List<String> w) {
+  var at = -1;
+  for (var i = 0; i + 1 < w.length; i++) {
+    if (w[i] == 'pass' && w[i + 1] == 'by') {
+      at = i;
+      break;
+    }
+  }
+  if (at < 0) return null;
+  final head = w.sublist(0, at);
+  final tail = w.sublist(at + 2);
+  final who = _takeDancer(head);
+  if (head.isNotEmpty) return null;
+  var i = 0;
+  String? shoulder;
+  final sideAt = i < tail.length && tail[i] == 'the' ? i + 1 : i;
+  if (sideAt < tail.length &&
+      (tail[sideAt] == 'left' || tail[sideAt] == 'right')) {
+    shoulder = tail[sideAt];
+    i = sideAt + 1;
+    if (i < tail.length && (tail[i] == 'shoulder' || tail[i] == 'shoulders')) {
+      i++;
+    }
+  }
+  String? dir;
+  if (i < tail.length && (tail[i] == 'across' || tail[i] == 'along')) {
+    dir = tail[i++];
+  }
+  if (i != tail.length) return null;
+  return _Match(
+    'pass_by',
+    {'who': ?who, 'shoulder': ?shoulder, 'where': ?dir},
+    null,
+    who == null,
   );
 }
 

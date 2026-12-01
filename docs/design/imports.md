@@ -2046,9 +2046,10 @@ has to be judged in its own context.
   that only names the figure's own move (`(petronella)`) is not a leftover for
   free-text entry's note-tail demotion. **Enriched for CallersBox
   (#553):** roll away, cross trails, figure eight, form (a) long wave(s), trade
-  (→ pass by), pass/cross-by left/right (→ pass by), `[who] pass by [left/right
-  [shoulders]] [across/along]` (→ pass by, the side optional because the line
-  names the move, #2591), lead down/up & go down/up
+  (→ pass by), pass/cross-by left/right (→ pass by), `[who] pass by [[the] left/right
+  [shoulders]] [across/along]` (→ pass by, in that order with nothing else on
+  the line; the side is optional because the line names the move, and a stated
+  hand or a dancer after the move keeps the line as text, #2591), lead down/up & go down/up
   outside (→ down/up the hall `moving`), circulate (→ box circulate with the
   crossing subject as `who` and explicit loop direction as `hand`, scrubbed/
   canonicalized clause retained as a note, balance folded), hall + turn as couples

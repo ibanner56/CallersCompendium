@@ -3,13 +3,13 @@
   "user_visible": true,
   "app": {
     "fixed": [
-      "A Caller's Box import, and Re-check unrecognized figures, now read a line that says \"pass by\", such as \"role1s pass by\" or the app's own \"larks pass by right shoulders\", as a pass by instead of keeping it as text.",
-      "A side written straight after \"pass by\", as in \"neighbors pass by left\" or \"pass by L\", is now the shoulder the dancers pass. Before, the figure kept the right shoulder and showed the side as a note."
+      "A Caller's Box import now reads a line that says \"pass by\", such as \"role1s pass by\" or the app's own \"larks pass by right shoulders\", as a pass by instead of keeping it as text. Other imports and Re-check unrecognized figures now also read \"pass by\" with no dancer named, or after \"neighbor\".",
+      "A side written straight after \"pass by\", as in \"neighbors pass by left\", is now the shoulder the dancers pass. Before, the figure kept the right shoulder and showed the side as a note. \"pass by L\" now reads as the left shoulder too."
     ]
   },
   "core": {
     "fixed": [
-      "The shared figure grammar reads `[who] pass by [side [shoulders]] [across|along]` as `pass_by` in every front end, the ContraDB dialect's pass by reader takes a bare `[the] left|right` or `L`/`R` as the shoulder, and the lone-letter spelling covers `pass by L` (#2591)."
+      "The shared figure grammar reads `[who] pass by [[the] side [shoulders]] [across|along]`, in that order and with nothing else on the line, as `pass_by` in every front end; the ContraDB dialect's pass by reader takes a bare `[the] left|right` or `L`/`R` after a ContraDB subject as the shoulder, but not before `hand`; and the lone-letter spelling covers `pass by L` (#2591)."
     ]
   }
 }

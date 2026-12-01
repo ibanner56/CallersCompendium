@@ -102,14 +102,31 @@ void main() {
   });
 
   test('a pass by with anything else on the line is still text', () {
+    // Mutation caught: a shared reader that takes the words in any order or a
+    // dancer after the move, or a ContraDB reader that takes a bare side after
+    // the display's subjects (and keeps the rest as a note) or reads a hand
+    // as a shoulder.
     for (final line in [
       'pass by left hand',
+      'shadow pass by left hand',
+      'partner pass by r hand',
       'pass by on the left',
-      'role1s pass by twice',
+      'neighbor pass by twice',
       'role1s cross by',
       'frobnicators pass by',
+      'partner pass by left of center',
+      'neighbor pass by right then left',
+      'partner pass by left, swing',
+      'neighbor pass by left neighbor',
+      'pass by the ladies',
+      'pass by your partner',
+      'right pass by',
+      'left role1s pass by',
+      'across pass by',
     ]) {
-      expect(tcb(line).isCustom, isTrue, reason: line);
+      expect(tcb(line).isCustom, isTrue, reason: 'TCB: $line');
+      expect(contraDb(line).isCustom, isTrue, reason: 'ContraDB: $line');
+      expect(freeText(line).isCustom, isTrue, reason: 'free text: $line');
     }
   });
 }
