@@ -203,6 +203,10 @@ void main() {
         'N2 role2s box the gnat': 'nextRole2s',
         'N2 role2s swat the flea': 'nextRole2s',
         'N2 role1s star through': 'nextRole1s',
+        // Maintainer, 2026-12-01: zig zag (TCB's weave the line) and contra
+        // corners are together.
+        'N2 role1s weave the line': 'nextRole1s',
+        'N2 role2s turn contra corners': 'nextRole2s',
       };
       for (final MapEntry(key: line, value: who) in cases.entries) {
         final f = _parse(line);

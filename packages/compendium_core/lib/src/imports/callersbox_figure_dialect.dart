@@ -1445,8 +1445,9 @@ FigureMatch? _readNumberedRolePair(
 /// dancers of a role cross the set or loop, this is a corporate figure"), and
 /// zig zag and contra corners are together, which the agent had proposed the
 /// other way. Every other entry, and every move left off, is the proposal as
-/// the maintainer reviewed it without change. Zig zag and contra corners are
-/// listed for when this dialect reads them: it reads neither move today.
+/// the maintainer reviewed it without change. This dialect reaches zig zag
+/// through `weave the line` and contra corners through `turn contra corners`,
+/// so `N2 Men weave the line` reads as `nextRole1s`.
 const Set<String> _togetherMoves = {
   'swing',
   'allemande',
