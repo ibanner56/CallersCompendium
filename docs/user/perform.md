@@ -222,7 +222,8 @@ If you never tap the button, nothing changes: the cues follow the clock exactly
 as described above. The mark belongs to the slot you are on, so it clears when
 you move to another slot, swap in an alternate or jump to a slot (the same
 moments the per-slot timer restarts), and it survives reordering or inserting
-slots around the one you are reading. It is session-only: it is kept when you
+slots around the one you are reading, and
+[swapping the dance](#swap-a-dance) you are calling. It is session-only: it is kept when you
 leave and re-enter Perform within the same session, but it is never saved to
 your program or your dances.
 
@@ -245,14 +246,19 @@ From it you can:
   buttons);
 - **insert a dance** with **Insert dance from search**;
 - **add an ad-hoc note or break**;
-- **swap a dance** for another that keeps what matters (see
+- **swap a dance** for another that keeps what matters, with a marker on any
+  dance that would break one of the program's
+  [event rules](./settings.md#event-rules) (see
   [Swap a dance](#swap-a-dance)); and
 - **mark the current slot performed** (choose it again to clear the mark).
 
 An inserted dance and an ad-hoc note both land right after the current slot, so
 "play this next" is one action away. Your changes are kept however you close
 the sheet — **Done**, swiping it down, tapping outside it, or **Back** — so a
-hurried swipe doesn't throw away a reorder or a performed mark. Everything you
+hurried swipe doesn't throw away a reorder or a performed mark. A note you typed
+but didn't add yet isn't added, but it isn't lost either: it is back in the note
+box the next time you open the sheet, until you add it or clear the box, for as
+long as you stay in Perform. Everything you
 change between opening the sheet and closing it is one change: it offers
 **Undo**, and for a saved program it is saved right away. The
 Undo is still offered for a moment after you leave Perform (for as long as you
@@ -315,7 +321,7 @@ you are swapping:
   offered, since nothing can search for it.
 
 A filter you have hidden in
-[Settings ▸ Collection filters](./settings.md#collection-filters) is not offered
+[Settings ▸ Defaults ▸ Collection filters](./settings.md#collection-filters) is not offered
 as a Keep choice: hiding Formation, for example, leaves out Same formation.
 The figure names follow the dialect of the swapped dance's own type.
 
@@ -344,8 +350,31 @@ tonight's program (with that Keep choice off) comes last. **Sort** offers the
 usual orders too, and **Suggested** there brings this order back. With either
 setting off, the swap sheet lists the dances in its usual order.
 
+If you have turned on
+[Event rules](./settings.md#event-rules) and the program uses
+[rules](./programs.md#check-your-program-against-your-rules), the swap sheet
+also checks each dance it lists against them, unless you have turned off
+**Check Perform's Swap this dance** in
+[Settings ▸ Experimental ▸ Event rules](./settings.md#event-rules) (it is on
+by default). A dance that would break a rule if it took the place of the
+dance you are swapping shows a marker with the rule's nickname if it has
+one (a screen reader reads its sentence too), else its sentence, such as
+*Would break: At most 1 dance matching "Petronella" in the whole program*,
+and is listed after the dances that wouldn't, in any order, **Suggested**
+included. The check counts the program as the swap leaves it: the dance you
+swap out stays only as an alternate, which a rule does not count as planned,
+so a petronella can replace the program's one petronella without a marker. A rule about
+neighboring dances checks the dances on either side. **Your alternates** are
+checked too: a marked one stays under **Your alternates**, after the ones
+that aren't marked. Nothing is hidden, and you can still tap a marked dance
+to swap it in. The dances show at once, without markers, and the markers
+appear as soon as the check is done.
+
 Tap a dance to swap it in. The slot keeps its note, guest caller and planned
-times; only the dance changes. The dance you swap in is the one being called,
+times; only the dance changes. Swapping the dance you are calling also keeps
+the slot's timers: the per-slot clock keeps counting from when you reached
+the slot, and a dance-start mark you made stays on, so tap the dance-start
+button twice to mark the new dance's start instead. The dance you swap in is the one being called,
 so it takes the planned slot, which counts as called the way any planned dance
 does, and the one you swapped out stays in the program as an unmarked
 [alternate](./glossary.md#alt), which does not count (see

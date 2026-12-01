@@ -1,0 +1,15 @@
+{
+  "id": "s31-reimport-removals-help-links-template-save",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "Every startup error screen now says where to report the problem: Report a bug opens the project's Bug report form on GitHub, and an email link opens a message to compendium@contra.dance."
+    ],
+    "fixed": [
+      "The import review's \"You already have this, by …\" and \"By …\" lines, and the authors and interpreters in a sync conflict, now set names stored family name first apart with semicolons (\"Sharp, Cecil; Shaw, Pat\"), as the rest of the app does."
+    ],
+    "changed": [
+      "Times the app stamps itself, such as when a draft was saved, when sync last ran or when a version changed, now follow your device's 24-hour clock setting, as program times do."
+    ]
+  }
+}

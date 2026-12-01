@@ -3,17 +3,18 @@
 // version and asserts the migration behaves.
 //
 // Coverage starts at [kMinSupportedSchemaVersion], not at v1. Schema versions
-// below the floor were retired (#837, floor since raised to v39) along with
+// below the floor were retired (#837, floor since raised to v40) along with
 // their `onUpgrade` steps, fixtures and dumps, so there is nothing left to
 // migrate from; a below-floor database is refused outright, which
 // `schema_floor_test.dart` covers.
 //
 // This file builds its starting databases from the `drift_schemas/` dumps
 // (`GeneratedHelper`), which carry structure only; each test seeds the rows it
-// needs. One binary fixture remains, written by a real release and exercised by
-// `real_release_fixture_test.dart`: the floor version's (v39, from
-// v0.7.0-beta). That is the test that notices a migration destroying data
-// these tests never seeded.
+// needs. Two binary fixtures remain, written by real releases and exercised by
+// `real_release_fixture_test.dart`: the floor version's (v40, from
+// v0.8.0-beta) and v41 (from v0.10.0-beta, for the figures and data only v0.9
+// and v0.10 could write). That is the test that notices a migration destroying
+// data these tests never seeded.
 //
 // Schema *shape* after migration is covered separately by
 // `schema_verification_test.dart` (#828); this file covers data semantics.
@@ -70,7 +71,7 @@ void main() {
 
     tearDown(() => dir.delete(recursive: true));
 
-    // Re-homed from the retired v11 group (#837; the floor is now v39). The
+    // Re-homed from the retired v11 group (#837; the floor is now v40). The
     // property is not specific to any start version: it asserts that a
     // *failed* derived rebuild is not memoized, so the next `ensureMigrated`
     // retries rather than treating the failure as done. The marker it relies
@@ -111,7 +112,7 @@ void main() {
       await db.close();
     });
 
-    // Also re-homed from the retired v11 group (#837; the floor is now v39).
+    // Also re-homed from the retired v11 group (#837; the floor is now v40).
     test('ensureMigrated with both derivedRebuildRequired and sectionRuleVersion '
         'pending performs exactly one rebuild', () async {
       // Guard for the alreadyRebuilt optimisation (#844): when derivedRebuildRequired
@@ -1953,6 +1954,8 @@ void main() {
             'calendar_event_fingerprint',
             'calendar_written_at',
             'calendar_flag',
+            // Which calendar it came from (E1-01), later still.
+            'calendar_feed_digest',
           ]),
         );
         final program = await ProgramRepository(db).getById('p1');
@@ -1960,6 +1963,11 @@ void main() {
         expect(program.calendarEventFingerprint, isNull);
         expect(program.calendarWrittenAt, isNull);
         expect(program.calendarFlag, isNull);
+        expect(
+          program.calendarFeedDigest,
+          isNull,
+          reason: 'an existing program is compared with no calendar',
+        );
         expect(
           program.updatedAt,
           DateTime.fromMillisecondsSinceEpoch(1700000100 * 1000, isUtc: true),
@@ -2101,6 +2109,286 @@ void main() {
     });
   });
 
+  group('v41 -> v42 upgrade (event rules, #2340)', () {
+    Future<Set<String>> columnsOf(
+      DatabaseConnectionUser db,
+      String table,
+    ) async => {
+      for (final row
+          in await db
+              .customSelect("SELECT name FROM pragma_table_info('$table')")
+              .get())
+        row.read<String>('name'),
+    };
+
+    test('creates event_rules and gives every program no rule', () async {
+      final raw = sqlite3.sqlite3.openInMemory();
+      final historical = GeneratedHelper().databaseForVersion(
+        NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
+        41,
+      );
+      await historical.customSelect('SELECT 1').get();
+      expect(await columnsOf(historical, 'event_rules'), isEmpty);
+      expect(
+        await columnsOf(historical, 'programs'),
+        isNot(contains('event_rule_ids')),
+        reason: 'a v41 database has no applied rules',
+      );
+      await historical.customStatement(
+        "INSERT INTO programs (id, title, event_date, notes, status, "
+        "hide_alternates, created_at, updated_at) "
+        "VALUES ('p1', 'Keep', 1700000000, 'n', 'finalized', 0, 1700000000, "
+        "1700000100)",
+      );
+      await historical.close();
+
+      final db = CompendiumDatabase(
+        NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
+      );
+      addTearDown(() async {
+        await db.close();
+        raw.close();
+      });
+      await db.customSelect('SELECT 1').get();
+
+      expect(await columnsOf(db, 'event_rules'), {
+        'id',
+        'saved_search_id',
+        'quantifier',
+        'count',
+        'scope',
+        'nickname',
+        'position',
+        'updated_at',
+        'deleted_at',
+        'existence_at',
+      });
+      expect(await columnsOf(db, 'programs'), contains('event_rule_ids'));
+      // The same column order as a fresh v42 database.
+      Future<List<String>> ordered(DatabaseConnectionUser d) async => [
+        for (final row
+            in await d
+                .customSelect(
+                  "SELECT name FROM pragma_table_info('programs') ORDER BY cid",
+                )
+                .get())
+          row.read<String>('name'),
+      ];
+      final fresh = CompendiumDatabase(NativeDatabase.memory());
+      addTearDown(fresh.close);
+      await fresh.customSelect('SELECT 1').get();
+      expect(await ordered(db), await ordered(fresh));
+
+      final program = await ProgramRepository(db).getById('p1');
+      expect(program!.title, 'Keep');
+      expect(program.eventRuleIds, isEmpty);
+      expect(
+        program.updatedAt,
+        DateTime.fromMillisecondsSinceEpoch(1700000100 * 1000, isUtc: true),
+        reason: 'the migration must not touch updated_at',
+      );
+      final stored = await db
+          .customSelect("SELECT event_rule_ids FROM programs WHERE id = 'p1'")
+          .getSingle();
+      expect(stored.read<String>('event_rule_ids'), '[]');
+    });
+
+    test('is idempotent over a table and column that already exist', () async {
+      final raw = sqlite3.sqlite3.openInMemory();
+      final historical = GeneratedHelper().databaseForVersion(
+        NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
+        41,
+      );
+      await historical.customSelect('SELECT 1').get();
+      await historical.close();
+      raw.execute(
+        "ALTER TABLE programs ADD COLUMN event_rule_ids TEXT NOT NULL "
+        "DEFAULT '[]'",
+      );
+      // An event_rules table as #2340 first made it, before the nickname
+      // (#2341) joined v42, holding a rule. That build named its column
+      // `name`; nothing reads it now, and its value is not carried over.
+      raw.execute(
+        'CREATE TABLE event_rules (id TEXT NOT NULL, '
+        'saved_search_id TEXT NOT NULL, name TEXT NULL, '
+        'quantifier TEXT NOT NULL, '
+        'count INTEGER NOT NULL DEFAULT 0, scope TEXT NOT NULL, '
+        'position INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NULL, '
+        'deleted_at INTEGER NULL, existence_at INTEGER NULL, '
+        'PRIMARY KEY (id))',
+      );
+      raw.execute(
+        "INSERT INTO event_rules (id, saved_search_id, name, quantifier, "
+        "count, scope) VALUES ('r1', 's1', 'Old name', 'atMost', 1, "
+        "'wholeProgram')",
+      );
+
+      final db = CompendiumDatabase(
+        NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
+      );
+      addTearDown(() async {
+        await db.close();
+        raw.close();
+      });
+      await db.customSelect('SELECT 1').get();
+      expect(await columnsOf(db, 'programs'), contains('event_rule_ids'));
+      expect(await columnsOf(db, 'event_rules'), contains('saved_search_id'));
+      expect(
+        await columnsOf(db, 'event_rules'),
+        contains('nickname'),
+        reason: 'the upgrade adds the nickname (#2341) to a table without it',
+      );
+      final rule = await EventRuleRepository(db).get('r1');
+      expect(rule, isNotNull, reason: 'the rule is kept and reads');
+      expect(rule!.nickname, isNull);
+    });
+  });
+
+  group('v41 -> v42 upgrade (program_slots.placeholder_search_id, #2338)', () {
+    Future<List<String>> slotColumns(DatabaseConnectionUser db) async => [
+      for (final row
+          in await db
+              .customSelect(
+                "SELECT name FROM pragma_table_info('program_slots')",
+              )
+              .get())
+        row.read<String>('name'),
+    ];
+
+    test('adds placeholder_search_id as NULL, last, and keeps every slot '
+        'and stamp', () async {
+      final raw = sqlite3.sqlite3.openInMemory();
+      final historical = GeneratedHelper().databaseForVersion(
+        NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
+        41,
+      );
+      await historical.customSelect('SELECT 1').get();
+      expect(
+        await slotColumns(historical),
+        isNot(contains('placeholder_search_id')),
+        reason: 'a v41 database has no placeholder_search_id column',
+      );
+      await historical.customStatement(
+        "INSERT INTO programs (id, title, notes, status, hide_alternates, "
+        "created_at, updated_at) "
+        "VALUES ('p1', 'Keep', '', 'draft', 0, 1700000000, 1700000100)",
+      );
+      await historical.customStatement(
+        "INSERT INTO program_slots (id, program_id, position, dance_id, text, "
+        "is_alt) VALUES ('s1', 'p1', 0, NULL, 'Waltz', 0)",
+      );
+      await historical.close();
+
+      final db = CompendiumDatabase(
+        NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
+      );
+      addTearDown(() async {
+        await db.close();
+        raw.close();
+      });
+      await db.customSelect('SELECT 1').get();
+
+      // Last, as a database created fresh at v42 has it.
+      expect((await slotColumns(db)).last, 'placeholder_search_id');
+      final program = await ProgramRepository(db).getById('p1');
+      expect(program!.slots.single.text, 'Waltz');
+      expect(program.slots.single.placeholderSearchId, isNull);
+      expect(
+        program.updatedAt,
+        DateTime.fromMillisecondsSinceEpoch(1700000100 * 1000, isUtc: true),
+        reason: 'the migration must not touch updated_at',
+      );
+      final version = await db.customSelect('PRAGMA user_version').getSingle();
+      expect(version.read<int>('user_version'), 42);
+    });
+
+    test('is idempotent over an existing placeholder_search_id', () async {
+      final raw = sqlite3.sqlite3.openInMemory();
+      final historical = GeneratedHelper().databaseForVersion(
+        NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
+        41,
+      );
+      await historical.customSelect('SELECT 1').get();
+      await historical.close();
+      raw.execute(
+        'ALTER TABLE program_slots ADD COLUMN placeholder_search_id TEXT NULL',
+      );
+
+      final db = CompendiumDatabase(
+        NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
+      );
+      addTearDown(() async {
+        await db.close();
+        raw.close();
+      });
+      await db.customSelect('SELECT 1').get();
+
+      expect(
+        (await slotColumns(db)).where((c) => c == 'placeholder_search_id'),
+        hasLength(1),
+      );
+    });
+  });
+
+  group('v41 -> v42 upgrade (slot rules and event rules together)', () {
+    Future<Set<String>> columnsOf(
+      DatabaseConnectionUser db,
+      String table,
+    ) async => {
+      for (final row
+          in await db
+              .customSelect("SELECT name FROM pragma_table_info('$table')")
+              .get())
+        row.read<String>('name'),
+    };
+
+    test('one upgrade adds placeholder_search_id, event_rule_ids and the '
+        'event_rules table, in a fresh database\'s column order', () async {
+      final raw = sqlite3.sqlite3.openInMemory();
+      final historical = GeneratedHelper().databaseForVersion(
+        NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
+        41,
+      );
+      await historical.customSelect('SELECT 1').get();
+      await historical.close();
+
+      final db = CompendiumDatabase(
+        NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
+      );
+      addTearDown(() async {
+        await db.close();
+        raw.close();
+      });
+      await db.customSelect('SELECT 1').get();
+
+      expect(
+        await columnsOf(db, 'program_slots'),
+        contains('placeholder_search_id'),
+      );
+      expect(await columnsOf(db, 'programs'), contains('event_rule_ids'));
+      expect(await columnsOf(db, 'event_rules'), contains('saved_search_id'));
+      Future<Map<String, List<String>>> ordered(
+        DatabaseConnectionUser d,
+      ) async => {
+        for (final table in ['programs', 'program_slots', 'event_rules'])
+          table: [
+            for (final row
+                in await d
+                    .customSelect(
+                      "SELECT name FROM pragma_table_info('$table') "
+                      'ORDER BY cid',
+                    )
+                    .get())
+              row.read<String>('name'),
+          ],
+      };
+      final fresh = CompendiumDatabase(NativeDatabase.memory());
+      addTearDown(fresh.close);
+      await fresh.customSelect('SELECT 1').get();
+      expect(await ordered(db), await ordered(fresh));
+    });
+  });
+
   group('v40 -> v41 upgrade (cited-id lookup indexes, #1935)', () {
     const indexes = {
       'dance_authors_choreographer_id',
@@ -2175,140 +2463,6 @@ void main() {
       await db.customSelect('SELECT 1').get();
 
       expect(await indexNames(db), containsAll(indexes));
-    });
-  });
-
-  group('v39 -> v40 upgrade (user glossary, #709)', () {
-    test('adds empty user_glossary_entries and figure_notes tables and keeps '
-        'every row', () async {
-      final raw = sqlite3.sqlite3.openInMemory();
-      final historical = GeneratedHelper().databaseForVersion(
-        NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
-        39,
-      );
-      await historical.customSelect('SELECT 1').get();
-      final before = await historical
-          .customSelect(
-            "SELECT name FROM sqlite_master WHERE type = 'table' "
-            "AND name IN ('user_glossary_entries', 'figure_notes')",
-          )
-          .get();
-      expect(before, isEmpty);
-      await historical.customStatement(
-        "INSERT INTO programs "
-        "(id, title, notes, status, hide_alternates, created_at, updated_at) "
-        "VALUES ('legacy-program', 'Legacy', 'keep', 'draft', 1, 0, 0)",
-      );
-      await historical.close();
-
-      final db = CompendiumDatabase(
-        NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
-      );
-      addTearDown(() async {
-        await db.close();
-        raw.close();
-      });
-      await db.customSelect('SELECT 1').get();
-
-      Future<Set<String>> columnsOf(String table) async => {
-        for (final row
-            in await db.customSelect("PRAGMA table_info('$table')").get())
-          row.read<String>('name'),
-      };
-      expect(await columnsOf('user_glossary_entries'), {
-        'id',
-        'kind',
-        'name',
-        'definition',
-        'description',
-        'keywords_json',
-        'notes',
-        'payload_json',
-        'created_at',
-        'updated_at',
-        'deleted_at',
-        'existence_at',
-      });
-      expect(await columnsOf('figure_notes'), {
-        'figure_id',
-        'notes',
-        'updated_at',
-        'deleted_at',
-        'existence_at',
-      });
-      expect(await db.select(db.userGlossaryEntries).get(), isEmpty);
-      expect(await db.select(db.figureNotes).get(), isEmpty);
-      final program = await db
-          .customSelect(
-            "SELECT notes FROM programs WHERE id = 'legacy-program'",
-          )
-          .getSingle();
-      expect(program.read<String>('notes'), 'keep');
-      final version = await db.customSelect('PRAGMA user_version').getSingle();
-      expect(version.read<int>('user_version'), kCompendiumSchemaVersion);
-    });
-
-    // `_ensureV40Schema` documents its existence checks as what keeps the step
-    // idempotent. Nothing else pre-creates one of its tables, so without this a
-    // step that dropped and re-created a table it finds (losing the rows in it)
-    // would pass every other test.
-    test('keeps the rows of a v40 table that already exists', () async {
-      final raw = sqlite3.sqlite3.openInMemory();
-      final historical = GeneratedHelper().databaseForVersion(
-        NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
-        39,
-      );
-      await historical.customSelect('SELECT 1').get();
-      await historical.close();
-
-      // The table's DDL as the v40 schema writes it, taken from a throwaway
-      // v40 file rather than retyped here.
-      final v40 = sqlite3.sqlite3.openInMemory();
-      final v40Db = GeneratedHelper().databaseForVersion(
-        NativeDatabase.opened(v40, closeUnderlyingOnClose: false),
-        40,
-      );
-      await v40Db.customSelect('SELECT 1').get();
-      final ddl =
-          v40
-                  .select(
-                    "SELECT sql FROM sqlite_master WHERE type = 'table' "
-                    "AND name = 'figure_notes'",
-                  )
-                  .single['sql']
-              as String;
-      await v40Db.close();
-      v40.close();
-
-      raw.execute(ddl);
-      raw.execute(
-        "INSERT INTO figure_notes "
-        "(figure_id, notes, updated_at, deleted_at, existence_at) "
-        "VALUES ('f-kept', 'keep me', 7, NULL, 7)",
-      );
-      expect(
-        raw.select(
-          "SELECT name FROM sqlite_master WHERE type = 'table' "
-          "AND name = 'user_glossary_entries'",
-        ),
-        isEmpty,
-        reason: 'only figure_notes is pre-created; the step must add the other',
-      );
-
-      final db = CompendiumDatabase(
-        NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
-      );
-      addTearDown(() async {
-        await db.close();
-        raw.close();
-      });
-      await db.customSelect('SELECT 1').get();
-
-      final notes = await db.select(db.figureNotes).get();
-      expect(notes.map((n) => (n.figureId, n.notes)), [('f-kept', 'keep me')]);
-      expect(await db.select(db.userGlossaryEntries).get(), isEmpty);
-      final version = await db.customSelect('PRAGMA user_version').getSingle();
-      expect(version.read<int>('user_version'), kCompendiumSchemaVersion);
     });
   });
 }

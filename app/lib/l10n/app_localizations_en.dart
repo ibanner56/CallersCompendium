@@ -118,6 +118,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appBootstrapReleasesLink => 'Open the Releases page';
 
   @override
+  String get appBootstrapBugReportLink => 'Report a bug';
+
+  @override
+  String appBootstrapEmailLink(String address) {
+    return 'Email $address';
+  }
+
+  @override
   String migrationDowngradeVersions(int fileVersion, int appVersion) {
     final intl.NumberFormat fileVersionNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -225,6 +233,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String migrationBelowFloorBody(String bridgeTag) {
     return 'Your data can be recovered. Install $bridgeTag, open the app once to let it update your data, then install this version again.\n\nIf you prefer to start fresh, use the options below — your current data will be lost.';
   }
+
+  @override
+  String migrationBelowFloorBodyAndroid(String bridgeTag) {
+    return 'Your data is still on this device, but this version can\'t update it here. Don\'t uninstall the app: that deletes your data, and Android won\'t install $bridgeTag over this version anyway. To keep your data, choose Share a copy of your data and save the file outside the app, for example on a computer or a cloud drive. A computer with $bridgeTag can update it, and this app can then restore it: see How to update it on a computer.\n\nIf you prefer to start fresh, use the options below — your current data will be lost.';
+  }
+
+  @override
+  String migrationBelowFloorBodyIos(String bridgeVersion) {
+    return 'Your data is still on this device. Don\'t delete the app: that deletes your data. In TestFlight, open Caller\'s Compendium and look under Previous Builds for version $bridgeVersion. If it\'s listed, install it, open the app once to let it update your data, then install the newest build again. If it isn\'t listed, choose Share a copy of your data and update it on a computer instead: see How to update it on a computer.\n\nIf you prefer to start fresh, use the options below — your current data will be lost.';
+  }
+
+  @override
+  String get migrationBelowFloorShareCopy => 'Share a copy of your data';
+
+  @override
+  String get migrationBelowFloorShareBackup => 'Share a copy';
+
+  @override
+  String get migrationBelowFloorBackupKeptInApp =>
+      'The backup is kept inside the app, where you can\'t open it. To keep a copy you can use on a computer, choose Share a copy before you reset.';
+
+  @override
+  String get migrationBelowFloorShareCopyFailedTitle => 'Couldn\'t make a copy';
+
+  @override
+  String get migrationBelowFloorShareCopyFailedBody =>
+      'Nothing was shared, and your data hasn\'t been changed. Free up some space, then try again.';
+
+  @override
+  String get migrationBelowFloorShareSheetFailedTitle =>
+      'Couldn\'t open the share sheet';
+
+  @override
+  String get migrationBelowFloorShareSheetFailedBody =>
+      'The copy was made, but it couldn\'t be shared. Your data hasn\'t been changed. Try again.';
+
+  @override
+  String get migrationBelowFloorComputerGuide =>
+      'How to update it on a computer';
 
   @override
   String migrationBelowFloorGetBridge(String bridgeTag) {
@@ -717,6 +764,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Device Sync\'s settings couldn\'t be read, so the settings shown here may be out of date, and Device Sync may be off even if you turned it on. Restart the app to try again.';
 
   @override
+  String get syncRestoredCopyNotice =>
+      'Device Sync is off because this library was restored from a device backup. Turn it back on under Settings ▸ Experimental ▸ Device Sync and this device will sync as a new device, not the one the backup came from.';
+
+  @override
   String get settingsSyncFailureUnreachable =>
       'Couldn\'t reach the sync server.';
 
@@ -994,6 +1045,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSyncNoticeListSeparator => ', ';
+
+  @override
+  String get commonListSeparator => ', ';
+
+  @override
+  String get commonClauseSeparator => '; ';
+
+  @override
+  String commonSentencePair(String first, String second) {
+    return '$first $second';
+  }
 
   @override
   String settingsSyncNoticeRecordNamed(String kind, String name) {
@@ -2093,6 +2155,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsDialectDuplicateFrom => 'Duplicate from…';
 
   @override
+  String get settingsDialectDuplicateFromOtherForm =>
+      'Duplicate from another type…';
+
+  @override
+  String get settingsDialectDuplicateFromOtherFormEmpty =>
+      'No other dance type has a dialect of your own yet.';
+
+  @override
   String get settingsDialectRenameTitle => 'Rename dialect';
 
   @override
@@ -2583,12 +2653,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsDefaultsStartingProgramNoteLabel =>
       'Caller note (optional)';
-
-  @override
-  String get settingsDefaultsStartingProgramMoveUp => 'Move up';
-
-  @override
-  String get settingsDefaultsStartingProgramMoveDown => 'Move down';
 
   @override
   String get settingsDefaultsStartingProgramUnavailableDance =>
@@ -3746,6 +3810,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupRestored => 'Backup restored.';
 
   @override
+  String backupRestoreRemovedEventRules(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count event rules were deleted, because the backup doesn\'t have their saved searches.',
+      one:
+          '1 event rule was deleted, because the backup doesn\'t have its saved search.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get backupRestoreFailed => 'Couldn\'t restore the backup. Try again.';
 
   @override
@@ -3976,7 +4053,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get crashFallbackBody =>
-      'This part of the app hit an unexpected error. The details were saved to a local diagnostics log (Settings ▸ Diagnostics) that never leaves your device. Go back and try again.';
+      'This part of the app hit an unexpected error. The details were saved to a local diagnostics log (Settings ▸ Diagnostics) that the app never sends anywhere. Go back and try again.';
 
   @override
   String get crashFallbackCopied => 'Copied';
@@ -4008,6 +4085,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get commonUndoFailed =>
       'Couldn\'t undo that. Check the result, then try again.';
+
+  @override
+  String commonUndoAlsoRestores(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Undo also restores $count earlier deletes.',
+      one: 'Undo also restores 1 earlier delete.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get commonDelete => 'Delete';
@@ -4850,6 +4938,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get collectionFacetMissingValue => 'Not in your library';
 
   @override
+  String get collectionFacetStaleFields => 'Deleted or changed custom fields';
+
+  @override
+  String collectionFacetStaleFieldValue(String field, String value) {
+    return '$field: $value';
+  }
+
+  @override
   String get collectionFacetClear => 'Clear filters';
 
   @override
@@ -5172,13 +5268,35 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String exportPhrasesOfBars(int phrases, String bars) {
+    String _temp0 = intl.Intl.pluralLogic(
+      phrases,
+      locale: localeName,
+      other: '$phrases phrases',
+      one: '1 phrase',
+    );
+    return '$_temp0 of $bars';
+  }
+
+  @override
+  String exportBarsOfBeats(String bars, int beats) {
+    String _temp0 = intl.Intl.pluralLogic(
+      beats,
+      locale: localeName,
+      other: '$beats beats',
+      one: '1 beat',
+    );
+    return '$bars of $_temp0';
+  }
+
+  @override
   String get exportNamedPhraseSeparator => ', ';
 
   @override
   String get exportLabelSeparator => ': ';
 
   @override
-  String danceFigureBars(String bars, int halfBars) {
+  String danceFigureBars(String bars, int halfBars, int wholeBars) {
     String _temp0 = intl.Intl.pluralLogic(
       halfBars,
       locale: localeName,
@@ -5201,9 +5319,44 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String danceEditorBarsSpanRangeError(String min, int max) {
+    return 'Enter from $min to $max bars';
+  }
+
+  @override
   String danceEditorHalfBarRefused(int beatsPerBar) {
     return 'Whole bars only, with $beatsPerBar beats to the bar';
   }
+
+  @override
+  String danceEditorMeterFigureBarsKept(int beatsPerBar) {
+    String _temp0 = intl.Intl.pluralLogic(
+      beatsPerBar,
+      locale: localeName,
+      other: '$beatsPerBar beats',
+      one: '1 beat',
+    );
+    return 'Figure counts changed so each figure keeps its bars, now with $_temp0 to the bar.';
+  }
+
+  @override
+  String danceEditorMeterFigureBarsNotKept(int beatsPerBar) {
+    String _temp0 = intl.Intl.pluralLogic(
+      beatsPerBar,
+      locale: localeName,
+      other: '$beatsPerBar beats',
+      one: '1 beat',
+    );
+    return 'Figure counts not changed: not every figure could keep its bars exactly, so they now read in bars of $_temp0. Check them.';
+  }
+
+  @override
+  String get danceEditorPhraseFigureBarsKept =>
+      'Figure counts changed so each figure keeps its bars.';
+
+  @override
+  String get danceEditorPhraseFigureBarsNotKept =>
+      'Figure counts not changed: not every figure could keep its bars exactly, so they now read in each phrase\'s bars. Check them.';
 
   @override
   String get danceEditorSequenceSpanLabel => 'Bars for all';
@@ -5761,6 +5914,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get programsInsertBreakButton => 'Insert break';
+
+  @override
+  String get programsBreakSlotLabel => 'Break';
 
   @override
   String get programsAddADanceSheetTitle => 'Add a dance';
@@ -6854,7 +7010,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String importGap,
     String importGapText,
     String progression,
-    int beats,
+    String timing,
     String hasNote,
     String note,
   ) {
@@ -6866,17 +7022,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'yes': ', progression',
       'other': '',
     });
-    String _temp2 = intl.Intl.pluralLogic(
-      beats,
-      locale: localeName,
-      other: '$beats beats',
-      one: '1 beat',
-    );
-    String _temp3 = intl.Intl.selectLogic(hasNote, {
+    String _temp2 = intl.Intl.selectLogic(hasNote, {
       'yes': ', note: $note',
       'other': '',
     });
-    return '$main$_temp0$_temp1, $_temp2$_temp3';
+    return '$main$_temp0$_temp1, $timing$_temp2';
   }
 
   @override
@@ -7725,6 +7875,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fileDialogTypeMacosUpdate => 'Caller\'s Compendium update';
 
   @override
+  String get fileDialogTypeImages => 'Images';
+
+  @override
   String get importSourceLabelCallersBox => 'The Caller\'s Box';
 
   @override
@@ -7953,6 +8106,32 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get danceLinkRefusedNoContent =>
       'This dance code doesn\'t contain any dances or programs.';
+
+  @override
+  String get importScanDanceCode => 'Scan a dance code';
+
+  @override
+  String get importScanNoCode =>
+      'No dance code was found in the picture. Make sure the whole code is in it and sharp.';
+
+  @override
+  String get importScanUnreadable => 'The picture couldn\'t be read.';
+
+  @override
+  String get importDanceCodePicture => 'Dance code from a picture…';
+
+  @override
+  String importScanTooLarge(int limit) {
+    return 'This picture is larger than $limit MB, so it wasn\'t read. Choose a smaller one.';
+  }
+
+  @override
+  String get importScanNoCamera =>
+      'This device has no camera app to take the photo. Choose \"Dance code from a picture…\" instead.';
+
+  @override
+  String get importScanCameraOff =>
+      'Camera access is off for Caller\'s Compendium. To scan a code, turn it on in the Settings app.';
 
   @override
   String get archiveIntakeRejectedNotArchive =>
@@ -8583,6 +8762,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String importReviewReimportRemovesWarning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count of them become another dance form and lose their Barnes reference or Starts improper mark, as their rows say.',
+      one:
+          '1 of them becomes another dance form and loses its Barnes reference or Starts improper mark, as its row says.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String importReviewWarningPrefix(String message) {
     return 'Warning: $message';
   }
@@ -8723,7 +8915,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importUsrEnglishBody =>
-      'Caller\'s Companion often lists English country dances as Contra. If this file holds English dances, they\'re read with English figures, formations and bar counts. Square dances stay squares.';
+      'Caller\'s Companion often lists English country dances as Contra. If this file holds English dances, they\'re read with English figures, formations and bar counts, and a dance typed Square becomes an English dance in a square set.';
 
   @override
   String get importUsrEnglishNo => 'No, read their types';
@@ -8920,6 +9112,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String danceEditorPhraseRowsRemove(int number) {
     return 'Remove row $number';
+  }
+
+  @override
+  String danceEditorPhraseRowsRow(int number) {
+    return 'Row $number';
   }
 
   @override
@@ -9456,11 +9653,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String validationGenderedRoleTerm(String word) {
-    return '\"$word\" is a gendered role word, which the app never shows. Use a role-neutral word instead.';
-  }
-
-  @override
   String get validationGeneric => 'This item has a validation issue.';
 
   @override
@@ -9992,20 +10184,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String danceEditorCompoundExpandsTo(int count, int beats) {
+  String danceEditorCompoundExpandsTo(int count, String timing) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count figures',
       one: '1 figure',
     );
-    String _temp1 = intl.Intl.pluralLogic(
-      beats,
-      locale: localeName,
-      other: '$beats beats',
-      one: '1 beat',
-    );
-    return 'Becomes $_temp0 ($_temp1) when the dance is saved.';
+    return 'Becomes $_temp0 ($timing) when the dance is saved.';
   }
 
   @override
@@ -10023,7 +10209,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String importGapText,
     String progression,
     String hasMove,
-    int beats,
+    String timing,
     String hasNote,
     String note,
     int position,
@@ -10037,21 +10223,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'yes': ', progression',
       'other': '',
     });
-    String _temp2 = intl.Intl.pluralLogic(
-      beats,
-      locale: localeName,
-      other: '$beats beats',
-      one: '1 beat',
-    );
-    String _temp3 = intl.Intl.selectLogic(hasMove, {
-      'yes': ', $_temp2',
+    String _temp2 = intl.Intl.selectLogic(hasMove, {
+      'yes': ', $timing',
       'other': '',
     });
-    String _temp4 = intl.Intl.selectLogic(hasNote, {
+    String _temp3 = intl.Intl.selectLogic(hasNote, {
       'yes': ', note: $note',
       'other': '',
     });
-    return '$main$_temp0$_temp1$_temp3$_temp4. Figure $position of $total.';
+    return '$main$_temp0$_temp1$_temp2$_temp3. Figure $position of $total.';
   }
 
   @override
@@ -10143,20 +10323,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String danceEditorSequenceGroupSemantic(int count, int beats) {
+  String danceEditorSequenceGroupSemantic(int count, String timing) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count figures',
       one: '1 figure',
     );
-    String _temp1 = intl.Intl.pluralLogic(
-      beats,
-      locale: localeName,
-      other: '$beats beats',
-      one: '1 beat',
-    );
-    return 'Sequence group, $_temp0 in order, $_temp1 in total.';
+    return 'Sequence group, $_temp0 in order, $timing in total.';
   }
 
   @override
@@ -10212,20 +10386,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String danceEditorModifierGroupSemantic(num beats, num count) {
+  String danceEditorModifierGroupSemantic(String timing, num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count figures',
       one: '1 figure',
     );
-    String _temp1 = intl.Intl.pluralLogic(
-      beats,
-      locale: localeName,
-      other: '$beats beats',
-      one: '1 beat',
-    );
-    return 'Modifier group, $_temp0, $_temp1.';
+    return 'Modifier group, $_temp0, $timing.';
   }
 
   @override
@@ -10263,20 +10431,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String danceEditorMeanwhileGroupSemantic(int count, int beats) {
+  String danceEditorMeanwhileGroupSemantic(int count, String timing) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count concurrent figures',
       one: '1 concurrent figure',
     );
-    String _temp1 = intl.Intl.pluralLogic(
-      beats,
-      locale: localeName,
-      other: '$beats shared beats',
-      one: '1 shared beat',
-    );
-    return 'Meanwhile group, $_temp0, $_temp1.';
+    return 'Meanwhile group, $_temp0, sharing $timing.';
   }
 
   @override
@@ -10361,15 +10523,34 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String danceEditorBarTotal(
+    String total,
+    String expected,
+    int expectedHalfBars,
+    int expectedWholeBars,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      expectedHalfBars,
+      locale: localeName,
+      other: 'bars',
+      two: 'bar',
+      one: 'bar',
+    );
+    return 'Total: $total / $expected $_temp0';
+  }
+
+  @override
+  String danceEditorOverByBars(String count) {
+    return 'Over by $count';
+  }
+
+  @override
+  String danceEditorUnderByBars(String count) {
+    return 'Under by $count';
+  }
+
+  @override
   String get danceEditorLessTooltip => 'Less';
-
-  @override
-  String get danceEditorFigureNeedsValues =>
-      'Choose a value for every field of this figure before saving.';
-
-  @override
-  String get danceEditorSaveNeedsFigureValues =>
-      'Some figures you added still have empty fields. Fill them in to save.';
 
   @override
   String get danceEditorParamNotStated => 'not stated';
@@ -11824,6 +12005,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'This dance changed before it could be updated. Review it and try again.';
 
   @override
+  String danceReimportFormChangeNotice(String dropped, String form) {
+    String _temp0 = intl.Intl.selectLogic(dropped, {
+      'both':
+          'Importing changes this dance\'s form to $form, so its Barnes reference and its Starts improper mark will be removed.',
+      'barnes':
+          'Importing changes this dance\'s form to $form, so its Barnes reference will be removed.',
+      'improper':
+          'Importing changes this dance\'s form to $form, so its Starts improper mark will be removed.',
+      'other': 'Importing changes this dance\'s form to $form.',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get publishedCollectionsTitle => 'Published collections';
 
   @override
@@ -12474,6 +12669,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get compoundParamKindDancers => 'dancers';
+
+  @override
+  String get compoundParamKindDancerList => 'list of dancers';
 
   @override
   String get compoundParamKindDancerPair => 'pair of dancers';
@@ -13479,6 +13677,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String suggestionWouldBreak(int count, String rules) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Would break $count rules: $rules',
+      one: 'Would break: $rules',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String suggestionWouldBreakSemantic(int count, String rules) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Would break $count event rules: $rules',
+      one: 'Would break the event rule: $rules',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get figureParamSearchDancersHint => 'Search dancers';
 
   @override
@@ -13636,10 +13856,14 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'The calendar has more than $count events. Only the first $count were read.',
+          'The calendar has more than $count upcoming or repeating events. Only the first $count were read.',
     );
     return '$_temp0';
   }
+
+  @override
+  String get calendarImportDeviceTimeZoneNote =>
+      'Times your calendar keeps in UTC are shown in this device\'s time zone. If you import while in another time zone, those events keep that zone\'s times.';
 
   @override
   String get calendarSettingsHeader => 'Calendar';
@@ -13727,6 +13951,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exportCsvError => 'Couldn\'t make this spreadsheet. Try again.';
+
+  @override
+  String get exportCsvInProgress => 'Preparing the spreadsheet…';
 
   @override
   String get csvDancesFileStem => 'dances';
@@ -14767,6 +14994,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSavedSearchesHeader => 'Saved searches';
 
   @override
+  String get settingsSavedSearchesLoadError =>
+      'Couldn\'t load your saved searches. Nothing was changed. Try again.';
+
+  @override
   String get settingsSavedSearchesEmpty =>
       'No saved searches yet. Save one from the Collection: set up a search, then choose Save this search… in the More actions menu.';
 
@@ -14784,4 +15015,709 @@ class AppLocalizationsEn extends AppLocalizations {
   String savedSearchGone(String name) {
     return '\"$name\" was deleted, here or on another device, so nothing was changed.';
   }
+
+  @override
+  String get settingsExperimentalEventRulesHeader => 'Event rules';
+
+  @override
+  String get settingsExperimentalEventRulesTitle =>
+      'Check programs against your rules';
+
+  @override
+  String get settingsExperimentalEventRulesSubtitle =>
+      'Add rules to a program, such as no two Becket dances in a row, and the builder warns you when the program breaks one. Warnings never stop you saving or calling.';
+
+  @override
+  String get settingsEventRulesCheckPerformSwapTitle =>
+      'Check Perform\'s Swap this dance';
+
+  @override
+  String get settingsEventRulesCheckPerformSwapSubtitle =>
+      'When you swap a dance in Perform, marks each dance that would break one of the program\'s rules and lists it last. Nothing is left out.';
+
+  @override
+  String get eventRulesManageTitle => 'Manage rules';
+
+  @override
+  String get eventRulesManageSubtitle =>
+      'View, add, edit, reorder and delete your rules.';
+
+  @override
+  String get eventRulesEmptyTitle => 'No rules yet';
+
+  @override
+  String get eventRulesEmptyBody =>
+      'A rule uses one of your saved searches to say which dances it means. Choose New rule… to add one.';
+
+  @override
+  String get eventRulesLoadError =>
+      'Couldn\'t load your rules. Nothing was changed. Try again.';
+
+  @override
+  String get eventRuleDeleteFailed => 'Couldn\'t delete the rule. Try again.';
+
+  @override
+  String get eventRuleMoveFailed => 'Couldn\'t move the rule. Try again.';
+
+  @override
+  String get eventRulesNewRule => 'New rule…';
+
+  @override
+  String get eventRuleEditorNewTitle => 'New rule';
+
+  @override
+  String get eventRuleEditorEditTitle => 'Edit rule';
+
+  @override
+  String get eventRuleSearchLabel => 'Which dances';
+
+  @override
+  String get eventRuleNoSavedSearches =>
+      'Save a search in the Collection first: a rule uses a saved search to say which dances it means.';
+
+  @override
+  String get eventRuleSavedSearchGone =>
+      'That saved search was just deleted, so the rule wasn\'t saved. Choose another.';
+
+  @override
+  String get eventRuleSaveFailed => 'Couldn\'t save the rule. Try again.';
+
+  @override
+  String eventRuleSaveLimit(int max) {
+    return 'This device holds $max rules, the most it can. Delete one to add another.';
+  }
+
+  @override
+  String get eventRuleSearchesUnreadable =>
+      'Your saved searches can\'t be read right now, so none can be chosen here.';
+
+  @override
+  String get eventRuleQuantifierLabel => 'How many';
+
+  @override
+  String get eventRuleQuantifierAtMost => 'At most';
+
+  @override
+  String get eventRuleQuantifierAtLeast => 'At least';
+
+  @override
+  String get eventRuleQuantifierNone => 'None';
+
+  @override
+  String get eventRuleCountLabel => 'Number of dances';
+
+  @override
+  String eventRuleCountInvalid(int max) {
+    return 'Enter a whole number from 1 to $max.';
+  }
+
+  @override
+  String get eventRuleCountOnlyOne => 'Enter 1, the only number allowed here.';
+
+  @override
+  String get eventRuleScopeLabel => 'Where';
+
+  @override
+  String get eventRuleScopeWholeProgram => 'The whole program';
+
+  @override
+  String get eventRuleScopeBeforeFirstBreak => 'Before the first break';
+
+  @override
+  String get eventRuleScopeAfterFirstBreak => 'After the first break';
+
+  @override
+  String get eventRuleScopeNeighbouring => 'Any two neighboring dances';
+
+  @override
+  String get eventRuleNicknameLabel => 'Nickname (optional)';
+
+  @override
+  String get eventRuleNicknameHelp =>
+      'Shown above the rule\'s sentence, and found by the rule picker\'s search.';
+
+  @override
+  String eventRuleSpokenTitle(String nickname, String sentence) {
+    return '$nickname ($sentence)';
+  }
+
+  @override
+  String get eventRulesOrderTitle => 'Rule order';
+
+  @override
+  String get eventRulesOrderManual => 'My order';
+
+  @override
+  String get eventRulesOrderManualSubtitle =>
+      'The rule picker lists your rules in the order you gave them in Manage rules.';
+
+  @override
+  String get eventRulesOrderMostUsed => 'Most used';
+
+  @override
+  String get eventRulesOrderMostUsedSubtitle =>
+      'The rule picker lists first the rules your programs use most, not counting programs in Recently deleted.';
+
+  @override
+  String eventRulesDragToReorder(String rule) {
+    return 'Drag to reorder $rule';
+  }
+
+  @override
+  String eventRuleSentenceAtMostWhole(int count, String search) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'At most $count dances matching \"$search\" in the whole program',
+      one: 'At most 1 dance matching \"$search\" in the whole program',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventRuleSentenceAtMostBefore(int count, String search) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'At most $count dances matching \"$search\" before the first break',
+      one: 'At most 1 dance matching \"$search\" before the first break',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventRuleSentenceAtMostAfter(int count, String search) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'At most $count dances matching \"$search\" after the first break',
+      one: 'At most 1 dance matching \"$search\" after the first break',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventRuleSentenceAtMostNeighbouring(int count, String search) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'At most $count dances matching \"$search\" in any two neighboring dances',
+      one: 'At most 1 dance matching \"$search\" in any two neighboring dances',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventRuleSentenceAtLeastWhole(int count, String search) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'At least $count dances matching \"$search\" in the whole program',
+      one: 'At least 1 dance matching \"$search\" in the whole program',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventRuleSentenceAtLeastBefore(int count, String search) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'At least $count dances matching \"$search\" before the first break',
+      one: 'At least 1 dance matching \"$search\" before the first break',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventRuleSentenceAtLeastAfter(int count, String search) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'At least $count dances matching \"$search\" after the first break',
+      one: 'At least 1 dance matching \"$search\" after the first break',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventRuleSentenceAtLeastNeighbouring(int count, String search) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'At least $count dances matching \"$search\" in any two neighboring dances',
+      one:
+          'At least 1 dance matching \"$search\" in any two neighboring dances',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventRuleSentenceNoneWhole(String search) {
+    return 'No dance matching \"$search\" in the whole program';
+  }
+
+  @override
+  String eventRuleSentenceNoneBefore(String search) {
+    return 'No dance matching \"$search\" before the first break';
+  }
+
+  @override
+  String eventRuleSentenceNoneAfter(String search) {
+    return 'No dance matching \"$search\" after the first break';
+  }
+
+  @override
+  String eventRuleSentenceNoneNeighbouring(String search) {
+    return 'No dance matching \"$search\" in any two neighboring dances';
+  }
+
+  @override
+  String get eventRuleSentenceUnreadable =>
+      'A rule from a newer version of the app';
+
+  @override
+  String get eventRuleSearchUnknown => '…';
+
+  @override
+  String get eventRuleAttentionUnreadable =>
+      'Made by a newer version of the app, so it is not checked.';
+
+  @override
+  String get eventRuleAttentionSearchGone =>
+      'Its saved search was deleted or can\'t be read, so it is not checked.';
+
+  @override
+  String get eventRuleAttentionUnresolvable =>
+      'Its saved search uses things that are gone, so it is not checked:';
+
+  @override
+  String programsRulesButton(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rules ($count)',
+      zero: 'Rules',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programsRulesLabel => 'Rules';
+
+  @override
+  String get programsRulesPickerTitle => 'Rules for this program';
+
+  @override
+  String get programsRulesPickerEmpty => 'You have no rules yet.';
+
+  @override
+  String get programsRulesPickerSearchHint => 'Search rules';
+
+  @override
+  String get programsRulesPickerSearchClear => 'Clear search';
+
+  @override
+  String programsRulesPickerNoMatches(String query) {
+    return 'No rule matches \"$query\".';
+  }
+
+  @override
+  String programsRulesPickerNewNamed(String nickname) {
+    return 'New rule \"$nickname\"…';
+  }
+
+  @override
+  String programsRulesStripBroken(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rules not met',
+      one: '1 rule not met',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String programsRulesStripAttention(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rules need attention',
+      one: '1 rule needs attention',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String programsRuleBreachMatching(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count matching dances',
+      one: '1 matching dance',
+      zero: 'No matching dances',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String programsRuleBreachPairs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pairs of neighboring dances',
+      one: '1 pair of neighboring dances',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String programsRuleBreachDances(String titles) {
+    return 'Dances: $titles';
+  }
+
+  @override
+  String programsRuleBreachIfCalled(String title) {
+    return 'If you call $title';
+  }
+
+  @override
+  String get programsSlotRuleMarker => 'Breaks a rule';
+
+  @override
+  String get programsSlotRuleMarkerAlternate => 'Breaks a rule if called';
+
+  @override
+  String programsSlotRuleMarkerSemantic(int count, String rules) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Breaks $count rules: $rules',
+      one: 'Breaks the rule: $rules',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String programsSlotRuleMarkerAlternateSemantic(int count, String rules) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Breaks $count rules if called: $rules',
+      one: 'Breaks the rule if called: $rules',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get savedSearchInUseRulesOff =>
+      'Event rules is off, but Manage rules can change your rules now. To check programs against them, turn on \"Check programs against your rules\" under Settings ▸ Experimental ▸ Event rules.';
+
+  @override
+  String programsRulesPickerFull(int max) {
+    return 'This program uses $max rules, the most it can. Untick one to add another.';
+  }
+
+  @override
+  String get programTemplateRulesLabel => 'Rules';
+
+  @override
+  String get programTemplateRulesNone => 'None';
+
+  @override
+  String programTemplateDuplicateSearchGone(String label) {
+    return 'Couldn\'t duplicate: the saved search of the slot rule \"$label\" was deleted. Edit or remove that rule, then try again.';
+  }
+
+  @override
+  String get programTemplateSlotRuleNotSavedSearchGone =>
+      'That saved search was just deleted, so the slot rule wasn\'t saved.';
+
+  @override
+  String get programTemplateRulesHelp =>
+      'Added to each new program made from this template.';
+
+  @override
+  String programTemplateRuleRemoved(String rule) {
+    return 'Removed: $rule';
+  }
+
+  @override
+  String get programTemplateRuleRemovedUnknown =>
+      'A rule that isn\'t on this device';
+
+  @override
+  String get programTemplateRulesPickerTitle => 'Rules for this template';
+
+  @override
+  String programTemplateRulesPickerFull(int max) {
+    return 'This template uses $max rules, the most it can. Untick one to add another.';
+  }
+
+  @override
+  String programsRulesPickerNotHere(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rules not on this device',
+      one: '1 rule not on this device',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programsRulesPickerNotHereHelp =>
+      'Added on another device and still on the way, or gone for good. Remove takes them off this program.';
+
+  @override
+  String get programTemplateRulesPickerNotHereHelp =>
+      'Added on another device and still on the way, or gone for good. Remove takes them off this template.';
+
+  @override
+  String get programsRulesPickerUnreadable =>
+      'Your rules can\'t be read right now.';
+
+  @override
+  String get programsRulesChangeFailed =>
+      'Couldn\'t change this program\'s rules. Try again.';
+
+  @override
+  String get eventRuleCountNeighbouringHelp =>
+      'Two neighboring dances hold at most 2 matching dances.';
+
+  @override
+  String settingsSyncNoticeCountEventRule(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count event rules',
+      one: '1 event rule',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncReviewKindEventRule => 'Event rule';
+
+  @override
+  String get danceEditorFigureNeedsValues =>
+      'Choose a value for every field of this figure before saving.';
+
+  @override
+  String get danceEditorSaveNeedsFigureValues =>
+      'Some figures you added still have empty fields. Fill them in to save.';
+
+  @override
+  String get programTemplateAddSlotRule => 'Add slot rule';
+
+  @override
+  String get programTemplateSlotRuleBadge => 'Slot rule';
+
+  @override
+  String programTemplateSlotEditTooltip(int position, String name) {
+    return 'Slot $position, $name: edit';
+  }
+
+  @override
+  String programTemplateSlotDeleteTooltip(int position, String name) {
+    return 'Slot $position, $name: delete';
+  }
+
+  @override
+  String programTemplateSlotMoveUpTooltip(int position, String name) {
+    return 'Slot $position, $name: move up';
+  }
+
+  @override
+  String programTemplateSlotMoveDownTooltip(int position, String name) {
+    return 'Slot $position, $name: move down';
+  }
+
+  @override
+  String programTemplateSlotRuleSubtitle(String name) {
+    return 'Filled from the saved search \"$name\"';
+  }
+
+  @override
+  String get programTemplateSlotRuleSearchGone =>
+      'Its saved search was deleted';
+
+  @override
+  String get programTemplateSlotRuleDialogTitle => 'Add slot rule';
+
+  @override
+  String get programTemplateSlotRuleDialogBody =>
+      'Describe a kind of dance instead of naming one. A program made from this template shows it as a placeholder, which you fill from the saved search.';
+
+  @override
+  String get programTemplateSlotRuleLabel => 'Label';
+
+  @override
+  String get programTemplateSlotRuleLabelHint => 'Easy improper opener';
+
+  @override
+  String get programTemplateSlotRuleSearch => 'Saved search';
+
+  @override
+  String get programTemplateSlotRuleNoSearches =>
+      'A slot rule uses a saved search. Save a search in Collection first, then choose it here.';
+
+  @override
+  String get programsPlaceholderSubtitle => 'Placeholder';
+
+  @override
+  String get programsFillPlaceholderButton => 'Fill';
+
+  @override
+  String programsFillPlaceholderSemantics(String label) {
+    return 'Fill \"$label\" with a dance';
+  }
+
+  @override
+  String programsFillSheetTitle(String label) {
+    return 'Fill \"$label\"';
+  }
+
+  @override
+  String programsFillSearchGone(String label) {
+    return 'The saved search for \"$label\" was deleted, so every dance is shown.';
+  }
+
+  @override
+  String programsFillSearchUnresolvable(String label, String name) {
+    return '\"$label\" can\'t use its saved search \"$name\", which uses things that are gone, so every dance is shown:';
+  }
+
+  @override
+  String savedSearchUsedBySlotRule(String rule, String template) {
+    return 'The slot rule \"$rule\" in the template $template';
+  }
+
+  @override
+  String get programTemplateSlotRuleSearchUnreadable =>
+      'Its saved search can\'t be opened';
+
+  @override
+  String get programTemplateSlotRuleEditTitle => 'Edit slot rule';
+
+  @override
+  String get programTemplateSlotRuleLabelBreak =>
+      '\"Break\" marks a break in the program, so a slot rule can\'t use it as its label.';
+
+  @override
+  String programsFillSearchUnreadable(String label) {
+    return 'The saved search for \"$label\" can\'t be opened: it was saved by a newer version of the app, or it is damaged. Every dance is shown.';
+  }
+
+  @override
+  String get settingsExperimentalSeriesHeader => 'Weekends and series';
+
+  @override
+  String get settingsExperimentalSeriesTitle =>
+      'Check several programs together';
+
+  @override
+  String get settingsExperimentalSeriesSubtitle =>
+      'In the Programs list, choose Select programs from More actions, select two or more, and see one matrix across them and the dances they repeat. Nothing new is saved.';
+
+  @override
+  String get programsSelectPrograms => 'Select programs';
+
+  @override
+  String programsSelectProgramLabel(String title) {
+    return 'Select $title';
+  }
+
+  @override
+  String get programsCombinedView => 'Combined view';
+
+  @override
+  String get programsCombinedViewNeedsTwo => 'Select at least two programs';
+
+  @override
+  String get programsCombinedRepeatsTab => 'Repeats';
+
+  @override
+  String get programsCombinedLoadError =>
+      'Couldn\'t load these programs. Nothing was changed. Try again.';
+
+  @override
+  String get programsCombinedGoneTitle => 'These programs are gone';
+
+  @override
+  String get programsCombinedGoneBody =>
+      'The programs you selected have been deleted. Go back to the Programs list to choose others.';
+
+  @override
+  String programsCombinedBlockLabel(String title, String date) {
+    return '$title · $date';
+  }
+
+  @override
+  String programsCombinedRowInProgram(String title, String program) {
+    return '$title, in $program';
+  }
+
+  @override
+  String get programsCombinedPdfTitle => 'Combined matrix';
+
+  @override
+  String get programsCombinedRepeatsEmptyTitle => 'No repeated dances';
+
+  @override
+  String get programsCombinedRepeatsEmptyBody =>
+      'No dance appears in more than one of these programs.';
+
+  @override
+  String programsCombinedRepeatsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dances appear in more than one program',
+      one: '1 dance appears in more than one program',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String programsCombinedRepeatProgramCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'In $count programs',
+      one: 'In 1 program',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programsCombinedRepeatAlternateChip => 'Only an alternate in some';
+
+  @override
+  String programsCombinedRepeatUse(String program, String position) {
+    return '$program: $position';
+  }
+
+  @override
+  String programsCombinedPositionDance(int number) {
+    return 'dance $number';
+  }
+
+  @override
+  String programsCombinedPositionAlternateFor(int number) {
+    return 'alternate for dance $number';
+  }
+
+  @override
+  String get programsCombinedPositionAlternate => 'alternate';
+
+  @override
+  String get programsCombinedRepeatAlternateEverywhereChip =>
+      'Only an alternate';
 }

@@ -132,6 +132,14 @@
   "@appBootstrapReleasesLink": {
     "x-sourceSha256": "aa932a0163205c8c118c750181bfdc29c51c68f28a545e66dfdf06cb25ce9fb9"
   },
+  "appBootstrapBugReportLink": "Fout melden",
+  "@appBootstrapBugReportLink": {
+    "x-sourceSha256": "f75e0bd8ff2369251bc8767de55dd8c0bcb3efd1dbc34041bfca4058f9edf0ef"
+  },
+  "appBootstrapEmailLink": "E-mail sturen naar {address}",
+  "@appBootstrapEmailLink": {
+    "x-sourceSha256": "9e537fc54df73ab84fb572f70641a065b775dc49953e2538e1619efda013b3c4"
+  },
   "migrationDowngradeVersions": "Je gegevens gebruiken opslagformaat {fileVersion}. Deze versie van de app leest tot en met formaat {appVersion}.",
   "@migrationDowngradeVersions": {
     "x-sourceSha256": "e98535aaca5822fdd932b29a528215a0c8cb34647f524f6818da24899f6b538a"
@@ -223,6 +231,46 @@
   "migrationBelowFloorBody": "Je gegevens kunnen worden hersteld. Installeer {bridgeTag}, open de app één keer zodat je gegevens worden bijgewerkt en installeer daarna deze versie opnieuw.\n\nAls je liever opnieuw begint, gebruik dan de opties hieronder — je huidige gegevens gaan verloren.",
   "@migrationBelowFloorBody": {
     "x-sourceSha256": "6855c6b21e03dea3850d71a05c79c42f710923c44dfb9f02f392e81939616c9d"
+  },
+  "migrationBelowFloorBodyAndroid": "Je gegevens staan nog op dit apparaat, maar deze versie kan ze hier niet bijwerken. Verwijder de app niet: daarmee worden je gegevens gewist, en Android installeert {bridgeTag} sowieso niet over deze versie heen. Wil je je gegevens houden, kies dan ‘Een kopie van je gegevens delen’ en bewaar het bestand buiten de app, bijvoorbeeld op een computer of in cloudopslag. Een computer met {bridgeTag} kan ze bijwerken, en daarna kan deze app ze terugzetten: zie ‘Zo werk je ze bij op een computer’.\n\nAls je liever opnieuw begint, gebruik dan de opties hieronder — je huidige gegevens gaan verloren.",
+  "@migrationBelowFloorBodyAndroid": {
+    "x-sourceSha256": "8e961b255e303fcb519305e8dc89c42e53c004b130b9eaa9b2efbb060c1dbe89"
+  },
+  "migrationBelowFloorBodyIos": "Je gegevens staan nog op dit apparaat. Verwijder de app niet: daarmee worden je gegevens gewist. Open in TestFlight Caller’s Compendium en zoek onder ‘Vorige builds’ naar versie {bridgeVersion}. Staat die erbij, installeer haar dan, open de app één keer zodat je gegevens worden bijgewerkt en installeer daarna weer de nieuwste build. Staat die er niet bij, kies dan ‘Een kopie van je gegevens delen’ en werk ze in plaats daarvan bij op een computer: zie ‘Zo werk je ze bij op een computer’.\n\nAls je liever opnieuw begint, gebruik dan de opties hieronder — je huidige gegevens gaan verloren.",
+  "@migrationBelowFloorBodyIos": {
+    "x-sourceSha256": "bed41858683d7fdf0ef8dcf24b2f20910a8a349e98a575f57c98e4838cce53f8"
+  },
+  "migrationBelowFloorShareCopy": "Een kopie van je gegevens delen",
+  "@migrationBelowFloorShareCopy": {
+    "x-sourceSha256": "cf15b2a0da12933726c959f817de9f5936ae245ef59215b0580ece82b10a4d49"
+  },
+  "migrationBelowFloorShareBackup": "Kopie delen",
+  "@migrationBelowFloorShareBackup": {
+    "x-sourceSha256": "7a9e4b2ad71050489076afd11dc463167a30d6dfb17def2bc229acbf6f5347c3"
+  },
+  "migrationBelowFloorBackupKeptInApp": "De back-up staat in de app, waar je hem niet kunt openen. Wil je een kopie houden die je op een computer kunt gebruiken, kies dan ‘Kopie delen’ voordat je reset.",
+  "@migrationBelowFloorBackupKeptInApp": {
+    "x-sourceSha256": "f6e9407c09f9c9b7c2222f787b46e1d48e20c520eca2413cd09abf87c569b24c"
+  },
+  "migrationBelowFloorShareCopyFailedTitle": "Kan geen kopie maken",
+  "@migrationBelowFloorShareCopyFailedTitle": {
+    "x-sourceSha256": "ebf6ba6d006d7823c6c67d39a2c183021ffce38b9e925f02326db41f7329cafa"
+  },
+  "migrationBelowFloorShareCopyFailedBody": "Er is niets gedeeld en je gegevens zijn niet gewijzigd. Maak wat ruimte vrij en probeer het dan opnieuw.",
+  "@migrationBelowFloorShareCopyFailedBody": {
+    "x-sourceSha256": "224c0a203ab2f682ba768ed759b2af916149eeb4cce43ca7bc050fd18a5d0650"
+  },
+  "migrationBelowFloorShareSheetFailedTitle": "Kan het deelmenu niet openen",
+  "@migrationBelowFloorShareSheetFailedTitle": {
+    "x-sourceSha256": "efc575e34db2927b05d4b49073937c372349328a864abbe4b25f5f7755da6c52"
+  },
+  "migrationBelowFloorShareSheetFailedBody": "De kopie is gemaakt, maar kon niet worden gedeeld. Je gegevens zijn niet gewijzigd. Probeer het opnieuw.",
+  "@migrationBelowFloorShareSheetFailedBody": {
+    "x-sourceSha256": "c6255a72a7e6508280c23f5bea0d48d3bcb028b0e96fe75b7a20eeae2dcdd4e5"
+  },
+  "migrationBelowFloorComputerGuide": "Zo werk je ze bij op een computer",
+  "@migrationBelowFloorComputerGuide": {
+    "x-sourceSha256": "62ededb674b675c3575e7a0b4afb0403adc1a07125d739092eedf332acb53d24"
   },
   "migrationBelowFloorGetBridge": "{bridgeTag} ophalen",
   "@migrationBelowFloorGetBridge": {
@@ -676,6 +724,10 @@
   "@settingsSyncStatusSettingsUnreadable": {
     "x-sourceSha256": "ca37e41b6ed2d11c6b10cc81f386b054608b46b292f35d4b47ef8a395e84576b"
   },
+  "syncRestoredCopyNotice": "Apparaatsynchronisatie staat uit, omdat deze bibliotheek is hersteld uit een back-up van het apparaat. Zet het weer aan onder Instellingen ▸ Experimenteel ▸ Apparaatsynchronisatie, dan synchroniseert dit apparaat als een nieuw apparaat en niet als het apparaat waar de back-up van komt.",
+  "@syncRestoredCopyNotice": {
+    "x-sourceSha256": "68688d2f85a4cbb6308d0663cefe4c30f1b62a53f59d3488138e9cc6aba02df6"
+  },
   "settingsSyncFailureUnreachable": "Kan de synchronisatieserver niet bereiken.",
   "@settingsSyncFailureUnreachable": {
     "x-sourceSha256": "1fec844573d970b89ddae666fddb4c01cf8065fb587bcb5fa4de0e8f4fcce1c7"
@@ -867,6 +919,18 @@
   "settingsSyncNoticeListSeparator": ", ",
   "@settingsSyncNoticeListSeparator": {
     "x-sourceSha256": "0a07f659461970d8d8dcefe4fff96a1745599810dc7d47391e95c803b7b2072c"
+  },
+  "commonListSeparator": ", ",
+  "@commonListSeparator": {
+    "x-sourceSha256": "0a07f659461970d8d8dcefe4fff96a1745599810dc7d47391e95c803b7b2072c"
+  },
+  "commonClauseSeparator": "; ",
+  "@commonClauseSeparator": {
+    "x-sourceSha256": "0a2d3f8f9b727cf73e6c7e44f2feefc41855195b3010a3c4f6b05c33aeb484a9"
+  },
+  "commonSentencePair": "{first} {second}",
+  "@commonSentencePair": {
+    "x-sourceSha256": "79f1c74c1c726e8c69fa0f90e82caa52b1d5527dbc1fa7e6a1c675f9a607746a"
   },
   "settingsSyncNoticeRecordNamed": "{kind} ‘{name}’",
   "@settingsSyncNoticeRecordNamed": {
@@ -1944,6 +2008,14 @@
   "@settingsDialectDuplicateFrom": {
     "x-sourceSha256": "9e6e175e241189655567a0a2e509a068acf8544bfeff75b918b5cfc03a0f79f3"
   },
+  "settingsDialectDuplicateFromOtherForm": "Dupliceren van een ander type…",
+  "@settingsDialectDuplicateFromOtherForm": {
+    "x-sourceSha256": "5b7be4386a8d46a625b53fe665744a4955f413fe94dc30ec054315822cc2608c"
+  },
+  "settingsDialectDuplicateFromOtherFormEmpty": "Nog geen ander danstype heeft een eigen dialect van je.",
+  "@settingsDialectDuplicateFromOtherFormEmpty": {
+    "x-sourceSha256": "cec15e264197644e9adcefaf1d894a8d353753d01bd45c9f4a3f7ea3eceb2bb0"
+  },
   "settingsDialectRenameTitle": "Dialect hernoemen",
   "@settingsDialectRenameTitle": {
     "x-sourceSha256": "bfb2f4ca7bbd75a9ee51f43afb9c3442aca87fcca4ce63fd344e1d635163a0b0"
@@ -2548,14 +2620,6 @@
   "@settingsDefaultsStartingProgramNoteLabel": {
     "x-sourceSha256": "72124dc9dd25c16e0c8da9a2e6c5c2866e09fd6de4519906f4193cb4bfe2e013"
   },
-  "settingsDefaultsStartingProgramMoveUp": "Omhoog",
-  "@settingsDefaultsStartingProgramMoveUp": {
-    "x-sourceSha256": "c66feb5eb8f217c76bfb0f1b41e3ee73ab41cb9959fae8284911bd3ad3816086"
-  },
-  "settingsDefaultsStartingProgramMoveDown": "Omlaag",
-  "@settingsDefaultsStartingProgramMoveDown": {
-    "x-sourceSha256": "40bb50da160cdc21d6029a927b68f92b07fd450688e609826cbc70d202db96da"
-  },
   "settingsDefaultsStartingProgramUnavailableDance": "Deze dans is niet meer beschikbaar",
   "@settingsDefaultsStartingProgramUnavailableDance": {
     "x-sourceSha256": "0a7b13854c4e1a687cedd04599934273238c5f9a799fc1749fa1f709495c64f8"
@@ -2740,7 +2804,7 @@
   "@settingsDefaultsImportTagsTitle": {
     "x-sourceSha256": "b1dd2d836caef6fe35201a4a9633de08a139ef06a2d899cf238a707968aff9b3"
   },
-  "settingsDefaultsImportTagsSubtitle": "Wordt toegevoegd aan elke nieuwe dans die een import maakt, ook dansen uit een bestand dat iemand met je heeft gedeeld. Dansen die bij het importeren van een programma voor de plekken ervan worden gemaakt, krijgen geen tags.",
+  "settingsDefaultsImportTagsSubtitle": "Wordt toegevoegd aan elke nieuwe dans die een import maakt, ook dansen uit een bestand dat iemand met je heeft gedeeld. Dansen die bij het importeren van een programma voor de slots ervan worden gemaakt, krijgen geen tags.",
   "@settingsDefaultsImportTagsSubtitle": {
     "x-sourceSha256": "c803a49bf8e714711870e4bb5dab2f5c13a4b3a046e3ed0e7098968df11254bd"
   },
@@ -2820,7 +2884,7 @@
   "@settingsDefaultsStartingFiguresTitle": {
     "x-sourceSha256": "1bffd9755117239ce75f839aff4265a5f9298efeea26aaa9f1986fbfc25de14f"
   },
-  "settingsDefaultsStartingFiguresSubtitle": "De figuren waarmee een nieuwe dans begint. Standaard acht keer stilstaan (elk 8 beats), of geen zolang vrije tekstinvoer aan staat; maak leeg voor een lege nieuwe dans. Aanpasbaar per dans.",
+  "settingsDefaultsStartingFiguresSubtitle": "De figuren waarmee een nieuwe dans begint. Standaard acht keer stilstaan (elk 8 tellen), of geen zolang vrije tekstinvoer aan staat; maak leeg voor een lege nieuwe dans. Aanpasbaar per dans.",
   "@settingsDefaultsStartingFiguresSubtitle": {
     "x-sourceSha256": "6c977376ba7d8485e571afbd397afd4c1e8ccd4fb37864e54cddb2f4176e0b2c"
   },
@@ -2964,7 +3028,7 @@
   "@authorManagerEmptyTitle": {
     "x-sourceSha256": "75d23d1484ae3f6d6e8ef8aaa5197b3620a19d4355875576269d85f13e06ddcd"
   },
-  "authorManagerEmptyBody": "Auteurs die u bij een dans vermeldt, verschijnen hier.",
+  "authorManagerEmptyBody": "Auteurs die je bij een dans vermeldt, verschijnen hier.",
   "@authorManagerEmptyBody": {
     "x-sourceSha256": "b34329476d24280955fe67598c1330188254c9fc523dcabc2453d2ac7ce26408"
   },
@@ -2992,7 +3056,7 @@
   "@sourceManagerEmptyTitle": {
     "x-sourceSha256": "95be0e356dd984c3062bb84ba3cd14473a8b66fd7326c60a635a536bb8461083"
   },
-  "sourceManagerEmptyBody": "Boeken en websites die u bij een dans citeert, verschijnen hier.",
+  "sourceManagerEmptyBody": "Boeken en websites die je bij een dans citeert, verschijnen hier.",
   "@sourceManagerEmptyBody": {
     "x-sourceSha256": "328d237e03df4619b321362a36c2cfecff063eef096fa50d41e791f8203b9943"
   },
@@ -3160,11 +3224,11 @@
   "@settingsSharingSubtitle": {
     "x-sourceSha256": "61c91bb800816a6e46ff339e821572640e37f0e0de018a560e15284720ab2137"
   },
-  "settingsGeneralMatrixExactCollisionTitle": "Alleen exacte overlap van beats markeren",
+  "settingsGeneralMatrixExactCollisionTitle": "Alleen exacte overlap van tellen markeren",
   "@settingsGeneralMatrixExactCollisionTitle": {
     "x-sourceSha256": "6877e4a9153aed977728160cf1cccaf58f10d5b1500280fb8c9c0343213f1a2e"
   },
-  "settingsGeneralMatrixExactCollisionSubtitle": "In de programmeringsmatrix wordt een herhaalde figuur tussen twee opeenvolgende dansen alleen gemarkeerd als de beats daadwerkelijk overlappen — niet alleen wanneer deze in dezelfde benoemde frase (A1, A2, B1, B2…) valt. Zet uit om elke herhaling in dezelfde frase te markeren, ook als de beats zelf niet overlappen.",
+  "settingsGeneralMatrixExactCollisionSubtitle": "In de programmeringsmatrix wordt een herhaalde figuur tussen twee opeenvolgende dansen alleen gemarkeerd als de tellen daadwerkelijk overlappen — niet alleen wanneer deze in dezelfde benoemde frase (A1, A2, B1, B2…) valt. Zet uit om elke herhaling in dezelfde frase te markeren, ook als de tellen zelf niet overlappen.",
   "@settingsGeneralMatrixExactCollisionSubtitle": {
     "x-sourceSha256": "ed4a553eae16a0d67ad5b3b9758bc3297aaae691115adcc5dd2a0d8ad4fa5b4e"
   },
@@ -3440,7 +3504,7 @@
   "@settingsGeneralTrackHistoryForAllCallersTitle": {
     "x-sourceSha256": "e2a17c48a924c46655d80157c23b97a219699dc1321f4afa460c2b3c56e3f72e"
   },
-  "settingsGeneralTrackHistoryForAllCallersSubtitle": "Als dit uit staat en er een standaardcaller is ingesteld, bevatten de callerhistorie en de aantallen programma’s die door die caller zijn geleid, plus programma’s zonder geregistreerde caller (behandeld als uw eigen). Als dit aan staat — of als er geen standaardcaller is ingesteld — wordt elk programma dat de dans bevat bijgehouden.",
+  "settingsGeneralTrackHistoryForAllCallersSubtitle": "Als dit uit staat en er een standaardcaller is ingesteld, bevatten de callerhistorie en de aantallen programma’s die door die caller zijn geleid, plus programma’s zonder geregistreerde caller (behandeld als jouw eigen). Als dit aan staat — of als er geen standaardcaller is ingesteld — wordt elk programma dat de dans bevat bijgehouden.",
   "@settingsGeneralTrackHistoryForAllCallersSubtitle": {
     "x-sourceSha256": "b07a802d076006a8e3c62ad016048de051cc378c847bff0a8bf97bba3dcf0b02"
   },
@@ -3796,6 +3860,10 @@
   "@backupRestored": {
     "x-sourceSha256": "40383528e1b1ee32fcfe833921c4fe7e010762a1628901658710f272a0b15e7e"
   },
+  "backupRestoreRemovedEventRules": "{count, plural, =1{1 avondregel is verwijderd, omdat de back-up de opgeslagen zoekopdracht ervan niet bevat.} other{{count} avondregels zijn verwijderd, omdat de back-up hun opgeslagen zoekopdrachten niet bevat.}}",
+  "@backupRestoreRemovedEventRules": {
+    "x-sourceSha256": "57482705cc04a138371124f81fb2de69bc1b1aa2ae3970a69b43451f810fa927"
+  },
   "backupRestoreFailed": "De back-up kon niet worden hersteld. Probeer het opnieuw.",
   "@backupRestoreFailed": {
     "x-sourceSha256": "5e6ce844a9bcd105a5f921edc09bdc9aa05e89f90dbb31d960508ea9e585df3f"
@@ -3816,7 +3884,7 @@
   "@backupExportTitle": {
     "x-sourceSha256": "ebeeb052d46e5af724db84aff99c4580f66032c89ad995b2cde60c85d7307359"
   },
-  "backupExportSubtitle": "Sla je hele bibliotheek op in één JSON-bestand dat je veilig kunt bewaren of naar een ander apparaat kunt verplaatsen. Het bevat je dansen, programma’s, eigen velden, dialecten, thema’s en instellingen.",
+  "backupExportSubtitle": "Sla je hele bibliotheek op in één JSON-bestand dat je veilig kunt bewaren of naar een ander apparaat kunt verplaatsen. Het bevat je dansen, programma’s, aangepaste velden, dialecten, thema’s en instellingen.",
   "@backupExportSubtitle": {
     "x-sourceSha256": "388034acb60a133b636de440c94125b571006f0329da82c064bb515397a6a6ec"
   },
@@ -4040,9 +4108,9 @@
   "@crashFallbackTitle": {
     "x-sourceSha256": "8f57c66fd319b8791131188ba4d99ec2acfbfa4c163fa2619b636df3550dd244"
   },
-  "crashFallbackBody": "Dit onderdeel van de app heeft een onverwachte fout gehad. De details zijn bewaard in een lokaal diagnoselog (Instellingen ▸ Diagnostics) dat je apparaat nooit verlaat. Ga terug en probeer het opnieuw.",
+  "crashFallbackBody": "Dit onderdeel van de app heeft een onverwachte fout gehad. De details zijn bewaard in een lokaal diagnoselog (Instellingen ▸ Diagnostics) dat de app nergens naartoe stuurt. Ga terug en probeer het opnieuw.",
   "@crashFallbackBody": {
-    "x-sourceSha256": "cd6f68c73b3c2787820f5718ad32da5f46fb8cbc3a2118cabd52661160020182"
+    "x-sourceSha256": "3bed66f33c77d41cd2da4526321ed13f64a936c5f8e7bfc22ef01ecfc92b0d90"
   },
   "crashFallbackCopied": "Gekopieerd",
   "@crashFallbackCopied": {
@@ -4083,6 +4151,10 @@
   "commonUndoFailed": "Dat kon niet ongedaan worden gemaakt. Controleer het resultaat en probeer het opnieuw.",
   "@commonUndoFailed": {
     "x-sourceSha256": "e10956ec63c225f047950779827cff618012f8b9487508a0fcbf01222bfb6c8a"
+  },
+  "commonUndoAlsoRestores": "{count, plural, =1{Ongedaan maken herstelt ook 1 eerdere verwijdering.} other{Ongedaan maken herstelt ook {count} eerdere verwijderingen.}}",
+  "@commonUndoAlsoRestores": {
+    "x-sourceSha256": "8a5c23b5ba25325555186eebaf5828761ae5e03db9c0ed57598db6578d6e3adc"
   },
   "commonDelete": "Verwijderen",
   "@commonDelete": {
@@ -4752,11 +4824,11 @@
   "@collectionFacetCalled": {
     "x-sourceSha256": "3bb8faf30715b01cb7e0fb7cdd033bcbf5912a57f46289bb2090d470b6f3c610"
   },
-  "collectionFacetNotCalled": "Niet gebeld",
+  "collectionFacetNotCalled": "Niet gecalld",
   "@collectionFacetNotCalled": {
     "x-sourceSha256": "606124ade426a3e8c2a0da3680ae9b518934979c772e0e7564630fd46e96e592"
   },
-  "collectionFacetHistoryInert": "Geldt bij Gebeld of Niet gebeld",
+  "collectionFacetHistoryInert": "Geldt bij Gecalld of Niet gecalld",
   "@collectionFacetHistoryInert": {
     "x-sourceSha256": "4f5b3dbbeda62c4bdc66382e9d23713565237140a21ed4bbb6bf72e3765e0842"
   },
@@ -4796,7 +4868,7 @@
   "@collectionFacetWithinAnyTime": {
     "x-sourceSha256": "5e7de49a40c3d7546e1c0e7a514ca92bd4c524553f6f3eadb8b9de6b35909dfe"
   },
-  "collectionFacetWithinNever": "Nooit gebeld",
+  "collectionFacetWithinNever": "Nooit gecalld",
   "@collectionFacetWithinNever": {
     "x-sourceSha256": "a523b2ac225d3979beb78fe0272ba337772b159e4932f6e27b7df2bce6384a42"
   },
@@ -4883,6 +4955,14 @@
   "collectionFacetMissingValue": "Niet in je bibliotheek",
   "@collectionFacetMissingValue": {
     "x-sourceSha256": "52e6640837ec2055afd1c0768ff09c3b4cff9dac7b6ff011c74c5f8d57ede77a"
+  },
+  "collectionFacetStaleFields": "Verwijderde of gewijzigde aangepaste velden",
+  "@collectionFacetStaleFields": {
+    "x-sourceSha256": "8018aaeca2c1f5647df621ff8ca322f3c0090e71977e4b6f3aa82c4621347e69"
+  },
+  "collectionFacetStaleFieldValue": "{field}: {value}",
+  "@collectionFacetStaleFieldValue": {
+    "x-sourceSha256": "d3ba5ccd5a5fb39ef6e9fff0582fbef871d2952d1fa9e1e2b454753407c5e043"
   },
   "collectionFacetClear": "Filters wissen",
   "@collectionFacetClear": {
@@ -5240,13 +5320,21 @@
   "@danceFiguresEmpty": {
     "x-sourceSha256": "8f22773e556767be04a5cee8f2df5fe2bafb16d8c8b903018a8a7e8688652b09"
   },
-  "danceFigureBeats": "{beats, plural, =1{1 beat} other{{beats} beats}}",
+  "danceFigureBeats": "{beats, plural, =1{1 tel} other{{beats} tellen}}",
   "@danceFigureBeats": {
     "x-sourceSha256": "b1c2cd5ecb9cd06da41bcdc00cc188ef57533504a89a622f5a0146c65ac22144"
   },
   "exportNamedPhrases": "{order} ({bars})",
   "@exportNamedPhrases": {
     "x-sourceSha256": "6e23f847cf631cba44e5527430ca33c1bbc4601a0baa3b666316ec7100121909"
+  },
+  "exportPhrasesOfBars": "{phrases, plural, =1{1 frase} other{{phrases} frasen}} van {bars}",
+  "@exportPhrasesOfBars": {
+    "x-sourceSha256": "a5fc6e852e22719b520ff09870833a509a26c2932c166d5be070e716834eab63"
+  },
+  "exportBarsOfBeats": "{bars} van {beats, plural, =1{1 tel} other{{beats} tellen}}",
+  "@exportBarsOfBeats": {
+    "x-sourceSha256": "0a1d6b88d1e154c4f42490efb109a2798d5425b29e8e011eba70b73f73158ca0"
   },
   "exportNamedPhraseSeparator": ", ",
   "@exportNamedPhraseSeparator": {
@@ -5272,9 +5360,29 @@
   "@danceEditorBarsRangeError": {
     "x-sourceSha256": "c1d6b8e804fee78f756507d4d4d8b7bc40c25df7ac2a78e4f5f4dfdf3f2209de"
   },
+  "danceEditorBarsSpanRangeError": "Voer {min} tot {max} maten in",
+  "@danceEditorBarsSpanRangeError": {
+    "x-sourceSha256": "b1113edfbb721f2eb58504de35ed93a267c45d02a223dd6b55595a96e7271be8"
+  },
   "danceEditorHalfBarRefused": "Alleen hele maten, bij {beatsPerBar} tellen per maat",
   "@danceEditorHalfBarRefused": {
     "x-sourceSha256": "93140ef37e7658ae19604224df5f4f69822740dcf1121a0648c365663385774b"
+  },
+  "danceEditorMeterFigureBarsKept": "De tellen van de figuren zijn aangepast, zodat elke figuur haar maten houdt, nu met {beatsPerBar, plural, =1{1 tel} other{{beatsPerBar} tellen}} per maat.",
+  "@danceEditorMeterFigureBarsKept": {
+    "x-sourceSha256": "6dd8845f7d30905e881b3012a37ed97ac11868106a6f9124446e6278d1a54689"
+  },
+  "danceEditorMeterFigureBarsNotKept": "Tellen niet aangepast: niet elke figuur kon haar maten precies houden, dus ze lezen nu in maten van {beatsPerBar, plural, =1{1 tel} other{{beatsPerBar} tellen}}. Controleer ze.",
+  "@danceEditorMeterFigureBarsNotKept": {
+    "x-sourceSha256": "efc7fb0ae0879a42dc8ca78dac63969b6dad4a686b93bc5fffa490eb031faee1"
+  },
+  "danceEditorPhraseFigureBarsKept": "De tellen van de figuren zijn aangepast, zodat elke figuur haar maten houdt.",
+  "@danceEditorPhraseFigureBarsKept": {
+    "x-sourceSha256": "7f173c9d15cd6e5e6112ba33791f167b564691612300398388a80463e5e263d3"
+  },
+  "danceEditorPhraseFigureBarsNotKept": "Tellen niet aangepast: niet elke figuur kon haar maten precies houden, dus ze lezen nu in de maten van elke frase. Controleer ze.",
+  "@danceEditorPhraseFigureBarsNotKept": {
+    "x-sourceSha256": "8bf80d3ed6a16a78210ec436b1a61fd53fda3656c39d43fab151e2d872142b58"
   },
   "danceEditorSequenceSpanLabel": "Maten voor alles",
   "@danceEditorSequenceSpanLabel": {
@@ -5820,7 +5928,7 @@
   "@programsSlotsLabel": {
     "x-sourceSha256": "4fd72c06bcff79710b0a5bd292b1f6408ec8cfa357e08566b663e4f14cbfc7f0"
   },
-  "programsSlotsHelper": "Elk slot is één plek in je setlijst: een dans, een notitie of een pauze.",
+  "programsSlotsHelper": "Elk slot is één plaats in je setlijst: een dans, een notitie of een pauze.",
   "@programsSlotsHelper": {
     "x-sourceSha256": "50b32d2e3c87ce90281b3b101b7b3798c9c79e267fbfef2f2837e296fa433f74"
   },
@@ -5835,6 +5943,10 @@
   "programsInsertBreakButton": "Pauze invoegen",
   "@programsInsertBreakButton": {
     "x-sourceSha256": "95c8ab63aad97921a22aa01bbadf09549685e570d8f49b4261cab1c1aaadfa63"
+  },
+  "programsBreakSlotLabel": "Pauze",
+  "@programsBreakSlotLabel": {
+    "x-sourceSha256": "f71081fb0af48ae614362bb396a02f189c24358d014a7daa12940aa6fc2ae29e"
   },
   "programsAddADanceSheetTitle": "Een dans toevoegen",
   "@programsAddADanceSheetTitle": {
@@ -6342,7 +6454,7 @@
   "@programsCreateDanceFromNoteMenu": {
     "x-sourceSha256": "130c7632db6a305f4db35123196b1f1e31db894531359658d03bea133395d2de"
   },
-  "programsCreatedDanceFromNoteAnnounce": "{title} aangemaakt en aan deze plek gekoppeld.",
+  "programsCreatedDanceFromNoteAnnounce": "{title} aangemaakt en aan dit slot gekoppeld.",
   "@programsCreatedDanceFromNoteAnnounce": {
     "x-sourceSha256": "185833d5023bc165f402233bb842bdddfa040302b96dd8692065efbcf62617ea"
   },
@@ -6470,7 +6582,7 @@
   "@programsMatrixFormationSemantic": {
     "x-sourceSha256": "3a3521ba348685d92642d35cb5148b4a48ad0ff7c15c4f3a1af88de6e895e2a2"
   },
-  "programsMatrixCellSemantic": "{dance}, {move}: {present, select, no{niet aanwezig} other{aanwezig{collision, select, phrase{, herhaalt in dezelfde frase als een aangrenzende dans} beats{, deelt beats met een aangrenzende dans} other{}}{debut, select, yes{, hier geïntroduceerd} other{}}{first, select, yes{, eerste figuur van de dans} other{}}}}{phrases, select, none{} other{, frase(n): {phrases}}}",
+  "programsMatrixCellSemantic": "{dance}, {move}: {present, select, no{niet aanwezig} other{aanwezig{collision, select, phrase{, herhaalt in dezelfde frase als een aangrenzende dans} beats{, deelt tellen met een aangrenzende dans} other{}}{debut, select, yes{, hier geïntroduceerd} other{}}{first, select, yes{, eerste figuur van de dans} other{}}}}{phrases, select, none{} other{, frase(n): {phrases}}}",
   "@programsMatrixCellSemantic": {
     "x-sourceSha256": "37e128f48a2b4849bf86f14831698b7ecce8014421f0819ff4c774f258a7f8ac"
   },
@@ -6518,7 +6630,7 @@
   "@programsMatrixLegendCollision": {
     "x-sourceSha256": "936bb9f875e0fa8ffd95ab55900d21e20214b1c419e4146b2ea566633a4c78b6"
   },
-  "programsMatrixLegendCollisionBeats": "Deelt beats met aangrenzende dans",
+  "programsMatrixLegendCollisionBeats": "Deelt tellen met aangrenzende dans",
   "@programsMatrixLegendCollisionBeats": {
     "x-sourceSha256": "0a365ce270024cc558afcc42e8145ea39eac9b4782a421d840c23c22c66eafb4"
   },
@@ -6838,9 +6950,9 @@
   "@performProgression": {
     "x-sourceSha256": "f193d07c37765ecb1de9acb1af52d788851273a68ddd8b3791e4288c5e85ef77"
   },
-  "performFigureSemantic": "{main}{importGap, select, yes{, {importGapText}} other{}}{progression, select, yes{, progressie} other{}}, {beats, plural, =1{1 beat} other{{beats} beats}}{hasNote, select, yes{, notitie: {note}} other{}}",
+  "performFigureSemantic": "{main}{importGap, select, yes{, {importGapText}} other{}}{progression, select, yes{, progressie} other{}}, {timing}{hasNote, select, yes{, notitie: {note}} other{}}",
   "@performFigureSemantic": {
-    "x-sourceSha256": "8d80202ff6be06e607cc29eda341e32192b8990564c815166530272d593245a9"
+    "x-sourceSha256": "993f7be3aa91fb297d1a21d4908f7cf4bd231c154b2c9386b51720c5dfefe311"
   },
   "programsSelectTitle": "Een programma selecteren",
   "@programsSelectTitle": {
@@ -7086,7 +7198,7 @@
   "@exportSlotAuthorSuffix": {
     "x-sourceSha256": "79ac564bb32e62bcab69cdf18ff4753eae39a6616fe7569f062ab5795c484347"
   },
-  "exportBeatsLabel": "{count, plural, =1{1 beat} other{{count} beats}}",
+  "exportBeatsLabel": "{count, plural, =1{1 tel} other{{count} tellen}}",
   "@exportBeatsLabel": {
     "x-sourceSha256": "cea968646a87fe6d3b7829baf8627aa0f6250dfefffc3750240af12828a26f56"
   },
@@ -7198,7 +7310,7 @@
   "@exportMatrixLegendCollision": {
     "x-sourceSha256": "936bb9f875e0fa8ffd95ab55900d21e20214b1c419e4146b2ea566633a4c78b6"
   },
-  "exportMatrixLegendCollisionBeats": "Deelt beats met aangrenzende dans",
+  "exportMatrixLegendCollisionBeats": "Deelt tellen met aangrenzende dans",
   "@exportMatrixLegendCollisionBeats": {
     "x-sourceSha256": "0a365ce270024cc558afcc42e8145ea39eac9b4782a421d840c23c22c66eafb4"
   },
@@ -7670,6 +7782,10 @@
   "@fileDialogTypeMacosUpdate": {
     "x-sourceSha256": "d102e2c62eb82c1d9834753a6a16aceda0e147365178ce73a0fbb9a8ef588383"
   },
+  "fileDialogTypeImages": "Afbeeldingen",
+  "@fileDialogTypeImages": {
+    "x-sourceSha256": "be7e2f20129365c2899b2c11bfc465541e61b1858f45bf0248cf99b9271bc707"
+  },
   "importSourceLabelCallersBox": "The Caller's Box",
   "@importSourceLabelCallersBox": {
     "x-sourceSha256": "52a6f5b480c85e35842e31ea1aab9ce4757bfc481544038af1de31453a966e4b"
@@ -7841,6 +7957,34 @@
   "danceLinkRefusedNoContent": "Deze danscode bevat geen dansen of programma's.",
   "@danceLinkRefusedNoContent": {
     "x-sourceSha256": "12e1e0997cdbb1ae3cc25202f1823287ba7b1c8bd1985263e73edcbf668b7b0e"
+  },
+  "importScanDanceCode": "Danscode scannen",
+  "@importScanDanceCode": {
+    "x-sourceSha256": "6d0de32ac3ed5523e61de52943c3e9e755f341c1baf566dbbc97667ca15de7f7"
+  },
+  "importScanNoCode": "Er is geen danscode in de afbeelding gevonden. Zorg dat de hele code erop staat en scherp is.",
+  "@importScanNoCode": {
+    "x-sourceSha256": "1ae463d735b602f8bcc4152e17ddb801d51543b7f5600324a2b58b2d1fc9651b"
+  },
+  "importScanUnreadable": "De afbeelding kon niet worden gelezen.",
+  "@importScanUnreadable": {
+    "x-sourceSha256": "336ced48bcf977932a16abfbc6526b3d8601c3b8276e3ece458601eda3035af6"
+  },
+  "importDanceCodePicture": "Danscode uit een afbeelding…",
+  "@importDanceCodePicture": {
+    "x-sourceSha256": "be81c72bb0d507302ebe60ba264cb2761e661821bb7d098ec7c323bbbaca4e3c"
+  },
+  "importScanTooLarge": "Deze afbeelding is groter dan {limit} MB en is dus niet gelezen. Kies een kleinere.",
+  "@importScanTooLarge": {
+    "x-sourceSha256": "1bb69766d216ed5cb9684a05e78700f2dbb36387e7357e871b9d03fec1dcb7ab"
+  },
+  "importScanNoCamera": "Dit apparaat heeft geen camera-app om de foto te maken. Kies in plaats daarvan ‘Danscode uit een afbeelding…’.",
+  "@importScanNoCamera": {
+    "x-sourceSha256": "e0a95d0123c05ffc934149ea728b928edb8fd4a60e3fb77831a9b7711cfa4766"
+  },
+  "importScanCameraOff": "Cameratoegang staat uit voor Caller's Compendium. Zet hem aan in de app Instellingen om een code te scannen.",
+  "@importScanCameraOff": {
+    "x-sourceSha256": "869f1f26a4aeb36d0d17ccd4cf21bbb313746189f5a00e0abdacd705a7decd6c"
   },
   "archiveIntakeRejectedNotArchive": "Dat bestand is geen deelbestand van Caller’s Compendium.",
   "@archiveIntakeRejectedNotArchive": {
@@ -8042,15 +8186,15 @@
   "@importIssueGeneric": {
     "x-sourceSha256": "6357b3791a45d47ac5e39ecb5c8237b18e1a0ac000c65da66ae629edcda7bdee"
   },
-  "importIssueProgramEmptySlot": "Een lege plek in een programma is overgeslagen.",
+  "importIssueProgramEmptySlot": "Een leeg slot in een programma is overgeslagen.",
   "@importIssueProgramEmptySlot": {
     "x-sourceSha256": "5c9dbd0ffd0617887accdb063575f029cfe614d2ddc0da7b47718c7ddd421cdd"
   },
-  "importIssueProgramDeletedDance": "Een programma verwees naar een dans die in Caller's Companion is verwijderd; de plek is weggelaten.",
+  "importIssueProgramDeletedDance": "Een programma verwees naar een dans die in Caller's Companion is verwijderd; het slot is weggelaten.",
   "@importIssueProgramDeletedDance": {
     "x-sourceSha256": "85e690af9308604e2c749befa97c49d9911b3da55b90cacd2855403e413f5efa"
   },
-  "importIssueProgramUnresolvedDance": "Een programma verwees naar een dans die niet is geïmporteerd; de plek is als tekstplaatshouder bewaard.",
+  "importIssueProgramUnresolvedDance": "Een programma verwees naar een dans die niet is geïmporteerd; het slot is als tekstplaatshouder bewaard.",
   "@importIssueProgramUnresolvedDance": {
     "x-sourceSha256": "acb7fcbc7626e8a99be9de22ee51116dd292c336c24ec4833044d6f4907b5195"
   },
@@ -8070,11 +8214,11 @@
   "@importIssueArchiveNewerSchema": {
     "x-sourceSha256": "9b86962b90d1d14a52c0efda353106a377827ed244a142001fc923380f1bc902"
   },
-  "importIssueArchiveCustomFieldKeyConflict": "Je aangepaste veld “{label}” heeft in dit bestand een ander type of andere keuzes, dus de waarden uit het bestand komen in plaats daarvan in het veld met de sleutel “{key}”, dat wordt toegevoegd als je het nog niet hebt. Je eigen veld blijft ongewijzigd.",
+  "importIssueArchiveCustomFieldKeyConflict": "Je aangepaste veld “{label}” heeft in dit bestand een ander type of andere keuzes, dus de waarden uit het bestand komen in plaats daarvan in het veld met de sleutel “{key}”, dat wordt toegevoegd als je het nog niet hebt. Je aangepaste veld blijft ongewijzigd.",
   "@importIssueArchiveCustomFieldKeyConflict": {
     "x-sourceSha256": "9564f8cbbc1191daf14b62e22227265143784d621e03cbc394125584cf11b1fc"
   },
-  "importIssueArchiveCustomFieldKeyConflictGeneric": "Een eigen veld in dit bestand kon zijn sleutel niet gebruiken, omdat die al in gebruik is, dus de waarden komen in een veld met een genummerde sleutel.",
+  "importIssueArchiveCustomFieldKeyConflictGeneric": "Een aangepast veld in dit bestand kon zijn sleutel niet gebruiken, omdat die al in gebruik is, dus de waarden komen in een veld met een genummerde sleutel.",
   "@importIssueArchiveCustomFieldKeyConflictGeneric": {
     "x-sourceSha256": "22d76a7fcbfaf3bb7cad78c10331273e36d9607c7f5e31ddb5993ec97dbf6ef4"
   },
@@ -8194,7 +8338,7 @@
   "@importIssueFiguresUnreadable": {
     "x-sourceSha256": "54c870224bfc8a5a9a8b61defb7c1c87458db57287b8c0061bf1b2524bba2c2b"
   },
-  "importIssueBeatsUnreadable": "Een aantal beats kon niet worden gelezen; 0 gebruikt.",
+  "importIssueBeatsUnreadable": "Een aantal tellen kon niet worden gelezen; 0 gebruikt.",
   "@importIssueBeatsUnreadable": {
     "x-sourceSha256": "e0de3c1018f463211f526a6983043b4981125d87afd95fd4d17e4d1cf4686994"
   },
@@ -8450,6 +8594,10 @@
   "@importReviewReimportTitleWarning": {
     "x-sourceSha256": "f1695458fa6aac28fb41eb780c35447bbbab515fceffe9ce59dd8866c14c0e4f"
   },
+  "importReviewReimportRemovesWarning": "{count, plural, =1{1 daarvan krijgt een andere dansvorm en verliest de Barnes-verwijzing of de markering Begint improper, zoals de rij aangeeft.} other{{count} daarvan krijgen een andere dansvorm en verliezen de Barnes-verwijzing of de markering Begint improper, zoals de rijen aangeven.}}",
+  "@importReviewReimportRemovesWarning": {
+    "x-sourceSha256": "3bd6dcb210e55143abec4c67880a29c51fee28c9fdfc2439acb1240a90e0dcd8"
+  },
   "importReviewWarningPrefix": "Waarschuwing: {message}",
   "@importReviewWarningPrefix": {
     "x-sourceSha256": "bc349610f5be4b2da9ca53a9aaaa12b2701afbf54d5988b920d8f331c41f5f0a"
@@ -8538,9 +8686,9 @@
   "@importUsrEnglishTitle": {
     "x-sourceSha256": "4ccb8d548911fe8a939c5c7baf01eb8662cb28fe120d64ae579dcdeb47928c7e"
   },
-  "importUsrEnglishBody": "Caller's Companion zet Engelse country dances vaak onder Contra. Bevat dit bestand Engelse dansen, dan worden ze gelezen met Engelse figuren, formaties en maattellingen. Squaredansen blijven squares.",
+  "importUsrEnglishBody": "Caller's Companion zet Engelse country dances vaak onder Contra. Bevat dit bestand Engelse dansen, dan worden ze gelezen met Engelse figuren, formaties en maattellingen, en een dans die als Square staat wordt een Engelse dans in een squareset.",
   "@importUsrEnglishBody": {
-    "x-sourceSha256": "e0d3b4c20184559722ab1fb3b63da0d68f20136edc897b8a1a73276599da3759"
+    "x-sourceSha256": "722d3f38bf7d6258d236dd5203b0244c02c53754f979386f44bd588cd6061304"
   },
   "importUsrEnglishNo": "Nee, lees hun type",
   "@importUsrEnglishNo": {
@@ -8710,7 +8858,7 @@
   "@danceEditorPhraseRemove": {
     "x-sourceSha256": "ac53653b0502a2963db64c69011dbd463efc6e80b1d2020418209439d3e33e52"
   },
-  "danceEditorPhraseRowsHelp": "Elke rij is een reeks gelijke frasen: hoeveel het er zijn, de maten in elke frase en de beats in een maat. De fraseopbouw hieronder verandert mee met de rijen.",
+  "danceEditorPhraseRowsHelp": "Elke rij is een reeks gelijke frasen: hoeveel het er zijn, de maten in elke frase en de tellen in een maat. De fraseopbouw hieronder verandert mee met de rijen.",
   "@danceEditorPhraseRowsHelp": {
     "x-sourceSha256": "6f0ab175d6660a4825350727f257f4d9a04f8d9236ec55aaba61f64f41cd7dca"
   },
@@ -8722,7 +8870,7 @@
   "@danceEditorPhraseRowsBarsLabel": {
     "x-sourceSha256": "895f6d494f86d0cea1bc369363139d049887e92231cafacc0a11d56157c3940e"
   },
-  "danceEditorPhraseRowsBeatsLabel": "Beats per maat",
+  "danceEditorPhraseRowsBeatsLabel": "Tellen per maat",
   "@danceEditorPhraseRowsBeatsLabel": {
     "x-sourceSha256": "f9a399427d599a2a2fb742a9c24c04063e09494590e492f5e00fe36775770c5e"
   },
@@ -8738,11 +8886,15 @@
   "@danceEditorPhraseRowsRemove": {
     "x-sourceSha256": "5d1e14b6c4353c8b98e78ebd9904ec2da1cfd0312165096b4e426a686372bba8"
   },
+  "danceEditorPhraseRowsRow": "Rij {number}",
+  "@danceEditorPhraseRowsRow": {
+    "x-sourceSha256": "f8c78edd52580dd65b891749165d17c30000da973e4777a05c3fe6cd9021d07b"
+  },
   "danceEditorPhraseRowsInvalid": "Vul in elk veld een geheel getal van 1 tot {max} in, in een structuur die niet te lang is. Tot dan blijft de laatste geldige fraseopbouw behouden.",
   "@danceEditorPhraseRowsInvalid": {
     "x-sourceSha256": "136099aeff18e01fd168bc79ef22b4d6f416ab4f52bacc44c997852a7e31de66"
   },
-  "danceEditorPhraseRowsSummary": "{labels} · {beats, plural, =1{1 beat} other{{beats} beats}}",
+  "danceEditorPhraseRowsSummary": "{labels} · {beats, plural, =1{1 tel} other{{beats} tellen}}",
   "@danceEditorPhraseRowsSummary": {
     "x-sourceSha256": "20214a3d4f5e9106147b26c337e5e7e79c565f84e9d2fd7add17b4345dbd5627"
   },
@@ -8886,7 +9038,7 @@
   "@settingsWalkthroughSnippetsEmptyTitle": {
     "x-sourceSha256": "2eaca46bb56a9a6e7160dc7c94814016d56ee4b524dfcc989ae6a3c23176a34b"
   },
-  "settingsWalkthroughSnippetsEmptyBody": "Voeg beschrijvingen van doorloopstappen toe terwijl u de figuren van een dans bewerkt.",
+  "settingsWalkthroughSnippetsEmptyBody": "Voeg beschrijvingen van doorloopstappen toe terwijl je de figuren van een dans bewerkt.",
   "@settingsWalkthroughSnippetsEmptyBody": {
     "x-sourceSha256": "3c5ac18eb708b647a15b8448fd0d681ea743f557bf1abb49724a0ce43e6685ee"
   },
@@ -9230,7 +9382,7 @@
   "@danceEditorWarningsTitle": {
     "x-sourceSha256": "0e04cd10f9afd7e546e176b34b56a243d8c741198aa0bfee27d7661a370dc043"
   },
-  "validationPhraseBeatMismatch": "De figuren tellen samen {actual} beats; de fraseopbouw verwacht {expected}.",
+  "validationPhraseBeatMismatch": "De figuren komen samen op {actual} tellen; de fraseopbouw verwacht {expected}.",
   "@validationPhraseBeatMismatch": {
     "x-sourceSha256": "cbcfd5cfa1932d621756cac5a7dd64ad714b041a96c3a293ac1a3833dc29002a"
   },
@@ -9297,10 +9449,6 @@
   "validationDialectCollision": "“{source}” en “{existing}” verwijzen beide naar “{substitution}” — omkeren zou dubbelzinnig zijn.",
   "@validationDialectCollision": {
     "x-sourceSha256": "dee51ecec06a3f41cec908aa62b70496bc898557a127384eaed31fec2ae72dd1"
-  },
-  "validationGenderedRoleTerm": "‘{word}’ is een gendergebonden rolwoord dat de app nooit toont. Gebruik in plaats daarvan een rolneutraal woord.",
-  "@validationGenderedRoleTerm": {
-    "x-sourceSha256": "c7ffdeeeab5f91ad261dc69b0d4a0f97b03e085db30fbda8ddeeb12ed445e47a"
   },
   "validationGeneric": "Dit item heeft een validatieprobleem.",
   "@validationGeneric": {
@@ -9774,9 +9922,9 @@
   "@danceEditorCompoundSemantic": {
     "x-sourceSha256": "24498eb89526ea5fa53aab4ce10493fcb73caadfba10f08eb270271d88f317be"
   },
-  "danceEditorCompoundExpandsTo": "Wordt bij het opslaan van de dans {count, plural, =1{1 figuur} other{{count} figuren}} ({beats, plural, =1{1 beat} other{{beats} beats}}).",
+  "danceEditorCompoundExpandsTo": "Wordt bij het opslaan van de dans {count, plural, =1{1 figuur} other{{count} figuren}} ({timing}).",
   "@danceEditorCompoundExpandsTo": {
-    "x-sourceSha256": "e1e59e23f7602c299e99da09509da61d362a2d51216e964a0fdf7f0d85a6732d"
+    "x-sourceSha256": "6659b0dda494b4a7344193e7a6b1c4b05d0342a65903ec1044cfbb5704793685"
   },
   "danceEditorCompoundUnavailable": "Je figuur kan niet worden uitgevouwen: hij is verwijderd of gewijzigd, of accepteert deze waarden niet. Bij opslaan blijven alleen zijn naam, tellen, notitie en progressiemarkering behouden.",
   "@danceEditorCompoundUnavailable": {
@@ -9786,9 +9934,9 @@
   "@danceEditorIncompleteFigure": {
     "x-sourceSha256": "a94c6fd28cd88d631dc65171fee6a1ec2665e1d82ac33275a06a7fc64d24b7f3"
   },
-  "danceEditorFigureSummarySemantic": "{main}{importGap, select, yes{, {importGapText}} other{}}{progression, select, yes{, progressie} other{}}{hasMove, select, yes{, {beats, plural, =1{1 beat} other{{beats} beats}}} other{}}{hasNote, select, yes{, notitie: {note}} other{}}. Figuur {position} van {total}.",
+  "danceEditorFigureSummarySemantic": "{main}{importGap, select, yes{, {importGapText}} other{}}{progression, select, yes{, progressie} other{}}{hasMove, select, yes{, {timing}} other{}}{hasNote, select, yes{, notitie: {note}} other{}}. Figuur {position} van {total}.",
   "@danceEditorFigureSummarySemantic": {
-    "x-sourceSha256": "e6e055515213aca43227e08180eedb9332836f9adc9dff767e7e5b0d47d55858"
+    "x-sourceSha256": "3914e9effeb040d5f8dfe8f4ec81609daa9d95a9cb8fd8dd73c985dd7357bbd4"
   },
   "danceEditorActivateToEditHint": "Activeer om te bewerken",
   "@danceEditorActivateToEditHint": {
@@ -9882,9 +10030,9 @@
   "@danceEditorSequenceGroupLabel": {
     "x-sourceSha256": "7e4967a5972cb2a9a45945a1f8f1df5edaa478ec05637dd024badf9f3001a4a5"
   },
-  "danceEditorSequenceGroupSemantic": "Reeksgroep, {count, plural, =1{1 figuur} other{{count} figuren}} na elkaar, {beats, plural, =1{1 tel} other{{beats} tellen}} in totaal.",
+  "danceEditorSequenceGroupSemantic": "Reeksgroep, {count, plural, =1{1 figuur} other{{count} figuren}} na elkaar, {timing} in totaal.",
   "@danceEditorSequenceGroupSemantic": {
-    "x-sourceSha256": "6c9161a37b5d51850e47b10e53cd288ec44e7216c6b5ac18fdbb93a8520cad11"
+    "x-sourceSha256": "379574cf8af029a03f56b50e36c660416498bcb03690cfd6d86663c1eda2ffd0"
   },
   "danceEditorSequenceTotalBeats": "{beats, plural, =1{1 tel in totaal} other{{beats} tellen in totaal}}",
   "@danceEditorSequenceTotalBeats": {
@@ -9922,9 +10070,9 @@
   "@danceEditorModifierGroupLabel": {
     "x-sourceSha256": "5fbaec7eb90bb422be9b4c33a4dc92db129cae61869384f857c3779a7d09d10b"
   },
-  "danceEditorModifierGroupSemantic": "Modifiergroep, {count, plural, =1{1 figuur} other{{count} figuren}}, {beats, plural, =1{1 tel} other{{beats} tellen}}.",
+  "danceEditorModifierGroupSemantic": "Modifiergroep, {count, plural, =1{1 figuur} other{{count} figuren}}, {timing}.",
   "@danceEditorModifierGroupSemantic": {
-    "x-sourceSha256": "cd51d1dc40abb37be2cffa2a77bcd1e183374a5c89b26312f31a2223b03784f5"
+    "x-sourceSha256": "d79126e8fc54e0abbc294a089b0693e192bdfea17971172bc5cf2b47c33ed888"
   },
   "danceEditorAddModifierChild": "Modifier toevoegen",
   "@danceEditorAddModifierChild": {
@@ -9958,9 +10106,9 @@
   "@danceEditorMeanwhileGroupLabel": {
     "x-sourceSha256": "182377025ac57fc5f2a7008a610a8c7a268dda54f8f347f02758ccdc58a73dc1"
   },
-  "danceEditorMeanwhileGroupSemantic": "Gelijktijdige groep, {count, plural, =1{1 gelijktijdige figuur} other{{count} gelijktijdige figuren}}, {beats, plural, =1{1 gedeelde beat} other{{beats} gedeelde beats}}.",
+  "danceEditorMeanwhileGroupSemantic": "Gelijktijdige groep, {count, plural, =1{1 gelijktijdige figuur} other{{count} gelijktijdige figuren}}, samen {timing}.",
   "@danceEditorMeanwhileGroupSemantic": {
-    "x-sourceSha256": "1e8c980ae2f65dceccb93859c9320eee887f40cd63dbbaba3c4b0e2490491f28"
+    "x-sourceSha256": "5db458c33f2241131c95a9250d7a50aad649320be1da2abdbf4e8967ea43cdcd"
   },
   "danceEditorMeanwhileSideLabel": "Kant {number}",
   "@danceEditorMeanwhileSideLabel": {
@@ -10018,33 +10166,37 @@
   "@danceEditorLingoStylingHelper": {
     "x-sourceSha256": "dad9477c721781411e575d8ab7388d8d97b37402d9399db55fad5096e3c992ca"
   },
-  "danceEditorBeatTotalFreeForm": "{total, plural, =1{Totaal: 1 beat} other{Totaal: {total} beats}}",
+  "danceEditorBeatTotalFreeForm": "{total, plural, =1{Totaal: 1 tel} other{Totaal: {total} tellen}}",
   "@danceEditorBeatTotalFreeForm": {
     "x-sourceSha256": "a1cfbb9bd59bce9b9b0d49d0c2b52224055e648f0c2206584d0ffb345d4b2a88"
   },
-  "danceEditorBeatTotal": "Totaal: {total} / {expected} beats",
+  "danceEditorBeatTotal": "Totaal: {total} / {expected} tellen",
   "@danceEditorBeatTotal": {
     "x-sourceSha256": "0b95fb71ebdb8fee3e19df8074f8e1c1f3ff39f076b782ca97aa6fdfc80a05aa"
   },
-  "danceEditorOverByBeats": "{beats} beats te veel",
+  "danceEditorOverByBeats": "{beats} tellen te veel",
   "@danceEditorOverByBeats": {
     "x-sourceSha256": "fb14b34c042dd89290ea0ad4b9952a7411a97a5a4ffe89784cdd1e61fddf6861"
   },
-  "danceEditorUnderByBeats": "{beats} beats te weinig",
+  "danceEditorUnderByBeats": "{beats} tellen te weinig",
   "@danceEditorUnderByBeats": {
     "x-sourceSha256": "2931d84e5fea1cad70a43acbef80c3039fe87f2242a58ee8a43148bb688e44a7"
+  },
+  "danceEditorBarTotal": "Totaal: {total} / {expected} {expectedHalfBars, plural, =1{maat} =2{maat} other{maten}}",
+  "@danceEditorBarTotal": {
+    "x-sourceSha256": "8d3acf824d9b296450f12d34ea96a84e1994e2f2f5b9d80a0539969339cebc76"
+  },
+  "danceEditorOverByBars": "{count} te veel",
+  "@danceEditorOverByBars": {
+    "x-sourceSha256": "bc3aac712ae79358e1cb21192519b924200b9bab2ab89ae5365862f4f4975582"
+  },
+  "danceEditorUnderByBars": "{count} te weinig",
+  "@danceEditorUnderByBars": {
+    "x-sourceSha256": "36100aa122206dfc32ee18932672652a3275e69ecf18a0fd727ad041d0185fd7"
   },
   "danceEditorLessTooltip": "Minder",
   "@danceEditorLessTooltip": {
     "x-sourceSha256": "ae5239ec63f28cd401ccd63e9f56e4ede8254a738a135ebcd33e844c18dd247f"
-  },
-  "danceEditorFigureNeedsValues": "Kies een waarde voor elk veld van deze figuur voordat je opslaat.",
-  "@danceEditorFigureNeedsValues": {
-    "x-sourceSha256": "61017bcbb23d7350414081cf02df28c3b55cfeaa28b58390310d5828198ae1a8"
-  },
-  "danceEditorSaveNeedsFigureValues": "Sommige toegevoegde figuren hebben nog lege velden. Vul ze in om op te slaan.",
-  "@danceEditorSaveNeedsFigureValues": {
-    "x-sourceSha256": "899a2bb2764967487b319de39f17f242eb5d834d40066036fca864e6461c7e90"
   },
   "danceEditorParamNotStated": "niet opgegeven",
   "@danceEditorParamNotStated": {
@@ -10730,7 +10882,7 @@
   "@ecdMigrationPreviewMoves": {
     "x-sourceSha256": "0f8ff9a408e38cc9f1500e27e949c83c3c8f6963cf8e6b78cb79fb06706a5e29"
   },
-  "ecdMigrationPreviewLines": "{count, plural, =1{1 niet-herkend figuur nu gelezen} other{{count} niet-herkende figuren nu gelezen}}",
+  "ecdMigrationPreviewLines": "{count, plural, =1{1 niet-herkende figuur nu gelezen} other{{count} niet-herkende figuren nu gelezen}}",
   "@ecdMigrationPreviewLines": {
     "x-sourceSha256": "fbe73fbaf73be4a53f71d06e5a43b9a94f8b0ced16824bc4465ca1cc5c54b94f"
   },
@@ -11414,6 +11566,10 @@
   "@danceReimportTargetChanged": {
     "x-sourceSha256": "7213bdad9aa2abba7fd089889171b48ce5c3d80ecc5a5760c1881cf8c4a6125a"
   },
+  "danceReimportFormChangeNotice": "{dropped, select, both{Importeren wijzigt de dansvorm van deze dans in {form}, dus de Barnes-verwijzing en de markering Begint improper worden verwijderd.} barnes{Importeren wijzigt de dansvorm van deze dans in {form}, dus de Barnes-verwijzing wordt verwijderd.} improper{Importeren wijzigt de dansvorm van deze dans in {form}, dus de markering Begint improper wordt verwijderd.} other{Importeren wijzigt de dansvorm van deze dans in {form}.}}",
+  "@danceReimportFormChangeNotice": {
+    "x-sourceSha256": "d425b2974ae4956d338dc9f6899e1d2c1234daeb4b70842515997292eb6d3e8b"
+  },
   "publishedCollectionsTitle": "Gepubliceerde collecties",
   "@publishedCollectionsTitle": {
     "x-sourceSha256": "950ff774d5f3db217773cf01ce4ae60c38f9bfed26f61dd9fc93d95418ba25c0"
@@ -11538,7 +11694,7 @@
   "@dialectEditorMoveWordingInvalid": {
     "x-sourceSha256": "75208996f5a3de732968e35c2a456e07ae6ad7986a9e17efe461441f13108c86"
   },
-  "dialectEditorMoveWordingSaveError": "Los ongeldige sjablonen voor bewegingsformuleringen op voordat u opslaat: {figures}",
+  "dialectEditorMoveWordingSaveError": "Los ongeldige sjablonen voor bewegingsformuleringen op voordat je opslaat: {figures}",
   "@dialectEditorMoveWordingSaveError": {
     "x-sourceSha256": "bda0bd00f9f267ad6105147dd29294ce1122fb9708765a52d6dacd047c496675"
   },
@@ -11662,7 +11818,7 @@
   "@glossaryCustomUnsupportedBody": {
     "x-sourceSha256": "5a1cadea5dfe1d947a05dfeff086782cecfed7a6b18821dfdf454436be77a42e"
   },
-  "glossaryCustomExpandsTo": "Wordt uitgevouwen tot ({beats} beats)",
+  "glossaryCustomExpandsTo": "Wordt uitgevouwen tot ({beats} tellen)",
   "@glossaryCustomExpandsTo": {
     "x-sourceSha256": "1b63b35172b700aae5b91bd0436f54ff21226d2f95f529991816a3f0a7ed23ae"
   },
@@ -12062,6 +12218,10 @@
   "@compoundParamKindDancers": {
     "x-sourceSha256": "569da09b053e462cb512b19d943f60ee1931a01ac41116aa6c41202aff74e842"
   },
+  "compoundParamKindDancerList": "lijst van dansers",
+  "@compoundParamKindDancerList": {
+    "x-sourceSha256": "85c5107a14b4841ce2374a88a17448a434c2f80094d0fa04df4b7d9628721ccc"
+  },
   "compoundParamKindDancerPair": "paar dansers",
   "@compoundParamKindDancerPair": {
     "x-sourceSha256": "a42ddb306dcf7ed749e67e4a4e6479a1ca616d30c2c5c430942011ebd4550396"
@@ -12098,7 +12258,7 @@
   "@compoundParamKindNumber": {
     "x-sourceSha256": "12886f9d00055adf24c40579e22d31b2b45f2023f892954ffd5567beb60825f8"
   },
-  "compoundParamKindBeats": "beats",
+  "compoundParamKindBeats": "tellen",
   "@compoundParamKindBeats": {
     "x-sourceSha256": "d5803722f3983afbfa30b24a1ea991d1b2cb78805311b360128269ef495105af"
   },
@@ -12742,7 +12902,7 @@
   "@programTemplateUntitled": {
     "x-sourceSha256": "1be215111c621aa61c875e2465020509380ba44d3e2d8d49dd273ecd57a35478"
   },
-  "programTemplateSlotCount": "{count, plural, =0{Leeg} =1{1 plek} other{{count} plekken}}",
+  "programTemplateSlotCount": "{count, plural, =0{Leeg} =1{1 slot} other{{count} slots}}",
   "@programTemplateSlotCount": {
     "x-sourceSha256": "df0ff3b27ae67a905e56ad963b150ced99e977245f78dc66bce4e845adac2c3f"
   },
@@ -12758,7 +12918,7 @@
   "@programTemplateEditorTitle": {
     "x-sourceSha256": "708c9a5c56a40ed01a39b15ffc68023028d600264f6976715639182a0943f8b6"
   },
-  "programTemplateSlotsHeader": "Plekken",
+  "programTemplateSlotsHeader": "Slots",
   "@programTemplateSlotsHeader": {
     "x-sourceSha256": "4fd72c06bcff79710b0a5bd292b1f6408ec8cfa357e08566b663e4f14cbfc7f0"
   },
@@ -12998,6 +13158,14 @@
   "@suggestionWhyLowers": {
     "x-sourceSha256": "4d30ec73dfb3cce121d9a0280961912b0763722e858621a128ea683c19df4a98"
   },
+  "suggestionWouldBreak": "{count, plural, =1{Zou overtreden: {rules}} other{Zou {count} regels overtreden: {rules}}}",
+  "@suggestionWouldBreak": {
+    "x-sourceSha256": "ba62c57b9608c6433d38ee478de902b732903ed135ddac282ce3e683624f19a1"
+  },
+  "suggestionWouldBreakSemantic": "{count, plural, =1{Zou de avondregel overtreden: {rules}} other{Zou {count} avondregels overtreden: {rules}}}",
+  "@suggestionWouldBreakSemantic": {
+    "x-sourceSha256": "41b1cbca46a0417e9dda3aa53fb5af03152a3bea932554d475d36d7d6c9a2041"
+  },
   "figureParamSearchDancersHint": "Dansers zoeken",
   "@figureParamSearchDancersHint": {
     "x-sourceSha256": "1cdb21a9c736e3bc9e88c5bcc9a28a50c318e243475c3cc00b9e60e284d1c917"
@@ -13150,9 +13318,13 @@
   "@calendarImportSkippedNoUid": {
     "x-sourceSha256": "957369e2925755b73b3b208a96574ba86511d5a84e9536ac01dd88d77eecff3c"
   },
-  "calendarImportTruncated": "{count, plural, other{De agenda heeft meer dan {count} afspraken. Alleen de eerste {count} zijn gelezen.}}",
+  "calendarImportTruncated": "{count, plural, other{De agenda heeft meer dan {count} komende of terugkerende afspraken. Alleen de eerste {count} zijn gelezen.}}",
   "@calendarImportTruncated": {
-    "x-sourceSha256": "9d05f4e12d75a6e091de66518cbca2f6f8929efa055f5030b2bfb3da1a685554"
+    "x-sourceSha256": "e259d180e87099b5a90772abb86cd9a16f22460fd3e839f3402db947eb52f421"
+  },
+  "calendarImportDeviceTimeZoneNote": "Tijden die je agenda in UTC bewaart, worden getoond in de tijdzone van dit apparaat. Importeer je terwijl je in een andere tijdzone bent, dan houden die afspraken de tijden van die tijdzone.",
+  "@calendarImportDeviceTimeZoneNote": {
+    "x-sourceSha256": "e01a04f38d5b91bfa1de8ca5e7582144cdc8a0e657a3338977189b9c3ff8f71e"
   },
   "calendarSettingsHeader": "Agenda",
   "@calendarSettingsHeader": {
@@ -13245,6 +13417,10 @@
   "exportCsvError": "Deze spreadsheet kon niet worden gemaakt. Probeer het opnieuw.",
   "@exportCsvError": {
     "x-sourceSha256": "21b8afe4fe7c2b1fc10215848d2ac1d35e0162304bc9ea5a3b3a490f2355ded7"
+  },
+  "exportCsvInProgress": "Spreadsheet wordt voorbereid…",
+  "@exportCsvInProgress": {
+    "x-sourceSha256": "55e920c25fec8ae994c84edd6728f5341c2cf3203af18ede653bd8be957cfd07"
   },
   "csvDancesFileStem": "dansen",
   "@csvDancesFileStem": {
@@ -13542,7 +13718,7 @@
   "@repertoirePeriodSince": {
     "x-sourceSha256": "1550794b36af0a945ddc65d95c16fbde42d2df500d5f3a232f5b1138e9b299f1"
   },
-  "repertoireTypeLabel": "Danssoort",
+  "repertoireTypeLabel": "Type",
   "@repertoireTypeLabel": {
     "x-sourceSha256": "2c004974318a3075ebadbd65e39bd0efc9bd6b1eee3f8a9c679d5c669b326ce0"
   },
@@ -13550,39 +13726,39 @@
   "@repertoireTypeAll": {
     "x-sourceSha256": "f10988e79e8d9a49f45a71ecf3f4ebe143a96eb9d83272156ab54101b3777046"
   },
-  "repertoireSummary": "Keer gebeld in deze periode: {calls}. Dansen gebeld: {called} van {total}.",
+  "repertoireSummary": "Keer gecalld in deze periode: {calls}. Dansen gecalld: {called} van {total}.",
   "@repertoireSummary": {
     "x-sourceSha256": "4a7cbbf7c87e3bc46500abc1affb3190fd2f410e54fa5e6c41b9b31665ea822f"
   },
-  "repertoireMostCalledHeader": "Vaakst gebeld",
+  "repertoireMostCalledHeader": "Vaakst gecalld",
   "@repertoireMostCalledHeader": {
     "x-sourceSha256": "f2aff79f46e584591a4f0b1fcd3131e043212b0bbb4ea84d3dae766272a149de"
   },
-  "repertoireLeastCalledHeader": "Minst gebeld (van wat je hebt gebeld)",
+  "repertoireLeastCalledHeader": "Minst gecalld (van wat je hebt gecalld)",
   "@repertoireLeastCalledHeader": {
     "x-sourceSha256": "c842c2a0183d8447f0a70e0c59646aaf2d9d3c8684b451d857353e23329781c8"
   },
-  "repertoireLeastCalledAllShown": "Elke dans die je in deze periode hebt gebeld, staat al onder Vaakst gebeld.",
+  "repertoireLeastCalledAllShown": "Elke dans die je in deze periode hebt gecalld, staat al onder Vaakst gecalld.",
   "@repertoireLeastCalledAllShown": {
     "x-sourceSha256": "5cb02281254a6fab6493c5d267f1c1f8cea8776c7876b01ef0a823e494e82def"
   },
-  "repertoireNoCalls": "Niets gebeld in deze periode.",
+  "repertoireNoCalls": "Niets gecalld in deze periode.",
   "@repertoireNoCalls": {
     "x-sourceSha256": "86745f9130fff2ca0d915327740923a147bd5234bbbf4eb3192173031b0f9858"
   },
-  "repertoireDanceCalls": "{count, plural, =1{één keer gebeld} other{{count} keer gebeld}}",
+  "repertoireDanceCalls": "{count, plural, =1{één keer gecalld} other{{count} keer gecalld}}",
   "@repertoireDanceCalls": {
     "x-sourceSha256": "45189eb3c35920001f632a177ba87dc00a38fabca66625eaf78b54446abb5f8f"
   },
-  "repertoireDanceSemantics": "{title}: {count, plural, =1{één keer gebeld} other{{count} keer gebeld}}",
+  "repertoireDanceSemantics": "{title}: {count, plural, =1{één keer gecalld} other{{count} keer gecalld}}",
   "@repertoireDanceSemantics": {
     "x-sourceSha256": "f5ea6abe5e2415a57e19493b7734fcaf50fe98414349c428ef84e8214cf4d705"
   },
-  "repertoireNeverCalledHeader": "Nooit gebeld",
+  "repertoireNeverCalledHeader": "Nooit gecalld",
   "@repertoireNeverCalledHeader": {
     "x-sourceSha256": "a523b2ac225d3979beb78fe0272ba337772b159e4932f6e27b7df2bce6384a42"
   },
-  "repertoireNeverCalledLabel": "Nooit gebeld",
+  "repertoireNeverCalledLabel": "Nooit gecalld",
   "@repertoireNeverCalledLabel": {
     "x-sourceSha256": "a523b2ac225d3979beb78fe0272ba337772b159e4932f6e27b7df2bce6384a42"
   },
@@ -13590,19 +13766,19 @@
   "@repertoireOfDances": {
     "x-sourceSha256": "76615ee1ce72d60b9f878a4576a3b3ab25c37de1a722d0ecd18aea33eb731899"
   },
-  "repertoireNeverCalledSemantics": "Nooit gebeld: {count} van {total} dansen",
+  "repertoireNeverCalledSemantics": "Nooit gecalld: {count} van {total} dansen",
   "@repertoireNeverCalledSemantics": {
     "x-sourceSha256": "8194a4a6d9fb05db1e0551fe07e9158a44c3c7cc32984263a953a5d72a630267"
   },
-  "repertoireNeverCalledDanceSemantics": "{title}: nooit gebeld",
+  "repertoireNeverCalledDanceSemantics": "{title}: nooit gecalld",
   "@repertoireNeverCalledDanceSemantics": {
     "x-sourceSha256": "5bb809f2149949c9ea5bf93daf9e454396da8da208e4cf8c10633fd5172b36c6"
   },
-  "repertoireNotCalledInPeriodLabel": "Niet gebeld in deze periode",
+  "repertoireNotCalledInPeriodLabel": "Niet gecalld in deze periode",
   "@repertoireNotCalledInPeriodLabel": {
     "x-sourceSha256": "42ec0ae23e760c9a9c39f25eb38afcb3acb55ad830325a40247c450600734b78"
   },
-  "repertoireNotCalledInPeriodSemantics": "Niet gebeld in deze periode: {count} van {total} dansen",
+  "repertoireNotCalledInPeriodSemantics": "Niet gecalld in deze periode: {count} van {total} dansen",
   "@repertoireNotCalledInPeriodSemantics": {
     "x-sourceSha256": "b889fd2f0f3ceeaa6ffd2345ee4532176a77216570a8b17879b8f472e80b81d6"
   },
@@ -13614,11 +13790,11 @@
   "@repertoireNoFigures": {
     "x-sourceSha256": "5c7385dadaa29516f1c99a78658d745b5febfea33156da79906bf887323bca0e"
   },
-  "repertoireFigureValue": "in {dances} van {total} dansen ({percent}%) · {calls, plural, =1{1 keer gebeld} other{{calls} keer gebeld}}",
+  "repertoireFigureValue": "in {dances} van {total} dansen ({percent}%) · {calls, plural, =1{1 keer gecalld} other{{calls} keer gecalld}}",
   "@repertoireFigureValue": {
     "x-sourceSha256": "427959c91687de4ae08a3efef81f129115e22eeeb1a98aecc65bb219f34a59f2"
   },
-  "repertoireFigureSemantics": "{move}: in {dances} van {total} dansen, {percent} procent; {calls, plural, =1{1 keer gebeld} other{{calls} keer gebeld}} in deze periode",
+  "repertoireFigureSemantics": "{move}: in {dances} van {total} dansen, {percent} procent; {calls, plural, =1{1 keer gecalld} other{{calls} keer gecalld}} in deze periode",
   "@repertoireFigureSemantics": {
     "x-sourceSha256": "b0911685dfaa28d6fe4fd6587bfa6632fd8c7e7447a82a0db9131880913281d0"
   },
@@ -13630,19 +13806,19 @@
   "@repertoireShowFewer": {
     "x-sourceSha256": "255beb6510e7827d37ec1cd22d080f910888ae00f29374dd9545c8b3d1fce43a"
   },
-  "repertoireAuthorsHeader": "Auteurs die je belt",
+  "repertoireAuthorsHeader": "Auteurs van wie je dansen callt",
   "@repertoireAuthorsHeader": {
     "x-sourceSha256": "03a08a6177689c82fcc0a1cfe404363104f2eb53ccb83e2165947969bb41d94b"
   },
-  "repertoireAuthorsSummary": "{count, plural, =0{Geen auteur gebeld in deze periode.} =1{1 auteur gebeld in deze periode.} other{{count} auteurs gebeld in deze periode.}}",
+  "repertoireAuthorsSummary": "{count, plural, =0{Geen auteur gecalld in deze periode.} =1{1 auteur gecalld in deze periode.} other{{count} auteurs gecalld in deze periode.}}",
   "@repertoireAuthorsSummary": {
     "x-sourceSha256": "d2660bfb610f85406c90d761e3f01e3e6e8b58d9eae6849930f84759364cbfd0"
   },
-  "repertoireShareValue": "{calls, plural, =1{1 keer gebeld} other{{calls} keer gebeld}} ({percent}%)",
+  "repertoireShareValue": "{calls, plural, =1{1 keer gecalld} other{{calls} keer gecalld}} ({percent}%)",
   "@repertoireShareValue": {
     "x-sourceSha256": "b61b0042e986ce34f28b386ed7868e08cee4a26c6bac14c0809b05c8a63dbfcb"
   },
-  "repertoireShareSemantics": "{label}: {calls, plural, =1{1 keer gebeld} other{{calls} keer gebeld}}, {percent} procent van wat in deze periode is gebeld",
+  "repertoireShareSemantics": "{label}: {calls, plural, =1{1 keer gecalld} other{{calls} keer gecalld}}, {percent} procent van wat in deze periode is gecalld",
   "@repertoireShareSemantics": {
     "x-sourceSha256": "044bc4d54d2dcc9d96418d86f9ab95849c79e5edf4710e7c4e8f1da8db2de573"
   },
@@ -13654,7 +13830,7 @@
   "@repertoireVenuesHeader": {
     "x-sourceSha256": "9b0640ebefe0b4e62b8d63d8948a9d88593e9cea25c1fd35b25a6e6b82ea841f"
   },
-  "repertoireNoRepeats": "Geen dans is in deze periode meer dan één keer op dezelfde locatie gebeld.",
+  "repertoireNoRepeats": "Geen dans is in deze periode meer dan één keer op dezelfde locatie gecalld.",
   "@repertoireNoRepeats": {
     "x-sourceSha256": "1ee83c14c00d9965edff9c7d2113aeaf23c7269f09a54b529b010feb074062cd"
   },
@@ -13666,7 +13842,7 @@
   "@repertoireVenueRepeats": {
     "x-sourceSha256": "826159fbea4aac34da9274535e7f110d30128adbf08c0a99f39adf72d185c3cf"
   },
-  "repertoireVenueSemantics": "{venue}: {count, plural, =1{1 dans meer dan één keer gebeld} other{{count} dansen meer dan één keer gebeld}}",
+  "repertoireVenueSemantics": "{venue}: {count, plural, =1{1 dans meer dan één keer gecalld} other{{count} dansen meer dan één keer gecalld}}",
   "@repertoireVenueSemantics": {
     "x-sourceSha256": "6ac25c6d56b7afe142098842bf969c16f8b147d1d7c2172c1dd1e492c9d467f2"
   },
@@ -13678,7 +13854,7 @@
   "@settingsExperimentalShowRepertoireTitle": {
     "x-sourceSha256": "e6aa060e3e9ade6f2eaabed41f149848661b4924de917e5835589e30178bbb3e"
   },
-  "settingsExperimentalShowRepertoireSubtitle": "Voegt Repertoire toe aan het menu Meer acties van de Collectie: je vaakst en minst gebelde dansen, wat je nooit hebt gebeld, hoe vaak figuren voorkomen, auteurs, formaties en herhalingen per locatie.",
+  "settingsExperimentalShowRepertoireSubtitle": "Voegt Repertoire toe aan het menu Meer acties van de Collectie: je vaakst en minst gecallde dansen, wat je nooit hebt gecalld, hoe vaak figuren voorkomen, auteurs, formaties en herhalingen per locatie.",
   "@settingsExperimentalShowRepertoireSubtitle": {
     "x-sourceSha256": "f537bb665c51db4ea2f7bebe359ced80907a25a71ab9fee34cf7c48159b6e946"
   },
@@ -13790,7 +13966,7 @@
   "@importCsvTargetPhrase": {
     "x-sourceSha256": "ccde59a8941c6dda4db79f6be209702d4b154bfd4b38b9161fd87a905861a101"
   },
-  "importCsvTargetNewField": "Nieuw eigen veld ({type})",
+  "importCsvTargetNewField": "Nieuw aangepast veld ({type})",
   "@importCsvTargetNewField": {
     "x-sourceSha256": "569155455b946e4dc1eba8e3f5d45cb8667f7bcd2e1429545770340d08f3296d"
   },
@@ -14022,7 +14198,7 @@
   "@savedSearchNameLabel": {
     "x-sourceSha256": "dcd1d5223f73b3a965c07e3ff5dbee3eedcfedb806686a05b9b3868a2c3d6d50"
   },
-  "savedSearchWindowNotCalled": "{count, plural, =1{Niet gebeld in de afgelopen maand} other{Niet gebeld in de afgelopen {count} maanden}}",
+  "savedSearchWindowNotCalled": "{count, plural, =1{Niet gecalld in de afgelopen maand} other{Niet gecalld in de afgelopen {count} maanden}}",
   "@savedSearchWindowNotCalled": {
     "x-sourceSha256": "807c9cf19ca86d72282c54d666d7eac4617b1f66140020d7308c0b69c635a71c"
   },
@@ -14182,6 +14358,10 @@
   "@settingsSavedSearchesHeader": {
     "x-sourceSha256": "3e3e125453ca1f3b012dfb95c2ebb8a9acbd3b242263cd2332e6f45216a91112"
   },
+  "settingsSavedSearchesLoadError": "Je opgeslagen zoekopdrachten konden niet worden geladen. Er is niets gewijzigd. Probeer het opnieuw.",
+  "@settingsSavedSearchesLoadError": {
+    "x-sourceSha256": "3b1b1bb413ceda2447591a5a12358757225c9663065e2f89610b561f366b60c3"
+  },
   "settingsSavedSearchesEmpty": "Nog geen opgeslagen zoekopdrachten. Sla er een op vanuit de collectie: stel een zoekopdracht in en kies dan Deze zoekopdracht opslaan… in het menu Meer acties.",
   "@settingsSavedSearchesEmpty": {
     "x-sourceSha256": "1cf66b83e59f62f66bc10d31727833c734fabc727f1daf1682f2faa7a4948d17"
@@ -14197,5 +14377,593 @@
   "savedSearchGone": "\"{name}\" is verwijderd, hier of op een ander apparaat, dus er is niets gewijzigd.",
   "@savedSearchGone": {
     "x-sourceSha256": "ab5406d87f7d19b06fc50656b460d0e08c5d025ccd9845b3cc7ba37c22f8a0ce"
+  },
+  "settingsExperimentalEventRulesHeader": "Avondregels",
+  "@settingsExperimentalEventRulesHeader": {
+    "x-sourceSha256": "99803b8f3b93f781d7421b1ec4f5fabd71d27ccf5c47f968a6066d16ad1ba3aa"
+  },
+  "settingsExperimentalEventRulesTitle": "Programma's toetsen aan je regels",
+  "@settingsExperimentalEventRulesTitle": {
+    "x-sourceSha256": "b58dcf951431f292c232f744b09ebea18e50d9c5dfafdb94846f3f2b726e7100"
+  },
+  "settingsExperimentalEventRulesSubtitle": "Voeg regels toe aan een programma, bijvoorbeeld geen twee Becket-dansen achter elkaar, en de editor waarschuwt je wanneer het programma er een overtreedt. Waarschuwingen houden je nooit tegen bij opslaan of callen.",
+  "@settingsExperimentalEventRulesSubtitle": {
+    "x-sourceSha256": "cdf5099cd19f4ba2b15871f20cdf82395343a0d42cd8220c8668b575b3375b45"
+  },
+  "settingsEventRulesCheckPerformSwapTitle": "Controleren bij Deze dans wisselen in Uitvoeren",
+  "@settingsEventRulesCheckPerformSwapTitle": {
+    "x-sourceSha256": "ade46fc57816e47da968e7d781bfeaa2c649ab62490f62c8777552e84b622956"
+  },
+  "settingsEventRulesCheckPerformSwapSubtitle": "Als je in Uitvoeren een dans wisselt, wordt elke dans die een van de regels van het programma zou breken gemarkeerd en als laatste getoond. Er valt niets weg.",
+  "@settingsEventRulesCheckPerformSwapSubtitle": {
+    "x-sourceSha256": "9d3ee1b97146a4b815f50022cf19bd18ea8688d004455c03e335d2cd92602343"
+  },
+  "eventRulesManageTitle": "Regels beheren",
+  "@eventRulesManageTitle": {
+    "x-sourceSha256": "9e4a85c7c70164ccbaf362fdd644cb01d83fbdc59303828a507f12c83da1f8ef"
+  },
+  "eventRulesManageSubtitle": "Je regels bekijken, toevoegen, bewerken, herschikken en verwijderen.",
+  "@eventRulesManageSubtitle": {
+    "x-sourceSha256": "e3201fa38d2cc62d010cbcd6d873777c0e5034d2c8c0a7c95b31fe0ab26ebe57"
+  },
+  "eventRulesEmptyTitle": "Nog geen regels",
+  "@eventRulesEmptyTitle": {
+    "x-sourceSha256": "d29cf782366d138c1caa5421be061a9bd8a9d6607c3a6b8ca9f0d5ea986e5db8"
+  },
+  "eventRulesEmptyBody": "Een regel gebruikt een van je opgeslagen zoekopdrachten om te zeggen welke dansen hij bedoelt. Kies Nieuwe regel… om er een toe te voegen.",
+  "@eventRulesEmptyBody": {
+    "x-sourceSha256": "c8c922348a950f211fff1f9082d6c080d9a9177e9b4aafdba21b09fdf4025650"
+  },
+  "eventRulesLoadError": "Je regels konden niet worden geladen. Er is niets gewijzigd. Probeer het opnieuw.",
+  "@eventRulesLoadError": {
+    "x-sourceSha256": "de39c42c3186347986451402e7e3204f779611f5962ca734c73b3e1a18a390c2"
+  },
+  "eventRuleDeleteFailed": "De regel kon niet worden verwijderd. Probeer het opnieuw.",
+  "@eventRuleDeleteFailed": {
+    "x-sourceSha256": "38f5cce45721fdc140146228b8afba21fce0bdfd9aef46e9337a211d1525f361"
+  },
+  "eventRuleMoveFailed": "De regel kon niet worden verplaatst. Probeer het opnieuw.",
+  "@eventRuleMoveFailed": {
+    "x-sourceSha256": "838a24e89e0977cacbe775caba43859768ee91bccc3b3353131320dd2ef44232"
+  },
+  "eventRulesNewRule": "Nieuwe regel…",
+  "@eventRulesNewRule": {
+    "x-sourceSha256": "57c61a0f800a60cd4a0213c6ef982b4c320537317d438280a783f0c24658e74d"
+  },
+  "eventRuleEditorNewTitle": "Nieuwe regel",
+  "@eventRuleEditorNewTitle": {
+    "x-sourceSha256": "99cd24efe9831454061e38f29bb3786c8f58e03a9b4d31b9995ecc0117fd4260"
+  },
+  "eventRuleEditorEditTitle": "Regel bewerken",
+  "@eventRuleEditorEditTitle": {
+    "x-sourceSha256": "29d23cbfd942981573986395ec02b651711a76413aa0a945428b0921587b65b9"
+  },
+  "eventRuleSearchLabel": "Welke dansen",
+  "@eventRuleSearchLabel": {
+    "x-sourceSha256": "8c8c58f60a1719a87c78e2ea44d8c6e88ceadb3c271e357c43bf4c1c8abdb0c6"
+  },
+  "eventRuleNoSavedSearches": "Sla eerst een zoekopdracht op in de Collectie: een regel gebruikt een opgeslagen zoekopdracht om te zeggen welke dansen hij bedoelt.",
+  "@eventRuleNoSavedSearches": {
+    "x-sourceSha256": "61d83fee42e7b166e57b1b26e252fc9daa5a08ae8b40f6c81b50fd700379354a"
+  },
+  "eventRuleSavedSearchGone": "Die opgeslagen zoekopdracht is net verwijderd, dus de regel is niet opgeslagen. Kies een andere.",
+  "@eventRuleSavedSearchGone": {
+    "x-sourceSha256": "feec3c2b76bd8ac9a0924b28c9bae1e77a2eb88f8fe4ceeeafff4337baff3d5b"
+  },
+  "eventRuleSaveFailed": "Kan de regel niet opslaan. Probeer het opnieuw.",
+  "@eventRuleSaveFailed": {
+    "x-sourceSha256": "8a574e43f69bcc8cbf1c9e1c07a031561df7828e1cb97d0f89696b1f8f285807"
+  },
+  "eventRuleSaveLimit": "Dit apparaat heeft {max} regels, het maximum. Verwijder er een om een andere toe te voegen.",
+  "@eventRuleSaveLimit": {
+    "x-sourceSha256": "90d039f15588eb30cef22ed24a6a6f18b7db7fb9a5255cc523d079d48287cde9"
+  },
+  "eventRuleSearchesUnreadable": "Je opgeslagen zoekopdrachten kunnen nu niet worden gelezen, dus hier kan er geen worden gekozen.",
+  "@eventRuleSearchesUnreadable": {
+    "x-sourceSha256": "8feb7b13d1cf2b52930b22b8f0ed5e48fd65978b0155e6161d90dca0c7ca9baf"
+  },
+  "eventRuleQuantifierLabel": "Hoeveel",
+  "@eventRuleQuantifierLabel": {
+    "x-sourceSha256": "e2a6ff2c78fdb163d02c7b5c66431cab9b1b418470219eb4e342b0324dfab14f"
+  },
+  "eventRuleQuantifierAtMost": "Hoogstens",
+  "@eventRuleQuantifierAtMost": {
+    "x-sourceSha256": "6797626fe47326c49b6b437de7bfd03d6eff87e1e6a512f91e6ea4c2b2db7749"
+  },
+  "eventRuleQuantifierAtLeast": "Minstens",
+  "@eventRuleQuantifierAtLeast": {
+    "x-sourceSha256": "3251982cbfa9f225a048fdae6ef28b0afbfad89cc26b6fa97b951c6c51d6ec07"
+  },
+  "eventRuleQuantifierNone": "Geen",
+  "@eventRuleQuantifierNone": {
+    "x-sourceSha256": "dc937b59892604f5a86ac96936cd7ff09e25f18ae6b758e8014a24c7fa039e91"
+  },
+  "eventRuleCountLabel": "Aantal dansen",
+  "@eventRuleCountLabel": {
+    "x-sourceSha256": "19061832d72037a6a8ab06f44ed0433c00c8abad911a629f9939860bb7fe84ae"
+  },
+  "eventRuleCountInvalid": "Voer een geheel getal van 1 tot {max} in.",
+  "@eventRuleCountInvalid": {
+    "x-sourceSha256": "221d640652c6410679de05db4cff1dd13bafa16904477d9b9e996d7db77acc68"
+  },
+  "eventRuleCountOnlyOne": "Voer 1 in, het enige toegestane getal hier.",
+  "@eventRuleCountOnlyOne": {
+    "x-sourceSha256": "1761335e77be158f2cf323d03abf59a8760bff19c9c56d4def4704a2e49d27c4"
+  },
+  "eventRuleScopeLabel": "Waar",
+  "@eventRuleScopeLabel": {
+    "x-sourceSha256": "1daaa38f33cd860e9710c74ef1ebbb00af9f348ad0e991b94bba044a61ece936"
+  },
+  "eventRuleScopeWholeProgram": "Het hele programma",
+  "@eventRuleScopeWholeProgram": {
+    "x-sourceSha256": "6398e666157b9b97531fa5dc090f5884072402c785ea1e87f7bb6619ab6d0751"
+  },
+  "eventRuleScopeBeforeFirstBreak": "Voor de eerste pauze",
+  "@eventRuleScopeBeforeFirstBreak": {
+    "x-sourceSha256": "fcbf0ed4b89a8d2b4cd0b8f920a8f4a0e36d9d6dd271833aabf309e44d483a49"
+  },
+  "eventRuleScopeAfterFirstBreak": "Na de eerste pauze",
+  "@eventRuleScopeAfterFirstBreak": {
+    "x-sourceSha256": "bedb3b9d35252aebab99393d170ebca8843959d406714481965b2e4d2138fa16"
+  },
+  "eventRuleScopeNeighbouring": "Elke twee aangrenzende dansen",
+  "@eventRuleScopeNeighbouring": {
+    "x-sourceSha256": "d50cc2ccf014bb652fda876f4c9d7101674ed08bdfe9132f9705b722e91584d6"
+  },
+  "eventRuleNicknameLabel": "Bijnaam (optioneel)",
+  "@eventRuleNicknameLabel": {
+    "x-sourceSha256": "7cbcb92acd6f441ed5d93b9321e7594f45f3aca0ac2c9a2ee1ad9ac65757a7bf"
+  },
+  "eventRuleNicknameHelp": "Wordt boven de zin van de regel getoond en gevonden door de zoekfunctie van de regelkiezer.",
+  "@eventRuleNicknameHelp": {
+    "x-sourceSha256": "2b49a0d5c0f6ef016a7b079c043894c7f578f6b38b8bbee36b7dfaddc4e13c72"
+  },
+  "eventRuleSpokenTitle": "{nickname} ({sentence})",
+  "@eventRuleSpokenTitle": {
+    "x-sourceSha256": "70ca0b7840f7e2ae5685fb42701895252e54418dd8380489019247f6b9a95f66"
+  },
+  "eventRulesOrderTitle": "Volgorde van regels",
+  "@eventRulesOrderTitle": {
+    "x-sourceSha256": "40274c011d1919f9614435d995f2694731a5a1a15b42f8996bbf9078ba7e76fe"
+  },
+  "eventRulesOrderManual": "Mijn volgorde",
+  "@eventRulesOrderManual": {
+    "x-sourceSha256": "94ae00f8fb08f5c7decfdc9c3bce35030178a8eb3999cc9bc93274b7c64cfffb"
+  },
+  "eventRulesOrderManualSubtitle": "De regelkiezer toont je regels in de volgorde die je ze in Regels beheren hebt gegeven.",
+  "@eventRulesOrderManualSubtitle": {
+    "x-sourceSha256": "18b81226dfdf90d61654f8ac8c88bcd90ced23af0334bd3e00515a5a2c92c827"
+  },
+  "eventRulesOrderMostUsed": "Meest gebruikt",
+  "@eventRulesOrderMostUsed": {
+    "x-sourceSha256": "d3365a6d0d4789d6c13da5d3219bde6bc4e71ce0a52cc07a3810235e70610a19"
+  },
+  "eventRulesOrderMostUsedSubtitle": "De regelkiezer toont eerst de regels die je programma's het meest gebruiken; programma's in Onlangs verwijderd tellen niet mee.",
+  "@eventRulesOrderMostUsedSubtitle": {
+    "x-sourceSha256": "408d26442398abcb048bd4b64fddf1a47983d0aee1596009349ceb0153a30a8e"
+  },
+  "eventRulesDragToReorder": "Sleep om {rule} te verplaatsen",
+  "@eventRulesDragToReorder": {
+    "x-sourceSha256": "1149182cc679bfb40fdcff708a77a340f1a2f16a612518040ef423e06ebd8985"
+  },
+  "eventRuleSentenceAtMostWhole": "{count, plural, =1{Hoogstens 1 dans die past bij \"{search}\" in het hele programma} other{Hoogstens {count} dansen die passen bij \"{search}\" in het hele programma}}",
+  "@eventRuleSentenceAtMostWhole": {
+    "x-sourceSha256": "b1d2c5f25cfce4171b160bc3d11376ebfe142838127fa632a0641e30b4e58918"
+  },
+  "eventRuleSentenceAtMostBefore": "{count, plural, =1{Hoogstens 1 dans die past bij \"{search}\" voor de eerste pauze} other{Hoogstens {count} dansen die passen bij \"{search}\" voor de eerste pauze}}",
+  "@eventRuleSentenceAtMostBefore": {
+    "x-sourceSha256": "4bff420fdfe3c479b9b47aa8c9f4b3b7f5a87ccc0ec5586fd0157bd72646508e"
+  },
+  "eventRuleSentenceAtMostAfter": "{count, plural, =1{Hoogstens 1 dans die past bij \"{search}\" na de eerste pauze} other{Hoogstens {count} dansen die passen bij \"{search}\" na de eerste pauze}}",
+  "@eventRuleSentenceAtMostAfter": {
+    "x-sourceSha256": "d2d0dba8d9df61465b42afe9e114138366da3988bd8ec313c272699106fb2384"
+  },
+  "eventRuleSentenceAtMostNeighbouring": "{count, plural, =1{Hoogstens 1 dans die past bij \"{search}\" in elke twee aangrenzende dansen} other{Hoogstens {count} dansen die passen bij \"{search}\" in elke twee aangrenzende dansen}}",
+  "@eventRuleSentenceAtMostNeighbouring": {
+    "x-sourceSha256": "b5abf2968ef1b21d1e35dc3d1b7671d96c1654bb7b73acf732ee006f8c0b3208"
+  },
+  "eventRuleSentenceAtLeastWhole": "{count, plural, =1{Minstens 1 dans die past bij \"{search}\" in het hele programma} other{Minstens {count} dansen die passen bij \"{search}\" in het hele programma}}",
+  "@eventRuleSentenceAtLeastWhole": {
+    "x-sourceSha256": "e67146967b303da3ec65e19bf434bce4123113db352f502ca9a5945380a454cf"
+  },
+  "eventRuleSentenceAtLeastBefore": "{count, plural, =1{Minstens 1 dans die past bij \"{search}\" voor de eerste pauze} other{Minstens {count} dansen die passen bij \"{search}\" voor de eerste pauze}}",
+  "@eventRuleSentenceAtLeastBefore": {
+    "x-sourceSha256": "9883906181c7d3aa00f161d444872f5a199ec0e192351b2ca5ea144676660eb2"
+  },
+  "eventRuleSentenceAtLeastAfter": "{count, plural, =1{Minstens 1 dans die past bij \"{search}\" na de eerste pauze} other{Minstens {count} dansen die passen bij \"{search}\" na de eerste pauze}}",
+  "@eventRuleSentenceAtLeastAfter": {
+    "x-sourceSha256": "b740c8ae8f87374225c053b5377a90d71c2623acd381a675aa792befea9b4e29"
+  },
+  "eventRuleSentenceAtLeastNeighbouring": "{count, plural, =1{Minstens 1 dans die past bij \"{search}\" in elke twee aangrenzende dansen} other{Minstens {count} dansen die passen bij \"{search}\" in elke twee aangrenzende dansen}}",
+  "@eventRuleSentenceAtLeastNeighbouring": {
+    "x-sourceSha256": "67285c1fe20f6cd61469eb89f83a1eb824989f5b41fb394d03d5934fe6cd308f"
+  },
+  "eventRuleSentenceNoneWhole": "Geen dans die past bij \"{search}\" in het hele programma",
+  "@eventRuleSentenceNoneWhole": {
+    "x-sourceSha256": "3f23e86129b6e95d5971389aea4e728ce46722ddd32cf1c796ff5d51fcec5fc3"
+  },
+  "eventRuleSentenceNoneBefore": "Geen dans die past bij \"{search}\" voor de eerste pauze",
+  "@eventRuleSentenceNoneBefore": {
+    "x-sourceSha256": "bf9480675685f69c2f89ec942d22beada2fb4e3790ce7422a1fb90be6971e288"
+  },
+  "eventRuleSentenceNoneAfter": "Geen dans die past bij \"{search}\" na de eerste pauze",
+  "@eventRuleSentenceNoneAfter": {
+    "x-sourceSha256": "3b37960102cab147325099e7dfdcd7b40d8b831b04502cefe19b50d779f54a12"
+  },
+  "eventRuleSentenceNoneNeighbouring": "Geen dans die past bij \"{search}\" in elke twee aangrenzende dansen",
+  "@eventRuleSentenceNoneNeighbouring": {
+    "x-sourceSha256": "9e12f74da404869471ab72be8b00ec9448083ae06aed2d13dfdd43049f99a7e4"
+  },
+  "eventRuleSentenceUnreadable": "Een regel uit een nieuwere versie van de app",
+  "@eventRuleSentenceUnreadable": {
+    "x-sourceSha256": "4c4dffa34a25bbea3a1d6e6c0e9efb0fb26bd0aabcdbedcef725528d5dc2dc14"
+  },
+  "eventRuleSearchUnknown": "…",
+  "@eventRuleSearchUnknown": {
+    "x-sourceSha256": "b4935894c8ce16bde67bbffc672428b1533c4f1e1e8b1ce21a2933183db6bfa5"
+  },
+  "eventRuleAttentionUnreadable": "Gemaakt door een nieuwere versie van de app, dus hij wordt niet gecontroleerd.",
+  "@eventRuleAttentionUnreadable": {
+    "x-sourceSha256": "e65a0bda60f4d3730edfc2b15f61c5c8df19cd13774ad0db4b682f737be9bb6e"
+  },
+  "eventRuleAttentionSearchGone": "Zijn opgeslagen zoekopdracht is verwijderd of kan niet worden gelezen, dus hij wordt niet gecontroleerd.",
+  "@eventRuleAttentionSearchGone": {
+    "x-sourceSha256": "5827cbac6a3818a421cce0c1d2cc280f3eb4e17a071c769779700a68a37caa28"
+  },
+  "eventRuleAttentionUnresolvable": "Zijn opgeslagen zoekopdracht gebruikt dingen die er niet meer zijn, dus hij wordt niet gecontroleerd:",
+  "@eventRuleAttentionUnresolvable": {
+    "x-sourceSha256": "302139bd698ed4cf28b031eaf261f765b3d57844252538878b3d2213aa9c6e66"
+  },
+  "programsRulesButton": "{count, plural, =0{Regels} other{Regels ({count})}}",
+  "@programsRulesButton": {
+    "x-sourceSha256": "89eb3d890d47ad44db5abc557cb95aa3aa2823db4fe104402fb7945c29fe758b"
+  },
+  "programsRulesLabel": "Regels",
+  "@programsRulesLabel": {
+    "x-sourceSha256": "4228aeb07c410ffc9d15b458bf7c2bf8d9dfa7af632f2c339e69f8cb54654da3"
+  },
+  "programsRulesPickerTitle": "Regels voor dit programma",
+  "@programsRulesPickerTitle": {
+    "x-sourceSha256": "5561e886b785786dda1624a5e3596e6934849493f5d680a9775bec2a80c61df2"
+  },
+  "programsRulesPickerEmpty": "Je hebt nog geen regels.",
+  "@programsRulesPickerEmpty": {
+    "x-sourceSha256": "4525b944ceb250381670b46f13d12d204cd01e1283e7ecfd40c8e38ff10032ef"
+  },
+  "programsRulesPickerSearchHint": "Regels zoeken",
+  "@programsRulesPickerSearchHint": {
+    "x-sourceSha256": "0cfd5dddcff3e92ead37239063ac175f4866e566de499bed124dcb67a7d6cadd"
+  },
+  "programsRulesPickerSearchClear": "Zoekopdracht wissen",
+  "@programsRulesPickerSearchClear": {
+    "x-sourceSha256": "3b7ea51793e9d906afa06afb86252abb48e1125cc96a7f5efabcfd8597ea183a"
+  },
+  "programsRulesPickerNoMatches": "Geen regel komt overeen met \"{query}\".",
+  "@programsRulesPickerNoMatches": {
+    "x-sourceSha256": "9ec29b76d8ad562c9e7f87b151fb5c1f78f79594aa738a7c31b11feb79a2730a"
+  },
+  "programsRulesPickerNewNamed": "Nieuwe regel \"{nickname}\"…",
+  "@programsRulesPickerNewNamed": {
+    "x-sourceSha256": "986f9d87beea6bcb67e36de5358f87b17c1c1b36e9abfded37e11c937a413ae1"
+  },
+  "programsRulesStripBroken": "{count, plural, =1{1 regel niet nageleefd} other{{count} regels niet nageleefd}}",
+  "@programsRulesStripBroken": {
+    "x-sourceSha256": "1fb0b843faebfb26f3e4ba5879e0ffee5a3a6376ab05a569734a68838505458a"
+  },
+  "programsRulesStripAttention": "{count, plural, =1{1 regel vraagt aandacht} other{{count} regels vragen aandacht}}",
+  "@programsRulesStripAttention": {
+    "x-sourceSha256": "ec0838cda0eec1fc010ae1722b036458bd1bf977af7b21a346f8825c7d40b9a2"
+  },
+  "programsRuleBreachMatching": "{count, plural, =0{Geen passende dansen} =1{1 passende dans} other{{count} passende dansen}}",
+  "@programsRuleBreachMatching": {
+    "x-sourceSha256": "eb4c408e495c3d070288d8b22b1f942b2cc733a1518f2dd71b54ca624aa6a1d2"
+  },
+  "programsRuleBreachPairs": "{count, plural, =1{1 paar aangrenzende dansen} other{{count} paren aangrenzende dansen}}",
+  "@programsRuleBreachPairs": {
+    "x-sourceSha256": "728971ff11c39521ebeb66fd28310de339149de743d05611323488d4d31f3b96"
+  },
+  "programsRuleBreachDances": "Dansen: {titles}",
+  "@programsRuleBreachDances": {
+    "x-sourceSha256": "6d33d28560f0c987753657b9be07d9ce7b3602d922be2a546ad2fe40bd338433"
+  },
+  "programsRuleBreachIfCalled": "Als je {title} callt",
+  "@programsRuleBreachIfCalled": {
+    "x-sourceSha256": "6b5060e44ea3f23f96d7774b0e00341f02b23beee156dd32428923a7e1f46887"
+  },
+  "programsSlotRuleMarker": "Overtreedt een regel",
+  "@programsSlotRuleMarker": {
+    "x-sourceSha256": "5e084c9ecc80d9c39352fd4696a86c080f5c54ef225f1fcfd1ad74b08084160a"
+  },
+  "programsSlotRuleMarkerAlternate": "Overtreedt een regel als hij wordt gecalld",
+  "@programsSlotRuleMarkerAlternate": {
+    "x-sourceSha256": "1bd6c3d37c39df03ca7add4c643745fdfa9da22bf9ac801a12822ebf5bf593cc"
+  },
+  "programsSlotRuleMarkerSemantic": "{count, plural, =1{Overtreedt de regel: {rules}} other{Overtreedt {count} regels: {rules}}}",
+  "@programsSlotRuleMarkerSemantic": {
+    "x-sourceSha256": "92662a4a9d4482c7c42d3ef81c41bb3f59ceb60a37e6096c5334df08584b56d7"
+  },
+  "programsSlotRuleMarkerAlternateSemantic": "{count, plural, =1{Overtreedt de regel als hij wordt gecalld: {rules}} other{Overtreedt {count} regels als hij wordt gecalld: {rules}}}",
+  "@programsSlotRuleMarkerAlternateSemantic": {
+    "x-sourceSha256": "255b3c7c450d5eaf9d96688258f0e69616c5a0cf9f12d3edb5ef7093f94f4909"
+  },
+  "savedSearchInUseRulesOff": "Avondregels staat uit, maar met Regels beheren kun je je regels nu wijzigen. Zet “Programma's toetsen aan je regels” aan onder Instellingen ▸ Experimenteel ▸ Avondregels om programma's aan je regels te toetsen.",
+  "@savedSearchInUseRulesOff": {
+    "x-sourceSha256": "c4899dbdd0fc6556f1aff8895c4ea8e010c66d6e41e9241cfb19973686be077e"
+  },
+  "programsRulesPickerFull": "Dit programma gebruikt {max} regels, het maximum. Vink er een uit om een andere toe te voegen.",
+  "@programsRulesPickerFull": {
+    "x-sourceSha256": "9d4ccf1254faeea96ac0569e98a59b80d292209766737f0dd0355ce05523bd6f"
+  },
+  "programTemplateRulesLabel": "Regels",
+  "@programTemplateRulesLabel": {
+    "x-sourceSha256": "4228aeb07c410ffc9d15b458bf7c2bf8d9dfa7af632f2c339e69f8cb54654da3"
+  },
+  "programTemplateRulesNone": "Geen",
+  "@programTemplateRulesNone": {
+    "x-sourceSha256": "dc937b59892604f5a86ac96936cd7ff09e25f18ae6b758e8014a24c7fa039e91"
+  },
+  "programTemplateDuplicateSearchGone": "Dupliceren is niet gelukt: de opgeslagen zoekopdracht van de slotregel “{label}” is verwijderd. Bewerk of verwijder die regel en probeer het opnieuw.",
+  "@programTemplateDuplicateSearchGone": {
+    "x-sourceSha256": "2b6e7b2f1c72734b0fb1bf1fa87d54326315dd009a415ae00a229c1affcb0b25"
+  },
+  "programTemplateSlotRuleNotSavedSearchGone": "Die opgeslagen zoekopdracht is net verwijderd, dus de slotregel is niet opgeslagen.",
+  "@programTemplateSlotRuleNotSavedSearchGone": {
+    "x-sourceSha256": "6688d691e5716697612548cfe5d8de2887a3591418f7183f21ad7828ed53a456"
+  },
+  "programTemplateRulesHelp": "Toegevoegd aan elk nieuw programma dat met dit sjabloon wordt gemaakt.",
+  "@programTemplateRulesHelp": {
+    "x-sourceSha256": "78e5f1977f7429c49733b64700a138e80d30c89e72165c0fccd44fa4de0a6bf2"
+  },
+  "programTemplateRuleRemoved": "Verwijderd: {rule}",
+  "@programTemplateRuleRemoved": {
+    "x-sourceSha256": "9d5df0a088d8b8460775e6b44026d42f231f247934827c011a7ef143ae12ea1e"
+  },
+  "programTemplateRuleRemovedUnknown": "Een regel die niet op dit apparaat staat",
+  "@programTemplateRuleRemovedUnknown": {
+    "x-sourceSha256": "b5f15fcea141a41c4b1fc76f7ba8639805b2c939e3cdc6391c79e90872b57421"
+  },
+  "programTemplateRulesPickerTitle": "Regels voor dit sjabloon",
+  "@programTemplateRulesPickerTitle": {
+    "x-sourceSha256": "51bf43c2e9fe9425ff180991f7a3c02cd6911b10177bc344de2dc98d68994374"
+  },
+  "programTemplateRulesPickerFull": "Dit sjabloon gebruikt {max} regels, het maximum. Vink er een uit om een andere toe te voegen.",
+  "@programTemplateRulesPickerFull": {
+    "x-sourceSha256": "c936f81169534317cdce0fdb5bab9aafec0fb70b0c9fb047eb34bffe5ab8d6d2"
+  },
+  "programsRulesPickerNotHere": "{count, plural, =1{1 regel niet op dit apparaat} other{{count} regels niet op dit apparaat}}",
+  "@programsRulesPickerNotHere": {
+    "x-sourceSha256": "d1e47d6f22bef283a52643127816c87337c04d06523be6779f7a60039fb1db49"
+  },
+  "programsRulesPickerNotHereHelp": "Toegevoegd op een ander apparaat en nog onderweg, of voorgoed weg. Verwijderen haalt ze van dit programma.",
+  "@programsRulesPickerNotHereHelp": {
+    "x-sourceSha256": "d712197bddacd3cb51a680b3db35e0f4eb3804b7975780c6faa3eeb40d6c5cd0"
+  },
+  "programTemplateRulesPickerNotHereHelp": "Toegevoegd op een ander apparaat en nog onderweg, of voorgoed weg. Verwijderen haalt ze van dit sjabloon.",
+  "@programTemplateRulesPickerNotHereHelp": {
+    "x-sourceSha256": "82acc6e74c26a3aa39171937f4021563afffba4cbe73fcdea53c7b48b1da5dcd"
+  },
+  "programsRulesPickerUnreadable": "Je regels kunnen nu niet worden gelezen.",
+  "@programsRulesPickerUnreadable": {
+    "x-sourceSha256": "d077f46371174d7678bb7663d4738aba68552c07fb9bd0c6eefc6063cb5733ce"
+  },
+  "programsRulesChangeFailed": "Kan de regels van dit programma niet wijzigen. Probeer het opnieuw.",
+  "@programsRulesChangeFailed": {
+    "x-sourceSha256": "d3b5fef2b613bd78172f26b1ac69390974b0440fe7374212862ef0b0e561928e"
+  },
+  "eventRuleCountNeighbouringHelp": "Twee aangrenzende dansen bevatten hoogstens 2 passende dansen.",
+  "@eventRuleCountNeighbouringHelp": {
+    "x-sourceSha256": "b4cea3037e5e4a0c4df3fc07f5c73fc4308fd15d5b1b0dbc5945fdbbe576d36e"
+  },
+  "settingsSyncNoticeCountEventRule": "{count, plural, =1{1 avondregel} other{{count} avondregels}}",
+  "@settingsSyncNoticeCountEventRule": {
+    "x-sourceSha256": "a4aa004ac29ba4eba718a66bd86bc458e366375979732357410c3328f076a1fb"
+  },
+  "syncReviewKindEventRule": "Avondregel",
+  "@syncReviewKindEventRule": {
+    "x-sourceSha256": "96fb57b9ffec4dfa2e5ec8c3fe6cf0221b2a4c2c69bc9bcfe40ba99a35f6c804"
+  },
+  "danceEditorFigureNeedsValues": "Kies een waarde voor elk veld van deze figuur voordat je opslaat.",
+  "@danceEditorFigureNeedsValues": {
+    "x-sourceSha256": "61017bcbb23d7350414081cf02df28c3b55cfeaa28b58390310d5828198ae1a8"
+  },
+  "danceEditorSaveNeedsFigureValues": "Sommige toegevoegde figuren hebben nog lege velden. Vul ze in om op te slaan.",
+  "@danceEditorSaveNeedsFigureValues": {
+    "x-sourceSha256": "899a2bb2764967487b319de39f17f242eb5d834d40066036fca864e6461c7e90"
+  },
+  "programTemplateAddSlotRule": "Slotregel toevoegen",
+  "@programTemplateAddSlotRule": {
+    "x-sourceSha256": "271cf5d437fa079717c43d95e491024ecb32f29091b5d0071b156726b9e92f91"
+  },
+  "programTemplateSlotRuleBadge": "Slotregel",
+  "@programTemplateSlotRuleBadge": {
+    "x-sourceSha256": "d3c802c982976b306a8676af4f5bc4811ecfbe9275f29e1ec1bab7a826d2f751"
+  },
+  "programTemplateSlotEditTooltip": "Slot {position}, {name}: bewerken",
+  "@programTemplateSlotEditTooltip": {
+    "x-sourceSha256": "75f7f529ed01f6c425886734edaa138df2b4d14a3b3ef367ab998db0a64d3125"
+  },
+  "programTemplateSlotDeleteTooltip": "Slot {position}, {name}: verwijderen",
+  "@programTemplateSlotDeleteTooltip": {
+    "x-sourceSha256": "482bf3c757428bc1b69a88488f99a26289afd806b32323131d13706dfa08f2bb"
+  },
+  "programTemplateSlotMoveUpTooltip": "Slot {position}, {name}: omhoog verplaatsen",
+  "@programTemplateSlotMoveUpTooltip": {
+    "x-sourceSha256": "67c4d607d116067555823f4eeaf1a94bec08604c446685b41f51713c037cef14"
+  },
+  "programTemplateSlotMoveDownTooltip": "Slot {position}, {name}: omlaag verplaatsen",
+  "@programTemplateSlotMoveDownTooltip": {
+    "x-sourceSha256": "c8689033ba4b637fc72f839aeaec1a6061f91f3e7b4bffcd0e1a01bb0fafcd85"
+  },
+  "programTemplateSlotRuleSubtitle": "Gevuld uit de opgeslagen zoekopdracht \"{name}\"",
+  "@programTemplateSlotRuleSubtitle": {
+    "x-sourceSha256": "242a070d6c31dd6a7f66405773878eec37e63e53466dfa081736afea806a7ae7"
+  },
+  "programTemplateSlotRuleSearchGone": "De opgeslagen zoekopdracht is verwijderd",
+  "@programTemplateSlotRuleSearchGone": {
+    "x-sourceSha256": "1f35b0852f51aa2a31e190d22496980fd15f7d64f7475bee61c2adec35264436"
+  },
+  "programTemplateSlotRuleDialogTitle": "Slotregel toevoegen",
+  "@programTemplateSlotRuleDialogTitle": {
+    "x-sourceSha256": "271cf5d437fa079717c43d95e491024ecb32f29091b5d0071b156726b9e92f91"
+  },
+  "programTemplateSlotRuleDialogBody": "Beschrijf een soort dans in plaats van er een te noemen. Een programma dat met dit sjabloon is gemaakt, toont het als een tijdelijke plek die je vult uit de opgeslagen zoekopdracht.",
+  "@programTemplateSlotRuleDialogBody": {
+    "x-sourceSha256": "75cfaafdbc0353236fc0968bec9df0be031b847ad22591046aaba55256bbc8c9"
+  },
+  "programTemplateSlotRuleLabel": "Label",
+  "@programTemplateSlotRuleLabel": {
+    "x-sourceSha256": "0e66373f45dcf3dd656151e519f7ee5e3d558d9c22cb87df339bbdd2b6c6a3c1"
+  },
+  "programTemplateSlotRuleLabelHint": "Eenvoudige improper-opener",
+  "@programTemplateSlotRuleLabelHint": {
+    "x-sourceSha256": "a08274bf1e477b3d4df401b2da950cf76dd21dab663801dcdc73b15507bd77a5"
+  },
+  "programTemplateSlotRuleSearch": "Opgeslagen zoekopdracht",
+  "@programTemplateSlotRuleSearch": {
+    "x-sourceSha256": "b0e17e59d9f6e5bc3e78c1a3e9b9d40c3238a69046c0726a97282e9e03a14703"
+  },
+  "programTemplateSlotRuleNoSearches": "Een slotregel gebruikt een opgeslagen zoekopdracht. Sla eerst een zoekopdracht op in Collectie en kies die dan hier.",
+  "@programTemplateSlotRuleNoSearches": {
+    "x-sourceSha256": "593b11555624c9a3811478ab0af89b90ff566223d40fb4c0316632f47629bd61"
+  },
+  "programsPlaceholderSubtitle": "Tijdelijke plek",
+  "@programsPlaceholderSubtitle": {
+    "x-sourceSha256": "f4b24fed0274a31618ac1b665ee162af331b4b70fdff74f3f9ddedc94b4da745"
+  },
+  "programsFillPlaceholderButton": "Vullen",
+  "@programsFillPlaceholderButton": {
+    "x-sourceSha256": "033955d469b620d6612cb25b80a8d014acb633e4e0b14eb9e7618675f94e4a06"
+  },
+  "programsFillPlaceholderSemantics": "\"{label}\" met een dans vullen",
+  "@programsFillPlaceholderSemantics": {
+    "x-sourceSha256": "9a07631ee7a5c7fc7927c3d0fdec678e7804cf257e0c40372204c2b8f45218ac"
+  },
+  "programsFillSheetTitle": "\"{label}\" vullen",
+  "@programsFillSheetTitle": {
+    "x-sourceSha256": "08d36d6b18d80126e53cc8a6885a1f7fd49f97dbb4b18f70353a6df18885186d"
+  },
+  "programsFillSearchGone": "De opgeslagen zoekopdracht voor \"{label}\" is verwijderd, dus alle dansen worden getoond.",
+  "@programsFillSearchGone": {
+    "x-sourceSha256": "19cebbf995d48aad394623974322636b2ccda1c0a6c6485b74de2d830f796b58"
+  },
+  "programsFillSearchUnresolvable": "\"{label}\" kan de opgeslagen zoekopdracht \"{name}\" niet gebruiken, omdat die dingen gebruikt die er niet meer zijn, dus alle dansen worden getoond:",
+  "@programsFillSearchUnresolvable": {
+    "x-sourceSha256": "1e2220e52ab277618cea27a58361450b72bb87b18d1a44ec5186db48eea9a565"
+  },
+  "savedSearchUsedBySlotRule": "De slotregel \"{rule}\" in het sjabloon {template}",
+  "@savedSearchUsedBySlotRule": {
+    "x-sourceSha256": "f6abcf8a824f0c6964fb5e3090afcdddefa07ab6e162a7585f87f491c21b8d47"
+  },
+  "programTemplateSlotRuleSearchUnreadable": "De opgeslagen zoekopdracht kan niet worden geopend",
+  "@programTemplateSlotRuleSearchUnreadable": {
+    "x-sourceSha256": "87719e1e721958247eb5fe51c7cf2ad911163c3c04262db39ee0daee11e71814"
+  },
+  "programTemplateSlotRuleEditTitle": "Slotregel bewerken",
+  "@programTemplateSlotRuleEditTitle": {
+    "x-sourceSha256": "35c30e10ebe5cac90c10fca41bd916f0fcc6a4fa7cfdd58ddc485bb65f902421"
+  },
+  "programTemplateSlotRuleLabelBreak": "\"Break\" markeert een pauze in het programma, dus een slotregel kan het niet als label gebruiken.",
+  "@programTemplateSlotRuleLabelBreak": {
+    "x-sourceSha256": "16e76380d1c64fee5f8228fc7f778ef0d4a2f3c4b3e214a56f7c1a83ae1467bd"
+  },
+  "programsFillSearchUnreadable": "De opgeslagen zoekopdracht voor \"{label}\" kan niet worden geopend: die is opgeslagen door een nieuwere versie van de app, of is beschadigd. Alle dansen worden getoond.",
+  "@programsFillSearchUnreadable": {
+    "x-sourceSha256": "90942ead9afb4bb56bdb7a3465a963834a6e9441310d4284498d28e8b6162ec3"
+  },
+  "settingsExperimentalSeriesHeader": "Weekenden en reeksen",
+  "@settingsExperimentalSeriesHeader": {
+    "x-sourceSha256": "4b09a915b20b96943823a501b35a123b3f387dbfa749db5a614845cbdae1a282"
+  },
+  "settingsExperimentalSeriesTitle": "Meerdere programma's samen controleren",
+  "@settingsExperimentalSeriesTitle": {
+    "x-sourceSha256": "782668dfc16be3c22df49010f0cc41de806ba5a660dcea2fd5ee2eab4e5d4c30"
+  },
+  "settingsExperimentalSeriesSubtitle": "Kies in de programmalijst Programma's selecteren onder Meer acties, selecteer er twee of meer, en zie één matrix over allemaal en de dansen die terugkomen. Er wordt niets nieuws opgeslagen.",
+  "@settingsExperimentalSeriesSubtitle": {
+    "x-sourceSha256": "1e89c7664afc079ad5d2c9e249da837fe2c21c181b29f3718ca129aabf20cf93"
+  },
+  "programsSelectPrograms": "Programma's selecteren",
+  "@programsSelectPrograms": {
+    "x-sourceSha256": "cc993de8f4502ba8fb07059d40666e4b060e46420e3b55b05143a759d280f418"
+  },
+  "programsSelectProgramLabel": "{title} selecteren",
+  "@programsSelectProgramLabel": {
+    "x-sourceSha256": "feaae900731e9dded3fc892156f7b644d0e954bc7dc721a0e37174375281ee33"
+  },
+  "programsCombinedView": "Gecombineerde weergave",
+  "@programsCombinedView": {
+    "x-sourceSha256": "8aa23ee8f8d7474d4ec27554622bcbc10a06072f5a8cb98222247b2894843588"
+  },
+  "programsCombinedViewNeedsTwo": "Selecteer minstens twee programma's",
+  "@programsCombinedViewNeedsTwo": {
+    "x-sourceSha256": "4c386c61c091333634e9d7a3cf9ccd33290cc8dfc2c1c082b3c36a3dff9358be"
+  },
+  "programsCombinedRepeatsTab": "Herhalingen",
+  "@programsCombinedRepeatsTab": {
+    "x-sourceSha256": "92ee0233f01396ac4f4a0ebf81277a72915fde9837a042a70ad568c26f92ad15"
+  },
+  "programsCombinedLoadError": "De programma's konden niet worden geladen. Er is niets gewijzigd. Probeer het opnieuw.",
+  "@programsCombinedLoadError": {
+    "x-sourceSha256": "fb01f3ef84510df918097f423ca8b28c0526eb72690a4094ae6e0f6c8caf95b3"
+  },
+  "programsCombinedGoneTitle": "Deze programma's bestaan niet meer",
+  "@programsCombinedGoneTitle": {
+    "x-sourceSha256": "601c2026e32aacfd5672cf27e06603c5f826797fb7bb42f8811060e43ce13893"
+  },
+  "programsCombinedGoneBody": "De programma's die je selecteerde zijn verwijderd. Ga terug naar de programmalijst om andere te kiezen.",
+  "@programsCombinedGoneBody": {
+    "x-sourceSha256": "42a34848b7d1ce9f94bc6a67b0c80c6dc4e785d3436abbd0f782003570fcca98"
+  },
+  "programsCombinedBlockLabel": "{title} · {date}",
+  "@programsCombinedBlockLabel": {
+    "x-sourceSha256": "cf942361556029f4bd6188f65544345bf472de131df983ebb1fd7a72fa8d99e2"
+  },
+  "programsCombinedRowInProgram": "{title}, in {program}",
+  "@programsCombinedRowInProgram": {
+    "x-sourceSha256": "24ed7620444d63cf09676032e6024df020b19d182b290f4e3ed56f3dd6705f6c"
+  },
+  "programsCombinedPdfTitle": "Gecombineerde matrix",
+  "@programsCombinedPdfTitle": {
+    "x-sourceSha256": "e17683ee1fbf6d0fd3f7cff93edf5614fd39708bc63079fd379cdeab37f273c3"
+  },
+  "programsCombinedRepeatsEmptyTitle": "Geen herhaalde dansen",
+  "@programsCombinedRepeatsEmptyTitle": {
+    "x-sourceSha256": "c3345487f9e0fb7985e9d4cc6aff342c8210c6318ecb8c81e91c9cc29a7bb84f"
+  },
+  "programsCombinedRepeatsEmptyBody": "Geen enkele dans komt in meer dan één van deze programma's voor.",
+  "@programsCombinedRepeatsEmptyBody": {
+    "x-sourceSha256": "632883192f8e1827012fa822c15a552f7cb89fc3dcb26855dc4a171991100183"
+  },
+  "programsCombinedRepeatsCount": "{count, plural, =1{1 dans komt in meer dan één programma voor} other{{count} dansen komen in meer dan één programma voor}}",
+  "@programsCombinedRepeatsCount": {
+    "x-sourceSha256": "23cfa3491652e4b203d50794540fd944691ff5c56075e9a5b06fd8c6fc938fd7"
+  },
+  "programsCombinedRepeatProgramCount": "{count, plural, =1{In 1 programma} other{In {count} programma's}}",
+  "@programsCombinedRepeatProgramCount": {
+    "x-sourceSha256": "98c391ba4c69914a9d355dff7940bc66e8036796ac0e75d033af6eda80d9e9af"
+  },
+  "programsCombinedRepeatAlternateChip": "Soms alleen alternatief",
+  "@programsCombinedRepeatAlternateChip": {
+    "x-sourceSha256": "74f39ada2bbcc6eda30287479ebef6dd577911c76d63dbb03b5b0495a0d739ab"
+  },
+  "programsCombinedRepeatUse": "{program}: {position}",
+  "@programsCombinedRepeatUse": {
+    "x-sourceSha256": "c2d98f5df687cbdddf4a88db38ab20681e79fdf1c77c9ff9f9a02e9ebeed2de4"
+  },
+  "programsCombinedPositionDance": "dans {number}",
+  "@programsCombinedPositionDance": {
+    "x-sourceSha256": "9e487cd0bdbc4b974e4007719fb14c102a35488f6908fb4d9ea4258514af9ee6"
+  },
+  "programsCombinedPositionAlternateFor": "alternatief voor dans {number}",
+  "@programsCombinedPositionAlternateFor": {
+    "x-sourceSha256": "50b6bd81ab4d1f25a06dbc642584c7aad25f4d456f3b8703fc1a76aa25e68275"
+  },
+  "programsCombinedPositionAlternate": "alternatief",
+  "@programsCombinedPositionAlternate": {
+    "x-sourceSha256": "3f251db73f53a7fba1944fa7823e4fe9a2b83a001723311507ada0cef0ce16bc"
+  },
+  "programsCombinedRepeatAlternateEverywhereChip": "Alleen alternatief",
+  "@programsCombinedRepeatAlternateEverywhereChip": {
+    "x-sourceSha256": "8713ea0bc6805700f46835b47b4e5646d69bd4054f46d7bd11cab902d4d36782"
   }
 }

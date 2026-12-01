@@ -671,6 +671,72 @@ void main() {
       ]);
     });
 
+    test('the venue is the first line before its first comma; a street line '
+        'is never kept', () {
+      // LOCATION as written in the feed (escaped) => the venue label.
+      const cases = <String, String?>{
+        // A name, then the address on the following lines.
+        r'The Smiths\n12 Elm Street\nSpringfield\, MA 01101': 'The Smiths',
+        r'Town Hall\NElm St': 'Town Hall',
+        r'\nGlen Echo Park\, 7300 MacArthur Blvd': 'Glen Echo Park',
+        // A name holding an ordinal is a name.
+        r'1st Church\, 4 Elm St': '1st Church',
+        r'4th Street Hall': '4th Street Hall',
+        // Only an address, in the shapes calendars and maps write.
+        r'12 Elm Street\, Springfield\, MA 01101\, USA': null,
+        r'12B Elm Street\nSpringfield': null,
+        r'Hauptstraße 5\, 10115 Berlin': null,
+        r'#12 Elm Street\, Springfield': null,
+        r'No.12 Elm Street': null,
+        '12–14 Elm Street\\, Springfield': null,
+        r'1-2-3 Jingumae\, Shibuya-ku': null,
+        r'12bis Rue de Rivoli\, Paris': null,
+        '１２ Elm Street': null,
+        'The Smiths\t12 Elm Street': null,
+        // A tab still separates an ordinal from the rest of the name.
+        '1st\tChurch': '1st Church',
+        // Punctuation, brackets or invisible characters around the number.
+        '(12) Elm Street': null,
+        'Smith residence (12 Elm St)': null,
+        'Smiths:12 Elm St': null,
+        // A feed that escapes its line breaks twice.
+        r'The Smiths\\n12 Elm Street': null,
+        'The Smiths\u200B12 Elm Street': null,
+        // A comma that is not ASCII splits off the address; an address with
+        // no spaces is dropped whole.
+        'The Smiths\uFF0C12 Elm Street': 'The Smiths',
+        '\u65E5\u672C\u3001\u3012150-0001 \u6771\u4EAC\u90FD': null,
+        '\u4E2D\u56FD\u5317\u4EAC\u5E0288\u53F7': null,
+        // Numerals other than decimal digits.
+        '\u5317\u4EAC\u5E02\u5EFA\u56FD\u8DEF\u516B\u5341\u516B\u53F7': null,
+        '\u795E\u5BAE\u524D\u4E00\u4E01\u76EE\\, \u6E0B\u8C37\u533A': null,
+        '\u00B9\u00B2 Elm St\\, Springfield': null,
+        '\u2460\u2461 Elm Street': null,
+        '\u216B Elm Street': null,
+        // A street, then its house number in the next part.
+        'Calle Mayor\\, n\u00BA 5\\, Madrid': null,
+        r'Elm St.\, No. 12': null,
+        // A name with an ordinal floor after it is a name.
+        r'Grange Hall\, 2nd floor': 'Grange Hall',
+        r'Via Roma\, 10\, 20121 Milano': null,
+        // A name that holds a number goes with it; the caller can type it.
+        r'Studio 54': null,
+      };
+      final locations = cases.keys.toList();
+      final p = plan(
+        _cal([
+          for (var i = 0; i < locations.length; i++)
+            ['UID:loc-$i', 'DTSTART:20300620', 'LOCATION:${locations[i]}'],
+        ]),
+      );
+      expect({
+        for (var i = 0; i < locations.length; i++)
+          locations[i]: p.candidates
+              .singleWhere((c) => c.eventKey == calendarEventKey('loc-$i', ''))
+              .venueLabel,
+      }, cases);
+    });
+
     test('a title that sanitizes to nothing is empty, for the app to fill', () {
       final p = plan(
         _cal([
@@ -936,6 +1002,95 @@ void main() {
       );
     });
 
+    test('an override moved into the window from an occurrence beyond it is '
+        'offered on its new date', () {
+      final p = plan(
+        _cal([
+          [
+            'UID:r',
+            'DTSTART:20300615T190000',
+            'RRULE:FREQ=WEEKLY',
+            'SUMMARY:Weekly',
+          ],
+          [
+            'UID:r',
+            // Saturday 3 August, past day 30; moved to Sunday 7 July.
+            'RECURRENCE-ID:20300803T190000',
+            'DTSTART:20300707T190000',
+            'SUMMARY:Moved in',
+          ],
+        ]),
+      );
+      expect(
+        [
+          for (final c in p.candidates)
+            if (c.title == 'Moved in') (c.date, c.eventKey),
+        ],
+        [(utcDay(2030, 7, 7), calendarEventKey('r', '20300803T190000'))],
+      );
+    });
+
+    test('FREQ=YEARLY repeats once a year: one occurrence within day 30, and '
+        'one key per anniversary across a 12-month window', () {
+      // The second anniversary is a year on, past day 30.
+      final offered = plan(
+        _cal([
+          [
+            'UID:y',
+            'DTSTART:20290620T190000',
+            'RRULE:FREQ=YEARLY',
+            'SUMMARY:Festival',
+          ],
+        ]),
+      );
+      expect(
+        [for (final c in offered.candidates) (c.date, c.eventKey)],
+        [(utcDay(2030, 6, 20), calendarEventKey('y', '20300620T190000'))],
+      );
+      // The known keys run from 31 days back to the end of the window, so
+      // a 12-month window holds two anniversaries: 1 June 2030 and 2031.
+      final known = plan(
+        _cal([
+          [
+            'UID:y',
+            'DTSTART:20290601T190000',
+            'RRULE:FREQ=YEARLY',
+            'SUMMARY:Festival',
+          ],
+        ]),
+        windowMonths: 12,
+      );
+      expect(known.candidates, isEmpty);
+      expect(known.knownKeys, {
+        calendarEventKey('y', '20300601T190000'),
+        calendarEventKey('y', '20310601T190000'),
+      });
+    });
+
+    test('an override whose series is not in the feed is offered on its own '
+        'date', () {
+      final p = plan(
+        _cal([
+          [
+            'UID:r',
+            'RECURRENCE-ID:20300622T190000',
+            'DTSTART:20300623T190000',
+            'SUMMARY:Moved to Sunday',
+          ],
+        ]),
+      );
+      expect(
+        [for (final c in p.candidates) (c.date, c.title, c.eventKey)],
+        [
+          (
+            utcDay(2030, 6, 23),
+            'Moved to Sunday',
+            calendarEventKey('r', '20300622T190000'),
+          ),
+        ],
+      );
+    });
+
     test('a rule part outside the supported set yields no programs and a '
         'preview entry', () {
       final p = plan(
@@ -957,6 +1112,23 @@ void main() {
       );
       expect(p.candidates, isEmpty);
       expect(p.unreadableSeries, ['Odd one', 'Hourly', 'Positional weekly']);
+    });
+
+    test('under a title filter, an unreadable series is listed, and stops '
+        'programs being judged missing, only when its title matches', () {
+      CalendarImportPlan withUnreadable(String title) => plan(
+        _cal([
+          ['UID:a', 'DTSTART:20300620', 'SUMMARY:Contra A'],
+          ['UID:u', 'DTSTART:20300615', 'SUMMARY:$title', 'RRULE:FREQ=HOURLY'],
+        ]),
+        titleFilter: 'contra',
+      );
+      final matching = withUnreadable('Contra night');
+      expect(matching.unreadableSeries, ['Contra night']);
+      expect(matching.canJudgeMissing, isFalse);
+      final other = withUnreadable('Yoga');
+      expect(other.unreadableSeries, isEmpty);
+      expect(other.canJudgeMissing, isTrue);
     });
 
     test('WKST is read, and moves weeks for an every-other-week rule', () {
@@ -1004,6 +1176,22 @@ void main() {
       }
     });
 
+    test('a series is read 30 days ahead even when the window is shorter', () {
+      // One walk serves the offers and the known keys: it must reach the
+      // later of the window's end and day 30.
+      for (final months in [0, 1]) {
+        final p = plan(
+          _cal([
+            ['UID:d', 'DTSTART;VALUE=DATE:20300101', 'RRULE:FREQ=DAILY'],
+          ]),
+          windowMonths: months,
+          on: DateTime(2031, 2, 1),
+        );
+        expect(p.candidates, hasLength(31), reason: '$months months');
+        expect(dates(p).last, utcDay(2031, 3, 3), reason: '$months months');
+      }
+    });
+
     test('moving the clock forward a week offers the newly in-range '
         'occurrences', () {
       final body = _cal([
@@ -1016,6 +1204,357 @@ void main() {
           if (!first.contains(c.eventKey)) c.date,
       ];
       expect(fresh, [utcDay(2030, 7, 20)]);
+    });
+  });
+
+  // Pre-release audit findings SEC-03, E1-02, E1-07, E1-10 and E1-11: feeds
+  // that froze the import, the event cap, a cut-off feed, and dates written
+  // in another form than DTSTART.
+  group('slow and hostile feeds', () {
+    test('year 0000 is not a date, so a start in it is unreadable', () {
+      expect(ICalDateValue.tryParse('00000101'), isNull);
+      expect(ICalDateValue.tryParse('00000101T190000Z'), isNull);
+      expect(ICalDateValue.tryParse('00010101')?.year, 1);
+      final feed = parseICalFeed(
+        _cal([
+          ['UID:z', 'DTSTART:00000101', 'RRULE:FREQ=DAILY;COUNT=999999999'],
+        ]),
+      );
+      expect(feed.events, isEmpty);
+      expect(feed.skippedNoStart, 1);
+    });
+
+    test('guard: a line folded hundreds of thousands of times after old-Mac '
+        '(bare CR) line ends is unfolded in linear time', () {
+      // Unfixed, joining the lines one `+=` at a time took 2.8 s for 256,000
+      // folds; eight times as many took minutes.
+      const folds = 2048000;
+      final body = StringBuffer(
+        'BEGIN:VCALENDAR\rBEGIN:VEVENT\rUID:a\rDTSTART;VALUE=DATE:20300620\r'
+        'SUMMARY:x',
+      );
+      for (var i = 0; i < folds; i++) {
+        body.write('\r y');
+      }
+      body.write('\rEND:VEVENT\rEND:VCALENDAR\r');
+      final watch = Stopwatch()..start();
+      final feed = parseICalFeed(body.toString());
+      expect(watch.elapsed, lessThan(const Duration(seconds: 20)));
+      expect(feed.events.single.summary, 'x${'y' * folds}');
+    });
+
+    test('guard: COUNT series dated far back are counted within a fixed '
+        'amount of work, and one that would take longer is not read', () {
+      // Unfixed, each of these took about two seconds, walked one day at a
+      // time from year 1: minutes for the feed.
+      final body = _cal([
+        for (var i = 0; i < 200; i++)
+          [
+            'UID:z$i',
+            'DTSTART:00010101',
+            'RRULE:FREQ=DAILY;COUNT=999999999',
+            'SUMMARY:Daily $i',
+          ],
+      ]);
+      final watch = Stopwatch()..start();
+      final p = plan(body, windowMonths: 12);
+      expect(watch.elapsed, lessThan(const Duration(seconds: 20)));
+      expect(p.unreadableSeries, isNotEmpty);
+      expect(p.canJudgeMissing, isFalse);
+    });
+
+    test('an old COUNT series still running ends on its last occurrence', () {
+      // Weekly on Saturdays from 6 Jan 1990: the 2,113th is 29 June 2030.
+      List<DateTime> weekly(int count) => dates(
+        plan(
+          _cal([
+            [
+              'UID:w',
+              'DTSTART;VALUE=DATE:19900106',
+              'RRULE:FREQ=WEEKLY;COUNT=$count',
+            ],
+          ]),
+        ),
+      );
+      expect(weekly(2113), [
+        utcDay(2030, 6, 15),
+        utcDay(2030, 6, 22),
+        utcDay(2030, 6, 29),
+      ]);
+      expect(weekly(2112), [utcDay(2030, 6, 15), utcDay(2030, 6, 22)]);
+      // DTSTART counts even off the rule's days: from Friday 5 January 1990,
+      // the first of 2,113 is that Friday, so the last Saturday is the 22nd.
+      expect(
+        dates(
+          plan(
+            _cal([
+              [
+                'UID:f',
+                'DTSTART;VALUE=DATE:19900105',
+                'RRULE:FREQ=WEEKLY;BYDAY=SA;COUNT=2113',
+              ],
+            ]),
+          ),
+        ),
+        [utcDay(2030, 6, 15), utcDay(2030, 6, 22)],
+      );
+      // The second Saturday of each month from January 1980: the 607th is
+      // 13 July 2030, and the 606th is 8 June, before today.
+      List<DateTime> monthly(int count) => dates(
+        plan(
+          _cal([
+            [
+              'UID:m',
+              'DTSTART;VALUE=DATE:19800112',
+              'RRULE:FREQ=MONTHLY;BYDAY=2SA;COUNT=$count',
+            ],
+          ]),
+        ),
+      );
+      expect(monthly(607), [utcDay(2030, 7, 13)]);
+      expect(monthly(606), isEmpty);
+    });
+
+    test('guard: many series sharing one UID offer its overrides once', () {
+      // Unfixed, 2,500 series and 2,500 overrides with one UID gave
+      // 1,682,500 candidates: every series offered every override.
+      const n = 2500;
+      final body = _cal([
+        for (var i = 0; i < n; i++)
+          ['UID:same', 'DTSTART:20300601T190000', 'RRULE:FREQ=YEARLY'],
+        for (var i = 0; i < n; i++)
+          [
+            'UID:same',
+            // Each names a different instant.
+            'RECURRENCE-ID:2031'
+                '${(i ~/ 28 % 12 + 1).toString().padLeft(2, '0')}'
+                '${(i % 28 + 1).toString().padLeft(2, '0')}T'
+                '${(i ~/ 336).toString().padLeft(2, '0')}0000',
+            'DTSTART:20300620T190000',
+            'SUMMARY:o$i',
+          ],
+      ]);
+      final p = plan(body);
+      // One per override; the series' own next occurrence is a year away.
+      expect(p.candidates, hasLength(n));
+    });
+
+    test('every series sharing a UID offers its own dates, even after a '
+        'cancelled one, and their overrides once', () {
+      final p = plan(
+        _cal([
+          [
+            'UID:s',
+            'DTSTART;VALUE=DATE:20300601',
+            'RRULE:FREQ=WEEKLY',
+            'STATUS:CANCELLED',
+            'SUMMARY:Cancelled',
+          ],
+          [
+            'UID:s',
+            'DTSTART;VALUE=DATE:20300602',
+            'RRULE:FREQ=WEEKLY',
+            'SUMMARY:Sunday',
+          ],
+          [
+            'UID:s',
+            'DTSTART;VALUE=DATE:20300604',
+            'RRULE:FREQ=WEEKLY',
+            'SUMMARY:Tuesday',
+          ],
+          [
+            'UID:s',
+            'RECURRENCE-ID;VALUE=DATE:20300618',
+            'DTSTART;VALUE=DATE:20300619',
+            'SUMMARY:Moved',
+          ],
+        ]),
+      );
+      final titles = [for (final c in p.candidates) c.title];
+      expect(titles.where((t) => t == 'Sunday'), hasLength(5));
+      // 18, 25 June, 2 and 9 July, less the 18th, which the override moves.
+      expect(titles.where((t) => t == 'Tuesday'), hasLength(3));
+      expect(titles.where((t) => t == 'Moved'), hasLength(1));
+      expect(titles, isNot(contains('Cancelled')));
+      expect(
+        p.knownKeys,
+        contains(calendarEventKey('s', '20300625')),
+        reason: "a later series' dates are known, so never a false \"gone\"",
+      );
+      expect(
+        [for (final c in p.candidates) c.date],
+        isNot(contains(utcDay(2030, 6, 18))),
+        reason: 'the moved occurrence is not offered as well',
+      );
+    });
+  });
+
+  group('the event cap', () {
+    String feedOf(int past, {int upcoming = 1}) => _cal([
+      for (var i = 0; i < past; i++)
+        ['UID:p$i', 'DTSTART;VALUE=DATE:20200101', 'SUMMARY:Past $i'],
+      for (var i = 0; i < upcoming; i++)
+        ['UID:u$i', 'DTSTART;VALUE=DATE:20300620', 'SUMMARY:Upcoming $i'],
+    ]);
+
+    test('past one-off events do not count toward it', () {
+      // Oldest first, as a long-lived calendar can be written: unfixed, the
+      // cap was spent on the past and the upcoming gig was never read.
+      final feed = parseICalFeed(feedOf(6), maxEvents: 3, today: today);
+      expect(feed.truncated, isFalse);
+      final p = planCalendarImport(
+        feed,
+        today: today,
+        windowMonths: 6,
+        toLocal: (u) => u,
+      );
+      expect(p.candidates.map((c) => c.title), ['Upcoming 0']);
+      expect(p.canJudgeMissing, isTrue);
+      expect(
+        p.knownKeys,
+        contains(calendarEventKey('p5', '')),
+        reason: 'a past event is still in the calendar',
+      );
+    });
+
+    test('upcoming events, series and overrides still count', () {
+      final feed = parseICalFeed(
+        feedOf(2, upcoming: 4),
+        maxEvents: 3,
+        today: today,
+      );
+      expect(feed.truncated, isTrue);
+      expect(
+        feed.events.where((e) => e.summary!.startsWith('Upcoming')),
+        hasLength(3),
+      );
+      final series = parseICalFeed(
+        _cal([
+          for (var i = 0; i < 4; i++)
+            ['UID:s$i', 'DTSTART;VALUE=DATE:20200101', 'RRULE:FREQ=YEARLY'],
+        ]),
+        maxEvents: 3,
+        today: today,
+      );
+      expect(series.truncated, isTrue);
+    });
+  });
+
+  group('a feed cut off', () {
+    test('a body that ends inside an event, or before END:VCALENDAR, cannot '
+        'say what is gone', () {
+      final whole = _cal([
+        ['UID:a', 'DTSTART;VALUE=DATE:20300620', 'SUMMARY:A'],
+        ['UID:b', 'DTSTART;VALUE=DATE:20300625', 'SUMMARY:B'],
+      ]);
+      expect(parseICalFeed(whole).complete, isTrue);
+      expect(plan(whole).canJudgeMissing, isTrue);
+      for (final cut in [
+        whole.substring(0, whole.indexOf('UID:b') + 4),
+        whole.substring(0, whole.indexOf('END:VCALENDAR')),
+        // An event never closed, then the calendar closed.
+        whole.replaceFirst('SUMMARY:B\r\nEND:VEVENT\r\n', 'SUMMARY:B\r\n'),
+      ]) {
+        expect(parseICalFeed(cut).complete, isFalse);
+        final p = plan(cut);
+        expect(p.candidates.map((c) => c.title), contains('A'));
+        expect(p.canJudgeMissing, isFalse);
+      }
+    });
+  });
+
+  group('dates written in another form than DTSTART', () {
+    DateTime newYork(DateTime u) => u.subtract(const Duration(hours: 4));
+    const series = [
+      'UID:r',
+      'DTSTART;TZID=America/New_York:20300606T190000',
+      'DTEND;TZID=America/New_York:20300606T220000',
+      'RRULE:FREQ=WEEKLY',
+      'SUMMARY:Thursday contra',
+    ];
+
+    test('a RECURRENCE-ID in UTC replaces the occurrence it names', () {
+      final p = plan(
+        _cal([
+          series,
+          [
+            'UID:r',
+            'RECURRENCE-ID:20300620T230000Z',
+            'DTSTART;TZID=America/New_York:20300621T190000',
+            'SUMMARY:Moved to Friday',
+          ],
+        ]),
+        toLocal: newYork,
+      );
+      expect(
+        [for (final c in p.candidates) (c.date.day, c.title)],
+        [
+          (21, 'Moved to Friday'),
+          (27, 'Thursday contra'),
+          (4, 'Thursday contra'),
+          (11, 'Thursday contra'),
+        ],
+      );
+      expect(
+        p.candidates.first.eventKey,
+        calendarEventKey('r', '20300620T230000Z'),
+        reason: 'keyed as the override writes it, as its known key is',
+      );
+      expect(p.knownKeys, contains(p.candidates.first.eventKey));
+    });
+
+    test('an EXDATE in UTC removes the occurrence it names', () {
+      final p = plan(
+        _cal([
+          [...series, 'EXDATE:20300620T230000Z'],
+        ]),
+        toLocal: newYork,
+      );
+      expect([for (final c in p.candidates) c.date.day], [27, 4, 11]);
+      expect(
+        p.knownKeys,
+        isNot(contains(calendarEventKey('r', '20300620T190000'))),
+        reason: 'a deleted occurrence is gone',
+      );
+    });
+
+    test('a UTC UNTIL on an all-day series ends on its own date, in any '
+        'zone', () {
+      final body = _cal([
+        [
+          'UID:a',
+          'DTSTART;VALUE=DATE:20300616',
+          'RRULE:FREQ=DAILY;UNTIL=20300618T000000Z',
+        ],
+      ]);
+      for (final hours in [-5, 0, 9]) {
+        expect(
+          dates(plan(body, toLocal: (u) => u.add(Duration(hours: hours)))),
+          [utcDay(2030, 6, 16), utcDay(2030, 6, 17), utcDay(2030, 6, 18)],
+          reason: 'UTC$hours',
+        );
+      }
+      // The last day's local midnight in a calendar two hours east of
+      // Greenwich, read there.
+      expect(
+        dates(
+          plan(
+            body.replaceFirst('20300618T000000Z', '20300617T220000Z'),
+            toLocal: (u) => u.add(const Duration(hours: 2)),
+          ),
+        ),
+        [utcDay(2030, 6, 16), utcDay(2030, 6, 17), utcDay(2030, 6, 18)],
+      );
+      // The last day's end in UTC gains no day east of Greenwich.
+      expect(
+        dates(
+          plan(
+            body.replaceFirst('20300618T000000Z', '20300618T235959Z'),
+            toLocal: (u) => u.add(const Duration(hours: 9)),
+          ),
+        ),
+        [utcDay(2030, 6, 16), utcDay(2030, 6, 17), utcDay(2030, 6, 18)],
+      );
     });
   });
 }

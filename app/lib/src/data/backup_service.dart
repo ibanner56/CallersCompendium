@@ -18,6 +18,7 @@ import 'dialect_library_controller.dart';
 import '../update/update_config.dart' show kUpdateRetirementNoticeKey;
 import 'settings_keys.dart'
     show
+        kNoBackupMarkerWrittenKey,
         kSyncDeviceIdKey,
         kSyncEnabledKey,
         kSyncEndpointKey,
@@ -149,6 +150,9 @@ const String kNormalisationDerivedIndexRepairDoneKey =
 ///   consent on another, so a restore must leave sync off (spec §6.1):
 ///   [kSyncEnabledKey], [kSyncEndpointKey], [kSyncWifiOnlyKey],
 ///   [kSyncExcludeImportsKey], [kSyncLastSuccessAtKey].
+/// - **the device-backup marker flag** ([kNoBackupMarkerWrittenKey]) — says
+///   this library has started beside this installation's no-backup marker,
+///   which is false of the installation a backup file is restored on.
 /// - **the calendar feed address** ([kCalendarFeedUrlKey], #2352) — a private
 ///   calendar's secret address embeds an access token, so it is kept out of
 ///   backup files (maintainer decision, issue draft review, 2026-11-22). After
@@ -196,6 +200,7 @@ const Set<String> kBackupSettingsDenylist = {
   kSyncWifiOnlyKey,
   kSyncExcludeImportsKey,
   kSyncLastSuccessAtKey,
+  kNoBackupMarkerWrittenKey,
 };
 
 /// Key *prefixes* excluded from backups. Some settings-table keys are dynamic
@@ -248,10 +253,21 @@ class BackupRestoreOutcome {
     this.settingsFailed = false,
     this.newerSchema = false,
     this.missingAppSection = false,
+    this.removedEventRules = 0,
   });
 
   final List<ArchiveError> errors;
   final List<String> warnings;
+
+  /// How many event rules a Replace restore deleted because it removed the
+  /// saved search each one used. A backup with no event-rules section (one
+  /// made before event rules, or by this build while there were none) says
+  /// nothing about the rules, so the restore keeps them; it does replace the
+  /// saved searches, and a kept rule whose search it removed would name a
+  /// search that is gone. A rule whose search was gone before the restore,
+  /// or that the backup holds, is not counted or removed. Always 0 for a
+  /// Merge restore, which removes no rule.
+  final int removedEventRules;
 
   /// Whether the restore actually wrote to live data. `false` means the backup
   /// was rejected before anything was touched (a fatal envelope error such as
@@ -333,7 +349,11 @@ class BackupService {
   Future<BackupDocument> buildDocument({DateTime? createdAt}) async {
     // One stamp for the envelope and the nested archive, so they agree.
     final stamp = (createdAt ?? DateTime.now()).toUtc();
-    final core = await ArchiveExporter(_repos).export(exportedAt: stamp);
+    final eventRules = await _repos.eventRules.listAll();
+    final core = _withCarriedRuleIds(
+      await ArchiveExporter(_repos).export(exportedAt: stamp),
+      {for (final rule in eventRules) rule.id},
+    );
     final allSettings = await _repos.settings.all();
 
     final customDialects = _readDialects(allSettings[kCustomDialectsKey]);
@@ -356,6 +376,46 @@ class BackupService {
       settings: settings,
       glossaryEntries: await _repos.userGlossary.listAll(),
       figureNotes: await _repos.figureNotes.listAll(),
+      eventRules: eventRules,
+    );
+  }
+
+  /// [core] with each program's applied rule ids cut to [carried], the rules
+  /// the backup writes (#2340). It carries only live rules, so a deleted
+  /// rule's id (kept on the program for its Undo) would come back on a fresh
+  /// device with no rule and no tombstone, and count there as a rule still on
+  /// its way for good.
+  static CompendiumArchive _withCarriedRuleIds(
+    CompendiumArchive core,
+    Set<String> carried,
+  ) {
+    if (core.programs.every((p) => p.eventRuleIds.every(carried.contains))) {
+      return core;
+    }
+    // Every field, so a field added to the archive is not dropped here.
+    return CompendiumArchive(
+      schemaVersion: core.schemaVersion,
+      exportedAt: core.exportedAt,
+      dances: core.dances,
+      programs: [
+        for (final program in core.programs)
+          program.eventRuleIds.every(carried.contains)
+              ? program
+              : program.copyWith(
+                  eventRuleIds: [
+                    for (final id in program.eventRuleIds)
+                      if (carried.contains(id)) id,
+                  ],
+                ),
+      ],
+      choreographers: core.choreographers,
+      publishedSources: core.publishedSources,
+      customFields: core.customFields,
+      tags: core.tags,
+      venues: core.venues,
+      difficultyLevels: core.difficultyLevels,
+      deletedTags: core.deletedTags,
+      userFigures: core.userFigures,
     );
   }
 
@@ -537,8 +597,15 @@ class BackupService {
     // bug that must surface loudly rather than be silently downgraded to a
     // routine "settings failed". Log the caught failure (guarded so it never
     // reaches a release build, per #617) so the failure isn't invisible.
+    final tally = _AppApplyTally();
     try {
-      await _applyAppSettings(read, warnings, errors: errors, mode: mode);
+      await _applyAppSettings(
+        read,
+        warnings,
+        errors: errors,
+        mode: mode,
+        tally: tally,
+      );
     } on Exception catch (e, st) {
       // diagnostics: silent — settings-apply failed; outcome returned to caller (general_section._onRestoreBackup) which handles user surface.
       if (kDebugMode) {
@@ -549,6 +616,7 @@ class BackupService {
         warnings: warnings,
         applied: true,
         settingsFailed: true,
+        removedEventRules: tally.removedEventRules,
       );
     }
 
@@ -556,6 +624,7 @@ class BackupService {
       errors: errors,
       warnings: warnings,
       applied: true,
+      removedEventRules: tally.removedEventRules,
     );
   }
 
@@ -625,8 +694,15 @@ class BackupService {
     // next pass is a fresh attach that lets the newer copies win. Callers run
     // this inside the sync-writer lifecycle, as they do the restore.
     await _repos.syncLocal.clearBaseline();
+    final tally = _AppApplyTally();
     try {
-      await _applyAppSettings(read, warnings, errors: errors, mode: mode);
+      await _applyAppSettings(
+        read,
+        warnings,
+        errors: errors,
+        mode: mode,
+        tally: tally,
+      );
     } on Exception catch (e, st) {
       // diagnostics: silent — settings-apply retry failed; outcome returned to caller (general_section._retrySettingsRestore) which handles user surface.
       if (kDebugMode) {
@@ -637,6 +713,7 @@ class BackupService {
         warnings: warnings,
         applied: true,
         settingsFailed: true,
+        removedEventRules: tally.removedEventRules,
       );
     }
 
@@ -644,6 +721,7 @@ class BackupService {
       errors: errors,
       warnings: warnings,
       applied: true,
+      removedEventRules: tally.removedEventRules,
     );
   }
 
@@ -736,6 +814,125 @@ class BackupService {
     }
   });
 
+  /// The caller's event rules (#2340), when the backup describes them: as
+  /// [_applyGlossary] does for the glossary, one transaction; a replace
+  /// restore deletes softly the live rules the backup lacks, unless part of
+  /// the section could not be read, and a merge only adds and updates. A rule
+  /// the repository refuses is skipped, its live copy kept, and reported.
+  ///
+  /// The rules a program applies come back with the program, in the core
+  /// archive. A rule a program names that the backup lacks is ignored there
+  /// (the program's id list is a soft reference). So is one skipped here: its
+  /// id stays on the programs, which list it as a rule not on this device,
+  /// rather than being cut (#2529). That is the state [_withCarriedRuleIds]
+  /// avoids when a backup is made, and it is kept here on purpose: there the
+  /// rule is deleted everywhere, while a skipped rule may be one a peer holds
+  /// (a newer build's bounds allow it), so cutting its id would sync the cut
+  /// to that peer, and the rule can still arrive by sync. It counts toward
+  /// [maxProgramEventRules] meanwhile, as any rule not here yet does. The skip
+  /// is reported, and the program's Rules list offers Remove.
+  ///
+  /// A merge restore needs no cap on a program's rules of its own: the
+  /// archive's list replaces the live one rather than joining it, and is
+  /// already cut to [maxProgramEventRules] when it is read.
+  Future<void> _applyEventRules(
+    BackupReadResult read,
+    List<ArchiveError> errors, {
+    required RestoreMode mode,
+  }) => _repos.transaction(() async {
+    final doc = read.document;
+    final stamp = restoreStampFor(backupCreatedAt(doc));
+    if (mode == RestoreMode.replace && read.eventRulesComplete) {
+      final keptIds = {for (final r in doc.eventRules) r.id};
+      for (final live in await _repos.eventRules.listAll()) {
+        if (!keptIds.contains(live.id)) {
+          await _repos.eventRules.deleteFromRestore(live.id, at: stamp);
+        }
+      }
+    }
+    for (final rule in doc.eventRules) {
+      try {
+        await _repos.eventRules.upsertFromRestore(rule, backupCreatedAt: stamp);
+      } on EventRuleInvalid catch (e) {
+        // diagnostics: silent — the skipped rule is reported in the restore outcome's errors.
+        errors.add(
+          ArchiveError(
+            kind: ArchiveErrorKind.restore,
+            entityType: 'eventRule',
+            entityId: rule.id,
+            message:
+                'event rule skipped: ${e.field} cannot be stored', // i18n-ignore: internal diagnostic, never shown
+          ),
+        );
+      }
+    }
+  });
+
+  /// The event rules a Replace restore deletes because it removes the saved
+  /// search each one uses, returning how many.
+  ///
+  /// A backup with no `app.eventRules` section, whether made before event
+  /// rules or by this build while there were none (an empty section is not
+  /// written, to keep older builds' envelope), says nothing about the rules,
+  /// so [_applyEventRules] does not run and the rules stay. The saved
+  /// searches are settings, though, and [_applyAppSettings] replaces them: a
+  /// kept rule would then name a search that is gone. So a live rule goes
+  /// when its saved search is stored now ([storedKeys]) and the restore will
+  /// not write it back (the backup lacks it, or holds a value the schema
+  /// refuses). These rules are kept:
+  /// - one whose saved search is in the backup;
+  /// - one whose saved search was already gone (a peer's rule, or a search
+  ///   deleted on another device): the restore did not remove it;
+  /// - one the backup holds, which [_applyEventRules] writes as the backup
+  ///   has it;
+  /// - every rule, when the backup's rules section was read whole: it
+  ///   replaces the rules itself.
+  ///
+  /// [_applyAppSettings] runs this in one transaction with the removal of the
+  /// settings the backup lacks, so a failure part way removes neither the
+  /// rules nor their searches, and a retried settings apply
+  /// ([retryApplySettings]) finds and counts them all. (A backed-up search
+  /// whose value the schema refuses is removed later, by the re-apply; if
+  /// that fails first, its rule is gone and the retry removes the search.)
+  /// Deleted softly at the backup's time, as [_applyEventRules] deletes, so
+  /// the deletion syncs and a peer's newer copy still wins (SYNC-1).
+  Future<int> _deleteRulesOfRemovedSearches(
+    BackupReadResult read,
+    Iterable<String> storedKeys,
+  ) async {
+    if (read.hasEventRulesSection && read.eventRulesComplete) return 0;
+    final doc = read.document;
+    final removed = <String>{
+      for (final key in storedKeys)
+        if (key.startsWith(savedSearchKeyPrefix) &&
+            isBackupEligibleSettingKey(key) &&
+            !(doc.settings.containsKey(key) &&
+                _restoresSetting(key, doc.settings[key])))
+          key.substring(savedSearchKeyPrefix.length),
+    };
+    if (removed.isEmpty) return 0;
+    final carried = {for (final r in doc.eventRules) r.id};
+    final stamp = restoreStampFor(backupCreatedAt(doc));
+    return _repos.transaction(() async {
+      var count = 0;
+      for (final rule in await _repos.eventRules.listAll()) {
+        if (carried.contains(rule.id)) continue;
+        if (!removed.contains(rule.savedSearchId)) continue;
+        await _repos.eventRules.deleteFromRestore(rule.id, at: stamp);
+        count++;
+      }
+      return count;
+    });
+  }
+
+  /// Whether the restore writes the backed-up setting [key] as [value]: the
+  /// key is eligible, and the value is neither nested too deep nor refused
+  /// by the schema. [_applyAppSettings] removes one it does not write.
+  static bool _restoresSetting(String key, Object? value) =>
+      isBackupEligibleSettingKey(key) &&
+      !jsonNestedDeeperThan(value, kMaxBackupSettingDepth) &&
+      validateBackupSettingValue(key, value) != false;
+
   /// Writes the backup's app-local pieces into the `settings` table so the
   /// dialect/theme controllers and preference notifiers pick them up on reload,
   /// and the user's glossary into its own tables ([_applyGlossary]).
@@ -751,11 +948,17 @@ class BackupService {
   /// Denylisted keys (device-local geometry, backup metadata, and the
   /// structurally-represented dialect/theme keys) are preserved and handled
   /// explicitly below.
+  ///
+  /// The event rules are the one exception to "absent is not empty": in a
+  /// Replace, a rule kept because the file has no rules section is still
+  /// deleted when the settings replace removes its saved search
+  /// ([_deleteRulesOfRemovedSearches]), counted in [tally].
   Future<void> _applyAppSettings(
     BackupReadResult read,
     List<String> warnings, {
     required List<ArchiveError> errors,
     required RestoreMode mode,
+    required _AppApplyTally tally,
   }) async {
     final doc = read.document;
     final settings = _repos.settings;
@@ -771,11 +974,21 @@ class BackupService {
     if (read.hasSettingsSection) {
       final existing = await settings.all();
       final backedUp = doc.settings.keys.toSet();
-      for (final key in existing.keys) {
-        if (!isBackupEligibleSettingKey(key)) continue;
-        if (backedUp.contains(key)) continue;
-        await remove(key);
-      }
+      // The rules whose saved search goes, and the settings the backup
+      // lacks, saved searches among them, in one transaction: a failure part
+      // way removes neither, so a retry finds them all and counts them.
+      final removedRules = await settings.transaction(() async {
+        final removed = mode == RestoreMode.replace
+            ? await _deleteRulesOfRemovedSearches(read, existing.keys)
+            : 0;
+        for (final key in existing.keys) {
+          if (!isBackupEligibleSettingKey(key)) continue;
+          if (backedUp.contains(key)) continue;
+          await remove(key);
+        }
+        return removed;
+      });
+      tally.removedEventRules += removedRules;
     }
 
     // Dialect library: rewrite the custom list and the active ref, plus keep the
@@ -797,6 +1010,10 @@ class BackupService {
 
     if (read.hasGlossarySection) {
       await _applyGlossary(read, errors, mode: mode);
+    }
+
+    if (read.hasEventRulesSection) {
+      await _applyEventRules(read, errors, mode: mode);
     }
 
     // Custom themes: rewrite the list and the active id.
@@ -828,8 +1045,7 @@ class BackupService {
     // restore would stop half-applied.
     for (final entry in doc.settings.entries) {
       if (!isBackupEligibleSettingKey(entry.key)) continue;
-      if (jsonNestedDeeperThan(entry.value, kMaxBackupSettingDepth) ||
-          validateBackupSettingValue(entry.key, entry.value) == false) {
+      if (!_restoresSetting(entry.key, entry.value)) {
         await remove(entry.key);
         warnings.add(
           'Skipped an invalid value for "${entry.key}" from the backup; '
@@ -874,6 +1090,12 @@ class BackupService {
     }
     return result;
   }
+}
+
+/// What [BackupService._applyAppSettings] did that its outcome reports, kept
+/// in a holder so a failure part way still reports what was done before it.
+class _AppApplyTally {
+  int removedEventRules = 0;
 }
 
 /// When the backup in [doc] was made: its envelope's `createdAt`, or, for a

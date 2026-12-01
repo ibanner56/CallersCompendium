@@ -1,9 +1,63 @@
+import 'dart:convert';
+import 'dart:math' as math;
+
 import 'package:compendium_core/compendium_core.dart';
+import 'package:crypto/crypto.dart';
 
 import '../diagnostics/error_log.dart';
 import 'calendar_import_settings.dart';
 import 'display_defaults.dart';
+import 'import_io.dart' show calendarFeedFetchUrl;
 import 'program_templates.dart';
+
+/// Which calendar a program came from (pre-release audit finding E1-01),
+/// without the calendar's address: what [Program.calendarFeedDigest] holds.
+///
+/// The address is a secret (a private calendar's holds an access token), so
+/// it is never stored on a program. Each draft instead gets a digest: a
+/// 128-bit salt drawn at random for that program, then the first 128 bits of
+/// HMAC-SHA256 keyed with the salt over the address in a normal form
+/// ([normalizedCalendarFeedAddress]), both as lower-case hex, 64 digits in
+/// all. [matches] recomputes it with the program's own salt
+/// over the address being read. Because every program's salt differs, two
+/// programs from one calendar, or two libraries with the same calendar, hold
+/// unrelated values; someone holding a digest who guesses the exact address
+/// can confirm it, which is what the privacy registry's
+/// `programs.calendar_feed_digest` note records.
+class CalendarFeedSource {
+  /// [random] is a test seam; it defaults to [math.Random.secure].
+  CalendarFeedSource(String url, {math.Random? random})
+    : _address = utf8.encode(normalizedCalendarFeedAddress(url)),
+      _random = random ?? math.Random.secure();
+
+  final List<int> _address;
+  final math.Random _random;
+
+  static final _digestPattern = RegExp(r'^[0-9a-f]{64}$');
+
+  /// A new digest of this address, with a fresh salt: one per draft.
+  String newDigest() {
+    final salt = List<int>.generate(16, (_) => _random.nextInt(256));
+    return '${_hex(salt)}${_mac(salt)}';
+  }
+
+  /// Whether [digest] was made from this address. False for null and for
+  /// anything not in [newDigest]'s shape.
+  bool matches(String? digest) {
+    if (digest == null || !_digestPattern.hasMatch(digest)) return false;
+    final salt = [
+      for (var i = 0; i < 32; i += 2)
+        int.parse(digest.substring(i, i + 2), radix: 16),
+    ];
+    return _mac(salt) == digest.substring(32);
+  }
+
+  String _mac(List<int> salt) =>
+      _hex(Hmac(sha256, salt).convert(_address).bytes.sublist(0, 16));
+
+  static String _hex(List<int> bytes) =>
+      [for (final b in bytes) b.toRadixString(16).padLeft(2, '0')].join();
+}
 
 /// How one calendar event stands against the collection (#2352).
 enum CalendarEntryState {
@@ -29,10 +83,15 @@ class CalendarImportEntry {
     required this.candidate,
     required this.state,
     this.venueId,
+    this.feedDigest,
   });
 
   final CalendarImportCandidate candidate;
   final CalendarEntryState state;
+
+  /// The [Program.calendarFeedDigest] its draft gets: which calendar it came
+  /// from ([CalendarFeedSource.newDigest]). Set on every offered entry.
+  final String? feedDigest;
 
   /// The saved venue record whose name matches the event's location, when
   /// exactly one does.
@@ -44,6 +103,22 @@ class CalendarImportEntry {
 
   /// Whether that box starts ticked.
   bool get tickedByDefault => state == CalendarEntryState.fresh;
+}
+
+/// [url] as [CalendarFeedSource] digests it: trimmed, `webcal://` read as
+/// `https://` ([calendarFeedFetchUrl]), then in [Uri]'s normal form, which
+/// lower-cases the scheme and host, normalises percent-encoding and drops a
+/// default port, as the fetch itself reads it. The path and query keep their
+/// case. So two spellings of one address are one calendar. An address [Uri]
+/// cannot read is used as it is: it cannot be fetched either.
+String normalizedCalendarFeedAddress(String url) {
+  final fetched = calendarFeedFetchUrl(url);
+  try {
+    return Uri.parse(fetched).toString();
+  } on FormatException {
+    // diagnostics: silent — not an error: such an address is never fetched.
+    return fetched;
+  }
 }
 
 /// What a calendar import found, ready to preview.
@@ -97,18 +172,28 @@ class CalendarImportPreview {
 
 /// Parses [body] (a fetched feed) and compares it with the collection.
 ///
+/// [feedUrl] is the address [body] was fetched from: each draft records which
+/// calendar it came from ([CalendarFeedSource]), and only programs whose
+/// recorded calendar is this one get change offers, flags and
+/// [CalendarImportPreview.stillFlagged]. A program from another calendar, or
+/// with none recorded, is left as it is; its event is still recognised as
+/// [CalendarEntryState.alreadyImported].
 /// [today] is the local date ([clock] in the caller); [toLocal] converts a
 /// UTC instant to local time. Both are parameters so tests can inject them.
 /// Throws [NotACalendarException] for a body that is not a calendar.
 Future<CalendarImportPreview> buildCalendarImportPreview(
   CompendiumRepositories repos, {
   required String body,
+  required String feedUrl,
   required CalendarImportSettings settings,
   required DateTime today,
   DateTime Function(DateTime utc)? toLocal,
+  math.Random? random,
 }) async {
+  final source = CalendarFeedSource(feedUrl, random: random);
   final plan = planCalendarImport(
-    parseICalFeed(body),
+    // [today] so a past one-off event does not use up the event cap.
+    parseICalFeed(body, today: today),
     today: today,
     windowMonths: settings.windowMonths,
     titleFilter: settings.titleFilter,
@@ -152,16 +237,23 @@ Future<CalendarImportPreview> buildCalendarImportPreview(
         true => CalendarEntryState.deleted,
       };
     }
+    final offered =
+        state == CalendarEntryState.fresh ||
+        state == CalendarEntryState.deleted;
     entries.add(
       CalendarImportEntry(
         candidate: c,
         state: state,
         venueId: venueIdFor(c.venueLabel),
+        feedDigest: offered ? source.newDigest() : null,
       ),
     );
   }
   // #2354: what changed upstream for programs already imported, and which
   // ones the calendar cancelled or no longer has. Nothing is written here.
+  // Only programs imported from this calendar are compared with it
+  // (pre-release audit finding E1-01): one from another calendar, or with no
+  // calendar recorded, would otherwise read as gone from this one.
   final candidatesByKey = <String, CalendarImportCandidate>{};
   for (final c in plan.candidates) {
     // The first of a duplicated event, as the entries above keep it.
@@ -174,7 +266,7 @@ Future<CalendarImportPreview> buildCalendarImportPreview(
   final horizonEnd = day0.add(const Duration(days: iCalRepeatHorizonDays));
   for (final program in await repos.programs.listAll()) {
     final key = program.calendarEventKey;
-    if (key == null) continue;
+    if (key == null || !source.matches(program.calendarFeedDigest)) continue;
     final String? targetFlag;
     if (plan.cancelledAnywhereKeys.contains(key)) {
       targetFlag = calendarFlagCancelled;
@@ -290,7 +382,7 @@ CalendarChangeOffer? _changeOffer(
   final stored = program.calendarEventFingerprint;
   if (stored == c.fingerprint) return null;
   final upstream = calendarFingerprintChanges(stored, c.fingerprint);
-  // With no usable fingerprint (a program imported before #2354), compare
+  // With no usable fingerprint (one this build cannot read, or none), compare
   // the program's own values: it is treated as worked on.
   final untouched = upstream != null && program.isUntouchedCalendarDraft;
   final newTitle = c.title.trim().isEmpty ? null : c.title;
@@ -466,6 +558,29 @@ Future<void> undoCalendarUpdates(
   }
 }
 
+/// Undo for the drafts [commitCalendarImport] created, from the review or
+/// from the startup run (#2353): moves the ones nobody has touched since
+/// ([Program.isUntouchedCalendarDraft]) to Recently deleted, all in one
+/// transaction, so Undo moves all of them or none. A draft the caller has
+/// started filling in is kept. Not a hard delete: the import offers an event
+/// whose program is in Recently deleted unticked and the startup run skips
+/// it, so the next start does not add the drafts back (pre-release audit
+/// finding E1-05).
+Future<void> undoCalendarImportDrafts(
+  CompendiumRepositories repos,
+  List<String> ids, {
+  required DateTime now,
+}) => repos.transaction(() async {
+  // Read inside the transaction, so an edit cannot land between the check
+  // and the delete.
+  for (final id in ids) {
+    final p = await repos.programs.getById(id);
+    if (p != null && p.isUntouchedCalendarDraft) {
+      await repos.programs.softDelete(id, at: now);
+    }
+  }
+});
+
 /// One program a calendar import updated: as it was, and the stamp written.
 class CalendarUpdateRecord {
   const CalendarUpdateRecord({required this.before, required this.stamp});
@@ -497,10 +612,11 @@ Future<void> clearCalendarFlag(
 ///
 /// Each draft has the event's title ([untitledTitle] when it has none), its
 /// date, its start and end times when the event is timed (#2423), its venue
-/// label (and linked venue record when one matched), status
-/// Draft, the **Default template**'s slots (#2337,
-/// [defaultProgramTemplateEntries]; none for Blank program), the default
-/// caller and band, and the event's key.
+/// label (and linked venue record when one matched), status Draft, the
+/// **Default template**'s slots (#2337, [defaultProgramTemplate]; none for
+/// Blank program) and its live event rules while Event rules is on (#2342,
+/// [newProgramEventRuleIds]), the default caller and band, the event's key,
+/// and the calendar it came from ([CalendarImportEntry.feedDigest]).
 /// Nothing from `DESCRIPTION`, `ORGANIZER`, `ATTENDEE` or `URL`: the parser
 /// never reads them.
 ///
@@ -514,7 +630,7 @@ Future<List<String>> commitCalendarImport(
 }) async {
   final caller = await _defaultText(repos, kDefaultProgramCallerKey);
   final band = await _defaultText(repos, kDefaultProgramBandKey);
-  final template = await _startingTemplate(repos);
+  final (template, eventRuleIds) = await _startingTemplate(repos);
   final created = <String>[];
   // At the store's precision, so the untouched test compares equal values.
   final stamp = calendarWriteStamp(now, DateTime.utc(1970));
@@ -536,16 +652,17 @@ Future<List<String>> commitCalendarImport(
           band: band,
           status: ProgramStatus.draft,
           slots: [
+            // A slot rule is saved as a placeholder that remembers its saved
+            // search, so Fill still works on the draft later (#2338).
             for (final (i, slot) in template.indexed)
-              ProgramSlot(
-                id: uuidV4(),
-                position: i,
-                danceId: slot.danceId,
-                text: slot.text,
-              ),
+              programSlotForTemplateEntry(slot, position: i),
           ],
+          // The Default template's rules, copied: choosing a template that
+          // carries rules adds them (#2342).
+          eventRuleIds: eventRuleIds,
           calendarEventKey: c.eventKey,
           calendarEventFingerprint: c.fingerprint,
+          calendarFeedDigest: entry.feedDigest,
           calendarWrittenAt: stamp,
           createdAt: stamp,
           updatedAt: stamp,
@@ -572,18 +689,22 @@ Future<String?> _defaultText(CompendiumRepositories repos, String key) async {
   }
 }
 
-/// The Default template's entries whose dance is still live, as New program
-/// uses them (#2337).
-Future<List<ProgramTemplateEntry>> _startingTemplate(
+/// The Default template's entries whose dance is still live, and its live
+/// event rules ([newProgramEventRuleIds]), as New program uses them (#2337,
+/// #2342).
+Future<(List<ProgramTemplateEntry>, List<String>)> _startingTemplate(
   CompendiumRepositories repos,
 ) async {
-  final List<ProgramTemplateEntry> entries;
+  final ProgramTemplate? template;
+  final List<String> eventRuleIds;
   try {
-    entries = await defaultProgramTemplateEntries(repos.settings);
+    template = await defaultProgramTemplate(repos.settings);
+    eventRuleIds = await newProgramEventRuleIds(repos, template);
   } catch (error, stackTrace) {
     logCaughtError(error, stackTrace, source: 'calendar_import._template');
-    return const [];
+    return (const <ProgramTemplateEntry>[], const <String>[]);
   }
+  final entries = template?.entries ?? const <ProgramTemplateEntry>[];
   final out = <ProgramTemplateEntry>[];
   for (final entry in entries) {
     final danceId = entry.danceId;
@@ -592,7 +713,7 @@ Future<List<ProgramTemplateEntry>> _startingTemplate(
     }
     out.add(entry);
   }
-  return out;
+  return (out, eventRuleIds);
 }
 
 /// The typed-venue [VenueKey] fold of [name] (whitespace collapsed, case

@@ -38,13 +38,32 @@ CompendiumDatabase openWidgetTestDatabase({
   return db;
 }
 
-/// An in-memory [CompendiumRepositories] for widget tests. Each call opens a
-/// fresh, isolated database (no shared state between tests), mirroring
+/// [CompendiumRepositories] over [db] with the taxonomies the app runs with
+/// (`AppData` in `app_database.dart`): every shipped form's moves, and each
+/// dance read, canonicalised and re-checked under its own form's taxonomy,
+/// so an English or square dance's `ecd_`/`sq_` figures resolve here as they
+/// do on a caller's device.
+CompendiumRepositories _appTaxonomyRepositories(
+  CompendiumDatabase db, {
+  SettingsRepository? settings,
+  ProgramRepository? programs,
+  VenueRepository? venues,
+}) => CompendiumRepositories(
+  db,
+  shippedTaxonomies.anyForm,
+  taxonomyForForm: shippedTaxonomies.forForm,
+  settings: settings,
+  programs: programs,
+  venues: venues,
+);
+
+/// An in-memory [CompendiumRepositories] for widget tests, with the app's
+/// per-form taxonomies. Each call opens a fresh, isolated database (no shared
+/// state between tests), mirroring
 /// `packages/compendium_core/test/storage/test_database.dart`.
 CompendiumRepositories openTestRepositories({bool closeOnTearDown = true}) =>
-    CompendiumRepositories(
+    _appTaxonomyRepositories(
       openWidgetTestDatabase(closeOnTearDown: closeOnTearDown),
-      contraTaxonomy,
     );
 
 /// A [SettingsRepository] that can be forced to fail its writes, used to
@@ -76,6 +95,23 @@ class FailingSettingsRepository extends SettingsRepository {
   }
 }
 
+/// Settings whose saved search reads fail while [failSearchReads] is set, as
+/// a damaged or locked store would: [SavedSearchRepository.list] lists their
+/// keys first, so it throws. Every other read and write delegates.
+class FailingSavedSearchReadsSettings extends SettingsRepository {
+  FailingSavedSearchReadsSettings(super.db);
+
+  bool failSearchReads = false;
+
+  @override
+  Future<List<String>> keysWithPrefix(String prefix) {
+    if (failSearchReads && prefix == savedSearchKeyPrefix) {
+      throw StateError('saved searches unreadable');
+    }
+    return super.keysWithPrefix(prefix);
+  }
+}
+
 /// The exception thrown by [FailingSettingsRepository] while
 /// [FailingSettingsRepository.failWrites] is set. An [Exception] (not an
 /// [Error]) so it models a real settings-store I/O failure that the service is
@@ -94,7 +130,7 @@ class InjectedSettingsFailure implements Exception {
 openTestRepositoriesWithFailingSettings({bool closeOnTearDown = true}) {
   final db = openWidgetTestDatabase(closeOnTearDown: closeOnTearDown);
   final settings = FailingSettingsRepository(db);
-  final repos = CompendiumRepositories(db, contraTaxonomy, settings: settings);
+  final repos = _appTaxonomyRepositories(db, settings: settings);
   return (repos: repos, settings: settings);
 }
 
@@ -289,13 +325,30 @@ class DelayedProgramRepository extends ProgramRepository {
   Future<Program> updateAndReadBack(
     Program program, {
     bool keepStoredArchivedAt = false,
+    bool keepStoredEventRuleIds = false,
   }) async {
     await _beforeWrite();
     if (_shouldFailWrite) throw const InjectedProgramFailure();
     return super.updateAndReadBack(
       program,
       keepStoredArchivedAt: keepStoredArchivedAt,
+      keepStoredEventRuleIds: keepStoredEventRuleIds,
     );
+  }
+
+  /// Held by [holdNextWrite] like any other write: the Rules picker's change
+  /// to a stored program (#2340), and [setEventRuleIds], which makes one. The
+  /// hold sits before the repository's transaction, so the change applies to
+  /// what is stored once it is released.
+  @override
+  Future<List<String>?> updateEventRuleIds(
+    String id,
+    List<String>? Function(List<String> stored) change, {
+    DateTime? at,
+  }) async {
+    await _beforeWrite();
+    if (_shouldFailWrite) throw const InjectedProgramFailure();
+    return super.updateEventRuleIds(id, change, at: at);
   }
 
   /// Held by [holdNextWrite] like any other write. The hold sits before the
@@ -446,11 +499,13 @@ class FailingProgramRepository extends ProgramRepository {
   Future<Program> updateAndReadBack(
     Program program, {
     bool keepStoredArchivedAt = false,
+    bool keepStoredEventRuleIds = false,
   }) async {
     _checkWrite();
     return super.updateAndReadBack(
       program,
       keepStoredArchivedAt: keepStoredArchivedAt,
+      keepStoredEventRuleIds: keepStoredEventRuleIds,
     );
   }
 
@@ -480,7 +535,7 @@ class InjectedProgramFailure implements Exception {
 openTestRepositoriesWithFailingPrograms({bool closeOnTearDown = true}) {
   final db = openWidgetTestDatabase(closeOnTearDown: closeOnTearDown);
   final programs = FailingProgramRepository(db);
-  final repos = CompendiumRepositories(db, contraTaxonomy, programs: programs);
+  final repos = _appTaxonomyRepositories(db, programs: programs);
   return (repos: repos, programs: programs);
 }
 
@@ -488,7 +543,7 @@ openTestRepositoriesWithFailingPrograms({bool closeOnTearDown = true}) {
 openTestRepositoriesWithDelayedPrograms({bool closeOnTearDown = true}) {
   final db = openWidgetTestDatabase(closeOnTearDown: closeOnTearDown);
   final programs = DelayedProgramRepository(db);
-  final repos = CompendiumRepositories(db, contraTaxonomy, programs: programs);
+  final repos = _appTaxonomyRepositories(db, programs: programs);
   return (repos: repos, programs: programs);
 }
 
@@ -503,9 +558,8 @@ openTestRepositoriesWithDelayedProgramsAndVenues({
   final db = openWidgetTestDatabase(closeOnTearDown: closeOnTearDown);
   final programs = DelayedProgramRepository(db);
   final venues = DelayedVenueRepository(db);
-  final repos = CompendiumRepositories(
+  final repos = _appTaxonomyRepositories(
     db,
-    contraTaxonomy,
     programs: programs,
     venues: venues,
   );
@@ -519,7 +573,7 @@ openTestRepositoriesWithDelayedProgramsAndVenues({
 openTestRepositoriesWithDelayedSettings({bool closeOnTearDown = true}) {
   final db = openWidgetTestDatabase(closeOnTearDown: closeOnTearDown);
   final settings = DelayedSettingsRepository(db);
-  final repos = CompendiumRepositories(db, contraTaxonomy, settings: settings);
+  final repos = _appTaxonomyRepositories(db, settings: settings);
   return (repos: repos, settings: settings);
 }
 
@@ -587,6 +641,6 @@ class DelayedReadSettingsRepository extends SettingsRepository {
 openTestRepositoriesWithDelayedSettingsRead({bool closeOnTearDown = true}) {
   final db = openWidgetTestDatabase(closeOnTearDown: closeOnTearDown);
   final settings = DelayedReadSettingsRepository(db);
-  final repos = CompendiumRepositories(db, contraTaxonomy, settings: settings);
+  final repos = _appTaxonomyRepositories(db, settings: settings);
   return (repos: repos, settings: settings);
 }

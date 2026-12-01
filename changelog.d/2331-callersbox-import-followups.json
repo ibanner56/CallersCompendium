@@ -4,7 +4,7 @@
   "app": {
     "changed": [
       "A single file promenade along the set always shows which way it goes, for example \"single file promenade counterclockwise along\", and that wording reads back as the same promenade when you type it in.",
-      "Caller's Box dances read the hand-holds written on a \"form long wave\" line, like \"(P2L, P3R, women face in)\", the same way as on the balance after it. A balance that names different holds than its forming line stays as text instead of losing one line's holds.",
+      "Caller's Box dances read the hand-holds written on a \"form long wave\" line, like \"(P2L, P3R, women face in)\", the same way as on the balance after it. A balance that names different holds than its forming line stays as text.",
       "\"Balance long wave for all in center\" after a Caller's Box \"form long wave\" now keeps both lines as text, instead of showing a long wave in the center that only some dancers form."
     ]
   },

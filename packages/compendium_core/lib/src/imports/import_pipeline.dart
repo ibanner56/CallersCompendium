@@ -926,7 +926,8 @@ class ImportPipeline {
           );
         } else if (action == CommitAction.reimport) {
           // A re-import refreshes only the choreography (figures, formation,
-          // progression, and the form, meter and key they need; see
+          // progression, and the form, meter, key and phrase structure they
+          // need; see
           // [withReimportedChoreography]) and the provenance, from every
           // source: the caller's
           // own title, notes, rating, tags, links, authors and custom fields
@@ -1170,8 +1171,8 @@ class ImportPipeline {
   ///
   /// It **never** skips and **never** links on a weak match. A match is
   /// *confident* only when the candidate's title shares a [dedupeTitleKeys]
-  /// key with the incoming title (its [normalizeTitle] as written or with a
-  /// trailing article fronted, #1976: an exact gate — not merely a fuzzy
+  /// key with the incoming title (its [normalizeTitle] as written, with a
+  /// trailing article fronted, #1976, or without a padded date: an exact gate — not merely a fuzzy
   /// near-match) **and** one of:
   ///   - the choreography body is equal (form, formation, progression, phrase
   ///     structure, figures, hook, calling notes, level, mixed-level, tunes),
@@ -1547,7 +1548,7 @@ class ImportPipeline {
   /// resolved ids, never [src]'s. [keepFrom] is the dance being linked over:
   /// its custom-field values for fields [src] does not carry survive, and so
   /// do its rating, interpreters, interpretation date, other titles, Barnes
-  /// reference and square fields when [src] carries none.
+  /// reference, meter, key and square fields when [src] carries none.
   Dance _rebuildWithIdentity(
     Dance src, {
     required String id,
@@ -1577,8 +1578,13 @@ class ImportPipeline {
     hook: src.hook,
     callingNotes: src.callingNotes,
     walkthrough: src.walkthrough,
-    meter: src.meter,
-    musicalKey: src.musicalKey,
+    // A meter or key too: most sources carry none (the native archive, the
+    // Caller's Companion mapping and a CSV with those columns do), and a
+    // linked-over English dance counts its typed bar ranges by its meter.
+    meter: src.meter.isNotEmpty ? src.meter : keepFrom?.meter ?? '',
+    musicalKey: src.musicalKey.isNotEmpty
+        ? src.musicalKey
+        : keepFrom?.musicalKey ?? '',
     barnesReference: src.barnesReference.isNotEmpty
         ? src.barnesReference
         : keepFrom?.barnesReference ?? '',

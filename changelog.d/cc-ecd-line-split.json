@@ -1,0 +1,9 @@
+{
+  "id": "cc-ecd-line-split",
+  "user_visible": false,
+  "core": {
+    "added": [
+      "`splitCcEcdCountedLine` splits a Caller's Companion English body line before each bracketed count or bar range that starts a figure; `mapCallersCompanionDance` reads each piece as a line of its own."
+    ]
+  }
+}

@@ -109,8 +109,8 @@ dances(id PK, title, form, formation_shape, formation_detail,
        formation_improper, progression, phrase_structure, figures_json, hook,
        calling_notes, meter, musical_key, alternate_titles,
        barnes_reference, square_kind, repeat_order, repeat_order_text,
-       new_partner, new_partner_text, singing, free_form NULL, status,
-       level_id NULL,
+       new_partner, new_partner_text, singing, free_form NULL,
+       interpreted_on NULL, status, level_id NULL,
        tunes_json,
        created_at, updated_at, deleted_at, existence_at)
 difficulty_levels(id PK, label UNIQUE, position,
@@ -145,10 +145,17 @@ CREATE VIRTUAL TABLE dance_fts USING fts5(     -- derived; canonical text only
 -- batch edit changes `custom_values` and does rebuild.
 
 programs(id PK, title, event_date, venue, venue_id NULL, notes, status,
+         start_minute NULL, end_minute NULL, lesson_minute NULL,
+         arrival_minute NULL, archived_at NULL, calendar_event_key NULL,
+         calendar_event_fingerprint NULL, calendar_flag NULL,
+         calendar_written_at NULL, event_rule_ids,
          created_at, updated_at, deleted_at,
          existence_at)                         -- venue_id → venues.id (v14)
 program_slots(id PK, program_id FK, position, dance_id NULL, text,
-              is_alt, performed_at)
+              is_alt, performed_at, placeholder_search_id NULL)
+
+event_rules(id PK, saved_search_id, quantifier, count, scope, nickname NULL,
+            position, updated_at, deleted_at, existence_at)  -- (v42, #2340)
 
 venues(id PK, name, address1, address2, city, state_prov, country,
        postal_code, plus4, website, sponsor, event_name, time,
@@ -205,11 +212,13 @@ No full-table in-memory scans (ContraDB pitfall #2). Target: <50 ms over
   a test that instantiates the previous version from its generated schema
   snapshot (`GeneratedHelper`) and seeds the rows it asserts on.
 - The **floor version also keeps a real binary fixture**:
-  `test/storage/fixtures/v39.sqlite`, written by the `v0.7.0-beta` release with
+  `test/storage/fixtures/v40.sqlite`, written by the `v0.8.0-beta` release with
   representative rows. A schema snapshot carries structure only, so it cannot
   show that `onUpgrade` preserved data; `real_release_fixture_test.dart`
   opens the fixture, migrates it to head and reads the rows, FTS content,
-  links, provenance, program and settings back. See "Floor fixtures" below.
+  links, provenance, program and settings back. A second real fixture,
+  `v41.sqlite` from `v0.10.0-beta`, holds the data only v0.9 and v0.10 could
+  write. See "Floor fixtures" below.
 - A **schema floor** (`kMinSupportedSchemaVersion`): versions below it are
   retired — their migration steps, fixtures and `drift_schemas/generated/`
   dumps are
@@ -241,17 +250,22 @@ Retiring versions below a new floor means deleting, together:
 - the `if (from < N)` steps that can no longer fire (note the off-by-one:
   retiring versions up to and including vX kills steps through `if (from < X+1)`,
   because that step only ever applies to a vX-or-below database),
-- the fixtures and generators under `test/storage/fixtures/` for the retired
-  versions (the **new floor keeps its own**: see the next list),
+- the fixtures under `test/storage/fixtures/` and their generators under
+  `tool/fixture_generators/` for the retired versions (the **new floor keeps
+  its own**: see the next list),
 - the dumps under `drift_schemas/generated/` and their generated classes, and
 - the corresponding `migration_test.dart` groups.
 
 And adding, together, a fixture for the new floor:
 
 - **capture `test/storage/fixtures/v<new floor>.sqlite` from the new floor
-  release's tag** with `tool/fixture_generators/generate_release_fixture.dart`
-  (the recipe, including making the package resolve standalone at the tag, is in
-  its header), and record its sha256 under "Floor fixtures" below. The
+  release's tag** with a generator written against that release's API (the
+  recipe, including making the package resolve standalone at the tag, is in
+  each generator's header), record its sha256 under "Floor fixtures" below,
+  and give `_floorMigratesAndKeepsItsData` in `real_release_fixture_test.dart`
+  the assertions for its rows. **At a floor of 41 this is already done:**
+  `v41.sqlite` and its assertions become the floor's; do not re-capture it with
+  the v40 generator, which would drop its v0.9 and v0.10 data. The
   existence test in `real_release_fixture_test.dart` derives the file name from
   `kMinSupportedSchemaVersion`, so a floor raise without the new fixture is a
   red test, not a silent loss of coverage.
@@ -274,7 +288,9 @@ refused and left untouched, at-floor still migrates to head.
 Raising the floor is **user-visible** — databases below it stop opening — so it
 needs an app entry in a `changelog.d/` fragment, naming the release whose schema
 version is being adopted. `tools/ci/check_schema_migration.py` fails any
-PR that reintroduces a per-version artefact below the floor.
+PR that reintroduces a per-version artefact below the floor, and any that
+changes a released version's dump (other than to semantically equal JSON) or
+schema class.
 
 ### Floor fixtures
 
@@ -283,13 +299,23 @@ A drift schema snapshot has the tables but no rows, so the tests built on
 that destroys, truncates or reinterprets existing data (an
 `UPDATE dances SET figures_json = '[]'` at the top of `onUpgrade` leaves every
 one of them green). The fixtures below are databases written by the real
-release code, holding four dances (a fully populated one with figures including
-a `meanwhile`, tags, an author, tunes, links, a source citation, a custom field
+release code. The floor fixture holds four dances (a fully populated one with
+figures including a `meanwhile`, tags, an author, tunes, links, a source citation, a custom field
 and provenance; a plain one; a soft-deleted one; a diacritic-titled one), a
 program with three slots, a venue, choreographers, and the settings markers that
-release's startup wrote. They are not shipped user databases: they are what that
-release produces for this seed, which is the same code path a real collection
-went through.
+release's startup wrote. The `v41.sqlite` fixture, from `v0.10.0-beta`, holds
+what no v0.8 database can: a contra dance with one figure of each kind contra
+taxonomy v38 and v39 added (long lines, now an alias, and forward and back; a
+figure 8 and a poussette with an `other` fraction and its `amount`; a double
+figure 8; hey for three, starburst and trade the wave; the third and fourth
+couples' dancers, third corners and opposites; a circle with its distance
+unstated; a titled meanwhile around a titled sequence), pass by and pass
+through stored as the two moves they were before taxonomy v40 made them one;
+an English dance and a square dance; a performed program with pay, a dialect,
+hidden alternates and a performed slot; a venue; a glossary compound whose
+template holds a pass by and a figure 8 amount; and a figure note. They are not
+shipped user databases: they are what that release produces for this seed,
+which is the same code path a real collection went through.
 
 `real_release_fixture_test.dart` copies each one to a temporary directory, opens
 it with the current `CompendiumDatabase`, runs `ensureMigrated`, and asserts
@@ -312,21 +338,43 @@ indistinguishable from, because startup re-creates them.
 
 | Fixture | Written by | Schema | sha256 |
 | --- | --- | --- | --- |
-| `v39.sqlite` (the floor) | `v0.7.0-beta` (`1cf5af66`) | 39 | `fb3a9119d160cda6a6a63f0438a12a8ca31aed0964e13a6c4a765e029b27f1bd` |
+| `v40.sqlite` (the floor) | `v0.8.0-beta` (`e233ce40`) | 40 | `81f02295404f90d170533af19e99e8a92f0a26ea00259e5422f9d291a1017856` |
+| `v41.sqlite` | `v0.10.0-beta` (`311eca4e`) | 41 | `973be8f802e8864aa23ddd2485d980aa5ca9485436d699114c9d442db7958519` |
 
 The floor fixture's name is derived from the constant, so raising the floor
 without a new fixture fails the existence test, and a test fails if any
-`v*.sqlite` below the floor is left in the fixtures directory. (Until the floor
-reached v39 a second fixture, `v38.sqlite` from `v0.6.0-beta`, covered the
-release the below-floor bridge then sent v20–v34 collections through. It was
-retired with the versions below v39; the bridge for v35–v38, `v0.9.2-beta`,
-writes head, so a fixture from it would exercise no migration.) Neither guard stops someone deleting the test itself
-or editing both the constant and the expectations in the same PR: review still
-has to notice that.
+`v*.sqlite` below the floor is left in the fixtures directory. `v41.sqlite` is
+opened by name; at a floor of 41 it is the floor fixture, and raising the floor
+past v41 retires it with its generator and the other below-floor artefacts. (Until the
+floor reached v39 a second fixture, `v38.sqlite` from `v0.6.0-beta`, covered
+the release the below-floor bridge then sent v20–v34 collections through. It
+was retired with the versions below v39. The v39 fixture, from `v0.7.0-beta`,
+was retired when the floor reached v40.)
 
-Regenerate by running `tool/fixture_generators/generate_release_fixture.dart`
-from a checkout of the release tag (recipe in its header); the output is
-byte-reproducible on the same sqlite3 build, so the digest above can be
+Every release from `v0.9.0-beta` to `v0.10.0-beta` writes schema v41
+(`kCompendiumSchemaVersion` at each tag). For the *schema steps* a fixture from
+any of them adds little:
+the floor fixture already runs every step from v40, including `from < 41`. It
+is there for the *data*. The floor fixture's dances use only swing, balance,
+circle, robins chain and one meanwhile, so nothing else showed that what v0.9
+and v0.10 could write — the figures and params of contra taxonomy v38 and v39,
+pass by and pass through before taxonomy v40 merged them, English and square
+dances, program pay — still reads with today's taxonomy and migrations. Its
+test reads every seeded figure back as stored, checks the ones whose meaning a
+later taxonomy changed (pass by, pass through, long lines, the new params) as
+today's taxonomy resolves them, and decodes the glossary compound with today's
+taxonomy.
+
+Neither guard stops someone deleting the test itself or editing both the
+constant and the expectations in the same PR: review still has to notice that.
+
+Regenerate by running the fixture's generator from a checkout of its release
+tag (recipe in each header): `tool/fixture_generators/generate_release_fixture.dart`
+for `v40.sqlite` at `v0.8.0-beta`, and
+`tool/fixture_generators/generate_v41_fixture.dart` for `v41.sqlite` at
+`v0.10.0-beta`. They are separate files because each is written against its own
+release's API, which the other's does not compile against. The output is
+byte-reproducible on the same sqlite3 build, so the digests above can be
 re-derived.
 
 ## Schema version history
@@ -347,13 +395,14 @@ adding the matching entry. A change added to a version that has not shipped yet
 entry instead. The gate cannot see that case, because the constant does not
 move.
 
-### Retired (v1–v38): history only
+### Retired (v1–v39): history only
 
-**v1–v38 are RETIRED** (#837, then floor raises since, the latest to v39 once
-every release before `v0.7.0-beta` was retired, maintainer, 2026-11-12): they
-predate `v0.7.0-beta`, the oldest supported release, so their migration steps,
-fixtures and schema dumps have been deleted and [kMinSupportedSchemaVersion]
-refuses a database stamped below v39. Their entries are kept below as history — they explain why later
+**v1–v39 are RETIRED** (#837, then floor raises since: to v39 once every
+release before `v0.7.0-beta` was retired, maintainer, 2026-11-12, and to v40
+when v0.7.0 was retired, maintainer, 2026-11-25): they predate `v0.8.0-beta`,
+the oldest supported release, so their migration steps, fixtures and schema
+dumps have been deleted and [kMinSupportedSchemaVersion] refuses a database
+stamped below v40. Their entries are kept below as history — they explain why later
 columns exist and are still referenced by the steps that survive — but there
 is no longer any code path that migrates from them.
 
@@ -708,14 +757,6 @@ is no longer any code path that migrates from them.
   instead of restoring it without them; the core archive version is unchanged,
   so share files are not affected (#1885). Additive `addColumn`s; no back-fill
   and no derived rebuild.
-### Supported (v39 and later)
-
-These are the versions a database can still be stamped at. v39 is the floor:
-its own migration step is retired along with the older ones, because a floor
-database already carries it. (`beforeOpen` still ensures v39's pieces on every
-open, because a development build stamped v39 before all of them existed.) The
-steps that can still fire are v40 onward.
-
 - v39 (sync-spec §6.7): adds the `retained_sync_fields` table — `kind`,
   `record_id`, `whole_record` (bool) and `payload` (canonical JSON text), keyed
   by `(kind, record_id)`. It holds what this device keeps of a synced record
@@ -746,6 +787,15 @@ steps that can still fire are v40 onward.
   bookkeeping. It is cleared with the baseline, and so on
   an epoch change, detach and restore. Never backed up, exported or
   synchronized. Additive `createTable`; no back-fill.
+### Supported (v40 and later)
+
+These are the versions a database can still be stamped at. v40 is the floor:
+its own migration step is retired along with the older ones, because a floor
+database already carries it. The steps that can still fire are v41 onward.
+(v39's on-open repair, for files a development build stamped v39 before all of
+its pieces existed, was retired with v39: every build that could stamp such a
+file past v39 already ran that repair on the same open.)
+
 - v40 (issue #709): adds two tables for the user's own glossary.
   `user_glossary_entries` holds every kind of user entry in one table, keyed
   by a UUID `id`: `kind` (`compound`, #709; `customFigure` and `term`,
@@ -953,7 +1003,7 @@ steps that can still fire are v40 onward.
   Also in v42, before it shipped: the calendar import's change tracking
   (#2354). Adds three nullable `programs` columns: `calendar_event_fingerprint`
   (`Program.calendarEventFingerprint`, per-field truncated hashes of the
-  event's title, date, first location segment, and start and end times as
+  event's title, date, venue label (the stored venue), and start and end times as
   last imported, `v2:`; for a UTC event the date and times as written, the
   date marked as UTC, so a reader in another time zone sees no change),
   `calendar_written_at` (`Program.calendarWrittenAt`, the `updated_at` the
@@ -964,10 +1014,104 @@ steps that can still fire are v40 onward.
   for the key), and are stripped from share files; clearing the key clears
   them. Added by the same step, after the times, each only if absent; no data
   rewritten.
+  Also in v42, before it shipped: placeholder slots (#2338). Adds one nullable
+  `program_slots` column, `placeholder_search_id`
+  (`ProgramSlot.placeholderSearchId`): the id of the saved search (a
+  `saved_search:` settings value) an unfilled placeholder slot made from a
+  program template's slot rule is to be filled from; NULL on every other slot,
+  and cleared when the slot gets a dance. It syncs (`slots.placeholderSearchId`),
+  is kept in backups (envelope v3) and is stripped from share files and the
+  programs CSV. Added by the same `from < 42` step, first, in its own
+  helper at the start of `_ensureV42Schema`, only if absent
+  (`_ensureV42PlaceholderSearchId`); no data
+  rewritten, no derived rebuild. The template side needs no schema: a slot rule
+  is an entry `{"savedSearchId", "label"}` in a `program_template:` settings
+  value (a label that is the break token is refused on read, and written as a
+  plain break), which is then written at template `version` 2 (a template without a
+  rule stays version 1, byte for byte).
+  The template side of event rules (#2342) needs no schema either: a template's
+  rules are a top-level `eventRuleIds` (1 to 64 distinct rule ids, each at
+  most 200 units, as a rule id may be on the wire) at the end of its `program_template:` settings value, which
+  is then written at template `version` 3; a template without one stays
+  version 1 or 2, byte for byte. The ids are copied into
+  `programs.event_rule_ids` when a program is made from the template (New
+  program, or the Default template for a calendar import), live rules only and
+  only while Event rules is on; the template keeps a deleted rule's id, so an
+  Undo of the delete brings it back there too. A build that cannot read a
+  version 3 value skips the template and never rewrites it; a template holding
+  rules syncs only once `eventRules.v1` is open as well as
+  `programTemplates.v1` (sync-spec §6.15).
+
+  Also in v42, before it shipped: event rules (#2340, Experimental). Adds the
+  `event_rules` table (`EventRule`): `saved_search_id` names a saved search
+  (a `settings` row, never a foreign key), `quantifier` (`atMost`, `atLeast`,
+  `none`) and `scope` (`wholeProgram`, `beforeFirstBreak`, `afterFirstBreak`,
+  `neighbouring`) are stored as names and read leniently, so a value a newer
+  build wrote is kept and the rule reads as one this build cannot check;
+  `count` is 0 for `none`; `nickname` is optional (#2341; see below);
+  `position` orders the manager's list; and the usual sync triple. No `created_at`. A delete is a
+  tombstone, and a rule in the trash does not stop its saved search being
+  deleted (`SavedSearchUsageRegistry`). Also adds
+  `programs.event_rule_ids`, a JSON array of rule ids as TEXT, default
+  `'[]'`, which every existing row gets: the rules applied to that program,
+  in order, de-duplicated on write. An id with no live rule is ignored when
+  checking. Duplicate, archive import and share-file import all leave it
+  empty, and a program is created with it empty unless it is made from a
+  program template that carries rules (#2342, above: New program, or a
+  calendar import's draft from the Default template), and share files and the
+  CSV drop it (`sanitizeProgramForShare`, `sanitizeProgramForCsv`). The
+  rules travel under their own gated record kind (`eventRule`, capability
+  `eventRules.v1`); the program's ids travel as a top-level array on the
+  `program` record, which older builds keep verbatim (sync-spec §6.7). An
+  archive holding a program with rules is stamped core archive v8. Backups
+  carry the rules under `app.eventRules` (envelope v3,
+  `backupSchemaVersionEventRules`); a backup without the section leaves the
+  live rules alone (none is written for no rules, keeping the v1 envelope),
+  except that a Replace deletes softly, at the backup's time, each live rule
+  the backup does not hold whose saved search the settings replace removes
+  (a `saved_search:` key stored before and not restored), and counts them in
+  `BackupRestoreOutcome.removedEventRules`; a rule whose search was already
+  gone is kept, and a Merge deletes none. A rule the restore refuses is
+  skipped and reported, and its id stays on the programs (#2529). The table and the column are added by
+  `_ensureV42EventRules`, run from
+  the `from < 42` step and from the on-open v42 ensure below, each time right
+  after `_ensureV42Schema` (so after the placeholder column and the other v42
+  columns), each only if absent. No data rewritten, no derived rebuild.
+
+  Also in v42, before it shipped: rule nicknames (#2341, Experimental).
+  `event_rules.nickname`, nullable TEXT, is the short name a caller gives a
+  rule, shown as its title above its sentence and matched by the rule
+  picker's search. #2340 first kept that name as `event_rules.name`; it was
+  renamed while neither had shipped, so no build reads `name`. The table is
+  created with `nickname`, and `_ensureV42EventRules` adds it, NULL for
+  every rule, to an `event_rules` table that lacks it (one a file stamped 42
+  made before it joined), from the `from < 42` step and the on-open ensure
+  alike, only if absent; a leftover `name` column is left as it is, unread.
+  The rule picker's **Most used** order counts the live programs whose
+  `event_rule_ids` hold each rule when the picker opens
+  (`EventRuleRepository.usageCounts`); no count is stored. The picker's
+  order setting is the settings key `event_rule_order`, not a column.
+
+  Also in v42, before it shipped: which calendar a program came from
+  (pre-release audit finding E1-01). Adds one nullable `programs` column,
+  `calendar_feed_digest` (`Program.calendarFeedDigest`): a 128-bit salt drawn
+  for each program and the first 128 bits of HMAC-SHA256, keyed with it, of
+  the calendar address in a normal form (`normalizedCalendarFeedAddress`:
+  `webcal://` read as `https://`, scheme and host lower-cased), 64 hex digits;
+  never the address. A
+  calendar import compares a program (change offers, `cancelled`, `missing`)
+  only with a calendar whose address matches it, and NULL, which every
+  existing program has, matches none. It syncs, is kept in backups (envelope
+  v3, as for the key) and is stripped from share files and the programs CSV;
+  clearing the key clears it. The privacy registry's entry gives the threat.
+  Added by `_ensureV42CalendarFeedDigest`, after `_ensureV42EventRules` (so
+  after `event_rule_ids`) in the `from < 42` step and the on-open ensure,
+  only if absent. No data rewritten, no derived rebuild.
 
   Because test builds stamped v42 before these later pieces joined it,
   `beforeOpen` also ensures v42's pieces on every open of a file at v42 or
-  later, as it does for v39 (`v42_partial_stamp_repair_test.dart`).
+  later, as it did for v39 until v39 was retired
+  (`v42_partial_stamp_repair_test.dart`).
 
 ## The delete model
 

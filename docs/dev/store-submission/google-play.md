@@ -14,7 +14,7 @@ text and the exact Data-safety / content-rating answers are in
 > count toward it. So the fast "open beta = one click" mental model from Apple
 > does **not** apply here. **Start recruiting your 12 closed testers now** — it is
 > the critical path for Android. (Organization accounts are exempt; see
-> [Account type](#account-type-decision-read-first).)
+> [Account type](#account-type-decision-read-first--one-time-gate).)
 
 > **Where we already are.** CI builds a **signed universal `.apk`** for
 > sideloading from GitHub Releases. Google Play needs an **`.aab` (Android App
@@ -150,7 +150,14 @@ any track (including testing) can go live. Answers are drafted in
   shared with third parties), not "No data collected". Imports, the opt-in
   update check and the opt-in startup calendar import are user-initiated (the
   two opt-ins are off by default). Full answer set in
-  [`listing-copy.md`](listing-copy.md#data-safety-google-play).
+  [`listing-copy.md`](listing-copy.md#data-safety-google-play). Android's own
+  device backup is separate: the manifest sets no `android:allowBackup`, so
+  Android's backup to the user's Google account and its phone-to-phone transfer
+  can copy the app's files, database included (cache and `no_backup` excepted).
+  The copy goes to the user's own Google account or new phone, never to us; the
+  privacy policy (section 2) and the
+  user guide ([backup-portability.md](../../user/backup-portability.md#your-devices-own-backup))
+  say so.
 - [x] **[Gate]** **Government apps / financial / health / etc.** declarations —
   all **No** for us.
 - [x] **[Gate]** **News app?** — **No**.
@@ -159,12 +166,16 @@ any track (including testing) can go live. Answers are drafted in
   `AD_ID`; declare that the app does not use an advertising ID. (If a dependency
   pulls the `com.google.android.gms.permission.AD_ID` permission in, either
   remove it via manifest merge or declare its use — mismatches get flagged.)
-- [x] **[Confirm]** **No camera permission** — a dance's QR code is read by the
-  phone's camera app or Google Lens, which opens the app through a `BROWSABLE`
+- [x] **[Confirm]** **No camera permission** — a dance's QR code can be read by
+  the phone's camera app or Google Lens, which opens the app through a `BROWSABLE`
   `VIEW` filter on the `ccdance` scheme (#2335). It is a custom scheme, not an
   `https` app link, so there is no Digital Asset Links file to publish, and no
-  `CAMERA` permission to declare. **Take a photo** (#2328) is iOS only, so the
-  Android build offers no camera feature; `app/test/photo_capture_test.dart`
+  `CAMERA` permission to declare. **Scan a dance code** in **Import…** (#2336)
+  takes its photo through `image_picker`'s `ACTION_IMAGE_CAPTURE` intent: the
+  phone's own camera app takes it, so no `CAMERA` permission is needed (**Take a
+  photo**, #2328, is iOS only). The photo is written to the app's cache, read,
+  and deleted; a cancelled capture's empty file, and a photo left when Android
+  closed the app mid-photo, are deleted at the next capture or start. `app/test/photo_capture_test.dart`
   fails if the app's own Android manifests, or the manifest of any Android
   plugin it links (both are merged into the build), declare `CAMERA`. The
   `image_picker` plugin adds a file provider and a disabled photo-picker

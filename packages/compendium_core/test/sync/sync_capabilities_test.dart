@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:compendium_core/compendium_core.dart';
 import 'package:test/test.dart';
 
@@ -86,8 +88,9 @@ void main() {
     );
 
     test('advertises glossary.v1, glossary.v2, programTemplates.v1, '
-        'savedSearches.v1, suggestions.v1 and performSwap.v1, and gates on '
-        'each (#1023, #2325, #2337, #2343, #2346)', () {
+        'savedSearches.v1, suggestions.v1, performSwap.v1, eventRules.v1 and '
+        'weekendsAndSeries.v1, and gates on each (#1023, #2325, #2337, #2340, '
+        '#2343, #2346, #2349)', () {
       expect(build.advertised, {
         SyncCapabilities.glossaryV1,
         SyncCapabilities.glossaryV2,
@@ -95,6 +98,8 @@ void main() {
         SyncCapabilities.savedSearchesV1,
         SyncCapabilities.suggestionsV1,
         SyncCapabilities.performSwapV1,
+        SyncCapabilities.eventRulesV1,
+        SyncCapabilities.weekendsAndSeriesV1,
       });
       // Every gated capability is advertised: the whole of each feature,
       // saved searches included now saving and using them is in, is in this build.
@@ -110,12 +115,86 @@ void main() {
         SyncCapabilities.savedSearchesV1: {'a', 'b'},
         SyncCapabilities.suggestionsV1: {'a', 'b'},
         SyncCapabilities.performSwapV1: {'a', 'b'},
+        SyncCapabilities.eventRulesV1: {'a', 'b'},
+        SyncCapabilities.weekendsAndSeriesV1: {'a', 'b'},
       });
     });
 
     test('rollout: beside peers on the build before this one, which '
-        'advertise every capability but savedSearches.v1, every peer holds '
-        'savedSearches.v1 closed and is named', () {
+        'advertise every capability but weekendsAndSeries.v1, every peer '
+        'holds it closed and is named (#2349)', () {
+      final previous = {...build.advertised}
+        ..remove(SyncCapabilities.weekendsAndSeriesV1);
+      expect(closedBeside(['a', 'b'], {'a': previous, 'b': previous}), {
+        SyncCapabilities.weekendsAndSeriesV1: {'a', 'b'},
+      });
+      expect(closedBeside(['a', 'b'], {'a': build.advertised, 'b': previous}), {
+        SyncCapabilities.weekendsAndSeriesV1: {'b'},
+      });
+    });
+
+    test('the Weekends and series toggle waits on weekendsAndSeries.v1 '
+        '(#2349)', () {
+      expect(
+        build.capabilityFor(
+          SyncRecordKind.setting,
+          'weekends_and_series_enabled',
+        ),
+        SyncCapabilities.weekendsAndSeriesV1,
+      );
+    });
+
+    test('rollout: beside peers on the build before this one, which '
+        'advertise every capability but eventRules.v1 (and the later '
+        'weekendsAndSeries.v1), every peer holds eventRules.v1 closed and is '
+        'named (#2340)', () {
+      final previous = {...build.advertised}
+        ..remove(SyncCapabilities.eventRulesV1)
+        ..remove(SyncCapabilities.weekendsAndSeriesV1);
+      expect(closedBeside(['a', 'b'], {'a': previous, 'b': previous}), {
+        SyncCapabilities.eventRulesV1: {'a', 'b'},
+        SyncCapabilities.weekendsAndSeriesV1: {'a', 'b'},
+      });
+      expect(closedBeside(['a', 'b'], {'a': build.advertised, 'b': previous}), {
+        SyncCapabilities.eventRulesV1: {'b'},
+        SyncCapabilities.weekendsAndSeriesV1: {'b'},
+      });
+    });
+
+    test('event rules and the Experimental toggle wait on eventRules.v1; a '
+        "program's applied rule ids do not (#2340)", () {
+      expect(
+        build.capabilityFor(SyncRecordKind.eventRule, 'r1'),
+        SyncCapabilities.eventRulesV1,
+      );
+      expect(
+        build.capabilityFor(SyncRecordKind.setting, 'event_rules_enabled'),
+        SyncCapabilities.eventRulesV1,
+      );
+      // Whether Perform's swap sheet checks them (#2347): the same capability,
+      // one per feature.
+      expect(
+        build.capabilityFor(
+          SyncRecordKind.setting,
+          'event_rules_check_perform_swap',
+        ),
+        SyncCapabilities.eventRulesV1,
+      );
+      expect(build.capabilityFor(SyncRecordKind.program, 'p1'), isNull);
+    });
+
+    test("the rule picker's order waits on eventRules.v1 too, not a "
+        'capability of its own (#2341)', () {
+      expect(
+        build.capabilityFor(SyncRecordKind.setting, 'event_rule_order'),
+        SyncCapabilities.eventRulesV1,
+      );
+    });
+
+    test('rollout: beside peers on the build before this one, which '
+        'advertise every capability but savedSearches.v1, eventRules.v1 and '
+        'weekendsAndSeries.v1, '
+        'every peer holds savedSearches.v1 closed and is named', () {
       const previous = {
         SyncCapabilities.glossaryV1,
         SyncCapabilities.glossaryV2,
@@ -125,10 +204,14 @@ void main() {
       };
       expect(closedBeside(['a', 'b'], {'a': previous, 'b': previous}), {
         SyncCapabilities.savedSearchesV1: {'a', 'b'},
+        SyncCapabilities.eventRulesV1: {'a', 'b'},
+        SyncCapabilities.weekendsAndSeriesV1: {'a', 'b'},
       });
       // Once one of them is updated, only the other holds it closed.
       expect(closedBeside(['a', 'b'], {'a': build.advertised, 'b': previous}), {
         SyncCapabilities.savedSearchesV1: {'b'},
+        SyncCapabilities.eventRulesV1: {'b'},
+        SyncCapabilities.weekendsAndSeriesV1: {'b'},
       });
     });
 
@@ -144,6 +227,8 @@ void main() {
       expect(closedBeside(['a', 'b'], {'a': previous, 'b': previous}), {
         SyncCapabilities.performSwapV1: {'a', 'b'},
         SyncCapabilities.savedSearchesV1: {'a', 'b'},
+        SyncCapabilities.eventRulesV1: {'a', 'b'},
+        SyncCapabilities.weekendsAndSeriesV1: {'a', 'b'},
       });
     });
 
@@ -187,6 +272,78 @@ void main() {
         build.capabilityFor(SyncRecordKind.setting, 'default_starting_program'),
         isNull,
       );
+    });
+
+    test('a program template that carries event rules waits on '
+        'eventRules.v1 as well as programTemplates.v1; one without waits on '
+        'programTemplates.v1 alone (#2342)', () {
+      const key = 'program_template:3f1c9a52-6a0f-4d7b-9a51-0b5e4f2d7c11';
+      Set<String> waits(Object? value) => build.capabilitiesFor(
+        SyncRecordKind.setting,
+        key,
+        body: {'value': value},
+      );
+      // As the app stores it: the template's JSON, as a string.
+      String template(Map<String, Object?> value) => jsonEncode(value);
+      const both = {
+        SyncCapabilities.programTemplatesV1,
+        SyncCapabilities.eventRulesV1,
+      };
+      expect(
+        waits(
+          template({
+            'version': 3,
+            'name': 'Family dance',
+            'slots': <Object?>[],
+            'eventRuleIds': ['r1'],
+          }),
+        ),
+        both,
+      );
+      expect(
+        waits({
+          'version': 3,
+          'eventRuleIds': ['r1'],
+        }),
+        both,
+        reason: 'an object as well as a string holding one',
+      );
+      for (final (label, value) in <(String, Object?)>[
+        ('v1', template({'version': 1, 'name': 'X', 'slots': <Object?>[]})),
+        ('v2', template({'version': 2, 'name': 'X', 'slots': <Object?>[]})),
+        ('an empty list', template({'eventRuleIds': <Object?>[]})),
+        ('null', template({'eventRuleIds': null})),
+        ('not JSON', '{'),
+        ('no value', null),
+      ]) {
+        expect(waits(value), {
+          SyncCapabilities.programTemplatesV1,
+        }, reason: label);
+      }
+      // Only template keys look at their value.
+      expect(
+        build.capabilitiesFor(
+          SyncRecordKind.setting,
+          'program_template_order',
+          body: {
+            'value': {
+              'eventRuleIds': ['r1'],
+            },
+          },
+        ),
+        {SyncCapabilities.programTemplatesV1},
+      );
+      expect(
+        build.capabilitiesFor(
+          SyncRecordKind.setting,
+          'theme_mode',
+          body: {'value': '{"eventRuleIds":["r1"]}'},
+        ),
+        isEmpty,
+      );
+      expect(build.capabilitiesFor(SyncRecordKind.eventRule, 'r1'), {
+        SyncCapabilities.eventRulesV1,
+      });
     });
 
     test('gates every saved_search: key on savedSearches.v1', () {

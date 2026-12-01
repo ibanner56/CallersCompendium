@@ -101,7 +101,22 @@ default of a full hey, `hey` gives a full hey and `half hey` still a half hey.
 In an English country dance, the line is read as English figures (`1st
 corners set and turn single`, `Partner R shoulder round`, `circle left half
 way`), never as contra moves; anything it can't read exactly is kept as you
-typed it. A circle or star "half way" counts places from the dance's
+typed it. It reads callers' shorthand too: `P` and `N` are partner and
+neighbor, `trade` is change places (`First corners trade by right`, or `trade by right
+shoulder`: either way the dancers pass by the right), `Pass P by
+L` passes partner by the left shoulder, `Ones pass P by R` is the ones
+changing places by the right, `All Partner Set` and `Ones Partner
+Set` are partners and the ones setting, `Partner Set R & L` sets right first,
+and `1s cross and go below` is a change of places by the right (or by the side
+an aside such as `(take left hands)` names) and a cast down one place. In
+`cross and go outside below the twos who move up`, the words after "go" are
+kept as its note. In rights and lefts or a circular hey, passes
+in brackets such as `(PR, NL, PR, NL)` (partner right, neighbor left) name who
+it starts with and its first side, and `lefts and rights` starts by the left.
+A detail a figure has no option for is kept as its note: `turn single right
+forward` is a turn single with the note "forward", `turn single right face P`
+one with the note "end facing partners", and `Second corners cast
+partner follow` a cast with the note "partner follow". A circle or star "half way" counts places from the dance's
 formation, two in a duple minor and three in a triple minor. A line that
 starts with a bar range (`1-4 partners set and turn single`, `(5-8) circle
 left`, `A1 1-8 lead up`) counts those bars by the dance's **Meter**: `1-4` is
@@ -172,7 +187,8 @@ wrong beats or turn, with the rest hidden in its note. Use the leading
 Dancers can be named the way the figure list names them: `prev neighbor
 swing`, `third partner allemande left once`, `second shadow balance`, `same
 roles dosido once`, `centers two hand turn once`, or, in your dialect's role
-words, `first lark two hand turn once`.
+words, `first lark two hand turn once` and `next larks swing` (the larks among
+your next neighbors).
 
 It also reads figures the way Caller's Companion writes them, each as one
 figure: `Circle L`, `Neighbor alle R 1.5` and `R&L` (a right and left
@@ -260,11 +276,13 @@ Each line is read as the Move box reads a line you type with
 [Free-text entry](#free-text-entry) on, with your
 [shorthands](#figure-shorthands) and your dialect, whether Free-text entry is
 on or not. Blank lines are skipped, and so is a line that is only a phrase
-label, such as an `A1` heading. In a contra dance a phrase label such as `A1` or
-`B2` at the start of a line is left out, so `A1 (8) Ladies chain` reads as
-`(8) Ladies chain`. English and square dances keep it: an English line such as
-`A1 1-8 lead up` is read with its label, because the label comes before a bar
-range; other English lines that start with a label may not be recognized, so
+label, such as an `A1` heading. In a contra or square dance a phrase label such
+as `A1` or `B2` at the start of a line is left out, so `A1 (8) Ladies chain`
+reads as `(8) Ladies chain`. A `C1` or `C2` followed by "corner", as The
+Caller's Box writes a corner dancer (`C2 corner allemande left 1`), is kept, so
+the line reads as it would in the Move box. English dances keep a phrase label:
+an English line such as `A1 1-8 lead up` is read with its label, because the
+label comes before a bar range; other English lines that start with a label may not be recognized, so
 leave the label off them.
 
 As you type, the sheet shows how many figures each line gives and marks the
@@ -273,6 +291,10 @@ lines it does not recognize. Those are still added, each as an
 fix. **Add figures** adds them all at the end of the figure list as one step,
 so a single Undo takes them out again. **Cancel** adds nothing. Nothing is
 saved until you save the dance.
+
+While the box holds text, **Back**, **Esc** or a tap outside the sheet asks
+**Discard changes?** first, so a stray tap doesn't lose what you typed or
+pasted. The sheet doesn't close when swiped down.
 
 The sheet reads up to 200 lines and 20,000 characters at a time, and up to
 2,000 characters on one line. Longer text is refused, and nothing from it is
@@ -284,6 +306,14 @@ On iPhone, iPad, Mac and Windows, **From an image…** in the same sheet reads
 the text of a picture you choose, such as a photo of an index card or a page
 of a book, and puts it in the box in place of what is there. Check it and
 correct it there: the lines are then read exactly as typed text is.
+
+On iPhone and iPad, **From an image…** opens your photos, the same picker
+other apps use to choose a photo: the app doesn't ask for access to your
+photo library and receives only the picture you choose. A picture kept in the
+Files app isn't offered there; open it in Files and save it to Photos first
+(**Share** ▸ **Save Image**). A photo kept only in iCloud is downloaded by
+iOS when you choose it, so it needs a connection; without one, the sheet says
+the picture couldn't be read. On a Mac or Windows it opens the file picker.
 
 - The picture is read **on your device**, by the text recognition built into
   iOS, macOS and Windows. Nothing is sent anywhere, and nothing is downloaded
@@ -304,6 +334,9 @@ correct it there: the lines are then read exactly as typed text is.
   works.
 - A picture over 25 MB, or over 10,000 pixels on a side or 50 million pixels
   in all, is refused before anything is read. Crop it or choose a smaller one.
+  On iPhone and iPad a photo from your library is first scaled down to at most
+  4,096 pixels on its longer side, as a photo taken with **Take a photo** is,
+  so it is not refused for its size in pixels.
 - Typed text reads best. Handwriting may come out wrong, so check each line.
 
 On iPhone and iPad, **Take a photo** beside it opens the camera instead, so
@@ -693,7 +726,40 @@ for whole bars instead. The app still works in beats underneath. A bar holds
 the beats of the dance's **Meter**: 2/2, 2/4, 6/8 and 6/4 have two, 3/2, 3/4,
 9/8 and 9/4 three, 4/4, 12/8 and 12/4 four, so in 3/2 two bars are 6 beats. With no meter the
 phrase structure says, so `4*8*3` (four 8-bar phrases of three beats) makes 2
-bars 6 beats too. A tune whose phrases have different numbers of beats to the
+bars 6 beats too. Typing a **Meter** that states other beats to the bar than
+before sets them in the phrase structure as well, keeping its phrases and their
+bars, so the phrases stay whole bars long: the standard four 8-bar phrases
+become `4*8*3` in 3/2, as an import of the dance writes them, and the standard
+structure again in 2/2. The figures keep their bars too, so you can enter them
+before the Meter or correct a mistyped one: when a Meter edit changes the beats
+in a bar the figures are counted in, every figure's count changes with it, and
+4 bars of two beats (8) become 4 bars of three (12) in 3/2. A message says so,
+and until you make another change its **Undo** takes back the Meter, the
+phrases and the counts together. When a count can't keep its bars exactly (a
+bar and a half of two beats would be 4½ beats in 3/2, or a count would pass the
+64 beats a figure can hold), or a figure is one of your combinations, no count
+changes: the message says the figures now read in the new bars, so check them.
+Counts left like that still mean the bars you entered them in, so typing the
+Meter back leaves them as they were, until you change one of them. A phrase's
+beats to the bar work the same way: changing a named phrase's **Beats per
+bar**, or typing a structure such as `4*8*3` with no Meter, keeps each figure's
+bars, counted in the bars of the phrase it falls in. So does any other phrase
+edit that changes how the figures are counted in bars: where the phrases
+differ in beats to the bar, a phrase's **Bars** or whether it plays **Once**
+or **Twice** moves the bars the later figures fall in; removing the last named
+phrase of a dance with no **Meter** falls back to two beats a bar; and **Name
+the phrases** on a structure whose parts don't group gives every phrase the
+first part's beats. Each keeps the figures' bars, or says it couldn't, with
+the same message and **Undo**. Changing a phrase's bars or plays when every
+phrase has the same beats to the bar changes no count.
+A Meter given while the dance was another type is
+applied to the phrases the same way when you make it English, unless it states
+the same beats to the bar as it did when you changed the dance from English
+since opening it (an **Undo** or **Redo**, or a draft you restore, remembers
+that too); the figures keep their counts in beats, as that type counted them. A structure whose parts have different
+beats to the bar is never rewritten from the Meter, and neither are its figures'
+counts, which it counts phrase by phrase (see **Phrases** below). A
+tune whose phrases have different numbers of beats to the
 bar (`A:2*4*3 + B:1*8*2`, an A in 3/4 and a B in 6/8) counts each bar by the
 phrase it starts in, whatever the Meter says, and from where its figure
 starts: the two bars at the end of an A and the first two of a B are 3 + 3 + 2
@@ -702,8 +768,13 @@ number of half bars where it falls shows in beats. The count is stored in
 beats when you enter it, so a figure that ends up in another phrase, because a
 figure before it was lengthened or removed, is read there: in the bars of that
 phrase, or in beats where it no longer comes to whole or half bars. The dance's page and Perform show bars too, and so
-do the dance's warnings, its calling card, and its figures when you share, copy
-or print it, alone or with a program. A calling card prints bare numbers, so if
+do the dance's warnings, the running **Total** under the figures (see
+[Keep an eye on the beats](#keep-an-eye-on-the-beats)), a screen reader
+reading a figure, its calling card, and its figures when you share, copy
+or print it, alone or with a program. A printed or shared card gives an
+English dance's phrase structure in words: named phrases as *AAB (A 4 bars,
+B 8 bars)*, with the beats to the bar where the phrases differ in meter
+(*A 4 bars of 3 beats*), and phrases with no names as *4 phrases of 8 bars*. A calling card prints bare numbers, so if
 any count on it is not a whole number of half bars, the whole card stays in
 beats.
 
@@ -712,7 +783,8 @@ bars 1–4". Fill in **Bars for all** at the top of the sequence, and leave the
 **Bars** of any figure in it empty to give that figure no timing of its own.
 Leave **Bars for all** empty and the sequence adds up its figures' bars, as a
 contra sequence does; emptying it gives each figure with no bars its move's
-usual length. A figure that leaves the sequence, by ungrouping it or turning
+usual length. **Bars for all** takes at least half a bar, or a whole bar where
+half a bar is refused, as in triple time; 0 would leave its figures no time. A figure that leaves the sequence, by ungrouping it or turning
 it into another kind of group, takes its usual length too. If every figure has bars of its own and they don't add
 up to **Bars for all**, or the figures with bars already fill it, the sequence
 and the dance's warnings say so. Changing the dance to a contra puts its
@@ -733,6 +805,12 @@ for all**, or the calls with beats already fill it, the sequence and the
 dance's warnings say so. Changing the dance to a contra puts its sequences
 back to adding up their calls, and **Undo** puts them back.
 
+The "forward again" in such a line is a **forward and back** with **Go back**
+turned off: it reads "forward", and on its own it counts 4 beats rather than
+8. A **promenade** goes counter-clockwise unless you set its **Direction**
+to clockwise, which is the only way it then says. A wrong-way promenade is
+a clockwise one.
+
 If a dance holds figures of another type than its own, for example English
 figures in a dance you have just changed to contra, **Warnings** says how
 many. They are kept and shown as they are, but the figure picker offers only
@@ -744,7 +822,10 @@ still** row, such as those a new dance starts with, isn't counted.
 
 Under the figure list the app shows a running **Total** against what the dance's
 [phrase structure](./glossary.md#phrase-structure) expects, and says **Over by**
-or **Under by** when the two disagree. It is a nudge, not a rule — you can save a
+or **Under by** when the two disagree. An English dance's Total and its
+difference are in bars, as its figures are, wherever both the figures and the
+phrase structure come to whole or half bars from the top; otherwise they are in
+beats. It is a nudge, not a rule — you can save a
 dance whose beats do not add up, and sometimes that is the honest transcription.
 A saved dance whose beats do not add up shows the same warning above its figures
 on the dance's page, because the section labels (A1, A2, B1, B2) are then worked
@@ -788,12 +869,21 @@ another where there is not.
   takes you straight to the figures: it opens the first figure still to
   fill, ready for you to type its move, or starts the first one. On a dance
   you're editing, or a new one whose figures are all set, the key is
-  **Done**.
+  **Done**. Saving with no title, even from the bottom of the figures, goes
+  back to the top and says **Title is required**, as it says of a phrase
+  structure that doesn't read. The title is a plain field: it names the
+  dance, so the editor does not strike a discouraged word in it (such as
+  *Gypsy* in *Gypsy Hill*), and every view shows it as you typed it. The
+  same goes for **Other titles**.
 - **Authors** — the [author](./glossary.md#author) or authors of the dance.
   Tap the field to open the list of people: check each author, type in the
   search box to narrow the list, or choose **Create** to add someone new. The
   pencil beside a name edits that person's details. **Interpreted by** works
-  the same way, and so does **Tags**, without the pencil.
+  the same way, and so does **Tags**, without the pencil. The closed field
+  lists the names you chose, set apart with commas, or with semicolons when a
+  name has a comma of its own, such as *Sharp, Cecil; Shaw, Pat*; the
+  collection list, the dance page, Perform and printed cards join authors and
+  interpreters the same way.
 - For an **English (ECD)** dance, the credits for its original and its
   interpretation come next, each as names with a year beside them: **Authors**
   with **Composed**, then **Interpreted by** with **Interpreted in**. Many
@@ -815,15 +905,23 @@ another where there is not.
   it here for any one dance.
 - **Formation** and **Formation detail** — the shape the dance is danced in, plus
   anything worth adding in words. An English dance offers English formations,
-  such as duple minor, triple minor and three-couple longways, with a
+  such as duple minor, triple minor, three-couple longways and longways (a
+  longways set of no set number of couples), with a
   **Starts improper** chip under them: tap it on for a dance that starts
   improper, and leave it off for one that starts proper. A square offers **Square**, **Circle** for a big-circle dance such
-  as a running set, and **Other**. Changing the type to one whose list
-  doesn't have the dance's formation starts the formation over: on **Duple
-  minor** for English, **Improper** for contra, and **Square** for a square.
-  A formation both lists have, such as triple minor between contra and
-  English or circle between English and square, is kept. Undo brings the
-  old formation back.
+  as a running set, and **Other**. Changing a saved dance's type between
+  contra and English keeps what its formation says, as **Convert English
+  dances** does: contra's **Improper** becomes **Duple minor** with **Starts
+  improper** on, **Proper** becomes **Duple minor** with it off, a triplet or
+  quadruplet becomes a three- or four-couple longways set, and a Becket
+  becomes **Longways** with *Becket* at the start of its detail. Changing it
+  back to contra maps those the other way. Any other formation is kept as it
+  is, even one the new type's list doesn't have. For a new dance, and for a
+  change to or from a square, a type whose list doesn't have the dance's
+  formation starts the formation over: on **Duple minor** for English,
+  **Improper** for contra, and **Square** for a square. A formation both lists
+  have, such as triple minor or longways between contra and English or circle
+  between English and square, is kept. Undo brings the old formation back.
 - **Progression** — how the dance progresses, such as **Single**. It sits
   beside **Type** and **Formation** where there is room.
 - **Rating** — your own star rating, with **Clear rating** to unset it. It
@@ -877,7 +975,8 @@ another where there is not.
   and C. A phrase's beats to the bar start as the dance's **Meter** gives them
   (a meter naming several meters gives each new phrase the first phrase's), and
   you can set each phrase's own, such as 3 for an A in 3/4 and 2 for a B in
-  6/8: the dance is then counted in bars phrase by phrase (see
+  6/8: the dance is then counted in bars phrase by phrase, and each figure
+  keeps its bars (see
   [English dances are timed in bars](#english-dances-are-timed-in-bars)).
   Changing the **Meter** to one that now states other beats to the bar sets
   every phrase to them, keeping each one's bars, but only while the phrases
@@ -910,7 +1009,12 @@ another where there is not.
   when it is not in them. It sits beside **Meter** and **Key**, or under them
   on a narrow screen. Changing a
   dance to another type clears it when you save. The dance's detail view shows it under
-  **Barnes books**, and its Perform card as *Barnes: BIII p. 92*.
+  **Barnes books**, and its Perform card as *Barnes: BIII p. 92*. It shows as you
+  typed it, as the title does, everywhere, printed and shared cards included:
+  **Auto-convert all discouraged terms** leaves it alone, so a tune named in
+  it, such as *Ladies of London*, keeps its name. Like the title, it is a
+  plain field: the editor does not strike discouraged words in it as you
+  type.
 
 ### Notes
 
@@ -1049,8 +1153,10 @@ last saved version.
 
 The draft is written about half a second after you stop typing, and at once
 when you switch away from the app on a phone or tablet, or close it on a
-computer, so even the last few keystrokes are kept. Drafts stay on your device; they are never uploaded, shared,
-or included in exports.
+computer, so even the last few keystrokes are kept. Drafts stay on your device:
+the app never uploads or shares them or puts them in an export, though your
+[device's own backup](./backup-portability.md#your-devices-own-backup) can copy
+them with the rest of the app's data.
 
 If the app cannot write the draft — the device is out of storage space, for
 example — a small cloud-with-a-slash icon appears in the top bar of the dance
@@ -1082,8 +1188,10 @@ If you try to leave with unsaved changes, the app asks **Discard changes?** —
 The editors for [figure shorthands](#figure-shorthands), custom themes,
 [venues](./settings.md#venues) and [custom fields](./collection.md#make-your-own-fields)
 ask the same question when you leave one with changes: by Back, the back arrow,
-or a tap outside the venue or custom-field sheet. Those two sheets do not close
-when swiped down, and their **Cancel** button closes them without asking.
+or a tap outside the venue or custom-field sheet. So does the
+[Add figures from text](#add-several-figures-at-once) sheet while its box holds text.
+Those sheets do not close when swiped down, and their **Cancel** button closes
+them without asking.
 
 ### Save and delete
 

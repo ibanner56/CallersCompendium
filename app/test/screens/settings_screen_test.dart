@@ -161,6 +161,11 @@ _pumpSettings(
 
   /// Wraps the in-memory database's executor, so a test can fail one query.
   drift.QueryInterceptor? interceptor,
+
+  /// The app language, and the text scale, when a test needs other than
+  /// English at 1x.
+  Locale? locale,
+  double textScale = 1,
 }) async {
   final repos = interceptor == null
       ? openTestRepositories()
@@ -254,14 +259,23 @@ _pumpSettings(
   await tester.pumpWidget(
     TrackingScopes(
       child: MaterialApp(
+        locale: locale,
         localizationsDelegates: testLocalizationsDelegates,
         supportedLocales: testSupportedLocales,
         builder: (context, innerChild) {
-          final child = resetToCleanInstall == null
+          final scoped = resetToCleanInstall == null
               ? innerChild
               : SyncWriterLifecycleScope(
                   resetToCleanInstall: resetToCleanInstall,
                   child: innerChild!,
+                );
+          final child = textScale == 1
+              ? scoped
+              : MediaQuery(
+                  data: MediaQuery.of(
+                    context,
+                  ).copyWith(textScaler: TextScaler.linear(textScale)),
+                  child: scoped!,
                 );
           return RepositoriesScope(
             repositories: repos,
@@ -730,6 +744,32 @@ void main() {
       }
     });
 
+    for (final locale in const [Locale('de'), Locale('nl'), Locale('da')]) {
+      testWidgets('a preset row fits a 320 dp screen at 2x text in $locale', (
+        tester,
+      ) async {
+        await _pumpSettings(
+          tester,
+          locale: locale,
+          textScale: 2,
+          surfaceSize: const Size(320, 4000),
+        );
+        await tester.tap(find.byKey(const ValueKey('settings-nav-dialect')));
+        await tester.pumpAndSettle();
+        final badge = find.byKey(
+          ValueKey('dialect-preset-badge-${Dialect.presets.first.name}'),
+        );
+        await tester.scrollUntilVisible(
+          badge,
+          200,
+          scrollable: find.byType(Scrollable).last,
+        );
+        await tester.pumpAndSettle();
+        expect(badge, findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
     testWidgets('only role-neutral presets are offered (no gendered presets)', (
       tester,
     ) async {
@@ -834,7 +874,7 @@ void main() {
       expect(await ctx.repos.settings.get(kActiveDialectRefKey), isNull);
     });
 
-    testWidgets('a dialect name with a gendered word is refused', (
+    testWidgets('a dialect name with a gendered word is kept as typed', (
       tester,
     ) async {
       final ctx = await _pumpSettings(tester);
@@ -847,15 +887,66 @@ void main() {
         'Gents & Ladies',
       );
       await tester.pumpAndSettle();
-
-      expect(
-        find.text(AppLocalizationsEn().validationGenderedRoleTerm('gents')),
-        findsOneWidget,
-      );
       await tester.tap(find.byKey(const ValueKey('dialect-name-confirm')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('dialect-editor-save')), findsNothing);
-      expect(ctx.dialectLibrary.customDialects, isEmpty);
+      await tester.tap(find.byKey(const ValueKey('dialect-editor-save')));
+      await tester.pumpAndSettle();
+
+      expect(ctx.dialectLibrary.customDialects.map((d) => d.name), [
+        'Gents & Ladies',
+      ]);
+    });
+
+    testWidgets('Duplicate from another type copies a contra dialect', (
+      tester,
+    ) async {
+      final ctx = await _pumpSettings(tester);
+      final mine = Dialect(
+        name: 'Positional',
+        roles: const {'role1': RoleTerm('Left'), 'role2': RoleTerm('Right')},
+        moves: const {'swing': 'twirl'},
+      );
+      await ctx.dialectLibrary.upsert(mine);
+      await openDialect(tester);
+
+      final english = find.byKey(const ValueKey('dialect-form-ecd'));
+      await tester.ensureVisible(english);
+      await tester.tap(english);
+      await tester.pumpAndSettle();
+      final button = find.byKey(const ValueKey('duplicate-dialect-other-form'));
+      await tester.ensureVisible(button);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      // Only the other types' own dialects are offered: the presets are the
+      // same for every type, and "Duplicate from…" offers them already.
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w.key is ValueKey<String> &&
+              (w.key! as ValueKey<String>).value.startsWith(
+                'dialect-duplicate-other-source-',
+              ),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.byKey(
+          const ValueKey('dialect-duplicate-other-source-contra-Positional'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final ecd = ctx.dialectLibraries.forForm(DanceForm.ecd);
+      // Copied under its own name, so a program that names it applies it to
+      // English dances too; contra keeps its own.
+      expect(ecd.customByName('Positional'), mine);
+      expect(ctx.dialectLibrary.customByName('Positional'), mine);
+      expect(
+        find.byKey(const ValueKey('dialect-tile-Positional')),
+        findsOneWidget,
+      );
+      // A copy does not change the active dialect.
+      expect(ecd.active, Dialect.larksRobins);
     });
 
     testWidgets('a canceled New dialect leaves nothing behind', (tester) async {
@@ -1049,7 +1140,7 @@ void main() {
       expect(saved.name, equals('Mine'));
     });
 
-    testWidgets('the editor will not save a gendered role term', (
+    testWidgets('the editor saves a gendered role term as typed', (
       tester,
     ) async {
       final ctx = await _pumpSettings(tester);
@@ -1069,14 +1160,37 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('dialect-editor-save')));
       await tester.pumpAndSettle();
 
+      expect(find.byKey(const ValueKey('dialect-editor-save')), findsNothing);
       expect(
-        find.textContaining(
-          AppLocalizationsEn().validationGenderedRoleTerm('gent'),
-        ),
-        findsWidgets,
+        ctx.dialectLibrary.customByName('Mine')!.roles['role1']!.singular,
+        'Gent',
       );
-      expect(ctx.dialectLibrary.customByName('Mine')!.roles['role1'], isNull);
     });
+
+    testWidgets(
+      'Duplicate from another type says when there is nothing to copy',
+      (tester) async {
+        final ctx = await _pumpSettings(tester);
+        await openDialect(tester);
+
+        final button = find.byKey(
+          const ValueKey('duplicate-dialect-other-form'),
+        );
+        await tester.ensureVisible(button);
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text(
+            AppLocalizationsEn().settingsDialectDuplicateFromOtherFormEmpty,
+          ),
+          findsOneWidget,
+        );
+        await tester.tapAt(Offset.zero);
+        await tester.pumpAndSettle();
+        expect(ctx.dialectLibrary.customDialects, isEmpty);
+      },
+    );
 
     Future<void> openEditorWithEdit(WidgetTester tester, String name) async {
       await tester.tap(find.byKey(ValueKey('dialect-menu-$name')));
@@ -1963,6 +2077,71 @@ void main() {
           ),
         );
         expect(field.focusNode.hasFocus, isTrue);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+
+    // Pre-release audit finding F-12: a keyboard seen once must not be
+    // assumed forever. Leaving the app and coming back forgets it, so a
+    // tablet whose keyboard was detached meanwhile is a phone again.
+    testWidgets('after the app is left and opened again, a tablet whose '
+        'keyboard was used waits for a key before it focuses the search box', (
+      tester,
+    ) async {
+      HardwareKeyboardPresence.debugReset();
+      addTearDown(HardwareKeyboardPresence.debugReset);
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      Future<void> lifecycle(List<AppLifecycleState> states) async {
+        for (final state in states) {
+          tester.binding.handleAppLifecycleStateChanged(state);
+        }
+        await tester.pump();
+      }
+
+      bool searchFocused() => tester
+          .widget<EditableText>(
+            find.descendant(
+              of: find.byKey(const ValueKey('theme-search')),
+              matching: find.byType(EditableText),
+            ),
+          )
+          .focusNode
+          .hasFocus;
+      try {
+        await _pumpSettings(tester, section: 'appearance');
+        HardwareKeyboardPresence.ensureListening();
+        await tester.sendKeyEvent(LogicalKeyboardKey.keyA);
+        await tester.pumpAndSettle();
+
+        // A trip to the system's control centre is not leaving the app.
+        await lifecycle(const [
+          AppLifecycleState.inactive,
+          AppLifecycleState.resumed,
+        ]);
+        await _openThemeScreen(tester);
+        expect(searchFocused(), isTrue);
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+
+        await lifecycle(const [
+          AppLifecycleState.inactive,
+          AppLifecycleState.hidden,
+          AppLifecycleState.paused,
+          AppLifecycleState.hidden,
+          AppLifecycleState.inactive,
+          AppLifecycleState.resumed,
+        ]);
+        await _openThemeScreen(tester);
+        expect(searchFocused(), isFalse);
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+
+        // A keyboard used again is assumed again.
+        await tester.sendKeyEvent(LogicalKeyboardKey.keyB);
+        await tester.pumpAndSettle();
+        await _openThemeScreen(tester);
+        expect(searchFocused(), isTrue);
       } finally {
         debugDefaultTargetPlatformOverride = null;
       }
@@ -6554,7 +6733,7 @@ void main() {
       // notifies, because this dialog re-shows itself on any notification
       // while the decision is pending — and it is barrier-dismissible-false,
       // so a reopened dialog covers both the routing snackbar and the *Sync
-      // only on WiFi* tile the user is being sent to. A controller unit test
+      // only on Wi-Fi* tile the user is being sent to. A controller unit test
       // cannot see that; this one can.
       testWidgets(
         'confirming on a metered connection routes to the WiFi setting '

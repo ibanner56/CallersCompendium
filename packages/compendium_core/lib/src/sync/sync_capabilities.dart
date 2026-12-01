@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../search/saved_search.dart' show savedSearchKeyPrefix;
 import 'sync_record_kind.dart';
 
@@ -55,6 +57,26 @@ abstract final class SyncCapabilities {
   /// keep the key without using it; it waits so a peer never holds a setting
   /// it cannot show or edit.
   static const String performSwapV1 = 'performSwap.v1';
+
+  /// Event rules (#2340): every `eventRule` record, the Experimental Event
+  /// rules toggle (`event_rules_enabled`), the rule picker's order
+  /// (`event_rule_order`, #2341) and whether Perform's swap sheet checks the
+  /// rules (`event_rules_check_perform_swap`, #2347); both joined it while it
+  /// was unreleased: one capability per feature. An older build has no
+  /// `event_rules` table, so it could only keep such a record whole without
+  /// using it; they wait so a peer never holds a rule it cannot show, edit or
+  /// check. A program's applied rule ids (`eventRuleIds`) are not gated:
+  /// they are a top-level field of the `program` record, which an older build
+  /// keeps as a kept part (sync-spec §6.7). A program template that carries
+  /// rules (#2342, a non-empty `eventRuleIds` in its value) waits for this as
+  /// well as [programTemplatesV1] ([SyncCapabilityPolicy.gatedSettingValueFields]).
+  static const String eventRulesV1 = 'eventRules.v1';
+
+  /// Weekends and series (#2349): the Experimental toggle
+  /// (`weekends_and_series_enabled`). An older build has no combined view, so
+  /// it would keep the key without using it; it waits so a peer never holds
+  /// a setting it cannot show or edit. Nothing else of the feature is stored.
+  static const String weekendsAndSeriesV1 = 'weekendsAndSeries.v1';
 }
 
 /// What this build understands and what it holds back until every attached
@@ -66,6 +88,7 @@ final class SyncCapabilityPolicy {
     this.gatedSettingKeys = const {},
     this.gatedSettingKeyPrefixes = const {},
     this.gatedGlossaryEntryKinds = const {},
+    this.gatedSettingValueFields = const {},
   });
 
   /// The capabilities this build advertises in its capability record. A
@@ -90,6 +113,19 @@ final class SyncCapabilityPolicy {
   /// of any other kind, one this build does not know included, waits for the
   /// record kind's capability in [gatedRecordKinds].
   final Map<String, String> gatedGlossaryEntryKinds;
+
+  /// Settings keys, by prefix, whose value waits for one more capability
+  /// while it holds a top-level field (#2342): a value that is a JSON object,
+  /// or a string holding one, whose [field] is present and not `null` or an
+  /// empty list. Such a record waits for that [capability] **and** for the
+  /// one its key is gated on ([gatedSettingKeys], [gatedSettingKeyPrefixes]),
+  /// tombstones included when their body still carries the value; the same
+  /// key without the field waits for its key's capability alone.
+  ///
+  /// A key matches the longest prefix it starts with, as
+  /// [gatedSettingKeyPrefixes] does.
+  final Map<String, ({String field, String capability})>
+  gatedSettingValueFields;
 
   /// This build's policy. Its gated entries are registered by the features
   /// that need them; a capability is advertised only once the whole feature
@@ -119,13 +155,27 @@ final class SyncCapabilityPolicy {
   /// [SyncCapabilities.programTemplatesV1] (#2337) gates every program
   /// template (by its key prefix), the templates' order and the default
   /// template, and this build advertises it. The legacy Starting program key
-  /// is not gated: older builds read it, and it is no longer written.
+  /// is not gated: older builds read it, and it is no longer written. A
+  /// template that carries event rules (#2342) also waits for
+  /// [SyncCapabilities.eventRulesV1] ([gatedSettingValueFields]): its rule ids
+  /// name `eventRule` records a peer without event rules could not hold, and
+  /// a build without them cannot read the template's version 3 value.
   ///
   /// [SyncCapabilities.suggestionsV1] (#2343) gates the Suggestions toggle
   /// and its settings, and this build advertises it.
   ///
   /// [SyncCapabilities.performSwapV1] (#2346) gates the Swap a dance
   /// defaults, and this build advertises it.
+  ///
+  /// [SyncCapabilities.eventRulesV1] (#2340) gates the caller's event rules,
+  /// their toggle, the rule picker's order (#2341) and whether Perform's swap
+  /// sheet checks them (#2347), and this build advertises it. The sync
+  /// server must
+  /// already accept the `eventRule` record kind: deploy it before the first
+  /// build that advertises this (sync-spec §6.15).
+  ///
+  /// [SyncCapabilities.weekendsAndSeriesV1] (#2349) gates the Weekends and
+  /// series toggle, and this build advertises it.
   static const SyncCapabilityPolicy build = SyncCapabilityPolicy(
     advertised: {
       SyncCapabilities.glossaryV1,
@@ -134,10 +184,13 @@ final class SyncCapabilityPolicy {
       SyncCapabilities.savedSearchesV1,
       SyncCapabilities.suggestionsV1,
       SyncCapabilities.performSwapV1,
+      SyncCapabilities.eventRulesV1,
+      SyncCapabilities.weekendsAndSeriesV1,
     },
     gatedRecordKinds: {
       SyncRecordKind.glossaryEntry: SyncCapabilities.glossaryV1,
       SyncRecordKind.figureNote: SyncCapabilities.glossaryV1,
+      SyncRecordKind.eventRule: SyncCapabilities.eventRulesV1,
     },
     gatedSettingKeys: {
       'show_custom_figures': SyncCapabilities.glossaryV1,
@@ -149,6 +202,10 @@ final class SyncCapabilityPolicy {
       'suggestion_settings': SyncCapabilities.suggestionsV1,
       'suggestions_in_perform_swap': SyncCapabilities.suggestionsV1,
       'perform_swap_defaults': SyncCapabilities.performSwapV1,
+      'event_rules_enabled': SyncCapabilities.eventRulesV1,
+      'event_rule_order': SyncCapabilities.eventRulesV1,
+      'event_rules_check_perform_swap': SyncCapabilities.eventRulesV1,
+      'weekends_and_series_enabled': SyncCapabilities.weekendsAndSeriesV1,
     },
     gatedSettingKeyPrefixes: {
       'program_template:': SyncCapabilities.programTemplatesV1,
@@ -157,6 +214,12 @@ final class SyncCapabilityPolicy {
     gatedGlossaryEntryKinds: {
       'term': SyncCapabilities.glossaryV2,
       'customFigure': SyncCapabilities.glossaryV2,
+    },
+    gatedSettingValueFields: {
+      'program_template:': (
+        field: 'eventRuleIds',
+        capability: SyncCapabilities.eventRulesV1,
+      ),
     },
   );
 
@@ -181,6 +244,36 @@ final class SyncCapabilityPolicy {
     return gatedRecordKinds[kind];
   }
 
+  /// Every capability a record waits for: [capabilityFor]'s, and for a
+  /// setting whose value holds a field named in [gatedSettingValueFields],
+  /// that field's (#2342). Empty when it is not gated. The record is held
+  /// back while any of them is closed.
+  Set<String> capabilitiesFor(
+    SyncRecordKind kind,
+    String recordId, {
+    Map<String, Object?>? body,
+  }) {
+    final byKind = capabilityFor(kind, recordId, body: body);
+    final byValue = kind == SyncRecordKind.setting
+        ? _settingValueCapability(recordId, body?['value'])
+        : null;
+    return {?byKind, ?byValue};
+  }
+
+  String? _settingValueCapability(String key, Object? value) {
+    String? best;
+    ({String field, String capability})? gate;
+    for (final entry in gatedSettingValueFields.entries) {
+      if (!key.startsWith(entry.key)) continue;
+      if (best == null || entry.key.length > best.length) {
+        best = entry.key;
+        gate = entry.value;
+      }
+    }
+    if (gate == null) return null;
+    return _valueHoldsField(value, gate.field) ? gate.capability : null;
+  }
+
   String? _settingCapability(String key) {
     final exact = gatedSettingKeys[key];
     if (exact != null) return exact;
@@ -202,7 +295,25 @@ final class SyncCapabilityPolicy {
     ...gatedSettingKeys.values,
     ...gatedSettingKeyPrefixes.values,
     ...gatedGlossaryEntryKinds.values,
+    for (final gate in gatedSettingValueFields.values) gate.capability,
   };
+}
+
+/// Whether a setting's [value] — a JSON object, or a string holding one, as a
+/// program template's is — has [field] present and not `null` or an empty
+/// list. Anything it cannot read as an object has no field.
+bool _valueHoldsField(Object? value, String field) {
+  var decoded = value;
+  if (decoded is String) {
+    try {
+      decoded = jsonDecode(decoded);
+    } on FormatException {
+      return false;
+    }
+  }
+  if (decoded is! Map) return false;
+  final held = decoded[field];
+  return held != null && !(held is List && held.isEmpty);
 }
 
 /// The value a capability record stores for [capabilities]: sorted, so the

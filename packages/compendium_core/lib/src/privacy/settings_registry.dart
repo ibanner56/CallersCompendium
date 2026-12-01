@@ -142,6 +142,15 @@ final Map<String, DataClassification> settingsClassifications = {
   // Suggested sort looks for; and whether Perform's swap sheet orders by it
   // (#2348).
   'suggestions_enabled': _preference,
+  // Experimental Event rules (#2340): the toggle; and the rule picker's
+  // order, My order or Most used (#2341).
+  'event_rules_enabled': _preference,
+  'event_rule_order': _preference,
+  // Whether Perform's swap sheet checks the program's event rules (#2347).
+  'event_rules_check_perform_swap': _preference,
+  // Experimental Weekends and series (#2349): the toggle. The programs a
+  // caller selects and the combined view are never stored.
+  'weekends_and_series_enabled': _preference,
   'suggestions_in_perform_swap': _preference,
   'suggestion_settings': const DataClassification(
     term: DpvTerm.nonPersonal,
@@ -286,7 +295,12 @@ final Map<String, DataClassification> settingsClassifications = {
         'attachment to the next. Synced content and its blob hashes can '
         'still be correlated by the operator; this removes only the '
         'identifier as a link. It must travel in protocol metadata but must '
-        'never be adopted from another device or restored from a backup.',
+        'never be adopted from another device or restored from a backup file. '
+        'A device backup copies it with the rest of the database; on Android '
+        'and iOS, start-up erases it in a library it recognises as restored '
+        'from a device backup, which needs the library to have started on '
+        'such a build before the backup was taken (restored_copy_check.dart, '
+        'sync-spec §3.3). Not on a desktop.',
   ),
   'sync_last_used_fingerprint': const DataClassification(
     term: DpvTerm.unclassifiedPersonal,
@@ -306,7 +320,21 @@ final Map<String, DataClassification> settingsClassifications = {
     subject: DataSubject.none,
     egress: EgressClass.deviceScoped,
     note:
-        'Per-installation Device Sync consent. Never synced and never restored from a backup: consent given on one device is not consent on another.',
+        'Per-installation Device Sync consent. Never synced and never restored from a backup file: consent given on one device is not consent on another. A device backup copies it with the rest of the database; on Android and iOS, start-up turns it off in a library it recognises as restored from a device backup, which needs the library to have started on such a build before the backup was taken (restored_copy_check.dart, sync-spec §3.3). Not on a desktop.',
+  ),
+  'no_backup_marker_written': const DataClassification(
+    term: DpvTerm.nonPersonal,
+    subject: DataSubject.none,
+    egress: EgressClass.deviceScoped,
+    note:
+        'Records that this library has started beside the marker file this '
+        'installation keeps outside device backup, so a library that has the '
+        'flag and no marker was restored from a device backup, and gets a new '
+        'Device Sync identity with sync turned off (sync-spec §3.3). Says '
+        'something about this installation, not the user, and would be false '
+        'on any other, so it never syncs and is left out of backup files. A '
+        'device backup that copies the database does carry it: that is how '
+        'the restored copy is recognised.',
   ),
   'sync_endpoint': const DataClassification(
     term: DpvTerm.nonPersonal,
@@ -622,7 +650,9 @@ final Map<String, DataClassification> settingsPrefixClassifications = {
         '(editor_draft:<id>, or editor_draft:new:<editor id> for a dance not '
         'yet saved). Unsaved user-authored choreography text that '
         'must never leave this device by any route, including a local '
-        'backup file — see backup_service.dart.',
+        'backup file — see backup_service.dart. The device\'s own backup '
+        'copies it with the rest of the database, a known gap recorded on '
+        'EgressClass.',
   ),
   'program_editor_draft:': const DataClassification(
     term: DpvTerm.nonPersonal,
@@ -641,7 +671,12 @@ final Map<String, DataClassification> settingsPrefixClassifications = {
     note:
         'A user-authored program template (program_template:<id>): its name '
         'and an ordered list of slots — dance references, caller notes, '
-        'breaks and free text, which can contain whatever the caller types. '
+        'breaks and free text, which can contain whatever the caller types, '
+        'and slot rules (#2338), each a label the caller types and a '
+        'reference to one of their own saved searches (the id of a '
+        'saved_search: value) — and the ids of the event rules (#2342) a '
+        'program made from it starts with, references to the caller\'s own '
+        'event_rules rows, which are classified there. '
         'The user\'s own planning data; it syncs to their devices and travels '
         'in local backups, like the Starting program it replaces.',
   ),

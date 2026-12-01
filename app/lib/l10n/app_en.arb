@@ -144,6 +144,20 @@
   "@appBootstrapReleasesLink": {
     "description": "Button on the terminal startup screens (newer data, backup could not be made, data could not be moved) that opens the project's GitHub Releases page in the browser, where newer builds and the migration-bridge build can be downloaded."
   },
+  "appBootstrapBugReportLink": "Report a bug",
+  "@appBootstrapBugReportLink": {
+    "description": "Button on every startup error screen, under Copy details, that opens the project's Bug report form on GitHub in the browser, where the user can paste the copied details. Offered before the email link."
+  },
+  "appBootstrapEmailLink": "Email {address}",
+  "@appBootstrapEmailLink": {
+    "description": "Button on every startup error screen, after Report a bug, that opens a new email to the project's address in the user's mail app, for someone who would rather not use GitHub. {address} is the email address itself and is never translated.",
+    "placeholders": {
+      "address": {
+        "type": "String",
+        "example": "compendium@contra.dance"
+      }
+    }
+  },
   "migrationDowngradeVersions": "Your data uses storage format {fileVersion}. This version of the app reads up to format {appVersion}.",
   "@migrationDowngradeVersions": {
     "description": "Second line of the newer-data startup screen. {fileVersion} is the storage format version recorded in the user's data file, {appVersion} the highest storage format version this build can read; both are plain integers. Helps a bug report and tells the user how far behind the app is.",
@@ -273,7 +287,7 @@
   },
   "migrationBelowFloorBody": "Your data can be recovered. Install {bridgeTag}, open the app once to let it update your data, then install this version again.\n\nIf you prefer to start fresh, use the options below — your current data will be lost.",
   "@migrationBelowFloorBody": {
-    "description": "Body of the below-floor recovery screen. {bridgeTag} is the release tag of the migration-bridge release (e.g. 'v0.1.0-beta.6').",
+    "description": "Body of the below-floor recovery screen on Windows, macOS and Linux (Android and iOS have their own: migrationBelowFloorBodyAndroid, migrationBelowFloorBodyIos). {bridgeTag} is the release tag of the migration-bridge release (e.g. 'v0.1.0-beta.6').",
     "placeholders": {
       "bridgeTag": {
         "type": "String",
@@ -281,9 +295,61 @@
       }
     }
   },
+  "migrationBelowFloorBodyAndroid": "Your data is still on this device, but this version can't update it here. Don't uninstall the app: that deletes your data, and Android won't install {bridgeTag} over this version anyway. To keep your data, choose Share a copy of your data and save the file outside the app, for example on a computer or a cloud drive. A computer with {bridgeTag} can update it, and this app can then restore it: see How to update it on a computer.\n\nIf you prefer to start fresh, use the options below — your current data will be lost.",
+  "@migrationBelowFloorBodyAndroid": {
+    "description": "Body of the below-floor recovery screen on Android, in place of migrationBelowFloorBody. Android refuses to install an older release over a newer one, and uninstalling deletes the app's data, so the desktop route (install the older release, then this one again) would lose the library there. 'Share a copy of your data' is the label of the button below it (migrationBelowFloorShareCopy) and 'How to update it on a computer' the label of the link below that (migrationBelowFloorComputerGuide). {bridgeTag} is the release tag of the migration-bridge release.",
+    "placeholders": {
+      "bridgeTag": {
+        "type": "String",
+        "example": "v0.10.0-beta"
+      }
+    }
+  },
+  "migrationBelowFloorBodyIos": "Your data is still on this device. Don't delete the app: that deletes your data. In TestFlight, open Caller's Compendium and look under Previous Builds for version {bridgeVersion}. If it's listed, install it, open the app once to let it update your data, then install the newest build again. If it isn't listed, choose Share a copy of your data and update it on a computer instead: see How to update it on a computer.\n\nIf you prefer to start fresh, use the options below — your current data will be lost.",
+  "@migrationBelowFloorBodyIos": {
+    "description": "Body of the below-floor recovery screen on iPhone and iPad, in place of migrationBelowFloorBody. The iOS app comes only from TestFlight, whose 'Previous Builds' list (use TestFlight's own label in your language) may still offer the older release that can update the data. 'Share a copy of your data' is the label of the button below it (migrationBelowFloorShareCopy) and 'How to update it on a computer' the label of the link below that (migrationBelowFloorComputerGuide). {bridgeVersion} is that release's version number as TestFlight shows it.",
+    "placeholders": {
+      "bridgeVersion": {
+        "type": "String",
+        "example": "0.10.0"
+      }
+    }
+  },
+  "migrationBelowFloorShareCopy": "Share a copy of your data",
+  "@migrationBelowFloorShareCopy": {
+    "description": "Primary button on the below-floor recovery screen on Android, iPhone and iPad. It makes a copy of the library that leaves out what must stay on this device (unsaved edits, Device Sync settings) and opens the system share sheet with it, so the caller can save it outside the app before anything is reset or uninstalled."
+  },
+  "migrationBelowFloorShareBackup": "Share a copy",
+  "@migrationBelowFloorShareBackup": {
+    "description": "Button in the 'Reset app data?' dialog on Android, iPhone and iPad, after 'Back up + reset' has saved a backup inside the app. It shares a copy of that backup through the system share sheet, the same copy as migrationBelowFloorShareCopy. Keep it short: it sits beside Cancel and Reset."
+  },
+  "migrationBelowFloorBackupKeptInApp": "The backup is kept inside the app, where you can't open it. To keep a copy you can use on a computer, choose Share a copy before you reset.",
+  "@migrationBelowFloorBackupKeptInApp": {
+    "description": "Shown on Android, iPhone and iPad in the 'Reset app data?' dialog in place of the folder the backup was saved to, which is private to the app there. 'Share a copy' is the label of migrationBelowFloorShareBackup."
+  },
+  "migrationBelowFloorShareCopyFailedTitle": "Couldn't make a copy",
+  "@migrationBelowFloorShareCopyFailedTitle": {
+    "description": "Title of the dialog shown when the copy for migrationBelowFloorShareCopy or migrationBelowFloorShareBackup could not be made. Nothing was shared."
+  },
+  "migrationBelowFloorShareCopyFailedBody": "Nothing was shared, and your data hasn't been changed. Free up some space, then try again.",
+  "@migrationBelowFloorShareCopyFailedBody": {
+    "description": "Body of the dialog titled migrationBelowFloorShareCopyFailedTitle."
+  },
+  "migrationBelowFloorShareSheetFailedTitle": "Couldn't open the share sheet",
+  "@migrationBelowFloorShareSheetFailedTitle": {
+    "description": "Title of the dialog shown when the copy for migrationBelowFloorShareCopy or migrationBelowFloorShareBackup was made but the system share sheet failed to open or to take it."
+  },
+  "migrationBelowFloorShareSheetFailedBody": "The copy was made, but it couldn't be shared. Your data hasn't been changed. Try again.",
+  "@migrationBelowFloorShareSheetFailedBody": {
+    "description": "Body of the dialog titled migrationBelowFloorShareSheetFailedTitle."
+  },
+  "migrationBelowFloorComputerGuide": "How to update it on a computer",
+  "@migrationBelowFloorComputerGuide": {
+    "description": "Link on the below-floor recovery screen on Android, iPhone and iPad. It opens the user guide's steps for updating a shared copy of the data with the older release on a computer and restoring it on this device."
+  },
   "migrationBelowFloorGetBridge": "Get {bridgeTag}",
   "@migrationBelowFloorGetBridge": {
-    "description": "Primary button on the below-floor recovery screen that opens the release page for the version that can update the old data. {bridgeTag} is that release's tag.",
+    "description": "Primary button on the below-floor recovery screen on Windows, macOS and Linux that opens the release page for the version that can update the old data. Not shown on Android or iOS. {bridgeTag} is that release's tag.",
     "placeholders": {
       "bridgeTag": {
         "type": "String",
@@ -931,6 +997,10 @@
   "@settingsSyncStatusSettingsUnreadable": {
     "description": "Shown in the Device Sync section when the app failed to read its stored Device Sync settings. At startup, Device Sync stays off for that launch although the saved setting may say on. After restoring a backup, the app keeps the Device Sync state it had before the restore (which may be on), so what is shown may not match the restored settings. In both cases the user must be told rather than left to assume the screen is current. Not a sync failure: nothing was sent or lost."
   },
+  "syncRestoredCopyNotice": "Device Sync is off because this library was restored from a device backup. Turn it back on under Settings ▸ Experimental ▸ Device Sync and this device will sync as a new device, not the one the backup came from.",
+  "@syncRestoredCopyNotice": {
+    "description": "Message shown once at start-up when the app finds its library was restored from a device backup (Android Auto Backup or phone-to-phone transfer, an iCloud or computer backup, or iPhone-to-iPhone transfer) on a device where Device Sync was on. The app turned Device Sync off and dropped the old device's sync identity, so two devices never sync as one. 'Settings ▸ Experimental ▸ Device Sync' is where the toggle lives."
+  },
   "settingsSyncFailureUnreachable": "Couldn't reach the sync server.",
   "@settingsSyncFailureUnreachable": {
     "description": "Device Sync failure reason, one sentence, shown under \"Last sync failed.\" on the status surface and in pairing, device-list and toolbar errors. Used when the transport could not connect at all: DNS failure, refused or dropped connection, or a failed secure (TLS) handshake."
@@ -1230,6 +1300,28 @@
   "settingsSyncNoticeListSeparator": ", ",
   "@settingsSyncNoticeListSeparator": {
     "description": "Separator between items in a Device Sync notice's lists: the records in settingsSyncNoticeAffected, and the counts by kind in settingsSyncNoticeNewerVersionItems (for example \"3 programs, 1 setting\"). Include any spacing your language uses."
+  },
+  "commonListSeparator": ", ",
+  "@commonListSeparator": {
+    "description": "Separator between items of a list shown in running text, such as dance titles in a broken event rule or author names. Include any spacing your language uses; Japanese uses 、 with no space."
+  },
+  "commonClauseSeparator": "; ",
+  "@commonClauseSeparator": {
+    "description": "Separator between items that may themselves contain commas, such as the event rules a suggested dance would break. Include any spacing your language uses."
+  },
+  "commonSentencePair": "{first} {second}",
+  "@commonSentencePair": {
+    "description": "Two complete sentences shown together in one message. Keep the space if your language separates sentences with one; Japanese, whose sentences end in 。, writes them with nothing between.",
+    "placeholders": {
+      "first": {
+        "type": "String",
+        "example": "Added 2 programs."
+      },
+      "second": {
+        "type": "String",
+        "example": "1 program changed."
+      }
+    }
   },
   "settingsSyncNoticeRecordNamed": "{kind} \"{name}\"",
   "@settingsSyncNoticeRecordNamed": {
@@ -2361,7 +2453,7 @@
   },
   "settingsAboutTagline": "Your caller's box, in the palm of your hand",
   "@settingsAboutTagline": {
-    "description": "One-line tagline shown under the version on the About brand header, and used as the Linux launcher comment. 'Caller's box' is a colloquial term among dance callers for the bag or case of cards, notes and gear a caller carries; it is not a product name or trademark, so translate the idiom naturally rather than literally."
+    "description": "One-line tagline shown under the version on the About brand header, and used as the Linux launcher comment. 'Caller's box' is an everyday term among dance callers for the bag or case of cards, notes and gear a caller carries. The tagline uses that everyday phrase, which The Caller's Box (the community dance archive the app can import from) also plays on; translate the idiom naturally rather than literally."
   },
   "settingsAboutVersion": "Version {version}, \"{codename}\"",
   "@settingsAboutVersion": {
@@ -2614,6 +2706,14 @@
   "settingsDialectDuplicateFrom": "Duplicate from…",
   "@settingsDialectDuplicateFrom": {
     "description": "Label of the button (and title of the chooser dialog) that duplicates an existing dialect."
+  },
+  "settingsDialectDuplicateFromOtherForm": "Duplicate from another type…",
+  "@settingsDialectDuplicateFromOtherForm": {
+    "description": "Label of the button in Settings › Dialect (and title of its chooser dialog) that copies one of the user's own dialects of another dance type (Contra, English or Square) into the type being shown."
+  },
+  "settingsDialectDuplicateFromOtherFormEmpty": "No other dance type has a dialect of your own yet.",
+  "@settingsDialectDuplicateFromOtherFormEmpty": {
+    "description": "Shown in the 'Duplicate from another type…' dialog when no other dance type has a dialect the user made (the built-in dialects are the same for every type, so they are not listed there)."
   },
   "settingsDialectRenameTitle": "Rename dialect",
   "@settingsDialectRenameTitle": {
@@ -3236,14 +3336,6 @@
   "settingsDefaultsStartingProgramNoteLabel": "Caller note (optional)",
   "@settingsDefaultsStartingProgramNoteLabel": {
     "description": "Input label for an optional note attached to a dance entry."
-  },
-  "settingsDefaultsStartingProgramMoveUp": "Move up",
-  "@settingsDefaultsStartingProgramMoveUp": {
-    "description": "Tooltip for moving a starting-program entry up."
-  },
-  "settingsDefaultsStartingProgramMoveDown": "Move down",
-  "@settingsDefaultsStartingProgramMoveDown": {
-    "description": "Tooltip for moving a starting-program entry down."
   },
   "settingsDefaultsStartingProgramUnavailableDance": "This dance is no longer available",
   "@settingsDefaultsStartingProgramUnavailableDance": {
@@ -4721,6 +4813,16 @@
   "@backupRestored": {
     "description": "Snackbar confirming a backup restore completed without skipped problems."
   },
+  "backupRestoreRemovedEventRules": "{count, plural, =1{1 event rule was deleted, because the backup doesn't have its saved search.} other{{count} event rules were deleted, because the backup doesn't have their saved searches.}}",
+  "@backupRestoreRemovedEventRules": {
+    "description": "Second sentence of the snackbar after a backup restore (or its settings retry) that deleted event rules (Experimental): rules kept because the backup holds no rules, whose saved search the restore removed. Joined after backupRestored, backupRestoreSkippedProblems or backupRestoreSettingsRetried.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
   "backupRestoreFailed": "Couldn't restore the backup. Try again.",
   "@backupRestoreFailed": {
     "description": "Snackbar shown when backup restore fails unexpectedly. The raw exception is logged separately, not shown in the UI."
@@ -5035,9 +5137,9 @@
   "@crashFallbackTitle": {
     "description": "Title shown in the friendly crash fallback widget when a subtree fails to build."
   },
-  "crashFallbackBody": "This part of the app hit an unexpected error. The details were saved to a local diagnostics log (Settings ▸ Diagnostics) that never leaves your device. Go back and try again.",
+  "crashFallbackBody": "This part of the app hit an unexpected error. The details were saved to a local diagnostics log (Settings ▸ Diagnostics) that the app never sends anywhere. Go back and try again.",
   "@crashFallbackBody": {
-    "description": "Body text in the friendly crash fallback widget explaining that details were saved locally only."
+    "description": "Body text in the friendly crash fallback widget explaining that the details were saved to a log on this device that the app never sends anywhere. Not 'never leaves your device': the device's own backup (Android backup, iCloud) can copy the app's data, the log included."
   },
   "crashFallbackCopied": "Copied",
   "@crashFallbackCopied": {
@@ -5078,6 +5180,16 @@
   "commonUndoFailed": "Couldn't undo that. Check the result, then try again.",
   "@commonUndoFailed": {
     "description": "Snackbar shown when tapping Undo fails (for example, a full disk or a locked database), so the action may not have been reversed. Shared by every Undo prompt; screens whose Undo has a more specific failure (e.g. bulk performed marks) use their own string."
+  },
+  "commonUndoAlsoRestores": "{count, plural, =1{Undo also restores 1 earlier delete.} other{Undo also restores {count} earlier deletes.}}",
+  "@commonUndoAlsoRestores": {
+    "description": "Line shown under an Undo prompt's message when its Undo will also bring back deletes made just before it, whose own prompts it replaced. Those items (venues, custom fields, tags, authors, sources, difficulty levels, dialects, themes, shorthands, snippets, matrix columns, templates, rules, saved searches) have no other way back, so their Undo is carried into the newest prompt instead of being lost. A full sentence on its own line, for example under '\"Town Hall\" deleted.'",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
   },
   "commonDelete": "Delete",
   "@commonDelete": {
@@ -5472,7 +5584,7 @@
   },
   "commonDeletedSnack": "\"{title}\" deleted.",
   "@commonDeletedSnack": {
-    "description": "Snackbar confirming that an item was deleted, quoting its name or title. Used for dances and for other named items: dialects, custom themes, custom fields, custom figures, walkthrough snippets and shorthand tokens.",
+    "description": "Snackbar confirming that an item was deleted, quoting its name or title. Used for dances and for other named items: dialects, custom themes, custom fields, custom figures, walkthrough snippets, shorthand tokens and event rules (a rule by its nickname, else its sentence). An Undo prompt names its item so that one prompt can be told from the last.",
     "placeholders": {
       "title": {
         "type": "String",
@@ -6208,6 +6320,24 @@
   "@collectionFacetMissingValue": {
     "description": "Label of a selected filter chip (a level, author, tag or source) whose item no longer exists, e.g. it was deleted after a search naming it was saved. The chip stays so the filter can be seen and removed."
   },
+  "collectionFacetStaleFields": "Deleted or changed custom fields",
+  "@collectionFacetStaleFields": {
+    "description": "Heading of a Filters panel section that lists filters on custom fields that were deleted, or whose type changed, since a saved search using them was saved. Each chip removes one."
+  },
+  "collectionFacetStaleFieldValue": "{field}: {value}",
+  "@collectionFacetStaleFieldValue": {
+    "description": "Label of a chip in the 'Deleted or changed custom fields' section: the custom field's name and the value the filter chose (a choice option, or Yes / No).",
+    "placeholders": {
+      "field": {
+        "type": "String",
+        "example": "Mood"
+      },
+      "value": {
+        "type": "String",
+        "example": "calm"
+      }
+    }
+  },
   "collectionFacetClear": "Clear filters",
   "@collectionFacetClear": {
     "description": "Button that clears all active facet filters."
@@ -6683,6 +6813,34 @@
       }
     }
   },
+  "exportPhrasesOfBars": "{phrases, plural, =1{1 phrase} other{{phrases} phrases}} of {bars}",
+  "@exportPhrasesOfBars": {
+    "description": "On a printed card, a run of an English dance's phrases that have no names: {phrases} of them, each {bars} long ({bars} is already a count of bars with its unit, such as \"8 bars\"), so 4*8*3 prints \"4 phrases of 8 bars\".",
+    "placeholders": {
+      "phrases": {
+        "type": "int",
+        "example": "4"
+      },
+      "bars": {
+        "type": "String",
+        "example": "8 bars"
+      }
+    }
+  },
+  "exportBarsOfBeats": "{bars} of {beats, plural, =1{1 beat} other{{beats} beats}}",
+  "@exportBarsOfBeats": {
+    "description": "On a printed card, a phrase's bars with the beats to the bar, for an English tune whose phrases differ in meter: {bars} is a count of bars with its unit, such as \"4 bars\", and {beats} the beats in each bar, as in \"4 bars of 3 beats\".",
+    "placeholders": {
+      "bars": {
+        "type": "String",
+        "example": "4 bars"
+      },
+      "beats": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
   "exportNamedPhraseSeparator": ", ",
   "@exportNamedPhraseSeparator": {
     "description": "Between two phrases' lengths inside exportNamedPhrases, such as the comma and space in \"A 4 bars, B 8 bars\". Use the locale's list separator; keep any trailing space it needs."
@@ -6693,12 +6851,15 @@
   },
   "danceFigureBars": "{halfBars, plural, =1{{bars} bar} =2{{bars} bar} other{{bars} bars}}",
   "@danceFigureBars": {
-    "description": "A figure's length in bars, for an English country dance: {bars} is the count as written, such as 4 or 1½; {halfBars} is the same count in half bars, which picks the plural (1 is half a bar, 2 is one bar).",
+    "description": "A figure's length in bars, for an English country dance: {bars} is the count as written, such as 4 or 1½; {halfBars} is the same count in half bars, which picks the plural (1 is half a bar, 2 is one bar). {wholeBars} is the whole bars in it (1 for 1½): English does not use it, but a language whose plural follows the whole number may, such as French (singular below 2: 1½ mesure).",
     "placeholders": {
       "bars": {
         "type": "String"
       },
       "halfBars": {
+        "type": "int"
+      },
+      "wholeBars": {
         "type": "int"
       }
     }
@@ -6720,6 +6881,20 @@
       }
     }
   },
+  "danceEditorBarsSpanRangeError": "Enter from {min} to {max} bars",
+  "@danceEditorBarsSpanRangeError": {
+    "description": "Error under the Bars for all field of an English sequence when the text is less than the smallest span it takes: {min} is half a bar (½), or 1 where the tune is in triple time and half a bar is refused, and {max} the most whole bars it takes.",
+    "placeholders": {
+      "min": {
+        "type": "String",
+        "example": "½"
+      },
+      "max": {
+        "type": "int",
+        "example": "32"
+      }
+    }
+  },
   "danceEditorHalfBarRefused": "Whole bars only, with {beatsPerBar} beats to the bar",
   "@danceEditorHalfBarRefused": {
     "description": "Error under a bars field when half a bar is entered in a tune whose bar has an odd number of beats, such as triple time.",
@@ -6728,6 +6903,32 @@
         "type": "int"
       }
     }
+  },
+  "danceEditorMeterFigureBarsKept": "Figure counts changed so each figure keeps its bars, now with {beatsPerBar, plural, =1{1 beat} other{{beatsPerBar} beats}} to the bar.",
+  "@danceEditorMeterFigureBarsKept": {
+    "description": "Message with an Undo button, shown when an English country dance's Meter is typed or changed after its figures, or a change to its phrases (a phrase's beats to the bar, the last named phrase removed, or Name the phrases on a structure whose parts don't group) leaves them all with the same beats to the bar: each figure's count in beats was changed so that it lasts as many bars as before, in bars of the new beats.",
+    "placeholders": {
+      "beatsPerBar": {
+        "type": "int"
+      }
+    }
+  },
+  "danceEditorMeterFigureBarsNotKept": "Figure counts not changed: not every figure could keep its bars exactly, so they now read in bars of {beatsPerBar, plural, =1{1 beat} other{{beatsPerBar} beats}}. Check them.",
+  "@danceEditorMeterFigureBarsNotKept": {
+    "description": "Message with an Undo button, shown when an English country dance's Meter is typed or changed after its figures, or a change to its phrases leaves them all with the same beats to the bar, and some figure's count cannot last the same number of bars in the new bars as a whole number of beats (such as a bar and a half moving into three beats to the bar): no count was changed, so the figures' lengths in bars now read differently.",
+    "placeholders": {
+      "beatsPerBar": {
+        "type": "int"
+      }
+    }
+  },
+  "danceEditorPhraseFigureBarsKept": "Figure counts changed so each figure keeps its bars.",
+  "@danceEditorPhraseFigureBarsKept": {
+    "description": "Message with an Undo button, shown when a change to an English country dance's phrases (a phrase's beats to the bar, bars or plays) leaves its phrases with different beats to the bar: each figure's count in beats was changed so that it lasts as many bars as before, in the bars of the phrase it falls in."
+  },
+  "danceEditorPhraseFigureBarsNotKept": "Figure counts not changed: not every figure could keep its bars exactly, so they now read in each phrase's bars. Check them.",
+  "@danceEditorPhraseFigureBarsNotKept": {
+    "description": "Message with an Undo button, shown when a change to an English country dance's phrases leaves them with different beats to the bar and some figure's count cannot last the same number of bars as a whole number of beats: no count was changed, so the figures' lengths in bars now read differently."
   },
   "danceEditorSequenceSpanLabel": "Bars for all",
   "@danceEditorSequenceSpanLabel": {
@@ -7536,6 +7737,10 @@
   "programsInsertBreakButton": "Insert break",
   "@programsInsertBreakButton": {
     "description": "Button that inserts a break slot into the program."
+  },
+  "programsBreakSlotLabel": "Break",
+  "@programsBreakSlotLabel": {
+    "description": "What a break slot reads as wherever a person sees it: the program builder, Perform, the template editor and printed or shared set lists. The stored word stays the English token 'Break' in the database, backups, sync and data exports; only this label is translated."
   },
   "programsAddADanceSheetTitle": "Add a dance",
   "@programsAddADanceSheetTitle": {
@@ -9082,9 +9287,9 @@
   "@performProgression": {
     "description": "Tooltip on the progression marker icon shown beside a progressing figure on the perform-mode card."
   },
-  "performFigureSemantic": "{main}{importGap, select, yes{, {importGapText}} other{}}{progression, select, yes{, progression} other{}}, {beats, plural, =1{1 beat} other{{beats} beats}}{hasNote, select, yes{, note: {note}} other{}}",
+  "performFigureSemantic": "{main}{importGap, select, yes{, {importGapText}} other{}}{progression, select, yes{, progression} other{}}, {timing}{hasNote, select, yes{, note: {note}} other{}}",
   "@performFigureSemantic": {
-    "description": "Screen-reader label for one figure row on the perform-mode card: the figure text, an optional import-gap note, an optional progression marker, the beat count, and an optional caller note.",
+    "description": "Screen-reader label for one figure row on the perform-mode card: the figure text, an optional import-gap note, an optional progression marker, the count, and an optional caller note. {timing} is the count as the screen shows it, such as \"16 beats\", or \"4 bars\" for an English dance.",
     "placeholders": {
       "main": {
         "type": "String",
@@ -9102,9 +9307,9 @@
         "type": "String",
         "example": "no"
       },
-      "beats": {
-        "type": "int",
-        "example": "16"
+      "timing": {
+        "type": "String",
+        "example": "4 bars"
       },
       "hasNote": {
         "type": "String",
@@ -10231,6 +10436,10 @@
   "@fileDialogTypeMacosUpdate": {
     "description": "Name of the update-installer filter (.dmg / .zip) in the macOS native save dialog."
   },
+  "fileDialogTypeImages": "Images",
+  "@fileDialogTypeImages": {
+    "description": "Name of the picture filter (JPEG, PNG, HEIC, TIFF, BMP) in the native open dialog of 'From an image...' and 'Dance code from a picture...'; the Windows and Linux dialogs show it in their file-type list."
+  },
   "importSourceLabelCallersBox": "The Caller's Box",
   "@importSourceLabelCallersBox": {
     "description": "Name of The Caller's Box online import source (a proper noun), shown in the import-source dropdown and headings."
@@ -10512,6 +10721,40 @@
   "danceLinkRefusedNoContent": "This dance code doesn't contain any dances or programs.",
   "@danceLinkRefusedNoContent": {
     "description": "Shown when a dance's QR code link (ccdance://) reads correctly but carries neither dances nor programs. Nothing is imported."
+  },
+  "importScanDanceCode": "Scan a dance code",
+  "@importScanDanceCode": {
+    "description": "Button in Import dances, on iPhone, iPad and Android, that opens the system camera to photograph a dance's QR code (shown by another device's Show code screen). The code is read on the device and opens the same import review as a pasted dance link."
+  },
+  "importScanNoCode": "No dance code was found in the picture. Make sure the whole code is in it and sharp.",
+  "@importScanNoCode": {
+    "description": "Shown under the Scan a dance code and Dance code from a picture buttons when the photo or chosen picture contains no QR code the app can find. Nothing is imported."
+  },
+  "importScanUnreadable": "The picture couldn't be read.",
+  "@importScanUnreadable": {
+    "description": "Shown under the Scan a dance code and Dance code from a picture buttons when the photo or chosen picture could not be opened or searched for a code. Nothing is imported."
+  },
+  "importDanceCodePicture": "Dance code from a picture…",
+  "@importDanceCodePicture": {
+    "description": "Button in Import dances, on every platform, that opens the system file picker to choose a picture holding a dance's QR code (a saved photo, or a screenshot of another device's Show code screen). The code is read on the device and opens the same import review as a pasted dance link. The ellipsis means a picker opens."
+  },
+  "importScanTooLarge": "This picture is larger than {limit} MB, so it wasn't read. Choose a smaller one.",
+  "@importScanTooLarge": {
+    "description": "Shown under the Scan a dance code and Dance code from a picture buttons when the photo or chosen file is over the size cap. Nothing is searched for a code or imported.",
+    "placeholders": {
+      "limit": {
+        "type": "int",
+        "example": "25"
+      }
+    }
+  },
+  "importScanNoCamera": "This device has no camera app to take the photo. Choose \"Dance code from a picture…\" instead.",
+  "@importScanNoCamera": {
+    "description": "Shown under the Scan a dance code button when the device has no camera app to take the photo (some Android tablets). Dance code from a picture… is the button beside it; keep its name as translated there."
+  },
+  "importScanCameraOff": "Camera access is off for Caller's Compendium. To scan a code, turn it on in the Settings app.",
+  "@importScanCameraOff": {
+    "description": "Shown under the Scan a dance code button when the user has turned off camera access for the app in iOS Settings, so the camera did not open. Settings is the iOS Settings app."
   },
   "archiveIntakeRejectedNotArchive": "That file isn't a Caller's Compendium share file.",
   "@archiveIntakeRejectedNotArchive": {
@@ -11284,6 +11527,15 @@
       }
     }
   },
+  "importReviewReimportRemovesWarning": "{count, plural, =1{1 of them becomes another dance form and loses its Barnes reference or Starts improper mark, as its row says.} other{{count} of them become another dance form and lose their Barnes reference or Starts improper mark, as their rows say.}}",
+  "@importReviewReimportRemovesWarning": {
+    "description": "Last sentence of the re-import warning above Import: how many of the dances being re-imported are English dances that the incoming figures make another form (such as contra), which removes their Barnes reference (where the tune is printed in the Barnes books; 'Barnes' is a name and stays as is) or their Starts improper mark (danceEditorImproperLabel). Each such row names which of the two it loses (danceReimportFormChangeNotice).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "importReviewWarningPrefix": "Warning: {message}",
   "@importReviewWarningPrefix": {
     "description": "Screen-reader label that prefixes the overwrite-warning message with 'Warning:'.",
@@ -11453,7 +11705,7 @@
   "@importUsrEnglishTitle": {
     "description": "Title of the question asked once per Caller's Companion .USR file before it is read: whether its dances are English country dances."
   },
-  "importUsrEnglishBody": "Caller's Companion often lists English country dances as Contra. If this file holds English dances, they're read with English figures, formations and bar counts. Square dances stay squares.",
+  "importUsrEnglishBody": "Caller's Companion often lists English country dances as Contra. If this file holds English dances, they're read with English figures, formations and bar counts, and a dance typed Square becomes an English dance in a square set.",
   "@importUsrEnglishBody": {
     "description": "Body of the English-dances question for a Caller's Companion .USR file. 'Contra' is the Type value the other app shows."
   },
@@ -11463,7 +11715,7 @@
   },
   "importUsrEnglishYes": "Yes, English dances",
   "@importUsrEnglishYes": {
-    "description": "Answer: every dance in the file except squares is read as an English country dance."
+    "description": "Answer: every dance in the file, squares included, is read as an English country dance."
   },
   "importReviewEditOverwriteTitle": "Replace the existing dance now?",
   "@importReviewEditOverwriteTitle": {
@@ -11757,6 +12009,16 @@
   "danceEditorPhraseRowsRemove": "Remove row {number}",
   "@danceEditorPhraseRowsRemove": {
     "description": "Tooltip of the button that removes one row from the phrase-structure rows of a contra or square dance. The number counts the rows from 1. Also used for the default phrase structure in Settings.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "danceEditorPhraseRowsRow": "Row {number}",
+  "@danceEditorPhraseRowsRow": {
+    "description": "What a screen reader says before each field of one row of the phrase-structure rows of a contra or square dance (the fields are Phrases, Bars per phrase and Beats per bar), so the rows can be told apart. Not shown on screen. The number counts the rows from 1, as in danceEditorPhraseRowsRemove. Also used for the default phrase structure in Settings.",
     "placeholders": {
       "number": {
         "type": "int",
@@ -12539,16 +12801,6 @@
       }
     }
   },
-  "validationGenderedRoleTerm": "\"{word}\" is a gendered role word, which the app never shows. Use a role-neutral word instead.",
-  "@validationGenderedRoleTerm": {
-    "description": "Dialect-editor and dialect-name validation error: the entry uses a gendered role word (such as the words for men or women), which the app never shows. {word} is the offending word as the user typed it, rendered as plain text.",
-    "placeholders": {
-      "word": {
-        "type": "String",
-        "example": "ladies"
-      }
-    }
-  },
   "validationGeneric": "This item has a validation issue.",
   "@validationGeneric": {
     "description": "Generic fallback shown when a validation finding has no specific localized message. Deliberately non-leaking; specific detail (if any) appears only in debug builds."
@@ -13039,11 +13291,11 @@
   },
   "figureTextSheetHelp": "Type or paste one figure per line, such as \"(8) neighbor balance & swing\". Each line is read as the Move box reads a typed line with Free-text entry on, even if it is off. Nothing is saved until you save the dance.",
   "@figureTextSheetHelp": {
-    "description": "Help text at the top of the Add figures from text sheet, for an English dance or a square dance. \"Move box\" is the figure editor's field where a move is typed. \"Free-text entry\" is the setting of that name (settingsDefaultsFreeTextEntryTitle); the sheet reads lines this way whether that setting is on or off."
+    "description": "Help text at the top of the Add figures from text sheet, for an English dance. \"Move box\" is the figure editor's field where a move is typed. \"Free-text entry\" is the setting of that name (settingsDefaultsFreeTextEntryTitle); the sheet reads lines this way whether that setting is on or off."
   },
   "figureTextSheetHelpDropsLabels": "Type or paste one figure per line, such as \"A1 (8) neighbor balance & swing\". A phrase label such as A1 at the start of a line is left out, and each line is read as the Move box reads a typed line with Free-text entry on, even if it is off. Nothing is saved until you save the dance.",
   "@figureTextSheetHelpDropsLabels": {
-    "description": "Help text at the top of the Add figures from text sheet, for a contra dance, where a leading phrase label (A1, A2, B1, B2, C1, C2) is dropped from each line. Keep A1 as it is. \"Move box\" is the figure editor's field where a move is typed. \"Free-text entry\" is the setting of that name (settingsDefaultsFreeTextEntryTitle); the sheet reads lines this way whether that setting is on or off."
+    "description": "Help text at the top of the Add figures from text sheet, for a contra or square dance, where a leading phrase label (A1, A2, B1, B2, C1, C2) is dropped from each line. Keep A1 as it is. \"Move box\" is the figure editor's field where a move is typed. \"Free-text entry\" is the setting of that name (settingsDefaultsFreeTextEntryTitle); the sheet reads lines this way whether that setting is on or off."
   },
   "figureTextSheetFieldLabel": "Figures, one per line",
   "@figureTextSheetFieldLabel": {
@@ -13234,17 +13486,17 @@
       }
     }
   },
-  "danceEditorCompoundExpandsTo": "Becomes {count, plural, =1{1 figure} other{{count} figures}} ({beats, plural, =1{1 beat} other{{beats} beats}}) when the dance is saved.",
+  "danceEditorCompoundExpandsTo": "Becomes {count, plural, =1{1 figure} other{{count} figures}} ({timing}) when the dance is saved.",
   "@danceEditorCompoundExpandsTo": {
-    "description": "Under a custom figure being edited in a dance: how many figures, and how many beats, it is replaced by when the dance is saved.",
+    "description": "Under a custom figure being edited in a dance: how many figures it is replaced by, and how long they are when the dance is saved. {timing} is the count as the screen shows it, such as \"16 beats\", or \"4 bars\" for an English dance.",
     "placeholders": {
       "count": {
         "type": "int",
         "example": "4"
       },
-      "beats": {
-        "type": "int",
-        "example": "8"
+      "timing": {
+        "type": "String",
+        "example": "4 bars"
       }
     }
   },
@@ -13256,9 +13508,9 @@
   "@danceEditorIncompleteFigure": {
     "description": "Shown on a dance's figure row (AUTH-2) that saving would leave out because it is not complete: a group (meanwhile, modifier or sequence) with fewer than two of its figures filled in, a modifier group with no Core, a group holding such a group, or a row with no move that holds something other than a note. Matches the Warnings entry validationIncompleteFigure. 'Save' is the editor's Save button (commonSave)."
   },
-  "danceEditorFigureSummarySemantic": "{main}{importGap, select, yes{, {importGapText}} other{}}{progression, select, yes{, progression} other{}}{hasMove, select, yes{, {beats, plural, =1{1 beat} other{{beats} beats}}} other{}}{hasNote, select, yes{, note: {note}} other{}}. Figure {position} of {total}.",
+  "danceEditorFigureSummarySemantic": "{main}{importGap, select, yes{, {importGapText}} other{}}{progression, select, yes{, progression} other{}}{hasMove, select, yes{, {timing}} other{}}{hasNote, select, yes{, note: {note}} other{}}. Figure {position} of {total}.",
   "@danceEditorFigureSummarySemantic": {
-    "description": "Composite screen-reader label for a figure row, including optional import-gap, progression, beats, and note details plus row position.",
+    "description": "Composite screen-reader label for a figure row, including optional import-gap, progression, count, and note details plus row position. {timing} is the count as the screen shows it, such as \"16 beats\", or \"4 bars\" for an English dance.",
     "placeholders": {
       "main": {
         "type": "String",
@@ -13280,9 +13532,9 @@
         "type": "String",
         "example": "yes"
       },
-      "beats": {
-        "type": "int",
-        "example": "16"
+      "timing": {
+        "type": "String",
+        "example": "4 bars"
       },
       "hasNote": {
         "type": "String",
@@ -13438,17 +13690,17 @@
       }
     }
   },
-  "danceEditorSequenceGroupSemantic": "Sequence group, {count, plural, =1{1 figure} other{{count} figures}} in order, {beats, plural, =1{1 beat} other{{beats} beats}} in total.",
+  "danceEditorSequenceGroupSemantic": "Sequence group, {count, plural, =1{1 figure} other{{count} figures}} in order, {timing} in total.",
   "@danceEditorSequenceGroupSemantic": {
-    "description": "Screen-reader label for a sequence group's expanded editor region. The beat count is the total of its figures' own counts.",
+    "description": "Screen-reader label for a sequence group's expanded editor region. The count is the total of its figures' own counts, or the span the sequence states. {timing} is the group's count as its row shows it, such as \"16 beats\", or \"4 bars\" for an English dance.",
     "placeholders": {
       "count": {
         "type": "int",
         "example": "3"
       },
-      "beats": {
-        "type": "int",
-        "example": "16"
+      "timing": {
+        "type": "String",
+        "example": "16 beats"
       }
     }
   },
@@ -13537,12 +13789,13 @@
       }
     }
   },
-  "danceEditorModifierGroupSemantic": "Modifier group, {count, plural, =1{1 figure} other{{count} figures}}, {beats, plural, =1{1 beat} other{{beats} beats}}.",
+  "danceEditorModifierGroupSemantic": "Modifier group, {count, plural, =1{1 figure} other{{count} figures}}, {timing}.",
   "@danceEditorModifierGroupSemantic": {
-    "description": "Accessibility label for a modifier group. Placeholders stay declared beats, then count: that order is the generated method's parameter order, and its caller passes them positionally.",
+    "description": "Accessibility label for a modifier group. Placeholders stay declared timing, then count: that order is the generated method's parameter order, and its caller passes them positionally. {timing} is the group's count as its row shows it, such as \"16 beats\", or \"4 bars\" for an English dance.",
     "placeholders": {
-      "beats": {
-        "type": "num"
+      "timing": {
+        "type": "String",
+        "example": "16 beats"
       },
       "count": {
         "type": "num"
@@ -13597,17 +13850,17 @@
       }
     }
   },
-  "danceEditorMeanwhileGroupSemantic": "Meanwhile group, {count, plural, =1{1 concurrent figure} other{{count} concurrent figures}}, {beats, plural, =1{1 shared beat} other{{beats} shared beats}}.",
+  "danceEditorMeanwhileGroupSemantic": "Meanwhile group, {count, plural, =1{1 concurrent figure} other{{count} concurrent figures}}, sharing {timing}.",
   "@danceEditorMeanwhileGroupSemantic": {
-    "description": "Screen-reader label for a meanwhile group's expanded editor region, making explicit that the beat count is SHARED across all sides, not per side.",
+    "description": "Screen-reader label for a meanwhile group's expanded editor region, making explicit that the count is SHARED across all sides, not per side. {timing} is the group's count as its row shows it, such as \"16 beats\", or \"4 bars\" for an English dance.",
     "placeholders": {
       "count": {
         "type": "int",
         "example": "2"
       },
-      "beats": {
-        "type": "int",
-        "example": "16"
+      "timing": {
+        "type": "String",
+        "example": "16 beats"
       }
     }
   },
@@ -13751,17 +14004,51 @@
       }
     }
   },
+  "danceEditorBarTotal": "Total: {total} / {expected} {expectedHalfBars, plural, =1{bar} =2{bar} other{bars}}",
+  "@danceEditorBarTotal": {
+    "description": "Summary of an English dance's figures in bars versus the phrase structure's bars: {total} and {expected} are counts as written, such as 32 or 31½; {expectedHalfBars} is {expected} in half bars, which picks the plural (1 is half a bar, 2 is one bar). {expectedWholeBars} is the whole bars in {expected} (1 for 1½): English does not use it, but a language whose plural follows the whole number may, such as French (singular below 2).",
+    "placeholders": {
+      "total": {
+        "type": "String",
+        "example": "8"
+      },
+      "expected": {
+        "type": "String",
+        "example": "32"
+      },
+      "expectedHalfBars": {
+        "type": "int",
+        "example": "64"
+      },
+      "expectedWholeBars": {
+        "type": "int",
+        "example": "32"
+      }
+    }
+  },
+  "danceEditorOverByBars": "Over by {count}",
+  "@danceEditorOverByBars": {
+    "description": "Under the total: an English dance's figures are longer than its phrase structure by {count}, a count of bars with its unit, such as \"4 bars\" or \"½ bar\".",
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "example": "4 bars"
+      }
+    }
+  },
+  "danceEditorUnderByBars": "Under by {count}",
+  "@danceEditorUnderByBars": {
+    "description": "Under the total: an English dance's figures are shorter than its phrase structure by {count}, a count of bars with its unit, such as \"4 bars\" or \"½ bar\".",
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "example": "4 bars"
+      }
+    }
+  },
   "danceEditorLessTooltip": "Less",
   "@danceEditorLessTooltip": {
     "description": "Tooltip for decrementing a numeric figure parameter."
-  },
-  "danceEditorFigureNeedsValues": "Choose a value for every field of this figure before saving.",
-  "@danceEditorFigureNeedsValues": {
-    "description": "Shown under the fields of a figure the user has just added (picked or typed) while one of the fields it must state is still empty: for a pass by or pass through, who passes and where. The dance cannot be saved until they are chosen. A figure that was already saved with such a field empty is not flagged."
-  },
-  "danceEditorSaveNeedsFigureValues": "Some figures you added still have empty fields. Fill them in to save.",
-  "@danceEditorSaveNeedsFigureValues": {
-    "description": "Snackbar shown when the user taps Save while a figure they added in this edit still has an empty field it must state (for a pass by or pass through, who and where). The dance is not saved; each such figure shows danceEditorFigureNeedsValues under its fields, and on its row while the row is closed."
   },
   "danceEditorParamNotStated": "not stated",
   "@danceEditorParamNotStated": {
@@ -15610,6 +15897,20 @@
   "@danceReimportTargetChanged": {
     "description": "Error shown when the saved dance changed while its re-import preview was open."
   },
+  "danceReimportFormChangeNotice": "{dropped, select, both{Importing changes this dance's form to {form}, so its Barnes reference and its Starts improper mark will be removed.} barnes{Importing changes this dance's form to {form}, so its Barnes reference will be removed.} improper{Importing changes this dance's form to {form}, so its Starts improper mark will be removed.} other{Importing changes this dance's form to {form}.}}",
+  "@danceReimportFormChangeNotice": {
+    "description": "Notice at the top of a dance's re-import preview (Re-import choreography on the dance page) when the incoming choreography changes the saved dance's form, such as an English dance refreshed from a contra-only source. {form} is a localized dance form name, such as 'Contra' (commonDanceFormContra). Only an English dance has a Barnes reference (where its tune is printed in the Barnes books; 'Barnes' is a name and stays as is) and a Starts improper mark (danceEditorImproperLabel), so a change to another form removes them. The select values are internal identifiers and must not be translated.",
+    "placeholders": {
+      "dropped": {
+        "type": "String",
+        "example": "both"
+      },
+      "form": {
+        "type": "String",
+        "example": "Contra"
+      }
+    }
+  },
   "publishedCollectionsTitle": "Published collections",
   "@publishedCollectionsTitle": {
     "description": "Title for the signed published-collection catalog."
@@ -16528,6 +16829,10 @@
   "compoundParamKindDancers": "dancers",
   "@compoundParamKindDancers": {
     "description": "The kind of a custom figure's parameter: dancers. Lowercase; also used inside sentences."
+  },
+  "compoundParamKindDancerList": "list of dancers",
+  "@compoundParamKindDancerList": {
+    "description": "The kind of an English figure's Who setting: a list of dancers, which no parameter of a combination can fill. Lowercase; also used inside sentences, such as \"its kind is dancers; this setting's is list of dancers\"."
   },
   "compoundParamKindDancerPair": "pair of dancers",
   "@compoundParamKindDancerPair": {
@@ -17902,7 +18207,7 @@
   },
   "suggestionFactorMatrixVarietyTitle": "Variety on the matrix",
   "@suggestionFactorMatrixVarietyTitle": {
-    "description": "Name of the suggestion factor that favours moves the program has not used yet and avoids moves on the same beats as the neighbouring dance."
+    "description": "Name of the suggestion factor that favours moves the program has not used yet and avoids moves on the same beats as the neighboring dance."
   },
   "suggestionFactorMatrixVarietyHelp": "Favor dances with moves the program hasn't used yet. Avoid moves on the same beats as the dance before.",
   "@suggestionFactorMatrixVarietyHelp": {
@@ -18238,6 +18543,34 @@
       }
     }
   },
+  "suggestionWouldBreak": "{count, plural, =1{Would break: {rules}} other{Would break {count} rules: {rules}}}",
+  "@suggestionWouldBreak": {
+    "description": "Marker under a dance in the picker's Suggested order that would break the program's applied event rules if added where the suggestions are for (#2345); shown with an icon. {rules} is each rule's nickname, or its sentence when it has none, joined by semicolons.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      },
+      "rules": {
+        "type": "String",
+        "example": "At most 1 dance matching \"Petronella\" in the whole program"
+      }
+    }
+  },
+  "suggestionWouldBreakSemantic": "{count, plural, =1{Would break the event rule: {rules}} other{Would break {count} event rules: {rules}}}",
+  "@suggestionWouldBreakSemantic": {
+    "description": "Screen-reader label of the marker on a suggested dance that would break the program's applied event rules (#2345), naming the rules. {rules} is each rule's sentence, or for a rule with a nickname its nickname and sentence (eventRuleSpokenTitle, #2535), joined by semicolons.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      },
+      "rules": {
+        "type": "String",
+        "example": "At most 1 dance matching \"Petronella\" in the whole program"
+      }
+    }
+  },
   "figureParamSearchDancersHint": "Search dancers",
   "@figureParamSearchDancersHint": {
     "description": "Hint in the search box of the open list of dancers a figure names (its Who field), which narrows the list."
@@ -18405,7 +18738,7 @@
       }
     }
   },
-  "calendarImportTruncated": "{count, plural, other{The calendar has more than {count} events. Only the first {count} were read.}}",
+  "calendarImportTruncated": "{count, plural, other{The calendar has more than {count} upcoming or repeating events. Only the first {count} were read.}}",
   "@calendarImportTruncated": {
     "description": "Note in the calendar import preview when the feed is over the event cap.",
     "placeholders": {
@@ -18413,6 +18746,10 @@
         "type": "int"
       }
     }
+  },
+  "calendarImportDeviceTimeZoneNote": "Times your calendar keeps in UTC are shown in this device's time zone. If you import while in another time zone, those events keep that zone's times.",
+  "@calendarImportDeviceTimeZoneNote": {
+    "description": "Note in the calendar import preview when an event's time is kept in UTC and so shown in the device's own time zone (pre-release audit finding E1-03)."
   },
   "calendarSettingsHeader": "Calendar",
   "@calendarSettingsHeader": {
@@ -18516,6 +18853,10 @@
   "exportCsvError": "Couldn't make this spreadsheet. Try again.",
   "@exportCsvError": {
     "description": "Snackbar when reading the data for, or building, a CSV spreadsheet export fails."
+  },
+  "exportCsvInProgress": "Preparing the spreadsheet…",
+  "@exportCsvInProgress": {
+    "description": "Text in the progress dialog shown while a dances spreadsheet (CSV) export is being built, before the Save or Share choice. No percentage is shown."
   },
   "csvDancesFileStem": "dances",
   "@csvDancesFileStem": {
@@ -19965,6 +20306,10 @@
   "@settingsSavedSearchesHeader": {
     "description": "Heading in Settings ▸ Collection over the list of saved searches."
   },
+  "settingsSavedSearchesLoadError": "Couldn't load your saved searches. Nothing was changed. Try again.",
+  "@settingsSavedSearchesLoadError": {
+    "description": "Shown in Settings > Collection > Saved searches, with a Try again button, when the list of saved searches could not be read. Never shown as 'no saved searches'."
+  },
   "settingsSavedSearchesEmpty": "No saved searches yet. Save one from the Collection: set up a search, then choose Save this search… in the More actions menu.",
   "@settingsSavedSearchesEmpty": {
     "description": "Shown in Settings ▸ Collection when there are no saved searches."
@@ -19998,5 +20343,985 @@
         "example": "Easy mixers"
       }
     }
+  },
+  "settingsExperimentalEventRulesHeader": "Event rules",
+  "@settingsExperimentalEventRulesHeader": {
+    "description": "Header of the Event rules section in Settings > Experimental (#2340), and the title of the rules manager screen. An event rule is a sentence about a program, such as 'at most 1 dance matching Becket in any two neighboring dances'."
+  },
+  "settingsExperimentalEventRulesTitle": "Check programs against your rules",
+  "@settingsExperimentalEventRulesTitle": {
+    "description": "Title of the switch that turns on event rules in Settings > Experimental (#2340)."
+  },
+  "settingsExperimentalEventRulesSubtitle": "Add rules to a program, such as no two Becket dances in a row, and the builder warns you when the program breaks one. Warnings never stop you saving or calling.",
+  "@settingsExperimentalEventRulesSubtitle": {
+    "description": "Subtitle of the event rules switch in Settings > Experimental (#2340)."
+  },
+  "settingsEventRulesCheckPerformSwapTitle": "Check Perform's Swap this dance",
+  "@settingsEventRulesCheckPerformSwapTitle": {
+    "description": "Switch in Settings > Experimental > Event rules, shown while Event rules is on (#2347): whether Perform's Swap this dance sheet marks the dances that would break the program's event rules. Swap this dance is the sheet's name in Perform."
+  },
+  "settingsEventRulesCheckPerformSwapSubtitle": "When you swap a dance in Perform, marks each dance that would break one of the program's rules and lists it last. Nothing is left out.",
+  "@settingsEventRulesCheckPerformSwapSubtitle": {
+    "description": "Subtitle of the Check Perform's Swap this dance switch (#2347)."
+  },
+  "eventRulesManageTitle": "Manage rules",
+  "@eventRulesManageTitle": {
+    "description": "Row that opens the event rules manager, in Settings > Experimental > Event rules and in Settings > Program while event rules are on (#2340)."
+  },
+  "eventRulesManageSubtitle": "View, add, edit, reorder and delete your rules.",
+  "@eventRulesManageSubtitle": {
+    "description": "Subtitle of the Manage rules row (#2340, #2341)."
+  },
+  "eventRulesEmptyTitle": "No rules yet",
+  "@eventRulesEmptyTitle": {
+    "description": "Heading of the event rules manager's empty state, shown when there are no rules (#2340)."
+  },
+  "eventRulesEmptyBody": "A rule uses one of your saved searches to say which dances it means. Choose New rule… to add one.",
+  "@eventRulesEmptyBody": {
+    "description": "Body of the event rules manager's empty state, under eventRulesEmptyTitle and above a New rule… button (eventRulesNewRule), whose label it quotes (#2340)."
+  },
+  "eventRulesLoadError": "Couldn't load your rules. Nothing was changed. Try again.",
+  "@eventRulesLoadError": {
+    "description": "Shown in the event rules manager, with a Try again button, when the rules cannot be read."
+  },
+  "eventRuleDeleteFailed": "Couldn't delete the rule. Try again.",
+  "@eventRuleDeleteFailed": {
+    "description": "Snackbar in the event rules manager when deleting a rule fails; the rule is still there."
+  },
+  "eventRuleMoveFailed": "Couldn't move the rule. Try again.",
+  "@eventRuleMoveFailed": {
+    "description": "Snackbar in the event rules manager when moving a rule up or down fails; the rule goes back to where it was."
+  },
+  "eventRulesNewRule": "New rule…",
+  "@eventRulesNewRule": {
+    "description": "Button in the rules manager, and the pinned first line of a program's rule picker, that opens the rule editor for a new rule (#2340)."
+  },
+  "eventRuleEditorNewTitle": "New rule",
+  "@eventRuleEditorNewTitle": {
+    "description": "Title of the rule editor for a new event rule (#2340)."
+  },
+  "eventRuleEditorEditTitle": "Edit rule",
+  "@eventRuleEditorEditTitle": {
+    "description": "Title of the rule editor for an existing event rule (#2340)."
+  },
+  "eventRuleSearchLabel": "Which dances",
+  "@eventRuleSearchLabel": {
+    "description": "Label of the rule editor field choosing the saved search that says which dances an event rule means (#2340)."
+  },
+  "eventRuleNoSavedSearches": "Save a search in the Collection first: a rule uses a saved search to say which dances it means.",
+  "@eventRuleNoSavedSearches": {
+    "description": "Shown in the rule editor when there are no saved searches to choose (#2340)."
+  },
+  "eventRuleSavedSearchGone": "That saved search was just deleted, so the rule wasn't saved. Choose another.",
+  "@eventRuleSavedSearchGone": {
+    "description": "Snackbar in the rule editor when saving fails because the chosen saved search was deleted after the editor opened (#2529). The search choice is then cleared."
+  },
+  "eventRuleSaveFailed": "Couldn't save the rule. Try again.",
+  "@eventRuleSaveFailed": {
+    "description": "Snackbar in the rule editor when saving the rule failed for a reason other than its saved search being deleted or the rule limit, such as a database that can't be written. The editor stays open so Save can be tried again."
+  },
+  "eventRuleSaveLimit": "This device holds {max} rules, the most it can. Delete one to add another.",
+  "@eventRuleSaveLimit": {
+    "description": "Snackbar in the rule editor when a new rule can't be saved because this device already holds the most event rules it can. The editor stays open.",
+    "placeholders": {
+      "max": {
+        "type": "int",
+        "example": "500"
+      }
+    }
+  },
+  "eventRuleSearchesUnreadable": "Your saved searches can't be read right now, so none can be chosen here.",
+  "@eventRuleSearchesUnreadable": {
+    "description": "In the rule editor, in place of the saved search choice, when the saved searches could not be read (a damaged or locked settings store). A rule being edited keeps its own saved search, so its other fields can still be changed and saved."
+  },
+  "eventRuleQuantifierLabel": "How many",
+  "@eventRuleQuantifierLabel": {
+    "description": "Label of the rule editor choice between At most, At least and None (#2340)."
+  },
+  "eventRuleQuantifierAtMost": "At most",
+  "@eventRuleQuantifierAtMost": {
+    "description": "Event rule quantifier: at most N matching dances (#2340)."
+  },
+  "eventRuleQuantifierAtLeast": "At least",
+  "@eventRuleQuantifierAtLeast": {
+    "description": "Event rule quantifier: at least N matching dances (#2340)."
+  },
+  "eventRuleQuantifierNone": "None",
+  "@eventRuleQuantifierNone": {
+    "description": "Event rule quantifier: no matching dance (#2340)."
+  },
+  "eventRuleCountLabel": "Number of dances",
+  "@eventRuleCountLabel": {
+    "description": "Label of the rule editor field for N in 'at most N' or 'at least N' (#2340)."
+  },
+  "eventRuleCountInvalid": "Enter a whole number from 1 to {max}.",
+  "@eventRuleCountInvalid": {
+    "description": "Error under the rule editor's number field (#2340).",
+    "placeholders": {
+      "max": {
+        "type": "int",
+        "example": "99"
+      }
+    }
+  },
+  "eventRuleCountOnlyOne": "Enter 1, the only number allowed here.",
+  "@eventRuleCountOnlyOne": {
+    "description": "Error under the rule editor's number field when the quantifier and scope allow only 1, for example at most this many in two neighboring dances (#2340)."
+  },
+  "eventRuleScopeLabel": "Where",
+  "@eventRuleScopeLabel": {
+    "description": "Label of the rule editor choice of where in the program a rule counts (#2340)."
+  },
+  "eventRuleScopeWholeProgram": "The whole program",
+  "@eventRuleScopeWholeProgram": {
+    "description": "Event rule scope: every dance in the program (#2340)."
+  },
+  "eventRuleScopeBeforeFirstBreak": "Before the first break",
+  "@eventRuleScopeBeforeFirstBreak": {
+    "description": "Event rule scope: the dances before the program's first break (#2340)."
+  },
+  "eventRuleScopeAfterFirstBreak": "After the first break",
+  "@eventRuleScopeAfterFirstBreak": {
+    "description": "Event rule scope: the dances after the program's first break (#2340)."
+  },
+  "eventRuleScopeNeighbouring": "Any two neighboring dances",
+  "@eventRuleScopeNeighbouring": {
+    "description": "Event rule scope: each pair of dances next to each other, counted pair by pair; a break separates two dances, a note does not (#2340)."
+  },
+  "eventRuleNicknameLabel": "Nickname (optional)",
+  "@eventRuleNicknameLabel": {
+    "description": "Label of the rule editor's optional nickname field (#2341): a short name the caller gives a rule, shown as its title above the rule's sentence in the rule picker and Manage rules, and matched by the picker's search."
+  },
+  "eventRuleNicknameHelp": "Shown above the rule's sentence, and found by the rule picker's search.",
+  "@eventRuleNicknameHelp": {
+    "description": "Helper text under the rule editor's Nickname field (#2341). The rule picker is the list where the caller chooses which rules apply to a program."
+  },
+  "eventRuleSpokenTitle": "{nickname} ({sentence})",
+  "@eventRuleSpokenTitle": {
+    "description": "How a screen reader names a rule that has a nickname in a marker saying the rule is broken (#2535): the nickname the caller gave it, then the sentence that says what it requires. Never shown; the marker's visible text names the rule by its nickname alone. Several rules are joined by semicolons, so keep any punctuation here distinct from a semicolon.",
+    "placeholders": {
+      "nickname": {
+        "type": "String",
+        "example": "Family petronella"
+      },
+      "sentence": {
+        "type": "String",
+        "example": "At most 1 dance matching \"Petronella\" in the whole program"
+      }
+    }
+  },
+  "eventRulesOrderTitle": "Rule order",
+  "@eventRulesOrderTitle": {
+    "description": "Title of the Settings > Experimental > Event rules setting for how a program's rule picker lists the caller's rules (#2341)."
+  },
+  "eventRulesOrderManual": "My order",
+  "@eventRulesOrderManual": {
+    "description": "Rule order choice (#2341): the rule picker lists rules in the order the caller set in Manage rules."
+  },
+  "eventRulesOrderManualSubtitle": "The rule picker lists your rules in the order you gave them in Manage rules.",
+  "@eventRulesOrderManualSubtitle": {
+    "description": "Subtitle of the Rule order setting while My order is chosen (#2341). 'Manage rules' is the screen's title (eventRulesManageTitle)."
+  },
+  "eventRulesOrderMostUsed": "Most used",
+  "@eventRulesOrderMostUsed": {
+    "description": "Rule order choice (#2341): the rule picker lists first the rules applied to the most programs."
+  },
+  "eventRulesOrderMostUsedSubtitle": "The rule picker lists first the rules your programs use most, not counting programs in Recently deleted.",
+  "@eventRulesOrderMostUsedSubtitle": {
+    "description": "Subtitle of the Rule order setting while Most used is chosen (#2341). A rule's use is the number of programs it is applied to; 'Recently deleted' is the app's trash for programs."
+  },
+  "eventRulesDragToReorder": "Drag to reorder {rule}",
+  "@eventRulesDragToReorder": {
+    "description": "Screen-reader label on the drag handle of a rule in Manage rules (#2341).",
+    "placeholders": {
+      "rule": {
+        "type": "String",
+        "example": "One petronella"
+      }
+    }
+  },
+  "eventRuleSentenceAtMostWhole": "{count, plural, =1{At most 1 dance matching \"{search}\" in the whole program} other{At most {count} dances matching \"{search}\" in the whole program}}",
+  "@eventRuleSentenceAtMostWhole": {
+    "description": "An event rule as a sentence (#2340). {search} is the name of a saved search.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      },
+      "search": {
+        "type": "String",
+        "example": "Petronella"
+      }
+    }
+  },
+  "eventRuleSentenceAtMostBefore": "{count, plural, =1{At most 1 dance matching \"{search}\" before the first break} other{At most {count} dances matching \"{search}\" before the first break}}",
+  "@eventRuleSentenceAtMostBefore": {
+    "description": "An event rule as a sentence (#2340). {search} is the name of a saved search.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      },
+      "search": {
+        "type": "String",
+        "example": "Petronella"
+      }
+    }
+  },
+  "eventRuleSentenceAtMostAfter": "{count, plural, =1{At most 1 dance matching \"{search}\" after the first break} other{At most {count} dances matching \"{search}\" after the first break}}",
+  "@eventRuleSentenceAtMostAfter": {
+    "description": "An event rule as a sentence (#2340). {search} is the name of a saved search.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      },
+      "search": {
+        "type": "String",
+        "example": "Petronella"
+      }
+    }
+  },
+  "eventRuleSentenceAtMostNeighbouring": "{count, plural, =1{At most 1 dance matching \"{search}\" in any two neighboring dances} other{At most {count} dances matching \"{search}\" in any two neighboring dances}}",
+  "@eventRuleSentenceAtMostNeighbouring": {
+    "description": "An event rule as a sentence (#2340): counted pair by pair. {search} is the name of a saved search.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      },
+      "search": {
+        "type": "String",
+        "example": "Becket"
+      }
+    }
+  },
+  "eventRuleSentenceAtLeastWhole": "{count, plural, =1{At least 1 dance matching \"{search}\" in the whole program} other{At least {count} dances matching \"{search}\" in the whole program}}",
+  "@eventRuleSentenceAtLeastWhole": {
+    "description": "An event rule as a sentence (#2340). {search} is the name of a saved search.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      },
+      "search": {
+        "type": "String",
+        "example": "Not improper"
+      }
+    }
+  },
+  "eventRuleSentenceAtLeastBefore": "{count, plural, =1{At least 1 dance matching \"{search}\" before the first break} other{At least {count} dances matching \"{search}\" before the first break}}",
+  "@eventRuleSentenceAtLeastBefore": {
+    "description": "An event rule as a sentence (#2340). {search} is the name of a saved search.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      },
+      "search": {
+        "type": "String",
+        "example": "Not improper"
+      }
+    }
+  },
+  "eventRuleSentenceAtLeastAfter": "{count, plural, =1{At least 1 dance matching \"{search}\" after the first break} other{At least {count} dances matching \"{search}\" after the first break}}",
+  "@eventRuleSentenceAtLeastAfter": {
+    "description": "An event rule as a sentence (#2340). {search} is the name of a saved search.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      },
+      "search": {
+        "type": "String",
+        "example": "Not improper"
+      }
+    }
+  },
+  "eventRuleSentenceAtLeastNeighbouring": "{count, plural, =1{At least 1 dance matching \"{search}\" in any two neighboring dances} other{At least {count} dances matching \"{search}\" in any two neighboring dances}}",
+  "@eventRuleSentenceAtLeastNeighbouring": {
+    "description": "An event rule as a sentence (#2340): counted pair by pair. {search} is the name of a saved search.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      },
+      "search": {
+        "type": "String",
+        "example": "Easy"
+      }
+    }
+  },
+  "eventRuleSentenceNoneWhole": "No dance matching \"{search}\" in the whole program",
+  "@eventRuleSentenceNoneWhole": {
+    "description": "An event rule as a sentence (#2340). {search} is the name of a saved search.",
+    "placeholders": {
+      "search": {
+        "type": "String",
+        "example": "Above level 3"
+      }
+    }
+  },
+  "eventRuleSentenceNoneBefore": "No dance matching \"{search}\" before the first break",
+  "@eventRuleSentenceNoneBefore": {
+    "description": "An event rule as a sentence (#2340). {search} is the name of a saved search.",
+    "placeholders": {
+      "search": {
+        "type": "String",
+        "example": "Above level 3"
+      }
+    }
+  },
+  "eventRuleSentenceNoneAfter": "No dance matching \"{search}\" after the first break",
+  "@eventRuleSentenceNoneAfter": {
+    "description": "An event rule as a sentence (#2340). {search} is the name of a saved search.",
+    "placeholders": {
+      "search": {
+        "type": "String",
+        "example": "Becket"
+      }
+    }
+  },
+  "eventRuleSentenceNoneNeighbouring": "No dance matching \"{search}\" in any two neighboring dances",
+  "@eventRuleSentenceNoneNeighbouring": {
+    "description": "An event rule as a sentence (#2340). {search} is the name of a saved search.",
+    "placeholders": {
+      "search": {
+        "type": "String",
+        "example": "Becket"
+      }
+    }
+  },
+  "eventRuleSentenceUnreadable": "A rule from a newer version of the app",
+  "@eventRuleSentenceUnreadable": {
+    "description": "Shown in place of an event rule's sentence when a newer version of the app wrote it and this one cannot read it (#2340)."
+  },
+  "eventRuleSearchUnknown": "…",
+  "@eventRuleSearchUnknown": {
+    "description": "Stands for the saved search's name in an event rule's sentence when the saved search is gone (#2340). Usually just an ellipsis."
+  },
+  "eventRuleAttentionUnreadable": "Made by a newer version of the app, so it is not checked.",
+  "@eventRuleAttentionUnreadable": {
+    "description": "Why an event rule needs attention: a newer version of the app wrote it (#2340)."
+  },
+  "eventRuleAttentionSearchGone": "Its saved search was deleted or can't be read, so it is not checked.",
+  "@eventRuleAttentionSearchGone": {
+    "description": "Why an event rule needs attention: its saved search is gone (#2340)."
+  },
+  "eventRuleAttentionUnresolvable": "Its saved search uses things that are gone, so it is not checked:",
+  "@eventRuleAttentionUnresolvable": {
+    "description": "Why an event rule needs attention: its saved search names deleted things, listed after this line (#2340)."
+  },
+  "programsRulesButton": "{count, plural, =0{Rules} other{Rules ({count})}}",
+  "@programsRulesButton": {
+    "description": "The program builder's Rules control, with how many rules the program applies (#2340).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "programsRulesLabel": "Rules",
+  "@programsRulesLabel": {
+    "description": "Label for the event rules a program applies, as a field name (for example when two devices disagree about a program) (#2340)."
+  },
+  "programsRulesPickerTitle": "Rules for this program",
+  "@programsRulesPickerTitle": {
+    "description": "Title of the sheet where the caller picks which event rules apply to the program (#2340)."
+  },
+  "programsRulesPickerEmpty": "You have no rules yet.",
+  "@programsRulesPickerEmpty": {
+    "description": "Shown in the rule picker under the pinned New rule line when there are no rules (#2340)."
+  },
+  "programsRulesPickerSearchHint": "Search rules",
+  "@programsRulesPickerSearchHint": {
+    "description": "Hint in the rule picker's search field (#2341), which finds rules by nickname and by the words of their sentence."
+  },
+  "programsRulesPickerSearchClear": "Clear search",
+  "@programsRulesPickerSearchClear": {
+    "description": "Tooltip of the button that empties the rule picker's search field (#2341)."
+  },
+  "programsRulesPickerNoMatches": "No rule matches \"{query}\".",
+  "@programsRulesPickerNoMatches": {
+    "description": "Shown in the rule picker when its search finds no rule (#2341); the pinned line above then offers a new rule with that nickname.",
+    "placeholders": {
+      "query": {
+        "type": "String",
+        "example": "family"
+      }
+    }
+  },
+  "programsRulesPickerNewNamed": "New rule \"{nickname}\"…",
+  "@programsRulesPickerNewNamed": {
+    "description": "The rule picker's pinned first line when its search finds no rule (#2341): opens the rule editor for a new rule with the typed text as its nickname.",
+    "placeholders": {
+      "nickname": {
+        "type": "String",
+        "example": "family"
+      }
+    }
+  },
+  "programsRulesStripBroken": "{count, plural, =1{1 rule not met} other{{count} rules not met}}",
+  "@programsRulesStripBroken": {
+    "description": "The Rules strip on the program builder's Build tab: how many applied rules the program breaks (#2340).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "programsRulesStripAttention": "{count, plural, =1{1 rule needs attention} other{{count} rules need attention}}",
+  "@programsRulesStripAttention": {
+    "description": "The Rules strip on the program builder's Build tab: how many applied rules cannot be checked (#2340).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "programsRuleBreachMatching": "{count, plural, =0{No matching dances} =1{1 matching dance} other{{count} matching dances}}",
+  "@programsRuleBreachMatching": {
+    "description": "Under a broken event rule in the Rules strip: how many dances in its scope match (#2340).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "programsRuleBreachPairs": "{count, plural, =1{1 pair of neighboring dances} other{{count} pairs of neighboring dances}}",
+  "@programsRuleBreachPairs": {
+    "description": "Under a broken neighboring-dances event rule in the Rules strip: how many pairs break it (#2340).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "programsRuleBreachDances": "Dances: {titles}",
+  "@programsRuleBreachDances": {
+    "description": "Under a broken event rule in the Rules strip: the dances that break it, as a list (#2340).",
+    "placeholders": {
+      "titles": {
+        "type": "String",
+        "example": "Petronella, Hull's Victory"
+      }
+    }
+  },
+  "programsRuleBreachIfCalled": "If you call {title}",
+  "@programsRuleBreachIfCalled": {
+    "description": "Under an event rule in the Rules strip: an alternate dance that would break the rule if called instead of its primary (#2340).",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Hull's Victory"
+      }
+    }
+  },
+  "programsSlotRuleMarker": "Breaks a rule",
+  "@programsSlotRuleMarker": {
+    "description": "Marker on a program slot whose dance breaks an applied event rule; shown with an icon (#2340)."
+  },
+  "programsSlotRuleMarkerAlternate": "Breaks a rule if called",
+  "@programsSlotRuleMarkerAlternate": {
+    "description": "Marker on an alternate slot that would break an applied event rule if called instead of its primary (#2340)."
+  },
+  "programsSlotRuleMarkerSemantic": "{count, plural, =1{Breaks the rule: {rules}} other{Breaks {count} rules: {rules}}}",
+  "@programsSlotRuleMarkerSemantic": {
+    "description": "Screen-reader label of a slot's event rule marker, naming the rules (#2340). {rules} is each rule's sentence, or for a rule with a nickname its nickname and sentence (eventRuleSpokenTitle, #2535), joined by semicolons.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      },
+      "rules": {
+        "type": "String",
+        "example": "At most 1 dance matching \"Becket\" in any two neighboring dances"
+      }
+    }
+  },
+  "programsSlotRuleMarkerAlternateSemantic": "{count, plural, =1{Breaks the rule if called: {rules}} other{Breaks {count} rules if called: {rules}}}",
+  "@programsSlotRuleMarkerAlternateSemantic": {
+    "description": "Screen-reader label of an alternate slot's event rule marker: it breaks the rules only if it is called instead of its dance (#2340). {rules} is each rule's sentence, or for a rule with a nickname its nickname and sentence (eventRuleSpokenTitle, #2535), joined by semicolons.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      },
+      "rules": {
+        "type": "String",
+        "example": "At most 1 dance matching \"Becket\" in the whole program"
+      }
+    }
+  },
+  "savedSearchInUseRulesOff": "Event rules is off, but Manage rules can change your rules now. To check programs against them, turn on \"Check programs against your rules\" under Settings ▸ Experimental ▸ Event rules.",
+  "@savedSearchInUseRulesOff": {
+    "description": "Shown in the message when a saved search cannot be deleted because event rules use it, while the Experimental switch “Check programs against your rules” (settingsExperimentalEventRulesTitle, under the Event rules heading) is off (#2340). 'Manage rules' is the button below it, which opens the rules manager even while the switch is off."
+  },
+  "programsRulesPickerFull": "This program uses {max} rules, the most it can. Untick one to add another.",
+  "@programsRulesPickerFull": {
+    "description": "Shown in a program's Rules picker when it already applies as many rules as a program can (#2340).",
+    "placeholders": {
+      "max": {
+        "type": "int",
+        "example": "64"
+      }
+    }
+  },
+  "programTemplateRulesLabel": "Rules",
+  "@programTemplateRulesLabel": {
+    "description": "Title of the Rules row in the program template editor (#2342): the event rules a program made from this template starts with."
+  },
+  "programTemplateRulesNone": "None",
+  "@programTemplateRulesNone": {
+    "description": "Shown under the template editor's Rules row when the template carries no event rules (#2342)."
+  },
+  "programTemplateDuplicateSearchGone": "Couldn't duplicate: the saved search of the slot rule \"{label}\" was deleted. Edit or remove that rule, then try again.",
+  "@programTemplateDuplicateSearchGone": {
+    "description": "Snackbar when Duplicate on a program template is refused because one of its slot rules names a saved search that is no longer stored (#2529). {label} is that slot rule's label.",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Easy family opener"
+      }
+    }
+  },
+  "programTemplateSlotRuleNotSavedSearchGone": "That saved search was just deleted, so the slot rule wasn't saved.",
+  "@programTemplateSlotRuleNotSavedSearchGone": {
+    "description": "Snackbar in the program template editor when a new or changed slot rule names a saved search that was deleted while its dialog was open (#2529). That rule is undone: a new one is removed, an edited one goes back to how it was."
+  },
+  "programTemplateRulesHelp": "Added to each new program made from this template.",
+  "@programTemplateRulesHelp": {
+    "description": "Last line under the template editor's Rules row (#2342): the template's rules are added to a program when it is made from the template; existing programs are not changed."
+  },
+  "programTemplateRuleRemoved": "Removed: {rule}",
+  "@programTemplateRuleRemoved": {
+    "description": "A rule on a program template that has been deleted (#2342). It is not added to new programs; an Undo of its delete brings it back. {rule} is the rule's nickname or sentence.",
+    "placeholders": {
+      "rule": {
+        "type": "String",
+        "example": "Easy start"
+      }
+    }
+  },
+  "programTemplateRuleRemovedUnknown": "A rule that isn't on this device",
+  "@programTemplateRuleRemovedUnknown": {
+    "description": "A rule on a program template's Rules row that this device holds neither live nor deleted: still on its way from another device, or gone for good (#2342). Not called removed, since it may yet arrive. It is not added to new programs."
+  },
+  "programTemplateRulesPickerTitle": "Rules for this template",
+  "@programTemplateRulesPickerTitle": {
+    "description": "Title of the rule picker opened from a program template's Rules row (#2342)."
+  },
+  "programTemplateRulesPickerFull": "This template uses {max} rules, the most it can. Untick one to add another.",
+  "@programTemplateRulesPickerFull": {
+    "description": "Shown in a program template's rule picker when it already lists as many rules as a program can apply (#2342).",
+    "placeholders": {
+      "max": {
+        "type": "int",
+        "example": "64"
+      }
+    }
+  },
+  "programsRulesPickerNotHere": "{count, plural, =1{1 rule not on this device} other{{count} rules not on this device}}",
+  "@programsRulesPickerNotHere": {
+    "description": "Line in a program's Rules picker (#2340) when the program applies rules this device does not have: added on another device and not synced here yet, or gone for good. 'Remove' (commonRemove) is beside it.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "programsRulesPickerNotHereHelp": "Added on another device and still on the way, or gone for good. Remove takes them off this program.",
+  "@programsRulesPickerNotHereHelp": {
+    "description": "Under programsRulesPickerNotHere in a program's Rules picker (#2340): what those rules are, and what Remove beside it does."
+  },
+  "programTemplateRulesPickerNotHereHelp": "Added on another device and still on the way, or gone for good. Remove takes them off this template.",
+  "@programTemplateRulesPickerNotHereHelp": {
+    "description": "Under programsRulesPickerNotHere in the rule picker opened from a program template's Rules row: what those rules are, and what Remove beside it does. The template form of programsRulesPickerNotHereHelp."
+  },
+  "programsRulesPickerUnreadable": "Your rules can't be read right now.",
+  "@programsRulesPickerUnreadable": {
+    "description": "Shown in the rule picker of a program or a program template, in place of the list, when the event rules could not be read (a damaged or locked database)."
+  },
+  "programsRulesChangeFailed": "Couldn't change this program's rules. Try again.",
+  "@programsRulesChangeFailed": {
+    "description": "Message at the bottom of the screen when ticking or unticking a rule in a program's Rules picker could not be saved (#2340)."
+  },
+  "eventRuleCountNeighbouringHelp": "Two neighboring dances hold at most 2 matching dances.",
+  "@eventRuleCountNeighbouringHelp": {
+    "description": "Help under the rule editor's number field when the rule counts any two neighboring dances, which is why the number is limited (#2340)."
+  },
+  "settingsSyncNoticeCountEventRule": "{count, plural, =1{1 event rule} other{{count} event rules}}",
+  "@settingsSyncNoticeCountEventRule": {
+    "description": "One entry in the {items} list of settingsSyncNoticeNewerVersionItems: how many of the user's event rules (#2340) are waiting for an app update. Must read correctly as the object of 'to receive …' in that sentence.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "syncReviewKindEventRule": "Event rule",
+  "@syncReviewKindEventRule": {
+    "description": "Device Sync: the kind of record that is an event rule (#2340)."
+  },
+  "danceEditorFigureNeedsValues": "Choose a value for every field of this figure before saving.",
+  "@danceEditorFigureNeedsValues": {
+    "description": "Shown under the fields of a figure the user has just added (picked or typed) while one of the fields it must state is still empty: for a pass by or pass through, who passes and where. The dance cannot be saved until they are chosen. A figure that was already saved with such a field empty is not flagged."
+  },
+  "danceEditorSaveNeedsFigureValues": "Some figures you added still have empty fields. Fill them in to save.",
+  "@danceEditorSaveNeedsFigureValues": {
+    "description": "Snackbar shown when the user taps Save while a figure they added in this edit still has an empty field it must state (for a pass by or pass through, who and where). The dance is not saved; each such figure shows danceEditorFigureNeedsValues under its fields, and on its row while the row is closed."
+  },
+  "programTemplateAddSlotRule": "Add slot rule",
+  "@programTemplateAddSlotRule": {
+    "description": "Secondary button in the program template editor that adds a slot rule: a slot that describes a kind of dance (with a saved search) instead of naming one (#2338)."
+  },
+  "programTemplateSlotRuleBadge": "Slot rule",
+  "@programTemplateSlotRuleBadge": {
+    "description": "Screen-reader label of the icon on a slot rule in the program template editor, and its subtitle while the saved searches load, or when the latest read of them failed and its saved search was not among those last read; while it is the subtitle, the icon has no label of its own, so a screen reader reads it once (#2338)."
+  },
+  "programTemplateSlotEditTooltip": "Slot {position}, {name}: edit",
+  "@programTemplateSlotEditTooltip": {
+    "description": "Tooltip and screen-reader label of the Edit button on a slot rule's row in the program template editor. {position} is the slot's place in the list, counting from 1, and {name} the row's own label, so two slot rules with the same label can be told apart (pre-release audit finding D1a-06; the maintainer's ruling, 2026-11-28).",
+    "placeholders": {
+      "position": {
+        "type": "int",
+        "example": "3"
+      },
+      "name": {
+        "type": "String",
+        "example": "Easy opener"
+      }
+    }
+  },
+  "programTemplateSlotDeleteTooltip": "Slot {position}, {name}: delete",
+  "@programTemplateSlotDeleteTooltip": {
+    "description": "Tooltip and screen-reader label of the Delete button on a slot's row in the program template editor. {position} is the slot's place in the list, counting from 1, and {name} the row's own label, as on its other buttons.",
+    "placeholders": {
+      "position": {
+        "type": "int",
+        "example": "3"
+      },
+      "name": {
+        "type": "String",
+        "example": "Break"
+      }
+    }
+  },
+  "programTemplateSlotMoveUpTooltip": "Slot {position}, {name}: move up",
+  "@programTemplateSlotMoveUpTooltip": {
+    "description": "Tooltip and screen-reader label of the Move up button on a slot's row in the program template editor. {position} is the slot's place in the list, counting from 1, and {name} the row's own label, as on its other buttons.",
+    "placeholders": {
+      "position": {
+        "type": "int",
+        "example": "3"
+      },
+      "name": {
+        "type": "String",
+        "example": "Break"
+      }
+    }
+  },
+  "programTemplateSlotMoveDownTooltip": "Slot {position}, {name}: move down",
+  "@programTemplateSlotMoveDownTooltip": {
+    "description": "Tooltip and screen-reader label of the Move down button on a slot's row in the program template editor. {position} is the slot's place in the list, counting from 1, and {name} the row's own label, as on its other buttons.",
+    "placeholders": {
+      "position": {
+        "type": "int",
+        "example": "3"
+      },
+      "name": {
+        "type": "String",
+        "example": "Break"
+      }
+    }
+  },
+  "programTemplateSlotRuleSubtitle": "Filled from the saved search \"{name}\"",
+  "@programTemplateSlotRuleSubtitle": {
+    "description": "Subtitle of a slot rule in the program template editor: the saved search that says which dances it means (#2338).",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Easy improper"
+      }
+    }
+  },
+  "programTemplateSlotRuleSearchGone": "Its saved search was deleted",
+  "@programTemplateSlotRuleSearchGone": {
+    "description": "Subtitle of a slot rule in the program template editor whose saved search no longer exists (#2338)."
+  },
+  "programTemplateSlotRuleDialogTitle": "Add slot rule",
+  "@programTemplateSlotRuleDialogTitle": {
+    "description": "Title of the dialog that adds a slot rule to a program template (#2338)."
+  },
+  "programTemplateSlotRuleDialogBody": "Describe a kind of dance instead of naming one. A program made from this template shows it as a placeholder, which you fill from the saved search.",
+  "@programTemplateSlotRuleDialogBody": {
+    "description": "Explanation in the dialog that adds a slot rule to a program template (#2338)."
+  },
+  "programTemplateSlotRuleLabel": "Label",
+  "@programTemplateSlotRuleLabel": {
+    "description": "Label of the text field for a slot rule's label, the text the placeholder shows (#2338)."
+  },
+  "programTemplateSlotRuleLabelHint": "Easy improper opener",
+  "@programTemplateSlotRuleLabelHint": {
+    "description": "Example label shown in the empty label field when adding a slot rule (#2338)."
+  },
+  "programTemplateSlotRuleSearch": "Saved search",
+  "@programTemplateSlotRuleSearch": {
+    "description": "Label of the menu that chooses which saved search a slot rule uses (#2338)."
+  },
+  "programTemplateSlotRuleNoSearches": "A slot rule uses a saved search. Save a search in Collection first, then choose it here.",
+  "@programTemplateSlotRuleNoSearches": {
+    "description": "Shown instead of the slot rule form when the user has no saved searches (#2338)."
+  },
+  "programsPlaceholderSubtitle": "Placeholder",
+  "@programsPlaceholderSubtitle": {
+    "description": "Subtitle of an unfilled placeholder slot in the program builder: a slot from a template's slot rule, waiting for a dance (#2338)."
+  },
+  "programsFillPlaceholderButton": "Fill",
+  "@programsFillPlaceholderButton": {
+    "description": "Button on an unfilled placeholder slot in the program builder that opens the dance picker with its saved search loaded (#2338)."
+  },
+  "programsFillPlaceholderSemantics": "Fill \"{label}\" with a dance",
+  "@programsFillPlaceholderSemantics": {
+    "description": "Screen-reader label of the Fill button on a placeholder slot (#2338).",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Easy improper opener"
+      }
+    }
+  },
+  "programsFillSheetTitle": "Fill \"{label}\"",
+  "@programsFillSheetTitle": {
+    "description": "Title of the dance picker sheet opened by Fill on a placeholder slot (#2338).",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Easy improper opener"
+      }
+    }
+  },
+  "programsFillSearchGone": "The saved search for \"{label}\" was deleted, so every dance is shown.",
+  "@programsFillSearchGone": {
+    "description": "Notice above the dance picker opened by Fill when the placeholder's saved search no longer exists (#2338).",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Easy improper opener"
+      }
+    }
+  },
+  "programsFillSearchUnresolvable": "\"{label}\" can't use its saved search \"{name}\", which uses things that are gone, so every dance is shown:",
+  "@programsFillSearchUnresolvable": {
+    "description": "Notice above the dance picker opened by Fill when the placeholder's saved search names deleted things; each one is listed below it (#2338).",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Easy improper opener"
+      },
+      "name": {
+        "type": "String",
+        "example": "Easy improper"
+      }
+    }
+  },
+  "savedSearchUsedBySlotRule": "The slot rule \"{rule}\" in the template {template}",
+  "@savedSearchUsedBySlotRule": {
+    "description": "One line in the message that a saved search cannot be deleted: a program template's slot rule uses it (#2338).",
+    "placeholders": {
+      "rule": {
+        "type": "String",
+        "example": "Easy improper opener"
+      },
+      "template": {
+        "type": "String",
+        "example": "Contra night"
+      }
+    }
+  },
+  "programTemplateSlotRuleSearchUnreadable": "Its saved search can't be opened",
+  "@programTemplateSlotRuleSearchUnreadable": {
+    "description": "Subtitle of a slot rule in the program template editor whose saved search still exists but can't be read: it was saved by a newer version of the app, or it is damaged (#2338)."
+  },
+  "programTemplateSlotRuleEditTitle": "Edit slot rule",
+  "@programTemplateSlotRuleEditTitle": {
+    "description": "Title of the dialog that changes a program template's slot rule: its label and its saved search (#2338)."
+  },
+  "programTemplateSlotRuleLabelBreak": "\"Break\" marks a break in the program, so a slot rule can't use it as its label.",
+  "@programTemplateSlotRuleLabelBreak": {
+    "description": "Error under the label field of the slot rule dialog when the label is the word that marks a break slot (#2338)."
+  },
+  "programsFillSearchUnreadable": "The saved search for \"{label}\" can't be opened: it was saved by a newer version of the app, or it is damaged. Every dance is shown.",
+  "@programsFillSearchUnreadable": {
+    "description": "Notice above the dance picker opened by Fill when the placeholder's saved search still exists but can't be read (#2338).",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Easy improper opener"
+      }
+    }
+  },
+  "settingsExperimentalSeriesHeader": "Weekends and series",
+  "@settingsExperimentalSeriesHeader": {
+    "description": "Header of the Weekends and series section in Settings > Experimental (#2349). A weekend, festival or season is several programs the same dancers hear."
+  },
+  "settingsExperimentalSeriesTitle": "Check several programs together",
+  "@settingsExperimentalSeriesTitle": {
+    "description": "Title of the switch that turns on Weekends and series in Settings > Experimental (#2349)."
+  },
+  "settingsExperimentalSeriesSubtitle": "In the Programs list, choose Select programs from More actions, select two or more, and see one matrix across them and the dances they repeat. Nothing new is saved.",
+  "@settingsExperimentalSeriesSubtitle": {
+    "description": "Subtitle of the Weekends and series switch in Settings > Experimental (#2349). 'Select programs' and 'More actions' name the menu item and the menu."
+  },
+  "programsSelectPrograms": "Select programs",
+  "@programsSelectPrograms": {
+    "description": "Item in the Programs list's More actions menu that starts selecting programs for the combined view (#2349). Shown only while Settings > Experimental > Weekends and series is on."
+  },
+  "programsSelectProgramLabel": "Select {title}",
+  "@programsSelectProgramLabel": {
+    "description": "Accessible label of a program row's checkbox while selecting programs (#2349).",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Saturday evening"
+      }
+    }
+  },
+  "programsCombinedView": "Combined view",
+  "@programsCombinedView": {
+    "description": "The selection bar's action that opens one view of the selected programs, and that view's title (#2349)."
+  },
+  "programsCombinedViewNeedsTwo": "Select at least two programs",
+  "@programsCombinedViewNeedsTwo": {
+    "description": "Tooltip of the Combined view action while fewer than two programs are selected, when it is disabled (#2349)."
+  },
+  "programsCombinedRepeatsTab": "Repeats",
+  "@programsCombinedRepeatsTab": {
+    "description": "Tab of the combined view listing the dances that appear in more than one of the selected programs (#2349)."
+  },
+  "programsCombinedLoadError": "Couldn't load these programs. Nothing was changed. Try again.",
+  "@programsCombinedLoadError": {
+    "description": "Shown in the combined view when the programs could not be read (#2349)."
+  },
+  "programsCombinedGoneTitle": "These programs are gone",
+  "@programsCombinedGoneTitle": {
+    "description": "Title shown in the combined view when every selected program has been deleted since it opened (#2349)."
+  },
+  "programsCombinedGoneBody": "The programs you selected have been deleted. Go back to the Programs list to choose others.",
+  "@programsCombinedGoneBody": {
+    "description": "Body shown in the combined view when every selected program has been deleted (#2349)."
+  },
+  "programsCombinedBlockLabel": "{title} · {date}",
+  "@programsCombinedBlockLabel": {
+    "description": "Heading of one program's block of rows in the combined matrix, and how the Repeats tab names a program: its title and event date (#2349).",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Saturday evening"
+      },
+      "date": {
+        "type": "String",
+        "example": "Aug 1, 2026"
+      }
+    }
+  },
+  "programsCombinedRowInProgram": "{title}, in {program}",
+  "@programsCombinedRowInProgram": {
+    "description": "Screen-reader name of a dance row in the combined matrix: the dance and the program it is in (#2349).",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Chorus Jig"
+      },
+      "program": {
+        "type": "String",
+        "example": "Saturday evening · Aug 1, 2026"
+      }
+    }
+  },
+  "programsCombinedPdfTitle": "Combined matrix",
+  "@programsCombinedPdfTitle": {
+    "description": "Title printed at the top of the combined matrix PDF (#2349)."
+  },
+  "programsCombinedRepeatsEmptyTitle": "No repeated dances",
+  "@programsCombinedRepeatsEmptyTitle": {
+    "description": "Title of the Repeats tab when no dance appears in more than one selected program (#2349)."
+  },
+  "programsCombinedRepeatsEmptyBody": "No dance appears in more than one of these programs.",
+  "@programsCombinedRepeatsEmptyBody": {
+    "description": "Body of the Repeats tab when it lists nothing (#2349)."
+  },
+  "programsCombinedRepeatsCount": "{count, plural, =1{1 dance appears in more than one program} other{{count} dances appear in more than one program}}",
+  "@programsCombinedRepeatsCount": {
+    "description": "Count line above the Repeats tab's list (#2349).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "programsCombinedRepeatProgramCount": "{count, plural, =1{In 1 program} other{In {count} programs}}",
+  "@programsCombinedRepeatProgramCount": {
+    "description": "How many of the selected programs a repeated dance is in, on the Repeats tab (#2349). Always two or more in practice.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "programsCombinedRepeatAlternateChip": "Only an alternate in some",
+  "@programsCombinedRepeatAlternateChip": {
+    "description": "Chip on a repeated dance that, in at least one program, is only an alternate, not a planned dance (#2349)."
+  },
+  "programsCombinedRepeatUse": "{program}: {position}",
+  "@programsCombinedRepeatUse": {
+    "description": "One place a repeated dance appears, on the Repeats tab: the program (title and date) and the dance's position in it (#2349).",
+    "placeholders": {
+      "program": {
+        "type": "String",
+        "example": "Saturday evening · Aug 1, 2026"
+      },
+      "position": {
+        "type": "String",
+        "example": "dance 3"
+      }
+    }
+  },
+  "programsCombinedPositionDance": "dance {number}",
+  "@programsCombinedPositionDance": {
+    "description": "A repeated dance's position in a program on the Repeats tab: its number in the set list (#2349). Lower case: it follows a colon.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "programsCombinedPositionAlternateFor": "alternate for dance {number}",
+  "@programsCombinedPositionAlternateFor": {
+    "description": "A repeated dance's position on the Repeats tab when it is an alternate: the number of the dance it stands in for (#2349). Lower case: it follows a colon.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "programsCombinedPositionAlternate": "alternate",
+  "@programsCombinedPositionAlternate": {
+    "description": "A repeated dance's position on the Repeats tab when it is an alternate with no numbered dance before it (#2349). Lower case: it follows a colon."
+  },
+  "programsCombinedRepeatAlternateEverywhereChip": "Only an alternate",
+  "@programsCombinedRepeatAlternateEverywhereChip": {
+    "description": "Chip on a repeated dance that is an alternate in every selected program it is in, planned in none (#2349)."
   }
 }

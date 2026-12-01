@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:flutter/material.dart';
 
+import '../utils/slot_display_text.dart';
 import '../widgets/calendar_flag_label.dart' show calendarFlagLabel;
 import '../../l10n/app_localizations.dart';
 import '../data/user_figures_scope.dart';
@@ -18,6 +19,7 @@ import '../search/facet_labels.dart';
 import '../sync/sync_setting_labels.dart';
 import '../theme/app_spacing.dart';
 import '../widgets/compound_argument_editor.dart';
+import '../widgets/event_rule_text.dart';
 import '../widgets/program_status_labels.dart';
 import '../widgets/provenance_labels.dart';
 
@@ -38,6 +40,8 @@ class SyncConflictLookups {
     this.venues = const {},
     this.sources = const {},
     this.glossaryForms = const {},
+    this.savedSearches = const {},
+    this.eventRules = const {},
   });
 
   final Map<String, String> choreographers;
@@ -51,6 +55,14 @@ class SyncConflictLookups {
   /// The dance form each of the user's own glossary entries is for, by id: what
   /// a shorthand for one reads in, as its target's form (#2294).
   final Map<String, DanceForm> glossaryForms;
+
+  /// Each readable saved search's name, by id: what an event rule's search
+  /// is called (#2340).
+  final Map<String, String> savedSearches;
+
+  /// The live event rules, by id: what a program's applied rules are called
+  /// (#2340).
+  final Map<String, EventRule> eventRules;
 
   static Future<SyncConflictLookups> load(CompendiumRepositories repos) async {
     return SyncConflictLookups(
@@ -75,6 +87,11 @@ class SyncConflictLookups {
         for (final e in await repos.userGlossary.listAll())
           e.id: glossaryEntryDanceForm(e.payload),
       },
+      savedSearches: {
+        for (final stored in await repos.savedSearches.list())
+          if (stored.search case final search?) search.id: search.name,
+      },
+      eventRules: {for (final r in await repos.eventRules.listAll()) r.id: r},
     );
   }
 }
@@ -197,6 +214,7 @@ String syncConflictWhen(BuildContext context, DateTime when) =>
       DateFormatScope.of(context),
       MaterialLocalizations.of(context),
       AppLocalizations.of(context),
+      use24Hour: use24HourClockOf(context),
     );
 
 /// The fields of [kind] a comparison shows, in reading order, with their
@@ -266,6 +284,7 @@ Map<String, String> _fieldLabels(AppLocalizations l10n, SyncRecordKind kind) =>
         'lessonMinute': l10n.programsLessonTimeLabel,
         'arrivalMinute': l10n.programsArrivalTimeLabel,
         'calendarFlag': l10n.calendarFlagFieldLabel,
+        'eventRuleIds': l10n.programsRulesLabel,
       },
       SyncRecordKind.choreographer => {
         'name': l10n.syncConflictFieldName,
@@ -287,6 +306,14 @@ Map<String, String> _fieldLabels(AppLocalizations l10n, SyncRecordKind kind) =>
         'payload': l10n.glossaryEntryKindHeading,
       },
       SyncRecordKind.figureNote => {'notes': l10n.glossaryNotes},
+      // An event rule (#2340), labelled as the rule editor labels it.
+      SyncRecordKind.eventRule => {
+        'savedSearchId': l10n.eventRuleSearchLabel,
+        'quantifier': l10n.eventRuleQuantifierLabel,
+        'count': l10n.eventRuleCountLabel,
+        'scope': l10n.eventRuleScopeLabel,
+        'nickname': l10n.eventRuleNicknameLabel,
+      },
       SyncRecordKind.venue => {
         'name': l10n.syncConflictFieldName,
         'eventName': l10n.venueEditorEventNameLabel,
@@ -362,7 +389,10 @@ String? syncConflictSummary(
   );
   if (fields.isEmpty) return null;
   const shown = 3;
-  final names = fields.take(shown).map((f) => f.label).join(', ');
+  final names = fields
+      .take(shown)
+      .map((f) => f.label)
+      .join(l10n.commonListSeparator);
   return l10n.syncConflictDiffersInFields(
     fields.length > shown
         ? l10n.syncConflictValueNamesAndMore(names, fields.length - shown)
@@ -614,16 +644,9 @@ class SyncConflictComparison extends StatelessWidget {
     final otherRead = read(storedOther);
     final localWords = localRead ?? Dialect.canonical;
     final otherWords = otherRead ?? Dialect.canonical;
-    // What each side shows is the dialect as the app reads it, which drops
-    // or replaces gendered role words a device on an older build may still
-    // hold (ADR-006 §9.1, point 7), with the name masked the same way.
-    Map<Object?, Object?> shown(
-      Map<Object?, Object?> raw,
-      Dialect? dialect,
-    ) => {
-      ...(dialect?.toJson() ?? raw),
-      if (raw['name'] case final String name) 'name': shownDialectName(name),
-    };
+    // What each side shows is the dialect as the app reads it.
+    Map<Object?, Object?> shown(Map<Object?, Object?> raw, Dialect? dialect) =>
+        dialect?.toJson() ?? raw;
     final local = shown(storedLocal, localRead);
     final other = shown(storedOther, otherRead);
     final parts = <({String label, String local, String other})>[];
@@ -669,7 +692,7 @@ class SyncConflictComparison extends StatelessWidget {
             if (terms.containsKey(name))
               '${keyName(name)} → '
                   '${show?.call(name, terms[name], dialect) ?? term(terms[name])}',
-        ].join(', ');
+        ].join(l10n.commonListSeparator);
         return text.isEmpty ? l10n.syncConflictValueNotSet : text;
       }
 
@@ -693,7 +716,7 @@ class SyncConflictComparison extends StatelessWidget {
         final Map<Object?, Object?> branches => [
           for (final MapEntry(key: branch, value: stored) in branches.entries)
             if (stored is String) '$branch: ${wording(key, stored, dialect)}',
-        ].join('; '),
+        ].join(l10n.commonClauseSeparator),
         _ => null,
       },
     );
@@ -781,7 +804,8 @@ class SyncConflictComparison extends StatelessWidget {
             : l10n.syncConflictValueNotSet;
       case 'shorthand_mappings':
         final figures = value is Map ? value['figures'] : null;
-        return _figureText(figures, dialect) ?? l10n.syncConflictValueNotSet;
+        return _figureText(figures, dialect, l10n) ??
+            l10n.syncConflictValueNotSet;
       case compoundShorthandsSettingKey:
         // One of the user's own figures, by the name the shorthand stored,
         // with the values it gives.
@@ -830,16 +854,10 @@ class SyncConflictComparison extends StatelessWidget {
     // Each version's figures read in its own form's dialect (ADR-006 §9.1,
     // point 1); a body that names no form it knows reads in contra's.
     final renderer = UserFiguresScope.rendererOf(context);
-    final mine = _sectionedLines(
-      _local,
-      _bodyDialect(context, _local),
-      renderer,
-    );
-    final theirs = _sectionedLines(
-      other,
-      _bodyDialect(context, other),
-      renderer,
-    );
+    final mineDialect = _bodyDialect(context, _local);
+    final theirDialect = _bodyDialect(context, other);
+    final mine = _sectionedLines(_local, mineDialect, renderer);
+    final theirs = _sectionedLines(other, theirDialect, renderer);
     if (mine == null || theirs == null) {
       return [_note(context, l10n.syncConflictFiguresUnreadable)];
     }
@@ -855,8 +873,8 @@ class SyncConflictComparison extends StatelessWidget {
       if (left != null && right != null && left.text == right.text) {
         // The same figure in words; what differs is a detail the summary
         // leaves out: a note, its own walkthrough or wording, its beats.
-        localText = _figureDetails(l10n, left);
-        otherText = _figureDetails(l10n, right);
+        localText = _figureDetails(l10n, left, renderer, mineDialect);
+        otherText = _figureDetails(l10n, right, renderer, theirDialect);
         if (localText == otherText) {
           localText = left.text;
           otherText = l10n.syncConflictFigureDetailsDiffer(right.text);
@@ -929,7 +947,7 @@ class SyncConflictComparison extends StatelessWidget {
           if (figure.params.isNotEmpty)
             l10n.syncConflictFieldValue(
               l10n.compoundEditorParams,
-              figure.params.map((p) => p.key).join(', '),
+              figure.params.map((p) => p.key).join(l10n.commonListSeparator),
             ),
         ].join(' · ');
       }
@@ -945,11 +963,11 @@ class SyncConflictComparison extends StatelessWidget {
         l10n.glossaryEntryKindCombination,
         definition.figures
             .map((f) => _renderer.renderSummary(f, dialect))
-            .join('; '),
+            .join(l10n.commonClauseSeparator),
         if (definition.params.isNotEmpty)
           l10n.syncConflictFieldValue(
             l10n.compoundEditorParams,
-            definition.params.map((p) => p.key).join(', '),
+            definition.params.map((p) => p.key).join(l10n.commonListSeparator),
           ),
       ].join(' · ');
     }
@@ -963,15 +981,23 @@ class SyncConflictComparison extends StatelessWidget {
     return _versions(context, l10n, label: label, local: local, other: theirs);
   }
 
-  /// A figure in words with the details its summary leaves out.
-  String _figureDetails(AppLocalizations l10n, _FigureLine line) {
+  /// A figure in words with the details its summary leaves out. Its note is
+  /// shown with its role words in [dialect], as every other surface shows a
+  /// figure's note (decision sheet question 66's note: an imported dancer
+  /// word is stored as its canonical token, such as `role2s`).
+  String _figureDetails(
+    AppLocalizations l10n,
+    _FigureLine line,
+    FigureRenderer renderer,
+    Dialect dialect,
+  ) {
     final figure = line.figure;
     final beats = figure.params['beats'];
     return [
       line.text,
       if (beats is int) l10n.danceFigureBeats(beats),
       if (figure.note case final note? when note.trim().isNotEmpty)
-        l10n.danceFigureNote(note),
+        l10n.danceFigureNote(renderer.renderFreeText(note, dialect)),
       if (figure.walkthroughOverride case final text?
           when text.trim().isNotEmpty)
         l10n.syncConflictFigureWalkthrough(text),
@@ -1024,7 +1050,7 @@ class SyncConflictComparison extends StatelessWidget {
     ];
   }
 
-  String? _figureText(Object? raw, Dialect dialect) {
+  String? _figureText(Object? raw, Dialect dialect, AppLocalizations l10n) {
     if (raw is! List) return null;
     try {
       return [
@@ -1033,7 +1059,7 @@ class SyncConflictComparison extends StatelessWidget {
             figureFromJson(Map<String, Object?>.from(item as Map)),
             dialect,
           ),
-      ].join('; ');
+      ].join(l10n.commonClauseSeparator);
     } on Object {
       // diagnostics: silent — surfaced as "Not set" for that shorthand entry
       return null;
@@ -1068,7 +1094,12 @@ class SyncConflictComparison extends StatelessWidget {
     String title(Map<String, Object?> slot) => switch (slot['danceId']) {
       final String id =>
         lookups.dances[id] ?? l10n.programsDeletedDanceFallback,
-      _ => (slot['text'] as String?) ?? l10n.programsUntitledDanceFallback,
+      // A break reads as its label; identity() keeps matching on the token.
+      _ =>
+        (slot['isPurgedDance'] == true
+                ? slot['text'] as String?
+                : templateEntryDisplayText(l10n, slot['text'] as String?)) ??
+            l10n.programsUntitledDanceFallback,
     };
     // Each slot keyed by what it holds and which repeat of it it is, so the
     // second of two identical slots is compared with the other's second.
@@ -1146,15 +1177,23 @@ class SyncConflictComparison extends StatelessWidget {
     if (value == null || value == '' || (value is List && value.isEmpty)) {
       return l10n.syncConflictValueNotSet;
     }
-    String names(Map<String, String> lookup) => [
-      for (final id in value as List)
-        lookup[id] ?? l10n.syncConflictUnknownItem,
-    ].join(', ');
+    String names(Map<String, String> lookup, {bool people = false}) {
+      final shown = [
+        for (final id in value as List)
+          lookup[id] ?? l10n.syncConflictUnknownItem,
+      ];
+      // A person's name stored family name first keeps its comma, so people
+      // are then set apart with semicolons, as on the dance itself.
+      return people
+          ? joinPersonNames(shown, separator: l10n.commonListSeparator)
+          : shown.join(l10n.commonListSeparator);
+    }
+
     try {
       switch (key) {
         case 'authorIds':
         case 'interpreterIds':
-          return names(lookups.choreographers);
+          return names(lookups.choreographers, people: true);
         case 'tagIds':
           return names(lookups.tags);
         case 'difficultyLevelId':
@@ -1218,7 +1257,7 @@ class SyncConflictComparison extends StatelessWidget {
                       l10n.syncConflictUnknownItem,
                   '${field['value']}',
                 ),
-          ].join('; ');
+          ].join(l10n.commonClauseSeparator);
         case 'sourceCitations':
           return [
             for (final c in value as List)
@@ -1231,15 +1270,40 @@ class SyncConflictComparison extends StatelessWidget {
                   if (c['number'] case final String number
                       when number.isNotEmpty)
                     l10n.danceSourceNumber(number),
-                ].join(', '),
-          ].join('; ');
+                ].join(l10n.commonListSeparator),
+          ].join(l10n.commonClauseSeparator);
         case 'links':
           return [
             for (final link in value as List)
               if (link is Map) _linkText(l10n, link),
-          ].join('; ');
+          ].join(l10n.commonClauseSeparator);
         case 'calendarFlag':
           return calendarFlagLabel(l10n, value as String?);
+        // An event rule (#2340), in the rule editor's words; a quantifier or
+        // scope a newer build wrote falls through to the value as sent.
+        case 'quantifier' when group.kind == SyncRecordKind.eventRule:
+          if (eventRuleQuantifierFromName(value as String) case final q?) {
+            return eventRuleQuantifierLabel(l10n, q);
+          }
+        case 'scope' when group.kind == SyncRecordKind.eventRule:
+          if (eventRuleScopeFromName(value as String) case final scope?) {
+            return eventRuleScopeLabel(l10n, scope);
+          }
+        case 'savedSearchId' when group.kind == SyncRecordKind.eventRule:
+          return lookups.savedSearches[value] ?? l10n.syncConflictUnknownItem;
+        // The rules a program applies, each by its name or sentence.
+        case 'eventRuleIds' when group.kind == SyncRecordKind.program:
+          return [
+            for (final id in value as List)
+              if (lookups.eventRules[id] case final rule?)
+                eventRuleTitle(
+                  l10n,
+                  rule,
+                  lookups.savedSearches[rule.savedSearchId],
+                )
+              else
+                l10n.syncConflictUnknownItem,
+          ].join(l10n.commonClauseSeparator);
         case 'eventDate':
           return formatEventDate(
             syncConflictCalendarDate(value as String),
@@ -1257,11 +1321,17 @@ class SyncConflictComparison extends StatelessWidget {
             DateFormatScope.of(context),
             MaterialLocalizations.of(context),
             l10n,
+            use24Hour: use24HourClockOf(context),
           );
         case 'startMinute' || 'endMinute' || 'lessonMinute' || 'arrivalMinute':
-          // A program time: minutes after midnight, in the app language's
-          // clock (#2350). No time zone: it is the time on the hall's wall.
-          return formatTimeOfDay(value as int, l10n);
+          // A program time: minutes after midnight, in the device's clock
+          // as the time picker shows it (#2350). No time zone: it is the
+          // time on the hall's wall.
+          return formatTimeOfDay(
+            value as int,
+            l10n,
+            use24Hour: use24HourClockOf(context),
+          );
         case 'payMinorUnits':
           // The amount alone is ambiguous: show it with that version's own
           // currency, formatted by the currency's exponent.
@@ -1283,7 +1353,7 @@ class SyncConflictComparison extends StatelessWidget {
                 syncConflictEntryForm(body),
                 keyword as String,
               ),
-          ].join(', ');
+          ].join(l10n.commonListSeparator);
         case 'provenance':
           final map = value as Map;
           final license = map['license'];
@@ -1301,9 +1371,8 @@ class SyncConflictComparison extends StatelessWidget {
       // diagnostics: silent — a value this view cannot name falls through to
       // the plain rendering below; the merge already admitted it.
     }
-    if (key == 'dialectName' && value is String) {
-      return shownDialectName(value);
-    }
+    // A dialect's name, as its caller wrote it: not free text to reword.
+    if (key == 'dialectName' && value is String) return value;
     if (value is String) {
       // A note on a built-in figure reads as the Glossary and the choice
       // above show it: in the dialect of the figure's form.

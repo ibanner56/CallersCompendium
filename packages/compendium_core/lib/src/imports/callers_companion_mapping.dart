@@ -15,6 +15,7 @@ import '../util/uuid.dart';
 import 'author_tokenizer.dart';
 import 'beat_implied_balance.dart';
 import 'callers_companion_comma_split.dart';
+import 'callers_companion_title_tail.dart';
 import 'callers_companion_user_fields.dart';
 import 'ecd_bars.dart';
 import 'ecd_figure_parser.dart';
@@ -127,7 +128,9 @@ class CcDanceRecord {
        userFields = List.unmodifiable(userFields),
        body = List.unmodifiable(body);
 
-  /// CC `Name` — the dance title. `null`/blank means "no title supplied".
+  /// CC `Name` — the dance title, and in some libraries a date (and the
+  /// tune's key and meter) padded onto its end, which the mapping takes off
+  /// ([splitCcNameTail]). `null`/blank means "no title supplied".
   final String? name;
 
   /// CC `Author1`/`Author2` display names, in order. Names only — CC exports no
@@ -386,8 +389,14 @@ CcDanceMapping mapCallersCompanionDance(
   // Title — placeholder + warning when absent (never throw). Sanitized
   // single-line so control/bidi/format spoofing chars never reach storage
   // (issue #444). CC files titles library-style ("Baby Rose, The"); the
-  // article goes back to the front (#1976).
-  final rawName = _sanitizeLine(record.name) ?? '';
+  // article goes back to the front (#1976). A date a library padded onto
+  // the end of the Name ("Jack's Maggot   1702") comes off it first: a plain
+  // year becomes the composed date below, and anything more is kept in the
+  // notes ([splitCcNameTail]).
+  // The split sanitizes both parts, so the title and the tail are clean.
+  final nameSplit = splitCcNameTail(record.name ?? '');
+  final rawName = nameSplit.title;
+  final nameTail = nameSplit.tail;
   final String title;
   if (rawName.isEmpty) {
     title = ccUntitledDanceTitle;
@@ -432,15 +441,19 @@ CcDanceMapping mapCallersCompanionDance(
   final usr = record.fromUsrColumns;
 
   // Type → DanceForm, best-effort; unknown types are preserved as a note.
-  // A file the person says holds English dances reads every dance that is not
-  // a square as English, whatever its Type says (Hudson, 19 November 2026: a
-  // Caller's Companion library often types its English dances "Contra").
+  // A file the person says holds English dances reads every dance as English,
+  // whatever its Type says (Hudson, 19 November 2026: a Caller's Companion
+  // library often types its English dances "Contra"), a square included: an
+  // English library's squares are English dances in a square set, such as
+  // Newcastle (the maintainer, 26 November 2026).
   final (mappedForm, typeNote) = _mapForm(
     record.type,
     issues,
     typeIsFormation: usr,
   );
-  final form = englishDances && mappedForm == DanceForm.contra
+  final form =
+      englishDances &&
+          (mappedForm == DanceForm.contra || mappedForm == DanceForm.square)
       ? DanceForm.ecd
       : mappedForm;
   // An unknown Type was read as English, not "imported as a contra": its
@@ -450,18 +463,35 @@ CcDanceMapping mapCallersCompanionDance(
   }
 
   // Formation → FormationShape, preserving unmapped text as detail. An
-  // English dance takes the ECD shape its contra shape names (ADR-006 W6).
+  // English dance takes the ECD shape its contra shape names (ADR-006 W6). A
+  // square dance takes a square's shape (ADR-007 §8.1,
+  // [_mapSquareDanceFormation]; pre-release audit finding B-02).
   final formation = form == DanceForm.ecd
-      ? _mapEcdFormation(record, usr, issues)
+      ? _mapEcdFormation(
+          record,
+          usr,
+          issues,
+          squareType: mappedForm == DanceForm.square,
+        )
+      : form == DanceForm.square
+      ? _mapSquareDanceFormation(record, usr, issues)
       : usr
       ? _mapFormationColumns(record, issues)
       : _mapFormation(record.formation, issues);
   // A CC mixer is a Type ("Circle Mixer", "Scatter Mixer") or a square's
-  // SubType ("Mixer, H H S S").
-  final mixer = usr && _isCcMixer(record);
+  // SubType ("Mixer, H H S S"). An English circle mixer keeps the flag on
+  // its circle, since ECD has no circle-mixer shape.
+  // The text export has no mixer Type, so an English dance or a square there
+  // is a mixer when its formation says so ("Circle mixer"), not for a circle
+  // alone: neither has a circle-mixer shape to keep it in.
+  final mixer = usr
+      ? _isCcMixer(record)
+      : (form == DanceForm.ecd || form == DanceForm.square) &&
+            _ccMixerWord.hasMatch(_sanitizeLine(record.formation) ?? '');
   // A square's SubType also names its repeat order ("Keeper, H S H S"), the
-  // way American Country Dances On-Line files its squares (ADR-007 §8.1).
-  final repeatOrder = form == DanceForm.square
+  // way American Country Dances On-Line files its squares (ADR-007 §8.1),
+  // and a square read as English keeps it.
+  final repeatOrder = mappedForm == DanceForm.square
       ? ccSquareRepeatOrder(record.subType)
       : SquareRepeatOrder.unstated;
 
@@ -469,7 +499,19 @@ CcDanceMapping mapCallersCompanionDance(
   final progression = _mapProgression(record.progression, issues);
 
   // Dates → PartialDate, warning (and skipping) unparseable values.
-  final composedOn = _mapDate(record.composed, 'composed', issues);
+  // A plain year after the title is the composed date when the DateComposed
+  // column gives none. The tail is kept in the notes unless that year is the
+  // dance's composed date, so a tail that says more is never lost.
+  final composedColumn = (record.composed ?? '').trim();
+  final tailYear = nameTail == null ? null : ccNameTailPlainYear(nameTail);
+  final tailDate = tailYear == null ? null : _tryPartialDate(tailYear);
+  final composedOn = composedColumn.isEmpty
+      ? tailDate
+      : _mapDate(record.composed, 'composed', issues);
+  final titleNote =
+      nameTail == null || (tailDate != null && composedOn?.year == tailYear)
+      ? null
+      : 'From the title: $nameTail';
   final revisedOn = _mapDate(record.revised, 'revised', issues);
 
   // Rating → 1..5 star scale, best-effort; out-of-range → warning + unset.
@@ -499,6 +541,7 @@ CcDanceMapping mapCallersCompanionDance(
       record.callingNotes!.trim(),
     if ((record.music ?? '').trim().isNotEmpty)
       'Music: ${record.music!.trim()}',
+    ?titleNote,
     ?typeNote,
     if ((record.progressionOther ?? '').trim().isNotEmpty)
       'Progression: ${record.progressionOther!.trim()}',
@@ -565,8 +608,10 @@ CcDanceMapping mapCallersCompanionDance(
   // not prefixed.
   // An English dance's tune meter and key, from the Music text ("Key: G,
   // Meter: 2/2"); a leading bar range counts in bars of that meter.
+  // A meter or key the Music does not state may follow the date padded onto
+  // the Name ("Gypsy Round, The      1979    Am 3/4").
   final music = form == DanceForm.ecd
-      ? ccMusicMeterAndKey(record.music)
+      ? _ccEcdMeterAndKey(record.music, nameTail)
       : (meter: '', key: '');
   final meter = music.meter;
   final barBeats = ecdBeatsPerBar(meter);
@@ -583,12 +628,17 @@ CcDanceMapping mapCallersCompanionDance(
       // An English line is read by the ECD grammar, never as a contra move
       // (ADR-006 §5.1), so its cache entry is kept apart from contra's.
       final ecd = form == DanceForm.ecd;
-      final ring = ecd ? ecdRingDancers(formation.shape) : null;
+      final ring = ecd
+          ? ecdRingDancers(formation.shape, detail: formation.detail)
+          : null;
       final bar = ecd ? barBeats.beatsPerBar : null;
-      // The bars are counted after a `(8)` prefix, so look past it too.
+      // The bars are counted after a `(8)` prefix, so look past it too, in
+      // every piece the line is read as.
       if (ecd &&
           !barBeats.stated &&
-          splitEcdBarRange(splitCcBeatPrefix(line).text) != null) {
+          splitCcEcdCountedLine(line, beatsPerBar: barBeats.beatsPerBar).any(
+            (piece) => splitEcdBarRange(splitCcBeatPrefix(piece).text) != null,
+          )) {
         countedBarsUnstated = true;
       }
       final cached = lineCache?.lookup(
@@ -603,14 +653,16 @@ CcDanceMapping mapCallersCompanionDance(
       }
       final prefix = splitCcBeatPrefix(line);
       if (ecd) {
-        final read = _ecdLineFigures(
-          prefix.text,
-          prefix.beats,
-          prefix.parts,
-          line: line,
-          ringDancers: ring,
-          meter: meter,
-        );
+        // `(4) First corners trade by right  (4) Second corners trade by
+        // right`: each count starts a figure of its own, and each piece is
+        // read as a line of its own.
+        final read = [
+          for (final piece in splitCcEcdCountedLine(
+            line,
+            beatsPerBar: barBeats.beatsPerBar,
+          ))
+            ..._ecdPieceFigures(piece, ringDancers: ring, meter: meter),
+        ];
         lineCache?.remember(
           line,
           read,
@@ -1038,6 +1090,135 @@ bool callersCompanionDifficultyLabelMatches(
   };
 }
 
+/// [line] split before each count in brackets (`(4)`) or bar range in
+/// brackets (`(5-8)`) that comes after its start and is followed by words:
+/// `(4) First Corner Set  (4) Turn single right` is two pieces, each read as
+/// a line of its own with its own count. Only a line that itself starts with
+/// a count (`(4)`, `(1-2)`, `1-4`, after a section label `A1`) is split, since
+/// only there do its counts lead their figures: in `Set (4) Turn single (2)`
+/// each count follows its figure, and a split would give it to the next one.
+/// A count that ends a piece (`… into (6) (3-4) Ladies …`) stays with the
+/// words before it. A line with no such count is one piece, itself. A prefix that counts the whole line,
+/// the total of the counts after it (`(16) 1-4 partners set (5-8) turn
+/// single` at two beats a bar, [beatsPerBar]), is dropped rather than read
+/// as the first piece's count, when the first piece starts with a bar range
+/// of its own and the line splits at a further bracketed range (`(5-8)`).
+/// Over a line that does not split (`(16) 1-4 circle left (8) circle
+/// right`) the prefix is kept in its text.
+///
+/// The English path only: a contra line keeps its single-line reading
+/// (comma splitting, [splitCallersCompanionCommaLine]).
+List<String> splitCcEcdCountedLine(String line, {int beatsPerBar = 2}) {
+  if (!_ccLeadingCount.hasMatch(line)) return [line];
+  var source = line;
+  final prefix = splitCcBeatPrefix(line);
+  // Only when the first piece has a count of its own, a bar range: in
+  // `(4) X  (4) Y` the prefix is X's.
+  if (prefix.beats > 0 &&
+      splitEcdBarRange(prefix.text) != null &&
+      // The pattern the line is then split by: a line counted in bars
+      // splits only at further ranges.
+      _ccMidLineRange.hasMatch(prefix.text) &&
+      ecdStatedBeats(prefix.text, beatsPerBar) == prefix.beats) {
+    source = prefix.text;
+  }
+  // A line counted in bars splits only at its further bar ranges: a count in
+  // beats inside it (`(5-8) join R hands (5) then L hands (6)`) or right
+  // after its range (`1-4 (6) circle left`) is part of its words.
+  final inBars = splitEcdBarRange(splitCcBeatPrefix(source).text) != null;
+  final raw = source
+      .split(inBars ? _ccMidLineRange : _ccMidLineCount)
+      .map((piece) => piece.trim())
+      .where((piece) => piece.isNotEmpty);
+  // A piece with no words of its own (a section label, `A1 (1-4) …`, or
+  // only counts) is part of the piece after it.
+  final pieces = <String>[];
+  var carry = '';
+  for (final piece in raw) {
+    final joined = carry.isEmpty ? piece : '$carry $piece';
+    if (_ccPieceHasWords(piece)) {
+      pieces.add(joined);
+      carry = '';
+    } else {
+      carry = joined;
+    }
+  }
+  if (carry.isNotEmpty) {
+    if (pieces.isEmpty) return [line];
+    pieces[pieces.length - 1] = '${pieces.last} $carry';
+  }
+  return pieces.isEmpty ? [line] : pieces;
+}
+
+/// Whether [piece] has words besides a section label (`A1`) and its counts.
+bool _ccPieceHasWords(String piece) => _ccPieceWord.hasMatch(
+  piece.replaceFirst(_ccLeadingLabel, '').replaceAll(_ccCounts, ' '),
+);
+
+final RegExp _ccLeadingLabel = RegExp(
+  r'^\s*[A-Da-d]\d{0,2}(?:\s*&\s*[A-Da-d]?\d{1,2})?\b',
+);
+
+/// The count a line's text starts with, after an optional section label
+/// (`A1`, `a1`, `A1&A2`, `A1:`, as [splitEcdBarRange] takes them): a count or
+/// compound count in brackets (`(4)`, `(4,4)`), or a bar range alone or in
+/// brackets (`1-4`, `(5-8)`).
+final RegExp _ccLeadingCount = RegExp(
+  r'^\s*(?:(?:[ABCD][1-4]?|[abcd][1-4])'
+  r'(?:\s*&\s*[ABCDabcd]?[1-4])?(?:\s*:\s+|\s+))?'
+  r'(?:\(\s*\d{1,4}(?:\s*(?:,\s*\d{1,4}|[-–—]\s*\d{1,3}))*\s*\)'
+  r'|\d{1,3}\s*[-–—]\s*\d{1,3}(?![\w/]|[.-]\d))',
+);
+final RegExp _ccCounts = RegExp(r'[(\[][^)\]]*[)\]]|\d+');
+final RegExp _ccPieceWord = RegExp('[A-Za-z]');
+
+/// A gap before a bracketed count (`(4)`) or bar range (`(5-8)`) followed by
+/// a space and a word, not at the start of the line. A word that says what
+/// else the number counts, so that it is no count of beats (`circle (3)
+/// hands round`, `cast (2) places`, `slip (8) steps`, `lead up (2) doubles`,
+/// `hey for three (3) dancers`, `turn (1) and a half`), keeps the number in
+/// the words ([_ccCountedWords]).
+final RegExp _ccMidLineCount = RegExp(
+  r'(?<=\S)\s+(?=\(\s*\d{1,3}(?:\s*[-–—]\s*\d{1,3})?\s*\)\s+'
+  '(?!$_ccCountedWords)[A-Za-z])',
+  caseSensitive: false,
+);
+
+/// [_ccMidLineCount] for a bracketed bar range only.
+final RegExp _ccMidLineRange = RegExp(
+  r'(?<=\S)\s+(?=\(\s*\d{1,3}\s*[-–—]\s*\d{1,3}\s*\)\s+'
+  '(?!$_ccCountedWords)[A-Za-z])',
+  caseSensitive: false,
+);
+
+/// The words after a bracketed number that say it counts something other
+/// than beats, as a pattern: hands, places, steps, doubles, dancers and the
+/// like, or the half or quarter of a turn. The words added for steps and
+/// dancers leave out those that start figures: a dancer word (`(4) Ladies
+/// cross`) and the singular of a step (`(8) Slip left`, `(8) Double figure
+/// eight`, `(4) Step right`). Some of the older words can start one too
+/// (`Hands across`, `Change places`, `Couples cross`), so a count before such
+/// a figure stays in the words of the piece before it: the line is not split
+/// there, though it still splits at its other counts.
+const String _ccCountedWords =
+    r'(?:hands?|places?|times?|couples?|bars?|beats?|changes?|steps|slips'
+    r'|doubles|singles|dancers?|people|persons?|rounds|circuits?'
+    r'|and\s+(?:a\s+)?(?:half|quarter))\b';
+
+/// The figures of one [piece] of an English line ([splitCcEcdCountedLine]),
+/// read as a whole line is: its `(8)` prefix, then [_ecdLineFigures].
+List<Figure> _ecdPieceFigures(String piece, {int? ringDancers, String? meter}) {
+  final prefix = splitCcBeatPrefix(piece);
+  return _ecdLineFigures(
+    prefix.text,
+    prefix.beats,
+    prefix.parts,
+    line: piece,
+    ringDancers: ringDancers,
+    meter: meter,
+  );
+}
+
 /// The figures of one body line of an English dance, read by the ECD grammar
 /// ([parseEcdFigureLine]). A compound prefix (`(4,4)`) whose parts match the
 /// steps of the sequence the line reads, and add up to its count (a bar range
@@ -1093,6 +1274,25 @@ List<Figure> _ecdLineFigures(
     ];
   }
   return [figure];
+}
+
+/// An English dance's meter and key: each from its [music] text
+/// ([ccMusicMeterAndKey]) or, when that states none, from what its Name's
+/// [nameTail] says after the date ([ccNameTailAfterDate]).
+({String meter, String key}) _ccEcdMeterAndKey(
+  String? music,
+  String? nameTail,
+) {
+  final fromMusic = ccMusicMeterAndKey(music);
+  if (nameTail == null ||
+      (fromMusic.meter.isNotEmpty && fromMusic.key.isNotEmpty)) {
+    return fromMusic;
+  }
+  final fromTitle = ccMusicMeterAndKey(ccNameTailAfterDate(nameTail));
+  return (
+    meter: fromMusic.meter.isNotEmpty ? fromMusic.meter : fromTitle.meter,
+    key: fromMusic.key.isNotEmpty ? fromMusic.key : fromTitle.key,
+  );
 }
 
 /// The tune [music] text's meter (`2/2`, `6/8`) and key (`G`, `Dm`, `Bb`),
@@ -1360,13 +1560,174 @@ Formation _mapFormationColumns(CcDanceRecord r, List<ImportIssue> issues) {
 }
 
 /// An English dance's formation: the contra shape the source gives, as the
-/// ECD shape it names ([ecdFormationFromContra]).
+/// ECD shape it names ([ecdFormationFromContra]). With [squareType] it is a
+/// square set (or the circle of a big circle), which a square dance takes
+/// too.
 ///
 /// Improper only when the source says so: contra reads a formation that
 /// states no start as improper, but an ECD dance's improper flag defaults to
 /// proper (ADR-006 §9.2 point 2), so an unstated start is left proper. A text
 /// export's "Duple Minor", which names no contra shape, is ECD's duple minor.
 Formation _mapEcdFormation(
+  CcDanceRecord record,
+  bool usr,
+  List<ImportIssue> issues, {
+  required bool squareType,
+}) {
+  final issuesBefore = issues.length;
+  final formation = _mapEcdShape(record, usr, issues);
+  final family = usr ? (_sanitizeLine(record.formationFamily) ?? '') : '';
+  final text = usr ? '' : (_sanitizeLine(record.formation) ?? '');
+  final own = usr ? _sanitizeLine(record.formationOther) : null;
+  final start = usr ? _sanitizeLine(record.contraForm) : null;
+  final direction = usr ? _sanitizeLine(record.direction) : null;
+  // A `.USR` with no family and no start is read from the caller's own
+  // description (#1972). There the word "square" names the set only when the
+  // description starts with it or names no other shape: "Sicilian circle;
+  // square through to start" is a Sicilian circle, while "Four couples in a
+  // square, improper" is a square set, since a start word is not a shape
+  // (pre-release audit finding B-06). The text export's single string still
+  // takes any "square" (implementer's call, as the finding is about `.USR`
+  // own words only).
+  final ownMentionsSquare =
+      usr &&
+      family.isEmpty &&
+      start == null &&
+      _ccSquareWord.hasMatch(own ?? '');
+  final squareFamily = usr
+      ? family.toLowerCase() == 'square' ||
+            (ownMentionsSquare &&
+                (!_namesShapeBesidesStart(own!) ||
+                    _ccStartsWithSquare.hasMatch(own)))
+      : _ccSquareWord.hasMatch(text);
+  if (!squareType && !squareFamily) {
+    // A description that mentions a square but names another shape keeps its
+    // words in the detail, as it did while the word made it a square set.
+    if (!ownMentionsSquare) return formation;
+    final detail = formation.detail;
+    if (detail != null && detail.contains(own!)) return formation;
+    return formation.copyWith(detail: detail == null ? own : '$detail; $own');
+  }
+  // A square in a big circle keeps the circle, which squares use for it
+  // (ADR-007 §8.1), and what the source said of it ("Big circle, Kentucky
+  // running set", a start) stays in the detail, which the circle's own
+  // reading leaves empty (pre-release audit finding B-02).
+  if (formation.shape == FormationShape.circle) {
+    final detail = formation.detail;
+    final words = [?start, ?direction, if (text.isNotEmpty) text, ?own].where(
+      (w) => w.toLowerCase() != 'circle' && !(detail?.contains(w) ?? false),
+    );
+    if (words.isEmpty) return formation;
+    return formation.copyWith(detail: [?detail, ...words].join('; '));
+  }
+  // Otherwise it is danced in a square set: ECD's square shape. What the
+  // source said of its formation, past the word "Square" the shape now
+  // carries, stays as the detail, so a formation the importer did not know
+  // is kept, as its warning says, and one it now places raises none.
+  if (squareFamily) {
+    final added = issues.sublist(issuesBefore)
+      ..removeWhere((issue) => issue.code == 'cc_unmapped_formation');
+    issues
+      ..removeRange(issuesBefore, issues.length)
+      ..addAll(added);
+  }
+  final parts = <String>[
+    if (family.isNotEmpty && family.toLowerCase() != 'square') family,
+    ?start,
+    ?direction,
+    if (text.isNotEmpty && text.toLowerCase() != 'square') text,
+    if (own != null && own.toLowerCase() != 'square') own,
+  ];
+  return Formation(
+    FormationShape.square,
+    detail: parts.isEmpty ? null : parts.join('; '),
+  );
+}
+
+/// A formation text that names a square ("Square", "Square set").
+final RegExp _ccSquareWord = RegExp(r'\bsquares?\b', caseSensitive: false);
+
+/// A square dance's formation, one of [squareFormationShapes] (ADR-007
+/// §8.1; pre-release audit finding B-02): a square set, as an English square
+/// set is read ([_mapEcdFormation]), when the source names a square or no
+/// shape at all (a blank formation, a start alone, a duple minor); a circle
+/// for a big circle; otherwise `other`, such as a hexagon, with the source's
+/// words as the detail. A square has no improper flag
+/// (`formHasImproperFlag`), so a stated start stays in the detail.
+Formation _mapSquareDanceFormation(
+  CcDanceRecord record,
+  bool usr,
+  List<ImportIssue> issues,
+) {
+  final set = _mapEcdFormation(
+    record,
+    usr,
+    issues,
+    squareType: true,
+  ).copyWith(improper: false);
+  if (set.shape != FormationShape.square) return set;
+  final family = usr ? (_sanitizeLine(record.formationFamily) ?? '') : '';
+  final words = usr
+      ? (_sanitizeLine(record.formationOther) ?? '')
+      : (_sanitizeLine(record.formation) ?? '');
+  if (family.toLowerCase() == 'square' || _ccSquareWord.hasMatch(words)) {
+    return set;
+  }
+  final named = _mapEcdShape(record, usr, <ImportIssue>[]).shape;
+  // A start alone is a duple minor, or a duple shape ECD has no twin for.
+  // `_mapFormation` reads a start word before a shape word, so words such as
+  // "Sicilian circle, improper" read as a start too; their shape word still
+  // names the shape: a big circle's circle, or `other`.
+  if (const {
+    FormationShape.dupleMinor,
+    FormationShape.dupleIndecent,
+    FormationShape.reverseProgressionImproper,
+  }.contains(named)) {
+    if (!_namesShapeBesidesStart(words)) return set;
+    final value = words.toLowerCase();
+    final bigCircle =
+        value.contains('circle') &&
+        !value.contains('sicilian') &&
+        classifyFormationSetName(value) == null;
+    return Formation(
+      bigCircle ? FormationShape.circle : FormationShape.other,
+      detail: set.detail,
+    );
+  }
+  return Formation(FormationShape.other, detail: set.detail);
+}
+
+/// Whether [text] names a formation shape, not only a start: "Sicilian
+/// circle" or "longways" does, whatever start word is beside it ("Sicilian
+/// circle, improper"), and "improper" or "proper" alone does not. It looks
+/// for the shape words `_mapFormation` reads, anywhere in the text, so "Four
+/// couples in a square; circle left to start" names a circle too.
+bool _namesShapeBesidesStart(String text) {
+  final value = text.toLowerCase();
+  return classifyFormationSetName(value) != null ||
+      _ccShapeWord.hasMatch(value);
+}
+
+/// The shape words `_mapFormation` reads besides a set name, past which a
+/// start word ("proper", "improper", "indecent") names no shape.
+final RegExp _ccShapeWord = RegExp('becket|triple|sicilian|circle|longways');
+
+/// A formation text that starts by naming a square ("Square of four couples,
+/// proper").
+final RegExp _ccStartsWithSquare = RegExp(
+  r'^\s*squares?\b',
+  caseSensitive: false,
+);
+
+/// A formation text that names a mixer ("Circle mixer").
+final RegExp _ccMixerWord = RegExp(r'\bmixer\b', caseSensitive: false);
+
+/// The ECD shape [record]'s contra shape names ([ecdFormationFromContra]).
+/// A contra circle mixer is an ECD circle, since ECD has no circle-mixer
+/// shape; whether the dance mixes is its Type's to say ([_isCcMixer]), not
+/// the formation's, since the text export reads any "circle" as a circle
+/// mixer.
+Formation _mapEcdShape(
   CcDanceRecord record,
   bool usr,
   List<ImportIssue> issues,
@@ -1385,6 +1746,19 @@ Formation _mapEcdFormation(
             )
       : text.contains('improper');
   final mapped = ecdFormationFromContra(source);
+  if (source.shape == FormationShape.circleMixer) {
+    return mapped.copyWith(shape: FormationShape.circle);
+  }
+  // ECD has no scatter-mixer shape either: an English scatter mixer is
+  // `other`, its words the detail; whether it mixes is its Type's to say
+  // (implementer's call; rejected: a shape the source does not name).
+  if (source.shape == FormationShape.scatterMixer) {
+    final detail = source.detail;
+    return Formation(
+      FormationShape.other,
+      detail: detail == null ? 'Scatter mixer' : 'Scatter mixer; $detail',
+    );
+  }
   if (source.shape == FormationShape.dupleImproper && !statesImproper) {
     return mapped.copyWith(improper: false);
   }

@@ -149,6 +149,44 @@ def _parity_cases() -> None:
     assert a._parity({"count": "plural"}, {"count": "simple"}) == [
         "placeholder 'count' changed kind (plural -> simple)"
     ]
+    # A placeholder the string declares but English does not use may be used
+    # by a translation (decision sheet question 69): French counts bars as
+    # singular below 2, which only a whole-bar count can say.
+    declared = {"bars": {"type": "String"}, "halfBars": {"type": "int"},
+                "wholeBars": {"type": "int"}}
+    t = a.parse_icu("{halfBars, plural, =1{{bars} bar} other{{bars} bars}}")
+    v = a.parse_icu(
+        "{halfBars, plural, =1{{bars} mesure} other{{wholeBars, plural, "
+        "one{{bars} mesure} other{{bars} mesures}}}}"
+    )
+    assert a._parity(t, v, declared) == []
+    # Undeclared is still refused, declared or not by another string.
+    assert a._parity(t, {**v, "evil": "simple"}, declared) == [
+        "adds unknown placeholder(s): evil"
+    ]
+    # Dropping one English uses is still refused.
+    assert a._parity(t, a.parse_icu(
+        "{wholeBars, plural, one{{bars} mesure} other{{bars} mesures}}"
+    ), declared) == ["drops placeholder(s): halfBars"]
+    # One English already uses keeps its kind, as before.
+    assert a._parity(
+        t, {**v, "bars": "plural"}, declared
+    ) == ["placeholder 'bars' changed kind (simple -> plural)"]
+    # An added one must suit its use as gen-l10n reads it: a plural on an
+    # int or num (not a String, nor a double), a select on a String.
+    assert a._parity(
+        t, {**v, "wholeBars": "select"}, declared
+    ) == ["declared placeholder 'wholeBars' is int, not a String for select"]
+    assert a._parity(
+        {"name": "simple"},
+        {"name": "simple", "ratio": "plural"},
+        {"name": {"type": "String"}, "ratio": {"type": "double"}},
+    ) == ["declared placeholder 'ratio' is double, not int or num for plural"]
+    assert a._parity(
+        {"name": "simple"},
+        {"name": "simple", "label": "plural"},
+        {"name": {"type": "String"}, "label": {"type": "String"}},
+    ) == ["declared placeholder 'label' is String, not int or num for plural"]
 
 
 # ---------------------------------------------------------------------------
@@ -208,13 +246,22 @@ def _extract_cases() -> None:
             },
         )
         gloss = arb / "glossary.json"
-        _write(gloss, {"doNotTranslate": ["ContraDB"], "terms": {}})
+        _write(
+            gloss,
+            {
+                "doNotTranslate": ["ContraDB"],
+                "register": {"fr": "vous", "de": "du"},
+                "terms": {},
+            },
+        )
 
         code, out = _run(
             ["--arb-dir", str(arb), "extract", "--locale", "fr", "--glossary", str(gloss)]
         )
         assert code == 0, out
         payload = json.loads(out)
+        # The batch carries its own locale's form of address, and only that.
+        assert payload["register"] == "vous"
         keys = [it["key"] for it in payload["items"]]
         # appTitle (missing), search (missing), danceCount (blank) need work;
         # greeting is already translated so it is excluded.
@@ -355,6 +402,15 @@ def _glossary_cases() -> None:
         _write(shape, {"terms": ["not", "a", "map"]})
         code, _, err = _run_full(
             ["--arb-dir", str(arb), "extract", "--locale", "fr", "--glossary", str(shape)]
+        )
+        assert code == 2, err
+        assert "::error::" in err
+
+        # So is a register that is not a map of locale to text.
+        reg = arb / "register_glossary.json"
+        _write(reg, {"register": {"de": ["du"]}})
+        code, _, err = _run_full(
+            ["--arb-dir", str(arb), "extract", "--locale", "fr", "--glossary", str(reg)]
         )
         assert code == 2, err
         assert "::error::" in err
@@ -506,6 +562,7 @@ def _real_template_cases() -> None:
     gloss = a.load_glossary(repo_root / "tools" / "ci" / "i18n_glossary.json")
     assert isinstance(gloss["doNotTranslate"], list)
     assert "caller" in gloss["terms"]
+    assert gloss["register"]["de"].startswith("Informal: du")
 
 
 def main() -> int:

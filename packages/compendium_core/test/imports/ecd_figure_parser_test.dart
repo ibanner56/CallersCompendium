@@ -247,6 +247,19 @@ void main() {
     expect(_one('up a double').move, 'ecd_forward_and_back');
   });
 
+  group('turn around (user-ruled 2026-11-27)', () {
+    test('is turn alone, as in the contra grammar', () {
+      expect(_one('Turn around').move, 'ecd_turn_alone');
+      final men = _one('Men turn around');
+      expect(men.move, 'ecd_turn_alone');
+      expect(men.params['who'], ['role1s']);
+    });
+
+    test('a dancer after it is who is turned around, so it stays text', () {
+      expect(_one('Turn around partner').isCustom, isTrue);
+    });
+  });
+
   group('sequences (§5.4)', () {
     test('a subject is shared by the steps of its line (§8.1)', () {
       final f = _one('1st corners set forward and turn single back to place');
@@ -487,9 +500,40 @@ void main() {
       );
     });
 
+    test('a Becket is a longways set with Becket as its detail', () {
+      expect(
+        ecdFormationFromContra(
+          const Formation(FormationShape.becketCw, detail: 'x'),
+        ),
+        const Formation(FormationShape.longways, detail: 'Becket; x'),
+      );
+      expect(
+        ecdFormationFromContra(const Formation(FormationShape.becketCcw)),
+        const Formation(FormationShape.longways, detail: 'Becket CCW'),
+      );
+      expect(ecdFormationShapes, contains(FormationShape.longways));
+      // Its ring is a Becket's: four dancers. A plain longways set does not
+      // settle the ring.
+      expect(ecdRingDancers(FormationShape.longways, detail: 'Becket'), 4);
+      expect(
+        ecdRingDancers(FormationShape.longways, detail: 'Becket CCW; x'),
+        4,
+      );
+      expect(ecdRingDancers(FormationShape.longways), isNull);
+      expect(
+        parseFreeTextFigureEntry(
+          'circle left half way',
+          formationShape: FormationShape.longways,
+          formationDetail: 'Becket',
+          taxonomy: shippedTaxonomies.forForm(DanceForm.ecd),
+        ).single.params['places'],
+        2,
+      );
+    });
+
     test('keeps a shape with no clear ECD counterpart', () {
-      const becket = Formation(FormationShape.becketCw, detail: 'x');
-      expect(ecdFormationFromContra(becket), becket);
+      const grid = Formation(FormationShape.grid, detail: 'x');
+      expect(ecdFormationFromContra(grid), grid);
     });
   });
 
@@ -752,6 +796,62 @@ void main() {
       expect(_one('circle six left half way').params['places'], 3);
     });
 
+    test('a leading number of dancers is not read as beats', () {
+      for (final line in [
+        '3 couples circle left',
+        '2 couples right hands across',
+        '2 men turn single',
+        '3 men hey for three',
+        '1 man cast',
+        '2 ladies set',
+        '4 hands across',
+      ]) {
+        final f = _one(line);
+        expect(f.isCustom, isTrue, reason: line);
+        // The number counts dancers, so the line states no beats.
+        expect(f.beats, 0, reason: line);
+      }
+      // After a bar range, the bars count and the line is kept as typed.
+      final ranged = parseFreeTextFigureEntry(
+        '1-4 3 couples circle left',
+        taxonomy: _ecd,
+        meter: '3/2',
+      ).single;
+      expect(ranged.isCustom, isTrue);
+      expect(ranged.params['text'], '1-4 3 couples circle left');
+      expect(ranged.params['beats'], 12);
+      // A count stated elsewhere on the line is still its beats.
+      for (final (line, beats) in [
+        ('4 hands across (8)', 8),
+        ('2 men turn single (4)', 4),
+        ('3 couples circle left 8 beats', 8),
+      ]) {
+        final f = _one(line);
+        expect(f.isCustom, isTrue, reason: line);
+        expect(f.beats, beats, reason: line);
+      }
+      // In a `;` line too, the number of dancers is not a count.
+      for (final line in [
+        '3 couples circle left; turn single',
+        '2 men turn single; 2 women turn single',
+        'turn single; 1 man cast',
+      ]) {
+        final f = _one(line);
+        expect(f.isCustom, isTrue, reason: line);
+        expect(f.beats, 0, reason: line);
+      }
+      // Control: a bare count before a figure is still its beats, also before
+      // corners, and before a role when the number is too many of one role
+      // to be dancers.
+      expect(_one('8 circle left').params['beats'], 8);
+      for (final line in ['8 corners cross', '4 gentlemen cross']) {
+        final f = _one(line);
+        expect(f.isCustom, isFalse, reason: line);
+        expect(f.beats, line.startsWith('8') ? 8 : 4, reason: line);
+      }
+      expect(_typed('8 circle left; turn single').first.params['beats'], 8);
+    });
+
     test('`to the right` is a way to travel, never a hand', () {
       expect(_one('turn to the right').isCustom, isTrue);
       expect(_one('star to the left').isCustom, isTrue);
@@ -848,6 +948,484 @@ void main() {
       ).dance;
       expect(figuresOf(dance('Duple Proper')).single.params['places'], 2);
       expect(figuresOf(dance('Triple Minor')).single.params['places'], 3);
+    });
+  });
+
+  group('a caller\'s library wordings (Caller\'s Companion, English)', () {
+    // Single-figure lines a real caller's library writes, which fell back to
+    // custom text before the grammar read them. Each case is the move, its
+    // params and the figure's note.
+    final cases = <String, (String, Map<String, Object?>, String?)>{
+      // `trade` is `change`: `by right` reads as `change by the L` does.
+      'First corners trade by right': (
+        'ecd_change_places',
+        {
+          'who': ['firstCorners'],
+          'hand': 'right',
+        },
+        null,
+      ),
+      'Second corners trade by right': (
+        'ecd_change_places',
+        {
+          'who': ['secondCorners'],
+          'hand': 'right',
+        },
+        null,
+      ),
+      'Second corners trade by LEFT': (
+        'ecd_change_places',
+        {
+          'who': ['secondCorners'],
+          'hand': 'left',
+        },
+        null,
+      ),
+      'Second diagonals trade by right': (
+        'ecd_change_places',
+        {
+          'who': ['secondDiagonals'],
+          'hand': 'right',
+        },
+        null,
+      ),
+      // Change places' `hand` is the side passed, so a shoulder is that
+      // side (the maintainer, 26 November 2026).
+      'trade by right shoulder': ('ecd_change_places', {'hand': 'right'}, null),
+      'role1s change by R shoulder': (
+        'ecd_change_places',
+        {
+          'who': ['role1s'],
+          'hand': 'right',
+        },
+        null,
+      ),
+      'role1s change by the left shoulder': (
+        'ecd_change_places',
+        {
+          'who': ['role1s'],
+          'hand': 'left',
+        },
+        null,
+      ),
+      // `pass ... by` a side is the shoulder passed.
+      'Pass P by L': (
+        'ecd_pass_through',
+        {
+          'who': ['partners'],
+          'shoulder': 'left',
+        },
+        null,
+      ),
+      'Pass P by R': (
+        'ecd_pass_through',
+        {
+          'who': ['partners'],
+          'shoulder': 'right',
+        },
+        null,
+      ),
+      'Pass Partner by Right': (
+        'ecd_pass_through',
+        {
+          'who': ['partners'],
+          'shoulder': 'right',
+        },
+        null,
+      ),
+      'Pass Partner by Left': (
+        'ecd_pass_through',
+        {
+          'who': ['partners'],
+          'shoulder': 'left',
+        },
+        null,
+      ),
+      'Pass N by R': (
+        'ecd_pass_through',
+        {
+          'who': ['neighbors'],
+          'shoulder': 'right',
+        },
+        null,
+      ),
+      // `all`/`everyone` adds no dancers to a pair named after it.
+      'Everyone Partner two-hand turn': (
+        'ecd_two_hand_turn',
+        {
+          'who': ['partners'],
+        },
+        null,
+      ),
+      'All Partner Set': (
+        'ecd_set',
+        {
+          'who': ['partners'],
+        },
+        null,
+      ),
+      'All Turn single left': (
+        'ecd_turn_single',
+        {
+          'who': ['everyone'],
+          'shoulder': 'left',
+        },
+        null,
+      ),
+      'Partners all 2-hand turn': (
+        'ecd_two_hand_turn',
+        {
+          'who': ['partners'],
+        },
+        null,
+      ),
+      'Partner Set Right and Left advancing': (
+        'ecd_set',
+        {
+          'who': ['partners'],
+          'direction': 'right',
+          'where': 'forward',
+        },
+        null,
+      ),
+      'First Corner Set R & L': (
+        'ecd_set',
+        {
+          'who': ['firstCorners'],
+          'direction': 'right',
+        },
+        null,
+      ),
+      'Second Corner Set L & R': (
+        'ecd_set',
+        {
+          'who': ['secondCorners'],
+          'direction': 'left',
+        },
+        null,
+      ),
+      // A turn single holds no direction of travel: `forward` is the note.
+      'Turn single right forward': (
+        'ecd_turn_single',
+        {'shoulder': 'right'},
+        'forward',
+      ),
+      'Lines of three go forward and back': (
+        'ecd_forward_and_back',
+        {'formation': 'linesOfThree', 'distance': 'double', 'goBack': true},
+        null,
+      ),
+      // A couple's partner is the couple's own two dancers.
+      'Ones Partner Set': (
+        'ecd_set',
+        {
+          'who': ['ones'],
+        },
+        null,
+      ),
+      'Ones Partner right-hand turn 1.5': (
+        'ecd_hand_turn',
+        {
+          'who': ['ones'],
+          'hand': 'right',
+          'travel': 1.5,
+        },
+        null,
+      ),
+      // Who follows a cast has no parameter: the words are the note.
+      'Second corners cast partner follow': (
+        'ecd_cast',
+        {
+          'who': ['secondCorners'],
+        },
+        'partner follow',
+      ),
+    };
+    for (final MapEntry(key: line, value: (move, params, note))
+        in cases.entries) {
+      test(line, () {
+        for (final figure in [
+          _one(line),
+          parseEcdFigureLine(line, ringDancers: 4)!,
+        ]) {
+          expect(figure.move, move, reason: line);
+          expect(figure.params, params, reason: line);
+          expect(figure.note, note, reason: line);
+          expect(_ecd.validateFigure(figure), isEmpty, reason: line);
+        }
+      });
+    }
+
+    test('`cross and go below` is a trade by the right, then a cast down one '
+        'place', () {
+      for (final line in const [
+        'Ones cross and go below',
+        '1s cross & go below',
+        'Ones cross over and go below',
+        'Ones cross and go outside below',
+        'Ones cross and go outside below the twos who move up',
+        'Ones cross by Right and go outside below the twos who move up',
+        'Ones cross over and go below the Twos 2 moving up',
+      ]) {
+        final f = _one(line);
+        expect(f.isSequence, isTrue, reason: line);
+        expect(f.subFigures.map((s) => [s.move, s.params]), [
+          [
+            'ecd_change_places',
+            {
+              'who': ['ones'],
+              'hand': 'right',
+            },
+          ],
+          [
+            'ecd_cast',
+            {
+              'who': ['ones'],
+              'direction': 'down',
+              'places': 1,
+            },
+          ],
+        ], reason: line);
+      }
+    });
+
+    test('the twos moving up after `go below` is the note', () {
+      expect(
+        _one('Ones cross and go outside below the twos who move up').note,
+        'outside below the twos who move up',
+      );
+      expect(
+        _one('Ones cross over and go below the Twos 2 moving up').note,
+        'below the Twos 2 moving up',
+      );
+      expect(
+        _one('Ones cross by left and go below').subFigures.first.params['hand'],
+        'left',
+      );
+    });
+
+    test('a side an aside names is the trade\'s side; a cross stating more '
+        'stays a cross', () {
+      for (final (line, hand) in const [
+        ('Ones (take left hands) cross and go below', 'left'),
+        ('Ones cross (passing left) and go below', 'left'),
+        ('Ones (take right hands) cross and go below', 'right'),
+      ]) {
+        final first = _one(line).subFigures.first;
+        expect(first.move, 'ecd_change_places', reason: line);
+        expect(first.params['hand'], hand, reason: line);
+      }
+      for (final line in const [
+        'Ones cross diagonally and go below',
+        'Ones cross facing up and go below',
+        'Ones cross by right (passing left) and go below',
+        'Ones (take left hands, then right) cross and go below',
+      ]) {
+        expect(_one(line).subFigures.first.move, 'ecd_cross', reason: line);
+      }
+    });
+
+    test('`go below` words already in an aside are left as they are', () {
+      for (final line in const [
+        'Ones cross and cast (go outside below)',
+        'Ones cross and cast (go below the twos who move up)',
+      ]) {
+        final f = parseEcdFigureLine(line, beats: 8);
+        expect(f?.isCustom, isFalse, reason: line);
+      }
+    });
+
+    test('a couple passing its own partner by a side trades places', () {
+      for (final (line, who, hand) in const [
+        ('Ones pass P by R', 'ones', 'right'),
+        ('Twos pass partner by left', 'twos', 'left'),
+      ]) {
+        final f = _one(line);
+        expect(f.move, 'ecd_change_places', reason: line);
+        expect(f.params, {
+          'who': [who],
+          'hand': hand,
+        }, reason: line);
+      }
+      // With no couple, a pass of partners is still a pass through.
+      expect(_one('Pass P by R').move, 'ecd_pass_through');
+    });
+
+    test('`turn single … face P` ends facing them, as its note', () {
+      for (final (line, shoulder, note) in const [
+        ('Turn single right face P', 'right', 'end facing partners'),
+        ('Turn single left face N', 'left', 'end facing neighbors'),
+        (
+          'Turn single right forward face P',
+          'right',
+          'forward; end facing partners',
+        ),
+      ]) {
+        final f = _one(line);
+        expect(f.move, 'ecd_turn_single', reason: line);
+        expect(f.params['shoulder'], shoulder, reason: line);
+        expect(f.note, note, reason: line);
+      }
+      // A move with its own end facing still reads a direction.
+      expect(_one('Partners cross face up').params['endFacing'], 'up');
+    });
+
+    test('`(PR, NL, …)` names who a rights and lefts or a circular hey starts '
+        'with and its first side', () {
+      for (final (line, move, side, whom, value) in const [
+        (
+          '4 changes of Rights & Lefts (PR, NL, PR, NL)',
+          'ecd_rights_and_lefts',
+          'hand',
+          'partners',
+          'right',
+        ),
+        (
+          '2 changes of Lefts & Rights (PL, NR)',
+          'ecd_rights_and_lefts',
+          'hand',
+          'partners',
+          'left',
+        ),
+        (
+          '3 changes of a Circular Hey (PR,NL,PR)',
+          'ecd_circular_hey',
+          'shoulder',
+          'partners',
+          'right',
+        ),
+        (
+          '2 changes of rights and lefts (NL, PR)',
+          'ecd_rights_and_lefts',
+          'hand',
+          'neighbors',
+          'left',
+        ),
+      ]) {
+        final f = _one(line);
+        expect(f.move, move, reason: line);
+        expect(f.params['whom'], whom, reason: line);
+        expect(f.params[side], value, reason: line);
+        expect(f.note, isNull, reason: line);
+      }
+      // Beside another aside, or written with semicolons, they still read,
+      // and the other aside stays the note.
+      final beside = _one('2 changes of Lefts & Rights (PL, NR) (quickly)');
+      expect(beside.params['whom'], 'partners');
+      expect(beside.params['hand'], 'left');
+      expect(beside.note, 'quickly');
+      expect(
+        _one('2 changes of rights and lefts (PR;NL)').params['whom'],
+        'partners',
+      );
+      final spaced = _one('4 changes of rights and lefts (PR; NL; PR; NL)');
+      expect(spaced.params['whom'], 'partners');
+      expect(spaced.params['hand'], 'right');
+      expect(spaced.note, isNull);
+      // Passes that do not alternate, number other than the changes, or are
+      // only one pass, stay as written.
+      for (final line in const [
+        '2 changes of Rights & Lefts (PR, NL,NR hold on)',
+        '4 changes of Rights & Lefts (PR, NL)',
+        '2 changes of Rights & Lefts (PR, PL)',
+        'Rights and lefts (PR)',
+      ]) {
+        final f = _one(line);
+        expect(f.params.containsKey('whom'), isFalse, reason: line);
+        expect(f.note, isNotNull, reason: line);
+      }
+    });
+
+    test('`pass <side> shoulder` before other words and a movement is still '
+        'its shoulder', () {
+      final hey = _one('1s pass right shoulder half hey for three');
+      expect(hey.move, 'ecd_hey_for_three');
+      expect(hey.params, {
+        'who': ['ones'],
+        'shoulder': 'right',
+        'fraction': 'half',
+      });
+      final circular = _one('pass left shoulder 3 changes circular hey');
+      expect(circular.move, 'ecd_circular_hey');
+      expect(circular.params, {'changes': 3, 'shoulder': 'left'});
+    });
+
+    test('`go below` is a cast only after a cross', () {
+      for (final line in const [
+        '1s cast and go below',
+        '1s lead down and go below',
+        'half figure eight and go below',
+        'go below',
+      ]) {
+        final f = parseEcdFigureLine(line, beats: 8);
+        expect(f?.isCustom, isTrue, reason: line);
+      }
+    });
+
+    test('a hand and a shoulder that disagree in a change of places are not '
+        'read', () {
+      final f = parseEcdFigureLine(
+        'change places right hand passing left shoulder',
+        beats: 8,
+      );
+      expect(f?.isCustom, isTrue);
+    });
+
+    test('a shoulder after other movements reads as their shoulder', () {
+      for (final (line, move) in const [
+        ('partners cross by the right shoulder', 'ecd_cross'),
+        ('1st corners pass by the right shoulder', 'ecd_pass_through'),
+      ]) {
+        final f = _one(line);
+        expect(f.move, move, reason: line);
+        expect(f.params['shoulder'], 'right', reason: line);
+      }
+    });
+
+    test('a couple\'s partner joined to other dancers is not absorbed', () {
+      final f = parseEcdFigureLine('Ones partner and twos set', beats: 8);
+      expect(f?.isCustom, isTrue);
+    });
+
+    test('an imported bar range is the count of a trade', () {
+      final f = parseEcdFigureLine(
+        '(7-8) Second corners trade by right',
+        meter: '2/2',
+      )!;
+      expect(f.move, 'ecd_change_places');
+      expect(f.params, {
+        'who': ['secondCorners'],
+        'hand': 'right',
+        'beats': 4,
+      });
+    });
+
+    test('`pass right shoulder` before a movement is still its shoulder', () {
+      final f = _one('1s pass right shoulder cross');
+      expect(f.move, 'ecd_cross');
+      expect(f.params, {
+        'who': ['ones'],
+        'shoulder': 'right',
+      });
+    });
+
+    test('words these readings could guess at stay custom', () {
+      for (final line in const [
+        // A pass by a hand is a pull by, not a pass through.
+        'Pass P by the right hand',
+        // Ones and their neighbors: only a couple's own partner is a trade.
+        'Ones pass N by R',
+        // A couple's neighbour is other dancers: not the couple's own.
+        'Ones Neighbor Set',
+        // Who follows a movement other than a cast has nowhere to go.
+        'Ones lead down partner follow',
+        // What the twos do that is not moving up: two figures.
+        'Ones cross and go outside below the twos while the twos WAIT',
+        // The passes after a colon rather than in brackets.
+        '3 changes of a circular hey: pass PR, NL, PR',
+      ]) {
+        expect(_typed(line).single.isCustom, isTrue, reason: line);
+      }
     });
   });
 }

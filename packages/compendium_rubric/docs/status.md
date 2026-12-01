@@ -271,6 +271,29 @@
 > gained, 8 come from the across quarter alone, and in 5 of the 9 shift
 > dances gained the shift moves nobody.
 >
+> **Synced with `main` (2026-12-01)**: `rubric` took `main` at `31429c4c`.
+> Its taxonomy v40 adds four dancer sets, the role1s and role2s among the
+> previous and next neighbours (`prevRole1s` … `nextRole2s`), which the
+> Caller's Box import now writes for `N2 Men allemande left` where it wrote
+> `role1s` with the note "with N2". Unread, they deferred 178 dances, 69 of
+> which had compiled. In a figure's own `who` they are now read as the plain
+> role (deferred in any other slot), an open chain whose first allemande
+> names one is still an open chain, and a `nextRole…` token marks the
+> progression as the note did (`taxonomy.md`, "The `who` vocabulary"; the
+> agent's calls). Not matched to the old reading: the same import change
+> turns `N2 Men roll away neighbor` into `whom: nextNeighbors` and `N2 Men
+> cross trails` into `who: nextNeighbors`, which were a skippable note and
+> are now param mentions of the next neighbours. The import also reads "men turn around" as
+> a `turn_alone` figure of its own rather than a note. Against `rubric` at
+> `4d0d0f90`: 4,573 of 5,792 to 4,582 of 5,822 compiled in scope (79.0% to
+> 78.7%), the core set 581 to 583. 10 dances now compile and 1 no longer
+> does: All Summer (16600), whose "[with N3]" now sits on the split-off
+> `turn_alone` and so moves its second progression one figure on. 27 dances
+> that were free text now import and refuse at a figure (4 more compile, and
+> are among the 10), which is most of the fall in the rate. Mary Cay's Reel (10579) still refuses: its "N2 women
+> allemande left 3/4" is now `nextRole2s`, but this reading pairs whichever
+> women stand together, as before.
+>
 > **A dance can go on from the short waves an allemande leaves (2026-11-24)**:
 > when the figure straight after an allemande refuses, or the whole dance
 > lands somewhere other than its expected end, the compiler dances on again

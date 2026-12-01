@@ -29,9 +29,11 @@ int undoPromptSecondsFromStored(Object? stored) =>
 /// seconds.
 ///
 /// Mounted **above** `MaterialApp`, unlike the app's other preference scopes,
-/// because `showUndoSnackBar` reads it from the `ScaffoldMessenger`'s context,
-/// and `MaterialApp` builds its `ScaffoldMessenger` above
-/// `MaterialApp.builder`, where the other scopes are folded in.
+/// because `showUndoSnackBar` reads it from the `ScaffoldMessenger`'s context.
+/// The app's own messenger (`AppScaffoldMessenger`) sits inside
+/// `MaterialApp.builder`, under the other scopes, so it would find this scope
+/// there too; above `MaterialApp` it is also found from the stock messenger
+/// that a widget test's bare `MaterialApp` builds above its builder.
 class UndoPromptDurationScope extends InheritedNotifier<ValueNotifier<int>> {
   const UndoPromptDurationScope({
     super.key,

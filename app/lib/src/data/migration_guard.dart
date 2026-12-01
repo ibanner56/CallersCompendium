@@ -38,7 +38,12 @@ const String _pinnedSuffix = '.pinned$_snapshotSuffix';
 /// forward path is a one-time migration bridge (open the database with the
 /// newest release that predates the floor, let it migrate to a supported
 /// version, then update again). The AppBootstrap error screen localizes the
-/// explanation and provides that guidance.
+/// explanation, and its guidance depends on the platform (`BelowFloorRoute` in
+/// `migration_error_labels.dart`): on desktop it gives that route. On Android,
+/// which will not install an older release over a newer one, it says not to
+/// uninstall and shares a scrubbed copy to update on a computer instead
+/// (`recovery_copy.dart`); on iPhone and iPad it points to TestFlight's
+/// earlier builds and offers the same copy.
 ///
 /// [bridgeTag] is the release tag of the newest release that can still open
 /// and migrate a database at [fileVersion] to a version at or above the floor —
@@ -107,6 +112,13 @@ const List<({int floor, String bridgeTag})> kBelowFloorBridgeTags = [
   // migrate a v35–v38 database to head — landing at v41, above v39. A v20–v34
   // collection now takes two hops: v0.6.0-beta (to v38), then this one.
   (floor: 39, bridgeTag: 'v0.9.2-beta'),
+  // Floor raised to 40 when v0.7.0 was retired (its end of life is
+  // 2026-11-30; maintainer, 2026-11-25). v0.10.0-beta (schema v41, floor v39)
+  // is the newest release that predates this raise, so it still carries the
+  // step that migrates a v39 database to head — landing at v41, above v40.
+  // Older collections are unaffected: their bridges above already land them
+  // at v41.
+  (floor: 40, bridgeTag: 'v0.10.0-beta'),
 ];
 
 /// Returns the [bridgeTag] for a database at [fileVersion] — the release tag

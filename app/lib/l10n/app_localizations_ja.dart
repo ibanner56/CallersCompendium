@@ -114,6 +114,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get appBootstrapReleasesLink => 'Releases ページを開く';
 
   @override
+  String get appBootstrapBugReportLink => '不具合を報告';
+
+  @override
+  String appBootstrapEmailLink(String address) {
+    return '$address にメールする';
+  }
+
+  @override
   String migrationDowngradeVersions(int fileVersion, int appVersion) {
     final intl.NumberFormat fileVersionNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -218,6 +226,43 @@ class AppLocalizationsJa extends AppLocalizations {
   String migrationBelowFloorBody(String bridgeTag) {
     return 'データは復元できます。$bridgeTagをインストールし、データを更新するためにアプリを一度開いてから、このバージョンを再度インストールしてください。\n\n新しく始めたい場合は、下のオプションを使用してください。現在のデータは失われます。';
   }
+
+  @override
+  String migrationBelowFloorBodyAndroid(String bridgeTag) {
+    return 'データはまだこのデバイスにありますが、このバージョンではここで更新できません。アプリをアンインストールしないでください。アンインストールするとデータが削除されます。また、Androidではこのバージョンの上に$bridgeTagをインストールすることもできません。データを残すには、「データのコピーを共有」を選んで、ファイルをアプリの外（コンピューターやクラウドストレージなど）に保存してください。$bridgeTagを入れたコンピューターでデータを更新でき、その後このアプリで復元できます。詳しくは「コンピューターで更新する方法」をご覧ください。\n\n新しく始めたい場合は、下のオプションを使用してください。現在のデータは失われます。';
+  }
+
+  @override
+  String migrationBelowFloorBodyIos(String bridgeVersion) {
+    return 'データはまだこのデバイスにあります。アプリを削除しないでください。削除するとデータも削除されます。TestFlightでCaller’s Compendiumを開き、「以前のビルド」でバージョン$bridgeVersionを探してください。表示されている場合は、それをインストールし、データを更新するためにアプリを一度開いてから、最新のビルドを再度インストールしてください。表示されていない場合は、「データのコピーを共有」を選んで、代わりにコンピューターで更新してください。詳しくは「コンピューターで更新する方法」をご覧ください。\n\n新しく始めたい場合は、下のオプションを使用してください。現在のデータは失われます。';
+  }
+
+  @override
+  String get migrationBelowFloorShareCopy => 'データのコピーを共有';
+
+  @override
+  String get migrationBelowFloorShareBackup => 'コピーを共有';
+
+  @override
+  String get migrationBelowFloorBackupKeptInApp =>
+      'バックアップはアプリの中に保存されていて、開くことはできません。コンピューターで使えるコピーを残すには、リセットする前に「コピーを共有」を選んでください。';
+
+  @override
+  String get migrationBelowFloorShareCopyFailedTitle => 'コピーを作成できませんでした';
+
+  @override
+  String get migrationBelowFloorShareCopyFailedBody =>
+      '何も共有されておらず、データも変更されていません。空き容量を増やしてから、もう一度お試しください。';
+
+  @override
+  String get migrationBelowFloorShareSheetFailedTitle => '共有メニューを開けませんでした';
+
+  @override
+  String get migrationBelowFloorShareSheetFailedBody =>
+      'コピーは作成されましたが、共有できませんでした。データは変更されていません。もう一度お試しください。';
+
+  @override
+  String get migrationBelowFloorComputerGuide => 'コンピューターで更新する方法';
 
   @override
   String migrationBelowFloorGetBridge(String bridgeTag) {
@@ -691,6 +736,10 @@ class AppLocalizationsJa extends AppLocalizations {
       'デバイス同期の設定を読み込めなかったため、ここに表示されている設定が最新でない可能性があり、オンにしていてもデバイス同期がオフになっている可能性があります。アプリを再起動してもう一度お試しください。';
 
   @override
+  String get syncRestoredCopyNotice =>
+      'このライブラリはデバイスのバックアップから復元されたため、デバイス同期はオフになっています。設定 ▸ 実験的 ▸ デバイス同期 でもう一度オンにすると、このデバイスはバックアップ元のデバイスとしてではなく、新しいデバイスとして同期します。';
+
+  @override
   String get settingsSyncFailureUnreachable => '同期サーバーに接続できませんでした。';
 
   @override
@@ -950,6 +999,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsSyncNoticeListSeparator => '、';
+
+  @override
+  String get commonListSeparator => '、';
+
+  @override
+  String get commonClauseSeparator => '、';
+
+  @override
+  String commonSentencePair(String first, String second) {
+    return '$first$second';
+  }
 
   @override
   String settingsSyncNoticeRecordNamed(String kind, String name) {
@@ -2008,6 +2068,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsDialectDuplicateFrom => '複製元を選択…';
 
   @override
+  String get settingsDialectDuplicateFromOtherForm => '別のタイプから複製…';
+
+  @override
+  String get settingsDialectDuplicateFromOtherFormEmpty =>
+      'ほかのダンスタイプには、まだ自分で作ったダイアレクトがありません。';
+
+  @override
   String get settingsDialectRenameTitle => 'ダイアレクトの名前を変更';
 
   @override
@@ -2477,12 +2544,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsDefaultsStartingProgramNoteLabel => 'caller のメモ（任意）';
 
   @override
-  String get settingsDefaultsStartingProgramMoveUp => '上へ移動';
-
-  @override
-  String get settingsDefaultsStartingProgramMoveDown => '下へ移動';
-
-  @override
   String get settingsDefaultsStartingProgramUnavailableDance =>
       'このダンスは利用できなくなりました';
 
@@ -2641,7 +2702,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsDefaultsImportTagsSubtitle =>
-      'インポートで新しく作成されたダンスごとに追加されます。共有されたファイルのダンスも含みます。プログラムのインポート中にその枠のために作成されたダンスにはタグは付きません。';
+      'インポートで新しく作成されたダンスごとに追加されます。共有されたファイルのダンスも含みます。プログラムのインポート中にそのスロットのために作成されたダンスにはタグは付きません。';
 
   @override
   String get settingsDefaultsImportTagsEmpty =>
@@ -3591,6 +3652,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get backupRestored => 'バックアップを復元しました。';
 
   @override
+  String backupRestoreRemovedEventRules(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'バックアップに保存した検索がないため、イベントルールを$count件削除しました。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get backupRestoreFailed => 'バックアップを復元できませんでした。もう一度お試しください。';
 
   @override
@@ -3813,7 +3884,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get crashFallbackBody =>
-      'アプリのこの部分で予期しないエラーが発生しました。詳細はデバイスの外に出ないローカル診断ログ（設定 ▸ 診断）に保存されました。前の画面に戻って、もう一度お試しください。';
+      'アプリのこの部分で予期しないエラーが発生しました。詳細は、アプリがどこにも送信しないローカル診断ログ（設定 ▸ 診断）に保存されました。前の画面に戻って、もう一度お試しください。';
 
   @override
   String get crashFallbackCopied => 'コピーしました';
@@ -3844,6 +3915,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get commonUndoFailed => '元に戻せませんでした。結果を確認してから、もう一度お試しください。';
+
+  @override
+  String commonUndoAlsoRestores(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '元に戻すと、その前に削除した$count件も復元されます。',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get commonDelete => '削除';
@@ -4655,6 +4736,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get collectionFacetMissingValue => 'ライブラリにありません';
 
   @override
+  String get collectionFacetStaleFields => '削除または変更されたカスタムフィールド';
+
+  @override
+  String collectionFacetStaleFieldValue(String field, String value) {
+    return '$field：$value';
+  }
+
+  @override
   String get collectionFacetClear => 'フィルターをクリア';
 
   @override
@@ -4971,13 +5060,33 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String exportPhrasesOfBars(int phrases, String bars) {
+    String _temp0 = intl.Intl.pluralLogic(
+      phrases,
+      locale: localeName,
+      other: '$phrasesフレーズ',
+    );
+    return '$barsの$_temp0';
+  }
+
+  @override
+  String exportBarsOfBeats(String bars, int beats) {
+    String _temp0 = intl.Intl.pluralLogic(
+      beats,
+      locale: localeName,
+      other: '$beats拍',
+    );
+    return '$_temp0の$bars';
+  }
+
+  @override
   String get exportNamedPhraseSeparator => '、';
 
   @override
   String get exportLabelSeparator => '：';
 
   @override
-  String danceFigureBars(String bars, int halfBars) {
+  String danceFigureBars(String bars, int halfBars, int wholeBars) {
     String _temp0 = intl.Intl.pluralLogic(
       halfBars,
       locale: localeName,
@@ -4998,9 +5107,41 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String danceEditorBarsSpanRangeError(String min, int max) {
+    return '$min〜$max小節で入力してください';
+  }
+
+  @override
   String danceEditorHalfBarRefused(int beatsPerBar) {
     return '1小節$beatsPerBar拍では小節単位で入力してください';
   }
+
+  @override
+  String danceEditorMeterFigureBarsKept(int beatsPerBar) {
+    String _temp0 = intl.Intl.pluralLogic(
+      beatsPerBar,
+      locale: localeName,
+      other: '$beatsPerBar拍',
+    );
+    return '各フィギュアの小節数が変わらないよう拍数を変更しました（1小節$_temp0）。';
+  }
+
+  @override
+  String danceEditorMeterFigureBarsNotKept(int beatsPerBar) {
+    String _temp0 = intl.Intl.pluralLogic(
+      beatsPerBar,
+      locale: localeName,
+      other: '$beatsPerBar拍',
+    );
+    return '拍数は変更していません。小節数をそのまま保てないフィギュアがあるため、1小節$_temp0で読み直されます。確認してください。';
+  }
+
+  @override
+  String get danceEditorPhraseFigureBarsKept => '各フィギュアの小節数が変わらないよう拍数を変更しました。';
+
+  @override
+  String get danceEditorPhraseFigureBarsNotKept =>
+      '拍数は変更していません。小節数をそのまま保てないフィギュアがあるため、各フレーズの小節で読み直されます。確認してください。';
 
   @override
   String get danceEditorSequenceSpanLabel => '全体の小節';
@@ -5536,7 +5677,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get programsSlotsHelper =>
-      'スロットは、セットリストの1つの枠です。ダンス、メモ、休憩のいずれかを入れられます。';
+      'スロットは、セットリストの1つの場所です。ダンス、ノート、ブレイクのいずれかを入れられます。';
 
   @override
   String get programsAddDanceButton => 'ダンスを追加';
@@ -5546,6 +5687,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get programsInsertBreakButton => 'ブレイクを挿入';
+
+  @override
+  String get programsBreakSlotLabel => 'ブレイク';
 
   @override
   String get programsAddADanceSheetTitle => 'ダンスを追加';
@@ -6615,7 +6759,7 @@ class AppLocalizationsJa extends AppLocalizations {
     String importGap,
     String importGapText,
     String progression,
-    int beats,
+    String timing,
     String hasNote,
     String note,
   ) {
@@ -6627,16 +6771,11 @@ class AppLocalizationsJa extends AppLocalizations {
       'yes': '、プログレッション',
       'other': '',
     });
-    String _temp2 = intl.Intl.pluralLogic(
-      beats,
-      locale: localeName,
-      other: '$beats拍',
-    );
-    String _temp3 = intl.Intl.selectLogic(hasNote, {
+    String _temp2 = intl.Intl.selectLogic(hasNote, {
       'yes': '、ノート: $note',
       'other': '',
     });
-    return '$main$_temp0$_temp1、$_temp2$_temp3';
+    return '$main$_temp0$_temp1、$timing$_temp2';
   }
 
   @override
@@ -7448,6 +7587,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get fileDialogTypeMacosUpdate => 'Caller’s Compendiumのアップデート';
 
   @override
+  String get fileDialogTypeImages => '画像';
+
+  @override
   String get importSourceLabelCallersBox => 'The Caller\'s Box';
 
   @override
@@ -7666,6 +7808,32 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get danceLinkRefusedNoContent => 'このダンスのコードにはダンスもプログラムも含まれていません。';
+
+  @override
+  String get importScanDanceCode => 'ダンスのコードをスキャン';
+
+  @override
+  String get importScanNoCode =>
+      '画像にダンスのコードが見つかりませんでした。コード全体が写り、鮮明であることを確認してください。';
+
+  @override
+  String get importScanUnreadable => '画像を読み取れませんでした。';
+
+  @override
+  String get importDanceCodePicture => '画像からダンスのコード…';
+
+  @override
+  String importScanTooLarge(int limit) {
+    return 'この画像は $limit MB を超えているため、読み取りませんでした。小さい画像を選んでください。';
+  }
+
+  @override
+  String get importScanNoCamera =>
+      'この端末には写真を撮るカメラアプリがありません。代わりに「画像からダンスのコード…」を選んでください。';
+
+  @override
+  String get importScanCameraOff =>
+      'Caller\'s Compendium のカメラへのアクセスがオフになっています。コードをスキャンするには、「設定」アプリでオンにしてください。';
 
   @override
   String get archiveIntakeRejectedNotArchive =>
@@ -8272,6 +8440,17 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String importReviewReimportRemovesWarning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'そのうち$count件はダンスの形式が変わり、Barnes 掲載箇所または「インプロパーで始まる」の印が削除されます（各行に表示）。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String importReviewWarningPrefix(String message) {
     return '警告: $message';
   }
@@ -8401,7 +8580,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get importUsrEnglishBody =>
-      'Caller\'s Companion ではイングリッシュ・カントリーダンスが Contra として登録されていることがよくあります。このファイルにイングリッシュのダンスが入っている場合は、イングリッシュのフィギュア、フォーメーション、小節数で読み込みます。スクエアダンスはスクエアのままです。';
+      'Caller\'s Companion ではイングリッシュ・カントリーダンスが Contra として登録されていることがよくあります。このファイルにイングリッシュのダンスが入っている場合は、イングリッシュのフィギュア、フォーメーション、小節数で読み込み、Square として登録されたダンスはスクエアのセットで踊るイングリッシュのダンスになります。';
 
   @override
   String get importUsrEnglishNo => 'いいえ、種類どおりに読む';
@@ -8595,6 +8774,11 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String danceEditorPhraseRowsRemove(int number) {
     return '$number行目を削除';
+  }
+
+  @override
+  String danceEditorPhraseRowsRow(int number) {
+    return '$number行目';
   }
 
   @override
@@ -9118,11 +9302,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String validationGenderedRoleTerm(String word) {
-    return '「$word」は性別を表す役割語で、アプリでは表示しません。性別に依らない語を使ってください。';
-  }
-
-  @override
   String get validationGeneric => 'この項目には検証上の問題があります。';
 
   @override
@@ -9634,18 +9813,13 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String danceEditorCompoundExpandsTo(int count, int beats) {
+  String danceEditorCompoundExpandsTo(int count, String timing) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count個のフィギュア',
     );
-    String _temp1 = intl.Intl.pluralLogic(
-      beats,
-      locale: localeName,
-      other: '$beats拍',
-    );
-    return 'ダンスを保存すると$_temp0（$_temp1）になります。';
+    return 'ダンスを保存すると$_temp0（$timing）になります。';
   }
 
   @override
@@ -9662,7 +9836,7 @@ class AppLocalizationsJa extends AppLocalizations {
     String importGapText,
     String progression,
     String hasMove,
-    int beats,
+    String timing,
     String hasNote,
     String note,
     int position,
@@ -9676,20 +9850,15 @@ class AppLocalizationsJa extends AppLocalizations {
       'yes': '、プログレッション',
       'other': '',
     });
-    String _temp2 = intl.Intl.pluralLogic(
-      beats,
-      locale: localeName,
-      other: '$beats拍',
-    );
-    String _temp3 = intl.Intl.selectLogic(hasMove, {
-      'yes': '、$_temp2',
+    String _temp2 = intl.Intl.selectLogic(hasMove, {
+      'yes': '、$timing',
       'other': '',
     });
-    String _temp4 = intl.Intl.selectLogic(hasNote, {
+    String _temp3 = intl.Intl.selectLogic(hasNote, {
       'yes': '、ノート: $note',
       'other': '',
     });
-    return '$main$_temp0$_temp1$_temp3$_temp4。$total件中フィギュア$position。';
+    return '$main$_temp0$_temp1$_temp2$_temp3。$total件中フィギュア$position。';
   }
 
   @override
@@ -9779,20 +9948,14 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String danceEditorSequenceGroupSemantic(int count, int beats) {
+  String danceEditorSequenceGroupSemantic(int count, String timing) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$countフィギュア',
       one: '1フィギュア',
     );
-    String _temp1 = intl.Intl.pluralLogic(
-      beats,
-      locale: localeName,
-      other: '$beats拍',
-      one: '1拍',
-    );
-    return 'シーケンスグループ、順に$_temp0、合計$_temp1。';
+    return 'シーケンスグループ、順に$_temp0、合計$timing。';
   }
 
   @override
@@ -9848,20 +10011,14 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String danceEditorModifierGroupSemantic(num beats, num count) {
+  String danceEditorModifierGroupSemantic(String timing, num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$countフィギュア',
       one: '1フィギュア',
     );
-    String _temp1 = intl.Intl.pluralLogic(
-      beats,
-      locale: localeName,
-      other: '$beats拍',
-      one: '1拍',
-    );
-    return 'モディファイアグループ、$_temp0、$_temp1。';
+    return 'モディファイアグループ、$_temp0、$timing。';
   }
 
   @override
@@ -9898,18 +10055,13 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String danceEditorMeanwhileGroupSemantic(int count, int beats) {
+  String danceEditorMeanwhileGroupSemantic(int count, String timing) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count件の同時進行フィギュア',
     );
-    String _temp1 = intl.Intl.pluralLogic(
-      beats,
-      locale: localeName,
-      other: '共有$beats拍',
-    );
-    return '同時進行グループ、$_temp0、$_temp1。';
+    return '同時進行グループ、$_temp0、共有$timing。';
   }
 
   @override
@@ -9993,14 +10145,32 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String danceEditorBarTotal(
+    String total,
+    String expected,
+    int expectedHalfBars,
+    int expectedWholeBars,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      expectedHalfBars,
+      locale: localeName,
+      other: '小節',
+    );
+    return '合計: $total / $expected$_temp0';
+  }
+
+  @override
+  String danceEditorOverByBars(String count) {
+    return '$count超過';
+  }
+
+  @override
+  String danceEditorUnderByBars(String count) {
+    return '$count不足';
+  }
+
+  @override
   String get danceEditorLessTooltip => '少なく';
-
-  @override
-  String get danceEditorFigureNeedsValues => '保存する前に、このフィギュアのすべての項目で値を選んでください。';
-
-  @override
-  String get danceEditorSaveNeedsFigureValues =>
-      '追加したフィギュアに空欄の項目が残っています。入力すると保存できます。';
 
   @override
   String get danceEditorParamNotStated => '未指定';
@@ -11401,6 +11571,17 @@ class AppLocalizationsJa extends AppLocalizations {
       'このダンスは更新前に変更されました。内容を確認して、もう一度お試しください。';
 
   @override
+  String danceReimportFormChangeNotice(String dropped, String form) {
+    String _temp0 = intl.Intl.selectLogic(dropped, {
+      'both': 'インポートするとこのダンスの形式が$formに変わるため、Barnes 掲載箇所と「インプロパーで始まる」の印が削除されます。',
+      'barnes': 'インポートするとこのダンスの形式が$formに変わるため、Barnes 掲載箇所が削除されます。',
+      'improper': 'インポートするとこのダンスの形式が$formに変わるため、「インプロパーで始まる」の印が削除されます。',
+      'other': 'インポートするとこのダンスの形式が$formに変わります。',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get publishedCollectionsTitle => '公開コレクション';
 
   @override
@@ -12019,6 +12200,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get compoundParamKindDancers => 'ダンサー';
+
+  @override
+  String get compoundParamKindDancerList => 'ダンサーのリスト';
 
   @override
   String get compoundParamKindDancerPair => 'ダンサーのペア';
@@ -12707,7 +12891,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get programTemplatesEmptyBody =>
-      'テンプレートは、ある種類の夜のためのダンス・メモ・休憩の初期リストです。2 つ以上あると、新しいプログラムを作るときにどれから始めるかを尋ねます。';
+      'テンプレートは、ある種類の夜のためのダンス・ノート・ブレイクの初期リストです。2 つ以上あると、新しいプログラムを作るときにどれから始めるかを尋ねます。';
 
   @override
   String get programTemplateNameLabel => 'テンプレート名';
@@ -12731,7 +12915,7 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 枠',
+      other: '$count スロット',
       zero: '空',
     );
     return '$_temp0';
@@ -12751,11 +12935,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get programTemplateEditorTitle => 'テンプレートを編集';
 
   @override
-  String get programTemplateSlotsHeader => '枠';
+  String get programTemplateSlotsHeader => 'スロット';
 
   @override
   String get programTemplateSlotsSubtitle =>
-      'このテンプレートから作るプログラムに最初から入るダンス・メモ・休憩。';
+      'このテンプレートから作るプログラムに最初から入るダンス・ノート・ブレイク。';
 
   @override
   String get programTemplatesLoadError => 'プログラムのテンプレートを読み込めませんでした。';
@@ -12796,11 +12980,11 @@ class AppLocalizationsJa extends AppLocalizations {
       'プログラムでまだ使っていない動きのあるダンスを優先します。前のダンスと同じ拍の動きは避けます。';
 
   @override
-  String get suggestionFactorFormationBalanceTitle => '隊形のバランス';
+  String get suggestionFactorFormationBalanceTitle => 'フォーメーションのバランス';
 
   @override
   String get suggestionFactorFormationBalanceHelp =>
-      '前のダンスと同じ隊形や、プログラムにすでに多い隊形を避けます。';
+      '前のダンスと同じフォーメーションや、プログラムにすでに多いフォーメーションを避けます。';
 
   @override
   String get suggestionFactorDifficultyCurveTitle => '難易度の流れ';
@@ -12998,6 +13182,26 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String suggestionWouldBreak(int count, String rules) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のルールに反します：$rules',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String suggestionWouldBreakSemantic(int count, String rules) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のイベントルールに反します：$rules',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get figureParamSearchDancersHint => 'ダンサーを検索';
 
   @override
@@ -13145,10 +13349,14 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'カレンダーに$count件を超える予定があります。最初の$count件だけを読み取りました。',
+      other: 'カレンダーに今後の予定または繰り返しの予定が$count件を超えてあります。最初の$count件だけを読み取りました。',
     );
     return '$_temp0';
   }
+
+  @override
+  String get calendarImportDeviceTimeZoneNote =>
+      'カレンダーがUTCで保存している時刻は、このデバイスのタイムゾーンで表示されます。別のタイムゾーンにいるときにインポートすると、その予定にはそのタイムゾーンの時刻が使われます。';
 
   @override
   String get calendarSettingsHeader => 'カレンダー';
@@ -13231,6 +13439,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get exportCsvError => 'この表計算ファイルを作成できませんでした。もう一度お試しください。';
+
+  @override
+  String get exportCsvInProgress => '表計算ファイルを準備しています…';
 
   @override
   String get csvDancesFileStem => 'ダンス';
@@ -14244,6 +14455,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsSavedSearchesHeader => '保存した検索';
 
   @override
+  String get settingsSavedSearchesLoadError =>
+      '保存した検索を読み込めませんでした。何も変更されていません。もう一度お試しください。';
+
+  @override
   String get settingsSavedSearchesEmpty =>
       '保存した検索はまだありません。コレクションで検索を設定してから、その他のアクションメニューで「この検索を保存…」を選んでください。';
 
@@ -14261,4 +14476,666 @@ class AppLocalizationsJa extends AppLocalizations {
   String savedSearchGone(String name) {
     return '「$name」はこの端末か別の端末で削除されたため、何も変更されませんでした。';
   }
+
+  @override
+  String get settingsExperimentalEventRulesHeader => 'イベントルール';
+
+  @override
+  String get settingsExperimentalEventRulesTitle => 'プログラムを自分のルールで確認';
+
+  @override
+  String get settingsExperimentalEventRulesSubtitle =>
+      'プログラムにルール（例：Becketのダンスを2曲続けない）を追加すると、プログラムがルールに反したときにエディターが警告します。警告によって保存やコールが妨げられることはありません。';
+
+  @override
+  String get settingsEventRulesCheckPerformSwapTitle =>
+      'パフォームモードの「このダンスを入れ替え」で確認する';
+
+  @override
+  String get settingsEventRulesCheckPerformSwapSubtitle =>
+      'パフォームモードでダンスを入れ替えるとき、プログラムのルールに反するダンスに印を付けて最後に並べます。どのダンスも除外されません。';
+
+  @override
+  String get eventRulesManageTitle => 'ルールを管理';
+
+  @override
+  String get eventRulesManageSubtitle => 'ルールを表示、追加、編集、並べ替え、削除します。';
+
+  @override
+  String get eventRulesEmptyTitle => 'ルールはまだありません';
+
+  @override
+  String get eventRulesEmptyBody =>
+      'ルールは保存した検索を使って、対象のダンスを指定します。追加するには「新しいルール…」を選んでください。';
+
+  @override
+  String get eventRulesLoadError => 'ルールを読み込めませんでした。何も変更されていません。もう一度お試しください。';
+
+  @override
+  String get eventRuleDeleteFailed => 'ルールを削除できませんでした。もう一度お試しください。';
+
+  @override
+  String get eventRuleMoveFailed => 'ルールを移動できませんでした。もう一度お試しください。';
+
+  @override
+  String get eventRulesNewRule => '新しいルール…';
+
+  @override
+  String get eventRuleEditorNewTitle => '新しいルール';
+
+  @override
+  String get eventRuleEditorEditTitle => 'ルールを編集';
+
+  @override
+  String get eventRuleSearchLabel => '対象のダンス';
+
+  @override
+  String get eventRuleNoSavedSearches =>
+      '先にコレクションで検索を保存してください。ルールは保存した検索を使って、対象のダンスを指定します。';
+
+  @override
+  String get eventRuleSavedSearchGone =>
+      'その保存済み検索は削除されたため、ルールは保存されませんでした。別の検索を選んでください。';
+
+  @override
+  String get eventRuleSaveFailed => 'ルールを保存できませんでした。もう一度お試しください。';
+
+  @override
+  String eventRuleSaveLimit(int max) {
+    return 'このデバイスにはルールが上限の$max件あります。別のルールを追加するには、どれかを削除してください。';
+  }
+
+  @override
+  String get eventRuleSearchesUnreadable => '保存した検索を今は読み込めないため、ここでは選べません。';
+
+  @override
+  String get eventRuleQuantifierLabel => '数';
+
+  @override
+  String get eventRuleQuantifierAtMost => '最大';
+
+  @override
+  String get eventRuleQuantifierAtLeast => '最小';
+
+  @override
+  String get eventRuleQuantifierNone => 'なし';
+
+  @override
+  String get eventRuleCountLabel => 'ダンスの数';
+
+  @override
+  String eventRuleCountInvalid(int max) {
+    return '1から$maxまでの整数を入力してください。';
+  }
+
+  @override
+  String get eventRuleCountOnlyOne => '1を入力してください（ここで使える数は1だけです）。';
+
+  @override
+  String get eventRuleScopeLabel => '範囲';
+
+  @override
+  String get eventRuleScopeWholeProgram => 'プログラム全体';
+
+  @override
+  String get eventRuleScopeBeforeFirstBreak => '最初のブレイクより前';
+
+  @override
+  String get eventRuleScopeAfterFirstBreak => '最初のブレイクより後';
+
+  @override
+  String get eventRuleScopeNeighbouring => '隣接する任意の2曲';
+
+  @override
+  String get eventRuleNicknameLabel => 'ニックネーム（任意）';
+
+  @override
+  String get eventRuleNicknameHelp => 'ルールの文の上に表示され、ルール選択の検索で見つけられます。';
+
+  @override
+  String eventRuleSpokenTitle(String nickname, String sentence) {
+    return '$nickname（$sentence）';
+  }
+
+  @override
+  String get eventRulesOrderTitle => 'ルールの並び順';
+
+  @override
+  String get eventRulesOrderManual => '自分の順番';
+
+  @override
+  String get eventRulesOrderManualSubtitle =>
+      'ルール選択では、「ルールを管理」で並べた順番でルールを表示します。';
+
+  @override
+  String get eventRulesOrderMostUsed => 'よく使う順';
+
+  @override
+  String get eventRulesOrderMostUsedSubtitle =>
+      'ルール選択では、プログラムで最もよく使われているルールから表示します。「最近削除したアイテム」にあるプログラムは数えません。';
+
+  @override
+  String eventRulesDragToReorder(String rule) {
+    return 'ドラッグして$ruleを並べ替え';
+  }
+
+  @override
+  String eventRuleSentenceAtMostWhole(int count, String search) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'プログラム全体で「$search」に該当するダンスは最大$count曲',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventRuleSentenceAtMostBefore(int count, String search) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '最初のブレイクより前で「$search」に該当するダンスは最大$count曲',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventRuleSentenceAtMostAfter(int count, String search) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '最初のブレイクより後で「$search」に該当するダンスは最大$count曲',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventRuleSentenceAtMostNeighbouring(int count, String search) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '隣接する任意の2曲で「$search」に該当するダンスは最大$count曲',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventRuleSentenceAtLeastWhole(int count, String search) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'プログラム全体で「$search」に該当するダンスは最小$count曲',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventRuleSentenceAtLeastBefore(int count, String search) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '最初のブレイクより前で「$search」に該当するダンスは最小$count曲',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventRuleSentenceAtLeastAfter(int count, String search) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '最初のブレイクより後で「$search」に該当するダンスは最小$count曲',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventRuleSentenceAtLeastNeighbouring(int count, String search) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '隣接する任意の2曲で「$search」に該当するダンスは最小$count曲',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventRuleSentenceNoneWhole(String search) {
+    return 'プログラム全体で「$search」に該当するダンスはなし';
+  }
+
+  @override
+  String eventRuleSentenceNoneBefore(String search) {
+    return '最初のブレイクより前で「$search」に該当するダンスはなし';
+  }
+
+  @override
+  String eventRuleSentenceNoneAfter(String search) {
+    return '最初のブレイクより後で「$search」に該当するダンスはなし';
+  }
+
+  @override
+  String eventRuleSentenceNoneNeighbouring(String search) {
+    return '隣接する任意の2曲で「$search」に該当するダンスはなし';
+  }
+
+  @override
+  String get eventRuleSentenceUnreadable => '新しいバージョンのアプリのルール';
+
+  @override
+  String get eventRuleSearchUnknown => '…';
+
+  @override
+  String get eventRuleAttentionUnreadable => '新しいバージョンのアプリで作成されたため、確認されません。';
+
+  @override
+  String get eventRuleAttentionSearchGone => '保存した検索が削除されたか読み込めないため、確認されません。';
+
+  @override
+  String get eventRuleAttentionUnresolvable =>
+      '保存した検索が、なくなったものを使っているため、確認されません：';
+
+  @override
+  String programsRulesButton(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ルール（$count）',
+      zero: 'ルール',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programsRulesLabel => 'ルール';
+
+  @override
+  String get programsRulesPickerTitle => 'このプログラムのルール';
+
+  @override
+  String get programsRulesPickerEmpty => 'ルールはまだありません。';
+
+  @override
+  String get programsRulesPickerSearchHint => 'ルールを検索';
+
+  @override
+  String get programsRulesPickerSearchClear => '検索をクリア';
+
+  @override
+  String programsRulesPickerNoMatches(String query) {
+    return '「$query」に一致するルールはありません。';
+  }
+
+  @override
+  String programsRulesPickerNewNamed(String nickname) {
+    return '新しいルール「$nickname」…';
+  }
+
+  @override
+  String programsRulesStripBroken(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '満たされていないルール：$count件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String programsRulesStripAttention(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '確認が必要なルール：$count件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String programsRuleBreachMatching(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '該当するダンス：$count曲',
+      zero: '該当するダンスはありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String programsRuleBreachPairs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '隣接するダンスの組：$count組',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String programsRuleBreachDances(String titles) {
+    return 'ダンス：$titles';
+  }
+
+  @override
+  String programsRuleBreachIfCalled(String title) {
+    return '$titleをコールした場合';
+  }
+
+  @override
+  String get programsSlotRuleMarker => 'ルールに反します';
+
+  @override
+  String get programsSlotRuleMarkerAlternate => 'コールするとルールに反します';
+
+  @override
+  String programsSlotRuleMarkerSemantic(int count, String rules) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のルールに反します：$rules',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String programsSlotRuleMarkerAlternateSemantic(int count, String rules) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'コールした場合、$count件のルールに反します：$rules',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get savedSearchInUseRulesOff =>
+      'イベントルールはオフですが、「ルールを管理」で今すぐルールを変更できます。プログラムをルールで確認するには、設定 ▸ 実験的 ▸ イベントルール で「プログラムを自分のルールで確認」をオンにしてください。';
+
+  @override
+  String programsRulesPickerFull(int max) {
+    return 'このプログラムはルールを上限の$max件使っています。別のルールを追加するには、どれかのチェックを外してください。';
+  }
+
+  @override
+  String get programTemplateRulesLabel => 'ルール';
+
+  @override
+  String get programTemplateRulesNone => 'なし';
+
+  @override
+  String programTemplateDuplicateSearchGone(String label) {
+    return '複製できませんでした。スロットのルール「$label」の保存済み検索が削除されています。そのルールを編集または削除してから、もう一度お試しください。';
+  }
+
+  @override
+  String get programTemplateSlotRuleNotSavedSearchGone =>
+      'その保存済み検索は削除されたため、スロットのルールは保存されませんでした。';
+
+  @override
+  String get programTemplateRulesHelp => 'このテンプレートから作る新しいプログラムそれぞれに追加されます。';
+
+  @override
+  String programTemplateRuleRemoved(String rule) {
+    return '削除済み: $rule';
+  }
+
+  @override
+  String get programTemplateRuleRemovedUnknown => 'このデバイスにないルール';
+
+  @override
+  String get programTemplateRulesPickerTitle => 'このテンプレートのルール';
+
+  @override
+  String programTemplateRulesPickerFull(int max) {
+    return 'このテンプレートはルールを上限の$max件使っています。別のルールを追加するには、どれかのチェックを外してください。';
+  }
+
+  @override
+  String programsRulesPickerNotHere(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'このデバイスにないルールが$count件あります',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programsRulesPickerNotHereHelp =>
+      '別のデバイスで追加されてまだ届いていないか、すでに存在しません。「削除」でこのプログラムから外します。';
+
+  @override
+  String get programTemplateRulesPickerNotHereHelp =>
+      '別のデバイスで追加されてまだ届いていないか、すでに存在しません。「削除」でこのテンプレートから外します。';
+
+  @override
+  String get programsRulesPickerUnreadable => 'ルールを今は読み込めません。';
+
+  @override
+  String get programsRulesChangeFailed => 'このプログラムのルールを変更できませんでした。もう一度お試しください。';
+
+  @override
+  String get eventRuleCountNeighbouringHelp => '隣接する2曲に含まれる該当ダンスは最大2曲です。';
+
+  @override
+  String settingsSyncNoticeCountEventRule(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'イベントルール$count件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncReviewKindEventRule => 'イベントルール';
+
+  @override
+  String get danceEditorFigureNeedsValues => '保存する前に、このフィギュアのすべての項目で値を選んでください。';
+
+  @override
+  String get danceEditorSaveNeedsFigureValues =>
+      '追加したフィギュアに空欄の項目が残っています。入力すると保存できます。';
+
+  @override
+  String get programTemplateAddSlotRule => 'スロットのルールを追加';
+
+  @override
+  String get programTemplateSlotRuleBadge => 'スロットのルール';
+
+  @override
+  String programTemplateSlotEditTooltip(int position, String name) {
+    return 'スロット$position、$name：編集';
+  }
+
+  @override
+  String programTemplateSlotDeleteTooltip(int position, String name) {
+    return 'スロット$position、$name：削除';
+  }
+
+  @override
+  String programTemplateSlotMoveUpTooltip(int position, String name) {
+    return 'スロット$position、$name：上に移動';
+  }
+
+  @override
+  String programTemplateSlotMoveDownTooltip(int position, String name) {
+    return 'スロット$position、$name：下に移動';
+  }
+
+  @override
+  String programTemplateSlotRuleSubtitle(String name) {
+    return '保存した検索「$name」から埋めます';
+  }
+
+  @override
+  String get programTemplateSlotRuleSearchGone => '保存した検索は削除されました';
+
+  @override
+  String get programTemplateSlotRuleDialogTitle => 'スロットのルールを追加';
+
+  @override
+  String get programTemplateSlotRuleDialogBody =>
+      'ダンスを指定する代わりに、ダンスの種類を説明します。このテンプレートから作ったプログラムでは、保存した検索から埋めるプレースホルダーとして表示されます。';
+
+  @override
+  String get programTemplateSlotRuleLabel => 'ラベル';
+
+  @override
+  String get programTemplateSlotRuleLabelHint => 'やさしいインプロパーのオープナー';
+
+  @override
+  String get programTemplateSlotRuleSearch => '保存した検索';
+
+  @override
+  String get programTemplateSlotRuleNoSearches =>
+      'スロットのルールは保存した検索を使います。まずコレクションで検索を保存してから、ここで選んでください。';
+
+  @override
+  String get programsPlaceholderSubtitle => 'プレースホルダー';
+
+  @override
+  String get programsFillPlaceholderButton => '埋める';
+
+  @override
+  String programsFillPlaceholderSemantics(String label) {
+    return '「$label」をダンスで埋める';
+  }
+
+  @override
+  String programsFillSheetTitle(String label) {
+    return '「$label」を埋める';
+  }
+
+  @override
+  String programsFillSearchGone(String label) {
+    return '「$label」の保存した検索は削除されたため、すべてのダンスを表示しています。';
+  }
+
+  @override
+  String programsFillSearchUnresolvable(String label, String name) {
+    return '「$label」の保存した検索「$name」は、なくなったものを使っているため使えません。すべてのダンスを表示しています：';
+  }
+
+  @override
+  String savedSearchUsedBySlotRule(String rule, String template) {
+    return 'テンプレート $template のスロットのルール「$rule」';
+  }
+
+  @override
+  String get programTemplateSlotRuleSearchUnreadable => '保存した検索を開けません';
+
+  @override
+  String get programTemplateSlotRuleEditTitle => 'スロットのルールを編集';
+
+  @override
+  String get programTemplateSlotRuleLabelBreak =>
+      '「Break」はプログラムのブレイクを表すため、スロットのルールのラベルには使えません。';
+
+  @override
+  String programsFillSearchUnreadable(String label) {
+    return '「$label」の保存した検索を開けません。新しいバージョンのアプリで保存されたか、破損しています。すべてのダンスを表示しています。';
+  }
+
+  @override
+  String get settingsExperimentalSeriesHeader => '週末とシリーズ';
+
+  @override
+  String get settingsExperimentalSeriesTitle => '複数のプログラムをまとめて確認';
+
+  @override
+  String get settingsExperimentalSeriesSubtitle =>
+      'プログラム一覧の「その他のアクション」から「プログラムを選択」を選び、2つ以上を選ぶと、それらをまとめた1つのマトリックスと繰り返されるダンスを表示します。新しく保存されるものはありません。';
+
+  @override
+  String get programsSelectPrograms => 'プログラムを選択';
+
+  @override
+  String programsSelectProgramLabel(String title) {
+    return '$titleを選択';
+  }
+
+  @override
+  String get programsCombinedView => 'まとめて表示';
+
+  @override
+  String get programsCombinedViewNeedsTwo => 'プログラムを2つ以上選択してください';
+
+  @override
+  String get programsCombinedRepeatsTab => '繰り返し';
+
+  @override
+  String get programsCombinedLoadError =>
+      'プログラムを読み込めませんでした。何も変更されていません。もう一度お試しください。';
+
+  @override
+  String get programsCombinedGoneTitle => 'これらのプログラムはもうありません';
+
+  @override
+  String get programsCombinedGoneBody =>
+      '選択したプログラムは削除されました。プログラム一覧に戻って別のプログラムを選んでください。';
+
+  @override
+  String programsCombinedBlockLabel(String title, String date) {
+    return '$title · $date';
+  }
+
+  @override
+  String programsCombinedRowInProgram(String title, String program) {
+    return '$title（$program）';
+  }
+
+  @override
+  String get programsCombinedPdfTitle => 'まとめたマトリックス';
+
+  @override
+  String get programsCombinedRepeatsEmptyTitle => '繰り返されるダンスはありません';
+
+  @override
+  String get programsCombinedRepeatsEmptyBody => 'これらのプログラムの複数に含まれるダンスはありません。';
+
+  @override
+  String programsCombinedRepeatsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count曲のダンスが複数のプログラムに含まれています',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String programsCombinedRepeatProgramCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countつのプログラムに含まれる',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programsCombinedRepeatAlternateChip => '一部では代替のみ';
+
+  @override
+  String programsCombinedRepeatUse(String program, String position) {
+    return '$program：$position';
+  }
+
+  @override
+  String programsCombinedPositionDance(int number) {
+    return '$number曲目';
+  }
+
+  @override
+  String programsCombinedPositionAlternateFor(int number) {
+    return '$number曲目の代替';
+  }
+
+  @override
+  String get programsCombinedPositionAlternate => '代替';
+
+  @override
+  String get programsCombinedRepeatAlternateEverywhereChip => '代替のみ';
 }

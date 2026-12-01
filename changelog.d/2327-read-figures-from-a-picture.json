@@ -3,7 +3,7 @@
   "user_visible": true,
   "app": {
     "added": [
-      "Add figures from text ▸ From an image… (iPhone, iPad and Mac): choose a picture of an index card or book page, and its text is read on the device by the system's own text recognition and put in the box for you to check. Nothing is sent or downloaded, and the picture is not kept: only its text reaches the sheet."
+      "Add figures from text ▸ From an image… (iPhone, iPad and Mac): choose a picture of an index card or book page, and its text is read on the device by the system's own text recognition and put in the box for you to check. On iPhone and iPad it opens your photos, so a photo or screenshot can be chosen straight from your library; the app doesn't ask for access to your photo library and receives only the picture you choose. A picture kept in the Files app needs saving to Photos first. Nothing is sent or downloaded, and the picture is not kept: only its text reaches the sheet."
     ]
   }
 }

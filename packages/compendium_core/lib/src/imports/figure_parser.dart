@@ -13,9 +13,12 @@ import 'structured_draft.dart';
 ///
 /// Import text is untrusted (OWASP): each contributing part is already bounded
 /// by its own producer (an annotation run by `_annotationRe`'s `{0,120}`, a
-/// note-eligible `;` clause by `kMaxClauseNote`), so this only ever bites a
+/// note-eligible `;` clause, or the words a Caller's Box balance-wave line
+/// says after its balance, by `kMaxClauseNote`), so this only ever bites a
 /// hostile line that stacks many parts. Generous by design — the longest
-/// combined note the whole Caller's Box mirror produces is under 60 characters.
+/// combined note the whole Caller's Box mirror produced was under 60
+/// characters, measured before balance-wave leftovers were kept as notes
+/// (not re-taken since; each adds at most `kMaxClauseNote`).
 const int kMaxFigureNote = 400;
 
 /// Combines two figure notes so that NEITHER is silently dropped.
@@ -2086,12 +2089,13 @@ _Match? _chain(List<String> w) {
   }
   _dropFiller(w);
   if (w.isNotEmpty) return null;
-  // chain's `who` domain is role1s/role2s only. An explicit dancer set outside
-  // that domain (e.g. "partners chain") must NOT be silently dropped to the
+  // chain's `who` domain is a role, or since v40 a role among the previous or
+  // next neighbours (`nextRole2s`). An explicit dancer set outside that
+  // domain (e.g. "partners chain") must NOT be silently dropped to the
   // taxonomy default — that would misrepresent the source — so reject the
   // match and let it fall back to custom. No explicit dancer → leave `who`
   // unset so the taxonomy default (role2s) applies.
-  if (who2 != null && who2 != 'role1s' && who2 != 'role2s') return null;
+  if (who2 != null && chainHandForWho(who2) == null) return null;
   // v28 (#976): populate `hand` ONLY when a role token was actually read for
   // `who` (`who2 != null`) — never when `who` is left unset for the taxonomy
   // default to fill at read time, per #976 §6.1.3: deriving a hand from OUR
@@ -2308,10 +2312,12 @@ _Match? _passThrough(List<String> w) {
 /// recoverable instead of flattened into an undifferentiated pass through.
 ///
 /// Deliberately narrow (prefer-custom):
-/// - The line must LEAD with "walk forward to". A stated subject ("Women walk
-///   forward to N2") is DECLINED: structuring it would silently drop the
-///   role. `pass_through` has had a `who` since taxonomy v40, but this
-///   recognizer does not yet read a subject onto it.
+/// - The line must LEAD with "walk forward to", after at most one dancer word
+///   naming who walks ("Women walk forward to N2"). That subject is NOT read
+///   as `who`, which stays unstated: The Caller's Box uses it too unevenly to
+///   say who passes whom (the maintainer's ruling, 2026-11-26, after
+///   reviewing real lines). It leads the note instead (`role2s to n2`), so
+///   the line keeps every word it stated.
 /// - `where` and `shoulder` are NEVER written. `pass_through` declares
 ///   `along`/`right` as its own taxonomy defaults; writing either here would
 ///   assert a direction and a shoulder the source did not state.
@@ -2322,13 +2328,21 @@ _Match? _passThrough(List<String> w) {
 ///   qualifier ("walk forward on left diagonal to N1"), which never reaches the
 ///   leading anchor.
 _Match? _walkForwardTo(List<String> w) {
-  if (w.length < 4 || w[0] != 'walk' || w[1] != 'forward' || w[2] != 'to') {
+  // A leading subject ("Women walk forward to N2") is kept in the note, not
+  // read as `who`: The Caller's Box uses the subject too unevenly to say who
+  // passes whom (the maintainer's ruling, 2026-11-26).
+  final subject = w.isNotEmpty && dancerWords.containsKey(w[0]) ? w[0] : null;
+  final at = subject == null ? 0 : 1;
+  if (w.length < at + 4 ||
+      w[at] != 'walk' ||
+      w[at + 1] != 'forward' ||
+      w[at + 2] != 'to') {
     return null;
   }
-  final dest = w[3];
+  final dest = w[at + 3];
   if (!dancerWords.containsKey(dest)) return null;
-  var end = 4;
-  var note = 'to $dest';
+  var end = at + 4;
+  var note = subject == null ? 'to $dest' : '$subject to $dest';
   // Absorb an optional trailing N-tag ("to neighbor N2") exactly as `_chain`
   // does, so the numeric qualifier does not survive as leftover → custom.
   if (end < w.length && _neighborNumbers.contains(w[end])) {
@@ -2679,13 +2693,24 @@ _Match? _slice(List<String> w) {
   return _Match('slice', {'slice': side});
 }
 
-/// Tier A: TCB writes "Turn alone" / "Ones turn alone" (dance ids 25, 2). An
-/// optional dancer set (before or after "turn alone") maps to `who`; otherwise
-/// the taxonomy default (everyone) applies.
+/// Tier A: TCB writes "Turn alone" / "Ones turn alone" (dance ids 25, 2), and
+/// "Women turn around", which is the same move *(user-ruled 2026-11-27)*. An
+/// optional dancer set maps to `who`; otherwise the taxonomy default
+/// (everyone) applies. After `turn alone` the set may also follow the phrase;
+/// after `turn around` it may not, because a dancer there is the one turned
+/// around (`turn around your partner`), not the one turning, so such a line
+/// stays text.
 _Match? _turnAlone(List<String> w) {
+  // `turn around` must end the clause: anything after it is what is turned
+  // around. Checked before [_takeDancer], which takes a set from anywhere.
+  final around =
+      w.length >= 2 && w[w.length - 2] == 'turn' && w[w.length - 1] == 'around';
   final who = _takeDancer(w);
-  if (!_consumePhrase(w, ['turn', 'alone'])) return null;
-  final who2 = who ?? _takeDancer(w);
+  final alone = _consumePhrase(w, ['turn', 'alone']);
+  if (!alone && !(around && _consumePhrase(w, ['turn', 'around']))) {
+    return null;
+  }
+  final who2 = who ?? (alone ? _takeDancer(w) : null);
   _dropFiller(w);
   if (w.isNotEmpty) return null;
   return _Match('turn_alone', {'who': ?who2});

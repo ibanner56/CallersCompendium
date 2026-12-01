@@ -27,6 +27,8 @@ import 'package:compendium_app/src/data/capitalize_figures_scope.dart';
 import 'package:compendium_app/src/data/calling_card_settings_scope.dart';
 import 'package:compendium_app/src/data/show_custom_figures_scope.dart';
 import 'package:compendium_app/src/data/show_repertoire_scope.dart';
+import 'package:compendium_app/src/data/event_rules_scope.dart';
+import 'package:compendium_app/src/data/weekends_and_series_scope.dart';
 import 'package:compendium_app/src/data/suggestions_scope.dart';
 import 'package:compendium_app/src/data/user_figures_scope.dart';
 import 'package:compendium_app/src/data/show_glossary_scope.dart';
@@ -101,6 +103,9 @@ const _expectedAppScopeTypes = <Type>[
   ShowCustomFiguresScope,
   ShowRepertoireScope,
   SuggestionsEnabledScope,
+  EventRulesEnabledScope,
+  EventRulesCheckPerformSwapScope,
+  WeekendsAndSeriesScope,
   SuggestionsInPerformSwapScope,
   SuggestionSettingsScope,
   CallingCardSettingsScope,

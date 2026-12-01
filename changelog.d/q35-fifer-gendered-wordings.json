@@ -1,0 +1,9 @@
+{
+  "id": "q35-fifer-gendered-wordings",
+  "user_visible": false,
+  "core": {
+    "changed": [
+      "`dialectForDance` also drops, for a dance that `requiresLarksRobins`, each of the reader's move substitutions, move wordings and wording branches that holds a gendered role word (gent, gents, gentleman, gentlemen, lady, ladies, woman, women; not “man” or “men”, which are everyday words in German, Danish and Dutch). It returns a copy even when the reader's role terms already say lark and robin, whenever it drops one; the dialect passed in is never changed."
+    ]
+  }
+}

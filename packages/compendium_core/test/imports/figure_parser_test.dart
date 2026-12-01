@@ -1365,11 +1365,11 @@ void main() {
       // #733 changed this test's EXAMPLE, not its rule: the former example
       // (`Walk forward; form long wave in center`) is now absorbed into
       // `form_a_long_wave`, so its leading clause no longer fails. This line
-      // is the same shape and still fails at the leading clause — #733
-      // declines it because nothing reads "women" onto the pass through —
-      // while its trailing clause still structures.
+      // is the same shape and still fails at the leading clause — a qualified
+      // walk forward is no clause #733 folds — while its trailing clause still
+      // structures.
       final fs = _parseLines(
-        'Women walk forward; form wave of four with N2',
+        'Walk forward one step; form wave of four with N2',
         beats: 4,
       );
       expect(fs, hasLength(1));
@@ -1809,7 +1809,7 @@ void main() {
       ('Twos arch, ones dive', 'twos', null),
       ('Ones arch, twos dive', 'ones', null),
       ('Ones arch, twos dive (all backwards)', 'ones', 'all backwards'),
-      ('Twos arch, ones dive [with N1]', 'twos', 'with neighbors'),
+      ('Twos arch, ones dive [with N1]', 'twos', 'with N1'),
     ]) {
       test('"$line" → arch_and_dive who=$who', () {
         final f = _parseLine(line, beats: 4)!;
@@ -1903,7 +1903,7 @@ void main() {
       final f = _parseLine('Star left 1 & 1/8 [with N2]');
       expect(f!.isCustom, isFalse);
       expect(f.params['places'], 5);
-      expect(f.note, '1 & 1/8; with nextNeighbors');
+      expect(f.note, '1 & 1/8; with N2');
     });
 
     // Rounding can push a compound past the 1..10 places range: still custom.

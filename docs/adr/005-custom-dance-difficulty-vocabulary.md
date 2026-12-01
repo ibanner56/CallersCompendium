@@ -1,6 +1,9 @@
 # ADR-005: User-defined dance difficulty vocabulary
 
-- **Status**: Proposed
+- **Status**: Accepted (29 November 2026), with the errata below recording
+  where what shipped differs from the text. The maintainer decided to record
+  the differences as errata and accept it (decision sheet question 68,
+  `docs/dev/audits/2026-11-pre-release/maintainer-decisions.md`).
 - **Erratum (2026-10-30)**: "Decision" says a level "with any dance reference
   is rejected", and "Consequences" says a level "cannot be deleted while
   assigned". Both were read as counting dances in Recently Deleted. By the
@@ -13,6 +16,23 @@
   "dance reference" and "assigned" as live dances only. The guard is
   `DifficultyLevelRepository.delete`, and sync-spec §6.8 was amended the same
   day to match.
+- **Erratum (2026-11-29)**: "Rationale" says creating levels automatically for
+  importer strings was rejected. A Caller's Companion `.USR` import creates one
+  in a single case: a dance with levels checked at two or more different steps
+  of Caller's Companion's scale, which reads as a combined level named from
+  that scale, such as "Easy/Intermediate". The import reuses a live level of
+  that name, ignoring case and spacing, or restores a deleted one, and
+  otherwise creates it, placed among the receiver's levels by Caller's
+  Companion's scale. Undoing the import
+  removes the levels it created and deletes again those it restored, unless a
+  dance that survives the undo uses one (`_mapLevel` and `ccLevelScale` in
+  `callers_companion_mapping.dart`; `_resolveDifficultyLevels` and
+  `_placeLevels` in `callers_companion_usr_import.dart`; issue #1973). A label
+  that matches no level and is not such a combination still stays unspecified
+  with a warning, as "Decision" says. The name matching and the placement are
+  maintainer decisions, and restoring a deleted level the author's call, as
+  recorded in `docs/design/imports.md` ("Caller's Companion migration"). The
+  text below is left as written.
 - **Roadmap item**: Issue #1200
 - **Deciders**: Maintainers
 

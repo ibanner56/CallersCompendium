@@ -14,6 +14,13 @@ import '../data/canonical_discouraged_terms_scope.dart';
 import '../data/date_format_scope.dart';
 import '../data/dialect_library_scope.dart';
 import '../data/display_defaults.dart';
+import '../data/event_rules_scope.dart';
+import '../data/calling_history_tracking_scope.dart';
+import '../data/require_event_date_for_history_scope.dart';
+import '../data/require_performed_for_history_scope.dart';
+import '../search/event_rule_check.dart';
+import '../search/saved_search_context.dart';
+import '../widgets/program_event_rules.dart';
 import '../data/program_templates.dart';
 import '../data/editor_draft_shutdown_scope.dart';
 import '../data/mark_all_sets_status_scope.dart';
@@ -59,7 +66,9 @@ import '../widgets/exclude_focus_when_collapsed.dart';
 import '../widgets/app_bar_text_action.dart';
 import '../widgets/app_shortcuts.dart';
 import '../widgets/collection_picker.dart';
-import '../widgets/picker_suggestions.dart' show PickerProgramContext;
+import '../widgets/picker_suggestions.dart'
+    show PickerEventRules, PickerProgramContext;
+import '../widgets/placeholder_fill.dart';
 import '../widgets/confirm_discard_changes.dart';
 import '../widgets/dirty_dialog_guard.dart';
 import '../widgets/notice_card.dart';
@@ -76,6 +85,7 @@ import '../widgets/program_matrix_table.dart';
 import '../widgets/program_slot_list_editor.dart';
 import '../widgets/program_status_chip.dart';
 import '../utils/slot_dance_title.dart';
+import '../utils/slot_display_text.dart';
 import '../theme/app_breakpoints.dart';
 
 /// Full-screen Program Builder (`docs/design/ux.md` §4).
@@ -163,6 +173,7 @@ class ProgramEditorScreen extends StatefulWidget {
     this.reimportPicker,
     this.pdfLayouter,
     this.templateChoice = const ProgramTemplateChoice.useDefault(),
+    this.eventRuleEvaluator = evaluateEventRules,
   });
 
   final String? programId;
@@ -194,6 +205,10 @@ class ProgramEditorScreen extends StatefulWidget {
   /// [Printing.layoutPdf]. Supplied by widget tests.
   final PdfLayouter? pdfLayouter;
 
+  /// Checks the program's applied event rules (#2340); a seam so a test can
+  /// watch whether it is called. Never called while Event rules is off.
+  final EventRuleEvaluator eventRuleEvaluator;
+
   bool get isNew => programId == null;
   bool get isEmbedded =>
       onSaved != null || onDeleted != null || onNavigateTo != null;
@@ -222,6 +237,11 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
   /// resolved to nothing (a purged dance). Cleared with each snapshot, which
   /// is when a trashed dance can have been restored, purged or newly trashed.
   final Set<String> _deletedSlotLookups = {};
+
+  /// Whether a **Fill** or **Replace…** dance picker is opening or open
+  /// (#2338): one at a time across the whole program, so a second tap, on
+  /// this slot or another, opens no second sheet.
+  bool _dancePickerBusy = false;
   int _deletedSlotLookupGeneration = 0;
   late DanceReimportCoordinator _reimport;
   late final TabController _tabController;
@@ -269,6 +289,20 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
   ProgramTimes _timesBaseline = const ProgramTimes();
   ProgramStatus _status = ProgramStatus.draft;
   bool _hideAlternates = false;
+
+  /// The event rules applied to this program (#2340), in the order they were
+  /// applied. The Rules picker changes them straight on the stored program
+  /// ([ProgramRepository.updateEventRuleIds]), so a save takes the stored
+  /// list; this copy takes the stored one after each pick and save, and when
+  /// sync or another writer changes it ([_storedRulesWatch]).
+  List<String> _eventRuleIds = const [];
+
+  /// Takes a stored program's rule ids into [_eventRuleIds] as they change.
+  StreamSubscription<Object?>? _storedRulesWatch;
+
+  /// Checks [_eventRuleIds] whenever the program changes, while Event rules
+  /// is on ([EventRulesEnabledScope]).
+  ProgramEventRulesController? _eventRules;
 
   /// The stored dialect name Perform uses for this program; `null` follows the
   /// application dialect. May name a dialect that no longer exists, which the
@@ -834,6 +868,15 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
 
     if (!_loaded && _loadError == null && _data == null) {
       _repos = RepositoriesScope.of(context);
+      _eventRules ??= ProgramEventRulesController(
+        repos: _repos,
+        evaluate: widget.eventRuleEvaluator,
+      )..addListener(_onEventRulesChecked);
+      _storedRulesWatch ??= watchStoredEventRuleIds(
+        _repos,
+        programId: () => _existing?.id,
+        onStored: _adoptStoredEventRuleIds,
+      );
       _reimport = DanceReimportCoordinator(
         repos: _repos,
         callersBox: widget.callersBoxOnline ?? CallersBoxOnline(),
@@ -1060,6 +1103,7 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
       }
       if (!mounted) return;
       List<ProgramSlot> newProgramSlots = const [];
+      List<String> newProgramRuleIds = const [];
       if (program != null) {
         _applyProgramToEditor(program);
         // Resolve the linked venue (if any) up front so the simple-mode
@@ -1072,7 +1116,7 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
         // Only seeds a still-blank field, never overrides; a settings read
         // failure falls back silently to a blank field.
         await _prefillNewProgramDefaults();
-        newProgramSlots = await _loadTemplateSlots(data);
+        (newProgramSlots, newProgramRuleIds) = await _loadTemplateStart(data);
       }
       // Guard again: the venue lookup / defaults prefill above are async, so the
       // widget may have been disposed while they were in-flight.
@@ -1089,6 +1133,9 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
         _venueIdBaseline = program?.venueId;
         _status = program?.status ?? ProgramStatus.draft;
         _hideAlternates = program?.hideAlternates ?? false;
+        // A new program applies only the rules the caller adds (#2340):
+        // choosing a template that carries rules adds them (#2342).
+        _eventRuleIds = program?.eventRuleIds ?? newProgramRuleIds;
         _dialectName = program?.dialectName;
         _slots = program?.slots.toList() ?? newProgramSlots;
         _insertion = null;
@@ -1187,6 +1234,7 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
         : program.venueId;
     _status = program.status;
     _hideAlternates = program.hideAlternates;
+    _eventRuleIds = program.eventRuleIds;
     _dialectName = program.dialectName;
     _slots = program.slots.toList();
     _insertion = null;
@@ -1208,30 +1256,41 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
     );
   }
 
-  /// Loads the slots of the program template this new program starts from
-  /// ([ProgramEditorScreen.templateChoice], #2337).
+  /// Loads the slots and event rules of the program template this new
+  /// program starts from ([ProgramEditorScreen.templateChoice], #2337,
+  /// #2342).
   ///
   /// Stale dance references can remain in a template after a dance was
   /// purged. They are omitted while valid entries retain their order and
-  /// fresh database identity is generated for every slot. A settings read
-  /// failure starts the program blank.
-  Future<List<ProgramSlot>> _loadTemplateSlots(CollectionData data) async {
-    if (!mounted) return const [];
-    final ProgramTemplates templates;
+  /// fresh database identity is generated for every slot. The rules are the
+  /// template's live ones, while Event rules is on
+  /// ([newProgramEventRuleIds]). A settings read failure starts the program
+  /// blank.
+  Future<(List<ProgramSlot>, List<String>)> _loadTemplateStart(
+    CollectionData data,
+  ) async {
+    if (!mounted) return (const <ProgramSlot>[], const <String>[]);
+    final ProgramTemplate? template;
+    final List<String> ruleIds;
     try {
-      templates = await loadProgramTemplates(_repos.settings);
+      final templates = await loadProgramTemplates(_repos.settings);
+      template = programTemplateFor(templates, widget.templateChoice);
+      ruleIds = await newProgramEventRuleIds(_repos, template);
     } catch (error, stackTrace) {
       logCaughtError(
         error,
         stackTrace,
         source: 'program_editor_screen.program_template',
       );
-      return const [];
+      return (const <ProgramSlot>[], const <String>[]);
     }
     final availableDances = _latestData?.dancesById ?? data.dancesById;
-    return programSlotsFromTemplate(
-      programTemplateEntriesFor(templates, widget.templateChoice),
-      danceExists: availableDances.containsKey,
+    return (
+      programSlotsFromTemplate(
+        template?.entries ?? const [],
+        danceExists: availableDances.containsKey,
+      ),
+      ruleIds,
     );
   }
 
@@ -1259,6 +1318,8 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
     _bulkUndoSnackBar?.close();
     _replaceSubscription();
     _pickerCounts.dispose();
+    _eventRules?.dispose();
+    unawaited(_storedRulesWatch?.cancel());
     _tabController.dispose();
     _moreDetailsController.dispose();
     _titleController.dispose();
@@ -1355,6 +1416,9 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
       timesBaseline: _existing == null ? null : _timesBaseline,
       venueIdBaseline: _venueIdBaseline,
       hasVenueIdBaseline: _existing != null,
+      // A stored program's rules are written to it as they are picked; only
+      // a new one's live here until its first save (#2340).
+      eventRuleIds: _existing == null ? _eventRuleIds : const [],
       slots: List.unmodifiable(_renumber(_slots)),
     );
   }
@@ -1810,6 +1874,10 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
         _dialectName = draft.hasDialectName
             ? draft.dialectName
             : _existing?.dialectName;
+        // A new program's rules come back with it, not those the template
+        // this editor opened with added (#2342); a stored program keeps the
+        // rules stored for it.
+        if (_existing == null) _eventRuleIds = draft.eventRuleIds;
         _slots = _renumber(draft.slots);
         _insertion = null;
         _dirty = true;
@@ -1859,34 +1927,56 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
     await _refreshLinkedVenue(id);
   }
 
+  /// [local]'s slot with every field the editor left as it was at
+  /// [atReadStart] taken from [live] instead, field by field (as
+  /// `program_slot_rebase.dart`'s `_mergeFields` does). Every field is
+  /// passed: one left out takes the constructor's default, which for
+  /// [ProgramSlot.isPurgedDance] turned a deleted dance's slot into a plain
+  /// note (pre-release audit finding GAPC-03).
   ProgramSlot _mergeUndoSlot({
     required ProgramSlot atReadStart,
     required ProgramSlot local,
     required ProgramSlot live,
-  }) => ProgramSlot(
-    id: local.id,
-    position: local.position == atReadStart.position
-        ? live.position
-        : local.position,
-    danceId: local.danceId == atReadStart.danceId
+  }) {
+    final danceId = local.danceId == atReadStart.danceId
         ? live.danceId
-        : local.danceId,
-    text: local.text == atReadStart.text ? live.text : local.text,
-    isAlt: local.isAlt == atReadStart.isAlt ? live.isAlt : local.isAlt,
-    guestCaller: local.guestCaller == atReadStart.guestCaller
-        ? live.guestCaller
-        : local.guestCaller,
-    walkthroughMinutes:
-        local.walkthroughMinutes == atReadStart.walkthroughMinutes
-        ? live.walkthroughMinutes
-        : local.walkthroughMinutes,
-    danceMinutes: local.danceMinutes == atReadStart.danceMinutes
-        ? live.danceMinutes
-        : local.danceMinutes,
-    performedAt: local.performedAt == atReadStart.performedAt
-        ? live.performedAt
-        : local.performedAt,
-  );
+        : local.danceId;
+    final text = local.text == atReadStart.text ? live.text : local.text;
+    final isPurgedDance = local.isPurgedDance == atReadStart.isPurgedDance
+        ? live.isPurgedDance
+        : local.isPurgedDance;
+    return ProgramSlot(
+      id: local.id,
+      position: local.position == atReadStart.position
+          ? live.position
+          : local.position,
+      danceId: danceId,
+      text: text,
+      // Only a slot left with text and no dance can be a deleted dance's: a
+      // mix that took the dance from one side keeps no marker.
+      isPurgedDance: isPurgedDance == true && (danceId != null || text == null)
+          ? false
+          : isPurgedDance,
+      isAlt: local.isAlt == atReadStart.isAlt ? live.isAlt : local.isAlt,
+      guestCaller: local.guestCaller == atReadStart.guestCaller
+          ? live.guestCaller
+          : local.guestCaller,
+      walkthroughMinutes:
+          local.walkthroughMinutes == atReadStart.walkthroughMinutes
+          ? live.walkthroughMinutes
+          : local.walkthroughMinutes,
+      danceMinutes: local.danceMinutes == atReadStart.danceMinutes
+          ? live.danceMinutes
+          : local.danceMinutes,
+      performedAt: local.performedAt == atReadStart.performedAt
+          ? live.performedAt
+          : local.performedAt,
+      placeholderSearchId:
+          local.placeholderSearchId == atReadStart.placeholderSearchId
+          ? live.placeholderSearchId
+          : local.placeholderSearchId,
+    );
+  }
 
   Program _mergeUndoProgram({
     required Program atReadStart,
@@ -1949,9 +2039,13 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
     archivedAt: live.archivedAt,
     // The editor never edits it: the stored one stands (#2352).
     calendarEventKey: live.calendarEventKey,
+    // The Rules picker writes these directly, so the stored ones stand
+    // (#2340).
+    eventRuleIds: live.eventRuleIds,
     calendarEventFingerprint: live.calendarEventFingerprint,
     calendarWrittenAt: live.calendarWrittenAt,
     calendarFlag: live.calendarFlag,
+    calendarFeedDigest: live.calendarFeedDigest,
     provenance: live.provenance,
   );
 
@@ -2348,6 +2442,167 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
     if (dance == null || !canRestoreSlotDance(dance)) return;
     await restoreSlotDanceFromRecentlyDeleted(context, _repos, dance);
   }
+
+  void _onEventRulesChecked() {
+    if (mounted) setState(() {});
+  }
+
+  /// Hands the program as it is now to the rule checker (#2340), which
+  /// re-checks only when the slots or the applied rules changed. While Event
+  /// rules is off it checks nothing.
+  void _updateEventRules({required bool enabled}) {
+    final controller = _eventRules;
+    if (controller == null) return;
+    if (!enabled || !_loaded) {
+      controller.update(
+        enabled: false,
+        ruleIds: const [],
+        slots: const [],
+        readContext: _readRuleSearchContext,
+      );
+      return;
+    }
+    controller.update(
+      enabled: true,
+      ruleIds: _eventRuleIds,
+      slots: List.unmodifiable(_renumber(_slots)),
+      readContext: _readRuleSearchContext,
+      contextKey: _ruleSearchContextKey(),
+      dialect: _dialect,
+      enrichment: _enrichment,
+    );
+  }
+
+  /// What [_readRuleSearchContext] reads besides the tables the controller
+  /// watches: when this changes, the kept context is read again.
+  Object _ruleSearchContextKey() => Object.hashAll([
+    _existing?.id,
+    _data?.callerFilter,
+    _data?.taxonomy,
+    _dialect,
+    _enrichment,
+    context
+        .getInheritedWidgetOfExactType<UserFiguresScope>()
+        ?.notifier
+        ?.catalog,
+    RequirePerformedForHistoryScope.of(context),
+    RequireEventDateForHistoryScope.of(context),
+    callingHistoryTrackingOf(context),
+    const SearchClock().today(),
+  ]);
+
+  /// The context a rule's saved search resolves against: the live data, the
+  /// Calling history settings in force now, and this program, which never
+  /// counts as its own history.
+  Future<SavedSearchContext> _readRuleSearchContext() {
+    final catalog =
+        context
+            .getInheritedWidgetOfExactType<UserFiguresScope>()
+            ?.notifier
+            ?.catalog ??
+        UserFigureCatalog.empty;
+    final dialect = _dialect;
+    return readSavedSearchContext(
+      _repos,
+      today: const SearchClock().today(),
+      taxonomy: _data?.taxonomy ?? shippedTaxonomies.anyForm,
+      text: savedSearchTextCodec(
+        saveDialect: dialect,
+        showDialect: dialect,
+        enrichment: _enrichment,
+        renderer: FigureRenderer(
+          shippedTaxonomies.anyForm,
+          userFigures: catalog,
+        ),
+      ),
+      callerFilter: _data?.callerFilter,
+      performedOnly: RequirePerformedForHistoryScope.of(context),
+      requireEventDate: RequireEventDateForHistoryScope.of(context),
+      tracking: callingHistoryTrackingOf(context),
+      currentProgramId: _existing?.id,
+    );
+  }
+
+  /// What the Rules strip calls slot [slotId]: its dance's title, or its text.
+  String? _slotTitleById(String slotId) {
+    for (final slot in _slots) {
+      if (slot.id != slotId) continue;
+      if (slot.danceId case final id?) {
+        return _slotTitleForDance(id) ?? slot.text;
+      }
+      return slotDisplayText(AppLocalizations.of(context), slot);
+    }
+    return null;
+  }
+
+  /// Takes the stored program's rule ids, as read after a pick, a save or
+  /// another writer's change.
+  void _adoptStoredEventRuleIds(List<String> ids) {
+    if (!mounted || listEquals(ids, _eventRuleIds)) return;
+    setState(() => _eventRuleIds = List.unmodifiable(ids));
+  }
+
+  /// The Rules control (#2340): the picker applies each change to a stored
+  /// program's list as stored at the write, and keeps a new program's for its
+  /// first save.
+  Future<void> _openRulesPicker() => showProgramRulesPicker(
+    context,
+    applied: _eventRuleIds,
+    onChange: (change) async {
+      if (!mounted) return null;
+      final existing = _existing;
+      if (existing == null) {
+        final next = change(_eventRuleIds);
+        if (next != null) {
+          setState(() => _eventRuleIds = List.unmodifiable(next));
+          _markDirty();
+        }
+        return _eventRuleIds;
+      }
+      try {
+        final ids = await _repos.programs.updateEventRuleIds(
+          existing.id,
+          change,
+        );
+        if (ids == null) return null;
+        _adoptStoredEventRuleIds(ids);
+        final stored = await _repos.programs.getById(existing.id);
+        if (!mounted || stored == null) return ids;
+        // Merge only the rules, and the write's stamp, into the copy as it is
+        // now: a save, an archive or an unarchive may have replaced it while
+        // the write was in flight, and the copy from before must not undo
+        // that. The stamp keeps this copy the stored program's own token, as
+        // `_unarchive` does.
+        final current = _existing;
+        if (current != null && current.id == existing.id) {
+          setState(
+            () => _existing = current.copyWith(
+              eventRuleIds: stored.eventRuleIds,
+              updatedAt: stored.updatedAt,
+            ),
+          );
+        }
+        return ids;
+      } catch (error, stackTrace) {
+        logCaughtError(
+          error,
+          stackTrace,
+          source: 'program_editor_screen._openRulesPicker',
+        );
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              behavior: SnackBarBehavior.floating,
+              content: Text(
+                AppLocalizations.of(context).programsRulesChangeFailed,
+              ),
+            ),
+          );
+        }
+        return null;
+      }
+    },
+  );
 
   /// The slot list's title for [danceId]: the dance's title, marked as
   /// deleted while the dance is in Recently deleted, as Perform marks it.
@@ -3159,6 +3414,7 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
             payMinorUnits: pay.units,
             payCurrency: pay.units == null ? null : pay.currency,
             clearPay: pay.isEmpty,
+            eventRuleIds: _eventRuleIds,
             slots: _renumber(_slots),
           );
     } catch (_) {
@@ -3252,6 +3508,17 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
       calendarFlag: before != null
           ? before.calendarFlag
           : existing?.calendarFlag,
+      // Which calendar it came from (pre-release audit finding E1-01),
+      // likewise not edited here: dropping it would stop the import ever
+      // comparing the program with its calendar again.
+      calendarFeedDigest: before != null
+          ? before.calendarFeedDigest
+          : existing?.calendarFeedDigest,
+      // The Rules picker writes a stored program's rules directly (#2340), so
+      // the stored list stands, read inside the write's transaction
+      // (`keepStoredEventRuleIds` below); a program not yet stored takes the
+      // picker's.
+      eventRuleIds: before != null ? before.eventRuleIds : _eventRuleIds,
       provenance: existing?.provenance,
     );
     if (existing != null) {
@@ -3260,15 +3527,44 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
       final stored = await _repos.programs.updateAndReadBack(
         persisted,
         keepStoredArchivedAt: true,
+        keepStoredEventRuleIds: true,
       );
       // Still hidden and untouched across the write: show the input what was
       // written. An edit typed in the meantime is left alone.
       if (holdPay && mounted && _payHeldBack) _setPayFrom(stored);
       _adoptStoredVenueId(sent: draft.venueId, stored: stored.venueId);
       _adoptStoredTimes(sent: sentTimes, stored: ProgramTimes.of(stored));
+      _adoptStoredEventRuleIds(stored.eventRuleIds);
       return stored;
     }
     await _repos.programs.create(persisted);
+    // A rule ticked while the create was in flight went to [_eventRuleIds]
+    // only (no program was stored yet), and every later save keeps the
+    // stored list: so write what changed since the create read it, on the
+    // list as stored now (#2340).
+    var sentRules = persisted.eventRuleIds;
+    while (!listEquals(_eventRuleIds, sentRules)) {
+      final wanted = _eventRuleIds;
+      final dropped = {
+        for (final id in sentRules)
+          if (!wanted.contains(id)) id,
+      };
+      final added = [
+        for (final id in wanted)
+          if (!sentRules.contains(id)) id,
+      ];
+      final ids = await _repos.programs.updateEventRuleIds(
+        persisted.id,
+        (stored) => [
+          for (final id in stored)
+            if (!dropped.contains(id)) id,
+          for (final id in added)
+            if (!stored.contains(id)) id,
+        ],
+      );
+      if (ids == null) break;
+      sentRules = wanted;
+    }
     final stored = await _repos.programs.getById(persisted.id);
     if (stored == null) {
       throw StateError('program "${persisted.id}" vanished after its create');
@@ -4014,6 +4310,7 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
                                   programContext: _pickerProgramContext(
                                     _addPosition(),
                                   ),
+                                  eventRules: _pickerEventRules(),
                                   onAddDance: _addDanceSlot,
                                   onDanceImported: _rememberImportedDance,
                                   onImportingChanged: _setPickerImportActivity,
@@ -4282,7 +4579,8 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
     final times = danceTimesText(
       startMinute: _times.start,
       endMinute: _times.end,
-      formatTime: (m) => formatTimeOfDay(m, l10n),
+      formatTime: (m) =>
+          formatTimeOfDay(m, l10n, use24Hour: use24HourClockOf(context)),
       labels: programExportLabels(l10n),
     );
     final title = _titleController.text.trim();
@@ -4345,6 +4643,11 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
     final l10n = AppLocalizations.of(context);
     final draft = _draftProgram;
     final warnings = draft?.validate() ?? const <ValidationIssue>[];
+    final rulesOn = EventRulesEnabledScope.of(context);
+    _updateEventRules(enabled: rulesOn);
+    final ruleCheck = rulesOn
+        ? (_eventRules?.check ?? EventRuleCheck.empty)
+        : EventRuleCheck.empty;
 
     return Form(
       key: _formKey,
@@ -4363,6 +4666,11 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
           const SizedBox(height: 24),
           if (warnings.isNotEmpty) ...[
             _ProgramWarningsCard(warnings: warnings),
+            const SizedBox(height: 12),
+          ],
+          if (ruleCheck.broken.isNotEmpty ||
+              ruleCheck.needingAttention.isNotEmpty) ...[
+            EventRulesStrip(check: ruleCheck, slotTitle: _slotTitleById),
             const SizedBox(height: 12),
           ],
           Row(
@@ -4409,6 +4717,18 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
                 icon: const Icon(Icons.free_breakfast_outlined),
                 label: Text(l10n.programsInsertBreakButton),
               ),
+              if (rulesOn)
+                OutlinedButton.icon(
+                  key: const ValueKey('program-rules'),
+                  onPressed: _openRulesPicker,
+                  icon: const Icon(Icons.rule),
+                  label: Text(
+                    l10n.programsRulesButton(
+                      _eventRules?.countedRules(_eventRuleIds) ??
+                          _eventRuleIds.length,
+                    ),
+                  ),
+                ),
             ],
           ),
           const SizedBox(height: 8),
@@ -4443,11 +4763,15 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
             onPickReplacementDance: _data == null
                 ? null
                 : _pickReplacementDance,
+            onFillPlaceholder: _data == null ? null : _fillPlaceholder,
             onAddDanceAt: _data == null
                 ? null
                 : (index, {required after}) =>
                       _startInsertion(index, after: after, twoPane: twoPane),
             insertionTargetSlotIds: _insertionTargetSlotIds,
+            ruleMarkers: rulesOn
+                ? eventRuleSlotMarkers(l10n, ruleCheck)
+                : const {},
             onPreviewDanceStarted: twoPane
                 ? (id) => _showSavedPreview(
                     id,
@@ -4480,6 +4804,24 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
       return SuggestionPosition.atEnd(List.unmodifiable(_slots));
     }
     return SuggestionPosition.inserting(_slots, index, after: insertion.after);
+  }
+
+  /// The program's applied event rules, for the builder's pickers to mark the
+  /// dances under **Suggested** that would break one where the dance will go
+  /// (#2345), or null when the program applies none. The pickers check only
+  /// while Event rules is on ([CollectionPicker.eventRules]), through the
+  /// rule checker, which shares its search context; they check again when
+  /// the rule ids change, or what the rules read
+  /// ([ProgramEventRulesController.readsRevision]).
+  PickerEventRules? _pickerEventRules() {
+    final controller = _eventRules;
+    final ruleIds = _eventRuleIds;
+    if (controller == null || ruleIds.isEmpty) return null;
+    return PickerEventRules(
+      check: (position, candidateIds) =>
+          controller.checkCandidates(position, candidateIds, ruleIds: ruleIds),
+      revision: Object.hash(Object.hashAll(ruleIds), controller.readsRevision),
+    );
   }
 
   /// The program, as the builder's pickers need it (history-filters Q3,
@@ -4585,9 +4927,15 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
                         ],
                       ),
                       Expanded(
-                        child: ValueListenableBuilder<Map<String, int>>(
-                          valueListenable: _pickerCounts,
-                          builder: (context, counts, _) => CollectionPicker(
+                        // The rule checker too: a modal route does not
+                        // rebuild with the builder, and its rules or what
+                        // they read can change while it is open (#2345).
+                        child: ListenableBuilder(
+                          listenable: Listenable.merge([
+                            _pickerCounts,
+                            ?_eventRules,
+                          ]),
+                          builder: (context, _) => CollectionPicker(
                             key: const ValueKey('sheet-picker'),
                             data: data,
                             dialect: _dialect,
@@ -4595,12 +4943,13 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
                                 _dialectForSuggestedColumn,
                             enrichment: _enrichment,
                             scrollController: scrollController,
-                            addedDanceCounts: counts,
+                            addedDanceCounts: _pickerCounts.value,
                             // The sheet is modal: [insertion] is the pending
                             // one, or null for adds at the end.
                             programContext: _pickerProgramContext(
                               _addPosition(),
                             ),
+                            eventRules: _pickerEventRules(),
                             // Keep the sheet open so callers can add several
                             // dances, unless this sheet is for one insertion.
                             onAddDance: insertion == null
@@ -4676,7 +5025,26 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
   /// resolves to that dance hands it back, which leaves the dialog as it
   /// was. A slot no longer in the program (it cannot leave while the modal
   /// dialog is open) gets no position, so no Suggested.
+  ///
+  /// With [fill] (#2338) it is **Fill**'s sheet: titled with the placeholder's
+  /// label, and opening with the placeholder's saved search in its panels or,
+  /// when that cannot be used whole, unfiltered under a notice saying why.
   Future<String?> _pickReplacementDance(ProgramSlot slot) async {
+    if (_dancePickerBusy) return null;
+    _dancePickerBusy = true;
+    try {
+      return await _showDancePickerSheet(slot);
+    } finally {
+      _dancePickerBusy = false;
+    }
+  }
+
+  /// The sheet behind [_pickReplacementDance] and [_fillPlaceholder]; callers
+  /// hold [_dancePickerBusy] around it.
+  Future<String?> _showDancePickerSheet(
+    ProgramSlot slot, {
+    PlaceholderFillStart? fill,
+  }) async {
     // The sheet route would hand focus back to a focused field on close.
     FocusManager.instance.primaryFocus?.unfocus();
     final data = _data;
@@ -4728,11 +5096,18 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
                       Row(
                         children: [
                           const SizedBox(width: 16),
-                          Text(
-                            l10n.programsReplaceDanceSheetTitle,
-                            style: Theme.of(context).textTheme.titleMedium,
+                          Expanded(
+                            child: Text(
+                              fill == null
+                                  ? l10n.programsReplaceDanceSheetTitle
+                                  : l10n.programsFillSheetTitle(
+                                      slot.text ?? '',
+                                    ),
+                              key: const ValueKey('replace-picker-sheet-title'),
+                              style: Theme.of(context).textTheme.titleMedium,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
-                          const Spacer(),
                           IconButton(
                             key: const ValueKey('replace-picker-sheet-close'),
                             tooltip: l10n.commonClose,
@@ -4744,9 +5119,13 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
                         ],
                       ),
                       Expanded(
-                        child: ValueListenableBuilder<Map<String, int>>(
-                          valueListenable: _pickerCounts,
-                          builder: (context, counts, _) => CollectionPicker(
+                        // The rule checker too, as in the add sheet.
+                        child: ListenableBuilder(
+                          listenable: Listenable.merge([
+                            _pickerCounts,
+                            ?_eventRules,
+                          ]),
+                          builder: (context, _) => CollectionPicker(
                             key: const ValueKey('replace-picker'),
                             data: data,
                             dialect: _dialect,
@@ -4754,10 +5133,15 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
                                 _dialectForSuggestedColumn,
                             enrichment: _enrichment,
                             scrollController: scrollController,
-                            addedDanceCounts: counts,
+                            addedDanceCounts: _pickerCounts.value,
                             programContext: programContext,
+                            eventRules: _pickerEventRules(),
                             excludedDanceIds: {?slot.danceId},
                             rowAction: PickerRowAction.replace,
+                            // Held by the sheet, so the picker applies it once
+                            // however often it rebuilds.
+                            panelState: fill?.request,
+                            header: fill?.notice,
                             enableOnlineSearch: true,
                             onDanceImported: _rememberImportedDance,
                             onImportingChanged: onImportingChanged,
@@ -4793,6 +5177,55 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
       importingDisposed = true;
       importing.dispose();
     }
+  }
+
+  /// **Fill** on the unfilled placeholder at [index] (#2338): opens the
+  /// one-pick picker sheet with the placeholder's saved search loaded
+  /// ([preparePlaceholderFill]), and turns the slot into an ordinary dance
+  /// slot with the dance chosen: its label (the slot's text) and its saved
+  /// search go, as a note's text goes when Replace… gives it a dance, and the
+  /// rest of the slot stays.
+  Future<void> _fillPlaceholder(int index) async {
+    final data = _data;
+    if (data == null || index < 0 || index >= _slots.length) return;
+    final slot = _slots[index];
+    if (!slot.isPlaceholder) return;
+    // One picker at a time: the saved search is read before the sheet opens,
+    // so a quick second tap would otherwise open a second sheet.
+    if (_dancePickerBusy) return;
+    _dancePickerBusy = true;
+    final String? danceId;
+    try {
+      final fill = await preparePlaceholderFill(
+        context,
+        slot: slot,
+        data: data,
+        dialect: _dialect,
+        enrichment: _enrichment,
+        programId: _existing?.id ?? widget.programId,
+      );
+      if (fill == null || !mounted) return;
+      danceId = await _showDancePickerSheet(slot, fill: fill);
+    } finally {
+      _dancePickerBusy = false;
+    }
+    if (danceId == null || !mounted) return;
+    // Find the slot again rather than trust [index], and fill it only while it
+    // is still an unfilled placeholder: if it was removed, or became a dance
+    // meanwhile (an edit, or a sync merge), the pick is dropped.
+    final at = _slots.indexWhere((s) => s.id == slot.id);
+    if (at < 0) return;
+    final filled = filledPlaceholderSlot(_slots[at], danceId);
+    if (filled == null) return;
+    _updateSlot(at, filled);
+    final l10n = AppLocalizations.of(context);
+    SemanticsService.sendAnnouncement(
+      View.of(context),
+      l10n.programsReplacedDanceAnnounce(
+        _danceById(danceId)?.title ?? l10n.programsDeletedDanceFallback,
+      ),
+      Directionality.maybeOf(context) ?? TextDirection.ltr,
+    );
   }
 
   /// Builds the venue editor for the active venue entity mode.
@@ -5045,7 +5478,11 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
             child: Text(
               minute == null
                   ? l10n.programsNoTimeSet
-                  : formatTimeOfDay(minute, l10n),
+                  : formatTimeOfDay(
+                      minute,
+                      l10n,
+                      use24Hour: use24HourClockOf(context),
+                    ),
               key: ValueKey('program-time-${field.name}-value'),
             ),
           ),
@@ -5336,7 +5773,7 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
           AppDropdownEntry<String?>(
             key: const ValueKey('program-dialect-unavailable'),
             value: stored,
-            label: l10n.programsDialectUnavailable(shownDialectName(stored)),
+            label: l10n.programsDialectUnavailable(stored),
           ),
       ],
       onChanged: (name) {

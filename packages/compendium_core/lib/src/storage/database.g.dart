@@ -4524,6 +4524,29 @@ class $ProgramsTable extends Programs
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _eventRuleIdsMeta = const VerificationMeta(
+    'eventRuleIds',
+  );
+  @override
+  late final GeneratedColumn<String> eventRuleIds = GeneratedColumn<String>(
+    'event_rule_ids',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
+  static const VerificationMeta _calendarFeedDigestMeta =
+      const VerificationMeta('calendarFeedDigest');
+  @override
+  late final GeneratedColumn<String> calendarFeedDigest =
+      GeneratedColumn<String>(
+        'calendar_feed_digest',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -4553,6 +4576,8 @@ class $ProgramsTable extends Programs
     calendarEventFingerprint,
     calendarWrittenAt,
     calendarFlag,
+    eventRuleIds,
+    calendarFeedDigest,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4766,6 +4791,24 @@ class $ProgramsTable extends Programs
         ),
       );
     }
+    if (data.containsKey('event_rule_ids')) {
+      context.handle(
+        _eventRuleIdsMeta,
+        eventRuleIds.isAcceptableOrUnknown(
+          data['event_rule_ids']!,
+          _eventRuleIdsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('calendar_feed_digest')) {
+      context.handle(
+        _calendarFeedDigestMeta,
+        calendarFeedDigest.isAcceptableOrUnknown(
+          data['calendar_feed_digest']!,
+          _calendarFeedDigestMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -4885,6 +4928,14 @@ class $ProgramsTable extends Programs
         DriftSqlType.string,
         data['${effectivePrefix}calendar_flag'],
       ),
+      eventRuleIds: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}event_rule_ids'],
+      )!,
+      calendarFeedDigest: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}calendar_feed_digest'],
+      ),
     );
   }
 
@@ -4993,8 +5044,8 @@ class ProgramRow extends DataClass implements Insertable<ProgramRow> {
   final int? arrivalMinute;
 
   /// What the calendar import last wrote from the event (#2354, schema v42):
-  /// a per-field hash of its title, date, first location segment, and start
-  /// and end times.
+  /// a per-field hash of its title, date, venue label (the stored venue),
+  /// and start and end times.
   final String? calendarEventFingerprint;
 
   /// The `updated_at` the calendar import last wrote (#2354, schema v42).
@@ -5003,6 +5054,24 @@ class ProgramRow extends DataClass implements Insertable<ProgramRow> {
   /// Why the calendar flags the program (#2354, schema v42): `cancelled`,
   /// `missing`, or NULL. Free text, read leniently.
   final String? calendarFlag;
+
+  /// The event rules applied to this program (#2340, schema v42), as a JSON
+  /// array of `event_rules.id` strings in the order the caller added them;
+  /// `'[]'` (every program before v42) means none. A soft reference: an id
+  /// whose rule was deleted is kept and ignored, so a rule's Undo applies it
+  /// again. No rule is ever added automatically: creating, duplicating or
+  /// importing a program leaves it empty. Declared last for the same
+  /// column-order reason as [archivedAt].
+  final String eventRuleIds;
+
+  /// Which calendar the program was imported from (pre-release audit finding
+  /// E1-01, schema v42): a salted digest of the calendar's address, never the
+  /// address. A calendar import compares the program only with a calendar
+  /// whose address matches it. `null` for every program not imported from a
+  /// calendar, or imported before it was recorded: such a program is never
+  /// labelled cancelled or missing. Declared last for the same column-order
+  /// reason as [archivedAt].
+  final String? calendarFeedDigest;
   const ProgramRow({
     required this.id,
     required this.title,
@@ -5031,6 +5100,8 @@ class ProgramRow extends DataClass implements Insertable<ProgramRow> {
     this.calendarEventFingerprint,
     this.calendarWrittenAt,
     this.calendarFlag,
+    required this.eventRuleIds,
+    this.calendarFeedDigest,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -5108,6 +5179,10 @@ class ProgramRow extends DataClass implements Insertable<ProgramRow> {
     if (!nullToAbsent || calendarFlag != null) {
       map['calendar_flag'] = Variable<String>(calendarFlag);
     }
+    map['event_rule_ids'] = Variable<String>(eventRuleIds);
+    if (!nullToAbsent || calendarFeedDigest != null) {
+      map['calendar_feed_digest'] = Variable<String>(calendarFeedDigest);
+    }
     return map;
   }
 
@@ -5178,6 +5253,10 @@ class ProgramRow extends DataClass implements Insertable<ProgramRow> {
       calendarFlag: calendarFlag == null && nullToAbsent
           ? const Value.absent()
           : Value(calendarFlag),
+      eventRuleIds: Value(eventRuleIds),
+      calendarFeedDigest: calendarFeedDigest == null && nullToAbsent
+          ? const Value.absent()
+          : Value(calendarFeedDigest),
     );
   }
 
@@ -5220,6 +5299,10 @@ class ProgramRow extends DataClass implements Insertable<ProgramRow> {
         json['calendarWrittenAt'],
       ),
       calendarFlag: serializer.fromJson<String?>(json['calendarFlag']),
+      eventRuleIds: serializer.fromJson<String>(json['eventRuleIds']),
+      calendarFeedDigest: serializer.fromJson<String?>(
+        json['calendarFeedDigest'],
+      ),
     );
   }
   @override
@@ -5257,6 +5340,8 @@ class ProgramRow extends DataClass implements Insertable<ProgramRow> {
       ),
       'calendarWrittenAt': serializer.toJson<DateTime?>(calendarWrittenAt),
       'calendarFlag': serializer.toJson<String?>(calendarFlag),
+      'eventRuleIds': serializer.toJson<String>(eventRuleIds),
+      'calendarFeedDigest': serializer.toJson<String?>(calendarFeedDigest),
     };
   }
 
@@ -5288,6 +5373,8 @@ class ProgramRow extends DataClass implements Insertable<ProgramRow> {
     Value<String?> calendarEventFingerprint = const Value.absent(),
     Value<DateTime?> calendarWrittenAt = const Value.absent(),
     Value<String?> calendarFlag = const Value.absent(),
+    String? eventRuleIds,
+    Value<String?> calendarFeedDigest = const Value.absent(),
   }) => ProgramRow(
     id: id ?? this.id,
     title: title ?? this.title,
@@ -5326,6 +5413,10 @@ class ProgramRow extends DataClass implements Insertable<ProgramRow> {
         ? calendarWrittenAt.value
         : this.calendarWrittenAt,
     calendarFlag: calendarFlag.present ? calendarFlag.value : this.calendarFlag,
+    eventRuleIds: eventRuleIds ?? this.eventRuleIds,
+    calendarFeedDigest: calendarFeedDigest.present
+        ? calendarFeedDigest.value
+        : this.calendarFeedDigest,
   );
   ProgramRow copyWithCompanion(ProgramsCompanion data) {
     return ProgramRow(
@@ -5384,6 +5475,12 @@ class ProgramRow extends DataClass implements Insertable<ProgramRow> {
       calendarFlag: data.calendarFlag.present
           ? data.calendarFlag.value
           : this.calendarFlag,
+      eventRuleIds: data.eventRuleIds.present
+          ? data.eventRuleIds.value
+          : this.eventRuleIds,
+      calendarFeedDigest: data.calendarFeedDigest.present
+          ? data.calendarFeedDigest.value
+          : this.calendarFeedDigest,
     );
   }
 
@@ -5416,7 +5513,9 @@ class ProgramRow extends DataClass implements Insertable<ProgramRow> {
           ..write('arrivalMinute: $arrivalMinute, ')
           ..write('calendarEventFingerprint: $calendarEventFingerprint, ')
           ..write('calendarWrittenAt: $calendarWrittenAt, ')
-          ..write('calendarFlag: $calendarFlag')
+          ..write('calendarFlag: $calendarFlag, ')
+          ..write('eventRuleIds: $eventRuleIds, ')
+          ..write('calendarFeedDigest: $calendarFeedDigest')
           ..write(')'))
         .toString();
   }
@@ -5450,6 +5549,8 @@ class ProgramRow extends DataClass implements Insertable<ProgramRow> {
     calendarEventFingerprint,
     calendarWrittenAt,
     calendarFlag,
+    eventRuleIds,
+    calendarFeedDigest,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -5481,7 +5582,9 @@ class ProgramRow extends DataClass implements Insertable<ProgramRow> {
           other.arrivalMinute == this.arrivalMinute &&
           other.calendarEventFingerprint == this.calendarEventFingerprint &&
           other.calendarWrittenAt == this.calendarWrittenAt &&
-          other.calendarFlag == this.calendarFlag);
+          other.calendarFlag == this.calendarFlag &&
+          other.eventRuleIds == this.eventRuleIds &&
+          other.calendarFeedDigest == this.calendarFeedDigest);
 }
 
 class ProgramsCompanion extends UpdateCompanion<ProgramRow> {
@@ -5512,6 +5615,8 @@ class ProgramsCompanion extends UpdateCompanion<ProgramRow> {
   final Value<String?> calendarEventFingerprint;
   final Value<DateTime?> calendarWrittenAt;
   final Value<String?> calendarFlag;
+  final Value<String> eventRuleIds;
+  final Value<String?> calendarFeedDigest;
   final Value<int> rowid;
   const ProgramsCompanion({
     this.id = const Value.absent(),
@@ -5541,6 +5646,8 @@ class ProgramsCompanion extends UpdateCompanion<ProgramRow> {
     this.calendarEventFingerprint = const Value.absent(),
     this.calendarWrittenAt = const Value.absent(),
     this.calendarFlag = const Value.absent(),
+    this.eventRuleIds = const Value.absent(),
+    this.calendarFeedDigest = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ProgramsCompanion.insert({
@@ -5571,6 +5678,8 @@ class ProgramsCompanion extends UpdateCompanion<ProgramRow> {
     this.calendarEventFingerprint = const Value.absent(),
     this.calendarWrittenAt = const Value.absent(),
     this.calendarFlag = const Value.absent(),
+    this.eventRuleIds = const Value.absent(),
+    this.calendarFeedDigest = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        title = Value(title),
@@ -5605,6 +5714,8 @@ class ProgramsCompanion extends UpdateCompanion<ProgramRow> {
     Expression<String>? calendarEventFingerprint,
     Expression<DateTime>? calendarWrittenAt,
     Expression<String>? calendarFlag,
+    Expression<String>? eventRuleIds,
+    Expression<String>? calendarFeedDigest,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -5636,6 +5747,9 @@ class ProgramsCompanion extends UpdateCompanion<ProgramRow> {
         'calendar_event_fingerprint': calendarEventFingerprint,
       if (calendarWrittenAt != null) 'calendar_written_at': calendarWrittenAt,
       if (calendarFlag != null) 'calendar_flag': calendarFlag,
+      if (eventRuleIds != null) 'event_rule_ids': eventRuleIds,
+      if (calendarFeedDigest != null)
+        'calendar_feed_digest': calendarFeedDigest,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -5668,6 +5782,8 @@ class ProgramsCompanion extends UpdateCompanion<ProgramRow> {
     Value<String?>? calendarEventFingerprint,
     Value<DateTime?>? calendarWrittenAt,
     Value<String?>? calendarFlag,
+    Value<String>? eventRuleIds,
+    Value<String?>? calendarFeedDigest,
     Value<int>? rowid,
   }) {
     return ProgramsCompanion(
@@ -5699,6 +5815,8 @@ class ProgramsCompanion extends UpdateCompanion<ProgramRow> {
           calendarEventFingerprint ?? this.calendarEventFingerprint,
       calendarWrittenAt: calendarWrittenAt ?? this.calendarWrittenAt,
       calendarFlag: calendarFlag ?? this.calendarFlag,
+      eventRuleIds: eventRuleIds ?? this.eventRuleIds,
+      calendarFeedDigest: calendarFeedDigest ?? this.calendarFeedDigest,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -5791,6 +5909,12 @@ class ProgramsCompanion extends UpdateCompanion<ProgramRow> {
     if (calendarFlag.present) {
       map['calendar_flag'] = Variable<String>(calendarFlag.value);
     }
+    if (eventRuleIds.present) {
+      map['event_rule_ids'] = Variable<String>(eventRuleIds.value);
+    }
+    if (calendarFeedDigest.present) {
+      map['calendar_feed_digest'] = Variable<String>(calendarFeedDigest.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -5827,6 +5951,8 @@ class ProgramsCompanion extends UpdateCompanion<ProgramRow> {
           ..write('calendarEventFingerprint: $calendarEventFingerprint, ')
           ..write('calendarWrittenAt: $calendarWrittenAt, ')
           ..write('calendarFlag: $calendarFlag, ')
+          ..write('eventRuleIds: $eventRuleIds, ')
+          ..write('calendarFeedDigest: $calendarFeedDigest, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -5966,6 +6092,17 @@ class $ProgramSlotsTable extends ProgramSlots
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _placeholderSearchIdMeta =
+      const VerificationMeta('placeholderSearchId');
+  @override
+  late final GeneratedColumn<String> placeholderSearchId =
+      GeneratedColumn<String>(
+        'placeholder_search_id',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -5979,6 +6116,7 @@ class $ProgramSlotsTable extends ProgramSlots
     walkthroughMinutes,
     danceMinutes,
     performedAt,
+    placeholderSearchId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -6076,6 +6214,15 @@ class $ProgramSlotsTable extends ProgramSlots
         ),
       );
     }
+    if (data.containsKey('placeholder_search_id')) {
+      context.handle(
+        _placeholderSearchIdMeta,
+        placeholderSearchId.isAcceptableOrUnknown(
+          data['placeholder_search_id']!,
+          _placeholderSearchIdMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -6129,6 +6276,10 @@ class $ProgramSlotsTable extends ProgramSlots
         DriftSqlType.dateTime,
         data['${effectivePrefix}performed_at'],
       ),
+      placeholderSearchId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}placeholder_search_id'],
+      ),
     );
   }
 
@@ -6150,6 +6301,14 @@ class ProgramSlotRow extends DataClass implements Insertable<ProgramSlotRow> {
   final int? walkthroughMinutes;
   final int? danceMinutes;
   final DateTime? performedAt;
+
+  /// The saved search (#2325) an unfilled placeholder slot is to be filled
+  /// from (#2338, schema v42): the id of a `saved_search:<id>` settings value.
+  /// A soft reference, not a foreign key, since saved searches live in
+  /// settings; the search may be gone, and **Fill** then says so. `NULL` on
+  /// every other slot, and on every slot before v42. It joined v42 while v42
+  /// was unreleased.
+  final String? placeholderSearchId;
   const ProgramSlotRow({
     required this.id,
     required this.programId,
@@ -6162,6 +6321,7 @@ class ProgramSlotRow extends DataClass implements Insertable<ProgramSlotRow> {
     this.walkthroughMinutes,
     this.danceMinutes,
     this.performedAt,
+    this.placeholderSearchId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -6190,6 +6350,9 @@ class ProgramSlotRow extends DataClass implements Insertable<ProgramSlotRow> {
     }
     if (!nullToAbsent || performedAt != null) {
       map['performed_at'] = Variable<DateTime>(performedAt);
+    }
+    if (!nullToAbsent || placeholderSearchId != null) {
+      map['placeholder_search_id'] = Variable<String>(placeholderSearchId);
     }
     return map;
   }
@@ -6221,6 +6384,9 @@ class ProgramSlotRow extends DataClass implements Insertable<ProgramSlotRow> {
       performedAt: performedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(performedAt),
+      placeholderSearchId: placeholderSearchId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(placeholderSearchId),
     );
   }
 
@@ -6241,6 +6407,9 @@ class ProgramSlotRow extends DataClass implements Insertable<ProgramSlotRow> {
       walkthroughMinutes: serializer.fromJson<int?>(json['walkthroughMinutes']),
       danceMinutes: serializer.fromJson<int?>(json['danceMinutes']),
       performedAt: serializer.fromJson<DateTime?>(json['performedAt']),
+      placeholderSearchId: serializer.fromJson<String?>(
+        json['placeholderSearchId'],
+      ),
     );
   }
   @override
@@ -6258,6 +6427,7 @@ class ProgramSlotRow extends DataClass implements Insertable<ProgramSlotRow> {
       'walkthroughMinutes': serializer.toJson<int?>(walkthroughMinutes),
       'danceMinutes': serializer.toJson<int?>(danceMinutes),
       'performedAt': serializer.toJson<DateTime?>(performedAt),
+      'placeholderSearchId': serializer.toJson<String?>(placeholderSearchId),
     };
   }
 
@@ -6273,6 +6443,7 @@ class ProgramSlotRow extends DataClass implements Insertable<ProgramSlotRow> {
     Value<int?> walkthroughMinutes = const Value.absent(),
     Value<int?> danceMinutes = const Value.absent(),
     Value<DateTime?> performedAt = const Value.absent(),
+    Value<String?> placeholderSearchId = const Value.absent(),
   }) => ProgramSlotRow(
     id: id ?? this.id,
     programId: programId ?? this.programId,
@@ -6289,6 +6460,9 @@ class ProgramSlotRow extends DataClass implements Insertable<ProgramSlotRow> {
         : this.walkthroughMinutes,
     danceMinutes: danceMinutes.present ? danceMinutes.value : this.danceMinutes,
     performedAt: performedAt.present ? performedAt.value : this.performedAt,
+    placeholderSearchId: placeholderSearchId.present
+        ? placeholderSearchId.value
+        : this.placeholderSearchId,
   );
   ProgramSlotRow copyWithCompanion(ProgramSlotsCompanion data) {
     return ProgramSlotRow(
@@ -6313,6 +6487,9 @@ class ProgramSlotRow extends DataClass implements Insertable<ProgramSlotRow> {
       performedAt: data.performedAt.present
           ? data.performedAt.value
           : this.performedAt,
+      placeholderSearchId: data.placeholderSearchId.present
+          ? data.placeholderSearchId.value
+          : this.placeholderSearchId,
     );
   }
 
@@ -6329,7 +6506,8 @@ class ProgramSlotRow extends DataClass implements Insertable<ProgramSlotRow> {
           ..write('guestCaller: $guestCaller, ')
           ..write('walkthroughMinutes: $walkthroughMinutes, ')
           ..write('danceMinutes: $danceMinutes, ')
-          ..write('performedAt: $performedAt')
+          ..write('performedAt: $performedAt, ')
+          ..write('placeholderSearchId: $placeholderSearchId')
           ..write(')'))
         .toString();
   }
@@ -6347,6 +6525,7 @@ class ProgramSlotRow extends DataClass implements Insertable<ProgramSlotRow> {
     walkthroughMinutes,
     danceMinutes,
     performedAt,
+    placeholderSearchId,
   );
   @override
   bool operator ==(Object other) =>
@@ -6362,7 +6541,8 @@ class ProgramSlotRow extends DataClass implements Insertable<ProgramSlotRow> {
           other.guestCaller == this.guestCaller &&
           other.walkthroughMinutes == this.walkthroughMinutes &&
           other.danceMinutes == this.danceMinutes &&
-          other.performedAt == this.performedAt);
+          other.performedAt == this.performedAt &&
+          other.placeholderSearchId == this.placeholderSearchId);
 }
 
 class ProgramSlotsCompanion extends UpdateCompanion<ProgramSlotRow> {
@@ -6377,6 +6557,7 @@ class ProgramSlotsCompanion extends UpdateCompanion<ProgramSlotRow> {
   final Value<int?> walkthroughMinutes;
   final Value<int?> danceMinutes;
   final Value<DateTime?> performedAt;
+  final Value<String?> placeholderSearchId;
   final Value<int> rowid;
   const ProgramSlotsCompanion({
     this.id = const Value.absent(),
@@ -6390,6 +6571,7 @@ class ProgramSlotsCompanion extends UpdateCompanion<ProgramSlotRow> {
     this.walkthroughMinutes = const Value.absent(),
     this.danceMinutes = const Value.absent(),
     this.performedAt = const Value.absent(),
+    this.placeholderSearchId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ProgramSlotsCompanion.insert({
@@ -6404,6 +6586,7 @@ class ProgramSlotsCompanion extends UpdateCompanion<ProgramSlotRow> {
     this.walkthroughMinutes = const Value.absent(),
     this.danceMinutes = const Value.absent(),
     this.performedAt = const Value.absent(),
+    this.placeholderSearchId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        programId = Value(programId),
@@ -6420,6 +6603,7 @@ class ProgramSlotsCompanion extends UpdateCompanion<ProgramSlotRow> {
     Expression<int>? walkthroughMinutes,
     Expression<int>? danceMinutes,
     Expression<DateTime>? performedAt,
+    Expression<String>? placeholderSearchId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -6434,6 +6618,8 @@ class ProgramSlotsCompanion extends UpdateCompanion<ProgramSlotRow> {
       if (walkthroughMinutes != null) 'walkthrough_minutes': walkthroughMinutes,
       if (danceMinutes != null) 'dance_minutes': danceMinutes,
       if (performedAt != null) 'performed_at': performedAt,
+      if (placeholderSearchId != null)
+        'placeholder_search_id': placeholderSearchId,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -6450,6 +6636,7 @@ class ProgramSlotsCompanion extends UpdateCompanion<ProgramSlotRow> {
     Value<int?>? walkthroughMinutes,
     Value<int?>? danceMinutes,
     Value<DateTime?>? performedAt,
+    Value<String?>? placeholderSearchId,
     Value<int>? rowid,
   }) {
     return ProgramSlotsCompanion(
@@ -6464,6 +6651,7 @@ class ProgramSlotsCompanion extends UpdateCompanion<ProgramSlotRow> {
       walkthroughMinutes: walkthroughMinutes ?? this.walkthroughMinutes,
       danceMinutes: danceMinutes ?? this.danceMinutes,
       performedAt: performedAt ?? this.performedAt,
+      placeholderSearchId: placeholderSearchId ?? this.placeholderSearchId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -6504,6 +6692,11 @@ class ProgramSlotsCompanion extends UpdateCompanion<ProgramSlotRow> {
     if (performedAt.present) {
       map['performed_at'] = Variable<DateTime>(performedAt.value);
     }
+    if (placeholderSearchId.present) {
+      map['placeholder_search_id'] = Variable<String>(
+        placeholderSearchId.value,
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -6524,6 +6717,7 @@ class ProgramSlotsCompanion extends UpdateCompanion<ProgramSlotRow> {
           ..write('walkthroughMinutes: $walkthroughMinutes, ')
           ..write('danceMinutes: $danceMinutes, ')
           ..write('performedAt: $performedAt, ')
+          ..write('placeholderSearchId: $placeholderSearchId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -17346,6 +17540,629 @@ class FigureNotesCompanion extends UpdateCompanion<FigureNoteRow> {
   }
 }
 
+class $EventRulesTable extends EventRules
+    with TableInfo<$EventRulesTable, EventRuleRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $EventRulesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _savedSearchIdMeta = const VerificationMeta(
+    'savedSearchId',
+  );
+  @override
+  late final GeneratedColumn<String> savedSearchId = GeneratedColumn<String>(
+    'saved_search_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _quantifierMeta = const VerificationMeta(
+    'quantifier',
+  );
+  @override
+  late final GeneratedColumn<String> quantifier = GeneratedColumn<String>(
+    'quantifier',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _countMeta = const VerificationMeta('count');
+  @override
+  late final GeneratedColumn<int> count = GeneratedColumn<int>(
+    'count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _scopeMeta = const VerificationMeta('scope');
+  @override
+  late final GeneratedColumn<String> scope = GeneratedColumn<String>(
+    'scope',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nicknameMeta = const VerificationMeta(
+    'nickname',
+  );
+  @override
+  late final GeneratedColumn<String> nickname = GeneratedColumn<String>(
+    'nickname',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _existenceAtMeta = const VerificationMeta(
+    'existenceAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> existenceAt = GeneratedColumn<DateTime>(
+    'existence_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    savedSearchId,
+    quantifier,
+    count,
+    scope,
+    nickname,
+    position,
+    updatedAt,
+    deletedAt,
+    existenceAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'event_rules';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<EventRuleRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('saved_search_id')) {
+      context.handle(
+        _savedSearchIdMeta,
+        savedSearchId.isAcceptableOrUnknown(
+          data['saved_search_id']!,
+          _savedSearchIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_savedSearchIdMeta);
+    }
+    if (data.containsKey('quantifier')) {
+      context.handle(
+        _quantifierMeta,
+        quantifier.isAcceptableOrUnknown(data['quantifier']!, _quantifierMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_quantifierMeta);
+    }
+    if (data.containsKey('count')) {
+      context.handle(
+        _countMeta,
+        count.isAcceptableOrUnknown(data['count']!, _countMeta),
+      );
+    }
+    if (data.containsKey('scope')) {
+      context.handle(
+        _scopeMeta,
+        scope.isAcceptableOrUnknown(data['scope']!, _scopeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_scopeMeta);
+    }
+    if (data.containsKey('nickname')) {
+      context.handle(
+        _nicknameMeta,
+        nickname.isAcceptableOrUnknown(data['nickname']!, _nicknameMeta),
+      );
+    }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('existence_at')) {
+      context.handle(
+        _existenceAtMeta,
+        existenceAt.isAcceptableOrUnknown(
+          data['existence_at']!,
+          _existenceAtMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  EventRuleRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return EventRuleRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      savedSearchId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}saved_search_id'],
+      )!,
+      quantifier: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}quantifier'],
+      )!,
+      count: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}count'],
+      )!,
+      scope: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}scope'],
+      )!,
+      nickname: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}nickname'],
+      ),
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      ),
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      existenceAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}existence_at'],
+      ),
+    );
+  }
+
+  @override
+  $EventRulesTable createAlias(String alias) {
+    return $EventRulesTable(attachedDatabase, alias);
+  }
+}
+
+class EventRuleRow extends DataClass implements Insertable<EventRuleRow> {
+  final String id;
+  final String savedSearchId;
+  final String quantifier;
+  final int count;
+  final String scope;
+
+  /// The rule's nickname (#2341), or NULL to show its sentence only. Joined
+  /// v42 while it was unreleased, after the table; added by
+  /// `_ensureV42EventRules` to a file stamped 42 without it.
+  final String? nickname;
+
+  /// Where the rule sits in the caller's list (**Manage rules**, and the
+  /// picker's **My order**).
+  final int position;
+  final DateTime? updatedAt;
+  final DateTime? deletedAt;
+  final DateTime? existenceAt;
+  const EventRuleRow({
+    required this.id,
+    required this.savedSearchId,
+    required this.quantifier,
+    required this.count,
+    required this.scope,
+    this.nickname,
+    required this.position,
+    this.updatedAt,
+    this.deletedAt,
+    this.existenceAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['saved_search_id'] = Variable<String>(savedSearchId);
+    map['quantifier'] = Variable<String>(quantifier);
+    map['count'] = Variable<int>(count);
+    map['scope'] = Variable<String>(scope);
+    if (!nullToAbsent || nickname != null) {
+      map['nickname'] = Variable<String>(nickname);
+    }
+    map['position'] = Variable<int>(position);
+    if (!nullToAbsent || updatedAt != null) {
+      map['updated_at'] = Variable<DateTime>(updatedAt);
+    }
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    if (!nullToAbsent || existenceAt != null) {
+      map['existence_at'] = Variable<DateTime>(existenceAt);
+    }
+    return map;
+  }
+
+  EventRulesCompanion toCompanion(bool nullToAbsent) {
+    return EventRulesCompanion(
+      id: Value(id),
+      savedSearchId: Value(savedSearchId),
+      quantifier: Value(quantifier),
+      count: Value(count),
+      scope: Value(scope),
+      nickname: nickname == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nickname),
+      position: Value(position),
+      updatedAt: updatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      existenceAt: existenceAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(existenceAt),
+    );
+  }
+
+  factory EventRuleRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return EventRuleRow(
+      id: serializer.fromJson<String>(json['id']),
+      savedSearchId: serializer.fromJson<String>(json['savedSearchId']),
+      quantifier: serializer.fromJson<String>(json['quantifier']),
+      count: serializer.fromJson<int>(json['count']),
+      scope: serializer.fromJson<String>(json['scope']),
+      nickname: serializer.fromJson<String?>(json['nickname']),
+      position: serializer.fromJson<int>(json['position']),
+      updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      existenceAt: serializer.fromJson<DateTime?>(json['existenceAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'savedSearchId': serializer.toJson<String>(savedSearchId),
+      'quantifier': serializer.toJson<String>(quantifier),
+      'count': serializer.toJson<int>(count),
+      'scope': serializer.toJson<String>(scope),
+      'nickname': serializer.toJson<String?>(nickname),
+      'position': serializer.toJson<int>(position),
+      'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'existenceAt': serializer.toJson<DateTime?>(existenceAt),
+    };
+  }
+
+  EventRuleRow copyWith({
+    String? id,
+    String? savedSearchId,
+    String? quantifier,
+    int? count,
+    String? scope,
+    Value<String?> nickname = const Value.absent(),
+    int? position,
+    Value<DateTime?> updatedAt = const Value.absent(),
+    Value<DateTime?> deletedAt = const Value.absent(),
+    Value<DateTime?> existenceAt = const Value.absent(),
+  }) => EventRuleRow(
+    id: id ?? this.id,
+    savedSearchId: savedSearchId ?? this.savedSearchId,
+    quantifier: quantifier ?? this.quantifier,
+    count: count ?? this.count,
+    scope: scope ?? this.scope,
+    nickname: nickname.present ? nickname.value : this.nickname,
+    position: position ?? this.position,
+    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    existenceAt: existenceAt.present ? existenceAt.value : this.existenceAt,
+  );
+  EventRuleRow copyWithCompanion(EventRulesCompanion data) {
+    return EventRuleRow(
+      id: data.id.present ? data.id.value : this.id,
+      savedSearchId: data.savedSearchId.present
+          ? data.savedSearchId.value
+          : this.savedSearchId,
+      quantifier: data.quantifier.present
+          ? data.quantifier.value
+          : this.quantifier,
+      count: data.count.present ? data.count.value : this.count,
+      scope: data.scope.present ? data.scope.value : this.scope,
+      nickname: data.nickname.present ? data.nickname.value : this.nickname,
+      position: data.position.present ? data.position.value : this.position,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      existenceAt: data.existenceAt.present
+          ? data.existenceAt.value
+          : this.existenceAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EventRuleRow(')
+          ..write('id: $id, ')
+          ..write('savedSearchId: $savedSearchId, ')
+          ..write('quantifier: $quantifier, ')
+          ..write('count: $count, ')
+          ..write('scope: $scope, ')
+          ..write('nickname: $nickname, ')
+          ..write('position: $position, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('existenceAt: $existenceAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    savedSearchId,
+    quantifier,
+    count,
+    scope,
+    nickname,
+    position,
+    updatedAt,
+    deletedAt,
+    existenceAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is EventRuleRow &&
+          other.id == this.id &&
+          other.savedSearchId == this.savedSearchId &&
+          other.quantifier == this.quantifier &&
+          other.count == this.count &&
+          other.scope == this.scope &&
+          other.nickname == this.nickname &&
+          other.position == this.position &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.existenceAt == this.existenceAt);
+}
+
+class EventRulesCompanion extends UpdateCompanion<EventRuleRow> {
+  final Value<String> id;
+  final Value<String> savedSearchId;
+  final Value<String> quantifier;
+  final Value<int> count;
+  final Value<String> scope;
+  final Value<String?> nickname;
+  final Value<int> position;
+  final Value<DateTime?> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<DateTime?> existenceAt;
+  final Value<int> rowid;
+  const EventRulesCompanion({
+    this.id = const Value.absent(),
+    this.savedSearchId = const Value.absent(),
+    this.quantifier = const Value.absent(),
+    this.count = const Value.absent(),
+    this.scope = const Value.absent(),
+    this.nickname = const Value.absent(),
+    this.position = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.existenceAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  EventRulesCompanion.insert({
+    required String id,
+    required String savedSearchId,
+    required String quantifier,
+    this.count = const Value.absent(),
+    required String scope,
+    this.nickname = const Value.absent(),
+    this.position = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.existenceAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       savedSearchId = Value(savedSearchId),
+       quantifier = Value(quantifier),
+       scope = Value(scope);
+  static Insertable<EventRuleRow> custom({
+    Expression<String>? id,
+    Expression<String>? savedSearchId,
+    Expression<String>? quantifier,
+    Expression<int>? count,
+    Expression<String>? scope,
+    Expression<String>? nickname,
+    Expression<int>? position,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<DateTime>? existenceAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (savedSearchId != null) 'saved_search_id': savedSearchId,
+      if (quantifier != null) 'quantifier': quantifier,
+      if (count != null) 'count': count,
+      if (scope != null) 'scope': scope,
+      if (nickname != null) 'nickname': nickname,
+      if (position != null) 'position': position,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (existenceAt != null) 'existence_at': existenceAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  EventRulesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? savedSearchId,
+    Value<String>? quantifier,
+    Value<int>? count,
+    Value<String>? scope,
+    Value<String?>? nickname,
+    Value<int>? position,
+    Value<DateTime?>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<DateTime?>? existenceAt,
+    Value<int>? rowid,
+  }) {
+    return EventRulesCompanion(
+      id: id ?? this.id,
+      savedSearchId: savedSearchId ?? this.savedSearchId,
+      quantifier: quantifier ?? this.quantifier,
+      count: count ?? this.count,
+      scope: scope ?? this.scope,
+      nickname: nickname ?? this.nickname,
+      position: position ?? this.position,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      existenceAt: existenceAt ?? this.existenceAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (savedSearchId.present) {
+      map['saved_search_id'] = Variable<String>(savedSearchId.value);
+    }
+    if (quantifier.present) {
+      map['quantifier'] = Variable<String>(quantifier.value);
+    }
+    if (count.present) {
+      map['count'] = Variable<int>(count.value);
+    }
+    if (scope.present) {
+      map['scope'] = Variable<String>(scope.value);
+    }
+    if (nickname.present) {
+      map['nickname'] = Variable<String>(nickname.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (existenceAt.present) {
+      map['existence_at'] = Variable<DateTime>(existenceAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EventRulesCompanion(')
+          ..write('id: $id, ')
+          ..write('savedSearchId: $savedSearchId, ')
+          ..write('quantifier: $quantifier, ')
+          ..write('count: $count, ')
+          ..write('scope: $scope, ')
+          ..write('nickname: $nickname, ')
+          ..write('position: $position, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('existenceAt: $existenceAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$CompendiumDatabase extends GeneratedDatabase {
   _$CompendiumDatabase(QueryExecutor e) : super(e);
   $CompendiumDatabaseManager get managers => $CompendiumDatabaseManager(this);
@@ -17402,6 +18219,7 @@ abstract class _$CompendiumDatabase extends GeneratedDatabase {
   late final $UserGlossaryEntriesTable userGlossaryEntries =
       $UserGlossaryEntriesTable(this);
   late final $FigureNotesTable figureNotes = $FigureNotesTable(this);
+  late final $EventRulesTable eventRules = $EventRulesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -17439,6 +18257,7 @@ abstract class _$CompendiumDatabase extends GeneratedDatabase {
     peerManifests,
     userGlossaryEntries,
     figureNotes,
+    eventRules,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -21528,6 +22347,8 @@ typedef $$ProgramsTableCreateCompanionBuilder =
       Value<String?> calendarEventFingerprint,
       Value<DateTime?> calendarWrittenAt,
       Value<String?> calendarFlag,
+      Value<String> eventRuleIds,
+      Value<String?> calendarFeedDigest,
       Value<int> rowid,
     });
 typedef $$ProgramsTableUpdateCompanionBuilder =
@@ -21559,6 +22380,8 @@ typedef $$ProgramsTableUpdateCompanionBuilder =
       Value<String?> calendarEventFingerprint,
       Value<DateTime?> calendarWrittenAt,
       Value<String?> calendarFlag,
+      Value<String> eventRuleIds,
+      Value<String?> calendarFeedDigest,
       Value<int> rowid,
     });
 
@@ -21752,6 +22575,16 @@ class $$ProgramsTableFilterComposer
 
   ColumnFilters<String> get calendarFlag => $composableBuilder(
     column: $table.calendarFlag,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get eventRuleIds => $composableBuilder(
+    column: $table.eventRuleIds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get calendarFeedDigest => $composableBuilder(
+    column: $table.calendarFeedDigest,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -21949,6 +22782,16 @@ class $$ProgramsTableOrderingComposer
     column: $table.calendarFlag,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get eventRuleIds => $composableBuilder(
+    column: $table.eventRuleIds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get calendarFeedDigest => $composableBuilder(
+    column: $table.calendarFeedDigest,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ProgramsTableAnnotationComposer
@@ -22069,6 +22912,16 @@ class $$ProgramsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get eventRuleIds => $composableBuilder(
+    column: $table.eventRuleIds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get calendarFeedDigest => $composableBuilder(
+    column: $table.calendarFeedDigest,
+    builder: (column) => column,
+  );
+
   Expression<T> programSlotsRefs<T extends Object>(
     Expression<T> Function($$ProgramSlotsTableAnnotationComposer a) f,
   ) {
@@ -22179,6 +23032,8 @@ class $$ProgramsTableTableManager
                 Value<String?> calendarEventFingerprint = const Value.absent(),
                 Value<DateTime?> calendarWrittenAt = const Value.absent(),
                 Value<String?> calendarFlag = const Value.absent(),
+                Value<String> eventRuleIds = const Value.absent(),
+                Value<String?> calendarFeedDigest = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ProgramsCompanion(
                 id: id,
@@ -22208,6 +23063,8 @@ class $$ProgramsTableTableManager
                 calendarEventFingerprint: calendarEventFingerprint,
                 calendarWrittenAt: calendarWrittenAt,
                 calendarFlag: calendarFlag,
+                eventRuleIds: eventRuleIds,
+                calendarFeedDigest: calendarFeedDigest,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -22239,6 +23096,8 @@ class $$ProgramsTableTableManager
                 Value<String?> calendarEventFingerprint = const Value.absent(),
                 Value<DateTime?> calendarWrittenAt = const Value.absent(),
                 Value<String?> calendarFlag = const Value.absent(),
+                Value<String> eventRuleIds = const Value.absent(),
+                Value<String?> calendarFeedDigest = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ProgramsCompanion.insert(
                 id: id,
@@ -22268,6 +23127,8 @@ class $$ProgramsTableTableManager
                 calendarEventFingerprint: calendarEventFingerprint,
                 calendarWrittenAt: calendarWrittenAt,
                 calendarFlag: calendarFlag,
+                eventRuleIds: eventRuleIds,
+                calendarFeedDigest: calendarFeedDigest,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -22369,6 +23230,7 @@ typedef $$ProgramSlotsTableCreateCompanionBuilder =
       Value<int?> walkthroughMinutes,
       Value<int?> danceMinutes,
       Value<DateTime?> performedAt,
+      Value<String?> placeholderSearchId,
       Value<int> rowid,
     });
 typedef $$ProgramSlotsTableUpdateCompanionBuilder =
@@ -22384,6 +23246,7 @@ typedef $$ProgramSlotsTableUpdateCompanionBuilder =
       Value<int?> walkthroughMinutes,
       Value<int?> danceMinutes,
       Value<DateTime?> performedAt,
+      Value<String?> placeholderSearchId,
       Value<int> rowid,
     });
 
@@ -22482,6 +23345,11 @@ class $$ProgramSlotsTableFilterComposer
 
   ColumnFilters<DateTime> get performedAt => $composableBuilder(
     column: $table.performedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get placeholderSearchId => $composableBuilder(
+    column: $table.placeholderSearchId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -22586,6 +23454,11 @@ class $$ProgramSlotsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get placeholderSearchId => $composableBuilder(
+    column: $table.placeholderSearchId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$ProgramsTableOrderingComposer get programId {
     final $$ProgramsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -22679,6 +23552,11 @@ class $$ProgramSlotsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get placeholderSearchId => $composableBuilder(
+    column: $table.placeholderSearchId,
+    builder: (column) => column,
+  );
+
   $$ProgramsTableAnnotationComposer get programId {
     final $$ProgramsTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -22767,6 +23645,7 @@ class $$ProgramSlotsTableTableManager
                 Value<int?> walkthroughMinutes = const Value.absent(),
                 Value<int?> danceMinutes = const Value.absent(),
                 Value<DateTime?> performedAt = const Value.absent(),
+                Value<String?> placeholderSearchId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ProgramSlotsCompanion(
                 id: id,
@@ -22780,6 +23659,7 @@ class $$ProgramSlotsTableTableManager
                 walkthroughMinutes: walkthroughMinutes,
                 danceMinutes: danceMinutes,
                 performedAt: performedAt,
+                placeholderSearchId: placeholderSearchId,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -22795,6 +23675,7 @@ class $$ProgramSlotsTableTableManager
                 Value<int?> walkthroughMinutes = const Value.absent(),
                 Value<int?> danceMinutes = const Value.absent(),
                 Value<DateTime?> performedAt = const Value.absent(),
+                Value<String?> placeholderSearchId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ProgramSlotsCompanion.insert(
                 id: id,
@@ -22808,6 +23689,7 @@ class $$ProgramSlotsTableTableManager
                 walkthroughMinutes: walkthroughMinutes,
                 danceMinutes: danceMinutes,
                 performedAt: performedAt,
+                placeholderSearchId: placeholderSearchId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -30331,6 +31213,320 @@ typedef $$FigureNotesTableProcessedTableManager =
       FigureNoteRow,
       PrefetchHooks Function()
     >;
+typedef $$EventRulesTableCreateCompanionBuilder =
+    EventRulesCompanion Function({
+      required String id,
+      required String savedSearchId,
+      required String quantifier,
+      Value<int> count,
+      required String scope,
+      Value<String?> nickname,
+      Value<int> position,
+      Value<DateTime?> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<DateTime?> existenceAt,
+      Value<int> rowid,
+    });
+typedef $$EventRulesTableUpdateCompanionBuilder =
+    EventRulesCompanion Function({
+      Value<String> id,
+      Value<String> savedSearchId,
+      Value<String> quantifier,
+      Value<int> count,
+      Value<String> scope,
+      Value<String?> nickname,
+      Value<int> position,
+      Value<DateTime?> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<DateTime?> existenceAt,
+      Value<int> rowid,
+    });
+
+class $$EventRulesTableFilterComposer
+    extends Composer<_$CompendiumDatabase, $EventRulesTable> {
+  $$EventRulesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get savedSearchId => $composableBuilder(
+    column: $table.savedSearchId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get quantifier => $composableBuilder(
+    column: $table.quantifier,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get count => $composableBuilder(
+    column: $table.count,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get scope => $composableBuilder(
+    column: $table.scope,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nickname => $composableBuilder(
+    column: $table.nickname,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get existenceAt => $composableBuilder(
+    column: $table.existenceAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$EventRulesTableOrderingComposer
+    extends Composer<_$CompendiumDatabase, $EventRulesTable> {
+  $$EventRulesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get savedSearchId => $composableBuilder(
+    column: $table.savedSearchId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get quantifier => $composableBuilder(
+    column: $table.quantifier,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get count => $composableBuilder(
+    column: $table.count,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get scope => $composableBuilder(
+    column: $table.scope,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nickname => $composableBuilder(
+    column: $table.nickname,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get existenceAt => $composableBuilder(
+    column: $table.existenceAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$EventRulesTableAnnotationComposer
+    extends Composer<_$CompendiumDatabase, $EventRulesTable> {
+  $$EventRulesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get savedSearchId => $composableBuilder(
+    column: $table.savedSearchId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get quantifier => $composableBuilder(
+    column: $table.quantifier,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get count =>
+      $composableBuilder(column: $table.count, builder: (column) => column);
+
+  GeneratedColumn<String> get scope =>
+      $composableBuilder(column: $table.scope, builder: (column) => column);
+
+  GeneratedColumn<String> get nickname =>
+      $composableBuilder(column: $table.nickname, builder: (column) => column);
+
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get existenceAt => $composableBuilder(
+    column: $table.existenceAt,
+    builder: (column) => column,
+  );
+}
+
+class $$EventRulesTableTableManager
+    extends
+        RootTableManager<
+          _$CompendiumDatabase,
+          $EventRulesTable,
+          EventRuleRow,
+          $$EventRulesTableFilterComposer,
+          $$EventRulesTableOrderingComposer,
+          $$EventRulesTableAnnotationComposer,
+          $$EventRulesTableCreateCompanionBuilder,
+          $$EventRulesTableUpdateCompanionBuilder,
+          (
+            EventRuleRow,
+            BaseReferences<
+              _$CompendiumDatabase,
+              $EventRulesTable,
+              EventRuleRow
+            >,
+          ),
+          EventRuleRow,
+          PrefetchHooks Function()
+        > {
+  $$EventRulesTableTableManager(_$CompendiumDatabase db, $EventRulesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$EventRulesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$EventRulesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$EventRulesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> savedSearchId = const Value.absent(),
+                Value<String> quantifier = const Value.absent(),
+                Value<int> count = const Value.absent(),
+                Value<String> scope = const Value.absent(),
+                Value<String?> nickname = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<DateTime?> existenceAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => EventRulesCompanion(
+                id: id,
+                savedSearchId: savedSearchId,
+                quantifier: quantifier,
+                count: count,
+                scope: scope,
+                nickname: nickname,
+                position: position,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                existenceAt: existenceAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String savedSearchId,
+                required String quantifier,
+                Value<int> count = const Value.absent(),
+                required String scope,
+                Value<String?> nickname = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<DateTime?> existenceAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => EventRulesCompanion.insert(
+                id: id,
+                savedSearchId: savedSearchId,
+                quantifier: quantifier,
+                count: count,
+                scope: scope,
+                nickname: nickname,
+                position: position,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                existenceAt: existenceAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$EventRulesTable, EventRuleRow>(table),
+                  BaseReferences<
+                    _$CompendiumDatabase,
+                    $EventRulesTable,
+                    EventRuleRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$EventRulesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$CompendiumDatabase,
+      $EventRulesTable,
+      EventRuleRow,
+      $$EventRulesTableFilterComposer,
+      $$EventRulesTableOrderingComposer,
+      $$EventRulesTableAnnotationComposer,
+      $$EventRulesTableCreateCompanionBuilder,
+      $$EventRulesTableUpdateCompanionBuilder,
+      (
+        EventRuleRow,
+        BaseReferences<_$CompendiumDatabase, $EventRulesTable, EventRuleRow>,
+      ),
+      EventRuleRow,
+      PrefetchHooks Function()
+    >;
 
 class $CompendiumDatabaseManager {
   final _$CompendiumDatabase _db;
@@ -30401,4 +31597,6 @@ class $CompendiumDatabaseManager {
       $$UserGlossaryEntriesTableTableManager(_db, _db.userGlossaryEntries);
   $$FigureNotesTableTableManager get figureNotes =>
       $$FigureNotesTableTableManager(_db, _db.figureNotes);
+  $$EventRulesTableTableManager get eventRules =>
+      $$EventRulesTableTableManager(_db, _db.eventRules);
 }

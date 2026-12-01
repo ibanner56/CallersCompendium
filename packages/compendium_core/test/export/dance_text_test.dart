@@ -134,6 +134,64 @@ void main() {
       expect(text, contains('A2  partner dosido once (8 beats)'));
     });
 
+    test('compactFigures drops beats and heads each phrase with its label', () {
+      final text = danceToPlainText(
+        dance(
+          figures: [
+            Figure(move: 'swing', params: {'who': 'partners', 'beats': 16}),
+            Figure(move: 'do_si_do', params: {'who': 'partners', 'beats': 8}),
+            Figure(
+              move: 'swing',
+              params: {'who': 'neighbors', 'beats': 8},
+              progression: true,
+              note: 'long swing',
+            ),
+            Figure(move: 'do_si_do', params: {'who': 'neighbors', 'beats': 8}),
+          ],
+        ),
+        dialect: Dialect.canonical,
+        authorNames: const [],
+        formationLabel: 'Duple improper',
+        statusLabel: 'Active',
+        compactFigures: true,
+      );
+      final lines = text.split('\n');
+      expect(lines.sublist(lines.indexOf('Figures:') + 1), [
+        'A1',
+        'partner swing',
+        'A2',
+        'partner dosido once',
+        'neighbor swing ¶',
+        '    long swing',
+        'B1',
+        'neighbor dosido once',
+      ]);
+    });
+
+    // A free-form dance's figures carry no phrase label: the compact layout
+    // must not write a blank heading line above the first one. Mutation:
+    // drop the `isNotEmpty` check → '' heads the list.
+    test('compactFigures writes no label line for a free-form dance', () {
+      final text = danceToPlainText(
+        dance(
+          figures: [
+            Figure(move: 'swing', params: {'who': 'partners', 'beats': 16}),
+            Figure(move: 'do_si_do', params: {'who': 'partners', 'beats': 8}),
+          ],
+        ).copyWith(form: DanceForm.square, freeForm: true),
+        dialect: Dialect.canonical,
+        authorNames: const [],
+        formationLabel: 'Square',
+        statusLabel: 'Active',
+        compactFigures: true,
+      );
+      final lines = text.split('\n');
+      expect(lines.sublist(lines.indexOf('Figures:') + 1), [
+        'partner swing',
+        'partner dosido once',
+      ]);
+    });
+
     // #594: a `meanwhile` container (#590) exports as one figure line with
     // both concurrent sides joined by "while" and the container's single
     // shared beat count — never two lines, never double-counted.
@@ -508,6 +566,19 @@ void main() {
           ],
         );
 
+    test('compactFigures drops bar counts too', () {
+      final text = danceToPlainText(
+        ecd(),
+        dialect: Dialect.canonical,
+        authorNames: const [],
+        formationLabel: 'Longways',
+        statusLabel: 'Active',
+        compactFigures: true,
+      );
+      expect(text, isNot(contains('bars)')));
+      expect(text, isNot(contains('beats)')));
+    });
+
     test('a count of whole and half bars reads in bars', () {
       final text = render(ecd());
       expect(text, contains('(4 bars)'));
@@ -539,7 +610,10 @@ void main() {
       expect(text, contains('(6 bars)'));
       expect(text, contains('(4 bars)'));
       expect(text, contains('(2 bars)'));
-      expect(text, isNot(contains('beats')));
+      // No figure's count is in beats; the phrase line names each phrase's
+      // beats to the bar (pre-release audit finding A2-05).
+      expect(text, isNot(contains(RegExp(r'\(\d+ beats?\)'))));
+      expect(text, contains('A 4 bars of 3 beats, B 8 bars of 2 beats'));
     });
 
     test('a Meter that states one meter does not override phrases that '

@@ -295,6 +295,7 @@ class DanceEditorForm extends StatelessWidget {
         shorthands: shorthandMappings,
         dialect: dialect,
         formationShape: controller.formationShape,
+        formationDetail: controller.formationDetailController.text,
         meter: _meterForBars,
         timing: timing,
         startBeat: timing == null ? 0 : lineStart + figureStartBeat(drafts),
@@ -316,12 +317,14 @@ class DanceEditorForm extends StatelessWidget {
   /// Builds rows without placing them, so the sheet can preview them on every
   /// change and the dance changes only on **Add figures**. Each line is placed
   /// after the lines before it, so a bar range counts from where it will
-  /// start. Contra dances drop a leading `A1`…`C2` phrase label first; English
-  /// dances keep it, because the parser reads `A1 1-8 lead up`.
+  /// start. Contra and square dances, whose phrases are unnamed, drop a
+  /// leading `A1`…`C2` phrase label first (but not a `C1`/`C2` corner code,
+  /// `C2 corner …`); English dances keep it, because
+  /// the parser reads `A1 1-8 lead up`.
   FigureTextReading _readFigureText(BuildContext context, String text) {
     final split = splitFigureTextLines(
       text,
-      dropPhraseLabels: controller.form == DanceForm.contra,
+      dropPhraseLabels: !controller.offersNamedPhrases,
     );
     final refusal = split.refusal;
     if (refusal != null) return FigureTextReading.refused(refusal);
@@ -373,6 +376,7 @@ class DanceEditorForm extends StatelessWidget {
       shorthands: shorthandMappings,
       dialect: dialect,
       formationShape: controller.formationShape,
+      formationDetail: controller.formationDetailController.text,
       meter: _meterForBars,
       timing: timing,
       startBeat: timing == null ? 0 : lineStart,
@@ -392,7 +396,7 @@ class DanceEditorForm extends StatelessWidget {
     final drafts = await FigureTextSheet.show(
       context,
       read: (text) => _readFigureText(context, text),
-      dropsPhraseLabels: controller.form == DanceForm.contra,
+      dropsPhraseLabels: !controller.offersNamedPhrases,
     );
     if (drafts == null || drafts.isEmpty) return 0;
     return controller.appendFigureDrafts(drafts) ? drafts.length : 0;
@@ -509,11 +513,6 @@ class DanceEditorForm extends StatelessWidget {
                       ? l10n.danceEditorTitleRequired
                       : null,
                 ),
-                LingoDiscouragedHint(
-                  controller: controller.titleController,
-                  dialect: dialect,
-                  fieldKey: 'title',
-                ),
                 const SizedBox(height: AppSpacing.sm),
                 _buildSetup(context),
               ],
@@ -562,6 +561,8 @@ class DanceEditorForm extends StatelessWidget {
                     dialect: dialect,
                     mixer: controller.mixer,
                     formationShape: controller.formationShape,
+                    formationDetailOf: () =>
+                        controller.formationDetailController.text,
                     meterOf: () => _meterForBars,
                     barTimingOf: () => _barTimingForBars,
                     moveParamDefaults: moveParamDefaults,
@@ -949,7 +950,7 @@ class DanceEditorForm extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     Widget field({
       required String key,
-      required LingoTextEditingController textController,
+      required TextEditingController textController,
       required String label,
       required String hint,
       int? maxLength = kMaxMusicLabelLength,
@@ -973,11 +974,13 @@ class DanceEditorForm extends StatelessWidget {
               ? controller.onMeterChanged()
               : controller.onTextEdited(),
         ),
-        LingoDiscouragedHint(
-          controller: textController,
-          dialect: dialect,
-          fieldKey: key,
-        ),
+        // The Barnes reference is a plain field, with no terminology hint.
+        if (textController is LingoTextEditingController)
+          LingoDiscouragedHint(
+            controller: textController,
+            dialect: dialect,
+            fieldKey: key,
+          ),
       ],
     );
     // Side by side where they fit: all three on a wide form, meter and key
@@ -1153,7 +1156,11 @@ class DanceEditorForm extends StatelessWidget {
   /// [_setupOpenWhenNewMinWidth] wide, which has them all still to fill, and
   /// folded on an existing dance or a phone. Its fields stay mounted while it is folded,
   /// so their validators still run on save, which opens it to show an error
-  /// (DanceEditorScreen); they leave the focus order while it is folded.
+  /// (DanceEditorScreen); they leave the focus order while it is folded. The
+  /// list lets go of the panel, with Title, once it is scrolled far enough
+  /// away: Save then checks Title and the phrase structure on the draft and,
+  /// if either is wrong, scrolls back to the top so the fields can show
+  /// their messages.
   ///
   /// Inside, the fields sit side by side where the form is wide enough
   /// ([FieldGrid]) and one under another where it is not.
@@ -1391,21 +1398,11 @@ class DanceEditorForm extends StatelessWidget {
             hintText: l10n.danceEditorPhraseStructureHint,
           ),
           onChanged: (_) => controller.onPhraseChanged(),
-          validator: (value) {
-            try {
-              final structure = PhraseStructure.parse(value ?? '');
-              // Named phrases are for English dances only (Hudson, 20
-              // November 2026).
-              if (structure.isNamed && !controller.offersNamedPhrases) {
-                return l10n.validationPhraseNamedEnglishOnly;
-              }
-              return null;
-            } on FormatException catch (e) {
-              // diagnostics: silent — FormatException is the expected signal from PhraseStructure.parse
-              // for invalid user input; this is intentional validation control flow, not an unexpected error
-              return phraseStructureErrorMessage(l10n, e);
-            }
-          },
+          validator: (value) => phraseStructureFieldError(
+            l10n,
+            value ?? '',
+            offersNamedPhrases: controller.offersNamedPhrases,
+          ),
         ),
       if (!controller.isFreeForm)
         LingoDiscouragedHint(
@@ -1482,11 +1479,6 @@ class DanceEditorForm extends StatelessWidget {
                   helperText: l10n.danceEditorAlternateTitlesHelper,
                 ),
                 onChanged: (_) => controller.onTextEdited(),
-              ),
-              LingoDiscouragedHint(
-                controller: controller.alternateTitlesController,
-                dialect: dialect,
-                fieldKey: 'alternate-titles',
               ),
               const SizedBox(height: AppSpacing.md),
               EnumDropdown<DanceStatus>(
@@ -1904,5 +1896,27 @@ class CodeUnitLimitInputFormatter extends TextInputFormatter {
         offset: newValue.selection.end.clamp(0, text.length),
       ),
     );
+  }
+}
+
+/// Why the phrase-structure field's [text] cannot be saved, or null when it
+/// can: the field's own validator, which Save also asks of the draft when
+/// the list has let go of the field (DanceEditorScreen).
+String? phraseStructureFieldError(
+  AppLocalizations l10n,
+  String text, {
+  required bool offersNamedPhrases,
+}) {
+  try {
+    final structure = PhraseStructure.parse(text);
+    // Named phrases are for English dances only (Hudson, 20 November 2026).
+    if (structure.isNamed && !offersNamedPhrases) {
+      return l10n.validationPhraseNamedEnglishOnly;
+    }
+    return null;
+  } on FormatException catch (e) {
+    // diagnostics: silent — FormatException is the expected signal from PhraseStructure.parse
+    // for invalid user input; this is intentional validation control flow, not an unexpected error
+    return phraseStructureErrorMessage(l10n, e);
   }
 }

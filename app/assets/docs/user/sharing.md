@@ -142,10 +142,14 @@ The other caller reads the code with their phone's own camera app: the iPhone
 Camera, or the Android camera or Google Lens. The camera offers a link; tapping it
 opens the dance in Caller's Compendium's import review, where they add it as
 they would a file you sent. Their phone needs no network, and Caller's
-Compendium doesn't ask them for camera access to do this. See
+Compendium doesn't ask them for camera access to do this. On a phone or tablet
+they can instead choose **Scan a dance code** in **Import…**, which takes a
+photo of the code in the app, and on any device **Dance code from a picture…**
+opens a photo or screenshot of it. See
 [Open a dance someone shows you as a code](./imports.md#open-a-dance-someone-shows-you-as-a-code).
-A computer has no camera app to do this; send a computer user the dance with
-**Share dance file**.
+A computer has no camera app to do this, but someone on a computer can open a
+screenshot of the code with **Dance code from a picture…**, or you can send
+them the dance with **Share dance file**.
 
 A short dance is drawn with the Caller's Compendium logo in the middle. A longer
 one is drawn without it, because the logo would cover too much of a code that
@@ -192,6 +196,11 @@ list (text)**, **Copy set list**, or **Export / print PDF**, the app asks
   structured figures still gets its card when it has calling notes, a
   walkthrough, a hook or a published source and you've selected that field; a dance with nothing to show
   beneath its title gets no card.
+  In the shared or copied text, the cards list figures without their beats
+  (or bars, for an English dance), and each phrase label (such as *A2*) sits
+  on a line of its own above the figures that start in that phrase. A single
+  dance's own **Share dance (text)** or **Copy dance** card still puts the
+  phrase label and count beside every figure.
 
 A program's [times](./programs.md#times) appear in the set list too: the
 dance's start and end beside the date, such as "7:30 PM–10:30 PM", with
@@ -361,7 +370,9 @@ dance.
 - **Every dance:** **Settings ▸ General ▸ Backup & restore ▸ Export dances as
   a spreadsheet**.
 
-Then choose **Save** or **Share**, or **Cancel** to export nothing. On Linux
+A large collection takes a moment to turn into a spreadsheet; while it does,
+**Preparing the spreadsheet…** is shown. Then choose **Save** or **Share**, or
+**Cancel** to export nothing. On Linux
 the second button reads **Save as…** instead of **Share** and saves the file
 through the system dialog, because there is no file share sheet to open.
 
@@ -378,8 +389,10 @@ own field). Authors, interpreters, tags and tunes are each listed in one cell, s
 by a comma and a space; a comma inside a name is written `\,` and a backslash
 `\\`, so importing the file keeps a name with a comma whole. (A tune name with
 a semicolon or a line break in it is still split in two on import, and so is an
-author whose name holds "and", "with", `&`, `/`, `+` or `;`. The import has no
-interpreters column, so the interpreters are not read back.) Dates are written
+author whose name holds "and", "with", `&`, `/`, `+` or `;`. A square's kind,
+repeat order, new partner and singing call, and the published sources, come
+back into the calling notes, under their column names, not into their own
+fields.) Dates are written
 as a year, year-month or year-month-day, as precisely as you know them (for
 example `1951`, `1951-03` or `1951-03-14`). The figures are in one cell, one
 per line with their phrase labels, worded in your active
@@ -389,7 +402,9 @@ The file is the same wherever you are: the columns are always separated by
 commas, and the text is UTF-8, so accented and Japanese text shows correctly.
 The column headings are in the app's language. A title or note that starts
 like a spreadsheet formula (with `=`, `+`, `-` or `@`) gets an apostrophe in
-front, so the spreadsheet shows it as text instead of running it.
+front, so the spreadsheet shows it as text instead of running it; one that
+already starts with an apostrophe before one of those gets one more, so
+importing the file gives it back as it was.
 
 A CSV is a file you might send to anyone, so it follows the same privacy rules
 as a shared dance, with one exception: **it includes your star ratings**. See
@@ -537,6 +552,12 @@ The matrix covers dances only, so if your program includes notes or breaks the
 PDF says how many were left out. Hiding a column on screen is a viewing
 convenience and does not narrow the export — every move column prints.
 
+The [combined view of a weekend or series](./programs.md#check-a-weekend-or-series)
+(*Experimental*) prints the same way from its **Matrix** tab. Its PDF is headed
+**Combined matrix**, and a row naming each program's title and date goes above
+that program's dances. It prints nothing a program's own matrix PDF doesn't,
+apart from those titles and dates.
+
 ## What stays private
 
 Exports are a privacy boundary, and the app treats them as one. Some things are
@@ -615,10 +636,23 @@ linked venue, or a venue with no contact people recorded, exports straight away.
 Text set lists, calendar files and dance exports never show it either, because
 none of them carries contact people in the first place.
 
+### Files the app hands to the share sheet
+
+To share a dance or program file, a spreadsheet, a calendar file, a backup, a
+diagnostics log or a recovery copy of your data, the app first writes it to its own temporary folder and hands it to the share
+sheet from there. It isn't deleted the moment the share sheet closes, because
+the app you shared to may not have finished reading it yet. Instead it's
+deleted the next time you share one of these files, or the next time the app
+starts; on Android that includes the copy the share sheet is given. A file you
+**Save** on a phone or tablet is deleted from that folder as soon as it has been
+saved.
+
 ### A note on diagnostics
 
-The app's diagnostics log is separate from exports. It never leaves your device
-unless you export it yourself, and an exported log has your content removed
+The app's diagnostics log is separate from exports. It leaves your device only
+when you export it yourself, or when your
+[device's own backup](./backup-portability.md#your-devices-own-backup) copies
+the app's data, and an exported log has your content removed
 unless you choose otherwise. [Settings ▸ Diagnostics](./settings.md#diagnostics)
 explains what the log contains and what **Include full detail** changes.
 

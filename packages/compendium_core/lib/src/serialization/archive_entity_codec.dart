@@ -312,7 +312,10 @@ Map<String, Object?> archiveProgramToJson(
     'hideAlternates': p.hideAlternates,
   // Emitted only when set, in every mode — unlike `venueId` above. Sync bodies
   // pass includeOptionalFields, and a null-valued key there would change the
-  // wire hash of every program that has no dialect.
+  // wire hash of every program that has no dialect. Device Sync reads a
+  // missing key as empty ([withOmittedProgramDefaults]), so clearing it still
+  // reaches other devices; the same holds for every key below written only
+  // when set.
   if (p.dialectName != null) 'dialectName': p.dialectName,
   // Same rule, same reason: only when set, so a program without pay keeps its
   // wire hash. The two keys travel together. Neither raises the archive
@@ -344,6 +347,15 @@ Map<String, Object?> archiveProgramToJson(
   if (p.calendarWrittenAt != null)
     'calendarWrittenAt': archiveIso(p.calendarWrittenAt!),
   if (p.calendarFlag != null) 'calendarFlag': p.calendarFlag,
+  // Which calendar it came from (pre-release audit finding E1-01): only when
+  // set, stamped by the backup envelope, stripped from share files, like the
+  // key.
+  if (p.calendarFeedDigest != null) 'calendarFeedDigest': p.calendarFeedDigest,
+  // The applied event rules (#2340): only when there are any, for the same
+  // wire-hash reason, and stamped by the core archive version
+  // (`archiveSchemaVersionEventRules`). Share files never carry them: the
+  // share bundles strip them (`sanitizeProgramForShare`).
+  if (p.eventRuleIds.isNotEmpty) 'eventRuleIds': p.eventRuleIds,
   'slots': [
     for (final s in p.slots)
       archiveProgramSlotToJson(s, includeOptionalFields: includeOptionalFields),
@@ -380,7 +392,53 @@ Map<String, Object?> archiveProgramSlotToJson(
     'danceMinutes': s.danceMinutes,
   if (includeOptionalFields || s.performedAt != null)
     'performedAt': s.performedAt == null ? null : archiveIso(s.performedAt!),
+  // An unfilled placeholder's saved search (#2338): only when set, in every
+  // mode, so a slot without one keeps its wire hash. Stamped by the backup
+  // envelope (`requiredBackupVersion`); share files never carry it, because
+  // the share bundles strip it (`sanitizeProgramForShare`).
+  if (s.placeholderSearchId != null)
+    'placeholderSearchId': s.placeholderSearchId,
 };
+
+/// The program body keys [archiveProgramToJson] leaves out when they are
+/// empty, with that empty value. `dialectName`, `payMinorUnits` and
+/// `payCurrency` were written this way before v0.10.0-beta; the rest were
+/// added after it. Omitting an empty value keeps every other program's body,
+/// and so its content hash, as it was.
+const Map<String, Object?> omittedProgramDefaults = {
+  'dialectName': null,
+  'payMinorUnits': null,
+  'payCurrency': null,
+  'archivedAt': null,
+  'calendarEventKey': null,
+  'startMinute': null,
+  'endMinute': null,
+  'lessonMinute': null,
+  'arrivalMinute': null,
+  'calendarEventFingerprint': null,
+  'calendarWrittenAt': null,
+  'calendarFlag': null,
+  'calendarFeedDigest': null,
+  'eventRuleIds': <String>[],
+};
+
+/// [body], a program body, with each omitted empty value
+/// ([omittedProgramDefaults]) written in where it is missing.
+///
+/// Device Sync applies an inbound body by overlaying it on the stored record,
+/// key by key, so a key the sender left out would keep the stored value: an
+/// un-archived program would stay archived on the receiver. For these keys a
+/// missing key means empty, so it is filled in first and a value cleared on
+/// one device is cleared on the others (sync-spec §4.1, §6.7). A build since
+/// v0.7.0 that does not know a key keeps it aside and sends it back when it
+/// edits the program, so its edit does not clear the key here; an older build
+/// reports such a record as malformed and keeps the copy it had, so an edit
+/// made there does clear it. A body with no `slots` list is not a whole
+/// program body and is returned as is.
+Map<String, Object?> withOmittedProgramDefaults(Map<String, Object?> body) {
+  if (body['slots'] is! List) return body;
+  return {...omittedProgramDefaults, ...body};
+}
 
 /// Builds the archive-shaped body for a venue.
 Map<String, Object?> archiveVenueToJson(

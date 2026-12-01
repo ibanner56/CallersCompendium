@@ -3,7 +3,9 @@ import 'package:compendium_core/compendium_core.dart';
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../data/calendar_import.dart' show undoCalendarImportDrafts;
 import '../data/calendar_startup.dart';
+import '../utils/l10n_joins.dart';
 import '../utils/undo_snack_bar.dart';
 
 /// Runs the startup calendar import at most once per launch (#2353), however
@@ -52,10 +54,15 @@ void presentCalendarStartupOutcome({
 ///   shown as the app's Undo prompt ([showUndoSnackBar]: its timeout, its
 ///   accessibility handling) with **Undo**, and **Show** beside the message.
 ///   Undo moves only the drafts nobody has touched since to Recently
-///   deleted: one the caller has already started filling in is kept. Not a
-///   hard delete, because the import skips events whose programs are in
-///   Recently deleted, so the next start does not add them back (the
-///   maintainer's choice).
+///   deleted ([undoCalendarImportDrafts], which the review's own Undo shares):
+///   one the caller has already started filling in is kept. Not a hard
+///   delete, because the import skips events whose programs are in Recently
+///   deleted, so the next start does not add them back (the maintainer's
+///   choice).
+///
+/// Either way the message waits behind a snackbar already showing rather
+/// than replace it: the run ends at no moment the caller chose, and an Undo
+/// prompt it replaced would lose its Undo (pre-release audit finding E1-09).
 ///
 /// Either way, upstream changes and cancellations (#2354) are only counted
 /// ("1 change needs you") with **Review**; the startup run never applies
@@ -77,7 +84,7 @@ void showCalendarStartupMessage({
       l10n.calendarStartupNewEvents(outcome.newEvents),
     if (outcome.changes > 0) l10n.calendarStartupChanges(outcome.changes),
   ];
-  final message = parts.join(' ');
+  final message = joinSentences(l10n, parts);
   if (added.isEmpty) {
     messenger.showSnackBar(
       SnackBar(
@@ -103,21 +110,12 @@ void showCalendarStartupMessage({
     undoLabel: l10n.commonUndo,
     undoFailedMessage: l10n.commonUndoFailed,
     accessibleNavigation: accessibleNavigation,
-    onUndo: () async {
-      final untouched = [
-        for (final id in added)
-          if (await repositories.programs.getById(id) case final p?
-              when p.isUntouchedCalendarDraft)
-            id,
-      ];
-      final at = clock.now().toUtc();
-      // One transaction: Undo moves all of them or none.
-      await repositories.transaction(() async {
-        for (final id in untouched) {
-          await repositories.programs.softDelete(id, at: at);
-        }
-      });
-    },
+    onUndo: () =>
+        undoCalendarImportDrafts(repositories, added, now: clock.now().toUtc()),
+    // Nobody asked for this message at this moment: it waits behind a prompt
+    // already showing rather than take away that prompt's Undo (pre-release
+    // audit finding E1-09).
+    replace: false,
     extraActions: [
       TextButton(
         key: const ValueKey('calendar-startup-show'),

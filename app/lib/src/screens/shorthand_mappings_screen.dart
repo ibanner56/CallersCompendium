@@ -232,6 +232,8 @@ class ShorthandMappingsScreen extends StatelessWidget {
     showUndoSnackBar(
       messenger,
       actionKey: const ValueKey('shorthand-delete-undo'),
+      // Nothing else brings it back: a later prompt carries this Undo.
+      onlyWayBack: true,
       message: l10n.commonDeletedSnack(token),
       undoLabel: l10n.commonUndo,
       undoFailedMessage: l10n.commonUndoFailed,
@@ -428,6 +430,8 @@ class _CompoundShorthandsSectionState
     showUndoSnackBar(
       messenger,
       actionKey: const ValueKey('compound-shorthand-delete-undo'),
+      // Nothing else brings it back: a later prompt carries this Undo.
+      onlyWayBack: true,
       message: l10n.commonDeletedSnack(token),
       undoLabel: l10n.commonUndo,
       undoFailedMessage: l10n.commonUndoFailed,

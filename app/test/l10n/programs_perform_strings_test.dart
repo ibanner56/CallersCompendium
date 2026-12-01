@@ -162,24 +162,33 @@ void main() {
       'walkthrough 3:00 (on plan)',
     );
 
-    // Compound figure a11y label: import-gap text and note flow through
-    // placeholders (the import-gap message itself stays owned by a later layer)
-    // while progression and the beat count are localised inline.
+    // Compound figure a11y label: import-gap text, the count (in beats, or
+    // bars for an English dance, as the row shows it) and note flow through
+    // placeholders (the import-gap message itself stays owned by a later
+    // layer) while progression is localised inline.
     expect(
       l10n.performFigureSemantic(
         'partners swing',
         'no',
         '',
         'no',
-        16,
+        l10n.danceFigureBeats(16),
         'no',
         '',
       ),
       'partners swing, 16 beats',
     );
     expect(
-      l10n.performFigureSemantic('balance', 'no', '', 'yes', 8, 'yes', 'clap'),
-      'balance, progression, 8 beats, note: clap',
+      l10n.performFigureSemantic(
+        'balance',
+        'no',
+        '',
+        'yes',
+        l10n.danceFigureBars('4', 8, 4),
+        'yes',
+        'clap',
+      ),
+      'balance, progression, 4 bars, note: clap',
     );
     expect(
       l10n.performFigureSemantic(
@@ -187,11 +196,33 @@ void main() {
         'yes',
         'Custom figure',
         'no',
-        4,
+        l10n.danceFigureBeats(4),
         'no',
         '',
       ),
       'x, Custom figure, 4 beats',
     );
+  });
+
+  // Decision sheet question 69: French counts bars as singular below 2
+  // ("1½ mesure"), from the whole bars, which English does not use.
+  test('French bar counts are singular below 2, and English as before', () {
+    final fr = lookupAppLocalizations(const Locale('fr'));
+    final en = lookupAppLocalizations(const Locale('en'));
+    String frBars(String text, int half) =>
+        fr.danceFigureBars(text, half, half ~/ 2);
+    String enBars(String text, int half) =>
+        en.danceFigureBars(text, half, half ~/ 2);
+    expect(frBars('½', 1), '½ mesure');
+    expect(frBars('1', 2), '1 mesure');
+    expect(frBars('1½', 3), '1½ mesure');
+    expect(frBars('2', 4), '2 mesures');
+    expect(frBars('2½', 5), '2½ mesures');
+    expect(enBars('½', 1), '½ bar');
+    expect(enBars('1', 2), '1 bar');
+    expect(enBars('1½', 3), '1½ bars');
+    expect(fr.danceEditorBarTotal('8', '1½', 3, 1), 'Total : 8 / 1½ mesure');
+    expect(fr.danceEditorBarTotal('8', '32', 64, 32), 'Total : 8 / 32 mesures');
+    expect(en.danceEditorBarTotal('8', '1½', 3, 1), 'Total: 8 / 1½ bars');
   });
 }

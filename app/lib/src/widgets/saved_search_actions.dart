@@ -3,15 +3,23 @@ import 'dart:async';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../data/event_rules_scope.dart';
+import '../data/program_templates.dart' show kProgramTemplateSlotRuleUse;
 import '../data/repositories_scope.dart';
 import '../data/user_figures_scope.dart';
 import '../diagnostics/error_log.dart';
+import '../screens/settings/event_rules_screen.dart';
 import '../theme/app_motion.dart';
 import '../theme/app_spacing.dart';
+import '../theme/destructive_button_style.dart';
 import '../utils/confirm_delete.dart';
+import '../utils/l10n_joins.dart';
 import '../utils/undo_snack_bar.dart';
+import 'dirty_dialog_guard.dart';
+import 'event_rule_text.dart' show eventRuleSentence, eventRuleWarningIcon;
 
 /// A saved search a host is showing: which one, the saved form of the panel
 /// as it was loaded (so **Update** appears only once the panel differs from
@@ -38,6 +46,16 @@ class SavedSearchLoad {
   /// What the search refers to that is gone, for the notice. Empty for a
   /// search that resolved whole.
   final List<SavedSearchMissing> missing;
+
+  /// The name of each deleted custom field the search filters on, by id, for
+  /// the Filters panel's chip that removes that filter
+  /// (`FacetPanel.deletedCustomFieldNames`). A field no name is known for is
+  /// left out.
+  Map<String, String> get deletedCustomFieldNames => {
+    for (final m in missing)
+      if (m.reference.kind == MissingReferenceKind.customField)
+        m.reference.id: ?m.name,
+  };
 
   SavedSearchLoad copyWith({
     SavedSearch? search,
@@ -146,8 +164,17 @@ class SavedSearchActions {
   }
 
   /// Shows [search] in the host and runs it. Returns what the host now holds,
-  /// or null when it could not be read (a message says so).
-  Future<SavedSearchLoad?> load(SavedSearch search) async {
+  /// or null when it could not be read (a message says so), or when
+  /// [stillWanted], asked once everything is read and just before the panel
+  /// is replaced, says the host no longer wants it (a load the host started
+  /// in the background, overtaken by what the user did meanwhile). [quiet]
+  /// logs a failure without telling the user, for a load that only follows
+  /// a write that succeeded.
+  Future<SavedSearchLoad?> load(
+    SavedSearch search, {
+    bool Function()? stillWanted,
+    bool quiet = false,
+  }) async {
     final text = _text();
     final repos = _repos;
     try {
@@ -163,9 +190,9 @@ class SavedSearchActions {
             map: (kind, id) => _alias(ctx.aliases, kind, id),
             text: text,
           );
-          missing = await _describe(repos, refs, ctx);
+          missing = await describeSavedSearchMissing(repos, refs, ctx);
       }
-      if (!context.mounted) return null;
+      if (!context.mounted || !(stillWanted?.call() ?? true)) return null;
       apply!(state);
       final baseline = _currentForm() ?? search.spec.toJson();
       return SavedSearchLoad(
@@ -175,7 +202,7 @@ class SavedSearchActions {
       );
     } catch (error, stackTrace) {
       logCaughtError(error, stackTrace, source: 'saved_search_actions.load');
-      _showFailed();
+      if (!quiet) _showFailed();
       return null;
     }
   }
@@ -201,8 +228,12 @@ class SavedSearchActions {
     );
     if (name == null || !context.mounted) return null;
     try {
-      final saved = await repos.savedSearches.create(name: name, spec: spec);
+      final written = await _throughAliases(spec);
+      final saved = await repos.savedSearches.create(name: name, spec: written);
       _snack(l10n.savedSearchSavedSnack(saved.name));
+      if (!sameSavedSearchSpec(written, spec)) {
+        return await _showWritten(saved, spec);
+      }
       return SavedSearchLoad(search: saved, baseline: spec.toJson());
     } on SavedSearchLimitReached {
       // diagnostics: silent — an expected refusal, told to the user in full.
@@ -219,6 +250,60 @@ class SavedSearchActions {
       _showFailed();
     }
     return null;
+  }
+
+  /// Shows [written] in the host as it was just stored, when that differs
+  /// from the panel (a merged-away id written as its survivor), so the panel
+  /// and the list are on the survivor too, and the next change compares with
+  /// what is stored. It was stored either way: if it cannot be shown, the
+  /// host still holds it, with the panel's own form ([panel]) as the
+  /// baseline and the [missing] it had. Not shown if the user changed the
+  /// panel while it was being read: their change stands, and Update offers
+  /// to save it.
+  Future<SavedSearchLoad> _showWritten(
+    SavedSearch written,
+    SavedSearchSpec panel, {
+    List<SavedSearchMissing> missing = const [],
+  }) async {
+    final panelForm = panel.toJson();
+    final shown = apply == null || readContext == null || !context.mounted
+        ? null
+        : await load(
+            written,
+            quiet: true,
+            stillWanted: () {
+              final now = _currentForm();
+              return now != null && _sameJson(now, panelForm);
+            },
+          );
+    return shown ??
+        SavedSearchLoad(search: written, baseline: panelForm, missing: missing);
+  }
+
+  /// [spec] with each tag, author, source, level or custom-field id that a
+  /// merge on this device moved (a user's, or sync's reconciliation, which
+  /// also merges levels and custom fields) read as the id that survived it,
+  /// so a panel that still shows a merged-away id (it was on screen when the
+  /// merge ran) does not write that id back over the merge's rewrite of the
+  /// stored search ([SavedSearchSpec.movingReferences], as the merge itself
+  /// uses). The baseline stays the panel's own form, which is what the panel
+  /// is compared with.
+  Future<SavedSearchSpec> _throughAliases(SavedSearchSpec spec) async {
+    final aliases = await _repos.syncLocal.aliasMaps();
+    var out = spec;
+    for (final kind in const [
+      SyncRecordKind.tag,
+      SyncRecordKind.choreographer,
+      SyncRecordKind.publishedSource,
+      SyncRecordKind.difficultyLevel,
+      SyncRecordKind.customFieldDef,
+    ]) {
+      final losers = aliases[kind]?.keys ?? const <String>[];
+      if (losers.isEmpty) continue;
+      final moves = {for (final id in losers) id: _alias(aliases, kind, id)};
+      out = out.movingReferences(kind, moves) ?? out;
+    }
+    return out;
   }
 
   /// The saved search [id] as it is stored now, or null (after telling the
@@ -269,9 +354,17 @@ class SavedSearchActions {
         onGone,
       );
       if (stored == null) return null;
-      final updated = SavedSearch(id: stored.id, name: stored.name, spec: spec);
+      final written = await _throughAliases(spec);
+      final updated = SavedSearch(
+        id: stored.id,
+        name: stored.name,
+        spec: written,
+      );
       await repos.savedSearches.save(updated);
       _snack(l10n.savedSearchUpdatedSnack(updated.name));
+      if (!sameSavedSearchSpec(written, spec)) {
+        return await _showWritten(updated, spec, missing: loaded.missing);
+      }
       return loaded.copyWith(search: updated, baseline: spec.toJson());
     } catch (error, stackTrace) {
       logCaughtError(error, stackTrace, source: 'saved_search_actions.update');
@@ -344,6 +437,8 @@ class SavedSearchActions {
         messenger,
         key: const ValueKey('saved-search-undo-snackbar'),
         actionKey: const ValueKey('saved-search-undo'),
+        // Nothing else brings it back: a later prompt carries this Undo.
+        onlyWayBack: true,
         message: l10n.savedSearchDeletedSnack(label),
         undoLabel: l10n.commonUndo,
         undoFailedMessage: l10n.commonUndoFailed,
@@ -356,12 +451,43 @@ class SavedSearchActions {
       return true;
     } on SavedSearchInUse catch (inUse) {
       // diagnostics: silent — an expected refusal; the dialog names each use.
+      // An event rule (#2340) is named by its sentence, or its nickname
+      // (#2341) above it, and the search it uses is the one being deleted.
+      final uses = <(IconData, String, String?)>[];
+      var usedByRules = false;
+      for (final use in inUse.uses) {
+        final rule = use.kind == eventRuleUseKind && use.id != null
+            ? await repos.eventRules.get(use.id!)
+            : null;
+        if (rule == null) {
+          // Anything else (a template's slot rule, #2338) in its own words.
+          // An unnamed event rule deleted since it was counted has neither a
+          // name nor a sentence left to show, and no longer uses the search.
+          final text = savedSearchUseText(l10n, use);
+          if (text.trim().isEmpty) continue;
+          uses.add((Icons.link, text, null));
+        } else {
+          usedByRules = true;
+          final sentence = eventRuleSentence(l10n, rule, label);
+          uses.add(
+            rule.nickname == null
+                ? (eventRuleWarningIcon, sentence, null)
+                : (eventRuleWarningIcon, rule.nickname!, sentence),
+          );
+        }
+      }
       if (!context.mounted) return false;
+      // The rules are refused here whether or not Event rules is on, but
+      // Settings shows Manage rules only while it is: so say where they are,
+      // and open the manager from here, which works either way.
+      final rulesOn = EventRulesEnabledScope.of(context);
+      final navigator = Navigator.of(context);
       await showDialog<void>(
         context: context,
         animationStyle: AppMotion.styleFor(context),
         builder: (context) => AlertDialog(
           key: const ValueKey('saved-search-in-use'),
+          scrollable: true,
           title: Text(l10n.savedSearchInUseTitle(label)),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -369,16 +495,36 @@ class SavedSearchActions {
             children: [
               Text(l10n.savedSearchInUseBody),
               const SizedBox(height: AppSpacing.xs),
-              for (final use in inUse.uses)
+              for (final (icon, title, subtitle) in uses)
                 ListTile(
                   dense: true,
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.link),
-                  title: Text(use.label),
+                  leading: Icon(icon),
+                  title: Text(title),
+                  subtitle: subtitle == null ? null : Text(subtitle),
                 ),
+              if (usedByRules && !rulesOn) ...[
+                const SizedBox(height: AppSpacing.xs),
+                Text(l10n.savedSearchInUseRulesOff),
+              ],
             ],
           ),
           actions: [
+            if (usedByRules)
+              TextButton(
+                key: const ValueKey('saved-search-in-use-manage-rules'),
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  unawaited(
+                    navigator.push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const EventRulesScreen(),
+                      ),
+                    ),
+                  );
+                },
+                child: Text(l10n.eventRulesManageTitle),
+              ),
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
               child: Text(l10n.commonOk),
@@ -409,8 +555,9 @@ class SavedSearchActions {
             onPressed: () => Navigator.of(context).pop(false),
             child: Text(l10n.commonCancel),
           ),
-          TextButton(
+          FilledButton(
             key: const ValueKey('saved-search-unreadable-delete'),
+            style: destructiveFilledButtonStyle(Theme.of(context).colorScheme),
             onPressed: () => Navigator.of(context).pop(true),
             child: Text(l10n.commonDelete),
           ),
@@ -485,7 +632,7 @@ String _alias(
 
 /// Names each of [refs]: one read of deleted names per kind of record, and the
 /// live definition for a custom field that changed.
-Future<List<SavedSearchMissing>> _describe(
+Future<List<SavedSearchMissing>> describeSavedSearchMissing(
   CompendiumRepositories repos,
   List<MissingReference> refs,
   SavedSearchContext ctx,
@@ -525,6 +672,10 @@ Future<List<SavedSearchMissing>> _describe(
       },
   ];
 }
+
+/// Whether [a] and [b] are the same search, as stored.
+bool sameSavedSearchSpec(SavedSearchSpec a, SavedSearchSpec b) =>
+    _sameJson(a.toJson(), b.toJson());
 
 bool _sameJson(Object? a, Object? b) {
   if (a is Map && b is Map) {
@@ -645,10 +796,10 @@ class _SavedSearchNoticeState extends State<SavedSearchNotice> {
     if (!mounted || !MediaQuery.supportsAnnounceOf(context)) return;
     final l10n = AppLocalizations.of(context);
     final load = widget.load;
-    final message = [
+    final message = joinSentences(l10n, [
       l10n.savedSearchNoticeTitle(load.search.name),
       for (final m in load.missing) savedSearchMissingText(l10n, m),
-    ].join(' ');
+    ]);
     SemanticsService.sendAnnouncement(
       View.of(context),
       message,
@@ -759,8 +910,13 @@ class _SavedSearchNameDialogState extends State<_SavedSearchNameDialog> {
 
   String get _name => _controller.text.trim();
 
+  /// Whether [_name] is one the store keeps. The field's formatter holds it
+  /// to the limit, except while an input method is composing.
+  bool get _canSave =>
+      _name.isNotEmpty && _name.length <= savedSearchMaxNameLength;
+
   void _submit() {
-    if (_name.isEmpty) return;
+    if (!_canSave) return;
     Navigator.of(context).pop(_name);
   }
 
@@ -768,37 +924,132 @@ class _SavedSearchNameDialogState extends State<_SavedSearchNameDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final window = widget.window;
-    return AlertDialog(
-      title: Text(widget.title),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          TextField(
-            key: const ValueKey('saved-search-name-field'),
-            controller: _controller,
-            autofocus: true,
-            maxLength: savedSearchMaxNameLength,
-            decoration: InputDecoration(labelText: l10n.savedSearchNameLabel),
-            onChanged: (_) => setState(() {}),
-            onSubmitted: (_) => _submit(),
+    // Once the name differs from what the dialog opened with, a tap outside,
+    // Escape and Back do nothing, so a stray tap does not lose it (#2219).
+    return DirtyDialogGuard(
+      listenable: _controller,
+      isDirty: () => _controller.text != widget.initial,
+      child: AlertDialog(
+        title: Text(widget.title),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              key: const ValueKey('saved-search-name-field'),
+              controller: _controller,
+              autofocus: true,
+              // Limited, and counted, in UTF-16 code units, as the store limits
+              // a name: `maxLength` counts characters, so a name of emoji it
+              // accepted could be refused on save.
+              inputFormatters: const [
+                _CodeUnitLimitFormatter(savedSearchMaxNameLength),
+              ],
+              decoration: InputDecoration(
+                labelText: l10n.savedSearchNameLabel,
+                counterText:
+                    '${_controller.text.length}/$savedSearchMaxNameLength',
+              ),
+              onChanged: (_) => setState(() {}),
+              onSubmitted: (_) => _submit(),
+            ),
+            ?(window == null
+                ? null
+                : Text(window, key: const ValueKey('saved-search-window'))),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(l10n.commonCancel),
           ),
-          ?(window == null
-              ? null
-              : Text(window, key: const ValueKey('saved-search-window'))),
+          TextButton(
+            key: const ValueKey('saved-search-name-save'),
+            onPressed: _canSave ? _submit : null,
+            child: Text(l10n.commonSave),
+          ),
         ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.commonCancel),
-        ),
-        TextButton(
-          key: const ValueKey('saved-search-name-save'),
-          onPressed: _name.isEmpty ? null : _submit,
-          child: Text(l10n.commonSave),
-        ),
-      ],
     );
   }
+}
+
+/// Keeps a field's text to at most [maxLength] UTF-16 code units. An edit
+/// that would go past it keeps what was there and as much of what it inserted
+/// as fits, never splitting a surrogate pair.
+class _CodeUnitLimitFormatter extends TextInputFormatter {
+  const _CodeUnitLimitFormatter(this.maxLength);
+
+  final int maxLength;
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final next = newValue.text;
+    if (next.length <= maxLength) return newValue;
+    // An input method may pass the limit while it composes; cut once it has
+    // committed, as Flutter's own length limiter does, so it is not broken
+    // off mid-word.
+    if (newValue.composing.isValid) return newValue;
+    final old = oldValue.text;
+    // What the edit inserted: next less the longest common prefix and suffix
+    // it shares with the old text.
+    var prefix = 0;
+    final shorter = old.length < next.length ? old.length : next.length;
+    while (prefix < shorter &&
+        old.codeUnitAt(prefix) == next.codeUnitAt(prefix)) {
+      prefix++;
+    }
+    var suffix = 0;
+    while (suffix < shorter - prefix &&
+        old.codeUnitAt(old.length - 1 - suffix) ==
+            next.codeUnitAt(next.length - 1 - suffix)) {
+      suffix++;
+    }
+    // Matched by code unit, either can end inside a surrogate pair: keep
+    // pairs whole by giving the split half back to the insertion.
+    bool isHigh(int unit) => unit >= 0xD800 && unit <= 0xDBFF;
+    bool isLow(int unit) => unit >= 0xDC00 && unit <= 0xDFFF;
+    if (prefix > 0 && isHigh(next.codeUnitAt(prefix - 1))) prefix--;
+    if (suffix > 0 && isLow(next.codeUnitAt(next.length - suffix))) suffix--;
+    final room = maxLength - prefix - suffix;
+    if (room < 0) {
+      final text = truncateOnRuneBoundary(next, maxLength);
+      return TextEditingValue(
+        text: text,
+        selection: TextSelection.collapsed(offset: text.length),
+      );
+    }
+    final inserted = truncateOnRuneBoundary(
+      next.substring(prefix, next.length - suffix),
+      room,
+    );
+    final text =
+        next.substring(0, prefix) +
+        inserted +
+        next.substring(next.length - suffix);
+    return TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: prefix + inserted.length),
+    );
+  }
+}
+
+/// How the in-use message names [use]: a template's slot rule (#2338) by its
+/// label and its template, anything else by its own label.
+String savedSearchUseText(AppLocalizations l10n, SavedSearchUse use) {
+  if (use.kind == kProgramTemplateSlotRuleUse) {
+    final template = use.detail;
+    return l10n.savedSearchUsedBySlotRule(
+      use.label,
+      template == null
+          ? l10n.settingsProgramTemplatesMigratedName
+          : template.trim().isEmpty
+          ? l10n.programTemplateUntitled
+          : template,
+    );
+  }
+  return use.label;
 }
