@@ -169,6 +169,8 @@ void main() {
           'N2 role1s turn alone': 'turn_alone',
           'N2 role1s shift left': 'shift',
           'N0 role2s form long wave in center': 'form_a_long_wave',
+          // Maintainer, 2026-12-01: a box circulate is all of a role crossing.
+          'N2 role2s box circulate': 'box_circulate',
         };
         for (final MapEntry(key: line, value: move) in cases.entries) {
           final f = _parse(line);
@@ -201,7 +203,10 @@ void main() {
         'N2 role2s box the gnat': 'nextRole2s',
         'N2 role2s swat the flea': 'nextRole2s',
         'N2 role1s star through': 'nextRole1s',
-        'N2 role2s box circulate': 'nextRole2s',
+        // Maintainer, 2026-12-01: zig zag (TCB's weave the line) and contra
+        // corners are together.
+        'N2 role1s weave the line': 'nextRole1s',
+        'N2 role2s turn contra corners': 'nextRole2s',
       };
       for (final MapEntry(key: line, value: who) in cases.entries) {
         final f = _parse(line);

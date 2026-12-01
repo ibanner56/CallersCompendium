@@ -1521,12 +1521,21 @@ FigureMatch? _readNumberedRolePair(
 /// The moves in which the two dancers `who` names do something **together**,
 /// meeting each other: only then does the role token name *which* pair meets
 /// (`N2 Men allemande` is the next larks, `nextRole1s`). When the role acts by
-/// itself (`N2 Men turn alone`, `… shift left`, `N0 Women form long wave`)
-/// it is all the larks or robins acting, which pair does not matter, and the line reads as the
-/// role with the number kept as the note *(user-ruled 2026-11-28, replacing
-/// the 2026-11-27 ruling that a solo move takes the token)*. Aliases count as
-/// their target (`see_saw` is a `do_si_do`). *(Which moves are listed:
-/// agent's call.)*
+/// itself (`N2 Men turn alone`, `… shift left`, `N0 Women form long wave`,
+/// `… box circulate`) it is all the larks or robins acting, which pair does
+/// not matter, and the line reads as the role with the number kept as the
+/// note *(user-ruled 2026-11-28, replacing the 2026-11-27 ruling that a solo
+/// move takes the token)*. Aliases count as their target (`see_saw` is a
+/// `do_si_do`).
+///
+/// The list was the agent's proposal and the maintainer reviewed it move by
+/// move on 2026-12-01: box circulate is the role acting by itself ("all
+/// dancers of a role cross the set or loop, this is a corporate figure"), and
+/// zig zag and contra corners are together, which the agent had proposed the
+/// other way. Every other entry, and every move left off, is the proposal as
+/// the maintainer reviewed it without change. This dialect reaches zig zag
+/// through `weave the line` and contra corners through `turn contra corners`,
+/// so `N2 Men weave the line` reads as `nextRole1s`.
 const Set<String> _togetherMoves = {
   'swing',
   'allemande',
@@ -1538,11 +1547,11 @@ const Set<String> _togetherMoves = {
   'pass_through',
   'chain',
   'california_twirl',
-  // Taxonomy: star through mirrors california twirl, and box circulate is
-  // modelled on box the gnat; in each the `who` pair meets.
+  // Taxonomy: star through mirrors california twirl; the `who` pair meets.
   'star_through',
-  'box_circulate',
   'balance',
+  'zig_zag',
+  'contra_corners',
 };
 
 /// Whether [match]'s move is one of [_togetherMoves], through its alias.
