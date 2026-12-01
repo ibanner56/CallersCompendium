@@ -33,13 +33,16 @@ from urllib.request import Request, urlopen
 
 # Paths that affect every suite regardless of which directory they sit in:
 # the pinned Flutter version, the workspace pubspec (and its lockfile), the
-# shared analyzer config, and the reusable checks workflow itself.
+# shared analyzer config, the reusable checks workflow itself, and the wrapper
+# that every suite and every platform build runs its Dart and Flutter commands
+# through (a broken copy must meet all of them on its own PR, not on main).
 SHARED_RUNTIME_PATHS = {
     b".fvmrc",
     b"pubspec.yaml",
     b"pubspec.lock",
     b"analysis_options.yaml",
     b".github/workflows/_checks.yml",
+    b"tools/ci/retry_transient.sh",
 }
 
 # The core suite's own coverage/guard drivers: a change here can break core
@@ -56,14 +59,6 @@ CORE_TEST_DRIVER_PATHS = {
 APP_TEST_DRIVER_PATHS = {
     b"tools/ci/run_app_tests_with_coverage.py",
     b"tools/ci/check_app_coverage.py",
-}
-
-# Scripts the platform build legs run `flutter build` through: a broken one
-# fails the `build` job, which runs only when builds_changed is true, so editing
-# one has to run the builds. Like packaging/, they reach the builds, not the
-# app suite.
-BUILD_DRIVER_PATHS = {
-    b"tools/ci/retry_transient.sh",
 }
 
 # Generated Markdown that is actually code: docs/dev/data-classification.md is
@@ -220,10 +215,7 @@ def classify(paths):
     # other *_changed output above.
     builds_changed = app_source_changed or (
         validation_changed
-        and any(
-            path.startswith(b"packaging/") or path in BUILD_DRIVER_PATHS
-            for path in paths
-        )
+        and any(path.startswith(b"packaging/") for path in paths)
     )
     # Runs `xcodebuild test` on ci.yml's ios and macos build legs. Those tests
     # are steps of the `build` job, so this must imply builds_changed or they

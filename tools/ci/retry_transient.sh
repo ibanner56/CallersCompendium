@@ -4,8 +4,10 @@
 #
 #   bash tools/ci/retry_transient.sh <command> [args...]
 #
-# Why: the build legs of ci.yml and release.yml download native binaries at
-# build time, from hosts that fail now and then. Each failure below failed a CI
+# Why: Dart and Flutter commands in CI download native binaries while they
+# run, from hosts that fail now and then: the platform builds in ci.yml and
+# release.yml, and every `dart run`, `dart test` and `flutter test` in
+# _checks.yml, which run the sqlite3 build hook. Each failure below failed a CI
 # build between 2026-10-30 and 2026-12-01 with an error that names the download
 # rather than the code:
 #

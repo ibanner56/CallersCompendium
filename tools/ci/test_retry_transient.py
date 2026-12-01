@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for tools/ci/retry_transient.sh, the build legs' fetch-retry wrapper.
+"""Tests for tools/ci/retry_transient.sh, CI's fetch-retry wrapper.
 
 Pure-stdlib, assert-based (matching the rest of ``tools/*/test_*.py``). Run::
 

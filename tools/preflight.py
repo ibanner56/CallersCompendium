@@ -268,7 +268,7 @@ STEPS: tuple[Step, ...] = (
     ),
     Step(
         "build-fetch-retry",
-        "the build legs re-run `flutter build` on a known fetch failure only, never on a real one",
+        "CI re-runs a Dart or Flutter command on a known fetch failure only, never on a real one, and every such command goes through the wrapper",
         (py("tools/ci/test_retry_transient.py"),),
     ),
     Step(

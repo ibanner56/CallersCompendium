@@ -178,6 +178,17 @@ def test_non_markdown_paths_route_to_their_suites() -> None:
         # The Flutter version decides the engine framework the Swift tests link.
         apple_native_changed=True,
     )
+    # Every suite and every platform build runs its Dart and Flutter commands
+    # through it, so a broken copy must meet all of them on its own PR.
+    expect(
+        "the fetch-retry wrapper alone reaches every suite and the builds",
+        (b"tools/ci/retry_transient.sh",),
+        validation_changed=True,
+        core_tests_changed=True,
+        app_tests_changed=True,
+        server_tests_changed=True,
+        builds_changed=True,
+    )
     expect(
         "core test driver path reaches only core",
         (b"tools/ci/check_core_coverage.py",),
@@ -244,14 +255,6 @@ def test_packaging_paths_trigger_builds_independently() -> None:
     expect(
         "windows packaging script alone",
         (b"packaging/windows/CallersCompendium.iss",),
-        validation_changed=True,
-        builds_changed=True,
-    )
-    # Every build leg runs `flutter build` through it, so a broken copy must
-    # meet the builds on its own PR, not first on main.
-    expect(
-        "the build legs' fetch-retry wrapper alone",
-        (b"tools/ci/retry_transient.sh",),
         validation_changed=True,
         builds_changed=True,
     )
