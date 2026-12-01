@@ -81,7 +81,7 @@ OpError? _requireAlongTheSet(
 ///
 /// A pair standing **across** the set turns a quarter or three quarters into
 /// the centre column instead, standing along the set as the
-/// centre long wave of §8.5.5 (§8.5.6; agent's call, 2026-11-25).
+/// centre long wave of §8.5.5 (§8.5.6; user-ruled 2026-12-01).
 final class Allemande extends Operation {
   const Allemande({
     this.who = WhoSet.neighbors,

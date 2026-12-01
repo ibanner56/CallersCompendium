@@ -271,6 +271,14 @@
 > gained, 8 come from the across quarter alone, and in 5 of the 9 shift
 > dances gained the shift moves nobody.
 >
+> **Hudson ratified the `shift` and across-quarter calls (2026-12-01)**:
+> staying put when the place is taken, two shifting into one cell both
+> staying, a `meanwhile`'s shift danced after its other parts, and an
+> allemande ¼ or ¾ across the set landing in the centre column are now
+> user-ruled. The other `shift` calls (dancers waiting out, the settle
+> fallback beside a wave, deferring a dancer facing along the set) remain
+> the agent's.
+>
 > **Synced with `main` (2026-12-01)**: `rubric` took `main` at `31429c4c`.
 > Its taxonomy v40 adds four dancer sets, the role1s and role2s among the
 > previous and next neighbours (`prevRole1s` … `nextRole2s`), which the

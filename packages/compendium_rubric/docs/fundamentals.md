@@ -504,7 +504,7 @@ the wave's resting facing for the row they land in (§8.5.1 and §8.5.3, top row
 bottom row Up here). A wave whose dancers did not alternate would not be a wave, and that
 property outranks the figure's own facing rule.
 
-**An allemande across the set turns into the centre column.** *(Agent's call, 2026-11-25; the
+**An allemande across the set turns into the centre column.** *(Proposed 2026-11-25, user-ruled 2026-12-01; the
 women's "allemande right 3/4" of Mary Cay's Reel, Caller's Box 10579, is the example.)* A pair
 standing across the set that turns a quarter or three quarters ends standing **along** it, one above the other in c2: the centre long wave of §8.5.5. It is the §8.5.7 turn of a short
 wave's centre pair, taken from facing: the dancer the rotation carries north takes the band's

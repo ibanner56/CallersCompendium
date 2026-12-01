@@ -1,6 +1,6 @@
 // `shift` (taxonomy v40): one named group sidesteps one place, with fuzzy
 // travel so that shifting dancers never run into anyone (Hudson, 2026-11-24;
-// staying put when the place is taken is the agent's call, 2026-11-25).
+// staying put when the place is taken is user-ruled 2026-12-01).
 import 'package:compendium_rubric/compendium_rubric.dart';
 import 'package:test/test.dart';
 
