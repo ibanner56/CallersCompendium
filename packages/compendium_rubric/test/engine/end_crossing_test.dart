@@ -1,0 +1,208 @@
+// End crossing (docs/fundamentals.md §10.8, user-ruled 2026-12-01): the
+// dancers at the ends with nobody at an N2, N3 or N4 figure's distance dance
+// it with each other, tried once over the whole dance after it fails.
+import 'package:compendium_rubric/compendium_rubric.dart';
+import 'package:test/test.dart';
+
+Map<String, Object?> _fig(String move, Map<String, Object?> params) => {
+  'schemaVersion': 1,
+  'move': move,
+  'params': params,
+};
+
+/// Vote With Your Feet (The Caller's Box 10859), as the importer reads it:
+/// a grand right and left out to the fourth neighbours and back, an N2
+/// swing, and the partner swing as the progression.
+List<Map<String, Object?>> _voteWithYourFeet() => [
+  _fig('petronella', {'balance': true}),
+  _fig('pull_by', {'who': 'neighbors', 'hand': 'left'}),
+  _fig('pull_by', {'who': 'nextNeighbors', 'hand': 'right'}),
+  _fig('pull_by', {'who': 'thirdNeighbors', 'hand': 'left'}),
+  _fig('allemande', {'who': 'fourthNeighbors', 'hand': 'right', 'travel': 1.0}),
+  _fig('allemande', {'who': 'fourthNeighbors', 'hand': 'right', 'travel': 1.0}),
+  _fig('pull_by', {'who': 'thirdNeighbors', 'hand': 'left'}),
+  _fig('swing', {'who': 'nextNeighbors'}),
+  _fig('allemande', {'who': 'role1s', 'hand': 'left', 'travel': 1.5}),
+  _fig('hey', {
+    'length': 'half',
+    'pass1': 'partners',
+    'shoulder': 'right',
+    'pass2': 'role2s',
+  }),
+  {
+    ..._fig('swing', {'who': 'partners', 'prefix': 'balance'}),
+    'progression': true,
+  },
+];
+
+Dance _dance(List<Map<String, Object?>> figures, {String shape = 'becketCw'}) {
+  final parsed = parseDance({
+    'title': 'end crossing',
+    'formation': {'shape': shape},
+    'progression': 'single',
+    'figures': figures,
+  });
+  return (parsed as Ok<Dance, DanceParseError>).value;
+}
+
+/// The set after the first [figures] figures of Vote With Your Feet.
+Formation _after(int figures) {
+  final dance = _dance(_voteWithYourFeet());
+  var state = dance.instantiate();
+  final fold = FigureFold();
+  for (var i = 0; i < figures; i++) {
+    state =
+        (fold.step(dance.figures[i], state, index: i) as Ok<Formation, OpError>)
+            .value;
+  }
+  return state;
+}
+
+/// The set after the first two figures: everyone has pulled by their
+/// neighbour.
+Formation _afterFirstPass() => _after(2);
+
+DancerId _at(Formation f, int row, int col) => f.dancerAt(Position(row, col))!;
+
+void main() {
+  test('Vote With Your Feet compiles, and says how', () {
+    final result = compile(_dance(_voteWithYourFeet()));
+    expect(result, isA<Compiled>(), reason: '$result');
+    expect(
+      result.warnings.map((w) => w.kind),
+      contains(WarningKind.endCrossing),
+    );
+  });
+
+  group('on the N2 pass', () {
+    const pass = PullByDancers(who: WhoSet.nextNeighbors, hand: Hand.right);
+
+    test('the end couple pulls by each other across the set', () {
+      final before = _afterFirstPass();
+      final top = (_at(before, 0, 0), _at(before, 0, 4));
+      expect(top.$1.coupleIndex, top.$2.coupleIndex, reason: 'a couple');
+      final after =
+          (withEndCrossing(() => pass.apply(before, progressions: 0))
+                  as Ok<Formation, OpError>)
+              .value;
+      expect(after.dancerAt(const Position(0, 0)), top.$2);
+      expect(after.dancerAt(const Position(0, 4)), top.$1);
+    });
+
+    test('without end crossing they stand, as before', () {
+      final before = _afterFirstPass();
+      final after =
+          (pass.apply(before, progressions: 0) as Ok<Formation, OpError>).value;
+      expect(after.dancerAt(const Position(0, 0)), _at(before, 0, 0));
+      expect(after.dancerAt(const Position(0, 4)), _at(before, 0, 4));
+    });
+  });
+
+  test('an N0 figure leaves the end dancers standing', () {
+    // Waylaid in Tulsa (The Caller's Box 4960) turns the N0 neighbours 1½ at
+    // the ends and compiles only if the end couples stand through it. Run
+    // with end crossing on throughout, it must still compile.
+    final waylaid = _dance([
+      _fig('box_the_gnat', {'who': 'neighbors', 'balance': true}),
+      _fig('pull_by', {'who': 'neighbors', 'hand': 'right'}),
+      _fig('allemande', {
+        'who': 'prevNeighbors',
+        'hand': 'left',
+        'travel': 1.5,
+      }),
+      _fig('chain', {'who': 'role1s', 'hand': 'right'}),
+      _fig('hey', {
+        'length': 'half',
+        'pass1': 'role1s',
+        'shoulder': 'right',
+        'pass2': 'prevNeighbors',
+      }),
+      _fig('swing', {'who': 'partners', 'prefix': 'balance'}),
+      _fig('modifier', {
+        'figures': [
+          {
+            'move': 'slice',
+            'params': {'slice': 'left'},
+          },
+          {
+            'move': 'roll_away',
+            'params': {'whom': 'partners', 'who': 'role1s'},
+          },
+        ],
+      }),
+      {
+        ..._fig('star', {'hand': 'left', 'places': 3}),
+        'progression': true,
+      },
+    ], shape: 'dupleImproper');
+    expect(compile(waylaid), isA<Compiled>());
+    final crossing = withEndCrossing(() => compile(waylaid));
+    expect(crossing, isA<Compiled>(), reason: '$crossing');
+  });
+
+  test('an allemande once around leaves the end couple in place', () {
+    final before = _afterFirstPass();
+    const once = Allemande(who: WhoSet.nextNeighbors, turn: 1.0);
+    final after =
+        (withEndCrossing(() => once.apply(before, progressions: 0))
+                as Ok<Formation, OpError>)
+            .value;
+    expect(after.dancerAt(const Position(0, 0)), _at(before, 0, 0));
+    expect(after.dancerAt(const Position(0, 4)), _at(before, 0, 4));
+  });
+
+  test('an allemande 1½ trades the end couple\'s places', () {
+    final before = _afterFirstPass();
+    const half = Allemande(who: WhoSet.nextNeighbors, turn: 1.5);
+    final after =
+        (withEndCrossing(() => half.apply(before, progressions: 0))
+                as Ok<Formation, OpError>)
+            .value;
+    expect(after.dancerAt(const Position(0, 0)), _at(before, 0, 4));
+    expect(after.dancerAt(const Position(0, 4)), _at(before, 0, 0));
+  });
+
+  test('on the N3 pass the couples at the top pull by along each side', () {
+    // Hudson's positions for Vote With Your Feet: after the N2 pass couple B
+    // stands across the top row with couple D below it, and on the N3 pass
+    // "Couples B and D then pull by at the top".
+    final before = withEndCrossing(() => _after(3));
+    final b = (_at(before, 0, 0), _at(before, 0, 4));
+    final d = (_at(before, 1, 0), _at(before, 1, 4));
+    expect(b.$1.coupleIndex, b.$2.coupleIndex, reason: 'couple B on top');
+    const pass = PullByDancers(who: WhoSet.thirdNeighbors, hand: Hand.left);
+    final after =
+        (withEndCrossing(() => pass.apply(before, progressions: 0))
+                as Ok<Formation, OpError>)
+            .value;
+    expect(after.dancerAt(const Position(0, 0)), d.$1);
+    expect(after.dancerAt(const Position(1, 0)), b.$1);
+    expect(after.dancerAt(const Position(0, 4)), d.$2);
+    expect(after.dancerAt(const Position(1, 4)), b.$2);
+  });
+
+  group('the importer still tries its other readings first', () {
+    const crossed = [Warning(WarningKind.endCrossing)];
+    test('a reading compiled through end crossing tries the next', () {
+      expect(triesAnotherReading(DanceOutcome.compiled, crossed), isTrue);
+      expect(triesAnotherReading(DanceOutcome.compiled, const []), isFalse);
+    });
+
+    test('an exact compile replaces it, another crossed one does not', () {
+      expect(
+        retryReplaces(
+          current: (DanceOutcome.compiled, crossed),
+          retry: (DanceOutcome.compiled, const []),
+        ),
+        isTrue,
+      );
+      expect(
+        retryReplaces(
+          current: (DanceOutcome.compiled, crossed),
+          retry: (DanceOutcome.compiled, crossed),
+        ),
+        isFalse,
+      );
+    });
+  });
+}

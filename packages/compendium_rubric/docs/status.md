@@ -271,6 +271,17 @@
 > gained, 8 come from the across quarter alone, and in 5 of the 9 shift
 > dances gained the shift moves nobody.
 >
+> **End crossing (2026-12-01)**: in a figure with the next, third or fourth
+> neighbours, the dancers at the ends with nobody at that distance now dance
+> it with each other, and after a swing with the couples a distance on the end
+> couples go out (`fundamentals.md` §10.8; user-ruled from Hudson's
+> figure-by-figure positions for Vote With Your Feet). It runs as a retry over
+> the whole dance, kept only if the dance then compiles, after a refusal or a
+> dance that lands elsewhere. Measured against `rubric` at `b03408ee`: 4,582
+> to 4,592 compiled in scope (78.7% to 78.9%), the core set from 583 to 586,
+> 10 gained and none lost, including both versions of Vote With Your Feet,
+> Not So Fast!, Four Have Sprung and Epiphany.
+>
 > **Hudson ratified the `shift` and across-quarter calls (2026-12-01)**:
 > staying put when the place is taken, two shifting into one cell both
 > staying, a `meanwhile`'s shift danced after its other parts, and an

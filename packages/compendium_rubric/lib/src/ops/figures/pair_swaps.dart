@@ -89,6 +89,13 @@ final class PullByDancers extends Operation {
   Result<Formation, OpError> perform(Formation formation) =>
       Ok(swapPairs(formation, whoPairsInSet(formation, who)));
 
+  /// End crossing (§10.8): the pair pulls by each other.
+  @override
+  Map<DancerId, DancerState> _danceAtEnds(
+    Formation formation,
+    List<DancerPair> pairs,
+  ) => Operation._traded(formation, pairs);
+
   @override
   bool operator ==(Object other) =>
       other is PullByDancers &&

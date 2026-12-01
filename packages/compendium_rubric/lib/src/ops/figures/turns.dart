@@ -286,6 +286,16 @@ final class Allemande extends Operation {
     return west ? Facing.acrossWest : Facing.acrossEast;
   }
 
+  /// End crossing (§10.8): a half turn trades the pair's places; any other
+  /// turn leaves them where they stand *(agent's call, 2026-12-01)*.
+  @override
+  Map<DancerId, DancerState> _danceAtEnds(
+    Formation formation,
+    List<DancerPair> pairs,
+  ) => rotationAmountOf(turn) == RotationAmount.half
+      ? Operation._traded(formation, pairs)
+      : const {};
+
   /// Whether [pair] already holds this allemande's [hand] in a wave, and so
   /// turns from there rather than from facing each other.
   bool _heldFor(Formation formation, DancerPair pair) =>
