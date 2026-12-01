@@ -387,10 +387,11 @@ sealed class Operation {
   /// The pairs of dancers who, under end crossing (§10.8), dance this figure
   /// with each other because nobody stands at its distance from them: every
   /// dancer [who] names in [shifted], the set as the figure is danced, is
-  /// already paired, and a dancer waiting out in [formation] takes no part.
+  /// already paired. Only [formation]'s dancer keys are read.
   ///
-  /// - An end row the re-banding left outside every hands four holds a
-  ///   **couple**: they dance with each other, across the set *(user-ruled
+  /// - An end row outside every hands four, whether the re-banding left it
+  ///   there or its couple is waiting out, holds a **couple**: they dance
+  ///   with each other, across the set *(user-ruled
   ///   2026-12-01: "next neighbors are your partner while you're waiting
   ///   out"; Vote With Your Feet, "Couple B pulls by at the top")*.
   /// - Inside a hands four, an unpaired dancer dances with the unpaired dancer

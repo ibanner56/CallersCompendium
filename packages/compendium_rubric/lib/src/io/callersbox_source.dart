@@ -437,7 +437,8 @@ bool _isNearMiss(DanceOutcome outcome, List<Warning> warnings) =>
 
 /// Whether [runCoreDance] tries the record's next placement after a reading
 /// that ended in [outcome], with [warnings]: when it did not compile, or
-/// compiled only as a near miss, and did not crash.
+/// compiled only as a lesser pass ([_isLesserPass]: a near miss or a compile
+/// through end crossing), and did not crash.
 @visibleForTesting
 bool triesAnotherReading(DanceOutcome outcome, List<Warning> warnings) =>
     (outcome != DanceOutcome.compiled || _isLesserPass(outcome, warnings)) &&
