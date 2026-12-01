@@ -16,6 +16,7 @@ too: they must fail at once, with the command's own exit status.
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -23,6 +24,42 @@ import tempfile
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parent / "retry_transient.sh"
+REPO = Path(__file__).resolve().parents[2]
+
+# Workflows whose commands can run the Dart build hooks (and so download the
+# sqlite3 library) or a native build. Every such command must run under the
+# wrapper: run 46706601376 failed on a sqlite3 download in an unwrapped
+# `dart run` in _checks.yml after the build legs were wrapped.
+WORKFLOWS = (
+    ".github/workflows/_checks.yml",
+    ".github/workflows/ci.yml",
+    ".github/workflows/release.yml",
+)
+FETCHING_COMMAND = re.compile(
+    r"(?<![\w./-])(?:flutter (?:build|test)|dart (?:run|test))\b"
+    r"|tools/ci/run_(?:core|app)_tests_with_coverage\.py"
+)
+# `flutter build ... --config-only` writes the Xcode configuration and builds
+# nothing, so it runs no build hook.
+EXEMPT = re.compile(r"--config-only\b")
+
+
+def unwrapped_commands(text: str) -> list[tuple[int, str]]:
+    """Lines of a workflow that run a fetching command outside the wrapper.
+
+    Line-based on purpose (no YAML parser in the stdlib): every such command
+    in these workflows sits on one line, comments are skipped, and the wrapper
+    must be named on the same line as the command it wraps.
+    """
+    found = []
+    for number, line in enumerate(text.splitlines(), 1):
+        stripped = line.strip()
+        if stripped.startswith("#") or not FETCHING_COMMAND.search(line):
+            continue
+        if "tools/ci/retry_transient.sh" in line or EXEMPT.search(line):
+            continue
+        found.append((number, stripped))
+    return found
 
 # Fails with exit status $FAKE_STATUS until it has run $FAKE_FAILURES times;
 # then prints "fake build ok" and succeeds. A failing run prints $FAKE_TEXT
@@ -302,15 +339,53 @@ def _cases(tmp: Path) -> None:
         assert code == 2 and runs == 0, (bad, code, out)
 
 
+def _workflow_cases() -> int:
+    """Every fetching command in the real workflows runs under the wrapper."""
+    # The scanner itself, on synthetic text.
+    sample = (
+        "      - run: dart run tool/x.dart\n"
+        "        # dart run in a comment is not a command\n"
+        "      - run: bash ../tools/ci/retry_transient.sh flutter build apk\n"
+        "        run: python3 tools/ci/run_app_tests_with_coverage.py -j 4\n"
+        "          flutter build ios --config-only --debug\n"
+        "          fvm flutter test\n"
+        "          (cd server && dart test)\n"
+        "        run: python3 tools/ci/test_check_flutter_version.py\n"
+        "        run: flutter pub get --enforce-lockfile\n"
+    )
+    assert [n for n, _ in unwrapped_commands(sample)] == [1, 4, 6, 7], unwrapped_commands(sample)
+
+    # The real tree: nothing unwrapped, and (positive control) the scan does
+    # see the wrapped commands, so a scan that matched nothing cannot pass.
+    wrapped = 0
+    for workflow in WORKFLOWS:
+        text = (REPO / workflow).read_text(encoding="utf-8")
+        missing = unwrapped_commands(text)
+        assert not missing, (
+            f"{workflow} runs a command that can download the sqlite3 library "
+            f"or a native build dependency outside tools/ci/retry_transient.sh: {missing}"
+        )
+        wrapped += sum(
+            1 for line in text.splitlines()
+            if not line.strip().startswith("#")
+            and FETCHING_COMMAND.search(line)
+            and "tools/ci/retry_transient.sh" in line
+        )
+    assert wrapped >= 12, wrapped
+    return wrapped
+
+
 def main() -> int:
+    wrapped = _workflow_cases()
     if shutil.which("bash") is None:
-        print("SKIP: bash is not installed")
+        print("SKIP: bash is not installed; the wrapper's own cases did not run")
         return 0
     with tempfile.TemporaryDirectory() as tmp:
         _cases(Path(tmp))
     print(
         f"ok: retry_transient.sh ({len(TRANSIENT)} transient signatures retried, "
-        f"{len(NOT_TRANSIENT)} real failures not retried)"
+        f"{len(NOT_TRANSIENT)} real failures not retried, "
+        f"{wrapped} workflow commands wrapped)"
     )
     return 0
 
