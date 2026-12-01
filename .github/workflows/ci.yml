@@ -250,9 +250,47 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git config --global --add safe.directory "$FLUTTER_ROOT"
       - run: flutter pub get --enforce-lockfile
+      # package:sqlite3's build hook downloads its prebuilt native library from
+      # the package's GitHub release while `flutter build` runs, and a failed
+      # download fails the build (on 2026-12-01 main's Build (linux) failed in
+      # that hook and passed on a re-run of the same tree). Restore the library
+      # by target and version, as _checks.yml does for the test jobs (issue
+      # #939). The hook reuses a restored file only when its SHA-256 matches the
+      # hash pinned in the package, so a cached copy cannot change what is
+      # built. The key names the target because Linux and Android, and macOS and
+      # iOS, share a runner OS but download different files. release.yml's build
+      # legs restore these same keys.
+      - name: Resolve the pinned sqlite3 version (cache key input)
+        id: sqlite3
+        shell: bash
+        run: |
+          version="$(awk '/^  sqlite3:/{f=1} f&&/^    version:/{gsub(/[" ]/,"",$2); print $2; exit}' pubspec.lock)"
+          if [ -z "$version" ]; then
+            echo "::error::could not resolve the sqlite3 version from pubspec.lock"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Restore the sqlite3 prebuilt native library
+        id: sqlite3_cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .dart_tool/hooks_runner/shared/sqlite3
+          key: sqlite3-prebuilt-build-v1-${{ matrix.target }}-${{ runner.os }}-${{ runner.arch }}-${{ steps.sqlite3.outputs.version }}
       - name: Build
+        id: build
         working-directory: app
         run: flutter build ${{ matrix.build_args }}
+      # Save on a miss, and only after a successful build: by then the hook has
+      # fetched every library the target needs (an Android build fetches one
+      # per ABI), so a failed or partial download is never cached. The file is
+      # libsqlite3.so or libsqlite3.dylib, or sqlite3.dll on Windows; the
+      # hashFiles() check skips the save if the hook downloaded nothing.
+      - name: Save the sqlite3 prebuilt native library
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.sqlite3_cache.outputs.cache-hit != 'true' && hashFiles('.dart_tool/hooks_runner/shared/sqlite3/build/download-*/*sqlite3.*') != '' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .dart_tool/hooks_runner/shared/sqlite3
+          key: sqlite3-prebuilt-build-v1-${{ matrix.target }}-${{ runner.os }}-${{ runner.arch }}-${{ steps.sqlite3.outputs.version }}
       # The binaries need at most the glibc of the container that built them;
       # this reads what they actually need and fails above the floor.
       - name: Check the Linux bundle's glibc floor

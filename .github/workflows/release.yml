@@ -527,6 +527,30 @@ jobs:
 
       - run: flutter pub get --enforce-lockfile
 
+      # package:sqlite3's build hook downloads its prebuilt native library from
+      # the package's GitHub release while `flutter build` runs, and a failed
+      # download fails the leg. Restore it from the cache that ci.yml's build
+      # job saves on main: the key is the same, because these platform names
+      # match ci.yml's build targets. Restore only: a cache saved by a tag's run
+      # is visible to that tag alone, so saving here would not help a later
+      # release. The hook reuses a restored file only when its SHA-256 matches
+      # the hash pinned in the package, and on a miss it downloads as before.
+      - name: Resolve the pinned sqlite3 version (cache key input)
+        id: sqlite3
+        shell: bash
+        run: |
+          version="$(awk '/^  sqlite3:/{f=1} f&&/^    version:/{gsub(/[" ]/,"",$2); print $2; exit}' pubspec.lock)"
+          if [ -z "$version" ]; then
+            echo "::error::could not resolve the sqlite3 version from pubspec.lock"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Restore the sqlite3 prebuilt native library
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .dart_tool/hooks_runner/shared/sqlite3
+          key: sqlite3-prebuilt-build-v1-${{ matrix.platform }}-${{ runner.os }}-${{ runner.arch }}-${{ steps.sqlite3.outputs.version }}
+
       # --- Linux: tar.gz (portable) + AppImage -----------------------------
       - name: Build Linux release bundle
         if: matrix.platform == 'linux'
