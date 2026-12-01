@@ -223,15 +223,20 @@ void main() {
       expect([for (final f in figures) f.params['beats']], [8, 0, 8]);
     });
 
-    Future<List<Figure>> figuresFromCell(String cell) async {
+    Future<List<Figure>> figuresFromCell(
+      String cell, {
+      CsvValueVocabulary vocab = const CsvValueVocabulary(),
+    }) async {
       final batch = await plan(
         'Title,Figures\r\nA,"$cell"\r\n',
-        mapping(
-          ',',
-          cols: const [
+        CsvImportMapping(
+          separator: ',',
+          hasHeader: true,
+          columns: const [
             CsvColumnMapping(CsvColumnTarget.title),
             CsvColumnMapping(CsvColumnTarget.figures),
           ],
+          vocabulary: vocab,
         ),
       );
       return (batch.records.single.draft.dance.figuresSource as DecodedFigures)
@@ -285,6 +290,76 @@ void main() {
       );
       expect(next.map((f) => f.move), ['circle', 'swing', 'pass_through']);
       expect(next[1].params['who'], 'nextNeighbors');
+    });
+
+    test('per-clause counts in any form the sheet reads are kept', () async {
+      const vocab = CsvValueVocabulary(beatWords: {'schläge'});
+      for (final (cell, beats) in [
+        // This sheet's own beat word, spaces in the brackets.
+        ('Partner swing (4 Schläge); cast down (4 Schläge)', [4, 4]),
+        ('(8) Partner swing; ( 4 ) cast down', [8, 4]),
+        // A count leading the line and one ending it are both the clauses'.
+        ('(12) Partner swing; cast down (4 beats)', [12, 4]),
+        // A count in bars is left to the figure's default.
+        ('Partner swing (2 bars); cast down (4 beats)', [null, 4]),
+      ]) {
+        final figures = await figuresFromCell(
+          '$cell\n(8) Circle left',
+          vocab: vocab,
+        );
+        expect(figures.map((f) => f.move), [
+          'swing',
+          'cast',
+          'circle',
+        ], reason: cell);
+        expect(
+          [for (final f in figures) f.params['beats']],
+          [...beats, 8],
+          reason: cell,
+        );
+      }
+    });
+
+    test("one count, leading or ending the line, is the line's", () async {
+      for (final cell in [
+        'Partner swing; cast down (8 beats)',
+        '(8) Partner swing; cast down',
+        // A stated 0 does not make the clauses counted one by one.
+        '(8) Partner swing; (0) cast down',
+      ]) {
+        final figures = await figuresFromCell('$cell\n(8) Circle left');
+        expect(
+          [for (final f in figures) f.params['beats']],
+          [8, 0, 8],
+          reason: cell,
+        );
+      }
+    });
+
+    test(
+      'a progression mark after per-clause counts is the last figure\'s',
+      () async {
+        final figures = await figuresFromCell(
+          '(8) Circle left\nPartner swing (4 beats); cast down (4 beats) ¶',
+        );
+        expect([for (final f in figures) f.progression], [false, false, true]);
+        expect([for (final f in figures) f.params['beats']], [8, 4, 4]);
+      },
+    );
+
+    test('a per-clause line typed entry cannot read is read as before, and '
+        'its text reads back the same after an export', () async {
+      final first = await figuresFromCell(
+        'Partner swing (4 beats); zzz qqq (4 beats)\n(8) Circle left',
+      );
+      expect(first.first.isCustom, isTrue);
+      expect(first.first.params['text'], 'Partner swing (4 beats); zzz qqq');
+      expect(first.first.params['beats'], 4);
+      // The export writes the custom's text with its count after it.
+      final again = await figuresFromCell(
+        '${first.first.params['text']} (4 beats)\n(8) Circle left',
+      );
+      expect(again.first.params['text'], first.first.params['text']);
     });
 
     test(
