@@ -212,7 +212,7 @@ const FigureFrontEnd canonicalFigureFrontEnd = FigureFrontEnd();
 ///   match silently misrepresents choreography, which is worse than an honest
 ///   custom figure: when in doubt, custom. Free-text entry, and only it, adds
 ///   one exception after this parser misses: a line that is a move's
-///   name (`hey.`, `mad robin`), alone or after a dancer (`neighbor pass by`),
+///   name (`hey.`, `mad robin`), alone or after a dancer (`ones arch and dive`),
 ///   reads as that move, with that dancer as its `who` and every other param
 ///   at its default (`typed_figure_names.dart`, #1826, #1857). The "bare X
 ///   degrades to custom" notes on the recognizers below describe this parser,
@@ -541,7 +541,7 @@ final RegExp _rAndLThrough = RegExp(r'\br\s*&\s*l\b(?!\s*(?:through|thru)\b)');
 
 /// Spells a bare `l`/`r` as `left`/`right` straight after a move that takes a
 /// direction, hand or shoulder (maintainer decision, #1975): `Circle L`,
-/// `pull by R`, `pass L`, `Slide L`, `Slice L`, `alle R`. The set of moves is
+/// `pull by R`, `pass L`, `pass by L` (#2591), `Slide L`, `Slice L`, `alle R`. The set of moves is
 /// the author's reading of the maintainer's list: the shared reader has no
 /// `loop`, `cross` or `step` move, and ContraDB's zig-zag reads its own
 /// sides (`_zigZagSide`), so those words are not listed. Anywhere else a lone
@@ -558,7 +558,9 @@ void _spellBareSides(List<String> w) {
     final before = w[i - 1];
     final afterMove =
         _sideTakingMoves.contains(before) ||
-        (before == 'by' && i >= 2 && w[i - 2] == 'pull');
+        (before == 'by' &&
+            i >= 2 &&
+            (w[i - 2] == 'pull' || w[i - 2] == 'pass'));
     if (afterMove) w[i] = side;
   }
 }
@@ -1397,6 +1399,11 @@ final List<_Recognizer> _recognizers = [
   // requires an explicit side and empty leftover, so it declines "pass through",
   // "pass the ocean", and "cross trail through" and never shadows them.
   _passCrossBy,
+  // "[who] pass by [side [shoulders]] [direction]" (#2591), the direction as
+  // the display words it: the move named, so the side is optional; the words
+  // must come in that order with nothing else, so it claims no line the
+  // recognizers above read.
+  _passByNamed,
   // The unified gate (taxonomy v22; was `rotation_gate`, issue #294). Structures
   // ONLY a gate line that fully resolves to (pair, direction, turn) — the TCB
   // shape. The ContraDB shape (`<who> gate <whom> to face <dir>`) is handled by
@@ -3394,7 +3401,8 @@ _Match? _tradePassBy(List<String> w) {
 /// "pass"/"cross by" is left for the more specific pass recognizers
 /// ("pass through", "pass the ocean", "cross trail through") and otherwise
 /// falls to custom, so this never mis-claims them (each declines here because a
-/// side is absent and/or tokens are left over).
+/// side is absent and/or tokens are left over). A line that names the move,
+/// "pass by", is [_passByNamed]'s: here its `by` is left over.
 _Match? _passCrossBy(List<String> w) {
   final who = _takeDancer(w);
   final ok = _consumePhrase(w, ['pass']) || _consumePhrase(w, ['cross', 'by']);
@@ -3411,6 +3419,77 @@ _Match? _passCrossBy(List<String> w) {
     {'who': ?who2, 'shoulder': shoulder},
     null,
     who2 == null,
+  );
+}
+
+/// Whether [w] holds [phrase] starting at index [at].
+bool _startsWithAt(List<String> w, int at, List<String> phrase) {
+  if (at + phrase.length > w.length) return false;
+  for (var k = 0; k < phrase.length; k++) {
+    if (w[at + k] != phrase[k]) return false;
+  }
+  return true;
+}
+
+/// A line that names the move, in this order and with nothing else on the
+/// line (#2591): an optional dancer, `pass by`, an optional side (`[the]
+/// left|right`, then `shoulder` or `shoulders` if stated), and an optional
+/// direction as the display words it: `across`, `along`, or one of
+/// [displayDirectionPhrases] (`facing in`, `on right diagonal`). It is the
+/// app's own wording (`role1s pass by right shoulders facing in`, the
+/// direction its display of a stated `where`, taxonomy v40), so a figure
+/// written in the app's words reads back through every front end. The
+/// canonical (search) text's bare tokens (`right diagonal`, `in`) are not
+/// read: it states no shoulder, and `right` there would read as one.
+/// The side is optional, as a bare "trade by" needs none in [_tradePassBy]:
+/// an unstated shoulder keeps the taxonomy default. A bare side is the
+/// shoulder (`pass by left`, and `pass by L`, which `_normalize` spells), but
+/// a stated hand (`pass by left hand`) is left over and declines, and so is a
+/// dancer after the move (`pass by the ladies` names whom they pass, not who).
+_Match? _passByNamed(List<String> w) {
+  var at = -1;
+  for (var i = 0; i + 1 < w.length; i++) {
+    if (w[i] == 'pass' && w[i + 1] == 'by') {
+      at = i;
+      break;
+    }
+  }
+  if (at < 0) return null;
+  final head = w.sublist(0, at);
+  final tail = w.sublist(at + 2);
+  final who = _takeDancer(head);
+  if (head.isNotEmpty) return null;
+  var i = 0;
+  String? shoulder;
+  final sideAt = i < tail.length && tail[i] == 'the' ? i + 1 : i;
+  if (sideAt < tail.length &&
+      (tail[sideAt] == 'left' || tail[sideAt] == 'right')) {
+    shoulder = tail[sideAt];
+    i = sideAt + 1;
+    if (i < tail.length && (tail[i] == 'shoulder' || tail[i] == 'shoulders')) {
+      i++;
+    }
+  }
+  String? dir;
+  if (i < tail.length && (tail[i] == 'across' || tail[i] == 'along')) {
+    dir = tail[i++];
+  } else {
+    for (final MapEntry(key: token, value: phrase)
+        in displayDirectionPhrases.entries) {
+      final words = phrase.split(' ');
+      if (_startsWithAt(tail, i, words)) {
+        dir = token;
+        i += words.length;
+        break;
+      }
+    }
+  }
+  if (i != tail.length) return null;
+  return _Match(
+    'pass_by',
+    {'who': ?who, 'shoulder': ?shoulder, 'where': ?dir},
+    null,
+    who == null,
   );
 }
 

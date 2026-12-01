@@ -319,7 +319,7 @@ Figure _withUnreadCount(Figure figure, String token) => figure.copyWith(
 /// turn amounts (`once and a half`) are rewritten to numerals before the
 /// parse, and a line no parse reads is looked up as a move's name
 /// (`hey`, `mad robin.`, `give & take`, an alias, the [dialect]'s own name),
-/// alone or after a dancer (`neighbor pass by`, `ones arch and dive`; #1857).
+/// alone or after a dancer (`ones arch and dive`; #1857).
 /// That lookup is not a fast path: it runs after the parser, under the same
 /// length bound, and its figure is validated against the taxonomy. Imports
 /// and the re-parse upgrade use neither.
@@ -927,7 +927,7 @@ List<Figure> _parseSplit(
   }
   if (!rawMissed) return raw;
   // Last, the line as a move's name (`hey.`, `mad robin`), alone or after a
-  // dancer (`neighbor pass by`): only when no parse read it, so a line the
+  // dancer (`ones arch and dive`): only when no parse read it, so a line the
   // grammar reads keeps every fact it states. A role word in the dancer's place
   // (`ravens mad robin`) is read by the retries' meaning of it, as it is above.
   // A square dance's line is still read with contra's names until squares get

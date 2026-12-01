@@ -2046,7 +2046,11 @@ has to be judged in its own context.
   that only names the figure's own move (`(petronella)`) is not a leftover for
   free-text entry's note-tail demotion. **Enriched for CallersBox
   (#553):** roll away, cross trails, figure eight, form (a) long wave(s), trade
-  (→ pass by), pass/cross-by left/right (→ pass by), lead down/up & go down/up
+  (→ pass by), pass/cross-by left/right (→ pass by), `[who] pass by [[the] left/right
+  [shoulders]] [direction]` (→ pass by, the direction as the display words it:
+  `across`, `along`, `facing in`, `on right diagonal` and the like; in that
+  order with nothing else on the line; the side is optional because the line names the move, and a stated
+  hand or a dancer after the move keeps the line as text, #2591), lead down/up & go down/up
   outside (→ down/up the hall `moving`), circulate (→ box circulate with the
   crossing subject as `who` and explicit loop direction as `hand`, scrubbed/
   canonicalized clause retained as a note, balance folded), hall + turn as couples
@@ -2407,18 +2411,31 @@ has to be judged in its own context.
   one inside a position note is not, that `alle` is the allemande, and that
   Caller's Companion's `R&L` is right and left through. `_normalize` spells a
   bare `l`/`r` as `left`/`right` only straight after `circle`, `pull by`,
-  `pass`, `slide`, `slice` or `allemande`: `Circle L`, `Larks pull by L`,
+  `pass`, `pass by` (#2591), `slide`, `slice` or `allemande`: `Circle L`, `Larks pull by L`,
   `Slice L`, `Larks pass R shoulder`, `Neighbor alle R 1.5`. That closed list
   is the author's reading of the maintainer's examples: the other words they
   listed (`loop R`, `cross R`, `step R`) name no move the parser reads with a
   side, so spelling them changed no figure, and they were left out. The
-  ContraDB dialect's zig-zag reader takes `Zig L, Zag R` itself. Anywhere else
+  ContraDB dialect's zig-zag reader takes `Zig L, Zag R` itself, and its pass
+  by reader takes `pass by L` (#2591, below). Anywhere else
   a lone letter stays as written, so a position note such as `(Rob R, Lar L)`
   or `Balance the Wave (R, L)` is not read as directions. `R&L thru` reads as
   `R&L` does, and so, by the author's call, does a spaced `R & L`. `Grand
   R&L` stays text: the line reads as `grand` followed by a right and left
-  through, and the leftover word keeps it custom. `pass by L` is not read
-  either, as before this change.
+  through, and the leftover word keeps it custom. `pass by L` was not read
+  either until #2591, when the shared grammar learned `pass by` with a side:
+  it is now the left shoulder, in the shared grammar and the ContraDB
+  dialect's pass by reader alike. A bare side (one with no `shoulder` word
+  after it) counts only when nothing but a direction follows it: in the
+  shared grammar, a direction as the display words it (`across`, `along`,
+  `facing in`, `on right diagonal`, …); in the ContraDB reader, `across` or
+  `along` only. So `neighbors pass by L in front`, `ones pass by left hand`
+  and `ones pass by left of center` stay text, since the side cannot be told
+  from the words after it. The ContraDB reader used to keep such a line as a pass
+  by with the default shoulder and the rest as a note. A side stated as a
+  shoulder (`ones pass by [the] left shoulder in front`) is read as one, and
+  the ContraDB reader keeps what follows as a note, as it always has for its
+  `<side> shoulders` phrase; the shared grammar keeps that line as text.
 
   **Caller's Companion comma lines (#1975):** a body line that names several
   figures separated by commas is split into them
