@@ -436,7 +436,7 @@ The English typed-entry path reads a leading bare number as the figure's count u
 
 **User impact:** For those dances the imported card says the robins form and balance the centre wave, then that the larks balance it. Nothing is lost (the men's line is kept as text), but the structured line states a role and a balance the source did not. How many Caller's Box dances write the balance with extra words is not known here. This shape was imported the same way before #2517 for every role-led line; #2517 fixed the exact line only.
 
-**Outcome:** Routed to S24, S31, whose PRs merged: #2597, #2600, #2613, #2614, #2617.
+**Outcome:** Routed to S24, S31, whose PRs merged: #2597, #2600, #2613, #2614, #2617, and #2632 on the maintainer's answers to questions 66 and 67.
 
 ## C-07: 'N2 Men allemande left 3/4' imports with the note 'with nextNeighbors', an internal token shown to the caller as written
 
@@ -652,7 +652,7 @@ The heading is '{title} · {date}' in a Container of width rowHeaderWidth (168) 
 
 **User impact:** On the wide layout, two blocks of a weekend can read 'Fall Ball Saturday eveni…' and 'Fall Ball Saturday after…' with no date. Experimental and off by default.
 
-**Outcome:** Routed to S35 on the maintainer's answer to question 71 ("Fix all of them now."), 2026-11-29.
+**Outcome:** Fixed in #2627 (S35), on the maintainer's answer to question 71 ("Fix all of them now.").
 
 ## D2-01: Restoring a backup that this version made before the caller had any rules keeps every rule made since, and deletes the saved searches those rules use
 
@@ -856,7 +856,7 @@ The panel leaves out a parameter the figure's id already names (taxonomy.isParam
 
 **User impact:** None through the UI today: no control writes such a value. A hand-edited or future-version value would give dependents an always-empty filter instead of 'needs attention'.
 
-**Outcome:** Routed to S35 on the maintainer's answer to question 71 ("Fix all of them now."), 2026-11-29.
+**Outcome:** Fixed in #2627 (S35), on the maintainer's answer to question 71 ("Fix all of them now.").
 
 ## D3-10: Settings ▸ Collection shows "No saved searches yet" when reading the list failed
 
@@ -976,7 +976,7 @@ Section 9 says 'Material changes will also be noted in the app's release notes.'
 
 **User impact:** Readers of the ADR index and roadmap get an out-of-date picture of what is decided and shipped. No user impact.
 
-**Outcome:** Fixed in part in #2582 (S18): the roadmap line and the broken anchor. The rest by S26, under the maintainer's answer to question 68 (a): each of ADR-002 and ADR-005 records what shipped differently as dated errata, and both read Accepted.
+**Outcome:** Fixed in part: the roadmap line and the broken anchor in #2582 (S18); ADR-002 and ADR-005 read Accepted, with errata recording what shipped differently, in #2636 (S26), on the maintainer's answer to question 68 (a). #2636 left one difference out of ADR-002's errata, as privacy wording: the update check's User-Agent. On the maintainer's answer to question 78, fix session S38 changes it to send the app's name, and the audit lead asked S38 to record that in ADR-002.
 
 ## E1-01: Importing from a different calendar address labels every upcoming program imported from the first calendar "No longer in your calendar"
 
@@ -1072,7 +1072,7 @@ PR #2450's stated purpose is that 'a library-sized sheet is not quoted and joine
 
 **User impact:** A visible freeze of a second or more on a large library when exporting everything from Settings. No data is at risk.
 
-**Outcome:** Routed to S35 on the maintainer's answer to question 71 ("Fix all of them now."), 2026-11-29.
+**Outcome:** Fixed in #2627 (S35), on the maintainer's answer to question 71 ("Fix all of them now.").
 
 ## E1-09: The startup import's message can replace an Undo prompt the caller still needs, and arrives up to a minute after launch wherever the caller then is
 
@@ -1084,7 +1084,7 @@ In Add-drafts mode the message is shown with showUndoSnackBar, whose first act i
 
 **User impact:** Rare for sighted users (the earlier prompt lasts a few seconds), likely for screen-reader users who act in the first minute: the Undo for their delete vanishes. The item is still in Recently deleted, so nothing is lost for good.
 
-**Outcome:** Routed to S34 on the maintainer's answer to question 71 ("Fix all of them now."), 2026-11-29.
+**Outcome:** Fixed in part in #2629 (S34), on the maintainer's answer to question 71 ("Fix all of them now."): the startup message now waits behind an Undo prompt instead of replacing it. Holding it back while Perform is open was deferred (#2629).
 
 ## E1-10: A response cut off mid-file still counts as "the whole calendar", so programs whose events were in the lost part are flagged gone
 
@@ -1288,7 +1288,7 @@ showUndoSnackBar clears the queue before showing, so prompts replace each other.
 
 **User impact:** Tidying a list by deleting several venues or dialects in a row leaves Undo for the last one only; a mis-tap among the earlier ones is permanent, where before this release each delete asked first. A dialect or custom theme can represent real work.
 
-**Outcome:** Routed to S34 on the maintainer's answer to question 71 ("Fix all of them now."), 2026-11-29.
+**Outcome:** Fixed in #2629 (S34), on the maintainer's answer to question 71 ("Fix all of them now.").
 
 ## F-05: The Event rules manager (Experimental) uses none of the shared patterns: its New rule button does not fold on a landscape phone, its empty state is a bare line, and its failures are silent
 
@@ -1384,7 +1384,7 @@ HardwareKeyboardPresence sets a static flag on the first Tab, modifier or A-Z ke
 
 **User impact:** Minor annoyance on tablets used with a detachable keyboard; none on phones unless an on-screen keyboard sends letter key events.
 
-**Outcome:** Routed to S35 on the maintainer's answer to question 71 ("Fix all of them now."), 2026-11-29.
+**Outcome:** Fixed in #2627 (S35), on the maintainer's answer to question 71 ("Fix all of them now.").
 
 ## GAPC-01: Importing a Caller's Companion .USR file again erases the pay, Perform dialect, event rules and calendar link of every program it matches
 
@@ -1420,7 +1420,7 @@ _mergeUndoSlot rebuilds each slot with the ProgramSlot constructor and passes ev
 
 **User impact:** In a program that holds a slot for a dance since deleted for good: tap Mark all performed, change anything, tap Undo. That slot stops being shown as a deleted dance and is saved as a plain note. Rare, and nothing but the marker is lost.
 
-**Outcome:** Routed to S34 on the maintainer's answer to question 71 ("Fix all of them now."), 2026-11-29.
+**Outcome:** Fixed in #2629 (S34), on the maintainer's answer to question 71 ("Fix all of them now.").
 
 ## GAPC-04: In an English dance, a typed line with a bar range and then a bare count ('1-4 8 circle left') drops the count without a trace
 
@@ -1480,7 +1480,7 @@ PR #2370 passes the meter and key, and PR #2384 the Barnes reference, through th
 
 **User impact:** Only a reference that holds a tune or book name containing a discouraged term is affected ('Ladies', 'Gypsy'); the book-and-page form the guide suggests is not. Where it happens the caller reads a tune name on stage that no book prints, and the printed card says the same. Rare, and nothing stored changes.
 
-**Outcome:** Routed to S27, whose PRs merged: #2601, #2610.
+**Outcome:** Routed to S27, whose PRs merged: #2601, #2610. In the dance editor, the Barnes field became plain in #2614 (S31), on the maintainer's answer to question 60 (a), and the Title and Other titles fields in #2637 (S31), on question 65 (a).
 
 ## GAPE-05: No test covers the dance list handing each form's dialect to the Advanced search; only the program builder's picker is guarded
 
@@ -1636,7 +1636,7 @@ Three things, the first two by design and stated in #2295. (1) 'Release PR title
 
 **User impact:** On the next release PR only if its title is wrong at some point. The correct form is easy to get right, and the last four release PRs did. If it goes wrong: either a mis-titled commit on main (auto-merge path), or a blocked merge script and an extra push and review round (direct path).
 
-**Outcome:** Routed to S35 on the maintainer's answer to question 71 ("Fix all of them now."), 2026-11-29; no PR yet. Its fix will edit docs/dev/agents/merging.md, so the audit lead asked S35 to hold that PR for the maintainer to merge.
+**Outcome:** Fixed in the process docs in #2630 (S35), on the maintainer's answer to question 71 ("Fix all of them now."): merging.md and the release guides now say a release-preparation PR is not auto-merged, and how to correct a wrong title. The title check itself still does not stop a merge; #2630 left that sturdier fix, a workflow or ruleset change, to the maintainer. It edits docs/dev/agents/merging.md, so the audit lead held it for the maintainer, who merged it.
 
 ## H-10: The screenshot rule's fallback for contributors without a device names a golden-test command, and the repository has no golden tests
 
@@ -1796,7 +1796,7 @@ Concrete errors a native reviewer would correct, as opposed to preferences.
 
 **User impact:** Visible to users of those three languages on Settings > General, the Convert English dances preview, the program builder and the CSV column mapper. None changes meaning.
 
-**Outcome:** Fixed in part in #2580 (S17): items 1 to 4 and 6 (the straight apostrophes left in app_fr.arb are in the product names, which #2580 kept as written, and in three English descriptions). Item 5, the French "1½ mesures", was deferred (#2580, #2614); the maintainer's answer to question 69 (a) is queued for S31.
+**Outcome:** Fixed: items 1 to 4 and 6 in #2580 (S17) (the straight apostrophes left in app_fr.arb are in the product names, which #2580 kept as written, and in three English descriptions); item 5, the French "1½ mesures", in #2635 (S31), on the maintainer's answer to question 69 (a).
 
 ## L10N-06: Lists and sentences shown on screen are still joined with hard-coded ", ", "; " and " ": the Japanese punctuation fix covered printed and shared cards only
 
@@ -2048,7 +2048,7 @@ Ratchet strength, by mutation on 523d849e. What goes red, as it should: a schema
 
 **User impact:** No user-visible defect today: every key and field now in the tree is classified and stripped where its note says. The risk is the next one: a settings key written as a class constant or without `String`, a backup section, or a private program column added without its by-name strip test ships silently, which is how the venue address shipped before #853.
 
-**Outcome:** Fixed in part: parts 1 and 2 in #2622 (S33). Part 3 is queued for S33 on the maintainer's answer to question 70 (a), 2026-11-29, which came with a condition; the record of that answer gives the lead's reading of it.
+**Outcome:** Fixed: parts 1 and 2 in #2622 (S33); part 3 in #2633 (S33), on the maintainer's answer to question 70 (a), which came with a condition; the record of that answer gives the lead's reading of it.
 
 ## PRIV-07: The scrubbed diagnostics export has no redaction term for this release's new free text: other titles, music fields, rule nicknames, saved searches, template names, the calendar title filter
 
