@@ -3,12 +3,12 @@
   "user_visible": true,
   "app": {
     "fixed": [
-      "A pass by or trade by line that names a side the app can't read as the shoulder, such as \"neighbors pass by along left\" or \"ladles trade by L\", now stays as you wrote it. Before, it became a pass by with the right shoulder and the side in a note."
+      "A pass by or trade by line with a side right after the move that the app can't read as the shoulder, such as \"neighbors pass by along left\" or \"neighbors pass by on the left\", now stays as you wrote it. Before, it became a pass by with the right shoulder and the side in a note. \"ladles trade by L\" now reads as the left shoulder, as \"pass by L\" does."
     ]
   },
   "core": {
     "fixed": [
-      "The ContraDB dialect's pass by and trade by readers decline a line when they read no shoulder and the words left over name a side (`left`, `right`, a lone `L`/`R`, or `left-…`/`right-…`), so it stays text rather than a defaulted shoulder beside that note (#2591)."
+      "The ContraDB dialect's pass by and trade by readers decline a line when they read no shoulder and the first word after the move (past `on`, `the`, `to`, `your`, `along` or `across`) names a side (`left`, `right`, a lone `L`/`R`, or `left-…`/`right-…`), so it stays text rather than a defaulted shoulder beside that note; a side later in the note is kept. The trade by reader takes a lone `L`/`R` as the shoulder (#2591)."
     ]
   }
 }
