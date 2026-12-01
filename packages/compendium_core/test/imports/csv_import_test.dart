@@ -1,5 +1,6 @@
 import 'package:compendium_core/compendium_core.dart';
 import 'package:test/test.dart';
+import 'package:compendium_core/testing.dart';
 
 import '../storage/test_database.dart';
 
@@ -220,6 +221,102 @@ void main() {
               .figures;
       expect(figures.map((f) => f.move), ['swing', 'cast', 'circle']);
       expect([for (final f in figures) f.params['beats']], [8, 0, 8]);
+    });
+
+    Future<List<Figure>> figuresFromCell(String cell) async {
+      final batch = await plan(
+        'Title,Figures\r\nA,"$cell"\r\n',
+        mapping(
+          ',',
+          cols: const [
+            CsvColumnMapping(CsvColumnTarget.title),
+            CsvColumnMapping(CsvColumnTarget.figures),
+          ],
+        ),
+      );
+      return (batch.records.single.draft.dance.figuresSource as DecodedFigures)
+          .figures;
+    }
+
+    test(
+      "a ';' line whose clauses state their own counts keeps each one",
+      () async {
+        for (final (cell, beats) in [
+          (
+            'Partner swing (4 beats); cast down (4 beats)\n(8) Circle left',
+            [4, 4, 8],
+          ),
+          ('(8) Partner swing; (4) cast down\n(8) Circle left', [8, 4, 8]),
+          // A clause with no count of its own states none.
+          ('Partner swing (8 beats); cast down\n(8) Circle left', [8, null, 8]),
+        ]) {
+          final figures = await figuresFromCell(cell);
+          expect(figures.map((f) => f.move), [
+            'swing',
+            'cast',
+            'circle',
+          ], reason: cell);
+          expect(
+            [for (final f in figures) f.params['beats']],
+            beats,
+            reason: cell,
+          );
+        }
+      },
+    );
+
+    test('a count stated as 0 is stored as 0, not left out', () async {
+      for (final line in ['cast down (0 beats)', '(0) cast down']) {
+        final figures = await figuresFromCell(
+          '(8) Partner swing\n$line\n(8) Circle left',
+        );
+        expect(figures[1].move, 'cast', reason: line);
+        expect(figures[1].params, containsPair('beats', 0), reason: line);
+      }
+    });
+
+    test("this app's CSV export of a ';' line's later clause reads back "
+        'with its stored 0 (#2602)', () async {
+      final dance = Dance(
+        id: 'd',
+        title: 'A',
+        figures: [
+          ...parseFigureLines(
+            'Partner swing; cast down',
+            beats: 8,
+            frontEnd: tcbFigureFrontEnd,
+            laterClausesShareLineCount: true,
+          ),
+          testFigure(move: 'circle', params: const {'beats': 8}),
+        ],
+        createdAt: now,
+        updatedAt: now,
+      );
+      final renderer = FigureRenderer(contraTaxonomy);
+      final content = DanceCardContent.build(
+        dance,
+        dialect: Dialect.canonical,
+        authorNames: const [],
+        formationLabel: '',
+        statusLabel: '',
+        renderer: renderer,
+      );
+      final cell = danceCardFigureLines(
+        dance,
+        content,
+        renderer: renderer,
+      ).join('\n');
+      final figures = await figuresFromCell(cell.replaceAll('"', '""'));
+      expect(figures.map((f) => f.move), [
+        'swing',
+        'cast',
+        'circle',
+      ], reason: cell);
+      expect(
+        [for (final f in figures) f.params['beats']],
+        [8, 0, 8],
+        reason: cell,
+      );
     });
 
     test(

@@ -14,6 +14,7 @@ import '../model/figure.dart';
 import '../model/formation.dart';
 import '../model/partial_date.dart';
 import '../storage/shareable_text.dart' show normalizeShareableText;
+import '../taxonomy/taxonomy_registry.dart' show shippedTaxonomies;
 import 'author_tokenizer.dart';
 import 'figure_front_end_fan_out.dart';
 import 'free_text_entry.dart' show maxFreeTextEntryLength;
@@ -792,7 +793,12 @@ List<_FigureLine> _figureLinesOf(String cell, CsvValueVocabulary vocab) {
 bool _endsWithExportCount(String line, CsvValueVocabulary vocab) {
   if (line.length > maxFreeTextEntryLength) return false;
   final trail = _trailingCount.firstMatch(line);
-  if (trail == null) return false;
+  return trail != null && _isCount(trail, vocab);
+}
+
+/// Whether a [_trailingCount] match is a count in beats (a whole number) or
+/// bars, rather than some other bracket (`(3 places)`).
+bool _isCount(RegExpMatch trail, CsvValueVocabulary vocab) {
   final unit = csvFold(trail.group(2)!);
   final beats =
       int.tryParse(trail.group(1)!) != null &&
@@ -822,16 +828,30 @@ String _joinNotes(String? earlier, String note) =>
 /// A line longer than typed entry takes ([maxFreeTextEntryLength]) is kept as
 /// its text without being read: the figure parser's work grows faster than the
 /// line, and no real figure line is that long (pre-release audit SEC-04).
+///
+/// A `;` line whose clauses state counts of their own (a later clause that
+/// opens with one, or an earlier one that ends with one) is read clause by
+/// clause, each with its own count; otherwise the line's one count rides on
+/// its first clause and the later clauses store 0
+/// (`laterClausesShareLineCount`, #2602). A count stated as 0 (`(0)`, or this
+/// app's own `(0 beats)`) is stored as 0, not left out, so a figure that
+/// shares its line's count reads back the same.
 List<Figure> _figuresOf(String line, CsvValueVocabulary vocab) {
   if (line.length > maxFreeTextEntryLength) {
     return [customFigure(line, origin: CustomOrigin.importGap)];
   }
   var text = line.replaceFirst(_phraseLabel, '');
+  final clauses = _topLevelClauses(text);
+  if (_clausesStateOwnCounts(clauses, vocab)) {
+    return [for (final clause in clauses) ..._figuresOf(clause, vocab)];
+  }
   var beats = 0;
+  var statedZero = false;
   var progression = false;
   final lead = _leadingBeats.firstMatch(text);
   if (lead != null) {
     beats = int.parse(lead.group(1)!);
+    statedZero = beats == 0;
     text = text.substring(lead.end);
   }
   final trail = _trailingCount.firstMatch(text);
@@ -849,7 +869,10 @@ List<Figure> _figuresOf(String line, CsvValueVocabulary vocab) {
   // other trailing bracket, `(3 places)`, is part of the figure.
   if (trail != null && (isBeats || isBars)) {
     // A count in bars is left to the figure's default, rather than guessed.
-    if (isBeats) beats = count;
+    if (isBeats) {
+      beats = count;
+      statedZero = count == 0;
+    }
     progression = trail.group(3) != null;
     text = text.substring(0, trail.start);
   } else if (text.trimRight().endsWith('¶')) {
@@ -863,9 +886,55 @@ List<Figure> _figuresOf(String line, CsvValueVocabulary vocab) {
     progression: progression,
     laterClausesShareLineCount: true,
   );
-  return figures.isEmpty
+  final read = figures.isEmpty
       ? [customFigure(line, beats: beats, origin: CustomOrigin.importGap)]
       : figures;
+  return statedZero ? [for (final f in read) _withStoredZero(f)] : read;
+}
+
+/// [figure] with `beats: 0` stored when it states no count and its move takes
+/// one; otherwise [figure] as it is.
+Figure _withStoredZero(Figure figure) {
+  if (figure.params.containsKey('beats')) return figure;
+  final def = shippedTaxonomies.anyForm.resolve(figure.move);
+  if (!(def?.params.containsKey('beats') ?? false)) return figure;
+  return figure.copyWith(params: {...figure.params, 'beats': 0});
+}
+
+/// [text] split at each `;` outside brackets, each clause trimmed.
+List<String> _topLevelClauses(String text) {
+  final clauses = <String>[];
+  var depth = 0;
+  var start = 0;
+  for (var i = 0; i < text.length; i++) {
+    final c = text[i];
+    if (c == '(' || c == '[') {
+      depth++;
+    } else if ((c == ')' || c == ']') && depth > 0) {
+      depth--;
+    } else if (c == ';' && depth == 0) {
+      clauses.add(text.substring(start, i).trim());
+      start = i + 1;
+    }
+  }
+  clauses.add(text.substring(start).trim());
+  return clauses;
+}
+
+/// Whether [clauses] (two or more, none empty) state counts of their own: a
+/// later clause opens with a count, or an earlier one ends with a count in
+/// beats or bars. The line's own count leads its first clause or ends its
+/// last, so neither of those says the clauses are counted one by one.
+bool _clausesStateOwnCounts(List<String> clauses, CsvValueVocabulary vocab) {
+  if (clauses.length < 2 || clauses.any((c) => c.isEmpty)) return false;
+  for (var i = 0; i < clauses.length; i++) {
+    if (i > 0 && _leadingBeats.hasMatch(clauses[i])) return true;
+    if (i < clauses.length - 1) {
+      final trail = _trailingCount.firstMatch(clauses[i]);
+      if (trail != null && _isCount(trail, vocab)) return true;
+    }
+  }
+  return false;
 }
 
 T? _byName<T extends Enum>(List<T> values, String raw) {
