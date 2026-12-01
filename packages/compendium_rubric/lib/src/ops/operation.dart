@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:meta/meta.dart';
@@ -9,6 +10,7 @@ import '../domain/formation.dart';
 import '../domain/position.dart';
 import '../domain/role.dart';
 import '../engine/result.dart';
+import '../engine/end_normalization.dart';
 import '../geometry/geometry.dart';
 import 'diagnostics.dart';
 import 'params.dart';
@@ -46,6 +48,18 @@ part 'figures/stationary.dart';
 part 'figures/swing.dart';
 part 'figures/turns.dart';
 part 'figures/waves.dart';
+
+final Object _endCrossingKey = Object();
+
+/// Runs [body] with **end crossing** on (`docs/fundamentals.md` §10.8): a
+/// figure naming the next, third or fourth neighbours dances the dancers at
+/// the ends who have nobody at that distance with someone who is there,
+/// rather than leaving them standing. `compile` runs a failed dance through
+/// this once more and keeps it only if the whole dance then compiles.
+T withEndCrossing<T>(T Function() body) =>
+    runZoned(body, zoneValues: {_endCrossingKey: true});
+
+bool get _endCrossing => Zone.current[_endCrossingKey] == true;
 
 /// One figure from the taxonomy, with its parameters bound.
 ///
@@ -350,9 +364,117 @@ sealed class Operation {
       if (unreachable != null) return Err<Formation, OpError>(unreachable);
     }
 
-    return _tryGuardingShadowMemory(
-      shifted,
-    ).map((next) => stepsOut ? toggleBandPhase(next) : next);
+    // End crossing (§10.8) reaches forward only: the end dancers in an N0
+    // figure stand, as they always have *(agent's call, 2026-12-01: crossing
+    // them too lost 4 dances and gained none)*.
+    final atEnds = distance > 0 && _endCrossing
+        ? _endCrossingPairs(formation, shifted, who)
+        : const <DancerPair>[];
+    return _tryGuardingShadowMemory(shifted)
+        .map((next) => next.withUpdates(_danceAtEnds(next, atEnds)))
+        .map((next) => stepsOut ? toggleBandPhase(next) : next)
+        .map(
+          // A swing with the couples at a distance is where the end couples
+          // leave the dance: they go out and change over there, as at a
+          // progression *(user-ruled 2026-12-01, Vote With Your Feet: "B and
+          // I are waiting out at this point")*.
+          (next) => this is Swing && _crossesAtAnEnd(next, atEnds)
+              ? applyEndNormalization(next, servedRound: const {})
+              : next,
+        );
+  }
+
+  /// The pairs of dancers who, under end crossing (§10.8), dance this figure
+  /// with each other because nobody stands at its distance from them: every
+  /// dancer [who] names in [shifted], the set as the figure is danced, is
+  /// already paired, and a dancer waiting out in [formation] takes no part.
+  ///
+  /// - An end row the re-banding left outside every hands four holds a
+  ///   **couple**: they dance with each other, across the set *(user-ruled
+  ///   2026-12-01: "next neighbors are your partner while you're waiting
+  ///   out"; Vote With Your Feet, "Couple B pulls by at the top")*.
+  /// - Inside a hands four, an unpaired dancer dances with the unpaired dancer
+  ///   of the other role on the **same side**, along it *(user-ruled
+  ///   2026-12-01, Vote With Your Feet's third pass: "Couples B and D then
+  ///   pull by at the top")*.
+  ///
+  /// Each pair is listed lark first.
+  static List<DancerPair> _endCrossingPairs(
+    Formation formation,
+    Formation shifted,
+    WhoSet who,
+  ) {
+    final paired = {
+      for (final pair in whoPairsInSet(shifted, who)) ...[pair.a, pair.b],
+    };
+    final unpaired = [
+      for (final id in formation.dancers.keys)
+        if (!paired.contains(id)) id,
+    ];
+    final left = unpaired.toSet();
+    final pairs = <DancerPair>[];
+    void take(DancerId lark, DancerId robin) {
+      pairs.add((a: lark, b: robin));
+      left
+        ..remove(lark)
+        ..remove(robin);
+    }
+
+    for (final lark in unpaired.where((id) => id.role == Role.lark)) {
+      final row = shifted.stateOf(lark).row;
+      if (handsFourBandContaining(shifted, row) != null) continue;
+      final partner = DancerId(lark.coupleIndex, Role.robin);
+      if (left.contains(partner) && shifted.stateOf(partner).row == row) {
+        take(lark, partner);
+      }
+    }
+    for (final lark in unpaired.where((id) => id.role == Role.lark)) {
+      if (!left.contains(lark)) continue;
+      final at = shifted.stateOf(lark);
+      final band = handsFourBandContaining(shifted, at.row);
+      if (band == null) continue;
+      for (final robin in left.where((id) => id.role == Role.robin).toList()) {
+        final there = shifted.stateOf(robin);
+        if (there.col != at.col) continue;
+        if (handsFourBandContaining(shifted, there.row) != band) continue;
+        take(lark, robin);
+        break;
+      }
+    }
+    return pairs;
+  }
+
+  /// Whether [pairs] holds a couple standing together in an end row of
+  /// [formation]: the couples a reaching swing sends out.
+  static bool _crossesAtAnEnd(Formation formation, List<DancerPair> pairs) =>
+      pairs.any((pair) {
+        final row = formation.stateOf(pair.a).row;
+        return pair.a.coupleIndex == pair.b.coupleIndex &&
+            formation.stateOf(pair.b).row == row &&
+            (row == 0 || row == formation.lastRow);
+      });
+
+  /// The new states of [pairs] (from [_endCrossingPairs]) after dancing this
+  /// figure with each other, or none for a figure that leaves them where
+  /// they stand. Only `pull_by` and an allemande of a half turn move them.
+  Map<DancerId, DancerState> _danceAtEnds(
+    Formation formation,
+    List<DancerPair> pairs,
+  ) => const {};
+
+  /// [pairs] with their places traded, as a pull by or a half turn leaves
+  /// them.
+  static Map<DancerId, DancerState> _traded(
+    Formation formation,
+    List<DancerPair> pairs,
+  ) {
+    final swapped = swapPairs(formation, pairs);
+    return {
+      for (final pair in pairs) ...{
+        pair.a: swapped.stateOf(pair.a),
+        pair.b: swapped.stateOf(pair.b),
+      },
+    };
   }
 
   /// Runs a figure that names `shadows`.

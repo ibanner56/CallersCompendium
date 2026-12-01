@@ -114,6 +114,9 @@ class Dance {
 /// Either a refusal straight after an allemande or a result that lands
 /// elsewhere is first retried from that allemande's short waves
 /// (`docs/fundamentals.md` §8.5.8), kept only if the whole dance compiles.
+/// Last, a dance naming the next, third or fourth neighbours that still does
+/// not compile is run once more with end crossing (§10.8), kept only if it
+/// then compiles.
 ///
 /// Three outcomes, and the last two stay distinct on purpose: a [Mismatch]
 /// means the dance *ran* and landed somewhere else, while a [CompileError]
@@ -134,7 +137,7 @@ CompileResult compile(Dance dance) {
   }
 
   final input = dance.instantiate();
-  return _foldFrom(
+  CompileResult run() => _foldFrom(
     dance,
     input: input,
     state: input,
@@ -144,7 +147,26 @@ CompileResult compile(Dance dance) {
     inherited: warnings,
     spentRows: const {},
   );
+  final first = run();
+  if (first is Compiled || !_reachesForward(dance)) return first;
+  // End crossing (fundamentals §10.8, user-ruled 2026-12-01): the whole dance
+  // again with the end dancers of each N2, N3 or N4 figure dancing with each
+  // other, kept only if it then compiles. It answers a dance that refuses and
+  // one that lands elsewhere alike.
+  final crossed = withEndCrossing(run);
+  if (crossed is! Compiled) return first;
+  return Compiled(
+    crossed.finalFormation,
+    warnings: [...crossed.warnings, const Warning(WarningKind.endCrossing)],
+  );
 }
+
+/// Whether [dance] names a set a distance on along the set (the next, third
+/// or fourth neighbours), the only figures end crossing changes.
+bool _reachesForward(Dance dance) => dance.figures.any(
+  (figure) =>
+      figure.operation.dancerSets.any((who) => (who?.distance ?? 0) > 0),
+);
 
 /// Folds [dance]'s figures from figure [from] over [state], then checks the
 /// result against the oracle computed from [input].

@@ -1112,6 +1112,7 @@ The compiler reads it as a **retry**, not a rule applied to every figure (`compi
   trade was made before.
 - A dance that **runs but lands elsewhere** is not retried. *(User-ruled, 2026-11-24: it would
   have to try a trade before every figure, and is the likeliest to pass a dance that is wrong.)*
+  End crossing (§10.8), a different retry, does answer one.
 
 Nobody warps: the two dancers are the only ones who move, and they move to where each other
 stood. Trading just before the refusing figure stands for a trade made at any point since the
@@ -1126,6 +1127,43 @@ having stood still when their position is unchanged, whatever their facing,
 **ahead of time** whenever every active couple crosses the set gained 10 dances and lost 687.
 The change-over already decides which side a returning couple comes back on (§10.3.2), so
 mirroring every crossing counts it twice.
+
+### 10.8 End crossing — the ends in a figure with the couples a distance on
+
+A figure naming the next, third or fourth neighbours (N2, N3, N4) is danced one or more
+groupings along the set (§10.3, `Operation.apply`). At the ends there is nobody at that
+distance: the end couple's next neighbours would stand off the end of the set. Rubric used to
+leave those dancers standing. In the hall they usually dance the figure with whoever is there
+instead, and that is what **end crossing** does *(user-ruled 2026-12-01: "next neighbors are your
+partner while you're waiting out"; worked through figure by figure on Vote With Your Feet)*:
+
+- An end row outside every hands four, whether the figure's re-banding left it there or the
+  couple in it is waiting out, holds a **couple**: they dance the figure with each other, across
+  the set. In a grand right and left that is the couple
+  at the end pulling by each other and turning back down the other line ("Couple B pulls by at the
+  top").
+- Inside a hands four, a dancer the figure leaves unpaired dances with the unpaired dancer of the
+  other role **on the same side**, along it. On the third pass of the same grand right and left
+  the two couples at the top meet each other along the lines ("Couples B and D then pull by at
+  the top").
+- A `pull_by` trades the pair's places; an `allemande` of a half turn does the same; every other
+  figure leaves them where they stand *(agent's call: only these two showed up in the dances
+  measured)*.
+- After a `swing` with the couples a distance on, when a couple at an end row swung each other,
+  the end couples **go out** and change over there, as at a progression (§10.2): "B and I are
+  waiting out at this point".
+- Only figures reaching **forward** cross. An N0 figure's end dancers stand, as before *(agent's
+  call, measured 2026-12-01: crossing them too lost 4 dances and gained none)*.
+
+Like the end-effect trade (§10.7), this is a **retry**, not a rule for every dance
+(`compile`, `withEndCrossing`): a dance that names a forward distance and does not compile is
+danced once more from the start with end crossing on, and that attempt is kept only if the whole
+dance then compiles, with an `endCrossing` warning. The Caller's Box import counts such a pass
+as a lesser one, like a near miss: it still tries the record's N2 reading of the progression, and
+keeps that reading if it compiles without end crossing *(agent's call)*. Unlike the trade, it also answers a dance
+that runs but **lands elsewhere** *(user-ruled 2026-12-01)*. Applied to every dance it cost
+2 dances that compile without it (an N2 figure followed by an N1 swing, where the end couple
+should stand); as a retry it gained 10 and lost none (rubric `b03408ee`).
 
 ---
 
