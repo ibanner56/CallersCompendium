@@ -9,12 +9,10 @@
 //  * the default path (no client injected), on the wire: `http.Client()` is
 //    routed by an [HttpOverrides] to a loopback server, so the test sees the
 //    header Dart's own HttpClient actually sends, not just the request object.
-import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:compendium_app/src/update/artifact_downloader.dart';
-import 'package:compendium_app/src/update/update_config.dart';
 import 'package:compendium_app/src/update/update_fetcher.dart';
 import 'package:compendium_app/src/update/update_manifest.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -123,9 +123,9 @@ bool isAllowedArtifactHost(Uri uri) {
 /// (ADR-002 §5, decision sheet question 78). It is the app's name only: no
 /// version, OS or architecture, and identical for every install, so it
 /// identifies the app but not the version, the device or the person. Without
-/// it Dart's HTTP client would send its own default, `Dart/<major>.<minor>
-/// (dart:io)`. The display name "Caller's Compendium" cannot be used as-is: a
-/// product token admits no space (RFC 9110 §10.1.5).
+/// it Dart's HTTP client would send its own default,
+/// `Dart/<major>.<minor> (dart:io)`. The display name "Caller's Compendium"
+/// cannot be used as-is: a product token admits no space (RFC 9110 §10.1.5).
 const String kUpdateUserAgent = 'CallersCompendium';
 
 /// How long the update check waits before giving up. Deliberately short: a
