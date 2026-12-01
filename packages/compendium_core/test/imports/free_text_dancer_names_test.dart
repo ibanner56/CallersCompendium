@@ -12,6 +12,8 @@ void main() {
 
   group('a dancer and a move name', () {
     test('`neighbor pass by` and `ones arch and dive` read as the move', () {
+      // Since #2591 the import grammar reads `neighbor pass by` before the
+      // name lookup runs; `ones arch and dive` is still read by name alone.
       final pass = only('neighbor pass by');
       expect(pass.isCustom, isFalse);
       expect(pass.move, 'pass_by');

@@ -2225,8 +2225,12 @@ FigureMatch? _passBy(String text) {
   if (who == null) return null;
   if (!s.eatPhrase('pass by')) return null;
   final params = <String, Object?>{'who': who};
-  final side =
-      _shoulderPhrase(s) ?? (contraDbWho == null ? null : _bareSide(s));
+  var side = _shoulderPhrase(s);
+  if (side == null && contraDbWho != null) {
+    final bare = _bareSide(s);
+    if (bare.declines) return null;
+    side = bare.side;
+  }
   if (side == null && contraDbWho == null) return null;
   if (side != null) params['shoulder'] = side;
   // A stated direction, as the display writes it after the shoulder (taxonomy
@@ -3142,7 +3146,8 @@ String? _leftRight(String? token) =>
 
 /// [_leftRight], plus Caller's Companion's bare `L`/`R` straight after `zig`
 /// and `zag` (`Zig L, Zag R`, maintainer decision on #1975). Only the zig-zag
-/// reads them: elsewhere a lone letter may be a position note.
+/// and [_bareSide] (a pass by's `L`/`R` that ends the line, #2591) read them:
+/// elsewhere a lone letter may be a position note.
 String? _zigZagSide(String? token) =>
     _leftRight(token) ??
     switch (token) {
@@ -3163,13 +3168,18 @@ String? _shoulderPhrase(_Scan s) {
   return null;
 }
 
-/// Consumes a bare side after `pass by`, `[the] left|right
-/// [shoulder|shoulders]`, or a lone `L`/`R` straight after it (#2591, as the
-/// shared reader spells one after a move, maintainer decision on #1975),
-/// returning it. Consumes nothing and returns null when no side follows, or
-/// when a hand does (`pass by the right hand`): a stated hand is not a
-/// shoulder.
-String? _bareSide(_Scan s) {
+/// Reads a bare side after `pass by` (#2591): `[the] left|right
+/// [shoulder|shoulders]`, or a lone `L`/`R` straight after it as the shared
+/// reader spells one after a move (maintainer decision on #1975). The side
+/// counts only when the line ends after it, or after an `across`/`along` that
+/// [_passBy] reads next; the scan is then left before that direction.
+///
+/// `side` is null when no side follows (nothing is consumed). `declines` is
+/// true when one follows but more of the line does (`left hand`, `L in
+/// front`, `left of center`, `R L`): the side cannot be told from the rest,
+/// so [_passBy] keeps the line as text rather than a shoulder beside a note.
+({String? side, bool declines}) _bareSide(_Scan s) {
+  const none = (side: null, declines: false);
   final save = s.pos;
   final letter = switch (s.peek()) {
     'l' => 'left',
@@ -3185,15 +3195,19 @@ String? _bareSide(_Scan s) {
   }
   if (side == null) {
     s.reset(save);
-    return null;
+    return none;
   }
   s.take();
-  if (s.peek() == 'hand' || s.peek() == 'hands') {
+  if (!s.eat('shoulders')) s.eat('shoulder');
+  final afterSide = s.pos;
+  if (_direction(s.peek()) != null) s.take();
+  final ends = s.peek() == null;
+  s.reset(afterSide);
+  if (!ends) {
     s.reset(save);
-    return null;
+    return (side: null, declines: true);
   }
-  if (letter == null && !s.eat('shoulders')) s.eat('shoulder');
-  return side;
+  return (side: side, declines: false);
 }
 
 /// ContraDB rendered set-direction words → our direction vocabulary. Only the

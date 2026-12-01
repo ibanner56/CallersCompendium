@@ -41,6 +41,7 @@ void main() {
     'role1s pass by the left shoulder': {'who': 'role1s', 'shoulder': 'left'},
     'Larks pass by L': {'who': 'role1s', 'shoulder': 'left'},
     'role2s pass by R': {'who': 'role2s', 'shoulder': 'right'},
+    'ones pass by L shoulder': {'who': 'ones', 'shoulder': 'left'},
     'role1s pass by left shoulders across': {
       'who': 'role1s',
       'shoulder': 'left',
@@ -50,8 +51,8 @@ void main() {
   };
 
   test('the Caller\'s Box front end reads a stated pass by', () {
-    // Mutation caught: a `_passCrossBy` that still requires a side, or reads
-    // no `where`, leaves these lines custom.
+    // Mutation caught: a shared `_passByNamed` that is not in the recognizer
+    // list, requires a side, or reads no `where` leaves these lines custom.
     for (final MapEntry(key: line, value: params) in cases.entries) {
       final f = tcb(line);
       expect(f.move, 'pass_by', reason: line);
@@ -104,8 +105,8 @@ void main() {
   test('a pass by with anything else on the line is still text', () {
     // Mutation caught: a shared reader that takes the words in any order or a
     // dancer after the move, or a ContraDB reader that takes a bare side after
-    // the display's subjects (and keeps the rest as a note) or reads a hand
-    // as a shoulder.
+    // the display's subjects, or after its own subjects with more of the line
+    // left (keeping the rest as a note).
     for (final line in [
       'pass by left hand',
       'shadow pass by left hand',
@@ -125,28 +126,20 @@ void main() {
       'right pass by',
       'left role1s pass by',
       'across pass by',
+      'ones pass by left hand',
+      'role1s pass by r hand',
+      'neighbors pass by the right hand',
+      'neighbors pass by L in front',
+      'neighbors pass by, R in front',
+      'ones pass by left of center',
+      'shadows pass by the left side of the set',
+      'neighbors pass by left elbow',
+      'role1s pass by R L',
+      'gentlespoons pass by left 1/2',
     ]) {
       expect(tcb(line).isCustom, isTrue, reason: 'TCB: $line');
       expect(contraDb(line).isCustom, isTrue, reason: 'ContraDB: $line');
       expect(freeText(line).isCustom, isTrue, reason: 'free text: $line');
-    }
-  });
-
-  test('a stated hand after a ContraDB subject is not its shoulder', () {
-    // Mutation caught: a `_bareSide` that reads `left` before `hand` as the
-    // shoulder. The ContraDB reader keeps the rest of such a line as a note,
-    // as it did before #2591, with the default shoulder.
-    for (final line in ['ones pass by left hand', 'role1s pass by r hand']) {
-      for (final (reader, f) in [
-        ('free text', freeText(line)),
-        ('ContraDB', contraDb(line)),
-      ]) {
-        expect(
-          f.params.containsKey('shoulder'),
-          isFalse,
-          reason: '$reader: $line',
-        );
-      }
     }
   });
 }
