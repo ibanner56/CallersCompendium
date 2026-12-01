@@ -3421,9 +3421,10 @@ _Match? _passCrossBy(List<String> w) {
   );
 }
 
-/// A line that names the move: `[<who>] pass by [[the] <side>
-/// [shoulder|shoulders]] [across|along]`, in that order and with nothing else
-/// on the line (#2591). It is the app's own wording (`role1s pass by right
+/// A line that names the move, in this order and with nothing else on the
+/// line (#2591): an optional dancer, `pass by`, an optional side (`[the]
+/// left|right`, then `shoulder` or `shoulders` if stated), and an optional
+/// `across`/`along`. It is the app's own wording (`role1s pass by right
 /// shoulders`, the direction its display of a stated `where`, taxonomy v40),
 /// so a figure written in the app's words reads back through every front end.
 /// The side is optional, as a bare "trade by" needs none in [_tradePassBy]:

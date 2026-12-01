@@ -1,4 +1,5 @@
 import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/testing.dart';
 import 'package:test/test.dart';
 
 /// A pass by written in its own words reads back as `pass_by` through the
@@ -84,7 +85,7 @@ void main() {
         {'who': 'role2s', 'shoulder': 'left'},
         {'who': 'neighbors', 'shoulder': 'left', 'where': 'across'},
       ]) {
-        final figure = Figure(move: 'pass_by', params: params);
+        final figure = testFigure(move: 'pass_by', params: params);
         final text = renderer.renderSummary(figure, dialect);
         final reason = '${dialect.name}: $text';
         final typed = freeText(text, dialect: dialect);
