@@ -649,7 +649,7 @@ exactly as it would be on a line of its own. Implemented in `lib/src/ops/figures
   is not caught; catching it would need each figure to report who dances it. A `meanwhile` is
   its own progression if any part is *(agent's call)*. A `shift` part is the exception to "from
   the same starting state": every shift part is danced after the others are merged, all of them
-  in one step, from where the others leave the set (see `shift`; agent's call 2026-11-25).
+  in one step, from where the others leave the set (see `shift`; user-ruled 2026-12-01).
 - **`sequence`** — a top-level sequence is spliced into its children by the bridge
   (`implementation.md` §10.1). A sequence **inside** a container is one side of it, so it stays
   together and is danced in order, like a modifier. Having no main figure, it is its own
@@ -1109,7 +1109,7 @@ To be defined later with worked examples.
     **wave of four** exactly as `do_si_do`'s quarter does, with `hand` playing the role of `shoulder` — `hand: right`
     builds the canonical wave, `left` its mirror, and ¾ is a half turn followed by the same
     handed quarter (so the other role ends in the centre).
-  - **quarter across the set** (fundamentals §8.5.6; agent's call 2026-11-25) ⇒ a pair standing
+  - **quarter across the set** (fundamentals §8.5.6; user-ruled 2026-12-01) ⇒ a pair standing
     across the set (their facing is not read), both in one band, turns into the **centre column**, one above
     the other in the band's two rows, both facing across and holding `hand`: the dancer the
     rotation carries north takes the top row (a right ¼ carries the eastern dancer south, a
@@ -1416,8 +1416,8 @@ To be defined later with worked examples.
   shifting dancers must not run into each other)*: a dancer whose place is taken, or who would
   step off an end of the set, stays where they are, and two shifting into one cell both stay, so
   the result does not depend on who is read first, and two who would step into each other's
-  cells (walking through each other) both stay too *(staying put is the agent's call,
-  2026-11-25; the inside-column alternative tried first gained nothing and collided in the next
+  cells (walking through each other) both stay too *(staying put is user-ruled 2026-12-01,
+  proposed 2026-11-25; the inside-column alternative tried first gained nothing and collided in the next
   figure)*. A dancer waiting out at an end does not shift *(agent's call)*. A shifter must also
   leave any wave beside them able to settle into the side lines before the next figure
   (§8.5.4): if settling would put two dancers in one cell, every shifter who landed in a row
@@ -1427,8 +1427,7 @@ To be defined later with worked examples.
 - **deferred:** `left` or `right` by a dancer facing up, down or Flexible (`unsupportedParam`):
   which way their left points along the set is not known.
 - **in a `meanwhile`:** a shift travels **around** the parts danced beside it: the other parts are
-  danced and merged first, and the shift steps from where they left the set *(agent's call,
-  2026-11-25)*. Several shift parts step **together**, in one pass of fuzzy travel, so their
+  danced and merged first, and the shift steps from where they left the set *(user-ruled 2026-12-01)*. Several shift parts step **together**, in one pass of fuzzy travel, so their
   order cannot matter, and a dancer that a shift and another part both move, or that two shifts
   name, is refused as any dancer two parts move is. Only a top-level part is a shift in this
   sense: a shift inside a nested `sequence` is danced in order from the meanwhile's start. So the men of Mary Cay's Reel step past the women's allemande into the room it

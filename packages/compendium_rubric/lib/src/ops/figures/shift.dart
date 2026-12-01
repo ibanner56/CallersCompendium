@@ -104,7 +104,7 @@ final class Shift extends Operation {
     // cell, so a dancer whose place is taken, or who would step off an end of
     // the set, goes no further than there is room for and stays where they
     // are (user-asked 2026-11-24, that shifting dancers must not run into
-    // each other; staying put is the agent's call, 2026-11-25).
+    // each other; staying put is user-ruled 2026-12-01).
     steps.removeWhere(
       (_, state) => state.row < 0 || state.row > formation.lastRow,
     );

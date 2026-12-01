@@ -788,7 +788,7 @@ Formation mapBandFacing(
 /// wave of §8.5.5, the dancer the rotation carries north in the band's top row,
 /// both facing across and holding [hand]. The two must share one hands four's
 /// band, and its two centre cells must be free once [pair] has left its own.
-/// *(Agent's call, 2026-11-25.)*
+/// *(User-ruled 2026-12-01.)*
 Map<DancerId, DancerState>? quarterTurnAcrossIntoCentre(
   Formation formation,
   DancerPair pair, {
