@@ -1,0 +1,115 @@
+import 'package:compendium_core/compendium_core.dart';
+import 'package:test/test.dart';
+
+/// A pass by written in its own words reads back as `pass_by` through the
+/// Caller's Box front end as it does through free text, and a bare side after
+/// `pass by` is its shoulder, not a note beside a defaulted one (#2591).
+void main() {
+  Figure tcb(String line) {
+    final figures = parseFigureLines(line, frontEnd: tcbFigureFrontEnd);
+    expect(figures, hasLength(1), reason: line);
+    return figures.single;
+  }
+
+  Figure freeText(String line, {Dialect? dialect}) {
+    final figures = parseFreeTextFigureEntry(line, dialect: dialect);
+    expect(figures, hasLength(1), reason: line);
+    return figures.single;
+  }
+
+  Figure contraDb(String line) {
+    final figures = parseFigureLines(
+      line,
+      frontEnd: contraDbHtmlFigureFrontEnd,
+    );
+    expect(figures, hasLength(1), reason: line);
+    return figures.single;
+  }
+
+  // The issue's table, plus the bare sides and a displayed direction.
+  const cases = <String, Map<String, Object?>>{
+    'role1s pass by': {'who': 'role1s'},
+    'next role1s pass by': {'who': 'nextRole1s'},
+    'neighbors pass by left shoulders': {
+      'who': 'neighbors',
+      'shoulder': 'left',
+    },
+    'pass by': {},
+    'role1s pass by right': {'who': 'role1s', 'shoulder': 'right'},
+    'neighbors pass by left': {'who': 'neighbors', 'shoulder': 'left'},
+    'role1s pass by the left': {'who': 'role1s', 'shoulder': 'left'},
+    'role1s pass by the left shoulder': {'who': 'role1s', 'shoulder': 'left'},
+    'Larks pass by L': {'who': 'role1s', 'shoulder': 'left'},
+    'role2s pass by R': {'who': 'role2s', 'shoulder': 'right'},
+    'role1s pass by left shoulders across': {
+      'who': 'role1s',
+      'shoulder': 'left',
+      'where': 'across',
+    },
+    'pass by left along': {'shoulder': 'left', 'where': 'along'},
+  };
+
+  test('the Caller\'s Box front end reads a stated pass by', () {
+    // Mutation caught: a `_passCrossBy` that still requires a side, or reads
+    // no `where`, leaves these lines custom.
+    for (final MapEntry(key: line, value: params) in cases.entries) {
+      final f = tcb(line);
+      expect(f.move, 'pass_by', reason: line);
+      expect(f.params, params, reason: line);
+      expect(f.note, isNull, reason: line);
+    }
+  });
+
+  test('free text and the ContraDB front end keep a bare side', () {
+    // Mutation caught: a ContraDB `_passBy` that reads no bare side, which
+    // leaves `left` as a note beside the default right shoulder.
+    for (final MapEntry(key: line, value: params) in cases.entries) {
+      for (final (reader, f) in [
+        ('free text', freeText(line)),
+        ('ContraDB', contraDb(line)),
+      ]) {
+        expect(f.move, 'pass_by', reason: '$reader: $line');
+        expect(f.params, params, reason: '$reader: $line');
+        expect(f.note, isNull, reason: '$reader: $line');
+      }
+    }
+  });
+
+  test('the app\'s own pass by text reads back', () {
+    final renderer = FigureRenderer(contraTaxonomy);
+    for (final dialect in Dialect.presets) {
+      for (final params in <Map<String, Object?>>[
+        {'who': 'role1s', 'shoulder': 'right'},
+        {'who': 'role2s', 'shoulder': 'left'},
+        {'who': 'neighbors', 'shoulder': 'left', 'where': 'across'},
+      ]) {
+        final figure = Figure(move: 'pass_by', params: params);
+        final text = renderer.renderSummary(figure, dialect);
+        final reason = '${dialect.name}: $text';
+        final typed = freeText(text, dialect: dialect);
+        expect(typed.move, 'pass_by', reason: reason);
+        expect(typed.params, params, reason: reason);
+        // The Caller's Box reader sees the import scrub's role words, which
+        // spell canonical and Larks/Robins roles but leave `leads`, a verb
+        // homograph, as written; Leads/Follows text is read by free text,
+        // which knows the dialect.
+        if (dialect == Dialect.leadsFollows) continue;
+        final imported = tcb(scrubFigureText(text));
+        expect(imported.move, 'pass_by', reason: reason);
+        expect(imported.params, params, reason: reason);
+      }
+    }
+  });
+
+  test('a pass by with anything else on the line is still text', () {
+    for (final line in [
+      'pass by left hand',
+      'pass by on the left',
+      'role1s pass by twice',
+      'role1s cross by',
+      'frobnicators pass by',
+    ]) {
+      expect(tcb(line).isCustom, isTrue, reason: line);
+    }
+  });
+}

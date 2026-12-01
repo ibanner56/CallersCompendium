@@ -541,7 +541,7 @@ final RegExp _rAndLThrough = RegExp(r'\br\s*&\s*l\b(?!\s*(?:through|thru)\b)');
 
 /// Spells a bare `l`/`r` as `left`/`right` straight after a move that takes a
 /// direction, hand or shoulder (maintainer decision, #1975): `Circle L`,
-/// `pull by R`, `pass L`, `Slide L`, `Slice L`, `alle R`. The set of moves is
+/// `pull by R`, `pass L`, `pass by L` (#2591), `Slide L`, `Slice L`, `alle R`. The set of moves is
 /// the author's reading of the maintainer's list: the shared reader has no
 /// `loop`, `cross` or `step` move, and ContraDB's zig-zag reads its own
 /// sides (`_zigZagSide`), so those words are not listed. Anywhere else a lone
@@ -558,7 +558,9 @@ void _spellBareSides(List<String> w) {
     final before = w[i - 1];
     final afterMove =
         _sideTakingMoves.contains(before) ||
-        (before == 'by' && i >= 2 && w[i - 2] == 'pull');
+        (before == 'by' &&
+            i >= 2 &&
+            (w[i - 2] == 'pull' || w[i - 2] == 'pass'));
     if (afterMove) w[i] = side;
   }
 }
@@ -3390,25 +3392,45 @@ _Match? _tradePassBy(List<String> w) {
 
 /// Tier B: TCB writes "Men pass left" / "Women pass right" / "Men cross by
 /// right" / "Partner pass right" — all a pass-by, unified onto `pass_by` with
-/// the stated `who` and the left/right `shoulder`. A side is REQUIRED: a bare
-/// "pass"/"cross by" is left for the more specific pass recognizers
-/// ("pass through", "pass the ocean", "cross trail through") and otherwise
-/// falls to custom, so this never mis-claims them (each declines here because a
-/// side is absent and/or tokens are left over).
+/// the stated `who` and the left/right `shoulder`. For those a side is
+/// REQUIRED: a bare "pass"/"cross by" is left for the more specific pass
+/// recognizers ("pass through", "pass the ocean", "cross trail through") and
+/// otherwise falls to custom, so this never mis-claims them (each declines here
+/// because a side is absent and/or tokens are left over).
+///
+/// A line that names the move, "pass by", needs no side (#2591), as a bare
+/// "trade by" needs none in [_tradePassBy]: it is the app's own wording
+/// (`role1s pass by right shoulders`, with an optional `across`/`along` after
+/// it for a stated `where`, taxonomy v40), so a figure written in the app's
+/// words reads back through every front end, and an unstated shoulder keeps
+/// the taxonomy default. A bare side after it (`pass by left`, `pass by L`)
+/// is the shoulder.
 _Match? _passCrossBy(List<String> w) {
   final who = _takeDancer(w);
-  final ok = _consumePhrase(w, ['pass']) || _consumePhrase(w, ['cross', 'by']);
+  final namesMove = _consumePhrase(w, ['pass', 'by']);
+  final ok =
+      namesMove ||
+      _consumePhrase(w, ['pass']) ||
+      _consumePhrase(w, ['cross', 'by']);
   if (!ok) return null;
   final who2 = who ?? _takeDancer(w);
   final shoulder = _takeSide(w);
-  if (shoulder == null) return null;
+  if (shoulder == null && !namesMove) return null;
   _consumePhrase(w, ['shoulder']);
   _consumePhrase(w, ['shoulders']);
+  String? dir;
+  if (namesMove) {
+    if (_consumePhrase(w, ['across'])) {
+      dir = 'across';
+    } else if (_consumePhrase(w, ['along'])) {
+      dir = 'along';
+    }
+  }
   _dropFiller(w);
   if (w.isNotEmpty) return null;
   return _Match(
     'pass_by',
-    {'who': ?who2, 'shoulder': shoulder},
+    {'who': ?who2, 'shoulder': ?shoulder, 'where': ?dir},
     null,
     who2 == null,
   );

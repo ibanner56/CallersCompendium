@@ -56,7 +56,6 @@ void main() {
       for (final line in [
         // An unknown word in the dancer's place.
         'frobnicators pass by',
-        'neighbours pass by',
         // A dancer the move does not take: `slice` has no subject, and
         // `hey` names its dancers in `pass1`, not `who`.
         'neighbor slice',
@@ -105,20 +104,37 @@ void main() {
     });
   });
 
-  group('imports and re-check are unchanged', () {
+  group('imports and re-check read no move by its name alone', () {
     test('the import fan-out keeps both custom', () {
-      for (final line in ['neighbor pass by', 'ones arch and dive', 'hey.']) {
+      for (final line in ['ones arch and dive', 'hey.']) {
         expect(parseFigureLinesFanOut(line).single.isCustom, isTrue);
       }
     });
 
     test('Re-check custom figures keeps them custom', () {
       final outcome = reparseImportGapFigures([
-        for (final line in ['neighbor pass by', 'ones arch and dive', 'hey.'])
+        for (final line in ['ones arch and dive', 'hey.'])
           customFigure(line, origin: CustomOrigin.importGap),
       ]);
       expect(outcome.upgradedCount, 0);
       expect(outcome.figures.every((f) => f.isCustom), isTrue);
+    });
+
+    test('`neighbor pass by` is read by the grammar, not the name (#2591)', () {
+      // Since #2591 the shared grammar reads a stated "pass by", so imports
+      // and Re-check read this line too; the name lookup above is still
+      // free text's alone. `neighbours` is the grammar's British spelling.
+      for (final line in ['neighbor pass by', 'neighbours pass by']) {
+        final f = parseFigureLinesFanOut(line).single;
+        expect(f.move, 'pass_by', reason: line);
+        expect(f.params, {'who': 'neighbors'}, reason: line);
+        expect(only(line).params, {'who': 'neighbors'}, reason: line);
+      }
+      final outcome = reparseImportGapFigures([
+        customFigure('neighbor pass by', origin: CustomOrigin.importGap),
+      ]);
+      expect(outcome.upgradedCount, 1);
+      expect(outcome.figures.single.move, 'pass_by');
     });
   });
 

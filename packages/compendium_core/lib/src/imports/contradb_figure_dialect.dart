@@ -2209,18 +2209,21 @@ const Map<String, String> _singleDancerCouples = {
 };
 
 /// pass by (generic renderer): `<who> pass by [<side> shoulders] [<dir>]`; the
-/// direction is the app's display of a stated `where` (taxonomy v40).
+/// direction is the app's display of a stated `where` (taxonomy v40). A bare
+/// side (`pass by [the] left`, `pass by L`) is the shoulder too (#2591), as the
+/// shared `trade by [the] left` reads it, rather than a note beside a
+/// defaulted right shoulder.
 FigureMatch? _passBy(String text) {
   final s = _Scan(text);
-  // The display's subjects too (`neighbor`, #2121), but only with the shoulder
-  // the display always writes: `neighbor pass by` alone stays as it was, text
-  // in an import (free text reads it by name).
+  // The display's subjects too (`neighbor`, #2121), but only with a stated
+  // shoulder: `neighbor pass by` alone is left to the shared recognizer, which
+  // reads a stated "pass by" in every front end (#2591).
   final contraDbWho = _subject(s);
   final who = contraDbWho ?? _displaySubject(s);
   if (who == null) return null;
   if (!s.eatPhrase('pass by')) return null;
   final params = <String, Object?>{'who': who};
-  final side = _shoulderPhrase(s);
+  final side = _shoulderPhrase(s) ?? _bareSide(s);
   if (side == null && contraDbWho == null) return null;
   if (side != null) params['shoulder'] = side;
   // A stated direction, as the display writes it after the shoulder (taxonomy
@@ -3155,6 +3158,32 @@ String? _shoulderPhrase(_Scan s) {
   if (s.eat('shoulders') || s.eat('shoulder')) return side;
   s.reset(save);
   return null;
+}
+
+/// Consumes a bare side after `pass by`, `[the] left|right
+/// [shoulder|shoulders]`, or a lone `L`/`R` straight after it (#2591, as the
+/// shared reader spells one after a move, maintainer decision on #1975),
+/// returning it; consumes nothing and returns null when no side follows.
+String? _bareSide(_Scan s) {
+  final save = s.pos;
+  final letter = switch (s.peek()) {
+    'l' => 'left',
+    'r' => 'right',
+    _ => null,
+  };
+  if (letter != null) {
+    s.take();
+    return letter;
+  }
+  s.eat('the');
+  final side = _leftRight(s.peek());
+  if (side == null) {
+    s.reset(save);
+    return null;
+  }
+  s.take();
+  if (!s.eat('shoulders')) s.eat('shoulder');
+  return side;
 }
 
 /// ContraDB rendered set-direction words → our direction vocabulary. Only the

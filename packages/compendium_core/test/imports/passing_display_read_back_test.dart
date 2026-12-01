@@ -30,9 +30,11 @@ void main() {
       'who': 'neighbors',
       'shoulder': 'left',
     });
-    // Without the shoulder the display always writes, an import keeps the
-    // line as text, as before.
-    expect(parseFigureLinesFanOut('neighbor pass by').single.isCustom, isTrue);
+    // Without the shoulder the display always writes, an import reads the
+    // stated pass by too, with the default shoulder (#2591).
+    expect(parseFigureLinesFanOut('neighbor pass by').single.params, {
+      'who': 'neighbors',
+    });
   });
 
   test('a pass reads its displayed subject and direction (taxonomy v40)', () {
