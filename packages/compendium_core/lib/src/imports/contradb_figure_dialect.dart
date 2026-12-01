@@ -3146,8 +3146,8 @@ String? _leftRight(String? token) =>
 
 /// [_leftRight], plus Caller's Companion's bare `L`/`R` straight after `zig`
 /// and `zag` (`Zig L, Zag R`, maintainer decision on #1975). Only the zig-zag
-/// and [_bareSide] (a pass by's `L`/`R` that ends the line, #2591) read them:
-/// elsewhere a lone letter may be a position note.
+/// reads them through this; [_bareSide] reads a pass by's own `L`/`R`
+/// (#2591). Elsewhere a lone letter may be a position note.
 String? _zigZagSide(String? token) =>
     _leftRight(token) ??
     switch (token) {
@@ -3168,14 +3168,20 @@ String? _shoulderPhrase(_Scan s) {
   return null;
 }
 
-/// Reads a bare side after `pass by` (#2591): `[the] left|right
-/// [shoulder|shoulders]`, or a lone `L`/`R` straight after it as the shared
-/// reader spells one after a move (maintainer decision on #1975). The side
-/// counts only when the line ends after it, or after an `across`/`along` that
-/// [_passBy] reads next; the scan is then left before that direction.
+/// Reads a side after `pass by` that [_shoulderPhrase] did not (#2591):
+/// `[the] left|right [shoulder|shoulders]`, or a lone `L`/`R` straight after
+/// it as the shared reader spells one after a move (maintainer decision on
+/// #1975), with an optional `shoulder(s)` after the letter too.
+///
+/// With a `shoulder(s)` word the side is stated as a shoulder, so, as with
+/// [_shoulderPhrase], anything after it is [_passBy]'s to read or keep as a
+/// note: `the left shoulder in front` reads as `left shoulder in front` does.
+/// A bare side (no `shoulder` word) counts only when the line ends after it,
+/// or after an `across`/`along` that [_passBy] reads next; the scan is left
+/// before that direction.
 ///
 /// `side` is null when no side follows (nothing is consumed). `declines` is
-/// true when one follows but more of the line does (`left hand`, `L in
+/// true when a bare side is followed by more of the line (`left hand`, `L in
 /// front`, `left of center`, `R L`): the side cannot be told from the rest,
 /// so [_passBy] keeps the line as text rather than a shoulder beside a note.
 ({String? side, bool declines}) _bareSide(_Scan s) {
@@ -3198,7 +3204,9 @@ String? _shoulderPhrase(_Scan s) {
     return none;
   }
   s.take();
-  if (!s.eat('shoulders')) s.eat('shoulder');
+  if (s.eat('shoulders') || s.eat('shoulder')) {
+    return (side: side, declines: false);
+  }
   final afterSide = s.pos;
   if (_direction(s.peek()) != null) s.take();
   final ends = s.peek() == null;

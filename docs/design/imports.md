@@ -2416,7 +2416,7 @@ has to be judged in its own context.
   listed (`loop R`, `cross R`, `step R`) name no move the parser reads with a
   side, so spelling them changed no figure, and they were left out. The
   ContraDB dialect's zig-zag reader takes `Zig L, Zag R` itself, and its pass
-  by reader takes a `pass by L` that ends the line (#2591). Anywhere else
+  by reader takes `pass by L` (#2591, below). Anywhere else
   a lone letter stays as written, so a position note such as `(Rob R, Lar L)`
   or `Balance the Wave (R, L)` is not read as directions. `R&L thru` reads as
   `R&L` does, and so, by the author's call, does a spaced `R & L`. `Grand
@@ -2424,12 +2424,15 @@ has to be judged in its own context.
   through, and the leftover word keeps it custom. `pass by L` was not read
   either until #2591, when the shared grammar learned `pass by` with a side:
   it is now the left shoulder, in the shared grammar and the ContraDB
-  dialect's pass by reader alike. In both, a side after `pass by` counts only
-  when nothing but `across`/`along` follows it: `neighbors pass by L in
-  front`, `ones pass by left hand` and `ones pass by left of center` stay
-  text, since the side cannot be told from the words after it. The ContraDB
-  reader used to keep such a line as a pass by with the default shoulder and
-  the rest as a note.
+  dialect's pass by reader alike. In both, a bare side (one with no
+  `shoulder` word after it) counts only when nothing but `across`/`along`
+  follows it: `neighbors pass by L in front`, `ones pass by left hand` and
+  `ones pass by left of center` stay text, since the side cannot be told from
+  the words after it. The ContraDB reader used to keep such a line as a pass
+  by with the default shoulder and the rest as a note. A side stated as a
+  shoulder (`ones pass by [the] left shoulder in front`) is read as one, and
+  the ContraDB reader keeps what follows as a note, as it always has for its
+  `<side> shoulders` phrase; the shared grammar keeps that line as text.
 
   **Caller's Companion comma lines (#1975):** a body line that names several
   figures separated by commas is split into them

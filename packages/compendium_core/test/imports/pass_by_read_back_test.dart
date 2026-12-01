@@ -142,4 +142,39 @@ void main() {
       expect(freeText(line).isCustom, isTrue, reason: 'free text: $line');
     }
   });
+
+  test('a subject only ContraDB reads takes a bare side too', () {
+    // The shared grammar reads no `1st shadows`, so these reach only the
+    // ContraDB reader's bare side. Mutation caught: a `_bareSide` that reads
+    // no `across`/`along` after the side, or declines a side that ends the
+    // line.
+    for (final (line, params) in [
+      ('3rd neighbors pass by left', {'shoulder': 'left'}),
+      ('1st shadows pass by L along', {'shoulder': 'left', 'where': 'along'}),
+      (
+        '2nd shadows pass by right across',
+        {'shoulder': 'right', 'where': 'across'},
+      ),
+    ]) {
+      final f = contraDb(line);
+      expect(f.move, 'pass_by', reason: line);
+      expect(f.params['shoulder'], params['shoulder'], reason: line);
+      expect(f.params['where'], params['where'], reason: line);
+      expect(f.note, isNull, reason: line);
+    }
+  });
+
+  test('a side stated as a shoulder reads the same with or without `the`', () {
+    // Mutation caught: a `_bareSide` that declines a `the <side> shoulder`
+    // the plain `<side> shoulder` phrase reads.
+    for (final line in [
+      'ones pass by left shoulder in front',
+      'ones pass by the left shoulder in front',
+    ]) {
+      final f = contraDb(line);
+      expect(f.move, 'pass_by', reason: line);
+      expect(f.params, {'who': 'ones', 'shoulder': 'left'}, reason: line);
+      expect(f.note, 'in front', reason: line);
+    }
+  });
 }

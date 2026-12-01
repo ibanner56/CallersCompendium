@@ -9,7 +9,7 @@
   },
   "core": {
     "fixed": [
-      "The shared figure grammar reads `[who] pass by [[the] side [shoulders]] [across|along]`, in that order and with nothing else on the line, as `pass_by` in every front end, and the lone-letter spelling covers `pass by L`. The ContraDB dialect's pass by reader takes a bare `[the] left|right` or `L`/`R` after a ContraDB subject as the shoulder when nothing but `across`/`along` follows, and declines the line when more follows (#2591)."
+      "The shared figure grammar reads `[who] pass by [[the] side [shoulders]] [across|along]`, in that order and with nothing else on the line, as `pass_by` in every front end, and the lone-letter spelling covers `pass by L`. After a ContraDB subject, the ContraDB dialect's pass by reader also takes `the <side> shoulder(s)` and `L`/`R shoulder(s)` as the shoulder, and a bare `[the] left|right` or `L`/`R` when nothing but `across`/`along` follows; a bare side with more after it declines the line (#2591)."
     ]
   }
 }
