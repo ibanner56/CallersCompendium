@@ -16,6 +16,7 @@ import '../model/partial_date.dart';
 import '../storage/shareable_text.dart' show normalizeShareableText;
 import '../taxonomy/param_types.dart' show ParamKind, ParamSpec;
 import 'author_tokenizer.dart';
+import 'callersbox_figure_dialect.dart' show splitTopLevel;
 import 'figure_front_end_fan_out.dart';
 import 'free_text_entry.dart' show maxFreeTextEntryLength;
 import 'raw_record.dart';
@@ -893,16 +894,16 @@ List<Figure> _figuresOf(String line, CsvValueVocabulary vocab) {
 /// others are given none. A clause counted in bars is given none, its count
 /// left in its text, where the fan-out keeps it as a note.
 ///
-/// That needs one figure per clause and no custom, and every count within the
-/// beats range: any other line (a clause kept as a note, a walk-forward fold
-/// into one figure, a `||` line, which is one container, a count over 64) is
-/// `null` too, so it reads exactly as it did before #2602's follow-ups. A
-/// trailing progression mark is the line's.
+/// That needs one figure per clause (a custom keeps its whole line as one), and
+/// every count within the beats range: any other line (a clause kept as a
+/// note, a walk-forward fold into one figure, a `||` line, which is one
+/// container, a count over 64) is `null` too, so it reads exactly as it did
+/// before #2602's follow-ups. A trailing progression mark is the line's.
 List<Figure>? _clauseCountedFigures(String text, CsvValueVocabulary vocab) {
   var body = text.trimRight();
   final progression = body.endsWith('¶');
   if (progression) body = body.substring(0, body.length - 1).trimRight();
-  final clauses = _topLevelClauses(body);
+  final clauses = splitTopLevel(body, ';');
   if (!_clausesStateOwnCounts(clauses, vocab)) return null;
   final counts = <int?>[];
   final inBars = <bool>[];
@@ -925,7 +926,7 @@ List<Figure>? _clauseCountedFigures(String text, CsvValueVocabulary vocab) {
     progression: progression,
     laterClausesShareLineCount: true,
   );
-  if (figures.length != clauses.length || figures.any((f) => f.isCustom)) {
+  if (figures.length != clauses.length) {
     return null;
   }
   return [
@@ -968,26 +969,6 @@ const ParamSpec _beatsSpec = ParamSpec(ParamKind.beats, defaultValue: 8);
     beats: isBeats ? int.parse(trail.group(1)!) : null,
     rest: clause.substring(0, trail.start).trim(),
   );
-}
-
-/// [text] split at each `;` outside brackets, each clause trimmed.
-List<String> _topLevelClauses(String text) {
-  final clauses = <String>[];
-  var depth = 0;
-  var start = 0;
-  for (var i = 0; i < text.length; i++) {
-    final c = text[i];
-    if (c == '(' || c == '[') {
-      depth++;
-    } else if ((c == ')' || c == ']') && depth > 0) {
-      depth--;
-    } else if (c == ';' && depth == 0) {
-      clauses.add(text.substring(start, i).trim());
-      start = i + 1;
-    }
-  }
-  clauses.add(text.substring(start).trim());
-  return clauses;
 }
 
 /// Whether [clauses] (two or more, none empty) state counts of their own: a

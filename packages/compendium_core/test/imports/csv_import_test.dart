@@ -1,6 +1,5 @@
 import 'package:compendium_core/compendium_core.dart';
 import 'package:test/test.dart';
-import 'package:compendium_core/testing.dart';
 
 import '../storage/test_database.dart';
 
@@ -336,6 +335,37 @@ void main() {
       },
     );
 
+    test("a ';' inside brackets does not split a clause", () async {
+      final figures = await figuresFromCell(
+        'Allemande left [once; twice] (8 beats); swing (8 beats)\n'
+        '(8) Circle left',
+      );
+      expect(figures.map((f) => f.move), ['allemande', 'swing', 'circle']);
+      expect(figures.first.note, 'once; twice');
+      expect([for (final f in figures) f.params['beats']], [8, 8, 8]);
+    });
+
+    test('a progression mark inside the line is not a clause count', () async {
+      // Not this path's: the line reads as it did before, one custom.
+      final figures = await figuresFromCell(
+        'Partner swing (4 beats) ¶; cast down (4 beats)\n(8) Circle left',
+      );
+      expect(figures.first.isCustom, isTrue);
+    });
+
+    test('a count of 0 is not put on its clause, nor shared', () async {
+      final own = await figuresFromCell(
+        '(0) Partner swing; (4) cast down\n(8) Circle left',
+      );
+      expect(own.map((f) => f.move), ['swing', 'cast', 'circle']);
+      expect([for (final f in own) f.params['beats']], [null, 4, 8]);
+      // A later clause's leading 0 does not make the clauses counted.
+      final later = await figuresFromCell(
+        'Partner swing; (0) cast down (8 beats)\n(8) Circle left',
+      );
+      expect(later.first.params['beats'], 8);
+    });
+
     test('a count in bars on a clause stays its note', () async {
       final figures = await figuresFromCell(
         'Circle left (2 bars); swing (4 beats)\n(8) Pass through',
@@ -386,7 +416,6 @@ void main() {
         '(8) Partner swing; cast down',
         // A stated 0 does not make the clauses counted one by one.
         '(8) Partner swing; (0) cast down',
-        'Partner swing (0 beats); cast down (8 beats)',
       ]) {
         final figures = await figuresFromCell('$cell\n(8) Circle left');
         expect(
