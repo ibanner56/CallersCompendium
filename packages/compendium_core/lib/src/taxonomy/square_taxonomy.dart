@@ -74,11 +74,19 @@ const List<String> squareSelectors = [
 /// humanize the way other tokens do: "head role1s" would show the canonical
 /// role token. The canonical render keeps that token, as it does for
 /// `role1s` itself.
+///
+/// Not only a square's: contra's `prevRole1s`, `prevRole2s`, `nextRole1s` and
+/// `nextRole2s` (taxonomy v40) are here too, because the renderer reads this
+/// one map for any figure.
 const Map<String, String> squareRoleSelectorWords = {
   'headRole1s': 'head {role1s}',
   'headRole2s': 'head {role2s}',
   'sideRole1s': 'side {role1s}',
   'sideRole2s': 'side {role2s}',
+  'prevRole1s': 'prev {role1s}',
+  'prevRole2s': 'prev {role2s}',
+  'nextRole1s': 'next {role1s}',
+  'nextRole2s': 'next {role2s}',
   'rightHandRole2': 'right-hand {role2}',
   'leftHandRole2': 'left-hand {role2}',
   'role1Place': "{role1}'s place",
@@ -225,7 +233,7 @@ final Taxonomy squareTaxonomy = Taxonomy(
         'variant': const ParamSpec(
           ParamKind.choice,
           defaultValue: _u,
-          choices: ['singleFile', 'outside', 'wrongWay', 'star', _u],
+          choices: ['singleFile', 'outside', 'star', _u],
         ),
         'fraction': _fraction,
         'destination': const ParamSpec(
@@ -233,12 +241,23 @@ final Taxonomy squareTaxonomy = Taxonomy(
           defaultValue: _u,
           choices: ['home', 'role1Place', 'role2Place', _u],
         ),
+        // The way round the set, in the words contra's courtesy turn uses. A
+        // promenade goes counter-clockwise unless the source says otherwise
+        // (Hudson, 24 November 2026: "yes, defaulting to counter-clockwise"),
+        // so the default is concrete, and the display names only clockwise.
+        // A wrong-way promenade is a clockwise one, so there is no wrong-way
+        // variant for a counter-clockwise default to contradict.
+        'direction': const ParamSpec(
+          ParamKind.spinDirection,
+          defaultValue: 'counterclockwise',
+        ),
         'beats': _beats(16),
       },
       // No "single file" keyword: contra's own text says "single file" (a
       // single file promenade or circle), so a search over every form would
       // read it as a promenade.
-      renderTemplate: '{who} {variant} {move} {fraction} {destination}',
+      renderTemplate:
+          '{who} {variant} {move} {direction} {fraction} {destination}',
       goodBeats: const [4, 8, 12, 16],
       // Sources name a destination more often than a fraction (§7.1); one to
       // home is the full 16.
@@ -297,10 +316,24 @@ final Taxonomy squareTaxonomy = Taxonomy(
     MoveDef(
       id: '${_p}forward_and_back',
       displayName: 'forward and back',
-      params: {'who': _who, 'beats': _beats(8)},
+      params: {
+        'who': _who,
+        // "And back", as contra's forward and back has it. Off, the call is
+        // a forward only, as in "forward again and swing" (Hudson, 24
+        // November 2026: "we should be able to mirror that"), in half the
+        // count.
+        'goBack': const ParamSpec(ParamKind.flag, defaultValue: true),
+        'beats': _beats(8),
+      },
       renderTemplate: '{who} {move}',
-      // "Always a full eight beats in New England" (Parkes).
+      // "Always a full eight beats in New England" (Parkes). A forward
+      // only's 4 is typical through `paramBeats`, so a 4-beat forward and
+      // back still warns.
       goodBeats: const [8],
+      paramBeats: const ParamBeats(
+        param: 'goBack',
+        byValue: {true: 8, false: 4},
+      ),
     ),
     MoveDef(
       id: '${_p}pass_through',
@@ -429,11 +462,13 @@ final Taxonomy squareTaxonomy = Taxonomy(
       params: {
         'who': _who,
         'whom': _whom,
-        // A full courtesy turn at the end: 12 beats (§7.1).
+        // A full courtesy turn at the end: 12 beats (§7.1). It shows as
+        // "with a full turn" (the renderer's flag words), so it reads and
+        // searches apart from a plain one.
         'fullTurn': const ParamSpec(ParamKind.flag, defaultValue: false),
         'beats': _beats(8),
       },
-      renderTemplate: '{who} {move} {whom}',
+      renderTemplate: '{who} {move} {whom} {fullTurn}',
       searchKeywords: const ['right and left thru'],
       goodBeats: const [8, 12],
       paramBeats: const ParamBeats(

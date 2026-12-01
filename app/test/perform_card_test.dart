@@ -965,17 +965,24 @@ void main() {
       expect(barnesRow(tester), 'Barnes: BIII p. 92');
     });
 
-    testWidgets('renders a discouraged term in the value canonically', (
-      tester,
-    ) async {
-      await pumpCard(
-        tester,
-        _dance().copyWith(form: DanceForm.ecd, barnesReference: 'Gypsy p. 4'),
-        canonicalDiscouragedTerms: true,
-      );
-      expect(barnesRow(tester), 'Barnes: Shoulder round p. 4');
-      expect(find.textContaining('Gypsy'), findsNothing);
-    });
+    for (final canonical in [true, false]) {
+      testWidgets('shows the value as typed, with discouraged-term '
+          'conversion ${canonical ? 'on' : 'off'}', (tester) async {
+        // The maintainer, decision sheet question 18.
+        await pumpCard(
+          tester,
+          _dance().copyWith(
+            form: DanceForm.ecd,
+            barnesReference: 'B2 p. 9, Ladies of London; Gypsy p. 4',
+          ),
+          canonicalDiscouragedTerms: canonical,
+        );
+        expect(
+          barnesRow(tester),
+          'Barnes: B2 p. 9, Ladies of London; Gypsy p. 4',
+        );
+      });
+    }
 
     testWidgets('has no row when the reference is blank', (tester) async {
       await pumpCard(
@@ -987,5 +994,40 @@ void main() {
         findsNothing,
       );
     });
+  });
+
+  testWidgets('a screen reader hears an English figure in the bars it shows '
+      '(pre-release audit finding A2-04)', (tester) async {
+    final handle = tester.ensureSemantics();
+    final c = await _controllerWith(null);
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: testLocalizationsDelegates,
+        supportedLocales: testSupportedLocales,
+        home: Scaffold(
+          body: FormationColorsScope(
+            controller: c,
+            child: PerformCard(
+              dance: _dance().copyWith(
+                form: DanceForm.ecd,
+                formation: const Formation(FormationShape.dupleMinor),
+                meter: '3/2',
+                figures: [
+                  Figure(move: 'ecd_set', params: const {'beats': 12}),
+                ],
+              ),
+              renderer: _renderer,
+              dialect: Dialect.larksRobins,
+              textScale: 1.0,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('4 bars'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(r'\b4 bars\b')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(r'\bbeats?\b')), findsNothing);
+    handle.dispose();
   });
 }

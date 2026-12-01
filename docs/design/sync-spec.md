@@ -518,6 +518,78 @@ device published before it detached, so the *Other devices* line for it counts
 as waiting only what changed since, and a record unchanged since that detach is
 not counted as waiting for it even when no live device has it.
 
+**A library restored from a device backup.** On Android, Auto Backup and
+device-to-device transfer copy the app's database, and so do an iCloud or
+computer backup and iPhone-to-iPhone transfer on iOS. The copy carries
+`sync_device_id`, `sync_id` and `sync_enabled`, so a phone set up that way
+would publish under the identifier of the device it was copied from, which may
+still be in use: two devices with one manifest, by a route no envelope check
+sees. The client therefore keeps, on Android and iOS, a marker file where device
+backup does not copy it (Android: `noBackupFilesDir`; iOS: Application Support,
+with `isExcludedFromBackup` set), and a settings flag in the library,
+`no_backup_marker_written`. The marker MUST NOT be kept anywhere the system
+clears on its own (a cache or temporary directory): one that vanished on a
+device that was never restored would read as a restore, and a false restore
+costs the user their sync, where a missed one costs only what this paragraph
+existed to prevent. At start-up, after migration and before anything reads the
+Device Sync settings (`restored_copy_check.dart`):
+
+1. **No flag:** the first start of a build that keeps the marker, on a fresh
+   install or after an update. Every install that updates has a library and no
+   marker yet, so the missing marker means nothing here. The client writes the
+   marker, then the flag, and changes nothing else. The flag is written only
+   once the marker is in place, because a flag beside a missing marker is what
+   a restored copy looks like.
+2. **Flag and marker:** an ordinary start.
+3. **Flag, no marker:** a restored copy. In one transaction the client erases
+   `sync_device_id`, sets `sync_enabled` to `false` and removes the flag; it
+   then writes the marker and the flag as in rule 1, and says why Device Sync
+   is off if it was on. A start interrupted before the transaction commits is
+   recognised again. If the marker cannot be written afterwards, the failure
+   is logged and the notice still shown; with the flag gone, the next start is
+   rule 1, so a sync the user has turned back on is not turned off again.
+
+Any other failure to read or write the marker or a setting is logged and
+changes nothing: the start goes on with Device Sync as it was. The notice is
+shown once, at that start; an app closed before it appears does not show it
+again, and Device Sync's own section still shows that sync is off. Desktop platforms
+keep no marker and run no check; a desktop library moves by copying files or by
+the app's own backup file, and no desktop folder is known to be skipped by its
+backup tools.
+
+When the user turns Device Sync on again, the next coordinator mints a new
+identifier, as it does whenever none is stored. The restored copy keeps its sync ID, endpoint and
+sync-local tables, so it resumes steady-state sync with the copied baseline
+rather than attaching afresh. Its first pass publishes in full, because the
+store does not list its new identifier and so its last publication is not
+current (§6.3 step 8). The identifier it gave up stays with the device the
+library came from. Nothing is sent on restore: the detach clean-up below does
+not run, and the store keeps the old device's manifest, which is that device's
+own as long as it is in use.
+
+The check cannot tell another device from the same one restored. A reinstall
+on Android, whose Auto Backup puts the database back, and a phone erased and
+restored from its own backup are treated as restored copies too, as is a new
+phone whose old one has been wiped. There the old identifier is no longer in
+use, and its manifest is the leftover the re-attach paragraph above
+describes: it occupies a device slot and counts as a peer until it is removed
+under *Other devices*, since manifests do not expire per device (rule 4's
+bound, below). That is the cost of not linking
+installations, the same one re-attaching already pays.
+
+**Known gap:** a backup taken by a build older than this one holds no flag, so
+restoring it reads as rule 1, an update, and the copy keeps the old identifier.
+So does any copy whose marker a backup carried despite its exclusion. Neither
+can be told apart from a genuine update or an ordinary start without the link
+between installations this check avoids.
+
+*Amended 2026-11-27 (pre-release audit finding PRIV-03): added. The maintainer
+chose a marker kept out of device backup, and that a restored copy gets a new
+identifier with Device Sync off until the user turns it on. The flag that keeps
+an update from reading as a restore, the marker's locations, erasing the
+identifier rather than minting at start-up, and saying nothing when sync was
+already off were the implementing change's calls, not the maintainer's.*
+
 **Detach clean-up.** After detach has committed its local clear, a client MAY
 make one attempt to `DELETE /v1/manifests/{self}` for the attachment it has just
 left. It MUST NOT delay or fail the detach, MUST NOT be retried later, MUST hold
@@ -729,14 +801,24 @@ Canonical JSON means:
 - no insignificant whitespace;
 - envelope fields always present, `null` where empty;
 - body fields: explicit `null` for an empty `shareable` field, omission **only**
-  for a field that is not `shareable`, with one exception: a dance's `meter`,
-  `musicalKey`, `formation.improper`, `interpreterIds`, `interpretedOn`,
-  `alternateTitles` and `barnesReference` (schema v42) are omitted when they
-  hold their default (`''`, `''`, `false`, `[]`, `null`, `[]`, `''`), as are
-  the square fields `squareKind` (`main`), `repeatOrder` and `newPartner`
-  (`unstated`), `repeatOrderText` and `newPartnerText` (`''`), `singing`
-  (`false`) and `freeForm` (`null`, following the kind), and a receiver reads
-  a missing one as that default (§6.7);
+  for a field that is not `shareable`, with these exceptions, each omitted
+  when it holds its default and read by a receiver as that default when
+  missing (§6.7):
+  - a dance's `meter`, `musicalKey`, `formation.improper`, `interpreterIds`,
+    `interpretedOn`, `alternateTitles` and `barnesReference` (schema v42),
+    whose defaults are `''`, `''`, `false`, `[]`, `null`, `[]` and `''`, and
+    the square fields `squareKind` (`main`), `repeatOrder` and `newPartner`
+    (`unstated`), `repeatOrderText` and `newPartnerText` (`''`), `singing`
+    (`false`) and `freeForm` (`null`, following the kind);
+  - a program's `dialectName`, `payMinorUnits` and `payCurrency` (omitted
+    this way since before v0.10.0-beta), and `archivedAt`, `startMinute`,
+    `endMinute`, `lessonMinute`, `arrivalMinute`, `calendarEventKey`,
+    `calendarEventFingerprint`, `calendarWrittenAt`, `calendarFlag` and
+    `calendarFeedDigest`, all `null`, and `eventRuleIds` (`[]`)
+    (`omittedProgramDefaults`);
+  - an event rule's `nickname` (`null`; `omittedEventRuleDefaults`);
+  - a program slot's `placeholderSearchId` (`null`), which needs no filling:
+    `slots` is applied as a whole list, never key by key;
 - **timestamps emitted at exactly one-tick precision** (§2), UTC, with the
   sub-tick component always zero;
 - **all strings in Unicode NFC**, normalised on write as described below.
@@ -1563,10 +1645,11 @@ The wire hash remains the full canonical blob hash.
 
 ### 4.3 Record blob
 
-Eleven kinds produce blobs: `dance`, `program`, `choreographer`, `tag`,
+Twelve kinds produce blobs: `dance`, `program`, `choreographer`, `tag`,
 `publishedSource`, `customFieldDef`, `venue`, `difficultyLevel`, `setting`,
-and, since #709, `glossaryEntry` and `figureNote` (the user's own glossary;
-see below, and §6.15 for when they are published).
+since #709 `glossaryEntry` and `figureNote` (the user's own glossary;
+see below, and §6.15 for when they are published), and since #2340
+`eventRule` (the caller's event rules; see below).
 
 ```json
 {
@@ -1583,14 +1666,29 @@ see below, and §6.15 for when they are published).
 | Field | Requirement |
 | --- | --- |
 | `v` | Envelope version. A client MUST refuse an unknown value rather than guess. It MUST read `v` before any other envelope check — the exact key set included — so that a newer envelope which also adds a key is refused as *newer* and reported as such (§6.9), not as malformed. The same applies to a manifest's `v` (§4.5). |
-| `kind` | One of the eleven above. |
-| `id` | The record's id — a UUID for entity kinds other than `difficultyLevel`, `glossaryEntry` and `figureNote`, one of the fixed shipped IDs or a UUID for `difficultyLevel`, an opaque id of 1–200 UTF-16 code units already in normalised form for `glossaryEntry` (a UUID when the app creates the entry; one restored from a backup keeps the id it was saved with), the id of the shipped figure (move or alias) a note annotates for `figureNote`, and the settings key for `kind: "setting"` (§4.4). Unique **within its kind only**; see §4.5. |
+| `kind` | One of the twelve above. |
+| `id` | The record's id — a UUID for entity kinds other than `difficultyLevel`, `glossaryEntry` and `figureNote`, one of the fixed shipped IDs or a UUID for `difficultyLevel`, an opaque id of 1–200 UTF-16 code units already in normalised form for `glossaryEntry` (a UUID when the app creates the entry; one restored from a backup keeps the id it was saved with), the id of the shipped figure (move or alias) a note annotates for `figureNote`, text of 1–200 UTF-16 code units for `eventRule` (a UUID when the app creates the rule; one restored from a backup keeps the id it was saved with), and the settings key for `kind: "setting"` (§4.4). Unique **within its kind only**; see §4.5. |
 | `updatedAt` | Content discriminator. UTC, one-tick precision (§2). Plain local clock. |
 | `deletedAt` | Non-null means tombstone. Plain local clock; also the retention timestamp. |
 | `existenceAt` | Orders live↔deleted transitions. Causally stamped; see §6.4. |
-| `body` | Archive-codec output, `shareable` fields only; for `glossaryEntry` and `figureNote`, which the archive does not carry, the body below, through the same projection. |
+| `body` | Archive-codec output, `shareable` fields only; for `glossaryEntry`, `figureNote` and `eventRule`, which the archive does not carry, the body below, through the same projection. |
 
 Join rows are not separate records; they ride inline with their parent.
+
+**Event rules (#2340).** An `eventRule` body is `id`, `savedSearchId`,
+`quantifier`, `count`, `scope` and `position`, every key always present, and
+`nickname` only when the rule has one (#2341; `syncEventRuleBody`).
+`quantifier` and `scope` are the stored names (`atMost`, `atLeast`, `none`; `wholeProgram`,
+`beforeFirstBreak`, `afterFirstBreak`, `neighbouring`) and travel verbatim: a
+build that receives a name it does not know stores the rule as it came, shows
+it as needing attention, never checks it, and publishes it back byte for
+byte. A body whose `id`, `savedSearchId`, `quantifier` or `scope` is not text
+of 1–200 units, whose `count` or `position` is not an integer in range, or
+whose `nickname` is not short non-empty text is malformed. A program's applied
+rules are not records of their own: they travel as `eventRuleIds`, a
+top-level array of rule ids in the `program` body, written only when not
+empty so a program without rules keeps its wire hash. A build that does not
+know the key keeps it verbatim (§6.7), so it needs no capability.
 
 **The user's glossary (#709).** A `glossaryEntry` body is `id`, `kind`,
 `name`, `definition`, `description`, `keywords` (an array of strings), `notes`
@@ -1783,7 +1881,7 @@ sanitisation strips only characters NFC never produces, so applying the
 composition again is a no-op.
 
 **The transform is applied with line breaks permitted.** `allowLineBreaks`
-governs exactly three code points — tab, LF and CR (`text_sanitizer.dart:113`) —
+governs exactly three code points — tab, LF and CR (`_isDisallowed` in `text_sanitizer.dart`) —
 and every other class above is stripped unconditionally. Sanitising on write
 with the default therefore removes precisely the characters that threaten hash
 stability and touches no legitimate structure. Whether a *title* may contain a
@@ -3706,6 +3804,35 @@ returns against a device that kept no tombstone.
 Rewriting a reference changes a dance's serialised content without touching its
 row, so it MUST bump that record's `updated_at` and re-upload it (I1).
 
+A saved search (§6.15, `savedSearches.v1`) names tags, authors, levels and
+custom fields by id, so it is a local reference too. Every live saved search
+this build can read that names the losing id is rewritten to name the
+survivor, as a user's merge rewrites it, and so is an inbound saved search
+that names a losing id `id_aliases` holds, whichever merge recorded it. Each
+rewrite is an edit of that search's own settings value, stamped one tick past
+its own `updated_at` or now, whichever is later, and uploaded. It meets a
+peer's concurrent edit of the same search by the usual per-key stamp rule
+(§6.3), as the bump of a dance does: a user's rename made offline before the
+peer's rewrite loses to it. Two devices that each rewrite one search for the
+same merges write the same value, so whichever stamp wins, there is nothing for
+the user to choose between; two that merged different records out of one
+search and stamped it in the same second can still be queued for a choice.
+Each merge is a rewrite of its own, so a pass that merges several records one
+search names stamps it once for each. A saved search this build cannot read is
+left as it is, and only the alias reads it.
+
+> **Amended 2026-11-27.** Until this amendment reconciliation rewrote no saved
+> search. One on a losing id was read as the survivor only through the alias,
+> and once the alias was retired it reported as deleted a record nobody had
+> deleted (pre-release audit finding D3-05). The maintainer chose to fix that
+> in sync for this release (the audit's decision sheet, question 28, answer b,
+> 2026-11-27). The stamp rule and the remap of inbound saved
+> searches are the implementing branch's own choices, not maintainer
+> decisions: it rejected keeping the search's stamp, which ties with a peer's
+> unrewritten copy and queues a choice that differs only in an id, and
+> leaving inbound searches to the sending device's own rewrite, which leaves
+> them naming the loser on this device until that rewrite arrives.
+
 Reconciliation runs inside the apply transaction, before any record that
 references the reconciled row, and is re-evaluated against every current peer
 manifest each pass.
@@ -4013,11 +4140,28 @@ Claude while implementing ADR-006 W3; the rejected alternative, always sending
 the keys as this section otherwise requires, changes every dance's body at once
 and leaves every dance with kept parts on an older device.
 
+The program and event rule keys §4.1 lists (`omittedProgramDefaults`,
+`omittedEventRuleDefaults`) follow the same rule, for the same reason, and are
+filled in the same way, so a program un-archived on one device is un-archived
+on the others. A peer on v0.7.0 to v0.10.0-beta keeps the program keys it does
+not know and sends them back when it edits the program, so its edit does not
+clear them here. Such a peer does know `dialectName` and the pay keys, and
+fills nothing: until it updates, it keeps a value another device cleared,
+holds the program at the same `updatedAt` with a different body, and the user
+is asked to choose between the two (§6.3), as before this rule. **Limit:** a
+build older than v0.7.0 reports a record carrying a key it does not know as
+malformed and keeps the copy it had (§6.15), so an edit made there clears the
+newer keys here, as it already does a dance's.
+Decided by Claude, not the maintainer, in a pre-release audit; the rejected
+alternative, sending an explicit `null`, changes every program's body and
+content hash at once.
+
 `interpreterIds` cites choreographers as `authorIds` does: identity
 reconciliation rewrites it, a dance naming a choreographer the receiver lacks
 is an unresolved reference, and a choreographer it names is held back from an
 inbound tombstone while a live dance cites it. A fresh-attach merge unions it
-as it does `authorIds` and takes `interpretedOn` from the latest copy; neither
+as it does `authorIds` and takes `interpretedOn` from the latest copy (but see
+*Which copy speaks for them* below); neither
 is part of the choreography fingerprint. **Limit:** a device on a build older
 than v42 keeps the key aside without knowing it cites anyone, so a deletion of
 a person credited only as interpreter there is not refused, and a merge of two
@@ -4026,19 +4170,57 @@ rewrites it through the alias.
 
 A fresh-attach merge also unions `alternateTitles`, every copy's other titles
 in order with repeats dropped, and takes `barnesReference` from the latest
-copy, as it takes `meter`, but only when that copy has the merged dance's
-form: only an ECD dance holds one, and a merge the person chose may join
+copy, as it takes `meter` (but see *Which copy speaks for them* below), and
+only from a copy that has the merged dance's form: only an ECD dance holds one, and a merge the person chose may join
 copies of different forms, so a newer copy of another form leaves the
-survivor's value alone. Neither is part of the choreography fingerprint,
-which a build older than v42 computes without them.
+survivor's value alone. `formation.improper` is taken the same way, only
+from a copy of the merged dance's form, because only an ECD dance holds one
+(`formHasImproperFlag`): a newer contra copy leaves an English survivor's
+mark alone (amended 2026-11-27, the audit lead's call as an agent, not the
+maintainer's; until then a merge took it from the latest copy of any form).
+Neither `alternateTitles` nor `barnesReference` is part of the choreography
+fingerprint, which a build older than v42 computes without them.
 
-The square fields are taken from the latest copy too, each one omitted when
+The square fields are taken from the latest copy too (but see *Which copy
+speaks for them* below), each one omitted when
 that copy leaves it at its default. They are kept for every form, so unlike
 `barnesReference` the latest copy's form does not matter. None is part of the
 choreography fingerprint. A value this build does not know (a newer build's)
 reads as the default, as an unknown `progression` or `status` does, so an
 edit here writes the default back. Each text depends on its value as well as its own
 column (`wire_mapping.dart`): a value moved off `other` drops the text.
+
+**Which copy speaks for them (amended 2026-11-27).** The latest copy speaks
+for all of these fields only when it holds at least one of them: `meter`,
+`musicalKey`, `interpretedOn`, `barnesReference`, a square field,
+`formation.improper`, `alternateTitles` or `interpreterIds`. A released build
+that writes one knows them all, so what such a copy leaves out it cleared, and the
+merged dance leaves it out too. A latest copy that holds none of them cannot
+say so: no build up to v0.10.0-beta writes any of them, and this build's copy
+that holds none is the same bytes as one of those. Each field is then taken
+from the most recent copy that holds it (for `barnesReference` and
+`formation.improper`, the most recent copy of the merged dance's form), or
+left out when none does. Ties
+go to the survivor, and between other copies to the smaller id, as for the
+latest copy. `alternateTitles` and
+`interpreterIds` are unioned either way.
+
+**Limit:** a newer build's latest copy in which the caller cleared every one
+of these fields reads as one that cannot speak for them, so a value another
+copy still holds comes back in the merged dance. The same holds for a newer
+build's copy that is not the latest: when the latest copy cannot speak, each
+field comes from the most recent copy that holds it, which can be older than a
+copy that cleared it. With two copies, the common case, only the first
+situation arises. Telling the two apart needs
+a marker every dance would carry, which changes every dance's body and
+content hash at once.
+
+> The maintainer chose this rule (the audit's decision sheet, question 37,
+> answer c, 2026-11-27), after pre-release audit finding MIG-05 showed a
+> v0.10.0-beta copy edited last clearing every one of these fields from the
+> merged dance. It was chosen over adding that marker, over always keeping
+> the most recent copy that holds a field (which undoes a clear this build
+> made), and over leaving the merge as it was with the limit documented.
 
 **A field the receiver does not sync is kept, not dropped and not applied.**
 Any part of an inbound body that the receiver does not classify `shareable` for
@@ -4643,7 +4825,8 @@ On silent merge the survivor is the lexicographically smaller UUID; id
 collections outside the choreography fingerprint are unioned;
 `program_slots.dance_id` MUST be rewired to the survivor; scalars outside the
 fingerprint (`walkthrough`, `rating`, `status`, `composedOn`, `revisedOn`)
-resolve by last-writer-wins. Dance merges write `id_aliases` entries.
+resolve by last-writer-wins. The dance fields added after v0.10.0-beta do too,
+from a copy that can speak for them (§6.7, *Which copy speaks for them*). Dance merges write `id_aliases` entries.
 
 Where `updatedAt` is **equal** and such a scalar differs, the survivor's value
 MUST be taken. This is the one place the survivor's values win, and it does not
@@ -4950,7 +5133,7 @@ A client MUST therefore show a **persistent hint** on a venue whose
 3. **It MUST name the fields that stay on the device, and MUST NOT promise that
    contact details do not travel.** `venues.notes` is `shareable` — ruled so
    deliberately, because it is the user's own words — and the classification it
-   carries (`_freeformNote`, `field_registry.dart:251`) records the interaction
+   carries (`_freeformNote` in `field_registry.dart`) records the interaction
    as knowingly accepted residual risk: *"a user who wrote 'ask for Bob,
    555-1234' into a venue note will have that text travel with the note."* A
    hint saying "contact details stay on this device" would be a false assurance
@@ -5053,7 +5236,10 @@ kinds and settings keys (exact keys, or every key under a prefix such as
 `program_template:`, an exact key winning over a prefix and a longer prefix
 over a shorter one; #2337), and of `glossaryEntry` records by the entry's `kind`
 (#1023): an entry of a kind gated on a capability of its own waits for that
-one, and any other entry for its record kind's. A build advertises the
+one, and any other entry for its record kind's. A settings key may also wait
+for a second capability while its value holds a given top-level field
+(#2342): the record then waits for both, and is held back while either is
+closed; the same key without the field waits for its key's capability alone. A build advertises the
 capabilities it fully supports, sync included. Named rather than numbered, so
 features may ship or be backported in any order.
 
@@ -5062,7 +5248,14 @@ features may ship or be backported in any order.
 `{"capabilities": [<sorted names>]}`. It is an ordinary `shareable` setting,
 classified by prefix, and it is never itself gated. A device writes only its
 own, before the snapshot of each pass, and only when the stored one is missing
-or lists something else, so an unchanged record is never re-stamped. A build
+or lists something else, so an unchanged record is never re-stamped. A
+rewrite is stamped strictly after the stored record's `updatedAt` (the later of
+the clock and that stamp plus one second, the stored precision), because a peer
+that holds the old record and finds the new one at an equal `updatedAt` takes
+neither and queues a conflict for the user (§6.3), and the capability stays
+closed meanwhile (#2528). A stored stamp beyond the quarantine window (§6.9)
+is not stepped past: the rewrite takes the clock, as every device holds such a
+record out anyway. A build
 that advertises nothing writes none. The prefix is excluded from backups: only
 its own device may write the record, and a restore would delete the others' or
 re-stamp them over their owners'. A build since v0.7.0 that does not know the
@@ -5203,13 +5396,32 @@ tombstones included. A build without it knows only the single
 `default_starting_program` setting, which stays ungated and is no longer
 written. The reference client advertises it from the change that adds
 templates, so it is subject to *Rollout*: a device on a build that lists only
-the glossary capabilities holds it closed and is named for it.
+the glossary capabilities holds it closed and is named for it. The server
+validates the prefix and both exact keys through the registry it is built
+from, so it MUST be deployed before the first client build that advertises
+`programTemplates.v1` (§7.2).
 Until a device's first change to its templates, it shows the legacy Starting
 program as the first template without writing anything, and copies it into
 `program_template:starting_program` (with the default and order keys) at that
 change, stamped like the change. A device that has not yet synced therefore
 writes nothing merely by opening a screen that could overwrite, or bring back,
 what a peer already did with the copy.
+
+A template that carries event rules (#2342: a non-empty `eventRuleIds` in its
+value, which is then template version 3) also waits for `eventRules.v1`,
+tombstones included while their body carries such a value. Its rule ids name
+`eventRule` records, which a peer without event rules could not hold, and a
+build without them reads a version 3 value as unreadable: it skips the
+template, and would drop it from a backup it restores. So such a peer keeps
+the template's previous value until it updates, and is named for
+`eventRules.v1` in the held-back notice, while templates without rules publish
+past it. The cost: if such a peer edits its older copy of the template
+meanwhile, that edit is the newer one and wins, as any settings edit does, so
+the rules are lost on every device, as an edit to the template's name or
+slots made on the device holding them back would be. The rule ids joined
+templates before either capability shipped, so the capability is not bumped
+for them (one capability per feature); that holds only while no release
+carries `eventRules.v1` without them.
 
 **`savedSearches.v1`.** Gates every settings key that starts with
 `saved_search:`, tombstones included: one saved search is one setting record
@@ -5227,7 +5439,7 @@ capability but this one holds it closed and is named for it, while what the
 others gate publishes past it. Because the server validates the prefix through
 the registry it is built from, the server MUST be deployed before the first
 client build that advertises `savedSearches.v1` (see **Server**, below, and
-§7.5). Saved searches reach a peer on a build that predates the prefix as unknown,
+§7.2). Saved searches reach a peer on a build that predates the prefix as unknown,
 retained records, which is why the gate exists. Deleting one is a tombstone that
 keeps its value until the record is purged, so a held-back deletion is published
 once the gate opens, as any gated tombstone is.
@@ -5246,7 +5458,9 @@ client advertises it from the change that adds them, so it is subject to
 gate publishes past it. `suggestion_settings` carries its own `version`; a
 build that reads a newer one keeps it unchanged (see
 [suggestions.md](suggestions.md#stored-settings)), so the capability is not
-bumped for a change the version field covers.
+bumped for a change the version field covers. The server validates the three
+keys through the registry it is built from, so it MUST be deployed before the
+first client build that advertises `suggestions.v1` (§7.2).
 
 **`performSwap.v1`.** Gates Perform's **Swap a dance** defaults (#2346): the
 exact key `perform_swap_defaults`, tombstones included. A build without it has
@@ -5257,11 +5471,60 @@ and `suggestions.v1` but not this one holds it closed and is named for it,
 while what those gate publishes past it. The value carries its own `version`;
 a build that reads a newer one keeps it unchanged and its settings editor does
 not overwrite it, so the capability is not bumped for a change the version
-field covers.
+field covers. The server validates the key through the registry it is built
+from, so it MUST be deployed before the first client build that advertises
+`performSwap.v1` (§7.2).
+
+**`eventRules.v1`.** Gates every `eventRule` record, tombstones included, and
+the exact settings keys `event_rules_enabled`, the Experimental toggle (#2340),
+`event_rule_order`, the rule picker's **Rule order** (`manual` or
+`mostUsed`, #2341), and `event_rules_check_perform_swap`, whether Perform's
+swap sheet checks the rules (#2347). Neither of the last two took a capability of its
+own: each joined this one while it was unreleased (one capability per
+feature; #2347 asks for its key to be gated with #2340's capability), and a
+build without event rules has no picker to order and no rules to check.
+**Most used** is derived from the programs' `eventRuleIds` on each device and
+never sent.
+A build without it has no `event_rules` table, so it could only keep such a
+record whole, without a manager to edit it or a builder to check it. A
+program's `eventRuleIds` are not gated: they are a top-level field of the
+`program` record, which a build that does not know it keeps verbatim (§6.7).
+A program template that carries rules waits for this capability as well as
+`programTemplates.v1` (#2342; see that capability, above).
+The reference client advertises it from the change that adds event rules, so
+it is subject to *Rollout*: a device on a build that lists every other
+capability but this one holds it closed and is named for it, while what the
+others gate publishes past it. Because the server validates record kinds
+through the registry it is built from, the server MUST be deployed before the
+first client build that advertises `eventRules.v1` (§7.2). A rule's quantifier
+and scope are stored names, so a new quantifier or scope is kept by a build
+that does not know it (see §4.3) and does not bump the capability.
+
+**`weekendsAndSeries.v1`.** Gates the exact settings key
+`weekends_and_series_enabled`, the Experimental **Weekends and series** toggle
+(#2349), tombstones included. A build without it has no combined view of
+several programs and nothing that reads the key. Nothing else of the feature
+is stored or synced: the programs a caller selects and the combined view are
+session state. The reference client advertises it from the change that adds
+the combined view, so it is subject to *Rollout*: a device on a build that
+lists every other capability but this one holds it closed and is named for it,
+while what the others gate publishes past it. The server validates settings
+keys through the registry it is built from, so it MUST be deployed before the
+first client build that advertises `weekendsAndSeries.v1` (§7.2).
 
 **Server.** The server needs no code for the gate. It validates settings keys
 and record kinds through the registry it is built from, so it MUST be deployed
-before any client emits the capability prefix or a gated kind (§7.5).
+before any client emits the capability prefix, a gated key or a gated kind
+(§7.2, "Deployment ordering"). The gate does not protect an older server: it
+waits for devices, and the server is not one, so a gated key or kind is sent
+to an older server as soon as every device advertises the capability. Nor is the rule limited to
+gated keys. A new shareable settings key that no capability gates (for
+example `last_used_dance_form`, `undo_prompt_seconds`, `show_program_pay` or
+`custom_dialects_ecd`), and a new field on an existing record kind (a dance's
+`meter` or a program's `startMinute`), are sent from the first pass that
+writes them, and an older server refuses them the same way. So the server
+MUST be deployed before the first client build whose registry adds any
+shareable key, key prefix, field or record kind.
 
 ## 7. Server conformance
 
@@ -5430,8 +5693,8 @@ the server to parse arbitrary non-record JSON or binary opaque blobs.
 
 **Deployment ordering.** Because that mapping is generated from the client's
 registry and lives on the server, **the server MUST be deployed before any
-client emits a new `shareable` field or a new record kind.** Adding either does
-not bump `v` (§4.1 bumps only for a canonicalisation change), so nothing in the
+client emits a new `shareable` field, settings key or key prefix, or a new
+record kind** (§6.15, "Server"). Adding any of them does not bump `v` (§4.1 bumps only for a canonicalisation change), so nothing in the
 wire format signals the difference: a client shipping ahead of the server gets
 `422` on every affected blob, and `422` MUST be surfaced to the user and MUST
 NOT be retried (§5.3). This ordering constraint is load-bearing for every

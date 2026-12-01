@@ -863,24 +863,21 @@ class _FigureEditor extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final move = _move;
-    // An alias's pinned params are what it names (`long lines` is forward
-    // and back in long lines), so they are not offered to narrow it.
-    final pinned =
-        taxonomy.aliases[figure.move]?.pinnedParams ??
-        const <String, Object?>{};
     final paramSpecs = {
       for (final MapEntry(:key, :value)
           in (move?.params ?? const <String, ParamSpec>{}).entries)
-        if (!pinned.containsKey(key) &&
-            !(figure.move != null &&
-                taxonomy.isParamNamedById(figure.move!, key)))
+        if (!(figure.move != null &&
+            _paramSaidById(taxonomy, figure.move!, key)))
           key: value,
     };
     final any = figure.isAnyFigure;
     // A stored param with no dropdown at all (a param the move does not
-    // declare, one its alias pins, or one with no closed vocabulary) is kept
-    // and shown, as a value out of a dropdown's domain is ([_ParamDropdown]):
-    // the same rule the saved-search resolver reports such a param by.
+    // declare, one its id already says, or one with no closed vocabulary) is
+    // kept and shown, as a value out of a dropdown's domain is
+    // ([_ParamDropdown]). The saved-search resolver (`_figure` in core's
+    // `saved_search_resolver.dart`) reports such a param, and a value the
+    // dropdown does not offer ([advancedFigureParamChoices]), as needing
+    // attention by the same rule; a test holds the two to it.
     final undeclared = [
       for (final MapEntry(:key, :value) in figure.params.entries)
         if (value != null &&
@@ -941,21 +938,17 @@ class _FigureEditor extends StatelessWidget {
               runSpacing: 4,
               children: [
                 for (final entry in paramSpecs.entries)
-                  if (figureParamChoices(entry.value) case final choices?)
+                  if (advancedFigureParamChoices(
+                        taxonomy,
+                        figure.move!,
+                        entry.key,
+                      )
+                      case final choices?)
                     _ParamDropdown(
                       figure: figure,
                       paramKey: entry.key,
                       spec: entry.value,
-                      choices: [
-                        for (final choice in choices)
-                          if (!_storedAsListedAlias(
-                            taxonomy,
-                            move?.id,
-                            entry.key,
-                            choice,
-                          ))
-                            choice,
-                      ],
+                      choices: choices,
                       dialect: dialect,
                       onChanged: onChanged,
                     ),
@@ -1276,9 +1269,10 @@ class _ParamDropdown extends StatelessWidget {
   /// humanized.
   final ParamSpec spec;
 
-  /// The parameter's full DOMAIN, as [figureParamChoices] reports it — which
-  /// may include [ParamVocab.unspecified]. Not the same thing as the list the
-  /// user may pick from; see [build].
+  /// The values [advancedFigureParamChoices] lists: the parameter's DOMAIN as
+  /// [figureParamChoices] reports it, less any value stored under an alias
+  /// listed as a move — which may still include [ParamVocab.unspecified]. Not
+  /// the same thing as the list the user may pick from; see [build].
   final List<String> choices;
   final Dialect dialect;
   final VoidCallback onChanged;
@@ -1398,6 +1392,43 @@ class _ParamNotice extends StatelessWidget {
   }
 }
 
+/// The values the Advanced panel's dropdown for [param] of a figure of
+/// [moveId] lists, before [figureParamSelectableChoices] drops the
+/// `unspecified` sentinel; `null` when the panel shows no dropdown for it: the
+/// move or param is unknown, the id already says the param
+/// ([_paramSaidById]), or its values are not a closed list. A value stored
+/// under an alias listed as a move is left out ([_storedAsListedAlias]).
+///
+/// The saved-search resolver in core keeps the same rule privately: a stored
+/// value outside `figureParamSelectableChoices` of this list needs attention
+/// there. `advanced_query_builder_resolver_parity_test.dart` holds the two to
+/// it over the shipped taxonomy.
+@visibleForTesting
+List<String>? advancedFigureParamChoices(
+  Taxonomy taxonomy,
+  String moveId,
+  String param,
+) {
+  final move = taxonomy.resolve(moveId);
+  final spec = move?.params[param];
+  if (move == null || spec == null || _paramSaidById(taxonomy, moveId, param)) {
+    return null;
+  }
+  final choices = figureParamChoices(spec);
+  if (choices == null) return null;
+  return [
+    for (final choice in choices)
+      if (!_storedAsListedAlias(taxonomy, move.id, param, choice)) choice,
+  ];
+}
+
+/// Whether a figure of [moveId] already says [param] by its id, so the panel
+/// does not offer it to narrow: a param an alias pins (`long lines` is forward
+/// and back in long lines), or one [Taxonomy.isParamNamedById] names.
+bool _paramSaidById(Taxonomy taxonomy, String moveId, String param) =>
+    (taxonomy.aliases[moveId]?.pinnedParams.containsKey(param) ?? false) ||
+    taxonomy.isParamNamedById(moveId, param);
+
 /// Whether a figure of [moveId] whose [param] is [value] is stored under an
 /// alias listed as a move ([MoveAlias.listedAsMove]) instead: a forward and
 /// back in long lines is stored as `long_lines` (taxonomy v39), so a leaf for
@@ -1405,7 +1436,7 @@ class _ParamNotice extends StatelessWidget {
 /// never match. That value is searched by picking the alias.
 bool _storedAsListedAlias(
   Taxonomy taxonomy,
-  String? moveId,
+  String moveId,
   String param,
   String value,
 ) => taxonomy.aliases.values.any(

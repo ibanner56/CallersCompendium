@@ -230,6 +230,92 @@ Calls made in #2344 (not maintainer rulings):
   filters and its Last called sort now leave the program being built out of
   calling history (N1-6), as the add-dance pickers already did.
 
+## Event rules (#2345)
+
+With Event rules (#2340) on too, Suggested marks each candidate that would
+break one of the program's applied rules at the position it ranks for, and
+lists it after every unmarked candidate; each group keeps the ranking's order
+(`markRuleBreakingSuggestions`, `RankedSuggestion.wouldBreak`). Nothing is
+hidden, no score changes, and there is no setting: it applies whenever both
+features are on, Suggested shows and the program applies a rule.
+
+- **What "would break" means.** `CandidateRuleCheck` puts the candidate in the
+  `SuggestionPosition`'s place and runs `evaluateEventRules` on that program;
+  the candidate would break a rule when its slot is among the slots the
+  breach names (`slotIds`, or `alternateSlotIds` for a candidate taking an
+  alternate's place): the slot the builder's own marker would flag once the
+  dance is added. It also would break a rule when the program as it stands
+  (with `SuggestionPosition.replaced` back in its place) meets the rule as
+  planned and the program with the candidate does not: for **Replace…**, a
+  dance that takes away the only match of an *At least* rule. So *At least*
+  over the whole program or a half never marks a dance being added, and a
+  pair that already breaks a neighbouring rule elsewhere marks no candidate.
+  *Rejected:* marking whenever the program with the candidate breaks the
+  rule, which would mark every candidate once the program already breaks it.
+- **No search per candidate.** The app resolves each applied rule's saved
+  search once and runs it once, over the program's dances and every
+  candidate together (`checkCandidateEventRules`, `DanceRepository.matchingAmong`).
+  What a candidate would break depends only on which of those match sets
+  hold it, so the evaluator runs once per combination met (at most 2^n for n
+  rules), not once per candidate.
+- **Shown in two steps.** The check starts with the ranking and runs beside
+  it; the ranking shows as soon as it is ready, unmarked, and the marks and
+  the new order follow once the check is done. A failed check leaves the
+  ranking unmarked.
+- **English dances** that the ranking lists unranked keep that place and
+  are never marked: the issue's decision is that English candidates are
+  handled as #2343 handles them. One already in the program is in that group
+  with every other form, and is checked with it. *Rejected:* checking English
+  dances like any other (a rule is a saved search, so nothing technical
+  stops it), which would move an English dance out of #2343's group. This
+  holds in the program builder; Perform's swap sheet marks English dances
+  too (#2347, below).
+- **One position for every host.** The check takes any `SuggestionPosition`.
+  The builder passes the one Suggested ranks for. Perform's swap sheet
+  passes its own (#2347, below).
+
+## Event rules in Perform's swap sheet (#2347)
+
+With Event rules on, its **Check Perform's Swap this dance** on (the
+default) and rules applied to the program, Perform's swap sheet checks every
+dance it lists, in any order, through `CollectionPicker.eventRules` with
+`PickerEventRules.inEveryOrder`. A dance that would break a rule in the
+swapped slot is marked with the rule's title (its nickname, else its
+sentence; a screen reader hears a nicknamed rule's sentence too, #2535) and
+listed after every unmarked one. Nothing is hidden, and with
+either switch off or no rules applied the sheet is unchanged.
+
+- **Where the candidate goes.** `swapCandidatePosition` builds the program as
+  `Program.swapSlotDanceKeepingAlternate` stores it: the candidate in the
+  swapped slot and the swapped-out dance kept as an alternate right after it,
+  so it does not count as planned; an alternate being swapped is promoted to
+  lead its group, as the swap does. `SuggestionPosition.replaced` is the
+  dance planned there now, so `CandidateRuleCheck` compares with the program
+  as it stands. Every scope applies, neighbouring dances included, against
+  the dances on either side of the slot. The ranking (#2348) still ranks for
+  `SuggestionPosition.replacing`; the picker hands the check that position
+  and the sheet checks at its own instead, both fixed while the sheet is
+  open. *Rejected:* checking at `SuggestionPosition.replacing`, which leaves
+  the swapped-out dance out of the program entirely; it gives the same
+  answers today, because a rule counts planned dances and checks an
+  alternate only as if it were called instead of its primary, which never
+  marks the candidate, but would drift from what the swap stores if that
+  changed.
+- **Your alternates** (an implementation call, not a maintainer ruling):
+  the pinned rows are checked with the results and marked the same way, and
+  a marked alternate is listed after the unmarked ones, still under **Your
+  alternates**. *Rejected:* leaving them unchecked, when an alternate is the
+  likeliest dance to be swapped in; and moving a marked alternate below the
+  results, which would break the sheet's two headings.
+- **English dances** are marked too, under **Suggested** as in the plain
+  order (`markRuleBreakingSuggestions`'s `includeEnglish`): the issue asks
+  for every swap result that would break a rule to be marked. An
+  implementation call; *rejected:* keeping #2345's builder behaviour, which
+  would leave an English replacement for an English dance unmarked.
+- **Shown in two steps**, as in the builder: the results show at once,
+  unmarked, and the marks and the new order follow once the check is done.
+  The rules' search context is read once per sheet.
+
 ## Stored settings
 
 Three `settings` keys, all `appUser`, non-personal and shareable in the privacy
@@ -268,8 +354,13 @@ sync capability ([sync-spec.md §6.15](sync-spec.md#615-capability-gate)):
   build's choices are never overwritten by one that cannot read them.
   Suggestions rank with the defaults meanwhile.
 - **Reset to defaults** writes the default choices for the four factors and
-  keeps the preserved unknown factors and `preferences`. It is disabled while
-  the choices already are the defaults.
+  keeps the preserved unknown factors and `preferences`. It acts at once and
+  offers Undo, which writes back the choices it replaced while the stored
+  value is still the one the reset wrote (its stamp unchanged). If anything
+  wrote it since (a choice made here, another device's value applied by sync,
+  a backup restored, or a reset to a clean install), Undo changes nothing and
+  says it failed. It does
+  not ask first. It is disabled while the choices already are the defaults.
 
 The backup validator accepts a value with an integer `version` of at least 1,
 an object `factors` and a list `preferences` (each when present); for version

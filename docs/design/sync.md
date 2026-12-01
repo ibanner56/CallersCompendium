@@ -34,7 +34,7 @@ disagree, that section wins.
 | **Device Sync** | The user-facing feature. |
 | **Athenaeum** | The store Device Sync talks to. Default `https://athenaeum.callerscompendium.com/`; user-editable. |
 | **sync ID** | Diceware passphrase naming one store — its address on the server. Classified `storeAddress`; not a credential or a secret. |
-| **device ID** | Random opaque base64url identifier minted per attachment: on opt-in, and again on every later attach, because detach erases it (spec §3.3). Classified `protocolIdentifier`: it travels in manifest envelopes and request paths as an opaque routing key, and is **never adopted from a peer**. Not `deviceScoped`, which means never transmitted by any route. See "what `EgressClass` actually governs". |
+| **device ID** | Random opaque base64url identifier minted per attachment: on opt-in, and again on every later attach, because detach erases it, and on a library restored from a device backup, which erases the copied one at start-up (spec §3.3). Classified `protocolIdentifier`: it travels in manifest envelopes and request paths as an opaque routing key, and is **never adopted from a peer**. Not `deviceScoped`, which means never transmitted by any route. See "what `EgressClass` actually governs". |
 | **epoch** | Opaque 128-bit random value the server stamps on a sync ID at creation. |
 | **record** | One syncable row — a dance, program, tag, choreographer, published source, custom field def, difficulty level, venue, or a settings key. |
 | **blob** | One record, serialised and content-addressed. |
@@ -65,8 +65,10 @@ a gap.
 **Settings keys are different, and the serialiser must handle it.** Their half
 of the ratchet walks the source for `const String …Key = '…';` declarations
 (originally only `k…Key`; widened after the 2026 audit found core's un-prefixed
-migration markers escaping it), so it covers only keys that exist as declared
-constants. The editor drafts do not:
+migration markers escaping it, and again in the pre-release audit to untyped,
+`final` and `static` member declarations and to the keys passed to calls on
+a `settings` / `_settings` receiver and to `persistSetting`), so it covers
+only keys that exist as declared constants. The editor drafts do not:
 they are built at runtime from a prefix (`editor_draft:<id>`,
 `program_editor_draft:<id>`) whose constants are named `…KeyPrefix` and are not
 matched by that pattern.
@@ -98,13 +100,17 @@ fields are `shareable`.
 
 ### Record kinds
 
-Eleven kinds produce blobs:
+Twelve kinds produce blobs:
 
 `dance` · `program` · `choreographer` · `tag` · `publishedSource` ·
 `customFieldDef` · `difficultyLevel` · `venue` · `setting` · `glossaryEntry` ·
-`figureNote`
+`figureNote` · `eventRule`
 
-The last two (#709) are the user's own glossary entries and their notes on
+`eventRule` (#2340) is one of the caller's event rules (Experimental); it has
+a codec of its own and waits behind the `eventRules.v1` capability (spec §4.3,
+§6.15).
+
+`glossaryEntry` and `figureNote` (#709) are the user's own glossary entries and their notes on
 built-in figures. The archive does not carry them, so their bodies have a codec
 of their own rather than the archive's shape; they are published only once
 every attached device can read them (spec §6.15; the user's own terms and
@@ -792,9 +798,10 @@ one naming a record the restore brought back is still correct.
 Every row is per-installation protocol state, meaningless on another device, and
 adding them means a schema change **beyond the sync migration** — which the
 implementation issue
-must account for rather than discover. Note also that the settings ratchet scans
-only `app/lib/src`, so if the sync client lives elsewhere its keys are not
-covered by the existing guard and the ratchet's scope must be widened.
+must account for rather than discover. The settings ratchet's declaration scans
+read `app/lib/src` and every `packages/*/lib/src`; its call checks read all of
+`app/lib` and `packages/*/lib`. A sync client outside those trees would need the
+ratchet's scope widened.
 
 ## Wire format
 
@@ -4567,7 +4574,7 @@ path's stance is deliberate and unchanged.
   paraphrased it as "https only, no userinfo, default port, hop cap" — an
   accurate list of that helper's *incidental* checks and a complete omission of
   its actual safety property, the `isAllowedArtifactHost` call re-run on every
-  hop (`artifact_downloader.dart:412`), which its own doc comment names as what
+  hop (`_sendFollowingHttpsRedirects` in `artifact_downloader.dart`), which its own doc comment names as what
   closes "the downgrade/exfil hole". Every rule that survived the paraphrase
   constrains what a hop looks like; the one that was dropped constrains where it
   can go.

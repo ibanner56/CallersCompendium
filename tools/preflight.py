@@ -13,12 +13,14 @@ Usage:
     python3 tools/preflight.py            # everything available in this checkout
     python3 tools/preflight.py --list     # what would run, and why
     python3 tools/preflight.py --fast     # only the Python gates, no Dart/Flutter (seconds)
-    python3 tools/preflight.py --only privacy fixtures
+    python3 tools/preflight.py --only format fixtures
     python3 tools/preflight.py --require-available
 
-Output is one line per step. On failure the last few lines of that step's output
-are shown and the rest is discarded: a red run should tell you what to fix, not
-hand you the whole log.
+Output is one line per step. On failure the first and last few lines of that
+step's output are shown, so both the cause at the start and the error at the
+end are on screen. When there is more than that, the whole output (stderr
+merged in the order it was written) goes to a log file whose path is printed
+with them. Nothing is retried: a red step is reported as it failed.
 
 Missing toolchains are visibly skipped by default, so cloud and local sessions
 without FVM still run every applicable Python gate. Pass --require-available
@@ -56,6 +58,7 @@ from pathlib import Path, PurePath
 from typing import IO, Sequence
 
 ROOT = Path(__file__).resolve().parent.parent
+FAIL_HEAD_LINES = 12
 FAIL_TAIL_LINES = 12
 
 # One lock per machine, not per checkout: the constraint is the host's memory,
@@ -212,7 +215,8 @@ STEPS: tuple[Step, ...] = (
     ),
     Step(
         "branch-citations",
-        "docs and code comments cite no git branch but main (the cited record is on main)",
+        "docs and code comments cite no git branch but main, and a decision-sheet "
+        "citation in either common wording names a question recorded on main",
         (
             py("tools/ci/test_check_branch_citations.py"),
             py("tools/ci/check_branch_citations.py"),
@@ -333,7 +337,7 @@ STEPS: tuple[Step, ...] = (
     ),
     Step(
         "doc-line-citations",
-        "docs' `file.dart:N` line citations still land on code (count ceiling)",
+        "docs cite Dart code by symbol or file, not `file.dart:N` line (count ceiling)",
         (
             py("tools/ci/test_check_doc_line_citations.py"),
             py("tools/ci/check_doc_line_citations.py"),
@@ -421,7 +425,7 @@ STEPS: tuple[Step, ...] = (
     ),
     Step(
         "schema-gate",
-        "the schema-bump gate's own logic",
+        "the schema gate's own logic: bump evidence, retired and released versions",
         (py("tools/ci/test_check_schema_migration.py"),),
     ),
     Step(
@@ -451,7 +455,8 @@ STEPS: tuple[Step, ...] = (
     ),
     Step(
         "changelog-structure",
-        "both CHANGELOGs well-formed, and every pending changelog.d fragment valid",
+        "both CHANGELOGs well-formed, every pending changelog.d fragment valid, "
+        "and a release-preparation tree's notes as the tag will check them",
         # Mirrors ci.yml's changelog-structure-gate step for step. The fragment
         # compiler's --check used to run only in CI, so a malformed fragment --
         # the most common PR shape, since every user-visible change adds one --
@@ -461,6 +466,10 @@ STEPS: tuple[Step, ...] = (
             py("tools/release/test_compile_changelog_fragments.py"),
             py("tools/release/compile_changelog_fragments.py", "--check"),
             py("tools/ci/check_changelog_structure.py"),
+            # CI's release-preparation check. A shallow local clone has no tags
+            # to compare with, so here it says it skipped (`git fetch --tags
+            # origin` to run it); CI fetches the tags and never skips.
+            py("tools/ci/check_changelog_promoted.py", "--release-prep", "--allow-missing-tags"),
         ),
     ),
     Step(
@@ -540,8 +549,14 @@ STEPS: tuple[Step, ...] = (
     ),
     Step(
         "format",
-        "dart format",
-        (fvm("dart", "format", "--output=none", "--set-exit-if-changed", "."),),
+        "dart format (resolves packages first, as CI does)",
+        (
+            # Without .dart_tool/package_config.json, `dart format` cannot read
+            # each package's analysis options and reports unchanged files as
+            # changed: a fresh clone's first run failed here (audit BASE-01).
+            fvm("flutter", "pub", "get", "--enforce-lockfile"),
+            fvm("dart", "format", "--output=none", "--set-exit-if-changed", "."),
+        ),
         fast=False,
         needs_binary="fvm",
     ),
@@ -668,9 +683,38 @@ def _unavailable(step: Step) -> str | None:
     return None
 
 
-def _tail(text: str) -> list[str]:
-    lines = [line for line in text.splitlines() if line.strip()]
-    return lines[-FAIL_TAIL_LINES:]
+def _failure_excerpt(step: Step, output: str) -> str:
+    """The first and last lines of a failed step's output, and where the rest is.
+
+    Keeping only the end hid causes printed first: a stack trace's end is the
+    least informative part of it. When the output is longer than both
+    excerpts together, it is written whole to a log file (named after the step,
+    in the system temp directory), and a marker line between the two excerpts
+    gives its path. If the log cannot be written, the marker says so and the
+    excerpts are still returned: the step's own failure must not be lost.
+    """
+    lines = [line for line in output.splitlines() if line.strip()]
+    if len(lines) <= FAIL_HEAD_LINES + FAIL_TAIL_LINES:
+        return "\n".join(lines)
+    omitted = len(lines) - FAIL_HEAD_LINES - FAIL_TAIL_LINES
+    try:
+        fd, path = tempfile.mkstemp(prefix=f"preflight-{step.name}-", suffix=".log")
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as log:
+                log.write(output)
+        except OSError:
+            Path(path).unlink(missing_ok=True)
+            raise
+        where = f"full output: {path}"
+    except OSError as error:
+        where = f"full output could not be written: {error}"
+    return "\n".join(
+        [
+            *lines[:FAIL_HEAD_LINES],
+            f"... {omitted} line(s) omitted; {where}",
+            *lines[-FAIL_TAIL_LINES:],
+        ]
+    )
 
 
 def run_step(step: Step) -> tuple[str, str]:
@@ -685,12 +729,13 @@ def run_step(step: Step) -> tuple[str, str]:
             command,
             cwd=step.cwd,
             check=False,
-            capture_output=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
             encoding="utf-8",
             errors="replace",
         )
         if result.returncode != 0:
-            detail = "\n".join(_tail(result.stdout + result.stderr))
+            detail = _failure_excerpt(step, result.stdout)
             return "FAIL", f"{' '.join(command)}\n{detail}"
     return "ok", f"{time.monotonic() - started:.1f}s"
 

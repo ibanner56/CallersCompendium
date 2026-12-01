@@ -272,19 +272,20 @@ mechanical; a diff that violates one is a hard fail, not an opinion:
   identifier must name a symbol that exists; the unresolved count must equal
   `tools/ci/stale_comment_refs_ceiling.json` (above it fails; below it fails
   until the ceiling is lowered in the same change).
-- **doc-line-citations** — a backticked `file.dart:N` citation in `docs/**/*.md`
-  (not `docs/dev/audits/`) must land on a code line, not a blank, a comment or
-  past the end of the file, and its path must still resolve to one file; the
-  stale count must equal
-  `tools/ci/doc_line_citations_ceiling.json` (above it fails; below it fails
-  until the ceiling is lowered in the same change).
+- **doc-line-citations** — `docs/**/*.md` (not `docs/dev/audits/`) cites Dart
+  code by symbol or file, not by a backticked `file.dart:N` line; the count of
+  line citations must equal `tools/ci/doc_line_citations_ceiling.json`, which
+  is 0 (above it fails; below it fails until the ceiling is lowered in the same
+  change).
 - **caught-errors** — every caught user-facing error must reach the diagnostic
   log. (Note the redactor preserves `https` URLs, so logging an exception that
   embeds a URL can leak it into exported diagnostics.)
 - **schema-gate / version-history** — a schema or taxonomy bump must ship its
   required entries and never ride a PATCH release; the version ledger must gain
   the matching entry (schema, contra and ECD taxonomy, and sync wire version
-  each have one).
+  each have one). A released schema version's dump may change only to
+  semantically equal JSON, and its schema class not at all; it cannot see an
+  edit to a released `if (from < N)` step.
 - **changelog-gate** — pending fragments must be compiled and consumed at release.
 - **l10n / user-docs** — ARB parity/coverage; `docs/user` is the single source of
   the in-app bundle.

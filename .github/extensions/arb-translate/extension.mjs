@@ -55,7 +55,7 @@ const PLAN_GUIDANCE = [
     "Translate each item's `source` into the requested locale and return the result to arb_translate_apply.",
     "Rules:",
     "- Preserve EVERY placeholder exactly: `{name}` tokens and ICU `{n, plural, ...}` / `{n, select, ...}` argument names must appear unchanged. You MAY change plural branch categories to fit the target language (e.g. add `zero`/`few`/`many`); always keep an `other` branch.",
-    "- Do not add, drop, or rename any placeholder — the validator will reject it.",
+    "- Do not drop or rename a placeholder, and add only one the item's `placeholders` declares that its `description` says your language may use (as French plurals bar counts on `wholeBars`) — the validator rejects any other.",
     "- Copy items in `doNotTranslate` verbatim (brand/proper nouns).",
     "- Honor each item's `glossary` hints so dance jargon takes its dance meaning (e.g. `caller`, `set`, `figure`, `program`), not an everyday homograph.",
     "- Use the item `description` for tone/length/context; keep UI strings concise.",

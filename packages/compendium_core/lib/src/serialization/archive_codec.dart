@@ -6,6 +6,7 @@ import '../model/dance.dart';
 import '../model/difficulty_level.dart';
 import '../model/dance_link.dart';
 import '../model/enums.dart';
+import '../model/event_rule.dart' show normalizeEventRuleIds;
 import '../model/figure.dart';
 import '../model/figure_source.dart';
 import '../model/tunes_source.dart';
@@ -89,10 +90,12 @@ Map<String, Object?> archiveToJson(
     for (final f in archive.customFields)
       if (!customFieldLeavesIn(f, mode)) f.id,
   };
-  // Share mode never writes `deletedTags`, so they must not raise the stamp.
+  // Share mode never writes `deletedTags`, and backup mode never writes
+  // `userFigures`, so neither raises the stamp in the mode that omits it.
   final requiredVersion = requiredSchemaVersion(
     archive,
     includeDeletedTags: mode == ArchiveSerializationMode.backup,
+    includeUserFigures: mode == ArchiveSerializationMode.share,
   );
   return {
     // Stamp at least the version the content requires so an older reader warns
@@ -160,8 +163,8 @@ Map<String, Object?> archiveToJson(
       ],
     // The user's own new figures the dances use (#1023): shared so the
     // receiver can add them. A backup carries the whole glossary in its own
-    // section, so this is share mode only. Omitted when empty, and never a
-    // version bump (see `archiveSchemaVersion`).
+    // section, so this is share mode only. Omitted when empty; when written,
+    // it stamps `archiveSchemaVersionUserFigures`.
     if (mode == ArchiveSerializationMode.share &&
         archive.userFigures.isNotEmpty)
       'userFigures': [
@@ -995,6 +998,16 @@ Program _programFromJson(Map<String, Object?> m) => Program(
   calendarEventFingerprint: _boundedStringOrNull(m, 'calendarEventFingerprint'),
   calendarWrittenAt: _dtOrNull(m, 'calendarWrittenAt'),
   calendarFlag: _boundedStringOrNull(m, 'calendarFlag'),
+  calendarFeedDigest: _calendarFeedDigestOrNull(m),
+  eventRuleIds: _eventRuleIdsFromJson(m['eventRuleIds']),
+);
+
+/// A program's applied event rules (#2340), read leniently: anything that is
+/// not a list of short strings reads as none, never refusing the program.
+List<String> _eventRuleIdsFromJson(Object? raw) => normalizeEventRuleIds(
+  raw is List
+      ? raw.where((id) => id is String && id.length <= 128)
+      : const <Object?>[],
 );
 
 /// A short machine-written string (#2354), read leniently: anything that is
@@ -1013,6 +1026,17 @@ String? _boundedStringOrNull(Map<String, Object?> m, String key) {
 /// the event again, so losing a malformed one costs at most a repeat offer.
 String? _calendarEventKeyOrNull(Map<String, Object?> m) {
   final v = m['calendarEventKey'];
+  if (v is! String || !_calendarEventKeyPattern.hasMatch(v)) return null;
+  return v;
+}
+
+/// Which calendar a program came from (pre-release audit finding E1-01): 64
+/// lower-case hex digits, a salt and a digest, as the app's
+/// `CalendarFeedSource` writes them. Anything else is dropped rather than
+/// refusing the program: a program with no digest is never compared with a
+/// calendar, so losing a malformed one only stops the import labelling it.
+String? _calendarFeedDigestOrNull(Map<String, Object?> m) {
+  final v = m['calendarFeedDigest'];
   if (v is! String || !_calendarEventKeyPattern.hasMatch(v)) return null;
   return v;
 }
@@ -1046,6 +1070,10 @@ List<ProgramSlot> _programSlotsFromJson(Object? raw) {
           danceMinutes:
               _intOrNull(m, 'danceMinutes') ?? _intOrNull(m, 'plannedMinutes'),
           performedAt: _dtOrNull(m, 'performedAt'),
+          // Read leniently (#2338): a malformed reference costs only the
+          // Fill action, so it is dropped rather than refusing the program,
+          // and the slot keeps its label as text.
+          placeholderSearchId: _boundedStringOrNull(m, 'placeholderSearchId'),
         );
       }(),
   ];

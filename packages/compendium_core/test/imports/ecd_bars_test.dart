@@ -425,6 +425,34 @@ void main() {
       expect(figures.single.params['beats'], 8);
     });
 
+    test('keeps a line whose rest opens with a bare count whole, with the '
+        'bars', () {
+      // `8 circle left` alone is a circle of 8 beats; after a range, that
+      // count would be overwritten by the bars, so the line is kept as typed.
+      final figures = parseFreeTextFigureEntry(
+        '1-4 8 circle left',
+        taxonomy: ecd,
+        meter: '3/2',
+      );
+      expect(figures.single.isCustom, isTrue);
+      expect(figures.single.params['text'], '1-4 8 circle left');
+      expect(figures.single.params['beats'], 12);
+      // A number that is part of the figure is not a count, so the line is
+      // read and takes the bars.
+      for (final (line, move) in [
+        ('1-4 2 hand turn', 'ecd_two_hand_turn'),
+        ('1-4 2 changes of rights and lefts', 'ecd_rights_and_lefts'),
+      ]) {
+        final read = parseFreeTextFigureEntry(
+          line,
+          taxonomy: ecd,
+          meter: '3/2',
+        ).single;
+        expect(read.move, move, reason: line);
+        expect(read.params['beats'], 12, reason: line);
+      }
+    });
+
     test('keeps a line of two ranges whole, counted across both', () {
       for (final line in [
         '(5-8) circle left (9-12) circle right',
@@ -616,8 +644,9 @@ void main() {
         final dance = sectioned('Key G Meter 3/4', {
           'A1': ['(12) circle left', '(12) circle right'],
           'A2': ['(12) circle left', '(12) circle right'],
-          // Two counts in one line read as text keep only the first.
-          'B1': ['(3) something only this caller says (3) and more'],
+          // A prefix the line's bars disagree with is kept as text with the
+          // bars' count, so the prefix's count is lost.
+          'B1': ['(3) 1-2 something only this caller says'],
         });
         expect(dance.phraseStructure.raw, '4*8*3');
       });
@@ -695,8 +724,26 @@ void main() {
       }
     });
 
+    // A match that could start at any space of a run would scan the rest of
+    // the run from each one, so a long run of spaces would cost its length
+    // squared. Starting only at a bracket or a digit, each space is scanned
+    // a bounded number of times.
+    test('a stated count never starts inside a run of spaces', () {
+      final line = '(4) circle left${' ' * 40}1-4 circle right (2-3)  (4)';
+      for (var i = 0; i < line.length; i++) {
+        if (line[i] != ' ') continue;
+        expect(
+          ecdStatedCountPattern.matchAsPrefix(line, i),
+          isNull,
+          reason: 'a match starts at $i',
+        );
+      }
+      expect(ecdStatedBeats(line, 2), 4 + 8 + 4 + 4);
+      expect(ecdStatedBeats('circle${' ' * 40}( 1-4 ) x', 2), 8);
+    });
+
     test('a file of English dances reads a Contra-typed dance as English, '
-        'a square as a square', () {
+        'and a square as English in a square set', () {
       final english = mapCallersCompanionDance(
         record(),
         englishDances: true,
@@ -706,9 +753,359 @@ void main() {
         record(type: 'Square'),
         englishDances: true,
       ).dance;
-      expect(square.form, DanceForm.square);
+      expect(square.form, DanceForm.ecd);
+      expect(square.formation, const Formation(FormationShape.square));
       // Without the answer, the Type rules.
       expect(mapCallersCompanionDance(record()).dance.form, DanceForm.contra);
+      expect(
+        mapCallersCompanionDance(record(type: 'Square')).dance.form,
+        DanceForm.square,
+      );
+    });
+
+    group('an English square set', () {
+      Dance mapped(CcDanceRecord r) =>
+          mapCallersCompanionDance(r, englishDances: true).dance;
+
+      test('takes the square shape from its Type, whatever its formation, '
+          'keeping what its formation said', () {
+        final newcastle = mapped(
+          CcDanceRecord(
+            name: 'Newcastle',
+            type: 'Square',
+            formationFamily: 'Quadruplet',
+            formationOther: 'Four couples, first couple facing down',
+            fromUsrColumns: true,
+          ),
+        );
+        expect(newcastle.form, DanceForm.ecd);
+        expect(
+          newcastle.formation,
+          const Formation(
+            FormationShape.square,
+            detail: 'Quadruplet; Four couples, first couple facing down',
+          ),
+        );
+      });
+
+      test('takes it from a Square formation under another Type', () {
+        final dance = mapped(
+          CcDanceRecord(
+            name: 'Square Set',
+            type: 'Contra',
+            formationFamily: 'Square',
+            fromUsrColumns: true,
+          ),
+        );
+        expect(dance.formation, const Formation(FormationShape.square));
+      });
+
+      test('reads the text export\'s Square formation the same way', () {
+        final dance = mapped(
+          CcDanceRecord(
+            name: 'Square Set',
+            type: 'Square',
+            formation: 'Square',
+          ),
+        );
+        expect(dance.form, DanceForm.ecd);
+        expect(dance.formation, const Formation(FormationShape.square));
+      });
+
+      test('keeps a formation family it does not know as the detail, '
+          'as its warning says', () {
+        final mapping = mapCallersCompanionDance(
+          CcDanceRecord(
+            name: 'Hex',
+            type: 'Square',
+            formationFamily: 'Hexagon',
+            fromUsrColumns: true,
+          ),
+          englishDances: true,
+        );
+        expect(
+          mapping.dance.formation,
+          const Formation(FormationShape.square, detail: 'Hexagon'),
+        );
+        // The family is not a square's, so its warning stays.
+        expect(
+          mapping.issues.map((i) => i.code),
+          contains('cc_unmapped_formation'),
+        );
+      });
+
+      test('reads a .USR square set named only in its own description', () {
+        final dance = mapped(
+          CcDanceRecord(
+            name: 'Set',
+            type: 'Contra',
+            formationOther: 'Squares',
+            fromUsrColumns: true,
+          ),
+        );
+        expect(
+          dance.formation,
+          const Formation(FormationShape.square, detail: 'Squares'),
+        );
+      });
+
+      test('takes no square set from a .USR description that only mentions '
+          'one past a shape of its own (pre-release audit finding B-06)', () {
+        Formation formationOf(String own) => mapped(
+          CcDanceRecord(
+            name: 'Set',
+            type: 'Contra',
+            formationOther: own,
+            fromUsrColumns: true,
+          ),
+        ).formation;
+        for (final (own, shapeFrom) in const [
+          ('Sicilian circle; square through to start', 'Sicilian circle'),
+          ('longways, not a square', 'longways'),
+        ]) {
+          final formation = formationOf(own);
+          expect(formation.shape, isNot(FormationShape.square), reason: own);
+          expect(formation.shape, formationOf(shapeFrom).shape, reason: own);
+          expect(formation.detail, contains(own), reason: own);
+        }
+        // A start word beside the shape does not hide it: no square set, and
+        // the words are kept. (Which shape `_mapFormation` reads a start and
+        // a shape together as is its own question.)
+        for (final own in const [
+          'Sicilian circle, improper; square through to start',
+          'Longways, proper; square through',
+        ]) {
+          final formation = formationOf(own);
+          expect(formation.shape, isNot(FormationShape.square), reason: own);
+          expect(formation.detail, contains(own), reason: own);
+        }
+        // A Becket's detail names the shape; the description's own words
+        // are kept beside it.
+        final becket = formationOf('Becket, square through to start');
+        expect(becket.shape, isNot(FormationShape.square));
+        expect(becket.detail, contains('Becket, square through to start'));
+        // A start word is not a shape: a square described with one is still
+        // a square set.
+        for (final own in const [
+          'Four couples in a square, improper',
+          'Four-couple square set, proper',
+        ]) {
+          expect(
+            formationOf(own),
+            Formation(FormationShape.square, detail: own),
+            reason: own,
+          );
+        }
+        // A description that starts by naming a square set is still one,
+        // whatever else it says.
+        expect(
+          formationOf('Square of four couples, proper'),
+          const Formation(
+            FormationShape.square,
+            detail: 'Square of four couples, proper',
+          ),
+        );
+      });
+
+      test('keeps a square\'s start and direction in the detail', () {
+        final dance = mapped(
+          CcDanceRecord(
+            name: 'Set',
+            type: 'Square',
+            contraForm: 'Becket',
+            direction: 'CCW',
+            fromUsrColumns: true,
+          ),
+        );
+        expect(
+          dance.formation,
+          const Formation(FormationShape.square, detail: 'Becket; CCW'),
+        );
+      });
+
+      test('a square in a big circle keeps the circle', () {
+        final dance = mapped(
+          CcDanceRecord(
+            name: 'Big Set',
+            type: 'Square',
+            formationFamily: 'Circle',
+            fromUsrColumns: true,
+          ),
+        );
+        expect(dance.form, DanceForm.ecd);
+        expect(dance.formation.shape, FormationShape.circle);
+      });
+
+      test('keeps the repeat order its SubType names', () {
+        final dance = mapped(
+          CcDanceRecord(
+            name: 'Keeper',
+            type: 'Square',
+            subType: 'Keeper, H S H S',
+            formationFamily: 'Square',
+            fromUsrColumns: true,
+          ),
+        );
+        expect(dance.repeatOrder, SquareRepeatOrder.headsSidesHeadsSides);
+      });
+
+      test('reads a text formation naming a square set, with no warning', () {
+        final mapping = mapCallersCompanionDance(
+          CcDanceRecord(name: 'Set', type: 'Contra', formation: 'Square set'),
+          englishDances: true,
+        );
+        expect(
+          mapping.dance.formation,
+          const Formation(FormationShape.square, detail: 'Square set'),
+        );
+        expect(
+          mapping.issues.map((i) => i.code),
+          isNot(contains('cc_unmapped_formation')),
+        );
+      });
+
+      test('a square\'s mixer SubType still marks a mixer', () {
+        final dance = mapped(
+          CcDanceRecord(
+            name: 'Mixer Square',
+            type: 'Square',
+            subType: 'Mixer, H H S S',
+            formationFamily: 'Square',
+            fromUsrColumns: true,
+          ),
+        );
+        expect(dance.mixer, isTrue);
+        expect(dance.formation.shape, FormationShape.square);
+      });
+    });
+
+    test('an English Longways or Becket dance is a longways set', () {
+      Formation mapped(CcDanceRecord r) =>
+          mapCallersCompanionDance(r, englishDances: true).dance.formation;
+      expect(
+        mapped(
+          CcDanceRecord(name: 'L', type: 'Longways', fromUsrColumns: true),
+        ),
+        const Formation(FormationShape.longways),
+      );
+      for (final (direction, detail) in const [
+        (null, 'Becket'),
+        ('CCW', 'Becket CCW'),
+      ]) {
+        final formation = mapped(
+          CcDanceRecord(
+            name: 'B',
+            type: 'Contra',
+            formationFamily: 'Duple Minor',
+            contraForm: 'Becket',
+            direction: direction,
+            fromUsrColumns: true,
+          ),
+        );
+        expect(
+          formation,
+          Formation(FormationShape.longways, detail: detail),
+          reason: '$direction',
+        );
+        expect(ecdFormationShapes, contains(formation.shape));
+      }
+      // A Becket's ring is still four dancers: "half way" is two places.
+      final circle =
+          (mapCallersCompanionDance(
+                    CcDanceRecord(
+                      name: 'B',
+                      type: 'Contra',
+                      formationFamily: 'Duple Minor',
+                      contraForm: 'Becket',
+                      fromUsrColumns: true,
+                      body: [
+                        CcBodySection(lines: ['(8) circle left halfway']),
+                      ],
+                    ),
+                    englishDances: true,
+                  ).dance.figuresSource
+                  as DecodedFigures)
+              .figures
+              .single;
+      expect(circle.move, 'ecd_circle');
+      expect(circle.params['places'], 2);
+    });
+
+    test('an English scatter mixer is another formation that mixes', () {
+      final dance = mapCallersCompanionDance(
+        CcDanceRecord(
+          name: 'Scatter',
+          type: 'Scatter Mixer',
+          formationOther: 'Couples anywhere',
+          fromUsrColumns: true,
+        ),
+        englishDances: true,
+      ).dance;
+      expect(dance.form, DanceForm.ecd);
+      expect(
+        dance.formation,
+        const Formation(
+          FormationShape.other,
+          detail: 'Scatter mixer; Couples anywhere',
+        ),
+      );
+      expect(dance.mixer, isTrue);
+      expect(ecdFormationShapes, contains(dance.formation.shape));
+    });
+
+    test('an English circle mixer is a circle that mixes', () {
+      final usr = mapCallersCompanionDance(
+        CcDanceRecord(
+          name: 'Wood Duck',
+          type: 'Circle Mixer',
+          formationFamily: 'Duple Minor',
+          fromUsrColumns: true,
+        ),
+        englishDances: true,
+      ).dance;
+      expect(usr.form, DanceForm.ecd);
+      expect(usr.formation.shape, FormationShape.circle);
+      expect(usr.mixer, isTrue);
+
+      // A circle by its formation alone is a circle, not a mixer: the text
+      // export reads any "circle" as a circle mixer, and Sellenger's Round
+      // does not mix.
+      for (final (r, english) in [
+        (
+          CcDanceRecord(
+            name: 'Sellenger’s Round',
+            type: 'Contra',
+            formation: 'Circle',
+          ),
+          true,
+        ),
+        (
+          CcDanceRecord(
+            name: 'Sellenger’s Round',
+            type: 'English',
+            formationFamily: 'Circle',
+            fromUsrColumns: true,
+          ),
+          false,
+        ),
+      ]) {
+        final dance = mapCallersCompanionDance(r, englishDances: english).dance;
+        expect(dance.form, DanceForm.ecd);
+        expect(dance.formation.shape, FormationShape.circle);
+        expect(dance.mixer, isFalse);
+      }
+
+      // A text formation that says "mixer" is one: the text export has no
+      // Type to say it.
+      final named = mapCallersCompanionDance(
+        CcDanceRecord(
+          name: 'Mixer',
+          type: 'English',
+          formation: 'Circle mixer',
+        ),
+      ).dance;
+      expect(named.formation.shape, FormationShape.circle);
+      expect(named.mixer, isTrue);
     });
 
     test('an unknown Type read as English raises no "imported as a contra" '
@@ -913,16 +1310,207 @@ void main() {
       }
     });
 
-    test('a line of several ranges is kept as text, counted across them', () {
-      const line = '(16) 1-4 partners set (5-8) and turn single';
-      final dance = mapCallersCompanionDance(
-        record(music: 'Meter: 2/2', lines: const [line]),
-        englishDances: true,
-      ).dance;
-      final figure = (dance.figuresSource as DecodedFigures).figures.single;
-      expect(figure.isCustom, isTrue);
-      expect(figure.params['text'], contains('1-4 partners set (5-8)'));
-      expect(figure.params['beats'], 16);
+    test('a line of several bracketed counts or ranges is read piece by '
+        'piece', () {
+      List<Figure> read(String line, {String meter = '2/2'}) =>
+          (mapCallersCompanionDance(
+                    record(music: 'Meter: $meter', lines: [line]),
+                    englishDances: true,
+                  ).dance.figuresSource
+                  as DecodedFigures)
+              .figures;
+
+      final corners = read(
+        '(4) First corners trade by right  (4) Second corners trade by right',
+      );
+      expect(corners.map((f) => f.move), [
+        'ecd_change_places',
+        'ecd_change_places',
+      ]);
+      expect(corners.map((f) => f.params['beats']), [4, 4]);
+      expect(corners.map((f) => f.params['who']), [
+        ['firstCorners'],
+        ['secondCorners'],
+      ]);
+
+      final ranges = read(
+        '(1-2) First Corner Set (3-4) First corners right-hand turn half way',
+        meter: '3/2',
+      );
+      expect(ranges.map((f) => f.move), ['ecd_set', 'ecd_hand_turn']);
+      expect(ranges.map((f) => f.params['beats']), [6, 6]);
+
+      // A prefix that totals the ranges after it counts the line, not its
+      // first piece.
+      final total = read('(16) 1-4 partners set (5-8) turn single');
+      expect(total.map((f) => f.move), ['ecd_set', 'ecd_turn_single']);
+      expect(total.map((f) => f.params['beats']), [8, 8]);
+
+      // An unbracketed count, or a bracketed one not followed by words,
+      // does not split.
+      expect(read('(8) circle left (2 bars, starting L foot)'), hasLength(1));
+      expect(read('Lead up a double [4] and back'), hasLength(1));
+    });
+
+    group('a line is not split where its counts are its words', () {
+      List<Figure> read(String line, {String? music = 'Meter: 2/2'}) =>
+          (mapCallersCompanionDance(
+                    record(music: music, lines: [line]),
+                    englishDances: true,
+                  ).dance.figuresSource
+                  as DecodedFigures)
+              .figures;
+      int beats(List<Figure> figures) =>
+          figures.fold(0, (sum, f) => sum + f.beats);
+
+      test('a count right after a leading bar range', () {
+        for (final line in const [
+          '1-4 (6) circle left',
+          'A1 1-4 (8) circle left',
+        ]) {
+          final figures = read(line);
+          expect(figures, hasLength(1), reason: line);
+          expect(beats(figures), 8, reason: line);
+        }
+      });
+
+      test('a section label before a bracketed range', () {
+        final one = read('A1 (1-4) circle left');
+        expect(one, hasLength(1));
+        expect(beats(one), 8);
+        final two = read('A1 (1-4) circle left (5-8) turn single');
+        expect(two, hasLength(2));
+        expect(two.first.isCustom, isFalse);
+        expect(beats(two), 16);
+      });
+
+      test('a bracket with no space before its word', () {
+        final figures = read(
+          '(5-6) Partner Set (while holding hands with N) (7-8)and link',
+        );
+        expect(beats(figures), 8);
+        expect(figures, hasLength(1));
+      });
+
+      test('counts in beats inside a line counted in bars', () {
+        final figures = read(
+          '(5-8) 1st corners join R hands (5) then L hands (6) and with '
+          'crossed hands turn 1/2',
+        );
+        expect(figures, hasLength(1));
+        expect(beats(figures), 8);
+      });
+
+      test('a total prefix over a line that does not split stays in its '
+          'text', () {
+        final figures = read('(16) 1-4 circle left (8) circle right');
+        expect(figures, hasLength(1));
+        expect(figures.single.isCustom, isTrue);
+        expect(figures.single.params['text'], startsWith('(16)'));
+      });
+
+      test('a count of hands or places', () {
+        expect(read('(8) Circle left (3) hands round'), hasLength(1));
+        expect(read('(8) Ones cast (2) places down'), hasLength(1));
+      });
+
+      // A line that does not start with a count writes its counts after its
+      // figures, so a split there would give each count to the next figure.
+      test('a count written after its figure', () {
+        for (final line in const [
+          'Set (4) Turn single (2)',
+          'Circle left (8) circle right (8)',
+          '1s cross (4) cast (4)',
+          'Circle left (8) Set and turn single (8)',
+          'Lead up a double (4) and fall back (4)',
+          'Partners set (4) and turn single (4)',
+          'First corners trade by right (4) Second corners trade by right',
+        ]) {
+          expect(read(line), hasLength(1), reason: line);
+        }
+        final setAndTurn = read('Partners set (4) and turn single (4)').single;
+        expect(setAndTurn.isCustom, isFalse);
+        expect(setAndTurn.subFigures.map((f) => f.move), [
+          'ecd_set',
+          'ecd_turn_single',
+        ]);
+      });
+
+      test('a figure that starts with a word for what a count counts', () {
+        for (final (line, count) in const [
+          ('(8) Circle left (8) Slip left', 16),
+          ('(8) Set and turn single (8) Double figure eight', 16),
+          ('(4) Set (4) Step right', 8),
+          ('(8) Circle left (8) Round the set', 16),
+        ]) {
+          final figures = read(line);
+          expect(figures, hasLength(2), reason: line);
+          expect(beats(figures), count, reason: line);
+        }
+      });
+
+      test('a section label for two sections', () {
+        final figures = read('A1&A2 (1-4) circle left (5-8) circle right');
+        expect(figures, hasLength(2));
+        expect(figures.any((f) => f.isCustom), isFalse);
+        expect(beats(figures), 16);
+      });
+
+      test('a section label and its colon, however spaced', () {
+        for (final line in [
+          'A1${' ' * 40}(1-4) circle left (5-8) circle right',
+          'A1 :  (1-4) circle left (5-8) circle right',
+        ]) {
+          expect(beats(read(line)), 16, reason: line);
+        }
+      });
+
+      test('a count of steps, doubles, dancers or people', () {
+        for (final (line, count) in const [
+          ('(8) Slip (8) steps to the left', 8),
+          ('(8) Lead up (2) doubles and back', 8),
+          ('(8) Hey for three (3) dancers', 8),
+          ('(4) Set (2) singles right and left', 4),
+          ('(8) Star (4) people', 8),
+          ('(8) Turn (1) and a half', 8),
+        ]) {
+          final figures = read(line);
+          expect(figures, hasLength(1), reason: line);
+          expect(beats(figures), count, reason: line);
+        }
+      });
+
+      test('a later piece\'s bar range with no meter still warns', () {
+        final mapping = mapCallersCompanionDance(
+          record(
+            music: 'Key G',
+            lines: const ['(4) Lead up a double (5-8) Turn single right'],
+          ),
+          englishDances: true,
+        );
+        expect(
+          mapping.issues.map((i) => i.code),
+          contains('cc_bars_meter_unstated'),
+        );
+      });
+    });
+
+    test('a piece that does not read stays as text with its own count', () {
+      final figures =
+          (mapCallersCompanionDance(
+                    record(
+                      music: 'Meter: 2/2',
+                      lines: const [
+                        '(4) Neighbor Set advancing to a wave of 4 (4) N Set',
+                      ],
+                    ),
+                    englishDances: true,
+                  ).dance.figuresSource
+                  as DecodedFigures)
+              .figures;
+      expect(figures, hasLength(2));
+      expect(figures.map((f) => f.params['beats']), [4, 4]);
+      expect(figures.fold(0, (sum, f) => sum + f.beats), 8);
     });
 
     test('a beat prefix the bars agree with reads the line', () {

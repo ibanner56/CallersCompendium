@@ -4,7 +4,9 @@ import 'package:compendium_app/src/data/backup_document.dart';
 import 'package:compendium_app/src/data/backup_service.dart';
 import 'package:compendium_app/src/data/calendar_import.dart';
 import 'package:compendium_app/src/data/calendar_import_settings.dart';
+import 'package:compendium_app/src/data/calendar_startup.dart';
 import 'package:compendium_app/src/data/display_defaults.dart';
+import 'package:compendium_app/src/data/event_rules_scope.dart';
 import 'package:compendium_app/src/data/import_io.dart';
 import 'package:compendium_app/src/data/program_templates.dart';
 import 'package:compendium_app/src/diagnostics/sensitive_terms.dart';
@@ -16,6 +18,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
+import '../support/saved_searches.dart';
 import '../support/test_repositories.dart';
 
 String _cal(List<List<String>> events) => [
@@ -45,6 +48,9 @@ final _leakyFeed = _cal([
   ],
 ]);
 
+/// The address every feed in this file is read from.
+const _feedUrl = 'https://calendar.example/gigs.ics';
+
 Future<CalendarImportPreview> _preview(
   CompendiumRepositories repos,
   String body, {
@@ -53,6 +59,7 @@ Future<CalendarImportPreview> _preview(
 }) => buildCalendarImportPreview(
   repos,
   body: body,
+  feedUrl: _feedUrl,
   settings: settings,
   today: today ?? _today,
   toLocal: (u) => u,
@@ -91,8 +98,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('preview and import', () {
-    test('new events are offered ticked; Import creates drafts; Undo (hard '
-        'delete of the ids) removes them', () async {
+    test('new events are offered ticked; Import creates drafts', () async {
       final repos = openTestRepositories();
       final preview = await _preview(
         repos,
@@ -111,9 +117,132 @@ void main() {
       expect(programs.map((p) => p.title), ['Contra A', 'Contra B']);
       expect(programs.every((p) => p.status == ProgramStatus.draft), isTrue);
       expect(programs.first.eventDate, DateTime.utc(2030, 6, 20));
+      expect(ids, [for (final p in programs) p.id]);
+    });
 
-      await repos.programs.hardDelete(ids);
-      expect(await repos.programs.listAll(includeDeleted: true), isEmpty);
+    test(
+      'a write failing partway removes the drafts already written, so '
+      'Import is all or nothing (pre-release audit finding TESTS-04)',
+      () async {
+        final repos = openTestRepositories();
+        final preview = await _preview(
+          repos,
+          _cal([
+            ['UID:a', 'DTSTART;VALUE=DATE:20300620', 'SUMMARY:Contra A'],
+            ['UID:b', 'DTSTART;VALUE=DATE:20300627', 'SUMMARY:Contra B'],
+          ]),
+        );
+        // The second draft's INSERT fails, after the first was written.
+        await repos.db.customStatement(
+          'CREATE TRIGGER fail_second_draft BEFORE INSERT ON programs '
+          "WHEN NEW.title = 'Contra B' "
+          "BEGIN SELECT RAISE(ABORT, 'simulated write failure'); END",
+        );
+        await expectLater(
+          _importAll(repos, preview),
+          throwsA(predicate((e) => '$e'.contains('simulated write failure'))),
+        );
+        expect(
+          await repos.programs.listAll(includeDeleted: true),
+          isEmpty,
+          reason: 'the first draft goes too',
+        );
+      },
+    );
+
+    test('an occurrence the feed lists twice is offered once, and imports '
+        'one draft', () async {
+      final repos = openTestRepositories();
+      final event = ['UID:a', 'DTSTART;VALUE=DATE:20300620', 'SUMMARY:Contra'];
+      final preview = await _preview(repos, _cal([event, event]));
+      expect(preview.entries, hasLength(1));
+      await _importAll(repos, preview);
+      expect(await repos.programs.listAll(), hasLength(1));
+    });
+
+    test('Undo moves the untouched drafts to Recently deleted and keeps an '
+        'edited one, so a startup run adding drafts does not add them back '
+        '(pre-release audit finding E1-05)', () async {
+      final repos = openTestRepositories();
+      final body = _cal([
+        ['UID:a', 'DTSTART;VALUE=DATE:20300620', 'SUMMARY:Contra A'],
+        ['UID:b', 'DTSTART;VALUE=DATE:20300627', 'SUMMARY:Contra B'],
+      ]);
+      final ids = await _importAll(repos, await _preview(repos, body));
+      // The caller starts filling in B before pressing Undo.
+      final b = (await repos.programs.getById(ids[1]))!;
+      await repos.programs.update(
+        b.copyWith(
+          notes: 'mine',
+          updatedAt: _now.add(const Duration(hours: 1)),
+        ),
+      );
+      await undoCalendarImportDrafts(
+        repos,
+        ids,
+        now: _now.add(const Duration(hours: 2)),
+      );
+      final all = await repos.programs.listAll(includeDeleted: true);
+      expect(
+        [
+          for (final p in all)
+            if (!p.isDeleted) p.title,
+        ],
+        ['Contra B'],
+      );
+      expect(
+        [
+          for (final p in all)
+            if (p.isDeleted) p.title,
+        ],
+        ['Contra A'],
+      );
+
+      await repos.settings.set(kCalendarImportOnStartupKey, true);
+      await repos.settings.set(
+        kCalendarStartupModeKey,
+        CalendarStartupMode.addDrafts.name,
+      );
+      await repos.settings.set(kCalendarFeedUrlKey, _feedUrl);
+      final next = await runCalendarStartup(
+        repos,
+        fetcher: (_) async => body,
+        now: _now.add(const Duration(days: 1)),
+        today: _today,
+        untitledTitle: 'Untitled event',
+        toLocal: (u) => u,
+      );
+      expect(next, isA<CalendarStartupQuiet>());
+      expect(await repos.programs.listAll(includeDeleted: true), hasLength(2));
+    });
+
+    test('a response cut off mid-file labels nothing gone (pre-release audit '
+        'finding E1-10)', () async {
+      final repos = openTestRepositories();
+      final whole = _cal([
+        ['UID:a1', 'DTSTART;VALUE=DATE:20300620', 'SUMMARY:First'],
+        ['UID:a2', 'DTSTART;VALUE=DATE:20300625', 'SUMMARY:Second'],
+      ]);
+      await _importAll(repos, await _preview(repos, whole));
+      final cut = whole.substring(0, whole.indexOf('UID:a2') + 4);
+      final preview = await _preview(repos, cut);
+      expect(preview.entries.map((e) => e.candidate.title), ['First']);
+      expect(preview.flagChanges, isEmpty);
+    });
+
+    test('past events do not use up the event cap (pre-release audit '
+        'finding E1-07)', () async {
+      final repos = openTestRepositories();
+      final preview = await _preview(
+        repos,
+        _cal([
+          for (var i = 0; i < iCalMaxEvents; i++)
+            ['UID:p$i', 'DTSTART;VALUE=DATE:20200101'],
+          ['UID:next', 'DTSTART;VALUE=DATE:20300620', 'SUMMARY:Next gig'],
+        ]),
+      );
+      expect(preview.truncated, isFalse);
+      expect(preview.entries.map((e) => e.candidate.title), ['Next gig']);
     });
 
     test('a second import of the same feed offers nothing new', () async {
@@ -248,6 +377,102 @@ void main() {
       expect(p.venueId, 'v1');
     });
 
+    test('a slot rule in the Default template becomes a placeholder in each '
+        'draft, its label as text and its saved search kept (#2338)', () async {
+      final repos = openTestRepositories();
+      await saveProgramTemplate(
+        repos.settings,
+        ProgramTemplate(
+          id: 'family',
+          name: 'Family dance',
+          entries: [
+            const ProgramTemplateEntry(text: 'Waltz'),
+            ProgramTemplateEntry.rule(
+              savedSearchId: 'search-1',
+              label: 'Easy family opener',
+            ),
+          ],
+        ),
+      );
+      await saveProgramTemplateOrder(repos.settings, const ['family']);
+      await saveProgramTemplateDefault(repos.settings, 'family');
+      await _importAll(
+        repos,
+        await _preview(
+          repos,
+          _cal([
+            ['UID:a', 'DTSTART;VALUE=DATE:20300620', 'SUMMARY:Family dance'],
+          ]),
+        ),
+      );
+      final p = (await repos.programs.listAll()).single;
+      expect(p.slots.map((s) => (s.danceId, s.text, s.placeholderSearchId)), [
+        (null, 'Waltz', null),
+        (null, 'Easy family opener', 'search-1'),
+      ]);
+      expect(p.slots[1].isPlaceholder, isTrue);
+    });
+
+    test("drafts start with exactly the Default template's live event rules "
+        'while Event rules is on, and a later edit to the template changes '
+        'none of them (#2342)', () async {
+      final repos = openTestRepositories();
+      await storeSavedSearches(repos.settings, ['search-1']);
+      Future<EventRule> rule(String nickname) => repos.eventRules.create(
+        savedSearchId: 'search-1',
+        quantifier: EventRuleQuantifier.none,
+        scope: EventRuleScope.wholeProgram,
+        nickname: nickname,
+      );
+      final kept = await rule('kept');
+      final deleted = await rule('deleted');
+      final later = await rule('later');
+      await repos.eventRules.delete(deleted.id);
+      await saveProgramTemplate(
+        repos.settings,
+        ProgramTemplate(
+          id: 'family',
+          name: 'Family dance',
+          eventRuleIds: [deleted.id, kept.id],
+        ),
+      );
+      await saveProgramTemplateOrder(repos.settings, const ['family']);
+      await saveProgramTemplateDefault(repos.settings, 'family');
+      Future<Program> importOne(String uid) async {
+        final ids = await _importAll(
+          repos,
+          await _preview(
+            repos,
+            _cal([
+              ['UID:$uid', 'DTSTART;VALUE=DATE:20300620', 'SUMMARY:$uid'],
+            ]),
+          ),
+        );
+        return (await repos.programs.getById(ids.single))!;
+      }
+
+      expect(
+        (await importOne('off')).eventRuleIds,
+        isEmpty,
+        reason: 'Event rules is off',
+      );
+      await repos.settings.set(kEventRulesEnabledKey, true);
+      final on = await importOne('on');
+      expect(on.eventRuleIds, [kept.id]);
+
+      // Editing the template afterwards changes no program made from it.
+      await saveProgramTemplate(
+        repos.settings,
+        ProgramTemplate(
+          id: 'family',
+          name: 'Family dance',
+          eventRuleIds: [later.id],
+        ),
+      );
+      expect((await repos.programs.getById(on.id))!.eventRuleIds, [kept.id]);
+      expect((await importOne('next')).eventRuleIds, [later.id]);
+    });
+
     test('a timed event gives its draft a start and end; an all-day one gives '
         'none (#2423)', () async {
       final repos = openTestRepositories();
@@ -315,6 +540,60 @@ void main() {
     expect(stored, contains('Glen Echo Park'));
   });
 
+  // Once stored, programs.venue is a shareable label: Device Sync, share
+  // files, the .ics export, the PDF and the programs CSV all carry it. So the
+  // guard is at the import, for the two LOCATION shapes whose first comma
+  // segment is not a place name.
+  test('guard: a LOCATION written as a name over address lines keeps only '
+      'the name, and one that is only an address keeps nothing', () async {
+    final repos = openTestRepositories();
+    await _importAll(
+      repos,
+      await _preview(
+        repos,
+        _cal([
+          [
+            'UID:lines',
+            'DTSTART;VALUE=DATE:20300620',
+            'SUMMARY:Contra at the Smiths',
+            r'LOCATION:The Smiths\n12 Elm Street\nSpringfield\, MA 01101\n'
+                'United States',
+          ],
+          [
+            'UID:address-only',
+            'DTSTART;VALUE=DATE:20300621',
+            'SUMMARY:House party',
+            r'LOCATION:12 Elm Street\, Springfield\, MA 01101\, USA',
+          ],
+        ]),
+      ),
+    );
+    final stored = (await _storedText(repos)).join('\n');
+    for (final leaked in ['12 Elm', 'Elm Street', 'Springfield', '01101']) {
+      expect(stored.contains(leaked), isFalse, reason: '"$leaked" stored');
+    }
+    final byTitle = {
+      for (final p in await repos.programs.listAll()) p.title: p,
+    };
+    final named = byTitle['Contra at the Smiths']!;
+    final unnamed = byTitle['House party']!;
+    expect(named.venue, 'The Smiths');
+    expect(unnamed.venue, isNull);
+    // The fingerprint hashes the venue label the program stores (none for
+    // the address-only location), and nothing more of the location.
+    for (final p in [named, unnamed]) {
+      expect(
+        p.calendarEventFingerprint,
+        calendarEventFingerprint(
+          title: p.title,
+          date: p.eventDate!,
+          venueLabel: p.venue,
+        ),
+        reason: p.title,
+      );
+    }
+  });
+
   group('privacy boundaries', () {
     test('sanitizeProgramForShare strips the key, and a share bundle and '
         'its JSON do not carry it', () async {
@@ -348,11 +627,13 @@ void main() {
         final source = openTestRepositories();
         await source.settings.set(kCalendarFeedUrlKey, secret);
         await source.settings.set(kCalendarImportWindowMonthsKey, 12);
+        final digest = CalendarFeedSource(secret).newDigest();
         await source.programs.create(
           Program(
             id: 'p1',
             title: 'A',
             calendarEventKey: calendarEventKey('a', ''),
+            calendarFeedDigest: digest,
             createdAt: _now,
             updatedAt: _now,
           ),
@@ -373,10 +654,12 @@ void main() {
         final restored = await CalendarImportSettings.read(target.settings);
         expect(restored.hasFeed, isFalse, reason: 'asked for again');
         expect(restored.windowMonths, 12, reason: 'preferences do travel');
-        expect(
-          (await target.programs.getById('p1'))!.calendarEventKey,
-          calendarEventKey('a', ''),
-        );
+        final program = (await target.programs.getById('p1'))!;
+        expect(program.calendarEventKey, calendarEventKey('a', ''));
+        // Which calendar it came from survives, so once the address is given
+        // again the import compares the program with it.
+        expect(program.calendarFeedDigest, digest);
+        expect(CalendarFeedSource(secret).matches(digest), isTrue);
       },
     );
 
@@ -516,6 +799,22 @@ void main() {
       );
       expect(body, contains('SUMMARY:Caé'));
       expect(body.contains('\uFFFD'), isFalse);
+    });
+
+    test('a fold after an old-Mac (bare CR) line end is undone', () async {
+      final body = await fetchCalendarFeed(
+        'https://calendar.example/a.ics',
+        client: client(
+          (_) => http.Response.bytes(
+            utf8.encode(
+              'BEGIN:VCALENDAR\rBEGIN:VEVENT\rUID:a\rDTSTART:20300620\r'
+              'SUMMARY:Contra\r  dance\rEND:VEVENT\rEND:VCALENDAR\r',
+            ),
+            200,
+          ),
+        ),
+      );
+      expect(body, contains('SUMMARY:Contra dance\rEND:VEVENT'));
     });
 
     test('an over-cap body is refused', () async {

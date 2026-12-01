@@ -94,6 +94,11 @@ At the top of **Settings ▸ Dialect**, choose **Contra**, **English (ECD)**, or
 **Square** to see and change that type's dialects. Everything else in this guide
 works the same way for each type.
 
+If you used a dialect before English and square dances had their own, your
+contra dialect is unchanged, and English and square dances start in
+Larks/Robins until you choose a dialect for them or copy one of yours across
+with **Duplicate from another type…** (see [Make your own dialect](#make-your-own-dialect)).
+
 ## Choose your dialect
 
 1. Open **Settings** and choose the **Dialect** section.
@@ -121,6 +126,12 @@ When none of the built-in dialects match your community, make your own. From
   own). The copy is named after the original with "(copy)" added; open its
   **Dialect actions** menu and choose **Edit terms** to change its wording, or
   **Rename** to give it a name of its own.
+- Choose **Duplicate from another type…** to copy one of your own dialects from
+  another type of dance, such as your contra dialect into English. The copy
+  keeps the original's name (unless this type already has a dialect of that
+  name) and every word you set in it; a program that uses that dialect then
+  uses it for dances of this type too. Changing one copy later doesn't change
+  the other. The copy is not made active: select it in the list to use it.
 - To tweak a built-in dialect in one step, choose **Duplicate to customize** from
   its **Dialect actions** menu. This makes an editable copy, opens it in the
   editor, and leaves the original preset untouched.
@@ -136,11 +147,9 @@ In the **Role terms** section, set the words for the two roles — for example
 singular and plural forms; leave the plural blank and the app works it out for
 you.
 
-Role names must not be gendered. The app doesn't accept words such as "gents" or
-"ladies" in role names, move wording, or a dialect's name, and it says which word
-it found so you can change it. If a dialect saved by an earlier version (or
-arriving from another device) used one, the app shows the built-in role name in
-its place, drops that wording, and renames a dialect whose name used one.
+The built-in dialects use role-neutral names. Your own dialect is yours: the app
+keeps the words you choose for it as you wrote them, and never changes them for
+you.
 
 ### Reworded moves
 
@@ -310,7 +319,9 @@ match how you phrase things from the stage.
 Each dialect keeps a list of [discouraged terms](./glossary.md#discouraged-term)
 — words you would rather not use. When you type one of these while writing a
 dance, the editor flags it (it shows the word struck through) so you can
-reconsider, but it never blocks you or changes your text. The list starts with
+reconsider, but it never blocks you or changes your text. Names are left
+alone: the **Title**, **Other titles** and **Barnes reference** fields don't
+flag them. The list starts with
 some common examples and is yours to edit, add to, or clear; **Restore defaults**
 brings back the starting list.
 
@@ -477,14 +488,21 @@ both recognize, then flip back to your own.
   the dance community that her dances only ever be called with the role terms
   **larks** and **robins**, so the app honours that: her dances show, perform,
   print and share with larks and robins whatever your dialect calls the roles.
-  The rest of your dialect (your move names and wordings) still applies. When
+  The rest of your dialect (your move names and wordings) still applies,
+  except a move name or wording that uses a gendered role word such as
+  "ladies" or "gents" (but not "man" or "men", which are everyday words in
+  German, Danish and Dutch): on her dances that move reads in the app's own wording
+  instead (a "ladies chain" reads as the app's chain). Your dialect itself is
+  not changed, and her dances are the only ones affected. When
   this sets your role terms aside, the dance's page says so under the
   author's name.
 - **Screen readers.** The app reads dances aloud in your dialect too — your own
   words are the clearest ones for you — so the spoken view and the visible view
   stay in step. See the [accessibility guide](./accessibility.md) for more.
 - **It stays on your device.** Your dialects are stored on your device, and
-  there is no account. If you turn on the experimental
+  there is no account. Like the rest of the app's data, they can be copied by
+  [your device's own backup](./backup-portability.md#your-devices-own-backup).
+  If you turn on the experimental
   [Device Sync](./settings.md#device-sync), your own dialects and your choice of
   active dialect sync to your other connected devices along with your library.
 

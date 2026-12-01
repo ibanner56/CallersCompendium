@@ -1,0 +1,16 @@
+{
+  "id": "audit-import-wordings-reimport-notice",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "Notes imported from The Caller's Box that name numbered neighbours now use its own words, such as \"with N2\", instead of an internal name such as \"with nextNeighbors\"."
+    ]
+  },
+  "core": {
+    "fixed": [
+      "Bracket notes from The Caller's Box (\"[with N2]\") keep the source's dancer words instead of the dancer-set token.",
+      "classifyFormationSetName keeps a bracketed couple order in the qualifier.",
+      "Hoist the English parser's per-call regular expressions; the hot-path RegExp gate now checks ecd_figure_parser.dart and ecd_bars.dart."
+    ]
+  }
+}

@@ -17,6 +17,7 @@ import '../theme/app_spacing.dart';
 import 'import_cc_terms_screen.dart';
 import 'import_user_figures_screen.dart';
 import '../data/callersbox_online.dart';
+import '../data/dance_code_scanner.dart';
 import '../data/dance_link_intake.dart';
 import '../data/dance_reimport.dart';
 import '../export/dance_code.dart' show DanceLinkException;
@@ -24,6 +25,7 @@ import '../data/import_diagnostic_labels.dart';
 import '../data/import_error_labels.dart';
 import '../data/import_io.dart';
 import '../data/online_search.dart';
+import '../data/photo_capture.dart';
 import '../data/program_ambiguous_review.dart';
 import '../data/repositories_scope.dart';
 import '../data/active_dialect_scope.dart';
@@ -42,7 +44,9 @@ import '../utils/undo_snack_bar.dart';
 import '../widgets/confirm_discard_changes.dart';
 import '../widgets/figure_diff_view.dart';
 import '../widgets/notice_card.dart';
+import 'custom_fields_screen.dart' show showCustomFieldSharingNoticeOnce;
 import 'dance_editor_screen.dart';
+import 'dance_reimport_flow.dart' show danceReimportNotice;
 import 'import_shorthand_seed_screen.dart';
 import 'published_collection_catalog_screen.dart';
 import '../published_collections/published_collection_manifest.dart';
@@ -353,6 +357,9 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   bool _picking = false;
   bool _fetching = false;
 
+  /// Where a dance code is being read from (#2336), while it is.
+  _CodeSource? _codeSource;
+
   /// The bytes of a picked file for a byte source (Caller's Companion `.USR`,
   /// or a spreadsheet), or `null` when none is chosen / the source is
   /// text-based. Byte sources plan/commit from these bytes instead of
@@ -608,6 +615,15 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   /// out from under the review — conservatively treated the same as any
   /// other ambiguous candidate rather than guessed at).
   Map<int, FigureDiffResult> _confidentDiffs = const {};
+
+  /// Row index → how re-importing that row onto its matched dance changes the
+  /// dance's form ([reimportFormChange]), computed once per plan in
+  /// [_adoptBatch] for every re-import row whose target could be loaded, and
+  /// read again after Import and edit ([_refreshReimportFormChanges]). Only
+  /// rows whose re-import changes the form have an entry: the row names what
+  /// the change removes, and the warning above Import counts those that
+  /// remove something (the maintainer's ruling, 2026-11-28).
+  Map<int, ReimportFormChange> _reimportFormChanges = const {};
 
   Object? _planError;
 
@@ -997,6 +1013,77 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       _titleListError = null;
     });
     await _plan();
+  }
+
+  /// **Scan a dance code** and **Dance code from a picture…** (#2336): takes
+  /// a photo with the shared camera service, or reads a chosen picture, finds
+  /// the QR code in it, and hands the code's text to [_openDanceLink], the
+  /// path a pasted dance link takes, so a scanned code and a pasted link open
+  /// the same review. The camera service deletes its photo file, and the
+  /// picker the copy it made, before the bytes reach here; the bytes are
+  /// dropped once searched. A cancel leaves the screen as it was.
+  Future<void> _readDanceCode(_CodeSource source) async {
+    final l10n = AppLocalizations.of(context);
+    final decoder = DanceCodeDecoderScope.of(context);
+    final camera = PhotoCaptureScope.of(context);
+    final pickPicture = DanceCodeDecoderScope.pickerOf(context);
+    setState(() {
+      _codeSource = source;
+      _fetchError = null;
+    });
+    String? text;
+    String? refusal;
+    try {
+      if (source == _CodeSource.camera) {
+        text = await scanDanceCode(camera: camera!, decoder: decoder);
+      } else {
+        final picture = await pickPicture();
+        if (picture != null) text = await decoder.decode(picture);
+      }
+    } on PhotoCaptureException catch (e) {
+      // diagnostics: silent — camera access that is off, or an oversized photo; both are shown inline
+      refusal = switch (e.reason) {
+        PhotoCaptureFailure.accessDenied => l10n.importScanCameraOff,
+        PhotoCaptureFailure.noCamera => l10n.importScanNoCamera,
+        PhotoCaptureFailure.tooLarge => l10n.importScanTooLarge(
+          kDanceCodePhotoMaxBytes ~/ (1024 * 1024),
+        ),
+      };
+    } on DanceCodePictureTooLarge {
+      // diagnostics: silent — an oversized picture, refused unread and shown inline
+      refusal = l10n.importScanTooLarge(
+        kDanceCodePhotoMaxBytes ~/ (1024 * 1024),
+      );
+    } on DanceCodeScanException catch (e) {
+      // diagnostics: silent — the picture held no readable code; the message says which
+      refusal = switch (e.failure) {
+        DanceCodeScanFailure.noCode => l10n.importScanNoCode,
+        DanceCodeScanFailure.damagedCode => l10n.danceLinkRefusedDamaged,
+        DanceCodeScanFailure.unreadablePicture => l10n.importScanUnreadable,
+      };
+    } catch (e, stackTrace) {
+      // The camera's, the picker's or the decoder's own failure: not known
+      // log-safe, so only its shape is recorded.
+      logCaughtErrorTypeOnly(
+        e,
+        stackTrace,
+        source: 'import_review_screen._readDanceCode',
+      );
+      refusal = l10n.importScanUnreadable;
+    }
+    if (!mounted) return;
+    setState(() => _codeSource = null);
+    if (refusal != null) {
+      setState(() => _fetchError = refusal);
+      return;
+    }
+    if (text == null) return;
+    // Any QR code can be read; only a dance link is opened, never fetched.
+    if (!looksLikeDanceLink(text)) {
+      setState(() => _fetchError = l10n.danceLinkRefusedNotADance);
+      return;
+    }
+    await _openDanceLink(text);
   }
 
   Future<void> _fetchFromUrl() async {
@@ -1459,6 +1546,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
               e.id: e.title,
           };
     final confidentDiffs = await _computeConfidentDiffs(batch);
+    final formChanges = await _computeReimportFormChanges(batch);
     if (!mounted) return;
     setState(() {
       _batch = batch;
@@ -1467,6 +1555,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       _ambiguousReview = ambiguousReview;
       _titlesById = titles;
       _confidentDiffs = confidentDiffs;
+      _reimportFormChanges = formChanges;
       _ambiguousGroupOfRow = _groupsForBatch(batch, ambiguousReview);
       _programLineOfRow = _programLinesForBatch(batch, ambiguousReview);
       _choices = [for (final plan in batch.records) _defaultChoice(plan)];
@@ -1587,6 +1676,56 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   ) {
     final group = _groupForPlan(plan, review);
     return group == null ? null : review.programLineIndexByGroup[group];
+  }
+
+  /// [_reimportFormChanges] for [batch]: each re-import row's change of form,
+  /// read off the commit's own [withReimportedChoreography] through
+  /// [reimportFormChange], so the row says exactly what Import will do. The
+  /// targets are read in one batched [DanceRepository.getByIds], so a large
+  /// re-import does not wait on a read per row.
+  Future<Map<int, ReimportFormChange>> _computeReimportFormChanges(
+    ImportBatchResult batch,
+  ) async {
+    final targetIds = {
+      for (final record in batch.records)
+        if (record.verdict.kind == DedupeKind.reimport)
+          ?record.verdict.targetDanceId,
+    };
+    if (targetIds.isEmpty) return const {};
+    final targets = {
+      for (final dance in await _repos.dances.getByIds(targetIds))
+        dance.id: dance,
+    };
+    final changes = <int, ReimportFormChange>{};
+    for (var i = 0; i < batch.records.length; i++) {
+      final verdict = batch.records[i].verdict;
+      if (verdict.kind != DedupeKind.reimport) continue;
+      final target = targets[verdict.targetDanceId];
+      if (target == null) continue;
+      final change = reimportFormChange(target, batch.records[i].draft.dance);
+      if (change != null) changes[i] = change;
+    }
+    return changes;
+  }
+
+  /// Reads [_reimportFormChanges] again after Import and edit wrote one row,
+  /// which can change the form of a dance another row re-imports onto. A
+  /// failed read keeps the map it had: it is logged, and the commit it
+  /// follows has already succeeded.
+  Future<void> _refreshReimportFormChanges() async {
+    final batch = _batch;
+    if (batch == null) return;
+    try {
+      final changes = await _computeReimportFormChanges(batch);
+      if (!mounted || !identical(batch, _batch)) return;
+      setState(() => _reimportFormChanges = changes);
+    } catch (error, stackTrace) {
+      logCaughtError(
+        error,
+        stackTrace,
+        source: 'import_review_screen.reimport_form_changes',
+      );
+    }
   }
 
   /// Computes the issue #686 figure-level diff for every row whose verdict
@@ -1892,7 +2031,8 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   final Expando<bool> _usrEnglishAnswers = Expando<bool>();
 
   /// Whether a Caller's Companion file's dances are English country dances:
-  /// true reads every dance but a square as English, false reads them by
+  /// true reads every dance as English, a square as one in a square set,
+  /// false reads them by
   /// their Type, and null (the question closed) plans nothing.
   Future<bool?> _askUsrEnglishDances() {
     final l10n = AppLocalizations.of(context);
@@ -1921,11 +2061,17 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
 
   /// Asks before Import and edit writes onto [matchedTitle]'s dance. A
   /// re-import ([choice] is [_ActionKind.reimport]) says it replaces only the
-  /// choreography, plus the title and credit when its box is ticked; a link
-  /// says it replaces the dance.
-  Future<bool?> _confirmEditOverwrite(String matchedTitle, _RowChoice choice) {
+  /// choreography, plus the title and credit when its box is ticked, and
+  /// names what a change of the dance's form removes ([formChange]) in the
+  /// row's own words; a link says it replaces the dance.
+  Future<bool?> _confirmEditOverwrite(
+    String matchedTitle,
+    _RowChoice choice, {
+    ReimportFormChange? formChange,
+  }) {
     final l10n = AppLocalizations.of(context);
     final reimport = choice.kind == _ActionKind.reimport;
+    final formNotice = reimport ? danceReimportNotice(l10n, formChange) : null;
     return showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -1936,11 +2082,14 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
               : l10n.importReviewEditOverwriteTitle,
         ),
         content: Text(
-          !reimport
-              ? l10n.importReviewEditOverwriteBody(matchedTitle)
-              : choice.alsoTitleAndCredit
-              ? l10n.importReviewEditReimportTitleAndCreditBody(matchedTitle)
-              : l10n.importReviewEditReimportBody(matchedTitle),
+          [
+            !reimport
+                ? l10n.importReviewEditOverwriteBody(matchedTitle)
+                : choice.alsoTitleAndCredit
+                ? l10n.importReviewEditReimportTitleAndCreditBody(matchedTitle)
+                : l10n.importReviewEditReimportBody(matchedTitle),
+            ?formNotice,
+          ].join('\n\n'),
         ),
         actions: [
           TextButton(
@@ -1983,6 +2132,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       final confirmed = await _confirmEditOverwrite(
         '${_titlesById[targetId] ?? targetId}',
         choice,
+        formChange: _reimportFormChanges[i],
       );
       if (confirmed != true || !mounted) return;
     }
@@ -2010,6 +2160,8 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     final csvMapping = _selected.adapterFactory() is CsvAdapter
         ? _csvMapping
         : null;
+    // A spreadsheet row's commit, for the custom-field notice after it.
+    CsvImportSession? csvResult;
     try {
       final rowBatch = ImportBatchResult(records: [plan]);
       final now = DateTime.now().toUtc();
@@ -2033,19 +2185,14 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
               defaultTagIds: defaultTagIds,
             )
           : csvMapping != null
-          ? (await CsvImporter(
-                  pipeline,
-                  _repos.tags,
-                  _repos.customFieldDefs,
-                ).commit(
-                  rowBatch,
-                  mapping: csvMapping,
-                  now: now,
-                  newId: uuidV4,
-                  resolutions: resolutions,
-                  defaultTagIds: defaultTagIds,
-                ))
-                .session
+          ? (csvResult = await _commitCsvForEdit(
+              pipeline,
+              rowBatch,
+              csvMapping,
+              now: now,
+              resolutions: resolutions,
+              defaultTagIds: defaultTagIds,
+            )).session
           : await pipeline.commit(
               rowBatch,
               now: now,
@@ -2079,12 +2226,20 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
           }
         }
       });
+      // After the committing view has gone, so no spinner runs behind it.
+      if (csvResult != null) {
+        await _noticeCreatedFields(csvResult);
+        if (!mounted) return;
+      }
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => DanceEditorScreen(danceId: danceId),
         ),
       );
       if (!mounted) return;
+      // The write and the edit can change the form of a dance another row
+      // re-imports onto, so what those rows say it removes is read again.
+      await _refreshReimportFormChanges();
     } catch (e, stackTrace) {
       if (!mounted) return;
       if (kDebugMode) {
@@ -2100,6 +2255,47 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       );
     } finally {
       widget.onCommitStateChanged?.call(false);
+    }
+  }
+
+  /// Import and edit's commit of one spreadsheet row.
+  Future<CsvImportSession> _commitCsvForEdit(
+    ImportPipeline pipeline,
+    ImportBatchResult rowBatch,
+    CsvImportMapping mapping, {
+    required DateTime now,
+    required Map<int, DedupeResolution> resolutions,
+    required List<String> defaultTagIds,
+  }) async {
+    final result =
+        await CsvImporter(pipeline, _repos.tags, _repos.customFieldDefs).commit(
+          rowBatch,
+          mapping: mapping,
+          now: now,
+          newId: uuidV4,
+          resolutions: resolutions,
+          defaultTagIds: defaultTagIds,
+        );
+    return result;
+  }
+
+  /// The one-time notice that custom fields travel with the collection, as
+  /// the custom fields screen shows it, when a spreadsheet import created a
+  /// field from a column (pre-release audit PRIV-04). A field the import
+  /// reused, the caller's own or one it adopted, is not one it created.
+  ///
+  /// The dances are already written when it runs, so a failure to read or set
+  /// the notice's latch is logged and never reported as a failed import.
+  Future<void> _noticeCreatedFields(CsvImportSession result) async {
+    if (result.createdFieldIds.isEmpty || !mounted) return;
+    try {
+      await showCustomFieldSharingNoticeOnce(context, _repos.settings);
+    } on Object catch (e, stackTrace) {
+      logCaughtError(
+        e,
+        stackTrace,
+        source: 'import_review_screen._noticeCreatedFields',
+      );
     }
   }
 
@@ -2248,6 +2444,8 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
         );
         if (!mounted) return;
         setState(() => _phase = _Phase.review);
+        await _noticeCreatedFields(result);
+        if (!mounted) return;
         await _showResult(
           session: result.session,
           skipped: skipped,
@@ -3223,6 +3421,27 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     );
   }
 
+  /// A button that reads a dance code from [source], with a spinner while
+  /// it does.
+  Widget _codeButton(
+    _CodeSource source, {
+    required Key key,
+    required IconData icon,
+    required String label,
+    required bool busy,
+  }) => OutlinedButton.icon(
+    key: key,
+    onPressed: busy ? null : () => _readDanceCode(source),
+    icon: _codeSource == source
+        ? const SizedBox(
+            width: 16,
+            height: 16,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          )
+        : Icon(icon),
+    label: Text(label),
+  );
+
   Widget _buildInput(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final hasContent =
@@ -3233,7 +3452,8 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     // While a file pick or URL fetch is in flight, lock every input so a
     // late-completing pick/fetch can't overwrite the payload or clobber
     // `_sourceUri` under the user, and so planning can't start on stale input.
-    final busy = _picking || _fetching;
+    final busy = _picking || _fetching || _codeSource != null;
+    final camera = PhotoCaptureScope.of(context);
     final isUrlSource = _selected.urlBuilder != null;
     final titlePreflight = _isPastedTextSource
         ? preflightTitleList(_pasteController.text)
@@ -3442,11 +3662,32 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
           const SizedBox(height: 4),
           Text(l10n.importReviewGenericSubtitle),
           const SizedBox(height: 16),
-          OutlinedButton.icon(
-            key: const ValueKey('import-choose-file'),
-            onPressed: busy ? null : _chooseFile,
-            icon: const Icon(Icons.folder_open_outlined),
-            label: Text(l10n.importReviewChooseFile),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              OutlinedButton.icon(
+                key: const ValueKey('import-choose-file'),
+                onPressed: busy ? null : _chooseFile,
+                icon: const Icon(Icons.folder_open_outlined),
+                label: Text(l10n.importReviewChooseFile),
+              ),
+              if (camera != null)
+                _codeButton(
+                  _CodeSource.camera,
+                  key: const ValueKey('import-scan-dance-code'),
+                  icon: Icons.qr_code_scanner,
+                  label: l10n.importScanDanceCode,
+                  busy: busy,
+                ),
+              _codeButton(
+                _CodeSource.picture,
+                key: const ValueKey('import-dance-code-picture'),
+                icon: Icons.qr_code_2,
+                label: l10n.importDanceCodePicture,
+                busy: busy,
+              ),
+            ],
           ),
           const SizedBox(height: 12),
           Row(
@@ -3667,6 +3908,9 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     final overwriteTargets = <String>{};
     final reimportTargets = <String>{};
     final retitleTargets = <String>{};
+    // Re-imports that make an English dance another form, removing its
+    // Barnes reference or Starts improper mark (each row names which).
+    final removingTargets = <String>{};
     for (var i = 0; i < _choices.length; i++) {
       if (_committed.contains(i) || _choices[i].kind == _ActionKind.skip) {
         continue;
@@ -3684,10 +3928,15 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       } else if (kind == _ActionKind.reimport) {
         reimportTargets.add(target);
         if (_choices[i].alsoTitleAndCredit) retitleTargets.add(target);
+        if (_reimportFormChanges[i] case final change?
+            when change.dropsBarnesReference || change.dropsImproper) {
+          removingTargets.add(target);
+        }
       }
     }
     reimportTargets.removeAll(overwriteTargets);
     retitleTargets.removeAll(overwriteTargets);
+    removingTargets.removeAll(overwriteTargets);
     final overwriteCount = overwriteTargets.length;
     return Column(
       children: [
@@ -3729,6 +3978,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
                     context,
                     reimportTargets.length,
                     retitleTargets.length,
+                    removingTargets.length,
                   ),
                   const SizedBox(height: 8),
                 ],
@@ -3896,7 +4146,12 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
               row.localAuthors.isEmpty
                   ? l10n.importReviewTitleListOwnedUnknownAuthor
                   : l10n.importReviewTitleListOwnedBy(
-                      row.localAuthors.join(', '),
+                      // A name stored family name first keeps its comma, so
+                      // the names are then set apart with semicolons.
+                      joinPersonNames(
+                        row.localAuthors,
+                        separator: l10n.commonListSeparator,
+                      ),
                     ),
             _ => l10n.importReviewTitleListOwnedMany(row.localMatchCount),
           },
@@ -4085,12 +4340,20 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
 
   /// The re-import counterpart of [_buildOverwriteWarning], styled and
   /// announced the same way: how many existing dances get new choreography,
-  /// and how many of those also take the file's title and credit.
-  Widget _buildReimportWarning(BuildContext context, int count, int retitled) {
+  /// how many of those also take the file's title and credit, and how many
+  /// become another dance form and lose their Barnes reference or Starts
+  /// improper mark, each named on its row ([_reimportFormChanges]).
+  Widget _buildReimportWarning(
+    BuildContext context,
+    int count,
+    int retitled,
+    int removing,
+  ) {
     final l10n = AppLocalizations.of(context);
     final message = [
       l10n.importReviewReimportWarning(count),
       if (retitled > 0) l10n.importReviewReimportTitleWarning(retitled),
+      if (removing > 0) l10n.importReviewReimportRemovesWarning(removing),
     ].join(' ');
     return Semantics(
       container: true,
@@ -4335,10 +4598,12 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   ) {
     final l10n = AppLocalizations.of(context);
     final details = <String>[];
-    final authors = draft.authorNames
-        .map((author) => author.trim())
-        .where((author) => author.isNotEmpty)
-        .join(', ');
+    final authors = joinPersonNames(
+      draft.authorNames
+          .map((author) => author.trim())
+          .where((author) => author.isNotEmpty),
+      separator: l10n.commonListSeparator,
+    );
     if (authors.isNotEmpty) {
       details.add(l10n.importReviewMetadataAuthor(authors));
     }
@@ -4508,6 +4773,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
           _option(i, l10n.importReviewOptionSkip, _ActionKind.skip),
         ]);
         if (choice.kind != _ActionKind.reimport) return group;
+        final formNotice = danceReimportNotice(l10n, _reimportFormChanges[i]);
         // Shown only while the row is set to Re-import, the one choice it
         // changes. A CheckboxListTile reads its title, its hint (which names
         // the dance it applies to, since every re-import row has one) and its
@@ -4532,6 +4798,28 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
                     setState(() => choice.alsoTitleAndCredit = value ?? false),
               ),
             ),
+            // The dance's new form, and what that removes, on the row it
+            // applies to (the maintainer's ruling, 2026-11-28).
+            if (formNotice != null)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  start: AppSpacing.xl,
+                  bottom: AppSpacing.xxs,
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(Icons.warning_amber_outlined, size: 16),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        formNotice,
+                        key: ValueKey('import-row-$i-form-change'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
           ],
         );
       case DedupeKind.ambiguous:
@@ -4837,3 +5125,6 @@ Future<void> undoShorthandSeed(
     if (index >= 0) await controller.removeAt(index);
   }
 }
+
+/// Where **Import** reads a dance code from (#2336).
+enum _CodeSource { camera, picture }

@@ -121,6 +121,14 @@ class AppLocalizationsNl extends AppLocalizations {
   String get appBootstrapReleasesLink => 'Releases-pagina openen';
 
   @override
+  String get appBootstrapBugReportLink => 'Fout melden';
+
+  @override
+  String appBootstrapEmailLink(String address) {
+    return 'E-mail sturen naar $address';
+  }
+
+  @override
   String migrationDowngradeVersions(int fileVersion, int appVersion) {
     final intl.NumberFormat fileVersionNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -228,6 +236,45 @@ class AppLocalizationsNl extends AppLocalizations {
   String migrationBelowFloorBody(String bridgeTag) {
     return 'Je gegevens kunnen worden hersteld. Installeer $bridgeTag, open de app één keer zodat je gegevens worden bijgewerkt en installeer daarna deze versie opnieuw.\n\nAls je liever opnieuw begint, gebruik dan de opties hieronder — je huidige gegevens gaan verloren.';
   }
+
+  @override
+  String migrationBelowFloorBodyAndroid(String bridgeTag) {
+    return 'Je gegevens staan nog op dit apparaat, maar deze versie kan ze hier niet bijwerken. Verwijder de app niet: daarmee worden je gegevens gewist, en Android installeert $bridgeTag sowieso niet over deze versie heen. Wil je je gegevens houden, kies dan ‘Een kopie van je gegevens delen’ en bewaar het bestand buiten de app, bijvoorbeeld op een computer of in cloudopslag. Een computer met $bridgeTag kan ze bijwerken, en daarna kan deze app ze terugzetten: zie ‘Zo werk je ze bij op een computer’.\n\nAls je liever opnieuw begint, gebruik dan de opties hieronder — je huidige gegevens gaan verloren.';
+  }
+
+  @override
+  String migrationBelowFloorBodyIos(String bridgeVersion) {
+    return 'Je gegevens staan nog op dit apparaat. Verwijder de app niet: daarmee worden je gegevens gewist. Open in TestFlight Caller’s Compendium en zoek onder ‘Vorige builds’ naar versie $bridgeVersion. Staat die erbij, installeer haar dan, open de app één keer zodat je gegevens worden bijgewerkt en installeer daarna weer de nieuwste build. Staat die er niet bij, kies dan ‘Een kopie van je gegevens delen’ en werk ze in plaats daarvan bij op een computer: zie ‘Zo werk je ze bij op een computer’.\n\nAls je liever opnieuw begint, gebruik dan de opties hieronder — je huidige gegevens gaan verloren.';
+  }
+
+  @override
+  String get migrationBelowFloorShareCopy => 'Een kopie van je gegevens delen';
+
+  @override
+  String get migrationBelowFloorShareBackup => 'Kopie delen';
+
+  @override
+  String get migrationBelowFloorBackupKeptInApp =>
+      'De back-up staat in de app, waar je hem niet kunt openen. Wil je een kopie houden die je op een computer kunt gebruiken, kies dan ‘Kopie delen’ voordat je reset.';
+
+  @override
+  String get migrationBelowFloorShareCopyFailedTitle => 'Kan geen kopie maken';
+
+  @override
+  String get migrationBelowFloorShareCopyFailedBody =>
+      'Er is niets gedeeld en je gegevens zijn niet gewijzigd. Maak wat ruimte vrij en probeer het dan opnieuw.';
+
+  @override
+  String get migrationBelowFloorShareSheetFailedTitle =>
+      'Kan het deelmenu niet openen';
+
+  @override
+  String get migrationBelowFloorShareSheetFailedBody =>
+      'De kopie is gemaakt, maar kon niet worden gedeeld. Je gegevens zijn niet gewijzigd. Probeer het opnieuw.';
+
+  @override
+  String get migrationBelowFloorComputerGuide =>
+      'Zo werk je ze bij op een computer';
 
   @override
   String migrationBelowFloorGetBridge(String bridgeTag) {
@@ -728,6 +775,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'De instellingen voor apparaatsynchronisatie konden niet worden gelezen, dus de hier getoonde instellingen kunnen verouderd zijn, en apparaatsynchronisatie kan uit staan, ook als je het had aangezet. Start de app opnieuw op om het nog eens te proberen.';
 
   @override
+  String get syncRestoredCopyNotice =>
+      'Apparaatsynchronisatie staat uit, omdat deze bibliotheek is hersteld uit een back-up van het apparaat. Zet het weer aan onder Instellingen ▸ Experimenteel ▸ Apparaatsynchronisatie, dan synchroniseert dit apparaat als een nieuw apparaat en niet als het apparaat waar de back-up van komt.';
+
+  @override
   String get settingsSyncFailureUnreachable =>
       'Kan de synchronisatieserver niet bereiken.';
 
@@ -1008,6 +1059,17 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settingsSyncNoticeListSeparator => ', ';
+
+  @override
+  String get commonListSeparator => ', ';
+
+  @override
+  String get commonClauseSeparator => '; ';
+
+  @override
+  String commonSentencePair(String first, String second) {
+    return '$first $second';
+  }
 
   @override
   String settingsSyncNoticeRecordNamed(String kind, String name) {
@@ -2116,6 +2178,14 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settingsDialectDuplicateFrom => 'Dupliceren van…';
 
   @override
+  String get settingsDialectDuplicateFromOtherForm =>
+      'Dupliceren van een ander type…';
+
+  @override
+  String get settingsDialectDuplicateFromOtherFormEmpty =>
+      'Nog geen ander danstype heeft een eigen dialect van je.';
+
+  @override
   String get settingsDialectRenameTitle => 'Dialect hernoemen';
 
   @override
@@ -2619,12 +2689,6 @@ class AppLocalizationsNl extends AppLocalizations {
       'Notitie van caller (optioneel)';
 
   @override
-  String get settingsDefaultsStartingProgramMoveUp => 'Omhoog';
-
-  @override
-  String get settingsDefaultsStartingProgramMoveDown => 'Omlaag';
-
-  @override
   String get settingsDefaultsStartingProgramUnavailableDance =>
       'Deze dans is niet meer beschikbaar';
 
@@ -2791,7 +2855,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settingsDefaultsImportTagsSubtitle =>
-      'Wordt toegevoegd aan elke nieuwe dans die een import maakt, ook dansen uit een bestand dat iemand met je heeft gedeeld. Dansen die bij het importeren van een programma voor de plekken ervan worden gemaakt, krijgen geen tags.';
+      'Wordt toegevoegd aan elke nieuwe dans die een import maakt, ook dansen uit een bestand dat iemand met je heeft gedeeld. Dansen die bij het importeren van een programma voor de slots ervan worden gemaakt, krijgen geen tags.';
 
   @override
   String get settingsDefaultsImportTagsEmpty =>
@@ -2870,7 +2934,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settingsDefaultsStartingFiguresSubtitle =>
-      'De figuren waarmee een nieuwe dans begint. Standaard acht keer stilstaan (elk 8 beats), of geen zolang vrije tekstinvoer aan staat; maak leeg voor een lege nieuwe dans. Aanpasbaar per dans.';
+      'De figuren waarmee een nieuwe dans begint. Standaard acht keer stilstaan (elk 8 tellen), of geen zolang vrije tekstinvoer aan staat; maak leeg voor een lege nieuwe dans. Aanpasbaar per dans.';
 
   @override
   String get settingsDefaultsMoveDefaultsTitle => 'Standaardwaarden voor moves';
@@ -3005,7 +3069,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get authorManagerEmptyBody =>
-      'Auteurs die u bij een dans vermeldt, verschijnen hier.';
+      'Auteurs die je bij een dans vermeldt, verschijnen hier.';
 
   @override
   String get authorManagerLoadError =>
@@ -3030,7 +3094,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get sourceManagerEmptyBody =>
-      'Boeken en websites die u bij een dans citeert, verschijnen hier.';
+      'Boeken en websites die je bij een dans citeert, verschijnen hier.';
 
   @override
   String get sourceManagerLoadError =>
@@ -3207,11 +3271,11 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settingsGeneralMatrixExactCollisionTitle =>
-      'Alleen exacte overlap van beats markeren';
+      'Alleen exacte overlap van tellen markeren';
 
   @override
   String get settingsGeneralMatrixExactCollisionSubtitle =>
-      'In de programmeringsmatrix wordt een herhaalde figuur tussen twee opeenvolgende dansen alleen gemarkeerd als de beats daadwerkelijk overlappen — niet alleen wanneer deze in dezelfde benoemde frase (A1, A2, B1, B2…) valt. Zet uit om elke herhaling in dezelfde frase te markeren, ook als de beats zelf niet overlappen.';
+      'In de programmeringsmatrix wordt een herhaalde figuur tussen twee opeenvolgende dansen alleen gemarkeerd als de tellen daadwerkelijk overlappen — niet alleen wanneer deze in dezelfde benoemde frase (A1, A2, B1, B2…) valt. Zet uit om elke herhaling in dezelfde frase te markeren, ook als de tellen zelf niet overlappen.';
 
   @override
   String get settingsProgramAutoCommitTitle =>
@@ -3467,7 +3531,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settingsGeneralTrackHistoryForAllCallersSubtitle =>
-      'Als dit uit staat en er een standaardcaller is ingesteld, bevatten de callerhistorie en de aantallen programma’s die door die caller zijn geleid, plus programma’s zonder geregistreerde caller (behandeld als uw eigen). Als dit aan staat — of als er geen standaardcaller is ingesteld — wordt elk programma dat de dans bevat bijgehouden.';
+      'Als dit uit staat en er een standaardcaller is ingesteld, bevatten de callerhistorie en de aantallen programma’s die door die caller zijn geleid, plus programma’s zonder geregistreerde caller (behandeld als jouw eigen). Als dit aan staat — of als er geen standaardcaller is ingesteld — wordt elk programma dat de dans bevat bijgehouden.';
 
   @override
   String get settingsProgramVenueCallCountTitle =>
@@ -3804,6 +3868,19 @@ class AppLocalizationsNl extends AppLocalizations {
   String get backupRestored => 'Back-up hersteld.';
 
   @override
+  String backupRestoreRemovedEventRules(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count avondregels zijn verwijderd, omdat de back-up hun opgeslagen zoekopdrachten niet bevat.',
+      one:
+          '1 avondregel is verwijderd, omdat de back-up de opgeslagen zoekopdracht ervan niet bevat.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get backupRestoreFailed =>
       'De back-up kon niet worden hersteld. Probeer het opnieuw.';
 
@@ -3822,7 +3899,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get backupExportSubtitle =>
-      'Sla je hele bibliotheek op in één JSON-bestand dat je veilig kunt bewaren of naar een ander apparaat kunt verplaatsen. Het bevat je dansen, programma’s, eigen velden, dialecten, thema’s en instellingen.';
+      'Sla je hele bibliotheek op in één JSON-bestand dat je veilig kunt bewaren of naar een ander apparaat kunt verplaatsen. Het bevat je dansen, programma’s, aangepaste velden, dialecten, thema’s en instellingen.';
 
   @override
   String get backupExportAction => 'Exporteren';
@@ -4038,7 +4115,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get crashFallbackBody =>
-      'Dit onderdeel van de app heeft een onverwachte fout gehad. De details zijn bewaard in een lokaal diagnoselog (Instellingen ▸ Diagnostics) dat je apparaat nooit verlaat. Ga terug en probeer het opnieuw.';
+      'Dit onderdeel van de app heeft een onverwachte fout gehad. De details zijn bewaard in een lokaal diagnoselog (Instellingen ▸ Diagnostics) dat de app nergens naartoe stuurt. Ga terug en probeer het opnieuw.';
 
   @override
   String get crashFallbackCopied => 'Gekopieerd';
@@ -4070,6 +4147,17 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get commonUndoFailed =>
       'Dat kon niet ongedaan worden gemaakt. Controleer het resultaat en probeer het opnieuw.';
+
+  @override
+  String commonUndoAlsoRestores(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ongedaan maken herstelt ook $count eerdere verwijderingen.',
+      one: 'Ongedaan maken herstelt ook 1 eerdere verwijdering.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get commonDelete => 'Verwijderen';
@@ -4782,10 +4870,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get collectionFacetCalled => 'Gebeld';
 
   @override
-  String get collectionFacetNotCalled => 'Niet gebeld';
+  String get collectionFacetNotCalled => 'Niet gecalld';
 
   @override
-  String get collectionFacetHistoryInert => 'Geldt bij Gebeld of Niet gebeld';
+  String get collectionFacetHistoryInert => 'Geldt bij Gecalld of Niet gecalld';
 
   @override
   String get collectionFacetVenue => 'Op locatie';
@@ -4823,7 +4911,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get collectionFacetWithinAnyTime => 'Altijd';
 
   @override
-  String get collectionFacetWithinNever => 'Nooit gebeld';
+  String get collectionFacetWithinNever => 'Nooit gecalld';
 
   @override
   String collectionFacetWithinMonths(int count) {
@@ -4911,6 +4999,15 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get collectionFacetMissingValue => 'Niet in je bibliotheek';
+
+  @override
+  String get collectionFacetStaleFields =>
+      'Verwijderde of gewijzigde aangepaste velden';
+
+  @override
+  String collectionFacetStaleFieldValue(String field, String value) {
+    return '$field: $value';
+  }
 
   @override
   String get collectionFacetClear => 'Filters wissen';
@@ -5225,8 +5322,8 @@ class AppLocalizationsNl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       beats,
       locale: localeName,
-      other: '$beats beats',
-      one: '1 beat',
+      other: '$beats tellen',
+      one: '1 tel',
     );
     return '$_temp0';
   }
@@ -5237,13 +5334,35 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String exportPhrasesOfBars(int phrases, String bars) {
+    String _temp0 = intl.Intl.pluralLogic(
+      phrases,
+      locale: localeName,
+      other: '$phrases frasen',
+      one: '1 frase',
+    );
+    return '$_temp0 van $bars';
+  }
+
+  @override
+  String exportBarsOfBeats(String bars, int beats) {
+    String _temp0 = intl.Intl.pluralLogic(
+      beats,
+      locale: localeName,
+      other: '$beats tellen',
+      one: '1 tel',
+    );
+    return '$bars van $_temp0';
+  }
+
+  @override
   String get exportNamedPhraseSeparator => ', ';
 
   @override
   String get exportLabelSeparator => ': ';
 
   @override
-  String danceFigureBars(String bars, int halfBars) {
+  String danceFigureBars(String bars, int halfBars, int wholeBars) {
     String _temp0 = intl.Intl.pluralLogic(
       halfBars,
       locale: localeName,
@@ -5266,9 +5385,44 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String danceEditorBarsSpanRangeError(String min, int max) {
+    return 'Voer $min tot $max maten in';
+  }
+
+  @override
   String danceEditorHalfBarRefused(int beatsPerBar) {
     return 'Alleen hele maten, bij $beatsPerBar tellen per maat';
   }
+
+  @override
+  String danceEditorMeterFigureBarsKept(int beatsPerBar) {
+    String _temp0 = intl.Intl.pluralLogic(
+      beatsPerBar,
+      locale: localeName,
+      other: '$beatsPerBar tellen',
+      one: '1 tel',
+    );
+    return 'De tellen van de figuren zijn aangepast, zodat elke figuur haar maten houdt, nu met $_temp0 per maat.';
+  }
+
+  @override
+  String danceEditorMeterFigureBarsNotKept(int beatsPerBar) {
+    String _temp0 = intl.Intl.pluralLogic(
+      beatsPerBar,
+      locale: localeName,
+      other: '$beatsPerBar tellen',
+      one: '1 tel',
+    );
+    return 'Tellen niet aangepast: niet elke figuur kon haar maten precies houden, dus ze lezen nu in maten van $_temp0. Controleer ze.';
+  }
+
+  @override
+  String get danceEditorPhraseFigureBarsKept =>
+      'De tellen van de figuren zijn aangepast, zodat elke figuur haar maten houdt.';
+
+  @override
+  String get danceEditorPhraseFigureBarsNotKept =>
+      'Tellen niet aangepast: niet elke figuur kon haar maten precies houden, dus ze lezen nu in de maten van elke frase. Controleer ze.';
 
   @override
   String get danceEditorSequenceSpanLabel => 'Maten voor alles';
@@ -5823,7 +5977,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get programsSlotsHelper =>
-      'Elk slot is één plek in je setlijst: een dans, een notitie of een pauze.';
+      'Elk slot is één plaats in je setlijst: een dans, een notitie of een pauze.';
 
   @override
   String get programsAddDanceButton => 'Dans toevoegen';
@@ -5833,6 +5987,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get programsInsertBreakButton => 'Pauze invoegen';
+
+  @override
+  String get programsBreakSlotLabel => 'Pauze';
 
   @override
   String get programsAddADanceSheetTitle => 'Een dans toevoegen';
@@ -6331,7 +6488,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String programsCreatedDanceFromNoteAnnounce(String title) {
-    return '$title aangemaakt en aan deze plek gekoppeld.';
+    return '$title aangemaakt en aan dit slot gekoppeld.';
   }
 
   @override
@@ -6517,7 +6674,7 @@ class AppLocalizationsNl extends AppLocalizations {
   ) {
     String _temp0 = intl.Intl.selectLogic(collision, {
       'phrase': ', herhaalt in dezelfde frase als een aangrenzende dans',
-      'beats': ', deelt beats met een aangrenzende dans',
+      'beats': ', deelt tellen met een aangrenzende dans',
       'other': '',
     });
     String _temp1 = intl.Intl.selectLogic(debut, {
@@ -6582,7 +6739,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get programsMatrixLegendCollisionBeats =>
-      'Deelt beats met aangrenzende dans';
+      'Deelt tellen met aangrenzende dans';
 
   @override
   String get programsMatrixEmptyTitle => 'Nog geen gestructureerde figuren';
@@ -6932,7 +7089,7 @@ class AppLocalizationsNl extends AppLocalizations {
     String importGap,
     String importGapText,
     String progression,
-    int beats,
+    String timing,
     String hasNote,
     String note,
   ) {
@@ -6944,17 +7101,11 @@ class AppLocalizationsNl extends AppLocalizations {
       'yes': ', progressie',
       'other': '',
     });
-    String _temp2 = intl.Intl.pluralLogic(
-      beats,
-      locale: localeName,
-      other: '$beats beats',
-      one: '1 beat',
-    );
-    String _temp3 = intl.Intl.selectLogic(hasNote, {
+    String _temp2 = intl.Intl.selectLogic(hasNote, {
       'yes': ', notitie: $note',
       'other': '',
     });
-    return '$main$_temp0$_temp1, $_temp2$_temp3';
+    return '$main$_temp0$_temp1, $timing$_temp2';
   }
 
   @override
@@ -7165,8 +7316,8 @@ class AppLocalizationsNl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count beats',
-      one: '1 beat',
+      other: '$count tellen',
+      one: '1 tel',
     );
     return '$_temp0';
   }
@@ -7268,7 +7419,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get exportMatrixLegendCollisionBeats =>
-      'Deelt beats met aangrenzende dans';
+      'Deelt tellen met aangrenzende dans';
 
   @override
   String exportMatrixOmittedCaption(int count) {
@@ -7809,6 +7960,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get fileDialogTypeMacosUpdate => 'Caller’s Compendium-update';
 
   @override
+  String get fileDialogTypeImages => 'Afbeeldingen';
+
+  @override
   String get importSourceLabelCallersBox => 'The Caller\'s Box';
 
   @override
@@ -8038,6 +8192,32 @@ class AppLocalizationsNl extends AppLocalizations {
       'Deze danscode bevat geen dansen of programma\'s.';
 
   @override
+  String get importScanDanceCode => 'Danscode scannen';
+
+  @override
+  String get importScanNoCode =>
+      'Er is geen danscode in de afbeelding gevonden. Zorg dat de hele code erop staat en scherp is.';
+
+  @override
+  String get importScanUnreadable => 'De afbeelding kon niet worden gelezen.';
+
+  @override
+  String get importDanceCodePicture => 'Danscode uit een afbeelding…';
+
+  @override
+  String importScanTooLarge(int limit) {
+    return 'Deze afbeelding is groter dan $limit MB en is dus niet gelezen. Kies een kleinere.';
+  }
+
+  @override
+  String get importScanNoCamera =>
+      'Dit apparaat heeft geen camera-app om de foto te maken. Kies in plaats daarvan ‘Danscode uit een afbeelding…’.';
+
+  @override
+  String get importScanCameraOff =>
+      'Cameratoegang staat uit voor Caller\'s Compendium. Zet hem aan in de app Instellingen om een code te scannen.';
+
+  @override
   String get archiveIntakeRejectedNotArchive =>
       'Dat bestand is geen deelbestand van Caller’s Compendium.';
 
@@ -8244,15 +8424,15 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get importIssueProgramEmptySlot =>
-      'Een lege plek in een programma is overgeslagen.';
+      'Een leeg slot in een programma is overgeslagen.';
 
   @override
   String get importIssueProgramDeletedDance =>
-      'Een programma verwees naar een dans die in Caller\'s Companion is verwijderd; de plek is weggelaten.';
+      'Een programma verwees naar een dans die in Caller\'s Companion is verwijderd; het slot is weggelaten.';
 
   @override
   String get importIssueProgramUnresolvedDance =>
-      'Een programma verwees naar een dans die niet is geïmporteerd; de plek is als tekstplaatshouder bewaard.';
+      'Een programma verwees naar een dans die niet is geïmporteerd; het slot is als tekstplaatshouder bewaard.';
 
   @override
   String get importIssueProgramUnresolvedVenue =>
@@ -8272,12 +8452,12 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String importIssueArchiveCustomFieldKeyConflict(String label, String key) {
-    return 'Je aangepaste veld “$label” heeft in dit bestand een ander type of andere keuzes, dus de waarden uit het bestand komen in plaats daarvan in het veld met de sleutel “$key”, dat wordt toegevoegd als je het nog niet hebt. Je eigen veld blijft ongewijzigd.';
+    return 'Je aangepaste veld “$label” heeft in dit bestand een ander type of andere keuzes, dus de waarden uit het bestand komen in plaats daarvan in het veld met de sleutel “$key”, dat wordt toegevoegd als je het nog niet hebt. Je aangepaste veld blijft ongewijzigd.';
   }
 
   @override
   String get importIssueArchiveCustomFieldKeyConflictGeneric =>
-      'Een eigen veld in dit bestand kon zijn sleutel niet gebruiken, omdat die al in gebruik is, dus de waarden komen in een veld met een genummerde sleutel.';
+      'Een aangepast veld in dit bestand kon zijn sleutel niet gebruiken, omdat die al in gebruik is, dus de waarden komen in een veld met een genummerde sleutel.';
 
   @override
   String get importIssueUsrFileTruncated =>
@@ -8401,7 +8581,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get importIssueBeatsUnreadable =>
-      'Een aantal beats kon niet worden gelezen; 0 gebruikt.';
+      'Een aantal tellen kon niet worden gelezen; 0 gebruikt.';
 
   @override
   String get importIssueNoFiguresTable =>
@@ -8673,6 +8853,19 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String importReviewReimportRemovesWarning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count daarvan krijgen een andere dansvorm en verliezen de Barnes-verwijzing of de markering Begint improper, zoals de rijen aangeven.',
+      one:
+          '1 daarvan krijgt een andere dansvorm en verliest de Barnes-verwijzing of de markering Begint improper, zoals de rij aangeeft.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String importReviewWarningPrefix(String message) {
     return 'Waarschuwing: $message';
   }
@@ -8814,7 +9007,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get importUsrEnglishBody =>
-      'Caller\'s Companion zet Engelse country dances vaak onder Contra. Bevat dit bestand Engelse dansen, dan worden ze gelezen met Engelse figuren, formaties en maattellingen. Squaredansen blijven squares.';
+      'Caller\'s Companion zet Engelse country dances vaak onder Contra. Bevat dit bestand Engelse dansen, dan worden ze gelezen met Engelse figuren, formaties en maattellingen, en een dans die als Square staat wordt een Engelse dans in een squareset.';
 
   @override
   String get importUsrEnglishNo => 'Nee, lees hun type';
@@ -8988,7 +9181,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get danceEditorPhraseRowsHelp =>
-      'Elke rij is een reeks gelijke frasen: hoeveel het er zijn, de maten in elke frase en de beats in een maat. De fraseopbouw hieronder verandert mee met de rijen.';
+      'Elke rij is een reeks gelijke frasen: hoeveel het er zijn, de maten in elke frase en de tellen in een maat. De fraseopbouw hieronder verandert mee met de rijen.';
 
   @override
   String get danceEditorPhraseRowsPhrasesLabel => 'Frasen';
@@ -8997,7 +9190,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get danceEditorPhraseRowsBarsLabel => 'Maten per frase';
 
   @override
-  String get danceEditorPhraseRowsBeatsLabel => 'Beats per maat';
+  String get danceEditorPhraseRowsBeatsLabel => 'Tellen per maat';
 
   @override
   String danceEditorPhraseRowsRange(int max) {
@@ -9013,6 +9206,11 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String danceEditorPhraseRowsRow(int number) {
+    return 'Rij $number';
+  }
+
+  @override
   String danceEditorPhraseRowsInvalid(int max) {
     return 'Vul in elk veld een geheel getal van 1 tot $max in, in een structuur die niet te lang is. Tot dan blijft de laatste geldige fraseopbouw behouden.';
   }
@@ -9022,8 +9220,8 @@ class AppLocalizationsNl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       beats,
       locale: localeName,
-      other: '$beats beats',
-      one: '1 beat',
+      other: '$beats tellen',
+      one: '1 tel',
     );
     return '$labels · $_temp0';
   }
@@ -9155,7 +9353,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settingsWalkthroughSnippetsEmptyBody =>
-      'Voeg beschrijvingen van doorloopstappen toe terwijl u de figuren van een dans bewerkt.';
+      'Voeg beschrijvingen van doorloopstappen toe terwijl je de figuren van een dans bewerkt.';
 
   @override
   String settingsWalkthroughSnippetsCount(int count) {
@@ -9440,7 +9638,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String validationPhraseBeatMismatch(int actual, int expected) {
-    return 'De figuren tellen samen $actual beats; de fraseopbouw verwacht $expected.';
+    return 'De figuren komen samen op $actual tellen; de fraseopbouw verwacht $expected.';
   }
 
   @override
@@ -9549,11 +9747,6 @@ class AppLocalizationsNl extends AppLocalizations {
     String substitution,
   ) {
     return '“$source” en “$existing” verwijzen beide naar “$substitution” — omkeren zou dubbelzinnig zijn.';
-  }
-
-  @override
-  String validationGenderedRoleTerm(String word) {
-    return '‘$word’ is een gendergebonden rolwoord dat de app nooit toont. Gebruik in plaats daarvan een rolneutraal woord.';
   }
 
   @override
@@ -10096,20 +10289,14 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String danceEditorCompoundExpandsTo(int count, int beats) {
+  String danceEditorCompoundExpandsTo(int count, String timing) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count figuren',
       one: '1 figuur',
     );
-    String _temp1 = intl.Intl.pluralLogic(
-      beats,
-      locale: localeName,
-      other: '$beats beats',
-      one: '1 beat',
-    );
-    return 'Wordt bij het opslaan van de dans $_temp0 ($_temp1).';
+    return 'Wordt bij het opslaan van de dans $_temp0 ($timing).';
   }
 
   @override
@@ -10127,7 +10314,7 @@ class AppLocalizationsNl extends AppLocalizations {
     String importGapText,
     String progression,
     String hasMove,
-    int beats,
+    String timing,
     String hasNote,
     String note,
     int position,
@@ -10141,21 +10328,15 @@ class AppLocalizationsNl extends AppLocalizations {
       'yes': ', progressie',
       'other': '',
     });
-    String _temp2 = intl.Intl.pluralLogic(
-      beats,
-      locale: localeName,
-      other: '$beats beats',
-      one: '1 beat',
-    );
-    String _temp3 = intl.Intl.selectLogic(hasMove, {
-      'yes': ', $_temp2',
+    String _temp2 = intl.Intl.selectLogic(hasMove, {
+      'yes': ', $timing',
       'other': '',
     });
-    String _temp4 = intl.Intl.selectLogic(hasNote, {
+    String _temp3 = intl.Intl.selectLogic(hasNote, {
       'yes': ', notitie: $note',
       'other': '',
     });
-    return '$main$_temp0$_temp1$_temp3$_temp4. Figuur $position van $total.';
+    return '$main$_temp0$_temp1$_temp2$_temp3. Figuur $position van $total.';
   }
 
   @override
@@ -10248,20 +10429,14 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String danceEditorSequenceGroupSemantic(int count, int beats) {
+  String danceEditorSequenceGroupSemantic(int count, String timing) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count figuren',
       one: '1 figuur',
     );
-    String _temp1 = intl.Intl.pluralLogic(
-      beats,
-      locale: localeName,
-      other: '$beats tellen',
-      one: '1 tel',
-    );
-    return 'Reeksgroep, $_temp0 na elkaar, $_temp1 in totaal.';
+    return 'Reeksgroep, $_temp0 na elkaar, $timing in totaal.';
   }
 
   @override
@@ -10317,20 +10492,14 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String danceEditorModifierGroupSemantic(num beats, num count) {
+  String danceEditorModifierGroupSemantic(String timing, num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count figuren',
       one: '1 figuur',
     );
-    String _temp1 = intl.Intl.pluralLogic(
-      beats,
-      locale: localeName,
-      other: '$beats tellen',
-      one: '1 tel',
-    );
-    return 'Modifiergroep, $_temp0, $_temp1.';
+    return 'Modifiergroep, $_temp0, $timing.';
   }
 
   @override
@@ -10367,20 +10536,14 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String danceEditorMeanwhileGroupSemantic(int count, int beats) {
+  String danceEditorMeanwhileGroupSemantic(int count, String timing) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count gelijktijdige figuren',
       one: '1 gelijktijdige figuur',
     );
-    String _temp1 = intl.Intl.pluralLogic(
-      beats,
-      locale: localeName,
-      other: '$beats gedeelde beats',
-      one: '1 gedeelde beat',
-    );
-    return 'Gelijktijdige groep, $_temp0, $_temp1.';
+    return 'Gelijktijdige groep, $_temp0, samen $timing.';
   }
 
   @override
@@ -10444,37 +10607,56 @@ class AppLocalizationsNl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       total,
       locale: localeName,
-      other: 'Totaal: $total beats',
-      one: 'Totaal: 1 beat',
+      other: 'Totaal: $total tellen',
+      one: 'Totaal: 1 tel',
     );
     return '$_temp0';
   }
 
   @override
   String danceEditorBeatTotal(int total, int expected) {
-    return 'Totaal: $total / $expected beats';
+    return 'Totaal: $total / $expected tellen';
   }
 
   @override
   String danceEditorOverByBeats(int beats) {
-    return '$beats beats te veel';
+    return '$beats tellen te veel';
   }
 
   @override
   String danceEditorUnderByBeats(int beats) {
-    return '$beats beats te weinig';
+    return '$beats tellen te weinig';
+  }
+
+  @override
+  String danceEditorBarTotal(
+    String total,
+    String expected,
+    int expectedHalfBars,
+    int expectedWholeBars,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      expectedHalfBars,
+      locale: localeName,
+      other: 'maten',
+      two: 'maat',
+      one: 'maat',
+    );
+    return 'Totaal: $total / $expected $_temp0';
+  }
+
+  @override
+  String danceEditorOverByBars(String count) {
+    return '$count te veel';
+  }
+
+  @override
+  String danceEditorUnderByBars(String count) {
+    return '$count te weinig';
   }
 
   @override
   String get danceEditorLessTooltip => 'Minder';
-
-  @override
-  String get danceEditorFigureNeedsValues =>
-      'Kies een waarde voor elk veld van deze figuur voordat je opslaat.';
-
-  @override
-  String get danceEditorSaveNeedsFigureValues =>
-      'Sommige toegevoegde figuren hebben nog lege velden. Vul ze in om op te slaan.';
 
   @override
   String get danceEditorParamNotStated => 'niet opgegeven';
@@ -11290,7 +11472,7 @@ class AppLocalizationsNl extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count niet-herkende figuren nu gelezen',
-      one: '1 niet-herkend figuur nu gelezen',
+      one: '1 niet-herkende figuur nu gelezen',
     );
     return '$_temp0';
   }
@@ -11940,6 +12122,20 @@ class AppLocalizationsNl extends AppLocalizations {
       'Deze dans is gewijzigd voordat deze kon worden bijgewerkt. Controleer de dans en probeer het opnieuw.';
 
   @override
+  String danceReimportFormChangeNotice(String dropped, String form) {
+    String _temp0 = intl.Intl.selectLogic(dropped, {
+      'both':
+          'Importeren wijzigt de dansvorm van deze dans in $form, dus de Barnes-verwijzing en de markering Begint improper worden verwijderd.',
+      'barnes':
+          'Importeren wijzigt de dansvorm van deze dans in $form, dus de Barnes-verwijzing wordt verwijderd.',
+      'improper':
+          'Importeren wijzigt de dansvorm van deze dans in $form, dus de markering Begint improper wordt verwijderd.',
+      'other': 'Importeren wijzigt de dansvorm van deze dans in $form.',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get publishedCollectionsTitle => 'Gepubliceerde collecties';
 
   @override
@@ -12067,7 +12263,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String dialectEditorMoveWordingSaveError(String figures) {
-    return 'Los ongeldige sjablonen voor bewegingsformuleringen op voordat u opslaat: $figures';
+    return 'Los ongeldige sjablonen voor bewegingsformuleringen op voordat je opslaat: $figures';
   }
 
   @override
@@ -12184,7 +12380,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String glossaryCustomExpandsTo(int beats) {
-    return 'Wordt uitgevouwen tot ($beats beats)';
+    return 'Wordt uitgevouwen tot ($beats tellen)';
   }
 
   @override
@@ -12599,6 +12795,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get compoundParamKindDancers => 'dansers';
 
   @override
+  String get compoundParamKindDancerList => 'lijst van dansers';
+
+  @override
   String get compoundParamKindDancerPair => 'paar dansers';
 
   @override
@@ -12626,7 +12825,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get compoundParamKindNumber => 'getal';
 
   @override
-  String get compoundParamKindBeats => 'beats';
+  String get compoundParamKindBeats => 'tellen';
 
   @override
   String get compoundParamKindFlag => 'aan/uit';
@@ -13330,8 +13529,8 @@ class AppLocalizationsNl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count plekken',
-      one: '1 plek',
+      other: '$count slots',
+      one: '1 slot',
       zero: 'Leeg',
     );
     return '$_temp0';
@@ -13351,7 +13550,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get programTemplateEditorTitle => 'Sjabloon bewerken';
 
   @override
-  String get programTemplateSlotsHeader => 'Plekken';
+  String get programTemplateSlotsHeader => 'Slots';
 
   @override
   String get programTemplateSlotsSubtitle =>
@@ -13608,6 +13807,28 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String suggestionWouldBreak(int count, String rules) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Zou $count regels overtreden: $rules',
+      one: 'Zou overtreden: $rules',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String suggestionWouldBreakSemantic(int count, String rules) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Zou $count avondregels overtreden: $rules',
+      one: 'Zou de avondregel overtreden: $rules',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get figureParamSearchDancersHint => 'Dansers zoeken';
 
   @override
@@ -13766,10 +13987,14 @@ class AppLocalizationsNl extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'De agenda heeft meer dan $count afspraken. Alleen de eerste $count zijn gelezen.',
+          'De agenda heeft meer dan $count komende of terugkerende afspraken. Alleen de eerste $count zijn gelezen.',
     );
     return '$_temp0';
   }
+
+  @override
+  String get calendarImportDeviceTimeZoneNote =>
+      'Tijden die je agenda in UTC bewaart, worden getoond in de tijdzone van dit apparaat. Importeer je terwijl je in een andere tijdzone bent, dan houden die afspraken de tijden van die tijdzone.';
 
   @override
   String get calendarSettingsHeader => 'Agenda';
@@ -13860,6 +14085,9 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get exportCsvError =>
       'Deze spreadsheet kon niet worden gemaakt. Probeer het opnieuw.';
+
+  @override
+  String get exportCsvInProgress => 'Spreadsheet wordt voorbereid…';
 
   @override
   String get csvDancesFileStem => 'dansen';
@@ -14125,37 +14353,37 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get repertoireTypeLabel => 'Danssoort';
+  String get repertoireTypeLabel => 'Type';
 
   @override
   String get repertoireTypeAll => 'Alle soorten';
 
   @override
   String repertoireSummary(int calls, int called, int total) {
-    return 'Keer gebeld in deze periode: $calls. Dansen gebeld: $called van $total.';
+    return 'Keer gecalld in deze periode: $calls. Dansen gecalld: $called van $total.';
   }
 
   @override
-  String get repertoireMostCalledHeader => 'Vaakst gebeld';
+  String get repertoireMostCalledHeader => 'Vaakst gecalld';
 
   @override
   String get repertoireLeastCalledHeader =>
-      'Minst gebeld (van wat je hebt gebeld)';
+      'Minst gecalld (van wat je hebt gecalld)';
 
   @override
   String get repertoireLeastCalledAllShown =>
-      'Elke dans die je in deze periode hebt gebeld, staat al onder Vaakst gebeld.';
+      'Elke dans die je in deze periode hebt gecalld, staat al onder Vaakst gecalld.';
 
   @override
-  String get repertoireNoCalls => 'Niets gebeld in deze periode.';
+  String get repertoireNoCalls => 'Niets gecalld in deze periode.';
 
   @override
   String repertoireDanceCalls(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count keer gebeld',
-      one: 'één keer gebeld',
+      other: '$count keer gecalld',
+      one: 'één keer gecalld',
     );
     return '$_temp0';
   }
@@ -14165,17 +14393,17 @@ class AppLocalizationsNl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count keer gebeld',
-      one: 'één keer gebeld',
+      other: '$count keer gecalld',
+      one: 'één keer gecalld',
     );
     return '$title: $_temp0';
   }
 
   @override
-  String get repertoireNeverCalledHeader => 'Nooit gebeld';
+  String get repertoireNeverCalledHeader => 'Nooit gecalld';
 
   @override
-  String get repertoireNeverCalledLabel => 'Nooit gebeld';
+  String get repertoireNeverCalledLabel => 'Nooit gecalld';
 
   @override
   String repertoireOfDances(int count, int total) {
@@ -14184,20 +14412,20 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String repertoireNeverCalledSemantics(int count, int total) {
-    return 'Nooit gebeld: $count van $total dansen';
+    return 'Nooit gecalld: $count van $total dansen';
   }
 
   @override
   String repertoireNeverCalledDanceSemantics(String title) {
-    return '$title: nooit gebeld';
+    return '$title: nooit gecalld';
   }
 
   @override
-  String get repertoireNotCalledInPeriodLabel => 'Niet gebeld in deze periode';
+  String get repertoireNotCalledInPeriodLabel => 'Niet gecalld in deze periode';
 
   @override
   String repertoireNotCalledInPeriodSemantics(int count, int total) {
-    return 'Niet gebeld in deze periode: $count van $total dansen';
+    return 'Niet gecalld in deze periode: $count van $total dansen';
   }
 
   @override
@@ -14212,8 +14440,8 @@ class AppLocalizationsNl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       calls,
       locale: localeName,
-      other: '$calls keer gebeld',
-      one: '1 keer gebeld',
+      other: '$calls keer gecalld',
+      one: '1 keer gecalld',
     );
     return 'in $dances van $total dansen ($percent%) · $_temp0';
   }
@@ -14229,8 +14457,8 @@ class AppLocalizationsNl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       calls,
       locale: localeName,
-      other: '$calls keer gebeld',
-      one: '1 keer gebeld',
+      other: '$calls keer gecalld',
+      one: '1 keer gecalld',
     );
     return '$move: in $dances van $total dansen, $percent procent; $_temp0 in deze periode';
   }
@@ -14244,16 +14472,16 @@ class AppLocalizationsNl extends AppLocalizations {
   String get repertoireShowFewer => 'Minder tonen';
 
   @override
-  String get repertoireAuthorsHeader => 'Auteurs die je belt';
+  String get repertoireAuthorsHeader => 'Auteurs van wie je dansen callt';
 
   @override
   String repertoireAuthorsSummary(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count auteurs gebeld in deze periode.',
-      one: '1 auteur gebeld in deze periode.',
-      zero: 'Geen auteur gebeld in deze periode.',
+      other: '$count auteurs gecalld in deze periode.',
+      one: '1 auteur gecalld in deze periode.',
+      zero: 'Geen auteur gecalld in deze periode.',
     );
     return '$_temp0';
   }
@@ -14263,8 +14491,8 @@ class AppLocalizationsNl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       calls,
       locale: localeName,
-      other: '$calls keer gebeld',
-      one: '1 keer gebeld',
+      other: '$calls keer gecalld',
+      one: '1 keer gecalld',
     );
     return '$_temp0 ($percent%)';
   }
@@ -14274,10 +14502,10 @@ class AppLocalizationsNl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       calls,
       locale: localeName,
-      other: '$calls keer gebeld',
-      one: '1 keer gebeld',
+      other: '$calls keer gecalld',
+      one: '1 keer gecalld',
     );
-    return '$label: $_temp0, $percent procent van wat in deze periode is gebeld';
+    return '$label: $_temp0, $percent procent van wat in deze periode is gecalld';
   }
 
   @override
@@ -14288,7 +14516,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get repertoireNoRepeats =>
-      'Geen dans is in deze periode meer dan één keer op dezelfde locatie gebeld.';
+      'Geen dans is in deze periode meer dan één keer op dezelfde locatie gecalld.';
 
   @override
   String get repertoireVenueUnnamed => 'Naamloze locatie';
@@ -14309,8 +14537,8 @@ class AppLocalizationsNl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count dansen meer dan één keer gebeld',
-      one: '1 dans meer dan één keer gebeld',
+      other: '$count dansen meer dan één keer gecalld',
+      one: '1 dans meer dan één keer gecalld',
     );
     return '$venue: $_temp0';
   }
@@ -14323,7 +14551,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settingsExperimentalShowRepertoireSubtitle =>
-      'Voegt Repertoire toe aan het menu Meer acties van de Collectie: je vaakst en minst gebelde dansen, wat je nooit hebt gebeld, hoe vaak figuren voorkomen, auteurs, formaties en herhalingen per locatie.';
+      'Voegt Repertoire toe aan het menu Meer acties van de Collectie: je vaakst en minst gecallde dansen, wat je nooit hebt gecalld, hoe vaak figuren voorkomen, auteurs, formaties en herhalingen per locatie.';
 
   @override
   String get importSourceLabelCsv => 'Je eigen spreadsheet (CSV)';
@@ -14444,7 +14672,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String importCsvTargetNewField(String type) {
-    return 'Nieuw eigen veld ($type)';
+    return 'Nieuw aangepast veld ($type)';
   }
 
   @override
@@ -14717,8 +14945,8 @@ class AppLocalizationsNl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Niet gebeld in de afgelopen $count maanden',
-      one: 'Niet gebeld in de afgelopen maand',
+      other: 'Niet gecalld in de afgelopen $count maanden',
+      one: 'Niet gecalld in de afgelopen maand',
     );
     return '$_temp0';
   }
@@ -14907,6 +15135,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settingsSavedSearchesHeader => 'Opgeslagen zoekopdrachten';
 
   @override
+  String get settingsSavedSearchesLoadError =>
+      'Je opgeslagen zoekopdrachten konden niet worden geladen. Er is niets gewijzigd. Probeer het opnieuw.';
+
+  @override
   String get settingsSavedSearchesEmpty =>
       'Nog geen opgeslagen zoekopdrachten. Sla er een op vanuit de collectie: stel een zoekopdracht in en kies dan Deze zoekopdracht opslaan… in het menu Meer acties.';
 
@@ -14924,4 +15156,719 @@ class AppLocalizationsNl extends AppLocalizations {
   String savedSearchGone(String name) {
     return '\"$name\" is verwijderd, hier of op een ander apparaat, dus er is niets gewijzigd.';
   }
+
+  @override
+  String get settingsExperimentalEventRulesHeader => 'Avondregels';
+
+  @override
+  String get settingsExperimentalEventRulesTitle =>
+      'Programma\'s toetsen aan je regels';
+
+  @override
+  String get settingsExperimentalEventRulesSubtitle =>
+      'Voeg regels toe aan een programma, bijvoorbeeld geen twee Becket-dansen achter elkaar, en de editor waarschuwt je wanneer het programma er een overtreedt. Waarschuwingen houden je nooit tegen bij opslaan of callen.';
+
+  @override
+  String get settingsEventRulesCheckPerformSwapTitle =>
+      'Controleren bij Deze dans wisselen in Uitvoeren';
+
+  @override
+  String get settingsEventRulesCheckPerformSwapSubtitle =>
+      'Als je in Uitvoeren een dans wisselt, wordt elke dans die een van de regels van het programma zou breken gemarkeerd en als laatste getoond. Er valt niets weg.';
+
+  @override
+  String get eventRulesManageTitle => 'Regels beheren';
+
+  @override
+  String get eventRulesManageSubtitle =>
+      'Je regels bekijken, toevoegen, bewerken, herschikken en verwijderen.';
+
+  @override
+  String get eventRulesEmptyTitle => 'Nog geen regels';
+
+  @override
+  String get eventRulesEmptyBody =>
+      'Een regel gebruikt een van je opgeslagen zoekopdrachten om te zeggen welke dansen hij bedoelt. Kies Nieuwe regel… om er een toe te voegen.';
+
+  @override
+  String get eventRulesLoadError =>
+      'Je regels konden niet worden geladen. Er is niets gewijzigd. Probeer het opnieuw.';
+
+  @override
+  String get eventRuleDeleteFailed =>
+      'De regel kon niet worden verwijderd. Probeer het opnieuw.';
+
+  @override
+  String get eventRuleMoveFailed =>
+      'De regel kon niet worden verplaatst. Probeer het opnieuw.';
+
+  @override
+  String get eventRulesNewRule => 'Nieuwe regel…';
+
+  @override
+  String get eventRuleEditorNewTitle => 'Nieuwe regel';
+
+  @override
+  String get eventRuleEditorEditTitle => 'Regel bewerken';
+
+  @override
+  String get eventRuleSearchLabel => 'Welke dansen';
+
+  @override
+  String get eventRuleNoSavedSearches =>
+      'Sla eerst een zoekopdracht op in de Collectie: een regel gebruikt een opgeslagen zoekopdracht om te zeggen welke dansen hij bedoelt.';
+
+  @override
+  String get eventRuleSavedSearchGone =>
+      'Die opgeslagen zoekopdracht is net verwijderd, dus de regel is niet opgeslagen. Kies een andere.';
+
+  @override
+  String get eventRuleSaveFailed =>
+      'Kan de regel niet opslaan. Probeer het opnieuw.';
+
+  @override
+  String eventRuleSaveLimit(int max) {
+    return 'Dit apparaat heeft $max regels, het maximum. Verwijder er een om een andere toe te voegen.';
+  }
+
+  @override
+  String get eventRuleSearchesUnreadable =>
+      'Je opgeslagen zoekopdrachten kunnen nu niet worden gelezen, dus hier kan er geen worden gekozen.';
+
+  @override
+  String get eventRuleQuantifierLabel => 'Hoeveel';
+
+  @override
+  String get eventRuleQuantifierAtMost => 'Hoogstens';
+
+  @override
+  String get eventRuleQuantifierAtLeast => 'Minstens';
+
+  @override
+  String get eventRuleQuantifierNone => 'Geen';
+
+  @override
+  String get eventRuleCountLabel => 'Aantal dansen';
+
+  @override
+  String eventRuleCountInvalid(int max) {
+    return 'Voer een geheel getal van 1 tot $max in.';
+  }
+
+  @override
+  String get eventRuleCountOnlyOne =>
+      'Voer 1 in, het enige toegestane getal hier.';
+
+  @override
+  String get eventRuleScopeLabel => 'Waar';
+
+  @override
+  String get eventRuleScopeWholeProgram => 'Het hele programma';
+
+  @override
+  String get eventRuleScopeBeforeFirstBreak => 'Voor de eerste pauze';
+
+  @override
+  String get eventRuleScopeAfterFirstBreak => 'Na de eerste pauze';
+
+  @override
+  String get eventRuleScopeNeighbouring => 'Elke twee aangrenzende dansen';
+
+  @override
+  String get eventRuleNicknameLabel => 'Bijnaam (optioneel)';
+
+  @override
+  String get eventRuleNicknameHelp =>
+      'Wordt boven de zin van de regel getoond en gevonden door de zoekfunctie van de regelkiezer.';
+
+  @override
+  String eventRuleSpokenTitle(String nickname, String sentence) {
+    return '$nickname ($sentence)';
+  }
+
+  @override
+  String get eventRulesOrderTitle => 'Volgorde van regels';
+
+  @override
+  String get eventRulesOrderManual => 'Mijn volgorde';
+
+  @override
+  String get eventRulesOrderManualSubtitle =>
+      'De regelkiezer toont je regels in de volgorde die je ze in Regels beheren hebt gegeven.';
+
+  @override
+  String get eventRulesOrderMostUsed => 'Meest gebruikt';
+
+  @override
+  String get eventRulesOrderMostUsedSubtitle =>
+      'De regelkiezer toont eerst de regels die je programma\'s het meest gebruiken; programma\'s in Onlangs verwijderd tellen niet mee.';
+
+  @override
+  String eventRulesDragToReorder(String rule) {
+    return 'Sleep om $rule te verplaatsen';
+  }
+
+  @override
+  String eventRuleSentenceAtMostWhole(int count, String search) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Hoogstens $count dansen die passen bij \"$search\" in het hele programma',
+      one: 'Hoogstens 1 dans die past bij \"$search\" in het hele programma',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventRuleSentenceAtMostBefore(int count, String search) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Hoogstens $count dansen die passen bij \"$search\" voor de eerste pauze',
+      one: 'Hoogstens 1 dans die past bij \"$search\" voor de eerste pauze',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventRuleSentenceAtMostAfter(int count, String search) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Hoogstens $count dansen die passen bij \"$search\" na de eerste pauze',
+      one: 'Hoogstens 1 dans die past bij \"$search\" na de eerste pauze',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventRuleSentenceAtMostNeighbouring(int count, String search) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Hoogstens $count dansen die passen bij \"$search\" in elke twee aangrenzende dansen',
+      one:
+          'Hoogstens 1 dans die past bij \"$search\" in elke twee aangrenzende dansen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventRuleSentenceAtLeastWhole(int count, String search) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Minstens $count dansen die passen bij \"$search\" in het hele programma',
+      one: 'Minstens 1 dans die past bij \"$search\" in het hele programma',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventRuleSentenceAtLeastBefore(int count, String search) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Minstens $count dansen die passen bij \"$search\" voor de eerste pauze',
+      one: 'Minstens 1 dans die past bij \"$search\" voor de eerste pauze',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventRuleSentenceAtLeastAfter(int count, String search) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Minstens $count dansen die passen bij \"$search\" na de eerste pauze',
+      one: 'Minstens 1 dans die past bij \"$search\" na de eerste pauze',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventRuleSentenceAtLeastNeighbouring(int count, String search) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Minstens $count dansen die passen bij \"$search\" in elke twee aangrenzende dansen',
+      one:
+          'Minstens 1 dans die past bij \"$search\" in elke twee aangrenzende dansen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventRuleSentenceNoneWhole(String search) {
+    return 'Geen dans die past bij \"$search\" in het hele programma';
+  }
+
+  @override
+  String eventRuleSentenceNoneBefore(String search) {
+    return 'Geen dans die past bij \"$search\" voor de eerste pauze';
+  }
+
+  @override
+  String eventRuleSentenceNoneAfter(String search) {
+    return 'Geen dans die past bij \"$search\" na de eerste pauze';
+  }
+
+  @override
+  String eventRuleSentenceNoneNeighbouring(String search) {
+    return 'Geen dans die past bij \"$search\" in elke twee aangrenzende dansen';
+  }
+
+  @override
+  String get eventRuleSentenceUnreadable =>
+      'Een regel uit een nieuwere versie van de app';
+
+  @override
+  String get eventRuleSearchUnknown => '…';
+
+  @override
+  String get eventRuleAttentionUnreadable =>
+      'Gemaakt door een nieuwere versie van de app, dus hij wordt niet gecontroleerd.';
+
+  @override
+  String get eventRuleAttentionSearchGone =>
+      'Zijn opgeslagen zoekopdracht is verwijderd of kan niet worden gelezen, dus hij wordt niet gecontroleerd.';
+
+  @override
+  String get eventRuleAttentionUnresolvable =>
+      'Zijn opgeslagen zoekopdracht gebruikt dingen die er niet meer zijn, dus hij wordt niet gecontroleerd:';
+
+  @override
+  String programsRulesButton(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Regels ($count)',
+      zero: 'Regels',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programsRulesLabel => 'Regels';
+
+  @override
+  String get programsRulesPickerTitle => 'Regels voor dit programma';
+
+  @override
+  String get programsRulesPickerEmpty => 'Je hebt nog geen regels.';
+
+  @override
+  String get programsRulesPickerSearchHint => 'Regels zoeken';
+
+  @override
+  String get programsRulesPickerSearchClear => 'Zoekopdracht wissen';
+
+  @override
+  String programsRulesPickerNoMatches(String query) {
+    return 'Geen regel komt overeen met \"$query\".';
+  }
+
+  @override
+  String programsRulesPickerNewNamed(String nickname) {
+    return 'Nieuwe regel \"$nickname\"…';
+  }
+
+  @override
+  String programsRulesStripBroken(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count regels niet nageleefd',
+      one: '1 regel niet nageleefd',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String programsRulesStripAttention(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count regels vragen aandacht',
+      one: '1 regel vraagt aandacht',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String programsRuleBreachMatching(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count passende dansen',
+      one: '1 passende dans',
+      zero: 'Geen passende dansen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String programsRuleBreachPairs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count paren aangrenzende dansen',
+      one: '1 paar aangrenzende dansen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String programsRuleBreachDances(String titles) {
+    return 'Dansen: $titles';
+  }
+
+  @override
+  String programsRuleBreachIfCalled(String title) {
+    return 'Als je $title callt';
+  }
+
+  @override
+  String get programsSlotRuleMarker => 'Overtreedt een regel';
+
+  @override
+  String get programsSlotRuleMarkerAlternate =>
+      'Overtreedt een regel als hij wordt gecalld';
+
+  @override
+  String programsSlotRuleMarkerSemantic(int count, String rules) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Overtreedt $count regels: $rules',
+      one: 'Overtreedt de regel: $rules',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String programsSlotRuleMarkerAlternateSemantic(int count, String rules) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Overtreedt $count regels als hij wordt gecalld: $rules',
+      one: 'Overtreedt de regel als hij wordt gecalld: $rules',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get savedSearchInUseRulesOff =>
+      'Avondregels staat uit, maar met Regels beheren kun je je regels nu wijzigen. Zet “Programma\'s toetsen aan je regels” aan onder Instellingen ▸ Experimenteel ▸ Avondregels om programma\'s aan je regels te toetsen.';
+
+  @override
+  String programsRulesPickerFull(int max) {
+    return 'Dit programma gebruikt $max regels, het maximum. Vink er een uit om een andere toe te voegen.';
+  }
+
+  @override
+  String get programTemplateRulesLabel => 'Regels';
+
+  @override
+  String get programTemplateRulesNone => 'Geen';
+
+  @override
+  String programTemplateDuplicateSearchGone(String label) {
+    return 'Dupliceren is niet gelukt: de opgeslagen zoekopdracht van de slotregel “$label” is verwijderd. Bewerk of verwijder die regel en probeer het opnieuw.';
+  }
+
+  @override
+  String get programTemplateSlotRuleNotSavedSearchGone =>
+      'Die opgeslagen zoekopdracht is net verwijderd, dus de slotregel is niet opgeslagen.';
+
+  @override
+  String get programTemplateRulesHelp =>
+      'Toegevoegd aan elk nieuw programma dat met dit sjabloon wordt gemaakt.';
+
+  @override
+  String programTemplateRuleRemoved(String rule) {
+    return 'Verwijderd: $rule';
+  }
+
+  @override
+  String get programTemplateRuleRemovedUnknown =>
+      'Een regel die niet op dit apparaat staat';
+
+  @override
+  String get programTemplateRulesPickerTitle => 'Regels voor dit sjabloon';
+
+  @override
+  String programTemplateRulesPickerFull(int max) {
+    return 'Dit sjabloon gebruikt $max regels, het maximum. Vink er een uit om een andere toe te voegen.';
+  }
+
+  @override
+  String programsRulesPickerNotHere(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count regels niet op dit apparaat',
+      one: '1 regel niet op dit apparaat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programsRulesPickerNotHereHelp =>
+      'Toegevoegd op een ander apparaat en nog onderweg, of voorgoed weg. Verwijderen haalt ze van dit programma.';
+
+  @override
+  String get programTemplateRulesPickerNotHereHelp =>
+      'Toegevoegd op een ander apparaat en nog onderweg, of voorgoed weg. Verwijderen haalt ze van dit sjabloon.';
+
+  @override
+  String get programsRulesPickerUnreadable =>
+      'Je regels kunnen nu niet worden gelezen.';
+
+  @override
+  String get programsRulesChangeFailed =>
+      'Kan de regels van dit programma niet wijzigen. Probeer het opnieuw.';
+
+  @override
+  String get eventRuleCountNeighbouringHelp =>
+      'Twee aangrenzende dansen bevatten hoogstens 2 passende dansen.';
+
+  @override
+  String settingsSyncNoticeCountEventRule(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count avondregels',
+      one: '1 avondregel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncReviewKindEventRule => 'Avondregel';
+
+  @override
+  String get danceEditorFigureNeedsValues =>
+      'Kies een waarde voor elk veld van deze figuur voordat je opslaat.';
+
+  @override
+  String get danceEditorSaveNeedsFigureValues =>
+      'Sommige toegevoegde figuren hebben nog lege velden. Vul ze in om op te slaan.';
+
+  @override
+  String get programTemplateAddSlotRule => 'Slotregel toevoegen';
+
+  @override
+  String get programTemplateSlotRuleBadge => 'Slotregel';
+
+  @override
+  String programTemplateSlotEditTooltip(int position, String name) {
+    return 'Slot $position, $name: bewerken';
+  }
+
+  @override
+  String programTemplateSlotDeleteTooltip(int position, String name) {
+    return 'Slot $position, $name: verwijderen';
+  }
+
+  @override
+  String programTemplateSlotMoveUpTooltip(int position, String name) {
+    return 'Slot $position, $name: omhoog verplaatsen';
+  }
+
+  @override
+  String programTemplateSlotMoveDownTooltip(int position, String name) {
+    return 'Slot $position, $name: omlaag verplaatsen';
+  }
+
+  @override
+  String programTemplateSlotRuleSubtitle(String name) {
+    return 'Gevuld uit de opgeslagen zoekopdracht \"$name\"';
+  }
+
+  @override
+  String get programTemplateSlotRuleSearchGone =>
+      'De opgeslagen zoekopdracht is verwijderd';
+
+  @override
+  String get programTemplateSlotRuleDialogTitle => 'Slotregel toevoegen';
+
+  @override
+  String get programTemplateSlotRuleDialogBody =>
+      'Beschrijf een soort dans in plaats van er een te noemen. Een programma dat met dit sjabloon is gemaakt, toont het als een tijdelijke plek die je vult uit de opgeslagen zoekopdracht.';
+
+  @override
+  String get programTemplateSlotRuleLabel => 'Label';
+
+  @override
+  String get programTemplateSlotRuleLabelHint => 'Eenvoudige improper-opener';
+
+  @override
+  String get programTemplateSlotRuleSearch => 'Opgeslagen zoekopdracht';
+
+  @override
+  String get programTemplateSlotRuleNoSearches =>
+      'Een slotregel gebruikt een opgeslagen zoekopdracht. Sla eerst een zoekopdracht op in Collectie en kies die dan hier.';
+
+  @override
+  String get programsPlaceholderSubtitle => 'Tijdelijke plek';
+
+  @override
+  String get programsFillPlaceholderButton => 'Vullen';
+
+  @override
+  String programsFillPlaceholderSemantics(String label) {
+    return '\"$label\" met een dans vullen';
+  }
+
+  @override
+  String programsFillSheetTitle(String label) {
+    return '\"$label\" vullen';
+  }
+
+  @override
+  String programsFillSearchGone(String label) {
+    return 'De opgeslagen zoekopdracht voor \"$label\" is verwijderd, dus alle dansen worden getoond.';
+  }
+
+  @override
+  String programsFillSearchUnresolvable(String label, String name) {
+    return '\"$label\" kan de opgeslagen zoekopdracht \"$name\" niet gebruiken, omdat die dingen gebruikt die er niet meer zijn, dus alle dansen worden getoond:';
+  }
+
+  @override
+  String savedSearchUsedBySlotRule(String rule, String template) {
+    return 'De slotregel \"$rule\" in het sjabloon $template';
+  }
+
+  @override
+  String get programTemplateSlotRuleSearchUnreadable =>
+      'De opgeslagen zoekopdracht kan niet worden geopend';
+
+  @override
+  String get programTemplateSlotRuleEditTitle => 'Slotregel bewerken';
+
+  @override
+  String get programTemplateSlotRuleLabelBreak =>
+      '\"Break\" markeert een pauze in het programma, dus een slotregel kan het niet als label gebruiken.';
+
+  @override
+  String programsFillSearchUnreadable(String label) {
+    return 'De opgeslagen zoekopdracht voor \"$label\" kan niet worden geopend: die is opgeslagen door een nieuwere versie van de app, of is beschadigd. Alle dansen worden getoond.';
+  }
+
+  @override
+  String get settingsExperimentalSeriesHeader => 'Weekenden en reeksen';
+
+  @override
+  String get settingsExperimentalSeriesTitle =>
+      'Meerdere programma\'s samen controleren';
+
+  @override
+  String get settingsExperimentalSeriesSubtitle =>
+      'Kies in de programmalijst Programma\'s selecteren onder Meer acties, selecteer er twee of meer, en zie één matrix over allemaal en de dansen die terugkomen. Er wordt niets nieuws opgeslagen.';
+
+  @override
+  String get programsSelectPrograms => 'Programma\'s selecteren';
+
+  @override
+  String programsSelectProgramLabel(String title) {
+    return '$title selecteren';
+  }
+
+  @override
+  String get programsCombinedView => 'Gecombineerde weergave';
+
+  @override
+  String get programsCombinedViewNeedsTwo =>
+      'Selecteer minstens twee programma\'s';
+
+  @override
+  String get programsCombinedRepeatsTab => 'Herhalingen';
+
+  @override
+  String get programsCombinedLoadError =>
+      'De programma\'s konden niet worden geladen. Er is niets gewijzigd. Probeer het opnieuw.';
+
+  @override
+  String get programsCombinedGoneTitle => 'Deze programma\'s bestaan niet meer';
+
+  @override
+  String get programsCombinedGoneBody =>
+      'De programma\'s die je selecteerde zijn verwijderd. Ga terug naar de programmalijst om andere te kiezen.';
+
+  @override
+  String programsCombinedBlockLabel(String title, String date) {
+    return '$title · $date';
+  }
+
+  @override
+  String programsCombinedRowInProgram(String title, String program) {
+    return '$title, in $program';
+  }
+
+  @override
+  String get programsCombinedPdfTitle => 'Gecombineerde matrix';
+
+  @override
+  String get programsCombinedRepeatsEmptyTitle => 'Geen herhaalde dansen';
+
+  @override
+  String get programsCombinedRepeatsEmptyBody =>
+      'Geen enkele dans komt in meer dan één van deze programma\'s voor.';
+
+  @override
+  String programsCombinedRepeatsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dansen komen in meer dan één programma voor',
+      one: '1 dans komt in meer dan één programma voor',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String programsCombinedRepeatProgramCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'In $count programma\'s',
+      one: 'In 1 programma',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programsCombinedRepeatAlternateChip => 'Soms alleen alternatief';
+
+  @override
+  String programsCombinedRepeatUse(String program, String position) {
+    return '$program: $position';
+  }
+
+  @override
+  String programsCombinedPositionDance(int number) {
+    return 'dans $number';
+  }
+
+  @override
+  String programsCombinedPositionAlternateFor(int number) {
+    return 'alternatief voor dans $number';
+  }
+
+  @override
+  String get programsCombinedPositionAlternate => 'alternatief';
+
+  @override
+  String get programsCombinedRepeatAlternateEverywhereChip =>
+      'Alleen alternatief';
 }

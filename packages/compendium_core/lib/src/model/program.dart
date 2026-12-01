@@ -3,6 +3,7 @@ import 'package:meta/meta.dart';
 
 import '../validation/validation.dart';
 import 'enums.dart';
+import 'event_rule.dart' show normalizeEventRuleIds;
 import 'provenance.dart';
 import 'stored_timestamp.dart';
 
@@ -26,7 +27,13 @@ class ProgramSlot {
     this.walkthroughMinutes,
     this.danceMinutes,
     this.performedAt,
-  }) {
+    String? placeholderSearchId,
+  }) : placeholderSearchId =
+           danceId == null &&
+               (placeholderSearchId?.trim().isNotEmpty ?? false) &&
+               !_isBreakToken(text)
+           ? placeholderSearchId
+           : null {
     if (danceId == null && text == null) {
       throw ArgumentError(
         'a slot requires a danceId, text, or both',
@@ -91,6 +98,22 @@ class ProgramSlot {
   /// (which is derived by query, never stored on the dance).
   final DateTime? performedAt;
 
+  /// The id of the saved search (#2325) an unfilled placeholder slot is to be
+  /// filled from (#2338): a template's slot rule became this slot, and its
+  /// label is the slot's [text]. **Fill** opens the picker with that search
+  /// loaded, and choosing a dance clears it.
+  ///
+  /// Only a slot without a dance holds one: the constructor drops it (and a
+  /// blank one) when [danceId] is set, so a slot that becomes a dance slot by
+  /// any route never keeps a stale reference. Syncs and is kept in backups,
+  /// but a shared program file and the PDF carry only the label, because the
+  /// recipient cannot hold the caller's saved searches.
+  final String? placeholderSearchId;
+
+  /// Whether this slot is an unfilled placeholder: a text slot that remembers
+  /// the saved search it is to be filled from ([placeholderSearchId]).
+  bool get isPlaceholder => placeholderSearchId != null;
+
   /// Whether this slot counts toward its dance's calling history ("called
   /// ×N", the Called filter, history rows, last-called, venue repeats and half
   /// stats), before the "Require mark performed" setting is applied.
@@ -134,8 +157,15 @@ class ProgramSlot {
   bool get isBreak {
     final t = text;
     if (danceId != null || isPurgedDance == true || t == null) return false;
-    return t.trim().toLowerCase() == Program.breakSlotText.toLowerCase();
+    return _isBreakToken(t);
   }
+
+  /// Whether [text] is the break token ([isBreak]'s text test). A break is
+  /// never a placeholder (#2338): the constructor drops [placeholderSearchId]
+  /// from one, however it arrives (an edit, sync, a backup).
+  static bool _isBreakToken(String? text) =>
+      text != null &&
+      text.trim().toLowerCase() == Program.breakSlotText.toLowerCase();
 
   /// See [Program.copyWith] for the `clear*`-flag precedent used for the
   /// nullable fields (a set clear flag wins over any value passed for the
@@ -150,10 +180,12 @@ class ProgramSlot {
     int? walkthroughMinutes,
     int? danceMinutes,
     DateTime? performedAt,
+    String? placeholderSearchId,
     bool clearGuestCaller = false,
     bool clearWalkthroughMinutes = false,
     bool clearDanceMinutes = false,
     bool clearPerformedAt = false,
+    bool clearPlaceholderSearchId = false,
   }) => ProgramSlot(
     id: id,
     position: position ?? this.position,
@@ -171,6 +203,9 @@ class ProgramSlot {
         ? null
         : (danceMinutes ?? this.danceMinutes),
     performedAt: clearPerformedAt ? null : (performedAt ?? this.performedAt),
+    placeholderSearchId: clearPlaceholderSearchId
+        ? null
+        : (placeholderSearchId ?? this.placeholderSearchId),
   );
 
   @override
@@ -185,7 +220,8 @@ class ProgramSlot {
       other.guestCaller == guestCaller &&
       other.walkthroughMinutes == walkthroughMinutes &&
       other.danceMinutes == danceMinutes &&
-      other.performedAt == performedAt;
+      other.performedAt == performedAt &&
+      other.placeholderSearchId == placeholderSearchId;
 
   @override
   int get hashCode => Object.hash(
@@ -199,6 +235,7 @@ class ProgramSlot {
     walkthroughMinutes,
     danceMinutes,
     performedAt,
+    placeholderSearchId,
   );
 }
 
@@ -264,8 +301,11 @@ class Program {
     this.calendarEventFingerprint,
     this.calendarWrittenAt,
     this.calendarFlag,
+    this.calendarFeedDigest,
+    List<String> eventRuleIds = const [],
     this.provenance,
-  }) : slots = List.unmodifiable(
+  }) : eventRuleIds = normalizeEventRuleIds(eventRuleIds),
+       slots = List.unmodifiable(
          <ProgramSlot>[...slots]
            ..sort((a, b) => a.position.compareTo(b.position)),
        ) {
@@ -440,8 +480,8 @@ class Program {
   final String? calendarEventKey;
 
   /// What the calendar import last wrote from the event (#2354): a
-  /// per-field hash of its title, date, first location segment, and start
-  /// and end times (`calendarEventFingerprint`). A later import compares the event's
+  /// per-field hash of its title, date, venue label (the stored venue), and
+  /// start and end times (`calendarEventFingerprint`). A later import compares the event's
   /// current fingerprint with it to see what changed upstream. Null for a
   /// program not imported from a calendar, or imported before #2354.
   final String? calendarEventFingerprint;
@@ -458,6 +498,33 @@ class Program {
   /// so a value a later build adds reads as a generic flag rather than
   /// refusing the program. Never deletes or edits anything: it is a label.
   final String? calendarFlag;
+
+  /// Which calendar this program was imported from (pre-release audit
+  /// finding E1-01): a salted digest of the calendar's address
+  /// (`CalendarFeedSource` in the app's `calendar_import.dart`), never the
+  /// address, which holds a private calendar's secret. A calendar import
+  /// compares the program with the calendar only when the digest matches the
+  /// address it fetched, so a program from another calendar, or one with no
+  /// digest, is never labelled cancelled or "No longer in your calendar" by
+  /// it. Travels with [calendarEventKey]: Device Sync and the caller's own
+  /// backups, not share files (`sanitizeProgramForShare`). Null for a
+  /// program not imported from a calendar, or imported before the digest
+  /// was recorded.
+  final String? calendarFeedDigest;
+
+  /// The event rules applied to this program (#2340), by id, in the order the
+  /// caller added them. Only the caller adds one: duplicating a program, or
+  /// importing one from an archive or a share file, applies none, and
+  /// [duplicate] does not copy them. A program made from a program template
+  /// (New program, or a calendar import's draft from the Default template)
+  /// starts with that template's live rules while Event rules is on (#2342):
+  /// choosing the template is the caller adding them, and they are copied, so
+  /// a later edit to the template changes no program. Creating a program any
+  /// other way applies none. An
+  /// id whose rule is gone is kept and ignored. It travels in Device Sync and
+  /// the caller's own backups, but not in a shared program file or the PDF
+  /// (`sanitizeProgramForShare`).
+  final List<String> eventRuleIds;
 
   /// Whether a calendar import created this program and the caller has not
   /// touched it since: still a Draft, and [updatedAt] is the stamp the import
@@ -906,6 +973,8 @@ class Program {
     String? calendarEventFingerprint,
     DateTime? calendarWrittenAt,
     String? calendarFlag,
+    String? calendarFeedDigest,
+    List<String>? eventRuleIds,
     Provenance? provenance,
     bool clearEventDate = false,
     bool clearVenue = false,
@@ -965,6 +1034,10 @@ class Program {
     calendarFlag: clearCalendarEventKey || clearCalendarFlag
         ? null
         : (calendarFlag ?? this.calendarFlag),
+    calendarFeedDigest: clearCalendarEventKey
+        ? null
+        : (calendarFeedDigest ?? this.calendarFeedDigest),
+    eventRuleIds: eventRuleIds ?? this.eventRuleIds,
     provenance: clearProvenance ? null : (provenance ?? this.provenance),
   );
 
@@ -1016,6 +1089,8 @@ class Program {
           guestCaller: s.guestCaller,
           walkthroughMinutes: s.walkthroughMinutes,
           danceMinutes: s.danceMinutes,
+          // An unfilled placeholder stays fillable in the copy (#2338).
+          placeholderSearchId: s.placeholderSearchId,
         ),
     ],
     createdAt: now,
@@ -1097,7 +1172,9 @@ class Program {
       other.calendarEventKey == calendarEventKey &&
       other.calendarEventFingerprint == calendarEventFingerprint &&
       other.calendarWrittenAt == calendarWrittenAt &&
-      other.calendarFlag == calendarFlag;
+      other.calendarFlag == calendarFlag &&
+      other.calendarFeedDigest == calendarFeedDigest &&
+      _listEq.equals(other.eventRuleIds, eventRuleIds);
 
   @override
   int get hashCode => Object.hash(id, title, updatedAt);

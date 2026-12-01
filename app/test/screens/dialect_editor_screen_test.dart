@@ -125,6 +125,33 @@ void main() {
     expect(text, isNot(contains('do si do')));
   });
 
+  testWidgets('a square dialect previews square figures, so a square call\'s '
+      'wording shows (pre-release audit finding B-05)', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: testLocalizationsDelegates,
+        supportedLocales: testSupportedLocales,
+        home: DialectEditorScreen(
+          form: DanceForm.square,
+          initial: Dialect(
+            name: 'Square',
+            roles: Dialect.larksRobins.roles,
+            moves: const {'sq_swing': 'twirl'},
+            dancers: const {'corners': 'cornies'},
+          ),
+        ),
+      ),
+    );
+    await reveal(tester, preview());
+    final text = previewText(tester).toLowerCase();
+    expect(text, contains('twirl cornies'));
+    expect(text, contains('promenade'));
+    // Contra's samples: none is a square call, and no square has neighbors.
+    expect(text, isNot(contains('neighbor')));
+    expect(text, isNot(contains('do si do')));
+    expect(text, isNot(contains('allemande')));
+  });
+
   testWidgets('the preview reflects role-term edits live', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -1128,6 +1155,24 @@ void main() {
         // The group dancer sets are still there, still humanized.
         expect(menu.values, containsAll(['neighbors', 'nextNeighbors']));
         expect(menu.labels, contains('next neighbors'));
+        // The neighbors' role1s and role2s (v40) read in the dialect's role
+        // words, not as the raw `next role1s`.
+        expect(
+          menu.values,
+          containsAll(['prevRole1s', 'prevRole2s', 'nextRole1s', 'nextRole2s']),
+        );
+        expect(
+          menu.labels,
+          containsAll([
+            'prev larks',
+            'prev robins',
+            'next larks',
+            'next robins',
+          ]),
+        );
+        for (final raw in ['prev role1s', 'next role2s']) {
+          expect(menu.labels, isNot(contains(raw)), reason: raw);
+        }
         // Role-driven tokens stay excluded (role-term substitution owns them).
         expect(menu.values, isNot(contains('role1s')));
         expect(menu.values, isNot(contains('role2s')));

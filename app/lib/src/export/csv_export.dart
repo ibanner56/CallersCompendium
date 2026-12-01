@@ -10,10 +10,13 @@ import '../theme/app_motion.dart';
 import '../widgets/export_guard.dart';
 import 'share_file.dart';
 
-/// [encodeCsv] over [rows] on a worker isolate, so a library-sized sheet is
-/// not quoted and joined on the UI isolate. [rows] must be plain strings:
-/// everything that needs `AppLocalizations`, which cannot cross an isolate, is
-/// resolved before the call. Whatever the encoder throws is rethrown here, for
+/// [encodeCsv] over [rows] on a worker isolate, so quoting and joining a
+/// library-sized sheet does not run on the UI isolate. Only the encoding moves:
+/// the rows themselves are built on the UI isolate before the call (the dances
+/// export builds them in slices, `buildDancesCsvRowsInSlices`, so it does not
+/// freeze the app), because [rows] must be plain strings and everything that
+/// needs `AppLocalizations`, which cannot cross an isolate, is resolved
+/// first. Whatever the encoder throws is rethrown here, for
 /// the caller's `guardExport`. [runner] is the same seam the backup codec uses,
 /// so widget tests can run it inline.
 Future<String> encodeCsvOffUiIsolate(

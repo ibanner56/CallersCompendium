@@ -25,6 +25,7 @@ import 'custom_fields_screen.dart';
 import 'import_review_screen.dart';
 import 'recently_deleted_screen.dart';
 import '../theme/app_breakpoints.dart';
+import '../utils/app_scaffold_messenger.dart';
 
 /// Responsive collection shell (`docs/design/ux.md` — list/detail split pane
 /// for desktop/tablet; `docs/ROADMAP.md` deferred follow-up
@@ -265,6 +266,7 @@ class _CollectionShellState extends State<CollectionShell> {
   String? _reimportTargetId;
   DateTime? _reimportTargetUpdatedAt;
   DanceDetailData? _reimportPreview;
+  ReimportFormChange? _reimportFormChange;
 
   void _onSelectDance(String danceId) {
     if (_importCommitInFlight) return;
@@ -342,6 +344,7 @@ class _CollectionShellState extends State<CollectionShell> {
     _reimportTargetId = null;
     _reimportTargetUpdatedAt = null;
     _reimportPreview = null;
+    _reimportFormChange = null;
   }
 
   Future<void> _beginReimport(DanceDetailData detail) async {
@@ -360,6 +363,7 @@ class _CollectionShellState extends State<CollectionShell> {
         _reimportTargetId = detail.dance.id;
         _reimportTargetUpdatedAt = detail.dance.updatedAt;
         _reimportPreview = preview;
+        _reimportFormChange = reimportFormChange(detail.dance, preview.dance);
         _onlinePreview = null;
         _onlinePreviewLoading = false;
         _onlinePreviewError = null;
@@ -446,6 +450,7 @@ class _CollectionShellState extends State<CollectionShell> {
           _reimportTargetId = null;
           _reimportTargetUpdatedAt = null;
           _reimportPreview = null;
+          _reimportFormChange = null;
         });
         _detailMessengerKey.currentState?.showSnackBar(
           SnackBar(content: Text(AppLocalizations.of(context).danceReimported)),
@@ -673,7 +678,7 @@ class _CollectionShellState extends State<CollectionShell> {
         // in the correct pane and are never duplicated across both.
         SizedBox(
           width: CollectionShell.listPaneWidth,
-          child: ScaffoldMessenger(
+          child: AppScaffoldMessenger(
             child: DanceListScreen(
               key: _listKey,
               isActive: widget.isActive,
@@ -692,7 +697,7 @@ class _CollectionShellState extends State<CollectionShell> {
         ),
         const VerticalDivider(width: 1, thickness: 1),
         Expanded(
-          child: ScaffoldMessenger(
+          child: AppScaffoldMessenger(
             key: _detailMessengerKey,
             child: _buildDetailPane(),
           ),
@@ -743,6 +748,10 @@ class _CollectionShellState extends State<CollectionShell> {
             return DanceDetailScreen.preview(
               key: ValueKey('reimport-preview-${_reimportTargetId!}'),
               data: reimportPreview,
+              importNotice: danceReimportNotice(
+                AppLocalizations.of(context),
+                _reimportFormChange,
+              ),
               onImport: () => _commitReimport(reimportPreview),
             );
           }

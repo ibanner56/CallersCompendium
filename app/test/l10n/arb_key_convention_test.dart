@@ -23,6 +23,15 @@ Map<String, dynamic> _enArb() =>
     jsonDecode(File('lib/l10n/app_en.arb').readAsStringSync())
         as Map<String, dynamic>;
 
+/// The other locales' ARBs, for [placeholderDrift]'s `translations`.
+List<Map<String, dynamic>> _translationArbs() => [
+  for (final file in Directory('lib/l10n').listSync())
+    if (file is File &&
+        file.path.endsWith('.arb') &&
+        !file.path.endsWith('app_en.arb'))
+      jsonDecode(file.readAsStringSync()) as Map<String, dynamic>,
+];
+
 /// Message keys: everything that is not `@key` metadata or an `@@global`.
 Iterable<String> messageKeys(Map<String, dynamic> arb) =>
     arb.keys.where((k) => !k.startsWith('@'));
@@ -122,7 +131,16 @@ void _collectArguments(String text, Set<String> names) {
 /// message uses with no `@key.placeholders` entry, an entry the message never
 /// uses, or an entry with no `type`. gen-l10n would infer a type for the first
 /// and ship code that compiles; the convention is that the metadata says it.
-List<String> placeholderDrift(Map<String, dynamic> arb) {
+///
+/// A placeholder the English message never uses is drift unless one of
+/// [translations] uses it: a language whose grammar needs a value English
+/// does not show may use one the string declares (decision sheet question
+/// 69: French's "1½ mesure" needs the whole bars, `wholeBars`). One no
+/// language uses is still named.
+List<String> placeholderDrift(
+  Map<String, dynamic> arb, {
+  List<Map<String, dynamic>> translations = const [],
+}) {
   final problems = <String>[];
   for (final key in messageKeys(arb)) {
     final value = arb[key];
@@ -147,7 +165,8 @@ List<String> placeholderDrift(Map<String, dynamic> arb) {
     }
     for (final entry in entries.entries) {
       final name = entry.key as String;
-      if (!used.contains(name)) {
+      if (!used.contains(name) &&
+          !translations.any((t) => _usesArgument(t[key], name))) {
         problems.add(
           '$key: @$key declares placeholder $name the message never uses',
         );
@@ -160,6 +179,17 @@ List<String> placeholderDrift(Map<String, dynamic> arb) {
     }
   }
   return problems;
+}
+
+/// Whether a translated [value] uses the ICU argument [name].
+bool _usesArgument(Object? value, String name) {
+  if (value is! String) return false;
+  try {
+    return icuArguments(value).contains(name);
+  } on FormatException {
+    // diagnostics: silent — a translation's own ICU is gated by arb_translate.py.
+    return false;
+  }
 }
 
 void main() {
@@ -184,7 +214,7 @@ void main() {
     });
 
     test('placeholders are named and typed, and used', () {
-      expect(placeholderDrift(arb), isEmpty);
+      expect(placeholderDrift(arb, translations: _translationArbs()), isEmpty);
     });
   });
 
@@ -298,6 +328,36 @@ void main() {
       expect(placeholderDrift(arb), [
         'plain: @plain declares placeholder stale the message never uses',
       ]);
+    });
+
+    test('one English never uses is accepted only while a translation uses '
+        'it', () {
+      final arb = {
+        'bars': '{half, plural, =1{{n} bar} other{{n} bars}}',
+        '@bars': {
+          'description': 'Fine.',
+          'placeholders': {
+            'n': {'type': 'String'},
+            'half': {'type': 'int'},
+            'whole': {'type': 'int'},
+          },
+        },
+      };
+      final fr = {
+        'bars':
+            '{half, plural, =1{{n} mesure} other{{whole, plural, '
+            'one{{n} mesure} other{{n} mesures}}}}',
+      };
+      expect(placeholderDrift(arb, translations: [fr]), isEmpty);
+      expect(
+        placeholderDrift(
+          arb,
+          translations: [
+            {'bars': '{n} b'},
+          ],
+        ),
+        ['bars: @bars declares placeholder whole the message never uses'],
+      );
     });
 
     test('a placeholder with no type is named', () {

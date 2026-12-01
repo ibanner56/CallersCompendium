@@ -588,34 +588,36 @@ const int kCompendiumSchemaVersion = 42;
 
 /// The oldest on-disk schema version this build can still upgrade.
 ///
-/// Schema versions below this were retired (#837, then raised to v35, and to
-/// v39 when every release before v0.7.0 was retired): their `onUpgrade` steps,
-/// fixture databases and `drift_schemas/generated/` dumps have been deleted, so
-/// there is no migration path from such a file to head. `onUpgrade` refuses one
+/// Schema versions below this were retired (#837, then raised to v35, to v39
+/// when every release before v0.7.0 was retired, and to v40 when v0.7.0 was
+/// retired): their `onUpgrade` steps, fixture databases and
+/// `drift_schemas/generated/` dumps have been deleted, so there is no
+/// migration path from such a file to head. `onUpgrade` refuses one
 /// explicitly rather than running only the surviving steps and silently
 /// producing a structurally wrong database.
 ///
 /// The value is the schema version shipped by the oldest *supported release*,
-/// `v0.7.0-beta` — not simply the oldest version whose code still exists.
-/// v0.6.0-beta shipped v38 (the last version below this floor ever shipped)
-/// and v0.7.0-beta shipped v39, so a database last opened by v0.6.0-beta or
+/// `v0.8.0-beta` — not simply the oldest version whose code still exists.
+/// v0.7.0-beta shipped v39 (the last version below this floor ever shipped)
+/// and v0.8.0-beta shipped v40, so a database last opened by v0.7.0-beta or
 /// earlier is below the floor and will be refused; that is deliberate, on the
-/// basis that every release before v0.7.0 is retired (maintainer, 2026-11-12).
+/// basis that v0.7.0 reaches its end of life on 2026-11-30 and the next
+/// release is cut after that date (maintainer, 2026-11-25).
 ///
 /// Raising this is a user-visible change: databases below the new floor stop
 /// opening. It needs an app `changelog.d/` fragment, stated in user-facing
 /// terms, with the release whose schema version is being adopted named as the reason.
 ///
-/// The floor keeps a real fixture, `test/storage/fixtures/v39.sqlite`, captured
+/// The floor keeps a real fixture, `test/storage/fixtures/v40.sqlite`, captured
 /// from that release's tag. Its name is derived from this constant in
 /// `test/storage/real_release_fixture_test.dart`, so raising the floor fails
 /// that test until a fixture for the new floor is committed.
-const int kMinSupportedSchemaVersion = 39;
+const int kMinSupportedSchemaVersion = 40;
 
 /// The Caller's Compendium local database.
 ///
 /// The per-version schema log — every version from v1, including the
-/// v1–v38 entries retired by #837 and the floor raises since — lives in `docs/design/storage.md` under
+/// v1–v39 entries retired by #837 and the floor raises since — lives in `docs/design/storage.md` under
 /// "Schema version history". **Every bump appends an entry there in the same
 /// PR**; `tools/ci/check_version_history.py` fails the build otherwise. It is
 /// kept there because it is a ledger of decisions already shipped, and it grew
@@ -695,6 +697,7 @@ const int kMinSupportedSchemaVersion = 39;
     PeerManifests,
     UserGlossaryEntries,
     FigureNotes,
+    EventRules,
   ],
 )
 class CompendiumDatabase extends _$CompendiumDatabase {
@@ -723,60 +726,6 @@ class CompendiumDatabase extends _$CompendiumDatabase {
            closeStreamsSynchronously: closeStreamsSynchronously,
          ),
        );
-
-  /// The v39 additions, each created only if absent.
-  Future<void> _ensureV39Schema(Migrator m) async {
-    // Fields a newer version of the app added, kept so this device
-    // shares them back unchanged (spec §6.7). A new table and nothing
-    // else; the existence check only keeps the step idempotent.
-    final existing = await customSelect(
-      "SELECT name FROM sqlite_master WHERE type = 'table' "
-      "AND name = '${retainedSyncFields.actualTableName}'",
-    ).get();
-    if (existing.isEmpty) await m.createTable(retainedSyncFields);
-
-    // What this device last published, so a pass with nothing new to
-    // share sends nothing (sync-spec §6.3 step 8). Both columns are
-    // nullable and start empty: the first pass after the upgrade
-    // publishes as every pass did before it. The live-schema check only
-    // keeps the step idempotent.
-    final stateColumns = await customSelect(
-      "SELECT name FROM pragma_table_info('${baselineState.actualTableName}')",
-    ).get();
-    final present = {for (final row in stateColumns) row.read<String>('name')};
-    if (!present.contains(baselineState.publishedManifestHash.name)) {
-      await m.addColumn(baselineState, baselineState.publishedManifestHash);
-    }
-    if (!present.contains(baselineState.publishedVerifiedAt.name)) {
-      await m.addColumn(baselineState, baselineState.publishedVerifiedAt);
-    }
-
-    // Each peer's last verified manifest, so a restart does not fetch
-    // them all again (sync-spec §5.2). A new, empty table: the first
-    // pass after the upgrade fetches every manifest, as before.
-    final peerManifestTable = await customSelect(
-      "SELECT name FROM sqlite_master WHERE type = 'table' "
-      "AND name = '${peerManifests.actualTableName}'",
-    ).get();
-    if (peerManifestTable.isEmpty) await m.createTable(peerManifests);
-  }
-
-  /// The v40 additions (#709), each created only if absent: the user's own
-  /// glossary entries and their notes on shipped figures. Two new, empty
-  /// tables and nothing else; the existence checks only keep the step
-  /// idempotent.
-  Future<void> _ensureV40Schema(Migrator m) async {
-    for (final table in <TableInfo<Table, Object?>>[
-      userGlossaryEntries,
-      figureNotes,
-    ]) {
-      final existing = await customSelect(
-        "SELECT name FROM sqlite_master WHERE type = 'table' "
-        "AND name = '${table.actualTableName}'",
-      ).get();
-      if (existing.isEmpty) await m.createTable(table);
-    }
-  }
 
   /// The v41 additions (#1935): the cited-id lookup indexes. No table or
   /// column changes, so no data is touched and no derived rebuild is needed;
@@ -823,8 +772,12 @@ class CompendiumDatabase extends _$CompendiumDatabase {
   /// tracking (#2354): `calendar_event_fingerprint`, `calendar_written_at`
   /// and `calendar_flag`, all nullable.
   ///
+  /// Also `program_slots.placeholder_search_id` (#2338), added by
+  /// [_ensureV42PlaceholderSearchId].
+  ///
   /// The live-schema checks only keep the step idempotent.
   Future<void> _ensureV42Schema(Migrator m) async {
+    await _ensureV42PlaceholderSearchId(m);
     final columns = await customSelect(
       "SELECT name FROM pragma_table_info('${dances.actualTableName}')",
     ).get();
@@ -874,6 +827,75 @@ class CompendiumDatabase extends _$CompendiumDatabase {
       if (!presentProgramColumns.contains(column.name)) {
         await m.addColumn(programs, column);
       }
+    }
+  }
+
+  /// The event rules' part of v42 (#2340), joined while v42 was unreleased:
+  /// the `event_rules` table and `programs.event_rule_ids` (default `'[]'`,
+  /// so every existing program has no rule applied). Kept in its own helper,
+  /// called from the `from < 42` step and from `beforeOpen` for a file
+  /// already stamped 42, so it stays self-contained beside the other v42
+  /// pieces. The live-schema checks only keep it idempotent.
+  ///
+  /// `event_rules.nickname` (#2341) joined later still: a file stamped 42
+  /// whose table was made without it gains it here, NULL for every rule.
+  Future<void> _ensureV42EventRules(Migrator m) async {
+    final table = await customSelect(
+      "SELECT name FROM sqlite_master WHERE type = 'table' "
+      "AND name = '${eventRules.actualTableName}'",
+    ).get();
+    if (table.isEmpty) {
+      await m.createTable(eventRules);
+    } else {
+      final ruleColumns = await customSelect(
+        "SELECT name FROM pragma_table_info('${eventRules.actualTableName}')",
+      ).get();
+      final presentRuleColumns = {
+        for (final row in ruleColumns) row.read<String>('name'),
+      };
+      if (!presentRuleColumns.contains(eventRules.nickname.name)) {
+        await m.addColumn(eventRules, eventRules.nickname);
+      }
+    }
+    final columns = await customSelect(
+      "SELECT name FROM pragma_table_info('${programs.actualTableName}')",
+    ).get();
+    final present = {for (final row in columns) row.read<String>('name')};
+    if (!present.contains(programs.eventRuleIds.name)) {
+      await m.addColumn(programs, programs.eventRuleIds);
+    }
+  }
+
+  /// The calendar import's record of which calendar a program came from
+  /// (pre-release audit finding E1-01): `programs.calendar_feed_digest`,
+  /// nullable, so no existing program is compared with any calendar until an
+  /// import records one. It joined v42 while v42 was unreleased, after
+  /// `event_rule_ids`, so it is added after [_ensureV42EventRules] wherever
+  /// that runs, which keeps a migrated database's column order the same as a
+  /// fresh one's. The live-schema check keeps it idempotent.
+  Future<void> _ensureV42CalendarFeedDigest(Migrator m) async {
+    final columns = await customSelect(
+      "SELECT name FROM pragma_table_info('${programs.actualTableName}')",
+    ).get();
+    final present = {for (final row in columns) row.read<String>('name')};
+    if (!present.contains(programs.calendarFeedDigest.name)) {
+      await m.addColumn(programs, programs.calendarFeedDigest);
+    }
+  }
+
+  /// The v42 addition for slot rules (#2338):
+  /// `program_slots.placeholder_search_id`, nullable, so every existing slot
+  /// is an ordinary slot rather than an unfilled placeholder. It joined v42 while v42 was
+  /// unreleased. Its own helper, so the step that adds it reads alone; it runs
+  /// wherever [_ensureV42Schema] does, the upgrade from v41 and every open of
+  /// a file already at 42. The live-schema check keeps it idempotent.
+  Future<void> _ensureV42PlaceholderSearchId(Migrator m) async {
+    final columns = await customSelect(
+      "SELECT name FROM pragma_table_info('${programSlots.actualTableName}')",
+    ).get();
+    final present = {for (final row in columns) row.read<String>('name')};
+    if (!present.contains(programSlots.placeholderSearchId.name)) {
+      await m.addColumn(programSlots, programSlots.placeholderSearchId);
     }
   }
 
@@ -979,14 +1001,18 @@ class CompendiumDatabase extends _$CompendiumDatabase {
       // throw before any DDL, so there is nothing for them to roll back.
       //
       // `test/storage/migration_atomicity_test.dart` covers both windows: one
-      // test injects a throw after the v40 step's DDL and asserts the stamp and
-      // the DDL are unchanged; another lets this transaction commit and then
-      // throws from `beforeOpen`, asserting `user_version` already reads the
-      // new value even though drift's own stamp never ran.
+      // test injects a throw inside the v42 step, after the whole v41 step has
+      // run, and asserts the stamp and the DDL are unchanged; another lets
+      // this transaction commit and then throws from `beforeOpen`, asserting
+      // `user_version` already reads the new value even though drift's own
+      // stamp never ran.
       await transaction(() async {
-        if (from < 40) await _ensureV40Schema(m);
         if (from < 41) await _ensureV41Schema();
-        if (from < 42) await _ensureV42Schema(m);
+        if (from < 42) {
+          await _ensureV42Schema(m);
+          await _ensureV42EventRules(m);
+          await _ensureV42CalendarFeedDigest(m);
+        }
 
         // Last statement in the transaction: see the comment above its
         // opening for why this closes the remaining crash window. `to` is
@@ -997,17 +1023,18 @@ class CompendiumDatabase extends _$CompendiumDatabase {
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
       if (details.wasCreated) return;
-      // v39 shipped in pieces: a development build stamped it before every
-      // piece existed, so a file at v39 can lack some. v39 is the floor, so no
-      // upgrade step adds them; this is the only place they are ensured. The
-      // step is idempotent; run it on every open.
-      if (details.versionNow >= 39) await _ensureV39Schema(createMigrator());
-      // v42 is filling the same way while unreleased: a test build stamped it
+      // v42 filled in pieces while unreleased: a test build stamped it
       // before later pieces joined it (alternate titles, the square dance
-      // fields, the program calendar and time columns), and no `onUpgrade`
-      // step runs for a file already at 42, so reading a dance then failed on
-      // a NULL from a missing column. Idempotent; run it on every open.
-      if (details.versionNow >= 42) await _ensureV42Schema(createMigrator());
+      // fields, the program calendar and time columns, a slot's placeholder
+      // search, the event rules, the program's calendar digest), and no
+      // `onUpgrade` step runs for a file already at 42, so reading a dance
+      // then failed on a NULL from a missing column. Idempotent; run it on every open.
+      if (details.versionNow >= 42) {
+        final migrator = createMigrator();
+        await _ensureV42Schema(migrator);
+        await _ensureV42EventRules(migrator);
+        await _ensureV42CalendarFeedDigest(migrator);
+      }
       // Defensive: guards a hand-rolled DB (e.g. restored from an external
       // backup) that lacks either raw FTS5 table. Creating a missing index
       // alone would silently return incomplete results, so schedule a durable

@@ -30,8 +30,10 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   Guide buttons take the destinations' pill (filled only while selected; Search
   never is). Search's ⌘K / Ctrl K hint shows only when a hardware keyboard is
   likely present: always on macOS, Windows and Linux, and on iOS and Android
-  from the first letter, Tab, Control, Command or Alt key (keys an on-screen
-  keyboard or Android's volume and Back buttons also send do not count). From 900 px, list/detail split panes, where the row open in
+  from the first letter, Tab, Control, Command or Alt key until the app is
+  next hidden (sent to the background or the screen locked), then again from
+  the next such key (keys an on-screen keyboard or Android's volume and Back
+  buttons also send do not count). From 900 px, list/detail split panes, where the row open in
   the detail pane carries a `primary` bar down its left edge (plus a `primary`
   title; `selectedRowShape`, issue #2156 — a bar and not a fill, because the
   gallery palettes leave text no contrast to spare for a fill under it). In
@@ -273,6 +275,35 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   or elsewhere, hidden by Hide archived, or by the Show archived reset when
   Programs is left), including a selection handed over by a rotation. Restoring a program from Recently deleted
   unarchives it; a delete's Undo does not.
+- Select programs (#2349, Experimental, off by default): with Settings ▸
+  Experimental ▸ Weekends and series on, the list's ⋮ menu starts with
+  **Select programs**. Selection mode follows Collection's
+  ([bulk-selection.md](bulk-selection.md)): a checkbox leads each row (tapping
+  the row toggles it; no swipe, row ⋮ or chevron), New program is hidden, and
+  the selection bar has a close button, a live-region "{n} selected" title, one
+  action, **Combined view** (an icon with a tooltip, enabled from two programs;
+  its tooltip says so while disabled), and a ⋮ holding Show archived, so archived programs can be
+  added. The type chips stay. A checked program the chips or Hide archived stop
+  listing stays checked, and the count line adds "{n} selected ({m} not shown)"
+  with **Deselect those not shown** (N4-1); a deleted program is dropped. The
+  selection is session-only: it ends when another top-level destination is
+  chosen or the setting is turned off.
+- Combined view (#2349): a full-screen page, not a navigation destination,
+  with **Matrix** and **Repeats** tabs, worked out from the selected programs
+  and re-worked when one changes; nothing is stored and no callers are shown.
+  Matrix is the program matrix over every dance, programs in event-date order,
+  one day's by start time (untimed after timed; undated last, by title), each program a block under a heading row with its
+  title and date in up to two lines, the whole label a long-press away when
+  that cuts it (a header to assistive technology; on the phone layout each
+  dance chip names its program instead). No row shows the 1st/2nd section badge.
+  Program boundaries separate dances as breaks do, so the adjacent-dance alert
+  never crosses programs; Introduced here is computed once across the set. The
+  hide-column, phrase-label and hide-alternates controls and the PDF export
+  are the program Matrix tab's, scoped to this page. Repeats lists every dance
+  in two or more selected programs with each program, date and position
+  ("dance 3", "alternate for dance 3"), and an "Only an alternate in some" chip
+  when the dance is only an alternate in at least one program ("Only an
+  alternate" when it is in every one).
 - New program (#2337): with two or more program templates, New program first
   opens a short bottom sheet titled "Start from a template", listing the
   templates in the user's order with the Default template first and marked
@@ -314,7 +345,58 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   icon. Settings ▸ Experimental ▸ Suggestions holds the toggle and **What
   suggestions look for**: Off / A little / A lot per factor as segmented
   buttons, the curve shape and venue window as dropdowns, and Reset to
-  defaults; no numbers. See [suggestions.md](suggestions.md).
+  defaults; no numbers. With Event rules on too and rules applied (#2345), a
+  dance that would break one at that place carries a marker above its reason
+  line, rule icon plus "Would break: *rule title*" (the rule's nickname, else
+  its sentence, #2530; screen-reader label "Would break the event rule: …",
+  which reads a nicknamed rule as "*nickname* (*sentence*)", #2535),
+  and is listed after every unmarked dance;
+  **Why?** lists the rule first. The ranking shows unmarked first and the
+  marks follow when the check finishes. See [suggestions.md](suggestions.md).
+- Event rules (#2340, Experimental, off by default): with Settings ▸
+  Experimental ▸ Event rules on, the Build tab's button row (after Add note or
+  break and Insert break) gains **Rules** ("Rules (2)" with two applied). It
+  opens a picker sheet titled "Rules for this program": a pinned **New
+  rule…** row first (it opens the rule editor and applies the saved rule;
+  when the search matches nothing it reads **New rule "*typed*"…** and
+  starts the rule with that nickname); above eight rules a **Search rules**
+  field under it (#2341; the add-to-program sheet's threshold, no autofocus)
+  that keeps the rules whose nickname or sentence holds every typed word,
+  folded as the Collection's search folds; then a checkbox per rule in
+  **Rule order** (My order or Most used), titled by its nickname with the
+  sentence under it, or by its sentence alone. With the keyboard up the
+  sheet lays out as the add-to-program sheet does (§4.5 of
+  `docs/design/add-to-program-sheet.md`): it drops its
+  title and holds New rule… to two lines, so the pinned row, the field and
+  the list stay in view. Ticks apply at once (at
+  most 64 live rules; a deleted rule's id makes room first, and once full the
+  sheet says so above the list). Each program change re-checks the applied
+  rules (one query per rule restricted to the program's dance ids), as does a
+  write to any table a check reads (rules, saved searches, dances, calling
+  history, or what a search resolves against; the search context is kept
+  until one of its own tables changes) and, when a rule is broken or
+  needs attention, a collapsible **Rules strip** sits under the warnings card:
+  "1 rule not met" / "1 rule needs attention" (rule icon plus text, never
+  colour alone), its summary a live region, so a screen reader hears it
+  arrive and change, as it does the warnings. Expanded, each broken rule shows its sentence, the count or
+  the breaking neighboring pairs, the dances involved, and for an alternate
+  "If you call *X*"; each rule needing attention names what is missing and is
+  not checked. Involved slots carry a marker in the slot row, icon plus
+  "Breaks a rule" (or "Breaks a rule if called" on an alternate), with a
+  screen-reader label naming the rules ("Breaks the rule if called: …" on an
+  alternate; a nicknamed rule read as "*nickname* (*sentence*)", #2535).
+  Nothing blocks Save, Perform or
+  export. Off, no button, strip or marker is built and nothing is checked.
+  The manager (Settings ▸ Experimental ▸ Event rules ▸ Manage rules, also
+  linked from Settings ▸ Program while on) is a full-screen list of rules
+  (nickname over sentence, or sentence) with a **New rule…** FAB (folding
+  in a short window; while there is no rule the empty state carries the
+  button instead, and a failed read shows Try again, as in the other
+  managers), delete with Undo, and reordering by a drag handle and Move up / Move down (#2341); the
+  editor picks a saved search (dropdown), At most / At least / None
+  (segmented), a count, the scope (radios), and an optional nickname, with
+  the sentence previewed live. **Rule order** (a dropdown under the same
+  Experimental section) picks My order or Most used for the picker.
 - Slots: dance slots + free-text slots (break, waltz, announcements); **ALT
   flag** renders as an indented alternate under its primary (color + icon +
   text, never color alone). A free-text slot's overflow menu offers **create a
@@ -417,6 +499,16 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   alternates first and unranked, the results below with the builder's reason
   line and **Why?**. Same dances either way; the plain order shows, tappable,
   until the ranking arrives. With either off, as #2346.
+- Swap checked against event rules (#2347, Experimental): with Event rules and
+  its **Check Perform's Swap this dance** both on (the second on by default)
+  and rules applied, each listed dance, Your alternates included, that would
+  break a rule in the swapped slot carries the builder's marker (rule icon
+  plus "Would break: *rule title*", screen-reader label "Would break the
+  event rule: …" with a nicknamed rule's sentence too, #2535) and is listed
+  after the unmarked ones, in any order and
+  within Your alternates. The results show at once, unmarked and tappable;
+  the marks follow. Nothing is hidden; rows keep their 44 pt targets. With
+  either off, or no rules applied, as #2346.
 
 ### 6. Settings
 - **Dialect manager**: named dialects, preset picker, role/move term editor
@@ -506,9 +598,10 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
     until there is something to sort. Content under a floating button leaves
     `AppSpacing.fabClearance` below its last row.
   - **New.** A full-screen manager (Collection, Programs, venues, custom
-    fields, your figures, shorthands) floats New once it has a list; a list
-    inside a settings section (dialects, custom themes, the compound
-    shorthands section) creates with an inline button. The Glossary keeps its
+    fields, your figures, shorthands) floats New once it has a list, and the
+    Theme screen floats **Custom theme** above its themes; a list inside a
+    settings section (dialects, the compound shorthands section) creates with
+    an inline button. The Glossary keeps its
     "+" in the top bar, as a reference screen whose entries a floating button
     would cover (left unchanged in November 2026; not revisited by the
     maintainer).

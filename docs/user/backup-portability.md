@@ -1,7 +1,8 @@
 # Backup & portability
 
 Caller's Compendium keeps everything on your own device — there's no
-cloud account, and nothing leaves your device unless you send it. That's
+cloud account, and nothing leaves your device unless you send it, or your
+device's [own backup](#your-devices-own-backup) copies it. That's
 good for privacy and for working offline at a hall with spotty signal, but
 it also means you keep your own safety copy. A backup is a single file that
 holds your whole library, ready to bring back if a device is lost,
@@ -114,6 +115,15 @@ A backup holds **everything** you've built, including:
   for what you add yourself; a backup made before the limit existed restores
   whole even if it is over the limit, and you can then shorten or delete
   figures and notes, but not add more until it is under.
+- Your [saved searches](./collection.md#save-a-search-and-use-it-again), and
+  your [event rules](./settings.md#event-rules) (*Experimental*) with the
+  rules each program uses. Restoring a backup replaces your saved searches. A
+  backup made while you had no rules, or by a version without event rules,
+  leaves the rules on this device as they are, except a rule whose saved
+  search was on this device and isn't in the backup (or is there in a form
+  this version can't read): the restore removes that search, so it deletes
+  that rule too, and the message at the end says how many. A rule whose
+  saved search was already gone is kept.
 
 A few device-specific things are left out on purpose, so a restored device
 doesn't inherit the old one's quirks: window size and position, any
@@ -156,22 +166,25 @@ so you never lose what you already have by trying. A file too large to be a
 backup is refused the same way, with its size and the limit.
 
 > **Restoring on an older version of the app.** A backup that holds your own
-> Glossary figures or notes, or pay or a Perform dialect on any program, needs
+> Glossary figures, terms or notes, or pay or a Perform dialect on any program, needs
 > version 0.8.0 or later. Versions 0.5.2 to 0.7.0 refuse it as coming from a
 > newer version. That includes 0.6.0 and 0.7.0, which could read pay and Perform
 > dialects: a backup can't tell them apart from 0.5.2 to 0.5.4, which would
 > restore it without them. Versions before 0.5.2 don't check, and may restore it
 > without those details. Install the current version before you restore.
 >
-> The same goes for a backup that holds an English country dance formation
-> (such as duple minor), a dance marked improper, a dance's meter or key,
+> The same goes for a backup that holds an English country dance or square
+> formation (such as duple minor or a square set), a dance marked improper, a dance's meter or key,
 > who interpreted a dance and when, a dance's other titles or Barnes
-> reference, or a square's kind, repeat order, new partner, singing call or
-> free-form setting:
+> reference, a square's kind, repeat order, new partner, singing call or
+> free-form setting, a program with a start, end, beginner lesson or **Arrive
+> by** time, or a program with event rules applied to it:
 > versions without them refuse it as coming
-> from a newer version. A backup that holds an archived program needs version
-> 0.11.0 or later to replace your library: versions 0.5.2 to 0.10.0 refuse
-> that, rather than bring your archived programs back unarchived.
+> from a newer version. A backup that holds an archived program, a program
+> imported from your calendar, an event rule, or a program slot that keeps a
+> saved search (a placeholder) needs version 0.11.0 or later to replace your
+> library: versions 0.5.2 to 0.10.0 refuse that, rather than restore it
+> without them.
 
 ### Restoring while Device Sync is connected
 
@@ -249,6 +262,11 @@ round trip — what you save is what you get back:
 Your collection, programs, dialects, themes, and settings all arrive
 intact.
 
+If you set up the new phone or tablet by copying everything across from the
+old one, your device may already have brought the app's data with it, calendar
+address and Device Sync settings included: see
+[Your device's own backup](#your-devices-own-backup).
+
 ## Backup reminders
 
 If you'd like a nudge to stay current, the **Backup & restore** section
@@ -274,6 +292,40 @@ nothing to manage — it's an extra safety net across updates.
 
 This snapshot is a bonus, not a replacement. Your own exported backups are
 the copies you can move between devices and store wherever you like.
+
+## Your device's own backup
+
+Your phone, tablet or computer can also back up the app along with your other
+apps. That copy is made by your device's system, not by Caller's Compendium,
+and it is not the same as a backup file you export here.
+
+- **Android.** The app does not opt out of Android's backup. If backup to your
+  Google account is turned on in your phone's settings, Android can copy the
+  app's data to your Google account, and puts it back when you reinstall the
+  app or set up a new phone from that backup. Moving to a new phone with
+  Android's transfer from the old one can copy it too.
+- **iPhone and iPad.** The app doesn't exclude its data from Apple's backup, so
+  an iCloud or computer backup of the device can copy it, and so can moving to
+  a new iPhone or iPad from the old one. Restoring the device from that backup
+  puts the data back.
+
+That copy is the app's stored data, so it includes what an
+exported backup leaves out: your [calendar address](./settings.md#calendar),
+everything about [Device Sync](./settings.md#device-sync), half-finished edits
+you hadn't saved, and the [diagnostics log](./settings.md#diagnostics). A phone
+set up from it already has your calendar address. When the app can tell the
+copy was restored, it forgets the old device's identity the first time it opens
+there and, if Device Sync was on, turns it off with a message; when you turn it
+back on, the phone connects as a device of its own (see
+[Device Sync](./settings.md#device-sync)). It can't tell for a backup made
+before the app had been opened on a version later than 0.10.0: from one of
+those, Device Sync stays as it was in the copy, under the old device's identity.
+Device Sync isn't built for two devices sharing one identity.
+
+Whether your device makes these copies is set in your device's own backup
+settings; the app has no setting for it. Uninstalling the app doesn't delete a
+copy already made. We never receive these copies; see the
+[privacy policy](https://ibanner56.github.io/CallersCompendium/privacy/).
 
 ## Backups vs. sharing vs. importing
 

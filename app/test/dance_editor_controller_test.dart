@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:compendium_core/compendium_core.dart';
 import 'package:compendium_core/testing.dart' show testFigure;
 import 'package:flutter_test/flutter_test.dart';
@@ -154,6 +156,1245 @@ void main() {
       expect(other.singing, isTrue);
       expect(other.repeatOrderTextController.text, 'typed');
     });
+  });
+
+  // Pre-release audit finding A2-01: a Meter typed on an English dance with
+  // unnamed phrases changed the beats in a bar (ADR-006: the Meter is the rule
+  // for bars) but left each phrase 16 beats long.
+  group('the Meter sets the beats to the bar of unnamed English phrases', () {
+    Future<DanceEditorController> openEnglish(
+      CompendiumRepositories repos, {
+      DanceForm form = DanceForm.ecd,
+      String meter = '',
+      String phraseStructure = '',
+      int beats = 12,
+    }) async {
+      await repos.dances.create(
+        Dance(
+          id: 'd1',
+          title: 'Triple Time',
+          form: form,
+          formation: Formation(
+            form == DanceForm.ecd
+                ? FormationShape.dupleMinor
+                : FormationShape.dupleImproper,
+          ),
+          meter: meter,
+          phraseStructure: phraseStructure,
+          // Eight figures of 4 bars of 3/2: the ordinary 32-bar tune.
+          figures: [
+            for (var i = 0; i < 8; i++)
+              testFigure(move: 'ecd_set', params: {'beats': beats}),
+          ],
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+      final controller = DanceEditorController(
+        repositories: repos,
+        danceId: 'd1',
+        dialects: DialectsByForm.all(Dialect.larksRobins),
+        debounce: testDebounce,
+      );
+      await controller.load(
+        dance: await repos.dances.getById('d1'),
+        fieldDefs: const [],
+      );
+      return controller;
+    }
+
+    List<String> labels(DanceEditorController controller) => [
+      for (final f in controller.buildDance().sectionedFigures) f.label,
+    ];
+
+    Iterable<String> codes(DanceEditorController controller) =>
+        controller.warnings.map((w) => w.code);
+
+    test('typing 3/2 writes the structure an import writes, so a 32-bar dance '
+        'fits its phrases; one Undo takes back both', () async {
+      final repos = openTestRepositories();
+      // Eight figures of 4 bars, entered before the Meter: 8 beats each in
+      // two beats a bar, and 12 in 3/2 once the Meter is typed (A2-02).
+      final controller = await openEnglish(repos, beats: 8);
+      addTearDown(controller.dispose);
+      expect(codes(controller), isEmpty);
+
+      controller.meterController.text = '3/2';
+      controller.onMeterChanged();
+      expect(controller.phraseController.text, '4*8*3');
+      expect(codes(controller), isNot(contains('phrase_overflow')));
+      expect(labels(controller), [
+        'A1',
+        'A1',
+        'A2',
+        'A2',
+        'B1',
+        'B1',
+        'B2',
+        'B2',
+      ]);
+
+      controller.undo();
+      expect(controller.meterController.text, '');
+      expect(controller.phraseController.text, '');
+      controller.redo();
+      expect(controller.meterController.text, '3/2');
+      expect(controller.phraseController.text, '4*8*3');
+    });
+
+    test('a Meter typed again after an Undo sets the phrases again', () async {
+      final repos = openTestRepositories();
+      final controller = await openEnglish(repos);
+      addTearDown(controller.dispose);
+      controller.meterController.text = '3/2';
+      controller.onMeterChanged();
+      expect(controller.phraseController.text, '4*8*3');
+      controller.undo();
+      expect(controller.phraseController.text, '');
+      controller.meterController.text = '3/2';
+      controller.onMeterChanged();
+      expect(controller.phraseController.text, '4*8*3');
+    });
+
+    test('a Meter back in two beats to the bar gives the standard structure '
+        'again', () async {
+      final repos = openTestRepositories();
+      final controller = await openEnglish(
+        repos,
+        meter: '3/2',
+        phraseStructure: '4*8*3',
+      );
+      addTearDown(controller.dispose);
+      controller.meterController.text = '2/2';
+      controller.onMeterChanged();
+      expect(controller.phraseController.text, '');
+    });
+
+    test('every part of a uniform unnamed structure keeps its phrases and '
+        'bars', () async {
+      final repos = openTestRepositories();
+      final controller = await openEnglish(
+        repos,
+        meter: '2/2',
+        phraseStructure: '3*8*2 + 1*4*2',
+      );
+      addTearDown(controller.dispose);
+      controller.meterController.text = '4/4';
+      controller.onMeterChanged();
+      expect(controller.phraseController.text, '3*8*4 + 1*4*4');
+    });
+
+    test('an unnamed structure whose parts differ in beats to the bar is '
+        'kept', () async {
+      final repos = openTestRepositories();
+      final controller = await openEnglish(
+        repos,
+        meter: '3/4',
+        phraseStructure: '2*8*3 + 1*8*2',
+      );
+      addTearDown(controller.dispose);
+      controller.meterController.text = '2/4';
+      controller.onMeterChanged();
+      expect(controller.phraseController.text, '2*8*3 + 1*8*2');
+    });
+
+    test('a Meter that states the same beats to the bar as before keeps the '
+        'structure a caller set', () async {
+      final repos = openTestRepositories();
+      // Set to 2 beats a bar by hand under a Meter of 3/4.
+      final controller = await openEnglish(
+        repos,
+        meter: '3/4',
+        phraseStructure: '6*8*2',
+      );
+      addTearDown(controller.dispose);
+      controller.meterController.text = '3/4 waltz';
+      controller.onMeterChanged();
+      expect(controller.phraseController.text, '6*8*2');
+      // Nor does choosing English again for a dance that already is.
+      controller.setForm(DanceForm.ecd);
+      expect(controller.phraseController.text, '6*8*2');
+    });
+
+    test('a Meter typed before the dance is made English sets the phrases '
+        'when it becomes English, in the same undo step', () async {
+      final repos = openTestRepositories();
+      final controller = await openEnglish(repos);
+      addTearDown(controller.dispose);
+      controller.setForm(DanceForm.contra);
+      controller.meterController.text = '3/2';
+      controller.onMeterChanged();
+      expect(controller.phraseController.text, '');
+      controller.setForm(DanceForm.ecd);
+      expect(controller.phraseController.text, '4*8*3');
+      controller.undo();
+      expect(controller.form, DanceForm.contra);
+      expect(controller.phraseController.text, '');
+    });
+
+    test('changing the type away from English and back leaves phrases the '
+        'Meter left alone (ADR-006 §9.2 point 8)', () async {
+      final repos = openTestRepositories();
+      // Set to 2 beats a bar by hand under a Meter of 3/4.
+      final controller = await openEnglish(
+        repos,
+        meter: '3/4',
+        phraseStructure: '6*8*2',
+      );
+      addTearDown(controller.dispose);
+      controller.setForm(DanceForm.contra);
+      controller.setForm(DanceForm.ecd);
+      expect(controller.phraseController.text, '6*8*2');
+      // A Meter edited while it was contra that ends where it started is no
+      // change either.
+      controller.setForm(DanceForm.contra);
+      controller.meterController.text = '2/2';
+      controller.onMeterChanged();
+      controller.meterController.text = '3/4';
+      controller.onMeterChanged();
+      controller.setForm(DanceForm.ecd);
+      expect(controller.phraseController.text, '6*8*2');
+    });
+
+    // An undo step taken while the dance was
+    // contra forgot the beats the Meter had last given the phrases, so
+    // choosing English again applied the unchanged Meter to phrases set by
+    // hand.
+    test('an undo while the dance is another form keeps phrases the Meter '
+        'left alone', () async {
+      final repos = openTestRepositories();
+      // Set to 2 beats a bar by hand under a Meter of 3/4.
+      final controller = await openEnglish(
+        repos,
+        meter: '3/4',
+        phraseStructure: '6*8*2',
+      );
+      addTearDown(controller.dispose);
+      controller.setForm(DanceForm.contra);
+      controller.titleController.text = 'Triple Time, reworked';
+      controller.onTextEdited();
+      controller.pushUndoNow();
+      controller.undo();
+      expect(controller.form, DanceForm.contra);
+      controller.setForm(DanceForm.ecd);
+      expect(controller.phraseController.text, '6*8*2');
+      // Redo, back to the contra step, forgets it no more than undo does.
+      controller.undo(); // contra
+      controller.undo(); // English, as loaded
+      controller.redo(); // contra
+      expect(controller.form, DanceForm.contra);
+      controller.setForm(DanceForm.ecd);
+      expect(controller.phraseController.text, '6*8*2');
+    });
+
+    test('a draft restored while the dance is another form keeps phrases the '
+        'Meter left alone', () async {
+      final repos = openTestRepositories();
+      final first = await openEnglish(
+        repos,
+        meter: '3/4',
+        phraseStructure: '6*8*2',
+      );
+      first.setForm(DanceForm.contra);
+      expect(await draftPersisted(repos, first.draftKey), isTrue);
+      await settleDebounce();
+      first.dispose();
+
+      final second = DanceEditorController(
+        repositories: repos,
+        danceId: 'd1',
+        dialects: DialectsByForm.all(Dialect.larksRobins),
+        debounce: testDebounce,
+      );
+      addTearDown(second.dispose);
+      await second.load(
+        dance: await repos.dances.getById('d1'),
+        fieldDefs: const [],
+      );
+      second.applyRestoredDraft(second.pendingDraft!);
+      expect(second.form, DanceForm.contra);
+      second.setForm(DanceForm.ecd);
+      expect(second.phraseController.text, '6*8*2');
+    });
+
+    test('a draft written before it recorded the Meter\'s beats still '
+        'restores, and the Meter applies as for a dance just opened', () async {
+      final repos = openTestRepositories();
+      final first = await openEnglish(
+        repos,
+        meter: '3/4',
+        phraseStructure: '6*8*2',
+      );
+      first.setForm(DanceForm.contra);
+      expect(await draftPersisted(repos, first.draftKey), isTrue);
+      await settleDebounce();
+      first.dispose();
+      // The draft as a build before the key wrote it.
+      final json =
+          jsonDecode(await repos.settings.get('editor_draft:d1') as String)
+              as Map<String, Object?>;
+      json.remove('meterBeatsApplied');
+      await repos.settings.set('editor_draft:d1', jsonEncode(json));
+
+      final second = DanceEditorController(
+        repositories: repos,
+        danceId: 'd1',
+        dialects: DialectsByForm.all(Dialect.larksRobins),
+        debounce: testDebounce,
+      );
+      addTearDown(second.dispose);
+      await second.load(
+        dance: await repos.dances.getById('d1'),
+        fieldDefs: const [],
+      );
+      second.applyRestoredDraft(second.pendingDraft!);
+      expect(second.form, DanceForm.contra);
+      expect(second.phraseController.text, '6*8*2');
+      expect(second.meterController.text, '3/4');
+      second.setForm(DanceForm.ecd);
+      expect(second.phraseController.text, '6*8*3');
+    });
+
+    test('an English draft written before it recorded the Meter\'s beats '
+        'takes them from its Meter', () async {
+      final repos = openTestRepositories();
+      final first = await openEnglish(
+        repos,
+        meter: '3/4',
+        phraseStructure: '6*8*2',
+      );
+      first.titleController.text = 'Triple Time, reworked';
+      first.onTextEdited();
+      expect(await draftPersisted(repos, first.draftKey), isTrue);
+      await settleDebounce();
+      first.dispose();
+      final json =
+          jsonDecode(await repos.settings.get('editor_draft:d1') as String)
+              as Map<String, Object?>;
+      expect(json.remove('meterBeatsApplied'), 3);
+      await repos.settings.set('editor_draft:d1', jsonEncode(json));
+
+      final second = DanceEditorController(
+        repositories: repos,
+        danceId: 'd1',
+        dialects: DialectsByForm.all(Dialect.larksRobins),
+        debounce: testDebounce,
+      );
+      addTearDown(second.dispose);
+      await second.load(
+        dance: await repos.dances.getById('d1'),
+        fieldDefs: const [],
+      );
+      second.applyRestoredDraft(second.pendingDraft!);
+      expect(second.titleController.text, 'Triple Time, reworked');
+      // The Meter's 3/4 counted these phrases, so a word added to it is no
+      // change to them.
+      second.meterController.text = '3/4 waltz';
+      second.onMeterChanged();
+      expect(second.phraseController.text, '6*8*2');
+    });
+
+    test('a contra dance saved with a Meter takes its beats when it is made '
+        'English', () async {
+      final repos = openTestRepositories();
+      final controller = await openEnglish(
+        repos,
+        form: DanceForm.contra,
+        meter: '3/2',
+      );
+      addTearDown(controller.dispose);
+      controller.setForm(DanceForm.ecd);
+      expect(controller.phraseController.text, '4*8*3');
+    });
+
+    test('a contra dance\'s structure is not the Meter\'s to set', () async {
+      final repos = openTestRepositories();
+      final controller = await openEnglish(repos);
+      addTearDown(controller.dispose);
+      controller.setForm(DanceForm.contra);
+      controller.meterController.text = '3/2';
+      controller.onMeterChanged();
+      expect(controller.phraseController.text, '');
+    });
+  });
+
+  // Pre-release audit finding A2-02: a Meter typed or corrected after the
+  // figures re-read every figure's stored beats in the new bar length, so the
+  // 4 bars a caller typed read "8 beats" in 3/2 and 2 bars in 4/4. The
+  // maintainer chose to keep each figure's length in bars instead.
+  group('a Meter edit keeps each figure\'s length in bars (A2-02)', () {
+    Future<DanceEditorController> openDance(
+      CompendiumRepositories repos, {
+      DanceForm form = DanceForm.ecd,
+      String meter = '',
+      String phraseStructure = '',
+      List<Figure>? figures,
+    }) async {
+      await repos.dances.create(
+        Dance(
+          id: 'd1',
+          title: 'Figures First',
+          form: form,
+          formation: Formation(switch (form) {
+            DanceForm.ecd => FormationShape.dupleMinor,
+            DanceForm.square => FormationShape.square,
+            _ => FormationShape.dupleImproper,
+          }),
+          meter: meter,
+          phraseStructure: phraseStructure,
+          // Eight figures of 4 bars of two beats: a 32-bar dance with no
+          // Meter yet.
+          figures:
+              figures ??
+              [
+                for (var i = 0; i < 8; i++)
+                  testFigure(move: 'ecd_set', params: {'beats': 8}),
+              ],
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+      final controller = DanceEditorController(
+        repositories: repos,
+        danceId: 'd1',
+        dialects: DialectsByForm.all(Dialect.larksRobins),
+        debounce: testDebounce,
+      );
+      await controller.load(
+        dance: await repos.dances.getById('d1'),
+        fieldDefs: const [],
+      );
+      return controller;
+    }
+
+    List<int> counts(DanceEditorController controller) => [
+      for (final d in controller.figureDrafts) d.beats,
+    ];
+
+    void typeMeter(DanceEditorController controller, String meter) {
+      controller.meterController.text = meter;
+      controller.onMeterChanged();
+    }
+
+    /// How many bars [beats] are in the dance as the editor now times it.
+    String? bars(DanceEditorController controller, int beats) => barTimingFor(
+      controller.form,
+      controller.phraseStructure,
+      meter: controller.meterController.text,
+    )?.barsTextAt(0, beats)?.text;
+
+    test('the 4 bars typed before the Meter stay 4 bars in 3/2 and in 4/4, '
+        'and the dance still fills its phrases', () async {
+      final repos = openTestRepositories();
+      final controller = await openDance(
+        repos,
+        phraseStructure: 'A:2*8*2 + B:2*8*2',
+      );
+      addTearDown(controller.dispose);
+      expect(bars(controller, counts(controller).first), '4');
+      expect(controller.warnings, isEmpty);
+
+      typeMeter(controller, '3/2');
+      expect(controller.phraseController.text, 'A:2*8*3 + B:2*8*3');
+      expect(counts(controller), List.filled(8, 12));
+      expect(bars(controller, 12), '4');
+      expect(controller.warnings, isEmpty);
+
+      typeMeter(controller, '4/4');
+      expect(controller.phraseController.text, 'A:2*8*4 + B:2*8*4');
+      expect(counts(controller), List.filled(8, 16));
+      expect(bars(controller, 16), '4');
+      expect(controller.warnings, isEmpty);
+      // What Save writes.
+      expect(
+        controller.buildDance().figuresSource,
+        isA<DecodedFigures>().having(
+          (s) => [for (final f in s.figures) f.beats],
+          'beats',
+          List.filled(8, 16),
+        ),
+      );
+    });
+
+    test('one Undo takes back the Meter, the phrases and the counts, and '
+        'Redo puts them all back', () async {
+      for (final settle in [false, true]) {
+        final repos = openTestRepositories();
+        final controller = await openDance(repos);
+        addTearDown(controller.dispose);
+
+        typeMeter(controller, '3/2');
+        if (settle) await settleDebounce();
+        expect(counts(controller), List.filled(8, 12), reason: '$settle');
+
+        controller.undo();
+        expect(controller.meterController.text, '', reason: '$settle');
+        expect(controller.phraseController.text, '', reason: '$settle');
+        expect(counts(controller), List.filled(8, 8), reason: '$settle');
+        expect(controller.canUndo, isFalse, reason: '$settle');
+
+        controller.redo();
+        expect(controller.meterController.text, '3/2', reason: '$settle');
+        expect(controller.phraseController.text, '4*8*3', reason: '$settle');
+        expect(counts(controller), List.filled(8, 12), reason: '$settle');
+      }
+    });
+
+    test('the autosave draft holds the counts in the new bars', () async {
+      final repos = openTestRepositories();
+      final controller = await openDance(repos);
+      addTearDown(controller.dispose);
+
+      typeMeter(controller, '3/2');
+      expect(await draftPersisted(repos, controller.draftKey), isTrue);
+      final draft = decodeDraft(await repos.settings.get(controller.draftKey));
+      expect(draft.meter, '3/2');
+      expect(draft.phrase, '4*8*3');
+      expect(
+        [for (final d in draft.figureDrafts) d.params['beats']],
+        [for (var i = 0; i < 8; i++) 12],
+      );
+    });
+
+    test('typing the Meter a character at a time converts the counts '
+        'once', () async {
+      final repos = openTestRepositories();
+      final controller = await openDance(repos);
+      addTearDown(controller.dispose);
+      for (final text in ['3', '3/', '3/2', '3/2 ', '3/2 slow']) {
+        typeMeter(controller, text);
+      }
+      expect(counts(controller), List.filled(8, 12));
+      // And back, through the texts that state no meter on the way.
+      for (final text in ['3/', '', '6', '6/', '6/8']) {
+        typeMeter(controller, text);
+      }
+      expect(controller.phraseController.text, '');
+      expect(counts(controller), List.filled(8, 8));
+    });
+
+    test('a dance in 3/2 keeps its bars in 6/8, and again in 3/2', () async {
+      final repos = openTestRepositories();
+      final controller = await openDance(
+        repos,
+        meter: '3/2',
+        phraseStructure: '4*8*3',
+        figures: [
+          for (var i = 0; i < 8; i++)
+            testFigure(move: 'ecd_set', params: {'beats': 12}),
+        ],
+      );
+      addTearDown(controller.dispose);
+      typeMeter(controller, '6/8');
+      expect(controller.phraseController.text, '');
+      expect(counts(controller), List.filled(8, 8));
+      typeMeter(controller, '3/2');
+      expect(controller.phraseController.text, '4*8*3');
+      expect(counts(controller), List.filled(8, 12));
+    });
+
+    test('a Meter the phrases do not follow still keeps the bars: the Meter '
+        'is the rule', () async {
+      final repos = openTestRepositories();
+      // Timed in bars of 3 by the Meter, over the standard structure (two
+      // beats a bar) a caller left as it was.
+      final controller = await openDance(
+        repos,
+        meter: '3/2',
+        figures: [
+          for (var i = 0; i < 8; i++)
+            testFigure(move: 'ecd_set', params: {'beats': 12}),
+        ],
+      );
+      addTearDown(controller.dispose);
+      expect(bars(controller, 12), '4');
+      // 2/2 leaves the standard structure as it is, but the bars are now two
+      // beats long.
+      typeMeter(controller, '2/2');
+      expect(controller.phraseController.text, '');
+      expect(counts(controller), List.filled(8, 8));
+      expect(bars(controller, 8), '4');
+    });
+
+    test('a Meter that leaves the bar length as it was changes no '
+        'count', () async {
+      final repos = openTestRepositories();
+      final controller = await openDance(
+        repos,
+        meter: '3/2',
+        phraseStructure: '4*8*3',
+        figures: [
+          for (var i = 0; i < 8; i++)
+            testFigure(move: 'ecd_set', params: {'beats': 12}),
+        ],
+      );
+      addTearDown(controller.dispose);
+      // The same beats in a bar, more words.
+      typeMeter(controller, '3/4 slow');
+      expect(counts(controller), List.filled(8, 12));
+      // No Meter at all: the phrases, still three beats a bar, time it.
+      typeMeter(controller, '');
+      expect(controller.phraseController.text, '4*8*3');
+      expect(counts(controller), List.filled(8, 12));
+      // Two meters of different bars state none either.
+      typeMeter(controller, '3/4 and 6/8');
+      expect(counts(controller), List.filled(8, 12));
+    });
+
+    test('a tune whose phrases differ in beats to the bar keeps every '
+        'count', () async {
+      final repos = openTestRepositories();
+      final controller = await openDance(
+        repos,
+        meter: '3/4',
+        phraseStructure: 'A:2*4*3 + B:1*8*2',
+        figures: [
+          for (var i = 0; i < 4; i++)
+            testFigure(move: 'ecd_set', params: {'beats': 12}),
+        ],
+      );
+      addTearDown(controller.dispose);
+      typeMeter(controller, '2/4');
+      expect(controller.phraseController.text, 'A:2*4*3 + B:1*8*2');
+      expect(counts(controller), List.filled(4, 12));
+    });
+
+    for (final (why, figures, meter) in [
+      (
+        'one count is a bar and a half of two beats, which is no whole '
+            'number of beats in 3/2',
+        [8, 3],
+        '3/2',
+      ),
+      (
+        'one count is a quarter of a bar of 4/4, no whole or half bar',
+        [16, 1],
+        '8/4',
+      ),
+      ('one count would pass the 64 beats a figure can hold', [64, 8], '3/2'),
+    ]) {
+      test('no count changes when $why', () async {
+        final repos = openTestRepositories();
+        final controller = await openDance(
+          repos,
+          meter: meter == '8/4' ? '4/4' : '',
+          phraseStructure: meter == '8/4' ? '4*8*4' : '',
+          figures: [
+            for (final beats in figures)
+              testFigure(move: 'ecd_set', params: {'beats': beats}),
+          ],
+        );
+        addTearDown(controller.dispose);
+        typeMeter(controller, meter);
+        // The phrases still follow the Meter.
+        expect(controller.phraseController.text, isNot(''));
+        expect(counts(controller), figures);
+      });
+    }
+
+    test('a meanwhile, a modifier and a sequence keep their bars, steps and '
+        'span alike', () async {
+      final repos = openTestRepositories();
+      final controller = await openDance(
+        repos,
+        figures: [
+          Figure.meanwhile(
+            figures: [
+              testFigure(move: 'ecd_set', params: {'beats': 8}),
+              testFigure(move: 'ecd_circle', params: {'beats': 8}),
+            ],
+            beats: 8,
+          ),
+          Figure.modifier(
+            figures: [
+              testFigure(move: 'ecd_circle', params: {'beats': 8}),
+              testFigure(move: 'ecd_set', params: {'beats': 4}),
+            ],
+            beats: 8,
+          ),
+          // Counts its steps: 2 bars and 2 bars.
+          Figure.sequence(
+            figures: [
+              testFigure(move: 'ecd_set', params: {'beats': 4}),
+              testFigure(move: 'ecd_circle', params: {'beats': 4}),
+            ],
+            beats: 8,
+          ),
+          // States a span of 4 bars over steps with no timing of their own.
+          Figure.sequence(
+            figures: [
+              testFigure(move: 'ecd_set'),
+              testFigure(move: 'ecd_circle'),
+            ],
+            beats: 8,
+          ),
+        ],
+      );
+      addTearDown(controller.dispose);
+      final spanned = controller.figureDrafts[3];
+      expect(spanned.sequenceSpanStated, isTrue);
+
+      typeMeter(controller, '3/2');
+      List<int?> stepCounts(int row) => [
+        for (final child in controller.figureDrafts[row].containerChildren!)
+          child.params['beats'] as int?,
+      ];
+      expect(counts(controller), [12, 12, 12, 12]);
+      expect(stepCounts(0), [12, 12]);
+      expect(stepCounts(1), [12, 6]);
+      expect(stepCounts(2), [6, 6]);
+      // The span's steps stay untimed.
+      expect(stepCounts(3), [null, null]);
+      expect(controller.figureDrafts[3].sequenceSpanStated, isTrue);
+    });
+
+    test('a dance with no figures takes the Meter as before', () async {
+      final repos = openTestRepositories();
+      final controller = await openDance(
+        repos,
+        phraseStructure: 'A:2*8*2 + B:2*8*2',
+        figures: const [],
+      );
+      addTearDown(controller.dispose);
+      typeMeter(controller, '3/2');
+      expect(controller.phraseController.text, 'A:2*8*3 + B:2*8*3');
+      expect(controller.figureDrafts, isEmpty);
+    });
+
+    test('says what it did to the counts, and only when it changed or kept '
+        'them', () async {
+      final repos = openTestRepositories();
+      final controller = await openDance(repos);
+      addTearDown(controller.dispose);
+      // No stated meter yet: nothing to say.
+      controller.meterController.text = '3';
+      expect(controller.onMeterChanged(), isNull);
+      controller.meterController.text = '3/2';
+      final kept = controller.onMeterChanged()!;
+      expect(kept.outcome, FigureBarsRescale.rescaled);
+      expect(kept.beatsPerBar, 3);
+      expect(controller.figureBarsChange, same(kept));
+      // More words, the same bars.
+      controller.meterController.text = '3/2 slow';
+      expect(controller.onMeterChanged(), isNull);
+      expect(controller.figureBarsChange, same(kept));
+      // On the way to another meter, a text that states none leaves the
+      // phrases' three beats a bar: the notice still holds.
+      controller.meterController.text = '3/';
+      expect(controller.onMeterChanged(), isNull);
+      expect(controller.canUndoFigureBarsChange(kept), isTrue);
+
+      // One count of a bar and a half of 4/4 cannot be whole beats in 3/2.
+      final repos2 = openTestRepositories();
+      final uneven = await openDance(
+        repos2,
+        meter: '4/4',
+        phraseStructure: '4*8*4',
+        figures: [
+          testFigure(move: 'ecd_set', params: {'beats': 16}),
+          testFigure(move: 'ecd_set', params: {'beats': 6}),
+        ],
+      );
+      addTearDown(uneven.dispose);
+      uneven.meterController.text = '3/2';
+      final left = uneven.onMeterChanged()!;
+      expect(left.outcome, FigureBarsRescale.notExact);
+      expect(left.beatsPerBar, 3);
+    });
+
+    test('says nothing for a dance with no counts to change', () async {
+      final repos = openTestRepositories();
+      final controller = await openDance(repos, figures: const []);
+      addTearDown(controller.dispose);
+      controller.meterController.text = '3/2';
+      expect(controller.onMeterChanged(), isNull);
+      expect(controller.figureBarsChange, isNull);
+    });
+
+    test("the notice's Undo takes back the Meter change while it is the "
+        'latest step, and nothing after', () async {
+      final repos = openTestRepositories();
+      final controller = await openDance(repos);
+      addTearDown(controller.dispose);
+      controller.titleController.text = 'Renamed';
+      controller.onTextEdited();
+      await settleDebounce();
+
+      controller.meterController.text = '3/2';
+      final change = controller.onMeterChanged()!;
+      // While its step waits out the debounce.
+      expect(controller.canUndoFigureBarsChange(change), isTrue);
+      await settleDebounce();
+      expect(controller.canUndoFigureBarsChange(change), isTrue);
+      expect(controller.undoFigureBarsChange(change), isTrue);
+      expect(controller.meterController.text, '');
+      expect(counts(controller), List.filled(8, 8));
+      expect(controller.titleController.text, 'Renamed');
+      // Undone already: a second tap does not undo the title too.
+      expect(controller.canUndoFigureBarsChange(change), isFalse);
+      expect(controller.undoFigureBarsChange(change), isFalse);
+      expect(controller.titleController.text, 'Renamed');
+      // Redone, it is the latest step again.
+      controller.redo();
+      expect(controller.canUndoFigureBarsChange(change), isTrue);
+
+      // A later edit, pending or pushed, is not the Meter's to take back.
+      controller.notesController.text = 'Later';
+      controller.onTextEdited();
+      expect(controller.canUndoFigureBarsChange(change), isFalse);
+      await settleDebounce();
+      expect(controller.canUndoFigureBarsChange(change), isFalse);
+      expect(controller.undoFigureBarsChange(change), isFalse);
+      expect(controller.notesController.text, 'Later');
+      expect(counts(controller), List.filled(8, 12));
+    });
+
+    test('a Meter corrected back after counts that could not follow it '
+        'leaves them as they were', () async {
+      final repos = openTestRepositories();
+      // 3 bars and a bar and a half of 2/2.
+      final controller = await openDance(
+        repos,
+        meter: '2/2',
+        figures: [
+          testFigure(move: 'ecd_set', params: {'beats': 6}),
+          testFigure(move: 'ecd_set', params: {'beats': 3}),
+        ],
+      );
+      addTearDown(controller.dispose);
+      controller.meterController.text = '3/2';
+      final left = controller.onMeterChanged()!;
+      expect(left.outcome, FigureBarsRescale.notExact);
+      expect(counts(controller), [6, 3]);
+      // Typed back: the counts mean what they meant, and nothing changes.
+      controller.meterController.text = '2/2';
+      expect(controller.onMeterChanged(), isNull);
+      expect(counts(controller), [6, 3]);
+      // The figures read in their bars again: the notice that said they
+      // read in bars of 3 goes, though its step is still waiting.
+      expect(controller.canUndoFigureBarsChange(left), isFalse);
+    });
+
+    test('a Meter edited in place through meters the counts cannot follow '
+        'ends with them in the bars they had', () async {
+      final repos = openTestRepositories();
+      final controller = await openDance(
+        repos,
+        meter: '2/2',
+        figures: [
+          testFigure(move: 'ecd_set', params: {'beats': 8}),
+          testFigure(move: 'ecd_set', params: {'beats': 32}),
+        ],
+      );
+      addTearDown(controller.dispose);
+      // 2/2 to 12/8 by typing a 1 before the 2, then fixing the 2 below.
+      for (final text in ['12/2', '12/', '12/8']) {
+        typeMeter(controller, text);
+      }
+      // 4 bars and 16 bars of four beats.
+      expect(counts(controller), [16, 64]);
+    });
+
+    test('once a count is edited in the bars a Meter left them in, the next '
+        'Meter counts from those bars', () async {
+      final repos = openTestRepositories();
+      final controller = await openDance(
+        repos,
+        meter: '2/2',
+        figures: [
+          testFigure(move: 'ecd_set', params: {'beats': 6}),
+          testFigure(move: 'ecd_set', params: {'beats': 3}),
+        ],
+      );
+      addTearDown(controller.dispose);
+      typeMeter(controller, '3/2');
+      // Set to 1 bar of 3/2.
+      controller.figureDrafts[1].params['beats'] = 3;
+      controller.figureDrafts[0].params['beats'] = 9;
+      controller.onFiguresChanged();
+      typeMeter(controller, '2/2');
+      expect(counts(controller), [6, 2]);
+    });
+
+    test('an edit that makes its own undo step while the Meter step waits '
+        'takes the Meter change with it, so the notice cannot undo it '
+        'alone', () async {
+      final repos = openTestRepositories();
+      final controller = await openDance(repos);
+      addTearDown(controller.dispose);
+      controller.meterController.text = '3/2';
+      final change = controller.onMeterChanged()!;
+      controller.setWalkthroughText('Walk it.');
+      expect(controller.canUndoFigureBarsChange(change), isFalse);
+      expect(controller.undoFigureBarsChange(change), isFalse);
+      expect(controller.walkthroughController.text, 'Walk it.');
+    });
+
+    test('typing after the Meter step tells the editor at once that the '
+        "notice's Undo no longer applies", () async {
+      final repos = openTestRepositories();
+      final controller = await openDance(repos);
+      addTearDown(controller.dispose);
+      controller.meterController.text = '3/2';
+      final change = controller.onMeterChanged()!;
+      await settleDebounce();
+      var notified = 0;
+      controller.addListener(() => notified++);
+      controller.titleController.text = 'Renamed';
+      controller.onTextEdited();
+      expect(controller.canUndoFigureBarsChange(change), isFalse);
+      expect(notified, greaterThan(0));
+    });
+
+    // Decision sheet question 48 (the maintainer, building on question 14):
+    // the same rule for a named phrase's Beats per bar and for a structure
+    // typed with no Meter.
+    void typePhrases(DanceEditorController controller, String raw) {
+      controller.phraseController.text = raw;
+      controller.onPhraseChanged();
+    }
+
+    test('a structure typed with no Meter keeps each figure\'s bars, in one '
+        'undo step with the typing', () async {
+      final repos = openTestRepositories();
+      final controller = await openDance(repos);
+      addTearDown(controller.dispose);
+      for (final text in ['4', '4*', '4*8', '4*8*', '4*8*3']) {
+        typePhrases(controller, text);
+      }
+      expect(counts(controller), List.filled(8, 12));
+      expect(bars(controller, 12), '4');
+      expect(controller.warnings, isEmpty);
+      await settleDebounce();
+      controller.undo();
+      expect(controller.phraseController.text, '');
+      expect(counts(controller), List.filled(8, 8));
+      controller.redo();
+      expect(counts(controller), List.filled(8, 12));
+    });
+
+    test("a named phrase's Beats per bar keeps the bars of the figures in "
+        'it, and the next keeps them all', () async {
+      final repos = openTestRepositories();
+      // No Meter: the phrases set the bars.
+      final controller = await openDance(
+        repos,
+        phraseStructure: 'A:2*8*2 + B:2*8*2',
+      );
+      addTearDown(controller.dispose);
+      // A in 3/2 and B still in 2/2: the four figures in A are 4 bars of 3.
+      controller.setPhraseStructureText('A:2*8*3 + B:2*8*2');
+      expect(counts(controller), [12, 12, 12, 12, 8, 8, 8, 8]);
+      expect(controller.warnings, isEmpty);
+      controller.setPhraseStructureText('A:2*8*3 + B:2*8*3');
+      expect(counts(controller), List.filled(8, 12));
+      expect(controller.warnings, isEmpty);
+    });
+
+    // The maintainer's ruling, 2026-11-28: any edit that changes bar timing
+    // keeps the figures' bars, as the beats to the bar does.
+    test(
+      "a named phrase's Bars, where the phrases differ in beats to the "
+      'bar, keeps the bars of the figures it moves into another phrase',
+      () async {
+        final repos = openTestRepositories();
+        final controller = await openDance(
+          repos,
+          phraseStructure: 'A:2*4*3 + B:1*8*2',
+          figures: [
+            for (var i = 0; i < 2; i++)
+              testFigure(move: 'ecd_set', params: {'beats': 12}),
+            for (var i = 0; i < 2; i++)
+              testFigure(move: 'ecd_set', params: {'beats': 8}),
+          ],
+        );
+        addTearDown(controller.dispose);
+        // A grows to 8 bars of 3: the two figures of 4 bars of 2 now fall in
+        // A, and stay 4 bars there.
+        controller.setPhraseStructureText('A:2*8*3 + B:1*8*2');
+        expect(counts(controller), [12, 12, 12, 12]);
+        expect(
+          controller.figureBarsChange?.outcome,
+          FigureBarsRescale.rescaled,
+        );
+      },
+    );
+
+    test("a named phrase's Bars, where every phrase has the same beats to "
+        'the bar, changes no count', () async {
+      final repos = openTestRepositories();
+      final controller = await openDance(
+        repos,
+        phraseStructure: 'A:2*4*3 + B:1*8*3',
+        figures: [
+          for (var i = 0; i < 4; i++)
+            testFigure(move: 'ecd_set', params: {'beats': 12}),
+        ],
+      );
+      addTearDown(controller.dispose);
+      controller.setPhraseStructureText('A:2*8*3 + B:1*8*3');
+      expect(counts(controller), List.filled(4, 12));
+      expect(controller.figureBarsChange, isNull);
+    });
+
+    test('Once or Twice, where the phrases differ in beats to the bar, keeps '
+        'the bars, and the notice\'s Undo takes back the edit and the counts '
+        'in one step', () async {
+      final repos = openTestRepositories();
+      final controller = await openDance(
+        repos,
+        phraseStructure: 'A:1*4*3 + B:1*8*2',
+        figures: [
+          testFigure(move: 'ecd_set', params: {'beats': 12}),
+          for (var i = 0; i < 2; i++)
+            testFigure(move: 'ecd_set', params: {'beats': 8}),
+        ],
+      );
+      addTearDown(controller.dispose);
+      // A played twice: the next figure, 4 bars of 2 in B, falls in A.
+      controller.setPhraseStructureText('A:2*4*3 + B:1*8*2', typed: false);
+      expect(counts(controller), [12, 12, 8]);
+      final change = controller.figureBarsChange!;
+      expect(change.outcome, FigureBarsRescale.rescaled);
+      expect(controller.canUndoFigureBarsChange(change), isTrue);
+      expect(controller.undoFigureBarsChange(change), isTrue);
+      expect(controller.phraseController.text, 'A:1*4*3 + B:1*8*2');
+      expect(counts(controller), [12, 8, 8]);
+    });
+
+    test('renaming a phrase is not a change of timing: the notice a phrase '
+        'edit left stays the same one', () async {
+      final repos = openTestRepositories();
+      final controller = await openDance(
+        repos,
+        phraseStructure: 'A:1*4*2 + B:1*4*2',
+        figures: [
+          testFigure(move: 'ecd_set', params: {'beats': 3}),
+          testFigure(move: 'ecd_set', params: {'beats': 8}),
+        ],
+      );
+      addTearDown(controller.dispose);
+      controller.setPhraseStructureText('A:1*4*3 + B:1*4*2');
+      final left = controller.figureBarsChange!;
+      expect(left.outcome, FigureBarsRescale.notExact);
+      controller.setPhraseStructureText('A:1*4*3 + C:1*4*2', typed: false);
+      expect(controller.figureBarsChange, same(left));
+      expect(counts(controller), [3, 8]);
+    });
+
+    test('a phrase\'s Bars after counts were left in their bars counts from '
+        'the bars they were entered in', () async {
+      final repos = openTestRepositories();
+      final controller = await openDance(
+        repos,
+        phraseStructure: 'A:1*4*2 + B:1*4*2',
+        figures: [
+          testFigure(move: 'ecd_set', params: {'beats': 3}),
+          testFigure(move: 'ecd_set', params: {'beats': 8}),
+        ],
+      );
+      addTearDown(controller.dispose);
+      // A bar and a half of 2/2 cannot follow A into 3/4: left as it was.
+      controller.setPhraseStructureText('A:1*4*3 + B:1*4*2');
+      expect(controller.figureBarsChange!.outcome, FigureBarsRescale.notExact);
+      // In an undo step of its own, so the counts are read in the bars they
+      // were left in.
+      await settleDebounce();
+      // A down to one bar of 3: the figure's bar and a half (entered in 2/2)
+      // is that bar, then half a bar of 2 in B.
+      controller.setPhraseStructureText('A:1*1*3 + B:1*4*2');
+      expect(counts(controller), [4, 8]);
+      expect(controller.figureBarsChange!.outcome, FigureBarsRescale.rescaled);
+    });
+
+    test('removing the last named phrase of a dance with no Meter keeps the '
+        'bars in the two beats it falls back to', () async {
+      final repos = openTestRepositories();
+      final controller = await openDance(
+        repos,
+        phraseStructure: 'A:1*8*3',
+        figures: [
+          for (var i = 0; i < 2; i++)
+            testFigure(move: 'ecd_set', params: {'beats': 12}),
+        ],
+      );
+      addTearDown(controller.dispose);
+      controller.setPhraseStructureText('', typed: false);
+      expect(counts(controller), [8, 8]);
+      expect(controller.figureBarsChange?.beatsPerBar, 2);
+    });
+
+    test('naming phrases that flatten to the first part\'s beats keeps the '
+        'bars, or says it could not', () async {
+      final repos = openTestRepositories();
+      final controller = await openDance(
+        repos,
+        phraseStructure: '1*8*3 + 1*8*2',
+        figures: [
+          for (var i = 0; i < 2; i++)
+            testFigure(move: 'ecd_set', params: {'beats': 12}),
+          testFigure(move: 'ecd_set', params: {'beats': 8}),
+          // At beat 32, in the second part: half a bar of 2/2.
+          testFigure(move: 'ecd_set', params: {'beats': 1}),
+        ],
+      );
+      addTearDown(controller.dispose);
+      // Half a bar of 2/2 cannot be whole beats in 3/2: nothing moves, and
+      // the notice says so.
+      controller.setPhraseStructureText('A:1*8*3 + B:1*8*3', typed: false);
+      expect(counts(controller), [12, 12, 8, 1]);
+      expect(controller.figureBarsChange?.outcome, FigureBarsRescale.notExact);
+    });
+
+    test('a structure typed under a stated Meter, which keeps the bar '
+        'length, changes no count', () async {
+      final repos = openTestRepositories();
+      final controller = await openDance(
+        repos,
+        meter: '3/2',
+        phraseStructure: '4*8*3',
+        figures: [
+          for (var i = 0; i < 8; i++)
+            testFigure(move: 'ecd_set', params: {'beats': 12}),
+        ],
+      );
+      addTearDown(controller.dispose);
+      typePhrases(controller, '4*8*4');
+      expect(counts(controller), List.filled(8, 12));
+    });
+
+    test('a phrase edit no count can follow exactly changes none', () async {
+      final repos = openTestRepositories();
+      // A bar and a half of 2/2 in phrase A: 4½ beats in 3/2.
+      final controller = await openDance(
+        repos,
+        phraseStructure: 'A:2*8*2 + B:2*8*2',
+        figures: [
+          testFigure(move: 'ecd_set', params: {'beats': 8}),
+          testFigure(move: 'ecd_set', params: {'beats': 3}),
+        ],
+      );
+      addTearDown(controller.dispose);
+      controller.setPhraseStructureText('A:2*8*3 + B:2*8*2');
+      expect(counts(controller), [8, 3]);
+    });
+
+    test('a phrase edit says what it did, with the beats to the bar only '
+        'where the phrases agree, and its Undo takes it back', () async {
+      final repos = openTestRepositories();
+      final controller = await openDance(
+        repos,
+        phraseStructure: 'A:2*8*2 + B:2*8*2',
+      );
+      addTearDown(controller.dispose);
+      controller.setPhraseStructureText('A:2*8*3 + B:2*8*2');
+      final mixed = controller.figureBarsChange!;
+      expect(mixed.outcome, FigureBarsRescale.rescaled);
+      expect(mixed.beatsPerBar, isNull);
+      await settleDebounce();
+      controller.setPhraseStructureText('A:2*8*3 + B:2*8*3');
+      final uniform = controller.figureBarsChange!;
+      expect(uniform, isNot(same(mixed)));
+      expect(uniform.beatsPerBar, 3);
+      expect(controller.canUndoFigureBarsChange(mixed), isFalse);
+      expect(controller.undoFigureBarsChange(uniform), isTrue);
+      expect(controller.phraseController.text, 'A:2*8*3 + B:2*8*2');
+      expect(counts(controller), [12, 12, 12, 12, 8, 8, 8, 8]);
+    });
+
+    test('counts a Meter edit could not move keep their bars through a '
+        'phrase edit', () async {
+      final repos = openTestRepositories();
+      // A bar and a half of two beats cannot be whole beats in 3/2.
+      final controller = await openDance(
+        repos,
+        figures: [
+          testFigure(move: 'ecd_set', params: {'beats': 8}),
+          testFigure(move: 'ecd_set', params: {'beats': 3}),
+        ],
+      );
+      addTearDown(controller.dispose);
+      typeMeter(controller, '3/2');
+      expect(controller.figureBarsChange?.outcome, FigureBarsRescale.notExact);
+      expect(counts(controller), [8, 3]);
+      // The Meter goes, and the phrases are typed in four beats to the bar:
+      // the counts were entered in bars of two, and keep those bars.
+      typeMeter(controller, '');
+      typePhrases(controller, '4*8*4');
+      expect(counts(controller), [16, 6]);
+    });
+
+    test('a Meter edit over phrases that differ in beats to the bar changes '
+        'no count and says nothing', () async {
+      final repos = openTestRepositories();
+      final controller = await openDance(
+        repos,
+        phraseStructure: 'A:1*4*2 + B:1*4*2',
+        figures: [
+          testFigure(move: 'ecd_set', params: {'beats': 3}),
+          testFigure(move: 'ecd_set', params: {'beats': 8}),
+        ],
+      );
+      addTearDown(controller.dispose);
+      // A in three beats to the bar: a bar and a half cannot follow it.
+      controller.setPhraseStructureText('A:1*4*3 + B:1*4*2');
+      final left = controller.figureBarsChange!;
+      expect(left.outcome, FigureBarsRescale.notExact);
+      // A Meter the phrases do not follow. (A phrase's Bars here once
+      // changed no count either; since the maintainer's ruling, 2026-11-28,
+      // it keeps the bars like any edit that changes bar timing: see the
+      // Bars tests above.)
+      typeMeter(controller, '3/4');
+      typeMeter(controller, '2/4');
+      expect(counts(controller), [3, 8]);
+      expect(controller.figureBarsChange, same(left));
+    });
+
+    test('typing a phrase\'s beats to the bar a digit at a time counts from '
+        'where the edit started', () async {
+      final repos = openTestRepositories();
+      // 8 bars of two beats.
+      final controller = await openDance(
+        repos,
+        figures: [
+          testFigure(move: 'ecd_set', params: {'beats': 16}),
+        ],
+      );
+      addTearDown(controller.dispose);
+      // "12" passes through 1 beat to the bar, which 8 bars would fit.
+      typePhrases(controller, '4*8*1');
+      typePhrases(controller, '4*8*12');
+      // 8 bars of twelve would pass 64 beats: no count changes.
+      expect(counts(controller), [16]);
+      expect(controller.figureBarsChange?.outcome, FigureBarsRescale.notExact);
+      // Typed back within the same step: as the step started, and nothing
+      // to say.
+      typePhrases(controller, '4*8*1');
+      typePhrases(controller, '4*8*2');
+      expect(counts(controller), [16]);
+    });
+
+    for (final form in [DanceForm.contra, DanceForm.square]) {
+      test('a ${form.name} dance, timed in beats, keeps its counts', () async {
+        final repos = openTestRepositories();
+        final controller = await openDance(
+          repos,
+          form: form,
+          figures: [
+            for (var i = 0; i < 4; i++)
+              testFigure(
+                move: form == DanceForm.square
+                    ? 'sq_forward_and_back'
+                    : 'circle',
+                params: {'beats': 8},
+              ),
+          ],
+        );
+        addTearDown(controller.dispose);
+        typeMeter(controller, '3/2');
+        expect(counts(controller), List.filled(4, 8));
+      });
+    }
   });
 
   group('an undecodable transcription survives editing (#1347)', () {
@@ -3591,6 +4832,187 @@ void main() {
       expect(controller.formationShape, FormationShape.circle);
       controller.setForm(DanceForm.ecd);
       expect(controller.formationShape, FormationShape.circle);
+    });
+
+    group('a saved dance maps its formation as Convert English dances '
+        'does', () {
+      Future<DanceEditorController> openSaved(
+        CompendiumRepositories repos,
+        DanceForm form,
+        Formation formation,
+      ) async {
+        await repos.dances.create(
+          Dance(
+            id: 'd1',
+            title: 'Saved',
+            form: form,
+            formation: formation,
+            createdAt: DateTime.utc(2026),
+            updatedAt: DateTime.utc(2026),
+          ),
+        );
+        final controller = DanceEditorController(
+          repositories: repos,
+          danceId: 'd1',
+          dialects: DialectsByForm.all(Dialect.larksRobins),
+          debounce: testDebounce,
+        );
+        await controller.load(
+          dance: await repos.dances.getById('d1'),
+          fieldDefs: const [],
+        );
+        return controller;
+      }
+
+      for (final source in const [
+        Formation(FormationShape.dupleImproper),
+        Formation(FormationShape.dupleProper),
+        Formation(FormationShape.triplet),
+        Formation(FormationShape.quadruplet),
+        Formation(FormationShape.becketCw, detail: 'double progression'),
+        Formation(FormationShape.becketCcw),
+        Formation(FormationShape.circleMixer),
+        Formation(FormationShape.tripleMinor, detail: 'slow'),
+      ]) {
+        test('contra ${source.shape.name} to English matches '
+            'ecdFormationFromContra', () async {
+          final repos = openTestRepositories();
+          final controller = await openSaved(repos, DanceForm.contra, source);
+          addTearDown(controller.dispose);
+
+          controller.setForm(DanceForm.ecd);
+          expect(
+            controller.buildDance().formation,
+            ecdFormationFromContra(source),
+          );
+        });
+      }
+
+      for (final (source, expected) in const [
+        (Formation(FormationShape.dupleMinor), FormationShape.dupleProper),
+        (
+          Formation(FormationShape.dupleMinor, improper: true),
+          FormationShape.dupleImproper,
+        ),
+        (Formation(FormationShape.threeCoupleLongways), FormationShape.triplet),
+        (
+          Formation(FormationShape.threeCoupleLongways, improper: true),
+          FormationShape.triplet,
+        ),
+        (
+          Formation(FormationShape.fourCoupleLongways),
+          FormationShape.quadruplet,
+        ),
+        (Formation(FormationShape.circle), FormationShape.circle),
+        (Formation(FormationShape.twoCoupleSet), FormationShape.twoCoupleSet),
+        (
+          Formation(FormationShape.sixCoupleLongways),
+          FormationShape.sixCoupleLongways,
+        ),
+      ]) {
+        test('English ${source.shape.name}'
+            '${source.improper ? ' improper' : ''} to contra is '
+            '${expected.name}, and back again restores it', () async {
+          final repos = openTestRepositories();
+          final controller = await openSaved(repos, DanceForm.ecd, source);
+          addTearDown(controller.dispose);
+
+          controller.setForm(DanceForm.contra);
+          expect(controller.buildDance().formation.shape, expected);
+          controller.setForm(DanceForm.ecd);
+          expect(controller.buildDance().formation, source);
+        });
+      }
+
+      test('an English Becket longways set goes back to contra as the '
+          'Becket it was converted from', () async {
+        final repos = openTestRepositories();
+        final controller = await openSaved(
+          repos,
+          DanceForm.ecd,
+          const Formation(
+            FormationShape.longways,
+            detail: 'Becket CCW; double progression',
+          ),
+        );
+        addTearDown(controller.dispose);
+
+        controller.setForm(DanceForm.contra);
+        expect(
+          controller.buildDance().formation,
+          const Formation(
+            FormationShape.becketCcw,
+            detail: 'double progression',
+          ),
+        );
+        controller.setForm(DanceForm.ecd);
+        expect(
+          controller.buildDance().formation,
+          const Formation(
+            FormationShape.longways,
+            detail: 'Becket CCW; double progression',
+          ),
+        );
+      });
+
+      test('a contra duple proper chosen after a change from English to '
+          'contra goes back as a proper duple minor', () async {
+        final repos = openTestRepositories();
+        final controller = await openSaved(
+          repos,
+          DanceForm.ecd,
+          const Formation(FormationShape.dupleMinor, improper: true),
+        );
+        addTearDown(controller.dispose);
+
+        controller.setForm(DanceForm.contra);
+        controller.setFormationShape(FormationShape.dupleProper);
+        controller.setForm(DanceForm.ecd);
+        expect(
+          controller.buildDance().formation,
+          const Formation(FormationShape.dupleMinor),
+        );
+      });
+
+      test('a contra duple proper chosen after a three-couple set with '
+          'Starts improper went to contra goes back proper', () async {
+        // The kept checkbox of a triplet must not override what a duple
+        // contra shape says.
+        final repos = openTestRepositories();
+        final controller = await openSaved(
+          repos,
+          DanceForm.ecd,
+          const Formation(FormationShape.threeCoupleLongways, improper: true),
+        );
+        addTearDown(controller.dispose);
+
+        controller.setForm(DanceForm.contra);
+        expect(controller.formationShape, FormationShape.triplet);
+        controller.setFormationShape(FormationShape.dupleProper);
+        controller.setForm(DanceForm.ecd);
+        expect(
+          controller.buildDance().formation,
+          const Formation(FormationShape.dupleMinor),
+        );
+      });
+
+      test('Undo puts back the shape, detail and checkbox', () async {
+        final repos = openTestRepositories();
+        final controller = await openSaved(
+          repos,
+          DanceForm.contra,
+          const Formation(FormationShape.becketCw, detail: 'double'),
+        );
+        addTearDown(controller.dispose);
+
+        controller.setForm(DanceForm.ecd);
+        expect(controller.formationShape, FormationShape.longways);
+        expect(controller.formationDetailController.text, 'Becket; double');
+        controller.undo();
+        expect(controller.form, DanceForm.contra);
+        expect(controller.formationShape, FormationShape.becketCw);
+        expect(controller.formationDetailController.text, 'double');
+      });
     });
 
     test('choosing the form the dance already has keeps its shape', () async {

@@ -177,6 +177,7 @@ Future<CompendiumRepositories> _pump(
   Size size = const Size(400, 900),
   Future<void> Function(CompendiumRepositories repos)? seed,
   DialectsByForm? dialects,
+  Locale? locale,
 }) async {
   final repos = openTestRepositories();
   final figures = UserFiguresController(repos.userGlossary);
@@ -195,6 +196,7 @@ Future<CompendiumRepositories> _pump(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(
+      locale: locale,
       localizationsDelegates: testLocalizationsDelegates,
       supportedLocales: testSupportedLocales,
       builder: (context, child) {
@@ -517,6 +519,31 @@ void main() {
       await tester.runAsync(() => repos.settings.get('confirm_before_delete')),
       false,
     );
+  });
+
+  // The maintainer's ruling, 2026-11-28: a time the app stamps follows the
+  // device's 24-hour setting.
+  testWidgets('when a version changed is shown in the device\'s 24-hour '
+      'clock when the device uses it', (tester) async {
+    late String shown;
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: testLocalizationsDelegates,
+        supportedLocales: testSupportedLocales,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+          child: child!,
+        ),
+        home: Builder(
+          builder: (context) {
+            shown = syncConflictWhen(context, DateTime(2026, 7, 15, 15, 4));
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+    expect(shown, endsWith(' 15:04'));
+    expect(shown, isNot(contains('PM')));
   });
 
   group('showing what differs', () {
@@ -913,6 +940,31 @@ void main() {
       expect(find.text('A1'), findsNothing);
     });
 
+    // Decision sheet question 66's note: an imported dancer word kept as a
+    // note is stored as its canonical token and shown in the reader's
+    // dialect, here too.
+    testWidgets('a figure that differs only in its note shows the note in '
+        'role words, not as stored', (tester) async {
+      final repos = await _pump(tester, size: const Size(400, 1400));
+      await tester.runAsync(
+        () => _queueDanceTie(
+          repos,
+          local: [
+            Figure(move: 'swing', params: const {'beats': 16}, note: 'role2s'),
+          ],
+          remote: [
+            Figure(move: 'swing', params: const {'beats': 16}, note: 'role1s'),
+          ],
+        ),
+      );
+      await _open(tester);
+
+      expect(find.textContaining('robins'), findsOneWidget);
+      expect(find.textContaining('larks'), findsOneWidget);
+      expect(find.textContaining('role2s'), findsNothing);
+      expect(find.textContaining('role1s'), findsNothing);
+    });
+
     testWidgets('a use of a figure of your own shows the figure\'s current '
         'wording, not the line its dance stored (#1023)', (tester) async {
       await _pump(
@@ -1247,6 +1299,67 @@ void main() {
 
       expect(find.textContaining('250.00 USD'), findsOneWidget);
       expect(find.textContaining('300.00 EUR'), findsOneWidget);
+    });
+
+    testWidgets('people stored family name first are set apart with '
+        'semicolons in the author and interpreter lists', (tester) async {
+      Map<String, Object?> body(String title) => {
+        'id': 'd1',
+        'title': title,
+        'authorIds': const ['c1', 'c2'],
+        'interpreterIds': const ['c2', 'c1'],
+        'tagIds': const ['t1', 't2'],
+        'createdAt': '2026-09-01T00:00:00.000Z',
+      };
+      final theirs = SyncRecordBlob(
+        kind: SyncRecordKind.dance,
+        id: 'd1',
+        updatedAt: DateTime.utc(2026, 9, 30),
+        deletedAt: null,
+        existenceAt: DateTime.utc(2026, 9, 30),
+        body: {
+          ...body('Hey Day!'),
+          'authorIds': const ['c1'],
+          'interpreterIds': const ['c2'],
+          'tagIds': const ['t1'],
+        },
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: SyncConflictComparison(
+                group: SyncConflictGroup(
+                  kind: SyncRecordKind.dance,
+                  recordId: 'd1',
+                  localBody: body('Hey Day'),
+                  candidates: syncConflictGroupFor(
+                    SyncConflictReconsideration(
+                      kind: SyncRecordKind.dance,
+                      recordId: 'd1',
+                      before: null,
+                      offered: [theirs],
+                      writtenWireHash: 'written',
+                      writtenAt: DateTime.utc(2026, 9, 30),
+                    ),
+                  ).candidates,
+                ),
+                lookups: const SyncConflictLookups(
+                  choreographers: {'c1': 'Sharp, Cecil', 'c2': 'Shaw, Pat'},
+                  tags: {'t1': 'Easy, slow', 't2': 'Jig'},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.textContaining('Sharp, Cecil; Shaw, Pat'), findsOneWidget);
+      expect(find.textContaining('Shaw, Pat; Sharp, Cecil'), findsOneWidget);
+      // Tags are not people: their list keeps the plain separator.
+      expect(find.textContaining('Easy, slow, Jig'), findsOneWidget);
     });
 
     testWidgets('one of the user\'s own figures is compared in the active '
@@ -1639,9 +1752,7 @@ void main() {
       expect(find.text('Another device: swing → twirl'), findsOneWidget);
     });
 
-    testWidgets('a dialect from an older build shows no gendered term', (
-      tester,
-    ) async {
+    testWidgets('a dialect is shown as its caller wrote it', (tester) async {
       final repos = await _pump(tester);
       final mine = {
         ...Dialect.larksRobins.toJson(),
@@ -1671,11 +1782,11 @@ void main() {
       );
       await _open(tester);
 
-      for (final word in ['gent', 'Gents', 'Ladies']) {
-        expect(find.textContaining(word), findsNothing, reason: word);
-      }
+      // The maintainer's ruling of 2026-11-27: a user's dialect is not
+      // overwritten, so it is not reworded or renamed here either.
+      expect(find.textContaining('Gents & Ladies'), findsWidgets);
       expect(find.text('Mine: Role terms'), findsOneWidget);
-      expect(find.text('Another device: role1 → lark / larks'), findsOneWidget);
+      expect(find.text('Another device: role1 → gent / gents'), findsOneWidget);
     });
 
     testWidgets('a theme shows the colours that differ', (tester) async {
@@ -1764,6 +1875,38 @@ void main() {
       expect(find.text('Chorus Jig'), findsNWidgets(2));
       expect(find.text('Rory'), findsOneWidget);
       expect(find.text('The same dances, in a different order.'), findsNothing);
+    });
+
+    testWidgets('a break only on one device reads as the translated label', (
+      tester,
+    ) async {
+      final repos = await _pump(tester, locale: const Locale('de'));
+      await tester.runAsync(() async {
+        await repos.dances.create(_dance('a', title: 'Chorus Jig'));
+        await repos.programs.create(
+          _program(
+            slots: [
+              ProgramSlot(id: 's0', position: 0, danceId: 'a'),
+              ProgramSlot(id: 's1', position: 1, text: Program.breakSlotText),
+            ],
+          ),
+        );
+        await _queueRecordTie(
+          repos,
+          SyncRecordKind.program,
+          'p1',
+          (body) => {
+            ...body,
+            'slots': [_slot(0, danceId: 'a')],
+          },
+        );
+      });
+      await _open(tester);
+
+      final de = lookupAppLocalizations(const Locale('de'));
+      expect(find.text(de.syncConflictOnlyHereHeader), findsOneWidget);
+      expect(find.text(de.programsBreakSlotLabel), findsOneWidget);
+      expect(find.text(Program.breakSlotText), findsNothing);
     });
 
     testWidgets('a timing change is not reported as a reorder', (tester) async {

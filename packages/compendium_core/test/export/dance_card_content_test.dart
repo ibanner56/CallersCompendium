@@ -385,11 +385,23 @@ void main() {
       );
     });
 
-    test('tune details go through the discouraged-term rendering', () {
-      final d = english(meter: '', musicalKey: '', barnes: 'see Gypsy');
-      expect(card(d).musicLines, ['Barnes: see Gypsy']);
+    test('the meter and key go through the discouraged-term rendering; the '
+        'Barnes reference is printed as typed', () {
+      // The maintainer, decision sheet question 18: a Barnes reference
+      // names a book and often a tune, so it is shown as typed, as the
+      // title is.
+      final d = english(
+        meter: 'Gypsy time',
+        musicalKey: '',
+        barnes: 'B2 p. 9, Ladies of London; Gypsy Round',
+      );
+      expect(card(d).musicLines, [
+        'Meter: Gypsy time',
+        'Barnes: B2 p. 9, Ladies of London; Gypsy Round',
+      ]);
       expect(card(d, canonicalize: true).musicLines, [
-        'Barnes: see Shoulder round',
+        'Meter: Shoulder round time',
+        'Barnes: B2 p. 9, Ladies of London; Gypsy Round',
       ]);
     });
 
@@ -411,6 +423,28 @@ void main() {
         'Interpreted 1916',
       ]);
       expect(card(english(), authors: const []).creditLines, isEmpty);
+    });
+
+    test('names stored family name first are set apart with semicolons '
+        '(pre-release audit finding A2-06)', () {
+      final d = english(composedOn: PartialDate(1951));
+      expect(
+        card(
+          d,
+          authors: const ['Sharp, Cecil', 'Shaw, Pat'],
+          interpreters: const ['Karpeles, Maud', 'Sharp, Cecil'],
+        ).creditLines,
+        [
+          'Sharp, Cecil; Shaw, Pat (1951)',
+          'Interpreted by Karpeles, Maud; Sharp, Cecil',
+        ],
+      );
+      expect(
+        card(english(), authors: const ['Pat Shaw', 'Tom Cook']).creditLines,
+        ['Pat Shaw, Tom Cook'],
+      );
+      expect(joinPersonNames(const ['Ito, Ken'], separator: '、'), 'Ito, Ken');
+      expect(joinPersonNames(const ['伊藤、健', '佐藤'], separator: '、'), '伊藤、健; 佐藤');
     });
 
     test('credits are gated on the authors field', () {

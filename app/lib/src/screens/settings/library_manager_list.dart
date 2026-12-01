@@ -56,8 +56,10 @@ class LibraryManagerAction {
   final IconData icon;
   final VoidCallback onSelected;
 
-  /// Drawn in the theme's error colour. It opens no confirm: a manager's
-  /// delete offers Undo instead (`docs/design/ux.md`, confirm only what Undo
+  /// Drawn in the theme's error colour; it is only styling. Whether the
+  /// action asks first is up to [onSelected]: a manager's delete offers Undo,
+  /// and asks first only when "Confirm before delete" is on
+  /// (`confirmDeleteIfEnabled`; `docs/design/ux.md`, confirm only what Undo
   /// cannot reverse).
   final bool destructive;
 }
@@ -775,7 +777,10 @@ class _EntrySubtitle extends StatelessWidget {
 
 /// Shows [message] with an Undo that runs [onUndo], for a rename, merge or
 /// delete made in a manager or the dance editor. The snackbar is the only
-/// Undo (D-N2-5).
+/// Undo (D-N2-5); [delete] marks a delete, which a later Undo prompt then
+/// carries rather than replaces (`showUndoSnackBar`'s `onlyWayBack`). A
+/// rename or merge is not marked: the carried prompt calls what it brings
+/// back an earlier delete.
 ///
 /// An Undo that core refuses because a live entry has taken a name it would
 /// give back ([ReferenceUndoConflictException]) says so, naming the name,
@@ -786,6 +791,7 @@ void showLibraryUndoSnackBar(
   required String keyPrefix,
   required String message,
   required Future<void> Function() onUndo,
+  bool delete = false,
 }) {
   final l10n = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
@@ -797,6 +803,7 @@ void showLibraryUndoSnackBar(
     undoLabel: l10n.commonUndo,
     undoFailedMessage: l10n.commonUndoFailed,
     accessibleNavigation: MediaQuery.accessibleNavigationOf(context),
+    onlyWayBack: delete,
     onUndo: () async {
       try {
         await onUndo();

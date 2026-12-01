@@ -55,11 +55,17 @@ direction the list opens with, see
   have since deleted is left out). With two or more templates, **New program**
   first asks which one to start from — your **Default template** is listed
   first and marked — or **Blank program**; with one template or none it opens
-  the builder straight away, using the Default template. The Default template
-  also fills the drafts a [calendar import](#import-programs-from-your-calendar)
+  the builder straight away, using the Default template. If you delete your
+  Default template, the first template left in your list takes its place
+  until you choose another. **Undo** of the delete makes the deleted one the
+  default again, unless you have added, duplicated or reordered templates
+  since: then the one that took its place stays the default. The Default template also fills the drafts a [calendar import](#import-programs-from-your-calendar)
   creates. Templates don't apply to other imported or duplicated programs,
   programs someone shared with you, or **Create a new program with this
-  dance**.
+  dance**. A template's [slot rules](./settings.md#program-defaults) become
+  [placeholders](#fill-a-placeholder) for you to fill. With
+  [Event rules](./settings.md#event-rules) on, a template's
+  [rules](#check-your-program-against-your-rules) come with it too.
 - **Import one** from the **Import program** menu (the import icon in the
   **Programs** toolbar), which offers three sources — **From title list** (paste
   a set list you already have), **From ContraDB** (pull an event straight from
@@ -90,8 +96,9 @@ direction the list opens with, see
 - **Archive** a program you're done with but want to keep, from the same menu.
   It leaves the list (an **Undo** option appears) but is not deleted: it never
   expires, it still counts in your
-  [calling history](#track-what-you-have-called), and search still finds it.
-  An archived program is not offered on the **Add to program** sheet. To see
+  [calling history](#track-what-you-have-called), and search still finds it,
+  marked **Archived** after the word **Program** (and the program's dance
+  types) so you can tell it from a live program with the same title. An archived program is not offered on the **Add to program** sheet. To see
   archived programs, choose **Show archived** in the **More actions** (⋮) menu
   in the **Programs** toolbar, just above **Recently deleted**. They are listed
   with the others, marked **Archived**, and their row menu offers **Unarchive**
@@ -141,6 +148,15 @@ preview before anything is saved:
   the app can't tell which you meant — is kept as a **free-text note slot**, the
   same kind of slot used for breaks and announcements. Nothing is dropped, and
   the order you pasted is preserved exactly.
+- **A line that is just the word for a break** — the one the app prints in a
+  shared or printed set list, in any of its languages (“Break”, “Pause”,
+  “Pauze”, “ブレイク”), in any capitalization — becomes a **break**, unless a
+  dance in your collection has that title. The preview labels it as a break,
+  and it is never looked up online. So a break in a set list you shared or
+  printed from the app pastes back as a break, as long as nothing else is on
+  its line: a break printed with its minutes or a guest caller, such as
+  “Pause (15 Min.)”, or as an alternate (“ALT: Break”), is treated like any
+  other line, as is any other wording (“Tea break”, “Pauses”).
 - **Blank lines are skipped**, so you can space your list out however you like.
 
 Press **Import** to create the program; an **Undo** option appears in case you
@@ -234,7 +250,14 @@ ever written back to your calendar.
    calendar** on a narrow screen), or **Pull now** in
    [Settings ▸ Program ▸ Calendar](./settings.md#calendar). Paste the address and
    choose **Fetch events**. The app remembers it on this device.
-3. Review the list, then choose **Import**.
+3. Review the list, then choose **Import**. An **Undo** option appears: it
+   moves the drafts you haven't touched since to
+   [Recently deleted](./settings.md#recently-deleted), keeps any you have
+   started filling in, and puts back any program the import updated, unless it
+   has changed again since. The
+   events of the drafts it moved are listed next time under **You deleted
+   these programs**, unticked, so an import when the app starts doesn't add
+   them back.
 
 The app goes online only when you choose **Fetch events**, or once each time
 the app starts if you turn on **Import calendar when the app starts** in
@@ -253,15 +276,23 @@ in the background, on a timer, or when you come back to the app.
   A series that repeats in a way the app can't read (anything beyond every so
   many days, weeks, months or years, on given weekdays such as "second
   Saturday", or on given days of the month) is listed under **Repeating events
-  the app can't read** and not imported. The app never guesses.
+  the app can't read** and not imported. So are events set to repeat a
+  number of times from so far back that counting their earlier dates, across
+  the whole calendar, would take too long; only centuries of dates do that.
+  The app never guesses.
 - Events with no identifier can't be recognised next time, so they are skipped,
   and the list says how many.
 
 **What each draft gets.** The event's title (or **Untitled event**), its date,
 its [start and end times](#times) when the event has a time of day (an all-day
 event gets none), and the first part of its location as the venue — "Glen Echo Park, 7300
-MacArthur Blvd, …" becomes **Glen Echo Park**. If that matches the name of a
-saved [venue](./glossary.md#venue), the draft is linked to it. The rest of the
+MacArthur Blvd, …" becomes **Glen Echo Park**, and so does a location with
+the address on the lines after the name. If the venue matches the name of a
+saved [venue](./glossary.md#venue), the draft is linked to it. When that first
+part holds a number (other than an ordinal such as **1st**), as a street address
+does, or the part after its first comma is a word or two holding a number, such
+as a house number, the draft gets no venue, so a location that starts with a
+numbered street address gives none. Type a name such as **Studio 54** in yourself. The rest of the
 location, usually a street address, is not kept. Nor is the event's
 description, organiser, guests or link: that is where other people's names,
 emails and phone numbers live. The draft starts with your **Default template**,
@@ -272,7 +303,11 @@ emails and phone numbers live. The draft starts with your **Default template**,
 **The times.** An event's start and end become the draft's **Start time** and
 **End time**, shown beside its date in the list before you import. A time your
 calendar keeps in a time zone is taken as written, the clock at the hall; a
-time your calendar keeps in UTC is turned into your device's local time. An
+time your calendar keeps in UTC is turned into your device's local time, and
+the list says so when it shows one. So import at home: such an event imported
+while your device is set to another time zone gets the date and time it has
+there, which a later import does not correct (see **Updated in your
+calendar** below); change it in the program. An
 event that ends after midnight gets an end earlier than its start, read as the
 next day; one that lasts a day or more, or no time at all, gets only its
 start. The **Beginner lesson** and **Arrive by** times are never read from an
@@ -306,8 +341,7 @@ behind your back, and never deletes one because of your calendar.
   another time zone.
 - **Changed in your calendar** — the same, for a program you have worked on,
   here or on another device. It starts unticked; tick it and **Import**
-  updates only what changed in the calendar. A program imported before this
-  check existed counts as worked on.
+  updates only what changed in the calendar.
 - If you leave an offer unticked, the program stays as it is, and the change is
   not offered again unless the event changes again.
 - **Canceled or gone from your calendar** — an event marked canceled, or one
@@ -322,13 +356,28 @@ behind your back, and never deletes one because of your calendar.
   judged only for programs dated from today up to 30 days ahead, and only when
   the app could read the whole
   calendar (not when it holds repeating events the app can't read, or more
-  events than the app reads). The
+  upcoming or repeating events than the app reads, or arrived cut off
+  part-way). The
   program is kept as it is and, when you choose **Import**, labeled **Canceled
   in your calendar** or **No longer in your calendar** in the Programs list and
   on its summary, with an icon and words. Archive or delete it yourself if you
-  no longer need it. The label goes away if the event comes back, or when you
-  choose **Clear calendar flag** on the summary; the next import labels it again
-  if the event is still canceled or gone.
+  no longer need it. The label goes away if the event comes back in the calendar
+  the program came from, or when you choose **Clear calendar flag** on the
+  summary; the next import labels it again if the event is still canceled or
+  gone.
+
+**Which calendar.** Each program remembers which calendar it came from: not the
+address itself, which for a private calendar holds a secret, but a scrambled
+stamp that only that address matches. An import looks for changes,
+cancellations and missing events only among programs from the calendar it is
+reading. So if you change the address, or your phone and your laptop are set to
+different calendars, programs from the other calendar are left alone: still
+recognised, so not offered again, but never labeled canceled or gone and never
+offered a change. The stamp matches only the address it was made from: if you
+change the address of the same calendar (for example after resetting a private
+calendar's secret address), the programs already imported from it are no longer
+checked for changes, cancellations or missing events, and a label they already
+have stays until you clear it.
 
 Closing the review without choosing **Import** changes nothing.
 
@@ -447,14 +496,139 @@ raising or lowering it.
 - Ordering takes a moment on a large collection. Meanwhile the list shows in
   its plain order with a spinner by the count, and you can add dances as usual.
 - English dances aren't covered yet. They are listed after the ordered
-  dances, in their usual order, and say so.
-- A dance already in the program stays in the list but goes to the very
-  bottom, after the English dances, marked *Already in this program*. Any
+  dances, in their usual order, and say so. They aren't checked against your
+  [rules](#check-your-program-against-your-rules) either.
+- A dance already in the program stays in the list but goes to the bottom,
+  after the English dances (and before any dance marked for breaking one of
+  your rules, below), marked *Already in this program*. Any
   type of dance goes there, English included. Dances there keep their usual
   order.
 - If the dances can't be ordered, the list stays in its usual order and says
   so above the first dance.
 - Nothing is saved by suggesting: it only changes the order of the list.
+
+**With your event rules.** If [Event rules](#check-your-program-against-your-rules)
+is on too and the program uses rules, Suggested also checks each dance
+against them, as if you added it where the dance will go: at the end, at the
+place you are adding before or after, or in the slot you are replacing. A
+dance that would break a rule there is marked with an icon and **Would
+break:** and the rule (its nickname if it has one, else its sentence), such
+as *Would break: At most 1 dance matching "Petronella" in the whole
+program*, above its reason. A screen reader reads which rules, and for a
+rule with a nickname reads its sentence too. Select the question mark to see
+the rule at the top of its reasons.
+
+- Marked dances are listed after every other dance, the ones already in the
+  program included, each group in the Suggested order. Nothing is hidden: you
+  can still add a marked dance if you mean to break your own rule.
+- A dance is marked when the builder would mark it once added: it is one of
+  the dances that break the rule, such as a second Petronella under *At most
+  1*. For neighboring dances that means the dance before or after the place,
+  as the rule sees its neighbors; an alternate is checked as if called
+  instead of its dance. *At least* over the whole program or half of it never
+  marks a dance you are adding, since adding one never takes a dance away.
+  With **Replace…** it does take one away: a dance is marked when the program
+  meets the rule now and wouldn't with that dance in the slot.
+- English dances are left where they are, unmarked (see above). An English
+  dance already in the program is checked with the other dances there.
+- The order without rules shows first; the marks, and the new order, follow
+  once the check is done. A rule that needs attention isn't checked.
+- With Event rules off, a program with no rules, or another sort, the picker
+  lists the dances exactly as it would without rules. There is nothing to
+  turn on: it works whenever both features are on.
+
+### Check your program against your rules
+
+*Experimental.* With **Event rules** on in
+[Settings ▸ Experimental ▸ Event rules](./settings.md#event-rules), you can
+add your own rules to a program, such as *No dance matching "Level above 3"
+in the whole program* for a family dance, or *At most 1 dance matching
+"Becket" in any two neighboring dances*. Each rule says which dances it means
+with one of your [saved searches](./collection.md#save-a-search-and-use-it-again).
+
+- **Rules**, beside **Insert break**, opens the rules for this program, with
+  the number it uses. A rule you deleted doesn't count; a rule another device
+  added to the program that hasn't arrived on this one yet does. Tick the
+  ones that apply; untick one to take it off. Each tick changes the program's
+  rules as they are saved at that moment, so a rule added on another device
+  meanwhile stays. A program can use up to 64 rules; once it does, the list
+  says so and another can't be ticked. To make room, only the rules you
+  deleted are let go. If the program uses rules that aren't on this device,
+  the list says how many, such as **1 rule not on this device**: added on
+  another device and still on the way, or gone for good. **Remove** beside it
+  takes them off this program. If a tick can't be saved, the box clears again
+  and the builder says so. A rule that isn't checked, because its saved search
+  is gone or can't be read or a newer version of the app made it, is marked
+  **Needs attention** in the list, and can still be ticked. If your saved
+  searches can't be read, the list still shows your rules; if your rules
+  can't be read, it says so.
+  **New rule…** at the top opens the rule editor and, once you save the rule,
+  adds it to this program. A copy of a program, a program you import (other
+  than a calendar import's draft, which takes your Default template's rules),
+  and a new program made without a template start with no rules: a rule is
+  only added when you add it, or by a template that carries rules. The rules
+  a new program has before its first save, picked or from its template, are
+  kept with its unsaved draft, so they come back if the builder closes
+  unexpectedly. A backup keeps the rules each program uses, but not a rule you
+  deleted. If a restore can't use one of the backup's rules, it skips it and
+  says a problem was skipped; the programs that use it then list it as not on
+  this device.
+- **Rules that come with a template.** A [program
+  template](./settings.md#program-defaults) can carry rules. A program made
+  from it — with **New program**, or as a draft a
+  [calendar import](#import-programs-from-your-calendar) makes from your
+  Default template — starts with the template's rules already ticked. A rule
+  you have deleted is left out. They are the program's own from then on: untick
+  one as you would any rule, and changing the template later changes no
+  program already made from it. While Event rules is off, new programs get no
+  rules from a template.
+  A rule with a nickname shows it, with its sentence under it. The rules are
+  listed in your **Rule order** — your own order from **Manage rules**, or
+  the ones your programs use most first (see
+  [Event rules](./settings.md#event-rules)).
+  With more than eight rules, a **Search rules** field sits above the list.
+  Type to see only the rules whose nickname or sentence holds every word you
+  typed, in either; capitals and accents don't matter, so *petronella* finds
+  a rule whose sentence names your *Petronella* search, and *ecole* finds
+  *École*. **New rule…** stays at the top, above the search field, while
+  you search. When no rule
+  matches, it becomes **New rule "*what you typed*"…**, which opens the rule
+  editor with what you typed as the new rule's nickname.
+- **Whenever the program changes**, each of its rules is checked, and again
+  when something a rule reads changes while the program is open: a rule, its
+  saved search, a dance, or a tag, author or other thing a search names. A broken
+  rule shows in a **Rules** strip above the program, such as **1 rule not
+  met**. Open it to read each rule's sentence, how many dances match (or, for
+  neighboring dances, which pairs break it), and the dances involved. Those
+  dances are marked **Breaks a rule** with an icon, and a screen reader reads
+  which rules: a rule's nickname and its sentence, or its sentence if it has
+  no nickname.
+- **The dances a rule counts** are the program's dances, not its alternates.
+  An alternate is checked as if you called it instead of its primary, and is
+  marked **Breaks a rule if called** only when that swap would break a rule;
+  the strip says *If you call …*. Note and break slots never match. A dance in
+  **Recently deleted** still counts, since it is still in the program; a dance
+  deleted for good doesn't.
+- **Neighboring dances** are next to each other as the
+  [matrix](#check-your-evening-with-the-matrix) sees them: a break in between
+  means they are not, a note or waltz does not, and each alternate is compared
+  with the dances on either side of its primary. It is compared only with
+  their planned dances, not with their alternates: one alternate is checked
+  at a time, as if it alone were called. A pair holds two dances, so the
+  editor offers **At most** 1 or **At least** 1 or 2 here. A
+  [placeholder](#fill-a-placeholder) still to be filled stands for a dance:
+  the dances on either side of it are not next to each other, and a pair
+  with the placeholder isn't checked until you fill it. (The matrix, which
+  has no row for a placeholder, treats it like a note.)
+- **Before and after the first break** need a break: in a program without one,
+  neither half exists, so *At most* is always met and *At least* never is.
+- **A rule that can't be checked** shows in the strip as needing attention,
+  and says why: its saved search was deleted, uses a tag or other thing that is
+  gone (named), or the rule was made by a newer version of the app. It is
+  skipped until you fix it, never checked with part of its search left out.
+- **Warnings never stop you.** You can save, perform, print and export a
+  program that breaks its rules, and the rules a program uses are never in a
+  program you share, print or export.
 
 ### Save your program
 
@@ -473,7 +647,10 @@ While you build, the app keeps a draft of your changes on this device, so a
 program you were building when the app closed isn't lost. The next time you
 open that program, the app offers the draft back — **Restore** to pick up
 where you left off, or **Discard** to start from the last saved version. Drafts
-stay on your device; they are never uploaded, shared, or included in backups.
+stay on your device: the app never uploads or shares them or puts them in a
+backup file, though your
+[device's own backup](./backup-portability.md#your-devices-own-backup) can copy
+them with the rest of the app's data.
 
 If another of your devices changed the program's [times](#times) or its linked
 venue after the draft was saved, **Restore** keeps those changes for anything
@@ -499,6 +676,30 @@ A program is made of three kinds of slots:
   (and **Make primary** to undo it). An alt appears indented under its primary
   and is marked with an icon and text (never color alone), so it is always clear
   which dance is the backup.
+
+### Fill a placeholder
+
+A program made from a template with a [slot
+rule](./settings.md#program-defaults) starts with a **placeholder** in that
+slot: it shows the rule's label, such as "Easy family opener", marked
+**Placeholder**, and a **Fill** button. Until you fill it, it counts toward
+nothing in your calling history, and the set list and PDF show its label.
+
+**Fill** opens the dance picker titled with the label, with the rule's saved
+search already in its search and **Filters**, so it lists the dances the rule
+means. You can still change the search or filters there. The dance you choose
+fills the slot, which becomes an ordinary dance slot: the label and the saved
+search go, and the slot keeps its alternate mark, guest caller and lengths. A
+placeholder you save unfilled stays one, and offers Fill with the same saved
+search when you open the program again, on any of your synced devices.
+
+If the saved search has been deleted, can't be opened (it was saved by a
+newer version of the app, or is damaged), or uses a tag, level, venue or other
+thing that has since been deleted, the slot stays a placeholder and Fill shows
+every dance instead, with a notice above the list saying which, and naming each
+thing that is gone. It never uses the rest of the search alone, since leaving
+out one part can change what the whole search means. A placeholder in a program you share, print or export
+to CSV goes as a plain note with its label; the saved search stays with you.
 
 ### Edit a slot
 
@@ -632,8 +833,11 @@ programs?**) when you turn the setting on or add the venue; see
 Each time is optional. Tap **Set** beside it to choose a time, **Change** to
 pick another, or the clear button to remove it. They are times of day at the
 hall, with no time zone: a 7:30 PM start stays 7:30 PM wherever your device
-is. They show in your language's 12- or 24-hour clock, and you can set them
-before you know the date.
+is. They show in the clock the time picker uses: the 24-hour clock (19:30)
+when your device is set to it, otherwise your language's usual form (7:30 PM
+in English, 19:30 in German). The set list, the PDF and a calendar file you
+make on that device show them the same way. You can set them before you know
+the date.
 
 - An **End time** earlier than the **Start time** means the dance ends after
   midnight. The editor says **Ends the next day**, and the summary adds
@@ -837,6 +1041,55 @@ and it never raises the alert marker. You can reorder, rename, remove, edit, or
 delete compound columns alongside the others, and they appear the same on
 screen and in the PDF. Deleting a compound or parameterized column offers
 **Undo**, which brings back its place, name and hiding too.
+
+## Check a weekend or series
+
+*Experimental.* A dance weekend, a festival or a season at one hall is several
+programs that the same dancers hear. To check them together, turn on
+**Settings ▸ Experimental ▸ Weekends and series** (see
+[Weekends and series](./settings.md#weekends-and-series)). It is off by default.
+
+1. On the **Programs** list, open **More actions** (⋮) and choose **Select
+   programs**. Each program gets a checkbox, and the top bar shows how many are
+   selected and a close button.
+2. Select the programs, by their checkbox or by selecting the row. The type
+   chips still filter the list, and **Show archived** is in the selection bar's
+   **More actions** (⋮) menu. A selected program the list stops showing stays
+   selected, and the count above the list says how many are not shown, with
+   **Deselect those not shown**. A program that is deleted is dropped.
+3. With two or more selected, choose **Combined view**.
+
+The combined view has two tabs:
+
+- **Matrix** — one [matrix](#check-your-evening-with-the-matrix) over every
+  dance of the selected programs, the programs in date order, and two on one
+  day by start time (a program with no start time after the timed ones that
+  day; programs with no date last, by title). Each program's dances are a block headed by its title
+  and date, on up to two lines; if even that cuts it short, touch and hold the
+  heading to read it whole. On a phone, each dance names its program instead. **Introduced
+  here** marks the first time a move appears across the whole set. The
+  adjacent-dance alert works within each program just as on its own matrix, and
+  is never raised between the last dance of one program and the first dance of
+  the next. The dances aren't numbered into **1st** and **2nd** sections here.
+  The buttons to hide columns, show phrase labels, hide alternate rows and
+  **Export or print matrix as PDF** work as on a program's matrix (see
+  [Print the programming matrix](./sharing.md#print-the-programming-matrix)).
+  A program with no dances has no block.
+- **Repeats** — every dance that is in two or more of the selected programs,
+  with each program, its date and the dance's place in it, such as
+  *dance 3* or *alternate for dance 3*. A dance that is a planned dance in one
+  program and only an alternate in another is listed, marked **Only an
+  alternate in some**; one that is an alternate in every program it is in is
+  marked **Only an alternate**. A dance used twice in one program and in no other
+  isn't listed, and only the selected programs count: dances you called
+  elsewhere, or at other events, don't.
+
+A weekend shared by several callers needs nothing extra: repeats count across
+every selected program, whoever calls them. The combined view shows no callers.
+
+Nothing new is saved. The view is worked out from the programs when you open
+it, and follows changes to them while it is open; leaving it forgets it, and
+leaving **Programs** ends the selection.
 
 ## Print, export, and email a program
 

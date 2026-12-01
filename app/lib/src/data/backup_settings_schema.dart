@@ -1,5 +1,6 @@
 import 'package:compendium_core/compendium_core.dart'
     show
+        EventRuleOrder,
         MatrixColumnConfig,
         SavedSearch,
         isValidStoredPerformSwapDefaults,
@@ -28,6 +29,12 @@ import 'calendar_startup.dart'
 import 'calling_card_settings_scope.dart'
     show CallingCardSettings, kCallingCardSettingsKey;
 import 'show_glossary_scope.dart' show kShowGlossaryKey;
+import 'event_rules_scope.dart'
+    show
+        kEventRuleOrderKey,
+        kEventRulesCheckPerformSwapKey,
+        kEventRulesEnabledKey;
+import 'weekends_and_series_scope.dart' show kWeekendsAndSeriesEnabledKey;
 import 'suggestions_scope.dart'
     show
         kSuggestionSettingsKey,
@@ -158,6 +165,9 @@ final Map<String, bool Function(Object?)> _backupSettingValidators = {
     kShowRepertoireDashboardKey,
     kSuggestionsEnabledKey,
     kSuggestionsInPerformSwapKey,
+    kEventRulesEnabledKey,
+    kEventRulesCheckPerformSwapKey,
+    kWeekendsAndSeriesEnabledKey,
     kConfirmBeforeDeleteKey,
     kSetListColorCodingKey,
     kShowPerformedTogglesKey,
@@ -255,6 +265,9 @@ final Map<String, bool Function(Object?)> _backupSettingValidators = {
   kCalendarImportOnStartupKey: _isBool,
   kCalendarStartupModeKey: (v) =>
       v is String && CalendarStartupMode.fromStored(v).name == v,
+  // The rule picker's order (#2341): only an order Settings offers.
+  kEventRuleOrderKey: (v) =>
+      v is String && EventRuleOrder.fromStored(v).name == v,
 
   // Structured container blobs. Their controllers decode the CONTENTS
   // defensively (skipping bad entries), so here we only enforce the outer
@@ -324,7 +337,9 @@ bool _isValidProgramTemplateDefault(Object? v) =>
 final Map<String, bool Function(String key, Object? value)>
 _backupSettingPrefixValidators = {
   // One program template per key (#2337): the strict template decoder, which
-  // also rejects an id that cannot name a template.
+  // also rejects an id that cannot name a template, a slot rule (#2338)
+  // outside a version 2 or 3 value, and event-rule ids (#2342) outside a
+  // version 3 value or not exactly as the encoder writes them.
   kProgramTemplateKeyPrefix: (key, value) =>
       tryDecodeProgramTemplate(
         key.substring(kProgramTemplateKeyPrefix.length),

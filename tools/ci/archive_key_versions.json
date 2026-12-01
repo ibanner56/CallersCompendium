@@ -134,6 +134,8 @@
     "calendarEventFingerprint": "backupSchemaVersionCalendarEventKeys",
     "calendarWrittenAt": "backupSchemaVersionCalendarEventKeys",
     "calendarFlag": "backupSchemaVersionCalendarEventKeys",
+    "calendarFeedDigest": "backupSchemaVersionCalendarEventKeys",
+    "eventRuleIds": "archiveSchemaVersionEventRules",
     "slots": "baseline",
     "provenance": "baseline",
     "createdAt": "baseline",
@@ -150,7 +152,8 @@
     "guestCaller": "baseline",
     "walkthroughMinutes": "baseline",
     "danceMinutes": "baseline",
-    "performedAt": "baseline"
+    "performedAt": "baseline",
+    "placeholderSearchId": "backupSchemaVersionPlaceholderSlots"
   },
   "archiveVenueToJson": {
     "id": "baseline",

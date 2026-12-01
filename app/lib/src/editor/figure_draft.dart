@@ -1057,3 +1057,140 @@ int figureStartBeat(Iterable<FigureDraft> drafts) {
   }
   return beat;
 }
+
+/// What [rescaleFigureBars] did to an English dance's counts.
+enum FigureBarsRescale {
+  /// No count needed changing: the bars are counted as they were, or none of
+  /// the rows holds a count other than 0.
+  unchanged,
+
+  /// Every count now holds the same number of bars in the new bars.
+  rescaled,
+
+  /// Some count could not keep its length in bars as a whole number of beats,
+  /// so none was changed: the figures now read in the new bars.
+  notExact,
+}
+
+/// [beats] counted from [fromStart] in bars of [from], as beats counted from
+/// [toStart] in bars of [to]: the same number of bars. Null when that is not
+/// exact: [beats] is not a whole or half number of bars where it falls
+/// ([BarTiming.barsTextAt]), the bars are no whole number of beats where they
+/// now fall ([BarTiming.beatsForHalfBars]), or the count would pass the 64
+/// beats a figure can hold.
+int? beatsInOtherBars(
+  int beats, {
+  required BarTiming from,
+  required int fromStart,
+  required BarTiming to,
+  required int toStart,
+}) {
+  final halfBars = from.barsTextAt(fromStart, beats)?.halfBars;
+  if (halfBars == null) return null;
+  final result = to.beatsForHalfBars(toStart, halfBars);
+  return result == null || result > 64 ? null : result;
+}
+
+/// The counts [rescaleFigureBars] reads in [drafts], each with its row's id,
+/// in order: two lists are equal only while no row, and no row's count, has
+/// changed.
+List<Object?> figureCounts(Iterable<FigureDraft> drafts) => [
+  for (final draft in drafts) ...[
+    draft.id,
+    draft.compound?.beats,
+    draft.params['beats'],
+    draft.sequenceSpanStated,
+    ...figureCounts(draft.containerChildren ?? const <FigureDraft>[]),
+    '/',
+  ],
+];
+
+/// Gives every count [drafts] store the beats that keep its length in bars
+/// when an English dance's bars go from being counted by [from] to [to]: its
+/// Meter typed or corrected after the figures were entered (pre-release audit
+/// finding A2-02, decision sheet question 14), or a phrase edit that changes
+/// how the figures are counted in bars (question 48, and the maintainer's
+/// ruling, 2026-11-28, for every such edit). The counts are stored in beats
+/// and shown in bars,
+/// so without this a caller's "4 bars" would read differently in the new
+/// bars.
+///
+/// Each count is read where it falls: a row from where the rows before it
+/// end ([figureStartBeat]), a meanwhile's sides and a modifier's parts from
+/// where their group starts, and a sequence's steps one after another
+/// ([childStartBeatsOfDraft]), before the change by the old counts and after
+/// it by the new, so where the phrases differ in beats to the bar
+/// ([BarTiming.byPhrase]) each count keeps the bars of the phrase it falls
+/// in.
+///
+/// A count is a row's `beats` (an ordinary row, a meanwhile's or modifier's
+/// shared count, a sequence's own span when it states one), and each of a
+/// group's children's; a sequence that counts its steps is their sum, and a
+/// step with no timing of its own stays so. All or nothing: when any count is
+/// not exact ([beatsInOtherBars]), or a row is one of the caller's compound
+/// figures with a count (#709: its count is its expansion's, not the row's to
+/// change), no count changes and the result is [FigureBarsRescale.notExact].
+/// The rows' [FigureDraft.beatsTouched] are kept, so a count still follows
+/// its move's default as it did before. Each count changed is recorded in
+/// [originals] with the value it had, unless it is there already.
+FigureBarsRescale rescaleFigureBars(
+  List<FigureDraft> drafts, {
+  required BarTiming from,
+  required BarTiming to,
+  Map<FigureDraft, int>? originals,
+}) {
+  if (from == to) return FigureBarsRescale.unchanged;
+  final writes = <(FigureDraft, int)>[];
+
+  // The beats [draft] spans before and after, read from [fromStart] and
+  // [toStart], or null when one of its counts is not exact.
+  (int, int)? collect(FigureDraft draft, int fromStart, int toStart) {
+    if (draft.compound case final compound?) {
+      return compound.beats == 0 ? (0, 0) : null;
+    }
+    final counted = !draft.isSequenceGroup || draft.sequenceSpanStated;
+    var span = (0, 0);
+    if (draft.params['beats'] case final int beats when counted) {
+      final scaled = beatsInOtherBars(
+        beats,
+        from: from,
+        fromStart: fromStart,
+        to: to,
+        toStart: toStart,
+      );
+      if (scaled == null) return null;
+      if (scaled != beats) writes.add((draft, scaled));
+      span = (beats, scaled);
+    }
+    final children = draft.containerChildren;
+    if (children == null) return span;
+    var (childFrom, childTo) = (fromStart, toStart);
+    for (final child in children) {
+      final childSpan = collect(child, childFrom, childTo);
+      if (childSpan == null) return null;
+      if (draft.isSequenceGroup) {
+        childFrom += childSpan.$1;
+        childTo += childSpan.$2;
+      }
+    }
+    return draft.isSequenceGroup && !draft.sequenceSpanStated
+        ? (childFrom - fromStart, childTo - toStart)
+        : span;
+  }
+
+  var (rowFrom, rowTo) = (0, 0);
+  for (final draft in drafts) {
+    final span = collect(draft, rowFrom, rowTo);
+    if (span == null) return FigureBarsRescale.notExact;
+    if (draft.savesAsFigure) {
+      rowFrom += span.$1;
+      rowTo += span.$2;
+    }
+  }
+  if (writes.isEmpty) return FigureBarsRescale.unchanged;
+  for (final (draft, beats) in writes) {
+    originals?.putIfAbsent(draft, () => draft.params['beats']! as int);
+    draft.params['beats'] = beats;
+  }
+  return FigureBarsRescale.rescaled;
+}

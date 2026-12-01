@@ -62,6 +62,18 @@ Dance _dance({
   updatedAt: _now,
 );
 
+/// Taps Save and reads back the dance [id] as it was stored.
+Future<Dance> _saveAndRead(
+  WidgetTester tester,
+  CompendiumRepositories repos,
+  String id,
+) async {
+  await tester.ensureVisible(find.byKey(const ValueKey('save-dance')));
+  await tester.tap(find.byKey(const ValueKey('save-dance')));
+  await tester.pumpAndSettle();
+  return (await repos.dances.getById(id))!;
+}
+
 /// Pumps a trivial home that pushes the editor, so the editor's Save/pop flow
 /// returns to a real route (mirroring how it is reached in the app).
 Future<void> _pumpEditor(
@@ -2649,6 +2661,55 @@ void main() {
       return repos;
     }
 
+    // The maintainer's ruling, 2026-11-28: any edit that changes bar timing
+    // keeps the figures' bars, with the notice and its one-step Undo.
+    testWidgets('Twice on a phrase in other beats to the bar keeps the '
+        'figures\' bars, and the notice\'s Undo takes it back', (tester) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        Dance(
+          id: 'd2',
+          title: 'Mixed Dance',
+          form: DanceForm.ecd,
+          phraseStructure: 'A:1*4*3 + B:1*8*2',
+          formation: const Formation(FormationShape.dupleMinor),
+          figures: [
+            testFigure(move: 'ecd_circle', params: {'beats': 12}),
+            testFigure(move: 'ecd_circle', params: {'beats': 8}),
+          ],
+          createdAt: _now,
+          updatedAt: _now,
+        ),
+      );
+      await _pumpEditor(tester, repos, danceId: 'd2');
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('named-phrase-0-plays')),
+      );
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const ValueKey('named-phrase-0-plays')),
+          matching: find.text('Twice'),
+        ),
+      );
+      await tester.pump();
+      expect(
+        find.text('Figure counts changed so each figure keeps its bars.'),
+        findsOneWidget,
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.byKey(const ValueKey('meter-bars-notice-undo')));
+      await tester.pumpAndSettle();
+      final saved = await _saveAndRead(tester, repos, 'd2');
+      expect(saved.phraseStructure.raw, 'A:1*4*3 + B:1*8*2');
+      expect(
+        [
+          for (final f in (saved.figuresSource as DecodedFigures).figures)
+            f.beats,
+        ],
+        [12, 8],
+      );
+    });
+
     testWidgets('an English dance times its figures in bars of its meter, '
         'and follows the meter as it is edited', (tester) async {
       final repos = openTestRepositories();
@@ -2671,11 +2732,143 @@ void main() {
       // phrase structure is the standard one, two beats a bar.
       expect(find.text('4 bars'), findsOneWidget);
 
+      // Corrected to 2/2, the figure keeps its 4 bars: its count is now 8
+      // beats (pre-release audit finding A2-02), and a notice says so.
       await tester.enterText(find.byKey(const ValueKey('meter-field')), '2/2');
       // At once, not only after the autosave debounce rebuilds the form.
       await tester.pump();
-      expect(find.text('6 bars'), findsOneWidget);
+      expect(find.text('4 bars'), findsOneWidget);
+      expect(
+        find.text(
+          'Figure counts changed so each figure keeps its bars, now with 2 '
+          'beats to the bar.',
+        ),
+        findsOneWidget,
+      );
+      // Its Undo takes back the Meter and the count together.
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.byKey(const ValueKey('meter-bars-notice-undo')));
+      await tester.pump();
+      expect(
+        tester
+            .widget<TextField>(
+              find.descendant(
+                of: find.byKey(const ValueKey('meter-field')),
+                matching: find.byType(TextField),
+              ),
+            )
+            .controller
+            ?.text,
+        '3/2',
+      );
+      expect(find.text('4 bars'), findsOneWidget);
       await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('meter-bars-notice')), findsNothing);
+      final saved = await _saveAndRead(tester, repos, 'd2');
+      expect(saved.meter, '3/2');
+      expect((saved.figuresSource as DecodedFigures).figures.single.beats, 12);
+    });
+
+    testWidgets('a Meter that leaves a count no whole number of beats changes '
+        'no count, and says the figures read in the new bars', (tester) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        Dance(
+          id: 'd2',
+          title: 'Bars Dance',
+          form: DanceForm.ecd,
+          meter: '4/4',
+          formation: const Formation(FormationShape.dupleMinor),
+          figures: [
+            // A bar and a half of 4/4: 4½ beats in 3/2.
+            testFigure(move: 'ecd_circle', params: {'beats': 6}),
+          ],
+          createdAt: _now,
+          updatedAt: _now,
+        ),
+      );
+      await _pumpEditor(tester, repos, danceId: 'd2');
+      expect(find.text('1½ bars'), findsOneWidget);
+      await tester.enterText(find.byKey(const ValueKey('meter-field')), '3/2');
+      await tester.pump();
+      expect(find.text('2 bars'), findsOneWidget);
+      expect(
+        find.text(
+          'Figure counts not changed: not every figure could keep its bars '
+          'exactly, so they now read in bars of 3 beats. Check them.',
+        ),
+        findsOneWidget,
+      );
+      await tester.pumpAndSettle();
+      final saved = await _saveAndRead(tester, repos, 'd2');
+      expect((saved.figuresSource as DecodedFigures).figures.single.beats, 6);
+    });
+
+    testWidgets('a notice put away before it has come in, behind a snackbar '
+        'going out, goes when it comes in', (tester) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        Dance(
+          id: 'd2',
+          title: 'Bars Dance',
+          form: DanceForm.ecd,
+          formation: const Formation(FormationShape.dupleMinor),
+          figures: [
+            testFigure(move: 'ecd_circle', params: {'beats': 8}),
+          ],
+          createdAt: _now,
+          updatedAt: _now,
+        ),
+      );
+      await _pumpEditor(tester, repos, danceId: 'd2');
+      ScaffoldMessenger.of(
+        tester.element(find.byKey(const ValueKey('meter-field'))),
+      ).showSnackBar(const SnackBar(content: Text('Earlier')));
+      await tester.ensureVisible(find.byKey(const ValueKey('mixer-field')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const ValueKey('meter-field')), '3/2');
+      await tester.pump();
+      // At once, while "Earlier" is still going out: an edit with an undo
+      // step of its own takes the waiting Meter step into it, so the
+      // notice's Undo no longer applies.
+      await tester.tap(find.byKey(const ValueKey('mixer-field')));
+      await tester.pump();
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(const ValueKey('meter-bars-notice')), findsNothing);
+      expect(find.text('Earlier'), findsNothing);
+    });
+
+    testWidgets('the notice goes once a later edit means its Undo would take '
+        'back something else', (tester) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        Dance(
+          id: 'd2',
+          title: 'Bars Dance',
+          form: DanceForm.ecd,
+          formation: const Formation(FormationShape.dupleMinor),
+          figures: [
+            testFigure(move: 'ecd_circle', params: {'beats': 8}),
+          ],
+          createdAt: _now,
+          updatedAt: _now,
+        ),
+      );
+      await _pumpEditor(tester, repos, danceId: 'd2');
+      await tester.enterText(find.byKey(const ValueKey('meter-field')), '3/2');
+      await tester.pump();
+      expect(find.byKey(const ValueKey('meter-bars-notice')), findsOneWidget);
+      // Past the undo debounce, so the Meter edit is a step of its own.
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byKey(const ValueKey('meter-bars-notice')), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const ValueKey('title-field')),
+        'Renamed',
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('meter-bars-notice')), findsNothing);
     });
 
     group('named phrases', () {
@@ -2840,6 +3033,28 @@ void main() {
         await _pumpEditor(tester, repos, danceId: 'd3');
         expect(fieldText(tester, 'named-phrase-0-beats'), '3');
         expect(fieldText(tester, 'named-phrase-1-beats'), '2');
+      });
+
+      testWidgets("a phrase's beats to the bar keep its figures' bars, and a "
+          'notice says so (question 48)', (tester) async {
+        // One figure of 4 bars of two beats, in A.
+        final repos = await ecdDance(
+          meter: '',
+          phraseStructure: 'A:2*4*2 + B:1*8*2',
+        );
+        await _pumpEditor(tester, repos, danceId: 'd3');
+        await setBeatsPerBar(tester, 0, '3');
+        expect(
+          find.text('Figure counts changed so each figure keeps its bars.'),
+          findsOneWidget,
+        );
+        await tester.pumpAndSettle();
+        expect(await savedStructure(tester, repos), 'A:2*4*3 + B:1*8*2');
+        final saved = await repos.dances.getById('d3');
+        expect(
+          (saved!.figuresSource as DecodedFigures).figures.single.beats,
+          12,
+        );
       });
 
       testWidgets('a caller sets one phrase\'s beats to the bar, and the other '
@@ -3624,6 +3839,53 @@ void main() {
       expect(saved.isFreeForm, isTrue);
     });
 
+    // Pre-release audit finding B-01: a stored choice could not be set back
+    // to what the kind gives, because Save kept it.
+    testWidgets('a stored free form turned back off for a main part is saved '
+        'as following the kind', (tester) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        _dance(
+          id: 'd1',
+          title: 'Main, stored free',
+        ).copyWith(form: DanceForm.square, freeForm: true),
+      );
+      await _pumpEditor(tester, repos, danceId: 'd1');
+      final toggle = find.byKey(const ValueKey('free-form-field'));
+      expect(tester.widget<SwitchListTile>(toggle).value, isTrue);
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
+      await tester.tap(find.byKey(const ValueKey('save-dance')));
+      await tester.pumpAndSettle();
+      final saved = (await repos.dances.getById('d1'))!;
+      expect(saved.freeForm, isNull);
+      expect(saved.isFreeForm, isFalse);
+    });
+
+    testWidgets('stored phrased patter turned back to free form is saved as '
+        'following the kind', (tester) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        _dance(id: 'd1', title: 'Patter, stored phrased').copyWith(
+          form: DanceForm.square,
+          squareKind: SquareKind.patter,
+          freeForm: false,
+        ),
+      );
+      await _pumpEditor(tester, repos, danceId: 'd1');
+      final toggle = find.byKey(const ValueKey('free-form-field'));
+      expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(tester.widget<SwitchListTile>(toggle).value, isTrue);
+      await tester.tap(find.byKey(const ValueKey('save-dance')));
+      await tester.pumpAndSettle();
+      final saved = (await repos.dances.getById('d1'))!;
+      expect(saved.freeForm, isNull);
+      expect(saved.isFreeForm, isTrue);
+    });
+
     testWidgets("a square's sequence states one count for its steps, and "
         'saves them untimed (ADR-007 Q10)', (tester) async {
       final repos = openTestRepositories();
@@ -3758,6 +4020,35 @@ void main() {
       final saved = await repos.dances.getById('d1');
       expect(saved!.alternateTitles, ['Monymusk', 'Sir Archibald Grant']);
       expect(saved.barnesReference, 'BIII p. 92');
+    });
+
+    // The maintainer's ruling, 2026-11-28: the Barnes reference is a plain
+    // text field, so a tune's name in it is not struck as a discouraged term.
+    testWidgets('the Barnes reference is a plain field: a discouraged word '
+        'in a tune name is neither struck nor hinted', (tester) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        _dance(id: 'd1', title: 'Money Musk').copyWith(form: DanceForm.ecd),
+      );
+      await _pumpEditor(tester, repos, danceId: 'd1');
+      await _expandMoreDetails(tester);
+
+      final barnes = find.byKey(const ValueKey('barnes-reference-field'));
+      await tester.enterText(barnes, 'Ladies of London, BIII p. 92');
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey('barnes-reference-lingo-hint')),
+        findsNothing,
+      );
+      final controller = tester.widget<TextFormField>(barnes).controller!;
+      expect(controller, isNot(isA<LingoTextEditingController>()));
+      await tester.tap(find.byKey(const ValueKey('save-dance')));
+      await tester.pumpAndSettle();
+      expect(
+        (await repos.dances.getById('d1'))!.barnesReference,
+        'Ladies of London, BIII p. 92',
+      );
     });
 
     testWidgets('other titles stop at the bounds a saved dance keeps, so '
@@ -5334,33 +5625,50 @@ void main() {
       return parts;
     }
 
-    testWidgets(
-      'Title strikes through a discouraged term but not a normal one',
-      (tester) async {
-        final repos = openTestRepositories();
-        await _pumpEditor(tester, repos);
-        await tester.enterText(
-          find.byKey(const ValueKey('title-field')),
-          'gents swing',
-        );
-        await tester.pump();
+    // Decision sheet question 65 (pre-release audit finding GAPE-04): a
+    // title names the dance, so a discouraged word in it is part of a name.
+    testWidgets('Title and Other titles are plain fields: a discouraged '
+        'word is neither struck nor hinted, and saves as typed', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(_dance(id: 'd1', title: 'Old'));
+      await _pumpEditor(tester, repos, danceId: 'd1');
+      await tester.enterText(
+        find.byKey(const ValueKey('title-field')),
+        'Gents of Gypsy Hill',
+      );
+      await _expandMoreDetails(tester);
+      await tester.enterText(
+        find.byKey(const ValueKey('alternate-titles-field')),
+        'Ladies Delight',
+      );
+      await tester.pump();
 
-        final parts = lingoParts(tester, 'title-field');
-        final gents = parts.firstWhere(
-          (p) => p.$1.toLowerCase() == 'gents',
-          orElse: () => ('', null),
+      expect(find.byKey(const ValueKey('title-lingo-hint')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('alternate-titles-lingo-hint')),
+        findsNothing,
+      );
+      for (final key in ['title-field', 'alternate-titles-field']) {
+        final editable = tester.widget<EditableText>(
+          find.descendant(
+            of: find.byKey(ValueKey(key)),
+            matching: find.byType(EditableText),
+          ),
         );
-        expect(gents.$2, TextDecoration.lineThrough);
-        // A non-discouraged word keeps no strike-through decoration.
-        final swing = parts.firstWhere(
-          (p) => p.$1.toLowerCase().contains('swing'),
-          orElse: () => ('', null),
+        expect(
+          editable.controller,
+          isNot(isA<LingoTextEditingController>()),
+          reason: key,
         );
-        expect(swing.$2, isNot(TextDecoration.lineThrough));
-        // Accessible, non-visual signal is present.
-        expect(find.byKey(const ValueKey('title-lingo-hint')), findsOneWidget);
-      },
-    );
+      }
+      await tester.tap(find.byKey(const ValueKey('save-dance')));
+      await tester.pumpAndSettle();
+      final saved = (await repos.dances.getById('d1'))!;
+      expect(saved.title, 'Gents of Gypsy Hill');
+      expect(saved.alternateTitles, ['Ladies Delight']);
+    });
 
     testWidgets('Calling notes strikes through a discouraged term', (
       tester,
@@ -5388,16 +5696,16 @@ void main() {
       final repos = openTestRepositories();
       await _pumpEditor(tester, repos);
       await tester.enterText(
-        find.byKey(const ValueKey('title-field')),
+        find.byKey(const ValueKey('notes-field')),
         'happy swing',
       );
       await tester.pump();
 
-      final parts = lingoParts(tester, 'title-field');
+      final parts = lingoParts(tester, 'notes-field');
       for (final p in parts) {
         expect(p.$2, isNot(TextDecoration.lineThrough));
       }
-      expect(find.byKey(const ValueKey('title-lingo-hint')), findsNothing);
+      expect(find.byKey(const ValueKey('notes-lingo-hint')), findsNothing);
     });
   });
 

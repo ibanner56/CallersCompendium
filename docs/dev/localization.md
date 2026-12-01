@@ -92,8 +92,8 @@ knowingly and visibly exempted.
 The native open/save dialogs are opened from `data/`, which has no
 `BuildContext` and is reached through zero-argument test seams, so the filter
 names (`backupJsonTypeGroup`, `importJsonTypeGroup`, `importUsrTypeGroup`,
-`crashLogTypeGroup`, `macosUpdateTypeGroup`) cannot be resolved where they are
-built. The root `MaterialApp.builder` binds the active `AppLocalizations` to
+`crashLogTypeGroup`, `macosUpdateTypeGroup`, `recognitionImageTypeGroup`)
+cannot be resolved where they are built. The root `MaterialApp.builder` binds the active `AppLocalizations` to
 `FileDialogLabels` on every build; until one is bound (unit tests) the English
 strings are used. The `fileDialogType*` keys are ordinary ARB keys. The JSON
 bundle filter's `JSON` label and the upper-cased extension label are format
@@ -220,7 +220,9 @@ metadata block with a `description`; use ICU placeholders/plurals where relevant
 `app/test/l10n/arb_key_convention_test.dart` enforces the mechanical part on
 `app_en.arb`: lowerCamelCase keys, a non-empty `description` on every key, no
 orphaned `@key` block, and every ICU argument declared and typed in
-`@key.placeholders` (and every declared placeholder used). The area prefix is
+`@key.placeholders` (and every declared placeholder used, by English or, as
+`wholeBars` is by French, by a translation: decision sheet question 69). The
+area prefix is
 **not** asserted: the leading segments in use are an observation, and listing
 them would make each new feature area a failing build.
 
@@ -415,7 +417,8 @@ You do **not** need to write code to translate the app.
    marker you set by hand asserts a translation is current without anyone having
    read the English it claims to match. Leave the keys unchanged, and keep every
    ICU placeholder (e.g. `{example}`) and plural form intact — only the
-   surrounding words change.
+   surrounding words change, except where a string declares a placeholder for
+   a language whose grammar needs it (see `validate` below).
 
    This step means *translate*, not *fill in*. Never leave (or paste) the
    **English** value in a locale ARB to make a key look done: a key carrying
@@ -503,7 +506,12 @@ A model-agnostic pipeline with three subcommands:
   `app_en.arb`: keys must be a subset of the template; every message must keep
   the **same ICU arguments/placeholders** as the source (locale-specific plural
   categories such as `zero`/`few`/`many` are allowed, but a dropped, added, or
-  renamed placeholder — or a plural→plain change — fails); each present value's
+  renamed placeholder — or a plural→plain change — fails). One exception: a
+  translation may also use a placeholder the English `@key` declares though
+  the English text does not use it, and one it uses as a plural must be
+  declared a number (decision sheet question 69: French counts "1½ mesure"
+  from the whole bars, which `danceFigureBars` declares for it as
+  `wholeBars`). Each present value's
   `@key.x-sourceSha256` must match the current English source; `@@locale` must
   match the filename; any other copied `@key` metadata must equal the
   template's; and each value passes a content-safety scan (no C0/C1 control
@@ -600,8 +608,44 @@ gen-l10n`, then `fvm dart format .`).
 The glossary (`tools/ci/i18n_glossary.json`) pins the meaning of dance jargon
 (`caller`, `set`, `figure`, `program`, `proper`/`improper`, …) and lists proper
 nouns to copy verbatim (`Caller's Compendium`, `ContraDB`, license names).
-Extend it as new domain terms enter the UI — it improves both assisted and
-human translations.
+Where a language has settled on one word for an app term (slot, beat, bar,
+break, template, …) the term's note names it per locale. Extend it as new
+domain terms enter the UI — it improves both assisted and human translations.
+
+Its `register` map says how each language addresses the user, and `extract`
+puts the batch locale's line in the payload as `register`. German uses **du**
+throughout (the maintainer's answer to question 22 of the pre-release audit's
+decision sheet, 2026-11-27); Dutch uses **je** (an agent's call, the majority
+voice when a pre-release audit found three strings using *u*); French uses
+*vous* and Danish *du*.
+
+`app/test/l10n/translation_terms_test.dart` holds the translations to those
+choices: no German string may address the user as *Sie*/*Ihr* (a *Sie* that
+opens a sentence and means "they" is listed there, key by key), no Dutch one as
+*u*, and where the English names a slot, a beat, a level and so on, the
+translation must not use the word the language retired. When a translation
+trips it, use the word it names; if the old word is right in that string,
+narrow the rule rather than allow-listing the key silently.
+
+## Text the code puts together
+
+A break slot is stored as the English token `Break`
+(`Program.breakSlotText`) in every language, and the database, backups, sync,
+data exports and event rules read that token. What a person reads shows the
+translated `programsBreakSlotLabel` instead: build such text with
+`slotDisplayText` / `templateEntryDisplayText`
+(`app/lib/src/utils/slot_display_text.dart`), and pass `breakLabel` to
+`ProgramExportLabels` for printed and shared set lists. An edit field that
+shows the label writes the token back while the label is left as it was
+(`storedSlotText`).
+
+Lists and sentences joined in Dart use the UI language's punctuation:
+`commonListSeparator` (`, `; Japanese `、`), `commonClauseSeparator` for items
+that may contain commas, and `joinSentences` (`app/lib/src/utils/l10n_joins.dart`,
+built on `commonSentencePair`) for whole sentences, which Japanese writes with
+nothing between. New code shouldn't `join(', ')` or `join(' ')` text a person
+reads; older screens that still do (the dance editor, Custom Figures and import
+review, among others) have not been converted yet.
 
 ## Known limitation: system date pickers
 

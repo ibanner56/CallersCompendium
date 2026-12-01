@@ -83,13 +83,17 @@ session working for them under any account, does not need them.
   shot is from — a screenshot of a different platform or of a debug banner over
   the area under review demonstrates nothing.
 
-When no device or simulator is available, a golden rendered with
-`fvm flutter test --update-goldens` is acceptable evidence if it covers the
-whole surface that changed; say in the body that it is a golden, and at which
-surface size.
+When no device or simulator is available, a golden image is acceptable
+evidence if it covers the whole surface that changed. The repository has no
+golden tests, so write a temporary one: pump the changed surface at a stated
+size, call `loadBundledFonts()` (`app/test/support/real_fonts.dart`) first so
+the text is drawn in the app's fonts rather than the test font's boxes, and end
+with `matchesGoldenFile`. `fvm flutter test --update-goldens <that test>` writes
+the image. Attach it, say in the body that it is a golden and at which surface
+size, and do not commit the test or the image.
 
 ### Versioned formats: bank changes in the unreleased vNext
-Four version numbers mark formats other installs depend on:
+Five version numbers mark formats other installs depend on:
 
 | Version | Declared in | Process |
 | --- | --- | --- |
@@ -97,6 +101,7 @@ Four version numbers mark formats other installs depend on:
 | `contraTaxonomyVersion` | `packages/compendium_core/lib/src/taxonomy/contra_taxonomy.dart` | [Taxonomy version history](docs/design/figure-taxonomy.md#taxonomy-version-history) |
 | `syncWireVersion` | `packages/compendium_core/lib/src/sync/sync_codec.dart` | [sync-spec §7.2](docs/design/sync-spec.md#72-allow-list-validation), "An unreleased `v`"; [Wire version history](docs/design/sync-spec.md#wire-version-history) |
 | `ecdTaxonomyVersion` | `packages/compendium_core/lib/src/taxonomy/ecd_taxonomy.dart` | [ECD taxonomy versions](docs/design/figure-taxonomy.md#ecd-taxonomy-versions) |
+| `squareTaxonomyVersion` | `packages/compendium_core/lib/src/taxonomy/square_taxonomy.dart` | [Square taxonomy versions](docs/design/figure-taxonomy.md#square-taxonomy-versions) |
 
 A version is only worth a number once something outside `main` carries it.
 If the latest release tag carries an older value than `main`, that value is
@@ -106,7 +111,7 @@ direction of 2026-10-13, recorded in the description of
 [#1752](https://github.com/ibanner56/CallersCompendium/pull/1752), which the
 authoring session wrote; there is no tracker comment). Bump only when the tag's
 value matches `main`'s.
-Check all four at once with:
+Check all five at once with:
 
 ```sh
 git fetch --tags origin
@@ -122,6 +127,8 @@ for ref in "$tag" origin/main; do
     | grep -o 'syncWireVersion = [0-9]*'
   git show "$ref":packages/compendium_core/lib/src/taxonomy/ecd_taxonomy.dart \
     | grep -o 'ecdTaxonomyVersion = [0-9]*'
+  git show "$ref":packages/compendium_core/lib/src/taxonomy/square_taxonomy.dart \
+    | grep -o 'squareTaxonomyVersion = [0-9]*'
 done
 ```
 
@@ -133,7 +140,7 @@ emits the amended form, as for any manifest change. Ask the maintainer what is
 deployed if you can't tell.
 
 A second bump is gated: `check_version_bump_policy.py` fails a PR that raises
-one of these four constants while `main` already carries a value above the
+one of these five constants while `main` already carries a value above the
 latest release tag's, and names the constant. It compares tags only, never
 what is deployed. When you amend vNext rather than bump, none of the CI version
 gates (`check_schema_migration.py`, `check_version_history.py`,
@@ -157,7 +164,7 @@ When you change the schema:
   `schemaVersion` without adding or changing such a test/fixture. A test built
   from a drift schema dump seeds its own rows, so it cannot notice a step that
   corrupts existing data; the **floor** version therefore keeps a real
-  fixture captured from its release tag (`test/storage/fixtures/v39.sqlite`,
+  fixture captured from its release tag (`test/storage/fixtures/v40.sqlite`,
   exercised by `real_release_fixture_test.dart`), and raising the floor
   requires capturing the next one (see "Retiring a schema version" in
   [`docs/design/storage.md`](docs/design/storage.md)).
@@ -170,7 +177,8 @@ When you change the schema:
   workspace and is driven from a throwaway project.
 - **Never bump `schemaVersion` in a PATCH release.** A schema change is a
   data-format change and rides at least a MINOR version bump. The release
-  workflow enforces it (`tools/ci/check_changelog_promoted.py`): a release on
+  workflow enforces it, and PR CI checks the release-preparation PR the same
+  way (`tools/ci/check_changelog_promoted.py`): a release on
   the same `X.Y` line as the previous published tag, with `Z` above zero, `-beta`
   included, fails if the schema rose, and a release never lowers it.
 
@@ -198,6 +206,18 @@ CI checks less here than for a bump. The constant does not move, so neither
 `check_version_bump_policy.py` notices the change.
 The migration test and the ledger entry are on you.
 
+**Check again after every sync, and before you merge.** The day vNext is
+tagged, these steps edit a version users have: their databases are already
+stamped `N`, `onUpgrade` never re-runs the step, and the first query on the new
+column fails for every upgraded install. A branch started before the tag does
+not know. Re-run the check
+[above](#versioned-formats-bank-changes-in-the-unreleased-vnext); if the latest
+tag now carries head's number, bump instead. `check_schema_migration.py`
+refuses a change to a released version's dump (unless its JSON is unchanged in
+meaning, as a regeneration leaves it) or schema class, and exits 2 when no
+release tag is fetched. No gate sees an edit to the released `if (from < N)`
+step itself.
+
 Only someone running a build from `main` can have a database already stamped
 vNext. `onUpgrade` does not re-run the step for it, so
 it lacks what you added, and the app fails on the first query that reads the new
@@ -210,13 +230,14 @@ development build had stamped v39 before the step was complete, and every sync
 pass failed). The precedent is an idempotent `_ensureV<N>Schema` helper that
 both the `from < N` step and `beforeOpen` call, so the repair runs on every open
 of a file stamped `N` or later (`database.dart`, with
-`v39_partial_stamp_repair_test.dart`). v39 is now the floor, so its `from < 39`
-step is retired and only the `beforeOpen` call remains; a new repair of this
-kind would still call the helper from both. Weigh the cost: the helper runs on every
-open for as long as it stays. v39 and v42 are repaired this way today: v42 because
-test builds stamped it before later pieces joined it while it was unreleased,
-and reading a dance then failed on a missing column.
-`_ensureV40Schema` has no `beforeOpen` call, so copying that helper does not
+`v42_partial_stamp_repair_test.dart`). Weigh the cost: the helper runs on every
+open for as long as it stays. v42 is repaired this way today, because test
+builds stamped it before later pieces joined it while it was unreleased, and
+reading a dance then failed on a missing column. v39's repair was retired with
+v39: the repair (#1760) merged before the v40 step (#1772), so every build that
+could stamp a file past v39 repaired it on that same open, and a file still at
+v39 is now below the floor.
+`_ensureV41Schema` has no `beforeOpen` call, so copying that helper does not
 give you the repair.
 
 Old schema versions are **retired** once they fall below the oldest supported

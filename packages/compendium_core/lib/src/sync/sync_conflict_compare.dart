@@ -8,7 +8,6 @@ import '../imports/user_figure_shorthands.dart'
     show maxUserFigureShorthands, userFigureShorthandsSettingKey;
 import '../snippet/snippet_library.dart'
     show WalkthroughSnippetLibrary, kMaxSnippetLibraryEntries;
-import '../dialect/gendered_terms.dart' show shownDialectName;
 import 'canonical_json.dart';
 import 'sync_reconciliation.dart' show rewriteSyncInboundReferences;
 import 'sync_record_kind.dart';
@@ -74,7 +73,7 @@ List<SyncCollectionEntry>? syncCollectionEntries(String key, Object? value) {
           if (entry is Map && entry['name'] is String)
             SyncCollectionEntry(
               key: entry['name'] as String,
-              label: shownDialectName(entry['name'] as String),
+              label: entry['name'] as String,
               value: entry,
             ),
       ];
@@ -273,6 +272,10 @@ Set<String>? syncUserVisibleFields(SyncRecordKind kind) => switch (kind) {
     'slots.walkthroughMinutes',
     'slots.danceMinutes',
     'slots.performedAt',
+    // An unfilled placeholder's saved search (#2338): the builder offers
+    // Fill on it, so a slot that has one differs visibly from one that does
+    // not.
+    'slots.placeholderSearchId',
     'hideAlternates',
     'dialectName',
     'payMinorUnits',
@@ -285,6 +288,8 @@ Set<String>? syncUserVisibleFields(SyncRecordKind kind) => switch (kind) {
     'arrivalMinute',
     // Shown on the Programs list and the summary (#2354).
     'calendarFlag',
+    // Shown by the builder's Rules control (#2340).
+    'eventRuleIds',
   },
   SyncRecordKind.choreographer => const {'name', 'website', 'notes'},
   SyncRecordKind.tag => const {'name', 'color'},
@@ -309,6 +314,15 @@ Set<String>? syncUserVisibleFields(SyncRecordKind kind) => switch (kind) {
     'payload',
   },
   SyncRecordKind.figureNote => const {'notes'},
+  // An event rule (#2340), as the rules manager shows it: its sentence and
+  // nickname (#2341). Its place in the list is not shown as a field.
+  SyncRecordKind.eventRule => const {
+    'savedSearchId',
+    'quantifier',
+    'count',
+    'scope',
+    'nickname',
+  },
   SyncRecordKind.publishedSource ||
   SyncRecordKind.customFieldDef ||
   SyncRecordKind.difficultyLevel ||
@@ -361,6 +375,11 @@ Map<String, String> syncUserHiddenFields(SyncRecordKind kind) => switch (kind) {
     'calendarWrittenAt':
         'The stamp the calendar import last wrote (#2354). Nothing shows it: '
         'only the calendar import\'s untouched test reads it.',
+    'calendarFeedDigest':
+        'Which calendar the program was imported from (pre-release audit '
+        'finding E1-01), as a salted digest of its address. Nothing shows '
+        'it: only the calendar import compares it with the address it '
+        'fetched.',
   },
   SyncRecordKind.venue => const {
     'provenance':
@@ -380,6 +399,12 @@ Map<String, String> syncUserHiddenFields(SyncRecordKind kind) => switch (kind) {
   SyncRecordKind.difficultyLevel ||
   SyncRecordKind.setting ||
   SyncRecordKind.figureNote => const {},
+  SyncRecordKind.eventRule => const {
+    'position':
+        'Where the rule sits in the rules manager\'s list. The list shows '
+        'the order, not a number, so two versions that differ only in it are '
+        'settled without asking. Hidden by the implementer in #2340.',
+  },
 };
 
 /// What a person can see of a [kind] record's [body]: its

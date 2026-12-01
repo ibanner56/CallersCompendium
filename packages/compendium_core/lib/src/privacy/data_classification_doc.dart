@@ -38,6 +38,14 @@ String _egressLabel(EgressClass egress) => switch (egress) {
   _ => _egressName(egress),
 };
 
+/// The egress cell for one entry: [_egressLabel], marked when a shareable
+/// field is left out of share files
+/// ([DataClassification.notInShareFiles]).
+String _egressCell(DataClassification classification) =>
+    classification.notInShareFiles
+    ? '${_egressLabel(classification.egress)} (not in share files)'
+    : _egressLabel(classification.egress);
+
 String _subjectLabel(DataSubject subject) => switch (subject) {
   DataSubject.none => '—',
   DataSubject.appUser => 'app user',
@@ -106,10 +114,14 @@ String _summary(Map<String, DataClassification> entries, String noun) {
     byEgress[entry.egress] = (byEgress[entry.egress] ?? 0) + 1;
   }
   final personal = entries.values.where((c) => c.term.isPersonalData).length;
+  final notInShareFiles = entries.values.where((c) => c.notInShareFiles).length;
   final parts = <String>[
     for (final egress in EgressClass.values)
       if ((byEgress[egress] ?? 0) > 0)
-        '${byEgress[egress]} ${_egressName(egress)}',
+        egress == EgressClass.shareable && notInShareFiles > 0
+            ? '${byEgress[egress]} ${_egressName(egress)} '
+                  '($notInShareFiles not in share files)'
+            : '${byEgress[egress]} ${_egressName(egress)}',
   ];
   return '**${entries.length} $noun**: ${parts.join(', ')}. '
       '$personal personal data by category.';
@@ -139,7 +151,7 @@ String _renderTable(
       '| `${classification.term.uri}` '
       '| ${classification.term.displayPath} '
       '| ${_subjectLabel(classification.subject)} '
-      '| ${_egressLabel(classification.egress)} '
+      '| ${_egressCell(classification)} '
       '| ${_cell(classification.note ?? '')} |',
     );
   }
@@ -168,7 +180,7 @@ String _renderSettingsTable(
       '| `$key` '
       '| `${classification.term.uri}` '
       '| ${_subjectLabel(classification.subject)} '
-      '| ${_egressLabel(classification.egress)} '
+      '| ${_egressCell(classification)} '
       '| ${_cell(classification.note ?? '')} |',
     );
   }

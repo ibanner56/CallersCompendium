@@ -11,6 +11,7 @@ import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/screens/calendar_import_screen.dart';
 import 'package:compendium_app/src/screens/calendar_startup_message.dart';
 import 'package:compendium_app/src/screens/settings/calendar_settings_tiles.dart';
+import 'package:compendium_app/src/utils/undo_snack_bar.dart';
 import 'package:compendium_app/l10n/app_localizations.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
@@ -130,6 +131,7 @@ void main() {
         final preview = await buildCalendarImportPreview(
           repos,
           body: _feed,
+          feedUrl: _url,
           settings: const CalendarImportSettings(),
           today: _today,
           toLocal: (u) => u,
@@ -338,6 +340,72 @@ void main() {
       expect(after, hasLength(left.length));
     });
 
+    testWidgets('Add drafts: the message waits behind an Undo prompt already '
+        'showing instead of replacing it (pre-release audit finding E1-09)', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await _turnOn(repos, mode: CalendarStartupMode.addDrafts);
+      final outcome = await tester.runAsync(() => _run(repos));
+      var undone = 0;
+      await pump(
+        tester,
+        repos,
+        Scaffold(
+          body: Builder(
+            builder: (context) => Column(
+              children: [
+                TextButton(
+                  // An Undo prompt that never times out, as under a screen
+                  // reader: the startup run can finish at any moment.
+                  onPressed: () => showUndoSnackBar(
+                    ScaffoldMessenger.of(context),
+                    message: 'Earlier delete.',
+                    undoLabel: 'Undo',
+                    undoFailedMessage: 'Failed.',
+                    accessibleNavigation: true,
+                    actionKey: const ValueKey('earlier-undo'),
+                    onUndo: () => undone++,
+                  ),
+                  child: const Text('delete'),
+                ),
+                TextButton(
+                  onPressed: () => showCalendarStartupMessage(
+                    messenger: ScaffoldMessenger.of(context),
+                    l10n: AppLocalizations.of(context),
+                    outcome: outcome! as CalendarStartupFound,
+                    accessibleNavigation: true,
+                    repositories: repos,
+                    openReview: () {},
+                    openProgram: (_) {},
+                  ),
+                  child: const Text('launch'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('delete'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('launch'));
+      await tester.pumpAndSettle();
+      expect(find.text('Earlier delete.'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('calendar-startup-message')),
+        findsNothing,
+      );
+
+      await tester.tap(find.byKey(const ValueKey('earlier-undo')));
+      await tester.pumpAndSettle();
+      expect(undone, 1);
+      expect(
+        find.textContaining('2 draft programs added from your calendar.'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('calendar-startup-undo')), findsOne);
+    });
+
     testWidgets('launches 1 and 2 show nothing anywhere; after launch 3 only '
         'Settings shows a quiet notice', (tester) async {
       final repos = openTestRepositories();
@@ -398,6 +466,7 @@ void main() {
         title: 'Contra A',
         eventDate: DateTime.utc(2030, 6, 20),
         calendarEventKey: calendarEventKey('a', ''),
+        calendarFeedDigest: CalendarFeedSource(_url).newDigest(),
         calendarFlag: calendarFlagMissing,
         createdAt: at,
         updatedAt: at,
@@ -412,6 +481,7 @@ void main() {
         title: 'Contra B',
         eventDate: DateTime.utc(2030, 6, 27),
         calendarEventKey: calendarEventKey('b', ''),
+        calendarFeedDigest: CalendarFeedSource(_url).newDigest(),
         calendarEventFingerprint: 'v2:0:0:0:0:0',
         createdAt: at,
         updatedAt: at,
@@ -421,6 +491,7 @@ void main() {
     final preview = await buildCalendarImportPreview(
       repos,
       body: _feed,
+      feedUrl: _url,
       settings: const CalendarImportSettings(),
       today: _today,
       toLocal: (u) => u,

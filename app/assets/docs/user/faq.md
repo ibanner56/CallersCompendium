@@ -32,8 +32,10 @@ On your device, in a single database file named `compendium.sqlite`:
   `Documents`, so OneDrive's folder backup does not sync a live database.
 - **Linux:** `$XDG_DATA_HOME/org.callerscompendium.compendiumApp/` (by default
   `~/.local/share/org.callerscompendium.compendiumApp/`).
-- **Android, iOS and macOS:** the app's own documents folder (on macOS, inside
-  the app's sandbox container).
+- **macOS:** `~/Library/Containers/org.callerscompendium.compendiumApp/Data/Documents`,
+  inside the app's sandbox container. In Finder, choose **Go ▸ Go to Folder…**
+  and paste the folder path.
+- **Android and iOS:** the app's own documents folder, which you can't browse.
 
 Earlier versions kept the file in your `Documents` folder on Windows and Linux
 (on Linux without a Documents folder configured, that is your home folder). A
@@ -183,7 +185,11 @@ The app couldn't open or get your library ready at startup. Try, in order:
    is writable.
 2. **Use Copy details** to copy the error type and its stack trace (the error's message is left out)
    if you want to report the problem. The stack trace can still contain file
-   paths, so look it over before you share it.
+   paths, so look it over before you share it. Then choose **Report a bug** to
+   open the project's
+   [Bug report form](https://github.com/ibanner56/CallersCompendium/issues/new?template=bug_report.yml)
+   on GitHub and paste the details there, or, if you'd rather not use GitHub,
+   email them to [compendium@contra.dance](mailto:compendium@contra.dance).
 3. **Look at the diagnostics log.** The app also writes the failure to a
    `diagnostics/crash.log` file in its support folder, which is available even
    when the database can't be opened. Its location depends on your system:
@@ -208,14 +214,71 @@ The app couldn't open or get your library ready at startup. Try, in order:
 Four startup screens have no Try again: newer data, data too old to open, a backup
 that couldn't be made, and data that couldn't be moved. They offer **Copy
 details** and, except on the data-too-old screen, a link to the Releases page.
-The data-too-old screen instead leads with a **Get** button for the release
-that can update your data, with the two reset options below it under **Start
-fresh instead**. Fix the cause, then close and reopen the app; there is no
-button to check again.
+Every startup error screen, these and "Couldn't prepare your library.", also
+offers **Report a bug** and an email link, as above.
+On Windows, macOS and Linux the data-too-old screen instead leads with a **Get**
+button for the release that can update your data, with the two reset options
+below it under **Start fresh instead**. Fix the cause, then close and reopen the
+app; there is no button to check again.
+
+On a phone or tablet, the data-too-old screen has no **Get** button, because
+installing that release works differently there. It offers **Share a copy of
+your data** instead; see
+[My data is too old to open on my phone or tablet](#my-data-is-too-old-to-open-on-my-phone-or-tablet).
 
 On Linux the database lives in the app's support folder whether or not your
 machine has a `Documents` folder (for example, one without `xdg-user-dirs`); see
 [Where is my data stored?](#where-is-my-data-stored).
+
+### My data is too old to open on my phone or tablet
+
+If you last opened your library with version 0.7.0 or earlier, this version
+can't update it, and the app opens on a screen saying the data is too old to
+open. On a computer you can install the older release that updates it. On a
+phone or tablet you usually can't, so you take a copy to a computer instead.
+
+**Don't uninstall or delete the app.** On Android, iPhone and iPad that deletes
+your data. Android also won't install an older release over a newer one, nor
+the GitHub `.apk` over the Play Store build.
+
+On iPhone and iPad, try TestFlight first. Open Caller's Compendium in
+TestFlight and look under **Previous Builds** for the version the screen names.
+If it's listed, install it, open the app once to let it update your data, then
+install the newest build again. TestFlight offers earlier builds only for a
+limited time, so it may not be there; if it isn't, follow the steps below.
+
+To update your data on a computer:
+
+1. On the phone or tablet, choose **Share a copy of your data** and save the
+   file somewhere you can reach from a computer, such as a cloud drive or an
+   email to yourself. It's named `compendium-recovery-copy.sqlite`. It holds
+   your whole library, venue contacts included, so keep it private. The app
+   deletes its own copy the next time you share a file or open the app. It leaves
+   out what has to stay on the device: unsaved edits, Device Sync settings and
+   the app's own bookkeeping, and also any setting this version doesn't
+   recognize, so you may have to choose a few settings again at the end. If you
+   chose **Back up + reset**, its confirmation offers **Share a copy** too.
+2. On a Windows, Mac or Linux computer, install the release the screen names
+   (for example 0.10.0) from the
+   [Releases page](https://github.com/ibanner56/CallersCompendium/releases).
+   If that computer already has a Caller's Compendium library you want to
+   keep, export a backup of it first.
+3. Find the folder where that release keeps its data (see
+   [Where is my data stored?](#where-is-my-data-stored)); if it isn't there
+   yet, open the release once and close it. Move `compendium.sqlite`, and any
+   `compendium.sqlite-wal` and `compendium.sqlite-shm` files beside it, out of
+   that folder. Put the file from step 1 in their place and rename it
+   `compendium.sqlite`.
+4. Open the release. It updates your data. Check that your dances are there,
+   then export a backup (**Settings ▸ General ▸ Export a backup**) and get the
+   backup file to your phone or tablet.
+5. On the phone or tablet, choose **Reset only** under **Start fresh
+   instead**. The app opens on a new library with only its sample dance in it.
+   Restore the backup from step 4, which replaces that library
+   (**Settings ▸ General ▸ Restore from a backup**); see
+   [Restore from a backup](./backup-portability.md#restore-from-a-backup).
+6. On the computer, put back anything you moved in step 3 and install the
+   current version again.
 
 ### Why can't I find a dance I imported?
 

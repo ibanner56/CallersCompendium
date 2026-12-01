@@ -1,7 +1,7 @@
 import '../model/figure.dart';
 import '../taxonomy/contra_taxonomy.dart';
 import '../taxonomy/dance_vocabulary.dart'
-    show displayDirectionPhrases, displayFacingPhrases, seriesDancerWords;
+    show displayDirectionPhrases, displayFacingPhrases, seriesDancerPhrases;
 import '../taxonomy/param_opposites.dart';
 import '../taxonomy/param_types.dart';
 import '../taxonomy/taxonomy.dart';
@@ -554,7 +554,8 @@ FigureMatch? _slideAlongSet(String text) {
   return FigureMatch('slide_along_set', params: {'slide': dir}, note: s.note());
 }
 
-/// chainWords: `[<left|right> diagonal]`, `<role1s|role2s>`,
+/// chainWords: `[<left|right> diagonal]`, `<role1s|role2s>` (or, v40, a
+/// numbered role such as `next role2s`),
 /// `[<left|right>-hand]`, `chain`. The leading diagonal qualifier renders only
 /// for non-default values (real render: The Judge — `left diagonal ladles
 /// chain to shadow`) and maps to the `where` param; the ubiquitous form is a
@@ -587,7 +588,9 @@ FigureMatch? _chain(String text) {
     }
   }
   final who = _subject(s);
-  if (who == null || (who != 'role1s' && who != 'role2s')) return null;
+  // A role, or (v40) a role among the previous or next neighbours: exactly
+  // the subjects [chainHandForWho] gives a hand.
+  if (who == null || chainHandForWho(who) == null) return null;
   final handToken = s.peek();
   if (handToken == '*-hand') return null;
   String? statedHand;
@@ -3095,17 +3098,12 @@ final List<MapEntry<String, String>> _subjectPhrases =
 
 /// The figure display's names for the neighbour, partner and shadow series,
 /// singular and plural (`prev neighbor`, `third partners`, `second shadow`;
-/// #2121), so free-text entry reads back a figure only this reader knows.
+/// #2121) and the neighbors' roles, plural only (`next role1s`), as
+/// [seriesDancerPhrases] lists them, so free-text entry reads back a figure
+/// only this reader knows.
 /// Two words each, so they sit ahead of the bare entries.
-Iterable<MapEntry<String, String>> _seriesSubjectEntries() sync* {
-  for (final MapEntry(key: noun, value: byOrdinal)
-      in seriesDancerWords.entries) {
-    for (final MapEntry(key: ordinal, value: token) in byOrdinal.entries) {
-      yield MapEntry('$ordinal $noun', token);
-      yield MapEntry('$ordinal ${noun}s', token);
-    }
-  }
-}
+Iterable<MapEntry<String, String>> _seriesSubjectEntries() =>
+    seriesDancerPhrases();
 
 /// Consumes a leading dancer-set subject, or returns null if none is present.
 String? _subject(_Scan s) {

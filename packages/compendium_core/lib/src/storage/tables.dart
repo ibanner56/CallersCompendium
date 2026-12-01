@@ -425,8 +425,8 @@ class Programs extends Table {
   IntColumn get arrivalMinute => integer().nullable()();
 
   /// What the calendar import last wrote from the event (#2354, schema v42):
-  /// a per-field hash of its title, date, first location segment, and start
-  /// and end times.
+  /// a per-field hash of its title, date, venue label (the stored venue),
+  /// and start and end times.
   TextColumn get calendarEventFingerprint => text().nullable()();
 
   /// The `updated_at` the calendar import last wrote (#2354, schema v42).
@@ -435,6 +435,25 @@ class Programs extends Table {
   /// Why the calendar flags the program (#2354, schema v42): `cancelled`,
   /// `missing`, or NULL. Free text, read leniently.
   TextColumn get calendarFlag => text().nullable()();
+
+  /// The event rules applied to this program (#2340, schema v42), as a JSON
+  /// array of `event_rules.id` strings in the order the caller added them;
+  /// `'[]'` (every program before v42) means none. A soft reference: an id
+  /// whose rule was deleted is kept and ignored, so a rule's Undo applies it
+  /// again. No rule is ever added automatically: creating, duplicating or
+  /// importing a program leaves it empty. Declared last for the same
+  /// column-order reason as [archivedAt].
+  TextColumn get eventRuleIds =>
+      text().named('event_rule_ids').withDefault(const Constant('[]'))();
+
+  /// Which calendar the program was imported from (pre-release audit finding
+  /// E1-01, schema v42): a salted digest of the calendar's address, never the
+  /// address. A calendar import compares the program only with a calendar
+  /// whose address matches it. `null` for every program not imported from a
+  /// calendar, or imported before it was recorded: such a program is never
+  /// labelled cancelled or missing. Declared last for the same column-order
+  /// reason as [archivedAt].
+  TextColumn get calendarFeedDigest => text().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -459,6 +478,14 @@ class ProgramSlots extends Table {
   IntColumn get walkthroughMinutes => integer().nullable()();
   IntColumn get danceMinutes => integer().nullable()();
   DateTimeColumn get performedAt => dateTime().nullable()();
+
+  /// The saved search (#2325) an unfilled placeholder slot is to be filled
+  /// from (#2338, schema v42): the id of a `saved_search:<id>` settings value.
+  /// A soft reference, not a foreign key, since saved searches live in
+  /// settings; the search may be gone, and **Fill** then says so. `NULL` on
+  /// every other slot, and on every slot before v42. It joined v42 while v42
+  /// was unreleased.
+  TextColumn get placeholderSearchId => text().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -995,4 +1022,39 @@ class FigureNotes extends Table {
 
   @override
   Set<Column> get primaryKey => {figureId};
+}
+
+/// The caller's event rules (#2340): "at most 1 dance matching *Petronella*
+/// in the whole program". Which dances a rule means is a saved search,
+/// referenced by id (`saved_search:<id>` in settings, #2325); a rule applies
+/// to a program only when the program lists it (`programs.event_rule_ids`).
+/// Added in schema v42, while v42 was unreleased.
+///
+/// [quantifier] and [scope] hold the names of `EventRuleQuantifier` and
+/// `EventRuleScope` as plain text rather than an enum converter, so a value a
+/// newer build wrote reads as a rule this build cannot check rather than
+/// failing the row. Carries the sync timestamp triple; a delete is a
+/// tombstone.
+@DataClassName('EventRuleRow')
+class EventRules extends Table {
+  TextColumn get id => text()();
+  TextColumn get savedSearchId => text().named('saved_search_id')();
+  TextColumn get quantifier => text()();
+  IntColumn get count => integer().withDefault(const Constant(0))();
+  TextColumn get scope => text()();
+
+  /// The rule's nickname (#2341), or NULL to show its sentence only. Joined
+  /// v42 while it was unreleased, after the table; added by
+  /// `_ensureV42EventRules` to a file stamped 42 without it.
+  TextColumn get nickname => text().nullable()();
+
+  /// Where the rule sits in the caller's list (**Manage rules**, and the
+  /// picker's **My order**).
+  IntColumn get position => integer().withDefault(const Constant(0))();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+  DateTimeColumn get existenceAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
 }

@@ -1,0 +1,13 @@
+{
+  "id": "audit-typed-lines-parser",
+  "user_visible": false,
+  "core": {
+    "fixed": [
+      "splitFigureTextLines keeps a leading C1 or C2 that is followed by corner or corners.",
+      "parseFreeTextFigureEntry keeps an English line whose leading number counts hands or dancers as custom with no beats, and keeps an English bar-range line whose rest reads with a bare count of its own whole.",
+      "The Caller's Box long-wave follower leaves a bare long wave unchanged when a role's in-centre balance line says more than the exact line.",
+      "requiresLarksRobins matches the Fifer exception by the words of each credit in an author name.",
+      "A link (CommitAction.link) keeps the linked-over dance's meter and key when the incoming record has none."
+    ]
+  }
+}

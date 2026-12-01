@@ -403,6 +403,14 @@ class CallersBoxAdapter implements SourceAdapter {
     figures[figures.length - 1] = followed;
     if (!_isOceanWaveMove(followed)) return;
     final folded = _foldTrailingBalanceIntoWave(followed, balance);
+    if (folded == null && _decidesBareWave(wave, balance)) {
+      // As within a phrase: the deciding balance could not be read into the
+      // wave, so the wave's line stays text (decision sheet question 67),
+      // and so does the balance.
+      figures[figures.length - 1] = wave;
+      _putWaveLineBackAsText(figures, wave, waveLines);
+      return;
+    }
     if (folded == null) {
       // Refused: a balance the phrase promoted on its own would be a second
       // long-waves figure straight after this one, so it goes back to text,
@@ -937,13 +945,17 @@ class CallersBoxAdapter implements SourceAdapter {
   ///    `form_short_waves` / `form_a_long_wave` / `form_long_waves` folds into
   ///    that move as `balance: true` with the summed beats (#577 — the reverse
   ///    pattern of the leading-balance fold above);
+  ///    except that when a slide follows that balance on a `pass_the_ocean`
+  ///    or `form_short_waves`, the balance and slide become a balanced
+  ///    Rory O'More after the wave ([_foldFormedWaveIntoRory]);
   ///  - a `<role> go forward` line immediately followed by a
   ///    `<role> bring back partner|neighbor` line of the same role folds into
   ///    one `give_and_take`
   ///    ([_foldGoForwardIntoGiveAndTake]).
   ///
-  /// Adjacency-consume: a single left-to-right walk that advances by two on a
-  /// merge, so each line is consumed at most once, only immediately-adjacent
+  /// Adjacency-consume: a single left-to-right walk that advances past the
+  /// lines it merges (two, or three for a meltdown or a formed wave's Rory
+  /// O'More), so each line is consumed at most once, only immediately-adjacent
   /// lines fold, and a balance/bend line with no mergeable neighbour is kept as
   /// its own figure (choreography is never dropped). Merged beats are the SUM of
   /// the two consumed lines (source timing preserved). The caller passes one
@@ -1062,8 +1074,10 @@ class CallersBoxAdapter implements SourceAdapter {
         //
         // A bare long wave followed by a balance that says `in center` is
         // the centre wave (#2331, the follower decides). The wave is replaced
-        // BEFORE the fold is tried, so a refused fold still leaves the centre
-        // wave rather than the side-of-set long waves.
+        // before the fold is tried; when the fold refuses that balance, the
+        // wave's line stays text instead (decision sheet question 67, below),
+        // stating neither the centre wave's defaults nor the long waves (or,
+        // where the line cannot be found whole, the bare long waves).
         //
         // A `for all` balance after a bare long wave keeps both lines as text,
         // as `form long wave for all in center` already is (maintainer
@@ -1079,6 +1093,7 @@ class CallersBoxAdapter implements SourceAdapter {
           i += 1;
           continue;
         }
+        final unfollowed = current;
         current = _inCenterFollower(current, next);
         // Two TCB long-wave lines in a row are one forming: `form long wave
         // (release left hands)` then `(0) Form long wave (P4R,P5L, women face
@@ -1091,12 +1106,45 @@ class CallersBoxAdapter implements SourceAdapter {
           continue;
         }
         if (_isOceanWaveMove(current) && _isBalanceWaveLine(next)) {
+          // Forming line, balance and slide: the wave is formed, then
+          // balanced and slid as a Rory O'More, as the last two lines read
+          // without the forming line before them.
+          if (i + 2 < figures.length) {
+            final formed = _foldFormedWaveIntoRory(
+              current,
+              next,
+              figures[i + 2],
+            );
+            if (formed != null) {
+              merged
+                ..add(formed.wave)
+                ..add(formed.rory);
+              i += 3;
+              continue;
+            }
+          }
           final folded = _foldTrailingBalanceIntoWave(current, next);
           if (folded != null) {
             merged.add(folded);
             i += 2;
             continue;
           }
+        }
+        // The in-centre balance that would decide the bare wave could not
+        // be read into it: the wave's line stays text (decision sheet
+        // question 67), and the balance is left for the next pass, where it
+        // stays text too.
+        if (_decidesBareWave(unfollowed, next)) {
+          if (_putWaveLineBackAsText(
+            merged,
+            unfollowed,
+            waveLines,
+            pending: true,
+          )) {
+            i += 1;
+            continue;
+          }
+          current = unfollowed;
         }
       }
       merged.add(current);
@@ -1578,6 +1626,37 @@ class CallersBoxAdapter implements SourceAdapter {
     caseSensitive: false,
   );
 
+  /// A short wave formed on its own line, then balanced and slid
+  /// (`Neighbor do si do 1 & 1/4; form wave of four` / `Balance wave of four
+  /// (NR,WL)` / `Slide right (past N)`, TCB #18142): the forming figure, with
+  /// what the balance line says about the wave, and a balanced Rory O'More
+  /// ([_foldBalanceWaveIntoRory]) for the last two lines. Without this the
+  /// balance folded into the wave ([_foldTrailingBalanceIntoWave]) and the
+  /// slide stood alone, so a two-place slide stayed custom. Only a short wave
+  /// or pass the ocean, the waves a Rory O'More is read from; both folds
+  /// must accept their lines, or this returns `null` and they run as before.
+  static ({Figure wave, Figure rory})? _foldFormedWaveIntoRory(
+    Figure wave,
+    Figure balance,
+    Figure slide,
+  ) {
+    if (wave.move != 'form_short_waves' && wave.move != 'pass_the_ocean') {
+      return null;
+    }
+    final balanced = _foldTrailingBalanceIntoWave(wave, balance);
+    if (balanced == null) return null;
+    final rory = _foldBalanceWaveIntoRory(balance, slide);
+    if (rory == null) return null;
+    final params = Map<String, Object?>.of(balanced.params)
+      ..remove('balance')
+      ..remove('beats');
+    final beats = wave.params['beats'];
+    return (
+      wave: wave.copyWith(params: {...params, 'beats': ?beats}),
+      rory: rory,
+    );
+  }
+
   /// Returns [wave] with the TRAILING [balance] wave line folded in as
   /// `balance: true` and the summed beats (#577), or `null` when [wave] already
   /// carries the balance (guarding against a double-fold of an ocean/wave figure
@@ -1597,7 +1676,9 @@ class CallersBoxAdapter implements SourceAdapter {
   /// that already states its `center` or `centerHand` refuses a balance that
   /// decodes to a different one (`null`): they describe different waves.
   /// `sides` is not compared, because a balance writes the forming line's
-  /// `with N2` dancers as `N`.
+  /// `with N2` dancers as `N`. What an undecoded line says after the balance
+  /// itself becomes the figure's note ([_balanceWaveLeftover]), or refuses
+  /// the fold when the wave cannot hold it.
   static Figure? _foldTrailingBalanceIntoWave(Figure wave, Figure balance) {
     if (wave.params['balance'] == true) return null;
     // Dancer-prefix mismatch guard (#872): if the balance line names a specific
@@ -1625,8 +1706,8 @@ class CallersBoxAdapter implements SourceAdapter {
     // A bare long wave takes only what the balance states in long-wave
     // terms: a decoded long-wave hold, or a generic `Balance [the] [long]
     // wave[s]` with nothing else. Any other word — a dancer prefix, `for
-    // all`, an undecoded annotation, a wave of four's holds — would be
-    // dropped by the fold, so the balance stays text (#2331).
+    // all`, an undecoded annotation, a wave of four's holds — says more than
+    // the bare wave can hold, so the balance stays text (#2331).
     if (_isTcbLongWave(wave) &&
         decoded?.move != 'form_long_waves' &&
         !_isGenericBalanceWaveLine(balance)) {
@@ -1644,8 +1725,9 @@ class CallersBoxAdapter implements SourceAdapter {
     }
     // A custom balance line whose annotation does not decode (`Balance wave of
     // four (SRNR,1CL)` — `SRN` and `1C` are not modelled codes) would lose
-    // that annotation in the fold: only decoded params and a decoded note are
-    // carried over. Refuse, so the line stays custom with its text intact.
+    // that annotation in the fold: an annotation is carried over only as
+    // decoded params and a decoded note. Refuse, so the line stays custom
+    // with its text intact.
     if (decoded == null && balance.isCustom && _hasAnnotation(balance)) {
       return null;
     }
@@ -1666,7 +1748,21 @@ class CallersBoxAdapter implements SourceAdapter {
         return null;
       }
     }
-    final balanceNote = decoded?.note ?? balance.note;
+    // A balance line that says more than the balance itself (`Balance long
+    // wave in center and slide left`) decodes to nothing, and the fold would
+    // otherwise keep only `balance: true`: the words after the balance are
+    // kept as a note instead (the maintainer's ruling, 2026-11-28: lose no
+    // word of the source). A line the wave cannot hold all of stays text.
+    String? leftover;
+    if (decoded == null && balance.isCustom) {
+      final rest = _balanceWaveLeftover(wave, balance);
+      if (rest == null) return null;
+      leftover = rest.isEmpty ? null : rest;
+    }
+    final balanceNote = combineFigureNotes(
+      leftover,
+      decoded?.note ?? balance.note,
+    );
     return wave.copyWith(
       params: {
         ...wave.params,
@@ -1681,6 +1777,64 @@ class CallersBoxAdapter implements SourceAdapter {
       note: combineFigureNotes(wave.note, balanceNote),
     );
   }
+
+  /// What a custom balance-wave line says after the balance of [wave]
+  /// itself: `''` when nothing, or `null` when the line says something about
+  /// the wave that [wave] cannot hold, so the fold must refuse.
+  ///
+  /// The head taken off is one fixed phrase ([_balanceWaveHead]): a dancer,
+  /// `balance`, `[the|a] [long|short|ocean] wave[s] [of four]`, then
+  /// `in [the] center`. Each part but the dancer must be something [wave]
+  /// states: `long` only on a long wave, `short` or `of four` only on a short
+  /// wave or pass the ocean, `in center` only on the centre wave. The dancer
+  /// is the fold's dancer guard's to judge where [wave]'s move has a `who`:
+  /// the guard compares it, and that `who` states it. A move without one
+  /// (`pass_the_ocean`) still takes the balance, and keeps the dancer word as
+  /// the note's first part (decision sheet question 66), in its canonical
+  /// token (`role2s`), so the note shows it in the reader's dialect as every
+  /// note's role words are (`FigureRenderer.renderFreeText`). A
+  /// line whose head is not that phrase, or whose rest is longer than a `;`
+  /// clause's note may be ([kMaxClauseNote], so the combined note's own cap
+  /// never cuts it), also refuses. The rest loses only the punctuation that
+  /// joined it: `Balance long wave in center and slide left` leaves `and
+  /// slide left`; `Balance wave of four, then slide left` leaves `then slide
+  /// left`.
+  static String? _balanceWaveLeftover(Figure wave, Figure balance) {
+    final match = _balanceWaveHead.firstMatch(_customText(balance));
+    if (match == null) return null;
+    final move = wave.move;
+    final isLong = move == 'form_a_long_wave' || move == 'form_long_waves';
+    final size = match.group(2)?.toLowerCase();
+    if (size == 'long' && !isLong) return null;
+    if ((size == 'short' || match.group(3) != null) && isLong) return null;
+    if (match.group(4) != null && move != 'form_a_long_wave') return null;
+    final rest = match
+        .group(5)!
+        .replaceFirst(RegExp(r'^[\s,;:.!\-–—]+'), '')
+        .trimRight();
+    final dancer = match.group(1)?.replaceAll(',', '');
+    final note =
+        dancer != null && contraTaxonomy.resolve(move)?.params['who'] == null
+        ? combineFigureNotes(dancer, rest) ?? ''
+        : rest;
+    if (note.length > kMaxClauseNote) return null;
+    return note;
+  }
+
+  /// A balance-wave line's head: group 1 a dancer (with its comma), then
+  /// `balance`, an article, group 2 the wave's size, `wave[s]`, group 3
+  /// `of four`, group 4 `in [the] center`; group 5 is everything after it.
+  static final RegExp _balanceWaveHead = RegExp(
+    r'^(?:((?:role1s|role2s|ones|twos|threes|fours),?)\s+)?balance'
+    r'(?:\s+(?:the|a))?'
+    r'(?:\s+(long|short|ocean))?'
+    r'\s+waves?\b'
+    r'(\s+of\s+four\b)?'
+    r'(\s+in(?:\s+the)?\s+(?:center|centre)\b)?'
+    r'(.*)$',
+    caseSensitive: false,
+    dotAll: true,
+  );
 
   /// A TCB `form long wave` not yet balanced (#2331): a bare one
   /// ([_isBareLongWave]) or one whose line stated holds, `form long wave
@@ -1795,30 +1949,60 @@ class CallersBoxAdapter implements SourceAdapter {
   /// Returns [wave] unchanged in every other case. The result carries no
   /// params but the wave's own beats (the centre wave's own defaults, as the
   /// shared recognizer gives `form long wave in center`), so today's
-  /// centre-wave fold then decides the pair.
+  /// centre-wave fold then decides the pair. The one exception is a balance
+  /// that names a role (`Men balance long wave in center`): that role forms
+  /// the centre wave, so it is the result's `who` and the fold then balances
+  /// it (maintainer ruling 2026-11-24). A role's balance with more on its line
+  /// (`Men balance long wave in center and slide left`), which the fold
+  /// refuses, leaves [wave] unchanged too, so the wave states no role or
+  /// balance the source did not.
   static Figure _inCenterFollower(Figure wave, Figure balance) {
     if (!_isBareLongWave(wave) || !_isBalanceWaveLine(balance)) return wave;
     // `for all … in center` is not the centre wave some dancers form; the wave
     // stays as it is, and the fold refuses the balance (#2331 follow-up).
     if (_isForAllBalance(balance)) return wave;
-    final words = _figureWords(balance).map(_stripEdgePunctuation).toList();
-    var inCenter = false;
-    for (var i = 0; i + 1 < words.length; i++) {
-      if (words[i] != 'in') continue;
-      final j = words[i + 1] == 'the' ? i + 2 : i + 1;
-      if (j < words.length && words[j] == 'center') inCenter = true;
+    if (!_saysInCenter(balance)) return wave;
+    // A role on the balance (`Men balance long wave in center`) is the role
+    // that forms the centre wave and balances it (maintainer ruling
+    // 2026-11-24: the bare `form long wave` before it is the same wave). Only
+    // a line with nothing else on it names the role here: one with more words
+    // or an annotation is refused, below.
+    final text = balance.isCustom ? _customText(balance) : '';
+    // A role's in-centre balance with more on its line (`Men balance long
+    // wave in center and slide left`) is refused by the fold and stays text.
+    // The centre wave's defaults would state a role (the robins) and a balance
+    // the source does not, ahead of the larks' own balance line, so the bare
+    // wave is left as it was here, and its line then stays text
+    // ([_decidesBareWave], decision sheet question 67).
+    final roleMatch = _roleCentreWaveBalanceRe.firstMatch(text);
+    if (roleMatch == null && _roleCentreWaveBalanceLeadRe.hasMatch(text)) {
+      return wave;
     }
-    if (!inCenter) return wave;
+    final role = roleMatch?.group(1)?.toLowerCase();
     return Figure(
       move: 'form_a_long_wave',
-      params: {'beats': ?wave.params['beats']},
+      params: {'who': ?role, 'beats': ?wave.params['beats']},
       note: wave.note,
       progression: wave.progression,
-      assumedSubject: true,
+      assumedSubject: role == null,
       walkthroughOverride: wave.walkthroughOverride,
       wordingOverride: wave.wordingOverride,
     );
   }
+
+  /// `<role> balance [the] long wave[s] in [the] center` and nothing else;
+  /// group 1 is the role.
+  static final RegExp _roleCentreWaveBalanceRe = RegExp(
+    r'^(role1s|role2s)\s+balance\s+(?:the\s+)?long\s+waves?\s+in\s+(?:the\s+)?center[.]?$',
+    caseSensitive: false,
+  );
+
+  /// The start of [_roleCentreWaveBalanceRe], a comma after the role allowed,
+  /// with anything after it: a role's in-centre balance that says more.
+  static final RegExp _roleCentreWaveBalanceLeadRe = RegExp(
+    r'^(?:role1s|role2s),?\s+balance\s+(?:the\s+)?long\s+waves?\s+in\s+(?:the\s+)?center\b',
+    caseSensitive: false,
+  );
 
   /// A bare long wave followed by `Balance long wave for all …` (#2331
   /// follow-up, maintainer ruling 2026-11-23): both lines stay text. `for all`
@@ -1844,6 +2028,22 @@ class CallersBoxAdapter implements SourceAdapter {
     bool pending = false,
   }) {
     if (!_isBareLongWave(wave) || !_isForAllBalance(balance)) return false;
+    return _putWaveLineBackAsText(out, wave, waveLines, pending: pending);
+  }
+
+  /// Puts [wave]'s whole source line back as one custom figure: the line's
+  /// earlier figures are taken off the end of [out] (they must still be
+  /// there, unchanged), and the line's text is added in their place.
+  /// [pending] says the wave itself is not yet in [out] (the in-phrase
+  /// merge); otherwise it is [out]'s last figure (the cross-phrase fold).
+  /// Returns false, changing nothing, when the line's figures cannot be
+  /// found intact.
+  static bool _putWaveLineBackAsText(
+    List<Figure> out,
+    Figure wave,
+    Map<Figure, _WaveLine> waveLines, {
+    bool pending = false,
+  }) {
     final line = waveLines[wave];
     if (line == null || !identical(line.figures.last, wave)) return false;
     final placed = pending ? line.figures.length - 1 : line.figures.length;
@@ -1865,6 +2065,33 @@ class CallersBoxAdapter implements SourceAdapter {
     final words = _figureWords(balance).map(_stripEdgePunctuation).toList();
     for (var i = 0; i + 1 < words.length; i++) {
       if (words[i] == 'for' && words[i + 1] == 'all') return true;
+    }
+    return false;
+  }
+
+  /// Whether [balance] is the in-centre balance that decides a bare long
+  /// wave ([wave], [_isBareLongWave]) under #2331: a balance-wave line that
+  /// says `in [the] center` and not `for all` ([_inCenterFollower]). When it
+  /// cannot be read into the wave, the wave's line stays text rather than
+  /// taking the centre wave's defaults, or a role the line does not state
+  /// (decision sheet question 67: the maintainer's note, "When the deciding
+  /// line can't be read, leave as a custom figure", governs where it is more
+  /// specific than the option's wording). Where the line cannot be found
+  /// whole, the wave stays the bare long waves, stating no role, as the
+  /// option's wording has it.
+  static bool _decidesBareWave(Figure wave, Figure balance) =>
+      _isBareLongWave(wave) &&
+      _isBalanceWaveLine(balance) &&
+      !_isForAllBalance(balance) &&
+      _saysInCenter(balance);
+
+  /// Whether a balance-wave line says `in [the] center`.
+  static bool _saysInCenter(Figure balance) {
+    final words = _figureWords(balance).map(_stripEdgePunctuation).toList();
+    for (var i = 0; i + 1 < words.length; i++) {
+      if (words[i] != 'in') continue;
+      final j = words[i + 1] == 'the' ? i + 2 : i + 1;
+      if (j < words.length && words[j] == 'center') return true;
     }
     return false;
   }
@@ -2035,9 +2262,16 @@ class CallersBoxAdapter implements SourceAdapter {
   /// before a phrase's first line is the previous phrase's last. The line
   /// stays custom straight after a `form_a_long_wave` (Fold 4 refused it there:
   /// the role differs from the wave's, or the wave was already balanced),
-  /// after a wave-forming line the importer could not structure, and after the
-  /// side-of-set long waves a bare `form long wave` makes ([_isTcbLongWave]),
-  /// which a balance in a centre wave contradicts.
+  /// after a wave-forming line the importer could not structure, and after a
+  /// `form long wave` that stayed the side-of-set long waves ([_isTcbLongWave]:
+  /// one that states holds is the long waves across the set, never a centre
+  /// wave, maintainer ruling 2026-11-24, so a centre-wave balance after it
+  /// contradicts it). After a
+  /// bare `form long wave` in the same phrase, or one with no beats ending the
+  /// previous phrase, the in-centre follower has already made the pair the
+  /// role's centre wave, balanced ([_inCenterFollower]); a bare wave that
+  /// carries its own beats and ends the previous phrase is not folded across
+  /// the boundary, so its balance reaches here and stays custom.
   static List<Figure> _promoteRoleCentreWaveBalances(List<Figure> figures) {
     final out = <Figure>[];
     for (final f in figures) {
@@ -2210,8 +2444,9 @@ class CallersBoxAdapter implements SourceAdapter {
         : f.copyWith(note: combineFigureNotes(f.note, note));
   }
 
-  /// Returns the canonical note for exactly one supported, clause-final square
-  /// annotation, or `null` for no annotation and every unsupported shape.
+  /// Returns the note, in the source's words (`with N2`), for exactly one
+  /// supported, clause-final square annotation, or `null` for no annotation
+  /// and every unsupported shape.
   static String? _canonicalBalanceWaveBracketNote(String text) {
     // Stop after the second match: one is supported, while more than one
     // remains custom without allocating for every untrusted annotation.
@@ -2235,8 +2470,24 @@ class CallersBoxAdapter implements SourceAdapter {
     if (relation == null) return null;
     final who = resolveDancerSetPhrase(relation.group(2)!);
     if (who == null) return null;
-    return '${relation.group(1)!.toLowerCase()} $who';
+    // The source's words, not the dancer-set token (`nextNeighbors`), which
+    // the note would show raw; written as the dialect's bracket notes are.
+    final words = relation
+        .group(2)!
+        .trim()
+        .split(_bracketPhraseSpace)
+        .join(' ');
+    return '${relation.group(1)!.toLowerCase()} '
+        '${_bracketDancerCode.hasMatch(words) ? words.toUpperCase() : words}';
   }
+
+  static final RegExp _bracketPhraseSpace = RegExp(r'\s+');
+
+  /// A dancer code alone: a letter and a digit (`N2`, `m1`).
+  static final RegExp _bracketDancerCode = RegExp(
+    r'^[a-z][0-9]$',
+    caseSensitive: false,
+  );
 
   /// The comma-separated fields of a TCB annotation, lowercased and trimmed.
   static List<String> _splitAnnotation(String annotation) => annotation

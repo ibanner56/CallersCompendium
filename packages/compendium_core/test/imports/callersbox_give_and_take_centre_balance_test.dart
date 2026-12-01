@@ -124,9 +124,125 @@ void main() {
       expect(figures.single.params['balance'], isTrue);
     });
 
-    test('after the side-of-set long waves, stays custom', () async {
-      // A bare `form long wave` is the long waves along the sides (#2331), so
-      // a balance in a centre wave straight after it contradicts it.
+    test('after a bare form long wave, that role forms and balances the '
+        'centre wave', () async {
+      // Maintainer ruling 2026-11-24: the bare `form long wave` is the larks
+      // forming the single wave in the centre, and the balance is of it.
+      final figures = await _figuresFor([
+        '(0) Form long wave',
+        '(4) Men balance long wave in center',
+      ]);
+      expect(figures, hasLength(1));
+      final wave = figures.single;
+      expect(wave.move, 'form_a_long_wave');
+      expect(wave.params['who'], 'role1s');
+      expect(wave.params['balance'], isTrue);
+      expect(wave.beats, 4);
+      expect(wave.assumedSubject, isFalse);
+    });
+
+    test('the same across a phrase boundary', () async {
+      final payload = jsonEncode({
+        'ID': '42',
+        'Name': 'Test Dance',
+        'Permission': 'full',
+        'phrases': [
+          {
+            'name': 'A1',
+            'figures': [
+              '(4) Neighbor allemande left 3/4',
+              '(0) Form long wave',
+            ],
+          },
+          {
+            'name': 'A2',
+            'figures': ['(4) Men balance long wave in center'],
+          },
+        ],
+      });
+      final adapter = CallersBoxAdapter();
+      final discovered = await adapter.discover(
+        ImportRequest(payload: payload),
+      );
+      final figures = figuresOf(
+        adapter.parse(await adapter.fetch(discovered.single)).dance,
+      );
+      expect(figures.map((f) => f.move), ['allemande', 'form_a_long_wave']);
+      expect(figures.last.params['who'], 'role1s');
+      expect(figures.last.params['balance'], isTrue);
+    });
+
+    test('a role balance with more on its line is refused, and the bare wave '
+        'stays its line as written', () async {
+      // The fold would drop the extra words or annotation, so the balance stays
+      // custom. The line that would decide the bare wave cannot be read into
+      // it, so the wave's line stays text too, stating no role or balance
+      // (pre-release audit finding C-06; decision sheet question 67).
+      void expectRefused(List<Figure> figures, String balance) {
+        expect(figures, hasLength(2), reason: balance);
+        final wave = figures.first;
+        expect(wave.isCustom, isTrue, reason: balance);
+        expect(wave.params['text'], 'Form long wave', reason: balance);
+        expect(figures.last.isCustom, isTrue, reason: balance);
+        expect(
+          figures.last.params['text'],
+          contains('balance long wave in center'),
+          reason: balance,
+        );
+      }
+
+      for (final balance in [
+        '(4) Men balance long wave in center and slide left',
+        '(4) Men balance long wave in center (P2L,P3R)',
+        '(4) Women balance long wave in center and slide right',
+        '(4) Men, balance long wave in center and slide left',
+      ]) {
+        expectRefused(
+          await _figuresFor(['(0) Form long wave', balance]),
+          balance,
+        );
+        // Across a phrase boundary, the same.
+        final payload = jsonEncode({
+          'ID': '42',
+          'Name': 'Test Dance',
+          'Permission': 'full',
+          'phrases': [
+            {
+              'name': 'A1',
+              'figures': ['(8) Neighbor swing', '(0) Form long wave'],
+            },
+            {
+              'name': 'A2',
+              'figures': [balance],
+            },
+          ],
+        });
+        final adapter = CallersBoxAdapter();
+        final discovered = await adapter.discover(
+          ImportRequest(payload: payload),
+        );
+        final across = figuresOf(
+          adapter.parse(await adapter.fetch(discovered.single)).dance,
+        );
+        expect(across.first.move, 'swing', reason: balance);
+        expectRefused(across.skip(1).toList(), balance);
+      }
+    });
+
+    test('a robins\' balance names the robins', () async {
+      final figures = await _figuresFor([
+        '(0) Form long wave',
+        '(4) Women balance long wave in center',
+      ]);
+      expect(figures.single.move, 'form_a_long_wave');
+      expect(figures.single.params['who'], 'role2s');
+      expect(figures.single.params['balance'], isTrue);
+    });
+
+    test('after held long waves, stays custom', () async {
+      // Holds and a facing name the long waves across the set, never a centre
+      // wave (maintainer ruling 2026-11-24), so the centre-wave balance after
+      // them is not read as one.
       final figures = await _figuresFor([
         '(0) Form long wave (P2L,P3R, women face in)',
         '(4) Men balance long wave in center',

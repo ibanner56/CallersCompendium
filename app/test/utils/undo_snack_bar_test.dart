@@ -1,10 +1,14 @@
 import 'dart:async';
 
 import 'package:compendium_app/src/data/undo_prompt_duration_scope.dart';
+import 'package:compendium_app/src/utils/app_scaffold_messenger.dart';
 import 'package:compendium_app/src/utils/undo_snack_bar.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../support/l10n_harness.dart';
 
 /// Pumps a minimal Scaffold whose button shows an undo prompt via
 /// [showUndoSnackBar], so we can exercise the helper's dismissal behavior in
@@ -531,5 +535,704 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Undo'), findsNothing);
     });
+  });
+
+  // F-03: on a long list a keyboard user can need some twenty Tab presses to
+  // get from the control that deleted to the prompt's Undo.
+  group('from the keyboard', () {
+    /// A long list of rows, each with a Delete button that shows a prompt; a
+    /// search field above it; and, when [nearerUndo] is given, a Ctrl-Z of
+    /// the page's own (as the dance editor has) around the list.
+    Widget listHarness({
+      required ValueNotifier<int> undone,
+      Duration duration = const Duration(seconds: 3),
+      VoidCallback? nearerUndo,
+      bool accessibleNavigation = false,
+    }) {
+      Widget list = Builder(
+        builder: (context) => ListView(
+          children: [
+            for (var i = 0; i < 40; i++)
+              ListTile(
+                title: Text('Row $i'),
+                onTap: () {},
+                trailing: IconButton(
+                  key: ValueKey('delete-$i'),
+                  tooltip: 'Delete row $i',
+                  icon: const Icon(Icons.delete),
+                  onPressed: () => showUndoSnackBar(
+                    ScaffoldMessenger.of(context),
+                    key: const ValueKey('undo-snackbar'),
+                    message: 'Row deleted.',
+                    undoLabel: 'Undo',
+                    undoFailedMessage: 'Undo failed.',
+                    accessibleNavigation: accessibleNavigation,
+                    duration: duration,
+                    onUndo: () => undone.value++,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      );
+      if (nearerUndo != null) {
+        list = CallbackShortcuts(
+          bindings: {
+            const SingleActivator(LogicalKeyboardKey.keyZ, control: true):
+                nearerUndo,
+          },
+          child: list,
+        );
+      }
+      return MaterialApp(
+        home: Scaffold(
+          appBar: AppBar(title: const Text('Rows')),
+          body: Column(
+            children: [
+              const TextField(key: ValueKey('search')),
+              Expanded(child: list),
+            ],
+          ),
+        ),
+      );
+    }
+
+    /// Deletes row 1 from the keyboard: focus its Delete button, press Enter.
+    Future<void> deleteFromKeyboard(WidgetTester tester) async {
+      // The icon sits inside the button's own Focus.
+      Focus.of(
+        tester.element(
+          find.descendant(
+            of: find.byKey(const ValueKey('delete-1')),
+            matching: find.byIcon(Icons.delete),
+          ),
+        ),
+      ).requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Row deleted.'), findsOneWidget);
+    }
+
+    Future<void> pressUndoKey(WidgetTester tester, {bool meta = false}) async {
+      final modifier = meta
+          ? LogicalKeyboardKey.metaLeft
+          : LogicalKeyboardKey.controlLeft;
+      await tester.sendKeyDownEvent(modifier);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyZ);
+      await tester.sendKeyUpEvent(modifier);
+      await tester.pump();
+    }
+
+    // The platform's own undo key: Cmd-Z on a Mac, Ctrl-Z elsewhere, as a
+    // text field's undo is. The other one is a text field's to ignore, and
+    // the prompt's too.
+    for (final (platform, meta) in [
+      (TargetPlatform.android, false),
+      (TargetPlatform.linux, false),
+      (TargetPlatform.windows, false),
+      (TargetPlatform.macOS, true),
+    ]) {
+      final key = meta ? 'Cmd-Z' : 'Ctrl-Z';
+      final other = meta ? 'Ctrl-Z' : 'Cmd-Z';
+      testWidgets('on ${platform.name}, $key presses Undo on the showing '
+          'prompt, once; $other does not', (tester) async {
+        final undone = ValueNotifier(0);
+        addTearDown(undone.dispose);
+        await tester.pumpWidget(listHarness(undone: undone));
+        await deleteFromKeyboard(tester);
+
+        await pressUndoKey(tester, meta: !meta);
+        await tester.pumpAndSettle();
+        expect(undone.value, 0, reason: other);
+        expect(find.text('Row deleted.'), findsOneWidget);
+
+        await pressUndoKey(tester, meta: meta);
+        await tester.pumpAndSettle();
+        expect(undone.value, 1);
+        expect(find.text('Row deleted.'), findsNothing);
+
+        // The prompt has gone, so the key has nothing left to undo.
+        await pressUndoKey(tester, meta: meta);
+        await tester.pumpAndSettle();
+        expect(undone.value, 1);
+      }, variant: TargetPlatformVariant.only(platform));
+    }
+
+    testWidgets('a prompt on a tab that is not showing answers no key, and '
+        'keys pressed elsewhere do not keep it', (tester) async {
+      final undone = ValueNotifier(0);
+      addTearDown(undone.dispose);
+      final tab = ValueNotifier(0);
+      addTearDown(tab.dispose);
+      // As the app's shell keeps its tabs: built, ticking, one of them shown,
+      // each pane with a messenger of its own.
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ValueListenableBuilder<int>(
+            valueListenable: tab,
+            builder: (_, index, _) => IndexedStack(
+              index: index,
+              children: [
+                ScaffoldMessenger(
+                  child: Scaffold(
+                    body: Builder(
+                      builder: (context) => TextButton(
+                        key: const ValueKey('delete-1'),
+                        onPressed: () => showUndoSnackBar(
+                          ScaffoldMessenger.of(context),
+                          message: 'Row deleted.',
+                          undoLabel: 'Undo',
+                          undoFailedMessage: 'Undo failed.',
+                          accessibleNavigation: false,
+                          duration: const Duration(seconds: 3),
+                          onUndo: () => undone.value++,
+                        ),
+                        child: const Text('Delete'),
+                      ),
+                    ),
+                  ),
+                ),
+                ScaffoldMessenger(
+                  child: Scaffold(
+                    body: TextButton(
+                      key: const ValueKey('other'),
+                      onPressed: () {},
+                      child: const Text('Other tab'),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Delete'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Row deleted.'), findsOneWidget);
+
+      tab.value = 1;
+      await tester.pump();
+      Focus.of(tester.element(find.text('Other tab'))).requestFocus();
+      await tester.pump();
+      await pressUndoKey(tester);
+      await tester.pump();
+      expect(undone.value, 0, reason: 'the prompt is on a tab not showing');
+
+      // Keys pressed for four seconds on the other tab: the hidden prompt's
+      // three still run out.
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(seconds: 1));
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      }
+      await tester.pumpAndSettle();
+      tab.value = 0;
+      await tester.pumpAndSettle();
+      expect(find.text('Row deleted.'), findsNothing);
+      expect(undone.value, 0);
+    });
+
+    testWidgets('the key pressed while a new prompt is still coming in, '
+        'behind the last one leaving, undoes neither', (tester) async {
+      final undone = ValueNotifier(0);
+      addTearDown(undone.dispose);
+      await tester.pumpWidget(listHarness(undone: undone));
+      await deleteFromKeyboard(tester);
+      // A second delete: the first prompt starts to leave, the second waits.
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      await pressUndoKey(tester);
+      await tester.pumpAndSettle();
+      expect(undone.value, 0);
+      // The second prompt came in, and its Undo works once, by key.
+      expect(find.text('Row deleted.'), findsOneWidget);
+      await pressUndoKey(tester);
+      await tester.pumpAndSettle();
+      expect(undone.value, 1);
+      expect(find.text('Row deleted.'), findsNothing);
+    });
+
+    testWidgets('the key and the Undo button run one undo between them, '
+        'whichever comes first', (tester) async {
+      final undone = ValueNotifier(0);
+      addTearDown(undone.dispose);
+      await tester.pumpWidget(listHarness(undone: undone));
+      // The button, then the key while the prompt is still leaving.
+      await deleteFromKeyboard(tester);
+      await tester.tap(find.text('Undo'));
+      await tester.pump(const Duration(milliseconds: 50));
+      await pressUndoKey(tester);
+      await tester.pumpAndSettle();
+      expect(undone.value, 1);
+
+      // The key, then the button while the prompt is still leaving.
+      await deleteFromKeyboard(tester);
+      await pressUndoKey(tester);
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.tap(find.text('Undo'), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(undone.value, 2);
+    });
+
+    testWidgets('the key works on a prompt that waits to be closed', (
+      tester,
+    ) async {
+      final undone = ValueNotifier(0);
+      addTearDown(undone.dispose);
+      await tester.pumpWidget(
+        listHarness(undone: undone, accessibleNavigation: true),
+      );
+      await deleteFromKeyboard(tester);
+      await pressUndoKey(tester);
+      await tester.pumpAndSettle();
+      expect(undone.value, 1);
+    });
+
+    testWidgets('Ctrl-Z in a text field is left to the field', (tester) async {
+      final undone = ValueNotifier(0);
+      addTearDown(undone.dispose);
+      await tester.pumpWidget(listHarness(undone: undone));
+      await deleteFromKeyboard(tester);
+      await tester.tap(find.byKey(const ValueKey('search')));
+      await tester.pump();
+      await pressUndoKey(tester);
+      await tester.pump();
+      expect(undone.value, 0);
+      expect(find.text('Row deleted.'), findsOneWidget);
+    });
+
+    testWidgets("Ctrl-Z that a page binds itself is left to the page", (
+      tester,
+    ) async {
+      final undone = ValueNotifier(0);
+      addTearDown(undone.dispose);
+      var pageUndos = 0;
+      await tester.pumpWidget(
+        listHarness(undone: undone, nearerUndo: () => pageUndos++),
+      );
+      await deleteFromKeyboard(tester);
+      await pressUndoKey(tester);
+      expect(pageUndos, 1);
+      expect(undone.value, 0);
+      expect(find.text('Row deleted.'), findsOneWidget);
+    });
+
+    testWidgets('a keyboard user tabbing toward Undo is not timed out '
+        'mid-reach; the full time starts again after the last key', (
+      tester,
+    ) async {
+      final undone = ValueNotifier(0);
+      addTearDown(undone.dispose);
+      await tester.pumpWidget(listHarness(undone: undone));
+      await deleteFromKeyboard(tester);
+
+      // Tab every two seconds for twelve seconds: four times the prompt's
+      // three, and still far from the prompt on a forty-row list.
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(seconds: 2));
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+        expect(find.text('Row deleted.'), findsOneWidget, reason: 'tab $i');
+      }
+      final focused = FocusManager.instance.primaryFocus?.context;
+      expect(
+        focused == null ||
+            find
+                .descendant(
+                  of: find.byType(SnackBar),
+                  matching: find.byWidget(focused.widget),
+                )
+                .evaluate()
+                .isEmpty,
+        isTrue,
+        reason: 'focus reached the prompt, so this is the focus hold',
+      );
+
+      // No key for a full three seconds: it goes.
+      await tester.pump(const Duration(seconds: 2));
+      expect(find.text('Row deleted.'), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 1100));
+      await tester.pumpAndSettle();
+      expect(find.text('Row deleted.'), findsNothing);
+      expect(undone.value, 0);
+    });
+  });
+
+  // Pre-release audit findings F-04 and E1-09.
+  group('an earlier prompt\'s Undo', () {
+    final body = GlobalKey();
+
+    Future<ScaffoldMessengerState> pump(WidgetTester tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          home: Scaffold(body: SizedBox.expand(key: body)),
+        ),
+      );
+      return ScaffoldMessenger.of(body.currentContext!);
+    }
+
+    ScaffoldFeatureController<SnackBar, SnackBarClosedReason> show(
+      ScaffoldMessengerState messenger,
+      String name, {
+      required FutureOr<void> Function() onUndo,
+      bool onlyWayBack = false,
+      bool replace = true,
+      bool accessibleNavigation = false,
+      VoidCallback? onGone,
+    }) => showUndoSnackBar(
+      messenger,
+      message: '$name deleted.',
+      undoLabel: 'Undo',
+      undoFailedMessage: '$name failed.',
+      accessibleNavigation: accessibleNavigation,
+      duration: const Duration(seconds: 3),
+      actionKey: ValueKey('undo-$name'),
+      onUndo: onUndo,
+      onlyWayBack: onlyWayBack,
+      replace: replace,
+      onGone: onGone,
+    );
+
+    testWidgets('is carried by the next prompt when it is the only way back; '
+        'one Undo runs both, newest first', (tester) async {
+      final messenger = await pump(tester);
+      final ran = <String>[];
+      show(messenger, 'A', onUndo: () => ran.add('A'), onlyWayBack: true);
+      await tester.pumpAndSettle();
+      show(messenger, 'B', onUndo: () => ran.add('B'), onlyWayBack: true);
+      await tester.pumpAndSettle();
+      show(messenger, 'C', onUndo: () => ran.add('C'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(find.text('C deleted.'), findsOneWidget);
+      expect(
+        find.text('Undo also restores 2 earlier deletes.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const ValueKey('undo-C')));
+      await tester.pumpAndSettle();
+      expect(ran, ['C', 'B', 'A']);
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('is replaced, as before, when something else brings it back', (
+      tester,
+    ) async {
+      final messenger = await pump(tester);
+      final ran = <String>[];
+      show(messenger, 'A', onUndo: () => ran.add('A'));
+      await tester.pumpAndSettle();
+      show(messenger, 'B', onUndo: () => ran.add('B'), onlyWayBack: true);
+      await tester.pumpAndSettle();
+      expect(find.text('B deleted.'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('undo-B')));
+      await tester.pumpAndSettle();
+      expect(ran, ['B']);
+    });
+
+    testWidgets('goes when the prompt carrying it times out, and only then', (
+      tester,
+    ) async {
+      final messenger = await pump(tester);
+      final ran = <String>[];
+      var gone = 0;
+      show(
+        messenger,
+        'A',
+        onUndo: () => ran.add('A'),
+        onlyWayBack: true,
+        onGone: () => gone++,
+      );
+      await tester.pumpAndSettle();
+      show(messenger, 'B', onUndo: () => ran.add('B'), onlyWayBack: true);
+      await tester.pumpAndSettle();
+      expect(gone, 0, reason: 'B carries it');
+
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsNothing);
+      expect(gone, 1);
+      expect(ran, isEmpty);
+
+      // Gone means gone: a later prompt carries nothing.
+      show(messenger, 'C', onUndo: () => ran.add('C'), onlyWayBack: true);
+      await tester.pumpAndSettle();
+      expect(find.text('C deleted.'), findsOneWidget);
+    });
+
+    testWidgets('an undo that ran is neither gone nor carried', (tester) async {
+      final messenger = await pump(tester);
+      final ran = <String>[];
+      var gone = 0;
+      show(
+        messenger,
+        'A',
+        onUndo: () => ran.add('A'),
+        onlyWayBack: true,
+        onGone: () => gone++,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('undo-A')));
+      await tester.pumpAndSettle();
+      show(messenger, 'B', onUndo: () => ran.add('B'), onlyWayBack: true);
+      await tester.pumpAndSettle();
+      expect(find.text('B deleted.'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('undo-B')));
+      await tester.pumpAndSettle();
+      expect(ran, ['A', 'B']);
+      expect(gone, 0);
+    });
+
+    testWidgets('a carried undo that fails does not stop the others', (
+      tester,
+    ) async {
+      final messenger = await pump(tester);
+      final ran = <String>[];
+      show(
+        messenger,
+        'A',
+        onUndo: () => throw StateError('disk full'),
+        onlyWayBack: true,
+      );
+      await tester.pumpAndSettle();
+      show(messenger, 'B', onUndo: () => ran.add('B'), onlyWayBack: true);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('undo-B')));
+      await tester.pumpAndSettle();
+      expect(ran, ['B']);
+      expect(find.text('A failed.'), findsOneWidget);
+    });
+
+    testWidgets('a prompt waiting with replace false is not dropped unseen by '
+        'a later prompt; it waits behind that one instead', (tester) async {
+      final messenger = await pump(tester);
+      final ran = <String>[];
+      show(
+        messenger,
+        'A',
+        onUndo: () => ran.add('A'),
+        onlyWayBack: true,
+        accessibleNavigation: true,
+      );
+      await tester.pumpAndSettle();
+      show(messenger, 'S', onUndo: () => ran.add('S'), replace: false);
+      await tester.pumpAndSettle();
+      show(messenger, 'B', onUndo: () => ran.add('B'), onlyWayBack: true);
+      await tester.pumpAndSettle();
+      expect(find.text('B deleted.'), findsOneWidget);
+      expect(find.text('S deleted.'), findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey('undo-B')));
+      await tester.pumpAndSettle();
+      expect(ran, ['B', 'A']);
+      expect(find.text('S deleted.'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('undo-S')));
+      await tester.pumpAndSettle();
+      expect(ran, ['B', 'A', 'S']);
+    });
+
+    testWidgets('comes back on its own when the app closes the prompt '
+        'carrying it', (tester) async {
+      final messenger = await pump(tester);
+      final ran = <String>[];
+      var gone = 0;
+      show(
+        messenger,
+        'A',
+        onUndo: () => ran.add('A'),
+        onlyWayBack: true,
+        onGone: () => gone++,
+      );
+      await tester.pumpAndSettle();
+      // The owner of the next prompt withdraws it (as the dance editor's
+      // figure-bars notice is withdrawn by the next edit).
+      final b = show(messenger, 'B', onUndo: () => ran.add('B'));
+      await tester.pumpAndSettle();
+      expect(find.text('Undo also restores 1 earlier delete.'), findsOneWidget);
+      b.close();
+      await tester.pumpAndSettle();
+      expect(find.text('A deleted.'), findsOneWidget);
+      expect(gone, 0);
+
+      // And again behind a plain message that clears the queue.
+      messenger
+        ..clearSnackBars()
+        ..showSnackBar(const SnackBar(content: Text('Saved.')));
+      await tester.pumpAndSettle();
+      expect(find.text('Saved.'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      expect(find.text('A deleted.'), findsOneWidget);
+
+      // Shown again without the original's keys.
+      expect(find.byType(SnackBar), findsOneWidget);
+      await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));
+      await tester.pumpAndSettle();
+      expect(ran, ['A']);
+      expect(gone, 0);
+    });
+
+    testWidgets('a prompt still waiting when a plain message clears the queue '
+        'is offered again behind that message', (tester) async {
+      // The app's own messenger, which says what it drops.
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          builder: (context, child) => AppScaffoldMessenger(child: child!),
+          home: Scaffold(body: SizedBox.expand(key: body)),
+        ),
+      );
+      final messenger = ScaffoldMessenger.of(body.currentContext!);
+      final ran = <String>[];
+      var gone = 0;
+      show(
+        messenger,
+        'A',
+        onUndo: () => ran.add('A'),
+        onlyWayBack: true,
+        onGone: () => gone++,
+      );
+      await tester.pumpAndSettle();
+      show(messenger, 'B', onUndo: () => ran.add('B'), onlyWayBack: true);
+      // A is still leaving, B waits behind it: a plain message clears both.
+      await tester.pump();
+      messenger
+        ..clearSnackBars()
+        ..showSnackBar(const SnackBar(content: Text('Saved.')));
+      await tester.pumpAndSettle();
+      expect(find.text('Saved.'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      expect(find.text('B deleted.'), findsOneWidget);
+      expect(find.text('Undo also restores 1 earlier delete.'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));
+      await tester.pumpAndSettle();
+      expect(ran, ['B', 'A']);
+      expect(gone, 0);
+    });
+
+    testWidgets('a waiting replace-false prompt a plain message clears comes '
+        'back with a working Undo', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          builder: (context, child) => AppScaffoldMessenger(child: child!),
+          home: Scaffold(body: SizedBox.expand(key: body)),
+        ),
+      );
+      final messenger = ScaffoldMessenger.of(body.currentContext!);
+      final ran = <String>[];
+      var gone = 0;
+      show(
+        messenger,
+        'A',
+        onUndo: () => ran.add('A'),
+        accessibleNavigation: true,
+      );
+      await tester.pumpAndSettle();
+      show(
+        messenger,
+        'S',
+        onUndo: () => ran.add('S'),
+        replace: false,
+        onGone: () => gone++,
+      );
+      await tester.pumpAndSettle();
+      messenger
+        ..clearSnackBars()
+        ..showSnackBar(const SnackBar(content: Text('Saved.')));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      expect(find.text('S deleted.'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('undo-S')));
+      await tester.pumpAndSettle();
+      expect(ran, ['S']);
+      expect(gone, 0);
+    });
+
+    testWidgets('goes with a messenger that is taken away', (tester) async {
+      // As a split view's pane messenger is when the window narrows.
+      await tester.pumpWidget(
+        MaterialApp(
+          home: AppScaffoldMessenger(
+            child: Scaffold(body: SizedBox.expand(key: body)),
+          ),
+        ),
+      );
+      final messenger = ScaffoldMessenger.of(body.currentContext!);
+      var gone = 0;
+      show(
+        messenger,
+        'A',
+        onUndo: () {},
+        onlyWayBack: true,
+        onGone: () => gone++,
+      );
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+      await tester.pumpAndSettle();
+      expect(gone, 1);
+    });
+
+    testWidgets('closed by the user, it is gone', (tester) async {
+      final messenger = await pump(tester);
+      var gone = 0;
+      show(
+        messenger,
+        'A',
+        onUndo: () {},
+        onlyWayBack: true,
+        accessibleNavigation: true,
+        onGone: () => gone++,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.close));
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsNothing);
+      expect(gone, 1);
+    });
+
+    testWidgets('with replace false, the new prompt waits behind it, and the '
+        'undo key stays with the one showing', (tester) async {
+      final messenger = await pump(tester);
+      final ran = <String>[];
+      show(
+        messenger,
+        'A',
+        onUndo: () => ran.add('A'),
+        accessibleNavigation: true,
+      );
+      await tester.pumpAndSettle();
+      show(messenger, 'B', onUndo: () => ran.add('B'), replace: false);
+      await tester.pumpAndSettle();
+      expect(find.text('A deleted.'), findsOneWidget);
+      expect(find.text('B deleted.'), findsNothing);
+
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyZ);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pumpAndSettle();
+      expect(ran, ['A']);
+      expect(find.text('B deleted.'), findsOneWidget);
+
+      // Once in, the waiting prompt takes the key.
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyZ);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pumpAndSettle();
+      expect(ran, ['A', 'B']);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
   });
 }

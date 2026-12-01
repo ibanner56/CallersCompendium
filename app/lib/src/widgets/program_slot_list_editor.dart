@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../data/display_defaults.dart' show isProgramTemplateBreakText;
 import '../data/formation_colors_scope.dart';
 import '../data/set_list_color_coding_scope.dart';
 import '../search/facet_labels.dart';
@@ -10,8 +11,10 @@ import '../theme/app_motion.dart';
 import '../theme/app_shapes.dart';
 import '../theme/app_spacing.dart';
 import '../theme/set_list_accents.dart';
+import '../utils/slot_display_text.dart';
 import 'dirty_dialog_guard.dart';
 import 'empty_state.dart';
+import 'event_rule_text.dart' show EventRuleName;
 import 'preview_hold_listener.dart';
 import '../theme/app_breakpoints.dart';
 
@@ -56,6 +59,8 @@ class ProgramSlotListEditor extends StatefulWidget {
     this.onViewDanceDetails,
     this.onAddDanceAt,
     this.insertionTargetSlotIds = const {},
+    this.ruleMarkers = const {},
+    this.onFillPlaceholder,
   });
 
   /// Slots in position order.
@@ -167,6 +172,18 @@ class ProgramSlotListEditor extends StatefulWidget {
   /// Ids of the slots a pending "Add a dance before/after" will land next to,
   /// highlighted until a dance is chosen or the insertion is cancelled.
   final Set<String> insertionTargetSlotIds;
+
+  /// The event-rule marker for each slot that breaks an applied rule
+  /// (#2340), by slot id: an icon and a text, never colour alone, with a
+  /// screen-reader label naming the rules. Empty while Event rules is off.
+  final Map<String, SlotRuleMarker> ruleMarkers;
+
+  /// **Fill** on an unfilled placeholder (#2338, [ProgramSlot.isPlaceholder]):
+  /// the host opens its picker with the placeholder's saved search loaded and
+  /// turns the slot into a dance slot with the dance chosen. A placeholder row
+  /// shows its label and this action on the row itself; with null it shows as
+  /// the note it is.
+  final void Function(int index)? onFillPlaceholder;
 
   /// List width below which rows use the compact layout even on a wide window.
   /// The builder's two-pane layout halves the window, so up to about 1100dp
@@ -351,6 +368,11 @@ class _ProgramSlotListEditorState extends State<ProgramSlotListEditor> {
               insertionTarget: widget.insertionTargetSlotIds.contains(
                 slots[i].id,
               ),
+              ruleMarker: widget.ruleMarkers[slots[i].id],
+              onFill:
+                  widget.onFillPlaceholder == null || !slots[i].isPlaceholder
+                  ? null
+                  : () => widget.onFillPlaceholder!(i),
             ),
         ],
       ),
@@ -423,21 +445,7 @@ class _ProgramSlotListEditorState extends State<ProgramSlotListEditor> {
         Directionality.maybeOf(context) ?? TextDirection.ltr,
       );
     } else {
-      // Rebuild without performedAt (copyWith can't clear it).
-      widget.onSlotChanged(
-        i,
-        ProgramSlot(
-          id: slot.id,
-          position: slot.position,
-          danceId: slot.danceId,
-          text: slot.text,
-          isPurgedDance: slot.isPurgedDance,
-          isAlt: slot.isAlt,
-          guestCaller: slot.guestCaller,
-          walkthroughMinutes: slot.walkthroughMinutes,
-          danceMinutes: slot.danceMinutes,
-        ),
-      );
+      widget.onSlotChanged(i, slot.copyWith(clearPerformedAt: true));
       SemanticsService.sendAnnouncement(
         View.of(context),
         l10n.programsPerformedCleared,
@@ -495,6 +503,7 @@ String programSlotTitle(
     final title = danceTitles(danceId);
     return title ?? l10n.programsDeletedDanceFallback;
   }
+  if (slot.isBreak) return l10n.programsBreakSlotLabel;
   final text = slot.text;
   if (text == null || text.trim().isEmpty) {
     return l10n.programsSlotNoteFallback;
@@ -543,7 +552,12 @@ class _SlotTile extends StatelessWidget {
     this.onAddDanceBefore,
     this.onAddDanceAfter,
     this.insertionTarget = false,
+    this.ruleMarker,
+    this.onFill,
   });
+
+  /// The slot's event-rule marker, or null (#2340).
+  final SlotRuleMarker? ruleMarker;
 
   /// Keep only the drag handle and the "…" menu on the row; View details,
   /// move up/down and cut become menu items (see
@@ -606,6 +620,11 @@ class _SlotTile extends StatelessWidget {
   /// the row is outlined and tinted until a dance is chosen or it is cancelled.
   final bool insertionTarget;
 
+  /// **Fill** for an unfilled placeholder (#2338); non-null only on one. The
+  /// row then shows the placeholder's icon and a Fill button, in both the
+  /// full and the compact layout, since filling it is what the row is for.
+  final VoidCallback? onFill;
+
   /// Whether to offer "create a dance from this" on the "…" menu: only for a
   /// note slot (no [ProgramSlot.danceId]) that isn't the structural break
   /// token and whose text isn't blank — a break has nothing to seed a title
@@ -659,6 +678,7 @@ class _SlotTile extends StatelessWidget {
         l10n.programsSummaryGuest(slot.guestCaller!),
       if (slot.plannedTotalMinutes != null)
         l10n.programsPlannedMinutes(slot.plannedTotalMinutes!),
+      if (onFill != null) l10n.programsPlaceholderSubtitle,
     ]..removeWhere((s) => s.isEmpty);
 
     return Padding(
@@ -741,6 +761,8 @@ class _SlotTile extends StatelessWidget {
                       ? (isTombstone
                             ? Icons.report_gmailerrorred_outlined
                             : Icons.music_note_outlined)
+                      : onFill != null
+                      ? Icons.manage_search
                       : Icons.notes_outlined,
                   size: 20,
                   color: theme.colorScheme.onSurfaceVariant,
@@ -800,10 +822,23 @@ class _SlotTile extends StatelessWidget {
                               color: theme.colorScheme.onSurfaceVariant,
                             ),
                           ),
+                        if (ruleMarker case final marker?)
+                          _RuleMarker(slotId: slot.id, marker: marker),
                       ],
                     ),
                   ),
                 ),
+                if (onFill case final fill?)
+                  TextButton(
+                    key: ValueKey('slot-$index-fill'),
+                    onPressed: fill,
+                    child: Text(
+                      l10n.programsFillPlaceholderButton,
+                      semanticsLabel: l10n.programsFillPlaceholderSemantics(
+                        title,
+                      ),
+                    ),
+                  ),
                 if (!compact) ...[
                   if (canViewDetails)
                     IconButton(
@@ -1028,8 +1063,13 @@ class _SlotEditDialog extends StatefulWidget {
 }
 
 class _SlotEditDialogState extends State<_SlotEditDialog> {
+  // A break opens showing its translated label; [_save] keeps the stored
+  // token while the label is left as it was.
+  late final String _initialNote = widget.slot.isBreak
+      ? AppLocalizations.of(context).programsBreakSlotLabel
+      : widget.slot.text ?? '';
   late final TextEditingController _note = TextEditingController(
-    text: widget.slot.text ?? '',
+    text: _initialNote,
   );
   late final TextEditingController _guest = TextEditingController(
     text: widget.slot.guestCaller ?? '',
@@ -1056,7 +1096,7 @@ class _SlotEditDialogState extends State<_SlotEditDialog> {
   /// as typed (not trimmed), so adding a space still counts as an edit.
   bool _isDirty() {
     final s = widget.slot;
-    return _note.text != (s.text ?? '') ||
+    return _note.text != _initialNote ||
         _guest.text != (s.guestCaller ?? '') ||
         _walkthroughMinutes.text != (s.walkthroughMinutes?.toString() ?? '') ||
         _danceMinutes.text != (s.danceMinutes?.toString() ?? '') ||
@@ -1066,7 +1106,13 @@ class _SlotEditDialogState extends State<_SlotEditDialog> {
 
   bool get _isBreakNote =>
       !_isDanceSlot &&
-      _note.text.trim().toLowerCase() == Program.breakSlotText.toLowerCase();
+      isProgramTemplateBreakText(
+        storedSlotText(
+          AppLocalizations.of(context),
+          stored: widget.slot.text,
+          shown: _note.text,
+        ),
+      );
 
   @override
   void dispose() {
@@ -1103,7 +1149,11 @@ class _SlotEditDialogState extends State<_SlotEditDialog> {
 
   void _save() {
     final l10n = AppLocalizations.of(context);
-    final noteText = _note.text.trim();
+    final noteText = storedSlotText(
+      l10n,
+      stored: widget.slot.text,
+      shown: _note.text.trim(),
+    );
     final guestText = _guest.text.trim();
     final walkthroughMinutesText = _walkthroughMinutes.text.trim();
     final danceMinutesText = _danceMinutes.text.trim();
@@ -1155,6 +1205,9 @@ class _SlotEditDialogState extends State<_SlotEditDialog> {
       walkthroughMinutes: walkthroughMinutes,
       danceMinutes: danceMinutes,
       performedAt: widget.slot.performedAt,
+      // An unfilled placeholder keeps its saved search while it stays a note;
+      // a dance picked with Replace… fills it, and the constructor drops it.
+      placeholderSearchId: widget.slot.placeholderSearchId,
     );
     if (_danceId != widget.slot.danceId && _danceId != null) {
       final title =
@@ -1350,6 +1403,66 @@ class _ReplaceDanceRow extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+/// What a slot's event-rule marker says (#2340): whether the slot is an
+/// alternate that breaks a rule only if called, and the names of the rules it
+/// breaks ([eventRuleName]); its screen-reader label reads each by its
+/// nickname and sentence, else its sentence (#2535).
+@immutable
+class SlotRuleMarker {
+  const SlotRuleMarker({required this.ifCalled, required this.rules});
+
+  final bool ifCalled;
+  final List<EventRuleName> rules;
+}
+
+class _RuleMarker extends StatelessWidget {
+  const _RuleMarker({required this.slotId, required this.marker});
+
+  final String slotId;
+  final SlotRuleMarker marker;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final color = theme.colorScheme.error;
+    final spoken = marker.rules
+        .map((r) => r.spoken)
+        .join(l10n.commonClauseSeparator);
+    return Semantics(
+      key: ValueKey('slot-$slotId-rule-marker'),
+      container: true,
+      // An alternate breaks its rules only if called: its label says so, as
+      // its text does, so a screen reader never hears a real break.
+      label: marker.ifCalled
+          ? l10n.programsSlotRuleMarkerAlternateSemantic(
+              marker.rules.length,
+              spoken,
+            )
+          : l10n.programsSlotRuleMarkerSemantic(marker.rules.length, spoken),
+      child: ExcludeSemantics(
+        child: Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.xxs),
+          child: Row(
+            children: [
+              Icon(Icons.rule, size: 16, color: color),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(
+                  marker.ifCalled
+                      ? l10n.programsSlotRuleMarkerAlternate
+                      : l10n.programsSlotRuleMarker,
+                  style: theme.textTheme.labelSmall?.copyWith(color: color),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

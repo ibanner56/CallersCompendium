@@ -121,6 +121,13 @@ bool isNewDanceEditorDraftKey(String key) {
 ///   and `singing`, each omitted at its default, and `freeForm`, omitted
 ///   while it follows the kind. They joined v42 the same way, and an unknown
 ///   value decodes as the default.
+/// - `meterBeatsApplied` (a whole number of beats in a bar, or `null`): the
+///   beats the Meter last gave an English dance's phrases
+///   ([EditorSnapshot.meterBeatsApplied]). A
+///   draft without it, or with a value that is not a positive whole number,
+///   reads it as unknown, and the editor takes it from the Meter as for a
+///   dance just opened, as every build did before it was recorded; a build
+///   that ignores it does the same.
 ///
 /// - `spanStated` (true, or omitted) on a sequence that states its own span
 ///   (ADR-006 §5.5). A sequence's `beatsTouched` is read from it alone, since
@@ -154,7 +161,7 @@ const _kDraftVersionWithoutCompounds = 13;
 ///   "title": "...", "hook": "...", "notes": "...",
 ///   "walkthrough": "...",
 ///   "phrase": "...", "formationDetail": "...",
-///   "meter": "3/2", "musicalKey": "G minor",
+///   "meter": "3/2", "meterBeatsApplied": 3, "musicalKey": "G minor",
 ///   "alternateTitles": "Monymusk", "barnesReference": "BIII p. 92",
 ///   "squareKind": "break", "repeatOrder": "other",
 ///   "repeatOrderText": "Heads once", "newPartner": "corner",
@@ -193,7 +200,8 @@ const _kDraftVersionWithoutCompounds = 13;
 /// placeholder.
 /// `label`, `url`, and `targetDanceId` may be omitted when empty/null.
 /// `level`, `rating`, `composedOn`, and `revisedOn` are omitted when unset, as
-/// are `savedAt`, `baseUpdatedAt` and `textRoles`.
+/// are `savedAt`, `baseUpdatedAt` and `textRoles`; `meterBeatsApplied` is
+/// omitted when unknown and `null` when the Meter has set no phrases.
 /// `sourceCitations` is omitted when empty; per-citation `page`/`number` are
 /// omitted when null.
 String encodeDraft(EditorSnapshot snapshot) {
@@ -216,6 +224,8 @@ String encodeDraft(EditorSnapshot snapshot) {
     'phrase': snapshot.phrase,
     'formationDetail': snapshot.formationDetail,
     if (snapshot.meter.isNotEmpty) 'meter': snapshot.meter,
+    if (snapshot.meterBeatsApplied case final applied?)
+      'meterBeatsApplied': applied.beatsPerBar,
     if (snapshot.musicalKey.isNotEmpty) 'musicalKey': snapshot.musicalKey,
     if (snapshot.alternateTitles.isNotEmpty)
       'alternateTitles': snapshot.alternateTitles,
@@ -378,9 +388,22 @@ EditorSnapshot decodeDraft(Object? value, {Iterable<DifficultyLevel>? levels}) {
     customValues: _parseCustomValues(json['customValues']),
     figureDrafts: _parseFigureDrafts(json['figureDrafts']),
     textDialect: _parseTextRoles(json['textRoles']),
+    meterBeatsApplied: _parseMeterBeatsApplied(json),
     savedAt: _parseNullableTimestamp(json['savedAt']),
     baseUpdatedAt: _parseNullableTimestamp(json['baseUpdatedAt']),
   );
+}
+
+/// Reads the optional `meterBeatsApplied`: absent, or neither `null` nor a
+/// positive whole number, reads as unknown (`null`), so the editor falls back
+/// as for a draft written before the key existed.
+({int? beatsPerBar})? _parseMeterBeatsApplied(Map<String, Object?> json) {
+  if (!json.containsKey('meterBeatsApplied')) return null;
+  return switch (json['meterBeatsApplied']) {
+    null => (beatsPerBar: null),
+    final int beats when beats > 0 => (beatsPerBar: beats),
+    _ => null,
+  };
 }
 
 /// Reads the optional `textRoles` as a dialect holding just those role terms,

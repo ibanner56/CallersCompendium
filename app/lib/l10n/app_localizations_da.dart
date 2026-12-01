@@ -120,6 +120,14 @@ class AppLocalizationsDa extends AppLocalizations {
   String get appBootstrapReleasesLink => 'Åbn Releases-siden';
 
   @override
+  String get appBootstrapBugReportLink => 'Rapportér en fejl';
+
+  @override
+  String appBootstrapEmailLink(String address) {
+    return 'Send e-mail til $address';
+  }
+
+  @override
   String migrationDowngradeVersions(int fileVersion, int appVersion) {
     final intl.NumberFormat fileVersionNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -228,6 +236,46 @@ class AppLocalizationsDa extends AppLocalizations {
   String migrationBelowFloorBody(String bridgeTag) {
     return 'Dine data kan gendannes. Installer $bridgeTag, åbn appen én gang for at lade den opdatere dine data, og installer derefter denne version igen.\n\nHvis du foretrækker at starte forfra, brug indstillingerne nedenfor — dine nuværende data vil gå tabt.';
   }
+
+  @override
+  String migrationBelowFloorBodyAndroid(String bridgeTag) {
+    return 'Dine data er stadig på denne enhed, men denne version kan ikke opdatere dem her. Afinstaller ikke appen: Det sletter dine data, og Android vil alligevel ikke installere $bridgeTag oven på denne version. For at beholde dine data skal du vælge »Del en kopi af dine data« og gemme filen uden for appen, for eksempel på en computer eller i et cloudlager. En computer med $bridgeTag kan opdatere dem, og derefter kan denne app gendanne dem: se »Sådan opdaterer du dem på en computer«.\n\nHvis du foretrækker at starte forfra, brug indstillingerne nedenfor — dine nuværende data vil gå tabt.';
+  }
+
+  @override
+  String migrationBelowFloorBodyIos(String bridgeVersion) {
+    return 'Dine data er stadig på denne enhed. Slet ikke appen: Det sletter dine data. Åbn Caller’s Compendium i TestFlight, og kig under »Tidligere builds« efter version $bridgeVersion. Hvis den står der, så installer den, åbn appen én gang for at lade den opdatere dine data, og installer derefter det nyeste build igen. Hvis den ikke står der, så vælg »Del en kopi af dine data«, og opdater dem i stedet på en computer: se »Sådan opdaterer du dem på en computer«.\n\nHvis du foretrækker at starte forfra, brug indstillingerne nedenfor — dine nuværende data vil gå tabt.';
+  }
+
+  @override
+  String get migrationBelowFloorShareCopy => 'Del en kopi af dine data';
+
+  @override
+  String get migrationBelowFloorShareBackup => 'Del en kopi';
+
+  @override
+  String get migrationBelowFloorBackupKeptInApp =>
+      'Sikkerhedskopien ligger i appen, hvor du ikke kan åbne den. Hvis du vil beholde en kopi, du kan bruge på en computer, så vælg »Del en kopi«, før du nulstiller.';
+
+  @override
+  String get migrationBelowFloorShareCopyFailedTitle =>
+      'Kunne ikke lave en kopi';
+
+  @override
+  String get migrationBelowFloorShareCopyFailedBody =>
+      'Intet blev delt, og dine data er ikke ændret. Frigør noget plads, og prøv så igen.';
+
+  @override
+  String get migrationBelowFloorShareSheetFailedTitle =>
+      'Kunne ikke åbne delingsmenuen';
+
+  @override
+  String get migrationBelowFloorShareSheetFailedBody =>
+      'Kopien blev lavet, men den kunne ikke deles. Dine data er ikke ændret. Prøv igen.';
+
+  @override
+  String get migrationBelowFloorComputerGuide =>
+      'Sådan opdaterer du dem på en computer';
 
   @override
   String migrationBelowFloorGetBridge(String bridgeTag) {
@@ -722,6 +770,10 @@ class AppLocalizationsDa extends AppLocalizations {
       'Indstillingerne for enhedssynkronisering kunne ikke læses, så de indstillinger, der vises her, kan være forældede, og enhedssynkronisering kan være slået fra, selvom du har slået den til. Genstart appen for at prøve igen.';
 
   @override
+  String get syncRestoredCopyNotice =>
+      'Enhedssynkronisering er slået fra, fordi dette bibliotek er gendannet fra en sikkerhedskopi af enheden. Slå det til igen under Indstillinger ▸ Eksperimentelt ▸ Enhedssynkronisering, så synkroniserer denne enhed som en ny enhed og ikke som den enhed, sikkerhedskopien kom fra.';
+
+  @override
   String get settingsSyncFailureUnreachable =>
       'Synkroniseringsserveren kunne ikke nås.';
 
@@ -1000,6 +1052,17 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsSyncNoticeListSeparator => ', ';
+
+  @override
+  String get commonListSeparator => ', ';
+
+  @override
+  String get commonClauseSeparator => '; ';
+
+  @override
+  String commonSentencePair(String first, String second) {
+    return '$first $second';
+  }
 
   @override
   String settingsSyncNoticeRecordNamed(String kind, String name) {
@@ -2108,6 +2171,14 @@ class AppLocalizationsDa extends AppLocalizations {
   String get settingsDialectDuplicateFrom => 'Kopier fra…';
 
   @override
+  String get settingsDialectDuplicateFromOtherForm =>
+      'Kopier fra en anden type…';
+
+  @override
+  String get settingsDialectDuplicateFromOtherFormEmpty =>
+      'Ingen anden dansetype har endnu en dialekt, du selv har lavet.';
+
+  @override
   String get settingsDialectRenameTitle => 'Omdøb dialekt';
 
   @override
@@ -2605,12 +2676,6 @@ class AppLocalizationsDa extends AppLocalizations {
       'Caller-note (valgfri)';
 
   @override
-  String get settingsDefaultsStartingProgramMoveUp => 'Flyt op';
-
-  @override
-  String get settingsDefaultsStartingProgramMoveDown => 'Flyt ned';
-
-  @override
   String get settingsDefaultsStartingProgramUnavailableDance =>
       'Denne dans er ikke længere tilgængelig';
 
@@ -2743,7 +2808,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get settingsDefaultsShareFieldsPhraseStructure => 'Frase';
 
   @override
-  String get settingsDefaultsShareFieldsCallingNotes => 'Kaldsnotes';
+  String get settingsDefaultsShareFieldsCallingNotes => 'Kaldsnoter';
 
   @override
   String get settingsDefaultsShareFieldsWalkthrough => 'Gennemgang';
@@ -2775,7 +2840,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsDefaultsImportTagsSubtitle =>
-      'Føjes til hver ny dans, en import opretter, også danse fra en fil, nogen har delt med dig. Danse, der oprettes til et programs pladser under import af programmet, får ikke tags.';
+      'Føjes til hver ny dans, en import opretter, også danse fra en fil, nogen har delt med dig. Danse, der oprettes til et programs slots under import af programmet, får ikke tags.';
 
   @override
   String get settingsDefaultsImportTagsEmpty =>
@@ -3362,7 +3427,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsShowProgramSlotCallerNotesSubtitle =>
-      'Vis callernoter, der ikke er tomme, for hver plads over dansens titel, når du fremfører et program.';
+      'Vis callernoter, der ikke er tomme, for hvert slot over dansens titel, når du fremfører et program.';
 
   @override
   String get settingsGeneralCallingHistoryHeader => 'Kaldshistorik';
@@ -3777,6 +3842,19 @@ class AppLocalizationsDa extends AppLocalizations {
   String get backupRestored => 'Sikkerhedskopi gendannet.';
 
   @override
+  String backupRestoreRemovedEventRules(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count aftenregler blev slettet, fordi sikkerhedskopien ikke har deres gemte søgninger.',
+      one:
+          '1 aftenregel blev slettet, fordi sikkerhedskopien ikke har dens gemte søgning.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get backupRestoreFailed =>
       'Kunne ikke gendanne sikkerhedskopien. Prøv igen.';
 
@@ -4008,7 +4086,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get crashFallbackBody =>
-      'Denne del af appen stødte på en uventet fejl. Detaljerne blev gemt i en lokal diagnostiklog (Indstillinger ▸ Diagnostik), der aldrig forlader din enhed. Gå tilbage og prøv igen.';
+      'Denne del af appen stødte på en uventet fejl. Detaljerne blev gemt i en lokal diagnostiklog (Indstillinger ▸ Diagnostik), som appen aldrig sender nogen steder hen. Gå tilbage og prøv igen.';
 
   @override
   String get crashFallbackCopied => 'Kopieret';
@@ -4040,6 +4118,17 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get commonUndoFailed =>
       'Kunne ikke fortryde det. Tjek resultatet, og prøv igen.';
+
+  @override
+  String commonUndoAlsoRestores(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Fortryd gendanner også $count tidligere sletninger.',
+      one: 'Fortryd gendanner også 1 tidligere sletning.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get commonDelete => 'Slet';
@@ -4884,6 +4973,15 @@ class AppLocalizationsDa extends AppLocalizations {
   String get collectionFacetMissingValue => 'Ikke i dit bibliotek';
 
   @override
+  String get collectionFacetStaleFields =>
+      'Slettede eller ændrede brugerdefinerede felter';
+
+  @override
+  String collectionFacetStaleFieldValue(String field, String value) {
+    return '$field: $value';
+  }
+
+  @override
   String get collectionFacetClear => 'Ryd filtre';
 
   @override
@@ -5209,13 +5307,35 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String exportPhrasesOfBars(int phrases, String bars) {
+    String _temp0 = intl.Intl.pluralLogic(
+      phrases,
+      locale: localeName,
+      other: '$phrases fraser',
+      one: '1 frase',
+    );
+    return '$_temp0 på $bars';
+  }
+
+  @override
+  String exportBarsOfBeats(String bars, int beats) {
+    String _temp0 = intl.Intl.pluralLogic(
+      beats,
+      locale: localeName,
+      other: '$beats slag',
+      one: '1 slag',
+    );
+    return '$bars à $_temp0';
+  }
+
+  @override
   String get exportNamedPhraseSeparator => ', ';
 
   @override
   String get exportLabelSeparator => ': ';
 
   @override
-  String danceFigureBars(String bars, int halfBars) {
+  String danceFigureBars(String bars, int halfBars, int wholeBars) {
     String _temp0 = intl.Intl.pluralLogic(
       halfBars,
       locale: localeName,
@@ -5238,9 +5358,44 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String danceEditorBarsSpanRangeError(String min, int max) {
+    return 'Skriv fra $min til $max takter';
+  }
+
+  @override
   String danceEditorHalfBarRefused(int beatsPerBar) {
     return 'Kun hele takter med $beatsPerBar slag pr. takt';
   }
+
+  @override
+  String danceEditorMeterFigureBarsKept(int beatsPerBar) {
+    String _temp0 = intl.Intl.pluralLogic(
+      beatsPerBar,
+      locale: localeName,
+      other: '$beatsPerBar slag',
+      one: '1 slag',
+    );
+    return 'Figurernes slagantal er ændret, så hver figur beholder sine takter, nu med $_temp0 pr. takt.';
+  }
+
+  @override
+  String danceEditorMeterFigureBarsNotKept(int beatsPerBar) {
+    String _temp0 = intl.Intl.pluralLogic(
+      beatsPerBar,
+      locale: localeName,
+      other: '$beatsPerBar slag',
+      one: '1 slag',
+    );
+    return 'Slagantallet er ikke ændret: ikke alle figurer kunne beholde deres takter præcist, så de læses nu i takter med $_temp0. Tjek dem.';
+  }
+
+  @override
+  String get danceEditorPhraseFigureBarsKept =>
+      'Figurernes slagantal er ændret, så hver figur beholder sine takter.';
+
+  @override
+  String get danceEditorPhraseFigureBarsNotKept =>
+      'Slagantallet er ikke ændret: ikke alle figurer kunne beholde deres takter præcist, så de læses nu i hver frases takter. Tjek dem.';
 
   @override
   String get danceEditorSequenceSpanLabel => 'Takter i alt';
@@ -5338,7 +5493,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get danceSectionFigures => 'Figurer';
 
   @override
-  String get danceSectionCallingNotes => 'Kaldsnotes';
+  String get danceSectionCallingNotes => 'Kaldsnoter';
 
   @override
   String get danceSectionWalkthrough => 'Gennemgang';
@@ -5790,7 +5945,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get programsSlotsHelper =>
-      'Hver plads er ét sted i din sætliste: en dans, en note eller en pause.';
+      'Hvert slot er ét sted i din sætliste: en dans, en note eller en pause.';
 
   @override
   String get programsAddDanceButton => 'Tilføj dans';
@@ -5800,6 +5955,9 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get programsInsertBreakButton => 'Indsæt pause';
+
+  @override
+  String get programsBreakSlotLabel => 'Pause';
 
   @override
   String get programsAddADanceSheetTitle => 'Tilføj en dans';
@@ -6297,7 +6455,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String programsCreatedDanceFromNoteAnnounce(String title) {
-    return 'Oprettede $title og knyttede denne plads til den.';
+    return 'Oprettede $title og knyttede dette slot til den.';
   }
 
   @override
@@ -6837,7 +6995,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get performSlotCallerNote => 'Caller-note';
 
   @override
-  String get performCallingNotes => 'Kaldsnotes';
+  String get performCallingNotes => 'Kaldsnoter';
 
   @override
   String get performWalkthrough => 'Gennemgang';
@@ -6894,7 +7052,7 @@ class AppLocalizationsDa extends AppLocalizations {
     String importGap,
     String importGapText,
     String progression,
-    int beats,
+    String timing,
     String hasNote,
     String note,
   ) {
@@ -6906,17 +7064,11 @@ class AppLocalizationsDa extends AppLocalizations {
       'yes': ', progression',
       'other': '',
     });
-    String _temp2 = intl.Intl.pluralLogic(
-      beats,
-      locale: localeName,
-      other: '$beats slag',
-      one: '1 slag',
-    );
-    String _temp3 = intl.Intl.selectLogic(hasNote, {
+    String _temp2 = intl.Intl.selectLogic(hasNote, {
       'yes': ', note: $note',
       'other': '',
     });
-    return '$main$_temp0$_temp1, $_temp2$_temp3';
+    return '$main$_temp0$_temp1, $timing$_temp2';
   }
 
   @override
@@ -7102,7 +7254,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get exportLabelFigures => 'Figurer';
 
   @override
-  String get exportLabelCallingNotes => 'Kaldsnotes';
+  String get exportLabelCallingNotes => 'Kaldsnoter';
 
   @override
   String get exportLabelWalkthrough => 'Gennemgang';
@@ -7764,6 +7916,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get fileDialogTypeMacosUpdate => 'Caller’s Compendium-opdatering';
 
   @override
+  String get fileDialogTypeImages => 'Billeder';
+
+  @override
   String get importSourceLabelCallersBox => 'The Caller\'s Box';
 
   @override
@@ -7994,6 +8149,32 @@ class AppLocalizationsDa extends AppLocalizations {
       'Denne dansekode indeholder ingen danse eller programmer.';
 
   @override
+  String get importScanDanceCode => 'Scan en dansekode';
+
+  @override
+  String get importScanNoCode =>
+      'Der blev ikke fundet nogen dansekode i billedet. Sørg for, at hele koden er med og skarp.';
+
+  @override
+  String get importScanUnreadable => 'Billedet kunne ikke læses.';
+
+  @override
+  String get importDanceCodePicture => 'Dansekode fra et billede…';
+
+  @override
+  String importScanTooLarge(int limit) {
+    return 'Dette billede er større end $limit MB, så det blev ikke læst. Vælg et mindre.';
+  }
+
+  @override
+  String get importScanNoCamera =>
+      'Denne enhed har ingen kameraapp til at tage billedet. Vælg i stedet »Dansekode fra et billede…«.';
+
+  @override
+  String get importScanCameraOff =>
+      'Kameraadgang er slået fra for Caller\'s Compendium. Slå den til i appen Indstillinger for at scanne en kode.';
+
+  @override
   String get archiveIntakeRejectedNotArchive =>
       'Den fil er ikke en delefil fra Caller’s Compendium.';
 
@@ -8199,15 +8380,15 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get importIssueProgramEmptySlot =>
-      'En tom plads i et program blev sprunget over.';
+      'Et tomt slot i et program blev sprunget over.';
 
   @override
   String get importIssueProgramDeletedDance =>
-      'Et program henviste til en dans, der er slettet i Caller\'s Companion; pladsen blev udeladt.';
+      'Et program henviste til en dans, der er slettet i Caller\'s Companion; slottet blev udeladt.';
 
   @override
   String get importIssueProgramUnresolvedDance =>
-      'Et program henviste til en dans, der ikke blev importeret; pladsen blev bevaret som en tekstpladsholder.';
+      'Et program henviste til en dans, der ikke blev importeret; slottet blev bevaret som en tekstpladsholder.';
 
   @override
   String get importIssueProgramUnresolvedVenue =>
@@ -8621,6 +8802,19 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String importReviewReimportRemovesWarning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count af dem får en anden danseform og mister deres Barnes-henvisning eller markering Starter improper, som deres rækker viser.',
+      one:
+          '1 af dem får en anden danseform og mister sin Barnes-henvisning eller markering Starter improper, som dens række viser.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String importReviewWarningPrefix(String message) {
     return 'Advarsel: $message';
   }
@@ -8760,7 +8954,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get importUsrEnglishBody =>
-      'Caller\'s Companion angiver ofte engelske country dances som Contra. Hvis filen indeholder engelske danse, læses de med engelske figurer, formationer og taktantal. Squaredanse forbliver squaredanse.';
+      'Caller\'s Companion angiver ofte engelske country dances som Contra. Hvis filen indeholder engelske danse, læses de med engelske figurer, formationer og taktantal, og en dans angivet som Square bliver en engelsk dans i et squaresæt.';
 
   @override
   String get importUsrEnglishNo => 'Nej, læs deres typer';
@@ -8960,6 +9154,11 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String danceEditorPhraseRowsRow(int number) {
+    return 'Række $number';
+  }
+
+  @override
   String danceEditorPhraseRowsInvalid(int max) {
     return 'Angiv et helt tal fra 1 til $max i hvert felt, i en struktur der ikke er for lang. Indtil da bevares den sidste gyldige frastruktur.';
   }
@@ -8994,7 +9193,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get danceEditorNotesSection => 'Noter';
 
   @override
-  String get danceEditorCallingNotesLabel => 'Kaldsnotes';
+  String get danceEditorCallingNotesLabel => 'Kaldsnoter';
 
   @override
   String get danceEditorHookLabel => 'Hook';
@@ -9470,12 +9669,12 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String validationOrphanedAlt(int position) {
-    return 'Alternativet på position $position har ingen forudgående primær plads.';
+    return 'Alternativet på position $position har ingen forudgående primært slot.';
   }
 
   @override
   String validationOrphanedAltNamed(int position, String text) {
-    return 'Alternativet på position $position (“$text”) har ingen forudgående primær plads.';
+    return 'Alternativet på position $position (“$text”) har ingen forudgående primært slot.';
   }
 
   @override
@@ -9490,11 +9689,6 @@ class AppLocalizationsDa extends AppLocalizations {
     String substitution,
   ) {
     return '“$source” og “$existing” peger begge på “$substitution” — en omvendelse ville være tvetydig.';
-  }
-
-  @override
-  String validationGenderedRoleTerm(String word) {
-    return '„$word“ er et kønnet rolleord, som appen aldrig viser. Brug et kønsneutralt ord i stedet.';
   }
 
   @override
@@ -10034,20 +10228,14 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String danceEditorCompoundExpandsTo(int count, int beats) {
+  String danceEditorCompoundExpandsTo(int count, String timing) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count figurer',
       one: '1 figur',
     );
-    String _temp1 = intl.Intl.pluralLogic(
-      beats,
-      locale: localeName,
-      other: '$beats slag',
-      one: '1 slag',
-    );
-    return 'Bliver til $_temp0 ($_temp1), når dansen gemmes.';
+    return 'Bliver til $_temp0 ($timing), når dansen gemmes.';
   }
 
   @override
@@ -10064,7 +10252,7 @@ class AppLocalizationsDa extends AppLocalizations {
     String importGapText,
     String progression,
     String hasMove,
-    int beats,
+    String timing,
     String hasNote,
     String note,
     int position,
@@ -10078,21 +10266,15 @@ class AppLocalizationsDa extends AppLocalizations {
       'yes': ', progression',
       'other': '',
     });
-    String _temp2 = intl.Intl.pluralLogic(
-      beats,
-      locale: localeName,
-      other: '$beats slag',
-      one: '1 slag',
-    );
-    String _temp3 = intl.Intl.selectLogic(hasMove, {
-      'yes': ', $_temp2',
+    String _temp2 = intl.Intl.selectLogic(hasMove, {
+      'yes': ', $timing',
       'other': '',
     });
-    String _temp4 = intl.Intl.selectLogic(hasNote, {
+    String _temp3 = intl.Intl.selectLogic(hasNote, {
       'yes': ', note: $note',
       'other': '',
     });
-    return '$main$_temp0$_temp1$_temp3$_temp4. Figur $position af $total.';
+    return '$main$_temp0$_temp1$_temp2$_temp3. Figur $position af $total.';
   }
 
   @override
@@ -10184,20 +10366,14 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String danceEditorSequenceGroupSemantic(int count, int beats) {
+  String danceEditorSequenceGroupSemantic(int count, String timing) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count figurer',
       one: '1 figur',
     );
-    String _temp1 = intl.Intl.pluralLogic(
-      beats,
-      locale: localeName,
-      other: '$beats slag',
-      one: '1 slag',
-    );
-    return 'Sekvensgruppe, $_temp0 i rækkefølge, $_temp1 i alt.';
+    return 'Sekvensgruppe, $_temp0 i rækkefølge, $timing i alt.';
   }
 
   @override
@@ -10253,20 +10429,14 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String danceEditorModifierGroupSemantic(num beats, num count) {
+  String danceEditorModifierGroupSemantic(String timing, num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count figurer',
       one: '1 figur',
     );
-    String _temp1 = intl.Intl.pluralLogic(
-      beats,
-      locale: localeName,
-      other: '$beats slag',
-      one: '1 slag',
-    );
-    return 'Modifikatorgruppe, $_temp0, $_temp1.';
+    return 'Modifikatorgruppe, $_temp0, $timing.';
   }
 
   @override
@@ -10303,20 +10473,14 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String danceEditorMeanwhileGroupSemantic(int count, int beats) {
+  String danceEditorMeanwhileGroupSemantic(int count, String timing) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count samtidige figurer',
       one: '1 samtidig figur',
     );
-    String _temp1 = intl.Intl.pluralLogic(
-      beats,
-      locale: localeName,
-      other: '$beats delte slag',
-      one: '1 delt slag',
-    );
-    return 'Samtidig gruppe, $_temp0, $_temp1.';
+    return 'Samtidig gruppe, $_temp0, deler $timing.';
   }
 
   @override
@@ -10401,15 +10565,34 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String danceEditorBarTotal(
+    String total,
+    String expected,
+    int expectedHalfBars,
+    int expectedWholeBars,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      expectedHalfBars,
+      locale: localeName,
+      other: 'takter',
+      two: 'takt',
+      one: 'takt',
+    );
+    return 'Total: $total / $expected $_temp0';
+  }
+
+  @override
+  String danceEditorOverByBars(String count) {
+    return 'Over med $count';
+  }
+
+  @override
+  String danceEditorUnderByBars(String count) {
+    return 'Under med $count';
+  }
+
+  @override
   String get danceEditorLessTooltip => 'Færre';
-
-  @override
-  String get danceEditorFigureNeedsValues =>
-      'Vælg en værdi i hvert felt i denne figur, før du gemmer.';
-
-  @override
-  String get danceEditorSaveNeedsFigureValues =>
-      'Nogle figurer, du har tilføjet, har stadig tomme felter. Udfyld dem for at gemme.';
 
   @override
   String get danceEditorParamNotStated => 'ikke angivet';
@@ -11869,6 +12052,20 @@ class AppLocalizationsDa extends AppLocalizations {
       'Denne dans blev ændret, før den kunne opdateres. Gennemgå den, og prøv igen.';
 
   @override
+  String danceReimportFormChangeNotice(String dropped, String form) {
+    String _temp0 = intl.Intl.selectLogic(dropped, {
+      'both':
+          'Import ændrer dansens danseform til $form, så dens Barnes-henvisning og dens markering Starter improper fjernes.',
+      'barnes':
+          'Import ændrer dansens danseform til $form, så dens Barnes-henvisning fjernes.',
+      'improper':
+          'Import ændrer dansens danseform til $form, så dens markering Starter improper fjernes.',
+      'other': 'Import ændrer dansens danseform til $form.',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get publishedCollectionsTitle => 'Udgivne samlinger';
 
   @override
@@ -12522,6 +12719,9 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get compoundParamKindDancers => 'dansere';
+
+  @override
+  String get compoundParamKindDancerList => 'liste af dansere';
 
   @override
   String get compoundParamKindDancerPair => 'par af dansere';
@@ -13253,8 +13453,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count pladser',
-      one: '1 plads',
+      other: '$count slots',
+      one: '1 slot',
       zero: 'Tom',
     );
     return '$_temp0';
@@ -13274,7 +13474,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get programTemplateEditorTitle => 'Rediger skabelon';
 
   @override
-  String get programTemplateSlotsHeader => 'Pladser';
+  String get programTemplateSlotsHeader => 'Slots';
 
   @override
   String get programTemplateSlotsSubtitle =>
@@ -13532,6 +13732,28 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String suggestionWouldBreak(int count, String rules) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ville bryde $count regler: $rules',
+      one: 'Ville bryde: $rules',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String suggestionWouldBreakSemantic(int count, String rules) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ville bryde $count aftenregler: $rules',
+      one: 'Ville bryde aftenreglen: $rules',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get figureParamSearchDancersHint => 'Søg i dansere';
 
   @override
@@ -13689,10 +13911,14 @@ class AppLocalizationsDa extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Kalenderen har mere end $count begivenheder. Kun de første $count blev læst.',
+          'Kalenderen har mere end $count kommende eller gentagne begivenheder. Kun de første $count blev læst.',
     );
     return '$_temp0';
   }
+
+  @override
+  String get calendarImportDeviceTimeZoneNote =>
+      'Tidspunkter, som din kalender gemmer i UTC, vises i denne enheds tidszone. Importerer du, mens du er i en anden tidszone, beholder disse begivenheder den tidszones tidspunkter.';
 
   @override
   String get calendarSettingsHeader => 'Kalender';
@@ -13783,6 +14009,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get exportCsvError => 'Kunne ikke lave dette regneark. Prøv igen.';
 
   @override
+  String get exportCsvInProgress => 'Forbereder regnearket…';
+
+  @override
   String get csvDancesFileStem => 'danse';
 
   @override
@@ -13837,7 +14066,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get csvColumnHook => 'Hook';
 
   @override
-  String get csvColumnCallingNotes => 'Kaldsnotes';
+  String get csvColumnCallingNotes => 'Kaldsnoter';
 
   @override
   String get csvColumnWalkthrough => 'Gennemgang';
@@ -14045,7 +14274,7 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get repertoireTypeLabel => 'Danseform';
+  String get repertoireTypeLabel => 'Type';
 
   @override
   String get repertoireTypeAll => 'Alle former';
@@ -14164,7 +14393,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get repertoireShowFewer => 'Vis færre';
 
   @override
-  String get repertoireAuthorsHeader => 'Forfattere, du kalder';
+  String get repertoireAuthorsHeader => 'Forfattere, hvis danse du kalder';
 
   @override
   String repertoireAuthorsSummary(int count) {
@@ -14281,7 +14510,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get importTextDanceStartBlankLine => 'En titel efter en tom linje';
 
   @override
-  String get importTextTargetLabelledNotes => 'Kaldsnotes, med betegnelsen';
+  String get importTextTargetLabelledNotes => 'Kaldsnoter, med betegnelsen';
 
   @override
   String get importTextNotUtf8 =>
@@ -14824,6 +15053,10 @@ class AppLocalizationsDa extends AppLocalizations {
   String get settingsSavedSearchesHeader => 'Gemte søgninger';
 
   @override
+  String get settingsSavedSearchesLoadError =>
+      'Kunne ikke indlæse dine gemte søgninger. Intet blev ændret. Prøv igen.';
+
+  @override
   String get settingsSavedSearchesEmpty =>
       'Ingen gemte søgninger endnu. Gem en fra samlingen: lav en søgning, og vælg så Gem denne søgning… i menuen Flere handlinger.';
 
@@ -14841,4 +15074,705 @@ class AppLocalizationsDa extends AppLocalizations {
   String savedSearchGone(String name) {
     return '\"$name\" er slettet, her eller på en anden enhed, så intet blev ændret.';
   }
+
+  @override
+  String get settingsExperimentalEventRulesHeader => 'Aftenregler';
+
+  @override
+  String get settingsExperimentalEventRulesTitle =>
+      'Tjek programmer mod dine regler';
+
+  @override
+  String get settingsExperimentalEventRulesSubtitle =>
+      'Føj regler til et program, fx ingen to Becket-danse i træk, så advarer editoren dig, når programmet bryder en af dem. Advarsler forhindrer dig aldrig i at gemme eller kalde.';
+
+  @override
+  String get settingsEventRulesCheckPerformSwapTitle =>
+      'Tjek Byt denne dans i Fremfør';
+
+  @override
+  String get settingsEventRulesCheckPerformSwapSubtitle =>
+      'Når du bytter en dans i Fremfør, markeres hver dans, der ville bryde en af programmets regler, og den vises sidst. Intet udelades.';
+
+  @override
+  String get eventRulesManageTitle => 'Administrer regler';
+
+  @override
+  String get eventRulesManageSubtitle =>
+      'Se, tilføj, rediger, omarranger og slet dine regler.';
+
+  @override
+  String get eventRulesEmptyTitle => 'Ingen regler endnu';
+
+  @override
+  String get eventRulesEmptyBody =>
+      'En regel bruger en af dine gemte søgninger til at sige, hvilke danse den gælder. Vælg Ny regel… for at tilføje en.';
+
+  @override
+  String get eventRulesLoadError =>
+      'Kunne ikke indlæse dine regler. Intet blev ændret. Prøv igen.';
+
+  @override
+  String get eventRuleDeleteFailed => 'Kunne ikke slette reglen. Prøv igen.';
+
+  @override
+  String get eventRuleMoveFailed => 'Kunne ikke flytte reglen. Prøv igen.';
+
+  @override
+  String get eventRulesNewRule => 'Ny regel…';
+
+  @override
+  String get eventRuleEditorNewTitle => 'Ny regel';
+
+  @override
+  String get eventRuleEditorEditTitle => 'Rediger regel';
+
+  @override
+  String get eventRuleSearchLabel => 'Hvilke danse';
+
+  @override
+  String get eventRuleNoSavedSearches =>
+      'Gem først en søgning i Samlingen: en regel bruger en gemt søgning til at sige, hvilke danse den gælder.';
+
+  @override
+  String get eventRuleSavedSearchGone =>
+      'Den gemte søgning blev netop slettet, så reglen blev ikke gemt. Vælg en anden.';
+
+  @override
+  String get eventRuleSaveFailed => 'Kunne ikke gemme reglen. Prøv igen.';
+
+  @override
+  String eventRuleSaveLimit(int max) {
+    return 'Denne enhed har $max regler, det højeste antal. Slet en for at tilføje en anden.';
+  }
+
+  @override
+  String get eventRuleSearchesUnreadable =>
+      'Dine gemte søgninger kan ikke læses lige nu, så ingen kan vælges her.';
+
+  @override
+  String get eventRuleQuantifierLabel => 'Hvor mange';
+
+  @override
+  String get eventRuleQuantifierAtMost => 'Højst';
+
+  @override
+  String get eventRuleQuantifierAtLeast => 'Mindst';
+
+  @override
+  String get eventRuleQuantifierNone => 'Ingen';
+
+  @override
+  String get eventRuleCountLabel => 'Antal danse';
+
+  @override
+  String eventRuleCountInvalid(int max) {
+    return 'Indtast et helt tal fra 1 til $max.';
+  }
+
+  @override
+  String get eventRuleCountOnlyOne =>
+      'Indtast 1, det eneste tal, der er tilladt her.';
+
+  @override
+  String get eventRuleScopeLabel => 'Hvor';
+
+  @override
+  String get eventRuleScopeWholeProgram => 'Hele programmet';
+
+  @override
+  String get eventRuleScopeBeforeFirstBreak => 'Før første pause';
+
+  @override
+  String get eventRuleScopeAfterFirstBreak => 'Efter første pause';
+
+  @override
+  String get eventRuleScopeNeighbouring => 'To vilkårlige nabodanse';
+
+  @override
+  String get eventRuleNicknameLabel => 'Kaldenavn (valgfrit)';
+
+  @override
+  String get eventRuleNicknameHelp =>
+      'Vises over reglens sætning og findes af regelvælgerens søgning.';
+
+  @override
+  String eventRuleSpokenTitle(String nickname, String sentence) {
+    return '$nickname ($sentence)';
+  }
+
+  @override
+  String get eventRulesOrderTitle => 'Rækkefølge af regler';
+
+  @override
+  String get eventRulesOrderManual => 'Min rækkefølge';
+
+  @override
+  String get eventRulesOrderManualSubtitle =>
+      'Regelvælgeren viser dine regler i den rækkefølge, du har givet dem i Administrer regler.';
+
+  @override
+  String get eventRulesOrderMostUsed => 'Mest brugte';
+
+  @override
+  String get eventRulesOrderMostUsedSubtitle =>
+      'Regelvælgeren viser først de regler, dine programmer bruger mest, uden at tælle programmer i For nylig slettet.';
+
+  @override
+  String eventRulesDragToReorder(String rule) {
+    return 'Træk for at flytte $rule';
+  }
+
+  @override
+  String eventRuleSentenceAtMostWhole(int count, String search) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Højst $count danse, der matcher \"$search\", i hele programmet',
+      one: 'Højst 1 dans, der matcher \"$search\", i hele programmet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventRuleSentenceAtMostBefore(int count, String search) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Højst $count danse, der matcher \"$search\", før første pause',
+      one: 'Højst 1 dans, der matcher \"$search\", før første pause',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventRuleSentenceAtMostAfter(int count, String search) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Højst $count danse, der matcher \"$search\", efter første pause',
+      one: 'Højst 1 dans, der matcher \"$search\", efter første pause',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventRuleSentenceAtMostNeighbouring(int count, String search) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Højst $count danse, der matcher \"$search\", i to vilkårlige nabodanse',
+      one: 'Højst 1 dans, der matcher \"$search\", i to vilkårlige nabodanse',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventRuleSentenceAtLeastWhole(int count, String search) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mindst $count danse, der matcher \"$search\", i hele programmet',
+      one: 'Mindst 1 dans, der matcher \"$search\", i hele programmet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventRuleSentenceAtLeastBefore(int count, String search) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mindst $count danse, der matcher \"$search\", før første pause',
+      one: 'Mindst 1 dans, der matcher \"$search\", før første pause',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventRuleSentenceAtLeastAfter(int count, String search) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mindst $count danse, der matcher \"$search\", efter første pause',
+      one: 'Mindst 1 dans, der matcher \"$search\", efter første pause',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventRuleSentenceAtLeastNeighbouring(int count, String search) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Mindst $count danse, der matcher \"$search\", i to vilkårlige nabodanse',
+      one: 'Mindst 1 dans, der matcher \"$search\", i to vilkårlige nabodanse',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventRuleSentenceNoneWhole(String search) {
+    return 'Ingen dans, der matcher \"$search\", i hele programmet';
+  }
+
+  @override
+  String eventRuleSentenceNoneBefore(String search) {
+    return 'Ingen dans, der matcher \"$search\", før første pause';
+  }
+
+  @override
+  String eventRuleSentenceNoneAfter(String search) {
+    return 'Ingen dans, der matcher \"$search\", efter første pause';
+  }
+
+  @override
+  String eventRuleSentenceNoneNeighbouring(String search) {
+    return 'Ingen dans, der matcher \"$search\", i to vilkårlige nabodanse';
+  }
+
+  @override
+  String get eventRuleSentenceUnreadable =>
+      'En regel fra en nyere version af appen';
+
+  @override
+  String get eventRuleSearchUnknown => '…';
+
+  @override
+  String get eventRuleAttentionUnreadable =>
+      'Lavet af en nyere version af appen, så den tjekkes ikke.';
+
+  @override
+  String get eventRuleAttentionSearchGone =>
+      'Dens gemte søgning er slettet eller kan ikke læses, så den tjekkes ikke.';
+
+  @override
+  String get eventRuleAttentionUnresolvable =>
+      'Dens gemte søgning bruger ting, der ikke findes længere, så den tjekkes ikke:';
+
+  @override
+  String programsRulesButton(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Regler ($count)',
+      zero: 'Regler',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programsRulesLabel => 'Regler';
+
+  @override
+  String get programsRulesPickerTitle => 'Regler for dette program';
+
+  @override
+  String get programsRulesPickerEmpty => 'Du har ingen regler endnu.';
+
+  @override
+  String get programsRulesPickerSearchHint => 'Søg i regler';
+
+  @override
+  String get programsRulesPickerSearchClear => 'Ryd søgning';
+
+  @override
+  String programsRulesPickerNoMatches(String query) {
+    return 'Ingen regel matcher \"$query\".';
+  }
+
+  @override
+  String programsRulesPickerNewNamed(String nickname) {
+    return 'Ny regel \"$nickname\"…';
+  }
+
+  @override
+  String programsRulesStripBroken(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count regler ikke opfyldt',
+      one: '1 regel ikke opfyldt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String programsRulesStripAttention(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count regler kræver opmærksomhed',
+      one: '1 regel kræver opmærksomhed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String programsRuleBreachMatching(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count matchende danse',
+      one: '1 matchende dans',
+      zero: 'Ingen matchende danse',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String programsRuleBreachPairs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count par nabodanse',
+      one: '1 par nabodanse',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String programsRuleBreachDances(String titles) {
+    return 'Danse: $titles';
+  }
+
+  @override
+  String programsRuleBreachIfCalled(String title) {
+    return 'Hvis du kalder $title';
+  }
+
+  @override
+  String get programsSlotRuleMarker => 'Bryder en regel';
+
+  @override
+  String get programsSlotRuleMarkerAlternate =>
+      'Bryder en regel, hvis den kaldes';
+
+  @override
+  String programsSlotRuleMarkerSemantic(int count, String rules) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bryder $count regler: $rules',
+      one: 'Bryder reglen: $rules',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String programsSlotRuleMarkerAlternateSemantic(int count, String rules) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bryder $count regler, hvis den kaldes: $rules',
+      one: 'Bryder reglen, hvis den kaldes: $rules',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get savedSearchInUseRulesOff =>
+      'Aftenregler er slået fra, men med Administrer regler kan du ændre dine regler nu. Slå »Tjek programmer mod dine regler« til under Indstillinger ▸ Eksperimentelt ▸ Aftenregler for at tjekke programmer mod dem.';
+
+  @override
+  String programsRulesPickerFull(int max) {
+    return 'Dette program bruger $max regler, det højeste antal. Fjern fluebenet ved en for at tilføje en anden.';
+  }
+
+  @override
+  String get programTemplateRulesLabel => 'Regler';
+
+  @override
+  String get programTemplateRulesNone => 'Ingen';
+
+  @override
+  String programTemplateDuplicateSearchGone(String label) {
+    return 'Kunne ikke duplikere: den gemte søgning til slotreglen „$label“ er slettet. Rediger eller fjern reglen, og prøv igen.';
+  }
+
+  @override
+  String get programTemplateSlotRuleNotSavedSearchGone =>
+      'Den gemte søgning blev netop slettet, så slotreglen blev ikke gemt.';
+
+  @override
+  String get programTemplateRulesHelp =>
+      'Tilføjes til hvert nyt program, der laves ud fra denne skabelon.';
+
+  @override
+  String programTemplateRuleRemoved(String rule) {
+    return 'Fjernet: $rule';
+  }
+
+  @override
+  String get programTemplateRuleRemovedUnknown =>
+      'En regel, der ikke er på denne enhed';
+
+  @override
+  String get programTemplateRulesPickerTitle => 'Regler for denne skabelon';
+
+  @override
+  String programTemplateRulesPickerFull(int max) {
+    return 'Denne skabelon bruger $max regler, det højeste antal. Fjern fluebenet ved en for at tilføje en anden.';
+  }
+
+  @override
+  String programsRulesPickerNotHere(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count regler findes ikke på denne enhed',
+      one: '1 regel findes ikke på denne enhed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programsRulesPickerNotHereHelp =>
+      'Tilføjet på en anden enhed og stadig på vej, eller væk for altid. Fjern tager dem af dette program.';
+
+  @override
+  String get programTemplateRulesPickerNotHereHelp =>
+      'Tilføjet på en anden enhed og stadig på vej, eller væk for altid. Fjern tager dem af denne skabelon.';
+
+  @override
+  String get programsRulesPickerUnreadable =>
+      'Dine regler kan ikke læses lige nu.';
+
+  @override
+  String get programsRulesChangeFailed =>
+      'Kunne ikke ændre dette programs regler. Prøv igen.';
+
+  @override
+  String get eventRuleCountNeighbouringHelp =>
+      'To nabodanse rummer højst 2 matchende danse.';
+
+  @override
+  String settingsSyncNoticeCountEventRule(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count aftenregler',
+      one: '1 aftenregel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncReviewKindEventRule => 'Aftenregel';
+
+  @override
+  String get danceEditorFigureNeedsValues =>
+      'Vælg en værdi i hvert felt i denne figur, før du gemmer.';
+
+  @override
+  String get danceEditorSaveNeedsFigureValues =>
+      'Nogle figurer, du har tilføjet, har stadig tomme felter. Udfyld dem for at gemme.';
+
+  @override
+  String get programTemplateAddSlotRule => 'Tilføj slotregel';
+
+  @override
+  String get programTemplateSlotRuleBadge => 'Slotregel';
+
+  @override
+  String programTemplateSlotEditTooltip(int position, String name) {
+    return 'Slot $position, $name: rediger';
+  }
+
+  @override
+  String programTemplateSlotDeleteTooltip(int position, String name) {
+    return 'Slot $position, $name: slet';
+  }
+
+  @override
+  String programTemplateSlotMoveUpTooltip(int position, String name) {
+    return 'Slot $position, $name: flyt op';
+  }
+
+  @override
+  String programTemplateSlotMoveDownTooltip(int position, String name) {
+    return 'Slot $position, $name: flyt ned';
+  }
+
+  @override
+  String programTemplateSlotRuleSubtitle(String name) {
+    return 'Udfyldes fra den gemte søgning \"$name\"';
+  }
+
+  @override
+  String get programTemplateSlotRuleSearchGone =>
+      'Dens gemte søgning er slettet';
+
+  @override
+  String get programTemplateSlotRuleDialogTitle => 'Tilføj slotregel';
+
+  @override
+  String get programTemplateSlotRuleDialogBody =>
+      'Beskriv en slags dans i stedet for at nævne én. Et program lavet ud fra denne skabelon viser den som en pladsholder, som du udfylder fra den gemte søgning.';
+
+  @override
+  String get programTemplateSlotRuleLabel => 'Etiket';
+
+  @override
+  String get programTemplateSlotRuleLabelHint => 'Let improper-åbner';
+
+  @override
+  String get programTemplateSlotRuleSearch => 'Gemt søgning';
+
+  @override
+  String get programTemplateSlotRuleNoSearches =>
+      'En slotregel bruger en gemt søgning. Gem først en søgning i Samling, og vælg den så her.';
+
+  @override
+  String get programsPlaceholderSubtitle => 'Pladsholder';
+
+  @override
+  String get programsFillPlaceholderButton => 'Udfyld';
+
+  @override
+  String programsFillPlaceholderSemantics(String label) {
+    return 'Udfyld \"$label\" med en dans';
+  }
+
+  @override
+  String programsFillSheetTitle(String label) {
+    return 'Udfyld \"$label\"';
+  }
+
+  @override
+  String programsFillSearchGone(String label) {
+    return 'Den gemte søgning for \"$label\" er slettet, så alle danse vises.';
+  }
+
+  @override
+  String programsFillSearchUnresolvable(String label, String name) {
+    return '\"$label\" kan ikke bruge sin gemte søgning \"$name\", som bruger ting, der ikke findes længere, så alle danse vises:';
+  }
+
+  @override
+  String savedSearchUsedBySlotRule(String rule, String template) {
+    return 'Slotreglen \"$rule\" i skabelonen $template';
+  }
+
+  @override
+  String get programTemplateSlotRuleSearchUnreadable =>
+      'Dens gemte søgning kan ikke åbnes';
+
+  @override
+  String get programTemplateSlotRuleEditTitle => 'Rediger slotregel';
+
+  @override
+  String get programTemplateSlotRuleLabelBreak =>
+      '\"Break\" markerer en pause i programmet, så en slotregel kan ikke bruge det som etiket.';
+
+  @override
+  String programsFillSearchUnreadable(String label) {
+    return 'Den gemte søgning for \"$label\" kan ikke åbnes: den er gemt af en nyere version af appen, eller den er beskadiget. Alle danse vises.';
+  }
+
+  @override
+  String get settingsExperimentalSeriesHeader => 'Weekender og serier';
+
+  @override
+  String get settingsExperimentalSeriesTitle => 'Tjek flere programmer samlet';
+
+  @override
+  String get settingsExperimentalSeriesSubtitle =>
+      'Vælg »Vælg programmer« under Flere handlinger på programlisten, vælg to eller flere, og se én matrix på tværs af dem og de danse, de gentager. Intet nyt gemmes.';
+
+  @override
+  String get programsSelectPrograms => 'Vælg programmer';
+
+  @override
+  String programsSelectProgramLabel(String title) {
+    return 'Vælg $title';
+  }
+
+  @override
+  String get programsCombinedView => 'Samlet visning';
+
+  @override
+  String get programsCombinedViewNeedsTwo => 'Vælg mindst to programmer';
+
+  @override
+  String get programsCombinedRepeatsTab => 'Gentagelser';
+
+  @override
+  String get programsCombinedLoadError =>
+      'Kunne ikke indlæse programmerne. Intet blev ændret. Prøv igen.';
+
+  @override
+  String get programsCombinedGoneTitle => 'Programmerne findes ikke længere';
+
+  @override
+  String get programsCombinedGoneBody =>
+      'De programmer, du valgte, er blevet slettet. Gå tilbage til programlisten for at vælge andre.';
+
+  @override
+  String programsCombinedBlockLabel(String title, String date) {
+    return '$title · $date';
+  }
+
+  @override
+  String programsCombinedRowInProgram(String title, String program) {
+    return '$title, i $program';
+  }
+
+  @override
+  String get programsCombinedPdfTitle => 'Samlet matrix';
+
+  @override
+  String get programsCombinedRepeatsEmptyTitle => 'Ingen gentagne danse';
+
+  @override
+  String get programsCombinedRepeatsEmptyBody =>
+      'Ingen dans optræder i mere end ét af disse programmer.';
+
+  @override
+  String programsCombinedRepeatsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count danse optræder i mere end ét program',
+      one: '1 dans optræder i mere end ét program',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String programsCombinedRepeatProgramCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'I $count programmer',
+      one: 'I 1 program',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programsCombinedRepeatAlternateChip => 'Kun alternativ i nogle';
+
+  @override
+  String programsCombinedRepeatUse(String program, String position) {
+    return '$program: $position';
+  }
+
+  @override
+  String programsCombinedPositionDance(int number) {
+    return 'dans $number';
+  }
+
+  @override
+  String programsCombinedPositionAlternateFor(int number) {
+    return 'alternativ til dans $number';
+  }
+
+  @override
+  String get programsCombinedPositionAlternate => 'alternativ';
+
+  @override
+  String get programsCombinedRepeatAlternateEverywhereChip => 'Kun alternativ';
 }
