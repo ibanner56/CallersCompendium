@@ -4,14 +4,14 @@
   "app": {
     "fixed": [
       "A shorthand seeded from a Caller's Companion insert button that calls two figures with one count (such as \"partner swing; cast down\" for 8 beats) now inserts them with that count between them, instead of adding the second figure's own count on top.",
-      "When you import a spreadsheet or notes document, a line that gives each of its `;` figures its own count (such as \"Partner swing (4 beats); cast down (4 beats)\") keeps every count, and a figure the app exported as \"(0 beats)\" reads back as sharing its line's count, so exporting and importing a dance no longer changes where its figures sit in the program matrix.",
-      "The program matrix's exact-beat check now places a figure that takes no beats of its own, such as \"cast down\" after \"Partner swing;\", at the end of the figure before it, as the phrase check does, so it no longer flags a neighbour's figure that starts just after it, and does flag one that ends there."
+      "When you import a spreadsheet or notes document, a line that gives each of its `;` figures its own count (such as \"Partner swing (4 beats); cast down (4 beats)\") keeps every count, and is read as typed figures are: a part that isn't a figure becomes the figure's note.",
+      "The program matrix's exact-beat check now places a figure that takes no beats of its own, such as \"cast down\" after \"Partner swing;\", at the end of the figure before it, so at a phrase line it agrees with the phrase check: it no longer flags a neighbour's figure that starts just after it, and does flag one that ends there."
     ]
   },
   "core": {
     "fixed": [
       "BeatSpan.overlaps treats a zero-length span as the beat before its start (beat 0 at the start of a dance), as labelForFigure labels a zero-beat figure at a phrase boundary, instead of the beat at its start.",
-      "The CSV importer reads each `;` clause on its own when the clauses state their own counts, and stores beats 0 for a count stated as 0. Insert-button shorthand seeding passes laterClausesShareLineCount."
+      "The CSV importer reads a `;` line whose clauses state their own counts with parseFreeTextFigureEntry, so each clause keeps its count. Insert-button shorthand seeding passes laterClausesShareLineCount."
     ]
   }
 }

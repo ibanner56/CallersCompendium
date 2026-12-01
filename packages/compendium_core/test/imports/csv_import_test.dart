@@ -265,58 +265,26 @@ void main() {
       },
     );
 
-    test('a count stated as 0 is stored as 0, not left out', () async {
-      for (final line in ['cast down (0 beats)', '(0) cast down']) {
-        final figures = await figuresFromCell(
-          '(8) Partner swing\n$line\n(8) Circle left',
-        );
-        expect(figures[1].move, 'cast', reason: line);
-        expect(figures[1].params, containsPair('beats', 0), reason: line);
-      }
-    });
-
-    test("this app's CSV export of a ';' line's later clause reads back "
-        'with its stored 0 (#2602)', () async {
-      final dance = Dance(
-        id: 'd',
-        title: 'A',
-        figures: [
-          ...parseFigureLines(
-            'Partner swing; cast down',
-            beats: 8,
-            frontEnd: tcbFigureFrontEnd,
-            laterClausesShareLineCount: true,
-          ),
-          testFigure(move: 'circle', params: const {'beats': 8}),
-        ],
-        createdAt: now,
-        updatedAt: now,
+    test("a ';' line whose clauses state their own counts keeps typed "
+        "entry's whole-line rules", () async {
+      // A clause it cannot read as a figure is the figure's note.
+      // (A second line keeps the cell from being split on `;` first.)
+      final noted = await figuresFromCell(
+        'Partner swing (8 beats); face down the hall\n(8) Circle left',
       );
-      final renderer = FigureRenderer(contraTaxonomy);
-      final content = DanceCardContent.build(
-        dance,
-        dialect: Dialect.canonical,
-        authorNames: const [],
-        formationLabel: '',
-        statusLabel: '',
-        renderer: renderer,
+      expect(noted.map((f) => f.move), ['swing', 'circle']);
+      expect(noted.first.note, 'face down the hall');
+      // A clause it cannot read at all keeps the line whole.
+      final whole = await figuresFromCell(
+        '(8) Partner swing; (4) cast down; zzzz qqq\n(8) Circle left',
       );
-      final cell = danceCardFigureLines(
-        dance,
-        content,
-        renderer: renderer,
-      ).join('\n');
-      final figures = await figuresFromCell(cell.replaceAll('"', '""'));
-      expect(figures.map((f) => f.move), [
-        'swing',
-        'cast',
-        'circle',
-      ], reason: cell);
-      expect(
-        [for (final f in figures) f.params['beats']],
-        [8, 0, 8],
-        reason: cell,
+      expect(whole.map((f) => f.move), ['custom', 'circle']);
+      // A later clause's dancer is not taken for a phrase label.
+      final next = await figuresFromCell(
+        'Circle left (8 beats); N2 swing (8 beats)\n(8) Pass through',
       );
+      expect(next.map((f) => f.move), ['circle', 'swing', 'pass_through']);
+      expect(next[1].params['who'], 'nextNeighbors');
     });
 
     test(

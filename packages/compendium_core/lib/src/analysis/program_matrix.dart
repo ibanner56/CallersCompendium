@@ -340,11 +340,14 @@ class BeatSpan {
   /// a zero-length span is treated as a **point** ([_point]) that must fall
   /// within (or equal, for two zero-length spans) the other span.
   ///
-  /// The point is the beat before [start], as [labelForFigure] labels a
-  /// zero-beat figure at a phrase boundary by the phrase that just ended, so
-  /// the two collision modes agree on where it is danced: a `;` line's later
-  /// clause at the end of its line collides with a figure that ends there,
-  /// not with one that starts there (#2602).
+  /// The point is the beat before [start]: a zero-beat figure is danced at
+  /// the tail of the figure before it, as [labelForFigure] counts one at a
+  /// phrase boundary (by the phrase that just ended), so at a boundary the two
+  /// collision modes agree on its side of it. A `;` line's later clause at the
+  /// end of its line collides with a figure that ends there, not with one that
+  /// starts there (#2602). Inside a phrase this is finer than the phrase
+  /// check, as exact-beat mode always is. A point at beat 0 is beat 0, so it is
+  /// also the point of one at beat 1 (after a one-beat figure).
   bool overlaps(BeatSpan other) {
     if (beats == 0 && other.beats == 0) return _point == other._point;
     if (beats == 0) {
@@ -844,8 +847,9 @@ bool _containsCompoundRun(
 /// A move that legitimately carries no beat cost (absent from `effectiveParams`)
 /// contributes 0. Never negative. This is the phrase-safe counterpart to raw
 /// [Figure.beats], which reads 0 for any figure whose count wasn't stored. A
-/// stored 0 counts 0: an importer stores it on the later clauses of a `;` line,
-/// whose count rides on the first clause (issue #2602).
+/// stored 0 counts 0: an importer, or a shorthand seeded from an insert button,
+/// stores it on the later clauses of a `;` line, whose count rides on the
+/// first clause (issue #2602).
 int _effectiveBeats(Taxonomy taxonomy, Figure figure) {
   final beats = taxonomy.effectiveParams(figure)['beats'];
   return beats is int && beats > 0 ? beats : 0;

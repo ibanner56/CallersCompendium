@@ -14,10 +14,10 @@ import '../model/figure.dart';
 import '../model/formation.dart';
 import '../model/partial_date.dart';
 import '../storage/shareable_text.dart' show normalizeShareableText;
-import '../taxonomy/taxonomy_registry.dart' show shippedTaxonomies;
 import 'author_tokenizer.dart';
 import 'figure_front_end_fan_out.dart';
-import 'free_text_entry.dart' show maxFreeTextEntryLength;
+import 'free_text_entry.dart'
+    show maxFreeTextEntryLength, parseFreeTextFigureEntry;
 import 'raw_record.dart';
 import 'source_adapter.dart';
 import 'structured_draft.dart';
@@ -829,29 +829,26 @@ String _joinNotes(String? earlier, String note) =>
 /// its text without being read: the figure parser's work grows faster than the
 /// line, and no real figure line is that long (pre-release audit SEC-04).
 ///
-/// A `;` line whose clauses state counts of their own (a later clause that
-/// opens with one, or an earlier one that ends with one) is read clause by
-/// clause, each with its own count; otherwise the line's one count rides on
-/// its first clause and the later clauses store 0
-/// (`laterClausesShareLineCount`, #2602). A count stated as 0 (`(0)`, or this
-/// app's own `(0 beats)`) is stored as 0, not left out, so a figure that
-/// shares its line's count reads back the same.
+/// A `;` line's one count rides on its first clause, and its later clauses
+/// store 0 (`laterClausesShareLineCount`, #2602). A line whose clauses state
+/// counts of their own (a later clause that opens with one, or an earlier one
+/// that ends with one) is read as typed entry reads it instead
+/// ([parseFreeTextFigureEntry], #1870), so each clause keeps its own count and
+/// the line keeps typed entry's whole-line rules (a clause it cannot read is a
+/// note, or the line stays whole).
 List<Figure> _figuresOf(String line, CsvValueVocabulary vocab) {
   if (line.length > maxFreeTextEntryLength) {
     return [customFigure(line, origin: CustomOrigin.importGap)];
   }
   var text = line.replaceFirst(_phraseLabel, '');
-  final clauses = _topLevelClauses(text);
-  if (_clausesStateOwnCounts(clauses, vocab)) {
-    return [for (final clause in clauses) ..._figuresOf(clause, vocab)];
+  if (_clausesStateOwnCounts(_topLevelClauses(text), vocab)) {
+    return _clauseCountedFigures(text, line);
   }
   var beats = 0;
-  var statedZero = false;
   var progression = false;
   final lead = _leadingBeats.firstMatch(text);
   if (lead != null) {
     beats = int.parse(lead.group(1)!);
-    statedZero = beats == 0;
     text = text.substring(lead.end);
   }
   final trail = _trailingCount.firstMatch(text);
@@ -869,10 +866,7 @@ List<Figure> _figuresOf(String line, CsvValueVocabulary vocab) {
   // other trailing bracket, `(3 places)`, is part of the figure.
   if (trail != null && (isBeats || isBars)) {
     // A count in bars is left to the figure's default, rather than guessed.
-    if (isBeats) {
-      beats = count;
-      statedZero = count == 0;
-    }
+    if (isBeats) beats = count;
     progression = trail.group(3) != null;
     text = text.substring(0, trail.start);
   } else if (text.trimRight().endsWith('¶')) {
@@ -886,19 +880,27 @@ List<Figure> _figuresOf(String line, CsvValueVocabulary vocab) {
     progression: progression,
     laterClausesShareLineCount: true,
   );
-  final read = figures.isEmpty
+  return figures.isEmpty
       ? [customFigure(line, beats: beats, origin: CustomOrigin.importGap)]
       : figures;
-  return statedZero ? [for (final f in read) _withStoredZero(f)] : read;
 }
 
-/// [figure] with `beats: 0` stored when it states no count and its move takes
-/// one; otherwise [figure] as it is.
-Figure _withStoredZero(Figure figure) {
-  if (figure.params.containsKey('beats')) return figure;
-  final def = shippedTaxonomies.anyForm.resolve(figure.move);
-  if (!(def?.params.containsKey('beats') ?? false)) return figure;
-  return figure.copyWith(params: {...figure.params, 'beats': 0});
+/// [text], a `;` line whose clauses state their own counts, read as typed
+/// entry reads it. A trailing progression mark is the line's, on its last
+/// figure. Kept as [line]'s text, unread, when typed entry reads nothing.
+List<Figure> _clauseCountedFigures(String text, String line) {
+  var body = text.trimRight();
+  final progression = body.endsWith('¶');
+  if (progression) body = body.substring(0, body.length - 1);
+  final figures = parseFreeTextFigureEntry(body);
+  if (figures.isEmpty) {
+    return [customFigure(line, origin: CustomOrigin.importGap)];
+  }
+  if (!progression) return figures;
+  return [
+    ...figures.take(figures.length - 1),
+    figures.last.copyWith(progression: true),
+  ];
 }
 
 /// [text] split at each `;` outside brackets, each clause trimmed.
