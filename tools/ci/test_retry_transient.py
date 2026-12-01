@@ -1,0 +1,232 @@
+#!/usr/bin/env python3
+"""Tests for tools/ci/retry_transient.sh, the build legs' fetch-retry wrapper.
+
+Pure-stdlib, assert-based (matching the rest of ``tools/*/test_*.py``). Run::
+
+    python3 tools/ci/test_retry_transient.py
+
+Each case runs the real script around a fake command that prints a given text
+and fails for its first N runs. The transient texts are copied from failed CI
+logs (each case names the run), including the carriage returns a Windows leg
+prints and the line breaks CMake puts into a message, so a pattern that only
+matches a tidied-up copy fails here. The non-transient texts are real failures
+too: they must fail at once, with the command's own exit status.
+"""
+
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+SCRIPT = Path(__file__).resolve().parent / "retry_transient.sh"
+
+# Fails with exit status $FAKE_STATUS, printing $FAKE_TEXT, until it has run
+# $FAKE_FAILURES times; then prints "fake build ok" and succeeds. The run count
+# is kept in $FAKE_COUNTER.
+_FAKE = r"""
+n=$(cat "$FAKE_COUNTER" 2>/dev/null || echo 0)
+n=$((n + 1))
+echo "$n" > "$FAKE_COUNTER"
+if [ "$n" -le "$FAKE_FAILURES" ]; then
+  printf '%s\n' "$FAKE_TEXT"
+  exit "$FAKE_STATUS"
+fi
+echo "fake build ok"
+"""
+
+# Verbatim from failed build jobs; the GitHub log timestamps are removed.
+TRANSIENT = {
+    # Run 42463869103, Build (android): the sqlite3 hook, run by Gradle.
+    "sqlite3 hash (android)": (
+        "Bad state: Hash of downloaded file libsqlite3.arm.android.so is "
+        "bef140a1a96994029153dca8c00b1750b9a5a764fb9db2dc68d7bb40e8a29e8a, expected "
+        "a42fa9d0f5c006d30b000d4904bc497705191c5d7330b178618546004295bb49."
+    ),
+    # Run 46607045409, Build (macos).
+    "sqlite3 hash (macos)": (
+        "Bad state: Hash of downloaded file libsqlite3.arm64.macos.dylib is "
+        "671457248715db5136db17fa33ce718a9b5a1fb0ca3a5a7491635c150b1e0e60, expected "
+        "649fdf22050829816ebec7dbeab5e7b974bd72487f84cbcf3529f3bd7b756430."
+    ),
+    # Run 42463869103, Build (linux): Flutter printed no more than this.
+    "sqlite3 hook (linux)": (
+        "ERROR: Unhandled exception:\n"
+        "ERROR:   Building assets for package:sqlite3 failed.\n"
+        "ERROR: Target build_hooks failed: Error: Building native assets failed. "
+        "See the logs for more details."
+    ),
+    # Not seen yet: the sqlite3 hook's own message when the connection fails
+    # (CouldNotDownloadException in sqlite3 3.7.0's hook/compile/description.dart).
+    "sqlite3 connection": (
+        "By default, this package downloads a pre-compiled SQLite library."
+    ),
+    # Run 42463869103, Build (windows): CRLF line ends, message wrapped by CMake.
+    "pdfium HTTP error (windows)": (
+        "CMake Error at D:/a/CallersCompendium/CallersCompendium/packaging/pdfium/pdfium.cmake:145 (message):\r\n"
+        "  pdfium: download of\r\n"
+        "  https://github.com/bblanchon/pdfium-binaries/releases/download/chromium/5200/pdfium-win-x64.tgz\r\n"
+        '  failed (22: "HTTP response code said error").\r'
+    ),
+    # Run 44260118282, Build (linux).
+    "pdfium DNS (linux)": (
+        "CMake Error at /__w/CallersCompendium/CallersCompendium/packaging/pdfium/pdfium.cmake:145 (message):\n"
+        "  pdfium: download of\n"
+        "  https://github.com/bblanchon/pdfium-binaries/releases/download/chromium/5200/pdfium-linux-x64.tgz\n"
+        '  failed (6: "Couldn\'t resolve host name").'
+    ),
+    # Runs 40977202774, 43798256663, 44590135552, 45292639640, Build (android).
+    "NDK install (android)": (
+        "Warning: An error occurred while preparing SDK package NDK (Side by side) "
+        "28.2.13676358: Error on ZipFile unknown archive."
+    ),
+    # Runs 43503146579, 45623104262, Build (android).
+    "Kotlin plugin (android)": (
+        "- Plugin Repositories (could not resolve plugin artifact "
+        "'org.jetbrains.kotlin.android:org.jetbrains.kotlin.android.gradle.plugin:2.4.21')"
+    ),
+    # Not seen yet: Gradle's wording for an HTTP failure fetching an artifact.
+    "Gradle HTTP": (
+        "> Could not GET 'https://dl.google.com/dl/android/maven2/com/android/tools/"
+        "build/gradle/8.13.0/gradle-8.13.0.pom'. Received status code 502 from server: Bad Gateway"
+    ),
+}
+
+# Real failures that must not be retried.
+NOT_TRANSIENT = {
+    # Run 40889193652, flutter analyze.
+    "analyzer error": (
+        "  error • Undefined name '_error'. Try correcting the name to one that is "
+        "defined, or defining the name • app/lib/src/screens/shorthand_mapping_editor_screen.dart:153:7 "
+        "• undefined_identifier"
+    ),
+    # pdfium.cmake's pin check: a changed archive must fail, never be retried.
+    "pdfium pin mismatch": (
+        "  pdfium: SHA-256 mismatch for https://github.com/bblanchon/pdfium-binaries/"
+        "releases/download/chromium/5200/pdfium-linux-x64.tgz"
+    ),
+    # Runs 42463869103 and 46607045409, Build (ios): the cause is not in the
+    # log, so it is not known to be a fetch.
+    "iOS build, cause hidden": (
+        "Failed to build iOS app\nEncountered error while building for device."
+    ),
+    # A socket error a test prints (run 37411190333) is not a fetch failure.
+    "socket error in output": (
+        "SocketException: Connection reset by peer (OS Error: Connection reset by peer, "
+        "errno = 104), address = 127.0.0.1, port = 48614"
+    ),
+    "Gradle compile error": "e: file:///app/MainActivity.kt:12:5 Unresolved reference 'foo'.",
+}
+
+
+def _run(
+    tmp: Path,
+    text: str,
+    failures: int,
+    *,
+    status: int = 1,
+    attempts: str | None = None,
+    command: list[str] | None = None,
+) -> tuple[int, str, int]:
+    """Runs the wrapper; returns (exit status, combined output, fake runs)."""
+    counter = tmp / "count"
+    counter.unlink(missing_ok=True)
+    env = dict(os.environ)
+    env.update(
+        FAKE_TEXT=text,
+        FAKE_FAILURES=str(failures),
+        FAKE_STATUS=str(status),
+        FAKE_COUNTER=str(counter),
+        RETRY_TRANSIENT_DELAY_SECONDS="0",
+    )
+    env.pop("RETRY_TRANSIENT_ATTEMPTS", None)
+    if attempts is not None:
+        env["RETRY_TRANSIENT_ATTEMPTS"] = attempts
+    if command is None:
+        command = ["bash", "-c", _FAKE]
+    result = subprocess.run(
+        ["bash", str(SCRIPT), *command],
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    runs = int(counter.read_text()) if counter.exists() else 0
+    return result.returncode, result.stdout + result.stderr, runs
+
+
+def _cases(tmp: Path) -> None:
+    # Success at once: one run, output passed through, no annotation.
+    code, out, runs = _run(tmp, "unused", failures=0)
+    assert (code, runs) == (0, 1), (code, runs, out)
+    assert "fake build ok" in out, out
+    assert "::warning::" not in out and "::error::" not in out, out
+
+    # Each transient signature: retried once, then the build passes, and the
+    # retry is announced with the line that matched.
+    for name, text in TRANSIENT.items():
+        code, out, runs = _run(tmp, text, failures=1)
+        assert (code, runs) == (0, 2), (name, code, runs, out)
+        assert "::warning::Transient fetch failure on attempt 1 of 3" in out, (name, out)
+        assert "\r" not in out.split("::warning::", 1)[1].splitlines()[0], (name, out)
+
+    # Each real failure: run once, its own status kept, no retry.
+    for name, text in NOT_TRANSIENT.items():
+        code, out, runs = _run(tmp, text, failures=5, status=7)
+        assert (code, runs) == (7, 1), (name, code, runs, out)
+        assert "::warning::" not in out, (name, out)
+
+    # A fetch that keeps failing: exactly the configured number of attempts,
+    # then the command's own status and an error annotation.
+    text = TRANSIENT["NDK install (android)"]
+    code, out, runs = _run(tmp, text, failures=10, status=5)
+    assert (code, runs) == (5, 3), (code, runs, out)
+    assert out.count("::warning::") == 2, out
+    assert "::error::Still failing to fetch a build dependency after 3 attempts" in out, out
+
+    code, out, runs = _run(tmp, text, failures=10, status=5, attempts="1")
+    assert (code, runs) == (5, 1), (code, runs, out)
+    assert "::warning::" not in out and "::error::" in out, out
+
+    # Succeeds on the last allowed attempt.
+    code, out, runs = _run(tmp, text, failures=2)
+    assert (code, runs) == (0, 3), (code, runs, out)
+
+    # The command's arguments reach it unchanged, spaces included.
+    code, out, _ = _run(
+        tmp, "", failures=0,
+        command=["bash", "-c", 'printf "<%s>" "$@"', "argv0", "a b", "--x=1 2"],
+    )
+    assert code == 0 and "<a b><--x=1 2>" in out, (code, out)
+
+    # A command that cannot be run is not a fetch failure.
+    code, out, _ = _run(tmp, "", failures=0, command=["no-such-command-retry-transient"])
+    assert code == 127, (code, out)
+    assert "::warning::" not in out, out
+
+    # Bad usage.
+    code, out, _ = _run(tmp, "", failures=0, command=[])
+    assert code == 2 and "usage" in out, (code, out)
+    for bad in ("0", "two", "-1"):
+        code, out, runs = _run(tmp, "", failures=0, attempts=bad)
+        assert code == 2 and runs == 0, (bad, code, out)
+
+
+def main() -> int:
+    if shutil.which("bash") is None:
+        print("SKIP: bash is not installed")
+        return 0
+    with tempfile.TemporaryDirectory() as tmp:
+        _cases(Path(tmp))
+    print(
+        f"ok: retry_transient.sh ({len(TRANSIENT)} transient signatures retried, "
+        f"{len(NOT_TRANSIENT)} real failures not retried)"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
