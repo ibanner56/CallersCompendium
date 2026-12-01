@@ -184,6 +184,34 @@ void main() {
       }
     });
 
+    test('a [with N…] after a star and a turn around is the star\'s', () {
+      // Agent's call, 2026-12-01: the bracket says which couples make the
+      // star, as it did when the turn around was the star's note.
+      const cases = {
+        '(6) Star right 3/4; men turn around [with N3]': (
+          hand: 'right',
+          note: 'with N3',
+        ),
+        'Star left 1; women turn around [with N2, partner]': (
+          hand: 'left',
+          note: 'with N2, partner',
+        ),
+      };
+      for (final MapEntry(key: line, value: want) in cases.entries) {
+        final figures = _lines(line);
+        expect(figures, hasLength(2), reason: line);
+        expect(figures.first.move, 'star', reason: line);
+        expect(figures.first.params['hand'], want.hand, reason: line);
+        expect(figures.first.note, want.note, reason: line);
+        expect(figures.last.move, 'turn_alone', reason: line);
+        expect(figures.last.note, isNull, reason: line);
+      }
+      // Any other note on the turn around stays on it.
+      final cw = _lines('Star right 1; women turn around (cw)');
+      expect(cw.first.note, isNull);
+      expect(cw.last.note, 'cw');
+    });
+
     test(
       'any subject turns around, but a turn around inside prose does not',
       () {
