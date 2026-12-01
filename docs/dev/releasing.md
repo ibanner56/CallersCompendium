@@ -49,7 +49,7 @@ This is the operator runbook for cutting a desktop release. It documents the
 - [iOS (TestFlight via App Store Connect API)](#ios-testflight-via-app-store-connect-api) — 125 lines
 - [Packaging tooling notes](#packaging-tooling-notes) — 102 lines
 - [Pinned native dependencies](#pinned-native-dependencies) — 83 lines
-- [Transient download failures in the build legs](#transient-download-failures-in-the-build-legs) — 32 lines
+- [Transient download failures in the build legs](#transient-download-failures-in-the-build-legs) — 38 lines
 <!-- /section-index -->
 
 ## What the pipeline produces
@@ -1937,10 +1937,15 @@ download, not the code.
 
 So every `flutter build` in `ci.yml`'s and `release.yml`'s build legs runs
 under `tools/ci/retry_transient.sh`. It re-runs the build, at most three
-attempts in all and 30 s then 60 s apart, **only** when the output carries
-one of the download-failure messages listed in the script. Anything else (a
+attempts in all and 30 s then 60 s apart, **only** when one of the
+download-failure messages listed in the script is among the last 80 lines of
+the build's output (the failures seen ended within 31). Anything else (a
 compile error, a failed test, a pdfium pin mismatch) fails on the first
-attempt with the build's own exit status. A retry does not weaken a pin: the
+attempt with the build's own exit status. Two messages are broader than a
+download, and the script says why it accepts them: any failure of the
+`sqlite3` build hook, and a `sqlite3` hash mismatch, which is also what a
+wrong or tampered asset looks like. Either costs at most two extra attempts
+before the failure is reported unchanged. A retry does not weaken a pin: the
 pdfium pin and the `sqlite3` hook check the same hashes on every attempt.
 Each retry leaves a `::warning::` annotation on the run naming the line that
 matched, so a flaky host shows on the run summary instead of passing
@@ -1950,7 +1955,8 @@ The Linux legs' `apt-get update` and `install` in the `ubuntu:22.04`
 container run before checkout, so they cannot use the script. They retry
 the pair inline instead, because a mirror that cannot be resolved during
 `update` is only a warning, and the install then fails with "Unable to
-locate package".
+locate package". A package that really is missing reads the same, so it too
+is tried three times before failing with apt's own exit status.
 
 When a build fails on a fetch the script does not recognise, add the message
 to the script's pattern list and the log text to
