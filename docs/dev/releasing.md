@@ -49,7 +49,7 @@ This is the operator runbook for cutting a desktop release. It documents the
 - [iOS (TestFlight via App Store Connect API)](#ios-testflight-via-app-store-connect-api) — 125 lines
 - [Packaging tooling notes](#packaging-tooling-notes) — 102 lines
 - [Pinned native dependencies](#pinned-native-dependencies) — 83 lines
-- [Transient download failures in CI and release builds](#transient-download-failures-in-ci-and-release-builds) — 41 lines
+- [Transient download failures in CI and release builds](#transient-download-failures-in-ci-and-release-builds) — 45 lines
 <!-- /section-index -->
 
 ## What the pipeline produces
@@ -1939,7 +1939,11 @@ download, not the code.
 So every such command in `ci.yml`, `release.yml` and `_checks.yml` (the
 platform builds, the test suites, and the `dart run` gates) runs under
 `tools/ci/retry_transient.sh`; `tools/ci/test_retry_transient.py` fails if one
-does not. The wrapper re-runs the command, at most three
+does not. The `sqlite3` library is also restored from an Actions cache in
+the platform builds (`ci.yml` saves it, `release.yml` restores it) and in the
+app and server test jobs (issue #939); the wrapper covers a cache miss, the
+jobs that restore nothing (the `validate` gates and the core suite), and the
+other downloads. The wrapper re-runs the command, at most three
 attempts in all and 30 s then 60 s apart, **only** when one of the
 download-failure messages listed in the script is among the last 80 lines of
 the command's output (the failures seen ended within 31). Anything else (a
