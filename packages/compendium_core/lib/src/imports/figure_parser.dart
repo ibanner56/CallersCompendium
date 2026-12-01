@@ -212,7 +212,7 @@ const FigureFrontEnd canonicalFigureFrontEnd = FigureFrontEnd();
 ///   match silently misrepresents choreography, which is worse than an honest
 ///   custom figure: when in doubt, custom. Free-text entry, and only it, adds
 ///   one exception after this parser misses: a line that is a move's
-///   name (`hey.`, `mad robin`), alone or after a dancer (`neighbor pass by`),
+///   name (`hey.`, `mad robin`), alone or after a dancer (`ones arch and dive`),
 ///   reads as that move, with that dancer as its `who` and every other param
 ///   at its default (`typed_figure_names.dart`, #1826, #1857). The "bare X
 ///   degrades to custom" notes on the recognizers below describe this parser,

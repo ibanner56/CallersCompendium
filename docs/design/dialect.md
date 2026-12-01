@@ -505,7 +505,8 @@ active dialect's own move names, so a dialect name that is another move's
 taxonomy name does not shadow that move. Punctuation at the end of the line
 (`hey.`) is ignored. A name read whole wins; failing that, a dancer word
 (`ones`, `twos`, `partner(s)`, `neighbor(s)`, `everyone`, `role1s`, `role2s`)
-followed by a name reads as the move with that `who` (#1857, `neighbor pass by`).
+followed by a name reads as the move with that `who` (#1857, `ones arch and dive`;
+`neighbor pass by` is read by the import grammar since #2591).
 Since #2121 the dancer may be any the figure display names before a move
 (`_dancerPhrases`): `shadow(s)`, `centers`, `opposites`, `same roles`, the
 corners, `first`/`second` before a role word, and the neighbour, partner and

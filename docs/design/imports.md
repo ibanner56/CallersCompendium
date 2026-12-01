@@ -2046,7 +2046,9 @@ has to be judged in its own context.
   that only names the figure's own move (`(petronella)`) is not a leftover for
   free-text entry's note-tail demotion. **Enriched for CallersBox
   (#553):** roll away, cross trails, figure eight, form (a) long wave(s), trade
-  (→ pass by), pass/cross-by left/right (→ pass by), lead down/up & go down/up
+  (→ pass by), pass/cross-by left/right (→ pass by), `[who] pass by [left/right
+  [shoulders]] [across/along]` (→ pass by, the side optional because the line
+  names the move, #2591), lead down/up & go down/up
   outside (→ down/up the hall `moving`), circulate (→ box circulate with the
   crossing subject as `who` and explicit loop direction as `hand`, scrubbed/
   canonicalized clause retained as a note, balance folded), hall + turn as couples
@@ -2407,7 +2409,7 @@ has to be judged in its own context.
   one inside a position note is not, that `alle` is the allemande, and that
   Caller's Companion's `R&L` is right and left through. `_normalize` spells a
   bare `l`/`r` as `left`/`right` only straight after `circle`, `pull by`,
-  `pass`, `slide`, `slice` or `allemande`: `Circle L`, `Larks pull by L`,
+  `pass`, `pass by` (#2591), `slide`, `slice` or `allemande`: `Circle L`, `Larks pull by L`,
   `Slice L`, `Larks pass R shoulder`, `Neighbor alle R 1.5`. That closed list
   is the author's reading of the maintainer's examples: the other words they
   listed (`loop R`, `cross R`, `step R`) name no move the parser reads with a
@@ -2417,8 +2419,10 @@ has to be judged in its own context.
   or `Balance the Wave (R, L)` is not read as directions. `R&L thru` reads as
   `R&L` does, and so, by the author's call, does a spaced `R & L`. `Grand
   R&L` stays text: the line reads as `grand` followed by a right and left
-  through, and the leftover word keeps it custom. `pass by L` is not read
-  either, as before this change.
+  through, and the leftover word keeps it custom. `pass by L` was not read
+  either until #2591, when the shared grammar learned `pass by` with a side:
+  it is now the left shoulder, in the shared grammar and the ContraDB
+  dialect's pass by reader alike.
 
   **Caller's Companion comma lines (#1975):** a body line that names several
   figures separated by commas is split into them

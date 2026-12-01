@@ -1,0 +1,15 @@
+{
+  "id": "2591-pass-by-read-back",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "A Caller's Box import, and Re-check unrecognized figures, now read a line that says \"pass by\", such as \"role1s pass by\" or the app's own \"larks pass by right shoulders\", as a pass by instead of keeping it as text.",
+      "A side written straight after \"pass by\", as in \"neighbors pass by left\" or \"pass by L\", is now the shoulder the dancers pass. Before, the figure kept the right shoulder and showed the side as a note."
+    ]
+  },
+  "core": {
+    "fixed": [
+      "The shared figure grammar reads `[who] pass by [side [shoulders]] [across|along]` as `pass_by` in every front end, the ContraDB dialect's pass by reader takes a bare `[the] left|right` or `L`/`R` as the shoulder, and the lone-letter spelling covers `pass by L` (#2591)."
+    ]
+  }
+}
