@@ -887,9 +887,9 @@ List<Figure> _figuresOf(String line, CsvValueVocabulary vocab) {
 /// Each clause's count is taken off its text, the line is read by the fan-out
 /// as any line is (its first clause's count as the line's, so a clause with no
 /// count of its own shares it and stores 0), and each count is then put back
-/// on its clause's figure. That needs one plain figure per clause: a line the
-/// fan-out reads otherwise (a fold, a note, a container, a custom) is `null`
-/// too, so it reads exactly as it did before #2602's follow-ups. A count in
+/// on its clause's figure. That needs one figure per clause and no custom: a
+/// line the fan-out reads otherwise (a fold, a clause kept as a note, a `||`
+/// line, which is one container) is `null` too, so it reads exactly as it did before #2602's follow-ups. A count in
 /// bars stays in its clause's text, where the fan-out keeps it as a note. A
 /// trailing progression mark is the line's.
 List<Figure>? _clauseCountedFigures(String text, CsvValueVocabulary vocab) {
@@ -913,8 +913,7 @@ List<Figure>? _clauseCountedFigures(String text, CsvValueVocabulary vocab) {
     progression: progression,
     laterClausesShareLineCount: true,
   );
-  if (figures.length != clauses.length ||
-      figures.any((f) => f.isCustom || f.isContainer)) {
+  if (figures.length != clauses.length || figures.any((f) => f.isCustom)) {
     return null;
   }
   return [
