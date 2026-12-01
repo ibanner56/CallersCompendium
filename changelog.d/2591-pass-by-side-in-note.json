@@ -1,0 +1,14 @@
+{
+  "id": "2591-pass-by-side-in-note",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "A pass by or trade by line that names a side the app can't read as the shoulder, such as \"neighbors pass by along left\" or \"ladles trade by L\", now stays as you wrote it. Before, it became a pass by with the right shoulder and the side in a note."
+    ]
+  },
+  "core": {
+    "fixed": [
+      "The ContraDB dialect's pass by and trade by readers decline a line when they read no shoulder and the words left over name a side (`left`, `right`, a lone `L`/`R`, or `left-…`/`right-…`), so it stays text rather than a defaulted shoulder beside that note (#2591)."
+    ]
+  }
+}

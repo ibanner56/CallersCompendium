@@ -2435,7 +2435,13 @@ has to be judged in its own context.
   by with the default shoulder and the rest as a note. A side stated as a
   shoulder (`ones pass by [the] left shoulder in front`) is read as one, and
   the ContraDB reader keeps what follows as a note, as it always has for its
-  `<side> shoulders` phrase; the shared grammar keeps that line as text.
+  `<side> shoulders` phrase; the shared grammar keeps that line as text. When
+  the ContraDB pass by or trade by reader reads no shoulder, a leftover word
+  that names a side (`neighbors pass by along left`, `ladles trade by L`,
+  `… on the left`, `… left-hand`) keeps the line as text rather than as the
+  default right shoulder beside that note; leftover words that name no side
+  (`neighbors pass by twice`) stay a note, and a display direction
+  (`on left diagonal`) is read before the check.
 
   **Caller's Companion comma lines (#1975):** a body line that names several
   figures separated by commas is split into them
