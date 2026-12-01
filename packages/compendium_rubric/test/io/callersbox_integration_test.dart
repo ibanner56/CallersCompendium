@@ -578,6 +578,19 @@ void main() {
         }
       });
 
+      test('is still an open chain when the import names the next robins', () {
+        // Taxonomy v40: "N2 Women allemande right 1/2" imports as who:
+        // nextRole2s, where it was role2s with the note "with N2" (agent's
+        // call, 2026-12-01).
+        for (final who in ['nextRole1s', 'nextRole2s', 'prevRole2s']) {
+          final dance = withChain('Open ladies chain to N2', [
+            allemande(who, 0.5, hand: 'right'),
+            allemande('nextNeighbors', 0.75),
+          ]);
+          expect(travels(dance), [0.5, 1.0], reason: who);
+        }
+      });
+
       test('keeps the rest of the turn and takes a flag to it', () {
         final flagged = withChain('OPEN ROLE2S CHAIN', [
           allemande('role2s', 0.5, hand: 'right'),
@@ -2021,9 +2034,12 @@ void main() {
           figure('circle'),
           figure('allemande', {'who': 'nextRole1s'}),
           figure('swing', {'who': 'neighbors'}),
-          figure('do_si_do', {'who': 'nextNeighbors'}),
+          figure('allemande', {'who': 'nextRole2s'}),
+          figure('swing', {'who': 'partners'}),
         ],
       );
+      // The first is skipped (plain neighbours follow it); the second is
+      // taken. Without the role reading neither counts, and this is null.
       expect(nextNeighborsProgressionIndex(dance), 2);
     });
 

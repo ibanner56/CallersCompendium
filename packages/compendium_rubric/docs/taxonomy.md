@@ -227,8 +227,11 @@ numbered** — matching the form real dance records arrive in:
 
 Taxonomy v40's roles among the previous and next neighbours (`prevRole1s`, `nextRole1s`,
 `prevRole2s`, `nextRole2s`) are read at the same boundary as the plain role, `role1s` or
-`role2s`. The Caller's Box import writes `N2 Men allemande left` as `nextRole1s` where it used
-to write `role1s` with the note "with N2"; a `nextRole…` token still marks the progression the
+`role2s`, in a figure's own `who` only; in any other slot they are deferred, since the
+import writes them only in `who` and reading them as a plain role elsewhere would drop the
+neighbour they name. An open chain whose first allemande names one is still an open chain. The Caller's Box import writes `N2 Men allemande left` as `nextRole1s` where it used
+to write `role1s` with the note "with N2" (when the two of that role do the figure together;
+a turn alone keeps the note); a `nextRole…` token still marks the progression the
 way that note did (`nextNeighborsProgressionIndex`). Checking that the pair really are each
 other's next neighbours' larks or robins is not built. *(Agent's call, 2026-12-01, keeping
 what those dances compiled to before the token.)*

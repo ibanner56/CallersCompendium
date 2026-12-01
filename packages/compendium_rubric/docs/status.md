@@ -276,9 +276,14 @@
 > previous and next neighbours (`prevRole1s` … `nextRole2s`), which the
 > Caller's Box import now writes for `N2 Men allemande left` where it wrote
 > `role1s` with the note "with N2". Unread, they deferred 178 dances, 69 of
-> which had compiled. They are now read as the plain role, and a `nextRole…`
-> token marks the progression as the note did (`taxonomy.md`, "The `who`
-> vocabulary"; the agent's call). The import also reads "men turn around" as
+> which had compiled. In a figure's own `who` they are now read as the plain
+> role (deferred in any other slot), an open chain whose first allemande
+> names one is still an open chain, and a `nextRole…` token marks the
+> progression as the note did (`taxonomy.md`, "The `who` vocabulary"; the
+> agent's calls). Not matched to the old reading: the same import change
+> turns `N2 Men roll away neighbor` into `whom: nextNeighbors` and `N2 Men
+> cross trails` into `who: nextNeighbors`, which were a skippable note and
+> are now param mentions of the next neighbours. The import also reads "men turn around" as
 > a `turn_alone` figure of its own rather than a note. Against `rubric` at
 > `4d0d0f90`: 4,573 of 5,792 to 4,582 of 5,822 compiled in scope (79.0% to
 > 78.7%), the core set 581 to 583. 10 dances now compile and 1 no longer

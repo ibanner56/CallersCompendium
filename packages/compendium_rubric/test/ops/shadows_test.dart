@@ -672,11 +672,14 @@ void main() {
       () {
         // Agent's call, 2026-12-01: kept to the pairing these dances compiled
         // with before the import wrote the tokens.
-        expect(WhoSet.fromKey('nextRole1s'), WhoSet.role1s);
-        expect(WhoSet.fromKey('prevRole1s'), WhoSet.role1s);
-        expect(WhoSet.fromKey('nextRole2s'), WhoSet.role2s);
-        expect(WhoSet.fromKey('prevRole2s'), WhoSet.role2s);
-        expect(WhoSet.fromKey('nextRole3s'), isNull);
+        expect(WhoSet.fromWhoKey('nextRole1s'), WhoSet.role1s);
+        expect(WhoSet.fromWhoKey('prevRole1s'), WhoSet.role1s);
+        expect(WhoSet.fromWhoKey('nextRole2s'), WhoSet.role2s);
+        expect(WhoSet.fromWhoKey('prevRole2s'), WhoSet.role2s);
+        expect(WhoSet.fromWhoKey('nextRole3s'), isNull);
+        // Only in a figure's own `who`: elsewhere the neighbour they name
+        // would be lost, so they stay unknown and are deferred.
+        expect(WhoSet.fromKey('nextRole2s'), isNull);
       },
     );
 

@@ -134,11 +134,15 @@ enum WhoSet {
     for (final value in WhoSet.values) {
       if (value.key == key || value.aliases.contains(key)) return value;
     }
-    return _roleAmongNeighbours[key];
+    return null;
   }
 
-  /// Taxonomy v40's role among the previous or next neighbours
-  /// (`nextRole1s`, ...), read as the plain role.
+  /// [fromKey] for a figure's own `who` slot, which also reads taxonomy v40's
+  /// role among the previous or next neighbours (`nextRole1s`, ...) as the
+  /// plain role. Any other slot (`whom`, `pass2`, `destination`, ...) leaves
+  /// these tokens unknown, so they are deferred there: the import writes them
+  /// only in `who`, and elsewhere reading them as a plain role would drop the
+  /// neighbour they name.
   ///
   /// The Caller's Box import writes `N2 Men allemande left` as `nextRole1s`
   /// where it used to write `role1s` with the note "with N2". Reading the
@@ -150,6 +154,9 @@ enum WhoSet {
   /// robins is not built. *(Agent's call, 2026-12-01, kept to what the dances
   /// did before the sync; the alternative, deferring every such figure, lost
   /// 69 compiling dances.)*
+  static WhoSet? fromWhoKey(String key) =>
+      fromKey(key) ?? _roleAmongNeighbours[key];
+
   static const Map<String, WhoSet> _roleAmongNeighbours = {
     'prevRole1s': WhoSet.role1s,
     'nextRole1s': WhoSet.role1s,
