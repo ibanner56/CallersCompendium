@@ -119,6 +119,8 @@ void main() {
       'partner pass by left, swing',
       'neighbor pass by left neighbor',
       'pass by the ladies',
+      'pass by ladies',
+      'pass by partner',
       'pass by your partner',
       'right pass by',
       'left role1s pass by',
@@ -127,6 +129,24 @@ void main() {
       expect(tcb(line).isCustom, isTrue, reason: 'TCB: $line');
       expect(contraDb(line).isCustom, isTrue, reason: 'ContraDB: $line');
       expect(freeText(line).isCustom, isTrue, reason: 'free text: $line');
+    }
+  });
+
+  test('a stated hand after a ContraDB subject is not its shoulder', () {
+    // Mutation caught: a `_bareSide` that reads `left` before `hand` as the
+    // shoulder. The ContraDB reader keeps the rest of such a line as a note,
+    // as it did before #2591, with the default shoulder.
+    for (final line in ['ones pass by left hand', 'role1s pass by r hand']) {
+      for (final (reader, f) in [
+        ('free text', freeText(line)),
+        ('ContraDB', contraDb(line)),
+      ]) {
+        expect(
+          f.params.containsKey('shoulder'),
+          isFalse,
+          reason: '$reader: $line',
+        );
+      }
     }
   });
 }
