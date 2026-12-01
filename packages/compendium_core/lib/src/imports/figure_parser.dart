@@ -1399,9 +1399,10 @@ final List<_Recognizer> _recognizers = [
   // requires an explicit side and empty leftover, so it declines "pass through",
   // "pass the ocean", and "cross trail through" and never shadows them.
   _passCrossBy,
-  // "[who] pass by [side [shoulders]] [across|along]" (#2591): the move named,
-  // so the side is optional; the words must come in that order with nothing
-  // else, so it claims no line the recognizers above read.
+  // "[who] pass by [side [shoulders]] [direction]" (#2591), the direction as
+  // the display words it: the move named, so the side is optional; the words
+  // must come in that order with nothing else, so it claims no line the
+  // recognizers above read.
   _passByNamed,
   // The unified gate (taxonomy v22; was `rotation_gate`, issue #294). Structures
   // ONLY a gate line that fully resolves to (pair, direction, turn) — the TCB
@@ -3421,6 +3422,15 @@ _Match? _passCrossBy(List<String> w) {
   );
 }
 
+/// Whether [w] holds [phrase] starting at index [at].
+bool _startsWithAt(List<String> w, int at, List<String> phrase) {
+  if (at + phrase.length > w.length) return false;
+  for (var k = 0; k < phrase.length; k++) {
+    if (w[at + k] != phrase[k]) return false;
+  }
+  return true;
+}
+
 /// A line that names the move, in this order and with nothing else on the
 /// line (#2591): an optional dancer, `pass by`, an optional side (`[the]
 /// left|right`, then `shoulder` or `shoulders` if stated), and an optional
@@ -3436,15 +3446,6 @@ _Match? _passCrossBy(List<String> w) {
 /// shoulder (`pass by left`, and `pass by L`, which `_normalize` spells), but
 /// a stated hand (`pass by left hand`) is left over and declines, and so is a
 /// dancer after the move (`pass by the ladies` names whom they pass, not who).
-/// Whether [w] holds [phrase] starting at index [at].
-bool _startsWithAt(List<String> w, int at, List<String> phrase) {
-  if (at + phrase.length > w.length) return false;
-  for (var k = 0; k < phrase.length; k++) {
-    if (w[at + k] != phrase[k]) return false;
-  }
-  return true;
-}
-
 _Match? _passByNamed(List<String> w) {
   var at = -1;
   for (var i = 0; i + 1 < w.length; i++) {

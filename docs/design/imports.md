@@ -2425,11 +2425,13 @@ has to be judged in its own context.
   through, and the leftover word keeps it custom. `pass by L` was not read
   either until #2591, when the shared grammar learned `pass by` with a side:
   it is now the left shoulder, in the shared grammar and the ContraDB
-  dialect's pass by reader alike. In both, a bare side (one with no
-  `shoulder` word after it) counts only when nothing but `across`/`along`
-  follows it: `neighbors pass by L in front`, `ones pass by left hand` and
-  `ones pass by left of center` stay text, since the side cannot be told from
-  the words after it. The ContraDB reader used to keep such a line as a pass
+  dialect's pass by reader alike. A bare side (one with no `shoulder` word
+  after it) counts only when nothing but a direction follows it: in the
+  shared grammar, a direction as the display words it (`across`, `along`,
+  `facing in`, `on right diagonal`, …); in the ContraDB reader, `across` or
+  `along` only. So `neighbors pass by L in front`, `ones pass by left hand`
+  and `ones pass by left of center` stay text, since the side cannot be told
+  from the words after it. The ContraDB reader used to keep such a line as a pass
   by with the default shoulder and the rest as a note. A side stated as a
   shoulder (`ones pass by [the] left shoulder in front`) is read as one, and
   the ContraDB reader keeps what follows as a note, as it always has for its
