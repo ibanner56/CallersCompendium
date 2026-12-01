@@ -203,6 +203,25 @@ void main() {
       }
     });
 
+    test("a ';' line's later figure stores 0, sharing the line's count "
+        '(issue #2602)', () async {
+      final batch = await plan(
+        'Title,Figures\r\nA,"(8) Partner swing; cast down\n(8) Circle left"\r\n',
+        mapping(
+          ',',
+          cols: const [
+            CsvColumnMapping(CsvColumnTarget.title),
+            CsvColumnMapping(CsvColumnTarget.figures),
+          ],
+        ),
+      );
+      final figures =
+          (batch.records.single.draft.dance.figuresSource as DecodedFigures)
+              .figures;
+      expect(figures.map((f) => f.move), ['swing', 'cast', 'circle']);
+      expect([for (final f in figures) f.params['beats']], [8, 0, 8]);
+    });
+
     test(
       'an unreadable line becomes an unrecognized figure with its text',
       () async {

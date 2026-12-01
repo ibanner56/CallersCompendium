@@ -1567,6 +1567,8 @@ void main() {
             'sides': 'neighbors',
             'center': 'role2s',
             'centerHand': 'left',
+            // A later clause of its counted line: it shares the line's count.
+            'beats': 0,
           }, reason: slide);
           expect(figures[2].params, {
             'balance': true,

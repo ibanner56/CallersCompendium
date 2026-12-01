@@ -861,6 +861,7 @@ List<Figure> _figuresOf(String line, CsvValueVocabulary vocab) {
     text.trim().isEmpty ? line : text,
     beats: beats,
     progression: progression,
+    laterClausesShareLineCount: true,
   );
   return figures.isEmpty
       ? [customFigure(line, beats: beats, origin: CustomOrigin.importGap)]

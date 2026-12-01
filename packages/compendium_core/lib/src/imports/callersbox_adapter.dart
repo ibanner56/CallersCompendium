@@ -775,6 +775,7 @@ class CallersBoxAdapter implements SourceAdapter {
         text.trim(),
         beats: childBeats[i],
         frontEnd: tcbFigureFrontEnd,
+        laterClausesShareLineCount: true,
       );
       if (parsed.isEmpty || parsed.any((f) => f.isCustom)) return null;
       out.addAll(parsed);
@@ -868,6 +869,7 @@ class CallersBoxAdapter implements SourceAdapter {
       text,
       beats: beats,
       frontEnd: tcbFigureFrontEnd,
+      laterClausesShareLineCount: true,
     ).map(_preserveBalanceWaveBracketNote).toList();
     if (figures.length == 1 && figures.single.move == 'square_through') {
       standaloneSquareThroughs[figures.single] = text;

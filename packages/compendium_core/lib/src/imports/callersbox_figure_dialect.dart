@@ -329,7 +329,11 @@ final RegExp _amountAlternativeParenRe = RegExp(
 ///   line's TOTAL beats exactly — no more (double-count) and no less (section
 ///   underflow/drift). The source states only one combined total for the whole
 ///   compound (never per-move beats), so that total rides on the FIRST clause
-///   and the remaining clauses are beats-absent. The cumulative beat total is
+///   and the remaining clauses are beats-absent. With
+///   `laterClausesShareLineCount` (an importer whose source states one count
+///   for the whole line) a later clause of a counted line stores an explicit
+///   `beats: 0` instead ([_laterClausesShareLineCount], #2602), so a reader can
+///   tell it from a figure given no count. The cumulative beat total is
 ///   then byte-identical to the un-split compound, and nothing the source
 ///   actually stated is dropped or invented.
 /// - **`Grand right and left (<pass list>)` decomposes (#295).** A line with NO
@@ -353,6 +357,7 @@ List<Figure> parseFigureLines(
   Taxonomy? taxonomy,
   String Function(String)? scrub,
   FigureFrontEnd frontEnd = canonicalFigureFrontEnd,
+  bool laterClausesShareLineCount = false,
 }) {
   Figure? whole() => parseFigureLine(
     rawText,
@@ -457,7 +462,9 @@ List<Figure> parseFigureLines(
   final declined = <_DeclinedClause>[];
   for (var i = 0; i < clauses.length; i++) {
     // Option A beats distribution: the source's combined total rides on the
-    // first clause; every later clause is beats-absent so the cumulative total
+    // first clause; every later clause is parsed beats-absent (then, for an
+    // importer that asks, stores an explicit 0: [_laterClausesShareLineCount])
+    // so the cumulative total
     // equals the original compound (no double-count, no section drift). A
     // note-ified clause emits no figure at all, so it contributes 0 either way
     // and the line's total is unchanged by the fallback.
@@ -511,8 +518,40 @@ List<Figure> parseFigureLines(
       parsed.add(f);
     }
   }
-  if (declined.isEmpty) return parsed;
-  return _withClauseNotes(clauses, parsed, declined, scrub) ?? wholeAsList();
+  final split = declined.isEmpty
+      ? parsed
+      : _withClauseNotes(clauses, parsed, declined, scrub);
+  if (split == null) return wholeAsList();
+  return laterClausesShareLineCount
+      ? _laterClausesShareLineCount(split, beats, taxonomy)
+      : split;
+}
+
+/// Stores an explicit `beats: 0` on every figure after the first of a `;`
+/// line that states a count ([lineBeats] > 0) and leaves the count out, so a
+/// reader can tell "this clause shares the line's count" from "no count was
+/// given" (issue #2602). Only for an importer whose source states one count
+/// for the whole line: free-text entry reads a count on a clause as that
+/// clause's own (#1870), so a clause with none there means "no count given". The program matrix gives a figure with no stored
+/// count its move's default length; a stored 0 places the next figure where
+/// [deriveSections] does. A line with no count leaves every clause
+/// beats-absent, and a figure whose move takes no `beats` is left alone, as a
+/// `beats` key would be an unknown parameter for it.
+List<Figure> _laterClausesShareLineCount(
+  List<Figure> figures,
+  int lineBeats,
+  Taxonomy? taxonomy,
+) {
+  if (lineBeats <= 0 || figures.length < 2) return figures;
+  final tax = taxonomy ?? contraTaxonomy;
+  return [
+    for (final (i, figure) in figures.indexed)
+      i == 0 ||
+              figure.params.containsKey('beats') ||
+              !(tax.resolve(figure.move)?.params.containsKey('beats') ?? false)
+          ? figure
+          : figure.copyWith(params: {...figure.params, 'beats': 0}),
+  ];
 }
 
 /// A `;` clause that failed to structure: its index in the clause list, and the

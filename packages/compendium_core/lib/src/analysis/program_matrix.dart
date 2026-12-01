@@ -23,11 +23,8 @@
 ///    across a break: rows in different numbered [MatrixRow.section]s are not
 ///    neighbours — the repeat a caller wants to reconsider
 ///    ([ProgramMatrix.isCollision]). Positions are derived from cumulative
-///    beats: the stored counts, as [deriveSections] counts them, when they
-///    fill the dance's phrase structure exactly; otherwise a figure with no
-///    stored count takes its move's effective length
-///    ([Taxonomy.effectiveParams]), so a dance with few or no stored counts
-///    still lands correctly. They are threaded through
+///    **effective** beats ([Taxonomy.effectiveParams], so figures with no
+///    explicitly-stored count still land correctly) and threaded through
 ///    [MatrixRow.phraseLabelsByMove] / [MatrixRow.beatSpansByMove]; the
 ///    un-comparable custom column never collides, while a figure of your own's
 ///    column (#1023) collides like a built-in move's. [ProgramMatrix.collisionMode]
@@ -319,11 +316,8 @@ const MapEquality<String, List<BeatSpan>> _beatSpanMapEq =
     MapEquality<String, List<BeatSpan>>(values: _beatSpanListEq);
 
 /// A figure's cumulative-beat extent within a dance: `[start, start + beats)`.
-/// [beats] is the figure's beat count as the matrix places it: its stored
-/// count, as [deriveSections] counts it, when the dance's stored counts fill
-/// its phrase structure (a figure stored without one is then 0); otherwise a
-/// figure with no stored count takes its move's effective length
-/// ([Taxonomy.effectiveParams]).
+/// [beats] is the figure's **effective** beat count ([Taxonomy.effectiveParams]),
+/// so a figure with no explicitly-stored count still carries a real span.
 /// [beats] may be `0` (e.g. `form_long_waves`, a bare formation label) — such a
 /// figure is compared as a single **point** at [start] rather than an empty
 /// range (see the overlap rule at [ProgramMatrix.isCollision]).
@@ -336,7 +330,7 @@ class BeatSpan {
   /// Cumulative beat offset at which the figure starts (0-based).
   final int start;
 
-  /// The figure's beat length. May be 0 (see class doc).
+  /// The figure's effective beat length. May be 0 (see class doc).
   final int beats;
 
   /// Whether this span overlaps [other] under the exact-beat-overlap rule
@@ -438,11 +432,9 @@ class MatrixRow {
 
   /// For each comparable move (column key) present in the dance, the set of
   /// phrase labels (A1/A2/B1/B2…) in which that move *starts*. Positions are
-  /// cumulative beats: the stored counts, as [deriveSections] counts them,
-  /// when they fill the dance's phrase structure; otherwise a figure with no
-  /// stored count takes its move's effective length
-  /// ([Taxonomy.effectiveParams]), so a dance with few or no stored counts
-  /// still lands in the right phrases. A move used in more
+  /// derived from cumulative **effective** beats (taxonomy defaults folded in
+  /// via [Taxonomy.effectiveParams]), so a figure whose beat count isn't
+  /// explicitly stored still lands in the right phrase. A move used in more
   /// than one phrase carries every label. Drives the phrase-mode collision
   /// check ([ProgramMatrix.isCollision] with [MatrixCollisionMode.phrase]).
   ///
@@ -453,7 +445,7 @@ class MatrixRow {
   final Map<String, Set<String>> phraseLabelsByMove;
 
   /// For each comparable move (column key) present in the dance, every
-  /// occurrence's [BeatSpan] (cumulative-beat start + length). Drives
+  /// occurrence's [BeatSpan] (cumulative effective-beat start + length). Drives
   /// the default exact-beat-overlap collision check ([ProgramMatrix.isCollision]
   /// with [MatrixCollisionMode.exactBeats], issue #962). Computed alongside
   /// [phraseLabelsByMove] from the same beat cursor; the collapsed [customMove]
@@ -838,33 +830,15 @@ bool _containsCompoundRun(
   return false;
 }
 
-/// Whether [figures]' stored counts fill [structure] exactly: the top-level
-/// [Figure.beats] sum, as [deriveSections] counts it, is the structure's
-/// [PhraseStructure.totalBeats]. Such a dance is placed by its stored counts
-/// ([_matrixBeats]); a figure stored with no count then has no beats left to
-/// take.
-bool _storedCountsFill(List<Figure> figures, PhraseStructure structure) =>
-    figures.isNotEmpty &&
-    figures.fold(0, (sum, figure) => sum + figure.beats) ==
-        structure.totalBeats;
-
-/// Beat length of [figure] for the matrix's beat cursor. Never negative.
-///
-/// When the dance's stored counts fill its phrase structure ([storedFill], see
-/// [_storedCountsFill]) this is the stored [Figure.beats], so a figure stored
-/// with no count advances 0, exactly as [deriveSections] counts it. The
-/// importers leave the later clauses of a `;` line beats-absent on purpose,
-/// with the line's whole count on the first clause (issue #2602); a default
-/// length here would start every later figure too late.
-///
-/// Otherwise a figure with no stored count is treated as having none given
-/// and takes its move's effective length ([Taxonomy.effectiveParams]): the
-/// alias-pinned `beats`, the move's `paramBeats`/spec default, or the neutral
-/// unknown-move fallback, so a dance with few or no stored counts does not
-/// pile up at beat 0. A stored count always wins, and a move with no beat
-/// cost contributes 0.
-int _matrixBeats(Taxonomy taxonomy, Figure figure, {required bool storedFill}) {
-  if (storedFill) return figure.beats;
+/// Effective beat length of [figure] under [taxonomy], for phrase math: the
+/// figure's explicit/alias-pinned `beats`, else the move's `paramBeats`/spec
+/// default, else the neutral unknown-move fallback ([Taxonomy.effectiveParams]).
+/// A move that legitimately carries no beat cost (absent from `effectiveParams`)
+/// contributes 0. Never negative. This is the phrase-safe counterpart to raw
+/// [Figure.beats], which reads 0 for any figure whose count wasn't stored. A
+/// stored 0 counts 0: an importer stores it on the later clauses of a `;` line,
+/// whose count rides on the first clause (issue #2602).
+int _effectiveBeats(Taxonomy taxonomy, Figure figure) {
   final beats = taxonomy.effectiveParams(figure)['beats'];
   return beats is int && beats > 0 ? beats : 0;
 }
@@ -933,15 +907,13 @@ _RoutedDance _routeFigures({
   var hasCustom = false;
   final phraseLabels = <String, Set<String>>{};
   final beatSpans = <String, List<BeatSpan>>{};
-  // Phrase/beat positions are cumulative beats ([_matrixBeats]): the stored
-  // counts, as [deriveSections] reads them, when they fill the dance (so a
-  // `;` line's beats-absent later clause advances 0, issue #2602); otherwise
-  // an uncounted figure takes the taxonomy's effective length, so a dance
-  // with few or no stored counts does not label every figure A1 and produce
-  // false collisions. A figure is labelled
+  // Phrase/beat positions are derived from cumulative *effective* beats
+  // ([Taxonomy.effectiveParams]) — the taxonomy defaults and unknown-move
+  // fallback the rest of the analysis uses — NOT raw [Figure.beats] (which is
+  // 0 when a figure carries no explicitly-stored count, mislabelling every
+  // such figure as A1 and producing false collisions). A figure is labelled
   // by the phrase it *starts* in; every figure (custom included) advances the
   // beat cursor so later figures land in the right phrase/position.
-  final storedFill = _storedCountsFill(danceFigures, structure);
   var beat = 0;
   for (final figure in danceFigures) {
     final key = columnKeyForFigure(figure, tax, config, userFigures);
@@ -955,7 +927,7 @@ _RoutedDance _routeFigures({
         plainSwingBaselineCandidates.add(fallbackKey);
       }
     }
-    final figureBeats = _matrixBeats(tax, figure, storedFill: storedFill);
+    final effBeats = _effectiveBeats(tax, figure);
     rowMoves.add(key);
     if (key == customMove) {
       hasCustom = true;
@@ -970,11 +942,11 @@ _RoutedDance _routeFigures({
       // columns are excluded (they are un-comparable) but still advance the
       // beat cursor below.
       (phraseLabels[key] ??= <String>{}).add(
-        labelForFigure(beat, figureBeats, structure),
+        labelForFigure(beat, effBeats, structure),
       );
-      (beatSpans[key] ??= <BeatSpan>[]).add(BeatSpan(beat, figureBeats));
+      (beatSpans[key] ??= <BeatSpan>[]).add(BeatSpan(beat, effBeats));
     }
-    beat += figureBeats;
+    beat += effBeats;
   }
   for (final compound in config.compound) {
     if (_containsCompoundRun(danceFigures, compound, tax)) {

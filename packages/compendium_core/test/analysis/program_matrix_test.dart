@@ -1475,14 +1475,11 @@ void main() {
     );
   });
 
-  group("a ';' line's beats-absent later clause advances 0 (issue #2602)", () {
-    Figure counted(String id, int beats) =>
-        testFigure(move: id, params: {'beats': beats});
-
-    // The issue's three lines, through the real Caller's Box importer: the
-    // line's 8 beats ride on the first clause and the later clause is stored
-    // with no count. The rest of the dance's stored counts make 64 beats, so
-    // `deriveSections` starts the next figure at beat 8.
+  group("a ';' line's later clause advances 0 (issue #2602)", () {
+    // The issue's three lines, read by `parseFigureLines` as the Caller's Box
+    // importer reads them: the line's 8 beats ride on the first clause and
+    // the later clause stores 0, so the next figure starts at beat 8, where
+    // `deriveSections` puts it.
     for (final (line, laterKey) in [
       ('Partner swing; cast down', 'cast'),
       ('Partner swing; women turn around', 'turn_alone'),
@@ -1493,14 +1490,12 @@ void main() {
           line,
           beats: 8,
           frontEnd: tcbFigureFrontEnd,
+          laterClausesShareLineCount: true,
         );
         expect(compound, hasLength(2), reason: 'the line splits on ";"');
-        expect(compound[1].params.containsKey('beats'), isFalse);
         final figures = [
           ...compound,
-          counted('circle', 8),
-          counted('do_si_do', 16),
-          counted('petronella', 32),
+          testFigure(move: 'circle', params: const {'beats': 8}),
         ];
         final d = dance('d1', 'A', figures);
         final row = buildProgramMatrix([d]).rows.single;
@@ -1515,14 +1510,14 @@ void main() {
       });
     }
 
-    test('an uncounted figure in a partly counted dance keeps its default', () {
-      // Only one figure states a count, so the stored counts (8) do not fill
-      // the 64-beat dance: the uncounted figures are "no count given" and
-      // take their moves' lengths rather than all piling up at beat 0.
+    test('a figure with no stored count keeps its move default', () {
+      // "No count given" (a Caller's Companion line with no `(N)`, say) is
+      // not a later clause: it takes its move's length rather than piling
+      // the dance up at beat 0.
       final m = buildProgramMatrix([
         dance('d1', 'A', [
           testFigure(move: 'do_si_do', params: const {}),
-          counted('balance', 8),
+          testFigure(move: 'balance', params: const {'beats': 8}),
           testFigure(move: 'circle', params: const {}),
         ]),
       ]);

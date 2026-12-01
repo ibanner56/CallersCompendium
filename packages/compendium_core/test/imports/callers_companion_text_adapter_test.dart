@@ -53,6 +53,21 @@ void main() {
   setUp(() => adapter = CallersCompanionTextAdapter());
 
   group('CallersCompanionTextAdapter', () {
+    test("a ';' line's later figure stores 0, sharing the line's count "
+        '(issue #2602)', () async {
+      final drafts = await _importAll(adapter, '''
+Compound Line
+by Someone
+Type: Contra
+
+A1   (8) Partner swing; cast down
+     (8) Circle left 3/4
+''');
+      final figures = figuresOf(drafts.single.dance);
+      expect(figures.map((f) => f.move), ['swing', 'cast', 'circle']);
+      expect([for (final f in figures) f.params['beats']], [8, 0, 8]);
+    });
+
     test('source is ProvenanceSource.callersCompanion', () {
       expect(adapter.source, ProvenanceSource.callersCompanion);
     });
