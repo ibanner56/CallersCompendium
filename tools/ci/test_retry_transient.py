@@ -151,11 +151,13 @@ def _run(
         ["bash", str(SCRIPT), *command],
         env=env,
         capture_output=True,
-        text=True,
         timeout=60,
     )
     runs = int(counter.read_text()) if counter.exists() else 0
-    return result.returncode, result.stdout + result.stderr, runs
+    # Bytes, decoded by hand: text=True would turn every "\r" into "\n" and
+    # hide a carriage return left in an annotation.
+    out = (result.stdout + result.stderr).decode("utf-8")
+    return result.returncode, out, runs
 
 
 def _cases(tmp: Path) -> None:
@@ -171,7 +173,9 @@ def _cases(tmp: Path) -> None:
         code, out, runs = _run(tmp, text, failures=1)
         assert (code, runs) == (0, 2), (name, code, runs, out)
         assert "::warning::Transient fetch failure on attempt 1 of 3" in out, (name, out)
-        assert "\r" not in out.split("::warning::", 1)[1].splitlines()[0], (name, out)
+        # The annotation is one line. split("\n"), not splitlines(): the
+        # latter also splits at "\r" and would hide one left in.
+        assert "\r" not in out.split("::warning::", 1)[1].split("\n", 1)[0], (name, out)
 
     # Each real failure: run once, its own status kept, no retry.
     for name, text in NOT_TRANSIENT.items():
