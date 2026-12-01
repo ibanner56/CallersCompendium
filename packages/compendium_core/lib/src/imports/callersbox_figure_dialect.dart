@@ -464,8 +464,8 @@ List<Figure> parseFigureLines(
     // Option A beats distribution: the source's combined total rides on the
     // first clause; every later clause is parsed beats-absent (then, for an
     // importer that asks, stores an explicit 0: [_laterClausesShareLineCount])
-    // so the cumulative total
-    // equals the original compound (no double-count, no section drift). A
+    // so the cumulative total equals the original compound (no double-count,
+    // no section drift). A
     // note-ified clause emits no figure at all, so it contributes 0 either way
     // and the line's total is unchanged by the fallback.
     final clauseBeats = i == 0 ? beats : 0;
@@ -532,11 +532,12 @@ List<Figure> parseFigureLines(
 /// reader can tell "this clause shares the line's count" from "no count was
 /// given" (issue #2602). Only for an importer whose source states one count
 /// for the whole line: free-text entry reads a count on a clause as that
-/// clause's own (#1870), so a clause with none there means "no count given". The program matrix gives a figure with no stored
-/// count its move's default length; a stored 0 places the next figure where
-/// [deriveSections] does. A line with no count leaves every clause
-/// beats-absent, and a figure whose move takes no `beats` is left alone, as a
-/// `beats` key would be an unknown parameter for it.
+/// clause's own (#1870), so a clause with none there means "no count given".
+/// The program matrix gives a figure with no stored count its move's default
+/// length; a stored 0 places the next figure where [deriveSections] does. A
+/// line with no count leaves every clause beats-absent. A figure whose move
+/// takes no `beats` would be left alone, as a `beats` key would be an unknown
+/// parameter for it; every contra move takes one, so that check is defensive.
 List<Figure> _laterClausesShareLineCount(
   List<Figure> figures,
   int lineBeats,

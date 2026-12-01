@@ -3,12 +3,12 @@
   "user_visible": true,
   "app": {
     "fixed": [
-      "In the program matrix, a dance imported from Caller's Box, Caller's Companion or a spreadsheet that calls two figures on one line with one count (such as \"(8) Partner swing; cast down\") no longer places the figures after that line too late, so its phrase labels and same-figure collision checks match the dance. A dance imported before this change keeps the old placement until it is imported again."
+      "When you import a dance from Caller's Box, Caller's Companion, a spreadsheet or a notes document, and a line calls two figures with one count (such as \"(8) Partner swing; cast down\"), the program matrix no longer places the figures after that line too late, so your phrase labels and same-figure collision checks match the dance. A dance you imported before this change keeps the old placement until you import it again."
     ]
   },
   "core": {
     "added": [
-      "parseFigureLines and parseFigureLinesFanOut take laterClausesShareLineCount. When it is true and a `;` line states a count, every later clause that states none stores an explicit beats of 0, so a reader can tell a figure that shares its line's count from one given no count. The Caller's Box, Caller's Companion and CSV importers pass it; free-text entry, which reads a clause's count as its own, does not."
+      "parseFigureLines and parseFigureLinesFanOut take laterClausesShareLineCount. When it is true and a `;` line states a count, every later clause that states none stores an explicit beats of 0, so a reader can tell a figure that shares its line's count from one given no count. The Caller's Box, Caller's Companion and CSV importers pass it (the text document import reads its figures through the CSV importer); free-text entry, which reads a clause's count as its own, does not."
     ]
   }
 }

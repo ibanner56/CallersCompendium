@@ -1100,6 +1100,18 @@ void main() {
         return figuresOf(draft.dance);
       }
 
+      test("a named compound's ';' child stores 0 on its later clause "
+          '(issue #2602)', () async {
+        final figures = await figuresFor([
+          '(16) Zorbulate:',
+          '    (8) Partner swing; cast down',
+          '    (8) Circle left',
+        ]);
+        final children = figures.single.subFigures;
+        expect(children.map((f) => f.move), ['swing', 'cast', 'circle']);
+        expect([for (final f in children) f.params['beats']], [8, 0, 8]);
+      });
+
       test('balance → swing folds into a balance-prefixed swing', () async {
         final figures = await figuresFor([
           '(4) Neighbor balance',
