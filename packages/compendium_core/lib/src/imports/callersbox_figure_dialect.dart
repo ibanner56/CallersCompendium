@@ -511,7 +511,7 @@ List<Figure> parseFigureLines(
       parsed.add(f);
     }
   }
-  _moveTurnAloneWithNotes(parsed);
+  _moveTurnAloneWithNotes(parsed, declined);
   if (declined.isEmpty) return parsed;
   return _withClauseNotes(clauses, parsed, declined, scrub) ?? wholeAsList();
 }
@@ -525,16 +525,23 @@ List<Figure> parseFigureLines(
 /// `turn_alone`, 2026-11-27). The Caller's Box mirror has eleven such lines,
 /// every one a star then a turn around. Only a star takes the note: after
 /// another figure (`Partner swing; men turn around [with N2]`) the number
-/// stays on the turn alone, as ruled on 2026-11-28, and a note that is
-/// anything other than one `with …` stays where it is. *(Agent's call, on the
+/// stays on the turn alone, as ruled on 2026-11-28. So does a note that is not
+/// one `with N…` clause (`with a twirl` is how the turn is danced), one whose
+/// star already says whom it is with, and one with a clause kept as a note
+/// between the two, so the notes stay in source order. *(Agent's call, on the
 /// maintainer's 2026-12-01 ask to keep the bracket on the clause it
 /// describes.)*
-void _moveTurnAloneWithNotes(List<Figure> parsed) {
+void _moveTurnAloneWithNotes(
+  List<Figure> parsed,
+  List<_DeclinedClause> declined,
+) {
   for (var i = 1; i < parsed.length; i++) {
     final figure = parsed[i];
     final note = figure.note;
     if (figure.move != 'turn_alone' || note == null) continue;
     if (parsed[i - 1].move != 'star') continue;
+    if (declined.any((d) => d.host == i - 1)) continue;
+    if (_withNoteRe.hasMatch(parsed[i - 1].note ?? '')) continue;
     if (!_withNoteRe.hasMatch(note)) continue;
     final host = parsed[i - 1];
     parsed[i - 1] = host.copyWith(note: combineFigureNotes(host.note, note));
@@ -552,8 +559,9 @@ void _moveTurnAloneWithNotes(List<Figure> parsed) {
   }
 }
 
-/// A note that is a single `with …` clause, as a `[with N2]` bracket leaves.
-final RegExp _withNoteRe = RegExp(r'^with\s[^;]*$', caseSensitive: false);
+/// A note that is a single `with N…` clause, as a `[with N2]` or `[with N2,
+/// partner]` bracket leaves.
+final RegExp _withNoteRe = RegExp(r'^with\s+N[0-4]\b[^;]*$');
 
 /// A `;` clause that failed to structure: its index in the clause list, and the
 /// index in the parsed figures of the last figure emitted before it (its note's

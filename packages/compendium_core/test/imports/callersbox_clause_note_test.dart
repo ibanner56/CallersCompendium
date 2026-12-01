@@ -210,6 +210,18 @@ void main() {
       final cw = _lines('Star right 1; women turn around (cw)');
       expect(cw.first.note, isNull);
       expect(cw.last.note, 'cw');
+      // So does one after a star that already says whom it is with, or with
+      // a clause kept as the star's note in between.
+      final twice = _lines(
+        'Star right 3/4 [with N2]; men turn around [with N3]',
+      );
+      expect(twice.first.note, 'with N2');
+      expect(twice.last.note, 'with N3');
+      final between = _lines(
+        'Star right 3/4; face in; men turn around [with N3]',
+      );
+      expect(between.first.note, 'face in');
+      expect(between.last.note, 'with N3');
     });
 
     test(
