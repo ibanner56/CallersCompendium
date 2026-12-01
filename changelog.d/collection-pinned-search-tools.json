@@ -3,7 +3,7 @@
   "user_visible": true,
   "app": {
     "changed": [
-      "In the Collection, the Filters, By phrase and Advanced buttons and the count of matching dances now stay at the top of the list as you scroll."
+      "In the Collection, the Filters, By phrase and Advanced buttons and the count of matching dances now stay at the top of the list as you scroll, and opening one of them from far down the list scrolls back to show it."
     ]
   }
 }

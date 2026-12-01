@@ -41,7 +41,7 @@ fetch → RawRecord → parse → StructuredDraft → canonicalize → dedupe �
 | **RawRecord** | Source-native payload preserved verbatim in memory + source id/version. The payload feeds `parse` and is **not persisted** — it was stored in `provenance.raw_payload` until schema v21 dropped that column (#781), because nothing read it back. Re-import dedupes on `(source, externalId)` and re-fetches from the source, so it needs no stored copy. |
 | **parse** | Adapter maps fields and parses figures into structured `Figure[]`. **Parsing never fails a dance**: any unparseable figure line becomes a `custom` figure carrying its beats and text. A dance can arrive 100% custom and still be searchable. |
 | **canonicalize** | Free text through the dialect `canonicalize()` chokepoint; terms/synonyms (incl. legacy "gypsy") mapped to canonical vocabulary; recognized formation strings map to the enum, with only source-specific detail retained separately. |
-| **dedupe** | Match by (source, externalId) first — re-import replaces only the matched dance's choreography (figures, formation, progression) and updates its provenance; see *Re-import replaces only the choreography*. Otherwise fuzzy (NFC-composed, normalized title + author) → user chooses link/duplicate/skip. Each title is keyed as written and with any trailing article fronted (`dedupeTitleKeys`, #1976), and two titles match exactly when their keys overlap: a library dance stored as "Bastringue, La" matches an incoming "La Bastringue", while "Thanks, Les" still matches "Thanks Les". In the fuzzy tier, only exactness uses the fronted key: an exact entry scores as the same title, and every other entry is scored on the titles as written, so a near-miss is no closer for its article. `normalizeTitle` itself, the sync key, is unchanged. A title that normalizes to nothing (non-Latin or punctuation-only — `normalizeTitle` keeps `[a-z0-9]`) is never scored against another and never auto-linked: it carries no identity signal, and `'' == ''` once scored every such dance 1.0 against every other. The index is a pre-batch snapshot, so `plan` also tracks `(source, externalId)` within the batch: a repeat is dropped and the kept record carries a `duplicate_external_id_in_batch` warning, so one batch can never commit two dances under one provenance key. Free-text imports feed their raw author names (see *Author resolution*) into this signal. An exact-normalized-title match with an overlapping tokenized author set is always a **confident match** (`DedupeCandidate.confident` / `DedupeVerdict.hasConfidentMatch`, issue #685) — it is guaranteed to surface as `ambiguous` regardless of how the score threshold is tuned, so inconsistent author-string formatting across sources can never silently resolve to `isNew`. Non-interactive callers never silently duplicate a confident match whose figures are identical: the title-list program import skips it, and the ContraDB program import links its slot to the existing dance (INTAKE-3; see *Program-import path*). Below the fuzzy tier, `DedupeVerdict.possibleMatchIds` lists dances that are **possibly** the same under a differently written title (see *Possible matches under another title*); it never changes the verdict. |
+| **dedupe** | Match by (source, externalId) first — re-import replaces only the matched dance's choreography (figures, formation, progression, with the form, meter, key and phrase structure they need) and updates its provenance; see *Re-import replaces only the choreography*. Otherwise fuzzy (NFC-composed, normalized title + author) → user chooses link/duplicate/skip. Each title is keyed as written and with any trailing article fronted (`dedupeTitleKeys`, #1976), and two titles match exactly when their keys overlap: a library dance stored as "Bastringue, La" matches an incoming "La Bastringue", while "Thanks, Les" still matches "Thanks Les". A title with a Caller's Companion date padded onto it (two or more spaces, then a year: `splitCcNameTail`) is keyed without the date too, fronted or not, so a dance imported as "Jack's Maggot   1702" before the importer took the date off matches the same dance pasted again as "Jack's Maggot" (implementer's call; the possible-match core keys drop the date the same way). In the fuzzy tier, only exactness uses the fronted and dateless keys: an exact entry scores as the same title, and every other entry is scored on the titles as written, so a near-miss is no closer for its article. `normalizeTitle` itself, the sync key, is unchanged. A title that normalizes to nothing (non-Latin or punctuation-only — `normalizeTitle` keeps `[a-z0-9]`) is never scored against another and never auto-linked: it carries no identity signal, and `'' == ''` once scored every such dance 1.0 against every other. The index is a pre-batch snapshot, so `plan` also tracks `(source, externalId)` within the batch: a repeat is dropped and the kept record carries a `duplicate_external_id_in_batch` warning, so one batch can never commit two dances under one provenance key. Free-text imports feed their raw author names (see *Author resolution*) into this signal. An exact-normalized-title match with an overlapping tokenized author set is always a **confident match** (`DedupeCandidate.confident` / `DedupeVerdict.hasConfidentMatch`, issue #685) — it is guaranteed to surface as `ambiguous` regardless of how the score threshold is tuned, so inconsistent author-string formatting across sources can never silently resolve to `isNew`. Non-interactive callers never silently duplicate a confident match whose figures are identical: the title-list program import skips it, and the ContraDB program import links its slot to the existing dance (INTAKE-3; see *Program-import path*). Below the fuzzy tier, `DedupeVerdict.possibleMatchIds` lists dances that are **possibly** the same under a differently written title (see *Possible matches under another title*); it never changes the verdict. |
 | **review** | Batch imports land in a review queue: per-dance parse quality score (% structured vs unrecognized figures), side-by-side raw vs parsed. Each row carries its own choice (new / re-import / link / duplicate / skip); a re-import match or possible match defaults to **skip** (#446), and bulk controls set every matched dance to Re-import or Skip and every possible match to Skip in one tap. A row whose only matches are *possible matches under another title* (#1907) is not a possible match in this sense: it keeps the **new** default and the bulk controls leave it alone. Two warnings count the existing dances a commit would change: one the dances links replace, one the dances re-imports update (only their choreography, and how many of them also take the title and credit). A target named by both counts as replaced. Nothing silently mutates existing user data. |
 | **commit** | Per-record: each dance commits in its own transaction and a failing record is rolled back on a best-effort basis (author writes and variation link-backs are separate operations, and a cleanup that itself fails leaves rows behind that Undo can remove); the batch as a whole is not one transaction. The commit reports `(done, total)` per record; the review screen shows that count for the generic, `.USR`, spreadsheet and published-collection commits, while the shared-bundle commit and per-row Edit show an indeterminate spinner; provenance row written (except for a spreadsheet's rows, which record none: see *6. A spreadsheet*); author names resolved to `Choreographer` associations (see *Author resolution*); import session log kept for undo, which reverts the records that did commit. A draft's links are in the source's id space (a shared file carries the sender's link ids and dance ids), so each gets a fresh id. A related-dance link names its target by the target's external id (the generic JSON and published-collection adapters rewrite the file's dance id to the target's record key when the file carries the target), and is added only after the whole batch is written: to the dance the batch wrote under that key, else a live dance already received from the same source under it, else a live dance whose id it is (a file this library wrote). One that resolves to neither is left out with an `archive_related_dance_unresolved` note on `ImportSession.issues`, which the import result lists with the rest of the commit's notes. |
 
@@ -166,7 +166,8 @@ still overlaps across sources on the named authors.
 
 `DedupeIndex.fuzzyMatches` always includes a candidate whose normalized title
 is exactly equal to the incoming record's (a shared `dedupeTitleKeys` key: the
-title as written, or with a trailing article fronted, #1976) **and** whose tokenized author set
+title as written, with a trailing article fronted, #1976, or without a padded
+Caller's Companion date) **and** whose tokenized author set
 intersects it (`DedupeCandidate.confident = true`), even when its combined
 score would otherwise fall under the active threshold. `DedupeVerdict.
 hasConfidentMatch` exposes this at the verdict level. This is a deliberate,
@@ -303,8 +304,20 @@ the person no way to correct a wrong answer to the English question.)
 When the incoming figures are taken, an empty meter or key is filled from
 the incoming dance, because English figures are counted in bars of the meter;
 a set one stays (implementer's call, keeping INTAKE-7's "never overwritten").
+The standard phrase structure (`''`) is replaced by the incoming one the same
+way, so a dance in 3/2 re-imported as English counts its phrases in 3-beat bars
+(`4*8*3`) as a fresh import does, rather than labelling its figures against
+16-beat phrases; a structure the dance already has stays (implementer's call
+in the pre-release audit, finding C-01; the alternative, leaving the structure
+for the person to set on each dance, kept the broken labels).
 A re-import from a contra-only source (The Caller's Box, ContraDB) onto an
-English dance makes it contra by the same rule.
+English dance makes it contra by the same rule, which drops its Barnes
+reference and Starts-improper mark (only an English dance holds either). The
+dance page's re-import preview says so when the form will change, naming
+those two fields when the dance has them (`reimportFormChange` in the app's
+`dance_reimport.dart`, read off `withReimportedChoreography`); the maintainer
+chose the notice over keeping the reference (pre-release audit, finding
+GAPC-02).
 
 This applies to every source that reaches the pipeline: `.ccshare` and other
 Compendium archives, published collections, Caller's Companion `.USR`, ContraDB
@@ -327,7 +340,10 @@ exceptions: it keeps the dance's **rating** whenever the incoming record
 carries none (*B19 follow-up*, maintainer decision of 2026-10-30, "Keep my
 rating"), and likewise its interpreters, interpretation date, other titles and
 Barnes reference (implementer's call, extending the rating rule to fields most
-sources never carry; the maintainer kept it on 23 November 2026). Its square
+sources never carry; the maintainer kept it on 23 November 2026), and its meter
+and key (an agent's call in the pre-release audit, finding A1-04, like the
+re-import, which keeps them too, though a re-import keeps a value the dance has
+even when the record carries one, and a link takes the record's). Its square
 fields (ADR-007 §8.1) are kept the same way, each while the record leaves it
 at its default (this implementer's call, extending the same rule). A value the
 record does carry replaces the existing one. The record's form still applies,
@@ -356,8 +372,10 @@ only a part number such as `{#2}`), a leading article
 dropped only before a letter, and every non-`[a-z0-9]` character deleted. A
 possible match needs an equal non-empty core key, a shared normalized author on
 both sides, and **no** shared `dedupeTitleKeys` key, which keeps the tier
-disjoint from confident candidates. Both core keys are taken of the title as
-written and with a trailing article fronted (#1976). The ids ride on `DedupeVerdict.possibleMatchIds`.
+disjoint from confident candidates. The core keys are taken of the title as
+written and with a trailing article fronted (#1976), each also without a
+padded Caller's Companion date; the no-shared-key check uses every
+`dedupeTitleKeys` key, the dateless ones included. The ids ride on `DedupeVerdict.possibleMatchIds`.
 
 - **Never changes the verdict.** `kind`, `candidates` and `hasConfidentMatch`
   are untouched, so every caller that branches on them, including every
@@ -633,7 +651,13 @@ declines the collapse.
   one. `Type` "Circle Mixer"/"Scatter Mixer"/"Longways" gives that shape (the
   two mixers with `mixer: true`). Otherwise the `Formation` family decides: Four
   Facing Four, Triplet, Triple Minor (its `ContraForm` start as the detail),
-  Square (`other`, detail "Square"; the dance form comes from `Type`), Other
+  Square (`other`, detail "Square"; the dance form comes from `Type`; a
+  square dance's formation is then one of a square's shapes,
+  `_mapSquareDanceFormation`: `square`, read as an English square set is,
+  when the source names a square or no shape (blank, a start alone, a duple
+  minor), `circle` for a big circle, else `other`, such as a hexagon, always
+  with the source's other words as the detail and no improper flag; ADR-007
+  §8.1, pre-release audit finding B-02), Other
   (`other`). A blank family and start with only `FormationOther` is read as the
   text export's single string would be. A Duple Minor, or a blank family, is
   refined by `ContraForm` and `Direction`: Becket with `CCW` is `becketCcw`
@@ -649,10 +673,36 @@ declines the collapse.
   leaves it unstated. A formation
   type read this way adds no "Type:" line to the calling notes. The CC text
   export, which gives one formation string, keeps the single-string mapping (a set
-  shape such as "Proper Triplet" is read as that shape, with the start word as
-  detail, before the Proper / Improper words are tried), its
+  shape such as "Proper Triplet" is read as that shape, with the start word,
+  and an ending order in brackets ("Proper (231)"), as detail, before the
+  Proper / Improper words are tried), its
   "Type:" note for these types, and `mixer: false`. `SetItem.AlternateDance`
   marks an alternate "ALT" in a real file, which is read as true.
+- **A date padded onto the Name.** Some libraries pad a date, and sometimes
+  the tune's key and meter, onto the end of each `Name` ("Jack's Maggot
+  1702", "Gypsy Round, The      1979    Am 3/4"). `splitCcNameTail`
+  (`callers_companion_title_tail.dart`) takes off everything from the first
+  run of two or more spaces, or a tab, that is followed by a four-digit year
+  (optionally after `Circa`, `ca.` or `c.`). One space is not enough, since a
+  title may end in a number of its own ("Trip to the Manors 2000"). The title
+  is read without the tail, so a trailing article is fronted as usual, and the
+  discovery labels of both adapters use the same reading (`ccDanceTitleOf`).
+  A tail that is exactly one year is the composed date when `DateComposed` is
+  blank. Every other tail (`1703/2009`, `2024?`, `Circa 1800`, `1750ish`, a
+  year and a key and meter), and a year that differs from `DateComposed`, is
+  kept in the calling notes as `From the title: …`, so nothing the name said
+  is lost. Implementer's call: the second year of `1703/2009` is not read as
+  an interpretation date, because a library may mean a reconstruction, a
+  revision or a publication by it. An English dance whose Music states no
+  meter, or no key, takes the missing one from what the tail says after its
+  date. Both parts are sanitized before the date is looked for, so a
+  zero-width character cannot hide the gap, a no-break space counts as a
+  space, and a tab is read as two spaces once a date is found (in the title
+  too, so `Foo\tBar  1702` is titled `Foo  Bar`; with no date a tab is dropped,
+  as before). A re-import with **Also update title and credit** takes the
+  title without its date, but changes neither `composedOn` nor the notes
+  (*Title and credit, per row*), so a dance imported with the date in its
+  title loses the date on such a re-import; the user guide says so.
 - **Program slots link to dances the commit did not write (INTAKE-1).** A slot
   resolves its CC dance id through the records the commit wrote *plus*
   `existingDanceIdByExternalId`: the review passes each re-import row's target
@@ -713,7 +763,8 @@ declines the collapse.
     (maintainer decision R2-intake7-native, INTAKE-7):* a re-import from any
     source, archives and `.USR` files included, replaces only the dance's
     figures, formation and progression (see *Re-import replaces only the
-    choreography*), so every stored value stays and a column the file carries
+    choreography*; the form, meter, key and phrase structure they need were
+    added later, as implementer's calls recorded there), so every stored value stays and a column the file carries
     is not applied; a definition only re-imported dances carried is dropped
     with the other unused ones after the `.USR` commit. This supersedes the #1890 rule that a
     re-import replaced the dance's content from the file and merged the
@@ -981,7 +1032,8 @@ declines the collapse.
   is stored as shape only unless the page's optional
   `div.dance-show-preamble` supplies normalized `Formation.detail`, or the name
   is a set shape (triplet, quadruplet, triple minor), which keeps its Proper /
-  Improper / Indecent start word as detail, ahead of any preamble and joined
+  Improper / Indecent start word, and an ending order in brackets ("(231)"),
+  as detail, ahead of any preamble and joined
   with `; `; unclassified
   formation text is retained as detail, after any preamble and with a warning.
 - A second, **deprecated** adapter (`ContraDbAdapter`) maps ContraDB's internal
@@ -990,8 +1042,8 @@ declines the collapse.
   **`@Deprecated` and wired into no live path** — that JSON input is unobtainable
   from the site — and is retained only as reference prior art plus its unit tests.
   Its recognized `start_type` is shape-only, except that a set shape (triplet,
-  quadruplet, triple minor) keeps its Proper / Improper / Indecent start word as
-  detail, ahead of any preamble; normalized `preamble` is stored in
+  quadruplet, triple minor) keeps its Proper / Improper / Indecent start word,
+  and an ending order in brackets ("(231)"), as detail, ahead of any preamble; normalized `preamble` is stored in
   `Formation.detail`, and only `notes` is stored in `callingNotes`. If an
   unclassified `start_type` and preamble coexist, both are retained in detail
   with the preamble first.
@@ -1311,15 +1363,21 @@ PR that added this mapping).
     so no tombstone makes a later import of the same file offer it as a
     copy, and sync has nothing to publish), and restores what was replaced,
     after its own undo restores the dances.
-  - **Not versioned, by the maintainer's decision.** Every build before the
-    one that added the array refuses a shared archive newer than it knows when
-    it is opened from the share sheet or "Open with" (its Import screen still
-    reads one, with a warning), so a bump would keep such a bundle out of
-    those builds there. Without one, an older build ignores the unknown key
-    and imports the dances. The same build stopped that intake refusing a
-    newer archive: the review reads the fields it knows and warns once for the
-    file, as the Import screen always did. So a later build can bump for this
-    array, and builds from then on warn, as the earlier bumps intended.
+  - **Stamped v8 when written** (`archiveSchemaVersionUserFigures`, #1885):
+    a share archive carrying the array is stamped at least v8, so a build that
+    predates the array warns that the file is from a newer version instead of
+    dropping the definitions without a word. A backup never writes the array
+    and is never stamped on its account. Builds 0.8.0 to 0.10.0 read the array
+    but know only v7, so they show the same warning for such a file although
+    they lose nothing of it.
+    It was written unversioned from #1804, by the maintainer's decision, until
+    that gate was met: every build through 0.7.0 refuses a shared archive
+    newer than it knows when it is opened from the share sheet or "Open with"
+    (its Import screen still reads one, with a warning), so a stamp would have
+    kept such a bundle out of those builds there. #1804 stopped that intake
+    refusing a newer archive, and every release from 0.8.0 carries that, so
+    the stamp waited for 0.7.0's end of life (2026-11-30) and is for releases
+    cut after it. It joined archive v8 while v8 was unreleased.
 - Received programs (audit F6, maintainer decision 2026-10-28). A program in a
   shared file is imported the way `Program.duplicate` copies one:
   `buildArchivePrograms` sets it to Draft and clears every slot's
@@ -1523,8 +1581,15 @@ the app's labels for forms, formations, progressions, statuses and yes/no in the
 UI language and in English; core knows only the enum names. A header names a
 target when it matches the export's own column heading (#2332) or the editor's
 label in either language, a phrase label (`A1`), or a custom field's label.
-There is no target for an author's email or location (third-party,
-`deviceLocal`).
+A built-in name takes the column before a custom field's label does. Every
+column the dances export writes is read back: composed, interpreters,
+interpreted, mixed level, rating and Barnes reference have targets of their own
+(added with the maintainer's approval, pre-release audit E1-04), and the
+columns with no field to go back into (a square's kind, repeat order, new
+partner and singing call, and the published sources; `csvNotesOnlyHeaders`)
+start on `CsvColumnMapping.labelledNotes`, kept in the calling notes as
+`Column: value`. There is no target for an author's email or location
+(third-party, `deviceLocal`).
 
 #### Nothing is written before commit
 
@@ -1532,7 +1597,13 @@ The plan carries placeholder ids: `csv-tag:<name>` for tags and
 `csv-field:<column>` for a new custom field. `CsvImporter.commit` resolves tags
 by name (creating the missing ones), creates each new field once under a key
 derived from its label (a choice field takes its choices from the committed
-values), rewrites the placeholders, and only then calls `ImportPipeline.commit`.
+values, one option for values that differ only by `csvFold` over
+`normalizeShareableText`, spelled as first met, and an existing field of that
+name gains only the options it lacks by that comparison), rewrites the
+placeholders, and only then calls `ImportPipeline.commit`. The first commit that
+creates a field shows the custom fields screen's one-time notice that custom
+fields travel with the collection (`showCustomFieldSharingNoticeOnce`,
+pre-release audit PRIV-04).
 A failed commit removes what it created; Undo reverts the dances and removes the
 created tags and fields nothing else uses. As with `.USR` user fields, a
 placeholder that reaches a repository is refused, so a path that skips the
@@ -1553,7 +1624,18 @@ re-imported file's dances surface as possible matches defaulting to **Skip**.
 
 Figures go through `parseFigureLinesFanOut`, one line at a time: a cell's lines,
 or its `;`-parts when it has no line break, or each phrase column in phrase
-order; two columns for one phrase are read one after the other. A leading
+order; two columns for one phrase are read one after the other. A line indented
+further than the figure line above it is that figure's note, as the export
+writes one, when the figure line ends with the export's count (`(16 beats)`) and
+the indented line has none; any other indented line is a figure, so a card that
+indents a phrase's next figure under its first keeps both. A line longer than
+`maxFreeTextEntryLength` is kept as an unrecognized figure without being parsed
+(pre-release audit SEC-04: the parser's cost grows faster than the line, and the
+cap bounds every line at once; the Caller's Box dialect's `(…)` and `[…]` strip
+is also linear, `bracket_blank.dart`). A formation cell is a shape, or an
+English shape marked improper, optionally followed by ` — ` and a detail, as
+`commonFormationWithDetail` writes one in every language; a row with no
+readable formation gets `offeredFormationShapes(form).first`. A leading
 phrase label, a leading `(8)` count, and the export's own trailing
 `(16 beats) ¶` or `(1½ bars) ¶` are read off first. A trailing bracket is read
 off only when its unit is a beat or bar word (`CsvValueVocabulary.beatWords`
@@ -1561,9 +1643,9 @@ and `barWords`, in the export's languages and English), so `(3 places)` stays
 in the figure; a count in bars is left to the figure's default. A Level cell
 resolves through `CsvValueVocabulary.levels`, the caller's configured levels by
 their own and localized label, into `difficultyLevelId`. Authors go through
-`splitAuthorNames(backslashEscapes: true)`, which skips a `\,` in its comma pass (suffix protection and the word and symbol delimiters are unchanged) and unescapes `\,` and `\\` in each name afterwards; the option is the CSV import's alone, every other importer reads a backslash literally, and a cell with no backslash splits as it did. The escape protects the comma only, so an author named with `and`, `with`, `&`, `/`, `+` or `;` still splits. The export writes the authors and interpreters columns through `joinNameList` too, though the import has no interpreters target, so that column is not read back; the escape keeps the list columns in one format. Suffix protection still applies after an unescaped comma, so separate authors `Doe` and `Sr` export as `Doe, Sr` and read back as one. A field cut at the 500-character cap can end in a lone backslash, kept literally. Tags and tunes split on commas (tunes also on semicolons and line breaks) through `splitNameList` (`csv/csv_name_list.dart`), which reads `\,` as a comma and `\\` as a backslash in a name, as the dances export writes them (`joinNameList`); any other backslash stays literal. A sheet written before the escape reads the same unless a name held a backslash beside a comma or another backslash. Only the comma is escapable, so a tune name with `;` or a line break still splits. A value that does not fit
+`splitAuthorNames(backslashEscapes: true)`, which skips a `\,` in its comma pass (suffix protection and the word and symbol delimiters are unchanged) and unescapes `\,` and `\\` in each name afterwards; the option is the CSV import's alone, every other importer reads a backslash literally, and a cell with no backslash splits as it did. The escape protects the comma only, so an author named with `and`, `with`, `&`, `/`, `+` or `;` still splits. The interpreters column is read the same way, into `StructuredDraft.interpreterNames`, which the pipeline resolves as it does authors. Composed and interpreted are read by `PartialDate.parse`, mixed level as a yes or no, rating as a whole number 1 to 5; a Barnes reference is kept in the notes when the row's form has none or the dance would cut it short. Suffix protection still applies after an unescaped comma, so separate authors `Doe` and `Sr` export as `Doe, Sr` and read back as one. A field cut at the 500-character cap can end in a lone backslash, kept literally. Tags and tunes split on commas (tunes also on semicolons and line breaks) through `splitNameList` (`csv/csv_name_list.dart`), which reads `\,` as a comma and `\\` as a backslash in a name, as the dances export writes them (`joinNameList`); any other backslash stays literal. A sheet written before the escape reads the same unless a name held a backslash beside a comma or another backslash. Only the comma is escapable, so a tune name with `;` or a line break still splits. A value that does not fit
 its field, and a second column for a single-valued field (everything but
-figures, authors, tags, tunes and notes) once an earlier column's value has
+figures, authors, interpreters, tags, tunes and notes) once an earlier column's value has
 filled it, is appended to the calling notes as
 `Column: value` with a `csv_value_kept_in_notes` issue. A number cell goes through
 `parseCsvNumber`: in a `;`-separated sheet `,` is the decimal mark and `.` or a
@@ -1784,9 +1866,10 @@ shared reading", "becomes an unrecognized figure") over the bare verb.
 
 Which is which, derived from the code rather than from memory:
 
-- `tcbFigureFrontEnd` registers **thirty** pre-recognizers:
+- `tcbFigureFrontEnd` registers **thirty-one** pre-recognizers:
   `_amountAlternativeAnnotation`, `_eighthHey`, `_hey`, `_tcbNumberedRolePair`,
-  `_passTheOceanToWave`, `_asCouplesDoSiDo`, `_jerseyTwirl`, `_circulate`,
+  `_tcbBracketedRolePair`, `_passTheOceanToWave`, `_asCouplesDoSiDo`,
+  `_jerseyTwirl`, `_circulate`,
   `_waveBalanceCirculate`, `_circulateCrossBracket`,
   `_handBalanceSquareThrough`, `_squareThroughPassList`,
   `_balanceHandAnnotation`, `_balancePairHandAnnotation`, `_gateAnnotation`,
@@ -1812,10 +1895,17 @@ Which is which, derived from the code rather than from memory:
   amount, or a counter-rotation annotation). The front end also has a veto
   (`_tcbDeclineToCustom`): a single-file circle amount that is not a
   fraction, and a per-role amount (`(M 1 & 1/2, W 2)`). `_tcbNumberedRolePair`
-  (`N2 Men allemande …`, read as `Men allemande … [with N2]`) is the
-  falls-through kind too: it re-reads its rewritten line through the other
-  entries as `_tcbCast` does, and passes on a `custom` result one of them
-  returned, but it never makes one itself. `_asCouplesDoSiDo` (`As couples,
+  (`N2 Men allemande …`, read as `next role1s allemande …` since taxonomy
+  v40 when the two larks (or robins) do the figure together; a turn alone
+  or shift by the role alone keeps the number as a note; `N2 Men roll away
+  neighbor`, done with a neighbour, as `role1s roll away` with `whom:
+  nextNeighbors`; otherwise as
+  `Men allemande … [with N3]`) is the falls-through kind too, and so is
+  `_tcbBracketedRolePair` (`Men allemande … [with N2]`, read as `N2 Men
+  allemande …` would be read, clause by clause): the two share one reading,
+  which re-reads its rewritten line through the other entries (skipping
+  both) as `_tcbCast` does, and passes on a `custom` result one of them
+  returned, but never makes one itself. `_asCouplesDoSiDo` (`As couples,
   neighbor do si do`, read as the do si do with the note `as couples`) and
   `_jerseyTwirl` (`Partner Jersey twirl`, read as `Partner California twirl`
   with the note `Jersey twirl`) re-read the same way, and fall through unless
@@ -1899,11 +1989,14 @@ has to be judged in its own context.
   with `splitFigureTextLines` (`imports/figure_text_lines.dart`), which refuses
   text over `maxFigureTextLines` lines, `maxFigureTextLength` characters, or a
   line over `maxFreeTextEntryLength` (which the parser would read as nothing),
-  skips a line that is only a phrase label, and, in a contra dance, drops a
-  leading `A1`…`C2` label with `splitPhraseLabel`, the splitter the Caller's
-  Companion text adapter reads its sections with. English and square dances
-  keep the label: the ECD bar reader drops one only in front of a bar range
-  (`A1 1-8 lead up`), and other labelled lines stay custom.
+  skips a line that is only a phrase label, and, in a contra or square dance
+  (the forms whose phrases are unnamed), drops a leading `A1`…`C2` label with
+  `splitPhraseLabel`, the splitter the Caller's Companion text adapter reads
+  its sections with, but keeps a `C1` or `C2` followed by `corner(s)`, a
+  corner dancer as The Caller's Box writes one (`C2 corner allemande left
+  1`). English dances keep the label: the ECD bar reader drops
+  one only in front of a bar range (`A1 1-8 lead up`), and other labelled
+  lines stay custom.
 - **Only the dance's own form's calls.** Free-text entry and the re-read of
   import-gap lines (`reparseImportGapFigures`) keep a figure only when it
   and every figure inside it belong to the dance's form (`figureFitsForm`,
@@ -1977,7 +2070,11 @@ has to be judged in its own context.
   `form_a_long_wave` / `form_long_waves` with `balance: true`, beats summed;
   #577; a balance line whose annotation does not decode — `(Ph1R,WL)`,
   `(SRNR,1CL)` — is not folded and stays custom, since the fold carries only
-  decoded params; since taxonomy v38 a square corner decodes, so `(C2R,WL)`
+  decoded params; an unannotated balance line that says more after its wave
+  phrase keeps those words as the figure's note (`Balance long wave in center
+  and slide left` → note `and slide left`, the maintainer's ruling,
+  2026-11-28), and one whose phrase names a wave the figure is not stays
+  custom; since taxonomy v38 a square corner decodes, so `(C2R,WL)`
   folds with `opposites` as the sides; since #2331 a bare `form long wave` is
   `form_long_waves` with an unstated facing (its own line's beats aside, a
   bare wave states nothing else), its `Balance long wave (…, <role>
@@ -1985,8 +2082,16 @@ has to be judged in its own context.
   next phrase, the one fold that crosses a section, since the wave takes no
   beats — a balance whose other words that wave cannot carry (`Men balance
   long wave`, `… for all`) stays custom, and one that says `in center` makes
-  the pair the centre wave, `form_a_long_wave`, as `form long wave in center`
-  reads), diagonal chain /
+  the pair the centre wave (or, when that balance cannot be read into it,
+  leaves the wave's line as text, decision sheet question 67), `form_a_long_wave`, as `form long wave in center`
+  reads; when that balance names a role (`Men balance long wave in center`),
+  that role forms the centre wave and balances it, maintainer ruling
+  2026-11-24; when a slide follows the balance of a `form_short_waves` or
+  `pass_the_ocean`, as in TCB #1206's `…; form wave of four` / `Balance wave
+  of four (NR,WL)` / `Slide right, men slide two places (…)`, the wave keeps
+  the balance line's holds but not the balance, and the balance and slide are
+  the balanced Rory O'More they read as without the forming line, two-place
+  slide included), diagonal chain /
   hey
   / right-&-left-through (→ `dir: left/rightDiagonal`), same-role right & left
   through (variant kept as a note), weave-the-line `with <dancer>`, relationship
@@ -2193,14 +2298,18 @@ has to be judged in its own context.
   distinguishable from the ordinary progression target. `dir` and `shoulder` are
   never written: both are `pass_through`'s own taxonomy defaults, and stating
   them would assert a direction and a shoulder the source did not.
+  *A stated subject* on either pass-through reading (`Women walk forward to
+  N2`, `Men walk forward; form wave of four with shadow`) is the pass
+  through's note (`role2s to n2`, `role1s walk forward`), in the source's own
+  words, never its `who`: The Caller's Box uses it too unevenly to say who
+  passes whom (the maintainer's ruling, 2026-11-26). Before that ruling such a
+  line stayed custom. The shared parser reads it, so typed free text does too;
+  in the dance editor a typed one then asks for `who`, as any new pass does.
   *Stays custom:* a genuinely bare `walk forward` (nothing anchors an
   interpretation); every travel qualifier the mapping cannot carry
   (`one step`, `slowly (step; step)`, `until right shoulders are adjacent`,
   `towards partner`, `(out of the set)`); non-dancer or qualified destinations
-  (`to center`, `to next star`, `to second person`, `to shadow S1`); a stated
-  subject on either pass-through reading (`Women walk forward to N2` —
-  nothing reads the subject onto the pass through's `who`, which it has had
-  since taxonomy v40, so structuring it would drop the role); and
+  (`to center`, `to next star`, `to second person`, `to shadow S1`); and
   **every diagonal** (`walk forward on left/right diagonal [(optional spin)]`),
   because `form_a_long_wave` has no `dir` at all and on the short-wave side the
   source states the direction of TRAVEL rather than the wave's orientation —
@@ -2274,8 +2383,9 @@ has to be judged in its own context.
   corner is the same in contra and squares, so a square's `Allemande left your
   corner` from The Caller's Box reads the same way. `resolveDancerSetPhrase`
   shares the reader, so a Caller's Box `[with corner]` bracket on a
-  balance-the-wave line now keeps the note `with firstCorners`, as `[with
-  partner]` keeps `with partners`, where it was dropped before. The bare
+  balance-the-wave line now keeps a note, `with corner`, as `[with partner]`
+  keeps `with partner` (the source's words since the pre-release audit,
+  finding C-07; the dancer-set token before), where it was dropped before. The bare
   `Corner` and the `1st`/`2nd` ordinal readings are the maintainer's decisions
   (#1975; the ordinals and the scope on 2026-10-29); `3rd`/`third` is the
   author's extension of them. A bare plural (`allemande left the corners`,
@@ -2446,8 +2556,10 @@ has to be judged in its own context.
   (`[with N2]`, `[with shadow]`, `[around N2]`). `[with phantom]`, any other
   head, a second bracket, text after the bracket and the non-inverse or
   malformed definitions that decline without a bracket all stay text. The
-  figure's note is then the bracket's canonical text (`with nextNeighbors`)
-  and not the definition, which `who` and `hand` already carry; a line with no
+  figure's note is then the bracket's text in the source's words (`with N2`;
+  `with nextNeighbors` until the pre-release audit, finding C-07, where the
+  maintainer ruled for the source's words because a note shows a dancer-set
+  token raw) and not the definition, which `who` and `hand` already carry; a line with no
   bracket keeps the definition as its note, as before. (#2160 suggested keeping
   the raw bracket in the note; this reading does not.)
 
@@ -2515,7 +2627,7 @@ above: an unprefixed move in an ECD dance means one stored before the ECD
 taxonomy existed (ADR-006 §5.1), so new entry must not create one. It is used
 by free-text entry when the dance's taxonomy is ECD's
 (`shippedTaxonomies.forForm(DanceForm.ecd)`), by a Caller's Companion dance
-whose Type is English (or every non-square dance of a `.USR` file the person
+whose Type is English (or every dance, squares included, of a `.USR` file the person
 says holds English dances), and by **Re-check unrecognized figures** for an
 ECD dance.
 
@@ -2547,6 +2659,55 @@ ECD dance.
   reads), a cast's shoulder beside `up` or `down`, a bare `improper`
   (`ending improper` reads), and a subject before a poussette, whose `who` is
   the dancers who push (`half poussette, 2s push` reads; "all" adds nothing).
+- **Callers' shorthand** (a beta tester's Caller's Companion library of English
+  dances; the maintainer asked that free text learn these wordings). `P`/`Ps`
+  and `N`/`Ns` are partners and neighbors, as in the contra grammar. `trade` is
+  `change` (`First corners trade by right` reads as `change by the L` does, a
+  `hand`). `pass X by L` is `pass_through` with that `shoulder`; a stated hand
+  (`pass by the right hand`) is not read, and `pass right shoulder` before
+  another movement is still that movement's shoulder. A leading `all`/
+  `everyone` before other dancers, or `all` after them (`Partners all 2-hand
+  turn`), adds no one (`everyone` is never stored beside another selector), and
+  a couple's `partner` (`Ones Partner Set`) is the couple itself, so `who` is
+  `["ones"]` (a couple naming `Neighbor` stays custom). `set right and left` /
+  `set L & R` is the side set to first. `go forward and back` is `forward and
+  back`. `go below` after a cross is a cast down one place, and the cross
+  before it is a change of places by the right, or by the side the cross
+  states (`cross by left`): `1s cross and go below` is that trade, then that
+  cast (the maintainer, 26 November 2026); when the line's asides name one
+  side (`(take left hands)`), that is the side, and asides naming both, or
+  one the cross contradicts, keep the cross (implementer's call). `go outside
+  below` and `go below the twos who move up` (`the Twos 2 moving up`) are
+  read as `go below`, with the words after `go` kept verbatim as the note. A couple passing its own partner by a side (`Ones pass P by R`) is a
+  change of places by that side (the maintainer, same day); with no couple,
+  `pass P by R` is still a pass through. A detail the movement has no
+  parameter for is the figure's note: `forward` on a turn single, the
+  dancers a turn single ends facing (`face P`: "end facing partners", the
+  maintainer, same day; turn single has no end facing), and who follows a
+  cast (`cast partner follow`, `followed by partner`). In rights and lefts
+  and a circular hey, a note that is only a list of passes (`(PR, NL, PR,
+  NL)`, partner right then neighbor left; commas or semicolons) sets `whom`
+  and the first `hand` (rights and lefts) or `shoulder` (circular hey) and is
+  dropped, when there are two or more passes, they alternate dancers and
+  sides, and they number the stated changes. The passes may be one part of
+  a note with other asides, which stay; any other note stays whole
+  (implementer's call).
+  `lefts and rights` is rights and lefts by the left. `cross by <side>` sets
+  a cross's side. `trade by right`, and `trade by right shoulder`, store `hand = right`:
+  change places' `hand` names the side the dancers pass by, not a hand they
+  give (the maintainer, 26 November 2026). Implementer's calls, not the
+  maintainer's: (1)
+  `pass P by L` is `pass_through`, not `cross` (which ADR-006 §7.5 calls
+  roughly the union of pass through and pass by): `cross` would state a
+  crossing the words do not. (2) `go below` is a cast rather than a `lead
+  down`, which travels down the middle, and is read only after a cross: after
+  a lead down or a cast it would add a cast the words do not dance, so such a
+  line stays as text. (3) A couple's partner is absorbed
+  rather than stored as `set`'s `whom`, which ADR-006 §7.1 keeps for setting to
+  someone other than each other. `Ones cross and go outside below the twos
+  while the twos WAIT` says more of what the twos do and stays custom, as do
+  lines joining figures with a count (`X (4) Y`) when the grammar reads them
+  whole (the Caller's Companion importer splits them first).
 - **Cast** reads the shape ADR-006 §9.4 gives it: `up`, `down`, a bare
   `left`/`right` (the shoulder turned over) or `clockwise` (right) /
   `counterclockwise` (left) is its `direction`; no shoulder is assumed from
@@ -2569,7 +2730,12 @@ ECD dance.
 - **Free-text entry** keeps its count, `;`-clause and shorthand handling, and
   retries a line with the dialect's role words as for contra. A line that
   starts with a bare number is read whole first (`2 changes of rights and
-  lefts`, `2 hand turn`), then with the number as its count.
+  lefts`, `2 hand turn`), then with the number as its count, unless the
+  number counts hands or dancers (`4 hands across`, `3 couples circle left`,
+  `2 men turn single`, in any `;` clause; of one role only one to three, so
+  `8 ladies chain` and `8 corners cross` keep their beats): such a line stays
+  custom with no count (pre-release audit finding C-04, an agent's call over reading it
+  without a count).
 - **Bars** (`ecd_bars.dart`, Hudson, 19 November 2026: "the meter is the
   rule"). ECD notation counts in bars of the tune, so a leading bar range
   (`1-4`, `(5-8)`, `9 – 12`, after a section label as in `A1 1-8` or
@@ -2613,7 +2779,50 @@ ECD dance.
   last range's end and kept as text, since it names several figures
   (`EcdBarRange.several`); when all of them would come to more than 64
   beats, the first range's count is kept (`EcdBarRange.firstBars`). A later
-  range that doesn't follow on is part of the words. The line is not split.
+  range that doesn't follow on is part of the words. The grammar does not
+  split the line, so free-text entry and Re-check keep it as text; the
+  Caller's Companion importer splits it first (below).
+- **Caller's Companion English lines are split at their counts.** A caller
+  may write two figures on one line, each with its count:
+  `(4) First corners trade by right  (4) Second corners trade by right`,
+  `(1-2) First Corner Set (3-4) First corners right-hand turn half way`.
+  `splitCcEcdCountedLine` splits the line before each bracketed count or bar
+  range that follows its start and is followed by a word, and each piece is
+  read as a line of its own (`(8)` prefix, bars, grammar), so a piece kept as
+  text keeps its own count and the others still read. Only a line that
+  starts with a count (a bracketed count or compound count, a bar range
+  alone or bracketed, after an optional section label) is split: in one that
+  does not, its counts follow their figures (`Set (4) Turn single (2)`,
+  `Partners set (4) and turn single (4)`), and a split would give each to
+  the next figure, so the line is read whole, as before the split existed.
+  A count that ends a
+  piece (`… into (6) (3-4) Ladies …`) stays with it, as does one with no
+  space before its word (`(7-8)and link`) or followed by what it counts
+  (`circle (3) hands`, `cast (2) places`, `slip (8) steps`, `lead up (2)
+  doubles`, `hey for three (3) dancers`, `turn (1) and a half`). The words
+  for steps and dancers leave out those that start figures, which still
+  split: a dancer word (`(4) Ladies cross`, so `(8) Circle (3) ladies only`
+  splits too) or a step's singular (`(8) Slip left`, `(8) Double figure
+  eight`). Some older words can start a figure too (`Hands across`, `Change
+  places`, `Couples cross`), and a count before one stays with the piece
+  before it, so the line is not split there. A line whose text starts with a
+  bar range splits only at further bracketed ranges: a count in beats right
+  after the range (`1-4 (6) circle left`) or inside the line (`(5-8) join R
+  hands (5) then L hands (6)`) is part of its words. A piece with no words of
+  its own (a section label, `A1 (1-4) …`) joins the piece after it. The
+  cc_bars_meter_unstated warning looks at every piece's range. A leading prefix that
+  totals the counts after it, when the first piece starts with a bar range
+  and the line splits at a further bracketed range (`(16) 1-4 partners set
+  (5-8) turn single`), counts the line, not the first piece, and is dropped;
+  over a line that does not split (`(16) 1-4 circle left (8) circle right`)
+  it stays in the text, and in `(4) X (4) Y` the prefix is X's. Unbracketed
+  counts mid-line (`1-4 X 5-6 Y`, `[6]`) do not split: they are harder to
+  tell from words, and a real library uses them on 17 of 1,437 lines against
+  195 bracketed. The maintainer approved splitting imported English lines
+  at their counts (26 November 2026); where and how is the implementer's
+  call. Rejected: splitting in the grammar itself, which would change
+  free-text entry and Re-check as well, beyond what was approved. The
+  contra path keeps its comma splitting.
 - **Caller's Companion English dances** also take the ECD shape their contra
   shape names (`ecdFormationFromContra`: duple proper → duple minor, duple
   improper → duple minor, improper; triplet and quadruplet → three- and
@@ -2662,9 +2871,45 @@ ECD dance.
   2026; `.USR` only, since an ECDDB source is always English, a ContraDB one
   always contra, and a Compendium file states each dance's form). The answer
   rides on the request (`CallersCompanionUsrAdapter.englishDancesOption`)
-  from discover to parse; yes reads every dance but a square as English
+  from discover to parse; yes reads every dance as English
   (`mapCallersCompanionDance(englishDances: true)`, which raises no
-  "imported as a contra" note for an unknown Type). Closing the question
+  "imported as a contra" note for an unknown Type). A square comes across as
+  an English dance in a square set (`FormationShape.square`), as does a dance
+  of another Type whose formation is Square: an English library's squares are
+  English dances such as Newcastle (the maintainer, 26 November 2026; until
+  then a square stayed a square dance). What the source said of the
+  formation past the word "Square" stays as the detail (Newcastle's
+  "Quadruplet; Four couples…", an unknown family such as "Hexagon", a
+  `ContraForm` start and `Direction`, or a text "Square set"; a `.USR` with no
+  family and no start is read from its `FormationOther`, as #1972 reads it;
+there the word "square" makes a square set only when the text starts with it
+or names no shape besides a start word, so "Sicilian circle; square through
+to start" stays a Sicilian circle with the text in its detail, while "Four
+couples in a square, improper" is a square set; the text export's single
+string still takes any "square"), so an unknown family is kept as its `cc_unmapped_formation`
+  warning says, and a Square formation raises no such warning. A square in a
+  big circle (`Circle` family) keeps the `circle` shape, which squares use for
+  it (ADR-007 §8.1). A square keeps its SubType's repeat order and its
+  "Mixer" SubType's mixer flag. A contra `circleMixer`, which ECD has no shape
+  for, is an ECD `circle` (implementer's call; rejected: keeping the
+  contra-only shape, which is not one of `ecdFormationShapes`), and the dance
+  is a mixer only when its Type says so (`Circle Mixer`) or, in the text
+  export, which has no such Type, when its formation says "mixer": the text
+  export reads any "circle" as a circle mixer, and a circle alone must not
+  make Sellenger's Round a mixer. A contra `scatterMixer`, which ECD has no
+  shape for either, is ECD `other` with the detail "Scatter mixer" (and any
+  description after it), a mixer by its Type (implementer's call; rejected:
+  a shape the source does not name). A contra `longways` stays `longways`,
+  which English offers too, and a Becket (`becketCw`, `becketCcw`) is
+  `longways` with the detail "Becket" or "Becket CCW" before any detail it
+  had (the maintainer, 27 November 2026; `ecdFormationFromContra`, so
+  **Convert English dances** reads it the same way). Its ring is still a
+  Becket's four dancers: `ecdRingDancers` reads a longways set whose detail
+  starts "Becket" as four, so "half way" is two places on import, in the
+  conversion and in free-text entry, which takes the formation detail too.
+  A Becket starts with partners side by side, neither proper nor improper, so
+  its **Starts improper** stays off (implementer's call). These formation rules belong to the English
+  reading, so they hold for a dance typed English whatever the answer. Closing the question
   plans nothing. The answer is held per file bytes in an `Expando`, so
   trying a file again after a failed plan does not ask again, and the
   screen can still release a planned file.
@@ -2858,6 +3103,31 @@ role stepping in.
    deliberately not compared: after a forming line that says `with N2`, the
    balance writes those same dancers as `N`, and the forming line's
    `nextNeighbors` has always won there.
+
+   A balance line with no annotation that says more than the balance keeps
+   the rest as the merged figure's note, so no word is lost (the maintainer's
+   ruling, 2026-11-28, on `Balance long wave in center and slide left` after a
+   bare `form long wave`): the fixed phrase `[dancer] balance [the|a]
+   [long|short|ocean] wave[s] [of four] [in [the] center]` is taken off and
+   the rest, less the punctuation that joined it, becomes the note. The fold
+   is refused, and the line stays custom, when that phrase names a wave the
+   figure is not (`long` on a short wave or pass the ocean, `short` or `of
+   four` on a long wave, `in center` on anything but `form_a_long_wave`),
+   when the line's head is not that phrase, or when the rest is longer than
+   `kMaxClauseNote`. A dancer on the phrase is left to the dancer guard where
+   the figure has a `who`; a move with no `who` (`pass_the_ocean`) still
+   takes such a balance, and keeps the dancer word as the note's first part
+   (`Women balance wave of four` → note `role2s`, decision sheet question 66),
+   stored as its canonical token so every surface shows it in the reader's
+   dialect.
+
+   When the in-centre balance that would decide a bare `form long wave`
+   (#2331) is refused (an annotation that does not decode, a role's line
+   with more on it, a leftover the wave cannot hold), the wave's whole
+   source line stays custom text, as the `for all` ruling keeps it, rather
+   than taking the centre wave's defaults (decision sheet question 67; dance
+   8066's `Ones balance long wave in center (1R)`). Where that line cannot be
+   found whole, the wave stays the bare long waves, stating no role.
 3. **Promotion** — whatever is left becomes the form figure on its own. This is
    the implicit case (an allemande or shoulder round leaves the dancers in the
    wave the very next line balances): the forming is a fact the source implies,
@@ -2919,10 +3189,15 @@ nobody, so no forming is asserted. The free-text dialect already reads the line
 this way. The pass runs over the whole dance, after the per-phrase merge, so
 the figure before a phrase's first line is the previous phrase's last. The line
 stays custom straight after a `form_a_long_wave` (Fold 4 refused it there: the
-role differs from the wave's, or the wave was already balanced) and after a
-wave-forming line the importer could not structure, or after the side-of-set
-long waves (`form_long_waves` from a bare `form long wave`), which a balance in
-a centre wave contradicts. Nothing checks that a wave is standing: a balance
+role differs from the wave's, or the wave was already balanced), after a
+wave-forming line the importer could not structure, and after a `form long
+wave` that states holds (`form_long_waves`): holds and a facing such as
+`(P2L,P3R, women face in)` name the long waves across the set, never a centre
+wave (maintainer ruling 2026-11-24), so a centre-wave balance after it
+contradicts it. After a bare `form long wave` the role's balance has already made the pair
+that role's centre wave, balanced (maintainer ruling 2026-11-24), except when
+the wave carries its own beats and ends the previous phrase: that pair is not
+folded across the boundary, so the balance stays custom. Nothing checks that a wave is standing: a balance
 moves nobody, so the reading asserts no formation *(2026-11-24, Hudson: "try it and see"; the reading is
 the agent's call)*.
 

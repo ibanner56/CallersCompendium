@@ -1,0 +1,14 @@
+{
+  "id": "audit-s3-english-phrase-structure",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "Re-importing a dance now also takes the file's phrase structure along with its figures when the dance had the standard one. So a dance first brought in as contra and re-imported as English (for example from Caller's Companion), in 3/2 or with uneven phrases, gets its A and B labels in the right places. A phrase structure you set stays."
+    ]
+  },
+  "core": {
+    "fixed": [
+      "withReimportedChoreography takes the incoming phraseStructure with the incoming figures when the existing dance has the standard structure (''), as it already fills an empty meter and key."
+    ]
+  }
+}

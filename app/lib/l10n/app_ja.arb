@@ -132,6 +132,14 @@
   "@appBootstrapReleasesLink": {
     "x-sourceSha256": "aa932a0163205c8c118c750181bfdc29c51c68f28a545e66dfdf06cb25ce9fb9"
   },
+  "appBootstrapBugReportLink": "不具合を報告",
+  "@appBootstrapBugReportLink": {
+    "x-sourceSha256": "f75e0bd8ff2369251bc8767de55dd8c0bcb3efd1dbc34041bfca4058f9edf0ef"
+  },
+  "appBootstrapEmailLink": "{address} にメールする",
+  "@appBootstrapEmailLink": {
+    "x-sourceSha256": "9e537fc54df73ab84fb572f70641a065b775dc49953e2538e1619efda013b3c4"
+  },
   "migrationDowngradeVersions": "お使いのデータの保存形式はバージョン {fileVersion} です。このバージョンのアプリは形式 {appVersion} まで読み込めます。",
   "@migrationDowngradeVersions": {
     "x-sourceSha256": "e98535aaca5822fdd932b29a528215a0c8cb34647f524f6818da24899f6b538a"
@@ -223,6 +231,46 @@
   "migrationBelowFloorBody": "データは復元できます。{bridgeTag}をインストールし、データを更新するためにアプリを一度開いてから、このバージョンを再度インストールしてください。\n\n新しく始めたい場合は、下のオプションを使用してください。現在のデータは失われます。",
   "@migrationBelowFloorBody": {
     "x-sourceSha256": "6855c6b21e03dea3850d71a05c79c42f710923c44dfb9f02f392e81939616c9d"
+  },
+  "migrationBelowFloorBodyAndroid": "データはまだこのデバイスにありますが、このバージョンではここで更新できません。アプリをアンインストールしないでください。アンインストールするとデータが削除されます。また、Androidではこのバージョンの上に{bridgeTag}をインストールすることもできません。データを残すには、「データのコピーを共有」を選んで、ファイルをアプリの外（コンピューターやクラウドストレージなど）に保存してください。{bridgeTag}を入れたコンピューターでデータを更新でき、その後このアプリで復元できます。詳しくは「コンピューターで更新する方法」をご覧ください。\n\n新しく始めたい場合は、下のオプションを使用してください。現在のデータは失われます。",
+  "@migrationBelowFloorBodyAndroid": {
+    "x-sourceSha256": "8e961b255e303fcb519305e8dc89c42e53c004b130b9eaa9b2efbb060c1dbe89"
+  },
+  "migrationBelowFloorBodyIos": "データはまだこのデバイスにあります。アプリを削除しないでください。削除するとデータも削除されます。TestFlightでCaller’s Compendiumを開き、「以前のビルド」でバージョン{bridgeVersion}を探してください。表示されている場合は、それをインストールし、データを更新するためにアプリを一度開いてから、最新のビルドを再度インストールしてください。表示されていない場合は、「データのコピーを共有」を選んで、代わりにコンピューターで更新してください。詳しくは「コンピューターで更新する方法」をご覧ください。\n\n新しく始めたい場合は、下のオプションを使用してください。現在のデータは失われます。",
+  "@migrationBelowFloorBodyIos": {
+    "x-sourceSha256": "bed41858683d7fdf0ef8dcf24b2f20910a8a349e98a575f57c98e4838cce53f8"
+  },
+  "migrationBelowFloorShareCopy": "データのコピーを共有",
+  "@migrationBelowFloorShareCopy": {
+    "x-sourceSha256": "cf15b2a0da12933726c959f817de9f5936ae245ef59215b0580ece82b10a4d49"
+  },
+  "migrationBelowFloorShareBackup": "コピーを共有",
+  "@migrationBelowFloorShareBackup": {
+    "x-sourceSha256": "7a9e4b2ad71050489076afd11dc463167a30d6dfb17def2bc229acbf6f5347c3"
+  },
+  "migrationBelowFloorBackupKeptInApp": "バックアップはアプリの中に保存されていて、開くことはできません。コンピューターで使えるコピーを残すには、リセットする前に「コピーを共有」を選んでください。",
+  "@migrationBelowFloorBackupKeptInApp": {
+    "x-sourceSha256": "f6e9407c09f9c9b7c2222f787b46e1d48e20c520eca2413cd09abf87c569b24c"
+  },
+  "migrationBelowFloorShareCopyFailedTitle": "コピーを作成できませんでした",
+  "@migrationBelowFloorShareCopyFailedTitle": {
+    "x-sourceSha256": "ebf6ba6d006d7823c6c67d39a2c183021ffce38b9e925f02326db41f7329cafa"
+  },
+  "migrationBelowFloorShareCopyFailedBody": "何も共有されておらず、データも変更されていません。空き容量を増やしてから、もう一度お試しください。",
+  "@migrationBelowFloorShareCopyFailedBody": {
+    "x-sourceSha256": "224c0a203ab2f682ba768ed759b2af916149eeb4cce43ca7bc050fd18a5d0650"
+  },
+  "migrationBelowFloorShareSheetFailedTitle": "共有メニューを開けませんでした",
+  "@migrationBelowFloorShareSheetFailedTitle": {
+    "x-sourceSha256": "efc575e34db2927b05d4b49073937c372349328a864abbe4b25f5f7755da6c52"
+  },
+  "migrationBelowFloorShareSheetFailedBody": "コピーは作成されましたが、共有できませんでした。データは変更されていません。もう一度お試しください。",
+  "@migrationBelowFloorShareSheetFailedBody": {
+    "x-sourceSha256": "c6255a72a7e6508280c23f5bea0d48d3bcb028b0e96fe75b7a20eeae2dcdd4e5"
+  },
+  "migrationBelowFloorComputerGuide": "コンピューターで更新する方法",
+  "@migrationBelowFloorComputerGuide": {
+    "x-sourceSha256": "62ededb674b675c3575e7a0b4afb0403adc1a07125d739092eedf332acb53d24"
   },
   "migrationBelowFloorGetBridge": "{bridgeTag}を入手",
   "@migrationBelowFloorGetBridge": {
@@ -676,6 +724,10 @@
   "@settingsSyncStatusSettingsUnreadable": {
     "x-sourceSha256": "ca37e41b6ed2d11c6b10cc81f386b054608b46b292f35d4b47ef8a395e84576b"
   },
+  "syncRestoredCopyNotice": "このライブラリはデバイスのバックアップから復元されたため、デバイス同期はオフになっています。設定 ▸ 実験的 ▸ デバイス同期 でもう一度オンにすると、このデバイスはバックアップ元のデバイスとしてではなく、新しいデバイスとして同期します。",
+  "@syncRestoredCopyNotice": {
+    "x-sourceSha256": "68688d2f85a4cbb6308d0663cefe4c30f1b62a53f59d3488138e9cc6aba02df6"
+  },
   "settingsSyncFailureUnreachable": "同期サーバーに接続できませんでした。",
   "@settingsSyncFailureUnreachable": {
     "x-sourceSha256": "1fec844573d970b89ddae666fddb4c01cf8065fb587bcb5fa4de0e8f4fcce1c7"
@@ -867,6 +919,18 @@
   "settingsSyncNoticeListSeparator": "、",
   "@settingsSyncNoticeListSeparator": {
     "x-sourceSha256": "0a07f659461970d8d8dcefe4fff96a1745599810dc7d47391e95c803b7b2072c"
+  },
+  "commonListSeparator": "、",
+  "@commonListSeparator": {
+    "x-sourceSha256": "0a07f659461970d8d8dcefe4fff96a1745599810dc7d47391e95c803b7b2072c"
+  },
+  "commonClauseSeparator": "、",
+  "@commonClauseSeparator": {
+    "x-sourceSha256": "0a2d3f8f9b727cf73e6c7e44f2feefc41855195b3010a3c4f6b05c33aeb484a9"
+  },
+  "commonSentencePair": "{first}{second}",
+  "@commonSentencePair": {
+    "x-sourceSha256": "79f1c74c1c726e8c69fa0f90e82caa52b1d5527dbc1fa7e6a1c675f9a607746a"
   },
   "settingsSyncNoticeRecordNamed": "{kind}「{name}」",
   "@settingsSyncNoticeRecordNamed": {
@@ -1944,6 +2008,14 @@
   "@settingsDialectDuplicateFrom": {
     "x-sourceSha256": "9e6e175e241189655567a0a2e509a068acf8544bfeff75b918b5cfc03a0f79f3"
   },
+  "settingsDialectDuplicateFromOtherForm": "別のタイプから複製…",
+  "@settingsDialectDuplicateFromOtherForm": {
+    "x-sourceSha256": "5b7be4386a8d46a625b53fe665744a4955f413fe94dc30ec054315822cc2608c"
+  },
+  "settingsDialectDuplicateFromOtherFormEmpty": "ほかのダンスタイプには、まだ自分で作ったダイアレクトがありません。",
+  "@settingsDialectDuplicateFromOtherFormEmpty": {
+    "x-sourceSha256": "cec15e264197644e9adcefaf1d894a8d353753d01bd45c9f4a3f7ea3eceb2bb0"
+  },
   "settingsDialectRenameTitle": "ダイアレクトの名前を変更",
   "@settingsDialectRenameTitle": {
     "x-sourceSha256": "bfb2f4ca7bbd75a9ee51f43afb9c3442aca87fcca4ce63fd344e1d635163a0b0"
@@ -2548,14 +2620,6 @@
   "@settingsDefaultsStartingProgramNoteLabel": {
     "x-sourceSha256": "72124dc9dd25c16e0c8da9a2e6c5c2866e09fd6de4519906f4193cb4bfe2e013"
   },
-  "settingsDefaultsStartingProgramMoveUp": "上へ移動",
-  "@settingsDefaultsStartingProgramMoveUp": {
-    "x-sourceSha256": "c66feb5eb8f217c76bfb0f1b41e3ee73ab41cb9959fae8284911bd3ad3816086"
-  },
-  "settingsDefaultsStartingProgramMoveDown": "下へ移動",
-  "@settingsDefaultsStartingProgramMoveDown": {
-    "x-sourceSha256": "40bb50da160cdc21d6029a927b68f92b07fd450688e609826cbc70d202db96da"
-  },
   "settingsDefaultsStartingProgramUnavailableDance": "このダンスは利用できなくなりました",
   "@settingsDefaultsStartingProgramUnavailableDance": {
     "x-sourceSha256": "0a7b13854c4e1a687cedd04599934273238c5f9a799fc1749fa1f709495c64f8"
@@ -2740,7 +2804,7 @@
   "@settingsDefaultsImportTagsTitle": {
     "x-sourceSha256": "b1dd2d836caef6fe35201a4a9633de08a139ef06a2d899cf238a707968aff9b3"
   },
-  "settingsDefaultsImportTagsSubtitle": "インポートで新しく作成されたダンスごとに追加されます。共有されたファイルのダンスも含みます。プログラムのインポート中にその枠のために作成されたダンスにはタグは付きません。",
+  "settingsDefaultsImportTagsSubtitle": "インポートで新しく作成されたダンスごとに追加されます。共有されたファイルのダンスも含みます。プログラムのインポート中にそのスロットのために作成されたダンスにはタグは付きません。",
   "@settingsDefaultsImportTagsSubtitle": {
     "x-sourceSha256": "c803a49bf8e714711870e4bb5dab2f5c13a4b3a046e3ed0e7098968df11254bd"
   },
@@ -3796,6 +3860,10 @@
   "@backupRestored": {
     "x-sourceSha256": "40383528e1b1ee32fcfe833921c4fe7e010762a1628901658710f272a0b15e7e"
   },
+  "backupRestoreRemovedEventRules": "{count, plural, other{バックアップに保存した検索がないため、イベントルールを{count}件削除しました。}}",
+  "@backupRestoreRemovedEventRules": {
+    "x-sourceSha256": "57482705cc04a138371124f81fb2de69bc1b1aa2ae3970a69b43451f810fa927"
+  },
   "backupRestoreFailed": "バックアップを復元できませんでした。もう一度お試しください。",
   "@backupRestoreFailed": {
     "x-sourceSha256": "5e6ce844a9bcd105a5f921edc09bdc9aa05e89f90dbb31d960508ea9e585df3f"
@@ -4040,9 +4108,9 @@
   "@crashFallbackTitle": {
     "x-sourceSha256": "8f57c66fd319b8791131188ba4d99ec2acfbfa4c163fa2619b636df3550dd244"
   },
-  "crashFallbackBody": "アプリのこの部分で予期しないエラーが発生しました。詳細はデバイスの外に出ないローカル診断ログ（設定 ▸ 診断）に保存されました。前の画面に戻って、もう一度お試しください。",
+  "crashFallbackBody": "アプリのこの部分で予期しないエラーが発生しました。詳細は、アプリがどこにも送信しないローカル診断ログ（設定 ▸ 診断）に保存されました。前の画面に戻って、もう一度お試しください。",
   "@crashFallbackBody": {
-    "x-sourceSha256": "cd6f68c73b3c2787820f5718ad32da5f46fb8cbc3a2118cabd52661160020182"
+    "x-sourceSha256": "3bed66f33c77d41cd2da4526321ed13f64a936c5f8e7bfc22ef01ecfc92b0d90"
   },
   "crashFallbackCopied": "コピーしました",
   "@crashFallbackCopied": {
@@ -4083,6 +4151,10 @@
   "commonUndoFailed": "元に戻せませんでした。結果を確認してから、もう一度お試しください。",
   "@commonUndoFailed": {
     "x-sourceSha256": "e10956ec63c225f047950779827cff618012f8b9487508a0fcbf01222bfb6c8a"
+  },
+  "commonUndoAlsoRestores": "{count, plural, other{元に戻すと、その前に削除した{count}件も復元されます。}}",
+  "@commonUndoAlsoRestores": {
+    "x-sourceSha256": "8a5c23b5ba25325555186eebaf5828761ae5e03db9c0ed57598db6578d6e3adc"
   },
   "commonDelete": "削除",
   "@commonDelete": {
@@ -4884,6 +4956,14 @@
   "@collectionFacetMissingValue": {
     "x-sourceSha256": "52e6640837ec2055afd1c0768ff09c3b4cff9dac7b6ff011c74c5f8d57ede77a"
   },
+  "collectionFacetStaleFields": "削除または変更されたカスタムフィールド",
+  "@collectionFacetStaleFields": {
+    "x-sourceSha256": "8018aaeca2c1f5647df621ff8ca322f3c0090e71977e4b6f3aa82c4621347e69"
+  },
+  "collectionFacetStaleFieldValue": "{field}：{value}",
+  "@collectionFacetStaleFieldValue": {
+    "x-sourceSha256": "d3ba5ccd5a5fb39ef6e9fff0582fbef871d2952d1fa9e1e2b454753407c5e043"
+  },
   "collectionFacetClear": "フィルターをクリア",
   "@collectionFacetClear": {
     "x-sourceSha256": "7179ea0035fca783ec62b7185659b68c75f2a7c12b909306a57183dc9b3fa44b"
@@ -5248,6 +5328,14 @@
   "@exportNamedPhrases": {
     "x-sourceSha256": "6e23f847cf631cba44e5527430ca33c1bbc4601a0baa3b666316ec7100121909"
   },
+  "exportPhrasesOfBars": "{bars}の{phrases, plural, other{{phrases}フレーズ}}",
+  "@exportPhrasesOfBars": {
+    "x-sourceSha256": "a5fc6e852e22719b520ff09870833a509a26c2932c166d5be070e716834eab63"
+  },
+  "exportBarsOfBeats": "{beats, plural, other{{beats}拍}}の{bars}",
+  "@exportBarsOfBeats": {
+    "x-sourceSha256": "0a1d6b88d1e154c4f42490efb109a2798d5425b29e8e011eba70b73f73158ca0"
+  },
   "exportNamedPhraseSeparator": "、",
   "@exportNamedPhraseSeparator": {
     "x-sourceSha256": "0a07f659461970d8d8dcefe4fff96a1745599810dc7d47391e95c803b7b2072c"
@@ -5272,9 +5360,29 @@
   "@danceEditorBarsRangeError": {
     "x-sourceSha256": "c1d6b8e804fee78f756507d4d4d8b7bc40c25df7ac2a78e4f5f4dfdf3f2209de"
   },
+  "danceEditorBarsSpanRangeError": "{min}〜{max}小節で入力してください",
+  "@danceEditorBarsSpanRangeError": {
+    "x-sourceSha256": "b1113edfbb721f2eb58504de35ed93a267c45d02a223dd6b55595a96e7271be8"
+  },
   "danceEditorHalfBarRefused": "1小節{beatsPerBar}拍では小節単位で入力してください",
   "@danceEditorHalfBarRefused": {
     "x-sourceSha256": "93140ef37e7658ae19604224df5f4f69822740dcf1121a0648c365663385774b"
+  },
+  "danceEditorMeterFigureBarsKept": "各フィギュアの小節数が変わらないよう拍数を変更しました（1小節{beatsPerBar, plural, other{{beatsPerBar}拍}}）。",
+  "@danceEditorMeterFigureBarsKept": {
+    "x-sourceSha256": "6dd8845f7d30905e881b3012a37ed97ac11868106a6f9124446e6278d1a54689"
+  },
+  "danceEditorMeterFigureBarsNotKept": "拍数は変更していません。小節数をそのまま保てないフィギュアがあるため、1小節{beatsPerBar, plural, other{{beatsPerBar}拍}}で読み直されます。確認してください。",
+  "@danceEditorMeterFigureBarsNotKept": {
+    "x-sourceSha256": "efc7fb0ae0879a42dc8ca78dac63969b6dad4a686b93bc5fffa490eb031faee1"
+  },
+  "danceEditorPhraseFigureBarsKept": "各フィギュアの小節数が変わらないよう拍数を変更しました。",
+  "@danceEditorPhraseFigureBarsKept": {
+    "x-sourceSha256": "7f173c9d15cd6e5e6112ba33791f167b564691612300398388a80463e5e263d3"
+  },
+  "danceEditorPhraseFigureBarsNotKept": "拍数は変更していません。小節数をそのまま保てないフィギュアがあるため、各フレーズの小節で読み直されます。確認してください。",
+  "@danceEditorPhraseFigureBarsNotKept": {
+    "x-sourceSha256": "8bf80d3ed6a16a78210ec436b1a61fd53fda3656c39d43fab151e2d872142b58"
   },
   "danceEditorSequenceSpanLabel": "全体の小節",
   "@danceEditorSequenceSpanLabel": {
@@ -5820,7 +5928,7 @@
   "@programsSlotsLabel": {
     "x-sourceSha256": "4fd72c06bcff79710b0a5bd292b1f6408ec8cfa357e08566b663e4f14cbfc7f0"
   },
-  "programsSlotsHelper": "スロットは、セットリストの1つの枠です。ダンス、メモ、休憩のいずれかを入れられます。",
+  "programsSlotsHelper": "スロットは、セットリストの1つの場所です。ダンス、ノート、ブレイクのいずれかを入れられます。",
   "@programsSlotsHelper": {
     "x-sourceSha256": "50b32d2e3c87ce90281b3b101b7b3798c9c79e267fbfef2f2837e296fa433f74"
   },
@@ -5835,6 +5943,10 @@
   "programsInsertBreakButton": "ブレイクを挿入",
   "@programsInsertBreakButton": {
     "x-sourceSha256": "95c8ab63aad97921a22aa01bbadf09549685e570d8f49b4261cab1c1aaadfa63"
+  },
+  "programsBreakSlotLabel": "ブレイク",
+  "@programsBreakSlotLabel": {
+    "x-sourceSha256": "f71081fb0af48ae614362bb396a02f189c24358d014a7daa12940aa6fc2ae29e"
   },
   "programsAddADanceSheetTitle": "ダンスを追加",
   "@programsAddADanceSheetTitle": {
@@ -6838,9 +6950,9 @@
   "@performProgression": {
     "x-sourceSha256": "f193d07c37765ecb1de9acb1af52d788851273a68ddd8b3791e4288c5e85ef77"
   },
-  "performFigureSemantic": "{main}{importGap, select, yes{、{importGapText}} other{}}{progression, select, yes{、プログレッション} other{}}、{beats, plural, other{{beats}拍}}{hasNote, select, yes{、ノート: {note}} other{}}",
+  "performFigureSemantic": "{main}{importGap, select, yes{、{importGapText}} other{}}{progression, select, yes{、プログレッション} other{}}、{timing}{hasNote, select, yes{、ノート: {note}} other{}}",
   "@performFigureSemantic": {
-    "x-sourceSha256": "8d80202ff6be06e607cc29eda341e32192b8990564c815166530272d593245a9"
+    "x-sourceSha256": "993f7be3aa91fb297d1a21d4908f7cf4bd231c154b2c9386b51720c5dfefe311"
   },
   "programsSelectTitle": "プログラムを選択",
   "@programsSelectTitle": {
@@ -7670,6 +7782,10 @@
   "@fileDialogTypeMacosUpdate": {
     "x-sourceSha256": "d102e2c62eb82c1d9834753a6a16aceda0e147365178ce73a0fbb9a8ef588383"
   },
+  "fileDialogTypeImages": "画像",
+  "@fileDialogTypeImages": {
+    "x-sourceSha256": "be7e2f20129365c2899b2c11bfc465541e61b1858f45bf0248cf99b9271bc707"
+  },
   "importSourceLabelCallersBox": "The Caller's Box",
   "@importSourceLabelCallersBox": {
     "x-sourceSha256": "52a6f5b480c85e35842e31ea1aab9ce4757bfc481544038af1de31453a966e4b"
@@ -7841,6 +7957,34 @@
   "danceLinkRefusedNoContent": "このダンスのコードにはダンスもプログラムも含まれていません。",
   "@danceLinkRefusedNoContent": {
     "x-sourceSha256": "12e1e0997cdbb1ae3cc25202f1823287ba7b1c8bd1985263e73edcbf668b7b0e"
+  },
+  "importScanDanceCode": "ダンスのコードをスキャン",
+  "@importScanDanceCode": {
+    "x-sourceSha256": "6d0de32ac3ed5523e61de52943c3e9e755f341c1baf566dbbc97667ca15de7f7"
+  },
+  "importScanNoCode": "画像にダンスのコードが見つかりませんでした。コード全体が写り、鮮明であることを確認してください。",
+  "@importScanNoCode": {
+    "x-sourceSha256": "1ae463d735b602f8bcc4152e17ddb801d51543b7f5600324a2b58b2d1fc9651b"
+  },
+  "importScanUnreadable": "画像を読み取れませんでした。",
+  "@importScanUnreadable": {
+    "x-sourceSha256": "336ced48bcf977932a16abfbc6526b3d8601c3b8276e3ece458601eda3035af6"
+  },
+  "importDanceCodePicture": "画像からダンスのコード…",
+  "@importDanceCodePicture": {
+    "x-sourceSha256": "be81c72bb0d507302ebe60ba264cb2761e661821bb7d098ec7c323bbbaca4e3c"
+  },
+  "importScanTooLarge": "この画像は {limit} MB を超えているため、読み取りませんでした。小さい画像を選んでください。",
+  "@importScanTooLarge": {
+    "x-sourceSha256": "1bb69766d216ed5cb9684a05e78700f2dbb36387e7357e871b9d03fec1dcb7ab"
+  },
+  "importScanNoCamera": "この端末には写真を撮るカメラアプリがありません。代わりに「画像からダンスのコード…」を選んでください。",
+  "@importScanNoCamera": {
+    "x-sourceSha256": "e0a95d0123c05ffc934149ea728b928edb8fd4a60e3fb77831a9b7711cfa4766"
+  },
+  "importScanCameraOff": "Caller's Compendium のカメラへのアクセスがオフになっています。コードをスキャンするには、「設定」アプリでオンにしてください。",
+  "@importScanCameraOff": {
+    "x-sourceSha256": "869f1f26a4aeb36d0d17ccd4cf21bbb313746189f5a00e0abdacd705a7decd6c"
   },
   "archiveIntakeRejectedNotArchive": "そのファイルはCaller’s Compendiumの共有ファイルではありません。",
   "@archiveIntakeRejectedNotArchive": {
@@ -8450,6 +8594,10 @@
   "@importReviewReimportTitleWarning": {
     "x-sourceSha256": "f1695458fa6aac28fb41eb780c35447bbbab515fceffe9ce59dd8866c14c0e4f"
   },
+  "importReviewReimportRemovesWarning": "{count, plural, other{そのうち{count}件はダンスの形式が変わり、Barnes 掲載箇所または「インプロパーで始まる」の印が削除されます（各行に表示）。}}",
+  "@importReviewReimportRemovesWarning": {
+    "x-sourceSha256": "3bd6dcb210e55143abec4c67880a29c51fee28c9fdfc2439acb1240a90e0dcd8"
+  },
   "importReviewWarningPrefix": "警告: {message}",
   "@importReviewWarningPrefix": {
     "x-sourceSha256": "bc349610f5be4b2da9ca53a9aaaa12b2701afbf54d5988b920d8f331c41f5f0a"
@@ -8538,9 +8686,9 @@
   "@importUsrEnglishTitle": {
     "x-sourceSha256": "4ccb8d548911fe8a939c5c7baf01eb8662cb28fe120d64ae579dcdeb47928c7e"
   },
-  "importUsrEnglishBody": "Caller's Companion ではイングリッシュ・カントリーダンスが Contra として登録されていることがよくあります。このファイルにイングリッシュのダンスが入っている場合は、イングリッシュのフィギュア、フォーメーション、小節数で読み込みます。スクエアダンスはスクエアのままです。",
+  "importUsrEnglishBody": "Caller's Companion ではイングリッシュ・カントリーダンスが Contra として登録されていることがよくあります。このファイルにイングリッシュのダンスが入っている場合は、イングリッシュのフィギュア、フォーメーション、小節数で読み込み、Square として登録されたダンスはスクエアのセットで踊るイングリッシュのダンスになります。",
   "@importUsrEnglishBody": {
-    "x-sourceSha256": "e0d3b4c20184559722ab1fb3b63da0d68f20136edc897b8a1a73276599da3759"
+    "x-sourceSha256": "722d3f38bf7d6258d236dd5203b0244c02c53754f979386f44bd588cd6061304"
   },
   "importUsrEnglishNo": "いいえ、種類どおりに読む",
   "@importUsrEnglishNo": {
@@ -8737,6 +8885,10 @@
   "danceEditorPhraseRowsRemove": "{number}行目を削除",
   "@danceEditorPhraseRowsRemove": {
     "x-sourceSha256": "5d1e14b6c4353c8b98e78ebd9904ec2da1cfd0312165096b4e426a686372bba8"
+  },
+  "danceEditorPhraseRowsRow": "{number}行目",
+  "@danceEditorPhraseRowsRow": {
+    "x-sourceSha256": "f8c78edd52580dd65b891749165d17c30000da973e4777a05c3fe6cd9021d07b"
   },
   "danceEditorPhraseRowsInvalid": "各欄に1から{max}までの整数を入力してください。長すぎる構造にはできません。それまでは最後の有効なフレーズ構造が保たれます。",
   "@danceEditorPhraseRowsInvalid": {
@@ -9298,10 +9450,6 @@
   "@validationDialectCollision": {
     "x-sourceSha256": "dee51ecec06a3f41cec908aa62b70496bc898557a127384eaed31fec2ae72dd1"
   },
-  "validationGenderedRoleTerm": "「{word}」は性別を表す役割語で、アプリでは表示しません。性別に依らない語を使ってください。",
-  "@validationGenderedRoleTerm": {
-    "x-sourceSha256": "c7ffdeeeab5f91ad261dc69b0d4a0f97b03e085db30fbda8ddeeb12ed445e47a"
-  },
   "validationGeneric": "この項目には検証上の問題があります。",
   "@validationGeneric": {
     "x-sourceSha256": "e62e710b802e72df320cf9f06a38409a4073d81ff4d1351fe1701471a0d4bc30"
@@ -9774,9 +9922,9 @@
   "@danceEditorCompoundSemantic": {
     "x-sourceSha256": "24498eb89526ea5fa53aab4ce10493fcb73caadfba10f08eb270271d88f317be"
   },
-  "danceEditorCompoundExpandsTo": "ダンスを保存すると{count, plural, other{{count}個のフィギュア}}（{beats, plural, other{{beats}拍}}）になります。",
+  "danceEditorCompoundExpandsTo": "ダンスを保存すると{count, plural, other{{count}個のフィギュア}}（{timing}）になります。",
   "@danceEditorCompoundExpandsTo": {
-    "x-sourceSha256": "e1e59e23f7602c299e99da09509da61d362a2d51216e964a0fdf7f0d85a6732d"
+    "x-sourceSha256": "6659b0dda494b4a7344193e7a6b1c4b05d0342a65903ec1044cfbb5704793685"
   },
   "danceEditorCompoundUnavailable": "自分のフィギュアを展開できません。削除または変更されたか、これらの値を受け付けません。保存すると、名前、拍数、メモ、プログレッションのマークだけが保持されます。",
   "@danceEditorCompoundUnavailable": {
@@ -9786,9 +9934,9 @@
   "@danceEditorIncompleteFigure": {
     "x-sourceSha256": "a94c6fd28cd88d631dc65171fee6a1ec2665e1d82ac33275a06a7fc64d24b7f3"
   },
-  "danceEditorFigureSummarySemantic": "{main}{importGap, select, yes{、{importGapText}} other{}}{progression, select, yes{、プログレッション} other{}}{hasMove, select, yes{、{beats, plural, other{{beats}拍}}} other{}}{hasNote, select, yes{、ノート: {note}} other{}}。{total}件中フィギュア{position}。",
+  "danceEditorFigureSummarySemantic": "{main}{importGap, select, yes{、{importGapText}} other{}}{progression, select, yes{、プログレッション} other{}}{hasMove, select, yes{、{timing}} other{}}{hasNote, select, yes{、ノート: {note}} other{}}。{total}件中フィギュア{position}。",
   "@danceEditorFigureSummarySemantic": {
-    "x-sourceSha256": "e6e055515213aca43227e08180eedb9332836f9adc9dff767e7e5b0d47d55858"
+    "x-sourceSha256": "3914e9effeb040d5f8dfe8f4ec81609daa9d95a9cb8fd8dd73c985dd7357bbd4"
   },
   "danceEditorActivateToEditHint": "編集するにはアクティブにしてください",
   "@danceEditorActivateToEditHint": {
@@ -9882,9 +10030,9 @@
   "@danceEditorSequenceGroupLabel": {
     "x-sourceSha256": "7e4967a5972cb2a9a45945a1f8f1df5edaa478ec05637dd024badf9f3001a4a5"
   },
-  "danceEditorSequenceGroupSemantic": "シーケンスグループ、順に{count, plural, =1{1フィギュア} other{{count}フィギュア}}、合計{beats, plural, =1{1拍} other{{beats}拍}}。",
+  "danceEditorSequenceGroupSemantic": "シーケンスグループ、順に{count, plural, =1{1フィギュア} other{{count}フィギュア}}、合計{timing}。",
   "@danceEditorSequenceGroupSemantic": {
-    "x-sourceSha256": "6c9161a37b5d51850e47b10e53cd288ec44e7216c6b5ac18fdbb93a8520cad11"
+    "x-sourceSha256": "379574cf8af029a03f56b50e36c660416498bcb03690cfd6d86663c1eda2ffd0"
   },
   "danceEditorSequenceTotalBeats": "{beats, plural, =1{合計1拍} other{合計{beats}拍}}",
   "@danceEditorSequenceTotalBeats": {
@@ -9922,9 +10070,9 @@
   "@danceEditorModifierGroupLabel": {
     "x-sourceSha256": "5fbaec7eb90bb422be9b4c33a4dc92db129cae61869384f857c3779a7d09d10b"
   },
-  "danceEditorModifierGroupSemantic": "モディファイアグループ、{count, plural, =1{1フィギュア} other{{count}フィギュア}}、{beats, plural, =1{1拍} other{{beats}拍}}。",
+  "danceEditorModifierGroupSemantic": "モディファイアグループ、{count, plural, =1{1フィギュア} other{{count}フィギュア}}、{timing}。",
   "@danceEditorModifierGroupSemantic": {
-    "x-sourceSha256": "cd51d1dc40abb37be2cffa2a77bcd1e183374a5c89b26312f31a2223b03784f5"
+    "x-sourceSha256": "d79126e8fc54e0abbc294a089b0693e192bdfea17971172bc5cf2b47c33ed888"
   },
   "danceEditorAddModifierChild": "モディファイアを追加",
   "@danceEditorAddModifierChild": {
@@ -9958,9 +10106,9 @@
   "@danceEditorMeanwhileGroupLabel": {
     "x-sourceSha256": "182377025ac57fc5f2a7008a610a8c7a268dda54f8f347f02758ccdc58a73dc1"
   },
-  "danceEditorMeanwhileGroupSemantic": "同時進行グループ、{count, plural, other{{count}件の同時進行フィギュア}}、{beats, plural, other{共有{beats}拍}}。",
+  "danceEditorMeanwhileGroupSemantic": "同時進行グループ、{count, plural, other{{count}件の同時進行フィギュア}}、共有{timing}。",
   "@danceEditorMeanwhileGroupSemantic": {
-    "x-sourceSha256": "1e8c980ae2f65dceccb93859c9320eee887f40cd63dbbaba3c4b0e2490491f28"
+    "x-sourceSha256": "5db458c33f2241131c95a9250d7a50aad649320be1da2abdbf4e8967ea43cdcd"
   },
   "danceEditorMeanwhileSideLabel": "サイド{number}",
   "@danceEditorMeanwhileSideLabel": {
@@ -10034,17 +10182,21 @@
   "@danceEditorUnderByBeats": {
     "x-sourceSha256": "2931d84e5fea1cad70a43acbef80c3039fe87f2242a58ee8a43148bb688e44a7"
   },
+  "danceEditorBarTotal": "合計: {total} / {expected}{expectedHalfBars, plural, other{小節}}",
+  "@danceEditorBarTotal": {
+    "x-sourceSha256": "8d3acf824d9b296450f12d34ea96a84e1994e2f2f5b9d80a0539969339cebc76"
+  },
+  "danceEditorOverByBars": "{count}超過",
+  "@danceEditorOverByBars": {
+    "x-sourceSha256": "bc3aac712ae79358e1cb21192519b924200b9bab2ab89ae5365862f4f4975582"
+  },
+  "danceEditorUnderByBars": "{count}不足",
+  "@danceEditorUnderByBars": {
+    "x-sourceSha256": "36100aa122206dfc32ee18932672652a3275e69ecf18a0fd727ad041d0185fd7"
+  },
   "danceEditorLessTooltip": "少なく",
   "@danceEditorLessTooltip": {
     "x-sourceSha256": "ae5239ec63f28cd401ccd63e9f56e4ede8254a738a135ebcd33e844c18dd247f"
-  },
-  "danceEditorFigureNeedsValues": "保存する前に、このフィギュアのすべての項目で値を選んでください。",
-  "@danceEditorFigureNeedsValues": {
-    "x-sourceSha256": "61017bcbb23d7350414081cf02df28c3b55cfeaa28b58390310d5828198ae1a8"
-  },
-  "danceEditorSaveNeedsFigureValues": "追加したフィギュアに空欄の項目が残っています。入力すると保存できます。",
-  "@danceEditorSaveNeedsFigureValues": {
-    "x-sourceSha256": "899a2bb2764967487b319de39f17f242eb5d834d40066036fca864e6461c7e90"
   },
   "danceEditorParamNotStated": "未指定",
   "@danceEditorParamNotStated": {
@@ -11414,6 +11566,10 @@
   "@danceReimportTargetChanged": {
     "x-sourceSha256": "7213bdad9aa2abba7fd089889171b48ce5c3d80ecc5a5760c1881cf8c4a6125a"
   },
+  "danceReimportFormChangeNotice": "{dropped, select, both{インポートするとこのダンスの形式が{form}に変わるため、Barnes 掲載箇所と「インプロパーで始まる」の印が削除されます。} barnes{インポートするとこのダンスの形式が{form}に変わるため、Barnes 掲載箇所が削除されます。} improper{インポートするとこのダンスの形式が{form}に変わるため、「インプロパーで始まる」の印が削除されます。} other{インポートするとこのダンスの形式が{form}に変わります。}}",
+  "@danceReimportFormChangeNotice": {
+    "x-sourceSha256": "d425b2974ae4956d338dc9f6899e1d2c1234daeb4b70842515997292eb6d3e8b"
+  },
   "publishedCollectionsTitle": "公開コレクション",
   "@publishedCollectionsTitle": {
     "x-sourceSha256": "950ff774d5f3db217773cf01ce4ae60c38f9bfed26f61dd9fc93d95418ba25c0"
@@ -12061,6 +12217,10 @@
   "compoundParamKindDancers": "ダンサー",
   "@compoundParamKindDancers": {
     "x-sourceSha256": "569da09b053e462cb512b19d943f60ee1931a01ac41116aa6c41202aff74e842"
+  },
+  "compoundParamKindDancerList": "ダンサーのリスト",
+  "@compoundParamKindDancerList": {
+    "x-sourceSha256": "85c5107a14b4841ce2374a88a17448a434c2f80094d0fa04df4b7d9628721ccc"
   },
   "compoundParamKindDancerPair": "ダンサーのペア",
   "@compoundParamKindDancerPair": {
@@ -12718,7 +12878,7 @@
   "@programTemplatesEmptyTitle": {
     "x-sourceSha256": "2d1ae3be976e99c97bbd3b9bf5ed19b7f308520631a5a34d8ac37785ac99edd2"
   },
-  "programTemplatesEmptyBody": "テンプレートは、ある種類の夜のためのダンス・メモ・休憩の初期リストです。2 つ以上あると、新しいプログラムを作るときにどれから始めるかを尋ねます。",
+  "programTemplatesEmptyBody": "テンプレートは、ある種類の夜のためのダンス・ノート・ブレイクの初期リストです。2 つ以上あると、新しいプログラムを作るときにどれから始めるかを尋ねます。",
   "@programTemplatesEmptyBody": {
     "x-sourceSha256": "0d53a2e44c15c407520df68a4527fbcec3d2519c02f2f1e76bb36e2f333a57d1"
   },
@@ -12742,7 +12902,7 @@
   "@programTemplateUntitled": {
     "x-sourceSha256": "1be215111c621aa61c875e2465020509380ba44d3e2d8d49dd273ecd57a35478"
   },
-  "programTemplateSlotCount": "{count, plural, =0{空} other{{count} 枠}}",
+  "programTemplateSlotCount": "{count, plural, =0{空} other{{count} スロット}}",
   "@programTemplateSlotCount": {
     "x-sourceSha256": "df0ff3b27ae67a905e56ad963b150ced99e977245f78dc66bce4e845adac2c3f"
   },
@@ -12758,11 +12918,11 @@
   "@programTemplateEditorTitle": {
     "x-sourceSha256": "708c9a5c56a40ed01a39b15ffc68023028d600264f6976715639182a0943f8b6"
   },
-  "programTemplateSlotsHeader": "枠",
+  "programTemplateSlotsHeader": "スロット",
   "@programTemplateSlotsHeader": {
     "x-sourceSha256": "4fd72c06bcff79710b0a5bd292b1f6408ec8cfa357e08566b663e4f14cbfc7f0"
   },
-  "programTemplateSlotsSubtitle": "このテンプレートから作るプログラムに最初から入るダンス・メモ・休憩。",
+  "programTemplateSlotsSubtitle": "このテンプレートから作るプログラムに最初から入るダンス・ノート・ブレイク。",
   "@programTemplateSlotsSubtitle": {
     "x-sourceSha256": "d4272a4214fd2b3a38d903e2977581f47d8231c37c6e78b18eaf9f7c0f489420"
   },
@@ -12810,11 +12970,11 @@
   "@suggestionFactorMatrixVarietyHelp": {
     "x-sourceSha256": "d24a8fb5e03bc9371ce6c64750efafeb8b4c1b66e8c6502c5d6fc0e182c0c130"
   },
-  "suggestionFactorFormationBalanceTitle": "隊形のバランス",
+  "suggestionFactorFormationBalanceTitle": "フォーメーションのバランス",
   "@suggestionFactorFormationBalanceTitle": {
     "x-sourceSha256": "948e1d3e1cdc9b6021bfc1d18583bd5255d779d66b6c2775b82975a76199e3b3"
   },
-  "suggestionFactorFormationBalanceHelp": "前のダンスと同じ隊形や、プログラムにすでに多い隊形を避けます。",
+  "suggestionFactorFormationBalanceHelp": "前のダンスと同じフォーメーションや、プログラムにすでに多いフォーメーションを避けます。",
   "@suggestionFactorFormationBalanceHelp": {
     "x-sourceSha256": "6a8cdbd5cb6482373bb9474f3e88ef810f87eb8106168e5959d11d46cd71a73f"
   },
@@ -12998,6 +13158,14 @@
   "@suggestionWhyLowers": {
     "x-sourceSha256": "4d30ec73dfb3cce121d9a0280961912b0763722e858621a128ea683c19df4a98"
   },
+  "suggestionWouldBreak": "{count, plural, other{{count}件のルールに反します：{rules}}}",
+  "@suggestionWouldBreak": {
+    "x-sourceSha256": "ba62c57b9608c6433d38ee478de902b732903ed135ddac282ce3e683624f19a1"
+  },
+  "suggestionWouldBreakSemantic": "{count, plural, other{{count}件のイベントルールに反します：{rules}}}",
+  "@suggestionWouldBreakSemantic": {
+    "x-sourceSha256": "41b1cbca46a0417e9dda3aa53fb5af03152a3bea932554d475d36d7d6c9a2041"
+  },
   "figureParamSearchDancersHint": "ダンサーを検索",
   "@figureParamSearchDancersHint": {
     "x-sourceSha256": "1cdb21a9c736e3bc9e88c5bcc9a28a50c318e243475c3cc00b9e60e284d1c917"
@@ -13150,9 +13318,13 @@
   "@calendarImportSkippedNoUid": {
     "x-sourceSha256": "957369e2925755b73b3b208a96574ba86511d5a84e9536ac01dd88d77eecff3c"
   },
-  "calendarImportTruncated": "{count, plural, other{カレンダーに{count}件を超える予定があります。最初の{count}件だけを読み取りました。}}",
+  "calendarImportTruncated": "{count, plural, other{カレンダーに今後の予定または繰り返しの予定が{count}件を超えてあります。最初の{count}件だけを読み取りました。}}",
   "@calendarImportTruncated": {
-    "x-sourceSha256": "9d05f4e12d75a6e091de66518cbca2f6f8929efa055f5030b2bfb3da1a685554"
+    "x-sourceSha256": "e259d180e87099b5a90772abb86cd9a16f22460fd3e839f3402db947eb52f421"
+  },
+  "calendarImportDeviceTimeZoneNote": "カレンダーがUTCで保存している時刻は、このデバイスのタイムゾーンで表示されます。別のタイムゾーンにいるときにインポートすると、その予定にはそのタイムゾーンの時刻が使われます。",
+  "@calendarImportDeviceTimeZoneNote": {
+    "x-sourceSha256": "e01a04f38d5b91bfa1de8ca5e7582144cdc8a0e657a3338977189b9c3ff8f71e"
   },
   "calendarSettingsHeader": "カレンダー",
   "@calendarSettingsHeader": {
@@ -13245,6 +13417,10 @@
   "exportCsvError": "この表計算ファイルを作成できませんでした。もう一度お試しください。",
   "@exportCsvError": {
     "x-sourceSha256": "21b8afe4fe7c2b1fc10215848d2ac1d35e0162304bc9ea5a3b3a490f2355ded7"
+  },
+  "exportCsvInProgress": "表計算ファイルを準備しています…",
+  "@exportCsvInProgress": {
+    "x-sourceSha256": "55e920c25fec8ae994c84edd6728f5341c2cf3203af18ede653bd8be957cfd07"
   },
   "csvDancesFileStem": "ダンス",
   "@csvDancesFileStem": {
@@ -14182,6 +14358,10 @@
   "@settingsSavedSearchesHeader": {
     "x-sourceSha256": "3e3e125453ca1f3b012dfb95c2ebb8a9acbd3b242263cd2332e6f45216a91112"
   },
+  "settingsSavedSearchesLoadError": "保存した検索を読み込めませんでした。何も変更されていません。もう一度お試しください。",
+  "@settingsSavedSearchesLoadError": {
+    "x-sourceSha256": "3b1b1bb413ceda2447591a5a12358757225c9663065e2f89610b561f366b60c3"
+  },
   "settingsSavedSearchesEmpty": "保存した検索はまだありません。コレクションで検索を設定してから、その他のアクションメニューで「この検索を保存…」を選んでください。",
   "@settingsSavedSearchesEmpty": {
     "x-sourceSha256": "1cf66b83e59f62f66bc10d31727833c734fabc727f1daf1682f2faa7a4948d17"
@@ -14197,5 +14377,593 @@
   "savedSearchGone": "「{name}」はこの端末か別の端末で削除されたため、何も変更されませんでした。",
   "@savedSearchGone": {
     "x-sourceSha256": "ab5406d87f7d19b06fc50656b460d0e08c5d025ccd9845b3cc7ba37c22f8a0ce"
+  },
+  "settingsExperimentalEventRulesHeader": "イベントルール",
+  "@settingsExperimentalEventRulesHeader": {
+    "x-sourceSha256": "99803b8f3b93f781d7421b1ec4f5fabd71d27ccf5c47f968a6066d16ad1ba3aa"
+  },
+  "settingsExperimentalEventRulesTitle": "プログラムを自分のルールで確認",
+  "@settingsExperimentalEventRulesTitle": {
+    "x-sourceSha256": "b58dcf951431f292c232f744b09ebea18e50d9c5dfafdb94846f3f2b726e7100"
+  },
+  "settingsExperimentalEventRulesSubtitle": "プログラムにルール（例：Becketのダンスを2曲続けない）を追加すると、プログラムがルールに反したときにエディターが警告します。警告によって保存やコールが妨げられることはありません。",
+  "@settingsExperimentalEventRulesSubtitle": {
+    "x-sourceSha256": "cdf5099cd19f4ba2b15871f20cdf82395343a0d42cd8220c8668b575b3375b45"
+  },
+  "settingsEventRulesCheckPerformSwapTitle": "パフォームモードの「このダンスを入れ替え」で確認する",
+  "@settingsEventRulesCheckPerformSwapTitle": {
+    "x-sourceSha256": "ade46fc57816e47da968e7d781bfeaa2c649ab62490f62c8777552e84b622956"
+  },
+  "settingsEventRulesCheckPerformSwapSubtitle": "パフォームモードでダンスを入れ替えるとき、プログラムのルールに反するダンスに印を付けて最後に並べます。どのダンスも除外されません。",
+  "@settingsEventRulesCheckPerformSwapSubtitle": {
+    "x-sourceSha256": "9d3ee1b97146a4b815f50022cf19bd18ea8688d004455c03e335d2cd92602343"
+  },
+  "eventRulesManageTitle": "ルールを管理",
+  "@eventRulesManageTitle": {
+    "x-sourceSha256": "9e4a85c7c70164ccbaf362fdd644cb01d83fbdc59303828a507f12c83da1f8ef"
+  },
+  "eventRulesManageSubtitle": "ルールを表示、追加、編集、並べ替え、削除します。",
+  "@eventRulesManageSubtitle": {
+    "x-sourceSha256": "e3201fa38d2cc62d010cbcd6d873777c0e5034d2c8c0a7c95b31fe0ab26ebe57"
+  },
+  "eventRulesEmptyTitle": "ルールはまだありません",
+  "@eventRulesEmptyTitle": {
+    "x-sourceSha256": "d29cf782366d138c1caa5421be061a9bd8a9d6607c3a6b8ca9f0d5ea986e5db8"
+  },
+  "eventRulesEmptyBody": "ルールは保存した検索を使って、対象のダンスを指定します。追加するには「新しいルール…」を選んでください。",
+  "@eventRulesEmptyBody": {
+    "x-sourceSha256": "c8c922348a950f211fff1f9082d6c080d9a9177e9b4aafdba21b09fdf4025650"
+  },
+  "eventRulesLoadError": "ルールを読み込めませんでした。何も変更されていません。もう一度お試しください。",
+  "@eventRulesLoadError": {
+    "x-sourceSha256": "de39c42c3186347986451402e7e3204f779611f5962ca734c73b3e1a18a390c2"
+  },
+  "eventRuleDeleteFailed": "ルールを削除できませんでした。もう一度お試しください。",
+  "@eventRuleDeleteFailed": {
+    "x-sourceSha256": "38f5cce45721fdc140146228b8afba21fce0bdfd9aef46e9337a211d1525f361"
+  },
+  "eventRuleMoveFailed": "ルールを移動できませんでした。もう一度お試しください。",
+  "@eventRuleMoveFailed": {
+    "x-sourceSha256": "838a24e89e0977cacbe775caba43859768ee91bccc3b3353131320dd2ef44232"
+  },
+  "eventRulesNewRule": "新しいルール…",
+  "@eventRulesNewRule": {
+    "x-sourceSha256": "57c61a0f800a60cd4a0213c6ef982b4c320537317d438280a783f0c24658e74d"
+  },
+  "eventRuleEditorNewTitle": "新しいルール",
+  "@eventRuleEditorNewTitle": {
+    "x-sourceSha256": "99cd24efe9831454061e38f29bb3786c8f58e03a9b4d31b9995ecc0117fd4260"
+  },
+  "eventRuleEditorEditTitle": "ルールを編集",
+  "@eventRuleEditorEditTitle": {
+    "x-sourceSha256": "29d23cbfd942981573986395ec02b651711a76413aa0a945428b0921587b65b9"
+  },
+  "eventRuleSearchLabel": "対象のダンス",
+  "@eventRuleSearchLabel": {
+    "x-sourceSha256": "8c8c58f60a1719a87c78e2ea44d8c6e88ceadb3c271e357c43bf4c1c8abdb0c6"
+  },
+  "eventRuleNoSavedSearches": "先にコレクションで検索を保存してください。ルールは保存した検索を使って、対象のダンスを指定します。",
+  "@eventRuleNoSavedSearches": {
+    "x-sourceSha256": "61d83fee42e7b166e57b1b26e252fc9daa5a08ae8b40f6c81b50fd700379354a"
+  },
+  "eventRuleSavedSearchGone": "その保存済み検索は削除されたため、ルールは保存されませんでした。別の検索を選んでください。",
+  "@eventRuleSavedSearchGone": {
+    "x-sourceSha256": "feec3c2b76bd8ac9a0924b28c9bae1e77a2eb88f8fe4ceeeafff4337baff3d5b"
+  },
+  "eventRuleSaveFailed": "ルールを保存できませんでした。もう一度お試しください。",
+  "@eventRuleSaveFailed": {
+    "x-sourceSha256": "8a574e43f69bcc8cbf1c9e1c07a031561df7828e1cb97d0f89696b1f8f285807"
+  },
+  "eventRuleSaveLimit": "このデバイスにはルールが上限の{max}件あります。別のルールを追加するには、どれかを削除してください。",
+  "@eventRuleSaveLimit": {
+    "x-sourceSha256": "90d039f15588eb30cef22ed24a6a6f18b7db7fb9a5255cc523d079d48287cde9"
+  },
+  "eventRuleSearchesUnreadable": "保存した検索を今は読み込めないため、ここでは選べません。",
+  "@eventRuleSearchesUnreadable": {
+    "x-sourceSha256": "8feb7b13d1cf2b52930b22b8f0ed5e48fd65978b0155e6161d90dca0c7ca9baf"
+  },
+  "eventRuleQuantifierLabel": "数",
+  "@eventRuleQuantifierLabel": {
+    "x-sourceSha256": "e2a6ff2c78fdb163d02c7b5c66431cab9b1b418470219eb4e342b0324dfab14f"
+  },
+  "eventRuleQuantifierAtMost": "最大",
+  "@eventRuleQuantifierAtMost": {
+    "x-sourceSha256": "6797626fe47326c49b6b437de7bfd03d6eff87e1e6a512f91e6ea4c2b2db7749"
+  },
+  "eventRuleQuantifierAtLeast": "最小",
+  "@eventRuleQuantifierAtLeast": {
+    "x-sourceSha256": "3251982cbfa9f225a048fdae6ef28b0afbfad89cc26b6fa97b951c6c51d6ec07"
+  },
+  "eventRuleQuantifierNone": "なし",
+  "@eventRuleQuantifierNone": {
+    "x-sourceSha256": "dc937b59892604f5a86ac96936cd7ff09e25f18ae6b758e8014a24c7fa039e91"
+  },
+  "eventRuleCountLabel": "ダンスの数",
+  "@eventRuleCountLabel": {
+    "x-sourceSha256": "19061832d72037a6a8ab06f44ed0433c00c8abad911a629f9939860bb7fe84ae"
+  },
+  "eventRuleCountInvalid": "1から{max}までの整数を入力してください。",
+  "@eventRuleCountInvalid": {
+    "x-sourceSha256": "221d640652c6410679de05db4cff1dd13bafa16904477d9b9e996d7db77acc68"
+  },
+  "eventRuleCountOnlyOne": "1を入力してください（ここで使える数は1だけです）。",
+  "@eventRuleCountOnlyOne": {
+    "x-sourceSha256": "1761335e77be158f2cf323d03abf59a8760bff19c9c56d4def4704a2e49d27c4"
+  },
+  "eventRuleScopeLabel": "範囲",
+  "@eventRuleScopeLabel": {
+    "x-sourceSha256": "1daaa38f33cd860e9710c74ef1ebbb00af9f348ad0e991b94bba044a61ece936"
+  },
+  "eventRuleScopeWholeProgram": "プログラム全体",
+  "@eventRuleScopeWholeProgram": {
+    "x-sourceSha256": "6398e666157b9b97531fa5dc090f5884072402c785ea1e87f7bb6619ab6d0751"
+  },
+  "eventRuleScopeBeforeFirstBreak": "最初のブレイクより前",
+  "@eventRuleScopeBeforeFirstBreak": {
+    "x-sourceSha256": "fcbf0ed4b89a8d2b4cd0b8f920a8f4a0e36d9d6dd271833aabf309e44d483a49"
+  },
+  "eventRuleScopeAfterFirstBreak": "最初のブレイクより後",
+  "@eventRuleScopeAfterFirstBreak": {
+    "x-sourceSha256": "bedb3b9d35252aebab99393d170ebca8843959d406714481965b2e4d2138fa16"
+  },
+  "eventRuleScopeNeighbouring": "隣接する任意の2曲",
+  "@eventRuleScopeNeighbouring": {
+    "x-sourceSha256": "d50cc2ccf014bb652fda876f4c9d7101674ed08bdfe9132f9705b722e91584d6"
+  },
+  "eventRuleNicknameLabel": "ニックネーム（任意）",
+  "@eventRuleNicknameLabel": {
+    "x-sourceSha256": "7cbcb92acd6f441ed5d93b9321e7594f45f3aca0ac2c9a2ee1ad9ac65757a7bf"
+  },
+  "eventRuleNicknameHelp": "ルールの文の上に表示され、ルール選択の検索で見つけられます。",
+  "@eventRuleNicknameHelp": {
+    "x-sourceSha256": "2b49a0d5c0f6ef016a7b079c043894c7f578f6b38b8bbee36b7dfaddc4e13c72"
+  },
+  "eventRuleSpokenTitle": "{nickname}（{sentence}）",
+  "@eventRuleSpokenTitle": {
+    "x-sourceSha256": "70ca0b7840f7e2ae5685fb42701895252e54418dd8380489019247f6b9a95f66"
+  },
+  "eventRulesOrderTitle": "ルールの並び順",
+  "@eventRulesOrderTitle": {
+    "x-sourceSha256": "40274c011d1919f9614435d995f2694731a5a1a15b42f8996bbf9078ba7e76fe"
+  },
+  "eventRulesOrderManual": "自分の順番",
+  "@eventRulesOrderManual": {
+    "x-sourceSha256": "94ae00f8fb08f5c7decfdc9c3bce35030178a8eb3999cc9bc93274b7c64cfffb"
+  },
+  "eventRulesOrderManualSubtitle": "ルール選択では、「ルールを管理」で並べた順番でルールを表示します。",
+  "@eventRulesOrderManualSubtitle": {
+    "x-sourceSha256": "18b81226dfdf90d61654f8ac8c88bcd90ced23af0334bd3e00515a5a2c92c827"
+  },
+  "eventRulesOrderMostUsed": "よく使う順",
+  "@eventRulesOrderMostUsed": {
+    "x-sourceSha256": "d3365a6d0d4789d6c13da5d3219bde6bc4e71ce0a52cc07a3810235e70610a19"
+  },
+  "eventRulesOrderMostUsedSubtitle": "ルール選択では、プログラムで最もよく使われているルールから表示します。「最近削除したアイテム」にあるプログラムは数えません。",
+  "@eventRulesOrderMostUsedSubtitle": {
+    "x-sourceSha256": "408d26442398abcb048bd4b64fddf1a47983d0aee1596009349ceb0153a30a8e"
+  },
+  "eventRulesDragToReorder": "ドラッグして{rule}を並べ替え",
+  "@eventRulesDragToReorder": {
+    "x-sourceSha256": "1149182cc679bfb40fdcff708a77a340f1a2f16a612518040ef423e06ebd8985"
+  },
+  "eventRuleSentenceAtMostWhole": "{count, plural, other{プログラム全体で「{search}」に該当するダンスは最大{count}曲}}",
+  "@eventRuleSentenceAtMostWhole": {
+    "x-sourceSha256": "b1d2c5f25cfce4171b160bc3d11376ebfe142838127fa632a0641e30b4e58918"
+  },
+  "eventRuleSentenceAtMostBefore": "{count, plural, other{最初のブレイクより前で「{search}」に該当するダンスは最大{count}曲}}",
+  "@eventRuleSentenceAtMostBefore": {
+    "x-sourceSha256": "4bff420fdfe3c479b9b47aa8c9f4b3b7f5a87ccc0ec5586fd0157bd72646508e"
+  },
+  "eventRuleSentenceAtMostAfter": "{count, plural, other{最初のブレイクより後で「{search}」に該当するダンスは最大{count}曲}}",
+  "@eventRuleSentenceAtMostAfter": {
+    "x-sourceSha256": "d2d0dba8d9df61465b42afe9e114138366da3988bd8ec313c272699106fb2384"
+  },
+  "eventRuleSentenceAtMostNeighbouring": "{count, plural, other{隣接する任意の2曲で「{search}」に該当するダンスは最大{count}曲}}",
+  "@eventRuleSentenceAtMostNeighbouring": {
+    "x-sourceSha256": "b5abf2968ef1b21d1e35dc3d1b7671d96c1654bb7b73acf732ee006f8c0b3208"
+  },
+  "eventRuleSentenceAtLeastWhole": "{count, plural, other{プログラム全体で「{search}」に該当するダンスは最小{count}曲}}",
+  "@eventRuleSentenceAtLeastWhole": {
+    "x-sourceSha256": "e67146967b303da3ec65e19bf434bce4123113db352f502ca9a5945380a454cf"
+  },
+  "eventRuleSentenceAtLeastBefore": "{count, plural, other{最初のブレイクより前で「{search}」に該当するダンスは最小{count}曲}}",
+  "@eventRuleSentenceAtLeastBefore": {
+    "x-sourceSha256": "9883906181c7d3aa00f161d444872f5a199ec0e192351b2ca5ea144676660eb2"
+  },
+  "eventRuleSentenceAtLeastAfter": "{count, plural, other{最初のブレイクより後で「{search}」に該当するダンスは最小{count}曲}}",
+  "@eventRuleSentenceAtLeastAfter": {
+    "x-sourceSha256": "b740c8ae8f87374225c053b5377a90d71c2623acd381a675aa792befea9b4e29"
+  },
+  "eventRuleSentenceAtLeastNeighbouring": "{count, plural, other{隣接する任意の2曲で「{search}」に該当するダンスは最小{count}曲}}",
+  "@eventRuleSentenceAtLeastNeighbouring": {
+    "x-sourceSha256": "67285c1fe20f6cd61469eb89f83a1eb824989f5b41fb394d03d5934fe6cd308f"
+  },
+  "eventRuleSentenceNoneWhole": "プログラム全体で「{search}」に該当するダンスはなし",
+  "@eventRuleSentenceNoneWhole": {
+    "x-sourceSha256": "3f23e86129b6e95d5971389aea4e728ce46722ddd32cf1c796ff5d51fcec5fc3"
+  },
+  "eventRuleSentenceNoneBefore": "最初のブレイクより前で「{search}」に該当するダンスはなし",
+  "@eventRuleSentenceNoneBefore": {
+    "x-sourceSha256": "bf9480675685f69c2f89ec942d22beada2fb4e3790ce7422a1fb90be6971e288"
+  },
+  "eventRuleSentenceNoneAfter": "最初のブレイクより後で「{search}」に該当するダンスはなし",
+  "@eventRuleSentenceNoneAfter": {
+    "x-sourceSha256": "3b37960102cab147325099e7dfdcd7b40d8b831b04502cefe19b50d779f54a12"
+  },
+  "eventRuleSentenceNoneNeighbouring": "隣接する任意の2曲で「{search}」に該当するダンスはなし",
+  "@eventRuleSentenceNoneNeighbouring": {
+    "x-sourceSha256": "9e12f74da404869471ab72be8b00ec9448083ae06aed2d13dfdd43049f99a7e4"
+  },
+  "eventRuleSentenceUnreadable": "新しいバージョンのアプリのルール",
+  "@eventRuleSentenceUnreadable": {
+    "x-sourceSha256": "4c4dffa34a25bbea3a1d6e6c0e9efb0fb26bd0aabcdbedcef725528d5dc2dc14"
+  },
+  "eventRuleSearchUnknown": "…",
+  "@eventRuleSearchUnknown": {
+    "x-sourceSha256": "b4935894c8ce16bde67bbffc672428b1533c4f1e1e8b1ce21a2933183db6bfa5"
+  },
+  "eventRuleAttentionUnreadable": "新しいバージョンのアプリで作成されたため、確認されません。",
+  "@eventRuleAttentionUnreadable": {
+    "x-sourceSha256": "e65a0bda60f4d3730edfc2b15f61c5c8df19cd13774ad0db4b682f737be9bb6e"
+  },
+  "eventRuleAttentionSearchGone": "保存した検索が削除されたか読み込めないため、確認されません。",
+  "@eventRuleAttentionSearchGone": {
+    "x-sourceSha256": "5827cbac6a3818a421cce0c1d2cc280f3eb4e17a071c769779700a68a37caa28"
+  },
+  "eventRuleAttentionUnresolvable": "保存した検索が、なくなったものを使っているため、確認されません：",
+  "@eventRuleAttentionUnresolvable": {
+    "x-sourceSha256": "302139bd698ed4cf28b031eaf261f765b3d57844252538878b3d2213aa9c6e66"
+  },
+  "programsRulesButton": "{count, plural, =0{ルール} other{ルール（{count}）}}",
+  "@programsRulesButton": {
+    "x-sourceSha256": "89eb3d890d47ad44db5abc557cb95aa3aa2823db4fe104402fb7945c29fe758b"
+  },
+  "programsRulesLabel": "ルール",
+  "@programsRulesLabel": {
+    "x-sourceSha256": "4228aeb07c410ffc9d15b458bf7c2bf8d9dfa7af632f2c339e69f8cb54654da3"
+  },
+  "programsRulesPickerTitle": "このプログラムのルール",
+  "@programsRulesPickerTitle": {
+    "x-sourceSha256": "5561e886b785786dda1624a5e3596e6934849493f5d680a9775bec2a80c61df2"
+  },
+  "programsRulesPickerEmpty": "ルールはまだありません。",
+  "@programsRulesPickerEmpty": {
+    "x-sourceSha256": "4525b944ceb250381670b46f13d12d204cd01e1283e7ecfd40c8e38ff10032ef"
+  },
+  "programsRulesPickerSearchHint": "ルールを検索",
+  "@programsRulesPickerSearchHint": {
+    "x-sourceSha256": "0cfd5dddcff3e92ead37239063ac175f4866e566de499bed124dcb67a7d6cadd"
+  },
+  "programsRulesPickerSearchClear": "検索をクリア",
+  "@programsRulesPickerSearchClear": {
+    "x-sourceSha256": "3b7ea51793e9d906afa06afb86252abb48e1125cc96a7f5efabcfd8597ea183a"
+  },
+  "programsRulesPickerNoMatches": "「{query}」に一致するルールはありません。",
+  "@programsRulesPickerNoMatches": {
+    "x-sourceSha256": "9ec29b76d8ad562c9e7f87b151fb5c1f78f79594aa738a7c31b11feb79a2730a"
+  },
+  "programsRulesPickerNewNamed": "新しいルール「{nickname}」…",
+  "@programsRulesPickerNewNamed": {
+    "x-sourceSha256": "986f9d87beea6bcb67e36de5358f87b17c1c1b36e9abfded37e11c937a413ae1"
+  },
+  "programsRulesStripBroken": "{count, plural, other{満たされていないルール：{count}件}}",
+  "@programsRulesStripBroken": {
+    "x-sourceSha256": "1fb0b843faebfb26f3e4ba5879e0ffee5a3a6376ab05a569734a68838505458a"
+  },
+  "programsRulesStripAttention": "{count, plural, other{確認が必要なルール：{count}件}}",
+  "@programsRulesStripAttention": {
+    "x-sourceSha256": "ec0838cda0eec1fc010ae1722b036458bd1bf977af7b21a346f8825c7d40b9a2"
+  },
+  "programsRuleBreachMatching": "{count, plural, =0{該当するダンスはありません} other{該当するダンス：{count}曲}}",
+  "@programsRuleBreachMatching": {
+    "x-sourceSha256": "eb4c408e495c3d070288d8b22b1f942b2cc733a1518f2dd71b54ca624aa6a1d2"
+  },
+  "programsRuleBreachPairs": "{count, plural, other{隣接するダンスの組：{count}組}}",
+  "@programsRuleBreachPairs": {
+    "x-sourceSha256": "728971ff11c39521ebeb66fd28310de339149de743d05611323488d4d31f3b96"
+  },
+  "programsRuleBreachDances": "ダンス：{titles}",
+  "@programsRuleBreachDances": {
+    "x-sourceSha256": "6d33d28560f0c987753657b9be07d9ce7b3602d922be2a546ad2fe40bd338433"
+  },
+  "programsRuleBreachIfCalled": "{title}をコールした場合",
+  "@programsRuleBreachIfCalled": {
+    "x-sourceSha256": "6b5060e44ea3f23f96d7774b0e00341f02b23beee156dd32428923a7e1f46887"
+  },
+  "programsSlotRuleMarker": "ルールに反します",
+  "@programsSlotRuleMarker": {
+    "x-sourceSha256": "5e084c9ecc80d9c39352fd4696a86c080f5c54ef225f1fcfd1ad74b08084160a"
+  },
+  "programsSlotRuleMarkerAlternate": "コールするとルールに反します",
+  "@programsSlotRuleMarkerAlternate": {
+    "x-sourceSha256": "1bd6c3d37c39df03ca7add4c643745fdfa9da22bf9ac801a12822ebf5bf593cc"
+  },
+  "programsSlotRuleMarkerSemantic": "{count, plural, other{{count}件のルールに反します：{rules}}}",
+  "@programsSlotRuleMarkerSemantic": {
+    "x-sourceSha256": "92662a4a9d4482c7c42d3ef81c41bb3f59ceb60a37e6096c5334df08584b56d7"
+  },
+  "programsSlotRuleMarkerAlternateSemantic": "{count, plural, other{コールした場合、{count}件のルールに反します：{rules}}}",
+  "@programsSlotRuleMarkerAlternateSemantic": {
+    "x-sourceSha256": "255b3c7c450d5eaf9d96688258f0e69616c5a0cf9f12d3edb5ef7093f94f4909"
+  },
+  "savedSearchInUseRulesOff": "イベントルールはオフですが、「ルールを管理」で今すぐルールを変更できます。プログラムをルールで確認するには、設定 ▸ 実験的 ▸ イベントルール で「プログラムを自分のルールで確認」をオンにしてください。",
+  "@savedSearchInUseRulesOff": {
+    "x-sourceSha256": "c4899dbdd0fc6556f1aff8895c4ea8e010c66d6e41e9241cfb19973686be077e"
+  },
+  "programsRulesPickerFull": "このプログラムはルールを上限の{max}件使っています。別のルールを追加するには、どれかのチェックを外してください。",
+  "@programsRulesPickerFull": {
+    "x-sourceSha256": "9d4ccf1254faeea96ac0569e98a59b80d292209766737f0dd0355ce05523bd6f"
+  },
+  "programTemplateRulesLabel": "ルール",
+  "@programTemplateRulesLabel": {
+    "x-sourceSha256": "4228aeb07c410ffc9d15b458bf7c2bf8d9dfa7af632f2c339e69f8cb54654da3"
+  },
+  "programTemplateRulesNone": "なし",
+  "@programTemplateRulesNone": {
+    "x-sourceSha256": "dc937b59892604f5a86ac96936cd7ff09e25f18ae6b758e8014a24c7fa039e91"
+  },
+  "programTemplateDuplicateSearchGone": "複製できませんでした。スロットのルール「{label}」の保存済み検索が削除されています。そのルールを編集または削除してから、もう一度お試しください。",
+  "@programTemplateDuplicateSearchGone": {
+    "x-sourceSha256": "2b6e7b2f1c72734b0fb1bf1fa87d54326315dd009a415ae00a229c1affcb0b25"
+  },
+  "programTemplateSlotRuleNotSavedSearchGone": "その保存済み検索は削除されたため、スロットのルールは保存されませんでした。",
+  "@programTemplateSlotRuleNotSavedSearchGone": {
+    "x-sourceSha256": "6688d691e5716697612548cfe5d8de2887a3591418f7183f21ad7828ed53a456"
+  },
+  "programTemplateRulesHelp": "このテンプレートから作る新しいプログラムそれぞれに追加されます。",
+  "@programTemplateRulesHelp": {
+    "x-sourceSha256": "78e5f1977f7429c49733b64700a138e80d30c89e72165c0fccd44fa4de0a6bf2"
+  },
+  "programTemplateRuleRemoved": "削除済み: {rule}",
+  "@programTemplateRuleRemoved": {
+    "x-sourceSha256": "9d5df0a088d8b8460775e6b44026d42f231f247934827c011a7ef143ae12ea1e"
+  },
+  "programTemplateRuleRemovedUnknown": "このデバイスにないルール",
+  "@programTemplateRuleRemovedUnknown": {
+    "x-sourceSha256": "b5f15fcea141a41c4b1fc76f7ba8639805b2c939e3cdc6391c79e90872b57421"
+  },
+  "programTemplateRulesPickerTitle": "このテンプレートのルール",
+  "@programTemplateRulesPickerTitle": {
+    "x-sourceSha256": "51bf43c2e9fe9425ff180991f7a3c02cd6911b10177bc344de2dc98d68994374"
+  },
+  "programTemplateRulesPickerFull": "このテンプレートはルールを上限の{max}件使っています。別のルールを追加するには、どれかのチェックを外してください。",
+  "@programTemplateRulesPickerFull": {
+    "x-sourceSha256": "c936f81169534317cdce0fdb5bab9aafec0fb70b0c9fb047eb34bffe5ab8d6d2"
+  },
+  "programsRulesPickerNotHere": "{count, plural, other{このデバイスにないルールが{count}件あります}}",
+  "@programsRulesPickerNotHere": {
+    "x-sourceSha256": "d1e47d6f22bef283a52643127816c87337c04d06523be6779f7a60039fb1db49"
+  },
+  "programsRulesPickerNotHereHelp": "別のデバイスで追加されてまだ届いていないか、すでに存在しません。「削除」でこのプログラムから外します。",
+  "@programsRulesPickerNotHereHelp": {
+    "x-sourceSha256": "d712197bddacd3cb51a680b3db35e0f4eb3804b7975780c6faa3eeb40d6c5cd0"
+  },
+  "programTemplateRulesPickerNotHereHelp": "別のデバイスで追加されてまだ届いていないか、すでに存在しません。「削除」でこのテンプレートから外します。",
+  "@programTemplateRulesPickerNotHereHelp": {
+    "x-sourceSha256": "82acc6e74c26a3aa39171937f4021563afffba4cbe73fcdea53c7b48b1da5dcd"
+  },
+  "programsRulesPickerUnreadable": "ルールを今は読み込めません。",
+  "@programsRulesPickerUnreadable": {
+    "x-sourceSha256": "d077f46371174d7678bb7663d4738aba68552c07fb9bd0c6eefc6063cb5733ce"
+  },
+  "programsRulesChangeFailed": "このプログラムのルールを変更できませんでした。もう一度お試しください。",
+  "@programsRulesChangeFailed": {
+    "x-sourceSha256": "d3b5fef2b613bd78172f26b1ac69390974b0440fe7374212862ef0b0e561928e"
+  },
+  "eventRuleCountNeighbouringHelp": "隣接する2曲に含まれる該当ダンスは最大2曲です。",
+  "@eventRuleCountNeighbouringHelp": {
+    "x-sourceSha256": "b4cea3037e5e4a0c4df3fc07f5c73fc4308fd15d5b1b0dbc5945fdbbe576d36e"
+  },
+  "settingsSyncNoticeCountEventRule": "{count, plural, other{イベントルール{count}件}}",
+  "@settingsSyncNoticeCountEventRule": {
+    "x-sourceSha256": "a4aa004ac29ba4eba718a66bd86bc458e366375979732357410c3328f076a1fb"
+  },
+  "syncReviewKindEventRule": "イベントルール",
+  "@syncReviewKindEventRule": {
+    "x-sourceSha256": "96fb57b9ffec4dfa2e5ec8c3fe6cf0221b2a4c2c69bc9bcfe40ba99a35f6c804"
+  },
+  "danceEditorFigureNeedsValues": "保存する前に、このフィギュアのすべての項目で値を選んでください。",
+  "@danceEditorFigureNeedsValues": {
+    "x-sourceSha256": "61017bcbb23d7350414081cf02df28c3b55cfeaa28b58390310d5828198ae1a8"
+  },
+  "danceEditorSaveNeedsFigureValues": "追加したフィギュアに空欄の項目が残っています。入力すると保存できます。",
+  "@danceEditorSaveNeedsFigureValues": {
+    "x-sourceSha256": "899a2bb2764967487b319de39f17f242eb5d834d40066036fca864e6461c7e90"
+  },
+  "programTemplateAddSlotRule": "スロットのルールを追加",
+  "@programTemplateAddSlotRule": {
+    "x-sourceSha256": "271cf5d437fa079717c43d95e491024ecb32f29091b5d0071b156726b9e92f91"
+  },
+  "programTemplateSlotRuleBadge": "スロットのルール",
+  "@programTemplateSlotRuleBadge": {
+    "x-sourceSha256": "d3c802c982976b306a8676af4f5bc4811ecfbe9275f29e1ec1bab7a826d2f751"
+  },
+  "programTemplateSlotEditTooltip": "スロット{position}、{name}：編集",
+  "@programTemplateSlotEditTooltip": {
+    "x-sourceSha256": "75f7f529ed01f6c425886734edaa138df2b4d14a3b3ef367ab998db0a64d3125"
+  },
+  "programTemplateSlotDeleteTooltip": "スロット{position}、{name}：削除",
+  "@programTemplateSlotDeleteTooltip": {
+    "x-sourceSha256": "482bf3c757428bc1b69a88488f99a26289afd806b32323131d13706dfa08f2bb"
+  },
+  "programTemplateSlotMoveUpTooltip": "スロット{position}、{name}：上に移動",
+  "@programTemplateSlotMoveUpTooltip": {
+    "x-sourceSha256": "67c4d607d116067555823f4eeaf1a94bec08604c446685b41f51713c037cef14"
+  },
+  "programTemplateSlotMoveDownTooltip": "スロット{position}、{name}：下に移動",
+  "@programTemplateSlotMoveDownTooltip": {
+    "x-sourceSha256": "c8689033ba4b637fc72f839aeaec1a6061f91f3e7b4bffcd0e1a01bb0fafcd85"
+  },
+  "programTemplateSlotRuleSubtitle": "保存した検索「{name}」から埋めます",
+  "@programTemplateSlotRuleSubtitle": {
+    "x-sourceSha256": "242a070d6c31dd6a7f66405773878eec37e63e53466dfa081736afea806a7ae7"
+  },
+  "programTemplateSlotRuleSearchGone": "保存した検索は削除されました",
+  "@programTemplateSlotRuleSearchGone": {
+    "x-sourceSha256": "1f35b0852f51aa2a31e190d22496980fd15f7d64f7475bee61c2adec35264436"
+  },
+  "programTemplateSlotRuleDialogTitle": "スロットのルールを追加",
+  "@programTemplateSlotRuleDialogTitle": {
+    "x-sourceSha256": "271cf5d437fa079717c43d95e491024ecb32f29091b5d0071b156726b9e92f91"
+  },
+  "programTemplateSlotRuleDialogBody": "ダンスを指定する代わりに、ダンスの種類を説明します。このテンプレートから作ったプログラムでは、保存した検索から埋めるプレースホルダーとして表示されます。",
+  "@programTemplateSlotRuleDialogBody": {
+    "x-sourceSha256": "75cfaafdbc0353236fc0968bec9df0be031b847ad22591046aaba55256bbc8c9"
+  },
+  "programTemplateSlotRuleLabel": "ラベル",
+  "@programTemplateSlotRuleLabel": {
+    "x-sourceSha256": "0e66373f45dcf3dd656151e519f7ee5e3d558d9c22cb87df339bbdd2b6c6a3c1"
+  },
+  "programTemplateSlotRuleLabelHint": "やさしいインプロパーのオープナー",
+  "@programTemplateSlotRuleLabelHint": {
+    "x-sourceSha256": "a08274bf1e477b3d4df401b2da950cf76dd21dab663801dcdc73b15507bd77a5"
+  },
+  "programTemplateSlotRuleSearch": "保存した検索",
+  "@programTemplateSlotRuleSearch": {
+    "x-sourceSha256": "b0e17e59d9f6e5bc3e78c1a3e9b9d40c3238a69046c0726a97282e9e03a14703"
+  },
+  "programTemplateSlotRuleNoSearches": "スロットのルールは保存した検索を使います。まずコレクションで検索を保存してから、ここで選んでください。",
+  "@programTemplateSlotRuleNoSearches": {
+    "x-sourceSha256": "593b11555624c9a3811478ab0af89b90ff566223d40fb4c0316632f47629bd61"
+  },
+  "programsPlaceholderSubtitle": "プレースホルダー",
+  "@programsPlaceholderSubtitle": {
+    "x-sourceSha256": "f4b24fed0274a31618ac1b665ee162af331b4b70fdff74f3f9ddedc94b4da745"
+  },
+  "programsFillPlaceholderButton": "埋める",
+  "@programsFillPlaceholderButton": {
+    "x-sourceSha256": "033955d469b620d6612cb25b80a8d014acb633e4e0b14eb9e7618675f94e4a06"
+  },
+  "programsFillPlaceholderSemantics": "「{label}」をダンスで埋める",
+  "@programsFillPlaceholderSemantics": {
+    "x-sourceSha256": "9a07631ee7a5c7fc7927c3d0fdec678e7804cf257e0c40372204c2b8f45218ac"
+  },
+  "programsFillSheetTitle": "「{label}」を埋める",
+  "@programsFillSheetTitle": {
+    "x-sourceSha256": "08d36d6b18d80126e53cc8a6885a1f7fd49f97dbb4b18f70353a6df18885186d"
+  },
+  "programsFillSearchGone": "「{label}」の保存した検索は削除されたため、すべてのダンスを表示しています。",
+  "@programsFillSearchGone": {
+    "x-sourceSha256": "19cebbf995d48aad394623974322636b2ccda1c0a6c6485b74de2d830f796b58"
+  },
+  "programsFillSearchUnresolvable": "「{label}」の保存した検索「{name}」は、なくなったものを使っているため使えません。すべてのダンスを表示しています：",
+  "@programsFillSearchUnresolvable": {
+    "x-sourceSha256": "1e2220e52ab277618cea27a58361450b72bb87b18d1a44ec5186db48eea9a565"
+  },
+  "savedSearchUsedBySlotRule": "テンプレート {template} のスロットのルール「{rule}」",
+  "@savedSearchUsedBySlotRule": {
+    "x-sourceSha256": "f6abcf8a824f0c6964fb5e3090afcdddefa07ab6e162a7585f87f491c21b8d47"
+  },
+  "programTemplateSlotRuleSearchUnreadable": "保存した検索を開けません",
+  "@programTemplateSlotRuleSearchUnreadable": {
+    "x-sourceSha256": "87719e1e721958247eb5fe51c7cf2ad911163c3c04262db39ee0daee11e71814"
+  },
+  "programTemplateSlotRuleEditTitle": "スロットのルールを編集",
+  "@programTemplateSlotRuleEditTitle": {
+    "x-sourceSha256": "35c30e10ebe5cac90c10fca41bd916f0fcc6a4fa7cfdd58ddc485bb65f902421"
+  },
+  "programTemplateSlotRuleLabelBreak": "「Break」はプログラムのブレイクを表すため、スロットのルールのラベルには使えません。",
+  "@programTemplateSlotRuleLabelBreak": {
+    "x-sourceSha256": "16e76380d1c64fee5f8228fc7f778ef0d4a2f3c4b3e214a56f7c1a83ae1467bd"
+  },
+  "programsFillSearchUnreadable": "「{label}」の保存した検索を開けません。新しいバージョンのアプリで保存されたか、破損しています。すべてのダンスを表示しています。",
+  "@programsFillSearchUnreadable": {
+    "x-sourceSha256": "90942ead9afb4bb56bdb7a3465a963834a6e9441310d4284498d28e8b6162ec3"
+  },
+  "settingsExperimentalSeriesHeader": "週末とシリーズ",
+  "@settingsExperimentalSeriesHeader": {
+    "x-sourceSha256": "4b09a915b20b96943823a501b35a123b3f387dbfa749db5a614845cbdae1a282"
+  },
+  "settingsExperimentalSeriesTitle": "複数のプログラムをまとめて確認",
+  "@settingsExperimentalSeriesTitle": {
+    "x-sourceSha256": "782668dfc16be3c22df49010f0cc41de806ba5a660dcea2fd5ee2eab4e5d4c30"
+  },
+  "settingsExperimentalSeriesSubtitle": "プログラム一覧の「その他のアクション」から「プログラムを選択」を選び、2つ以上を選ぶと、それらをまとめた1つのマトリックスと繰り返されるダンスを表示します。新しく保存されるものはありません。",
+  "@settingsExperimentalSeriesSubtitle": {
+    "x-sourceSha256": "1e89c7664afc079ad5d2c9e249da837fe2c21c181b29f3718ca129aabf20cf93"
+  },
+  "programsSelectPrograms": "プログラムを選択",
+  "@programsSelectPrograms": {
+    "x-sourceSha256": "cc993de8f4502ba8fb07059d40666e4b060e46420e3b55b05143a759d280f418"
+  },
+  "programsSelectProgramLabel": "{title}を選択",
+  "@programsSelectProgramLabel": {
+    "x-sourceSha256": "feaae900731e9dded3fc892156f7b644d0e954bc7dc721a0e37174375281ee33"
+  },
+  "programsCombinedView": "まとめて表示",
+  "@programsCombinedView": {
+    "x-sourceSha256": "8aa23ee8f8d7474d4ec27554622bcbc10a06072f5a8cb98222247b2894843588"
+  },
+  "programsCombinedViewNeedsTwo": "プログラムを2つ以上選択してください",
+  "@programsCombinedViewNeedsTwo": {
+    "x-sourceSha256": "4c386c61c091333634e9d7a3cf9ccd33290cc8dfc2c1c082b3c36a3dff9358be"
+  },
+  "programsCombinedRepeatsTab": "繰り返し",
+  "@programsCombinedRepeatsTab": {
+    "x-sourceSha256": "92ee0233f01396ac4f4a0ebf81277a72915fde9837a042a70ad568c26f92ad15"
+  },
+  "programsCombinedLoadError": "プログラムを読み込めませんでした。何も変更されていません。もう一度お試しください。",
+  "@programsCombinedLoadError": {
+    "x-sourceSha256": "fb01f3ef84510df918097f423ca8b28c0526eb72690a4094ae6e0f6c8caf95b3"
+  },
+  "programsCombinedGoneTitle": "これらのプログラムはもうありません",
+  "@programsCombinedGoneTitle": {
+    "x-sourceSha256": "601c2026e32aacfd5672cf27e06603c5f826797fb7bb42f8811060e43ce13893"
+  },
+  "programsCombinedGoneBody": "選択したプログラムは削除されました。プログラム一覧に戻って別のプログラムを選んでください。",
+  "@programsCombinedGoneBody": {
+    "x-sourceSha256": "42a34848b7d1ce9f94bc6a67b0c80c6dc4e785d3436abbd0f782003570fcca98"
+  },
+  "programsCombinedBlockLabel": "{title} · {date}",
+  "@programsCombinedBlockLabel": {
+    "x-sourceSha256": "cf942361556029f4bd6188f65544345bf472de131df983ebb1fd7a72fa8d99e2"
+  },
+  "programsCombinedRowInProgram": "{title}（{program}）",
+  "@programsCombinedRowInProgram": {
+    "x-sourceSha256": "24ed7620444d63cf09676032e6024df020b19d182b290f4e3ed56f3dd6705f6c"
+  },
+  "programsCombinedPdfTitle": "まとめたマトリックス",
+  "@programsCombinedPdfTitle": {
+    "x-sourceSha256": "e17683ee1fbf6d0fd3f7cff93edf5614fd39708bc63079fd379cdeab37f273c3"
+  },
+  "programsCombinedRepeatsEmptyTitle": "繰り返されるダンスはありません",
+  "@programsCombinedRepeatsEmptyTitle": {
+    "x-sourceSha256": "c3345487f9e0fb7985e9d4cc6aff342c8210c6318ecb8c81e91c9cc29a7bb84f"
+  },
+  "programsCombinedRepeatsEmptyBody": "これらのプログラムの複数に含まれるダンスはありません。",
+  "@programsCombinedRepeatsEmptyBody": {
+    "x-sourceSha256": "632883192f8e1827012fa822c15a552f7cb89fc3dcb26855dc4a171991100183"
+  },
+  "programsCombinedRepeatsCount": "{count, plural, other{{count}曲のダンスが複数のプログラムに含まれています}}",
+  "@programsCombinedRepeatsCount": {
+    "x-sourceSha256": "23cfa3491652e4b203d50794540fd944691ff5c56075e9a5b06fd8c6fc938fd7"
+  },
+  "programsCombinedRepeatProgramCount": "{count, plural, other{{count}つのプログラムに含まれる}}",
+  "@programsCombinedRepeatProgramCount": {
+    "x-sourceSha256": "98c391ba4c69914a9d355dff7940bc66e8036796ac0e75d033af6eda80d9e9af"
+  },
+  "programsCombinedRepeatAlternateChip": "一部では代替のみ",
+  "@programsCombinedRepeatAlternateChip": {
+    "x-sourceSha256": "74f39ada2bbcc6eda30287479ebef6dd577911c76d63dbb03b5b0495a0d739ab"
+  },
+  "programsCombinedRepeatUse": "{program}：{position}",
+  "@programsCombinedRepeatUse": {
+    "x-sourceSha256": "c2d98f5df687cbdddf4a88db38ab20681e79fdf1c77c9ff9f9a02e9ebeed2de4"
+  },
+  "programsCombinedPositionDance": "{number}曲目",
+  "@programsCombinedPositionDance": {
+    "x-sourceSha256": "9e487cd0bdbc4b974e4007719fb14c102a35488f6908fb4d9ea4258514af9ee6"
+  },
+  "programsCombinedPositionAlternateFor": "{number}曲目の代替",
+  "@programsCombinedPositionAlternateFor": {
+    "x-sourceSha256": "50b6bd81ab4d1f25a06dbc642584c7aad25f4d456f3b8703fc1a76aa25e68275"
+  },
+  "programsCombinedPositionAlternate": "代替",
+  "@programsCombinedPositionAlternate": {
+    "x-sourceSha256": "3f251db73f53a7fba1944fa7823e4fe9a2b83a001723311507ada0cef0ce16bc"
+  },
+  "programsCombinedRepeatAlternateEverywhereChip": "代替のみ",
+  "@programsCombinedRepeatAlternateEverywhereChip": {
+    "x-sourceSha256": "8713ea0bc6805700f46835b47b4e5646d69bd4054f46d7bd11cab902d4d36782"
   }
 }

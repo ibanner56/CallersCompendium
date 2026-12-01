@@ -17,6 +17,7 @@ import '../data/shorthand_mappings_scope.dart';
 import '../diagnostics/error_log.dart';
 import '../editor/draft_save_health.dart';
 import '../editor/editor_snapshot.dart';
+import '../editor/figure_draft.dart' show FigureBarsRescale;
 import '../search/dance_editor_reference_data.dart';
 import '../theme/app_motion.dart';
 import '../utils/confirm_delete.dart';
@@ -249,8 +250,78 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
       // The authors may have changed; a conversion this starts notifies
       // again, and the second pass finds nothing left to change.
       _syncEditorDialect();
+      _syncFigureBarsNotice();
       setState(_rebuildTagOptions);
     }
+  }
+
+  /// The edit [_figureBarsNotice] was shown for, so that each is shown once.
+  FigureBarsChange? _figureBarsNoticeFor;
+
+  /// The notice of what the latest Meter edit, or a phrase edit that changed
+  /// how the figures are counted in bars, did to an English dance's figure
+  /// counts, while it is showing or
+  /// waiting to (pre-release audit finding A2-02; decision sheet questions 14
+  /// and 48).
+  _FigureBarsNotice? _figureBarsNotice;
+
+  /// Shows the notice for an edit that changed or kept the figures' counts
+  /// ([DanceEditorController.figureBarsChange]), and puts it away once its
+  /// Undo would no longer take that edit back: a later edit, or an Undo or
+  /// Redo, moved the history on
+  /// ([DanceEditorController.canUndoFigureBarsChange]).
+  void _syncFigureBarsNotice() {
+    final change = _controller.figureBarsChange;
+    if (change != null && !identical(change, _figureBarsNoticeFor)) {
+      _figureBarsNoticeFor = change;
+      _showFigureBarsNotice(change);
+    } else if (_figureBarsNoticeFor case final shown?
+        when !_controller.canUndoFigureBarsChange(shown)) {
+      _closeFigureBarsNotice();
+    }
+  }
+
+  void _showFigureBarsNotice(FigureBarsChange change) {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final shown = _FigureBarsNotice(messenger);
+    shown.controller = showUndoSnackBar(
+      messenger,
+      key: const ValueKey('meter-bars-notice'),
+      actionKey: const ValueKey('meter-bars-notice-undo'),
+      message: switch ((change.outcome, change.beatsPerBar)) {
+        (FigureBarsRescale.notExact, final int perBar) =>
+          l10n.danceEditorMeterFigureBarsNotKept(perBar),
+        (FigureBarsRescale.notExact, null) =>
+          l10n.danceEditorPhraseFigureBarsNotKept,
+        (_, final int perBar) => l10n.danceEditorMeterFigureBarsKept(perBar),
+        (_, null) => l10n.danceEditorPhraseFigureBarsKept,
+      },
+      undoLabel: l10n.commonUndo,
+      undoFailedMessage: l10n.commonUndoFailed,
+      accessibleNavigation: MediaQuery.accessibleNavigationOf(context),
+      onVisible: shown.cameIn,
+      onUndo: () {
+        // The prompt has already closed itself; the Undo's own notification
+        // must not close it again.
+        shown.closed = true;
+        if (identical(_figureBarsNotice, shown)) _figureBarsNotice = null;
+        _controller.undoFigureBarsChange(change);
+      },
+    );
+    _figureBarsNotice = shown;
+    unawaited(
+      shown.controller.closed.then((_) {
+        shown.closed = true;
+        if (identical(_figureBarsNotice, shown)) _figureBarsNotice = null;
+      }),
+    );
+  }
+
+  void _closeFigureBarsNotice() {
+    final shown = _figureBarsNotice;
+    _figureBarsNotice = null;
+    shown?.close();
   }
 
   void _rebuildTagOptions() {
@@ -361,6 +432,10 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
 
   @override
   void dispose() {
+    // Its Undo is this editor's to run. Closed once the tree is unlocked
+    // (closing can rebuild the messenger), and only while the messenger is
+    // still there: not when the whole app is going.
+    if (_figureBarsNotice != null) scheduleMicrotask(_closeFigureBarsNotice);
     _formScroll.dispose();
     if (_dependenciesInitialized) {
       _unregisterShutdownFlush?.call();
@@ -460,7 +535,20 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
     }
   }
 
-  Future<void> _save() async {
+  /// Whether Title or the phrase structure, the fields of the list item that
+  /// holds Title and the setup panel, would refuse the draft as it stands.
+  bool _firstItemInvalid() {
+    if (_controller.titleController.text.trim().isEmpty) return true;
+    if (_controller.isFreeForm) return false;
+    return phraseStructureFieldError(
+          AppLocalizations.of(context),
+          _controller.phraseController.text,
+          offersNamedPhrases: _controller.offersNamedPhrases,
+        ) !=
+        null;
+  }
+
+  Future<void> _save({bool backAtTop = false}) async {
     // Text typed into a Move box and not yet applied is settled as leaving the
     // box settles it (AUTH-1): a move name or shorthand is applied, anything
     // else put back. Tapping Save does not always take focus from the box.
@@ -469,6 +557,23 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
     // so the dance saves with the figure the caller just typed. A line that
     // could not be added stays in the box and the save waits.
     if (!_controller.freeTextComposer.submitPendingLine()) return;
+    // Title and the setup panel share one item of the form's lazy list, near
+    // its top, which the list lets go of once scrolled far enough away; `validate()` then
+    // cannot ask their fields, and the save would fail with no message. So
+    // the draft is checked here, and on an error the form goes back to the
+    // top to build them and validates there (pre-release audit GAPF-01).
+    if (!backAtTop &&
+        !isBuiltUnder(_formKey, const ValueKey('title-field')) &&
+        _firstItemInvalid()) {
+      if (_formScroll.hasClients) {
+        _formScroll.jumpTo(_formScroll.position.minScrollExtent);
+      }
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_save(backAtTop: true));
+      });
+      setState(() {});
+      return;
+    }
     final hasInvalidCustomFieldNumber = _controller.hasInvalidCustomFieldNumber;
     final formIsValid = _formKey.currentState?.validate() ?? false;
     if (!formIsValid || hasInvalidCustomFieldNumber) {
@@ -762,6 +867,7 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
                 DateFormatScope.of(context),
                 MaterialLocalizations.of(context),
                 l10n,
+                use24Hour: use24HourClockOf(context),
               ),
             ),
           ),
@@ -1260,4 +1366,42 @@ class _UndoIntent extends Intent {
 /// Redo intent for the Ctrl/Cmd+Shift+Z (and Ctrl+Y) keyboard shortcuts.
 class _RedoIntent extends Intent {
   const _RedoIntent();
+}
+
+/// One notice of what an edit did to the figures' counts
+/// ([_DanceEditorScreenState._showFigureBarsNotice]). A snackbar can only be
+/// closed while it is the one the messenger shows, and a new one waits behind
+/// the one going out, so a close asked for before the notice has come in is
+/// made when it does.
+class _FigureBarsNotice {
+  _FigureBarsNotice(this.messenger);
+
+  final ScaffoldMessengerState messenger;
+  late final ScaffoldFeatureController<SnackBar, SnackBarClosedReason>
+  controller;
+
+  /// Whether it has come in, so it is the snackbar the messenger shows.
+  bool visible = false;
+
+  /// Whether it is closed, or closing: closing it again would close another.
+  bool closed = false;
+
+  /// Whether a close was asked for before it came in.
+  bool closeWhenVisible = false;
+
+  /// Its snackbar has come in (once for each copy the messenger builds).
+  void cameIn() {
+    visible = true;
+    if (closeWhenVisible) close();
+  }
+
+  void close() {
+    if (closed) return;
+    if (!visible) {
+      closeWhenVisible = true;
+      return;
+    }
+    closed = true;
+    if (messenger.mounted) controller.close();
+  }
 }

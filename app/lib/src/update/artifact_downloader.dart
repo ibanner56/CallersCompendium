@@ -622,7 +622,9 @@ Future<http.StreamedResponse> _sendFollowingHttpsRedirects(
 ) async {
   var current = uri;
   for (var hops = 0; ; hops++) {
-    final request = http.Request('GET', current)..followRedirects = false;
+    final request = http.Request('GET', current)
+      ..followRedirects = false
+      ..headers['user-agent'] = kUpdateUserAgent;
     final response = await client.send(request);
     if (!_isRedirectStatus(response.statusCode)) return response;
 

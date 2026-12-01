@@ -52,6 +52,7 @@ const _userGlossaryNotes = DataClassification(
   term: DpvTerm.nonPersonal,
   subject: DataSubject.none,
   egress: EgressClass.shareable,
+  notInShareFiles: true,
   note:
       "The user's own notes on a glossary entry (#709), classified as the "
       "entry's other text is (see user_glossary_entries.definition), for the "
@@ -113,6 +114,19 @@ const _derivedIndex = DataClassification(
 
 /// A record stamp. Not about the user as a person, but about their activity;
 /// must travel because ordering across devices is defined in terms of it.
+/// An event rule's quantifier, count, scope and place in the caller's list
+/// (#2340): how the caller plans their own programs.
+const _eventRuleData = DataClassification(
+  term: DpvTerm.nonPersonal,
+  subject: DataSubject.appUser,
+  egress: EgressClass.shareable,
+  note:
+      'Part of an event rule (#2340): how many dances it allows and where in '
+      'a program it counts, or its place in the caller\'s list. The '
+      'caller\'s own planning data: syncs to their devices and is kept in '
+      'backups, but left out of a shared program file and the PDF.',
+);
+
 const _recordStamp = DataClassification(
   term: DpvTerm.nonPersonal,
   subject: DataSubject.none,
@@ -382,6 +396,7 @@ final Map<String, DataClassification> fieldClassifications = {
     term: DpvTerm.nonPersonal,
     subject: DataSubject.appUser,
     egress: EgressClass.shareable,
+    notInShareFiles: true,
     note:
         "The caller's own curatorial star rating (1..5) of the dance: their "
         'opinion, not choreography, so the subject is the app user. Egress: '
@@ -472,6 +487,45 @@ final Map<String, DataClassification> fieldClassifications = {
   'figure_notes.updated_at': _recordStamp,
   'figure_notes.deleted_at': _glossaryTombstone,
   'figure_notes.existence_at': _existenceStamp,
+
+  // ------------------------------------------------------------- event_rules --
+  // The caller's event rules (#2340). The id is an opaque key; every other
+  // column is the caller's own planning data, classified as the issue
+  // proposed and the maintainer approved (issue review, 2026-11-22).
+  'event_rules.id': _key,
+  'event_rules.saved_search_id': const DataClassification(
+    term: DpvTerm.nonPersonal,
+    subject: DataSubject.appUser,
+    egress: EgressClass.shareable,
+    note:
+        'Which of the caller\'s saved searches (#2325) an event rule (#2340) '
+        'counts: an id, never a copy of the search. A saved search may name '
+        'a choreographer (AuthorFilter); that is the saved search\'s own '
+        'classification (saved_search: prefix), and the rule only references '
+        'it. The caller\'s own planning data: syncs to their devices and '
+        'is kept in backups, but left out of a shared program file and the '
+        'PDF, which carry no rule data.',
+  ),
+  'event_rules.quantifier': _eventRuleData,
+  'event_rules.count': _eventRuleData,
+  'event_rules.scope': _eventRuleData,
+  'event_rules.nickname': const DataClassification(
+    term: DpvTerm.nonPersonal,
+    subject: DataSubject.appUser,
+    egress: EgressClass.shareable,
+    note:
+        'The nickname the caller gave one of their event rules (#2341), or '
+        'NULL: a short name shown above the rule\'s sentence and matched by '
+        'the rule picker\'s search. Free text the caller writes about their '
+        'own planning, classified as the issue proposed and the maintainer '
+        'approved (issue review, 2026-11-22): egress as the rest of '
+        'event_rules, so it syncs and is kept in backups, but is left out of '
+        'a shared program file and the PDF.',
+  ),
+  'event_rules.position': _eventRuleData,
+  'event_rules.updated_at': _recordStamp,
+  'event_rules.deleted_at': _tombstone,
+  'event_rules.existence_at': _existenceStamp,
 
   // ------------------------------------------------------ difficulty_levels --
   'difficulty_levels.id': _difficultyLevelId,
@@ -595,6 +649,7 @@ final Map<String, DataClassification> fieldClassifications = {
     term: DpvTerm.nonPersonal,
     subject: DataSubject.appUser,
     egress: EgressClass.shareable,
+    notInShareFiles: true,
     note:
         'Name of a dialect from the caller\'s own library (user-authored '
         'text, like custom_dialects and active_dialect_ref, which are '
@@ -611,6 +666,7 @@ final Map<String, DataClassification> fieldClassifications = {
     term: DpvTerm.income,
     subject: DataSubject.appUser,
     egress: EgressClass.shareable,
+    notInShareFiles: true,
     note:
         'What the caller is paid for the program (DPV pd:Income). The '
         'subject is the app user: it is their own earnings, not a fact about '
@@ -633,6 +689,7 @@ final Map<String, DataClassification> fieldClassifications = {
     term: DpvTerm.income,
     subject: DataSubject.appUser,
     egress: EgressClass.shareable,
+    notInShareFiles: true,
     note:
         'ISO 4217 code that programs.pay_minor_units is denominated in; '
         'meaningless without it, so it carries the same classification, '
@@ -673,6 +730,7 @@ final Map<String, DataClassification> fieldClassifications = {
     term: DpvTerm.nonPersonal,
     subject: DataSubject.none,
     egress: EgressClass.shareable,
+    notInShareFiles: true,
     note:
         'When the caller archived the program (schema v42); NULL means not '
         'archived. A lifecycle stamp like programs.deleted_at, classified the '
@@ -688,6 +746,7 @@ final Map<String, DataClassification> fieldClassifications = {
     term: DpvTerm.unclassifiedPersonal,
     subject: DataSubject.thirdParty,
     egress: EgressClass.shareable,
+    notInShareFiles: true,
     note:
         'The calendar event a program was imported from (#2352, schema v42): '
         'a SHA-256 digest of the event\'s UID and recurrence id, never the '
@@ -707,9 +766,11 @@ final Map<String, DataClassification> fieldClassifications = {
     term: DpvTerm.nonPersonal,
     subject: DataSubject.none,
     egress: EgressClass.shareable,
+    notInShareFiles: true,
     note:
         'What the calendar import last wrote from an event (#2354, schema '
-        'v42): truncated hashes of its title, date, first location segment, '
+        'v42): truncated hashes of its title, date, venue label (the stored '
+        'venue), '
         'and start and end times, all of which are already stored on the '
         'program. Shareable '
         'so another device applies the same untouched test; stripped from '
@@ -721,16 +782,31 @@ final Map<String, DataClassification> fieldClassifications = {
     term: DpvTerm.nonPersonal,
     subject: DataSubject.none,
     egress: EgressClass.shareable,
+    notInShareFiles: true,
     note:
         'The updated_at the calendar import last wrote (#2354, schema v42), '
         'classified like the record stamps: it says when, not who. Shareable '
         'so another device applies the same untouched test; stripped from '
         'share files (sanitizeProgramForShare).',
   ),
+  'programs.event_rule_ids': const DataClassification(
+    term: DpvTerm.nonPersonal,
+    subject: DataSubject.appUser,
+    egress: EgressClass.shareable,
+    notInShareFiles: true,
+    note:
+        'The event rules (#2340) the caller applied to this program, as a '
+        'JSON array of event_rules ids. The caller\'s own planning data, '
+        'classified as the issue proposed and the maintainer approved (issue '
+        'review, 2026-11-22): syncs as a top-level field of the program '
+        'record and is kept in backups, but stripped from a shared program '
+        'file (sanitizeProgramForShare) and never in the PDF.',
+  ),
   'programs.calendar_flag': const DataClassification(
     term: DpvTerm.nonPersonal,
     subject: DataSubject.none,
     egress: EgressClass.shareable,
+    notInShareFiles: true,
     note:
         'Why the calendar flags the program (#2354, schema v42): cancelled, '
         'missing, or NULL. A label about the program, not a person. Shareable '
@@ -738,6 +814,49 @@ final Map<String, DataClassification> fieldClassifications = {
         '(sanitizeProgramForShare), since a recipient has no such calendar. '
         'Classified like choreography fields, as the issue proposed and the '
         'maintainer approved (issue review, 2026-11-22).',
+  ),
+  'programs.calendar_feed_digest': const DataClassification(
+    term: DpvTerm.unclassifiedPersonal,
+    subject: DataSubject.appUser,
+    egress: EgressClass.shareable,
+    notInShareFiles: true,
+    note:
+        'Which calendar the program was imported from (pre-release audit '
+        'finding E1-01, schema v42), so an import compares a program only '
+        'with its own calendar and never labels one from another calendar '
+        'cancelled or missing; NULL for a program not imported from a '
+        'calendar, which is never compared. The value is a 128-bit salt drawn '
+        'at random for each program and the first 128 bits of HMAC-SHA256, '
+        'keyed with that salt, of the calendar address in a normal form '
+        '(trimmed, webcal:// read as https://, scheme and host lower-cased, '
+        'as Uri reads it; the path keeps its case), in hex; the import recomputes it with the '
+        'program\'s own salt over the address it fetched and compares. '
+        'Threat: the address is a secret (a private calendar\'s address holds '
+        'an access token, which is why calendar_feed_url stays on the device '
+        'and out of backups), and this column goes where the address does '
+        'not: the sync server, which holds bodies as sent, the caller\'s other '
+        'devices, anyone the caller gives the sync ID to (a co-caller sharing '
+        'the library), and backup files. From it, nobody can recover the address or '
+        'its token, or tell that two programs, or two libraries, came from '
+        'the same calendar, because each program\'s salt differs. Someone who '
+        'holds it and already knows or guesses an exact address, in practice '
+        'a public calendar\'s, can confirm that a program came from that '
+        'calendar, one program at a time; the program\'s own title, date and '
+        'venue usually say as much. Personal data about the app user for that '
+        'reason: it is linkable to their calendar by whoever has the address. '
+        'Shareable so Device Sync carries it and every device judges alike; '
+        'kept in the caller\'s own backups; stripped from share files and the '
+        'programs CSV with the event key (sanitizeProgramForCsv), since a '
+        'recipient has no such calendar. Rejected: a plain or library-wide '
+        'hash, which would link programs and libraries; and an HMAC keyed by '
+        'the sync ID, the one value a library\'s devices share, which is no '
+        'secret by the maintainer\'s ruling (sync_id), reaches the server with '
+        'every request, does not exist on a device that does not sync, and '
+        'would change with the store, silently switching the judgement off. '
+        'The column is the maintainer\'s decision (audit decision sheet, '
+        'question 7); the construction and this classification were proposed '
+        'by Claude and approved by the maintainer (audit decision sheet, '
+        'question 49, 2026-11-28).',
   ),
 
   // --------------------------------------------------------- program_slots --
@@ -752,6 +871,25 @@ final Map<String, DataClassification> fieldClassifications = {
   'program_slots.walkthrough_minutes': _choreography,
   'program_slots.dance_minutes': _choreography,
   'program_slots.performed_at': _choreography,
+  'program_slots.placeholder_search_id': const DataClassification(
+    term: DpvTerm.nonPersonal,
+    subject: DataSubject.appUser,
+    egress: EgressClass.shareable,
+    notInShareFiles: true,
+    note:
+        'The saved search an unfilled placeholder slot is to be filled from '
+        '(#2338, schema v42): the id of one of the caller\'s own saved '
+        'searches (a saved_search: settings value), NULL on every other slot. '
+        'The caller\'s own configuration, so the subject is the app user; an '
+        'id, not a person, so non-personal. Shareable so Device Sync carries '
+        'it and Fill works on the caller\'s other devices, and kept in their '
+        'backups. Dropped from a shared program file '
+        '(sanitizeProgramForShare) and absent from the set-list text and the '
+        'PDF, which carry only the slot\'s label, because the recipient '
+        'cannot hold the caller\'s saved searches. Classification proposed by '
+        'Claude and approved with the issue (maintainer, issue review, '
+        '2026-11-22).',
+  ),
 
   // ----------------------------------------------------- published_sources --
   'published_sources.id': _key,

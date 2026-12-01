@@ -469,6 +469,24 @@ void main() {
       expect(rowSubtitle(a, '1 dance'), findsOneWidget);
     });
 
+    testWidgets('a second delete keeps the first one\'s Undo '
+        '(pre-release audit finding F-04)', (tester) async {
+      // Nothing else brings a deleted tag back onto its dances.
+      await tag(a, 'Bouncey');
+      await tag(b, 'Easy');
+      await dance('one', [a, b]);
+      await _pump(tester, repos);
+
+      await act(tester, a, 'delete');
+      await act(tester, b, 'delete');
+      expect((await repos.dances.getById('one'))!.tagIds, isEmpty);
+      expect(find.text('Undo also restores 1 earlier delete.'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('tag-manager-undo')));
+      await tester.pumpAndSettle();
+      expect((await repos.dances.getById('one'))!.tagIds.toSet(), {a, b});
+    });
+
     testWidgets('an Undo whose name has been taken since says so', (
       tester,
     ) async {

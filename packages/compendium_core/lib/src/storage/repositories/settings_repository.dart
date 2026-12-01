@@ -62,6 +62,12 @@ class SettingsRepository {
 
   final CompendiumDatabase _db;
 
+  /// Runs [action] in one transaction on this repository's database, so a
+  /// caller can make a read and the write that depends on it atomic: another
+  /// transaction lands wholly before or wholly after it.
+  Future<T> transaction<T>(Future<T> Function() action) =>
+      _db.transaction(action);
+
   /// Writes this repository has made since the last [takeWriteSummary], kept
   /// per database so a second repository over the same connection shares it.
   _WriteTally get _tally => _tallies[_db] ??= _WriteTally();
@@ -229,6 +235,16 @@ class SettingsRepository {
               ..where((t) => t.key.equals(key) & t.deletedAt.isNull()))
             .getSingleOrNull();
     return row == null ? null : jsonDecode(row.valueJson);
+  }
+
+  /// When the live value for [key] was last written (its `updated_at`), or
+  /// null when it is unset or carries no stamp.
+  Future<DateTime?> updatedAtOf(String key) async {
+    final row =
+        await (_db.select(_db.settings)
+              ..where((t) => t.key.equals(key) & t.deletedAt.isNull()))
+            .getSingleOrNull();
+    return row?.updatedAt?.toUtc();
   }
 
   Future<bool> contains(String key) async {

@@ -1177,7 +1177,23 @@ bool _noteSays(core.Figure figure, RegExp pattern, {RegExp? partial}) =>
       (child) => _noteSays(child, pattern, partial: partial),
     );
 
-bool _noteReaches(core.Figure figure) => _noteSays(figure, _withNextNeighbors);
+bool _noteReaches(core.Figure figure) =>
+    _noteSays(figure, _withNextNeighbors) || _namesNextNeighbourRole(figure);
+
+/// Whether [figure], or any figure inside it, names a role among the next
+/// neighbours (`nextRole1s`, `nextRole2s`, taxonomy v40) in a param.
+///
+/// The import used to keep `N2 Men allemande left` as a role figure with the
+/// note "with N2"; since v40 it writes `who: nextRole1s` and no note when the
+/// two of that role do the figure together (a turn alone keeps the note). It is
+/// read as that note was, a note mention that a later plain-neighbours figure
+/// can skip as an excursion, so placement is what it was before the sync.
+/// *(Agent's call, 2026-12-01.)*
+bool _namesNextNeighbourRole(core.Figure figure) =>
+    figure.params.values.any(
+      (value) => value == 'nextRole1s' || value == 'nextRole2s',
+    ) ||
+    figure.subFigures.any(_namesNextNeighbourRole);
 
 bool _noteFaces(core.Figure figure) => _noteSays(figure, _faceNextNeighbors);
 
@@ -1382,7 +1398,8 @@ List<core.Figure>? dancedFigures(core.Dance dance) {
 /// the source uses quarter allemandes inconsistently. Generalising it, with
 /// these limits, was the agent's proposal, ratified by the user 2026-11-24: it applies only to a top-level
 /// sequence whose title contains "chain" and whose exactly two children are a
-/// `role1s` or `role2s` allemande of `0.5` and then an allemande of `0.75`.
+/// `role1s` or `role2s` allemande of `0.5` (or, since taxonomy v40, the same
+/// role among the previous or next neighbours) and then an allemande of `0.75`.
 /// Anything else, including the same chain as one side of a `meanwhile` or
 /// `modifier` (which is not spliced here), is danced as written.
 List<core.Figure> _openChainChildren(core.Figure sequence) {
@@ -1392,7 +1409,16 @@ List<core.Figure> _openChainChildren(core.Figure sequence) {
   final [chainers, courtesy] = children;
   final isOpenChain =
       chainers.move == 'allemande' &&
-      const {'role1s', 'role2s'}.contains(chainers.params['who']) &&
+      const {
+        'role1s',
+        'role2s',
+        // Taxonomy v40: "N2 Women allemande right 1/2" (agent's call,
+        // 2026-12-01, as the "with N2" note it replaced).
+        'prevRole1s',
+        'prevRole2s',
+        'nextRole1s',
+        'nextRole2s',
+      }.contains(chainers.params['who']) &&
       chainers.params['travel'] == 0.5 &&
       courtesy.move == 'allemande' &&
       courtesy.params['travel'] == 0.75;

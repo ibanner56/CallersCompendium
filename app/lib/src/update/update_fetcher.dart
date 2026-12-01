@@ -41,9 +41,11 @@ typedef UpdateManifestSignatureFetcher =
 
 /// Default [UpdateManifestFetcher]: a **plain HTTPS `GET`** of the channel's
 /// static manifest with a short [kUpdateCheckTimeout]. Privacy contract
-/// (ADR-002 §5): no query params, no fingerprinting/identifying headers (no
-/// custom `User-Agent`, no app version, no OS/arch) — nothing beyond the bare
-/// request is sent, and platform/arch selection happens client-side later.
+/// (ADR-002 §5): no query params and no identifying headers. The one header
+/// the app sets is `User-Agent: ` [kUpdateUserAgent], the app's name only,
+/// the same for every install (no app version, no OS/arch, no id); nothing
+/// else beyond the bare request is sent, and platform/arch selection happens
+/// client-side later.
 ///
 /// Returns the response's **raw bytes** on a 2xx with a non-empty body, or
 /// `null` for a timeout, an unreachable host (offline), a non-2xx status (e.g.
@@ -156,7 +158,9 @@ Future<http.StreamedResponse> sendManifestFollowingHttpsRedirects(
   }
   var current = uri;
   for (var hops = 0; ; hops++) {
-    final request = http.Request('GET', current)..followRedirects = false;
+    final request = http.Request('GET', current)
+      ..followRedirects = false
+      ..headers['user-agent'] = kUpdateUserAgent;
     final response = await client.send(request);
     if (!_isRedirectStatus(response.statusCode)) return response;
 
@@ -218,7 +222,7 @@ bool _isBlank(List<int> bytes) {
 /// Default [UpdateManifestSignatureFetcher]: a **plain HTTPS `GET`** of the
 /// channel manifest's `<channel>.json.sig` with the same short
 /// [kUpdateCheckTimeout] and privacy contract as [fetchUpdateManifest] (no query
-/// params, no identifying headers).
+/// params, no identifying headers; the app-name [kUpdateUserAgent] only).
 ///
 /// Returns the signature body on a 2xx with a non-empty, within-bounds body, or
 /// `null` for a timeout, an unreachable host, a non-2xx status (e.g. a 404

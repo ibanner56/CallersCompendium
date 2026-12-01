@@ -148,6 +148,22 @@ enum DataSubject {
 /// This is the decision every export, share and sync path must consult. It is
 /// deliberately about the *route*, not about sensitivity: two fields can both
 /// be personal data and still differ here.
+///
+/// **A known gap: the device's own backup.** The operating system's backup
+/// (Android's backup to the user's Google account and its phone-to-phone
+/// transfer, an iCloud or computer backup) is not a route the app takes, and
+/// today the app does not opt out of it. So it copies the whole database,
+/// [deviceScoped] values included, and the pre-migration safety copies in
+/// `db_backups` beside it (pre-release audit finding PRIV-03; the privacy
+/// policy says so in section 2). This is a gap against [deviceScoped]'s
+/// absolute rule, recorded here, not a narrowing of it. Where a note says a
+/// value is never backed up or never restored from a backup, it means the
+/// app's own backup file. Of what a device backup copies, the app undoes only
+/// the Device Sync identity: on Android and iOS, start-up erases
+/// `sync_device_id`, and turns Device Sync off if it was on, in a library it
+/// recognises as restored from a device backup. That needs the library to have
+/// started on such a build before the backup was taken
+/// (`app/lib/src/sync/restored_copy_check.dart`, sync-spec §3.3).
 enum EgressClass {
   /// May travel by any route the user chooses, including infrastructure the
   /// project operates: file export, share sheet, and device sync.
@@ -169,6 +185,18 @@ enum EgressClass {
   ///   No other share or export path offers it.
   ///
   /// See those entries in `field_registry.dart`.
+  ///
+  /// The recovery copy that the "data too old to open" screen shares on a phone
+  /// or tablet (`app/lib/src/data/recovery_copy.dart`, pre-release audit
+  /// finding F-01) is such a transfer: the user sends it to their own computer
+  /// to update it with an older release, and restores the backup that release
+  /// exports. It carries shareable columns, the [deviceLocal] columns a backup
+  /// carries, shareable settings, and a [deviceLocal] setting only when a
+  /// backup carries it; never [deviceScoped], [protocolIdentifier],
+  /// [storeAddress] or [derived] data, nor a setting the registry does not
+  /// know. The maintainer decided the route and its settings rule (2026-11-27,
+  /// the audit's decision sheet, question 39); the rest of the rule, and who
+  /// decided each part, is in `recovery_copy.dart`.
   deviceLocal,
 
   /// Never transmitted by any route, because the value is meaningless or
@@ -237,7 +265,12 @@ class DataClassification {
     required this.egress,
     this.note,
     this.isIdentity = false,
-  });
+    this.notInShareFiles = false,
+  }) : assert(
+         !notInShareFiles || egress == EgressClass.shareable,
+         'Only a shareable field can be left out of share files: every other '
+         'class already keeps a field out of them.',
+       );
 
   /// The data category.
   final DpvTerm term;
@@ -251,6 +284,33 @@ class DataClassification {
   /// Whether this field is a record or relational identity and must never be
   /// rewritten as content.
   final bool isIdentity;
+
+  /// Whether a [EgressClass.shareable] field holding the caller's own data is
+  /// deliberately withheld from the share files a caller sends to another
+  /// caller (a dance or program share bundle), while Device Sync and the
+  /// caller's own backups still carry it.
+  ///
+  /// Not set on structural fields the archive format never writes at all
+  /// (such as `existence_at`, or a figure's `updated_at` in a share bundle's
+  /// `userFigures`): those are left out of every archive, not withheld from
+  /// share files.
+  ///
+  /// Egress class cannot say this: [EgressClass.deviceLocal] would stop sync,
+  /// which these fields need. So the field stays shareable, this flag records
+  /// the exception, and the share bundles leave it out: the share sanitizers
+  /// (`app/lib/src/export/share_sanitization.dart`) strip the program and
+  /// dance fields, and the archive's share-only `userFigures` writer
+  /// (`archiveUserFigureToJson`) never writes a figure's notes. The app's
+  /// share-file egress test (`app/test/privacy/share_bundle_egress_test.dart`)
+  /// derives its checks from this flag: a flagged field without a probe, or
+  /// one found in a share bundle that carries its record, fails it.
+  ///
+  /// It says nothing about Device Sync, backups or the CSV exports: the
+  /// dances CSV keeps the rating and the programs CSV keeps pay.
+  ///
+  /// Maintainer decision: the audit's decision sheet, question 70 (pre-release
+  /// audit finding PRIV-06), 2026-11-29.
+  final bool notInShareFiles;
 
   /// Why this classification. A reviewer should not have to guess why a
   /// personal-data field is [EgressClass.shareable].
@@ -273,10 +333,11 @@ class DataClassification {
       other.term == term &&
       other.subject == subject &&
       other.egress == egress &&
+      other.notInShareFiles == notInShareFiles &&
       other.note == note;
 
   @override
-  int get hashCode => Object.hash(term, subject, egress, note);
+  int get hashCode => Object.hash(term, subject, egress, notInShareFiles, note);
 
   @override
   String toString() =>

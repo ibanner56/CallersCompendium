@@ -2,6 +2,7 @@ import '../model/program.dart';
 import '../dialect/dialect.dart';
 import '../dialect/renderer.dart';
 import 'export_labels.dart';
+import 'dance_card_fields.dart' show joinPersonNames;
 
 /// Renders a [Program] as a clean, human-readable plain-text set list — the
 /// "emailable set list" of ROADMAP §4.3 (CC parity: "email set list").
@@ -34,7 +35,9 @@ import 'export_labels.dart';
 ///   date).
 /// - [formatTime] formats a time of day, given as minutes after midnight
 ///   ([Program.startMinute] and the others); defaults to a 24-hour `HH:mm`
-///   ([isoTimeOfDay]). The app passes the active locale's 12- or 24-hour form.
+///   ([isoTimeOfDay]). The app passes the clock its time picker uses: 24-hour
+///   when the device is set to it, else the app language's 12- or 24-hour
+///   form.
 ///   The caller's [Program.arrivalMinute] is never written: the set list is
 ///   made for other people (#2350).
 /// - [authorNamesFor] resolves a slot's `danceId` to its already-resolved
@@ -306,7 +309,7 @@ String programSlotLine(
         .where((n) => n.isNotEmpty)
         .toList();
     if (authorNames != null && authorNames.isNotEmpty) {
-      buffer.write(' — ${labels.by(authorNames.join(', '))}');
+      buffer.write(' — ${labels.by(joinPersonNames(authorNames))}');
     }
     // On a dance slot, `text` is a per-slot caller note.
     if (_has(slot.text)) {
@@ -321,9 +324,11 @@ String programSlotLine(
     }
   } else {
     // Purge captions are lossless; ordinary text-only slots are display prose.
-    final text = slot.text!.trim();
+    // A break reads as its label, not the stored token.
+    final text = slot.isBreak ? labels.breakLabel : slot.text!.trim();
     buffer.write(
-      slot.isPurgedDance != false ||
+      slot.isBreak ||
+              slot.isPurgedDance != false ||
               !canonicalizeDiscouragedTerms ||
               renderer == null ||
               dialect == null

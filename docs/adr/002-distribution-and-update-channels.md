@@ -1,6 +1,9 @@
 # ADR-002: Distribution & update channels
 
-- **Status**: Proposed
+- **Status**: Accepted (29 November 2026), with the errata below recording
+  where what shipped differs from the text. The maintainer decided to record
+  the differences as errata and accept it (decision sheet question 68,
+  `docs/dev/audits/2026-11-pre-release/maintainer-decisions.md`).
 - **Erratum (2026-10-29)**: §5 below says the check "fails silently offline —
   a missing network is a no-op, never an error dialog". That stands for the
   **automatic** check. A **manual** "Check for updates" is a user-initiated
@@ -29,6 +32,98 @@
   is left as written. The maintainer decided this (`updater-install-kind`,
   option (a), 2026-10-29; the end-of-support part, "Notice only, in #2045",
   2026-10-30).
+- **Errata (2026-11-29)**: these record where what shipped differs from the
+  text below. The text is left as written.
+  - **The manifest is signed, and the check makes a second request.** §1 calls
+    the check "a plain HTTPS `GET`" of the manifest, and §5 says "and nothing
+    more". Once the manifest is fetched, the check also fetches a detached
+    signature, `<channel>.json.sig`, from the same
+    host, and refuses a manifest that is unsigned or whose Ed25519 signature
+    does not verify against the keys the app pins (`checkManifest` in
+    `app/lib/src/update/update_service.dart`; `fetchUpdateManifestSignature` in
+    `update_fetcher.dart`; `kUpdateManifestPublicKeys` in `update_config.dart`).
+    The release signs each manifest and will not publish without the signing
+    key (`UPDATE_SIGNING_KEY` in `.github/workflows/release.yml`). The second
+    request follows the same §5 rules: no query, no identifier.
+  - **No arm64 builds.** §2's asset table lists `x64` and `arm64` for Linux and
+    Windows. The release matrix builds `x64` only for both
+    (`.github/workflows/release.yml`), and `docs/dev/releasing.md` records
+    arm64 as deferred. No shipped Linux or Windows build runs as arm64 code (the
+    client reads the running binary's architecture), so on those platforms the
+    client's `arm64` handling is reached only by a copy built from source,
+    which is shown the release page but no download. (The macOS and Android
+    builds are universal: on arm64 hardware they run as arm64 and take the
+    `universal` artifact.)
+  - **A beta release publishes only `beta.json`.** §1 says each release
+    publishes `stable.json` and `beta.json`. A `-beta` tag publishes
+    `beta.json` alone; a stable tag publishes both, and its `beta.json`
+    describes the stable build (`manifest_channels` in
+    `.github/workflows/release.yml`; `build_channel_manifests` in
+    `tools/release/gen_release_metadata.py`).
+  - **A store copy reads its own build's channel.** §3 says only a user who
+    opts into beta fetches `beta.json`. A copy installed from an app store
+    has no channel choice: it reads `beta.json` when its own build is a beta,
+    whatever the setting says (`UpdateController.channel` in
+    `app/lib/src/update/update_controller.dart`).
+  - **No API fallback.** §1 and the Rationale keep the GitHub API as a
+    fallback for when the static manifest is unavailable. The client has no
+    such path: a manifest it cannot fetch makes the check fail, reported on a
+    manual check and silent on the automatic one.
+  - **The download seam is not Flutter-free.** §4 and §8 call the
+    download, verify and handoff seams Flutter-free.
+    `artifact_downloader.dart` imports `app/lib/src/data/migration_guard.dart`,
+    which imports Flutter and the app's database code. The verify and handoff
+    seams are Flutter-free.
+  - **iOS declares entitlements.** §6 says no entitlements are declared. The
+    app and its share extension each declare an App Group,
+    `group.org.callerscompendium.compendiumApp`
+    (`app/ios/Runner/Runner.entitlements`,
+    `app/ios/ShareExtension/ShareExtension.entitlements`), and the share
+    extension has its own bundle id,
+    `org.callerscompendium.compendiumApp.ShareExtension`.
+  - **iOS is a public TestFlight beta.** §6 says iOS goes first to TestFlight's
+    internal testers, with no App Review wait. iOS ships as a public TestFlight
+    open beta that anyone joins by link (`README.md`,
+    `docs/user/installation.md`), which is external testing and so goes
+    through Apple's beta review.
+  - **Store uploads are a separate, approved job.** §6 says the iOS build leg
+    uploads to TestFlight. The build leg only exports the signed `.ipa`; a
+    separate `publish_mobile` job, behind the `release-publication`
+    environment's approval, uploads it with `xcrun altool`, and uploads the
+    Android `.aab` to Google Play, by default to the internal track as a
+    draft, which §6 does not mention (`.github/workflows/release.yml`).
+  - **The schema version has moved on.** "Context" says the schema version is
+    "currently **9**" with no downgrade guard, and §7 says migrations are
+    forward-only "today (`schemaVersion` 9)" and calls the backup a "logical
+    v9-schema" export. Those describe the app when this ADR was written: the
+    schema is now version `kCompendiumSchemaVersion` in
+    `packages/compendium_core/lib/src/storage/database.dart`, and the
+    downgrade guard §7 adds exists. The forward-only rule and the safeguards
+    §7 lists still hold.
+- **Erratum (2026-11-30)**: §5 promises "no fingerprinting User-Agent".
+  Every update-check request (the manifest, its signature and the desktop
+  artifact download, redirect hops included) now carries the User-Agent
+  `CallersCompendium`: the app's name only, with no version, OS or
+  architecture (`kUpdateUserAgent` in `app/lib/src/update/update_config.dart`).
+  It is the same for every install and version, so it identifies the app but
+  not the version, the device or the person. Earlier releases set no
+  User-Agent of their own, so Dart's HTTP client sent its default,
+  `Dart/<major>.<minor> (dart:io)`, which names the Dart SDK the app was built
+  with. The change itself discloses something once: while users move to the
+  release that sends the app name, the host can tell a copy that predates it
+  (Dart's default) from one that has it (the app name). The maintainer decided
+  to send the app name and accepted that disclosure (decision sheet
+  question 78). The exact token was the pre-release audit's lead agent's
+  call, not the maintainer's: the display name, "Caller's Compendium", cannot
+  be sent as-is because a User-Agent product token cannot contain a space
+  (RFC 9110 §10.1.5), and the apostrophe is dropped as well, to keep the token
+  plain; adding the version was rejected because §5 promises no app version.
+  The rest of §5 is unchanged: no query, no identifier, no app version, no OS
+  or architecture. §1's reason for not using the GitHub API (the API needs a
+  `User-Agent`) and the Rationale's contrast with "an API call that carries a
+  User-Agent" were written when the app set no User-Agent of its own. Read them as being about a User-Agent that
+  can tell users apart. This one cannot, because every install sends the same
+  value.
 - **Roadmap item**: 7.1
 - **Deciders**: @ibanner56
 

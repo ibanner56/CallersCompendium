@@ -1,9 +1,11 @@
 import '../model/figure.dart';
 import '../taxonomy/contra_taxonomy.dart';
+import '../taxonomy/dance_vocabulary.dart' show seriesDancerWords;
 import '../taxonomy/move_def.dart';
 import '../taxonomy/param_types.dart';
 import '../taxonomy/taxonomy.dart';
 import '../validation/validation.dart';
+import 'bracket_blank.dart';
 import 'figure_parser.dart';
 import 'figure_text_scrub.dart';
 import 'roll_away_relationships.dart';
@@ -41,16 +43,19 @@ import 'while_container.dart';
 ///
 /// **Pre-recognizer ordering.** `_amountAlternativeAnnotation` is first: it
 /// writes a `(1 or 2)` line's first amount into the line and reads the result
-/// through every other entry. The next twenty-four entries (through
+/// through every other entry. The next twenty-five entries (through
 /// `_singleFileCircleRecognizer`) all anchor on a move keyword (or, for
-/// `_tcbNumberedRolePair` and `_asCouplesDoSiDo`, a fixed prefix in front of
-/// one), and all but one require a successful resolution to their own move,
-/// so in most cases order is not correctness-critical. The exception is
-/// `_tcbNumberedRolePair`, which returns whatever its re-read of the rest of
-/// the line finds; it claims only lines that open `N0`–`N4 role1s|role2s`,
-/// which no other entry anchors on. `_eighthHey` and `_hey` share the `hey`
-/// anchor: `_eighthHey` is listed first and claims only a `1/8` hey, which
-/// `_hey` declines. Four further overlapping anchor groups each resolve
+/// `_tcbNumberedRolePair`, `_tcbBracketedRolePair` and `_asCouplesDoSiDo`, a
+/// fixed prefix or suffix around one), and all but two require a successful
+/// resolution to their own move, so in most cases order is not
+/// correctness-critical. The exceptions are `_tcbNumberedRolePair` and
+/// `_tcbBracketedRolePair`, which return whatever their re-read of the rest
+/// of the line finds. The first claims only lines that open `N0`–`N4
+/// role1s|role2s`, which no other entry anchors on; the second only lines
+/// that open `role1s|role2s` and end in a lone `[with N0]`–`[with N4]`, which
+/// `_bracketAnnotation` would also claim, so it must stay before that one.
+/// `_eighthHey` and `_hey` share the `hey` anchor: `_eighthHey` is listed
+/// first and claims only a `1/8` hey, which `_hey` declines. Four further overlapping anchor groups each resolve
 /// safely:
 ///
 /// 1. `_balanceHandAnnotation` and `_balancePairHandAnnotation` share the
@@ -94,12 +99,19 @@ final FigureFrontEnd tcbFigureFrontEnd = FigureFrontEnd(
     // `Hey 1/8 (WR)` is one pass by, so it must claim the line before [_hey].
     _eighthHey,
     _hey,
-    // `N2 Men allemande left 3/4` is `Men allemande left 3/4 [with N2]`. It
-    // reads the rest of the line through every other entry here.
+    // `N2 Men allemande left 3/4` is `next role1s allemande left 3/4`;
+    // `N2 Men roll away neighbor` is `role1s` rolling away `nextNeighbors`;
+    // anything else is read as `Men … [with N2]`. It reads the rest of the
+    // line through every other entry here except `_tcbBracketedRolePair`,
+    // which shares its reading.
     _tcbNumberedRolePair,
+    // `Men allemande left 3/4 [with N2]` is read as `N2 Men allemande left
+    // 3/4`. It must stay before `_bracketAnnotation`, which would otherwise
+    // keep the number as a note.
+    _tcbBracketedRolePair,
     _passTheOceanToWave,
     // `As couples, neighbor do si do` and `Partner Jersey twirl` read the rest
-    // of the line through every other entry here, like `_tcbNumberedRolePair`.
+    // of the line through every other entry here.
     _asCouplesDoSiDo,
     _jerseyTwirl,
     _circulate,
@@ -242,11 +254,15 @@ FigureMatch? _amountAlternativeAnnotation(String scrubbed) {
   return _withAnnotationNote(inner, hit.group(1)!.trim());
 }
 
-/// Reads [text] through every TCB pre-recognizer except [skip], then the
-/// shared grammar, as [_tcbCast] does for its remainder.
-FigureMatch? _tcbReadWithout(String text, FigureMatch? Function(String) skip) {
+/// Reads [text] through every TCB pre-recognizer except [skip] (and
+/// [alsoSkip]), then the shared grammar, as [_tcbCast] does for its remainder.
+FigureMatch? _tcbReadWithout(
+  String text,
+  FigureMatch? Function(String) skip, {
+  FigureMatch? Function(String)? alsoSkip,
+}) {
   for (final pre in tcbFigureFrontEnd.preRecognizers) {
-    if (identical(pre, skip)) continue;
+    if (identical(pre, skip) || identical(pre, alsoSkip)) continue;
     final m = pre(text);
     if (m != null) return m;
   }
@@ -288,8 +304,8 @@ final RegExp _amountAlternativeParenRe = RegExp(
 ///   every unapproved `form <formation>` label). Exact approved formation labels
 ///   use the note fallback, and `fall back` is consumed only after an approved
 ///   parent move. The note is the
-///   SCRUBBED clause, so it is canonical (`; women turn around` is stored as
-///   `role2s turn around`) and the renderer re-expresses it in the reader's
+///   SCRUBBED clause, so it is canonical (`; face women` is stored as
+///   `face role2s`) and the renderer re-expresses it in the reader's
 ///   dialect (#715/#717) — never a raw gendered term.
 /// - **A LEADING clause never note-ifies.** A note belongs *to* a figure, so
 ///   when the FIRST clause fails there is nothing to hang it on without
@@ -595,28 +611,11 @@ const int _maxNoteFallbackClauses = 8;
 ///   deliberately, the whole `cast up/down/back to place` family. A cast is a
 ///   move, never commentary: since taxonomy v40 (#770) such a clause reads as
 ///   a `cast` figure of its own, so it must not be swept into a note.
-/// - **`role2s turn around` — 132**, and **`role1s turn around` — 96.** Matched
-///   by [_turnAroundClause], a PREFIX rule mirroring [_facingClause], so the 17
-///   annotated variants (`… (cw)`, `… [with n2]`, `… (by left)`) come with them
-///   — 221 sole-blocker lines in total. The subject-less `turn around
-///   (by right)` and the differently-subjected `role2 one and role1 two turn
-///   around` are still excluded.
-///
-///   Read those carefully: the comparison is against the **post-scrub**
-///   role tokens, NOT the source words `women`/`men`. Eligibility is evaluated
-///   after [scrubFigureText] *deliberately*: it lets the rule be stated once in
-///   the canonical role vocabulary instead of enumerating every gendered
-///   spelling a source might use — the same reason the recognizers themselves
-///   match on `role1`/`role2` rather than on dialect words.
-///
-///   The consequence is what makes the note useful. The clause TCB writes as
-///   `Women turn around` (in any casing) arrives here as `role2s turn around`
-///   and is stored on the figure in exactly that form, so the renderer can
-///   re-express it per dialect (#715/#717) — "robins turn around" under
-///   larks/robins, "follows turn around" under leads/follows. Rewriting these
-///   to `women`/`men` would therefore break twice: it would match nothing, AND
-///   it would store a dialect-specific term the reader could never see
-///   re-expressed.
+/// - **`role2s turn around` (132) and `role1s turn around` (96) are NOT
+///   notes** since 2026-11-27: the maintainer ruled that `turn around` is
+///   turn alone, so such a clause is a `turn_alone` figure of its own, like a
+///   cast. Eligibility is still evaluated on the **post-scrub** text, so the
+///   rules here are stated once in the canonical role vocabulary.
 ///
 /// Length-bounded first (OWASP: untrusted import text), so a pathological
 /// clause cannot become an unbounded note. The longest eligible corpus clause is
@@ -625,7 +624,6 @@ bool _noteEligibleClause(String scrubbed) {
   if (scrubbed.isEmpty || scrubbed.length > kMaxClauseNote) return false;
   final normalized = scrubbed.toLowerCase();
   if (_facingClause.hasMatch(normalized)) return true;
-  if (_turnAroundClause.hasMatch(normalized)) return true;
   return _exactClauseNotes.contains(normalized);
 }
 
@@ -685,23 +683,6 @@ const int kMaxClauseNote = 120;
 /// A bare facing statement. `\b` is load-bearing: without it this would also
 /// claim `facing star …`, which is a structured move.
 final RegExp _facingClause = RegExp(r'^face\b', caseSensitive: false);
-
-/// A subject-bearing `turn around` statement, matched on the POST-SCRUB text
-/// (hence `role1s`/`role2s`, never `men`/`women` — see [_noteEligibleClause]).
-///
-/// A prefix rule, deliberately mirroring [_facingClause]: both families are
-/// verbatim prose in the note either way, so an annotated variant
-/// (`role2s turn around (cw)`, `role1s turn around [with n2]`) preserves
-/// exactly as much as the whole-custom line did. Accepting `face up [with n0]`
-/// while rejecting `role2s turn around (cw)` would be arbitrary.
-///
-/// `^` and `\b` are load-bearing — they keep out the two wordings that name no
-/// subject or a different one: `turn around (by right)` and
-/// `role2 one and role1 two turn around`.
-final RegExp _turnAroundClause = RegExp(
-  r'^role[12]s turn around\b',
-  caseSensitive: false,
-);
 
 /// Folds TCB's complementary `<who>` walk forward; form long wave ||
 /// `<other who>` fall back pair into the existing long-wave move. Every other
@@ -763,9 +744,26 @@ final RegExp _bareFallBackWithWho = RegExp(
   caseSensitive: false,
 );
 
-bool _areComplementaryRoles(String first, String second) =>
-    (first == 'role1s' && second == 'role2s') ||
-    (first == 'role2s' && second == 'role1s');
+/// Whether [incoming] and [fallingBack] are the two roles. The incoming side
+/// may be a role among numbered neighbours (`prevRole2s`, typed as `prev
+/// role2s …`; the Caller's Box's `N0 Women form long wave …` is the role
+/// acting by itself, so it reads as `role2s` with the note `with N0`), which
+/// counts as its role; the falling-back side must be a plain role, so a
+/// numbered one is never folded away.
+bool _areComplementaryRoles(String incoming, String fallingBack) {
+  final a = _baseRole(incoming);
+  return (a == 'role1s' && fallingBack == 'role2s') ||
+      (a == 'role2s' && fallingBack == 'role1s');
+}
+
+/// The role [token] names (`nextRole1s` → `role1s`), or [token] itself.
+String _baseRole(String token) => switch (_numberedRoleRe.firstMatch(token)) {
+  final m? => 'role${m[1]}s',
+  null => token,
+};
+
+/// A role among numbered neighbours (`nextRole1s`); group 1 is the role.
+final RegExp _numberedRoleRe = RegExp(r'^(?:prev|next)Role([12])s$');
 
 /// Fans a top-level `||` (simultaneity) line out into a [Figure.meanwhile]
 /// container (#591, part of the #572 epic): one side per `||`-clause, each
@@ -912,11 +910,17 @@ Figure? modifierFromWhile(
 /// walk-forward clause at all" (which [_bareWalkForwardClause] reports as a
 /// null result).
 class _WalkForwardClause {
-  const _WalkForwardClause(this.who);
+  const _WalkForwardClause(this.who, [this.lead]);
 
   /// The canonical dancer-set token the clause names, or `null` for a bare
   /// `Walk forward` that names nobody.
   final String? who;
+
+  /// The words before `walk forward`, as the source wrote them (scrubbed and
+  /// lowercased), or `null` when there are none. A pass through keeps them in
+  /// its note rather than the token [who] resolves them to, which may not
+  /// read as words (`nextNeighbors` for `N2`).
+  final String? lead;
 }
 
 /// Recognises a clause that is EXACTLY `[<dancer set>] walk forward`, on
@@ -944,7 +948,7 @@ _WalkForwardClause? _bareWalkForwardClause(String scrubbedClause) {
   // exactly one dancer set and nothing else — so a bracketed qualifier
   // (`[Sides] Women walk forward`) or any other lead declines the fold.
   final who = resolveDancerSetPhrase(lead);
-  return who == null ? null : _WalkForwardClause(who);
+  return who == null ? null : _WalkForwardClause(who, lead.toLowerCase());
 }
 
 final RegExp _bareWalkForwardRe = RegExp(
@@ -995,17 +999,17 @@ const String _walkForwardPassThroughMove = 'form_short_waves';
 ///   structures on its own today, so the pair emits two figures. A bare
 ///   `pass_through()` is emitted and `where`/`shoulder` are deliberately NOT
 ///   written — both are the move's own taxonomy defaults, and writing them
-///   would assert a direction and a shoulder the source never stated.
+///   would assert a direction and a shoulder the source never stated. A
+///   subject the walk clause names (`Women walk forward; form wave of four
+///   with N2`) is the pass through's note (`role2s walk forward`), NOT its
+///   `who`: The Caller's Box uses it too unevenly to say who passes whom (the
+///   maintainer's ruling, 2026-11-26, after reviewing real lines), and as the
+///   note the line keeps its words, in the source's own spelling.
 ///
-/// Declines (→ `null`, never a partial structuring) when:
-/// - the formation clause does not structure, or structures to any other move
-///   (`turn alone`, `face across`, `form interlocking long waves`, `form wave
-///   of two`, `form ring of four`, …);
-/// - the walk clause names a subject AND the reading is the pass-through one:
-///   `Women walk forward; form wave of four with N2` would silently drop the
-///   role. (`pass_through` has had a `who` since taxonomy v40, when it became
-///   one figure with pass by, but nothing yet reads a walk-forward subject
-///   onto it.)
+/// Declines (→ `null`, never a partial structuring) when the formation clause
+/// does not structure, or structures to any other move (`turn alone`, `face
+/// across`, `form interlocking long waves`, `form wave of two`, `form ring of
+/// four`, …).
 ///
 /// **Beats.** The pair consumes two clauses but the source states ONE combined
 /// total, which by the file's Option A convention rides on the FIRST clause —
@@ -1061,11 +1065,15 @@ List<Figure>? _walkForwardIntoFormation(
       ];
     }
 
-    if (probe.move == _walkForwardPassThroughMove && walk.who == null) {
+    if (probe.move == _walkForwardPassThroughMove) {
       final tax = taxonomy ?? contraTaxonomy;
+      // A stated subject is the note, never `who` (see above), with its verb,
+      // so the note does not read as the subject of the pass through.
+      final lead = walk.lead;
       final passThrough = Figure(
         move: 'pass_through',
         params: {if (safeBeats > 0) 'beats': safeBeats},
+        note: lead == null ? null : '$lead walk forward',
       );
       final hasError = tax
           .validateFigure(passThrough)
@@ -1138,7 +1146,7 @@ List<String> splitTopLevel(String t, String sep) => _splitTopLevel(t, sep);
 /// match does NOT retain the bracketed text while the custom fallback — which
 /// runs on the un-normalized scrubbed text — still keeps its annotation verbatim.
 String _stripAnnotations(String lowercased) =>
-    lowercased.replaceAll(_parenRe, ' ').replaceAll(_bracketRe, ' ');
+    blankBracketedAnnotations(lowercased);
 
 /// TCB's recognition-only normalization: the shared `()`/`[]` annotation strip
 /// ([_stripAnnotations]) plus one TCB-specific idiom.
@@ -1262,10 +1270,38 @@ FigureMatch? _tcbCast(String scrubbed) {
 
 /// The Caller's Box's `N2 Men allemande left 3/4`: the two men (the larks)
 /// allemande, and `N2` says which two, the ones from neighbouring hands fours.
-/// It is the same line as `Men allemande left 3/4 [with N2]`, which this front
-/// end already reads (`who: role1s`, note `with nextNeighbors`), so it is read
-/// as that line. **`who` stays the role pair**: the allemande is still between
-/// the two larks, never between next neighbours *(user-ruled 2026-11-24)*.
+///
+/// Which set the number lands in depends on who does the figure *(user-ruled
+/// 2026-11-26, replacing the 2026-11-24 ruling that kept `who: role1s` with
+/// the number as a note; the neighbour set is preferred where it can be
+/// used)*:
+///
+/// * Done **with a neighbour** — the rest of the line, read with the role as
+///   its subject, has a counterpart param (`whom`, `who2`) naming the current
+///   neighbours, as written or by default (`N2 Men roll away neighbor`, a
+///   bare `N2 Men cross trails`): the role stays `who` and that param
+///   becomes the numbered neighbours (`whom: nextNeighbors`). Any number
+///   `N0`–`N4` reads this way.
+/// * The counterpart **already names neighbours** — a numbered set (`N2 Men
+///   roll away prev neighbor`) or the current ones by number (`… N1`, `… N`,
+///   `… neighbor 1`): the same set as the number is read as written; another
+///   set means the number names the role, which, the role acting by itself,
+///   is noted in the source's notation (`N2 role1s`). No note contradicts
+///   the counterpart.
+/// * **The two role1s or role2s do it together** (`N2 Men allemande left
+///   3/4`): the move is one of [_togetherMoves], and no dancer param besides
+///   `who` is set or given a default by its move or alias, even
+///   `unspecified`: `who` is that
+///   role among those neighbours (`nextRole1s`; `N0 Women …` is
+///   `prevRole2s`), with no note. The token comes from [seriesDancerWords],
+///   so only a number the vocabulary has a role token for (`N0`, `N2`) reads
+///   this way.
+/// * Anything else (`N1`, `N3`, `N4` alone; the role acting by itself, such
+///   as `N2 Men turn alone`; a figure another dancer takes part in, such as a
+///   bare `N2 Men roll away`, done with partners; or a
+///   remainder whose re-read does not put the token in `who`) is read as
+///   `Men allemande left 3/4 [with N3]`: `who: role1s`, with the number kept
+///   as the note in the source's words (`with N3`).
 ///
 /// Only a role pair (`role1s`, `role2s`) follows the number, and the number is
 /// one the notation resolves (`N0`–`N4`). `N2 same-role neighbor …` is not
@@ -1280,29 +1316,245 @@ FigureMatch? _tcbCast(String scrubbed) {
 /// annotation itself. An amount choice is the exception: `N2 Women allemande
 /// right (1 or 2)` reaches this entry with the choice already written into the
 /// line by `_amountAlternativeAnnotation`, which adds the choice to the note
-/// this entry returns. And the result must
-/// still carry the number as its note, or the line stays custom rather than
-/// losing it. *(Which numbers, and declining annotated remainders: agent's
-/// call.)*
+/// this entry returns. On the fallback reading the result must still carry
+/// the number as its note, or the line stays custom rather than losing it.
+/// *(User-ruled 2026-11-27: a bare `N2 Men roll away`, done with partners,
+/// keeps the note reading; a counterpart's default counts, so a bare `N2 Men cross
+/// trails` is `who2: nextNeighbors`. Which numbers, declining annotated
+/// remainders, and falling back rather than going custom when neither
+/// reading applies: agent's call. User-ruled 2026-11-28: the role token only
+/// when the pair does the figure together — see [_togetherMoves].)*
 FigureMatch? _tcbNumberedRolePair(String scrubbed) {
   final m = _numberedRolePairRe.firstMatch(scrubbed);
   if (m == null || scrubbed.contains('[') || scrubbed.contains('(')) {
     return null;
   }
-  final number = m[1]!.toUpperCase();
+  return _readNumberedRolePair(m[1]!, m[2]!, m[3]!.trim());
+}
+
+/// The Caller's Box's `Men allemande left 3/4 [with N2]`: the same line as
+/// `N2 Men allemande left 3/4`, so it is read exactly as
+/// [_tcbNumberedRolePair] reads that one (`who: nextRole1s`) *(user-ruled
+/// 2026-11-27)*. Only a role pair opens the line and only a lone `[with
+/// N0]`–`[with N4]` closes it; a line with any other `[`, or a `(…)`, is
+/// left to the other entries, as is any other subject (`Star right 3/4
+/// [with N2]`).
+FigureMatch? _tcbBracketedRolePair(String scrubbed) {
+  final m = _bracketedRolePairRe.firstMatch(scrubbed);
+  if (m == null) return null;
+  final rest = m[2]!.trim();
+  if (rest.contains('[') || rest.contains(']') || rest.contains('(')) {
+    return null;
+  }
+  return _readNumberedRolePair(m[3]!, m[1]!, rest);
+}
+
+/// `role1s … [with N2]`: the pair (group 1), the rest of the line (group 2)
+/// and the number (group 3).
+final RegExp _bracketedRolePairRe = RegExp(
+  r'^\s*(role1s|role2s)\s+(\S.{0,200}?)\s*\[\s*with\s+(n[0-4])\s*\]\s*$',
+  caseSensitive: false,
+);
+
+/// The shared reading of [_tcbNumberedRolePair] and [_tcbBracketedRolePair]:
+/// the neighbour [rawNumber] (`N2`) with the role [rawPair] and the rest of
+/// the line [rest]. Each re-read skips both entries, so the fallback's own
+/// bracket form never comes back here.
+FigureMatch? _readNumberedRolePair(
+  String rawNumber,
+  String rawPair,
+  String rest,
+) {
+  FigureMatch? read(String text) => _tcbReadWithout(
+    text,
+    _tcbNumberedRolePair,
+    alsoSkip: _tcbBracketedRolePair,
+  );
+  final number = rawNumber.toUpperCase();
   final numbered = resolveDancerSetPhrase(number);
   if (numbered == null) return null;
-  final text = '${m[2]} ${m[3]!.trim()} [with $number]';
-  final inner = _tcbReadWithout(text, _tcbNumberedRolePair);
+  final pair = rawPair.toLowerCase();
+  // The figure is done with a neighbour (`N2 Men roll away neighbor`): the
+  // number names which neighbours, and the role stays the subject.
+  final withNeighbor = read('$pair $rest');
+  // An explicit `N1` (or `N`, `neighbor 1`) already names its neighbours, so
+  // it is not rewritten.
+  if (withNeighbor != null &&
+      !withNeighbor.forceCustom &&
+      withNeighbor.params['who'] == pair &&
+      !_explicitN1Re.hasMatch(rest)) {
+    final numberedNeighbor = _withNumberedNeighbors(withNeighbor, numbered);
+    if (numberedNeighbor != null) return numberedNeighbor;
+  }
+  // The rest already names the counterpart's neighbours (`N2 Men roll away
+  // next neighbor`, `… prev neighbor`, `… N1`). The same set says the number
+  // twice, so the line is read as written; another set cannot be the one the
+  // number names, so the number names the role. A figure with a counterpart
+  // is never one a same-role pair does together (no move in [_togetherMoves]
+  // has one), so the role token never applies: the note names the role in
+  // the source's own notation (`N2 role1s`), and no `with …` note
+  // contradicts the counterpart. *(Agent's call, on the maintainer's
+  // 2026-11-27 ask to fix the contradiction.)*
+  final named =
+      withNeighbor == null ||
+          withNeighbor.forceCustom ||
+          withNeighbor.params['who'] != pair
+      ? null
+      : _namedCounterpart(
+          withNeighbor,
+          explicitCurrent: _explicitN1Re.hasMatch(rest),
+        );
+  if (withNeighbor != null && named != null) {
+    if (named.value == numbered) return withNeighbor;
+    return _withLeadingNote(withNeighbor, '$number $pair');
+  }
+  if (_numberedRoleToken(numbered, pair) case (final ordinal, final token)) {
+    final inner = read('$ordinal $pair $rest');
+    if (inner != null &&
+        !inner.forceCustom &&
+        inner.params['who'] == token &&
+        !_namesAnotherDancer(inner) &&
+        _doneTogether(inner)) {
+      return inner;
+    }
+  }
+  final inner = read('$pair $rest [with $number]');
   if (inner == null || inner.forceCustom) return inner;
-  // The number must survive as the note, canonical (`with nextNeighbors`) or
-  // as written (`with N2`, which some readers keep verbatim).
+  // The number must survive as the note, as written (`with N2`, which the
+  // bracket notes keep) or canonical (`with nextNeighbors`).
   final note = inner.note?.toLowerCase() ?? '';
   if (!note.contains('with $numbered'.toLowerCase()) &&
       !note.contains('with ${number.toLowerCase()}')) {
     return null;
   }
   return inner;
+}
+
+/// The moves in which the two dancers `who` names do something **together**,
+/// meeting each other: only then does the role token name *which* pair meets
+/// (`N2 Men allemande` is the next larks, `nextRole1s`). When the role acts by
+/// itself (`N2 Men turn alone`, `… shift left`, `N0 Women form long wave`)
+/// it is all the larks or robins acting, which pair does not matter, and the line reads as the
+/// role with the number kept as the note *(user-ruled 2026-11-28, replacing
+/// the 2026-11-27 ruling that a solo move takes the token)*. Aliases count as
+/// their target (`see_saw` is a `do_si_do`). *(Which moves are listed:
+/// agent's call.)*
+const Set<String> _togetherMoves = {
+  'swing',
+  'allemande',
+  'two_hand_turn',
+  'do_si_do',
+  'shoulder_round',
+  'box_the_gnat',
+  'pull_by',
+  'pass_through',
+  'chain',
+  'california_twirl',
+  // Taxonomy: star through mirrors california twirl, and box circulate is
+  // modelled on box the gnat; in each the `who` pair meets.
+  'star_through',
+  'box_circulate',
+  'balance',
+};
+
+/// Whether [match]'s move is one of [_togetherMoves], through its alias.
+bool _doneTogether(FigureMatch match) => _togetherMoves.contains(
+  contraTaxonomy.aliases[match.moveId]?.targetMove ?? match.moveId,
+);
+
+/// The one counterpart param ([_counterpartParams]) of [match] that names a
+/// neighbour set the line wrote out, as (param, set), or `null`: a numbered
+/// set (`prevNeighbors`), or the current `neighbors` when [explicitCurrent]
+/// says the line named them by number (`N1`, `N`, `neighbor 1`).
+MapEntry<String, String>? _namedCounterpart(
+  FigureMatch match, {
+  required bool explicitCurrent,
+}) {
+  final named = {
+    ...?seriesDancerWords['neighbor']?.values,
+    if (explicitCurrent) 'neighbors',
+  };
+  final found = [
+    for (final key in _counterpartParams)
+      if (match.params[key] case final String value when named.contains(value))
+        MapEntry(key, value),
+  ];
+  return found.length == 1 ? found.single : null;
+}
+
+/// The params that name who a figure is done **with** (`roll away whom`,
+/// `cross trails who2`). Only these take a numbered neighbour set: a
+/// promenade's `destination` is a place, not a dancer the figure is done
+/// with. *(Agent's call: the list is the counterpart params, not every
+/// dancer param that accepts the set.)*
+const Set<String> _counterpartParams = {'whom', 'who2'};
+
+/// [match] with its one counterpart param ([_counterpartParams]) that holds
+/// the current `neighbors` set changed to [numbered] (`nextNeighbors`), or
+/// `null` when no such param holds it or that param does not take
+/// [numbered].
+FigureMatch? _withNumberedNeighbors(FigureMatch match, String numbered) {
+  final specs = contraTaxonomy.resolve(match.moveId)?.params ?? const {};
+  final keys = [
+    for (final key in _counterpartParams)
+      if (specs[key] != null && _effective(match, key) == 'neighbors') key,
+  ];
+  if (keys.length != 1 || !(specs[keys.single]!.validate(numbered))) {
+    return null;
+  }
+  return FigureMatch(
+    match.moveId,
+    params: {...match.params, keys.single: numbered},
+    note: match.note,
+    assumedSubject: match.assumedSubject,
+  );
+}
+
+/// [key]'s value on [match]: as the line set it, else as its alias pins or
+/// defaults it (`hand_cast` is a `gate`), else as its move defaults it.
+Object? _effective(FigureMatch match, String key) {
+  final alias = contraTaxonomy.aliases[match.moveId];
+  return match.params[key] ??
+      alias?.pinnedParams[key] ??
+      alias?.defaultParams[key] ??
+      contraTaxonomy.resolve(match.moveId)?.params[key]?.defaultValue;
+}
+
+/// Whether [match] has another dancer than its `who` take part: a dancer
+/// param besides `who` that the line set, or that its alias or move gives a
+/// value (a bare `roll away` is done with partners; even an `unspecified`
+/// default counts, since the move names that dancer). Then the figure is not
+/// only the two role1s or role2s, so the role token does not apply.
+bool _namesAnotherDancer(FigureMatch match) {
+  final specs = contraTaxonomy.resolve(match.moveId)?.params ?? const {};
+  for (final MapEntry(key: key, value: spec) in specs.entries) {
+    if (key == 'who') continue;
+    if (spec.kind != ParamKind.dancerSet && spec.kind != ParamKind.dancerPair) {
+      continue;
+    }
+    if (_effective(match, key) != null) return true;
+  }
+  return false;
+}
+
+/// The current neighbours named by code (`N`, `N1`) or as `neighbor 1` in the
+/// rest of the line: explicit, so not rewritten to the numbered set.
+final RegExp _explicitN1Re = RegExp(
+  r'\bn1?\b|\bneighbou?rs?\s*1\b',
+  caseSensitive: false,
+);
+
+/// The ordinal word and role token [seriesDancerWords] gives the role [pair]
+/// among the neighbours [numbered] names (`nextNeighbors`, `role1s` →
+/// `next`, `nextRole1s`), or `null` when it has none.
+(String, String)? _numberedRoleToken(String numbered, String pair) {
+  final byOrdinal = seriesDancerWords['neighbor'] ?? const {};
+  for (final MapEntry(key: ordinal, value: neighbors) in byOrdinal.entries) {
+    if (neighbors != numbered) continue;
+    final token = seriesDancerWords[pair]?[ordinal];
+    if (token != null) return (ordinal, token);
+  }
+  return null;
 }
 
 /// `N2 role1s …`: the number (group 1), the pair (group 2) and the rest of
@@ -1889,7 +2141,7 @@ FigureMatch? _chainAnnotation(String scrubbed) {
 FigureMatch? _promenadeAnnotation(String scrubbed) {
   if (!_promenadeAnchor.hasMatch(scrubbed)) return null;
   final annotations = _annotations(scrubbed);
-  var bare = scrubbed.replaceAll(_parenRe, ' ').replaceAll(_bracketRe, ' ');
+  var bare = blankBracketedAnnotations(scrubbed);
   final wholeSet = _aroundMajorSetRe.hasMatch(bare);
   bare = bare.replaceFirst(_aroundMajorSetRe, ' ').trim();
 
@@ -2221,12 +2473,17 @@ final RegExp _bareLongWaveCodeField = RegExp(r'^[A-Za-z]{1,2}-?\d{0,2}[RL]$');
 ///
 /// The figure is `promenade{singleFile: true, where: along, direction,
 /// destination}`, the shape the ContraDB dialect gives its own whole-set
-/// single-file promenade: `along` because the single-file display always
-/// shows `where`, and the `across` default would state a direction the source
-/// never did. `direction` is the spin word as written (a promenade's
-/// `direction` is a rotation, unlike a circle's left/right). No `who` is
-/// written: TCB's promenade path never writes an unstated subject, and the
-/// single-file display drops it anyway. `around the major set` and any other
+/// single-file promenade except for `who`: `along` because the single-file
+/// display always shows `where`, and the `across` default would state a
+/// direction the source never did. `direction` is the spin word as written (a
+/// promenade's `direction` is a rotation, unlike a circle's left/right). No
+/// `who` is written: TCB's promenade path never writes an unstated subject,
+/// and the single-file display drops it anyway. So the two differ there:
+/// ContraDB's writes `who: everyone`, while this one's subject is assumed and
+/// its effective `who` is the promenade's default, `partners`, which the
+/// editor shows and a walkthrough snippet or an Advanced search by dancers
+/// matches on (pre-release audit finding C-11; the maintainer ruled to correct
+/// this sentence and leave the figure as it is). `around the major set` and any other
 /// annotation stay in the note; the destination's words do not, because
 /// `where: along` renders the destination clause (the rule
 /// [_promenadeAnnotation] applies).
@@ -2253,10 +2510,7 @@ FigureMatch? _singleFileWholeSetPromenade(String scrubbed) {
   if (annotations.any(_counterRotationRe.hasMatch)) {
     return const FigureMatch.customFallback();
   }
-  final bare = rest
-      .replaceAll(_parenRe, ' ')
-      .replaceAll(_bracketRe, ' ')
-      .trim();
+  final bare = blankBracketedAnnotations(rest).trim();
 
   String? destination;
   if (bare.isNotEmpty) {
@@ -3016,8 +3270,8 @@ final RegExp _weaveSlideRe = RegExp(
 /// assert a subject the source did not state.
 ///
 /// Clause-final brackets are commentary. In particular `with <dancer>` and
-/// `around <dancer>` use [resolveDancerSetPhrase] to emit the canonical token in
-/// the note. The classifier also processes adjacent parentheticals with the same
+/// `around <dancer>` must name a dancer [resolveDancerSetPhrase] resolves, and
+/// the note keeps the source's words (`with N2`). The classifier also processes adjacent parentheticals with the same
 /// synthesis and prose gates as [_perRoleChoreoAnnotation]/[_proseAnnotation],
 /// retaining source order without broadening either handler's no-bracket path.
 FigureMatch? _bracketAnnotation(String scrubbed) {
@@ -3144,14 +3398,35 @@ List<_TypedAnnotation> _typedAnnotations(String scrubbed) {
   return out;
 }
 
-/// Canonicalizes the dancer phrase in a clause-final `with`/`around` bracket
-/// when production's strict resolver can account for the whole phrase.
+/// The note for a clause-final `with`/`around` bracket: its relation word
+/// lower-cased and its dancer phrase in the source's own words (`with N2`).
+/// The note is shown as written, with only role words put in the reader's
+/// terms, so a dancer-set token (`nextNeighbors`) would reach the screen raw
+/// (the maintainer's ruling on pre-release audit finding C-07). A phrase the
+/// strict resolver cannot account for is kept as the whole bracket's text.
 String _canonicalSquareBracketNote(String body) {
   final m = _squareBracketRelationRe.firstMatch(body.trim());
   if (m == null) return body;
-  final who = resolveDancerSetPhrase(m.group(2)!);
-  return who == null ? body : '${m.group(1)!.toLowerCase()} $who';
+  final phrase = m.group(2)!;
+  final who = resolveDancerSetPhrase(phrase);
+  return who == null
+      ? body
+      : '${m.group(1)!.toLowerCase()} ${_bracketDancerWords(phrase)}';
 }
+
+/// A bracket's dancer phrase as the source writes it, for a note: trimmed,
+/// spaces collapsed, and a dancer code (`n2`, `m1`) in capitals as The
+/// Caller's Box prints it, since some readers see the line lower-cased. The
+/// adapter's balance-wave bracket note writes the same words.
+String _bracketDancerWords(String phrase) {
+  final words = phrase.trim().split(_bracketPhraseSpace).join(' ');
+  return _bracketDancerCode.hasMatch(words) ? words.toUpperCase() : words;
+}
+
+final RegExp _bracketPhraseSpace = RegExp(r'\s+');
+
+/// A dancer code alone: a letter and a digit (`N2`, `m1`).
+final RegExp _bracketDancerCode = RegExp(r'^[a-z][0-9]$', caseSensitive: false);
 
 final RegExp _squareBracketRelationRe = RegExp(
   r'^(with|around)\s+(.+)$',
@@ -3815,7 +4090,7 @@ String _otherShoulder(String s) => s == 'right' ? 'left' : 'right';
 /// another head, a second bracket, text after it) declines to custom, as the
 /// guards above do. The bracket is read as commentary, as
 /// [_bracketAnnotation] reads one (#744): the figure's `note` is then just its
-/// canonical text (`with nextNeighbors`), not the definition, which `who` and
+/// text in the source's words (`with N2`), not the definition, which `who` and
 /// `hand` already carry. A line with no bracket keeps the definition as its
 /// note.
 FigureMatch? _circulate(String scrubbed) {
@@ -4396,7 +4671,7 @@ FigureMatch? _hey(String scrubbed) {
   // One clause-final `[with …]` / `[around …]` bracket naming dancers the
   // notation resolves (`Hey 1/2 (WL;PR;ML) [with N1]`) is commentary on the
   // hey, read as [_bracketAnnotation] reads one on any other line: it becomes
-  // the figure's note (`with neighbors`) and the pass list still decodes. Any
+  // the figure's note (`with N1`) and the pass list still decodes. Any
   // other bracket, or one that does not resolve, leaves the line as it read
   // before (custom). *(User-ruled 2026-11-24.)*
   String? bracketNote;
@@ -4811,8 +5086,6 @@ List<_GrandRightAndLeftPass>? _decodeGrandRightAndLeftPasses(String scrubbed) {
 const List<String> _grandRightAndLeftWords = ['grand', 'right', 'and', 'left'];
 
 final RegExp _wsRe = RegExp(r'\s+');
-final RegExp _parenRe = RegExp(r'\([^)]*\)');
-final RegExp _bracketRe = RegExp(r'\[[^\]]*\]');
 final RegExp _aroundMajorSetRe = RegExp(
   r'\s+around\s+(?:the\s+)?major\s+set\b',
   caseSensitive: false,

@@ -1,4 +1,6 @@
 import 'package:clock/clock.dart';
+import 'package:compendium_app/src/data/calendar_import.dart'
+    show CalendarFeedSource;
 import 'package:compendium_app/src/data/calendar_import_settings.dart';
 import 'package:compendium_app/src/data/date_format_scope.dart';
 import 'package:compendium_app/src/data/import_io.dart';
@@ -10,8 +12,9 @@ import 'package:compendium_app/src/screens/program_editor_screen.dart';
 import 'package:compendium_app/src/screens/programs_list_screen.dart';
 import 'package:compendium_app/src/screens/settings/calendar_settings_tiles.dart';
 import 'package:compendium_core/compendium_core.dart';
-import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/drift.dart' show Variable, driftRuntimeOptions;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/l10n_harness.dart';
@@ -60,7 +63,9 @@ void main() {
   }
 
   testWidgets('opening the screen fetches nothing; Fetch fetches once; '
-      'Import creates the drafts and Undo removes them', (tester) async {
+      'Import creates the drafts and Undo moves them to Recently deleted', (
+    tester,
+  ) async {
     await withClock(fixed, () async {
       final repos = openTestRepositories();
       await repos.settings.set(kCalendarFeedUrlKey, _secret);
@@ -107,7 +112,16 @@ void main() {
       expect(find.text('2 draft programs added from your calendar.'), findsOne);
       await tester.tap(find.text('Undo'));
       await tester.pumpAndSettle();
-      expect(await repos.programs.listAll(includeDeleted: true), isEmpty);
+      expect(await repos.programs.listAll(), isEmpty);
+      // Not erased: an import at the next start skips events whose programs
+      // are in Recently deleted, so it does not add them back (pre-release
+      // audit finding E1-05).
+      final left = await repos.programs.listAll(includeDeleted: true);
+      expect(
+        left.map((p) => p.title),
+        unorderedEquals(['Contra A', 'Contra B']),
+      );
+      expect(left.every((p) => p.isDeleted), isTrue);
       expect(fetched, hasLength(1));
     });
   });
@@ -182,6 +196,44 @@ void main() {
     });
   });
 
+  testWidgets('the preview says a UTC time is shown in this device\'s time '
+      'zone, and says nothing for times kept in a zone (pre-release audit '
+      'finding E1-03)', (tester) async {
+    await withClock(fixed, () async {
+      for (final (start, said) in [
+        ('DTSTART:20300620T233000Z', true),
+        ('DTSTART;TZID=America/New_York:20300620T193000', false),
+        ('DTSTART;VALUE=DATE:20300620', false),
+      ]) {
+        final repos = openTestRepositories();
+        await repos.settings.set(kCalendarFeedUrlKey, _secret);
+        await pump(
+          tester,
+          repos,
+          CalendarImportScreen(
+            key: UniqueKey(),
+            fetcher: (_) async => _cal([
+              ['UID:u', start, 'SUMMARY:Contra'],
+            ]),
+            toLocal: (u) => u.subtract(const Duration(hours: 4)),
+          ),
+        );
+        await tester.tap(find.byKey(const ValueKey('calendar-import-fetch')));
+        await tester.pumpAndSettle();
+        expect(find.text('Contra'), findsOneWidget, reason: start);
+        expect(
+          find.text(
+            "Times your calendar keeps in UTC are shown in this device's "
+            'time zone. If you import while in another time zone, those '
+            "events keep that zone's times.",
+          ),
+          said ? findsOneWidget : findsNothing,
+          reason: start,
+        );
+      }
+    });
+  });
+
   testWidgets('the review offers a changed time as "Time: old → new" '
       '(#2354 with #2423)', (tester) async {
     await withClock(fixed, () async {
@@ -196,6 +248,7 @@ void main() {
           startMinute: 19 * 60,
           endMinute: 22 * 60,
           calendarEventKey: calendarEventKey('t', ''),
+          calendarFeedDigest: CalendarFeedSource(_secret).newDigest(),
           calendarEventFingerprint: calendarEventFingerprint(
             title: 'Timed contra',
             date: DateTime.utc(2030, 6, 20),
@@ -234,6 +287,63 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+  });
+
+  testWidgets('Import removes the new drafts again when applying an update '
+      'fails, so it is all or nothing (pre-release audit finding TESTS-04)', (
+    tester,
+  ) async {
+    await withClock(fixed, () async {
+      final repos = openTestRepositories();
+      await repos.settings.set(kCalendarFeedUrlKey, _secret);
+      final at = DateTime.utc(2030, 6, 1);
+      final existing = Program(
+        id: 'p',
+        title: 'Contra P',
+        eventDate: DateTime.utc(2030, 6, 20),
+        calendarEventKey: calendarEventKey('p', ''),
+        calendarFeedDigest: CalendarFeedSource(_secret).newDigest(),
+        calendarEventFingerprint: calendarEventFingerprint(
+          title: 'Contra P',
+          date: DateTime.utc(2030, 6, 20),
+        ),
+        calendarWrittenAt: at,
+        createdAt: at,
+        updatedAt: at,
+      );
+      await repos.programs.create(existing);
+      await pump(
+        tester,
+        repos,
+        CalendarImportScreen(
+          fetcher: (_) async => _cal([
+            // Moved: an update offer for P.
+            ['UID:p', 'DTSTART;VALUE=DATE:20300627', 'SUMMARY:Contra P'],
+            // New: a draft.
+            ['UID:n', 'DTSTART;VALUE=DATE:20300628', 'SUMMARY:Contra N'],
+          ]),
+          toLocal: (u) => u,
+        ),
+      );
+      await tester.tap(find.byKey(const ValueKey('calendar-import-fetch')));
+      await tester.pumpAndSettle();
+      expect(find.text('Contra N'), findsOneWidget);
+      // The drafts are written first; then P's update fails.
+      await repos.db.customStatement(
+        'CREATE TRIGGER fail_update BEFORE UPDATE ON programs '
+        "WHEN OLD.id = 'p' "
+        "BEGIN SELECT RAISE(ABORT, 'simulated write failure'); END",
+      );
+      await tester.tap(find.byKey(const ValueKey('calendar-import-commit')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text("Couldn't import from the calendar. Try again."),
+        findsOneWidget,
+      );
+      final left = await repos.programs.listAll(includeDeleted: true);
+      expect(left.map((p) => p.id), ['p'], reason: 'no draft is left');
+      expect(left.single.eventDate, DateTime.utc(2030, 6, 20));
     });
   });
 
@@ -326,6 +436,7 @@ void main() {
         calendarEventFingerprint: 'v1:0000000000000000:1:2',
         calendarWrittenAt: DateTime.utc(2030),
         calendarFlag: calendarFlagMissing,
+        calendarFeedDigest: 'c' * 64,
         createdAt: DateTime.utc(2030),
         updatedAt: DateTime.utc(2030),
       ),
@@ -348,6 +459,9 @@ void main() {
     expect(saved.calendarEventFingerprint, 'v1:0000000000000000:1:2');
     expect(saved.calendarWrittenAt, DateTime.utc(2030));
     expect(saved.calendarFlag, calendarFlagMissing);
+    // Which calendar it came from (E1-01): dropping it would stop the import
+    // ever comparing the program with its calendar again.
+    expect(saved.calendarFeedDigest, 'c' * 64);
     expect(saved.isUntouchedCalendarDraft, isFalse, reason: 'an edit');
   });
 
@@ -369,5 +483,75 @@ void main() {
       await tester.runAsync(() => repos.settings.get(kCalendarFeedUrlKey)),
       _secret,
     );
+  });
+
+  testWidgets('a pasted address survives a tap outside, Escape and Back, and '
+      'Cancel still closes the dialog (pre-release audit finding F-02)', (
+    tester,
+  ) async {
+    final repos = openTestRepositories();
+    await pump(tester, repos, const Scaffold(body: CalendarSettingsTiles()));
+    await tester.tap(find.byKey(const ValueKey('calendar-settings-address')));
+    await tester.pumpAndSettle();
+    final field = find.byKey(const ValueKey('calendar-settings-address-field'));
+    await tester.enterText(field, _secret);
+    await tester.pump();
+    await tester.tapAt(const Offset(4, 4));
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(field).controller!.text, _secret);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(field, findsNothing);
+    expect(
+      await tester.runAsync(() => repos.settings.get(kCalendarFeedUrlKey)),
+      isNull,
+    );
+  });
+
+  testWidgets('an untouched address dialog still closes on a tap outside', (
+    tester,
+  ) async {
+    final repos = openTestRepositories();
+    await pump(tester, repos, const Scaffold(body: CalendarSettingsTiles()));
+    await tester.tap(find.byKey(const ValueKey('calendar-settings-address')));
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(4, 4));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('calendar-settings-address-field')),
+      findsNothing,
+    );
+  });
+
+  // The address holds a secret token and never syncs, so clearing it erases
+  // the row: a tombstone would keep the address on disk with nobody to tell.
+  testWidgets('guard: clearing the address in Settings erases it from the '
+      'database, not just from view', (tester) async {
+    final repos = openTestRepositories();
+    await repos.settings.set(kCalendarFeedUrlKey, _secret);
+    await pump(tester, repos, const Scaffold(body: CalendarSettingsTiles()));
+    await tester.tap(find.byKey(const ValueKey('calendar-settings-address')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('calendar-settings-address-field')),
+      '',
+    );
+    await tester.tap(find.byKey(const ValueKey('calendar-settings-save')));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Not set'), findsOneWidget);
+    final rows = await tester.runAsync(
+      () => repos.db
+          .customSelect(
+            'SELECT value_json FROM settings WHERE key = ?',
+            variables: [Variable<String>(kCalendarFeedUrlKey)],
+          )
+          .get(),
+    );
+    expect(rows, isEmpty, reason: 'no row, tombstoned or not, holds it');
   });
 }

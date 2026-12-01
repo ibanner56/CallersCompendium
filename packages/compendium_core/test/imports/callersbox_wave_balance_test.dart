@@ -166,20 +166,23 @@ void main() {
       expect(figures[1].params.containsKey('center'), isFalse);
     });
 
-    test('a bracketed relation is retained as a canonical note', () async {
-      final figures = await _figuresFor([
-        '(4) Balance wave of four (PR,WL) [with N2]',
-      ]);
-      expect(figures, hasLength(1));
-      final figure = figures.single;
-      expect(figure.move, 'form_short_waves');
-      expect(figure.params['balance'], isTrue);
-      expect(figure.params['sides'], 'partners');
-      expect(figure.params['center'], 'role2s');
-      expect(figure.params['centerHand'], 'left');
-      expect(figure.params['beats'], 4);
-      expect(figure.note, 'with nextNeighbors');
-    });
+    test(
+      'a bracketed relation is retained as a note in the source\'s words',
+      () async {
+        final figures = await _figuresFor([
+          '(4) Balance wave of four (PR,WL) [with N2]',
+        ]);
+        expect(figures, hasLength(1));
+        final figure = figures.single;
+        expect(figure.move, 'form_short_waves');
+        expect(figure.params['balance'], isTrue);
+        expect(figure.params['sides'], 'partners');
+        expect(figure.params['center'], 'role2s');
+        expect(figure.params['centerHand'], 'left');
+        expect(figure.params['beats'], 4);
+        expect(figure.note, 'with N2');
+      },
+    );
 
     for (final line in const [
       '(4) Balance wave of four (PR,WL) [with phantom]',
@@ -383,8 +386,8 @@ void main() {
     // #2160: TCB 18065's exact line pair, with the circulate's trailing
     // bracket. Runs the real adapter, so the balance merge is exercised too.
     const bracketNotes = <String, String>{
-      '[with N2]': 'with nextNeighbors',
-      '[with shadow]': 'with shadows',
+      '[with N2]': 'with N2',
+      '[with shadow]': 'with shadow',
     };
     for (final MapEntry(key: bracket, value: note) in bracketNotes.entries) {
       test('a long-wave balance folds into "Circulate: … $bracket"', () async {
@@ -507,7 +510,8 @@ void main() {
       () async {
         // pass_the_ocean has no `who` param (waveWho is null), so the mismatch
         // guard short-circuits and the fold proceeds regardless of the balance
-        // line's dancer prefix.
+        // line's dancer prefix. The figure cannot state the dancer, so the
+        // word is kept as its note (decision sheet question 66).
         final figures = await _figuresFor([
           '(4) Pass the ocean',
           '(4) Women balance wave of four',
@@ -516,9 +520,47 @@ void main() {
         expect(figures.single.move, 'pass_the_ocean');
         expect(figures.single.params['balance'], isTrue);
         expect(figures.single.params['beats'], 8);
+        expect(figures.single.note, 'role2s');
         expect(_totalBeats(figures), 8);
       },
     );
+
+    test('the dancer word kept as a note shows in the reader\'s dialect '
+        '(decision sheet question 66)', () async {
+      final figures = await _figuresFor([
+        '(4) Pass the ocean',
+        '(4) Women balance wave of four, then slide left',
+      ]);
+      final note = figures.single.note!;
+      expect(note, 'role2s; then slide left');
+      final renderer = FigureRenderer(contraTaxonomy);
+      expect(
+        renderer.renderFreeText(note, Dialect.larksRobins),
+        'robins; then slide left',
+      );
+      expect(
+        renderer.renderFreeText(note, Dialect.leadsFollows),
+        'follows; then slide left',
+      );
+    });
+
+    test('a couple word is kept as a note the same way', () async {
+      final figures = await _figuresFor([
+        '(4) Pass the ocean',
+        '(4) Ones balance the wave',
+      ]);
+      expect(figures.single.move, 'pass_the_ocean');
+      expect(figures.single.note, 'Ones');
+    });
+
+    test('a dancer the wave states adds no note', () async {
+      final figures = await _figuresFor([
+        '(4) Form long wave in center',
+        '(4) Women balance long wave in center',
+      ]);
+      expect(figures.single.move, 'form_a_long_wave');
+      expect(figures.single.note, isNull);
+    });
 
     test('a dancer-qualified balance whose prefix DISAGREES with the wave who '
         'does NOT fold, stays custom', () async {

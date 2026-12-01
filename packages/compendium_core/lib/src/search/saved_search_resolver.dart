@@ -309,12 +309,20 @@ void _operand(
 }
 
 /// A stored figure param is judged by what the Advanced panel can show and
-/// clear: it must be a param the move declares (and an alias does not pin) with
-/// a closed domain, holding a value in the **selectable** domain
-/// ([figureParamSelectableChoices]). Anything else would narrow the search
-/// with no control to clear it: a stored `unspecified`, a param a newer
-/// taxonomy dropped, or a free-valued param the panel never renders. A move the
-/// taxonomy does not know cannot be judged and is built as written.
+/// clear (`advancedFigureParamChoices` in the app's
+/// `advanced_query_builder.dart` keeps the same rule, and an app test sweeps
+/// the shipped taxonomy to hold the two together): it must be a param the move
+/// declares, that an alias does not pin and the figure's id does not already
+/// name ([Taxonomy.isParamNamedById]), with a closed domain, holding a value in
+/// the
+/// **selectable** domain ([figureParamSelectableChoices]) that is not stored
+/// under an alias listed as a move instead ([_storedAsListedAlias]). Anything
+/// else would narrow the search with no control to clear it, or to a value no
+/// stored figure holds: a stored `unspecified`, a param a newer taxonomy
+/// dropped, a free-valued param the panel never renders, a pass through's
+/// `passType: by` (stored as `pass_by`) or a forward and back's
+/// `formation: longLines` (stored as `long_lines`). A move the taxonomy does
+/// not know cannot be judged and is built as written.
 void _figure(
   BuilderFigure fig,
   SavedSearchContext c,
@@ -339,12 +347,16 @@ void _figure(
     if (userFigureReferenceKeys.contains(e.key)) continue;
     if (move == null) continue;
     final spec = move.params[e.key];
-    final domain = spec == null || pinned.containsKey(e.key)
+    final domain =
+        spec == null ||
+            pinned.containsKey(e.key) ||
+            c.taxonomy.isParamNamedById(moveId!, e.key)
         ? null
         : figureParamChoices(spec);
     if (domain == null ||
         value is! String ||
-        !figureParamSelectableChoices(domain).contains(value)) {
+        !figureParamSelectableChoices(domain).contains(value) ||
+        _storedAsListedAlias(c.taxonomy, move.id, e.key, value)) {
       out.add(
         MissingReference(
           MissingReferenceKind.figureParam,
@@ -354,3 +366,22 @@ void _figure(
     }
   }
 }
+
+/// Whether a figure of [moveId] whose [param] is [value] is stored under an
+/// alias listed as a move ([MoveAlias.listedAsMove]) instead: a forward and
+/// back in long lines is stored as `long_lines` (taxonomy v39), so a leaf for
+/// `forward_and_back` in long lines could never match. The Advanced panel
+/// leaves such a value out of its dropdown by the same test (its own
+/// `_storedAsListedAlias`); it is searched by picking the alias.
+bool _storedAsListedAlias(
+  Taxonomy taxonomy,
+  String moveId,
+  String param,
+  String value,
+) => taxonomy.aliases.values.any(
+  (alias) =>
+      alias.listedAsMove &&
+      alias.targetMove == moveId &&
+      alias.pinnedParams.length == 1 &&
+      alias.pinnedParams[param] == value,
+);

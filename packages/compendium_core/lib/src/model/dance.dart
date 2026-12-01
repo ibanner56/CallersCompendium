@@ -263,8 +263,10 @@ class Dance {
   final String walkthrough;
 
   /// The tune's written meter, as free text ("3/2", "6/8"), or `''` when not
-  /// given (ADR-006 §12, F3). Shown and searched, never computed with: the
-  /// beats per bar that timing uses live in [phraseStructure].
+  /// given (ADR-006 §12, F3). Shown and searched. Where it states one meter,
+  /// an English dance whose phrases agree in beats per bar counts its bars by
+  /// it (`danceBeatsPerBar` in bar_count.dart); otherwise the beats per bar
+  /// that timing uses live in [phraseStructure].
   final String meter;
 
   /// The tune's key, as free text ("G minor", "D"), or `''` when not given
@@ -274,8 +276,8 @@ class Dance {
   /// Where the tune is printed in the Barnes books, as free text with the
   /// book and page in one value ("BIII p. 92"), or "NiB" for a tune Not in
   /// Barnes; `''` when not given, and always `''` for a form other than ECD
-  /// ([formHasBarnesReference]). Never parsed: shown on the dance page and
-  /// searched as typed. Printed cards and shared text don't show it yet.
+  /// ([formHasBarnesReference]). Never parsed: shown on the dance page, the
+  /// dance card and shared text, and searched, as typed.
   final String barnesReference;
 
   /// What a square dance record holds: its main part, a break, or patter

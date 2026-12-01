@@ -1,5 +1,5 @@
 import 'package:compendium_core/compendium_core.dart'
-    show savedSearchKeyPrefix, shownDialectName, syncCapabilityKeyPrefix;
+    show EventRuleOrder, savedSearchKeyPrefix, syncCapabilityKeyPrefix;
 
 import '../../l10n/app_localizations.dart';
 
@@ -119,6 +119,11 @@ String? syncSettingLabel(AppLocalizations l10n, String key) => switch (key) {
   'suggestions_enabled' => l10n.settingsSuggestionsEnabledTitle,
   'suggestion_settings' => l10n.settingsSuggestionsEditorTitle,
   'suggestions_in_perform_swap' => l10n.settingsSuggestionsInPerformSwapTitle,
+  'event_rules_enabled' => l10n.settingsExperimentalEventRulesTitle,
+  'event_rule_order' => l10n.eventRulesOrderTitle,
+  'event_rules_check_perform_swap' =>
+    l10n.settingsEventRulesCheckPerformSwapTitle,
+  'weekends_and_series_enabled' => l10n.settingsExperimentalSeriesTitle,
   'calling_card_print' => l10n.settingsCallingCardsHeader,
   'show_individual_perform_timer' =>
     l10n.settingsShowIndividualPerformTimerTitle,
@@ -162,16 +167,19 @@ String syncSettingValueText(
   Object? value, {
   String? key,
 }) {
-  // An active dialect's name, which an older build may still send gendered
-  // (ADR-006 §9.1, point 7).
-  if (key != null && key.startsWith('active_dialect_ref') && value is String) {
-    value = shownDialectName(value);
-  }
   // A saved search is one object holding its name and its search; showing the
   // name tells two versions apart, where a count of its parts would not.
   if (key != null && key.startsWith(savedSearchKeyPrefix) && value is Map) {
     final name = value['name'];
     if (name is String && name.trim().isNotEmpty) return _clip(name);
+  }
+  // The rule picker's order (#2341), as Settings names it.
+  // A value this build does not know falls through to its text.
+  if (key == 'event_rule_order') {
+    if (value == EventRuleOrder.manual.name) return l10n.eventRulesOrderManual;
+    if (value == EventRuleOrder.mostUsed.name) {
+      return l10n.eventRulesOrderMostUsed;
+    }
   }
   switch (value) {
     case null:
@@ -208,14 +216,12 @@ String _collectionText(AppLocalizations l10n, List<Object?> items) {
 }
 
 /// The display names of a collection's entries, where entries carry one. A
-/// dialect's name (an entry with role terms) is masked when it is gendered,
-/// as a device on an older build may still send one (ADR-006 §9.1, point 7).
+/// dialect's name is shown as its caller wrote it (ADR-006 §9.1, point 7).
 List<String> _names(Iterable<Object?> entries) => [
   for (final entry in entries)
     if (entry is Map)
       switch (entry['name'] ?? entry['label'] ?? entry['title']) {
-        final String name when name.isNotEmpty =>
-          entry['roles'] is Map ? shownDialectName(name) : name,
+        final String name when name.isNotEmpty => name,
         _ => null,
       },
 ].whereType<String>().toList();

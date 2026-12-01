@@ -1,0 +1,14 @@
+{
+  "id": "a11y-stage-ring-undo-key-event-rules",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "While an Undo message is showing, Ctrl-Z (Cmd-Z on a Mac) presses its Undo, wherever the keyboard focus is. In a text field it still undoes your typing, and in the dance editor your last edit."
+    ],
+    "fixed": [
+      "With the stage theme on in Perform, the keyboard focus outline is now the stage's own bright yellow in Perform and in its dialogs and sheets. With a light app theme it could be faint, or with a dark accent almost invisible, on the dark stage.",
+      "The keyboard focus outline round an Undo message's buttons is now drawn in the message's own accent color. In every theme it used to be hard to see against the message's background.",
+      "An Undo message no longer runs out while you're tabbing toward it: each key you press starts its time again."
+    ]
+  }
+}

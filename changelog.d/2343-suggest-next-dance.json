@@ -4,7 +4,7 @@
   "app": {
     "added": [
       "Experimental: turn on Suggest the next dance in Settings ▸ Experimental ▸ Suggestions to add Suggested to the Sort menu of the program builder's dance list. It orders the dances for the end of the program by variety on the matrix, formation balance, the difficulty curve and recent calls at the program's venue, and each dance says why, with Why? listing every reason. It is off by default, and the list still opens in your usual order.",
-      "What suggestions look for, in the same section, sets how much each of those counts (Off, A little or A lot), the shape of the difficulty curve and how far back recent calls go, with Reset to defaults.",
+      "What suggestions look for, in the same section, sets how much each of those counts (Off, A little or A lot), the shape of the difficulty curve and how far back recent calls go, with Reset to defaults, which offers Undo.",
       "English dances aren't covered by suggestions yet: they are listed after the ordered dances and say so.",
       "A dance already in the program, English included, stays in the Suggested list but goes to the very bottom, after the English dances, marked Already in this program.",
       "Both Suggestions settings are in your backup, and sync to your other devices once every device in the store has a version of the app that knows them."

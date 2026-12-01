@@ -94,9 +94,13 @@ jobs:
       # files that lived only on a session branch, so a decision cited across
       # the codebase would have lost its provenance when that branch was
       # deleted (maintainer's rule, 2026-11-12). The record is now under
-      # docs/dev/audits/2026-10-behavior/. This step covers the Dart comments
-      # in code PRs; branch-citations.yml runs the same pair for Markdown-only
-      # PRs, which skip this job.
+      # docs/dev/audits/2026-10-behavior/. The same check also requires a
+      # citation of the pre-release audit's decision sheet ("decision sheet
+      # question N") to name a question recorded on main, in
+      # docs/dev/audits/2026-11-pre-release/maintainer-decisions.md (the
+      # maintainer's decision, 2026-11-28). On a code PR this step scans the
+      # whole tree, Markdown and Dart comments alike; branch-citations.yml runs
+      # the same pair for Markdown-only PRs, which skip this job.
       - name: Test the branch-citation ratchet
         run: python3 tools/ci/test_check_branch_citations.py
       - name: Guard branch citations (docs and comments cite only main)
@@ -231,11 +235,13 @@ jobs:
         run: python3 tools/ci/test_check_sync_invariants.py
       - name: Guard device-sync invariants
         run: python3 tools/ci/check_sync_invariants.py
-      # The schema-bump gate itself is PR-only (it needs the pull_request base
-      # ref) and so lives in ci.yml, but its test suite is pure-stdlib and
+      # The schema gate itself is PR-only (it needs the pull_request base ref)
+      # and so lives in ci.yml, but its test suite is pure-stdlib and
       # trigger-agnostic, so it runs here — otherwise the gate's own logic would
       # be exercised by nothing, and a regression in it would show up only as a
-      # schema bump that quietly stopped being gated. See
+      # schema bump that quietly stopped being gated, or an edit to a released
+      # version's schema dump or class that quietly got through. The suite
+      # covers both rules, and the retired-version one. See
       # tools/ci/check_schema_migration.py.
       - name: Test the schema-bump gate
         run: python3 tools/ci/test_check_schema_migration.py
@@ -244,8 +250,8 @@ jobs:
       # schema version ledgers out of their Dart declarations and into
       # docs/design/: without it a later bump can append its entry nowhere and
       # the history stops recording, which is the one failure mode the move
-      # introduced. The sync wire and ECD taxonomy ledgers are gated the same
-      # way. See tools/ci/check_version_history.py.
+      # introduced. The sync wire, ECD taxonomy and square taxonomy ledgers are
+      # gated the same way. See tools/ci/check_version_history.py.
       - name: Test the version-history gate
         run: python3 tools/ci/test_check_version_history.py
       # PR-only in ci.yml as well (it needs the base ref and the release tags).

@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 
 import '../model/figure.dart';
 import '../taxonomy/cast_vocabulary.dart';
+import 'flag_words.dart';
 import '../taxonomy/dance_vocabulary.dart'
     show displayDirectionPhrases, displayFacingPhrases;
 import '../taxonomy/gate_facing.dart';
@@ -1302,6 +1303,7 @@ class FigureRenderer {
       'lead_up_the_center': 'leading up the center',
       'long_lines': 'forming long lines',
       'forward_and_back': 'going forward and back',
+      'sq_forward_and_back': 'going forward and back',
       'mad_robin': 'doing a mad robin',
       'pass_through': 'passing through',
       'pass_the_ocean': 'passing the ocean',
@@ -1364,7 +1366,7 @@ class FigureRenderer {
     }
     // Its display line reads "forward & back", or "forward" alone, not its
     // name "forward and back"; the direction takes the verb.
-    if (moveId == 'forward_and_back') {
+    if (moveId == 'forward_and_back' || moveId == 'sq_forward_and_back') {
       return rendered.replaceFirst(_forwardWord, 'going forward');
     }
     if (moveId != 'zig_zag') return rendered;
@@ -1728,10 +1730,11 @@ class FigureRenderer {
     final single = _singleDancerTerm(token, dialect);
     if (single != null) return WordingValueWords(token, single);
     final humanized = _humanize(token);
-    return WordingValueWords(token, dialect.dancers[token] ?? humanized, [
-      humanized,
-      ?_singularDancerSets[token],
-    ]);
+    return WordingValueWords(
+      token,
+      dialect.dancers[token] ?? _squareRoleWords(token, dialect) ?? humanized,
+      [humanized, ?_singularDancerSets[token]],
+    );
   }
 
   /// [values] with each word belonging to one value only: an other word two
@@ -2120,7 +2123,7 @@ class FigureRenderer {
     if (single != null) return single;
     final substitution = dialect.dancers[token];
     if (substitution != null) return substitution;
-    return _humanize(token);
+    return _squareRoleWords(token, dialect) ?? _humanize(token);
   }
 
   /// DISPLAY-ONLY: renders a dancer/role subject [value] of any type for the
@@ -2431,7 +2434,10 @@ class FigureRenderer {
       return _formatPlaces(value);
     }
     if (value is num) return _formatNumber(value);
-    if (value is bool) return value ? name : '';
+    if (value is bool) {
+      if (!value) return '';
+      return (userFigure ? null : taxonomyFlagWords[name]) ?? name;
+    }
     return _squareRoleWords(value.toString(), dialect) ??
         _humanize(value.toString());
   }
@@ -2785,6 +2791,9 @@ class FigureRenderer {
     'right_left_through': (param: 'where', value: null),
     'chain': (param: 'where', value: null),
     'promenade': (param: 'where', value: null),
+    // A square's promenade goes counter-clockwise unless the source says
+    // otherwise (ADR-007 §12.4), so only a clockwise one says which way.
+    'sq_promenade': (param: 'direction', value: null),
     // ContraDB march_forward → silences the "forward" facing default.
     'down_the_hall': (param: 'facing', value: null),
     'up_the_hall': (param: 'facing', value: null),
@@ -2940,6 +2949,18 @@ class FigureRenderer {
         'formation': formation,
         'move': move,
       }, '{formation} {move}');
+    },
+    // A square's forward and back (ADR-007 §12.4) reads as contra's does:
+    // "heads forward" when `goBack` is false. A dialect name for the move
+    // replaces "forward and back" only.
+    'sq_forward_and_back': (r, def, params, dialect, verbose, decimals) {
+      final move = params['goBack'] == false
+          ? 'forward'
+          : r._renderMoveName(def.id, def.displayName, params, dialect);
+      return _displayTemplate({
+        'who': r._subjectWho(params, dialect),
+        'move': move,
+      }, '{who} {move}');
     },
     // Swing (issue #543). Reproduces the terse `{who} {prefix} {move}` line
     // (byte-identical to the template expansion) and appends an ending-facing

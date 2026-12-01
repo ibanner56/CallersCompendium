@@ -14,6 +14,8 @@ rendering.
 | What does reviewing a design here keep catching? | [design-review.md](design-review.md) — the habits, and the findings they came from |
 | Why does this rule exist? | [agents/incidents.md](agents/incidents.md) |
 | Where is a 2026-10 audit finding or maintainer decision recorded? | [`audits/2026-10-behavior/`](audits/2026-10-behavior/README.md) — the October 2026 behaviour audit, kept as a historical record (see [Citing a record](#citing-a-record)) |
+| What did the maintainer decide on the November 2026 pre-release audit's decision sheet? | [`audits/2026-11-pre-release/maintainer-decisions.md`](audits/2026-11-pre-release/maintainer-decisions.md) — one heading per question, so "decision sheet question N" resolves there |
+| What did the November 2026 pre-release audit find, and what became of each finding? | [`audits/2026-11-pre-release/findings.md`](audits/2026-11-pre-release/findings.md) — one heading per finding, so "pre-release audit finding X" resolves there |
 | How do I contribute / set up the toolchain? | [`CONTRIBUTING.md`](../../CONTRIBUTING.md) |
 | What is planned, and what is done? | [`docs/ROADMAP.md`](../ROADMAP.md) (open work), [`docs/ROADMAP-archive.md`](../ROADMAP-archive.md) (completed phases) |
 | Why is the stack what it is? | [`docs/adr/`](../adr/) — 001 stack, 002 distribution/update channels, 003 Linux packaging, 004 Device Sync and the Athenaeum server, 005 difficulty vocabulary, 006 English country dance grammar, 007 square dance grammar, 008 Rubric choreography checking and assistance |
@@ -54,16 +56,18 @@ whose only record is on a branch loses its provenance with it. So:
   PR and cite its path there. Copy it byte-for-byte if anything cites it by
   `file:line`.
 - A `file.dart:N` line citation in `docs/**/*.md` goes stale whenever lines are
-  added above it. Prefer a stable anchor (a symbol or widget key) where one
-  exists. `python3 tools/ci/check_doc_line_citations.py` counts citations that
-  now land on a blank line, a comment or past the end of the file, or whose path
-  no longer resolves (missing, or no longer unique), against
-  `tools/ci/doc_line_citations_ceiling.json` (`docs/dev/audits/` is excluded:
-  dated records). The ceiling is exact: a new stale citation fails, and so does
-  a cleanup that does not lower the ceiling in the same PR. It runs in
-  `_checks.yml` (code PRs can move cited lines) and in its own
-  `.github/workflows/doc-line-citations.yml` (`ci.yml` skips `_checks.yml` for
-  a Markdown-only PR); the latter is not a required check.
+  added above it, usually by sliding onto another line of code, which nothing
+  can tell from the right one. Cite a symbol (`` `_tagsForMany` in
+  `dance_repository.dart` ``) or the file instead.
+  `python3 tools/ci/check_doc_line_citations.py` counts every backticked
+  `file.dart:N` citation against `tools/ci/doc_line_citations_ceiling.json`,
+  which is 0 (`docs/dev/audits/` is excluded: dated records). The ceiling is
+  exact: a new line citation fails, and so would a cleanup that did not lower
+  the ceiling in the same PR. It runs in
+  `_checks.yml` and in its own `.github/workflows/doc-line-citations.yml`
+  (`ci.yml` skips `_checks.yml` for a Markdown-only PR); the latter is not a
+  required check. Since every citation counts, only a Markdown change can move
+  the count; the workflows' comments still describe the older rule.
 - To say where work was done, cite the merged PR (`#N`) or a commit SHA that
   is on `main`, not the branch it was built on. A GitHub link pins such a SHA
   or `main`, never a branch. A SHA that exists only on a branch is a branch
@@ -71,12 +75,27 @@ whose only record is on a branch loses its provenance with it. So:
   the check below cannot tell (CI checks out a single commit).
 - Naming the branch a *planned* piece of work will be built on, in a plan
   table, is fine: that names work, not a place where a record lives.
+- A decision recorded only on a private page or in a session has no record on
+  `main` either. The November 2026 pre-release audit's decision sheet was such
+  a page; its answers are recorded in
+  [`audits/2026-11-pre-release/maintainer-decisions.md`](audits/2026-11-pre-release/maintainer-decisions.md),
+  one heading per question, so "decision sheet question N" can be looked up
+  there. Its findings, cited as "pre-release audit finding X", were on another
+  private page, the audit's ledger; they are recorded in
+  [`audits/2026-11-pre-release/findings.md`](audits/2026-11-pre-release/findings.md),
+  one heading per finding. No gate checks finding citations against it: the
+  maintainer chose the record without a check (decision sheet question 76).
 
 `python3 tools/ci/check_branch_citations.py` enforces the common shapes of this
 in every Markdown file, the text files under `docs/`, and the comments of
-hand-written Dart. Its docstring lists exactly what it flags, what it knowingly
-misses, and the one exempt path: the audit record, whose logs name the session
-branches its work was built on and must stay byte-for-byte.
+hand-written Dart. In the same files it checks that a citation of the
+pre-release audit's decision sheet, in its two common wordings ("decision sheet
+question N", "question N of the … decision sheet"), names a question that has a
+heading in that record. Its docstring lists exactly what it flags, what it
+knowingly misses, and the exempt paths: the October audit record, whose logs
+name the session branches its work was built on and must stay byte-for-byte,
+and, for the decision-sheet check only, the November decisions record itself
+(`maintainer-decisions.md`).
 
 ## Generated files: read the source, not the rendering
 

@@ -21,11 +21,16 @@ create, and nothing you do is sent anywhere for tracking. Importing and
 exporting are the doors your dances walk through — the ways you bring
 material in from the wider community and carry your own library from one machine
 to the next. Nothing leaves your device unless you ask for it (an online search
-or a single dance import reaches out once, when you tell it to), and nothing
-changes your collection until you say so. Turning on an automatic option —
+or a single dance import reaches out once, when you tell it to), apart from
+[your device's own backup](./backup-portability.md#your-devices-own-backup), and
+nothing changes your collection until you say so. Turning on an automatic option —
 the [update check](./settings.md#updates), or the
 [calendar import at startup](./settings.md#calendar) set to add drafts — is
 saying so: it runs only once you switch it on.
+
+When you choose a file to import on iPhone, iPad or Android, the system's file
+picker gives the app a copy of it. The app deletes that copy once it has read
+the file; your own file is left as it is.
 
 ## Nothing gets lost when a dance comes in
 
@@ -197,7 +202,7 @@ older than the one you already imported cannot be imported from the catalog.
 
 Importing a newer version of a collection you already have offers
 **Re-import onto** for its dances, which updates only their figures, formation
-and progression (with the dance form, meter and key they need), as for any other source (see
+and progression (with the dance form, meter, key and phrase structure they need), as for any other source (see
 [Re-import an archive dance to pick up a correction](#re-import-an-archive-dance-to-pick-up-a-correction)).
 A corrected title or credit in the new version reaches a dance you already have
 only if you tick **Also update title and credit** on its row; a corrected note
@@ -284,11 +289,14 @@ column of figures, some notes — you can bring them in without retyping them.
 4. **Map the columns.** The app shows each column with a few of its values and
    asks what it holds:
    - Title (needed: **Continue** waits until one column is the title);
-   - Authors, Type, Formation, Progression, Level, Status, Mixer, Tags, Tunes,
-     Meter, Key, Hook, Calling notes or Walkthrough;
+   - Authors, Composed, Interpreted by, Interpreted in, Type, Formation,
+     Progression, Level, Mixed level, Status, Mixer, Rating, Tags, Tunes,
+     Meter, Key, Barnes reference, Hook, Calling notes or Walkthrough;
    - **Figures**, either one column with one figure per line (or several
      separated by `;`), or one column per phrase (**Figures, A1**, **Figures,
      A2** and so on);
+   - **Calling notes, with the label**, which keeps each value in the calling
+     notes with the column's name in front (`Kind of square: Main part`);
    - one of your [custom fields](./glossary.md#custom-field), or a **new custom
      field** of the type you choose, named after the column;
    - **Ignore**, to leave the column out.
@@ -304,12 +312,28 @@ column of figures, some notes — you can bring them in without retyping them.
 How the values come in:
 
 - **Figures** are read the way the app reads typed figures. A line it can't
-  read comes in as an unrecognized figure with your words, never dropped.
+  read comes in as an unrecognized figure with your words, never dropped, and
+  so does a line longer than 2,000 characters, which is not read at all. A
+  figure's note comes back as the app's own export writes it: on the next line,
+  indented further, under a figure line that ends with its count, such as
+  `(16 beats)`. Any other indented line is a figure of its own.
+- **Formation** can carry a detail after a dash, as the app's own export
+  writes one: `Duple minor, improper — first corners cross` comes in as that
+  formation with the detail "first corners cross". A dance whose formation the
+  app can't read, or that has none, starts on the first formation its type
+  offers, as a new dance does: **Improper** for a contra, **Duple minor** for
+  an English dance, **Square** for a square.
 - **Authors** are matched to the authors you already have, or added.
   Several in one cell can be separated by commas or "and". To keep a comma
   inside one author's name, write `\,` (the app's own export does) and a
   backslash `\\`; a backslash before anything else is read as it is. A name
   that itself holds "and", "with", `&`, `/`, `+` or `;` is still split there.
+- **Interpreted by** is read the same way as authors.
+- **Composed** and **Interpreted in** are dates written as a year, year-month
+  or year-month-day (`1951`, `1951-03` or `1951-03-14`), as the app's own
+  export writes them. **Mixed level** is a yes or no, and **Rating** a whole
+  number of stars from 1 to 5. A **Barnes reference** is kept on an English
+  dance; on another type of dance it goes into the calling notes.
 - **Tags** are separated by commas, matched to your tags by name, and added
   when new. Your **Import defaults** tags are added too. To keep a comma inside
   a tag, write `\,` (the app's own export does); a backslash is written `\\`,
@@ -327,12 +351,21 @@ How the values come in:
   `0.500` (a leading 0 is never a thousands group), is read as a decimal.
 - A choice field takes the option you already have whatever case, surrounding
   space or accent form the cell uses (`café` typed as `e` plus an accent still
-  matches `café`). A cell with nothing visible in it adds no option.
+  matches `café`). A new choice field makes one option of values that differ
+  only in those ways, spelled as it first appears. A cell with nothing visible
+  in it adds no option.
+- New fields are shared like any other custom field, so if a column holds
+  private notes, turn off **Include in sharing** for that field in the custom
+  fields settings before you share. The first time an import creates a custom
+  field, the app shows the same notice it shows when you create your first
+  custom field yourself.
 - A value that doesn't fit its field — a formation or level the app doesn't
   know, or text in a number field — goes into the dance's **calling notes**,
   with a note on the review row, so nothing is lost.
 - When two columns are set to the same field, the first value that fits fills
-  it and the other goes into the calling notes. A new custom field counts as
+  it and the other goes into the calling notes. A field that holds several
+  values (Authors, Interpreted by, Tags, Tunes, Calling notes) takes them from
+  every column instead. A new custom field counts as
   one of yours with the same name and type, and two new ones with the same
   name and type are one field. Two columns for the same phrase of **Figures**
   are both kept, one after the other.
@@ -342,7 +375,10 @@ How the values come in:
 
 A spreadsheet the app exported (see
 [Export dances as a spreadsheet](./sharing.md#export-dances-as-a-spreadsheet-csv))
-comes back in with its columns already chosen.
+comes back in with its columns already chosen. Every column goes back into its
+own field except a square's kind, repeat order, new partner and singing call,
+and the published sources: those come back into the calling notes with their
+column names in front (`Kind of square: Main part`).
 
 If the file can't be read, the app says why and nothing is imported: it isn't
 saved as UTF-8 (save it again as **CSV UTF-8**), it is too large, it has more
@@ -485,11 +521,48 @@ collection:
 Opening a code this way doesn't use Caller's Compendium's camera access, and it
 needs no network.
 
+On a phone or tablet you can also scan the code from inside the app: open
+**Import…**, choose **Scan a dance code**, and photograph the code. On iPhone
+and iPad the system asks, the first time, whether the app may use the camera;
+on Android your phone's own camera app opens, and the app needs no camera
+permission. The code is read on your device and opens the same review; the
+photo is deleted as soon as the code has been read, or straight away if no code
+is found, and the app never adds it to your photo library. On Android, some
+phones' camera apps also keep their own copy in the gallery; the app can't stop
+that, so delete it from the gallery, or look in the camera app's settings, if
+you don't want it. If you said no to the
+camera on iPhone or iPad, turn it on again in the Settings app, under
+**Caller's Compendium**. If Android closes the app while the camera is open,
+that photo isn't read; the app deletes it the next time you scan a code or
+start the app. Scan the code again.
+
+On any device, including a computer, **Dance code from a picture…** opens a
+code from a picture you already have: a photo of it, or a screenshot someone
+sent you. On iPhone and iPad it opens your photos, the same picker other apps
+use to choose a photo: the app doesn't ask for access to your photo library
+and receives only the picture you choose. A picture kept in the Files app
+isn't offered there; open it in Files and save it to Photos first (**Share** ▸
+**Save Image**). A photo kept only in iCloud is downloaded by iOS when you
+choose it, so it needs a connection; without one, the app says the picture
+couldn't be read. Elsewhere it opens the file picker. On iPhone, iPad and
+Android the copy the picker makes for the app is
+deleted once read; your own picture is left as it is. On Android, if the app says
+the picture couldn't be read and the picture is kept only in the cloud (in a
+photo or file app that hasn't downloaded it yet), save it to your device
+first, then choose it again.
+
+Any QR code can be scanned or chosen, but only a dance code is opened: a code
+holding a web address or anything else is refused, and nothing is fetched. If
+no code is found, try again with the whole code in the picture and sharp.
+
 If your camera app shows the link but won't open it, copy the link, open
 **Import…**, and paste it into the URL field (then choose **Fetch**) or into the
 text field (then choose **Review import**). That works on a computer too, if
 someone sends you the link as text. The link is read on your device; nothing
-is fetched.
+is fetched. A scanned code corrects its own small errors, but a pasted link
+can't: if a character of it was changed on the way, it's usually refused as
+damaged, and sometimes opens as a slightly different dance. Look over the
+review before you import it.
 
 If the app can't read a code, it says why and nothing is imported: a code made
 by a **newer version** of Caller's Compendium asks you to update the app, and a
@@ -613,6 +686,11 @@ its date alone, and one with no date, or a date the app cannot read, by its
 location. With no location and a date the app cannot read, it is named
 "Caller's Companion set" and the date as written; with neither, "Caller's
 Companion set" and its number. Importing a set again renames its program the same way.
+It also takes the set's date, location, band, caller, dancer level, notes, slots
+and whether alternates are hidden from the file again, and sets the program back
+to Draft, but keeps what you added to the program in the app, which a `.USR`
+file cannot say: the venue you linked it to, its times, pay, Perform dialect,
+event rules and calendar link, and whether it is archived.
 
 A slot keeps the name of the caller Caller's Companion recorded for it only
 when the set's slots name more than one caller, when a slot names someone other
@@ -635,13 +713,25 @@ say Improper comes across proper.
 
 Many Caller's Companion libraries of English dances type them all "Contra",
 so before reading a `.USR` file the app asks once: **Are these English country
-dances?** Choose **Yes, English dances** and every dance in the file but a
-square comes across as an English country dance; choose **No, read their
+dances?** Choose **Yes, English dances** and every dance in the file comes
+across as an English country dance. A dance typed Square, or with a Square
+formation, becomes an English dance in a square set, as Newcastle is,
+keeping what Caller's Companion said of its formation as the formation's
+description and the repeat order its SubType names; a square in a big circle
+stays a circle. A formation given only in Caller's Companion's own words is a
+square set when those words start with "Square", or name no other shape (a
+start such as "improper" is not a shape), so "Sicilian circle; square through
+to start" stays a Sicilian circle, its words kept as the description. A dance typed Circle Mixer becomes a circle marked as a mixer,
+and one typed Scatter Mixer a formation described as "Scatter mixer", marked
+as a mixer. A dance typed Longways becomes a longways set, and a Becket one a
+longways set described as "Becket" ("Becket CCW" for counterclockwise).
+A dance typed English is read the same way whichever you answer, so one with a
+Square formation is an English dance in a square set. Choose **No, read their
 types** and each dance comes across by its Type, as above. Closing the question reads nothing, and choosing the file
 again asks again. Re-importing a dance you first brought in with the other
 answer takes the form along with the figures, so a contra dance re-imported
-as English becomes English and takes the file's meter and key if it had none
-(see
+as English becomes English, takes the file's meter and key if it had none,
+and takes the file's phrase structure if it had the standard one (see
 [Re-import an archive dance to pick up a correction](#re-import-an-archive-dance-to-pick-up-a-correction)).
 
 An English dance takes its meter and key from the dance's Music field ("Key:
@@ -653,9 +743,23 @@ beats a bar holds: two in 2/2, 2/4, 6/8 or 6/4, three in 3/2, 3/4, 9/8 or
 When the Music field gives no meter the app counts two beats a bar and says so
 in the review. The bars are the count: a line that also gives a count in beats,
 such as `1-4 (6) circle left` or `(6) 1-4 circle left`, comes across as
-written, with the bars' count. So does a line with several bar ranges, such
-as `(5-8) circle left (9-12) circle right`, counted across all of them (or
-by its first range, if all of them would come to more than 64 beats).
+written, with the bars' count. A line that names several figures, each with
+its own count in brackets, such as `(4) First corners trade by right  (4)
+Second corners trade by right` or `(5-8) circle left (9-12) circle right`,
+comes across as one figure for each count, each read on its own, so a piece
+the app cannot read is kept as text without holding back the others. Only a
+line that starts with a count, or with a section label and a count, is split
+this way: a line that writes each count after its figure, such as `Set (4)
+Turn single (2)`, does not say where its figures start, so it is read whole,
+as written. An
+opening count that is the total of the counts after it, as in `(16) 1-4
+partners set (5-8) turn single`, counts the line rather than its first
+figure. A count in brackets that ends a piece of the line, rather than
+starting one, stays with it, and so does one followed by what it counts
+(`circle (3) hands round`, `slip (8) steps`, `hey for three (3) dancers`). A line counted in bars splits only at its further
+bar ranges, so `1-4 (6) circle left` and a count in beats inside a ranged line
+stay as written, and a section label (`A1 (1-4) circle left`) stays with the
+figure after it.
 A number after a word like Track, CD or Disc ("Track 3/4 of CD") isn't taken
 for a meter unless a word like Meter names it, and "A 3/2 hornpipe" gives the
 meter 3/2 but no key ("A 3/2 hornpipe in G" gives the key G).
@@ -675,7 +779,13 @@ The app also reads Caller's Companion's abbreviations and wording. "Circle L",
 neighbors and first corners. "Ring balance, spin to the right", "Balance wave
 and slide to the right", "Wave balance, circulate" and "Partner R-hand balance,
 square through 2" read as a petronella, a Rory O'More, a box circulate and a
-square through, each with its balance. The same wordings work in
+square through, each with its balance. In an English dance, "First corners
+trade by right", "Pass P by L", "All Partner Set", "Ones Partner right-hand
+turn 1.5", "Partner Set Right and Left advancing" and "Lines of three go
+forward and back" are read as English figures too. A line that joins several
+figures with a count but does not start with one, as "First corners trade by
+right (4) Second corners trade by right" does, is still kept as written; with a
+count before each figure, as above, it comes across as one figure for each. The same wordings work in
 [Free-text entry](./authoring.md#free-text-entry). For dances brought across
 earlier, [Re-check unrecognized figures](./authoring.md#fix-figures-an-import-could-not-read)
 can upgrade such lines, but it does not split a line at its commas: re-import
@@ -695,7 +805,7 @@ the custom fields settings before you share. Dances you imported in an earlier v
 values as lines in their calling notes.
 
 Re-importing a dance takes only its figures, formation and progression from
-the file, with the dance form, meter and key they need (see
+the file, with the dance form, meter, key and phrase structure they need (see
 [Re-import an archive dance to pick up a correction](#re-import-an-archive-dance-to-pick-up-a-correction)),
 so it never changes the dance's custom-field values. A column you changed or
 emptied in Caller's Companion since is not applied; change it in the app.
@@ -703,7 +813,10 @@ emptied in Caller's Companion since is not applied; change it in the app.
 Each dance's **formation** comes across as Caller's Companion recorded it: a
 Becket keeps its direction (clockwise or counterclockwise), four facing four,
 triplets, triple minors and longways keep their shape, squares come across as
-squares, circle and scatter mixers are marked as mixers, and your own
+square dances in a square set (one in a big circle keeps the circle, one in
+another formation, such as a hexagon, is described as that, and what Caller's
+Companion said of the formation past "Square" is kept as its detail),
+circle and scatter mixers are marked as mixers, and your own
 description of the starting position ("Long Waves, R-hand to Neighbor") is kept
 as the formation's detail. A square's repeat order comes across too, when
 Caller's Companion gives it as "H H S S" or "H S H S".
@@ -721,6 +834,23 @@ import again (see
 [Re-import an archive dance to pick up a correction](#re-import-an-archive-dance-to-pick-up-a-correction)).
 When the app looks for a dance you already have, "Bastringue, La" and "La
 Bastringue" count as the same title, whichever source either came from.
+
+Some libraries pad a **date onto the end of the title**, such as "Jack's
+Maggot   1702". When the date follows two or more spaces, the app takes it
+off the title. A plain year becomes the dance's composed date, unless
+Caller's Companion's own composed date says otherwise. Anything more, such as
+"1703/2009", "Circa 1800", "2024?" or a year followed by the tune's key and
+meter, is kept as a line in the calling notes ("From the title: 1703/2009"),
+and an English dance whose Music gives no meter, or no key, takes the missing
+one from that line. A number after a single space stays in the title, because
+a title may end in one ("Trip to the Manors 2000"). A dance you imported
+before keeps the title it has. If you re-import it with **Also update title
+and credit**, it takes the title without the date, but a re-import changes
+neither the composed date nor the notes, so the date is not kept anywhere:
+note it down from the old title first if you want to keep it. When the app
+looks for a dance you already have, a title with such a date counts as the
+same title without it, so pasting "Jack's Maggot" finds a dance imported as
+"Jack's Maggot   1702".
 
 A dance Caller's Companion credits to a choreographer **"and others"** (such
 as "Rick Mohr" and "And Others") is credited to the people it names, and the
@@ -826,14 +956,20 @@ in it:
   [Re-check unrecognized figures](./authoring.md#fix-figures-an-import-could-not-read)
   does. An unrecognized figure you chose to write as text is not changed.
 - **English formation**: a duple proper or improper dance becomes a duple
-  minor, proper or improper, and a triplet or quadruplet becomes a three- or
-  four-couple longways set.
+  minor, proper or improper, a triplet or quadruplet becomes a three- or
+  four-couple longways set, and a Becket becomes a longways set described as
+  "Becket" ("Becket CCW" for counterclockwise).
 
 Every dance starts ticked. Untick the ones you want to leave alone, choose
 **Convert**, and confirm. A move with no clear English meaning, such as a
 contra hey, a poussette, a mad robin or a petronella, stays as it is. Tags, ratings, notes
 and everything else on the dance are kept. A conversion can't be undone, so
 you may want to [export a backup](./backup-portability.md) first.
+
+If you use [Device Sync](./settings.md#device-sync), update the app on every
+device before you convert. A converted dance gets an English formation, which
+a device on an older version can't read, and editing its older copy of the
+dance there would replace the converted one on all your devices.
 
 ### Bring your call buttons across as shorthands
 
@@ -936,7 +1072,7 @@ source you pick:
    a particular dance.
 3. **Decide dance by dance** — each dance can be brought in as **new**, updated
    as a **re-import** of one you imported before (which refreshes only its
-   figures, formation and progression, with the dance form, meter and key they need), **linked** to an existing dance, kept as a separate **duplicate**, or **skipped**. Anything the app is
+   figures, formation and progression, with the dance form, meter, key and phrase structure they need), **linked** to an existing dance, kept as a separate **duplicate**, or **skipped**. Anything the app is
    unsure about defaults to **skip**, so it never guesses its way into your
    library.
    If something is wrong with the **whole file** — an incomplete `.USR`, or a
@@ -991,8 +1127,9 @@ watches for matches:
   of your custom fields are kept. Your star rating is kept whenever the
   incoming file carries none, as share files and The Caller's Box never do; a
   rating the file does carry replaces yours. The same goes for who
-  interpreted the dance and when, its other titles and its Barnes reference
-  (which stays only when the imported dance is an English dance), and a
+  interpreted the dance and when, its other titles, its meter and key, its
+  Barnes reference (which stays only when the imported dance is an English
+  dance), and a
   square's kind, repeat order, new partner, singing call and free-form
   setting. The review warns
   how many existing dances will be overwritten before you commit.
@@ -1049,11 +1186,17 @@ made since you first imported.
 The figures bring their dance form with them: figures from a contra source make
 the dance a contra dance, and English figures make it English. When the dance
 has no meter or key yet, the incoming ones fill them, since English figures are
-counted in bars of the meter; a meter or key you already set stays.
+counted in bars of the meter; a meter or key you already set stays. In the same
+way, a dance with the standard phrase structure takes the incoming one, so a
+dance in 3/2 counts its phrases in 3-beat bars (`4*8*3`) as a fresh import
+would; a phrase structure you already set stays.
 
 Everything else on the dance is yours and stays as it is: its title, authors,
 calling notes, walkthrough, status, rating, tags, links, tunes, custom fields and
-source citations. Your own ratings, tags and notes are never overwritten by a
+source citations. One exception: only an English dance has a Barnes reference
+and a **Starts improper** mark, so an English dance that the incoming figures
+make a contra dance loses both, and setting it back to English does not bring
+them back. Your own ratings, tags and notes are never overwritten by a
 re-import, whatever the source: a share file or other Caller's Compendium file,
 a published collection, a Caller's Companion `.USR` file, ContraDB or The
 Caller's Box. Only the dance's record of where it came from is updated, to the
@@ -1068,8 +1211,10 @@ no author, yours are kept. Its rating, tags, notes, links and status still
 never change.
 
 Before you commit, a note above the **Import** button says how many existing
-dances a re-import will update, and how many of those will also take the
-file's title and credit.
+dances a re-import will update, how many of those will also take the file's
+title and credit, and how many will lose their Barnes reference or **Starts
+improper** mark because the incoming figures make an English dance another
+form. Each such row says which of them it loses.
 
 A shared file carries the tags, custom fields and published sources its dances
 use. Those that only a re-imported or skipped dance needed are not added to
@@ -1136,11 +1281,20 @@ them for only some dances — the app tells you so and leaves your dance
 unchanged, rather than replacing your figures with an empty list.
 
 Review the preview, then import to replace only the dance's **figures,
-formation, and progression**, with the dance form they are written in, and the
-meter and key if the dance has none. The Caller's Box and ContraDB hold contra
-dances, so refreshing an English dance from them makes it a contra dance. This keeps your title, notes, rating, tags,
-links, custom fields, authors, citations, and other saved metadata. The import
-review's **Re-import onto** does the same. Its **Same dance — replace** choices
+formation, and progression**, with the dance form they are written in, the
+meter and key if the dance has none, and the phrase structure if it has the
+standard one. The Caller's Box and ContraDB hold contra
+dances, so refreshing an English dance from them makes it a contra dance. When
+the refresh changes the dance's form, a notice at the top of the preview says
+so, and names the Barnes reference and **Starts improper** mark it will remove,
+since only an English dance has them. Everything else is kept: your title,
+notes, rating, tags, links, custom fields, authors, citations, and other saved
+metadata. The import
+review's **Re-import onto** replaces the same parts, and removes the same two
+from an English dance it makes contra: a row set to **Re-import onto** says
+when the dance's form changes and names what that removes, and the note above
+**Import** counts the dances that lose their Barnes reference or **Starts
+improper** mark. Its **Same dance — replace** choices
 are different: they replace the dance's content (see
 [Avoiding duplicates](#avoiding-duplicates)).
 

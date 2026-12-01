@@ -23,9 +23,12 @@ DanceExportLabels danceExportLabels(AppLocalizations l10n) => DanceExportLabels(
   hook: l10n.exportLabelHook,
   sources: l10n.exportLabelSources,
   beats: l10n.exportBeatsLabel,
-  bars: l10n.danceFigureBars,
+  // The whole bars too, for a language whose plural follows them (French).
+  bars: (text, halfBars) => l10n.danceFigureBars(text, halfBars, halfBars ~/ 2),
   namedPhrases: l10n.exportNamedPhrases,
   namedPhraseSeparator: l10n.exportNamedPhraseSeparator,
+  phrasesOfBars: l10n.exportPhrasesOfBars,
+  barsOfBeats: l10n.exportBarsOfBeats,
   labelSeparator: l10n.exportLabelSeparator,
   pageOf: l10n.exportPageOfPages,
   // The dance detail screen's own credit and tune-detail lines, so a card
@@ -64,6 +67,7 @@ ProgramExportLabels programExportLabels(AppLocalizations l10n) =>
       timeRange: l10n.exportTimeRange,
       endsAt: l10n.exportEndsAt,
       nextDay: l10n.exportNextDay,
+      breakLabel: l10n.programsBreakSlotLabel,
     );
 
 ProgramMatrixExportLabels programMatrixExportLabels(AppLocalizations l10n) =>

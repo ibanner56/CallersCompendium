@@ -264,6 +264,16 @@ void main() {
       expect(ids(matrix), containsAll(['chain:larks', 'chain:robins']));
     });
 
+    test('a role among numbered neighbours shares its role\'s column', () {
+      // v40: `N2 Women chain` is a robins chain, `N0 Men allemande` a larks one.
+      final matrix = buildProgramMatrix([
+        dance('d1', 'A', [chain('nextRole2s')]),
+        dance('d2', 'B', [allemande('prevRole1s')]),
+      ]);
+      expect(ids(matrix), containsAll(['chain:robins', 'allemande:larks']));
+      expect(ids(matrix).where((k) => k.endsWith(':other')), isEmpty);
+    });
+
     test('an unusual allemande who lands in the other bucket', () {
       final matrix = buildProgramMatrix([
         dance('d1', 'A', [allemande('everyone')]),
@@ -1632,6 +1642,38 @@ void main() {
       expect(base, sameSpans);
       expect(base.hashCode, sameSpans.hashCode);
       expect(base, isNot(differentSpans));
+    });
+  });
+
+  group('matrixColumnForKey', () {
+    // A suggestion's reason names a column by key alone (#2343); the column
+    // it rebuilds must be the one the matrix made, so a split column reads as
+    // its base and variant, not as an unknown move.
+    test('rebuilds every column the matrix made, split columns included', () {
+      final matrix = buildProgramMatrix([
+        dance('d1', 'A', [
+          swing('partners'),
+          swing('neighbors'),
+          allemande('role1s'),
+          chain(),
+          hey('full'),
+          doSiDo(),
+          move('zebra_move'),
+        ]),
+      ]);
+      final splitBases = {
+        for (final c in matrix.columns)
+          if (c.kind == MatrixColumnKind.split) c.baseMoveId,
+      };
+      expect(splitBases, {'swing', 'allemande', 'chain', 'hey'});
+      for (final column in matrix.columns) {
+        if (column.kind == MatrixColumnKind.custom) continue;
+        expect(
+          matrixColumnForKey(column.moveId),
+          column,
+          reason: column.moveId,
+        );
+      }
     });
   });
 }

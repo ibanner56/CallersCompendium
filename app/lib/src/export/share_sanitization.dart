@@ -49,6 +49,11 @@ Choreographer sanitizeChoreographerForShare(Choreographer choreographer) =>
 /// and Backup keep them; share files drop them". Egress class cannot express
 /// that split, so the strip lives here, in the share bundles, rather than in
 /// the archive codec's share mode, which the import-side re-encodes also use.
+/// The registry records the split with `notInShareFiles` instead: on this
+/// field, on every field [sanitizeProgramForShare] strips, and on a figure's
+/// notes, which the archive's share-only figure writer leaves out.
+/// `test/privacy/share_bundle_egress_test.dart` checks each flagged field is
+/// absent from every share bundle that carries its record.
 ///
 /// The dances CSV export (#2332) is the one output a user sends on that keeps
 /// the rating, by the maintainer's decision; it reads the rating from the
@@ -66,7 +71,14 @@ Dance sanitizeDanceForShare(Dance dance) =>
 /// The calendar event key a calendar import stored (#2352) goes too: the
 /// recipient has no such calendar, and the key is a digest of a third party's
 /// event identifier (registry `programs.calendar_event_key`).
+/// The event rules applied to it (#2340) go as well: they are the caller's own
+/// planning aids and cite rules the recipient does not have (registry
+/// `programs.event_rule_ids`).
 /// See [sanitizeDanceForShare] for why this is not an egress class.
+///
+/// An unfilled placeholder's saved-search reference (#2338,
+/// `program_slots.placeholder_search_id`) goes too, leaving its label as the
+/// slot's text: the recipient cannot hold the caller's saved searches.
 ///
 /// It is [sanitizeProgramForCsv] with pay removed as well, so the two cannot
 /// drift apart: besides the owner's backup, the programs CSV is the one export
@@ -75,14 +87,25 @@ Program sanitizeProgramForShare(Program program) =>
     sanitizeProgramForCsv(program).copyWith(clearPay: true);
 
 /// What the programs CSV export (#2333) withholds from a [Program]: the
-/// Perform dialect name, the archived state and the calendar event
-/// identifier, as a share file does, but **not** pay. Ruling 2 (maintainer,
+/// Perform dialect name, the archived state, the calendar event identifier
+/// the applied event rules (#2340) and every placeholder's saved-search
+/// reference (#2338), as a share file does, but **not** pay. Ruling 2
+/// (maintainer,
 /// feature triage, 2026-11-22) keeps pay in the CSV, since it is the caller's
 /// own record of their gigs.
 Program sanitizeProgramForCsv(Program program) => program.copyWith(
   clearDialectName: true,
   clearArchivedAt: true,
   clearCalendarEventKey: true,
+  eventRuleIds: const [],
+  slots: program.slots.any((slot) => slot.isPlaceholder)
+      ? [
+          for (final slot in program.slots)
+            slot.isPlaceholder
+                ? slot.copyWith(clearPlaceholderSearchId: true)
+                : slot,
+        ]
+      : null,
 );
 
 /// The six contact-person PII fields on a [Venue] (the two contacts' name,

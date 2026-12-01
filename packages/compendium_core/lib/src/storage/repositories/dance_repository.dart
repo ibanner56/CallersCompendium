@@ -3839,15 +3839,20 @@ class DanceRepository {
   /// bare `MATCH` must JOIN `dances` and filter `deleted_at IS NULL` to stay
   /// consistent with every other list/search path (mirrors the
   /// `FilterCompiler._compileRelevance` convention). Ranking/order is unchanged.
+  ///
+  /// A move keyword in [query] is read as the name of its move ("docey doe"
+  /// finds a structured do si do), and the words as typed, with only their
+  /// role words canonicalized, are matched too, since text a caller typed is
+  /// stored as written (pre-release audit B-04).
   Future<List<String>> searchText(String query) async {
+    final roleCanonical = canonicalizeText(query, Dialect.canonical);
     final canonicalQuery = toFtsMatchQuery(
-      canonicalizeMoveSearchText(
-        canonicalizeText(query, Dialect.canonical),
-        _taxonomy,
-      ),
+      canonicalizeMoveSearchText(roleCanonical, _taxonomy),
     );
+    final typedQuery = toFtsMatchQuery(roleCanonical);
     final rawTitleQuery = toFtsMatchQuery(query);
-    final ftsQuery = '($canonicalQuery OR title : $rawTitleQuery)';
+    final ftsQuery =
+        '(($canonicalQuery) OR ($typedQuery) OR title : $rawTitleQuery)';
     final rows = await _db
         .customSelect(
           'SELECT dance_fts.dance_id FROM dance_fts '
@@ -3969,6 +3974,36 @@ class DanceRepository {
       case SearchSort.relevance:
         return ids;
     }
+  }
+
+  /// Which of the dances [ids] match [filter], one query (#2340): how an
+  /// event rule finds the dances of a program its saved search means. A dance
+  /// in Recently deleted counts (it is still in the program); a purged one
+  /// has no row, so it never does. [dialect] and [enrichment] are the ones
+  /// [search] would use, so the rule and Collection read the search alike.
+  Future<Set<String>> matchingAmong(
+    DanceFilter filter,
+    Iterable<String> ids, {
+    Dialect? dialect,
+    SearchEnrichment? enrichment,
+  }) async {
+    final all = ids.toSet().toList();
+    final matched = <String>{};
+    for (final chunk in _chunkIds(all)) {
+      final compiled = FilterCompiler(
+        dialect,
+        enrichment,
+        _taxonomy,
+      ).compileAmong(filter, chunk);
+      final rows = await _db
+          .customSelect(
+            compiled.sql,
+            variables: [for (final b in compiled.binds) Variable(b)],
+          )
+          .get();
+      matched.addAll([for (final r in rows) r.read<String>('id')]);
+    }
+    return matched;
   }
 
   /// Whether any dance among [ids] has a non-ASCII title (character count

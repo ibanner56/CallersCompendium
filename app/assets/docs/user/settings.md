@@ -64,14 +64,17 @@ The **General** section gathers everyday behavior into small groups.
   instead of fractions (¾). Screen-reader wording is unaffected, and so are
   printed and exported cards: PDFs, shared text and set-list cards always write
   turns as fractions.
-- **Confirm before delete** — adds a prompt before any delete you can undo: a
+- **Confirm before delete** — adds a prompt before these deletes you can undo: a
   dance or program from its **⋮** menu, from the dance or program screen, or
   from Collection's selection mode, and a venue, custom field, tag, author,
-  source, shorthand, dialect, custom theme, walkthrough snippet or matrix
-  column. The one exception is swiping a row in the Collection or Programs
-  list: that reveals a **Delete** button, and tapping it deletes with no
-  prompt, because the swipe plus the tap is already a deliberate two-step
-  action. These deletes offer **Undo** either way. When you delete a program,
+  source, shorthand, dialect, custom theme, walkthrough snippet, matrix
+  column, program template or saved search, and an event rule when Event
+  rules is on under **Settings ▸ Experimental**. Two undoable deletes never
+  ask: swiping a row in the Collection or Programs list reveals a **Delete**
+  button, and tapping it deletes with no prompt, because the swipe plus the tap
+  is already a deliberate two-step action; and removing a
+  difficulty level (see [Dance-authoring defaults](#dance-authoring-defaults))
+  asks nothing first. These deletes offer **Undo** either way. When you delete a program,
   the prompt also says how many dances lose it from their calling history. A
   dance already permanently deleted is not counted. A delete that can't be
   undone always asks first, whether this is on or off.
@@ -79,8 +82,20 @@ The **General** section gathers everyday behavior into small groups.
   delete or change something: **2**, **5**, **10** or **15 seconds**, or
   **Until I close it** (default **10 seconds**). It also stays while you point
   at it or move to it with the keyboard, and its time starts again when you
-  move away. With a screen reader running it always stays until you act on it
-  or close it.
+  move away. While it shows, **Ctrl-Z** (**Cmd-Z** on a Mac) presses its
+  **Undo**, wherever the keyboard focus is, except in a text field or the
+  dance editor, where it undoes your typing or your last edit; it does
+  nothing while a dialog covers the message. With a screen reader running the
+  message always stays until you act on it or close it. Deleting a venue,
+  custom field, tag, author, source, difficulty level, shorthand, dialect,
+  custom theme, walkthrough snippet, matrix column, program template, event
+  rule or saved search can't be undone any other way, so if another **Undo**
+  message comes up while its message still shows, the new message says so
+  ("Undo also restores 1 earlier delete.") and its **Undo** puts that delete
+  back too. If the app takes such a message away itself, rather than you
+  closing it or letting it time out, its **Undo** comes back after whatever
+  message shows then. On a wide screen showing two panes, a message in a pane
+  goes with the pane if the window narrows to one.
 
 These are the highlights; the [Accessibility guide](./accessibility.md) gives you
 the full picture.
@@ -201,10 +216,22 @@ again](./collection.md#save-a-search-and-use-it-again)) is listed here by name.
   search and choose **Update** in the ⋮ menu.
 - **Delete** (the bin) deletes it at once (it asks first only when **Confirm
   before delete** is on) and shows an **Undo** in the message at the bottom of
-  the screen.
+  the screen. A saved search that a [program template's slot
+  rule](#program-defaults) uses can't be deleted; the message names the rule
+  and its template, so you can change or remove the rule first.
 - A saved search that this version of the app can't read (saved by a newer
   version, or damaged) is listed last, under **Needs attention**. It is never
   used. Tap it to read what that means and to delete it; you can undo that.
+- A saved search that one of your [event rules](#event-rules) uses can't be
+  deleted. The app says **Can't delete "…"** and lists the rules that use it;
+  change those rules to another search, or delete them, and then delete the
+  saved search. A rule you deleted doesn't count. **Manage rules** in the
+  message opens your rules there and then, so you can change them now. It is
+  there even while **Check programs against your rules** (under
+  [Event rules](#event-rules)) is off, when Settings doesn't show Manage
+  rules; the message then also says that to check programs against your
+  rules again, you turn that switch on under Settings ▸ Experimental ▸
+  Event rules.
 
 ## Program
 
@@ -231,7 +258,8 @@ sharing, Perform mode, calling history, and your calendar.
 - **Manage venues** — browse, edit, and delete your saved venue records. You can
   also add a venue on the fly while editing a program (when reusable venue records
   are on). Deleting a venue offers **Undo**; it doesn't go to Recently deleted,
-  so once the message has gone you can't restore it on its own. To keep you
+  so once no message offers its **Undo** any more (a later **Undo** message
+  carries it, see **Undo prompt**) you can't restore it on its own. To keep you
   from stranding a program, a venue can't be deleted while any program is still linked to it; change or remove the venue on
   those programs first, then delete it. A program in **Recently deleted**
   doesn't count, so it won't stop you deleting the venue, and restoring that
@@ -294,6 +322,10 @@ details are handled when you export.
   - **Restore all defaults** clears every customization and returns the matrix to
     how it ships. Because it discards your renames and custom columns, it asks
     you to confirm first.
+
+- **Manage rules** — shown only while [Event rules](#event-rules) is on in
+  Experimental. It opens the same rule manager as the link there. The switch
+  that turns event rules on and off is only in Experimental.
 
 ### Sharing
 
@@ -425,15 +457,21 @@ as draft programs.
 
 - **Calendar address** — your calendar's iCal address (`https://…` or
   `webcal://…`). One address per device. The setting shows only **Set** or
-  **Not set**, and the address itself appears only when you edit it, because a
-  private calendar's address contains a secret: it is never
-  synced to your other devices, never put in a [backup](./backup-portability.md)
+  **Not set**, because a private calendar's address contains a secret; the
+  address itself appears when you edit the setting, and in the address box at
+  the top of the calendar import screen each time it opens. It is never synced
+  to your other devices, never put in a [backup file](./backup-portability.md)
   (enter it again after a restore), and removed from
-  [diagnostics](#diagnostics).
+  [diagnostics](#diagnostics). Your device's own backup is different: it can
+  copy the app's data, address included. See
+  [Your device's own backup](./backup-portability.md#your-devices-own-backup).
 - **Which events** — how far ahead to look: 3, 6 (the default) or 12 months.
   Repeating events are read only 30 days ahead, whatever you choose.
 - **Only events whose title contains** — for a calendar that also holds things
-  other than gigs. Leave it empty for every event. It ignores capitals.
+  other than gigs. Leave it empty for every event. It ignores capitals. This
+  dialog and the address dialog stay open once you have changed their text,
+  so a stray tap outside, **Esc** or **Back** doesn't lose a pasted address;
+  use **Cancel** to close one on purpose.
 - **Import calendar when the app starts** (off) — reads your calendar once each
   time the app starts, and never at any other time: not in the background, not
   on a timer, not when you come back to the app. Like the automatic
@@ -442,7 +480,7 @@ as draft programs.
   the app runs when it starts, so events another of your devices has already
   imported and synced aren't added again here. Both can still add a draft for
   the same event if that device hasn't synced them yet, or if this one can't
-  sync when it starts (offline, or on mobile data with **Sync only on WiFi**)
+  sync when it starts (offline, or on mobile data with **Sync only on Wi-Fi**)
   or takes longer than that.
 - **At startup** — what that run does with events not imported before:
   - **Report new events** (the default) — adds nothing. If there are new events,
@@ -455,6 +493,10 @@ as draft programs.
     programs are there, until they leave it for good (after the time set in
     [Recently deleted](#recently-deleted), 30 days unless you change it). A
     draft you have started filling in is kept.
+
+  Either way, if another message is showing when the run finishes (the
+  **Undo** of something you just deleted, say), this one waits until it has
+  gone.
 
   Either way it never changes a program you already have. If an event you
   imported has changed or been canceled, the message only counts it ("1 change
@@ -568,8 +610,9 @@ role names and wording the app uses when it describes dances.
   one offers **Undo**, which also makes it active again if it was.
 - One dialect is active at a time for each type; select a dialect in the list
   to make it active for that type.
-- Dialect names and role names can't use gendered words such as "gents" or
-  "ladies".
+- **Duplicate from another type…** copies one of your own dialects from another
+  type of dance into this one, keeping its name and words. English and square
+  dances start in Larks/Robins until you choose or copy a dialect for them.
 
 ### Dance details & shorthands
 
@@ -579,7 +622,8 @@ role names and wording the app uses when it describes dances.
 - **Auto-convert all discouraged terms** (on by default) — show supported
   discouraged terms in canonical wording across read-only dance details,
   shorthands, notes, Perform mode, and exports. Saved text and entry fields are
-  unchanged.
+  unchanged, and a dance's title, other titles and Barnes reference always show
+  as you typed them.
 - **Open dance details in canonical terms** — when this and **Canonical figure
   text** are both on, dance details open in canonical wording. While
   **Canonical figure text** is off, this preference is kept but has no effect.
@@ -633,7 +677,8 @@ are shown.
   The same choice formats the dates the app stamps itself, such as when an
   unsaved draft was saved, when Device Sync last ran and when a version on a
   sync conflict was changed. The time of day after the date stays in the app
-  language.
+  language, in the 24-hour clock (15:04) when your device is set to it,
+  otherwise your language's usual form (3:04 PM in English).
 
   A custom pattern is built from these tokens:
 
@@ -721,7 +766,54 @@ Select **Program defaults** to open this group.
   **Duplicate** or **Delete** it (Delete offers Undo). Drag a template, or use
   its move up and move down buttons, to change the order **New program** lists
   them in. Dances that are no longer in your collection are skipped when a
-  program is made from a template.
+  program is made from a template. The template name dialog, and the slot
+  rule dialog below, stay open once you have typed in them, so a stray tap
+  outside, **Esc** or **Back** doesn't lose the name or label; use **Cancel**
+  to close one on purpose.
+- **Slot rules** (optional) — in a template, **Add slot rule** adds a slot
+  that names a kind of dance instead of one dance: a label, such as "Easy
+  family opener", and one of your [saved
+  searches](./collection.md#save-a-search-and-use-it-again), such as "Family
+  dances". Below its label, the rule shows the saved search it uses. A program
+  made from the template gets a **placeholder** in that slot, showing the label,
+  and you choose the dance later with **Fill** (see [Build a
+  program](./programs.md#fill-a-placeholder)). A template without a slot rule
+  makes exactly the slots it always did. A rule's **Edit** button (the pencil)
+  changes its label or saved search; its label can't be "Break", which marks a
+  break. A rule whose saved search is gone, or can't be opened, says so in
+  **Edit** too, and keeps that search until you choose another, so you can
+  still change its label and save it. While a template has a rule that uses a saved search, that search
+  can't be deleted; the message names the template and the rule. If the
+  saved search you choose for a rule is deleted before the rule is saved, the
+  template says so and undoes just that rule: a new rule is removed, and an
+  edited one goes back to how it was. If the saved search is gone anyway
+  (deleted on another device, say), or can't be opened, the rule's row says
+  so, and the placeholder still offers Fill. If your saved searches can't be
+  read at all, a rule whose search the app hasn't seen shows just **Slot
+  rule**, rather than guess that its search is gone; reopen the template once
+  they can be read. **Duplicate** won't copy a
+  template while one of its slot rules uses a saved search that has been
+  deleted; the message names the rule, so you can edit or remove it first.
+- **Rules** (optional, *Experimental*) — while [Event rules](#event-rules) is
+  on, a template has a **Rules** row under its name, listing the template's
+  rules: each by its nickname with its sentence beneath, or by its sentence if
+  it has no nickname. A rule whose saved search was deleted or can't be read,
+  or that a newer version of the app made, is marked **Needs attention**, as
+  in Manage rules, and a program doesn't check it; while your saved searches
+  can't be read, no rule is marked for its search. Select it to open the same
+  rule picker a program has, with **New rule…** at the top: tick the rules a
+  program made from this template should start with, and untick one to take it
+  off. They are added to each new program made from the template (see [Rules
+  that come with a
+  template](./programs.md#check-your-program-against-your-rules)); changing
+  them later changes no program already made. A rule you delete stays on the
+  template, shown as **Removed**, and isn't added to new programs; **Undo** of
+  the delete brings it back on the template too. A rule this device doesn't
+  have, still on its way from another device or gone for good, is shown as
+  **A rule that isn't on this device**; the picker says how many there are,
+  and **Remove** there takes them off the template. A template can carry up to 64
+  rules; once it does, only the rules you deleted are let go to make room for
+  another.
 - **Default template** — the template a new program starts from when you are
   not asked to choose, or **Blank program**. The first template you add
   becomes the default unless you have chosen Blank program. With two or more
@@ -739,7 +831,8 @@ your first template, named "Starting program", and your Default template, so
 **New program** works as it did. Each template syncs to your other devices as
 its own setting, so editing two different templates on two devices keeps both
 edits; templates wait to sync until every device in the store has a version
-of the app that knows them.
+of the app that knows them, and a template that carries rules waits until
+every device knows event rules too.
 
 ### Import defaults
 
@@ -906,8 +999,11 @@ you use the app is ever sent.
 
 When something goes wrong, the app writes a short technical note to a log on your
 own device — not just outright crashes, but also errors you see reported on
-screen (like a failed import). **It is never sent anywhere — there is no
-telemetry.** The **Diagnostics** section is where you read that log, hand a
+screen (like a failed import). **The app never sends it anywhere — there is no
+telemetry.** Your device's own backup can copy it along with the rest of the
+app's data; see
+[Your device's own backup](./backup-portability.md#your-devices-own-backup).
+The **Diagnostics** section is where you read that log, hand a
 copy to a bug report, or wipe it.
 
 ### Recent entries
@@ -959,7 +1055,7 @@ useful thing you can send.
 ## Experimental
 
 The **Experimental** section holds features that are still in development —
-today, that's the **Glossary**, **Repertoire**, **Suggestions**, **Calling cards**, **Device Sync** and **Developer options**. Anything here can change
+today, that's the **Glossary**, **Repertoire**, **Suggestions**, **Event rules**, **Weekends and series**, **Calling cards**, **Device Sync** and **Developer options**. Anything here can change
 before it becomes a regular setting. Each feature sits in its own section: select its heading to
 open or close it.
 
@@ -1083,7 +1179,10 @@ The Glossary lists them too, when it is shown. While it is on:
   bottom, the ends for the middles, the left file for the right file and the
   first diagonals for the second — where that has one. A choice
   that can't be used, because the kinds differ or no value would fit every
-  setting it fills, is shown grayed out with the reason.
+  setting it fills, is shown grayed out with the reason. In a combination made
+  for English, a figure's **Who** can't come from a parameter yet: it is a list
+  of dancers, which no parameter can hold, so choose who dances in the
+  combination itself.
 - If a parameter fills nothing, or a new figure's wording leaves it out, saving
   asks whether to go **Back to editor** or **Save anyway**; a parameter a
   condition tests counts as used. Wording that uses something the figure
@@ -1238,7 +1337,9 @@ out entirely. There are no numbers to tune.
 The shipped defaults are: Variety on the matrix **A lot**, Formation balance
 **A little**, Difficulty curve **A little** with **Build up, then ease off**, and
 Recent calls at this venue **A lot** within **3 months**. **Reset to defaults**
-puts every choice back to these, and is grayed out while they are already the
+puts every choice back to these at once, with **Undo** to bring your choices
+back (unless they have changed since: on this device, by sync from another,
+or by restoring a backup), and is grayed out while they are already the
 defaults.
 
 All three settings are in your [backup](#backup--restore), and sync with
@@ -1249,6 +1350,117 @@ If a newer version of the app saved these choices in a way this version can't
 read, the screen shows the defaults with a note, and can't be changed until you
 update, so nothing this version doesn't understand is overwritten. Suggestions
 use the defaults meanwhile.
+
+With [Event rules](#event-rules) on too, Suggested also marks the dances that
+would break one of the program's rules where the dance will go and lists them
+last in the program builder's picker (see [With your event rules](./programs.md#let-the-app-suggest-the-next-dance)).
+There is no separate setting for this.
+
+### Event rules
+
+**Check programs against your rules** is **off by default**, and the section
+starts closed while it is off. An event rule is a sentence about a program,
+such as *At most 1 dance matching "Becket" in any two neighboring dances*,
+and the program builder warns you when a program you added it to breaks it.
+See [Check your program against your rules](./programs.md#check-your-program-against-your-rules).
+
+Turning it on shows **Check Perform's Swap this dance**, which is **on by
+default**: when you swap a dance in Perform, the swap sheet marks each dance
+that would break one of the program's rules if it took that dance's place,
+and lists it last. Nothing is left out, and you can still swap a marked dance
+in. Turn it off and the swap sheet lists its dances as usual, without
+checking them. See [Swap a dance](./perform.md#swap-a-dance).
+
+It also shows **Manage rules**, which lists your rules as sentences, or by
+their nicknames with the sentence under each. Use **New rule…** to add one,
+select a rule to edit it, and the bin to delete it, with **Undo** in the
+message at the bottom of the screen. To change the order of your rules, drag a
+rule by its handle, or use the **Move up** and **Move down** buttons beside it.
+A rule has:
+
+- **Which dances** — one of your
+  [saved searches](./collection.md#save-a-search-and-use-it-again). Save a
+  search in the Collection first. If you choose a search and it is deleted
+  before you save (in the Collection, or on another device), **Save** says so
+  and doesn't save the rule, and you choose another. If a rule's own saved
+  search is gone or can't be read, the editor marks it **Needs attention**
+  and keeps that search until you choose another, so you can still rename the
+  rule, or change **How many** or **Where**, and save it. If your saved
+  searches can't be read at all, the editor says so and offers none to
+  choose.
+- **How many** — **At most** or **At least** a number of dances from 1 to 99,
+  or **None**. For **Any two neighboring dances**, which holds two dances,
+  it is **At most** 1 or **At least** 1 or 2: a larger number could never
+  break, or would always break. Changing to that scope lowers a larger
+  number to the most it allows. A rule saved with a larger number before
+  keeps it until you change its number, **How many** or **Where**: you can
+  still rename it and save it as it is.
+- **Where** — **The whole program**, **Before the first break**, **After the
+  first break**, or **Any two neighboring dances**, which checks each pair of
+  dances next to each other.
+- **Nickname (optional)** — a short name of your own, such as *family* or
+  *one petronella*, shown in place of the sentence with the sentence under
+  it, here, in a template's [Rules](#program-defaults) row and in a program's
+  rule picker, where you can
+  [search for it](./programs.md#check-your-program-against-your-rules). Clear
+  it to show the sentence alone again.
+
+If you close the rule editor with changes you haven't saved, it asks
+**Discard changes?** first. If a rule can't be saved, the editor says why and
+stays open: this device already holds 500 rules, the most it can, or the save
+failed, and you can try again.
+
+Also shown while it is on, **Rule order** chooses how a program's rule picker
+lists your rules:
+
+- **My order** (the default) — the order in **Manage rules**.
+- **Most used** — the rules your programs use most come first, with rules
+  used equally often in alphabetical order. A rule's use is the number of
+  programs it is added to, counted when you open the picker; an archived
+  program counts, and one in **Recently deleted** doesn't.
+
+While it is on, [Settings ▸ Program ▸ Programs](#programs) has a **Manage
+rules** link to the same list, and each [program template](#program-defaults)
+has a **Rules** row whose rules are added to the programs made from it. With
+[Suggestions](#suggestions) on too, the builder's picker, in its **Suggested**
+order, marks the dances that would break a rule the program uses and lists
+them last. Turning it off hides the builder's **Rules** button, its warnings
+and its markers, the swap sheet's markers, and the templates' **Rules** rows,
+nothing is checked, and new programs get no rules from a template; your rules,
+the rules each program uses and the rules each template carries are kept for
+when you turn it on again.
+
+Your rules are in your [backup](#backup--restore), with the rules each program
+uses and **Check Perform's Swap this dance**, and sync with [Device Sync](#device-sync) once every device connected to
+your store has a version of the app that knows them (see
+[New kinds of data wait for every device](#new-kinds-of-data-wait-for-every-device)).
+They are never in a program you share, print or export. Restoring a backup
+made while you had no rules, or by a version without event rules, keeps your
+rules, except those whose saved search was on this device and isn't in the
+backup: restoring removes those searches, so it deletes those rules too, and
+says how many (see
+[What's inside a backup](./backup-portability.md#whats-inside-a-backup)). A
+rule made by a newer version of the app, or whose saved search is gone, is
+marked **Needs attention**, in Manage rules, a template's **Rules** row and
+a program's rule picker, and is never checked. A rule from a newer version
+can't be edited here, but you can delete it.
+
+### Weekends and series
+
+**Check several programs together** is **off by default**, and the section
+starts closed while it is off. Turning it on adds **Select programs** to the
+**Programs** list's **More actions** (⋮) menu, so you can select two or more
+programs, such as a weekend's dances, and open their **Combined view**: one
+matrix across them and the dances they repeat. See
+[Check a weekend or series](./programs.md#check-a-weekend-or-series).
+
+Nothing new is saved: the programs you select and the combined view are
+forgotten when you leave them. The switch itself is in your
+[backup](#backup--restore), and syncs with [Device Sync](#device-sync) once
+every device connected to your store has a version of the app that knows it
+(see
+[New kinds of data wait for every device](#new-kinds-of-data-wait-for-every-device)).
+Turning it off ends a selection in progress.
 
 ### Calling cards
 
@@ -1378,6 +1590,20 @@ until you turn it on** with **Turn on Device Sync**, and while it is off the app
 sends nothing anywhere. Turning it on does not send anything by itself; nothing
 is exchanged until you connect a store. The section starts closed while Device
 Sync is off and open while it is on.
+
+**A phone or tablet set up from a device backup.** If you set up a phone or
+tablet from your device's own backup of another one (Android's backup or its
+phone-to-phone transfer, an iCloud or computer backup, or moving to a new
+iPhone or iPad), the app notices the first time it opens there. If Device
+Sync was on, it turns it off, with a message saying why. Either way it forgets
+the old device's identity, so when you turn Device Sync on, this device
+connects to the same store as a device of its own, and the old one is listed
+under **Other devices**. The same happens if Android puts the app's data back
+when you reinstall it, or you restore a phone from its own backup: there the
+old entry under **Other devices** is no longer in use, and you can remove it.
+This works only for a backup made after the app had been opened on a version
+later than 0.10.0; the app can't tell an earlier backup was restored, and
+Device Sync stays as it was in the copy.
 
 - **Sync only on Wi-Fi** is on by default. On a mobile-data connection automatic
   sync waits, and pressing **Sync now** tells you why. In this section it points
@@ -1549,16 +1775,28 @@ Sync is off and open while it is on.
   settings now stay on each device, so the updated device leaves them alone. To
   clear the notice, update the app on the older device.
 
-  A dance in one of the English country dance formations (such as duple minor
-  or a three-couple longways set) reaches a device on an older version as a
-  record that couldn't be used, not as one waiting for an update. That device
-  skips the dance, and any program or related-dance link that names it, until
-  you update it there; nothing is lost on the device that sent it. A dance's
-  meter, key or improper mark doesn't hold it back: an older device keeps
-  those and passes them on unchanged.
+  A dance in one of the new English country dance or square formations (such
+  as duple minor, a three-couple longways set or a square), or one whose phrases
+  are named, reaches a device on an older version as a record that couldn't be
+  used, not as one waiting for an update. That device skips the dance, and any
+  program or related-dance link that names it, until you update it there. If
+  it already held an older copy of that dance, it keeps that copy, and editing
+  it there, even just its notes or rating, replaces the newer version on all
+  your devices: the formation, named phrases, meter, key, English or square
+  figures and the other details the newer version added are gone. So update
+  every device before you convert or edit English or square dances, and don't
+  edit a program that names such a dance on the older device either. A dance's
+  meter, key or improper mark alone doesn't hold it back: an older device
+  keeps those and passes them on unchanged.
 - These settings belong to this device. They are not synced to your other
-  devices, and they are not included in a backup, so restoring a backup never
-  turns sync on.
+  devices, and they are not included in a backup file, so restoring a backup
+  file never turns sync on. A device set up from your
+  [device's own backup](./backup-portability.md#your-devices-own-backup) is
+  different: the copy carries them. On a phone or tablet the app turns Device
+  Sync off when it can tell the copy was restored, as **A phone or tablet set
+  up from a device backup** above describes; on a Windows, macOS or Linux
+  computer, and from a backup it can't tell was restored, sync stays as it was
+  in the copy.
 - A few other settings depend on the screen they are used on, so they stay on
   each device too: **App language**, **Reduce motion**, **Auto-size Perform
   cards**, and Perform's stage theme and text size. Unlike the sync settings
@@ -1739,7 +1977,11 @@ Some things this version syncs can't be read by earlier versions of the app:
 your [own figures and terms, and your notes on built-in
 figures](#glossary-and-custom-figures), the Custom Figures setting, your
 shorthands for your own figures, and your [saved
-searches](./collection.md#save-a-search-and-use-it-again). They start syncing only once every device
+searches](./collection.md#save-a-search-and-use-it-again), your [event
+rules](#event-rules), your [program templates](#program-defaults), the
+[Suggestions](#suggestions) settings, your [Swap a dance](#perform-mode)
+choices, and the [Weekends and series](#weekends-and-series) switch. They start
+syncing only once every device
 connected to your store has an up-to-date app. Until then changes to them
 aren't sent to your other devices, and nothing already on a device is removed;
 you can keep using and editing them on each device.

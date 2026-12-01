@@ -219,7 +219,8 @@ not.
   to `DanceForm.square`. From a `.USR` file it also maps the "Square"
   formation family to `FormationShape.other` with detail "Square", and sets
   `mixer` from a square's `SubType` ("Mixer, H H S S"); the text export
-  gives `other` with the raw text as detail and sets no `mixer`
+  gives `other` with the raw text as detail and sets no `mixer` (until 28
+  November 2026: §5.4)
   ([callers_companion_mapping.dart](../../packages/compendium_core/lib/src/imports/callers_companion_mapping.dart)).
   It parses the figure lines of these dances with the **contra** vocabulary
   (`parseFigureLinesFanOut`). So square dances imported so far hold contra
@@ -245,14 +246,17 @@ not.
   But a square dance cannot choose it yet: `offeredFormationShapes` gives
   square dances contra's shapes
   ([formation.dart](../../packages/compendium_core/lib/src/model/formation.dart)).
-  Caller's Companion squares still map to `other` with detail "Square".
+  Caller's Companion squares still map to `other` with detail "Square"
+  (until 28 November 2026; §5.4).
 - Each dance form has its own dialect library, square included, and the
   dialect settings switch between forms (storage keys
   `custom_dialects_square` and `active_dialect_ref_square`;
-  [dialect.md](../design/dialect.md)). Gendered role terms are never shown:
-  the maintainer's answer to ADR-006 §9.1 point 7 (recorded on 19 November
-  2026) rules them out of stored data and dialects, and ADR-006 applies it
-  to its own text. dialect.md records the same rule, dated 18 November.
+  [dialect.md](../design/dialect.md)). Gendered role terms are never stored
+  or offered: the maintainer's answer to ADR-006 §9.1 point 7 (recorded on
+  19 November 2026) rules them out of stored data, the presets and the
+  choices the app offers, and ADR-006 applies it to its own text. A
+  caller's own dialect may use them: the maintainer's ruling of 27 November
+  2026, recorded in the same point, is not to overwrite a user's dialect.
 - ECD dances imported before ECD had a taxonomy keep their contra moves, and
   a caller-run conversion maps their moves and formation to ECD ones
   (ADR-006 F5; #2273). §8.4 follows the same pattern for squares.
@@ -575,7 +579,11 @@ they state the count they mean.
 
 Every held square starts and ends in a squared set. At dance level the
 formation is normally `FormationShape.square` (§8.1 lists the others), and
-the Caller's Companion importer stops using `other` + "Square".
+the Caller's Companion importer stops using `other` + "Square". *Implemented
+28 November 2026: a Caller's Companion square dance is a `square` set, a
+`circle` for a big circle, or `other` for a formation such as a hexagon, with
+the source's other formation words as the detail. Squares imported earlier keep `other` + "Square" until converted
+(§8.4).*
 
 For borrowed club calls, the registry records CALLERLAB's usual starting
 formations as glossary information. These are shipped data, not stored on
@@ -598,7 +606,8 @@ rules carry over from the existing taxonomy:
 - **Role-neutral storage and display.** The books name the two roles with
   gendered words. The parser reads them as `role1s` and `role2s`, and the
   app shows the square dialect's role terms. Gendered role terms are never
-  stored or shown, for squares as for every form (§3). Stored values that
+  stored or offered, for squares as for every form (§3); a caller's own
+  dialect may use them (ADR-006 §9.1, point 7). Stored values that
   name a role use `role1` and `role2` (`role1Place`, not a gendered word).
   Following ADR-006 §3, where a quotation in this ADR would show a gendered
   role term, the default dialect's term takes its place in square brackets:
@@ -1029,7 +1038,10 @@ filter below are new (phase 2).
   own-words definition, parameters, default beats and program label.
 - Dialect settings already switch by dance form, and squares have their own
   dialect library (§3). The dialect editor's sample figures are ECD's or
-  contra's today; squares need their own (phase 1).
+  contra's today; squares need their own (phase 1). *Implemented 27
+  November 2026: a square dialect's preview shows square calls (a hand turn of
+  `role1s` with partners, a swing of corners, a promenade to `role1`'s
+  place) and a line of free text, rather than contra's figures.*
 - ECD ships its taxonomy with no glossary definition text yet. Squares plan
   own-words definitions, but they can follow the taxonomy as a separate
   step (§9).
@@ -1064,9 +1076,12 @@ rather than adding a second one.
   same additive rules the figure codec already follows.
 - **Caller's Companion** is the only current source that marks dances as
   square. From phase 3, its square dances are parsed with the square parser.
-  Its `.USR` question about English dances already leaves squares out
-  (#2284), and the importer takes the square form from `Type`, so no question
-  or tag prompt for squares is needed.
+  Its `.USR` question about English dances left squares out (#2284) until 26
+  November 2026, when the maintainer decided that a file answered as English
+  reads a square as an English dance in a square set (see
+  [imports.md](../design/imports.md), *Is the file English?*). Otherwise the
+  importer takes the square form from `Type`, so no question or tag prompt
+  for squares is needed.
 - **The Caller's Box** may have some square dances: the maintainer believes it
   does (Q7), and its notation supports that. Its glossary defines square
   corners `C1`–`C3`, and a corpus count over a local mirror found 55 declined
@@ -1400,6 +1415,28 @@ import-gap lines keep a square's line as a custom line rather than reading
 it into contra's calls (`figureFitsForm`). A stand still stays a square's
 placeholder. The importers' reading of squares is left to the square
 parser.
+
+### 12.4 Forward only and the promenade's direction
+
+The maintainer answered two questions from the held-squares archive work on
+24 November 2026, and taxonomy v1 was amended before it shipped:
+
+1. "Forward again and ..." (Q10): "forward and back in the contra taxonomy
+   already has a toggle for "and back" we should be able to mirror that". So
+   `forward_and_back` takes contra's `goBack` flag, on by default. Off, the
+   call is a forward only, 4 beats by default, and reads "forward". There is
+   no separate `forward` call.
+2. The promenade's `direction`, which §7.1 lists and the pilot left out:
+   "yes, defaulting to counter-clockwise". Its values are contra's spin
+   tokens, `counterclockwise` and `clockwise` (this ADR author's call, as
+   contra's courtesy turn uses them, rather than §6.1's `left` and `right`,
+   which say less once dancers face out). The default is concrete, not
+   `unspecified`, and the display names only a clockwise promenade.
+   "Turn right in single file" (Appendix A.2) is stored as the way the
+   dancers actually travel round the set. A wrong-way promenade is stored as
+   `direction: clockwise`, so `variant` drops §7.1's `wrongWay`, which the
+   counter-clockwise default would contradict (this ADR author's call; no
+   held square uses it).
 
 ---
 

@@ -27,7 +27,10 @@ step-by-step does not prevent on its own.
   `app/pubspec.yaml`'s version (`docs(release): prepare v0.10.0-beta` for the
   `v0.10.0-beta` tag). When the PR changes the pubspec version, CI checks the
   PR title only (`tools/ci/check_release_pr_title.py`); a stable promotion of an
-  existing beta changes no version and is not checked. Do not substitute
+  existing beta changes no version and is not checked. That check is not a
+  required status and does not stop a merge: do not auto-merge a
+  release-preparation PR, and fix a wrong title as
+  [releasing.md](../releasing.md) step 3 says. Do not substitute
   `chore(release)` unless a maintainer explicitly overrides the convention,
   including when the preparation changes version literals, issue-template
   metadata, or generated changelogs.
@@ -42,14 +45,15 @@ step-by-step does not prevent on its own.
   `*.yaml` to the bare app `X.Y.Z`; `tools/ci/check_app_version.py` catches a
   mismatch. A tag-prefixed or beta-suffixed literal is also wrong: the reporter
   needs the installed app build version, not a release tag.
-- **A release that first advertises a sync capability needs the server first.**
-  The server validates settings keys and record kinds through the registry it
-  is built from, so a client that publishes a newly gated key or prefix to an
-  older server gets refusals (sync-spec §6.15, "Server"). The
+- **A release whose registry adds anything shareable needs the server first.**
+  The server validates settings keys, record fields and record kinds through
+  the registry it is built from, so a client that publishes a new shareable
+  key, key prefix, field or record kind to an older server gets `422`, gated
+  by a sync capability or not, and a refused upload stops that device sharing
+  anything until the server is updated (sync-spec §6.15, "Server"; §7.2). The
   [release checklist](../release-checklist.md) already orders `deploy_server`
   before any client; check that it succeeded on **that tag's** run, not only
-  that it ran. The first release containing #2325 is such a release: it
-  advertises `savedSearches.v1` and publishes `saved_search:` keys.
+  that it ran. A self-hoster's server is not deployed by the workflow.
 - **Publish only after the provenance gate is green**, and confirm afterwards
   that the channel manifest *and* its detached signature are both live and that
   the signature verifies. A manifest without its signature makes the in-app

@@ -3,10 +3,7 @@
   "user_visible": true,
   "app": {
     "added": [
-      "A calendar import now notices when an event you imported has changed or been canceled. A changed title, date, location or start and end time is offered in the review, ticked if you haven't touched the draft and unticked if you have, and nothing changes until you choose Import. A canceled event, or one no longer in your calendar, is never deleted or edited: its program is labeled Canceled in your calendar or No longer in your calendar in the Programs list and on its summary, and you can clear the label there. Undo puts back everything an import changed."
-    ],
-    "data_migrations": [
-      "The same schema v42 step also adds three hidden program columns the calendar import uses to see what changed. Nothing in your library changes."
+      "A calendar import notices when an event you imported has changed or been canceled. Each program you import remembers which calendar it came from, as a scrambled stamp of the address, never the address itself, and an import looks for changes, cancellations and missing events only among programs from the calendar it is reading, so changing the calendar's address, or setting your phone and your laptop to different calendars, leaves the other calendar's programs alone. A changed title, date, location or start and end time is offered in the review, ticked if you haven't touched the draft and unticked if you have, and nothing changes until you choose Import. A canceled event, or one no longer in your calendar, is never deleted or edited: its program is labeled Canceled in your calendar or No longer in your calendar in the Programs list and on its summary, and you can clear the label there. Undo puts back everything an import changed."
     ]
   },
   "core": {

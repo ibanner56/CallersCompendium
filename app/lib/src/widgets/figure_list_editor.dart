@@ -73,6 +73,7 @@ class FigureListEditor extends StatefulWidget {
     this.dialect,
     this.mixer = false,
     this.formationShape,
+    this.formationDetailOf,
     this.meterOf,
     this.barTimingOf,
     this.moveParamDefaults,
@@ -124,6 +125,11 @@ class FigureListEditor extends StatefulWidget {
   /// from (an English "circle half way" is two places in a duple minor,
   /// three in a triple minor; ADR-006 §7.3). Null where there is no dance.
   final FormationShape? formationShape;
+
+  /// The dance's formation detail as it stands now, which tells free-text
+  /// entry a longways set described as "Becket" is a ring of four. Null where
+  /// there is no dance.
+  final String Function()? formationDetailOf;
 
   /// The dance's tune meter as it stands now ("3/2"), which free-text entry
   /// counts an English line's bar range by (`1-4 partners set` is 8 beats in
@@ -896,6 +902,7 @@ class _FigureListEditorState extends State<FigureListEditor>
       shorthands: widget.shorthandMappings,
       dialect: _dialect,
       formationShape: widget.formationShape,
+      formationDetail: widget.formationDetailOf?.call(),
       meter: widget.meterOf?.call(),
       timing: timing,
       startBeat: timing == null ? 0 : figureStartBeat(widget.drafts),
@@ -971,6 +978,7 @@ class _FigureListEditorState extends State<FigureListEditor>
       shorthands: widget.shorthandMappings,
       dialect: _dialect,
       formationShape: widget.formationShape,
+      formationDetail: widget.formationDetailOf?.call(),
       meter: widget.meterOf?.call(),
       timing: timing,
       startBeat: timing == null
@@ -1388,7 +1396,11 @@ class _FigureListEditorState extends State<FigureListEditor>
         if (_freeTextComposing && widget.allowAdding)
           _buildFreeTextComposer(context)
         else
-          Row(
+          // A Wrap, so the add button's label wraps, and the paste button
+          // moves below it, rather than overflowing a narrow screen with
+          // large text (pre-release audit finding B-12).
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               _buildAddAffordance(context, empty: false),
               if (_cutDraftId != null)
@@ -2318,6 +2330,10 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
         hasNote && canonicalize(note, widget.dialect).discouraged.isNotEmpty;
     // In bars for an English dance (ADR-006 §5.5).
     final beatsLabel = timingLabel(context, draft.beats);
+    final beatsStyle = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
     // Parser-gap custom (#398/#419): a *custom* figure the parser could not
     // map, whether from import or a locally-typed free-text line. Guarded on
     // the custom move (like figure_table.dart / perform_card.dart) so a
@@ -2332,7 +2348,7 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
         : '';
 
     // Screen-reader composite: "A1, neighbors balance and swing, progression,
-    // 16 beats, note: smooth swing. Figure 3 of 12."
+    // 16 beats, note: smooth swing. Figure 3 of 12." (or "4 bars").
     final main = labelText.isEmpty ? spoken : '$labelText, $spoken';
     final summarySemantic = l10n.danceEditorFigureSummarySemantic(
       main,
@@ -2340,7 +2356,9 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
       l10n.importGapMessage,
       draft.progression ? 'yes' : 'no',
       hasMove ? 'yes' : 'no',
-      draft.beats,
+      // The count as the row shows it, in bars for an English dance, so a
+      // screen reader hears what is on screen (pre-release audit A2-04).
+      beatsLabel,
       hasNote ? 'yes' : 'no',
       displayNote,
       widget.index + 1,
@@ -2374,178 +2392,194 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
                   vertical: AppSpacing.xs,
                   horizontal: AppSpacing.xxs,
                 ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildDragHandle(context),
-                    const SizedBox(width: 4),
-                    // Section-label gutter — text only on section boundaries,
-                    // but keyed on every row so `figure-$index-label` resolves.
-                    SizedBox(
-                      width: 30,
-                      child: Text(
-                        labelText,
-                        key: _key('label'),
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: theme.colorScheme.primary,
-                        ),
-                      ),
-                    ),
-                    // Progression marker (glyph + tooltip; never colour alone).
-                    SizedBox(
-                      width: 16,
-                      child: draft.progression
-                          ? Tooltip(
-                              message: l10n.commonProgression,
-                              child: Icon(
-                                progressionIcon,
-                                size: MediaQuery.textScalerOf(context)
-                                    .scale(
-                                      theme.textTheme.bodyLarge?.fontSize ?? 16,
-                                    )
-                                    .clamp(14.0, 16.0),
-                                color: theme.colorScheme.primary,
-                              ),
-                            )
-                          : null,
-                    ),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (compound != null)
-                            Row(
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsetsDirectional.only(
-                                    end: AppSpacing.xxs,
-                                  ),
-                                  child: Icon(
-                                    Icons.person_outline,
-                                    size: 16,
-                                    color: theme.colorScheme.primary,
-                                  ),
-                                ),
-                                Flexible(
-                                  child: Text(
-                                    sentence,
-                                    style: theme.textTheme.bodyLarge,
-                                  ),
-                                ),
-                              ],
-                            )
-                          else
-                            Text(
-                              sentence,
-                              style: hasMove
-                                  ? theme.textTheme.bodyLarge
-                                  : theme.textTheme.bodyLarge?.copyWith(
-                                      color: theme.colorScheme.onSurfaceVariant,
-                                      fontStyle: FontStyle.italic,
-                                    ),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final beatsInline = _beatsFitInline(
+                      context,
+                      constraints,
+                      beatsLabel,
+                      beatsStyle,
+                      importGap: isImportGap,
+                    );
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildDragHandle(context),
+                        const SizedBox(width: 4),
+                        // Section-label gutter — text only on section boundaries,
+                        // but keyed on every row so `figure-$index-label` resolves.
+                        SizedBox(
+                          width: 30,
+                          child: Text(
+                            labelText,
+                            key: _key('label'),
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              color: theme.colorScheme.primary,
                             ),
-                          if (widget.isCut)
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                top: AppSpacing.xxxs,
-                              ),
-                              child: Row(
-                                key: _key('cut-badge'),
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(Icons.content_cut, size: 14),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    l10n.danceEditorFigureCutState,
-                                    style: theme.textTheme.bodySmall,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          if (compoundUnavailable)
-                            Text(
-                              l10n.danceEditorCompoundUnavailable,
-                              key: _key('compound-unavailable'),
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.error,
-                              ),
-                            ),
-                          if (incomplete)
-                            Text(
-                              l10n.danceEditorIncompleteFigure,
-                              key: _key('incomplete'),
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.error,
-                              ),
-                            ),
-                          if (needsValues)
-                            Text(
-                              l10n.danceEditorFigureNeedsValues,
-                              key: _key('summary-needs-values'),
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.error,
-                              ),
-                            ),
-                          if (hasNote)
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                top: AppSpacing.xxxs,
-                              ),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  if (noteDiscouraged) ...[
-                                    Icon(
-                                      Icons.warning_amber_outlined,
-                                      size: 13,
-                                      color: theme.colorScheme.error,
-                                    ),
-                                    const SizedBox(width: 4),
-                                  ],
-                                  Expanded(
-                                    child: Text(
-                                      displayNote,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: theme.textTheme.bodySmall
-                                          ?.copyWith(
-                                            fontStyle: FontStyle.italic,
-                                            color: theme
-                                                .colorScheme
-                                                .onSurfaceVariant,
-                                          ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                    if (isImportGap) ...[
-                      const SizedBox(width: 8),
-                      const Padding(
-                        padding: EdgeInsets.only(top: AppSpacing.xxxs),
-                        child: ImportGapBadge(),
-                      ),
-                    ],
-                    if (hasMove) ...[
-                      const SizedBox(width: 8),
-                      Padding(
-                        padding: const EdgeInsets.only(top: AppSpacing.xxxs),
-                        child: Text(
-                          beatsLabel,
-                          textAlign: TextAlign.end,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                            fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
-                      ),
-                    ],
-                  ],
+                        // Progression marker (glyph + tooltip; never colour alone).
+                        SizedBox(
+                          width: 16,
+                          child: draft.progression
+                              ? Tooltip(
+                                  message: l10n.commonProgression,
+                                  child: Icon(
+                                    progressionIcon,
+                                    size: MediaQuery.textScalerOf(context)
+                                        .scale(
+                                          theme.textTheme.bodyLarge?.fontSize ??
+                                              16,
+                                        )
+                                        .clamp(14.0, 16.0),
+                                    color: theme.colorScheme.primary,
+                                  ),
+                                )
+                              : null,
+                        ),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (compound != null)
+                                Row(
+                                  children: [
+                                    Padding(
+                                      padding: const EdgeInsetsDirectional.only(
+                                        end: AppSpacing.xxs,
+                                      ),
+                                      child: Icon(
+                                        Icons.person_outline,
+                                        size: 16,
+                                        color: theme.colorScheme.primary,
+                                      ),
+                                    ),
+                                    Flexible(
+                                      child: Text(
+                                        sentence,
+                                        style: theme.textTheme.bodyLarge,
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              else
+                                Text(
+                                  sentence,
+                                  style: hasMove
+                                      ? theme.textTheme.bodyLarge
+                                      : theme.textTheme.bodyLarge?.copyWith(
+                                          color: theme
+                                              .colorScheme
+                                              .onSurfaceVariant,
+                                          fontStyle: FontStyle.italic,
+                                        ),
+                                ),
+                              if (hasMove && !beatsInline)
+                                Text(beatsLabel, style: beatsStyle),
+                              if (widget.isCut)
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    top: AppSpacing.xxxs,
+                                  ),
+                                  child: Row(
+                                    key: _key('cut-badge'),
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(Icons.content_cut, size: 14),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        l10n.danceEditorFigureCutState,
+                                        style: theme.textTheme.bodySmall,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              if (compoundUnavailable)
+                                Text(
+                                  l10n.danceEditorCompoundUnavailable,
+                                  key: _key('compound-unavailable'),
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: theme.colorScheme.error,
+                                  ),
+                                ),
+                              if (incomplete)
+                                Text(
+                                  l10n.danceEditorIncompleteFigure,
+                                  key: _key('incomplete'),
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: theme.colorScheme.error,
+                                  ),
+                                ),
+                              if (needsValues)
+                                Text(
+                                  l10n.danceEditorFigureNeedsValues,
+                                  key: _key('summary-needs-values'),
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: theme.colorScheme.error,
+                                  ),
+                                ),
+                              if (hasNote)
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    top: AppSpacing.xxxs,
+                                  ),
+                                  child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      if (noteDiscouraged) ...[
+                                        Icon(
+                                          Icons.warning_amber_outlined,
+                                          size: 13,
+                                          color: theme.colorScheme.error,
+                                        ),
+                                        const SizedBox(width: 4),
+                                      ],
+                                      Expanded(
+                                        child: Text(
+                                          displayNote,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: theme.textTheme.bodySmall
+                                              ?.copyWith(
+                                                fontStyle: FontStyle.italic,
+                                                color: theme
+                                                    .colorScheme
+                                                    .onSurfaceVariant,
+                                              ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        if (isImportGap) ...[
+                          const SizedBox(width: 8),
+                          const Padding(
+                            padding: EdgeInsets.only(top: AppSpacing.xxxs),
+                            child: ImportGapBadge(),
+                          ),
+                        ],
+                        if (hasMove && beatsInline) ...[
+                          const SizedBox(width: _beatsGap),
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              top: AppSpacing.xxxs,
+                            ),
+                            child: Text(
+                              beatsLabel,
+                              textAlign: TextAlign.end,
+                              style: beatsStyle,
+                            ),
+                          ),
+                        ],
+                      ],
+                    );
+                  },
                 ),
               ),
             ),
@@ -2579,6 +2613,51 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
         },
       ),
     );
+  }
+
+  /// The widths of the summary row's fixed pieces before the sentence: the
+  /// drag handle, its gap, the section-label gutter, the progression marker
+  /// and its gap.
+  static const double _leadingWidth = 20 + 4 + 30 + 16 + 4;
+
+  /// The gap before the beats label when it sits at the end of the row.
+  static const double _beatsGap = 8;
+
+  /// The narrowest the sentence may be, at the default text size, beside an
+  /// inline beats label.
+  static const double _minSentenceWidth = 96;
+
+  /// Whether [label] fits at the end of the summary row in [constraints] and
+  /// leaves the sentence [_minSentenceWidth] (scaled with the text), past an
+  /// [ImportGapBadge] when the row has one ([importGap]). If not,
+  /// it goes on a line of its own below the sentence, so a narrow screen with
+  /// large text does not squeeze the sentence to nothing and overflow the row
+  /// (pre-release audit finding B-12).
+  bool _beatsFitInline(
+    BuildContext context,
+    BoxConstraints constraints,
+    String label,
+    TextStyle? style, {
+    required bool importGap,
+  }) {
+    if (!constraints.hasBoundedWidth) return true;
+    final scaler = MediaQuery.textScalerOf(context);
+    // The badge's glyph grows with the text to 24, its tap target's width.
+    final badgeWidth = importGap ? _beatsGap + ImportGapBadge.minTapTarget : 0;
+    final painter = TextPainter(
+      text: TextSpan(text: label, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: scaler,
+      maxLines: 1,
+    )..layout();
+    final labelWidth = painter.width;
+    painter.dispose();
+    return constraints.maxWidth -
+            _leadingWidth -
+            badgeWidth -
+            _beatsGap -
+            labelWidth >=
+        scaler.scale(_minSentenceWidth);
   }
 
   /// A placeholder's one-line summary: the compound's name in the dialect and
@@ -2988,9 +3067,14 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
               Text(
                 expanded == null
                     ? l10n.danceEditorCompoundUnavailable
+                    // Its length as the row's count reads, in bars for an
+                    // English dance (pre-release audit finding GAPE-02).
                     : l10n.danceEditorCompoundExpandsTo(
                         expanded.length,
-                        CompoundDefinition.beatsOf(expanded, widget.taxonomy),
+                        timingLabel(
+                          context,
+                          CompoundDefinition.beatsOf(expanded, widget.taxonomy),
+                        ),
                       ),
                 key: _key('compound-status'),
                 style: expanded == null
@@ -3161,8 +3245,16 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
       return (l10n.danceFigureBeats(length), l10n.danceFigureBeats(limit));
     }
     return (
-      l10n.danceFigureBars(lengthBars.text, lengthBars.halfBars),
-      l10n.danceFigureBars(limitBars.text, limitBars.halfBars),
+      l10n.danceFigureBars(
+        lengthBars.text,
+        lengthBars.halfBars,
+        lengthBars.halfBars ~/ 2,
+      ),
+      l10n.danceFigureBars(
+        limitBars.text,
+        limitBars.halfBars,
+        limitBars.halfBars ~/ 2,
+      ),
     );
   }
 
@@ -3212,6 +3304,7 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
             timing: bars.timing,
             startBeat: FigureStartScope.startOf(context),
             allowsUntimed: true,
+            minHalfBars: 1,
             emptyHint: timingLabel(context, draft.beats),
             onChanged: setSpan,
           )
@@ -3333,18 +3426,20 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
           padding: const EdgeInsets.all(AppSpacing.sm),
           child: Semantics(
             container: true,
+            // The count as the group's row shows it, in bars for an English
+            // dance (pre-release audit finding A2-04).
             label: switch (kind) {
               modifierMove => l10n.danceEditorModifierGroupSemantic(
-                draft.beats,
+                timingLabel(context, draft.beats),
                 sides.length,
               ),
               sequenceMove => l10n.danceEditorSequenceGroupSemantic(
                 sides.length,
-                draft.beats,
+                timingLabel(context, draft.beats),
               ),
               _ => l10n.danceEditorMeanwhileGroupSemantic(
                 sides.length,
-                draft.beats,
+                timingLabel(context, draft.beats),
               ),
             },
             child: Column(
@@ -5379,21 +5474,63 @@ class _BeatSummary extends StatelessWidget {
 
   ValueKey<String> _key(String suffix) => ValueKey('$keyPrefix-$suffix');
 
+  /// [halfBars] as a count of bars is written: `4`, `½`, `32½`.
+  static String _halfBarsText(int halfBars) {
+    final whole = halfBars ~/ 2;
+    if (halfBars.isEven) return '$whole';
+    return whole == 0 ? '½' : '$whole½';
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
     final expectedBeats = this.expectedBeats;
     final mismatch = expectedBeats != null && totalBeats != expectedBeats;
+    // In bars for an English dance, where both totals come to whole or half
+    // bars from the top, as the phrase warning reads them; else in beats
+    // (pre-release audit finding GAPE-02).
+    final timing = BarTimingScope.maybeOf(context)?.timing;
+    final totalBars = timing?.barsTextAt(0, totalBeats);
+    final expectedBars = expectedBeats == null
+        ? null
+        : timing?.barsTextAt(0, expectedBeats);
+    // A dance with no phrase structure to count against is a free-form
+    // square, never timed in bars, so only a total with an expected one is.
+    final inBars = totalBars != null && expectedBars != null;
+    String difference() {
+      if (totalBars != null && expectedBars != null) {
+        final half = (totalBars.halfBars - expectedBars.halfBars).abs();
+        final text = _halfBarsText(half);
+        final count = l10n.danceFigureBars(text, half, half ~/ 2);
+        return totalBeats > expectedBeats!
+            ? l10n.danceEditorOverByBars(count)
+            : l10n.danceEditorUnderByBars(count);
+      }
+      return totalBeats > expectedBeats!
+          ? l10n.danceEditorOverByBeats(totalBeats - expectedBeats)
+          : l10n.danceEditorUnderByBeats(expectedBeats - totalBeats);
+    }
+
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.sm),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            expectedBeats == null
-                ? l10n.danceEditorBeatTotalFreeForm(totalBeats)
-                : l10n.danceEditorBeatTotal(totalBeats, expectedBeats),
+            switch ((expectedBeats, inBars)) {
+              (null, _) => l10n.danceEditorBeatTotalFreeForm(totalBeats),
+              (_?, true) => l10n.danceEditorBarTotal(
+                totalBars!.text,
+                expectedBars!.text,
+                expectedBars.halfBars,
+                expectedBars.halfBars ~/ 2,
+              ),
+              (final expected?, false) => l10n.danceEditorBeatTotal(
+                totalBeats,
+                expected,
+              ),
+            },
             key: _key('beats-total'),
             style: theme.textTheme.bodyMedium?.copyWith(
               fontWeight: FontWeight.w700,
@@ -5411,16 +5548,14 @@ class _BeatSummary extends StatelessWidget {
                     color: theme.colorScheme.tertiary,
                   ),
                   const SizedBox(width: 6),
-                  Text(
-                    totalBeats > expectedBeats
-                        ? l10n.danceEditorOverByBeats(
-                            totalBeats - expectedBeats,
-                          )
-                        : l10n.danceEditorUnderByBeats(
-                            expectedBeats - totalBeats,
-                          ),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.tertiary,
+                  // Wraps rather than overflowing a narrow screen with large
+                  // text (pre-release audit finding B-12).
+                  Flexible(
+                    child: Text(
+                      difference(),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.tertiary,
+                      ),
                     ),
                   ),
                 ],

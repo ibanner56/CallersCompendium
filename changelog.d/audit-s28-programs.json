@@ -1,0 +1,9 @@
+{
+  "id": "audit-s28-programs",
+  "user_visible": false,
+  "core": {
+    "added": [
+      "ProgramRepository.archivedIds: the ids of the live programs that are archived."
+    ]
+  }
+}

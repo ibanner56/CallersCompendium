@@ -4,11 +4,9 @@
   "app": {
     "added": [
       "A dance can now carry other titles it goes by, one per line under More details. The dance page shows them under its title, and searching by Title or All fields finds the dance by any of them.",
-      "An English dance can now record where its tune is printed in the Barnes books, book and page in one line, such as BIII p. 92, or NiB when it's not in them. It sits with the meter and key, shows on the dance page and its Perform card, and All fields search finds it. Changing a dance to another type clears it.",
+      "An English dance can record where its tune is printed in the Barnes books, book and page in one line, such as BIII p. 92, or NiB when it's not in them. It sits with the meter and key, shows exactly as you typed it on the dance page, its Perform card and printed and shared cards (Auto-convert all discouraged terms leaves a tune named in it, such as Ladies of London, as written), and All fields search finds it. Changing a dance to another type clears it.",
+      "Other titles and the Barnes reference are plain fields in the editor: a word such as \"Ladies\" in a tune's or dance's name is not struck through as a discouraged term.",
       "Backups, share files and Device Sync carry both. An older version of the app can't restore a backup that holds them."
-    ],
-    "data_migrations": [
-      "The database's move to schema v42 also adds a place for each dance's other titles and Barnes reference. Every existing dance starts with none."
     ]
   },
   "core": {

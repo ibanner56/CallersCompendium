@@ -46,6 +46,7 @@ import 'dance_detail_screen.dart';
 import 'dance_reimport_flow.dart';
 import '../widgets/command_palette.dart';
 import '../utils/slot_dance_title.dart';
+import '../utils/slot_display_text.dart';
 import 'perform_program_screen.dart';
 import 'recently_deleted_screen.dart';
 import 'program_editor_screen.dart';
@@ -1173,7 +1174,12 @@ class _ProgramSummaryPaneState extends State<ProgramSummaryPane> {
           ),
         if (dateLabel != null) _summaryRow(Icons.event_outlined, dateLabel),
         // The times line under the date (#2350); shown with no date too.
-        if (programTimesSummary(program, l10n) case final times?)
+        if (programTimesSummary(
+              program,
+              l10n,
+              use24Hour: use24HourClockOf(context),
+            )
+            case final times?)
           KeyedSubtree(
             key: const ValueKey('program-summary-times'),
             child: _summaryRow(Icons.schedule_outlined, times),
@@ -1989,8 +1995,8 @@ class _ProgramSummaryPaneState extends State<ProgramSummaryPane> {
     }
 
     // Free-text slot (break / waltz / announcement): non-interactive text.
-    final text = (slot.text ?? '').trim();
-    final displayText = slot.isPurgedDance != false
+    final text = (slotDisplayText(l10n, slot) ?? '').trim();
+    final displayText = slot.isPurgedDance != false || slot.isBreak
         ? text
         : _displayProse(text);
     return Padding(

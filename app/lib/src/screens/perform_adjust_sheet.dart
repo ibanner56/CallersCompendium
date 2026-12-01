@@ -9,8 +9,11 @@ import '../theme/app_motion.dart';
 import '../../l10n/app_localizations.dart';
 import '../data/canonical_discouraged_terms_scope.dart';
 import '../data/collection_facets_scope.dart';
+import '../data/matrix_column_dialect.dart';
 import '../data/repositories_scope.dart';
 import '../data/settings_keys.dart' show kPerformSwapDefaultsKey;
+import '../data/user_figures_scope.dart';
+import '../data/venue_label.dart';
 import '../theme/app_spacing.dart';
 import '../utils/slot_dance_title.dart';
 import '../widgets/collection_picker.dart';
@@ -47,6 +50,8 @@ class PerformAdjustSheet extends StatefulWidget {
     this.authorNameOverrides = const {},
     this.onEdited,
     this.rankSuggestions,
+    this.noteDraft = '',
+    this.onNoteDraftChanged,
   });
 
   final Program program;
@@ -89,6 +94,18 @@ class PerformAdjustSheet extends StatefulWidget {
   /// boundary reliably (mirrors [dialect]).
   final SearchEnrichment enrichment;
 
+  /// An ad-hoc note typed in an earlier opening of this sheet and not added:
+  /// the note field starts with it.
+  final String noteDraft;
+
+  /// Called with the note field's text whenever it changes, and with `''`
+  /// once the note is added or the field holds nothing but spaces. The opener keeps the latest value and passes it
+  /// back as [noteDraft] the next time it opens the sheet, so a note typed and
+  /// not yet added survives the sheet closing however it closes, without a
+  /// prompt (the maintainer's answer to question 43 of the pre-release audit's
+  /// decision sheet, 2026-11-27: nothing asks during a performance).
+  final ValueChanged<String>? onNoteDraftChanged;
+
   /// Ranks the swap sheet's results when they are ordered by suggestions
   /// (#2348): [CollectionPicker.rankSuggestions], a test seam. Null, as in
   /// the app, ranks on the picker's own worker.
@@ -111,7 +128,22 @@ class _PerformAdjustSheetState extends State<PerformAdjustSheet> {
     widget.program.grouped.isEmpty ? 0 : widget.program.grouped.length - 1,
   );
 
-  final _noteController = TextEditingController();
+  late final _noteController = TextEditingController(text: widget.noteDraft)
+    ..addListener(_reportNoteDraft);
+
+  /// The note field's text as last reported, so a selection-only change to the
+  /// controller reports nothing.
+  late String _reportedNoteDraft = widget.noteDraft;
+
+  void _reportNoteDraft() {
+    // Spaces alone are no note ([_addNote] refuses them), so they are not kept.
+    final text = _noteController.text.trim().isEmpty
+        ? ''
+        : _noteController.text;
+    if (text == _reportedNoteDraft) return;
+    _reportedNoteDraft = text;
+    widget.onNoteDraftChanged?.call(text);
+  }
 
   /// Records whether [_working] now differs from the program the sheet opened
   /// with, and reports it to [PerformAdjustSheet.onEdited]. Called inside each
@@ -177,6 +209,7 @@ class _PerformAdjustSheetState extends State<PerformAdjustSheet> {
           widget.data.dancesById[slot.danceId];
       if (dance != null) return slotDanceTitle(l10n, dance);
     }
+    if (slot.isBreak) return l10n.programsBreakSlotLabel;
     final rawText = slot.text?.trim();
     final text =
         rawText == null ||
@@ -345,6 +378,21 @@ class _PerformAdjustSheetState extends State<PerformAdjustSheet> {
       // diagnostics: silent — a failed read opens with every Keep item on,
       // the shipped defaults; the swap itself does not depend on it.
     }
+    // The linked venue, so a suggestion reason names the venue its history
+    // is counted for, as the builder's pickers do (pre-release audit finding
+    // D1b-01), not the program's typed venue text.
+    final venueId = _working.venueId;
+    Venue? linkedVenue;
+    if (venueId != null) {
+      try {
+        linkedVenue = await repos.venues.getById(venueId);
+      } catch (_) {
+        // diagnostics: silent — a failed read names the venue by the typed
+        // venue text, as a link that no longer resolves does; the swap and
+        // its order do not depend on it.
+      }
+    }
+    final venuesById = <String, Venue>{?venueId: ?linkedVenue};
     if (!mounted) return;
     final group = _working.grouped.firstWhere(
       (g) => [g.primary, ...g.alternates].any((s) => s.id == slotId),
@@ -368,6 +416,7 @@ class _PerformAdjustSheetState extends State<PerformAdjustSheet> {
       showDragHandle: true,
       builder: (sheetContext) {
         final maxHeight = MediaQuery.of(sheetContext).size.height * 0.9;
+        final userFigures = UserFiguresScope.shownCatalogOf(sheetContext);
         return SafeArea(
           child: ConstrainedBox(
             constraints: BoxConstraints(maxHeight: maxHeight),
@@ -380,6 +429,14 @@ class _PerformAdjustSheetState extends State<PerformAdjustSheet> {
               dialect: dance == null
                   ? widget.dialect
                   : widget.dialectForForm?.call(dance.form) ?? widget.dialect,
+              // A suggestion reason names a figure as the program matrix
+              // names its column (#2451), as in the builder (pre-release
+              // audit finding D1b-04).
+              dialectForColumn: (column) => _dialectForColumn(
+                column,
+                programForms: forms,
+                userFigures: userFigures,
+              ),
               enrichment: widget.enrichment,
               danceOverrides: widget.danceOverrides,
               authorNameOverrides: widget.authorNameOverrides,
@@ -418,11 +475,22 @@ class _PerformAdjustSheetState extends State<PerformAdjustSheet> {
                 programId: program.id,
                 venueId: program.venueId,
                 venue: program.venue,
-                venueLabel: program.venue,
+                venueLabel: resolveVenueLabelParts(
+                  program.venueId,
+                  program.venue,
+                  venuesById,
+                ),
                 position: flatIndex < 0
                     ? null
                     : SuggestionPosition.replacing(program.slots, flatIndex),
               ),
+              // Event rules, when the swap sheet checks them (#2347): at the
+              // place of the slot being swapped, the swapped-out dance kept as
+              // an alternate, as the swap stores it.
+              eventRuleIds: program.eventRuleIds,
+              rulePosition: flatIndex < 0
+                  ? null
+                  : swapCandidatePosition(program.slots, flatIndex),
               onPick: (danceId) {
                 _swapDance(slotId, danceId);
                 Navigator.of(sheetContext).pop();
@@ -432,6 +500,30 @@ class _PerformAdjustSheetState extends State<PerformAdjustSheet> {
         );
       },
       sheetAnimationStyle: AppMotion.styleFor(context),
+    );
+  }
+
+  /// [matrixColumnDialect] for [column], in the dialect each form is shown
+  /// in here ([PerformAdjustSheet.dialectForForm]) and with the program's
+  /// dances' forms ([programForms]), as the builder reads a suggestion
+  /// reason's column: there is no matrix, so no dances "use" it.
+  Dialect _dialectForColumn(
+    MatrixColumn column, {
+    required Set<DanceForm> programForms,
+    required UserFigureCatalog userFigures,
+  }) {
+    final forForm = widget.dialectForForm;
+    return matrixColumnDialect(
+      column,
+      dialects: forForm == null
+          ? DialectsByForm.all(widget.dialect)
+          : DialectsByForm({
+              for (final form in DanceForm.values) form: forForm(form),
+            }),
+      fallback: forForm?.call(DanceForm.contra) ?? widget.dialect,
+      userFigure: (id) => userFigures[id],
+      usedBy: () => const {},
+      program: () => programForms,
     );
   }
 

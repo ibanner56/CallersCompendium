@@ -210,6 +210,75 @@ void main() {
       expect(templates.defaultId, isNull, reason: device.deviceId);
     }
   });
+  group('a key synced in before the order key is left as the peer wrote it '
+      'by the first local edit', () {
+    // materializeProgramTemplates copies the Starting program while the order
+    // key is missing. A peer's migrated template or default can arrive
+    // without that key (written by itself, or ahead of it); the copy must not
+    // write over either. Each check reads B right after its own edit, before
+    // any sync, so a later sync cannot hide an overwrite.
+    setUp(() async {
+      await a.repositories.settings.set(
+        kDefaultStartingProgramKey,
+        encodeStartingProgramTemplate(const [
+          ProgramTemplateEntry(text: 'Opener'),
+        ]),
+      );
+      await settle();
+    });
+
+    Future<void> firstLocalEditOnB() => saveProgramTemplate(
+      b.repositories.settings,
+      const ProgramTemplate(id: 'family', name: 'Family'),
+    );
+
+    test('the migrated template', () async {
+      await write(
+        a,
+        const ProgramTemplate(
+          id: kMigratedStartingProgramTemplateId,
+          name: 'Renamed on A',
+          entries: [ProgramTemplateEntry(text: 'Edited on A')],
+        ),
+      );
+      await settle();
+      expect(
+        await b.repositories.settings.contains(kProgramTemplateOrderKey),
+        isFalse,
+      );
+
+      await firstLocalEditOnB();
+
+      final migrated = (await templatesOf(
+        b,
+      )).byId(kMigratedStartingProgramTemplateId)!;
+      expect(migrated.name, 'Renamed on A');
+      expect(migrated.entries, const [
+        ProgramTemplateEntry(text: 'Edited on A'),
+      ]);
+    });
+
+    test('the default', () async {
+      await a.repositories.settings.set(
+        kProgramTemplateDefaultKey,
+        kProgramTemplateBlankDefault,
+        at: tick(),
+      );
+      await settle();
+      expect(
+        await b.repositories.settings.contains(kProgramTemplateOrderKey),
+        isFalse,
+      );
+
+      await firstLocalEditOnB();
+
+      expect(
+        await b.repositories.settings.get(kProgramTemplateDefaultKey),
+        kProgramTemplateBlankDefault,
+      );
+    });
+  });
+
   test('a migrated template deleted on one device stays deleted when '
       'another device opens templates before pulling', () async {
     await a.repositories.settings.set(
@@ -232,5 +301,71 @@ void main() {
       final templates = await templatesOf(device);
       expect(templates.templates, isEmpty, reason: device.deviceId);
     }
+  });
+
+  test('a template that carries event rules reaches a peer only once it '
+      'advertises eventRules.v1, while one without rules reaches it at once '
+      '(#2342)', () async {
+    const build = SyncCapabilityPolicy.build;
+    // A build with templates and without event rules: it gates as this one
+    // does, but does not advertise eventRules.v1.
+    final withoutEventRules = SyncCapabilityPolicy(
+      advertised: {...build.advertised}..remove(SyncCapabilities.eventRulesV1),
+      gatedRecordKinds: build.gatedRecordKinds,
+      gatedSettingKeys: build.gatedSettingKeys,
+      gatedSettingKeyPrefixes: build.gatedSettingKeyPrefixes,
+      gatedGlossaryEntryKinds: build.gatedGlossaryEntryKinds,
+    );
+    final olderRepos = openTestRepositories();
+    var older = InMemorySyncDevice(
+      server,
+      deviceId: 'device-older',
+      repositories: olderRepos,
+      capabilityPolicy: withoutEventRules,
+    );
+    addTearDown(() => older.dispose());
+    Future<void> settleWith(InMemorySyncDevice peer) async {
+      for (var round = 0; round < 4; round++) {
+        await a.sync();
+        await peer.sync();
+      }
+    }
+
+    // Both attached first, so each is in the other's device list.
+    await settleWith(older);
+
+    // Written as the editor writes it: a v3 value.
+    await saveProgramTemplate(
+      a.repositories.settings,
+      const ProgramTemplate(id: 'family', name: 'Family', eventRuleIds: ['r1']),
+    );
+    await saveProgramTemplate(
+      a.repositories.settings,
+      const ProgramTemplate(id: 'contra', name: 'Contra'),
+    );
+    await settleWith(older);
+    expect(
+      await olderRepos.settings.get(programTemplateKey('contra')),
+      isNotNull,
+    );
+    expect(
+      await olderRepos.settings.get(programTemplateKey('family')),
+      isNull,
+      reason: 'held back from a peer without event rules',
+    );
+
+    // The peer updates to a build with event rules, and its capability record
+    // is rewritten (SyncCoordinator.ensureCapabilityRecord). That write is
+    // stamped after the stored one even within the same second (#2528), so it
+    // cannot tie with the old record and be kept out on the other device.
+    older.dispose();
+    older = InMemorySyncDevice(
+      server,
+      deviceId: 'device-older',
+      repositories: olderRepos,
+    );
+    await settleWith(older);
+    final family = (await templatesOf(older)).byId('family');
+    expect(family?.eventRuleIds, ['r1']);
   });
 }

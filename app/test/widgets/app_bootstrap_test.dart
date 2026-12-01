@@ -6,6 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:compendium_app/l10n/app_localizations.dart';
+import 'package:compendium_app/src/app_metadata.dart'
+    show kBugReportFormUrl, kProjectEmail;
 import 'package:compendium_app/src/data/migration_guard.dart';
 import 'package:compendium_app/src/update/retirement_banner.dart'
     show kReleasesPageUrl;
@@ -17,6 +20,39 @@ import '../support/l10n_harness.dart';
 
 /// No-op reset callbacks for tests that don't exercise the below-floor screen.
 Future<void> _noopReset(DatabaseBelowFloorError _) async {}
+
+/// No-op share callback for tests that don't exercise the share action.
+Future<void> _noopShare(DatabaseBelowFloorError _, Rect? _) async {}
+
+/// Where to report the problem (the maintainer's ruling, 2026-11-28): the
+/// Bug report form first, then the project's email address, each opening.
+Future<void> _expectReportLinks(
+  WidgetTester tester,
+  FakeUrlLauncher launcher,
+) async {
+  final form = find.byKey(const ValueKey('bootstrap-bug-report-link'));
+  final email = find.byKey(const ValueKey('bootstrap-email-link'));
+  expect(form, findsOneWidget);
+  expect(email, findsOneWidget);
+  expect(
+    tester.getTopLeft(form).dy,
+    lessThan(tester.getTopLeft(email).dy),
+    reason: 'the Bug report form comes first',
+  );
+  expect(
+    find.descendant(of: email, matching: find.textContaining(kProjectEmail)),
+    findsOneWidget,
+    reason: 'the address is shown, so it can be copied by hand',
+  );
+  launcher.launchedUrls.clear();
+  await tester.ensureVisible(form);
+  await tester.tap(form);
+  await tester.pumpAndSettle();
+  await tester.ensureVisible(email);
+  await tester.tap(email);
+  await tester.pumpAndSettle();
+  expect(launcher.launchedUrls, [kBugReportFormUrl, 'mailto:$kProjectEmail']);
+}
 
 void main() {
   testWidgets('shows a loading screen until the startup future completes', (
@@ -32,6 +68,7 @@ void main() {
           onRetry: () {},
           onBackUpAndReset: _noopReset,
           onResetOnly: _noopReset,
+          onShareRecoveryCopy: _noopShare,
           builder: (_) => const Text('Collection ready'),
         ),
       ),
@@ -53,6 +90,7 @@ void main() {
     tester,
   ) async {
     var retried = false;
+    final launcher = installFakeUrlLauncher();
     final completer = Completer<void>();
     await tester.pumpWidget(
       MaterialApp(
@@ -63,6 +101,7 @@ void main() {
           onRetry: () => retried = true,
           onBackUpAndReset: _noopReset,
           onResetOnly: _noopReset,
+          onShareRecoveryCopy: _noopShare,
           builder: (_) => const Text('Collection ready'),
         ),
       ),
@@ -79,6 +118,8 @@ void main() {
     // The brand mark replaces the generic Material error glyph.
     expect(find.byType(BrandMark), findsOneWidget);
     expect(find.byIcon(Icons.error_outline), findsNothing);
+
+    await _expectReportLinks(tester, launcher);
 
     await tester.tap(find.text('Try again'));
     expect(retried, isTrue);
@@ -113,6 +154,7 @@ void main() {
           onRetry: () {},
           onBackUpAndReset: _noopReset,
           onResetOnly: _noopReset,
+          onShareRecoveryCopy: _noopShare,
           builder: (_) => const Text('Collection ready'),
         ),
       ),
@@ -149,6 +191,7 @@ void main() {
           onRetry: () {},
           onBackUpAndReset: _noopReset,
           onResetOnly: _noopReset,
+          onShareRecoveryCopy: _noopShare,
           builder: (_) => const Text('Collection ready'),
         ),
       ),
@@ -192,6 +235,7 @@ void main() {
             onRetry: () {},
             onBackUpAndReset: (_) async => backUpAndResetCalled = true,
             onResetOnly: (_) async => resetOnlyCalled = true,
+            onShareRecoveryCopy: _noopShare,
             builder: (_) => const Text('Collection ready'),
           ),
         ),
@@ -253,7 +297,218 @@ void main() {
       expect(backUpAndResetCalled, isTrue);
       expect(resetOnlyCalled, isFalse);
     },
+    // The install-the-bridge route is the desktop one; Android and iOS have
+    // their own wording (pre-release audit finding F-01), tested below.
+    variant: TargetPlatformVariant.desktop(),
   );
+
+  group('below floor: each platform is given a route that keeps the data', () {
+    // A database at schema v39 (v0.7.x), the case the floor raise to 40 sends
+    // here. The bridge's tag and the version TestFlight shows for it differ.
+    const error = DatabaseBelowFloorError(
+      fileVersion: 39,
+      minSupportedVersion: 40,
+      bridgeTag: 'v0.10.0-beta',
+    );
+
+    Future<FakeUrlLauncher> pumpBelowFloor(
+      WidgetTester tester, {
+      List<Rect?>? shares,
+    }) async {
+      final launcher = installFakeUrlLauncher();
+      final completer = Completer<void>();
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          home: AppBootstrap(
+            future: completer.future,
+            onRetry: () {},
+            onBackUpAndReset: _noopReset,
+            onResetOnly: _noopReset,
+            onShareRecoveryCopy: (e, origin) async {
+              expect(e, same(error));
+              shares?.add(origin);
+            },
+            builder: (_) => const Text('Collection ready'),
+          ),
+        ),
+      );
+      completer.completeError(error);
+      await tester.pumpAndSettle();
+      return launcher;
+    }
+
+    // Read the strings through the screen's own localizations, so the tests
+    // hold in whatever locale the test host resolves.
+    AppLocalizations l10nOf(WidgetTester tester) =>
+        AppLocalizations.of(tester.element(find.byType(Scaffold)));
+
+    void expectResetsAndCopyDetailsKept() {
+      expect(
+        find.byKey(const ValueKey('bootstrap-back-up-and-reset')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('bootstrap-reset-only')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('bootstrap-copy-details')),
+        findsOneWidget,
+      );
+    }
+
+    /// On Android, iPhone and iPad: the only filled (primary) action shares a
+    /// scrubbed copy, handing the share sheet the button's rectangle, and the
+    /// link under it opens the user guide's computer route. Nothing opens the
+    /// release page.
+    Future<void> expectShareAndGuideNotReleasePage(
+      WidgetTester tester,
+      FakeUrlLauncher launcher,
+      List<Rect?> shares,
+    ) async {
+      final l10n = l10nOf(tester);
+      expect(find.byKey(const ValueKey('bootstrap-get-bridge')), findsNothing);
+      expect(
+        find.text(l10n.migrationBelowFloorGetBridge('v0.10.0-beta')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey('bootstrap-releases-link')),
+        findsNothing,
+      );
+      final share = find.byKey(const ValueKey('bootstrap-share-recovery-copy'));
+      expect(find.bySubtype<FilledButton>(), findsOneWidget);
+      expect(tester.widget(share), isA<FilledButton>());
+      expect(
+        find.descendant(
+          of: share,
+          matching: find.text(l10n.migrationBelowFloorShareCopy),
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(share);
+      await tester.pumpAndSettle();
+      expect(shares, hasLength(1));
+      expect(shares.single, tester.getRect(share));
+
+      final guide = find.byKey(const ValueKey('bootstrap-recovery-guide'));
+      expect(
+        find.descendant(
+          of: guide,
+          matching: find.text(l10n.migrationBelowFloorComputerGuide),
+        ),
+        findsOneWidget,
+      );
+      await tester.ensureVisible(guide);
+      await tester.tap(guide);
+      await tester.pumpAndSettle();
+      expect(launcher.launchedUrls, [kBelowFloorRecoveryGuideUrl]);
+      expect(
+        launcher.launchedUrls.where((u) => u.startsWith(kReleasesPageUrl)),
+        isEmpty,
+      );
+    }
+
+    testWidgets(
+      'desktop: install the bridge, open it once, install this version again',
+      (tester) async {
+        final launcher = await pumpBelowFloor(tester);
+        final l10n = l10nOf(tester);
+        expect(
+          find.text(l10n.migrationBelowFloorBody('v0.10.0-beta')),
+          findsOneWidget,
+        );
+        final getBridge = find.byKey(const ValueKey('bootstrap-get-bridge'));
+        expect(tester.widget(getBridge), isA<FilledButton>());
+        // Desktop callers can reach their data folder; no share action.
+        expect(
+          find.byKey(const ValueKey('bootstrap-share-recovery-copy')),
+          findsNothing,
+        );
+        expect(
+          find.byKey(const ValueKey('bootstrap-recovery-guide')),
+          findsNothing,
+        );
+        await tester.tap(getBridge);
+        await tester.pumpAndSettle();
+        expect(launcher.launchedUrls, ['$kReleasesPageUrl/tag/v0.10.0-beta']);
+        expectResetsAndCopyDetailsKept();
+      },
+      variant: TargetPlatformVariant.desktop(),
+    );
+
+    testWidgets(
+      'Android: says not to uninstall, and the primary action shares a copy '
+      'instead of sending the caller to the release page',
+      (tester) async {
+        final shares = <Rect?>[];
+        final launcher = await pumpBelowFloor(tester, shares: shares);
+        final l10n = l10nOf(tester);
+        expect(
+          find.text(l10n.migrationBelowFloorBodyAndroid('v0.10.0-beta')),
+          findsOneWidget,
+        );
+        expect(
+          find.text(l10n.migrationBelowFloorBody('v0.10.0-beta')),
+          findsNothing,
+        );
+        // Android will not install the older bridge over this version, and
+        // uninstalling to make room deletes the library: no button offers it.
+        await expectShareAndGuideNotReleasePage(tester, launcher, shares);
+        expectResetsAndCopyDetailsKept();
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.android),
+    );
+
+    testWidgets(
+      'iPhone and iPad: points to TestFlight previous builds and offers the '
+      'same share, not the release page',
+      (tester) async {
+        final shares = <Rect?>[];
+        final launcher = await pumpBelowFloor(tester, shares: shares);
+        final l10n = l10nOf(tester);
+        // TestFlight lists the bridge by its version number, not its tag.
+        expect(
+          find.text(l10n.migrationBelowFloorBodyIos('0.10.0')),
+          findsOneWidget,
+        );
+        expect(
+          find.text(l10n.migrationBelowFloorBody('v0.10.0-beta')),
+          findsNothing,
+        );
+        // The release page has no iOS download.
+        await expectShareAndGuideNotReleasePage(tester, launcher, shares);
+        expectResetsAndCopyDetailsKept();
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
+
+    test('the guide link points at a heading the user guide has', () {
+      final anchor = Uri.parse(kBelowFloorRecoveryGuideUrl).fragment;
+      expect(anchor, isNotEmpty);
+      expect(
+        kBelowFloorRecoveryGuideUrl,
+        startsWith(
+          'https://github.com/ibanner56/CallersCompendium/blob/main/'
+          'docs/user/faq.md#',
+        ),
+      );
+      // GitHub's anchor for a heading: lower case, punctuation other than
+      // hyphens dropped, spaces turned into hyphens.
+      String anchorOf(String heading) => heading
+          .toLowerCase()
+          .replaceAll(RegExp(r'[^\w\- ]', unicode: true), '')
+          .replaceAll(' ', '-');
+      final headings = [
+        for (final line in File('assets/docs/user/faq.md').readAsLinesSync())
+          if (line.startsWith('#')) line.replaceFirst(RegExp(r'^#+\s*'), ''),
+      ];
+      expect(headings.map(anchorOf), contains(anchor));
+    });
+  });
 
   testWidgets(
     'below-floor screen disables both buttons while a flow is in-flight '
@@ -277,6 +532,7 @@ void main() {
               await actionCompleter.future;
             },
             onResetOnly: _noopReset,
+            onShareRecoveryCopy: _noopShare,
             builder: (_) => const Text('Collection ready'),
           ),
         ),
@@ -355,6 +611,7 @@ void main() {
           onRetry: () {},
           onBackUpAndReset: _noopReset,
           onResetOnly: _noopReset,
+          onShareRecoveryCopy: _noopShare,
           builder: (_) => const Text('Collection ready'),
           rebuildProgress: progress,
         ),
@@ -403,6 +660,7 @@ void main() {
           onRetry: () {},
           onBackUpAndReset: _noopReset,
           onResetOnly: _noopReset,
+          onShareRecoveryCopy: _noopShare,
           builder: (_) => const Text('Collection ready'),
           rebuildProgress: progress,
         ),
@@ -498,86 +756,96 @@ void main() {
     };
 
     for (final entry in cases.entries) {
-      testWidgets('${entry.key}: Copy details, Releases link, no retry', (
-        tester,
-      ) async {
-        String? clipboardText;
-        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-          SystemChannels.platform,
-          (call) async {
-            if (call.method == 'Clipboard.setData') {
-              clipboardText = (call.arguments as Map)['text'] as String?;
-            }
-            return null;
-          },
-        );
-        addTearDown(
-          () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      testWidgets(
+        '${entry.key}: Copy details, Releases link, no retry',
+        (tester) async {
+          String? clipboardText;
+          tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
             SystemChannels.platform,
-            null,
-          ),
-        );
-        final launcher = installFakeUrlLauncher();
-        final completer = Completer<void>();
-        await tester.pumpWidget(
-          MaterialApp(
-            localizationsDelegates: testLocalizationsDelegates,
-            supportedLocales: testSupportedLocales,
-            home: AppBootstrap(
-              future: completer.future,
-              onRetry: () {},
-              onBackUpAndReset: _noopReset,
-              onResetOnly: _noopReset,
-              builder: (_) => const Text('Collection ready'),
+            (call) async {
+              if (call.method == 'Clipboard.setData') {
+                clipboardText = (call.arguments as Map)['text'] as String?;
+              }
+              return null;
+            },
+          );
+          addTearDown(
+            () => tester.binding.defaultBinaryMessenger
+                .setMockMethodCallHandler(SystemChannels.platform, null),
+          );
+          final launcher = installFakeUrlLauncher();
+          final completer = Completer<void>();
+          await tester.pumpWidget(
+            MaterialApp(
+              localizationsDelegates: testLocalizationsDelegates,
+              supportedLocales: testSupportedLocales,
+              home: AppBootstrap(
+                future: completer.future,
+                onRetry: () {},
+                onBackUpAndReset: _noopReset,
+                onResetOnly: _noopReset,
+                onShareRecoveryCopy: _noopShare,
+                builder: (_) => const Text('Collection ready'),
+              ),
             ),
-          ),
-        );
-        completer.completeError(entry.value.error, stack);
-        await tester.pumpAndSettle();
-
-        // R2-check-again: terminal means terminal, whatever could clear.
-        expect(find.text('Try again'), findsNothing);
-        expect(find.textContaining('Check again'), findsNothing);
-        expect(find.text('Collection ready'), findsNothing);
-
-        await tester.tap(find.byKey(const ValueKey('bootstrap-copy-details')));
-        await tester.pumpAndSettle();
-        expect(clipboardText, isNotNull);
-        for (final line in entry.value.detailLines) {
-          expect(clipboardText, contains(line));
-        }
-        expect(clipboardText, contains('Db.open'));
-        // Neither the stack's home directory nor the error's own message (which
-        // can carry a path) reaches the clipboard.
-        expect(clipboardText, isNot(contains('jane.doe')));
-        expect(clipboardText, isNot(contains('No space left')));
-
-        if (entry.key == 'below floor') {
-          // Its way to help is the primary Get button, which opens the bridge
-          // build's release; the generic Releases link is not shown here.
-          expect(
-            find.byKey(const ValueKey('bootstrap-releases-link')),
-            findsNothing,
           );
-          await tester.ensureVisible(
-            find.byKey(const ValueKey('bootstrap-get-bridge')),
-          );
-          await tester.tap(find.byKey(const ValueKey('bootstrap-get-bridge')));
+          completer.completeError(entry.value.error, stack);
           await tester.pumpAndSettle();
-          expect(launcher.launchedUrls, [
-            '$kReleasesPageUrl/tag/v0.1.0-beta.6',
-          ]);
-        } else {
-          await tester.ensureVisible(
-            find.byKey(const ValueKey('bootstrap-releases-link')),
-          );
+
+          // R2-check-again: terminal means terminal, whatever could clear.
+          expect(find.text('Try again'), findsNothing);
+          expect(find.textContaining('Check again'), findsNothing);
+          expect(find.text('Collection ready'), findsNothing);
+
           await tester.tap(
-            find.byKey(const ValueKey('bootstrap-releases-link')),
+            find.byKey(const ValueKey('bootstrap-copy-details')),
           );
           await tester.pumpAndSettle();
-          expect(launcher.launchedUrls, [kReleasesPageUrl]);
-        }
-      });
+          expect(clipboardText, isNotNull);
+          for (final line in entry.value.detailLines) {
+            expect(clipboardText, contains(line));
+          }
+          expect(clipboardText, contains('Db.open'));
+          // Neither the stack's home directory nor the error's own message (which
+          // can carry a path) reaches the clipboard.
+          expect(clipboardText, isNot(contains('jane.doe')));
+          expect(clipboardText, isNot(contains('No space left')));
+
+          if (entry.key == 'below floor') {
+            // Its way to help is the primary Get button, which opens the bridge
+            // build's release; the generic Releases link is not shown here.
+            expect(
+              find.byKey(const ValueKey('bootstrap-releases-link')),
+              findsNothing,
+            );
+            await tester.ensureVisible(
+              find.byKey(const ValueKey('bootstrap-get-bridge')),
+            );
+            await tester.tap(
+              find.byKey(const ValueKey('bootstrap-get-bridge')),
+            );
+            await tester.pumpAndSettle();
+            expect(launcher.launchedUrls, [
+              '$kReleasesPageUrl/tag/v0.1.0-beta.6',
+            ]);
+          } else {
+            await tester.ensureVisible(
+              find.byKey(const ValueKey('bootstrap-releases-link')),
+            );
+            await tester.tap(
+              find.byKey(const ValueKey('bootstrap-releases-link')),
+            );
+            await tester.pumpAndSettle();
+            expect(launcher.launchedUrls, [kReleasesPageUrl]);
+          }
+          // Only the desktop below-floor screen has a Get button; the Android
+          // and iOS ones are tested in their own group above.
+          await _expectReportLinks(tester, launcher);
+        },
+        variant: entry.key == 'below floor'
+            ? TargetPlatformVariant.desktop()
+            : const DefaultTestVariant(),
+      );
     }
 
     testWidgets('below floor keeps both reset actions beside the new ones', (
@@ -593,6 +861,7 @@ void main() {
             onRetry: () {},
             onBackUpAndReset: _noopReset,
             onResetOnly: _noopReset,
+            onShareRecoveryCopy: _noopShare,
             builder: (_) => const Text('Collection ready'),
           ),
         ),
@@ -628,6 +897,7 @@ void main() {
               onRetry: () {},
               onBackUpAndReset: _noopReset,
               onResetOnly: _noopReset,
+              onShareRecoveryCopy: _noopShare,
               builder: (_) => const Text('Collection ready'),
             ),
           ),

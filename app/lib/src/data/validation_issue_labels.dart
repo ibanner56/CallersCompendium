@@ -32,7 +32,6 @@ const Set<String> mappedValidationCodes = {
   'orphaned_alt',
   'empty_substitution',
   'dialect_collision',
-  'gendered_role_term',
 };
 
 /// The [ValidationIssue.code] of a figure row that Save would leave out
@@ -100,7 +99,7 @@ String? _localizedValidation(
       final bars = timing.barsTextAt(start, beats);
       return bars == null
           ? null
-          : l10n.danceFigureBars(bars.text, bars.halfBars);
+          : l10n.danceFigureBars(bars.text, bars.halfBars, bars.halfBars ~/ 2);
     }
 
     final texts = [for (final (:start, :beats) in counts) one(start, beats)];
@@ -208,9 +207,6 @@ String? _localizedValidation(
               substitution,
             )
           : null;
-    case 'gendered_role_term':
-      final word = data['word'];
-      return word is String ? l10n.validationGenderedRoleTerm(word) : null;
     default:
       return null;
   }

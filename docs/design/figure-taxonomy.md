@@ -79,7 +79,8 @@ searchKeywords: [allemande, almond]
   `unspecified`; the editor's starting values are `entryDefault`s (everyone,
   a swing's partner, an allemande's corner). Its templates are contra-style.
   A selector that names a role (`headRole1s`, `rightHandRole2`) shows the
-  dialect's role term (`squareRoleSelectorWords`). `squareCallPrograms`
+  dialect's role term (`squareRoleSelectorWords`, which also holds contra's
+  `prevRole1s` … `nextRole2s`, v40). `squareCallPrograms`
   records which calls CALLERLAB also lists, for a glossary label (ADR-007
   §5.2) that nothing shows yet.
 - **Aliases** are entries that resolve to a canonical move with pinned params
@@ -123,7 +124,7 @@ to look, not a claim of drift.
 
 | Type | Values | Notes |
 |---|---|---|
-| dancerSet | everyone, larks*, robins*, ones, twos, threes, fours, partners, neighbors, sameRoles, shadows, secondShadows, prevNeighbors, nextNeighbors, thirdNeighbors, fourthNeighbors, firstCorners, secondCorners, thirdCorners, opposites, prevPartners, nextPartners, … | *canonical role IDs are `role1`/`role2` — see below. Positional/relational tokens (all except `role1s`/`role2s`) are also **dialect-substitutable** via the dialect `dancers` map. The five mixer partner-series tokens (`prevPartners`/`nextPartners`/`thirdPartners`/`fourthPartners`/`fifthPartners`) are offered in the **figure editor dropdown only when the dance is marked a mixer** — unless the figure already stores one of them, in which case it remains visible and selectable on that figure (see `offerableDancerSets`). The tokens are unrestricted everywhere else (dialect editor, search, etc.). |
+| dancerSet | everyone, larks*, robins*, ones, twos, threes, fours, partners, neighbors, sameRoles, shadows, secondShadows, prevNeighbors, prevRole1s, prevRole2s, nextNeighbors, nextRole1s, nextRole2s, thirdNeighbors, fourthNeighbors, firstCorners, secondCorners, thirdCorners, opposites, prevPartners, nextPartners, … | *canonical role IDs are `role1`/`role2` — see below. Positional/relational tokens (all except `role1s`/`role2s`) are also **dialect-substitutable** via the dialect `dancers` map. The four `prevRole1s`/`prevRole2s`/`nextRole1s`/`nextRole2s` (v40) read in the dialect's role words ("next larks") unless it rewords them. The five mixer partner-series tokens (`prevPartners`/`nextPartners`/`thirdPartners`/`fourthPartners`/`fifthPartners`) are offered in the **figure editor dropdown only when the dance is marked a mixer** — unless the figure already stores one of them, in which case it remains visible and selectable on that figure (see `offerableDancerSets`). The tokens are unrestricted everywhere else (dialect editor, search, etc.). |
 | dancerPair | subset of dancerSet valid for the move | |
 | handedness / shoulder | right, left | |
 | spinDirection | clockwise, counterclockwise | |
@@ -769,6 +770,8 @@ choosers, defaults, `goodBeats`, aliases) is archived in the session files as
   fixed by ContraDB's `chainChange` (`figure.js:256-263`): `role1s` (gents)
   implies `left`, `role2s` (ladies) implies `right` — one small named
   helper, `chainHandForWho`, shared by every write site so they cannot drift.
+  Since v40 a role among the previous or next neighbours takes its role's
+  side (`nextRole2s` right).
 
   `renderTemplate` is `'{who} {hand} {move} {dir}'` — hand **before** the move
   name, matching ContraDB's `chainWords` order and the live render ("ladles
@@ -2463,11 +2466,12 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       the note in the line's words, as the maintainer allowed; no param holds
       it. A count must agree with "place"/"places". A `(past …)` or other
       parenthetical is a note, as on other moves.
-    - 117 figures read as a shift in those dances. Still custom: "Others shift
-      …" (no dancer set holds "others"), a destination ("to next man's
-      position", "to N2"), "one step", and the bare shifts with a target
-      ("Shift left to N2", "Shift left with neighbor"), which were custom
-      before.
+    - Under this first ruling, 117 figures read as a shift in those dances,
+      and these stayed custom: "Others shift …" (no dancer set holds
+      "others"), a destination ("to next man's position", "to N2"), "one
+      step", and the bare shifts with a target ("Shift left to N2", "Shift
+      left with neighbor"). The ruling below reads all of them but "Others
+      shift …", so the 117 is that day's count, not today's.
     - Later the same day the maintainer ruled that a destination is kept as
       the note: a group shift's `to …`, `behind …`, `until …`, `one step` or
       `a step …` tail ("Men shift right to next man's position" → shift,
@@ -2572,9 +2576,10 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       direction). A dance imported earlier keeps its unstated `who`, and
       re-importing it offers each such pass through as a variation. ContraDB
       has the two figures apart with their own params, so its advanced filter
-      leaves out `passType` and the other figure's `who` or `where`. Walk
-      forward lines with a subject (`Women walk forward to N2`) still decline
-      to custom: nothing reads the subject onto `who` yet.
+      leaves out `passType` and the other figure's `who` or `where`. A walk
+      forward line with a subject (`Women walk forward to N2`) imports as a
+      pass through with that subject in its note and `who` unstated (the
+      maintainer's ruling, 2026-11-26; see `imports.md`).
     - Search filters on the stored id and stored params, as before: a "pass
       through" leaf matches pass throughs and not passes by, and neither leaf
       offers the pass type, which is never stored. Nor do Settings' per-move
@@ -2610,6 +2615,65 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       (`unknown_param`, `invalid_param_value`), with the general limit the
       maintainer accepted on #2120 (recorded under v39): a compound template
       holding one is marked "needs repair" there.
+  - v40 also adds four `pairDancerSets` tokens, the role1s and role2s among
+    the previous and next neighbors: `prevRole1s`, `prevRole2s`, `nextRole1s`
+    and `nextRole2s`. Each sits straight after its neighbors entry, so the
+    picker reads ... `prevNeighbors`, `prevRole1s`, `prevRole2s`,
+    `nextNeighbors`, `nextRole1s`, `nextRole2s`, `thirdNeighbors`, ... The
+    maintainer asked for the four tokens and their place in the list, and to
+    leave out the third and fourth neighbors' until someone asks. The rest is
+    the author's call, with the alternative rejected:
+    - **Names.** The `prev`/`next` prefixes of `prevNeighbors` and
+      `nextNeighbors`, then the role token as `role1s` is written. Rejected:
+      `previousRole1s`, which spells the series two ways.
+    - **Words.** A role is never spelled out in stored data, so they read
+      through `squareRoleSelectorWords`, as a square's `headRole1s` does: "prev
+      larks" and "next robins" with larks and robins, and the canonical render
+      keeps `next role1s`. A dialect's `dancers` map can still reword each.
+      Rejected: humanizing the token, which would show "prev role1s" in every
+      dialect.
+    - **Scope.** Offered wherever `pairDancerSets` is the domain (most
+      `who` and `whom` params, and hey's `pass2`), and not added to hey's
+      `meetTarget`, which lists its own pairs. `chain.who`, which lists its
+      own choices, takes all four too (2026-11-27, so the Caller's Box's
+      `N2 Women chain` is the next robins chaining), each with its role's
+      hand from `chainHandForWho` (`nextRole2s` right, `prevRole1s` left).
+      ContraDB does not write them. The Caller's Box importer produces them
+      from a neighbour number before a role when the pair does the figure
+      together (`N2 Men allemande left` is `nextRole1s`), so an imported
+      dance can hold one as well as a typed figure; the figure readers do
+      read the display's own words (`next larks`, `prev robins`) back,
+      through `role1s` and `role2s` in `seriesDancerWords`, so a
+      displayed figure reads back to its token (`figure_round_trip_test.dart`
+      caught that gap). **Plural only**: the display writes a role in the
+      plural, so `next lark` (singular) names no set and reads as it did
+      before the tokens, and that includes the maintainer's ruling
+      (2026-11-26) that `next lark roll away neighbor` is a roll away by
+      `role1s` with `nextNeighbors`. The plural `next larks roll away
+      neighbor` is the display of `who: nextRole1s, whom: neighbors`, so it
+      reads that way; the tokens are not in `rollAwayRelationships`, which
+      only affects a lone dancer set (`next larks roll away` is a roll away
+      by `nextRole1s`). `next larks swing` is a swing by `nextRole1s`, where
+      it was custom text. Like v38's corners they have no pair inverse and no
+      opposite, so `invertPairDancerSet` and a compound's opposite slot
+      decline them.
+    - Purely additive for stored data: no figure's meaning or canonical text
+      changes, and the order of `pairDancerSets` is display order only. No
+      migration and no rebuild. **Older devices (v39)** do not know the
+      tokens: `validateFigure` reports `invalid_param_value` for a figure
+      holding one, and its line reads the token humanized ("next role1s
+      swing"), checked against the current code with an unknown token. Its
+      figure editor replaces a value it does not know with the param's
+      default when the figure is opened (the correcting branch of
+      `figure_param_editors.dart`, read in the current code, not run on a v39
+      build), so editing such a figure there loses it, as with v38's corners
+      and v24's partner series. A chain is worse off there: v39 does not
+      know the hand its role implies, so it also shows the stored hand ("next
+      role2s right-hand chain"), and its editor resets `who` to `role2s` but
+      keeps that hand, so a `prevRole1s` chain (left hand) becomes a ladies'
+      left-hand chain. That reaches imported dances too: a Caller's
+      Box dance with an `N2 Men …` or `N0 Women …` line, imported on a v40
+      device, can hold one.
 
 ### ECD taxonomy versions
 
@@ -2665,7 +2729,10 @@ instead, which the gate cannot see.
     `sq_u_turn_back` and `sq_backtrack`. "Gypsy" reads as a shoulder round,
     as it does for contra, and no square keyword is another form's move name
     or a phrase another form's text says (such as "single file"), so a
-    search over every form reads those as before. The selectors are
+    search over every form reads those as before; a keyword's words as typed
+    are searched too, together and, for a phrase no contra move names,
+    apart, so a line typed in them is still found (pre-release audit B-04;
+    `docs/design/search.md`). The selectors are
     ADR-007 §6.2's (`squareSelectors`); a selector or destination that names
     a role (`headRole1s`, `rightHandRole2`, `role1Place`) shows the dialect's
     role term. `ParamBeats.rules` lets a count follow more than one parameter
@@ -2673,12 +2740,22 @@ instead, which the gate cannot see.
     the line), a `fraction` (8 across, 10 three quarters round the set, 16
     over and back) and a power turn; a separate whom it goes `around` (one
     or two); a circle or star a `size` from two to eight dancers, three
-    included. `squareCallPrograms`
+    included. A forward and back has contra's `goBack` (off: a forward
+    only, 4 beats), and a promenade a `direction`, contra's spin tokens,
+    defaulting to `counterclockwise`, which the display leaves unsaid; a
+    wrong-way promenade is `clockwise`, not a `variant`
+    (both added to v1 before it shipped, on Hudson's answers of 24
+    November 2026). A right and left through's `fullTurn` (a full courtesy
+    turn, 12 beats) is in its template, `{who} {move} {whom} {fullTurn}`,
+    and reads "with a full turn" in display and canonical text alike, so it
+    reads and searches apart from a plain one (added to v1 before it
+    shipped, pre-release audit B-08). `squareCallPrograms`
     labels the calls
     CALLERLAB also lists. Migration: no stored figure changes. A dance that
     already held `sq_` IDs was indexed while they were unknown, so a one-time
     canonical/FTS rebuild runs, guarded by
-    `squareTaxonomyCanonicalRebuildDoneKey`. **Older devices.** A build without
+    `squareTaxonomyCanonicalRebuildDoneKey`. That marker has not shipped
+    either, so the rebuild a release runs writes the amended text. **Older devices.** A build without
     this taxonomy shows an `sq_` figure as an unknown move and keeps it as it
     is (ADR-007 §5.1).
 

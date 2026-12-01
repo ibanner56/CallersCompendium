@@ -9,6 +9,7 @@ import '../../data/repositories_scope.dart';
 import '../../diagnostics/error_log.dart';
 import '../../theme/app_motion.dart';
 import '../../widgets/app_dropdown_field.dart';
+import '../../widgets/dirty_dialog_guard.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/settings_dropdown_row.dart';
 import '../calendar_import_screen.dart';
@@ -74,13 +75,20 @@ class _CalendarSettingsTilesState extends State<CalendarSettingsTiles> {
     }
   }
 
-  Future<void> _write(String key, Object? value) async {
+  /// Writes [value] under [key], or removes the key when [value] is `null`.
+  /// [permanent] erases the row instead of tombstoning it, for a key that
+  /// never syncs and whose value must not stay on disk.
+  Future<void> _write(
+    String key,
+    Object? value, {
+    bool permanent = false,
+  }) async {
     final repos = RepositoriesScope.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context);
     try {
       if (value == null) {
-        await repos.settings.remove(key);
+        await repos.settings.remove(key, permanent: permanent);
       } else {
         await repos.settings.set(key, value);
       }
@@ -128,7 +136,14 @@ class _CalendarSettingsTilesState extends State<CalendarSettingsTiles> {
     if (trimmed == (settings.feedUrl ?? '')) return;
     // A changed address clears the repeated-failure notice (#2353).
     await _write(kCalendarStartupFailuresKey, 0);
-    await _write(kCalendarFeedUrlKey, trimmed.isEmpty ? null : trimmed);
+    // A cleared address is erased, not tombstoned: it holds a private
+    // calendar's secret token and never syncs, so a tombstone would keep it
+    // in the database with no peer to tell.
+    await _write(
+      kCalendarFeedUrlKey,
+      trimmed.isEmpty ? null : trimmed,
+      permanent: true,
+    );
   }
 
   Future<void> _editFilter(CalendarImportSettings settings) async {
@@ -342,32 +357,39 @@ class _TextSettingDialogState extends State<_TextSettingDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AlertDialog(
-      title: Text(widget.title),
-      content: TextField(
-        key: widget.fieldKey,
-        controller: _controller,
-        autofocus: true,
-        autocorrect: false,
-        keyboardType: widget.keyboardType,
-        decoration: InputDecoration(
-          labelText: widget.label,
-          helperText: widget.helper,
-          helperMaxLines: 3,
+    // Once the text differs from what the dialog opened with, a tap outside,
+    // Escape and Back do nothing, so a stray tap does not lose a pasted
+    // address (#2219).
+    return DirtyDialogGuard(
+      listenable: _controller,
+      isDirty: () => _controller.text != widget.initial,
+      child: AlertDialog(
+        title: Text(widget.title),
+        content: TextField(
+          key: widget.fieldKey,
+          controller: _controller,
+          autofocus: true,
+          autocorrect: false,
+          keyboardType: widget.keyboardType,
+          decoration: InputDecoration(
+            labelText: widget.label,
+            helperText: widget.helper,
+            helperMaxLines: 3,
+          ),
+          onSubmitted: (v) => Navigator.of(context).pop(v),
         ),
-        onSubmitted: (v) => Navigator.of(context).pop(v),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(l10n.commonCancel),
+          ),
+          FilledButton(
+            key: const ValueKey('calendar-settings-save'),
+            onPressed: () => Navigator.of(context).pop(_controller.text),
+            child: Text(l10n.commonSave),
+          ),
+        ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.commonCancel),
-        ),
-        FilledButton(
-          key: const ValueKey('calendar-settings-save'),
-          onPressed: () => Navigator.of(context).pop(_controller.text),
-          child: Text(l10n.commonSave),
-        ),
-      ],
     );
   }
 }

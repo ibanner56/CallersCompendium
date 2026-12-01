@@ -231,6 +231,14 @@ and produces no Android artifact.
    Review the generated diff. Do not hand-edit it: the compiler deterministically
    orders fragment IDs, prevents duplicate category headings, and `check_changelog_promoted.py`
    rejects a tagged commit with pending fragments or a duplicate app heading.
+   PR CI runs that same check on this PR (`--release-prep`, in the
+   `CHANGELOG validation` job): it takes the version from `app/pubspec.yaml`
+   and judges the notes against the newest `v*` tag merged into the branch
+   whenever no fragment is pending or that version differs from the tag's,
+   so notes that would fail the tag fail here instead, including a fragment
+   that reached the PR from `main` after it compiled the others. It does not see whether that tag's GitHub release was
+   published, which the tag-time run does, so after an unpublished tag the two
+   can compare against different releases.
    The empty `## [Unreleased]` sections remain compatibility anchors only.
 
    - The heading version is the bare `x.y.z` (no `v`, no prerelease suffix) —
@@ -275,7 +283,8 @@ and produces no Android artifact.
      not move at all, so a release with no version range can still owe this
      section.
 
-     `tools/ci/check_changelog_promoted.py` enforces the ranges, that a patch
+     `tools/ci/check_changelog_promoted.py` (on the tag, and on the
+     preparation PR as above) enforces the ranges, that a patch
      release did not raise the schema (and no release lowered it), and, for a new
      `'__…_done__'` marker since the previous tag, that a non-empty Data /
      Migrations section exists. It cannot judge whether the prose describes
@@ -319,7 +328,18 @@ and produces no Android artifact.
    `app/pubspec.yaml`'s version (`docs(release): prepare v0.10.0-beta` for the
    `v0.10.0-beta` tag); when the PR changes the pubspec version, CI checks the PR title, not the
    commit subjects (a stable promotion of an existing beta changes no version, so
-   its title is not checked). Never use
+   its title is not checked). That check (`Release PR title`) is not a required
+   status, so nothing on GitHub stops a PR it failed from merging: do not enable
+   auto-merge on a release-preparation PR; merge it once every check on its head
+   is green ([merging.md](agents/merging.md#merging-as-an-agent)). If the check
+   fails, fix the title by editing it, then push a commit to the branch (merging
+   `main` into it is one) and clear the gates again on the new head. Editing
+   starts a new run that passes, but the failed run stays among the head's
+   check runs, and `check_pr_review_gates.py ci` keeps failing on it until the
+   head changes (the per-suite listing described under
+   [#2222](agents/incidents.md#2222-a-relabelled-review-left-ci-red)). A re-run
+   of the failed run reads the title from the event that started it, so it is
+   expected to fail again; that has not been tried here. Never use
    `chore(release)` unless a maintainer explicitly overrides the convention.
    This applies even when preparation changes version literals, issue-template
    metadata, or generated changelogs. This repo squash-merges, so what you want
@@ -708,6 +728,12 @@ from that day on that it has ended (`endOfLife` is the first unsupported day). F
   current file, and a client clears its stored notice when an authenticated
   manifest no longer covers it. Deleting an entry therefore withdraws the
   notice, and moving a date postpones it, on the next release.
+- **A floor raise waits for the date it relies on.** When a release raises
+  `kMinSupportedSchemaVersion` past builds whose end of life an entry here
+  announced, tag it on or after that entry's `endOfLife`: before it, the
+  release refuses those users' libraries ahead of the date their app showed
+  them. Nothing in the tooling compares the two dates; the release checklist
+  asks (§2, "Data safety").
 - **A release cannot retire itself.** `gen_release_metadata.py` fails the run
   for an entry whose `through` is not strictly older than the version being
   released, and for any entry the client would refuse (unknown key, a

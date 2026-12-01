@@ -216,7 +216,9 @@ tree. Conforms to [ux.md](ux.md) §1 and [dialect.md](dialect.md)
    stored previous, next, third and fourth neighbors, and `shadows` also second
    shadows (over-match); the five dancer values that are only stored under
    another category (`prevNeighbors`, `nextNeighbors`, `thirdNeighbors`,
-   `fourthNeighbors`, `secondShadows`) can never match and are left out. A hey
+   `fourthNeighbors`, `secondShadows`) can never match and are left out, as
+   are v40's `prevRole1s`, `prevRole2s`, `nextRole1s` and `nextRole2s`, which
+   ContraDB has no value for. A hey
    ricochet that is `true` over-matches when the first pass is not a pair. A
    hey length of `half`, a down/up hall `forward` facing, a pass-through
    `along`, a promenade `across` and its direction, and a long wave's `in` and
@@ -807,10 +809,31 @@ are ([dialect.md](dialect.md) "Canonicalization on input"):
     lays several dance forms together, the moves of its own form win a name
     or keyword that another form also uses: a search over every dance reads
     "hey" as contra does, and an ECD dance's taxonomy reads it as ECD does
-    (ADR-006).
+    (ADR-006). A keyword adds a meaning too, rather than replacing the
+    words: the word also matches with no move name or keyword rewritten
+    (its role words still made tokens), ORed, because text a caller typed (a
+    custom line, an imported line the parser did not recognize) is stored as
+    written. So "docey doe" finds a line typed "Docey doe your corner" as
+    well as a structured do si do, in a dance of any form, and "balance in
+    the ring" finds a square's balance in the ring though "ring" is a
+    keyword of the circle (pre-release audit B-04, B-03). A phrase kept
+    whole only by an English or square move's name or keyword ("turn by the
+    hand", "hand turn", "right and left thru") also matches when its words
+    all match on their own, as v0.10.0-beta, which searched with contra's
+    taxonomy alone, read it: "turn by the hand" and "hand turn" still find a
+    line typed "Neighbors turn by the right hand". Where such a phrase
+    crosses one of contra's, that stretch of the query matches either way it
+    splits. Contra's own names and keywords, those added since v0.10.0-beta
+    included ("cast off", "hand cast"), still count as one phrase (the audit
+    lead's call; rejected: splitting every keyword, which would loosen "do
+    si do"; splitting only the square calls' phrases, which would leave
+    English ones hiding contra text; and a frozen list of v0.10.0-beta's
+    phrases, which would need upkeep).
 
   A term of several words — a role ("Lady Birds"), a move ("do si do") or a
-  dialect's move name — stays one word, so its spaces must still match.
+  dialect's move name — stays one word, so its spaces must still match (a
+  phrase kept whole only by an English or square move's name or keyword also
+  matches word by word, as above).
   Each word then picks its own index (one or two characters: the token-prefix
   `dance_fts`; more: the trigram `dance_substring_fts`), and in All fields
   matches its canonical form in any column **or** its typed form in the
@@ -966,7 +989,8 @@ immutable JSON value:
 
 - Enums are stored by `name`; id sets and the keys of every id-keyed map are
   sorted, so the bytes depend only on the search. (`historyVenueLabel`, the chip
-  text, is display-only and not stored: it is looked up again on load.) Builder row ids are session counters and are **never stored**;
+  text, is display-only and not stored: the chip names a venue from the
+  chooser's row for it, else from the venue record, while it shows.) Builder row ids are session counters and are **never stored**;
   they are minted again on load.
 - `tagsMatchAll` and the sort **direction** are stored, though the panel does not
   persist them on its own: leaving them out would change which dances a saved
@@ -1035,10 +1059,15 @@ broadens an AND, narrows an OR and, under **None of**, inverts. Reported are a
 deleted tag, author, source, level, venue record or custom field; a custom field
 whose type changed (it would refuse to build) or whose choice was removed; a
 figure of your own that was deleted; and a figure parameter the
-Advanced panel could not show and clear: one the move does not declare (or an
-alias pins), one without a closed domain, or one outside the **selectable**
-domain (`figureParamSelectableChoices`, so a stored `unspecified` is refused as
-the panel refuses it). A typed venue (`text:` key) names
+Advanced panel could not show and clear: one the move does not declare, one
+the figure's id already says (an alias pins it, or `Taxonomy.isParamNamedById`
+names it: a pass through's `passType`), one without a closed domain, one
+outside the **selectable** domain (`figureParamSelectableChoices`, so a stored
+`unspecified` is refused as the panel refuses it), or a value stored under an
+alias listed as a move instead (a forward and back's `formation: longLines` is
+stored as `long_lines`, so a leaf for it could never match). The panel's side
+of that rule is `advancedFigureParamChoices`; a test sweeps the shipped
+taxonomy to keep the two in step. A typed venue (`text:` key) names
 no record and is never missing. Ids are read through the aliases first
 (`id_aliases`, losing id to surviving id, chains followed, a cycle left as it was
 and reported), so a saved search that a peer edited with a merged-away id reads
@@ -1047,18 +1076,30 @@ as the survivor.
 **Merges rewrite, aliases cover the rest.** Merging tags, authors or sources
 rewrites each readable saved search that names a loser to name the survivor, in
 the merge's own transaction, and an Undo puts it back only while it is still as
-the merge left it (`tags-and-people.md`, Merge step 8). That is a user's merge:
-one sync's reconciliation applies does not rewrite saved searches. The alias is
-the safety net, not the mechanism: it covers a readable saved search a peer
-edited before it saw the merge, or one a reconciliation left naming the loser,
-until the alias is retired (once no peer lists the loser), after which a value
-naming the loser reports it as missing, which is safe. It cannot help a saved
+the merge left it (`tags-and-people.md`, Merge step 8). A merge that sync's own
+reconciliation applies (two devices each created a tag, author, level or custom
+field of the same name) rewrites them the same way, levels and custom fields
+included, and so does a saved search that arrives from a peer still naming a
+loser this device holds an alias for (`sync-spec.md` §6.6, "The remap"). The
+alias is the safety net, not the mechanism: it covers a readable saved search
+that comes to name the loser some other way, until the alias is retired (once no
+peer lists the loser), after which a value naming the loser reports it as
+missing, which is safe. It cannot help a saved
 search this build cannot read (one in a newer format, left untouched by the
 merge): the alias is applied only to a value that decodes, so only a build that
 reads that format can use it, and only until it is retired. A host builds the
 alias map once per run, from one read (`SyncLocalRepository.aliasMaps`), never
 per reference. Deleting a tag has no survivor, so nothing is rewritten and the
 resolver reports the missing tag.
+
+A Collection that has the search loaded when the merge runs still shows the
+loser. Two things keep it from undoing the rewrite: **Save** and **Update**
+write the panel's ids through the same aliases (`movingReferences`), then load
+what they wrote when that differs, so the panel is on the survivor too; and
+when the Collection is shown again a loaded search whose stored form changed
+meanwhile is loaded again, unless the panel was changed from it there or
+Online search is on, and unless the user changes, clears or replaces the
+search, or turns Online search on, before that load has read what it needs.
 
 Moves and sections are not references to records, and are not reported here: a
 move id the taxonomy does not know, or a By phrase section the dance form has no
@@ -1202,7 +1243,10 @@ passed down from the app shell, which keeps every destination mounted).
 read before the delete (`SettingsRepository.set` on the tombstoned key, which
 revives it), so a value this version cannot read comes back byte for byte. A
 delete that a registered dependent refuses (`SavedSearchInUse`) shows a message
-listing each use and deletes nothing.
+listing each use and deletes nothing. The check and the removal run in one
+transaction (#2529); a dependent that starts using a saved search checks that
+it is stored (`isSavedSearchStored`) in its own write's transaction, and
+throws `SavedSearchGone` when it is not.
 
 **Loading** reads one `SavedSearchContext` (`readSavedSearchContext`,
 `app/lib/src/search/saved_search_context.dart`): one read each of the live tags,
@@ -1223,7 +1267,10 @@ built). Then `resolveSavedSearch`:
   this device never knew it), and the user removes each criterion themselves.
   A Filters criterion on a deleted custom field is left out by
   `buildCollectionFilter`, so the notice also says that one is not in the
-  results. There is no "open anyway" step: the notice is what keeps the load
+  results. The Filters panel gives each criterion on a deleted custom field,
+  or on one whose type changed, a removable chip of its own (named from the
+  load's missing references, or the live field), as it does a deleted tag or
+  level. There is no "open anyway" step: the notice is what keeps the load
   from being silent.
 
 Both hosts take "today" from a `SearchClock` (`DanceListScreen.clock`,

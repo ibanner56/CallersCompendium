@@ -1,6 +1,7 @@
 import '../../search/saved_search.dart';
 import '../../sync/sync_record_kind.dart';
 import '../../util/uuid.dart';
+import '../existence.dart';
 import 'settings_repository.dart';
 
 /// Most live saved searches [SavedSearchRepository.create] will let a device
@@ -15,10 +16,24 @@ const int savedSearchMaxCount = 128;
 /// One thing that depends on a saved search: what kind of thing, and what to
 /// call it in a message ("an event rule", "the slot rule of Contra night").
 final class SavedSearchUse {
-  const SavedSearchUse({required this.kind, required this.label});
+  const SavedSearchUse({
+    required this.kind,
+    required this.label,
+    this.id,
+    this.detail,
+  });
 
   final String kind;
   final String label;
+
+  /// The id of the record that uses it, for a host that names it in its own
+  /// words (an event rule's sentence), or null.
+  final String? id;
+
+  /// What holds it, for a [kind] whose message names that too (a template's
+  /// slot rule names its template), or null. Plain data, so a host can word
+  /// the message in the user's language.
+  final String? detail;
 
   @override
   String toString() => 'SavedSearchUse($kind: $label)';
@@ -33,9 +48,10 @@ typedef SavedSearchUsageLookup =
 /// that something uses is refused (the venue precedent: a venue cannot be
 /// deleted while a program is linked to it).
 ///
-/// Nothing is registered until a dependent feature lands, so every delete is
-/// allowed until then. A saved search can still arrive later by sync from a
-/// peer that had not seen the delete; a dependent must handle a missing id.
+/// Event rules and program templates' slot rules register theirs; a delete
+/// that no registered lookup objects to is allowed. A saved search can still
+/// arrive later by sync from a peer that had not seen the delete; a dependent
+/// must handle a missing id.
 /// Saved searches keep no back-reference list: it would sync and drift.
 final class SavedSearchUsageRegistry {
   final Map<String, SavedSearchUsageLookup> _lookups = {};
@@ -66,6 +82,25 @@ final class SavedSearchInUse implements Exception {
   @override
   String toString() => 'SavedSearchInUse($id, ${uses.length} use(s))';
 }
+
+/// A write that would start using the saved search [id] was refused because
+/// no such search is stored here: it was deleted, perhaps after the editor
+/// that named it opened, or never arrived (#2529).
+final class SavedSearchGone implements Exception {
+  const SavedSearchGone(this.id);
+
+  final String id;
+
+  @override
+  String toString() => 'SavedSearchGone($id)';
+}
+
+/// Whether the saved search [id] is stored here and not deleted, readable or
+/// not. A write that starts using a saved search checks this in its own
+/// transaction, so a delete ([SavedSearchRepository.delete], which checks
+/// for uses in its own) cannot land between the check and the write.
+Future<bool> isSavedSearchStored(SettingsRepository settings, String id) =>
+    settings.contains('$savedSearchKeyPrefix$id');
 
 /// Adding another saved search would pass [savedSearchMaxCount].
 final class SavedSearchLimitReached implements Exception {
@@ -214,8 +249,15 @@ class SavedSearchRepository {
 
   /// Reads every [kind] reference in [moves] (losing id → surviving id) as
   /// the survivor in every live saved search that names one, as one edit each
-  /// (a merge of tags, authors or sources). Returns what it rewrote, for
-  /// [restoreRewrites].
+  /// (a user's merge of tags, authors or sources, or a merge sync's
+  /// natural-key reconciliation applies, which also merges levels and custom
+  /// fields). Returns what it rewrote, for [restoreRewrites].
+  ///
+  /// Each rewrite is stamped [at] (a user's merge passes its own time). With
+  /// no [at], each is stamped one tick past its search's own stamp or now,
+  /// whichever is later ([nextExistenceStamp]), as sync's reconciliation
+  /// bumps a dance whose references it moved: the rewrite then supersedes the
+  /// copy every peer holds, even one stamped ahead of this device's clock.
   ///
   /// A saved search this build cannot read (a newer format, a hostile value)
   /// is left byte for byte as it is: it cannot be rewritten without being
@@ -238,7 +280,16 @@ class SavedSearchRepository {
       if (spec == null) continue;
       final json = SavedSearch(id: id, name: read.name, spec: spec).toJson();
       if (SavedSearch.decodeAsStored(id, json).value == null) continue;
-      await _settings.set(key, json, at: at);
+      await _settings.set(
+        key,
+        json,
+        at:
+            at ??
+            nextExistenceStamp(
+              now: DateTime.now().toUtc(),
+              current: await _settings.updatedAtOf(key),
+            ),
+      );
       rewrites.add(
         SavedSearchRewrite(
           id: id,
@@ -268,9 +319,22 @@ class SavedSearchRepository {
   /// Deletes the saved search [id] (a tombstone, so the deletion syncs).
   /// Throws [SavedSearchInUse], naming each user, while a registered
   /// dependent still uses it; nothing is written then.
-  Future<void> delete(String id, {DateTime? at}) async {
-    final uses = await usage.usesOf(id);
-    if (uses.isNotEmpty) throw SavedSearchInUse(id, uses);
-    await _settings.remove('$savedSearchKeyPrefix$id', at: at);
-  }
+  ///
+  /// The use check and the removal run in one transaction (#2529), so a
+  /// write elsewhere lands wholly before the check, which then sees it, or
+  /// wholly after the removal: the check never passes on a use that is
+  /// already there when the search is removed. A use written after the
+  /// removal is not prevented by the delete itself: a writer that starts
+  /// using a saved search checks [isSavedSearchStored] in its own transaction
+  /// and throws [SavedSearchGone] instead (an event rule's create, or a save
+  /// that changes its search; a template's new or changed slot rule, and
+  /// every slot rule of a copy). Writes that bring a use back rather than
+  /// start one (Undo, restore) and a peer's rule arriving by sync are not
+  /// checked, so a dependent must still handle a missing id.
+  Future<void> delete(String id, {DateTime? at}) =>
+      _settings.transaction(() async {
+        final uses = await usage.usesOf(id);
+        if (uses.isNotEmpty) throw SavedSearchInUse(id, uses);
+        await _settings.remove('$savedSearchKeyPrefix$id', at: at);
+      });
 }

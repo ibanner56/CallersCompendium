@@ -153,7 +153,11 @@ petronella in it, and **combination nice** still finds *The Nice Combination*.
 A word of three or more letters can be any part of a longer one, so **ron**
 finds *petronella*; a word of one or two letters finds the start of a word, so
 **pe** finds *petronella* and **et** does not. A figure or role name of several
-words, such as **do si do**, counts as one word.
+words, such as **do si do**, counts as one word (a figure name that only
+English or square dances use, such as **turn by the hand**, also finds its
+words apart). A figure's other names find it too, and still find the words as
+you typed them: **do si do** finds every dosido, and a line you typed as *Do si
+do your neighbor* as well.
 
 Search understands your [dialect](./glossary.md#dialect) wording. If you saved or
 imported a dance in one set of words and search in another, the app still finds
@@ -218,7 +222,8 @@ to search.
 The row of buttons (with the source selector, while it shows) and the count of
 matching dances above the list stay at the top of the list as you scroll, so
 you can always see how many dances match and change your search without
-scrolling back up. An open panel scrolls away between the two. On a short
+scrolling back up. An open panel scrolls away between the two; opening one
+from far down the list scrolls back to show it. On a short
 screen with very large text, either one that would leave less than half of the
 list showing scrolls with it instead.
 
@@ -465,6 +470,8 @@ it once and choose it from then on.
   **Search in**, every filter (the calling-history venue and window included),
   the By phrase rows, the Advanced rows and the sort. It's offered once you've
   typed something or set a filter or row. Two searches may share a name.
+  Once you've typed or changed a name, the dialog stays open on a stray tap
+  outside, **Esc** or **Back**; use **Cancel** to close it on purpose.
 - **A calling-history window is kept as a distance.** "Since a date" is saved
   as the whole number of months back from today, and the save dialog says what
   is kept, for example "Not called in the last 12 months". Each time you use
@@ -477,7 +484,7 @@ it once and choose it from then on.
   tapping elsewhere just searches for what you typed, as the box always has.
   Choose a saved search to fill in the search box and the panels as they were
   saved and run it against your collection as it is now: a dance you tag later
-  shows up in it. The settings under Settings ▸ Calling history are the ones in
+  shows up in it. The settings under Settings ▸ Program ▸ Calling history are the ones in
   force when you use it. Choosing one doesn't change the sort the Collection
   opens in. With a keyboard, the arrow keys move through the list and
   **Enter** chooses the highlighted row; **Escape** closes the list. With the
@@ -497,12 +504,18 @@ it once and choose it from then on.
   *Bouncey*, which was deleted"). Nothing is left out quietly: remove that
   criterion yourself, then **Update** the search. A filter on a deleted custom
   field can't be run, so it is left out of the results until you remove it; the
-  notice says so.
+  notice says so. Each such filter has a chip of its own under **Deleted or
+  changed custom fields** in **Filters** (as does one on a field whose type has
+  changed), so you can remove it without clearing your other filters.
 - **Manage them in Settings.** [Settings ▸ Collection ▸ Saved
   searches](./settings.md#saved-searches) lists every saved search, to rename
   or delete. One that this version of the app can't read (saved by a newer
   version, or damaged) is listed there under **Needs attention**, and nowhere
-  else; it is never used, and you can delete it.
+  else; it is never used, and you can delete it. A saved search that one of
+  your [event rules](./settings.md#event-rules) uses can't be deleted: the app
+  lists the rules that use it, so change or delete those rules first.
+  **Manage rules** in that message opens your rules, even while Event rules
+  is off.
 - **Not with Online search.** A saved search searches your own collection, so
   the list doesn't drop down, and saving isn't offered, while Online search is
   on.
@@ -839,7 +852,9 @@ Select a dance to open it. Select any other row and the Collection shows the
 dances behind it, as a search you can change: **Never called** applies
 **Not called**; a move applies that type and a **Has figure** row in
 **Advanced**; an author, formation or venue applies that filter with
-**Called** and the period. Whatever you had searched for before is replaced.
+**Called** and the period. Whatever you had searched for before is replaced,
+and a saved search you had loaded is no longer in use, so **Update** can't save
+this search over it.
 
 ## Jump straight to a dance or program
 

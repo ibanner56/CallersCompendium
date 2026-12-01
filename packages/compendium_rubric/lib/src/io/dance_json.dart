@@ -349,7 +349,7 @@ Operation _buildPetronella(_Params p) =>
     Petronella(balance: p.boolOr(['balance'], true));
 
 Operation _buildSwing(_Params p) => Swing(
-  who: p.enumOr(['who'], WhoSet.fromKey, WhoSet.partners),
+  who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.partners),
   // `where` is ours, not upstream's — no record carries it, so it always takes
   // this default. Kept readable so a hand-written fixture can still set it.
   where: p.enumOr(['where'], SwingWhere.fromKey, SwingWhere.sides),
@@ -365,7 +365,7 @@ Operation _buildSwing(_Params p) => Swing(
 );
 
 Operation _buildDoSiDo(_Params p) => DoSiDo(
-  who: p.enumOr(['who'], WhoSet.fromKey, WhoSet.neighbors),
+  who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.neighbors),
   // `travel` is the v35 spelling; both earlier spellings remain readable.
   circling: p.numberOr(['travel', 'turn', 'circling'], 1),
   shoulder: p.enumOr(['shoulder'], Hand.fromKey, Hand.right),
@@ -398,7 +398,7 @@ Operation _buildPromenade(_Params p) {
     );
   }
   return Promenade(
-    who: p.enumOr(['who'], WhoSet.fromKey, WhoSet.partners),
+    who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.partners),
     where: p.optionalString(['where', 'dir']) ?? 'across',
     direction: p.enumOr(
       rotationKeys,
@@ -419,7 +419,7 @@ Operation _buildRightLeftThrough(_Params p) => RightLeftThrough(
 );
 
 Operation _buildChain(_Params p) => Chain(
-  who: p.enumOr(['who'], WhoSet.fromKey, WhoSet.role2s),
+  who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.role2s),
   // Upstream defaults this to the `unspecified` sentinel rather than the
   // role-implied side, so it very often arrives unstated. Harmless here: the
   // pull-by hand is recorded for fidelity and has no end-state effect.
@@ -454,25 +454,25 @@ Operation _buildHey(_Params p) => HeyForFour(
 // --- Turns -----------------------------------------------------------------
 
 Operation _buildAllemande(_Params p) => Allemande(
-  who: p.enumOr(['who'], WhoSet.fromKey, WhoSet.neighbors),
+  who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.neighbors),
   hand: p.enumOr(['hand'], Hand.fromKey, Hand.right),
   // Taxonomy v38: an omitted travel is once and a half.
   turn: p.numberOr(['travel', 'turn'], 1.5),
 );
 
 Operation _buildTwoHandTurn(_Params p) => TwoHandTurn(
-  who: p.enumOr(['who'], WhoSet.fromKey, WhoSet.partners),
+  who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.partners),
   turn: p.numberOr(['travel', 'turn'], 1),
 );
 
 Operation _buildShoulderRound(_Params p) => ShoulderRound(
-  who: p.enumOr(['who'], WhoSet.fromKey, WhoSet.neighbors),
+  who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.neighbors),
   shoulder: p.enumOr(['shoulder'], Hand.fromKey, Hand.right),
   turn: p.numberOr(['travel', 'turn'], 1),
 );
 
 Operation _buildMadRobin(_Params p) => MadRobin(
-  who: p.enumOr(['who'], WhoSet.fromKey, WhoSet.role2s),
+  who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.role2s),
   turn: p.numberOr(['travel', 'turn'], 1),
   direction: p.optionalEnum(['direction'], SpinDirection.fromKey),
   whom: p.optionalEnum(['whom'], WhoSet.fromKey),
@@ -480,7 +480,7 @@ Operation _buildMadRobin(_Params p) => MadRobin(
 
 Operation _buildOrbit(_Params p) => Orbit(
   // Taxonomy v38: `ones` -> `role1s`.
-  who: p.enumOr(['who'], WhoSet.fromKey, WhoSet.role1s),
+  who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.role1s),
   turn: p.enumOr(
     ['direction', 'turn'],
     SpinDirection.fromKey,
@@ -490,28 +490,28 @@ Operation _buildOrbit(_Params p) => Orbit(
 );
 
 Operation _buildStarPromenade(_Params p) => StarPromenade(
-  who: p.enumOr(['who'], WhoSet.fromKey, WhoSet.role1s),
+  who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.role1s),
   turn: p.numberOr(['travel', 'turn'], 0.5),
 );
 
 // Taxonomy default `twos` (the arch couple).
 Operation _buildArchAndDive(_Params p) =>
-    ArchAndDive(who: p.enumOr(['who'], WhoSet.fromKey, WhoSet.twos));
+    ArchAndDive(who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.twos));
 
 Operation _buildContraCorners(_Params p) => ContraCorners(
-  who: p.enumOr(['who'], WhoSet.fromKey, WhoSet.ones),
+  who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.ones),
   custom: p.optionalString(['custom']) ?? '',
 );
 
 // Taxonomy v20: both default to `unspecified`, which this parser reads as
 // absent, so an unstated pair or sense is carried as null.
 Operation _buildButterflyWhirl(_Params p) => ButterflyWhirl(
-  who: p.optionalEnum(['who'], WhoSet.fromKey),
+  who: p.optionalEnum(['who'], WhoSet.fromWhoKey),
   direction: p.optionalEnum(['direction'], SpinDirection.fromKey),
 );
 
 Operation _buildRevolvingDoor(_Params p) => RevolvingDoor(
-  who: p.enumOr(['who'], WhoSet.fromKey, WhoSet.role2s),
+  who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.role2s),
   hand: p.enumOr(['hand'], Hand.fromKey, Hand.right),
   whom: p.enumOr(['whom'], WhoSet.fromKey, WhoSet.partners),
 );
@@ -519,13 +519,13 @@ Operation _buildRevolvingDoor(_Params p) => RevolvingDoor(
 // --- Rings -----------------------------------------------------------------
 
 Operation _buildBoxCirculate(_Params p) => BoxCirculate(
-  who: p.enumOr(['who'], WhoSet.fromKey, WhoSet.role2s),
+  who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.role2s),
   hand: p.enumOr(['hand'], Hand.fromKey, Hand.right),
   balance: p.boolOr(['balance'], false),
 );
 
 Operation _buildFacingStar(_Params p) => FacingStar(
-  who: p.enumOr(['who'], WhoSet.fromKey, WhoSet.ones),
+  who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.ones),
   turn: p.enumOr(
     ['direction', 'turn'],
     SpinDirection.fromKey,
@@ -537,23 +537,23 @@ Operation _buildFacingStar(_Params p) => FacingStar(
 // --- Couple wheels ---------------------------------------------------------
 
 Operation _buildCaliforniaTwirl(_Params p) =>
-    CaliforniaTwirl(who: p.enumOr(['who'], WhoSet.fromKey, WhoSet.partners));
+    CaliforniaTwirl(who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.partners));
 
 Operation _buildStarThrough(_Params p) =>
-    StarThrough(who: p.enumOr(['who'], WhoSet.fromKey, WhoSet.partners));
+    StarThrough(who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.partners));
 
 Operation _buildRoryOMore(_Params p) => RoryOMore(
-  who: p.enumOr(['who'], WhoSet.fromKey, WhoSet.everyone),
+  who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.everyone),
   balance: p.boolOr(['balance'], true),
   // `slide` names the dancer's own side, so it reads as a hand.
   slide: p.enumOr(['slide'], Hand.fromKey, Hand.right),
 );
 
 Operation _buildTurnAsCouples(_Params p) =>
-    TurnAsCouples(who: p.enumOr(['who'], WhoSet.fromKey, WhoSet.partners));
+    TurnAsCouples(who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.partners));
 
 Operation _buildCourtesyTurn(_Params p) => CourtesyTurn(
-  who: p.enumOr(['who'], WhoSet.fromKey, WhoSet.partners),
+  who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.partners),
   whom: p.optionalEnum(['whom'], WhoSet.fromKey),
   // Taxonomy v37: the ordinary courtesy turn is counterclockwise; a source
   // states `clockwise` only for the mirrored one.
@@ -610,13 +610,13 @@ Operation _buildMeanwhile(_Params p) => Meanwhile(_containerFigures(p));
 
 Operation _buildRollAway(_Params p) => RollAway(
   // Taxonomy v38: `neighbors` -> `role1s`.
-  who: p.enumOr(['who'], WhoSet.fromKey, WhoSet.role1s),
+  who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.role1s),
   whom: p.enumOr(['whom'], WhoSet.fromKey, WhoSet.partners),
   halfSashay: p.boolOr(['halfSashay'], false),
 );
 
 Operation _buildPullBy(_Params p) {
-  final who = p.optionalEnum(['who'], WhoSet.fromKey);
+  final who = p.optionalEnum(['who'], WhoSet.fromWhoKey);
   final where = p.optionalEnum(['where', 'dir'], Direction.fromKey);
   final balance = p.boolOr(['balance'], false);
   final hand = p.enumOr(['hand'], Hand.fromKey, Hand.right);
@@ -638,7 +638,7 @@ Operation _buildPullBy(_Params p) {
 
 Operation _buildBoxTheGnat(_Params p) => BoxTheGnat(
   // Taxonomy v38: `partners` -> `neighbors` (and so `swat_the_flea`).
-  who: p.enumOr(['who'], WhoSet.fromKey, WhoSet.neighbors),
+  who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.neighbors),
   hand: p.enumOr(['hand'], Hand.fromKey, Hand.right),
   balance: p.boolOr(['balance'], false),
 );
@@ -683,7 +683,7 @@ Operation _buildPassThrough(_Params p) {
       );
     }
     return PassBy(
-      who: p.enumOr(['who'], WhoSet.fromKey, WhoSet.neighbors),
+      who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.neighbors),
       shoulder: shoulder,
     );
   }
@@ -698,7 +698,7 @@ Operation _buildPassThrough(_Params p) {
       deferred: true,
     );
   }
-  final who = p.optionalEnum(['who'], WhoSet.fromKey);
+  final who = p.optionalEnum(['who'], WhoSet.fromWhoKey);
   if (const {
     WhoSet.role1s,
     WhoSet.role2s,
@@ -719,7 +719,7 @@ Operation _buildPassThrough(_Params p) {
 }
 
 Operation _buildZigZag(_Params p) => ZigZag(
-  who: p.enumOr(['who'], WhoSet.fromKey, WhoSet.partners),
+  who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.partners),
   turn: p.enumOr(['slide', 'turn'], Hand.fromKey, Hand.left),
   ender: p.enumOr(['ender'], ZigZagEnder.fromKey, ZigZagEnder.none),
 );
@@ -727,7 +727,7 @@ Operation _buildZigZag(_Params p) => ZigZag(
 Operation _buildPoussette(_Params p) => Poussette(
   // Taxonomy v38: `ones` -> `role1s`. A v39 `amount` is read only under
   // `fraction: other`, which [Poussette] already refuses.
-  who: p.enumOr(['who'], WhoSet.fromKey, WhoSet.role1s),
+  who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.role1s),
   whom: p.enumOr(['whom'], WhoSet.fromKey, WhoSet.neighbors),
   half: p.enumOr(['fraction', 'half'], TurnFraction.fromKey, TurnFraction.half),
   turn: p.enumOr(
@@ -738,7 +738,7 @@ Operation _buildPoussette(_Params p) => Poussette(
 );
 
 Operation _buildCrossTrails(_Params p) => CrossTrails(
-  who: p.enumOr(['who'], WhoSet.fromKey, WhoSet.partners),
+  who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.partners),
   dir: p.enumOr(['where', 'dir'], Direction.fromKey, Direction.across),
   shoulder: p.enumOr(['shoulder'], Hand.fromKey, Hand.right),
   who2: p.enumOr(['who2'], WhoSet.fromKey, WhoSet.neighbors),
@@ -757,7 +757,7 @@ Operation _buildCast(_Params p) => Cast(
 );
 
 Operation _buildCircularHey(_Params p) => CircularHey(
-  who: p.enumOr(['who'], WhoSet.fromKey, WhoSet.neighbors),
+  who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.neighbors),
   changes: p.intOr(['changes'], 4),
   shoulder: p.enumOr(['shoulder'], Hand.fromKey, Hand.right),
   // Outside dancerSets, so shadows here cannot choose the band phase.
@@ -766,7 +766,7 @@ Operation _buildCircularHey(_Params p) => CircularHey(
 );
 
 Operation _buildSquareThrough(_Params p) => SquareThrough(
-  who: p.enumOr(['who'], WhoSet.fromKey, WhoSet.partners),
+  who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.partners),
   who2: p.enumOr(['who2'], WhoSet.fromKey, WhoSet.neighbors),
   balance: p.boolOr(['balance'], true),
   hand: p.enumOr(['hand'], Hand.fromKey, Hand.right),
@@ -777,7 +777,7 @@ Operation _buildSquareThrough(_Params p) => SquareThrough(
 // --- Stationary ------------------------------------------------------------
 
 Operation _buildBalance(_Params p) => Balance(
-  who: p.enumOr(['who'], WhoSet.fromKey, WhoSet.neighbors),
+  who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.neighbors),
   // Most balances state no hand, and defaulting to a side would assert
   // something the source never said.
   hand: p.optionalEnum(['hand'], Hand.fromKey),
@@ -805,12 +805,12 @@ Operation _buildForwardAndBack(_Params p) {
 }
 
 Operation _buildShift(_Params p) => Shift(
-  who: p.enumOr(['who'], WhoSet.fromKey, WhoSet.role1s),
+  who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.role1s),
   direction: p.optionalString(['direction']) ?? 'left',
 );
 
 Operation _buildTurnAlone(_Params p) => TurnAlone(
-  who: p.enumOr(['who'], WhoSet.fromKey, WhoSet.everyone),
+  who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.everyone),
   custom: p.optionalString(['custom']) ?? '',
 );
 
@@ -863,7 +863,7 @@ Operation _formLongWaves(_Params p) => FormLongWaves(
 );
 
 Operation _buildFormALongWave(_Params p) => FormALongWave(
-  who: p.enumOr(['who'], WhoSet.fromKey, WhoSet.role2s),
+  who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.role2s),
   // `in` and `out` are the wire spellings; Dart reserves the first.
   stepsIn: p.boolOr(['in'], true),
   stepsOut: p.boolOr(['out'], false),
@@ -873,7 +873,7 @@ Operation _buildFormALongWave(_Params p) => FormALongWave(
 // --- Bespoke ---------------------------------------------------------------
 
 Operation _buildGiveAndTake(_Params p) => GiveAndTake(
-  who: p.enumOr(['who'], WhoSet.fromKey, WhoSet.role1s),
+  who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.role1s),
   whom: p.enumOr(['whom'], WhoSet.fromKey, WhoSet.partners),
   give: p.boolOr(['give'], true),
 );
@@ -889,7 +889,7 @@ Operation _buildFigureEight(_Params p) {
 }
 
 Operation _buildSingleFigureEight(_Params p) => FigureEight(
-  who: p.enumOr(['who'], WhoSet.fromKey, WhoSet.ones),
+  who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.ones),
   // Taxonomy v38: an omitted `where` is `above`. `none` stays a valid stored
   // value; neither has an effect on the landing.
   dir: p.enumOr(['where', 'dir'], FigureEightDir.fromKey, FigureEightDir.above),
@@ -902,7 +902,7 @@ Operation _buildSingleFigureEight(_Params p) => FigureEight(
 );
 
 Operation _buildGate(_Params p) => Gate(
-  who: p.optionalEnum(['who'], WhoSet.fromKey),
+  who: p.optionalEnum(['who'], WhoSet.fromWhoKey),
   whom: p.optionalEnum(['whom'], WhoSet.fromKey),
   // `pair` is the axis that actually selects the gating pairs.
   pair: p.optionalEnum(['pair'], WhoSet.fromKey),
@@ -924,14 +924,14 @@ Operation _buildSlice(_Params p) => Slice(
 // --- Hall ------------------------------------------------------------------
 
 Operation _buildDownTheHall(_Params p) => DownTheHall(
-  who: p.enumOr(['who'], WhoSet.fromKey, WhoSet.everyone),
+  who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.everyone),
   moving: p.enumOr(['moving'], HallMoving.fromKey, HallMoving.all),
   facing: p.enumOr(['facing'], HallFacing.fromKey, HallFacing.forward),
   ender: p.enumOr(['ender'], HallEnder.fromKey, HallEnder.turnCouple),
 );
 
 Operation _buildUpTheHall(_Params p) => UpTheHall(
-  who: p.enumOr(['who'], WhoSet.fromKey, WhoSet.everyone),
+  who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.everyone),
   moving: p.enumOr(['moving'], HallMoving.fromKey, HallMoving.all),
   facing: p.enumOr(['facing'], HallFacing.fromKey, HallFacing.forward),
   // Upstream's one asymmetry with `down_the_hall`.

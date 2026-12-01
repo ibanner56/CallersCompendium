@@ -24,6 +24,9 @@ final _t0 = DateTime.utc(2030, 6, 15, 12);
 final _t1 = DateTime.utc(2030, 6, 16, 12);
 final _t2 = DateTime.utc(2030, 6, 17, 12);
 
+/// The address every feed in this file is read from.
+const _feedUrl = 'https://calendar.example/gigs.ics';
+
 Future<CalendarImportPreview> _preview(
   CompendiumRepositories repos,
   String body, {
@@ -32,6 +35,7 @@ Future<CalendarImportPreview> _preview(
 }) => buildCalendarImportPreview(
   repos,
   body: body,
+  feedUrl: _feedUrl,
   settings: settings,
   today: today ?? _today,
   toLocal: (u) => u,
@@ -149,6 +153,62 @@ void main() {
     final undone = await _only(repos);
     expect(undone.eventDate, DateTime.utc(2030, 6, 20));
     expect(undone.isUntouchedCalendarDraft, isTrue);
+  });
+
+  test('a write failing partway puts back the programs already updated '
+      '(pre-release audit finding TESTS-04)', () async {
+    final repos = openTestRepositories();
+    await _importNew(
+      repos,
+      _cal([
+        ['UID:a', 'DTSTART;VALUE=DATE:20300620', 'SUMMARY:Contra A'],
+        ['UID:b', 'DTSTART;VALUE=DATE:20300621', 'SUMMARY:Contra B'],
+      ]),
+    );
+    final before = {for (final p in await repos.programs.listAll()) p.id: p};
+    final preview = await _preview(
+      repos,
+      _cal([
+        ['UID:a', 'DTSTART;VALUE=DATE:20300627', 'SUMMARY:Contra A moved'],
+        ['UID:b', 'DTSTART;VALUE=DATE:20300628', 'SUMMARY:Contra B moved'],
+      ]),
+    );
+    expect(preview.changes, hasLength(2));
+    // Updates are written in the order offered: the second one fails.
+    final first = preview.changes[0].program.id;
+    final second = preview.changes[1].program.id;
+    await repos.db.customStatement(
+      'CREATE TRIGGER fail_second_update BEFORE UPDATE ON programs '
+      "WHEN OLD.id = '$second' "
+      "BEGIN SELECT RAISE(ABORT, 'simulated write failure'); END",
+    );
+    await expectLater(
+      applyCalendarUpdates(
+        repos,
+        preview: preview,
+        accepted: {first, second},
+        now: _t1,
+      ),
+      throwsA(predicate((e) => '$e'.contains('simulated write failure'))),
+    );
+    for (final id in [first, second]) {
+      final p = (await repos.programs.getById(id))!;
+      expect(
+        (p.eventDate, p.title, p.calendarEventFingerprint),
+        (
+          before[id]!.eventDate,
+          before[id]!.title,
+          before[id]!.calendarEventFingerprint,
+        ),
+        reason: id == first ? 'the first update is put back' : 'not written',
+      );
+    }
+    // The first was written, then put back: the put-back is a fresh write.
+    expect(
+      (await repos.programs.getById(first))!.updatedAt,
+      isNot(before[first]!.updatedAt),
+      reason: 'the first update was written before the second failed',
+    );
   });
 
   test(
@@ -340,6 +400,7 @@ void main() {
               title: 'Far',
               eventDate: DateTime.utc(2030, 9, 1),
               calendarEventKey: calendarEventKey('far', ''),
+              calendarFeedDigest: CalendarFeedSource(_feedUrl).newDigest(),
               createdAt: _t0,
               updatedAt: _t0,
             ),
@@ -552,6 +613,7 @@ void main() {
         ) => buildCalendarImportPreview(
           repos,
           body: body,
+          feedUrl: _feedUrl,
           settings: const CalendarImportSettings(),
           today: _today,
           toLocal: toLocal,
@@ -1006,11 +1068,14 @@ void main() {
         eventDate: DateTime.utc(2030, 6, 20),
         venue: 'Glen Echo Park',
         calendarEventKey: calendarEventKey('a', ''),
+        calendarFeedDigest: CalendarFeedSource(_feedUrl).newDigest(),
         createdAt: _t0,
         updatedAt: _t0,
       ),
     );
     final preview = await _preview(repos, _original);
+    // Compared with its calendar: there is an offer, with nothing to show.
+    expect(preview.changes.single.program.id, 'old');
     expect(preview.hasPendingWrites, isFalse);
     await applyCalendarUpdates(repos, preview: preview, accepted: {}, now: _t1);
     expect((await _only(repos)).updatedAt, _t0);
@@ -1026,6 +1091,7 @@ void main() {
         eventDate: DateTime.utc(2030, 6, 20),
         venue: 'Glen Echo Park',
         calendarEventKey: calendarEventKey('a', ''),
+        calendarFeedDigest: CalendarFeedSource(_feedUrl).newDigest(),
         createdAt: _t0,
         updatedAt: _t0,
       ),
@@ -1045,7 +1111,7 @@ void main() {
     expect(preview.changes.single.untouched, isFalse);
   });
 
-  test('all three fields are stripped from share files', () {
+  test('every calendar field is stripped from share files', () {
     final p = Program(
       id: 'p',
       title: 'T',
@@ -1053,6 +1119,7 @@ void main() {
       calendarEventFingerprint: 'v1:0:0:0',
       calendarWrittenAt: _t0,
       calendarFlag: calendarFlagMissing,
+      calendarFeedDigest: CalendarFeedSource(_feedUrl).newDigest(),
       createdAt: _t0,
       updatedAt: _t0,
     );
@@ -1060,6 +1127,7 @@ void main() {
     expect(shared.calendarEventFingerprint, isNull);
     expect(shared.calendarWrittenAt, isNull);
     expect(shared.calendarFlag, isNull);
+    expect(shared.calendarFeedDigest, isNull);
   });
 
   test('an unknown calendar_flag value decodes without failing the record', () {

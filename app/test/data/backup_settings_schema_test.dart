@@ -4,6 +4,8 @@ import 'package:compendium_app/src/data/backup_reminder.dart'
     show kBackupReminderCadenceKey;
 import 'package:compendium_app/src/data/capitalize_figures_scope.dart'
     show kCapitalizeFiguresKey;
+import 'package:compendium_app/src/data/event_rules_scope.dart'
+    show kEventRuleOrderKey;
 import 'package:compendium_app/src/data/show_glossary_scope.dart'
     show kShowGlossaryKey;
 import 'package:compendium_app/src/data/backup_service.dart'
@@ -11,6 +13,8 @@ import 'package:compendium_app/src/data/backup_service.dart'
 import 'package:compendium_app/src/data/backup_settings_schema.dart';
 import 'package:compendium_app/src/data/calling_card_settings_scope.dart';
 import 'package:compendium_app/src/export/calling_card_layout.dart';
+import 'package:compendium_app/src/data/event_rules_scope.dart'
+    show kEventRulesCheckPerformSwapKey, kEventRulesEnabledKey;
 import 'package:compendium_app/src/data/suggestions_scope.dart'
     show
         kSuggestionSettingsKey,
@@ -412,6 +416,24 @@ void main() {
       }
     });
 
+    test("the rule picker's order (#2341) accepts only an order Settings "
+        'offers', () {
+      for (final offered in ['manual', 'mostUsed']) {
+        expect(
+          validateBackupSettingValue(kEventRuleOrderKey, offered),
+          isTrue,
+          reason: offered,
+        );
+      }
+      for (final bad in <Object?>['', 'MostUsed', 'byName', 1, true, null]) {
+        expect(
+          validateBackupSettingValue(kEventRuleOrderKey, bad),
+          isFalse,
+          reason: '$bad',
+        );
+      }
+    });
+
     test('map-blob keys accept only maps', () {
       expect(
         validateBackupSettingValue(kWalkthroughSnippetsKey, <String, Object?>{
@@ -449,6 +471,19 @@ void main() {
           isFalse,
           reason: key,
         );
+      }
+    });
+
+    test("event rules (#2340, #2347): the toggle and Check Perform's Swap "
+        'this dance are bools', () {
+      for (final key in [
+        kEventRulesEnabledKey,
+        kEventRulesCheckPerformSwapKey,
+      ]) {
+        expect(validateBackupSettingValue(key, true), isTrue, reason: key);
+        expect(validateBackupSettingValue(key, false), isTrue, reason: key);
+        expect(validateBackupSettingValue(key, 'on'), isFalse, reason: key);
+        expect(validateBackupSettingValue(key, 1), isFalse, reason: key);
       }
     });
 

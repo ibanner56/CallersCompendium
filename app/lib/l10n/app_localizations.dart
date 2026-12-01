@@ -304,6 +304,18 @@ abstract class AppLocalizations {
   /// **'Open the Releases page'**
   String get appBootstrapReleasesLink;
 
+  /// Button on every startup error screen, under Copy details, that opens the project's Bug report form on GitHub in the browser, where the user can paste the copied details. Offered before the email link.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a bug'**
+  String get appBootstrapBugReportLink;
+
+  /// Button on every startup error screen, after Report a bug, that opens a new email to the project's address in the user's mail app, for someone who would rather not use GitHub. {address} is the email address itself and is never translated.
+  ///
+  /// In en, this message translates to:
+  /// **'Email {address}'**
+  String appBootstrapEmailLink(String address);
+
   /// Second line of the newer-data startup screen. {fileVersion} is the storage format version recorded in the user's data file, {appVersion} the highest storage format version this build can read; both are plain integers. Helps a bug report and tells the user how far behind the app is.
   ///
   /// In en, this message translates to:
@@ -440,13 +452,73 @@ abstract class AppLocalizations {
   /// **'This data is from a version too old to open'**
   String get migrationBelowFloorHeadline;
 
-  /// Body of the below-floor recovery screen. {bridgeTag} is the release tag of the migration-bridge release (e.g. 'v0.1.0-beta.6').
+  /// Body of the below-floor recovery screen on Windows, macOS and Linux (Android and iOS have their own: migrationBelowFloorBodyAndroid, migrationBelowFloorBodyIos). {bridgeTag} is the release tag of the migration-bridge release (e.g. 'v0.1.0-beta.6').
   ///
   /// In en, this message translates to:
   /// **'Your data can be recovered. Install {bridgeTag}, open the app once to let it update your data, then install this version again.\n\nIf you prefer to start fresh, use the options below — your current data will be lost.'**
   String migrationBelowFloorBody(String bridgeTag);
 
-  /// Primary button on the below-floor recovery screen that opens the release page for the version that can update the old data. {bridgeTag} is that release's tag.
+  /// Body of the below-floor recovery screen on Android, in place of migrationBelowFloorBody. Android refuses to install an older release over a newer one, and uninstalling deletes the app's data, so the desktop route (install the older release, then this one again) would lose the library there. 'Share a copy of your data' is the label of the button below it (migrationBelowFloorShareCopy) and 'How to update it on a computer' the label of the link below that (migrationBelowFloorComputerGuide). {bridgeTag} is the release tag of the migration-bridge release.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is still on this device, but this version can\'t update it here. Don\'t uninstall the app: that deletes your data, and Android won\'t install {bridgeTag} over this version anyway. To keep your data, choose Share a copy of your data and save the file outside the app, for example on a computer or a cloud drive. A computer with {bridgeTag} can update it, and this app can then restore it: see How to update it on a computer.\n\nIf you prefer to start fresh, use the options below — your current data will be lost.'**
+  String migrationBelowFloorBodyAndroid(String bridgeTag);
+
+  /// Body of the below-floor recovery screen on iPhone and iPad, in place of migrationBelowFloorBody. The iOS app comes only from TestFlight, whose 'Previous Builds' list (use TestFlight's own label in your language) may still offer the older release that can update the data. 'Share a copy of your data' is the label of the button below it (migrationBelowFloorShareCopy) and 'How to update it on a computer' the label of the link below that (migrationBelowFloorComputerGuide). {bridgeVersion} is that release's version number as TestFlight shows it.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is still on this device. Don\'t delete the app: that deletes your data. In TestFlight, open Caller\'s Compendium and look under Previous Builds for version {bridgeVersion}. If it\'s listed, install it, open the app once to let it update your data, then install the newest build again. If it isn\'t listed, choose Share a copy of your data and update it on a computer instead: see How to update it on a computer.\n\nIf you prefer to start fresh, use the options below — your current data will be lost.'**
+  String migrationBelowFloorBodyIos(String bridgeVersion);
+
+  /// Primary button on the below-floor recovery screen on Android, iPhone and iPad. It makes a copy of the library that leaves out what must stay on this device (unsaved edits, Device Sync settings) and opens the system share sheet with it, so the caller can save it outside the app before anything is reset or uninstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Share a copy of your data'**
+  String get migrationBelowFloorShareCopy;
+
+  /// Button in the 'Reset app data?' dialog on Android, iPhone and iPad, after 'Back up + reset' has saved a backup inside the app. It shares a copy of that backup through the system share sheet, the same copy as migrationBelowFloorShareCopy. Keep it short: it sits beside Cancel and Reset.
+  ///
+  /// In en, this message translates to:
+  /// **'Share a copy'**
+  String get migrationBelowFloorShareBackup;
+
+  /// Shown on Android, iPhone and iPad in the 'Reset app data?' dialog in place of the folder the backup was saved to, which is private to the app there. 'Share a copy' is the label of migrationBelowFloorShareBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup is kept inside the app, where you can\'t open it. To keep a copy you can use on a computer, choose Share a copy before you reset.'**
+  String get migrationBelowFloorBackupKeptInApp;
+
+  /// Title of the dialog shown when the copy for migrationBelowFloorShareCopy or migrationBelowFloorShareBackup could not be made. Nothing was shared.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t make a copy'**
+  String get migrationBelowFloorShareCopyFailedTitle;
+
+  /// Body of the dialog titled migrationBelowFloorShareCopyFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was shared, and your data hasn\'t been changed. Free up some space, then try again.'**
+  String get migrationBelowFloorShareCopyFailedBody;
+
+  /// Title of the dialog shown when the copy for migrationBelowFloorShareCopy or migrationBelowFloorShareBackup was made but the system share sheet failed to open or to take it.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the share sheet'**
+  String get migrationBelowFloorShareSheetFailedTitle;
+
+  /// Body of the dialog titled migrationBelowFloorShareSheetFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The copy was made, but it couldn\'t be shared. Your data hasn\'t been changed. Try again.'**
+  String get migrationBelowFloorShareSheetFailedBody;
+
+  /// Link on the below-floor recovery screen on Android, iPhone and iPad. It opens the user guide's steps for updating a shared copy of the data with the older release on a computer and restoring it on this device.
+  ///
+  /// In en, this message translates to:
+  /// **'How to update it on a computer'**
+  String get migrationBelowFloorComputerGuide;
+
+  /// Primary button on the below-floor recovery screen on Windows, macOS and Linux that opens the release page for the version that can update the old data. Not shown on Android or iOS. {bridgeTag} is that release's tag.
   ///
   /// In en, this message translates to:
   /// **'Get {bridgeTag}'**
@@ -1124,6 +1196,12 @@ abstract class AppLocalizations {
   /// **'Device Sync\'s settings couldn\'t be read, so the settings shown here may be out of date, and Device Sync may be off even if you turned it on. Restart the app to try again.'**
   String get settingsSyncStatusSettingsUnreadable;
 
+  /// Message shown once at start-up when the app finds its library was restored from a device backup (Android Auto Backup or phone-to-phone transfer, an iCloud or computer backup, or iPhone-to-iPhone transfer) on a device where Device Sync was on. The app turned Device Sync off and dropped the old device's sync identity, so two devices never sync as one. 'Settings ▸ Experimental ▸ Device Sync' is where the toggle lives.
+  ///
+  /// In en, this message translates to:
+  /// **'Device Sync is off because this library was restored from a device backup. Turn it back on under Settings ▸ Experimental ▸ Device Sync and this device will sync as a new device, not the one the backup came from.'**
+  String get syncRestoredCopyNotice;
+
   /// Device Sync failure reason, one sentence, shown under "Last sync failed." on the status surface and in pairing, device-list and toolbar errors. Used when the transport could not connect at all: DNS failure, refused or dropped connection, or a failed secure (TLS) handshake.
   ///
   /// In en, this message translates to:
@@ -1411,6 +1489,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **', '**
   String get settingsSyncNoticeListSeparator;
+
+  /// Separator between items of a list shown in running text, such as dance titles in a broken event rule or author names. Include any spacing your language uses; Japanese uses 、 with no space.
+  ///
+  /// In en, this message translates to:
+  /// **', '**
+  String get commonListSeparator;
+
+  /// Separator between items that may themselves contain commas, such as the event rules a suggested dance would break. Include any spacing your language uses.
+  ///
+  /// In en, this message translates to:
+  /// **'; '**
+  String get commonClauseSeparator;
+
+  /// Two complete sentences shown together in one message. Keep the space if your language separates sentences with one; Japanese, whose sentences end in 。, writes them with nothing between.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} {second}'**
+  String commonSentencePair(String first, String second);
 
   /// One record in the settingsSyncNoticeAffected list: its kind (a syncReviewKind* label such as "Dance") and its title or name as stored on this device.
   ///
@@ -2732,7 +2828,7 @@ abstract class AppLocalizations {
   /// **'© The Caller\'s Compendium contributors. Licensed under AGPL-3.0-only.'**
   String get settingsAboutLegalese;
 
-  /// One-line tagline shown under the version on the About brand header, and used as the Linux launcher comment. 'Caller's box' is a colloquial term among dance callers for the bag or case of cards, notes and gear a caller carries; it is not a product name or trademark, so translate the idiom naturally rather than literally.
+  /// One-line tagline shown under the version on the About brand header, and used as the Linux launcher comment. 'Caller's box' is an everyday term among dance callers for the bag or case of cards, notes and gear a caller carries. The tagline uses that everyday phrase, which The Caller's Box (the community dance archive the app can import from) also plays on; translate the idiom naturally rather than literally.
   ///
   /// In en, this message translates to:
   /// **'Your caller\'s box, in the palm of your hand'**
@@ -3029,6 +3125,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Duplicate from…'**
   String get settingsDialectDuplicateFrom;
+
+  /// Label of the button in Settings › Dialect (and title of its chooser dialog) that copies one of the user's own dialects of another dance type (Contra, English or Square) into the type being shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate from another type…'**
+  String get settingsDialectDuplicateFromOtherForm;
+
+  /// Shown in the 'Duplicate from another type…' dialog when no other dance type has a dialect the user made (the built-in dialects are the same for every type, so they are not listed there).
+  ///
+  /// In en, this message translates to:
+  /// **'No other dance type has a dialect of your own yet.'**
+  String get settingsDialectDuplicateFromOtherFormEmpty;
 
   /// Title of the rename-dialect prompt.
   ///
@@ -3935,18 +4043,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Caller note (optional)'**
   String get settingsDefaultsStartingProgramNoteLabel;
-
-  /// Tooltip for moving a starting-program entry up.
-  ///
-  /// In en, this message translates to:
-  /// **'Move up'**
-  String get settingsDefaultsStartingProgramMoveUp;
-
-  /// Tooltip for moving a starting-program entry down.
-  ///
-  /// In en, this message translates to:
-  /// **'Move down'**
-  String get settingsDefaultsStartingProgramMoveDown;
 
   /// Fallback label for a starting-program dance reference that is no longer in the collection.
   ///
@@ -5812,6 +5908,12 @@ abstract class AppLocalizations {
   /// **'Backup restored.'**
   String get backupRestored;
 
+  /// Second sentence of the snackbar after a backup restore (or its settings retry) that deleted event rules (Experimental): rules kept because the backup holds no rules, whose saved search the restore removed. Joined after backupRestored, backupRestoreSkippedProblems or backupRestoreSettingsRetried.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 event rule was deleted, because the backup doesn\'t have its saved search.} other{{count} event rules were deleted, because the backup doesn\'t have their saved searches.}}'**
+  String backupRestoreRemovedEventRules(int count);
+
   /// Snackbar shown when backup restore fails unexpectedly. The raw exception is logged separately, not shown in the UI.
   ///
   /// In en, this message translates to:
@@ -6178,10 +6280,10 @@ abstract class AppLocalizations {
   /// **'Couldn\'t show this part of the app'**
   String get crashFallbackTitle;
 
-  /// Body text in the friendly crash fallback widget explaining that details were saved locally only.
+  /// Body text in the friendly crash fallback widget explaining that the details were saved to a log on this device that the app never sends anywhere. Not 'never leaves your device': the device's own backup (Android backup, iCloud) can copy the app's data, the log included.
   ///
   /// In en, this message translates to:
-  /// **'This part of the app hit an unexpected error. The details were saved to a local diagnostics log (Settings ▸ Diagnostics) that never leaves your device. Go back and try again.'**
+  /// **'This part of the app hit an unexpected error. The details were saved to a local diagnostics log (Settings ▸ Diagnostics) that the app never sends anywhere. Go back and try again.'**
   String get crashFallbackBody;
 
   /// Button label in the crash fallback widget after copying error details to the clipboard.
@@ -6243,6 +6345,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t undo that. Check the result, then try again.'**
   String get commonUndoFailed;
+
+  /// Line shown under an Undo prompt's message when its Undo will also bring back deletes made just before it, whose own prompts it replaced. Those items (venues, custom fields, tags, authors, sources, difficulty levels, dialects, themes, shorthands, snippets, matrix columns, templates, rules, saved searches) have no other way back, so their Undo is carried into the newest prompt instead of being lost. A full sentence on its own line, for example under '"Town Hall" deleted.'
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Undo also restores 1 earlier delete.} other{Undo also restores {count} earlier deletes.}}'**
+  String commonUndoAlsoRestores(int count);
 
   /// Generic destructive action label for removing a single item (row menu, swipe action).
   ///
@@ -6700,7 +6808,7 @@ abstract class AppLocalizations {
   /// **'Add \"{tagName}\" to the Collection filters'**
   String commonShowDancesTaggedTooltip(String tagName);
 
-  /// Snackbar confirming that an item was deleted, quoting its name or title. Used for dances and for other named items: dialects, custom themes, custom fields, custom figures, walkthrough snippets and shorthand tokens.
+  /// Snackbar confirming that an item was deleted, quoting its name or title. Used for dances and for other named items: dialects, custom themes, custom fields, custom figures, walkthrough snippets, shorthand tokens and event rules (a rule by its nickname, else its sentence). An Undo prompt names its item so that one prompt can be told from the last.
   ///
   /// In en, this message translates to:
   /// **'\"{title}\" deleted.'**
@@ -7448,6 +7556,18 @@ abstract class AppLocalizations {
   /// **'Not in your library'**
   String get collectionFacetMissingValue;
 
+  /// Heading of a Filters panel section that lists filters on custom fields that were deleted, or whose type changed, since a saved search using them was saved. Each chip removes one.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted or changed custom fields'**
+  String get collectionFacetStaleFields;
+
+  /// Label of a chip in the 'Deleted or changed custom fields' section: the custom field's name and the value the filter chose (a choice option, or Yes / No).
+  ///
+  /// In en, this message translates to:
+  /// **'{field}: {value}'**
+  String collectionFacetStaleFieldValue(String field, String value);
+
   /// Button that clears all active facet filters.
   ///
   /// In en, this message translates to:
@@ -7994,6 +8114,18 @@ abstract class AppLocalizations {
   /// **'{order} ({bars})'**
   String exportNamedPhrases(String order, String bars);
 
+  /// On a printed card, a run of an English dance's phrases that have no names: {phrases} of them, each {bars} long ({bars} is already a count of bars with its unit, such as "8 bars"), so 4*8*3 prints "4 phrases of 8 bars".
+  ///
+  /// In en, this message translates to:
+  /// **'{phrases, plural, =1{1 phrase} other{{phrases} phrases}} of {bars}'**
+  String exportPhrasesOfBars(int phrases, String bars);
+
+  /// On a printed card, a phrase's bars with the beats to the bar, for an English tune whose phrases differ in meter: {bars} is a count of bars with its unit, such as "4 bars", and {beats} the beats in each bar, as in "4 bars of 3 beats".
+  ///
+  /// In en, this message translates to:
+  /// **'{bars} of {beats, plural, =1{1 beat} other{{beats} beats}}'**
+  String exportBarsOfBeats(String bars, int beats);
+
   /// Between two phrases' lengths inside exportNamedPhrases, such as the comma and space in "A 4 bars, B 8 bars". Use the locale's list separator; keep any trailing space it needs.
   ///
   /// In en, this message translates to:
@@ -8006,11 +8138,11 @@ abstract class AppLocalizations {
   /// **': '**
   String get exportLabelSeparator;
 
-  /// A figure's length in bars, for an English country dance: {bars} is the count as written, such as 4 or 1½; {halfBars} is the same count in half bars, which picks the plural (1 is half a bar, 2 is one bar).
+  /// A figure's length in bars, for an English country dance: {bars} is the count as written, such as 4 or 1½; {halfBars} is the same count in half bars, which picks the plural (1 is half a bar, 2 is one bar). {wholeBars} is the whole bars in it (1 for 1½): English does not use it, but a language whose plural follows the whole number may, such as French (singular below 2: 1½ mesure).
   ///
   /// In en, this message translates to:
   /// **'{halfBars, plural, =1{{bars} bar} =2{{bars} bar} other{{bars} bars}}'**
-  String danceFigureBars(String bars, int halfBars);
+  String danceFigureBars(String bars, int halfBars, int wholeBars);
 
   /// Label of a figure's length field in the dance editor for an English country dance, which is timed in bars rather than beats.
   ///
@@ -8030,11 +8162,41 @@ abstract class AppLocalizations {
   /// **'Enter whole or half bars, up to {max}'**
   String danceEditorBarsRangeError(int max);
 
+  /// Error under the Bars for all field of an English sequence when the text is less than the smallest span it takes: {min} is half a bar (½), or 1 where the tune is in triple time and half a bar is refused, and {max} the most whole bars it takes.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter from {min} to {max} bars'**
+  String danceEditorBarsSpanRangeError(String min, int max);
+
   /// Error under a bars field when half a bar is entered in a tune whose bar has an odd number of beats, such as triple time.
   ///
   /// In en, this message translates to:
   /// **'Whole bars only, with {beatsPerBar} beats to the bar'**
   String danceEditorHalfBarRefused(int beatsPerBar);
+
+  /// Message with an Undo button, shown when an English country dance's Meter is typed or changed after its figures, or a change to its phrases (a phrase's beats to the bar, the last named phrase removed, or Name the phrases on a structure whose parts don't group) leaves them all with the same beats to the bar: each figure's count in beats was changed so that it lasts as many bars as before, in bars of the new beats.
+  ///
+  /// In en, this message translates to:
+  /// **'Figure counts changed so each figure keeps its bars, now with {beatsPerBar, plural, =1{1 beat} other{{beatsPerBar} beats}} to the bar.'**
+  String danceEditorMeterFigureBarsKept(int beatsPerBar);
+
+  /// Message with an Undo button, shown when an English country dance's Meter is typed or changed after its figures, or a change to its phrases leaves them all with the same beats to the bar, and some figure's count cannot last the same number of bars in the new bars as a whole number of beats (such as a bar and a half moving into three beats to the bar): no count was changed, so the figures' lengths in bars now read differently.
+  ///
+  /// In en, this message translates to:
+  /// **'Figure counts not changed: not every figure could keep its bars exactly, so they now read in bars of {beatsPerBar, plural, =1{1 beat} other{{beatsPerBar} beats}}. Check them.'**
+  String danceEditorMeterFigureBarsNotKept(int beatsPerBar);
+
+  /// Message with an Undo button, shown when a change to an English country dance's phrases (a phrase's beats to the bar, bars or plays) leaves its phrases with different beats to the bar: each figure's count in beats was changed so that it lasts as many bars as before, in the bars of the phrase it falls in.
+  ///
+  /// In en, this message translates to:
+  /// **'Figure counts changed so each figure keeps its bars.'**
+  String get danceEditorPhraseFigureBarsKept;
+
+  /// Message with an Undo button, shown when a change to an English country dance's phrases leaves them with different beats to the bar and some figure's count cannot last the same number of bars as a whole number of beats: no count was changed, so the figures' lengths in bars now read differently.
+  ///
+  /// In en, this message translates to:
+  /// **'Figure counts not changed: not every figure could keep its bars exactly, so they now read in each phrase\'s bars. Check them.'**
+  String get danceEditorPhraseFigureBarsNotKept;
 
   /// Label of the field giving the bars a whole sequence takes in an English country dance, as in 'A, B and C in bars 1–4'.
   ///
@@ -8883,6 +9045,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Insert break'**
   String get programsInsertBreakButton;
+
+  /// What a break slot reads as wherever a person sees it: the program builder, Perform, the template editor and printed or shared set lists. The stored word stays the English token 'Break' in the database, backups, sync and data exports; only this label is translated.
+  ///
+  /// In en, this message translates to:
+  /// **'Break'**
+  String get programsBreakSlotLabel;
 
   /// Title of the bottom sheet for picking a dance to add to the program.
   ///
@@ -10406,16 +10574,16 @@ abstract class AppLocalizations {
   /// **'Progression'**
   String get performProgression;
 
-  /// Screen-reader label for one figure row on the perform-mode card: the figure text, an optional import-gap note, an optional progression marker, the beat count, and an optional caller note.
+  /// Screen-reader label for one figure row on the perform-mode card: the figure text, an optional import-gap note, an optional progression marker, the count, and an optional caller note. {timing} is the count as the screen shows it, such as "16 beats", or "4 bars" for an English dance.
   ///
   /// In en, this message translates to:
-  /// **'{main}{importGap, select, yes{, {importGapText}} other{}}{progression, select, yes{, progression} other{}}, {beats, plural, =1{1 beat} other{{beats} beats}}{hasNote, select, yes{, note: {note}} other{}}'**
+  /// **'{main}{importGap, select, yes{, {importGapText}} other{}}{progression, select, yes{, progression} other{}}, {timing}{hasNote, select, yes{, note: {note}} other{}}'**
   String performFigureSemantic(
     String main,
     String importGap,
     String importGapText,
     String progression,
-    int beats,
+    String timing,
     String hasNote,
     String note,
   );
@@ -11662,6 +11830,12 @@ abstract class AppLocalizations {
   /// **'Caller\'s Compendium update'**
   String get fileDialogTypeMacosUpdate;
 
+  /// Name of the picture filter (JPEG, PNG, HEIC, TIFF, BMP) in the native open dialog of 'From an image...' and 'Dance code from a picture...'; the Windows and Linux dialogs show it in their file-type list.
+  ///
+  /// In en, this message translates to:
+  /// **'Images'**
+  String get fileDialogTypeImages;
+
   /// Name of The Caller's Box online import source (a proper noun), shown in the import-source dropdown and headings.
   ///
   /// In en, this message translates to:
@@ -11919,6 +12093,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This dance code doesn\'t contain any dances or programs.'**
   String get danceLinkRefusedNoContent;
+
+  /// Button in Import dances, on iPhone, iPad and Android, that opens the system camera to photograph a dance's QR code (shown by another device's Show code screen). The code is read on the device and opens the same import review as a pasted dance link.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a dance code'**
+  String get importScanDanceCode;
+
+  /// Shown under the Scan a dance code and Dance code from a picture buttons when the photo or chosen picture contains no QR code the app can find. Nothing is imported.
+  ///
+  /// In en, this message translates to:
+  /// **'No dance code was found in the picture. Make sure the whole code is in it and sharp.'**
+  String get importScanNoCode;
+
+  /// Shown under the Scan a dance code and Dance code from a picture buttons when the photo or chosen picture could not be opened or searched for a code. Nothing is imported.
+  ///
+  /// In en, this message translates to:
+  /// **'The picture couldn\'t be read.'**
+  String get importScanUnreadable;
+
+  /// Button in Import dances, on every platform, that opens the system file picker to choose a picture holding a dance's QR code (a saved photo, or a screenshot of another device's Show code screen). The code is read on the device and opens the same import review as a pasted dance link. The ellipsis means a picker opens.
+  ///
+  /// In en, this message translates to:
+  /// **'Dance code from a picture…'**
+  String get importDanceCodePicture;
+
+  /// Shown under the Scan a dance code and Dance code from a picture buttons when the photo or chosen file is over the size cap. Nothing is searched for a code or imported.
+  ///
+  /// In en, this message translates to:
+  /// **'This picture is larger than {limit} MB, so it wasn\'t read. Choose a smaller one.'**
+  String importScanTooLarge(int limit);
+
+  /// Shown under the Scan a dance code button when the device has no camera app to take the photo (some Android tablets). Dance code from a picture… is the button beside it; keep its name as translated there.
+  ///
+  /// In en, this message translates to:
+  /// **'This device has no camera app to take the photo. Choose \"Dance code from a picture…\" instead.'**
+  String get importScanNoCamera;
+
+  /// Shown under the Scan a dance code button when the user has turned off camera access for the app in iOS Settings, so the camera did not open. Settings is the iOS Settings app.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera access is off for Caller\'s Compendium. To scan a code, turn it on in the Settings app.'**
+  String get importScanCameraOff;
 
   /// Rejection shown when a shared file is not a well-formed Caller's Compendium archive (bad text, non-archive JSON, or an unreadable envelope). Generic; never echoes parser detail.
   ///
@@ -12832,6 +13048,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 of them also takes the file\'s title and credit.} other{{count} of them also take the file\'s title and credit.}}'**
   String importReviewReimportTitleWarning(int count);
 
+  /// Last sentence of the re-import warning above Import: how many of the dances being re-imported are English dances that the incoming figures make another form (such as contra), which removes their Barnes reference (where the tune is printed in the Barnes books; 'Barnes' is a name and stays as is) or their Starts improper mark (danceEditorImproperLabel). Each such row names which of the two it loses (danceReimportFormChangeNotice).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 of them becomes another dance form and loses its Barnes reference or Starts improper mark, as its row says.} other{{count} of them become another dance form and lose their Barnes reference or Starts improper mark, as their rows say.}}'**
+  String importReviewReimportRemovesWarning(int count);
+
   /// Screen-reader label that prefixes the overwrite-warning message with 'Warning:'.
   ///
   /// In en, this message translates to:
@@ -12967,7 +13189,7 @@ abstract class AppLocalizations {
   /// Body of the English-dances question for a Caller's Companion .USR file. 'Contra' is the Type value the other app shows.
   ///
   /// In en, this message translates to:
-  /// **'Caller\'s Companion often lists English country dances as Contra. If this file holds English dances, they\'re read with English figures, formations and bar counts. Square dances stay squares.'**
+  /// **'Caller\'s Companion often lists English country dances as Contra. If this file holds English dances, they\'re read with English figures, formations and bar counts, and a dance typed Square becomes an English dance in a square set.'**
   String get importUsrEnglishBody;
 
   /// Answer: the file's dances are read by the Type each one has in the file.
@@ -12976,7 +13198,7 @@ abstract class AppLocalizations {
   /// **'No, read their types'**
   String get importUsrEnglishNo;
 
-  /// Answer: every dance in the file except squares is read as an English country dance.
+  /// Answer: every dance in the file, squares included, is read as an English country dance.
   ///
   /// In en, this message translates to:
   /// **'Yes, English dances'**
@@ -13263,6 +13485,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove row {number}'**
   String danceEditorPhraseRowsRemove(int number);
+
+  /// What a screen reader says before each field of one row of the phrase-structure rows of a contra or square dance (the fields are Phrases, Bars per phrase and Beats per bar), so the rows can be told apart. Not shown on screen. The number counts the rows from 1, as in danceEditorPhraseRowsRemove. Also used for the default phrase structure in Settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {number}'**
+  String danceEditorPhraseRowsRow(int number);
 
   /// Error under the phrase-structure rows of a contra or square dance when a number is empty, zero or above {max}, or the structure is too long. The phrase structure is kept as it was until it is fixed, and anything that saves it saves that kept structure. Also used for the default phrase structure in Settings.
   ///
@@ -14125,12 +14353,6 @@ abstract class AppLocalizations {
     String substitution,
   );
 
-  /// Dialect-editor and dialect-name validation error: the entry uses a gendered role word (such as the words for men or women), which the app never shows. {word} is the offending word as the user typed it, rendered as plain text.
-  ///
-  /// In en, this message translates to:
-  /// **'\"{word}\" is a gendered role word, which the app never shows. Use a role-neutral word instead.'**
-  String validationGenderedRoleTerm(String word);
-
   /// Generic fallback shown when a validation finding has no specific localized message. Deliberately non-leaking; specific detail (if any) appears only in debug builds.
   ///
   /// In en, this message translates to:
@@ -14647,13 +14869,13 @@ abstract class AppLocalizations {
   /// **'Add figures from text'**
   String get figureTextSheetTitle;
 
-  /// Help text at the top of the Add figures from text sheet, for an English dance or a square dance. "Move box" is the figure editor's field where a move is typed. "Free-text entry" is the setting of that name (settingsDefaultsFreeTextEntryTitle); the sheet reads lines this way whether that setting is on or off.
+  /// Help text at the top of the Add figures from text sheet, for an English dance. "Move box" is the figure editor's field where a move is typed. "Free-text entry" is the setting of that name (settingsDefaultsFreeTextEntryTitle); the sheet reads lines this way whether that setting is on or off.
   ///
   /// In en, this message translates to:
   /// **'Type or paste one figure per line, such as \"(8) neighbor balance & swing\". Each line is read as the Move box reads a typed line with Free-text entry on, even if it is off. Nothing is saved until you save the dance.'**
   String get figureTextSheetHelp;
 
-  /// Help text at the top of the Add figures from text sheet, for a contra dance, where a leading phrase label (A1, A2, B1, B2, C1, C2) is dropped from each line. Keep A1 as it is. "Move box" is the figure editor's field where a move is typed. "Free-text entry" is the setting of that name (settingsDefaultsFreeTextEntryTitle); the sheet reads lines this way whether that setting is on or off.
+  /// Help text at the top of the Add figures from text sheet, for a contra or square dance, where a leading phrase label (A1, A2, B1, B2, C1, C2) is dropped from each line. Keep A1 as it is. "Move box" is the figure editor's field where a move is typed. "Free-text entry" is the setting of that name (settingsDefaultsFreeTextEntryTitle); the sheet reads lines this way whether that setting is on or off.
   ///
   /// In en, this message translates to:
   /// **'Type or paste one figure per line, such as \"A1 (8) neighbor balance & swing\". A phrase label such as A1 at the start of a line is left out, and each line is read as the Move box reads a typed line with Free-text entry on, even if it is off. Nothing is saved until you save the dance.'**
@@ -14839,11 +15061,11 @@ abstract class AppLocalizations {
   /// **'{summary}, your figure{unavailable, select, yes{, can\'t be expanded} other{}}'**
   String danceEditorCompoundSemantic(String summary, String unavailable);
 
-  /// Under a custom figure being edited in a dance: how many figures, and how many beats, it is replaced by when the dance is saved.
+  /// Under a custom figure being edited in a dance: how many figures it is replaced by, and how long they are when the dance is saved. {timing} is the count as the screen shows it, such as "16 beats", or "4 bars" for an English dance.
   ///
   /// In en, this message translates to:
-  /// **'Becomes {count, plural, =1{1 figure} other{{count} figures}} ({beats, plural, =1{1 beat} other{{beats} beats}}) when the dance is saved.'**
-  String danceEditorCompoundExpandsTo(int count, int beats);
+  /// **'Becomes {count, plural, =1{1 figure} other{{count} figures}} ({timing}) when the dance is saved.'**
+  String danceEditorCompoundExpandsTo(int count, String timing);
 
   /// Shown on a dance's figure row that is one of the user's own custom figures when it can no longer be expanded into figures; the dance then saves it as a custom figure whose text is the name.
   ///
@@ -14857,17 +15079,17 @@ abstract class AppLocalizations {
   /// **'Not complete, so Save leaves it out.'**
   String get danceEditorIncompleteFigure;
 
-  /// Composite screen-reader label for a figure row, including optional import-gap, progression, beats, and note details plus row position.
+  /// Composite screen-reader label for a figure row, including optional import-gap, progression, count, and note details plus row position. {timing} is the count as the screen shows it, such as "16 beats", or "4 bars" for an English dance.
   ///
   /// In en, this message translates to:
-  /// **'{main}{importGap, select, yes{, {importGapText}} other{}}{progression, select, yes{, progression} other{}}{hasMove, select, yes{, {beats, plural, =1{1 beat} other{{beats} beats}}} other{}}{hasNote, select, yes{, note: {note}} other{}}. Figure {position} of {total}.'**
+  /// **'{main}{importGap, select, yes{, {importGapText}} other{}}{progression, select, yes{, progression} other{}}{hasMove, select, yes{, {timing}} other{}}{hasNote, select, yes{, note: {note}} other{}}. Figure {position} of {total}.'**
   String danceEditorFigureSummarySemantic(
     String main,
     String importGap,
     String importGapText,
     String progression,
     String hasMove,
-    int beats,
+    String timing,
     String hasNote,
     String note,
     int position,
@@ -15012,11 +15234,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, other{Sequence ({count} figures)}}'**
   String danceEditorSequenceGroupLabel(int count);
 
-  /// Screen-reader label for a sequence group's expanded editor region. The beat count is the total of its figures' own counts.
+  /// Screen-reader label for a sequence group's expanded editor region. The count is the total of its figures' own counts, or the span the sequence states. {timing} is the group's count as its row shows it, such as "16 beats", or "4 bars" for an English dance.
   ///
   /// In en, this message translates to:
-  /// **'Sequence group, {count, plural, =1{1 figure} other{{count} figures}} in order, {beats, plural, =1{1 beat} other{{beats} beats}} in total.'**
-  String danceEditorSequenceGroupSemantic(int count, int beats);
+  /// **'Sequence group, {count, plural, =1{1 figure} other{{count} figures}} in order, {timing} in total.'**
+  String danceEditorSequenceGroupSemantic(int count, String timing);
 
   /// Read-only line in a sequence group's editor giving the sum of its figures' beats. Unlike a meanwhile or modifier, a sequence has no shared beats field: each figure edits its own.
   ///
@@ -15072,11 +15294,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, other{Modifier ({count} figures)}}'**
   String danceEditorModifierGroupLabel(num count);
 
-  /// Accessibility label for a modifier group. Placeholders stay declared beats, then count: that order is the generated method's parameter order, and its caller passes them positionally.
+  /// Accessibility label for a modifier group. Placeholders stay declared timing, then count: that order is the generated method's parameter order, and its caller passes them positionally. {timing} is the group's count as its row shows it, such as "16 beats", or "4 bars" for an English dance.
   ///
   /// In en, this message translates to:
-  /// **'Modifier group, {count, plural, =1{1 figure} other{{count} figures}}, {beats, plural, =1{1 beat} other{{beats} beats}}.'**
-  String danceEditorModifierGroupSemantic(num beats, num count);
+  /// **'Modifier group, {count, plural, =1{1 figure} other{{count} figures}}, {timing}.'**
+  String danceEditorModifierGroupSemantic(String timing, num count);
 
   /// Button label for adding another figure to a modifier group.
   ///
@@ -15126,11 +15348,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, other{Meanwhile ({count} sides)}}'**
   String danceEditorMeanwhileGroupLabel(int count);
 
-  /// Screen-reader label for a meanwhile group's expanded editor region, making explicit that the beat count is SHARED across all sides, not per side.
+  /// Screen-reader label for a meanwhile group's expanded editor region, making explicit that the count is SHARED across all sides, not per side. {timing} is the group's count as its row shows it, such as "16 beats", or "4 bars" for an English dance.
   ///
   /// In en, this message translates to:
-  /// **'Meanwhile group, {count, plural, =1{1 concurrent figure} other{{count} concurrent figures}}, {beats, plural, =1{1 shared beat} other{{beats} shared beats}}.'**
-  String danceEditorMeanwhileGroupSemantic(int count, int beats);
+  /// **'Meanwhile group, {count, plural, =1{1 concurrent figure} other{{count} concurrent figures}}, sharing {timing}.'**
+  String danceEditorMeanwhileGroupSemantic(int count, String timing);
 
   /// Compact heading for one concurrent side within a meanwhile group's editor.
   ///
@@ -15240,23 +15462,34 @@ abstract class AppLocalizations {
   /// **'Under by {beats} beats'**
   String danceEditorUnderByBeats(int beats);
 
+  /// Summary of an English dance's figures in bars versus the phrase structure's bars: {total} and {expected} are counts as written, such as 32 or 31½; {expectedHalfBars} is {expected} in half bars, which picks the plural (1 is half a bar, 2 is one bar). {expectedWholeBars} is the whole bars in {expected} (1 for 1½): English does not use it, but a language whose plural follows the whole number may, such as French (singular below 2).
+  ///
+  /// In en, this message translates to:
+  /// **'Total: {total} / {expected} {expectedHalfBars, plural, =1{bar} =2{bar} other{bars}}'**
+  String danceEditorBarTotal(
+    String total,
+    String expected,
+    int expectedHalfBars,
+    int expectedWholeBars,
+  );
+
+  /// Under the total: an English dance's figures are longer than its phrase structure by {count}, a count of bars with its unit, such as "4 bars" or "½ bar".
+  ///
+  /// In en, this message translates to:
+  /// **'Over by {count}'**
+  String danceEditorOverByBars(String count);
+
+  /// Under the total: an English dance's figures are shorter than its phrase structure by {count}, a count of bars with its unit, such as "4 bars" or "½ bar".
+  ///
+  /// In en, this message translates to:
+  /// **'Under by {count}'**
+  String danceEditorUnderByBars(String count);
+
   /// Tooltip for decrementing a numeric figure parameter.
   ///
   /// In en, this message translates to:
   /// **'Less'**
   String get danceEditorLessTooltip;
-
-  /// Shown under the fields of a figure the user has just added (picked or typed) while one of the fields it must state is still empty: for a pass by or pass through, who passes and where. The dance cannot be saved until they are chosen. A figure that was already saved with such a field empty is not flagged.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a value for every field of this figure before saving.'**
-  String get danceEditorFigureNeedsValues;
-
-  /// Snackbar shown when the user taps Save while a figure they added in this edit still has an empty field it must state (for a pass by or pass through, who and where). The dance is not saved; each such figure shows danceEditorFigureNeedsValues under its fields, and on its row while the row is closed.
-  ///
-  /// In en, this message translates to:
-  /// **'Some figures you added still have empty fields. Fill them in to save.'**
-  String get danceEditorSaveNeedsFigureValues;
 
   /// Shown in the figure parameter editor when the source never stated a value for this parameter, so none may be assumed. Used by the rotation stepper, by the choice dropdowns whose parameter admits the unstated state, and as the placeholder of an empty places field that admits it (a circle's or star's places).
   ///
@@ -17310,6 +17543,12 @@ abstract class AppLocalizations {
   /// **'This dance changed before it could be updated. Review it and try again.'**
   String get danceReimportTargetChanged;
 
+  /// Notice at the top of a dance's re-import preview (Re-import choreography on the dance page) when the incoming choreography changes the saved dance's form, such as an English dance refreshed from a contra-only source. {form} is a localized dance form name, such as 'Contra' (commonDanceFormContra). Only an English dance has a Barnes reference (where its tune is printed in the Barnes books; 'Barnes' is a name and stays as is) and a Starts improper mark (danceEditorImproperLabel), so a change to another form removes them. The select values are internal identifiers and must not be translated.
+  ///
+  /// In en, this message translates to:
+  /// **'{dropped, select, both{Importing changes this dance\'s form to {form}, so its Barnes reference and its Starts improper mark will be removed.} barnes{Importing changes this dance\'s form to {form}, so its Barnes reference will be removed.} improper{Importing changes this dance\'s form to {form}, so its Starts improper mark will be removed.} other{Importing changes this dance\'s form to {form}.}}'**
+  String danceReimportFormChangeNotice(String dropped, String form);
+
   /// Title for the signed published-collection catalog.
   ///
   /// In en, this message translates to:
@@ -18285,6 +18524,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'dancers'**
   String get compoundParamKindDancers;
+
+  /// The kind of an English figure's Who setting: a list of dancers, which no parameter of a combination can fill. Lowercase; also used inside sentences, such as "its kind is dancers; this setting's is list of dancers".
+  ///
+  /// In en, this message translates to:
+  /// **'list of dancers'**
+  String get compoundParamKindDancerList;
 
   /// The kind of a custom figure's parameter: pair of dancers. Lowercase; also used inside sentences.
   ///
@@ -19433,7 +19678,7 @@ abstract class AppLocalizations {
   /// **'Choose how much each thing counts when dances are suggested.'**
   String get settingsSuggestionsEditorSubtitle;
 
-  /// Name of the suggestion factor that favours moves the program has not used yet and avoids moves on the same beats as the neighbouring dance.
+  /// Name of the suggestion factor that favours moves the program has not used yet and avoids moves on the same beats as the neighboring dance.
   ///
   /// In en, this message translates to:
   /// **'Variety on the matrix'**
@@ -19733,6 +19978,18 @@ abstract class AppLocalizations {
   /// **'Lowers it: {reason}'**
   String suggestionWhyLowers(String reason);
 
+  /// Marker under a dance in the picker's Suggested order that would break the program's applied event rules if added where the suggestions are for (#2345); shown with an icon. {rules} is each rule's nickname, or its sentence when it has none, joined by semicolons.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Would break: {rules}} other{Would break {count} rules: {rules}}}'**
+  String suggestionWouldBreak(int count, String rules);
+
+  /// Screen-reader label of the marker on a suggested dance that would break the program's applied event rules (#2345), naming the rules. {rules} is each rule's sentence, or for a rule with a nickname its nickname and sentence (eventRuleSpokenTitle, #2535), joined by semicolons.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Would break the event rule: {rules}} other{Would break {count} event rules: {rules}}}'**
+  String suggestionWouldBreakSemantic(int count, String rules);
+
   /// Hint in the search box of the open list of dancers a figure names (its Who field), which narrows the list.
   ///
   /// In en, this message translates to:
@@ -19964,8 +20221,14 @@ abstract class AppLocalizations {
   /// Note in the calendar import preview when the feed is over the event cap.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, other{The calendar has more than {count} events. Only the first {count} were read.}}'**
+  /// **'{count, plural, other{The calendar has more than {count} upcoming or repeating events. Only the first {count} were read.}}'**
   String calendarImportTruncated(int count);
+
+  /// Note in the calendar import preview when an event's time is kept in UTC and so shown in the device's own time zone (pre-release audit finding E1-03).
+  ///
+  /// In en, this message translates to:
+  /// **'Times your calendar keeps in UTC are shown in this device\'s time zone. If you import while in another time zone, those events keep that zone\'s times.'**
+  String get calendarImportDeviceTimeZoneNote;
 
   /// Settings ▸ Program subsection heading for the calendar import.
   ///
@@ -20104,6 +20367,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t make this spreadsheet. Try again.'**
   String get exportCsvError;
+
+  /// Text in the progress dialog shown while a dances spreadsheet (CSV) export is being built, before the Save or Share choice. No percentage is shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing the spreadsheet…'**
+  String get exportCsvInProgress;
 
   /// Start of the file name of an exported dances CSV spreadsheet, before the date (for example dances_2026-11-23.csv). Lower case; a single word if possible.
   ///
@@ -21515,6 +21784,12 @@ abstract class AppLocalizations {
   /// **'Saved searches'**
   String get settingsSavedSearchesHeader;
 
+  /// Shown in Settings > Collection > Saved searches, with a Try again button, when the list of saved searches could not be read. Never shown as 'no saved searches'.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your saved searches. Nothing was changed. Try again.'**
+  String get settingsSavedSearchesLoadError;
+
   /// Shown in Settings ▸ Collection when there are no saved searches.
   ///
   /// In en, this message translates to:
@@ -21538,6 +21813,888 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'\"{name}\" was deleted, here or on another device, so nothing was changed.'**
   String savedSearchGone(String name);
+
+  /// Header of the Event rules section in Settings > Experimental (#2340), and the title of the rules manager screen. An event rule is a sentence about a program, such as 'at most 1 dance matching Becket in any two neighboring dances'.
+  ///
+  /// In en, this message translates to:
+  /// **'Event rules'**
+  String get settingsExperimentalEventRulesHeader;
+
+  /// Title of the switch that turns on event rules in Settings > Experimental (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'Check programs against your rules'**
+  String get settingsExperimentalEventRulesTitle;
+
+  /// Subtitle of the event rules switch in Settings > Experimental (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'Add rules to a program, such as no two Becket dances in a row, and the builder warns you when the program breaks one. Warnings never stop you saving or calling.'**
+  String get settingsExperimentalEventRulesSubtitle;
+
+  /// Switch in Settings > Experimental > Event rules, shown while Event rules is on (#2347): whether Perform's Swap this dance sheet marks the dances that would break the program's event rules. Swap this dance is the sheet's name in Perform.
+  ///
+  /// In en, this message translates to:
+  /// **'Check Perform\'s Swap this dance'**
+  String get settingsEventRulesCheckPerformSwapTitle;
+
+  /// Subtitle of the Check Perform's Swap this dance switch (#2347).
+  ///
+  /// In en, this message translates to:
+  /// **'When you swap a dance in Perform, marks each dance that would break one of the program\'s rules and lists it last. Nothing is left out.'**
+  String get settingsEventRulesCheckPerformSwapSubtitle;
+
+  /// Row that opens the event rules manager, in Settings > Experimental > Event rules and in Settings > Program while event rules are on (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'Manage rules'**
+  String get eventRulesManageTitle;
+
+  /// Subtitle of the Manage rules row (#2340, #2341).
+  ///
+  /// In en, this message translates to:
+  /// **'View, add, edit, reorder and delete your rules.'**
+  String get eventRulesManageSubtitle;
+
+  /// Heading of the event rules manager's empty state, shown when there are no rules (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'No rules yet'**
+  String get eventRulesEmptyTitle;
+
+  /// Body of the event rules manager's empty state, under eventRulesEmptyTitle and above a New rule… button (eventRulesNewRule), whose label it quotes (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'A rule uses one of your saved searches to say which dances it means. Choose New rule… to add one.'**
+  String get eventRulesEmptyBody;
+
+  /// Shown in the event rules manager, with a Try again button, when the rules cannot be read.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your rules. Nothing was changed. Try again.'**
+  String get eventRulesLoadError;
+
+  /// Snackbar in the event rules manager when deleting a rule fails; the rule is still there.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete the rule. Try again.'**
+  String get eventRuleDeleteFailed;
+
+  /// Snackbar in the event rules manager when moving a rule up or down fails; the rule goes back to where it was.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t move the rule. Try again.'**
+  String get eventRuleMoveFailed;
+
+  /// Button in the rules manager, and the pinned first line of a program's rule picker, that opens the rule editor for a new rule (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'New rule…'**
+  String get eventRulesNewRule;
+
+  /// Title of the rule editor for a new event rule (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'New rule'**
+  String get eventRuleEditorNewTitle;
+
+  /// Title of the rule editor for an existing event rule (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'Edit rule'**
+  String get eventRuleEditorEditTitle;
+
+  /// Label of the rule editor field choosing the saved search that says which dances an event rule means (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'Which dances'**
+  String get eventRuleSearchLabel;
+
+  /// Shown in the rule editor when there are no saved searches to choose (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'Save a search in the Collection first: a rule uses a saved search to say which dances it means.'**
+  String get eventRuleNoSavedSearches;
+
+  /// Snackbar in the rule editor when saving fails because the chosen saved search was deleted after the editor opened (#2529). The search choice is then cleared.
+  ///
+  /// In en, this message translates to:
+  /// **'That saved search was just deleted, so the rule wasn\'t saved. Choose another.'**
+  String get eventRuleSavedSearchGone;
+
+  /// Snackbar in the rule editor when saving the rule failed for a reason other than its saved search being deleted or the rule limit, such as a database that can't be written. The editor stays open so Save can be tried again.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the rule. Try again.'**
+  String get eventRuleSaveFailed;
+
+  /// Snackbar in the rule editor when a new rule can't be saved because this device already holds the most event rules it can. The editor stays open.
+  ///
+  /// In en, this message translates to:
+  /// **'This device holds {max} rules, the most it can. Delete one to add another.'**
+  String eventRuleSaveLimit(int max);
+
+  /// In the rule editor, in place of the saved search choice, when the saved searches could not be read (a damaged or locked settings store). A rule being edited keeps its own saved search, so its other fields can still be changed and saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved searches can\'t be read right now, so none can be chosen here.'**
+  String get eventRuleSearchesUnreadable;
+
+  /// Label of the rule editor choice between At most, At least and None (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'How many'**
+  String get eventRuleQuantifierLabel;
+
+  /// Event rule quantifier: at most N matching dances (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'At most'**
+  String get eventRuleQuantifierAtMost;
+
+  /// Event rule quantifier: at least N matching dances (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'At least'**
+  String get eventRuleQuantifierAtLeast;
+
+  /// Event rule quantifier: no matching dance (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get eventRuleQuantifierNone;
+
+  /// Label of the rule editor field for N in 'at most N' or 'at least N' (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'Number of dances'**
+  String get eventRuleCountLabel;
+
+  /// Error under the rule editor's number field (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number from 1 to {max}.'**
+  String eventRuleCountInvalid(int max);
+
+  /// Error under the rule editor's number field when the quantifier and scope allow only 1, for example at most this many in two neighboring dances (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 1, the only number allowed here.'**
+  String get eventRuleCountOnlyOne;
+
+  /// Label of the rule editor choice of where in the program a rule counts (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'Where'**
+  String get eventRuleScopeLabel;
+
+  /// Event rule scope: every dance in the program (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'The whole program'**
+  String get eventRuleScopeWholeProgram;
+
+  /// Event rule scope: the dances before the program's first break (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'Before the first break'**
+  String get eventRuleScopeBeforeFirstBreak;
+
+  /// Event rule scope: the dances after the program's first break (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'After the first break'**
+  String get eventRuleScopeAfterFirstBreak;
+
+  /// Event rule scope: each pair of dances next to each other, counted pair by pair; a break separates two dances, a note does not (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'Any two neighboring dances'**
+  String get eventRuleScopeNeighbouring;
+
+  /// Label of the rule editor's optional nickname field (#2341): a short name the caller gives a rule, shown as its title above the rule's sentence in the rule picker and Manage rules, and matched by the picker's search.
+  ///
+  /// In en, this message translates to:
+  /// **'Nickname (optional)'**
+  String get eventRuleNicknameLabel;
+
+  /// Helper text under the rule editor's Nickname field (#2341). The rule picker is the list where the caller chooses which rules apply to a program.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown above the rule\'s sentence, and found by the rule picker\'s search.'**
+  String get eventRuleNicknameHelp;
+
+  /// How a screen reader names a rule that has a nickname in a marker saying the rule is broken (#2535): the nickname the caller gave it, then the sentence that says what it requires. Never shown; the marker's visible text names the rule by its nickname alone. Several rules are joined by semicolons, so keep any punctuation here distinct from a semicolon.
+  ///
+  /// In en, this message translates to:
+  /// **'{nickname} ({sentence})'**
+  String eventRuleSpokenTitle(String nickname, String sentence);
+
+  /// Title of the Settings > Experimental > Event rules setting for how a program's rule picker lists the caller's rules (#2341).
+  ///
+  /// In en, this message translates to:
+  /// **'Rule order'**
+  String get eventRulesOrderTitle;
+
+  /// Rule order choice (#2341): the rule picker lists rules in the order the caller set in Manage rules.
+  ///
+  /// In en, this message translates to:
+  /// **'My order'**
+  String get eventRulesOrderManual;
+
+  /// Subtitle of the Rule order setting while My order is chosen (#2341). 'Manage rules' is the screen's title (eventRulesManageTitle).
+  ///
+  /// In en, this message translates to:
+  /// **'The rule picker lists your rules in the order you gave them in Manage rules.'**
+  String get eventRulesOrderManualSubtitle;
+
+  /// Rule order choice (#2341): the rule picker lists first the rules applied to the most programs.
+  ///
+  /// In en, this message translates to:
+  /// **'Most used'**
+  String get eventRulesOrderMostUsed;
+
+  /// Subtitle of the Rule order setting while Most used is chosen (#2341). A rule's use is the number of programs it is applied to; 'Recently deleted' is the app's trash for programs.
+  ///
+  /// In en, this message translates to:
+  /// **'The rule picker lists first the rules your programs use most, not counting programs in Recently deleted.'**
+  String get eventRulesOrderMostUsedSubtitle;
+
+  /// Screen-reader label on the drag handle of a rule in Manage rules (#2341).
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to reorder {rule}'**
+  String eventRulesDragToReorder(String rule);
+
+  /// An event rule as a sentence (#2340). {search} is the name of a saved search.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{At most 1 dance matching \"{search}\" in the whole program} other{At most {count} dances matching \"{search}\" in the whole program}}'**
+  String eventRuleSentenceAtMostWhole(int count, String search);
+
+  /// An event rule as a sentence (#2340). {search} is the name of a saved search.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{At most 1 dance matching \"{search}\" before the first break} other{At most {count} dances matching \"{search}\" before the first break}}'**
+  String eventRuleSentenceAtMostBefore(int count, String search);
+
+  /// An event rule as a sentence (#2340). {search} is the name of a saved search.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{At most 1 dance matching \"{search}\" after the first break} other{At most {count} dances matching \"{search}\" after the first break}}'**
+  String eventRuleSentenceAtMostAfter(int count, String search);
+
+  /// An event rule as a sentence (#2340): counted pair by pair. {search} is the name of a saved search.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{At most 1 dance matching \"{search}\" in any two neighboring dances} other{At most {count} dances matching \"{search}\" in any two neighboring dances}}'**
+  String eventRuleSentenceAtMostNeighbouring(int count, String search);
+
+  /// An event rule as a sentence (#2340). {search} is the name of a saved search.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{At least 1 dance matching \"{search}\" in the whole program} other{At least {count} dances matching \"{search}\" in the whole program}}'**
+  String eventRuleSentenceAtLeastWhole(int count, String search);
+
+  /// An event rule as a sentence (#2340). {search} is the name of a saved search.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{At least 1 dance matching \"{search}\" before the first break} other{At least {count} dances matching \"{search}\" before the first break}}'**
+  String eventRuleSentenceAtLeastBefore(int count, String search);
+
+  /// An event rule as a sentence (#2340). {search} is the name of a saved search.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{At least 1 dance matching \"{search}\" after the first break} other{At least {count} dances matching \"{search}\" after the first break}}'**
+  String eventRuleSentenceAtLeastAfter(int count, String search);
+
+  /// An event rule as a sentence (#2340): counted pair by pair. {search} is the name of a saved search.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{At least 1 dance matching \"{search}\" in any two neighboring dances} other{At least {count} dances matching \"{search}\" in any two neighboring dances}}'**
+  String eventRuleSentenceAtLeastNeighbouring(int count, String search);
+
+  /// An event rule as a sentence (#2340). {search} is the name of a saved search.
+  ///
+  /// In en, this message translates to:
+  /// **'No dance matching \"{search}\" in the whole program'**
+  String eventRuleSentenceNoneWhole(String search);
+
+  /// An event rule as a sentence (#2340). {search} is the name of a saved search.
+  ///
+  /// In en, this message translates to:
+  /// **'No dance matching \"{search}\" before the first break'**
+  String eventRuleSentenceNoneBefore(String search);
+
+  /// An event rule as a sentence (#2340). {search} is the name of a saved search.
+  ///
+  /// In en, this message translates to:
+  /// **'No dance matching \"{search}\" after the first break'**
+  String eventRuleSentenceNoneAfter(String search);
+
+  /// An event rule as a sentence (#2340). {search} is the name of a saved search.
+  ///
+  /// In en, this message translates to:
+  /// **'No dance matching \"{search}\" in any two neighboring dances'**
+  String eventRuleSentenceNoneNeighbouring(String search);
+
+  /// Shown in place of an event rule's sentence when a newer version of the app wrote it and this one cannot read it (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'A rule from a newer version of the app'**
+  String get eventRuleSentenceUnreadable;
+
+  /// Stands for the saved search's name in an event rule's sentence when the saved search is gone (#2340). Usually just an ellipsis.
+  ///
+  /// In en, this message translates to:
+  /// **'…'**
+  String get eventRuleSearchUnknown;
+
+  /// Why an event rule needs attention: a newer version of the app wrote it (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'Made by a newer version of the app, so it is not checked.'**
+  String get eventRuleAttentionUnreadable;
+
+  /// Why an event rule needs attention: its saved search is gone (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'Its saved search was deleted or can\'t be read, so it is not checked.'**
+  String get eventRuleAttentionSearchGone;
+
+  /// Why an event rule needs attention: its saved search names deleted things, listed after this line (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'Its saved search uses things that are gone, so it is not checked:'**
+  String get eventRuleAttentionUnresolvable;
+
+  /// The program builder's Rules control, with how many rules the program applies (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Rules} other{Rules ({count})}}'**
+  String programsRulesButton(int count);
+
+  /// Label for the event rules a program applies, as a field name (for example when two devices disagree about a program) (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'Rules'**
+  String get programsRulesLabel;
+
+  /// Title of the sheet where the caller picks which event rules apply to the program (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'Rules for this program'**
+  String get programsRulesPickerTitle;
+
+  /// Shown in the rule picker under the pinned New rule line when there are no rules (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'You have no rules yet.'**
+  String get programsRulesPickerEmpty;
+
+  /// Hint in the rule picker's search field (#2341), which finds rules by nickname and by the words of their sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'Search rules'**
+  String get programsRulesPickerSearchHint;
+
+  /// Tooltip of the button that empties the rule picker's search field (#2341).
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get programsRulesPickerSearchClear;
+
+  /// Shown in the rule picker when its search finds no rule (#2341); the pinned line above then offers a new rule with that nickname.
+  ///
+  /// In en, this message translates to:
+  /// **'No rule matches \"{query}\".'**
+  String programsRulesPickerNoMatches(String query);
+
+  /// The rule picker's pinned first line when its search finds no rule (#2341): opens the rule editor for a new rule with the typed text as its nickname.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule \"{nickname}\"…'**
+  String programsRulesPickerNewNamed(String nickname);
+
+  /// The Rules strip on the program builder's Build tab: how many applied rules the program breaks (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 rule not met} other{{count} rules not met}}'**
+  String programsRulesStripBroken(int count);
+
+  /// The Rules strip on the program builder's Build tab: how many applied rules cannot be checked (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 rule needs attention} other{{count} rules need attention}}'**
+  String programsRulesStripAttention(int count);
+
+  /// Under a broken event rule in the Rules strip: how many dances in its scope match (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No matching dances} =1{1 matching dance} other{{count} matching dances}}'**
+  String programsRuleBreachMatching(int count);
+
+  /// Under a broken neighboring-dances event rule in the Rules strip: how many pairs break it (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 pair of neighboring dances} other{{count} pairs of neighboring dances}}'**
+  String programsRuleBreachPairs(int count);
+
+  /// Under a broken event rule in the Rules strip: the dances that break it, as a list (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'Dances: {titles}'**
+  String programsRuleBreachDances(String titles);
+
+  /// Under an event rule in the Rules strip: an alternate dance that would break the rule if called instead of its primary (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'If you call {title}'**
+  String programsRuleBreachIfCalled(String title);
+
+  /// Marker on a program slot whose dance breaks an applied event rule; shown with an icon (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'Breaks a rule'**
+  String get programsSlotRuleMarker;
+
+  /// Marker on an alternate slot that would break an applied event rule if called instead of its primary (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'Breaks a rule if called'**
+  String get programsSlotRuleMarkerAlternate;
+
+  /// Screen-reader label of a slot's event rule marker, naming the rules (#2340). {rules} is each rule's sentence, or for a rule with a nickname its nickname and sentence (eventRuleSpokenTitle, #2535), joined by semicolons.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Breaks the rule: {rules}} other{Breaks {count} rules: {rules}}}'**
+  String programsSlotRuleMarkerSemantic(int count, String rules);
+
+  /// Screen-reader label of an alternate slot's event rule marker: it breaks the rules only if it is called instead of its dance (#2340). {rules} is each rule's sentence, or for a rule with a nickname its nickname and sentence (eventRuleSpokenTitle, #2535), joined by semicolons.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Breaks the rule if called: {rules}} other{Breaks {count} rules if called: {rules}}}'**
+  String programsSlotRuleMarkerAlternateSemantic(int count, String rules);
+
+  /// Shown in the message when a saved search cannot be deleted because event rules use it, while the Experimental switch “Check programs against your rules” (settingsExperimentalEventRulesTitle, under the Event rules heading) is off (#2340). 'Manage rules' is the button below it, which opens the rules manager even while the switch is off.
+  ///
+  /// In en, this message translates to:
+  /// **'Event rules is off, but Manage rules can change your rules now. To check programs against them, turn on \"Check programs against your rules\" under Settings ▸ Experimental ▸ Event rules.'**
+  String get savedSearchInUseRulesOff;
+
+  /// Shown in a program's Rules picker when it already applies as many rules as a program can (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'This program uses {max} rules, the most it can. Untick one to add another.'**
+  String programsRulesPickerFull(int max);
+
+  /// Title of the Rules row in the program template editor (#2342): the event rules a program made from this template starts with.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules'**
+  String get programTemplateRulesLabel;
+
+  /// Shown under the template editor's Rules row when the template carries no event rules (#2342).
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get programTemplateRulesNone;
+
+  /// Snackbar when Duplicate on a program template is refused because one of its slot rules names a saved search that is no longer stored (#2529). {label} is that slot rule's label.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t duplicate: the saved search of the slot rule \"{label}\" was deleted. Edit or remove that rule, then try again.'**
+  String programTemplateDuplicateSearchGone(String label);
+
+  /// Snackbar in the program template editor when a new or changed slot rule names a saved search that was deleted while its dialog was open (#2529). That rule is undone: a new one is removed, an edited one goes back to how it was.
+  ///
+  /// In en, this message translates to:
+  /// **'That saved search was just deleted, so the slot rule wasn\'t saved.'**
+  String get programTemplateSlotRuleNotSavedSearchGone;
+
+  /// Last line under the template editor's Rules row (#2342): the template's rules are added to a program when it is made from the template; existing programs are not changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to each new program made from this template.'**
+  String get programTemplateRulesHelp;
+
+  /// A rule on a program template that has been deleted (#2342). It is not added to new programs; an Undo of its delete brings it back. {rule} is the rule's nickname or sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed: {rule}'**
+  String programTemplateRuleRemoved(String rule);
+
+  /// A rule on a program template's Rules row that this device holds neither live nor deleted: still on its way from another device, or gone for good (#2342). Not called removed, since it may yet arrive. It is not added to new programs.
+  ///
+  /// In en, this message translates to:
+  /// **'A rule that isn\'t on this device'**
+  String get programTemplateRuleRemovedUnknown;
+
+  /// Title of the rule picker opened from a program template's Rules row (#2342).
+  ///
+  /// In en, this message translates to:
+  /// **'Rules for this template'**
+  String get programTemplateRulesPickerTitle;
+
+  /// Shown in a program template's rule picker when it already lists as many rules as a program can apply (#2342).
+  ///
+  /// In en, this message translates to:
+  /// **'This template uses {max} rules, the most it can. Untick one to add another.'**
+  String programTemplateRulesPickerFull(int max);
+
+  /// Line in a program's Rules picker (#2340) when the program applies rules this device does not have: added on another device and not synced here yet, or gone for good. 'Remove' (commonRemove) is beside it.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 rule not on this device} other{{count} rules not on this device}}'**
+  String programsRulesPickerNotHere(int count);
+
+  /// Under programsRulesPickerNotHere in a program's Rules picker (#2340): what those rules are, and what Remove beside it does.
+  ///
+  /// In en, this message translates to:
+  /// **'Added on another device and still on the way, or gone for good. Remove takes them off this program.'**
+  String get programsRulesPickerNotHereHelp;
+
+  /// Under programsRulesPickerNotHere in the rule picker opened from a program template's Rules row: what those rules are, and what Remove beside it does. The template form of programsRulesPickerNotHereHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Added on another device and still on the way, or gone for good. Remove takes them off this template.'**
+  String get programTemplateRulesPickerNotHereHelp;
+
+  /// Shown in the rule picker of a program or a program template, in place of the list, when the event rules could not be read (a damaged or locked database).
+  ///
+  /// In en, this message translates to:
+  /// **'Your rules can\'t be read right now.'**
+  String get programsRulesPickerUnreadable;
+
+  /// Message at the bottom of the screen when ticking or unticking a rule in a program's Rules picker could not be saved (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t change this program\'s rules. Try again.'**
+  String get programsRulesChangeFailed;
+
+  /// Help under the rule editor's number field when the rule counts any two neighboring dances, which is why the number is limited (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'Two neighboring dances hold at most 2 matching dances.'**
+  String get eventRuleCountNeighbouringHelp;
+
+  /// One entry in the {items} list of settingsSyncNoticeNewerVersionItems: how many of the user's event rules (#2340) are waiting for an app update. Must read correctly as the object of 'to receive …' in that sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 event rule} other{{count} event rules}}'**
+  String settingsSyncNoticeCountEventRule(int count);
+
+  /// Device Sync: the kind of record that is an event rule (#2340).
+  ///
+  /// In en, this message translates to:
+  /// **'Event rule'**
+  String get syncReviewKindEventRule;
+
+  /// Shown under the fields of a figure the user has just added (picked or typed) while one of the fields it must state is still empty: for a pass by or pass through, who passes and where. The dance cannot be saved until they are chosen. A figure that was already saved with such a field empty is not flagged.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a value for every field of this figure before saving.'**
+  String get danceEditorFigureNeedsValues;
+
+  /// Snackbar shown when the user taps Save while a figure they added in this edit still has an empty field it must state (for a pass by or pass through, who and where). The dance is not saved; each such figure shows danceEditorFigureNeedsValues under its fields, and on its row while the row is closed.
+  ///
+  /// In en, this message translates to:
+  /// **'Some figures you added still have empty fields. Fill them in to save.'**
+  String get danceEditorSaveNeedsFigureValues;
+
+  /// Secondary button in the program template editor that adds a slot rule: a slot that describes a kind of dance (with a saved search) instead of naming one (#2338).
+  ///
+  /// In en, this message translates to:
+  /// **'Add slot rule'**
+  String get programTemplateAddSlotRule;
+
+  /// Screen-reader label of the icon on a slot rule in the program template editor, and its subtitle while the saved searches load, or when the latest read of them failed and its saved search was not among those last read; while it is the subtitle, the icon has no label of its own, so a screen reader reads it once (#2338).
+  ///
+  /// In en, this message translates to:
+  /// **'Slot rule'**
+  String get programTemplateSlotRuleBadge;
+
+  /// Tooltip and screen-reader label of the Edit button on a slot rule's row in the program template editor. {position} is the slot's place in the list, counting from 1, and {name} the row's own label, so two slot rules with the same label can be told apart (pre-release audit finding D1a-06; the maintainer's ruling, 2026-11-28).
+  ///
+  /// In en, this message translates to:
+  /// **'Slot {position}, {name}: edit'**
+  String programTemplateSlotEditTooltip(int position, String name);
+
+  /// Tooltip and screen-reader label of the Delete button on a slot's row in the program template editor. {position} is the slot's place in the list, counting from 1, and {name} the row's own label, as on its other buttons.
+  ///
+  /// In en, this message translates to:
+  /// **'Slot {position}, {name}: delete'**
+  String programTemplateSlotDeleteTooltip(int position, String name);
+
+  /// Tooltip and screen-reader label of the Move up button on a slot's row in the program template editor. {position} is the slot's place in the list, counting from 1, and {name} the row's own label, as on its other buttons.
+  ///
+  /// In en, this message translates to:
+  /// **'Slot {position}, {name}: move up'**
+  String programTemplateSlotMoveUpTooltip(int position, String name);
+
+  /// Tooltip and screen-reader label of the Move down button on a slot's row in the program template editor. {position} is the slot's place in the list, counting from 1, and {name} the row's own label, as on its other buttons.
+  ///
+  /// In en, this message translates to:
+  /// **'Slot {position}, {name}: move down'**
+  String programTemplateSlotMoveDownTooltip(int position, String name);
+
+  /// Subtitle of a slot rule in the program template editor: the saved search that says which dances it means (#2338).
+  ///
+  /// In en, this message translates to:
+  /// **'Filled from the saved search \"{name}\"'**
+  String programTemplateSlotRuleSubtitle(String name);
+
+  /// Subtitle of a slot rule in the program template editor whose saved search no longer exists (#2338).
+  ///
+  /// In en, this message translates to:
+  /// **'Its saved search was deleted'**
+  String get programTemplateSlotRuleSearchGone;
+
+  /// Title of the dialog that adds a slot rule to a program template (#2338).
+  ///
+  /// In en, this message translates to:
+  /// **'Add slot rule'**
+  String get programTemplateSlotRuleDialogTitle;
+
+  /// Explanation in the dialog that adds a slot rule to a program template (#2338).
+  ///
+  /// In en, this message translates to:
+  /// **'Describe a kind of dance instead of naming one. A program made from this template shows it as a placeholder, which you fill from the saved search.'**
+  String get programTemplateSlotRuleDialogBody;
+
+  /// Label of the text field for a slot rule's label, the text the placeholder shows (#2338).
+  ///
+  /// In en, this message translates to:
+  /// **'Label'**
+  String get programTemplateSlotRuleLabel;
+
+  /// Example label shown in the empty label field when adding a slot rule (#2338).
+  ///
+  /// In en, this message translates to:
+  /// **'Easy improper opener'**
+  String get programTemplateSlotRuleLabelHint;
+
+  /// Label of the menu that chooses which saved search a slot rule uses (#2338).
+  ///
+  /// In en, this message translates to:
+  /// **'Saved search'**
+  String get programTemplateSlotRuleSearch;
+
+  /// Shown instead of the slot rule form when the user has no saved searches (#2338).
+  ///
+  /// In en, this message translates to:
+  /// **'A slot rule uses a saved search. Save a search in Collection first, then choose it here.'**
+  String get programTemplateSlotRuleNoSearches;
+
+  /// Subtitle of an unfilled placeholder slot in the program builder: a slot from a template's slot rule, waiting for a dance (#2338).
+  ///
+  /// In en, this message translates to:
+  /// **'Placeholder'**
+  String get programsPlaceholderSubtitle;
+
+  /// Button on an unfilled placeholder slot in the program builder that opens the dance picker with its saved search loaded (#2338).
+  ///
+  /// In en, this message translates to:
+  /// **'Fill'**
+  String get programsFillPlaceholderButton;
+
+  /// Screen-reader label of the Fill button on a placeholder slot (#2338).
+  ///
+  /// In en, this message translates to:
+  /// **'Fill \"{label}\" with a dance'**
+  String programsFillPlaceholderSemantics(String label);
+
+  /// Title of the dance picker sheet opened by Fill on a placeholder slot (#2338).
+  ///
+  /// In en, this message translates to:
+  /// **'Fill \"{label}\"'**
+  String programsFillSheetTitle(String label);
+
+  /// Notice above the dance picker opened by Fill when the placeholder's saved search no longer exists (#2338).
+  ///
+  /// In en, this message translates to:
+  /// **'The saved search for \"{label}\" was deleted, so every dance is shown.'**
+  String programsFillSearchGone(String label);
+
+  /// Notice above the dance picker opened by Fill when the placeholder's saved search names deleted things; each one is listed below it (#2338).
+  ///
+  /// In en, this message translates to:
+  /// **'\"{label}\" can\'t use its saved search \"{name}\", which uses things that are gone, so every dance is shown:'**
+  String programsFillSearchUnresolvable(String label, String name);
+
+  /// One line in the message that a saved search cannot be deleted: a program template's slot rule uses it (#2338).
+  ///
+  /// In en, this message translates to:
+  /// **'The slot rule \"{rule}\" in the template {template}'**
+  String savedSearchUsedBySlotRule(String rule, String template);
+
+  /// Subtitle of a slot rule in the program template editor whose saved search still exists but can't be read: it was saved by a newer version of the app, or it is damaged (#2338).
+  ///
+  /// In en, this message translates to:
+  /// **'Its saved search can\'t be opened'**
+  String get programTemplateSlotRuleSearchUnreadable;
+
+  /// Title of the dialog that changes a program template's slot rule: its label and its saved search (#2338).
+  ///
+  /// In en, this message translates to:
+  /// **'Edit slot rule'**
+  String get programTemplateSlotRuleEditTitle;
+
+  /// Error under the label field of the slot rule dialog when the label is the word that marks a break slot (#2338).
+  ///
+  /// In en, this message translates to:
+  /// **'\"Break\" marks a break in the program, so a slot rule can\'t use it as its label.'**
+  String get programTemplateSlotRuleLabelBreak;
+
+  /// Notice above the dance picker opened by Fill when the placeholder's saved search still exists but can't be read (#2338).
+  ///
+  /// In en, this message translates to:
+  /// **'The saved search for \"{label}\" can\'t be opened: it was saved by a newer version of the app, or it is damaged. Every dance is shown.'**
+  String programsFillSearchUnreadable(String label);
+
+  /// Header of the Weekends and series section in Settings > Experimental (#2349). A weekend, festival or season is several programs the same dancers hear.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekends and series'**
+  String get settingsExperimentalSeriesHeader;
+
+  /// Title of the switch that turns on Weekends and series in Settings > Experimental (#2349).
+  ///
+  /// In en, this message translates to:
+  /// **'Check several programs together'**
+  String get settingsExperimentalSeriesTitle;
+
+  /// Subtitle of the Weekends and series switch in Settings > Experimental (#2349). 'Select programs' and 'More actions' name the menu item and the menu.
+  ///
+  /// In en, this message translates to:
+  /// **'In the Programs list, choose Select programs from More actions, select two or more, and see one matrix across them and the dances they repeat. Nothing new is saved.'**
+  String get settingsExperimentalSeriesSubtitle;
+
+  /// Item in the Programs list's More actions menu that starts selecting programs for the combined view (#2349). Shown only while Settings > Experimental > Weekends and series is on.
+  ///
+  /// In en, this message translates to:
+  /// **'Select programs'**
+  String get programsSelectPrograms;
+
+  /// Accessible label of a program row's checkbox while selecting programs (#2349).
+  ///
+  /// In en, this message translates to:
+  /// **'Select {title}'**
+  String programsSelectProgramLabel(String title);
+
+  /// The selection bar's action that opens one view of the selected programs, and that view's title (#2349).
+  ///
+  /// In en, this message translates to:
+  /// **'Combined view'**
+  String get programsCombinedView;
+
+  /// Tooltip of the Combined view action while fewer than two programs are selected, when it is disabled (#2349).
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least two programs'**
+  String get programsCombinedViewNeedsTwo;
+
+  /// Tab of the combined view listing the dances that appear in more than one of the selected programs (#2349).
+  ///
+  /// In en, this message translates to:
+  /// **'Repeats'**
+  String get programsCombinedRepeatsTab;
+
+  /// Shown in the combined view when the programs could not be read (#2349).
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load these programs. Nothing was changed. Try again.'**
+  String get programsCombinedLoadError;
+
+  /// Title shown in the combined view when every selected program has been deleted since it opened (#2349).
+  ///
+  /// In en, this message translates to:
+  /// **'These programs are gone'**
+  String get programsCombinedGoneTitle;
+
+  /// Body shown in the combined view when every selected program has been deleted (#2349).
+  ///
+  /// In en, this message translates to:
+  /// **'The programs you selected have been deleted. Go back to the Programs list to choose others.'**
+  String get programsCombinedGoneBody;
+
+  /// Heading of one program's block of rows in the combined matrix, and how the Repeats tab names a program: its title and event date (#2349).
+  ///
+  /// In en, this message translates to:
+  /// **'{title} · {date}'**
+  String programsCombinedBlockLabel(String title, String date);
+
+  /// Screen-reader name of a dance row in the combined matrix: the dance and the program it is in (#2349).
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, in {program}'**
+  String programsCombinedRowInProgram(String title, String program);
+
+  /// Title printed at the top of the combined matrix PDF (#2349).
+  ///
+  /// In en, this message translates to:
+  /// **'Combined matrix'**
+  String get programsCombinedPdfTitle;
+
+  /// Title of the Repeats tab when no dance appears in more than one selected program (#2349).
+  ///
+  /// In en, this message translates to:
+  /// **'No repeated dances'**
+  String get programsCombinedRepeatsEmptyTitle;
+
+  /// Body of the Repeats tab when it lists nothing (#2349).
+  ///
+  /// In en, this message translates to:
+  /// **'No dance appears in more than one of these programs.'**
+  String get programsCombinedRepeatsEmptyBody;
+
+  /// Count line above the Repeats tab's list (#2349).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dance appears in more than one program} other{{count} dances appear in more than one program}}'**
+  String programsCombinedRepeatsCount(int count);
+
+  /// How many of the selected programs a repeated dance is in, on the Repeats tab (#2349). Always two or more in practice.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{In 1 program} other{In {count} programs}}'**
+  String programsCombinedRepeatProgramCount(int count);
+
+  /// Chip on a repeated dance that, in at least one program, is only an alternate, not a planned dance (#2349).
+  ///
+  /// In en, this message translates to:
+  /// **'Only an alternate in some'**
+  String get programsCombinedRepeatAlternateChip;
+
+  /// One place a repeated dance appears, on the Repeats tab: the program (title and date) and the dance's position in it (#2349).
+  ///
+  /// In en, this message translates to:
+  /// **'{program}: {position}'**
+  String programsCombinedRepeatUse(String program, String position);
+
+  /// A repeated dance's position in a program on the Repeats tab: its number in the set list (#2349). Lower case: it follows a colon.
+  ///
+  /// In en, this message translates to:
+  /// **'dance {number}'**
+  String programsCombinedPositionDance(int number);
+
+  /// A repeated dance's position on the Repeats tab when it is an alternate: the number of the dance it stands in for (#2349). Lower case: it follows a colon.
+  ///
+  /// In en, this message translates to:
+  /// **'alternate for dance {number}'**
+  String programsCombinedPositionAlternateFor(int number);
+
+  /// A repeated dance's position on the Repeats tab when it is an alternate with no numbered dance before it (#2349). Lower case: it follows a colon.
+  ///
+  /// In en, this message translates to:
+  /// **'alternate'**
+  String get programsCombinedPositionAlternate;
+
+  /// Chip on a repeated dance that is an alternate in every selected program it is in, planned in none (#2349).
+  ///
+  /// In en, this message translates to:
+  /// **'Only an alternate'**
+  String get programsCombinedRepeatAlternateEverywhereChip;
 }
 
 class _AppLocalizationsDelegate

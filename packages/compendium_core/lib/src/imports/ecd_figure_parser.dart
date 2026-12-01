@@ -59,8 +59,16 @@ import 'structured_draft.dart';
 /// shape does not settle it. ADR-006 §7.3 derives a circle's or star's
 /// "half" from the ring: two places in a duple minor (four dancers), three in
 /// a triple minor (six). Contra shapes an ECD dance may still carry from before
-/// the ECD shapes existed are read the same way.
-int? ecdRingDancers(FormationShape? shape) => switch (shape) {
+/// the ECD shapes existed are read the same way. A longways set whose
+/// [detail] names it a Becket (`ecdFormationFromContra`) is a Becket's ring
+/// of four; any other longways set does not settle it.
+int? ecdRingDancers(FormationShape? shape, {String? detail}) =>
+    shape == FormationShape.longways &&
+        (detail ?? '').trimLeft().toLowerCase().startsWith('becket')
+    ? 4
+    : _ringDancersOf(shape);
+
+int? _ringDancersOf(FormationShape? shape) => switch (shape) {
   FormationShape.dupleMinor ||
   FormationShape.twoCoupleSet ||
   FormationShape.sicilianCircle ||
@@ -175,25 +183,117 @@ Figure? parseEcdFigureLine(
   }
 }
 
+/// `go outside below` and `go below the twos who move up`: read as `go
+/// below`, with the words after `go` kept verbatim as an aside (the cast's
+/// note), so nothing the line says is lost.
+final RegExp _goBelowWords = RegExp(
+  r'\bgo\s+(?:(outside)\s+)?below\b'
+  r'((?:\s+(?:the\s+)?(?:twos|2s|threes|3s)(?:\s+\d)?\s+'
+  r'(?:who\s+)?(?:move|moves|moving)\s+up)\b)?',
+  caseSensitive: false,
+);
+
+/// [scrubbed] with [_goBelowWords] read as `go below (<words>)`.
+/// Only outside brackets: an aside already in brackets (`(go outside
+/// below)`) is left as it is, so no bracket is nested in another.
+String _withGoBelowAside(String scrubbed) {
+  String rewrite(String text) => text.replaceAllMapped(_goBelowWords, (m) {
+    if (m[1] == null && m[2] == null) return m[0]!;
+    return 'go below (${m[0]!.substring(2).trim()})';
+  });
+  final out = StringBuffer();
+  var last = 0;
+  for (final group in _bracketGroup.allMatches(scrubbed)) {
+    out
+      ..write(rewrite(scrubbed.substring(last, group.start)))
+      ..write(group[0]);
+    last = group.end;
+  }
+  out.write(rewrite(scrubbed.substring(last)));
+  return out.toString();
+}
+
+/// A note that is only a list of passes, `PR, NL, PR` (partner right,
+/// neighbor left), optionally after `pass`.
+final RegExp _passList = RegExp(
+  r'^\s*(?:pass\s+)?([pn][rl](?:\s*[,;]\s*[pn][rl])+)\s*$',
+  caseSensitive: false,
+);
+
+final RegExp _passSeparator = RegExp('[,;]');
+
+/// A side word in an aside: `left` or `right`.
+final RegExp _sideWord = RegExp(r'\b(?:left|right)\b', caseSensitive: false);
+
+/// [figure] with a rights and lefts' or a circular hey's aside of passes
+/// (`(PR, NL, PR, NL)` or `(PR; NL)`: partner by the right, neighbor by the
+/// left) read as who it starts with and its first side, and [asides] without
+/// it, when exactly one aside is such a list, of two or more passes that
+/// alternate dancers and sides as the figure does and number its changes.
+/// Otherwise both are returned as they are, and the asides become the note.
+({Figure figure, List<String> asides}) _withPassList(
+  Figure figure,
+  List<String> asides,
+) {
+  final unread = (figure: figure, asides: asides);
+  final side = switch (figure.move) {
+    'ecd_rights_and_lefts' => 'hand',
+    'ecd_circular_hey' => 'shoulder',
+    _ => null,
+  };
+  if (side == null) return unread;
+  final at = asides.indexWhere(_passList.hasMatch);
+  if (at < 0 || asides.where(_passList.hasMatch).length != 1) return unread;
+  final match = _passList.firstMatch(asides[at])!;
+  final passes = [
+    for (final pass in match.group(1)!.split(_passSeparator))
+      pass.trim().toLowerCase(),
+  ];
+  for (var i = 1; i < passes.length; i++) {
+    if (passes[i][0] == passes[i - 1][0] || passes[i][1] == passes[i - 1][1]) {
+      return unread;
+    }
+  }
+  final changes = figure.params['changes'];
+  if (changes is int && changes != passes.length) return unread;
+  final whom = passes.first[0] == 'p' ? 'partners' : 'neighbors';
+  final first = passes.first[1] == 'r' ? 'right' : 'left';
+  final statedWhom = figure.params['whom'];
+  final statedSide = figure.params[side];
+  if (statedWhom != null && statedWhom != whom) return unread;
+  if (statedSide != null && statedSide != first) return unread;
+  return (
+    figure: figure.copyWith(
+      params: {...figure.params, 'whom': whom, side: first},
+    ),
+    asides: [...asides]..removeAt(at),
+  );
+}
+
 /// The ECD figure [scrubbed] reads as in full, or null when it does not.
 /// [scrubbed] has been through [scrubFigureText] already. See
 /// [parseEcdFigureLine] for [beats] and [ringDancers]. Never throws.
 Figure? recognizeEcdLine(String scrubbed, {int beats = 0, int? ringDancers}) {
   try {
     if (scrubbed.length > maxEcdLineLength) return null;
-    final lexed = _lex(scrubbed);
+    final lexed = _lex(_withGoBelowAside(scrubbed));
     if (lexed == null || lexed.tokens.isEmpty) return null;
     final figure = _Reader(
       lexed.tokens,
       ringDancers: ringDancers,
+      asideSides: {
+        for (final aside in lexed.notes)
+          for (final m in _sideWord.allMatches(aside)) m[0]!.toLowerCase(),
+      },
     ).readLine(beats < 0 ? 0 : beats);
     if (figure == null) return null;
-    if (lexed.notes.isEmpty) return figure;
-    var note = figure.note;
-    for (final aside in lexed.notes) {
+    final read = _withPassList(figure, lexed.notes);
+    if (read.asides.isEmpty) return read.figure;
+    var note = read.figure.note;
+    for (final aside in read.asides) {
       note = combineFigureNotes(note, aside);
     }
-    return figure.copyWith(note: note);
+    return read.figure.copyWith(note: note);
   } catch (_) {
     return null;
   }
@@ -208,6 +308,13 @@ final RegExp _comma = RegExp(r',');
 final RegExp _spaceRun = RegExp(r'\s+');
 final RegExp _edgeStops = RegExp(r'^[.!]+|[.!]+$');
 
+/// A bracket left after [_bracketGroup] lifted the asides out: an unbalanced
+/// one ([_lex]).
+final RegExp _strayBracket = RegExp(r'[()\[\]{}]');
+
+/// A word the grammar reads: letters, digits, `/`, `.` and `'` ([_lex]).
+final RegExp _lexWord = RegExp(r"^[a-z0-9/.']+$");
+
 /// [text] as lowercase tokens, with each bracketed aside lifted out as a note,
 /// or null when the text holds something the grammar never reads: an
 /// unbalanced bracket, or punctuation other than a comma and a closing stop.
@@ -218,7 +325,7 @@ final RegExp _edgeStops = RegExp(r'^[.!]+|[.!]+$');
     if (inner.isNotEmpty) notes.add(inner);
     return ' ';
   });
-  if (RegExp(r'[()\[\]{}]').hasMatch(body)) return null;
+  if (_strayBracket.hasMatch(body)) return null;
   body = body
       .toLowerCase()
       .replaceAll('½', ' 1/2 ')
@@ -236,7 +343,7 @@ final RegExp _edgeStops = RegExp(r'^[.!]+|[.!]+$');
     if (word.isEmpty) continue;
     // A word with punctuation the grammar does not read (a dash between
     // words, a colon, a quote) keeps the line out.
-    if (word != ',' && !RegExp(r"^[a-z0-9/.']+$").hasMatch(word)) return null;
+    if (word != ',' && !_lexWord.hasMatch(word)) return null;
     tokens.add(word);
   }
   // A comma at either end states nothing.
@@ -306,6 +413,10 @@ final Map<String, String> _dancerPhrases = {
   'your partner': 'partners',
   'ptnr': 'partners',
   'ptnrs': 'partners',
+  // `P` and `N` are callers' shorthand for partner and neighbour ("Pass P by
+  // L"), as the contra grammar reads them.
+  'p': 'partners',
+  'ps': 'partners',
   'neighbors': 'neighbors',
   'neighbor': 'neighbors',
   'neighbours': 'neighbors',
@@ -314,6 +425,8 @@ final Map<String, String> _dancerPhrases = {
   'your neighbour': 'neighbors',
   'nbr': 'neighbors',
   'nbrs': 'neighbors',
+  'n': 'neighbors',
+  'ns': 'neighbors',
   'corners': 'corners',
   'corner': 'corners',
   'your corner': 'corners',
@@ -327,9 +440,13 @@ final Map<String, String> _dancerPhrases = {
   '2nd corners': 'secondCorners',
   '2nd corner': 'secondCorners',
   'first diagonals': 'firstDiagonals',
+  'first diagonal': 'firstDiagonals',
   '1st diagonals': 'firstDiagonals',
+  '1st diagonal': 'firstDiagonals',
   'second diagonals': 'secondDiagonals',
+  'second diagonal': 'secondDiagonals',
   '2nd diagonals': 'secondDiagonals',
+  '2nd diagonal': 'secondDiagonals',
   'shadows': 'shadows',
   'shadow': 'shadows',
   'second shadows': 'secondShadows',
@@ -616,6 +733,8 @@ final List<_VerbPhrase> _verbPhrases = [
   _v('turn single', 'turn_single'),
   _v('cloverleaf turn single', 'turn_single', {'cloverleaf': true}),
   _v('turn alone', 'turn_alone'),
+  // User-ruled 2026-11-27: turn around is turn alone, in every grammar.
+  _v('turn around', 'turn_alone'),
   _v('hand turn', 'turn'),
   _v('turn', 'turn'),
   _v('two hand turn', 'turn', {'hand': 'two'}),
@@ -649,6 +768,8 @@ final List<_VerbPhrase> _verbPhrases = [
   _v('circular hey', 'circular_hey'),
   _v('square hey', 'circular_hey'),
   _v('rights and lefts', 'rights_and_lefts'),
+  // `lefts and rights`: rights and lefts by the left first.
+  _v('lefts and rights', 'rights_and_lefts', {'hand': 'left'}),
   _v('right and left', 'rights_and_lefts'),
   _v('r and l', 'rights_and_lefts'),
   _v('chain', 'chain'),
@@ -686,6 +807,8 @@ final List<_VerbPhrase> _verbPhrases = [
   _v('fall back', 'fall_back'),
   _v('forward and back', 'forward_and_back', {'goBack': true}),
   _v('forward', 'forward_and_back', {'where': 'forward'}),
+  _v('go forward and back', 'forward_and_back', {'goBack': true}),
+  _v('go forward', 'forward_and_back', {'where': 'forward'}),
   // `up` or `down` alone is a direction of travel (`robin up, lark down`),
   // so it names a forward and back only with its distance.
   for (final where in const ['up', 'down'])
@@ -700,6 +823,9 @@ final List<_VerbPhrase> _verbPhrases = [
   _v('sharp siding', 'siding', {'style': 'straight'}),
   _v('playford siding', 'siding', {'style': 'swirly'}),
   _v('pass through', 'pass_through'),
+  // `pass P by L`: dancers passing by a shoulder, as a pass through holds
+  // them (the side after `by` is the shoulder, [_rules]' `pass`).
+  _v('pass', 'pass'),
   _v('promenade', 'promenade'),
   _v('poussette', 'poussette'),
   _v('draw poussette', 'poussette', {'style': 'draw'}),
@@ -710,12 +836,17 @@ final List<_VerbPhrase> _verbPhrases = [
   _v('change places', 'change_places'),
   _v('change', 'change_places'),
   _v('trade places', 'change_places'),
+  _v('trade', 'change_places'),
   _v('pull by', 'pull_by'),
   _v('contra corners', 'contra_corners'),
   _v('turn contra corners', 'contra_corners'),
   _v('lead', 'lead'),
   _v('cast', 'cast'),
   _v('cast off', 'cast', {'where': 'off'}),
+  // "Cross and go below": down the outside past one couple, a cast down one
+  // place (the next couple moves up). Read only after a cross
+  // ([_Reader.readLine]).
+  _v('go below', 'cast', {'where': 'down', 'placeCount': 1}),
   _v('galop', 'galop'),
   _v('gallop', 'galop'),
   _v('chevron', 'chevron'),
@@ -938,11 +1069,25 @@ final Map<String, _MoveRule> _rules = {
     // A turn single's side is the side turned to: `to the right` names it.
     final shoulder = _shoulder(b, toTheAllowed: true);
     if (cloverleaf && shoulder != null) return null;
-    return _params({
+    // `turn single right forward`: turning while moving forward. The movement
+    // has no place for where it travels, so the word is its note.
+    final where = _where(b, const ['forward']);
+    // `turn single right face P`: turn single holds no end facing, so the
+    // dancers faced at its end are its note (the maintainer, 26 November
+    // 2026).
+    final faced = b.take<String>('faceWhom');
+    final params = _params({
       'who': _whoOf(b, objectIsWho: false),
       'shoulder': cloverleaf ? 'cloverleaf' : shoulder,
       'destination': _dest(b),
+      'where': where,
     });
+    if (params == null) return null;
+    final notes = [?where as String?, if (faced != null) 'end facing $faced'];
+    return {
+      ...params..remove('where'),
+      if (notes.isNotEmpty) _noteSlot: notes.join('; '),
+    };
   }),
   'turn_alone': _MoveRule(
     'ecd_turn_alone',
@@ -1177,16 +1322,22 @@ final Map<String, _MoveRule> _rules = {
       'destination': _dest(b),
     }),
   ),
-  'cross': _MoveRule(
-    'ecd_cross',
-    (b, c) => _params({
+  'cross': _MoveRule('ecd_cross', (b, c) {
+    // `cross by right`: the side after `by` is the side crossed by, as for a
+    // change of places; a hand given (`cross giving right hands`) is not read.
+    final viaBy = b.take<bool>('handBy') == true;
+    final hand = b.take<String>('hand');
+    if (hand != null && !viaBy) return null;
+    final shoulder = _shoulder(b, sideIsShoulder: false);
+    if (hand != null && shoulder != null && hand != shoulder) return null;
+    return _params({
       'who': _whoOf(b),
-      'shoulder': _shoulder(b, sideIsShoulder: false),
+      'shoulder': shoulder ?? hand,
       'where': _where(b, const ['diagonally', 'along', 'across', 'up', 'down']),
       'endFacing': b.take<String>('endFacing'),
       'destination': _dest(b),
-    }),
-  ),
+    });
+  }),
   'right_left_through': _MoveRule(
     'ecd_right_left_through',
     (b, c) => _params({
@@ -1247,6 +1398,51 @@ final Map<String, _MoveRule> _rules = {
       'destination': _dest(b),
     }),
   ),
+  // `pass P by L`: a pass is by a shoulder, so the side after `by`, or a bare
+  // side, is the shoulder passed. A stated hand (`pass by the right hand`) is
+  // a pull by, not this, so it is not read.
+  'pass': _MoveRule('ecd_pass_through', (b, c) {
+    final viaBy = b.take<bool>('handBy') == true;
+    final hand = b.take<String>('hand');
+    if (hand != null && !viaBy) return null;
+    final shoulder = _shoulder(b);
+    if (hand != null && shoulder != null) return null;
+    final side = hand ?? shoulder;
+    final subject = b.take<List<String>>('who');
+    final object = b.take<List<String>>('object');
+    // `Ones pass P by R`: a couple passing its own partner by a side trades
+    // places by it (the maintainer, 26 November 2026).
+    if (subject != null && object != null) {
+      if (side == null ||
+          subject.length != 1 ||
+          !_coupleTokens.contains(subject.single) ||
+          object.length != 1 ||
+          object.single != 'partners') {
+        return null;
+      }
+      final traded = _params({
+        'who': subject,
+        'hand': side,
+        'where': _where(b, const [
+          'along',
+          'across',
+          'diagonally',
+          'up',
+          'down',
+        ]),
+        'destination': _dest(b),
+      });
+      return traded == null
+          ? null
+          : {...traded, _moveSlot: 'ecd_change_places'};
+    }
+    return _params({
+      'who': subject ?? object,
+      'where': _where(b, const ['along', 'across', 'diagonally', 'up', 'down']),
+      'shoulder': side,
+      'destination': _dest(b),
+    });
+  }),
   'promenade': _MoveRule('ecd_promenade', (b, c) {
     final singleFile = b.take<bool>('singleFile') == true;
     return _params({
@@ -1297,20 +1493,25 @@ final Map<String, _MoveRule> _rules = {
       'destination': _dest(b),
     });
   }),
-  'change_places': _MoveRule(
-    'ecd_change_places',
-    (b, c) => _params({
+  'change_places': _MoveRule('ecd_change_places', (b, c) {
+    // `trade by right shoulder`: the movement's `hand` names the side the
+    // dancers pass by, not a hand they give (the maintainer, 26 November
+    // 2026), so a shoulder is that side too.
+    final shoulder = _shoulder(b, sideIsShoulder: false);
+    final hand = _hand(
+      b,
+      // `change R`: the side is the hand, as for a turn.
+      allowed: const {'right', 'left', 'none'},
+    );
+    if (hand != null && shoulder != null && hand != shoulder) return null;
+    return _params({
       'who': _whoOf(b, objectIsWho: false),
       'whom': _whom(b, const {'with'}),
-      'hand': _hand(
-        b,
-        // `change R`: the side is the hand, as for a turn.
-        allowed: const {'right', 'left', 'none'},
-      ),
+      'hand': hand ?? shoulder,
       'where': _where(b, const ['along', 'across', 'diagonally', 'up', 'down']),
       'destination': _dest(b),
-    }),
-  ),
+    });
+  }),
   'pull_by': _MoveRule('ecd_pull_by', (b, c) {
     // Dancers named straight after the movement: no preposition reads as its
     // `whom`.
@@ -1383,13 +1584,18 @@ final Map<String, _MoveRule> _rules = {
         whom = via == 'around' ? single ?? _fail : _fail;
       }
     }
-    return _params({
+    // `second corners cast partner follow`: who follows has no parameter,
+    // so the words are the note.
+    final follow = b.take<String>('follow');
+    final params = _params({
       'who': who,
       'direction': direction,
       'places': count ?? (where == 'off' && end == null ? 1 : null),
       'whom': whom,
       'destination': end,
     });
+    if (params == null) return null;
+    return {...params, _noteSlot: ?follow};
   }),
   'galop': _MoveRule(
     'ecd_galop',
@@ -1444,6 +1650,10 @@ Map<String, Object?>? _turnParams(
 /// The key a builder uses to hand a note back with its params.
 const String _noteSlot = '\u0000note';
 
+/// A rule's result slot naming a movement other than its own (a couple's
+/// `pass P by R` is a change of places), as [_noteSlot] names its note.
+const String _moveSlot = '\u0000move';
+
 // ---------------------------------------------------------------------------
 // Reading.
 
@@ -1456,10 +1666,15 @@ class _Step {
 }
 
 class _Reader {
-  _Reader(this.tokens, {required int? ringDancers})
+  _Reader(this.tokens, {required int? ringDancers, this.asideSides = const {}})
     : context = _Context(ringDancers: ringDancers);
 
   final List<String> tokens;
+
+  /// The sides (`left`, `right`) the line's asides name (`(take left
+  /// hands)`), which the line's note keeps: a cross before `go below` trades
+  /// by the one they name.
+  final Set<String> asideSides;
   final _Context context;
   int pos = 0;
 
@@ -1507,8 +1722,42 @@ class _Reader {
       if (back != null) {
         current.add(back);
       } else {
+        final start = pos;
         final step = readStep();
         if (step == null) return null;
+        // `go below` is a cast down one place only after a cross (`cross and
+        // go below`): after a lead down the middle, or a cast, it is not.
+        if (_goesBelow(start, pos) &&
+            (current.isEmpty || current.last.move != 'ecd_cross')) {
+          return null;
+        }
+        // `cross and go below` is a trade by the right, or the side the cross
+        // states, then the cast (the maintainer, 26 November 2026). A cross
+        // stating more than its dancers and side keeps reading as a cross.
+        if (_goesBelow(start, pos)) {
+          final cross = current.last;
+          final other = cross.params.keys.toSet()
+            ..removeAll({'who', 'shoulder'});
+          // A side the line's asides name (`(take left hands)`, `(passing
+          // left)`) is its side; asides naming both, or one the cross
+          // contradicts, keep the cross.
+          final named = asideSides;
+          final stated = cross.params['shoulder'] as String?;
+          final side = stated ?? (named.length == 1 ? named.single : 'right');
+          if (other.isEmpty &&
+              named.length < 2 &&
+              (stated == null || named.isEmpty || named.single == stated)) {
+            current[current.length - 1] = _Step(
+              'ecd_change_places',
+              {
+                if (cross.params['who'] != null) 'who': cross.params['who'],
+                'hand': side,
+              },
+              note: cross.note,
+              statedWho: cross.statedWho,
+            );
+          }
+        }
         // `, bending the line` makes the step before it a modifier.
         current.add(step);
       }
@@ -1532,6 +1781,14 @@ class _Reader {
       figures: [for (final f in figures) f!],
       beats: span,
     );
+  }
+
+  /// Whether the tokens from [start] to [end] read `go below`.
+  bool _goesBelow(int start, int end) {
+    for (var i = start; i < end - 1; i++) {
+      if (wordsAt(i, const ['go', 'below'])) return true;
+    }
+    return false;
   }
 
   /// A connector between steps, or null when there is none at [pos].
@@ -1596,7 +1853,7 @@ class _Reader {
   _Step? readStep() {
     final start = pos;
     final bag = _Bag();
-    final who = takeDancers(subject: true);
+    final who = takeSubject();
     if (who != null) {
       bag.put('who', who);
       // `Partner, 2 hand turn`: a comma may set the subject off.
@@ -1608,6 +1865,9 @@ class _Reader {
       // `balance and box the gnat` is the gnat's `balance` flag (§5.4), not
       // a balance step.
       if (takeFixed(bag)) continue;
+      // `pass right shoulder` before a movement is the shoulder it passes
+      // by, not the movement `pass`.
+      if (takePassingShoulder(bag)) continue;
       verb = verbAt(pos);
       if (verb != null) break;
       if (!takePreModifier(bag)) {
@@ -1640,6 +1900,8 @@ class _Reader {
         }
         break;
       }
+      // `set right and left`: the side set to first, then the other.
+      if (verb.rule == 'set' && takeSetSides(bag)) continue;
       if (_boundaryWords.contains(word)) break;
       if (!takePostModifier(bag)) {
         pos = start;
@@ -1656,7 +1918,11 @@ class _Reader {
       return null;
     }
     final note = raw[_noteSlot] as String?;
-    final params = {...raw}..remove(_noteSlot);
+    final moved = raw[_moveSlot];
+    if (moved is String) move = moved;
+    final params = {...raw}
+      ..remove(_noteSlot)
+      ..remove(_moveSlot);
     if (bend) {
       return _Step(modifierMove, {
         'figures': [
@@ -1676,6 +1942,48 @@ class _Reader {
   }
 
   // ---- Dancers.
+
+  /// A step's subject: [takeDancers], with the words that add no dancers
+  /// to it read as part of it.
+  ///
+  /// - A leading `all`/`everyone` before other dancers (`All Partner Set`,
+  ///   `Everyone P two-hand turn`): each partner pair is all the dancers, and
+  ///   `everyone` is never stored beside another selector (ADR-006 Q1b).
+  /// - `all` after the dancers (`Partners all 2-hand turn`), the same.
+  /// - A couple's `partner` (`Ones Partner Set`): a couple's partners are the
+  ///   couple's own two dancers, so it names no one else, and the subject is
+  ///   the couple. (A partner named after the movement, `Ones set to P`, is
+  ///   still read as `set`'s `whom`, as before.)
+  List<String>? takeSubject() {
+    var who = takeDancers(subject: true);
+    if (who == null) return null;
+    if (who.length == 1 && who.single == 'everyone') {
+      final start = pos;
+      final rest = takeDancers(subject: true);
+      if (rest != null && !rest.contains('everyone')) {
+        who = rest;
+      } else {
+        pos = start;
+      }
+    }
+    if (who.length == 1 && _coupleTokens.contains(who.single)) {
+      final partner = phraseAt(pos, _dancerPhrases);
+      if (partner != null &&
+          partner.$1 == 'partners' &&
+          at(pos + partner.$2) != 'and' &&
+          dancerAt(pos + partner.$2) == null) {
+        pos += partner.$2;
+      }
+    }
+    if (at(pos) == 'all' &&
+        !who.contains('everyone') &&
+        dancerAt(pos)?.$2 == 1 &&
+        phraseAt(pos, _destinationPhrases) == null &&
+        dancerAt(pos + 1) == null) {
+      pos++;
+    }
+    return who;
+  }
 
   /// One or more dancer phrases joined by `and` or a comma (`1s and 2s`,
   /// `1s, 2s and 3s`), or null when [pos] does not start one.
@@ -1788,6 +2096,7 @@ class _Reader {
 
   /// A word or phrase that may come after the movement.
   bool takePostModifier(_Bag bag) =>
+      takeFacing(bag) ||
       takeDestination(bag) ||
       takePlaceCount(bag) ||
       takeAmount(bag) ||
@@ -1798,6 +2107,7 @@ class _Reader {
       takeDistance(bag) ||
       takeWhom(bag) ||
       takeStyleWho(bag) ||
+      takeFollow(bag) ||
       takeStyle(bag) ||
       takeRingSize(bag) ||
       takeFixed(bag) ||
@@ -1897,6 +2207,7 @@ class _Reader {
       if (at(pos) == 'the') pos++;
     }
     String? hand;
+    var viaBy = false;
     final word = at(pos);
     if (word == 'rh') {
       hand = 'right';
@@ -1926,13 +2237,65 @@ class _Reader {
       } else if (noun == 'hand' || noun == 'hands') {
         hand = _sideWords[word];
         pos += 2;
-      } else if (start != pos) {
-        // `by the right`: the side after `by` is a hand.
+      } else if (start != pos && noun != 'shoulder' && noun != 'shoulders') {
+        // `by the right`: the side after `by` is a hand, except to a
+        // movement that passes by a shoulder (`pass P by L`), which reads
+        // `handBy`. `by the right shoulder` is [takeShoulder]'s.
         hand = _sideWords[word];
         pos++;
+        viaBy = true;
       }
     }
     if (hand == null || !bag.put('hand', hand)) return _undo(start);
+    if (viaBy && bag.put('handBy', true)) bag.drop('handBy');
+    return true;
+  }
+
+  /// `pass right shoulder` before a movement (`pass right shoulder cross`,
+  /// `pass right shoulder half hey for three`): the shoulder, rather than the
+  /// movement `pass`, when a movement follows it, past any words that may
+  /// come before a movement.
+  bool takePassingShoulder(_Bag bag) {
+    if (at(pos) != 'pass') return false;
+    final start = pos;
+    final scratch = _Bag();
+    var ok = takeShoulder(scratch);
+    while (ok && !atEnd && verbAt(pos) == null) {
+      if (!takePreModifier(scratch)) ok = false;
+    }
+    ok = ok && !atEnd && verbAt(pos) != null;
+    pos = start;
+    return ok && takeShoulder(bag);
+  }
+
+  /// `right and left`, `L & R` after a set: the side set to first.
+  bool takeSetSides(_Bag bag) {
+    final first = _sideWords[at(pos) ?? ''];
+    final second = _sideWords[at(pos + 2) ?? ''];
+    if (first == null || at(pos + 1) != 'and' || second == null) return false;
+    if (first == second) return false;
+    if (!bag.put('side', first)) return false;
+    pos += 3;
+    return true;
+  }
+
+  /// `partner follow`, `partners following`, `followed by partner`: who
+  /// follows a cast, which no parameter holds, as its words (a cast's note).
+  bool takeFollow(_Bag bag) {
+    final start = pos;
+    if (wordsAt(pos, const ['followed', 'by'])) {
+      pos += 2;
+      if (takeDancers() == null) return _undo(start);
+    } else {
+      if (takeDancers() == null) return _undo(start);
+      if (!const {'follow', 'follows', 'following'}.contains(at(pos))) {
+        return _undo(start);
+      }
+      pos++;
+    }
+    if (!bag.put('follow', tokens.sublist(start, pos).join(' '))) {
+      return _undo(start);
+    }
     return true;
   }
 
@@ -1989,7 +2352,19 @@ class _Reader {
       return false;
     }
     final facing = _facingWords[at(pos) ?? ''];
-    if (facing == null || !bag.put('endFacing', facing)) return _undo(start);
+    if (facing == null) {
+      // `face P`: the dancers faced, which only a turn single reads (as its
+      // note).
+      final dancer = dancerAt(pos);
+      if (dancer == null ||
+          (dancer.$1 != 'partners' && dancer.$1 != 'neighbors') ||
+          !bag.put('faceWhom', dancer.$1)) {
+        return _undo(start);
+      }
+      pos += dancer.$2;
+      return true;
+    }
+    if (!bag.put('endFacing', facing)) return _undo(start);
     pos++;
     return true;
   }
