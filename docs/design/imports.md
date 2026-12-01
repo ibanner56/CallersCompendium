@@ -2441,10 +2441,10 @@ has to be judged in its own context.
   `… left-hand`) keeps the line as text rather than as the default right
   shoulder beside that note. Leftover words that name no side there stay a
   note (`neighbors pass by twice`, and `neighbors pass by then right hand
-  balance`, whose side belongs to the next movement). A display direction
-  that ends the line (`on left diagonal`) is read as `where` first. The trade
-  by reader takes a lone `L`/`R` as the shoulder, as the pass by reader does
-  (`ladles trade by L`).
+  balance`, whose side belongs to the next movement). In the pass by reader a
+  display direction that ends the line (`on left diagonal`) is read as `where`
+  first; the trade by reader reads none, so `ladles trade by on left diagonal`
+  stays text, as does `ladles trade by L`, a lone letter it does not read.
 
   **Caller's Companion comma lines (#1975):** a body line that names several
   figures separated by commas is split into them

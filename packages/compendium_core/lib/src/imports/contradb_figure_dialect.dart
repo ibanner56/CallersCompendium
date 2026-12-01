@@ -2248,8 +2248,7 @@ FigureMatch? _passBy(String text) {
 /// trade by (issue #945, defect C): `[who] trade by [the] [side
 /// shoulder(s)]`, preserving any trailing text as a verbatim note, except
 /// that with no shoulder read a side straight after the move keeps the line
-/// as text ([_restNamesSide], #2591). The side may be a lone `L`/`R`, as in
-/// [_bareSide]. This
+/// as text ([_restNamesSide], #2591), so `ladles trade by L` stays text. This
 /// mirrors [_passBy] rather than the shared `_tradePassBy` in
 /// figure_parser.dart (which also structures `trade by` as of this issue)
 /// because a ContraDB dance can carry a trailing tail after the shoulder
@@ -2267,13 +2266,7 @@ FigureMatch? _tradeBy(String text) {
   if (!s.eatPhrase('trade by')) return null;
   s.eat('the');
   final params = <String, Object?>{'who': ?who};
-  final side =
-      _leftRight(s.peek()) ??
-      switch (s.peek()) {
-        'l' => 'left',
-        'r' => 'right',
-        _ => null,
-      };
+  final side = _leftRight(s.peek());
   if (side != null) {
     s.take();
     if (!s.eat('shoulder')) s.eat('shoulders');
@@ -2291,8 +2284,8 @@ FigureMatch? _tradeBy(String text) {
 /// line, so it stays text rather than keeping the default right shoulder
 /// beside a note that names one (`neighbors pass by along left`; the
 /// maintainer's rule on #2591: the shoulder, or the line stays text). A side
-/// later in the note names some later movement (`then right hand balance`)
-/// and is kept as before.
+/// further into the note (`then right hand balance`, `across the set to the
+/// left`) is not the pass's shoulder and is kept as before.
 bool _restNamesSide(_Scan s) {
   final save = s.pos;
   while (_sideLeadIns.contains(s.peek())) {
