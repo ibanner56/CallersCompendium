@@ -21,7 +21,8 @@ void main() {
 
   Figure move(String id) => invalidTestFigure(
     move: id,
-    reason: 'unknown move ids are the subject here: they must each get their own matrix column',
+    reason:
+        'unknown move ids are the subject here: they must each get their own matrix column',
   );
   Figure swing([String? who]) =>
       testFigure(move: 'swing', params: {'who': ?who});
@@ -149,15 +150,18 @@ void main() {
       expect(colOf(matrix, 'swing:other'), isNonNegative);
     });
 
-    test('partner + neighbor baseline is always present; others present-only', () {
-      // No dance swings partner or neighbor, yet both baseline columns appear;
-      // no other swing columns leak in.
-      final matrix = buildProgramMatrix([
-        dance('d1', 'A', [swing('role1s')]),
-      ]);
-      final swingCols = ids(matrix).where((k) => k.startsWith('swing:'));
-      expect(swingCols, ['swing:partner', 'swing:neighbor', 'swing:larks']);
-    });
+    test(
+      'partner + neighbor baseline is always present; others present-only',
+      () {
+        // No dance swings partner or neighbor, yet both baseline columns appear;
+        // no other swing columns leak in.
+        final matrix = buildProgramMatrix([
+          dance('d1', 'A', [swing('role1s')]),
+        ]);
+        final swingCols = ids(matrix).where((k) => k.startsWith('swing:'));
+        expect(swingCols, ['swing:partner', 'swing:neighbor', 'swing:larks']);
+      },
+    );
 
     test('baseline appears even when every dance is figure-less', () {
       final matrix = buildProgramMatrix([
@@ -173,9 +177,9 @@ void main() {
       final matrix = buildProgramMatrix([
         dance('d1', 'A', [swing('sameRoles'), swing('role2s'), swing('ones')]),
       ]);
-      final swingCols = ids(matrix)
-          .where((k) => k.startsWith('swing:'))
-          .toList();
+      final swingCols = ids(
+        matrix,
+      ).where((k) => k.startsWith('swing:')).toList();
       expect(swingCols, [
         'swing:partner',
         'swing:neighbor',
@@ -287,9 +291,9 @@ void main() {
             allemande('ones'),
           ]),
         ]);
-        final allemandeCols = ids(matrix)
-            .where((k) => k.startsWith('allemande:'))
-            .toList();
+        final allemandeCols = ids(
+          matrix,
+        ).where((k) => k.startsWith('allemande:')).toList();
         expect(allemandeCols, [
           'allemande:robins',
           'allemande:ones',
@@ -1472,9 +1476,13 @@ void main() {
   });
 
   group("a ';' line's beats-absent later clause advances 0 (issue #2602)", () {
+    Figure counted(String id, int beats) =>
+        testFigure(move: id, params: {'beats': beats});
+
     // The issue's three lines, through the real Caller's Box importer: the
     // line's 8 beats ride on the first clause and the later clause is stored
-    // with no count, so `deriveSections` starts the next figure at beat 8.
+    // with no count. The rest of the dance's stored counts make 64 beats, so
+    // `deriveSections` starts the next figure at beat 8.
     for (final (line, laterKey) in [
       ('Partner swing; cast down', 'cast'),
       ('Partner swing; women turn around', 'turn_alone'),
@@ -1490,7 +1498,9 @@ void main() {
         expect(compound[1].params.containsKey('beats'), isFalse);
         final figures = [
           ...compound,
-          testFigure(move: 'circle', params: const {'beats': 8}),
+          counted('circle', 8),
+          counted('do_si_do', 16),
+          counted('petronella', 32),
         ];
         final d = dance('d1', 'A', figures);
         final row = buildProgramMatrix([d]).rows.single;
@@ -1505,17 +1515,21 @@ void main() {
       });
     }
 
-    test('a dance that states any count is placed by its stored counts', () {
-      // Hand-built: balance stores no count but swing and circle do, so the
-      // balance advances 0 and circle starts at 8, not 12.
+    test('an uncounted figure in a partly counted dance keeps its default', () {
+      // Only one figure states a count, so the stored counts (8) do not fill
+      // the 64-beat dance: the uncounted figures are "no count given" and
+      // take their moves' lengths rather than all piling up at beat 0.
       final m = buildProgramMatrix([
         dance('d1', 'A', [
-          testFigure(move: 'swing', params: const {'beats': 8}),
-          testFigure(move: 'balance', params: const {}),
-          testFigure(move: 'circle', params: const {'beats': 8}),
+          testFigure(move: 'do_si_do', params: const {}),
+          counted('balance', 8),
+          testFigure(move: 'circle', params: const {}),
         ]),
       ]);
-      expect(m.rows.single.beatSpansByMove['circle'], [const BeatSpan(8, 8)]);
+      final spans = m.rows.single.beatSpansByMove;
+      expect(spans['do_si_do'], [const BeatSpan(0, 8)]);
+      expect(spans['balance'], [const BeatSpan(8, 8)]);
+      expect(spans['circle']!.single.start, 16);
     });
   });
 

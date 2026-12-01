@@ -23,10 +23,11 @@
 ///    across a break: rows in different numbered [MatrixRow.section]s are not
 ///    neighbours — the repeat a caller wants to reconsider
 ///    ([ProgramMatrix.isCollision]). Positions are derived from cumulative
-///    beats: the stored counts when the dance states any, as [deriveSections]
-///    counts them, else the moves' effective lengths
-///    ([Taxonomy.effectiveParams]), so a dance with no stored counts still
-///    lands correctly. They are threaded through
+///    beats: the stored counts, as [deriveSections] counts them, when they
+///    fill the dance's phrase structure exactly; otherwise a figure with no
+///    stored count takes its move's effective length
+///    ([Taxonomy.effectiveParams]), so a dance with few or no stored counts
+///    still lands correctly. They are threaded through
 ///    [MatrixRow.phraseLabelsByMove] / [MatrixRow.beatSpansByMove]; the
 ///    un-comparable custom column never collides, while a figure of your own's
 ///    column (#1023) collides like a built-in move's. [ProgramMatrix.collisionMode]
@@ -319,8 +320,9 @@ const MapEquality<String, List<BeatSpan>> _beatSpanMapEq =
 
 /// A figure's cumulative-beat extent within a dance: `[start, start + beats)`.
 /// [beats] is the figure's beat count as the matrix places it: its stored
-/// count when the dance states any (a figure stored without one is then 0, as
-/// [deriveSections] counts it), else its move's effective length
+/// count, as [deriveSections] counts it, when the dance's stored counts fill
+/// its phrase structure (a figure stored without one is then 0); otherwise a
+/// figure with no stored count takes its move's effective length
 /// ([Taxonomy.effectiveParams]).
 /// [beats] may be `0` (e.g. `form_long_waves`, a bare formation label) — such a
 /// figure is compared as a single **point** at [start] rather than an empty
@@ -436,10 +438,11 @@ class MatrixRow {
 
   /// For each comparable move (column key) present in the dance, the set of
   /// phrase labels (A1/A2/B1/B2…) in which that move *starts*. Positions are
-  /// cumulative beats: the stored counts when the dance states any, as
-  /// [deriveSections] counts them, else the moves' effective lengths
-  /// ([Taxonomy.effectiveParams]), so a dance with no stored counts still
-  /// lands in the right phrases. A move used in more
+  /// cumulative beats: the stored counts, as [deriveSections] counts them,
+  /// when they fill the dance's phrase structure; otherwise a figure with no
+  /// stored count takes its move's effective length
+  /// ([Taxonomy.effectiveParams]), so a dance with few or no stored counts
+  /// still lands in the right phrases. A move used in more
   /// than one phrase carries every label. Drives the phrase-mode collision
   /// check ([ProgramMatrix.isCollision] with [MatrixCollisionMode.phrase]).
   ///
@@ -835,32 +838,33 @@ bool _containsCompoundRun(
   return false;
 }
 
-/// Whether [figures] state their own counts: any top-level figure stores a
-/// `beats` param. Such a dance is placed by its stored counts, as
-/// [deriveSections] places it ([_matrixBeats]).
-bool _statesBeatCounts(List<Figure> figures) =>
-    figures.any((figure) => figure.params.containsKey('beats'));
+/// Whether [figures]' stored counts fill [structure] exactly: the top-level
+/// [Figure.beats] sum, as [deriveSections] counts it, is the structure's
+/// [PhraseStructure.totalBeats]. Such a dance is placed by its stored counts
+/// ([_matrixBeats]); a figure stored with no count then has no beats left to
+/// take.
+bool _storedCountsFill(List<Figure> figures, PhraseStructure structure) =>
+    figures.isNotEmpty &&
+    figures.fold(0, (sum, figure) => sum + figure.beats) ==
+        structure.totalBeats;
 
 /// Beat length of [figure] for the matrix's beat cursor. Never negative.
 ///
-/// When the dance states its own counts ([statesCounts], see
-/// [_statesBeatCounts]) this is the stored [Figure.beats], so a figure stored
+/// When the dance's stored counts fill its phrase structure ([storedFill], see
+/// [_storedCountsFill]) this is the stored [Figure.beats], so a figure stored
 /// with no count advances 0, exactly as [deriveSections] counts it. The
 /// importers leave the later clauses of a `;` line beats-absent on purpose,
 /// with the line's whole count on the first clause (issue #2602); a default
 /// length here would start every later figure too late.
 ///
-/// A dance that states no count at all falls back to the move's effective
-/// length ([Taxonomy.effectiveParams]): the explicit/alias-pinned `beats`, the
-/// move's `paramBeats`/spec default, or the neutral unknown-move fallback, so
-/// its figures do not all pile up at beat 0. A move with no beat cost
-/// contributes 0.
-int _matrixBeats(
-  Taxonomy taxonomy,
-  Figure figure, {
-  required bool statesCounts,
-}) {
-  if (statesCounts) return figure.beats;
+/// Otherwise a figure with no stored count is treated as having none given
+/// and takes its move's effective length ([Taxonomy.effectiveParams]): the
+/// alias-pinned `beats`, the move's `paramBeats`/spec default, or the neutral
+/// unknown-move fallback, so a dance with few or no stored counts does not
+/// pile up at beat 0. A stored count always wins, and a move with no beat
+/// cost contributes 0.
+int _matrixBeats(Taxonomy taxonomy, Figure figure, {required bool storedFill}) {
+  if (storedFill) return figure.beats;
   final beats = taxonomy.effectiveParams(figure)['beats'];
   return beats is int && beats > 0 ? beats : 0;
 }
@@ -930,13 +934,14 @@ _RoutedDance _routeFigures({
   final phraseLabels = <String, Set<String>>{};
   final beatSpans = <String, List<BeatSpan>>{};
   // Phrase/beat positions are cumulative beats ([_matrixBeats]): the stored
-  // counts when the dance states any, as [deriveSections] reads them (so a
-  // `;` line's beats-absent later clause advances 0, issue #2602), else the
-  // taxonomy's effective lengths, so a dance with no stored counts does not
-  // label every figure A1 and produce false collisions. A figure is labelled
+  // counts, as [deriveSections] reads them, when they fill the dance (so a
+  // `;` line's beats-absent later clause advances 0, issue #2602); otherwise
+  // an uncounted figure takes the taxonomy's effective length, so a dance
+  // with few or no stored counts does not label every figure A1 and produce
+  // false collisions. A figure is labelled
   // by the phrase it *starts* in; every figure (custom included) advances the
   // beat cursor so later figures land in the right phrase/position.
-  final statesCounts = _statesBeatCounts(danceFigures);
+  final storedFill = _storedCountsFill(danceFigures, structure);
   var beat = 0;
   for (final figure in danceFigures) {
     final key = columnKeyForFigure(figure, tax, config, userFigures);
@@ -950,7 +955,7 @@ _RoutedDance _routeFigures({
         plainSwingBaselineCandidates.add(fallbackKey);
       }
     }
-    final figureBeats = _matrixBeats(tax, figure, statesCounts: statesCounts);
+    final figureBeats = _matrixBeats(tax, figure, storedFill: storedFill);
     rowMoves.add(key);
     if (key == customMove) {
       hasCustom = true;

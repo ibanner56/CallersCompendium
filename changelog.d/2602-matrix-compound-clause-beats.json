@@ -3,7 +3,12 @@
   "user_visible": true,
   "app": {
     "fixed": [
-      "In the program matrix, a dance imported with two figures called on one line (such as \"Partner swing; cast down\") no longer places every later figure four beats late, so its phrase labels and same-figure collision checks match the dance."
+      "In the program matrix, an imported dance that calls two figures on one line (such as \"Partner swing; cast down\") no longer places the figures after that line too late, so its phrase labels and same-figure collision checks match the dance."
+    ]
+  },
+  "core": {
+    "fixed": [
+      "buildProgramMatrix, buildMatrixRow and buildMatrixRowFromFigures place a dance by its stored beat counts, as deriveSections does, when those counts fill the dance's phrase structure, so a figure stored with no count (the later clause of a `;` line) advances 0 instead of its move's default length. A dance whose stored counts do not fill it still gives an uncounted figure its move's default."
     ]
   }
 }
