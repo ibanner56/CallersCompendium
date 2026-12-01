@@ -3424,14 +3424,27 @@ _Match? _passCrossBy(List<String> w) {
 /// A line that names the move, in this order and with nothing else on the
 /// line (#2591): an optional dancer, `pass by`, an optional side (`[the]
 /// left|right`, then `shoulder` or `shoulders` if stated), and an optional
-/// `across`/`along`. It is the app's own wording (`role1s pass by right
-/// shoulders`, the direction its display of a stated `where`, taxonomy v40),
-/// so a figure written in the app's words reads back through every front end.
+/// direction as the display words it: `across`, `along`, or one of
+/// [displayDirectionPhrases] (`facing in`, `on right diagonal`). It is the
+/// app's own wording (`role1s pass by right shoulders facing in`, the
+/// direction its display of a stated `where`, taxonomy v40), so a figure
+/// written in the app's words reads back through every front end. The
+/// canonical (search) text's bare tokens (`right diagonal`, `in`) are not
+/// read: it states no shoulder, and `right` there would read as one.
 /// The side is optional, as a bare "trade by" needs none in [_tradePassBy]:
 /// an unstated shoulder keeps the taxonomy default. A bare side is the
 /// shoulder (`pass by left`, and `pass by L`, which `_normalize` spells), but
 /// a stated hand (`pass by left hand`) is left over and declines, and so is a
 /// dancer after the move (`pass by the ladies` names whom they pass, not who).
+/// Whether [w] holds [phrase] starting at index [at].
+bool _startsWithAt(List<String> w, int at, List<String> phrase) {
+  if (at + phrase.length > w.length) return false;
+  for (var k = 0; k < phrase.length; k++) {
+    if (w[at + k] != phrase[k]) return false;
+  }
+  return true;
+}
+
 _Match? _passByNamed(List<String> w) {
   var at = -1;
   for (var i = 0; i + 1 < w.length; i++) {
@@ -3459,6 +3472,16 @@ _Match? _passByNamed(List<String> w) {
   String? dir;
   if (i < tail.length && (tail[i] == 'across' || tail[i] == 'along')) {
     dir = tail[i++];
+  } else {
+    for (final MapEntry(key: token, value: phrase)
+        in displayDirectionPhrases.entries) {
+      final words = phrase.split(' ');
+      if (_startsWithAt(tail, i, words)) {
+        dir = token;
+        i += words.length;
+        break;
+      }
+    }
   }
   if (i != tail.length) return null;
   return _Match(

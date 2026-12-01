@@ -1,4 +1,6 @@
 import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/src/taxonomy/dance_vocabulary.dart'
+    show displayDirectionPhrases;
 import 'package:compendium_core/testing.dart';
 import 'package:test/test.dart';
 
@@ -84,6 +86,9 @@ void main() {
         {'who': 'role1s', 'shoulder': 'right'},
         {'who': 'role2s', 'shoulder': 'left'},
         {'who': 'neighbors', 'shoulder': 'left', 'where': 'across'},
+        // Every other direction the display words as a phrase (#2644 review).
+        for (final where in displayDirectionPhrases.keys)
+          {'who': 'role1s', 'shoulder': 'left', 'where': where},
       ]) {
         final figure = testFigure(move: 'pass_by', params: params);
         final text = renderer.renderSummary(figure, dialect);
