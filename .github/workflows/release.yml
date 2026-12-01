@@ -531,7 +531,10 @@ jobs:
       # the package's GitHub release while `flutter build` runs, and a failed
       # download fails the leg. Restore it from the cache that ci.yml's build
       # job saves on main: the key is the same, because these platform names
-      # match ci.yml's build targets. Restore only: a cache saved by a tag's run
+      # match ci.yml's build targets. A hit also needs the same cache version,
+      # which includes the compression method: the Linux legs match only while
+      # both ubuntu:22.04 containers compress the same way (neither installs
+      # zstd, so both use gzip). Restore only: a cache saved by a tag's run
       # is visible to that tag alone, so saving here would not help a later
       # release. The hook reuses a restored file only when its SHA-256 matches
       # the hash pinned in the package, and on a miss it downloads as before.
