@@ -14,6 +14,7 @@ import '../model/figure.dart';
 import '../model/formation.dart';
 import '../model/partial_date.dart';
 import '../storage/shareable_text.dart' show normalizeShareableText;
+import '../taxonomy/param_types.dart' show ParamKind, ParamSpec;
 import 'author_tokenizer.dart';
 import 'figure_front_end_fan_out.dart';
 import 'free_text_entry.dart' show maxFreeTextEntryLength;
@@ -885,12 +886,17 @@ List<Figure> _figuresOf(String line, CsvValueVocabulary vocab) {
 /// figure; `null` for any other line, which [_figuresOf] reads as before.
 ///
 /// Each clause's count is taken off its text, the line is read by the fan-out
-/// as any line is (its first clause's count as the line's, so a clause with no
-/// count of its own shares it and stores 0), and each count is then put back
-/// on its clause's figure. That needs one figure per clause and no custom: a
-/// line the fan-out reads otherwise (a fold, a clause kept as a note, a `||`
-/// line, which is one container) is `null` too, so it reads exactly as it did before #2602's follow-ups. A count in
-/// bars stays in its clause's text, where the fan-out keeps it as a note. A
+/// as any line is, and each count is then put back on its clause's figure.
+/// Only a count leading the first clause is the line's, which a later clause
+/// with no count of its own shares (it stores 0), as in `(8) Partner swing;
+/// cast down`; one ending the first clause is that clause's own, so the
+/// others are given none. A clause counted in bars is given none, its count
+/// left in its text, where the fan-out keeps it as a note.
+///
+/// That needs one figure per clause and no custom, and every count within the
+/// beats range: any other line (a clause kept as a note, a walk-forward fold
+/// into one figure, a `||` line, which is one container, a count over 64) is
+/// `null` too, so it reads exactly as it did before #2602's follow-ups. A
 /// trailing progression mark is the line's.
 List<Figure>? _clauseCountedFigures(String text, CsvValueVocabulary vocab) {
   var body = text.trimRight();
@@ -899,17 +905,23 @@ List<Figure>? _clauseCountedFigures(String text, CsvValueVocabulary vocab) {
   final clauses = _topLevelClauses(body);
   if (!_clausesStateOwnCounts(clauses, vocab)) return null;
   final counts = <int?>[];
+  final inBars = <bool>[];
   final rests = <String>[];
   for (final clause in clauses) {
     final count = _clauseCount(clause, vocab);
     final beats = count?.beats;
     final own = beats != null && beats > 0;
+    if (own && !_beatsSpec.validate(beats)) return null;
     counts.add(own ? beats : null);
+    inBars.add(count != null && beats == null);
     rests.add(own ? count!.rest : clause);
   }
+  final lineBeats = _leadingBeats.hasMatch(clauses.first)
+      ? counts.first ?? 0
+      : 0;
   final figures = parseFigureLinesFanOut(
     rests.join('; '),
-    beats: counts.first ?? 0,
+    beats: lineBeats,
     progression: progression,
     laterClausesShareLineCount: true,
   );
@@ -918,11 +930,18 @@ List<Figure>? _clauseCountedFigures(String text, CsvValueVocabulary vocab) {
   }
   return [
     for (final (i, figure) in figures.indexed)
-      counts[i] == null
-          ? figure
-          : figure.copyWith(params: {...figure.params, 'beats': counts[i]}),
+      if (counts[i] case final beats?)
+        figure.copyWith(params: {...figure.params, 'beats': beats})
+      else if (inBars[i])
+        figure.copyWith(params: {...figure.params}..remove('beats'))
+      else
+        figure,
   ];
 }
+
+/// The beats range a count must fall in to be put on a figure, as the
+/// taxonomy checks one the parser reads.
+const ParamSpec _beatsSpec = ParamSpec(ParamKind.beats, defaultValue: 8);
 
 /// The count [clause] states, leading (`(8) …`) or trailing (`… (8 beats)`,
 /// `… (2 bars)`), with the rest of the clause: `beats` is null for a count in

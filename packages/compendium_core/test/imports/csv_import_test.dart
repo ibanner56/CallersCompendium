@@ -252,8 +252,8 @@ void main() {
             [4, 4, 8],
           ),
           ('(8) Partner swing; (4) cast down\n(8) Circle left', [8, 4, 8]),
-          // A clause with no count of its own shares the one before it.
-          ('Partner swing (8 beats); cast down\n(8) Circle left', [8, 0, 8]),
+          // A count ending the first clause is its own; the next has none.
+          ('Partner swing (8 beats); cast down\n(8) Circle left', [8, null, 8]),
         ]) {
           final figures = await figuresFromCell(cell);
           expect(figures.map((f) => f.move), [
@@ -301,6 +301,35 @@ void main() {
       expect([for (final f in figures) f.params['beats']], [8, 8, 8]);
     });
 
+    test(
+      'a clause counted in bars is given no count, after a counted one too',
+      () async {
+        final figures = await figuresFromCell(
+          'Circle left (4 beats); swing (2 bars)\n(8) Pass through',
+        );
+        expect(figures.map((f) => f.move), ['circle', 'swing', 'pass_through']);
+        expect(figures[1].note, '2 bars');
+        expect([for (final f in figures) f.params['beats']], [4, null, 8]);
+      },
+    );
+
+    test(
+      'a per-clause count outside the beats range reads as before',
+      () async {
+        // As before: the line's leading count is shared, the 9999 is not read.
+        final shared = await figuresFromCell(
+          '(8) Circle left; (9999) swing\n(8) Pass through',
+        );
+        expect(shared.map((f) => f.move), ['circle', 'swing', 'pass_through']);
+        expect([for (final f in shared) f.params['beats']], [8, 0, 8]);
+        // As before: the line ending in an unreadable count is kept as text.
+        final kept = await figuresFromCell(
+          'Circle left (4 beats); swing (65 beats)\n(8) Pass through',
+        );
+        expect(kept.first.isCustom, isTrue);
+      },
+    );
+
     test('a count in bars on a clause stays its note', () async {
       final figures = await figuresFromCell(
         'Circle left (2 bars); swing (4 beats)\n(8) Pass through',
@@ -310,7 +339,7 @@ void main() {
       expect([for (final f in figures) f.params['beats']], [null, 4, 8]);
     });
 
-    test("a later clause's dancer is not taken for a phrase label", () async {
+    test("a later clause's dancer is read with its own count", () async {
       final figures = await figuresFromCell(
         'Circle left (8 beats); N2 swing (8 beats)\n(8) Pass through',
       );
@@ -373,8 +402,8 @@ void main() {
       },
     );
 
-    test('a per-clause line typed entry cannot read is read as before, and '
-        'its text reads back the same after an export', () async {
+    test('a per-clause line with a clause it cannot read is read as before, '
+        'and its text reads back the same after an export', () async {
       final first = await figuresFromCell(
         'Partner swing (4 beats); zzz qqq (4 beats)\n(8) Circle left',
       );

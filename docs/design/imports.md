@@ -1647,11 +1647,13 @@ clause and its later clauses store `beats: 0` (`laterClausesShareLineCount`,
 opens with one, an earlier clause that ends with one, or a line that both opens
 and ends with one; a count of 0 says nothing): then each clause's count in
 beats is taken off its text, the line is read by the fan-out as usual, and the
-count is put back on its clause's figure, so a clause with no count shares the
-one before it (stores 0). That needs one plain figure per clause; a line the
-fan-out reads otherwise (a fold, a note, a container, a custom) reads as it did
-before. A count in bars stays in its clause's text, where the fan-out keeps it
-as a note. A cell with no line break is
+count is put back on its clause's figure. Only a count leading the first clause
+is the line's, which a later clause with no count shares (stores 0); one ending
+the first clause is that clause's own. A clause counted in bars is given no
+count, its count left in its text, where the fan-out keeps it as a note. That
+needs one figure per clause, no custom, and every count within the beats range;
+any other line (a clause kept as a note, a walk-forward fold into one figure, a
+`||` line, a count over 64) reads as it did before. A cell with no line break is
 split on every `;` first, so each part is its own line. A Level cell
 resolves through `CsvValueVocabulary.levels`, the caller's configured levels by
 their own and localized label, into `difficultyLevelId`. Authors go through
