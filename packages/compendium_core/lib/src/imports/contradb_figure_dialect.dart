@@ -2241,6 +2241,7 @@ FigureMatch? _passBy(String text) {
     params['where'] = dir;
   }
   _readTrailingDisplayDirection(s, params);
+  if (side == null && _restNamesSide(s)) return null;
   return FigureMatch('pass_by', params: params, note: s.note());
 }
 
@@ -2268,8 +2269,35 @@ FigureMatch? _tradeBy(String text) {
     s.take();
     if (!s.eat('shoulder')) s.eat('shoulders');
     params['shoulder'] = side;
+  } else if (_restNamesSide(s)) {
+    return null;
   }
   return FigureMatch('pass_by', params: params, note: s.note());
+}
+
+/// Whether the rest of the line names a side (`left`, `right`, a lone `L`/`R`,
+/// or a word such as `left-hand`), consuming nothing. A pass by or trade by
+/// that read no shoulder declines such a line, so it stays text rather than
+/// keeping the default right shoulder beside a note that names a side
+/// (`neighbors pass by along left`, `ladles trade by L`; the maintainer's
+/// rule on #2591: the shoulder, or the line stays text).
+bool _restNamesSide(_Scan s) {
+  final save = s.pos;
+  var names = false;
+  for (var t = s.peek(); t != null; t = s.peek()) {
+    s.take();
+    if (t == 'left' ||
+        t == 'right' ||
+        t == 'l' ||
+        t == 'r' ||
+        t.startsWith('left-') ||
+        t.startsWith('right-')) {
+      names = true;
+      break;
+    }
+  }
+  s.reset(save);
+  return names;
 }
 
 /// passThroughWords: `pass through [<side> shoulders] [<dir>]`. ContraDB usually

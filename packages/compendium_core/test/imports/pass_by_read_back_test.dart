@@ -183,4 +183,59 @@ void main() {
       expect(f.note, 'in front', reason: line);
     }
   });
+
+  group('a side left over beside a defaulted shoulder', () {
+    test('keeps the line as text', () {
+      // Mutation caught: a ContraDB pass by or trade by that keeps a note
+      // naming a side while the shoulder stays the default right one.
+      for (final line in [
+        'neighbors pass by along left',
+        'neighbors pass by across right',
+        'neighbors pass by the l',
+        'ones pass by the r',
+        'neighbors pass by on the left',
+        'neighbors pass by left-hand',
+        '3rd neighbors pass by along left',
+        'ladles trade by L',
+        'neighbors trade by along left',
+        'neighbors trade by left-hand',
+      ]) {
+        expect(contraDb(line).isCustom, isTrue, reason: 'ContraDB: $line');
+        expect(
+          parseFigureLinesFanOut(line).single.isCustom,
+          isTrue,
+          reason: 'fan-out: $line',
+        );
+        expect(freeText(line).isCustom, isTrue, reason: 'free text: $line');
+      }
+    });
+
+    test('reads what does not leave a side in the note, as before', () {
+      // Mutation caught: a check that declines any leftover word, or one that
+      // looks at the words a display direction or stated shoulder took.
+      for (final (line, params, note) in [
+        (
+          'neighbors pass by on left diagonal',
+          {'who': 'neighbors', 'where': 'leftDiagonal'},
+          null,
+        ),
+        ('neighbors pass by twice', {'who': 'neighbors'}, 'twice'),
+        (
+          'neighbors pass by right shoulders then left',
+          {'who': 'neighbors', 'shoulder': 'right'},
+          'then left',
+        ),
+        (
+          'ladles trade by the left shoulder, catch left hands',
+          {'who': 'role2s', 'shoulder': 'left'},
+          'catch left hands',
+        ),
+      ]) {
+        final f = contraDb(line);
+        expect(f.move, 'pass_by', reason: line);
+        expect(f.params, params, reason: line);
+        expect(f.note, note, reason: line);
+      }
+    });
+  });
 }
