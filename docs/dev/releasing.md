@@ -26,28 +26,30 @@ This is the operator runbook for cutting a desktop release. It documents the
 > per-platform signing table.
 
 <!-- section-index -->
-> **Section index.** This document is ~79 KB — read the section you
+> **Section index.** This document is ~113 KB — read the section you
 > need rather than the whole file. Line counts indicate size, not position;
 > follow the anchor. Keep this index current when you add or retitle a
 > section.
 
-- [What the pipeline produces](#what-the-pipeline-produces) — 55 lines
-- [Safety model](#safety-model) — 15 lines
-- [Cutting a release](#cutting-a-release) — 202 lines
+- [What the pipeline produces](#what-the-pipeline-produces) — 57 lines
+- [Safety model](#safety-model) — 25 lines
+- [Cutting a release](#cutting-a-release) — 288 lines
 - [Release cadence](#release-cadence) — 31 lines
-- [Deploying the Athenaeum server](#deploying-the-athenaeum-server) — 52 lines
-- [CHANGELOG-driven release notes](#changelog-driven-release-notes) — 48 lines
+- [Deploying the Athenaeum server](#deploying-the-athenaeum-server) — 62 lines
+- [CHANGELOG-driven release notes](#changelog-driven-release-notes) — 46 lines
 - [Software Bill of Materials (SBOM)](#software-bill-of-materials-sbom) — 93 lines
-- [Publishing the update manifest (GitHub Pages)](#publishing-the-update-manifest-github-pages) — 124 lines
-- [Signing the update manifest (Ed25519, issue #431)](#signing-the-update-manifest-ed25519-issue-431) — 96 lines
+- [Publishing the update manifest (GitHub Pages)](#publishing-the-update-manifest-github-pages) — 179 lines
+- [Signing the update manifest (Ed25519, issue #431)](#signing-the-update-manifest-ed25519-issue-431) — 141 lines
 - [Signing the published-collection catalog (Ed25519, issue #2161)](#signing-the-published-collection-catalog-ed25519-issue-2161) — 84 lines
 - [Landing page and user guides (GitHub Pages)](#landing-page-and-user-guides-github-pages) — 74 lines
-- [Dry run (no release created)](#dry-run-no-release-created) — 36 lines
+- [Dry run (no release created)](#dry-run-no-release-created) — 46 lines
+- [Windows (Azure Trusted Signing)](#windows-azure-trusted-signing) — 71 lines
 - [macOS (Developer ID signed + notarized)](#macos-developer-id-signed--notarized) — 85 lines
-- [Android (signed APK)](#android-signed-apk) — 143 lines
+- [Android (signed APK)](#android-signed-apk) — 281 lines
 - [iOS (TestFlight via App Store Connect API)](#ios-testflight-via-app-store-connect-api) — 125 lines
-- [Packaging tooling notes](#packaging-tooling-notes) — 101 lines
-- [Pinned native dependencies](#pinned-native-dependencies) — 81 lines
+- [Packaging tooling notes](#packaging-tooling-notes) — 102 lines
+- [Pinned native dependencies](#pinned-native-dependencies) — 83 lines
+- [Transient download failures in the build legs](#transient-download-failures-in-the-build-legs) — 32 lines
 <!-- /section-index -->
 
 ## What the pipeline produces
@@ -1922,3 +1924,36 @@ plugin's `linux/` and `windows/CMakeLists.txt` (the verifier depends on where
 `download_project` leaves the archive), and build on Windows before
 releasing. A newer pdfium release also needs checking against the `printing`
 plugin's C++, which is written against this release's API.
+
+## Transient download failures in the build legs
+
+`flutter build` fetches native binaries from the network while it builds, and
+those hosts fail now and then: the `sqlite3` package's build hook downloads a
+prebuilt `libsqlite3` from GitHub releases, `packaging/pdfium/pdfium.cmake`
+downloads the pinned pdfium archive, and the Android build installs the NDK
+through `sdkmanager` and resolves Gradle plugins. Between October and
+December 2026 each of these failed CI builds with an error that names the
+download, not the code.
+
+So every `flutter build` in `ci.yml`'s and `release.yml`'s build legs runs
+under `tools/ci/retry_transient.sh`. It re-runs the build, at most three
+attempts in all and 30 s then 60 s apart, **only** when the output carries
+one of the download-failure messages listed in the script. Anything else (a
+compile error, a failed test, a pdfium pin mismatch) fails on the first
+attempt with the build's own exit status. A retry does not weaken a pin: the
+pdfium pin and the `sqlite3` hook check the same hashes on every attempt.
+Each retry leaves a `::warning::` annotation on the run naming the line that
+matched, so a flaky host shows on the run summary instead of passing
+unnoticed.
+
+The Linux legs' `apt-get update` and `install` in the `ubuntu:22.04`
+container run before checkout, so they cannot use the script. They retry
+the pair inline instead, because a mirror that cannot be resolved during
+`update` is only a warning, and the install then fails with "Unable to
+locate package".
+
+When a build fails on a fetch the script does not recognise, add the message
+to the script's pattern list and the log text to
+`tools/ci/test_retry_transient.py`, rather than widening an existing
+pattern. The test feeds it real failure text, including Windows line endings
+and CMake's wrapped messages, and checks that real failures are not retried.

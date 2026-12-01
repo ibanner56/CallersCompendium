@@ -356,7 +356,6 @@ jobs:
         env:
           DEBIAN_FRONTEND: noninteractive
         run: |
-          apt-get update
           # git, curl, jq, unzip, xz-utils, zip: actions/checkout,
           #   subosito/flutter-action and the Flutter tool.
           # clang, cmake, ninja-build, pkg-config, libgtk-3-dev: Flutter's
@@ -373,11 +372,27 @@ jobs:
           # binutils, python3: tools/ci/check_linux_glibc_floor.py.
           # file: appimagetool refuses to run without it.
           # desktop-file-utils: appimagetool validates the .desktop file with it.
-          apt-get install -y --no-install-recommends \
-            ca-certificates git curl jq unzip xz-utils zip \
-            clang cmake ninja-build pkg-config libgtk-3-dev libstdc++-12-dev \
-            binutils python3 \
-            file desktop-file-utils
+          #
+          # Retried as a pair: Acquire::Retries repeats a failed download, but
+          # an unresolvable mirror during `update` is only a warning, and the
+          # install then fails with "Unable to locate package". This runs
+          # before checkout, so tools/ci/retry_transient.sh is not here yet.
+          for attempt in 1 2 3; do
+            if apt-get -o Acquire::Retries=3 update &&
+              apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
+                ca-certificates git curl jq unzip xz-utils zip \
+                clang cmake ninja-build pkg-config libgtk-3-dev libstdc++-12-dev \
+                binutils python3 \
+                file desktop-file-utils; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "::error::apt-get still failing after $attempt attempts."
+              exit 1
+            fi
+            echo "::warning::apt-get failed on attempt $attempt of 3; retrying in $((attempt * 30))s."
+            sleep $((attempt * 30))
+          done
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -527,6 +542,11 @@ jobs:
 
       - run: flutter pub get --enforce-lockfile
 
+      # Every `flutter build` in this job runs under tools/ci/retry_transient.sh,
+      # which re-runs it only when it failed fetching a prebuilt binary (sqlite3,
+      # pdfium, the NDK, a Gradle plugin); any other failure stops it at once.
+      # The hash checks run again on each attempt.
+
       # --- Linux: tar.gz (portable) + AppImage -----------------------------
       - name: Build Linux release bundle
         if: matrix.platform == 'linux'
@@ -536,7 +556,7 @@ jobs:
           if [ -n "${CODENAME:-}" ]; then
             codename_define+=(--dart-define=CALLERS_COMPENDIUM_RELEASE_CODENAME="$CODENAME")
           fi
-          flutter build linux --release \
+          bash ../tools/ci/retry_transient.sh flutter build linux --release \
             --dart-define=CALLERS_COMPENDIUM_RELEASE_VERSION="$VERSION" \
             "${codename_define[@]}"
 
@@ -618,7 +638,7 @@ jobs:
           if [ -n "${CODENAME:-}" ]; then
             codename_define+=(--dart-define=CALLERS_COMPENDIUM_RELEASE_CODENAME="$CODENAME")
           fi
-          flutter build macos --release \
+          bash ../tools/ci/retry_transient.sh flutter build macos --release \
             --dart-define=CALLERS_COMPENDIUM_RELEASE_VERSION="$VERSION" \
             "${codename_define[@]}"
 
@@ -1041,7 +1061,7 @@ jobs:
           # The ${arr[@]+...} form: this step runs under `set -u`, and the
           # macOS runner's /bin/bash 3.2 calls a bare "${arr[@]}" of an empty
           # array unbound, so an input-free dry run (no codename) stopped here.
-          flutter build ios --release --no-codesign --build-number="${build_number}" \
+          bash ../tools/ci/retry_transient.sh flutter build ios --release --no-codesign --build-number="${build_number}" \
             --dart-define=CALLERS_COMPENDIUM_RELEASE_VERSION="$VERSION" \
             ${codename_define[@]+"${codename_define[@]}"}
 
@@ -1190,7 +1210,7 @@ jobs:
           if [ -n "${CODENAME:-}" ]; then
             codename_define+=(--dart-define=CALLERS_COMPENDIUM_RELEASE_CODENAME="$CODENAME")
           fi
-          flutter build apk --release --build-number="$ANDROID_VERSION_CODE" \
+          bash ../tools/ci/retry_transient.sh flutter build apk --release --build-number="$ANDROID_VERSION_CODE" \
             --dart-define=CALLERS_COMPENDIUM_RELEASE_VERSION="$VERSION" \
             "${codename_define[@]}"
 
@@ -1222,7 +1242,7 @@ jobs:
           if [ -n "${CODENAME:-}" ]; then
             codename_define+=(--dart-define=CALLERS_COMPENDIUM_RELEASE_CODENAME="$CODENAME")
           fi
-          flutter build appbundle --release --build-number="$ANDROID_VERSION_CODE" \
+          bash ../tools/ci/retry_transient.sh flutter build appbundle --release --build-number="$ANDROID_VERSION_CODE" \
             --dart-define=CALLERS_COMPENDIUM_RELEASE_VERSION="$VERSION" \
             --dart-define=CALLERS_COMPENDIUM_PLAY_BUILD=true \
             "${codename_define[@]}"
@@ -1278,7 +1298,7 @@ jobs:
           if [ -n "${CODENAME:-}" ]; then
             codename_define+=(--dart-define=CALLERS_COMPENDIUM_RELEASE_CODENAME="$CODENAME")
           fi
-          flutter build windows --release \
+          bash ../tools/ci/retry_transient.sh flutter build windows --release \
             --dart-define=CALLERS_COMPENDIUM_RELEASE_VERSION="$VERSION" \
             "${codename_define[@]}"
 

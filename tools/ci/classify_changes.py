@@ -58,6 +58,14 @@ APP_TEST_DRIVER_PATHS = {
     b"tools/ci/check_app_coverage.py",
 }
 
+# Scripts the platform build legs run `flutter build` through: a broken one
+# fails the `build` job, which runs only when builds_changed is true, so editing
+# one has to run the builds. Like packaging/, they reach the builds, not the
+# app suite.
+BUILD_DRIVER_PATHS = {
+    b"tools/ci/retry_transient.sh",
+}
+
 # Generated Markdown that is actually code: docs/dev/data-classification.md is
 # rendered from field_registry.dart by generate_data_classification_doc.dart,
 # and packages/compendium_core/test/privacy/data_classification_doc_test.dart
@@ -212,7 +220,10 @@ def classify(paths):
     # other *_changed output above.
     builds_changed = app_source_changed or (
         validation_changed
-        and any(path.startswith(b"packaging/") for path in paths)
+        and any(
+            path.startswith(b"packaging/") or path in BUILD_DRIVER_PATHS
+            for path in paths
+        )
     )
     # Runs `xcodebuild test` on ci.yml's ios and macos build legs. Those tests
     # are steps of the `build` job, so this must imply builds_changed or they

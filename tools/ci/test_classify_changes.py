@@ -247,6 +247,14 @@ def test_packaging_paths_trigger_builds_independently() -> None:
         validation_changed=True,
         builds_changed=True,
     )
+    # Every build leg runs `flutter build` through it, so a broken copy must
+    # meet the builds on its own PR, not first on main.
+    expect(
+        "the build legs' fetch-retry wrapper alone",
+        (b"tools/ci/retry_transient.sh",),
+        validation_changed=True,
+        builds_changed=True,
+    )
     # Packaging-only changes have no app/core code in the diff, so they must
     # not falsely light up app_tests_changed -- builds_changed has to be an
     # independent predicate, not just a wider app_tests_changed.

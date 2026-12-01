@@ -6,8 +6,8 @@
 #
 # Why: the build legs of ci.yml and release.yml download native binaries at
 # build time, from hosts that fail now and then. Each failure below was seen in
-# a real CI log (2026-10-30 to 2026-12-01) on a commit that built green before
-# and after it:
+# a CI build log between 2026-10-30 and 2026-12-01, with an error that names the
+# download rather than the code:
 #
 #   - the sqlite3 package's build hook downloads a prebuilt libsqlite3 from
 #     GitHub releases. It does not check the HTTP status, so an error page

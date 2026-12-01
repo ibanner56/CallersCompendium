@@ -275,6 +275,10 @@ jobs:
         run: |
           python3 tools/ci/test_check_linux_build_runner.py
           python3 tools/ci/test_check_linux_glibc_floor.py
+      # The build legs of ci.yml and release.yml re-run `flutter build` only on
+      # a known fetch failure; the suite feeds it real failure text from CI logs.
+      - name: Test the build-time fetch retry wrapper
+        run: python3 tools/ci/test_retry_transient.py
       # The ios and macos build legs in ci.yml run the native Swift RunnerTests
       # (xcodebuild test) when Apple native code changes (platform-7); without
       # it they could stop compiling unnoticed. The suite also checks ci.yml.
