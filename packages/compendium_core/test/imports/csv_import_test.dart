@@ -310,6 +310,12 @@ void main() {
         expect(figures.map((f) => f.move), ['circle', 'swing', 'pass_through']);
         expect(figures[1].note, '2 bars');
         expect([for (final f in figures) f.params['beats']], [4, null, 8]);
+        // After the line's own leading count too, rather than sharing it.
+        final led = await figuresFromCell(
+          '(4) Circle left; swing (2 bars)\n(8) Pass through',
+        );
+        expect(led[1].note, '2 bars');
+        expect([for (final f in led) f.params['beats']], [4, null, 8]);
       },
     );
 
