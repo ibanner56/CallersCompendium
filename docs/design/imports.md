@@ -1644,9 +1644,12 @@ in the figure; a count in bars is left to the figure's default. Within a line
 of a cell that has line breaks, a `;` line's one count rides on its first
 clause and its later clauses store `beats: 0` (`laterClausesShareLineCount`,
 #2602), unless its clauses state counts of their own (a later clause that
-opens with one, or an earlier clause that ends with one): then the line is read
-as typed entry reads it (`parseFreeTextFigureEntry`, #1870), each clause with
-its own count and typed entry's whole-line rules. A cell with no line break is
+opens with one, an earlier clause that ends with one, or a line that both opens
+and ends with one; a count of 0 says nothing): then the line is read as typed
+entry reads it (`parseFreeTextFigureEntry`, #1870), each clause's count handed
+over as a trailing `(N)` (one in bars or of 0 is left to the figure's default),
+and a line typed entry cannot read in full goes to the fan-out as before. A
+cell with no line break is
 split on every `;` first, so each part is its own line. A Level cell
 resolves through `CsvValueVocabulary.levels`, the caller's configured levels by
 their own and localized label, into `difficultyLevelId`. Authors go through
