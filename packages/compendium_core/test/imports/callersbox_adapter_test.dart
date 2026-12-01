@@ -1112,6 +1112,19 @@ void main() {
         expect([for (final f in children) f.params['beats']], [8, 0, 8]);
       });
 
+      test('a fold of two later clauses keeps their stored 0 '
+          '(issue #2602)', () async {
+        final figures = await figuresFor([
+          '(16) Circle left 3/4; neighbor balance; neighbor swing',
+          '(16) Partner swing',
+        ]);
+        // The two later clauses fold into one balance-prefixed swing, which
+        // still shares the line's count rather than taking a swing's default.
+        expect(figures.map((f) => f.move), ['circle', 'swing', 'swing']);
+        expect(figures[1].params['prefix'], 'balance');
+        expect([for (final f in figures) f.params['beats']], [16, 0, 16]);
+      });
+
       test('balance → swing folds into a balance-prefixed swing', () async {
         final figures = await figuresFor([
           '(4) Neighbor balance',

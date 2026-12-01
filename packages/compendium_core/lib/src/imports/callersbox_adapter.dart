@@ -1427,9 +1427,9 @@ class CallersBoxAdapter implements SourceAdapter {
     if (!_isMeltdownSetup(setup)) return null;
     final folded = _foldShoulderRoundIntoSwing(shoulderRound, swing);
     if (folded == null) return null;
-    final beats = setup.beats + shoulderRound.beats + swing.beats;
+    final beats = _sumBeats(setup, shoulderRound, swing);
     return folded.copyWith(
-      params: {...folded.params, 'beats': beats > 0 ? beats : null},
+      params: {...folded.params, 'beats': beats},
       note: combineFigureNotes(folded.note, setup.note),
     );
   }
@@ -2544,11 +2544,16 @@ class CallersBoxAdapter implements SourceAdapter {
     return true;
   }
 
-  /// Sum of the two figures' beats, or `null` when neither carries beats (so a
-  /// merged beats-free pair does not gain a spurious `0`).
-  static int? _sumBeats(Figure a, Figure b) {
-    final total = a.beats + b.beats;
-    return total > 0 ? total : null;
+  /// Sum of the figures' beats, or `null` when none of them stores a count (so
+  /// a merged beats-free pair does not gain a spurious `0`). A stored 0 is
+  /// kept: it is a later clause of a counted `;` line, sharing that line's
+  /// count, and a missing count would read as the move's default (#2602).
+  static int? _sumBeats(Figure a, Figure b, [Figure? c]) {
+    final figures = [a, b, ?c];
+    final total = figures.fold(0, (sum, f) => sum + f.beats);
+    return total > 0 || figures.any((f) => f.params.containsKey('beats'))
+        ? total
+        : null;
   }
 
   /// The lowercased, punctuation-split words of a custom figure's stored text
