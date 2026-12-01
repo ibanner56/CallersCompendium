@@ -225,6 +225,14 @@ numbered** — matching the form real dance records arrive in:
 > couple, while `role1s` is every Lark regardless of number. The taxonomy already uses `ones`
 > and `twos`, and they stay.
 
+Taxonomy v40's roles among the previous and next neighbours (`prevRole1s`, `nextRole1s`,
+`prevRole2s`, `nextRole2s`) are read at the same boundary as the plain role, `role1s` or
+`role2s`. The Caller's Box import writes `N2 Men allemande left` as `nextRole1s` where it used
+to write `role1s` with the note "with N2"; a `nextRole…` token still marks the progression the
+way that note did (`nextNeighborsProgressionIndex`). Checking that the pair really are each
+other's next neighbours' larks or robins is not built. *(Agent's call, 2026-12-01, keeping
+what those dances compiled to before the token.)*
+
 Aliases are resolved **at the JSON parse boundary**, so the pure core only ever sees canonical
 tokens. `secondShadows` and the corner sets (`firstCorners`, `secondCorners`) are not yet
 specified — see the deferred items.

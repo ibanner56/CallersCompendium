@@ -134,8 +134,28 @@ enum WhoSet {
     for (final value in WhoSet.values) {
       if (value.key == key || value.aliases.contains(key)) return value;
     }
-    return null;
+    return _roleAmongNeighbours[key];
   }
+
+  /// Taxonomy v40's role among the previous or next neighbours
+  /// (`nextRole1s`, ...), read as the plain role.
+  ///
+  /// The Caller's Box import writes `N2 Men allemande left` as `nextRole1s`
+  /// where it used to write `role1s` with the note "with N2". Reading the
+  /// token as its role keeps the pairing those dances compiled with before
+  /// the sync: a role figure pairs whoever of that role stands together. The
+  /// N2 itself still marks the progression, through
+  /// the next-neighbours placement in `callersbox_source.dart`, as the note did.
+  /// Checking that the pair really are each other's next neighbours' larks or
+  /// robins is not built. *(Agent's call, 2026-12-01, kept to what the dances
+  /// did before the sync; the alternative, deferring every such figure, lost
+  /// 69 compiling dances.)*
+  static const Map<String, WhoSet> _roleAmongNeighbours = {
+    'prevRole1s': WhoSet.role1s,
+    'nextRole1s': WhoSet.role1s,
+    'prevRole2s': WhoSet.role2s,
+    'nextRole2s': WhoSet.role2s,
+  };
 }
 
 /// The rotational sense a figure turns in.

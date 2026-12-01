@@ -667,6 +667,19 @@ void main() {
       expect(WhoSet.fromKey('shadow'), WhoSet.shadows);
     });
 
+    test(
+      "taxonomy v40's roles among the neighbours read as the plain role",
+      () {
+        // Agent's call, 2026-12-01: kept to the pairing these dances compiled
+        // with before the import wrote the tokens.
+        expect(WhoSet.fromKey('nextRole1s'), WhoSet.role1s);
+        expect(WhoSet.fromKey('prevRole1s'), WhoSet.role1s);
+        expect(WhoSet.fromKey('nextRole2s'), WhoSet.role2s);
+        expect(WhoSet.fromKey('prevRole2s'), WhoSet.role2s);
+        expect(WhoSet.fromKey('nextRole3s'), isNull);
+      },
+    );
+
     test('shadows is not a distance set', () {
       expect(WhoSet.shadows.distance, isNull);
       expect(WhoSet.shadows.isCrossHandsFour, isFalse);

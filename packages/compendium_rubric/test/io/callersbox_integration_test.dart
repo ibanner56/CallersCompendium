@@ -887,7 +887,10 @@ void main() {
       () async {
         // Caller's Box #10129, permission `full`. The next-neighbours reading
         // places its progression on the second hey; the N0 swing of the
-        // couple waiting at the top is what lets it compile.
+        // couple waiting at the top is what lets it compile. The import reads
+        // "men turn around" as a turn_alone figure of its own (main #2594),
+        // so every later figure sits one index further on than when the
+        // clause was a note on the star: the same hey is now figure 5, not 4.
         final runs = await runCallersBoxPayload(
           payload('10129', 'CW', [
             [
@@ -905,7 +908,7 @@ void main() {
           label: '10129',
         );
         expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
-        expect(runs.single.assumedProgressionAt, 4);
+        expect(runs.single.assumedProgressionAt, 5);
       },
     );
 
@@ -1989,6 +1992,51 @@ void main() {
         ],
       );
       expect(nextNeighborsProgressionIndex(dance), 0);
+    });
+
+    test(
+      'reads a role among the next neighbours as the old "with N2" note',
+      () {
+        // Agent's call, 2026-12-01: since taxonomy v40 the import writes
+        // "N2 Women allemande right" as who: nextRole2s where it wrote role2s
+        // with the note "with N2", and that note placed the progression.
+        final dance = _shapedLike(
+          shape: core.FormationShape.dupleImproper,
+          figures: [
+            figure('circle'),
+            figure('swing'),
+            figure('allemande', {'who': 'nextRole2s'}),
+            figure('swing', {'who': 'partners'}),
+          ],
+        );
+        expect(nextNeighborsProgressionIndex(dance), 1);
+      },
+    );
+
+    test('a role among the next neighbours is skipped as an excursion, as '
+        'the note was', () {
+      final dance = _shapedLike(
+        shape: core.FormationShape.dupleImproper,
+        figures: [
+          figure('circle'),
+          figure('allemande', {'who': 'nextRole1s'}),
+          figure('swing', {'who': 'neighbors'}),
+          figure('do_si_do', {'who': 'nextNeighbors'}),
+        ],
+      );
+      expect(nextNeighborsProgressionIndex(dance), 2);
+    });
+
+    test('a role among the previous neighbours is not a reach', () {
+      final dance = _shapedLike(
+        shape: core.FormationShape.dupleImproper,
+        figures: [
+          figure('circle'),
+          figure('allemande', {'who': 'prevRole1s'}),
+          figure('swing', {'who': 'partners'}),
+        ],
+      );
+      expect(nextNeighborsProgressionIndex(dance), isNull);
     });
 
     test('has nowhere to go when the opening figure is the first reach', () {

@@ -1177,7 +1177,22 @@ bool _noteSays(core.Figure figure, RegExp pattern, {RegExp? partial}) =>
       (child) => _noteSays(child, pattern, partial: partial),
     );
 
-bool _noteReaches(core.Figure figure) => _noteSays(figure, _withNextNeighbors);
+bool _noteReaches(core.Figure figure) =>
+    _noteSays(figure, _withNextNeighbors) || _namesNextNeighbourRole(figure);
+
+/// Whether [figure], or any figure inside it, names a role among the next
+/// neighbours (`nextRole1s`, `nextRole2s`, taxonomy v40) in a param.
+///
+/// The import used to keep `N2 Men allemande left` as a role figure with the
+/// note "with N2"; since v40 it writes `who: nextRole1s` and no note. It is
+/// read as that note was, a note mention that a later plain-neighbours figure
+/// can skip as an excursion, so placement is what it was before the sync.
+/// *(Agent's call, 2026-12-01.)*
+bool _namesNextNeighbourRole(core.Figure figure) =>
+    figure.params.values.any(
+      (value) => value == 'nextRole1s' || value == 'nextRole2s',
+    ) ||
+    figure.subFigures.any(_namesNextNeighbourRole);
 
 bool _noteFaces(core.Figure figure) => _noteSays(figure, _faceNextNeighbors);
 
