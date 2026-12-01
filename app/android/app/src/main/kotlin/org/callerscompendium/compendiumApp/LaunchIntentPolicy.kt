@@ -25,4 +25,4 @@ package org.callerscompendium.compendiumApp
 internal fun shouldHandleLaunchIntent(
     restoredFromSavedState: Boolean,
     launchedFromHistory: Boolean,
-): Boolean = true
+): Boolean = !restoredFromSavedState && !launchedFromHistory

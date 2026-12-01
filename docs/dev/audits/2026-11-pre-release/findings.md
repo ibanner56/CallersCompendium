@@ -1180,7 +1180,7 @@ MainActivity handles `intent` every time configureFlutterEngine runs. That runs 
 
 **User impact:** A repeated, confusing import prompt for a dance already dealt with. Nothing is written without the user's commit, so no data is at risk. Likelihood depends on step 4, which needs a device.
 
-**Outcome:** A simulator or emulator check before the tag, on the maintainer's answer to question 73 (b), 2026-11-29; it waits for the maintainer's Mac to be attached to a session.
+**Outcome:** Reproduced on an Android emulator on 2026-12-01 (process killed in the background, then the app reopened from Recents: the import review opened again for a dance already discarded). Fixed in PR #PRNUM, at the maintainer's request in chat on 2026-12-01.
 
 ## E2-06: The decoder's doc promises the exact bundle or a refusal, but a link with one wrong character often opens as a different dance
 
