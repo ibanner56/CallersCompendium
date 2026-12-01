@@ -16,8 +16,7 @@ import '../model/partial_date.dart';
 import '../storage/shareable_text.dart' show normalizeShareableText;
 import 'author_tokenizer.dart';
 import 'figure_front_end_fan_out.dart';
-import 'free_text_entry.dart'
-    show maxFreeTextEntryLength, parseFreeTextFigureEntry;
+import 'free_text_entry.dart' show maxFreeTextEntryLength;
 import 'raw_record.dart';
 import 'source_adapter.dart';
 import 'structured_draft.dart';
@@ -831,11 +830,8 @@ String _joinNotes(String? earlier, String note) =>
 ///
 /// A `;` line's one count rides on its first clause, and its later clauses
 /// store 0 (`laterClausesShareLineCount`, #2602). A line whose clauses state
-/// counts of their own (a later clause that opens with one, or an earlier one
-/// that ends with one) is read as typed entry reads it instead
-/// ([parseFreeTextFigureEntry], #1870), so each clause keeps its own count and
-/// the line keeps typed entry's whole-line rules (a clause it cannot read is a
-/// note, or the line stays whole).
+/// counts of their own keeps each on its clause's figure, where the fan-out
+/// reads one plain figure per clause ([_clauseCountedFigures]).
 List<Figure> _figuresOf(String line, CsvValueVocabulary vocab) {
   if (line.length > maxFreeTextEntryLength) {
     return [customFigure(line, origin: CustomOrigin.importGap)];
@@ -885,41 +881,48 @@ List<Figure> _figuresOf(String line, CsvValueVocabulary vocab) {
 }
 
 /// [text], a `;` line whose clauses state counts of their own
-/// ([_clausesStateOwnCounts]), read as typed entry reads it
-/// ([parseFreeTextFigureEntry], #1870), or `null` for any other line, and for
-/// one typed entry cannot read in full (it would keep the line whole), which
-/// the fan-out then reads as before.
+/// ([_clausesStateOwnCounts]), with each clause's count in beats on its own
+/// figure; `null` for any other line, which [_figuresOf] reads as before.
 ///
-/// Each clause's count is handed over in the form typed entry reads, a
-/// trailing `(N)`: a count in this sheet's beat words, with spaces in its
-/// brackets, or leading the clause. A count in bars, or of 0, is left to the
-/// figure's default, as the fan-out path leaves a count in bars. A trailing
-/// progression mark is the line's, on its last figure.
+/// Each clause's count is taken off its text, the line is read by the fan-out
+/// as any line is (its first clause's count as the line's, so a clause with no
+/// count of its own shares it and stores 0), and each count is then put back
+/// on its clause's figure. That needs one plain figure per clause: a line the
+/// fan-out reads otherwise (a fold, a note, a container, a custom) is `null`
+/// too, so it reads exactly as it did before #2602's follow-ups. A count in
+/// bars stays in its clause's text, where the fan-out keeps it as a note. A
+/// trailing progression mark is the line's.
 List<Figure>? _clauseCountedFigures(String text, CsvValueVocabulary vocab) {
   var body = text.trimRight();
   final progression = body.endsWith('¶');
   if (progression) body = body.substring(0, body.length - 1).trimRight();
   final clauses = _topLevelClauses(body);
   if (!_clausesStateOwnCounts(clauses, vocab)) return null;
-  final typed = [
-    for (final clause in clauses) _clauseAsTyped(clause, vocab),
-  ].join('; ');
-  final figures = parseFreeTextFigureEntry(typed);
-  if (figures.isEmpty || figures.any((f) => f.isCustom)) return null;
-  if (!progression) return figures;
+  final counts = <int?>[];
+  final rests = <String>[];
+  for (final clause in clauses) {
+    final count = _clauseCount(clause, vocab);
+    final beats = count?.beats;
+    final own = beats != null && beats > 0;
+    counts.add(own ? beats : null);
+    rests.add(own ? count!.rest : clause);
+  }
+  final figures = parseFigureLinesFanOut(
+    rests.join('; '),
+    beats: counts.first ?? 0,
+    progression: progression,
+    laterClausesShareLineCount: true,
+  );
+  if (figures.length != clauses.length ||
+      figures.any((f) => f.isCustom || f.isContainer)) {
+    return null;
+  }
   return [
-    ...figures.take(figures.length - 1),
-    figures.last.copyWith(progression: true),
+    for (final (i, figure) in figures.indexed)
+      counts[i] == null
+          ? figure
+          : figure.copyWith(params: {...figure.params, 'beats': counts[i]}),
   ];
-}
-
-/// [clause] with its own count, leading or trailing, moved to the trailing
-/// `(N)` typed entry reads; a count in bars or of 0 is taken off.
-String _clauseAsTyped(String clause, CsvValueVocabulary vocab) {
-  final count = _clauseCount(clause, vocab);
-  if (count == null) return clause;
-  final beats = count.beats;
-  return beats != null && beats > 0 ? '${count.rest} ($beats)' : count.rest;
 }
 
 /// The count [clause] states, leading (`(8) …`) or trailing (`… (8 beats)`,

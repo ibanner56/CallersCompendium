@@ -11,7 +11,7 @@
   "core": {
     "fixed": [
       "BeatSpan.overlaps treats a zero-length span as the beat before its start (beat 0 at the start of a dance), as labelForFigure labels a zero-beat figure at a phrase boundary, instead of the beat at its start.",
-      "The CSV importer reads a `;` line whose clauses state their own counts with parseFreeTextFigureEntry, each count handed over as a trailing `(N)`, so each clause keeps its count; a line it cannot read in full is read by the fan-out as before. Insert-button shorthand seeding passes laterClausesShareLineCount."
+      "The CSV importer keeps the counts a `;` line's clauses state on their own figures, where the fan-out reads one plain figure per clause; any other line reads as before. Insert-button shorthand seeding passes laterClausesShareLineCount."
     ]
   }
 }

@@ -252,8 +252,8 @@ void main() {
             [4, 4, 8],
           ),
           ('(8) Partner swing; (4) cast down\n(8) Circle left', [8, 4, 8]),
-          // A clause with no count of its own states none.
-          ('Partner swing (8 beats); cast down\n(8) Circle left', [8, null, 8]),
+          // A clause with no count of its own shares the one before it.
+          ('Partner swing (8 beats); cast down\n(8) Circle left', [8, 0, 8]),
         ]) {
           final figures = await figuresFromCell(cell);
           expect(figures.map((f) => f.move), [
@@ -270,26 +270,53 @@ void main() {
       },
     );
 
-    test("a ';' line whose clauses state their own counts keeps typed "
-        "entry's whole-line rules", () async {
-      // A clause it cannot read as a figure is the figure's note.
-      // (A second line keeps the cell from being split on `;` first.)
-      final noted = await figuresFromCell(
-        'Partner swing (8 beats); face down the hall\n(8) Circle left',
+    test("a per-clause line the fan-out does not read one figure per clause "
+        'reads as it did before', () async {
+      for (final line in [
+        // A clause read as a note.
+        'Partner swing (8 beats); face down the hall',
+        // A clause it cannot read.
+        '(8) Partner swing; (4) cast down; zzzz qqq',
+        // A meanwhile.
+        '(8) Ladies chain || gents allemande; (8) swing',
+      ]) {
+        final figures = await figuresFromCell('$line\n(8) Circle left');
+        final counted = line.startsWith('(8) ');
+        final before = parseFigureLinesFanOut(
+          counted ? line.substring(4) : line,
+          beats: counted ? 8 : 0,
+          laterClausesShareLineCount: true,
+        );
+        expect(figures.take(figures.length - 1), before, reason: line);
+      }
+    });
+
+    test('a bracketed spoken amount stays its note, and each count its '
+        "clause's", () async {
+      final figures = await figuresFromCell(
+        '(8) Allemande left (once and a half); (8) swing\n(8) Circle left',
       );
-      expect(noted.map((f) => f.move), ['swing', 'circle']);
-      expect(noted.first.note, 'face down the hall');
-      // A clause it cannot read at all keeps the line whole.
-      final whole = await figuresFromCell(
-        '(8) Partner swing; (4) cast down; zzzz qqq\n(8) Circle left',
+      expect(figures.map((f) => f.move), ['allemande', 'swing', 'circle']);
+      expect(figures.first.note, 'once and a half');
+      expect([for (final f in figures) f.params['beats']], [8, 8, 8]);
+    });
+
+    test('a count in bars on a clause stays its note', () async {
+      final figures = await figuresFromCell(
+        'Circle left (2 bars); swing (4 beats)\n(8) Pass through',
       );
-      expect(whole.map((f) => f.move), ['custom', 'circle']);
-      // A later clause's dancer is not taken for a phrase label.
-      final next = await figuresFromCell(
+      expect(figures.map((f) => f.move), ['circle', 'swing', 'pass_through']);
+      expect(figures.first.note, '2 bars');
+      expect([for (final f in figures) f.params['beats']], [null, 4, 8]);
+    });
+
+    test("a later clause's dancer is not taken for a phrase label", () async {
+      final figures = await figuresFromCell(
         'Circle left (8 beats); N2 swing (8 beats)\n(8) Pass through',
       );
-      expect(next.map((f) => f.move), ['circle', 'swing', 'pass_through']);
-      expect(next[1].params['who'], 'nextNeighbors');
+      expect(figures.map((f) => f.move), ['circle', 'swing', 'pass_through']);
+      expect(figures[1].params['who'], 'nextNeighbors');
+      expect([for (final f in figures) f.params['beats']], [8, 8, 8]);
     });
 
     test('per-clause counts in any form the sheet reads are kept', () async {
@@ -300,8 +327,6 @@ void main() {
         ('(8) Partner swing; ( 4 ) cast down', [8, 4]),
         // A count leading the line and one ending it are both the clauses'.
         ('(12) Partner swing; cast down (4 beats)', [12, 4]),
-        // A count in bars is left to the figure's default.
-        ('Partner swing (2 bars); cast down (4 beats)', [null, 4]),
       ]) {
         final figures = await figuresFromCell(
           '$cell\n(8) Circle left',
@@ -326,6 +351,7 @@ void main() {
         '(8) Partner swing; cast down',
         // A stated 0 does not make the clauses counted one by one.
         '(8) Partner swing; (0) cast down',
+        'Partner swing (0 beats); cast down (8 beats)',
       ]) {
         final figures = await figuresFromCell('$cell\n(8) Circle left');
         expect(
