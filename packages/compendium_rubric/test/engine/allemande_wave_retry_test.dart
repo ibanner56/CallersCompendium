@@ -283,7 +283,7 @@ void main() {
     test('Top Spin no longer needs the retry', () {
       // The Larks' 3/4 after the neighbours' half (figure 3) is across the
       // set. It used to refuse there and compile only from the retry; the
-      // across-the-set quarter (§8.5.6, agent's call 2026-11-25) now lands
+      // across-the-set quarter (§8.5.6, user-ruled 2026-12-01) now lands
       // it in the centre line directly, and the dance still compiles.
       final result = compile(_parse(_topSpin));
       expect(result, isA<Compiled>(), reason: '$result');

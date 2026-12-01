@@ -1,6 +1,6 @@
 // The across-the-set quarter of `allemande` (docs/fundamentals.md §8.5.6):
 // a pair facing each other across the set turns a quarter or three quarters
-// into the centre column. Agent's call, 2026-11-25.
+// into the centre column. User-ruled 2026-12-01 (proposed 2026-11-25).
 import 'package:compendium_rubric/compendium_rubric.dart';
 import 'package:compendium_rubric/src/ops/transforms.dart'
     show WaveHoldShape, waveHoldOf;
