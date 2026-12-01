@@ -196,7 +196,6 @@ void main() {
         'neighbors pass by on the left',
         'neighbors pass by left-hand',
         '3rd neighbors pass by along left',
-        'ladles trade by L',
         'neighbors trade by along left',
         'neighbors trade by left-hand',
       ]) {
@@ -220,6 +219,17 @@ void main() {
           null,
         ),
         ('neighbors pass by twice', {'who': 'neighbors'}, 'twice'),
+        (
+          'neighbors pass by then right hand balance',
+          {'who': 'neighbors'},
+          'then right hand balance',
+        ),
+        ('ladles trade by L', {'who': 'role2s', 'shoulder': 'left'}, null),
+        (
+          'ladles trade by the R shoulder',
+          {'who': 'role2s', 'shoulder': 'right'},
+          null,
+        ),
         (
           'neighbors pass by right shoulders then left',
           {'who': 'neighbors', 'shoulder': 'right'},
