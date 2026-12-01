@@ -24,19 +24,30 @@ from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parent / "retry_transient.sh"
 
-# Fails with exit status $FAKE_STATUS, printing $FAKE_TEXT, until it has run
-# $FAKE_FAILURES times; then prints "fake build ok" and succeeds. The run count
-# is kept in $FAKE_COUNTER.
+# Fails with exit status $FAKE_STATUS until it has run $FAKE_FAILURES times;
+# then prints "fake build ok" and succeeds. A failing run prints $FAKE_TEXT
+# ($FAKE_LATER_TEXT instead from the second run on, when set) to file
+# descriptor $FAKE_FD (1 or 2), then $FAKE_TRAILING ordinary lines, as a build
+# prints after its first error. $FAKE_NUL=1 prints a NUL byte first. The run
+# count is kept in $FAKE_COUNTER.
 _FAKE = r"""
 n=$(cat "$FAKE_COUNTER" 2>/dev/null || echo 0)
 n=$((n + 1))
 echo "$n" > "$FAKE_COUNTER"
 if [ "$n" -le "$FAKE_FAILURES" ]; then
-  printf '%s\n' "$FAKE_TEXT"
+  text="$FAKE_TEXT"
+  if [ "$n" -gt 1 ] && [ -n "$FAKE_LATER_TEXT" ]; then text="$FAKE_LATER_TEXT"; fi
+  if [ "$FAKE_NUL" = 1 ]; then printf 'tool output\000with a NUL\n'; fi
+  printf '%s\n' "$text" >&"$FAKE_FD"
+  i=0
+  while [ "$i" -lt "$FAKE_TRAILING" ]; do echo "build output line $i"; i=$((i + 1)); done
   exit "$FAKE_STATUS"
 fi
 echo "fake build ok"
 """
+
+# Stands in for sleep(1) on PATH: records each wait instead of waiting.
+_FAKE_SLEEP = '#!/bin/sh\necho "$1" >> "$FAKE_SLEEP_LOG"\n'
 
 # Verbatim from failed build jobs; the GitHub log timestamps are removed.
 TRANSIENT = {
@@ -119,7 +130,24 @@ NOT_TRANSIENT = {
         "errno = 104), address = 127.0.0.1, port = 48614"
     ),
     "Gradle compile error": "e: file:///app/MainActivity.kt:12:5 Unresolved reference 'foo'.",
+    # Near misses: each shares the opening words of a pattern, so a pattern
+    # widened to those words would retry it.
+    "another package's hook": "ERROR:   Building assets for package:objective_c failed.",
+    "Gradle script error": "> Could not find method implementation() for arguments [foo].",
+    "a local Gradle URL": "> Could not GET 'file:///tmp/repo/foo.pom'.",
+    "an error that is not sdkmanager's": "An error occurred while compiling Kotlin sources.",
+    "a hash without a download": (
+        "Hash of downloaded file libsqlite3.so could not be computed: Permission denied"
+    ),
+    "a resolution failure that is not a plugin's": (
+        "> Could not resolve all files for configuration ':app:debugCompileClasspath'."
+    ),
 }
+
+# A failure ends this many lines after its first error at most and still
+# counts as a fetch (the wrapper reads the last 80 lines; the real failures
+# ended within 31).
+WINDOW = 80
 
 
 def _run(
@@ -130,18 +158,39 @@ def _run(
     status: int = 1,
     attempts: str | None = None,
     command: list[str] | None = None,
+    later_text: str = "",
+    fd: int = 1,
+    trailing: int = 0,
+    nul: bool = False,
 ) -> tuple[int, str, int]:
-    """Runs the wrapper; returns (exit status, combined output, fake runs)."""
+    """Runs the wrapper; returns (exit status, combined output, fake runs).
+
+    The waits it asked for are left in tmp/"sleeps", one per line.
+    """
     counter = tmp / "count"
     counter.unlink(missing_ok=True)
+    sleeps = tmp / "sleeps"
+    sleeps.unlink(missing_ok=True)
+    bindir = tmp / "bin"
+    bindir.mkdir(exist_ok=True)
+    fake_sleep = bindir / "sleep"
+    fake_sleep.write_text(_FAKE_SLEEP)
+    fake_sleep.chmod(0o755)
     env = dict(os.environ)
     env.update(
         FAKE_TEXT=text,
+        FAKE_LATER_TEXT=later_text,
+        FAKE_FD=str(fd),
+        FAKE_TRAILING=str(trailing),
+        FAKE_NUL="1" if nul else "0",
         FAKE_FAILURES=str(failures),
         FAKE_STATUS=str(status),
         FAKE_COUNTER=str(counter),
-        RETRY_TRANSIENT_DELAY_SECONDS="0",
+        FAKE_SLEEP_LOG=str(sleeps),
+        PATH=f"{bindir}{os.pathsep}{env['PATH']}",
     )
+    # The script's own defaults are under test; the fake sleep makes them free.
+    env.pop("RETRY_TRANSIENT_DELAY_SECONDS", None)
     env.pop("RETRY_TRANSIENT_ATTEMPTS", None)
     if attempts is not None:
         env["RETRY_TRANSIENT_ATTEMPTS"] = attempts
@@ -167,15 +216,19 @@ def _cases(tmp: Path) -> None:
     assert "fake build ok" in out, out
     assert "::warning::" not in out and "::error::" not in out, out
 
+    warning = "::warning::Build failed with a known fetch-failure message on attempt"
+
     # Each transient signature: retried once, then the build passes, and the
-    # retry is announced with the line that matched.
+    # retry is announced with the line that matched. Whether the tool printed
+    # it to stdout or stderr (Flutter, CMake and Gradle use stderr).
     for name, text in TRANSIENT.items():
-        code, out, runs = _run(tmp, text, failures=1)
-        assert (code, runs) == (0, 2), (name, code, runs, out)
-        assert "::warning::Transient fetch failure on attempt 1 of 3" in out, (name, out)
-        # The annotation is one line. split("\n"), not splitlines(): the
-        # latter also splits at "\r" and would hide one left in.
-        assert "\r" not in out.split("::warning::", 1)[1].split("\n", 1)[0], (name, out)
+        for fd in (1, 2):
+            code, out, runs = _run(tmp, text, failures=1, fd=fd)
+            assert (code, runs) == (0, 2), (name, fd, code, runs, out)
+            assert f"{warning} 1 of 3" in out, (name, fd, out)
+            # The annotation is one line. split("\n"), not splitlines(): the
+            # latter also splits at "\r" and would hide one left in.
+            assert "\r" not in out.split("::warning::", 1)[1].split("\n", 1)[0], (name, out)
 
     # Each real failure: run once, its own status kept, no retry.
     for name, text in NOT_TRANSIENT.items():
@@ -184,12 +237,42 @@ def _cases(tmp: Path) -> None:
         assert "::warning::" not in out, (name, out)
 
     # A fetch that keeps failing: exactly the configured number of attempts,
-    # then the command's own status and an error annotation.
+    # waiting 30 s then 60 s, then the command's own status and an error.
     text = TRANSIENT["NDK install (android)"]
     code, out, runs = _run(tmp, text, failures=10, status=5)
     assert (code, runs) == (5, 3), (code, runs, out)
     assert out.count("::warning::") == 2, out
-    assert "::error::Still failing to fetch a build dependency after 3 attempts" in out, out
+    assert "::error::Build failed 3 times, last with a known fetch-failure message" in out, out
+    assert (tmp / "sleeps").read_text().split() == ["30", "60"], (tmp / "sleeps").read_text()
+
+    # Only the end of the output counts: an early message the build went on
+    # past is not why it failed.
+    code, out, runs = _run(tmp, text, failures=1, trailing=WINDOW - 1)
+    assert (code, runs) == (0, 2), (code, runs, out[-300:])
+    code, out, runs = _run(tmp, text, failures=5, status=7, trailing=WINDOW + 20)
+    assert (code, runs) == (7, 1), (code, runs, out[-300:])
+
+    # A fetch failure, then a real one: the second must stop at once. Each
+    # attempt is judged on its own output, not on what an earlier one printed.
+    code, out, runs = _run(
+        tmp, text, failures=5, status=7, later_text=NOT_TRANSIENT["analyzer error"]
+    )
+    assert (code, runs) == (7, 2), (code, runs, out)
+    assert out.count("::warning::") == 1 and "::error::" not in out, out
+
+    # A NUL byte in the output does not hide the message.
+    code, out, runs = _run(tmp, text, failures=1, nul=True)
+    assert (code, runs) == (0, 2), (code, runs, out)
+
+    # Two matching lines still make one annotation, quoting the first.
+    code, out, runs = _run(
+        tmp, TRANSIENT["sqlite3 hash (android)"] + "\n" + TRANSIENT["sqlite3 hash (macos)"],
+        failures=1,
+    )
+    assert (code, runs) == (0, 2), (code, runs, out)
+    annotation = out.split("::warning::", 1)[1].split("\n", 1)[0]
+    assert "android.so" in annotation and "macos" not in annotation, annotation
+    assert out.count("libsqlite3.arm64.macos.dylib") == 1, out
 
     code, out, runs = _run(tmp, text, failures=10, status=5, attempts="1")
     assert (code, runs) == (5, 1), (code, runs, out)

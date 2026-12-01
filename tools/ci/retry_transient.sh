@@ -5,9 +5,9 @@
 #   bash tools/ci/retry_transient.sh <command> [args...]
 #
 # Why: the build legs of ci.yml and release.yml download native binaries at
-# build time, from hosts that fail now and then. Each failure below was seen in
-# a CI build log between 2026-10-30 and 2026-12-01, with an error that names the
-# download rather than the code:
+# build time, from hosts that fail now and then. Each failure below failed a CI
+# build between 2026-10-30 and 2026-12-01 with an error that names the download
+# rather than the code:
 #
 #   - the sqlite3 package's build hook downloads a prebuilt libsqlite3 from
 #     GitHub releases. It does not check the HTTP status, so an error page
@@ -20,11 +20,22 @@
 #     while preparing SDK package ...: Error on ZipFile unknown archive"), and
 #     resolves the Kotlin Gradle plugin ("could not resolve plugin artifact").
 #
-# Only those signatures (and Gradle's own wording for an HTTP failure) cause a
-# retry. Any other failure -- a compile error, a failed test, a hash mismatch
-# from the pdfium pin -- exits at once with the command's own status, so a real
-# failure is neither hidden nor slowed down. A retry never accepts different
-# bytes: each attempt re-runs the same hash checks.
+# Those messages, two not yet seen (the sqlite3 hook's connection-failure text
+# and Gradle's wording for an HTTP failure), and nothing else cause a retry, and
+# only when they are among the last 80 lines of output (tail_lines): the failures
+# above all ended the build within 31 lines, while an earlier warning the build
+# recovered from must not get a later compile error retried. Anything else -- a
+# compile error, a failed test, a pdfium pin mismatch -- exits at once with the
+# command's own status.
+#
+# Two patterns are broader than a download, knowingly, and cost at most two
+# extra attempts before the real failure is reported unchanged:
+#   - "Building assets for package:sqlite3 failed" is any failure of that hook.
+#     It is the only text Flutter printed for the Linux download failure, and
+#     with the default (prebuilt) source the hook does little else.
+#   - a sqlite3 hash mismatch is also what a wrong or tampered asset looks like.
+#     A retry never accepts different bytes: every attempt checks the same
+#     pinned hash, so a persistent mismatch still fails the build.
 #
 # Each retry writes a ::warning:: annotation naming the line that matched, so
 # a flaky host stays visible on the run summary instead of passing silently.
@@ -67,6 +78,8 @@ An error occurred while preparing SDK package
 could not resolve plugin artifact
 Could not (GET|HEAD) '"'"'https?://'
 
+tail_lines=80
+
 log="$(mktemp)"
 trap 'rm -f "$log"' EXIT
 
@@ -78,19 +91,20 @@ while :; do
     exit 0
   fi
 
-  matched="$(grep -m1 -E -e "$transient_patterns" "$log" || true)"
+  # -a: a stray NUL byte in the output must not turn the log into "binary".
+  matched="$(tail -n "$tail_lines" "$log" | grep -a -m1 -E -e "$transient_patterns" || true)"
   if [ -z "$matched" ]; then
     exit "$status"
   fi
   # Annotations are one line; drop any carriage return a Windows tool printed.
   matched="$(printf '%s' "$matched" | tr -d '\r' | cut -c1-300)"
   if [ "$attempt" -ge "$attempts" ]; then
-    echo "::error::Still failing to fetch a build dependency after $attempt attempts (tools/ci/retry_transient.sh): $matched"
+    echo "::error::Build failed $attempt times, last with a known fetch-failure message; not retrying again (tools/ci/retry_transient.sh): $matched"
     exit "$status"
   fi
 
   wait_seconds=$((attempt * delay))
-  echo "::warning::Transient fetch failure on attempt $attempt of $attempts; retrying in ${wait_seconds}s (tools/ci/retry_transient.sh): $matched"
+  echo "::warning::Build failed with a known fetch-failure message on attempt $attempt of $attempts; retrying in ${wait_seconds}s (tools/ci/retry_transient.sh): $matched"
   sleep "$wait_seconds"
   attempt=$((attempt + 1))
 done
