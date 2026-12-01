@@ -2241,11 +2241,14 @@ FigureMatch? _passBy(String text) {
     params['where'] = dir;
   }
   _readTrailingDisplayDirection(s, params);
+  if (side == null && _restNamesSide(s)) return null;
   return FigureMatch('pass_by', params: params, note: s.note());
 }
 
 /// trade by (issue #945, defect C): `[who] trade by [the] [side
-/// shoulder(s)]`, preserving any trailing text as a verbatim note. This
+/// shoulder(s)]`, preserving any trailing text as a verbatim note, except
+/// that with no shoulder read a side straight after the move keeps the line
+/// as text ([_restNamesSide], #2591), so `ladles trade by L` stays text. This
 /// mirrors [_passBy] rather than the shared `_tradePassBy` in
 /// figure_parser.dart (which also structures `trade by` as of this issue)
 /// because a ContraDB dance can carry a trailing tail after the shoulder
@@ -2268,9 +2271,39 @@ FigureMatch? _tradeBy(String text) {
     s.take();
     if (!s.eat('shoulder')) s.eat('shoulders');
     params['shoulder'] = side;
+  } else if (_restNamesSide(s)) {
+    return null;
   }
   return FigureMatch('pass_by', params: params, note: s.note());
 }
+
+/// Whether the words straight after the move name a side, consuming nothing:
+/// the first word left, after any of [_sideLeadIns] (`the l`, `on the left`,
+/// `along left`), is `left`, `right`, a lone `L`/`R`, or a word such as
+/// `left-hand`. A pass by or trade by that read no shoulder declines such a
+/// line, so it stays text rather than keeping the default right shoulder
+/// beside a note that names one (`neighbors pass by along left`; the
+/// maintainer's rule on #2591: the shoulder, or the line stays text). A side
+/// further into the note (`then right hand balance`, `across the set to the
+/// left`) is not the pass's shoulder and is kept as before.
+bool _restNamesSide(_Scan s) {
+  final save = s.pos;
+  while (_sideLeadIns.contains(s.peek())) {
+    s.take();
+  }
+  final t = s.peek();
+  s.reset(save);
+  if (t == null) return false;
+  return t == 'left' ||
+      t == 'right' ||
+      t == 'l' ||
+      t == 'r' ||
+      t.startsWith('left-') ||
+      t.startsWith('right-');
+}
+
+/// Words [_restNamesSide] skips before the side they lead into.
+const Set<String> _sideLeadIns = {'on', 'the', 'to', 'your', 'along', 'across'};
 
 /// passThroughWords: `pass through [<side> shoulders] [<dir>]`. ContraDB usually
 /// renders a set direction (`across`/`along`), but real programs also render a
