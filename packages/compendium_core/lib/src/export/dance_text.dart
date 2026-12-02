@@ -3,6 +3,7 @@ import '../dialect/renderer.dart';
 import '../model/bar_count.dart';
 import '../model/dance.dart';
 import '../model/figure.dart';
+import '../imports/figure_front_end_fan_out.dart' show parseFigureLinesFanOut;
 import '../model/phrase_structure.dart';
 import '../taxonomy/taxonomy_registry.dart';
 import 'dance_card_content.dart';
@@ -191,6 +192,29 @@ String danceToPlainText(
   return lines.join('\n');
 }
 
+/// Whether [texts] joined with `; ` read back, as an import reads a line of
+/// this export (the fan-out, the first figure's count shared), as [figures]'
+/// moves, one figure each and none unrecognized. A figure whose text holds a
+/// comma or a dash (a hey's `… - rights in center`, a mad robin's `…, role1s
+/// in front`) can read alone but not beside another, and a custom figure's
+/// text says nothing of where it ends, so those keep a line of their own.
+bool _readsBackJoined(List<Figure> figures, List<String> texts) {
+  if (figures.any((f) => f.isCustom)) return false;
+  final read = parseFigureLinesFanOut(
+    texts.join('; '),
+    beats: figures.first.beats,
+    laterClausesShareLineCount: true,
+  );
+  if (read.length != figures.length || read.any((f) => f.isCustom)) {
+    return false;
+  }
+  String id(String move) => shippedTaxonomies.anyForm.resolve(move)?.id ?? move;
+  for (final (i, f) in figures.indexed) {
+    if (id(read[i].move) != id(f.move)) return false;
+  }
+  return true;
+}
+
 /// The figure lines of [dance]'s card: by default one per figure with its
 /// phrase label (none for a free-form dance), beat or bar count and
 /// progression mark, each followed by its indented note when it
@@ -202,8 +226,8 @@ String danceToPlainText(
 /// an import reads it back sharing that count rather than taking its move's
 /// default. It stays on a line of its own after a figure with a note or a
 /// progression mark (the note or mark would read back as the later figure's),
-/// after one that stores no count, or when either figure's text holds a `;` of
-/// its own. They are worded in [content]'s dialect, exactly as
+/// after one that stores no count, or when the joined line would not read back
+/// as the same figures ([_readsBackJoined]). They are worded in [content]'s dialect, exactly as
 /// [danceToPlainText] words them: that renderer writes these lines under its
 /// Figures heading, and the dances CSV export (#2332) writes them in its Figures
 /// cell, so the two cannot drift.
@@ -254,8 +278,10 @@ List<String> danceCardFigureLines(
         group!.first.sf.figure.params['beats'] is int &&
         !previous.sf.figure.progression &&
         (previous.sf.figure.note?.trim() ?? '').isEmpty &&
-        !previous.text.contains(';') &&
-        !text.contains(';');
+        _readsBackJoined(
+          [...group.map((g) => g.sf.figure), sf.figure],
+          [...group.map((g) => g.text), text],
+        );
     if (shares) {
       group.add((sf: sf, text: text));
     } else {

@@ -285,7 +285,7 @@ an English line such as `A1 1-8 lead up` is read with its label, because the
 label comes before a bar range; other English lines that start with a label may not be recognized, so
 leave the label off them.
 
-A contra or square dance copied from this app's own dance card in English,
+A contra dance copied from this app's own dance card in English,
 whose lines read `A1  partner swing; cast down (8 beats)`, comes in as the
 card meant it: the count is the line's, so two figures written on one line
 share it, and a progression mark `¶` at the end is kept. That reading applies

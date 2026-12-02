@@ -1661,12 +1661,13 @@ its text, where the fan-out keeps it as a note. That
 needs one figure per clause, no custom, and every count within the beats range;
 any other line (a clause kept as a note, a walk-forward fold into one figure, a
 `||` line, a count over 64) reads as it did before. The export writes such a
-clause on the line of the figure before it (`danceCardFigureLines`), so a
-stored 0 reads back.
+clause on the line of the figure before it (`danceCardFigureLines`), when the
+joined line reads back through the fan-out as the same moves, so a stored 0
+reads back.
 A cell with no line break is split on every top-level `;` first (at every
 `;` if a bracket is left open), so each part is its own line, unless it is the
 export's own line (a phrase label and two spaces, ending with the export's
-count), which is read whole. A Level cell
+count, reading with no custom), which is read whole. A Level cell
 resolves through `CsvValueVocabulary.levels`, the caller's configured levels by
 their own and localized label, into `difficultyLevelId`. Authors go through
 `splitAuthorNames(backslashEscapes: true)`, which skips a `\,` in its comma pass (suffix protection and the word and symbol delimiters are unchanged) and unescapes `\,` and `\\` in each name afterwards; the option is the CSV import's alone, every other importer reads a backslash literally, and a cell with no backslash splits as it did. The escape protects the comma only, so an author named with `and`, `with`, `&`, `/`, `+` or `;` still splits. The interpreters column is read the same way, into `StructuredDraft.interpreterNames`, which the pipeline resolves as it does authors. Composed and interpreted are read by `PartialDate.parse`, mixed level as a yes or no, rating as a whole number 1 to 5; a Barnes reference is kept in the notes when the row's form has none or the dance would cut it short. Suffix protection still applies after an unescaped comma, so separate authors `Doe` and `Sr` export as `Doe, Sr` and read back as one. A field cut at the 500-character cap can end in a lone backslash, kept literally. Tags and tunes split on commas (tunes also on semicolons and line breaks) through `splitNameList` (`csv/csv_name_list.dart`), which reads `\,` as a comma and `\\` as a backslash in a name, as the dances export writes them (`joinNameList`); any other backslash stays literal. A sheet written before the escape reads the same unless a name held a backslash beside a comma or another backslash. Only the comma is escapable, so a tune name with `;` or a line break still splits. A value that does not fit

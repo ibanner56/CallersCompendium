@@ -201,12 +201,13 @@ list (text)**, **Copy set list**, or **Export / print PDF**, the app asks
   on a line of its own above the figures that start in that phrase (a figure
   that takes no beats of its own, such as the "cast down" of an imported
   "(8) Partner swing; cast down", is listed under the phrase of the figure
-  before it). A single
+  before it, and on its line, as on the dance's own card). A single
   dance's own **Share dance (text)** or **Copy dance** card still puts the
   phrase label and count beside every line, and writes two figures called
   with one count on one line: `A1  partner swing; cast down (8 beats)`. A
-  figure that follows one with a note or a progression mark, or one with no
-  count, keeps a line of its own.
+  figure keeps a line of its own after one with a note, a progression mark or
+  no count, and where the two would not read back as two figures (a hey or a
+  mad robin, whose wording has a comma, or an unrecognized figure).
 
 A program's [times](./programs.md#times) appear in the set list too: the
 dance's start and end beside the date, such as "7:30 PM–10:30 PM", with

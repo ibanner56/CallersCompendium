@@ -547,6 +547,15 @@ void main() {
       },
     );
 
+    test("a one-line cell in the export's form that does not read whole "
+        'reads part by part', () async {
+      final figures = await figuresFromCell(
+        'A1  frobnicate; partner swing (8 beats)',
+      );
+      expect(figures.map((f) => f.move), ['custom', 'swing']);
+      expect(figures.last.params['beats'], 8);
+    });
+
     test('a count in bars on a clause stays its note', () async {
       final figures = await figuresFromCell(
         'Circle left (2 bars); swing (4 beats)\n(8) Pass through',

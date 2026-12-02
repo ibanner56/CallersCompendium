@@ -117,6 +117,32 @@ void main() {
         expect(lines.last, 'A1  cast down (0 beats)');
       });
 
+      test('keeps a line of its own where the joined line would not read '
+          'back', () {
+        for (final figures in [
+          // A hey's text holds a dash and a comma; a mad robin's a comma.
+          [
+            fig('hey', const {
+              'pass1': 'partners',
+              'length': 'full',
+              'beats': 16,
+            }),
+            cast,
+          ],
+          [
+            swing,
+            fig('mad_robin', const {'who': 'role1s', 'beats': 0}),
+          ],
+          // A custom figure's text says nothing of where it ends.
+          [
+            swing,
+            fig('custom', const {'text': 'frobnicate', 'beats': 0}),
+          ],
+        ]) {
+          expect(figureLines(figures), hasLength(2), reason: '$figures');
+        }
+      });
+
       test('keeps a line of its own after a figure that stores no count', () {
         expect(
           figureLines([

@@ -4,7 +4,7 @@
   "app": {
     "fixed": [
       "When you export dances as text or a spreadsheet, two figures called with one count (such as \"partner swing; cast down\" for 8 beats) share a line, so importing the file again keeps them sharing that count in the program matrix.",
-      "When you paste a contra or square dance copied from the app's own dance card in English into Add figures from text, each line's count is kept as the card meant it, shared by two figures written on one line, and a progression mark at the end of a line is kept.",
+      "When you paste a contra dance copied from the app's own dance card in English into Add figures from text, each line's count is kept as the card meant it, shared by two figures written on one line, and a progression mark at the end of a line is kept.",
       "When you import a spreadsheet or notes document, an English dance's count in bars, such as \"(2 bars)\", is read as that many bars of the dance's meter instead of being ignored.",
       "When you import a spreadsheet or notes document, a line that starts with a numbered dancer, such as \"N2 swing\", keeps the dancer instead of reading it as a phrase label, and a one-line cell no longer splits a figure at a \";\" inside brackets, such as a hey's \"(PR;WL;NR;ML)\"."
     ]
