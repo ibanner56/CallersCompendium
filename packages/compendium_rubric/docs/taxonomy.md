@@ -244,7 +244,9 @@ specified — see the deferred items.
 
 By default, a figure is processed **entirely within each complete hands four**: it never
 reaches another group, and any couple **waiting out** at the top/bottom of the set is simply
-not involved (e.g. `circle`).
+not involved (e.g. `circle`). The exceptions are a swing naming a distance set (`swing`) and a
+circle ½ after a figure other than a progression sent the couple out, which it mirrors by
+trading sides (`fundamentals.md` §10.7.1).
 
 A figure reaches **outside its hands four** only when it:
 
@@ -764,7 +766,9 @@ To be defined later with worked examples.
   > any dancer whose facing is not concrete. Only the producers were wrong. Pinned by
   > `test/ops/ring_figures_test.dart`.
 - **interaction scope:** entirely **within the hands four** — no cross-h4 interaction, so
-  waiting-out end couples are never involved (see "Interaction scope").
+  waiting-out end couples are not involved (see "Interaction scope"), except that a couple a
+  figure other than a progression sent out trades sides when a circle takes everyone in the set
+  across (`fundamentals.md` §10.7.1, user-ruled 2026-12-02).
 
 ### `chain`
 

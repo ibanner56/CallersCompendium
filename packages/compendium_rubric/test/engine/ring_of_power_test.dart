@@ -5,6 +5,7 @@
 import 'dart:io';
 
 import 'package:compendium_rubric/compendium_rubric.dart';
+import 'package:compendium_rubric/src/engine/end_effects.dart';
 import 'package:test/test.dart';
 
 Map<String, Object?> _fig(String move, Map<String, Object?> params) => {
@@ -297,5 +298,223 @@ void main() {
       expect(waitingOutRows(state), [0, state.lastRow]);
       expect(_rows(state).first, 'R2-B L2-B');
     });
+
+    test('the couples sent out trade sides in the circle ½', () {
+      // Hudson's positions (2026-12-02), figures 5 to 10: the couples out at
+      // the ends trade sides as everyone in the set crosses in the circle
+      // left ½, and come back in on those sides (§10.7.1).
+      final folded = _foldInRing(elevenses);
+      List<String> rowsAfter(int figure) =>
+          _rows((folded[figure - 1] as Ok<Formation, OpError>).value);
+      expect(rowsAfter(4), [
+        'R2-B L2-B',
+        'L1-A R1-A',
+        'R2-D L2-D',
+        'L1-C R1-C',
+        'R2-F L2-F',
+        'L1-E R1-E',
+      ]);
+      expect(rowsAfter(5), [
+        'L2-B R2-B',
+        'L2-D R2-D',
+        'R1-A L1-A',
+        'L2-F R2-F',
+        'R1-C L1-C',
+        'R1-E L1-E',
+      ]);
+      expect(rowsAfter(6), [
+        'L2-B R2-B',
+        'R1-A L1-A',
+        'L2-D R2-D',
+        'R1-C L1-C',
+        'L2-F R2-F',
+        'R1-E L1-E',
+      ]);
+      expect(rowsAfter(7), [
+        'R2-B L1-A',
+        'L2-B R1-A',
+        'R2-D L1-C',
+        'L2-D R1-C',
+        'R2-F L1-E',
+        'L2-F R1-E',
+      ]);
+      // The turn alone moves nobody.
+      expect(rowsAfter(8), rowsAfter(7));
+      expect(rowsAfter(9), [
+        'L2-B R1-A',
+        'R2-B L1-A',
+        'L2-D R1-C',
+        'R2-D L1-C',
+        'L2-F R1-E',
+        'R2-F L1-E',
+      ]);
+      expect(rowsAfter(10), [
+        'L2-B R2-B',
+        'R1-A L1-A',
+        'L2-D R2-D',
+        'R1-C L1-C',
+        'L2-F R2-F',
+        'R1-E L1-E',
+      ]);
+    });
+  });
+
+  group('the circle ½ trade is all or nothing', () {
+    // Elevenses after its N1 pass through, both end couples out, and the set
+    // its circle left ½ leaves before any trade.
+    final dance = _elevenses();
+    final (before, after) = withRingOfPower(() {
+      var state = dance.instantiate();
+      final fold = FigureFold();
+      for (var i = 0; i < 4; i++) {
+        state =
+            (fold.step(dance.figures[i], state, index: i)
+                    as Ok<Formation, OpError>)
+                .value;
+      }
+      final circled =
+          (dance.figures[4].operation.apply(state, progressions: 0)
+                  as Ok<Formation, OpError>)
+              .value;
+      return (state, circled);
+    });
+    Set<DancerId> outIn(Formation formation, List<int> rows) => {
+      for (final row in rows) ...formation.dancersInRow(row),
+    };
+
+    test('both ends sent out: both trade', () {
+      final mirrored = mirrorWaitingOut(
+        before,
+        after,
+        sentOut: outIn(before, [0, before.lastRow]),
+      );
+      expect(mirrored, isNotNull);
+      expect(_rows(mirrored!).first, 'L2-B R2-B');
+      expect(_rows(mirrored).last, 'R1-E L1-E');
+    });
+
+    test('one end changed over instead: neither trades', () {
+      expect(
+        mirrorWaitingOut(before, after, sentOut: outIn(before, [0])),
+        isNull,
+      );
+    });
+
+    test('a waiting row of one dancer: neither trades', () {
+      // The top row's robin taken off the floor, so it holds one dancer.
+      final robin = before
+          .dancersInRow(0)
+          .firstWhere((id) => id.role == Role.robin);
+      Formation without(Formation formation) => Formation(
+        type: formation.type,
+        rowCount: formation.rowCount,
+        dancers: {
+          for (final id in formation.dancers.keys)
+            if (id != robin) id: formation.stateOf(id),
+        },
+      );
+      final lone = without(before);
+      expect(waitingOutRows(lone), [0, lone.lastRow]);
+      expect(
+        mirrorWaitingOut(
+          lone,
+          without(after),
+          sentOut: outIn(lone, [0, lone.lastRow]),
+        ),
+        isNull,
+      );
+    });
+  });
+
+  group('the couples sent out stand still', () {
+    // Elevenses up to its N1 pass through, which sends the end couples out,
+    // then [figure] in place of its circle left ½.
+    List<Formation> sentOutThen(Map<String, Object?> figure) {
+      final dance = _dance([
+        _fig('do_si_do', {'who': 'neighbors'}),
+        _fig('swing', {'who': 'neighbors'}),
+        _fig('circle', {'direction': 'left', 'places': 2}),
+        _fig('pass_through', {'where': 'along', 'who': 'neighbors'}),
+        figure,
+      ]);
+      final folded = _foldInRing(dance);
+      expect(folded, hasLength(5));
+      expect(folded, everyElement(isA<Ok<Formation, OpError>>()));
+      return [
+        for (final step in folded.skip(3))
+          (step as Ok<Formation, OpError>).value,
+      ];
+    }
+
+    test('in a circle that does not take everyone across', () {
+      final [before, after] = sentOutThen(
+        _fig('circle', {'direction': 'left', 'places': 3}),
+      );
+      expect(waitingOutRows(before), [0, before.lastRow]);
+      for (final row in waitingOutRows(before)) {
+        expect(_rows(after)[row], _rows(before)[row]);
+      }
+    });
+
+    test('in a figure other than a circle that takes everyone across', () {
+      final [before, after] = sentOutThen(
+        _fig('right_left_through', {'who': 'neighbors'}),
+      );
+      expect(waitingOutRows(before), [0, before.lastRow]);
+      for (final row in waitingOutRows(before)) {
+        expect(_rows(after)[row], _rows(before)[row]);
+      }
+      // Everyone in the set did cross, so a circle's trade would apply.
+      expect(
+        mirrorWaitingOut(
+          before,
+          after,
+          sentOut: {
+            for (final row in waitingOutRows(before))
+              ...before.dancersInRow(row),
+          },
+        ),
+        isNotNull,
+      );
+    });
+  });
+
+  test('a couple out after a change-over does not trade in a circle ½', () {
+    // The change-over decides which side a couple coming back in stands on
+    // (§10.3.2), so only couples a figure other than a progression sent out
+    // mirror the circle (agent's call, 2026-12-02: mirroring these too lost
+    // 29 dances).
+    final dance = _dance([
+      {
+        ..._fig('pass_through', {'where': 'along'}),
+        'progression': true,
+      },
+      _fig('circle', {'direction': 'left', 'places': 2}),
+    ]);
+    final state = dance.instantiate();
+    final fold = FigureFold();
+    final progressed =
+        (fold.step(dance.figures[0], state, index: 0) as Ok<Formation, OpError>)
+            .value;
+    expect(waitingOutRows(progressed), isNotEmpty);
+    final circled =
+        (fold.step(dance.figures[1], progressed, index: 1)
+                as Ok<Formation, OpError>)
+            .value;
+    for (final row in waitingOutRows(progressed)) {
+      expect(_rows(circled)[row], _rows(progressed)[row]);
+    }
+    // The in-set dancers did all cross, so the trade itself would apply.
+    expect(
+      mirrorWaitingOut(
+        progressed,
+        circled,
+        sentOut: {
+          for (final row in waitingOutRows(progressed))
+            ...progressed.dancersInRow(row),
+        },
+      ),
+      isNotNull,
+    );
   });
 }

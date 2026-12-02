@@ -411,6 +411,20 @@
 > misreading. The fourteenth is Carried Away (214), a Becket diagonal chain
 > to the shadow, now refused at a later next-neighbours swing.
 >
+> **A couple sent out mirrors the circle ½ (2026-12-02)**: a couple waiting
+> out at an end because a figure other than a progression sent it out (a
+> pass through along under the Ring of Power) trades sides when a circle
+> takes everyone in the set across (`fundamentals.md` §10.7.1; user-ruled
+> from Hudson's positions for Elevenses, whose figures 4 to 10 now match
+> them). Limiting it to circles and to couples sent out mid-dance is the
+> agent's call, as is counting a swap made without a progression (end
+> crossing's swing with the couples a distance on) as a change-over.
+> Measured against `rubric` at `0787eb9a`: no dance gained or lost (4,777 of
+> 5,820 in scope, core set 601, no crashes), and no compiling dance changed
+> its assumed progression (the same at `83600a24`, 4,678). Mirroring the same couples after any figure that
+> takes everyone across lost 10; mirroring every couple out lost 29 in
+> circles alone and 368 after any such figure.
+>
 > **Hudson ratified the `shift` and across-quarter calls (2026-12-01)**:
 > staying put when the place is taken, two shifting into one cell both
 > staying, a `meanwhile`'s shift danced after its other parts, and an
