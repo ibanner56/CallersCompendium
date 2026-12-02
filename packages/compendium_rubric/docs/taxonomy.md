@@ -1443,9 +1443,10 @@ To be defined later with worked examples.
 - **progression-eligible:** no (the default).
 - **Known limit:** a distance the source gives in words ("two places", "to N2") is kept by
   `compendium_core` in the figure's note, which is not read: every shift is one place.
-- **Known limit:** Mary Cay's Reel itself still refuses, at its partner swing: its "N2 women
-  allemande left 3/4" is imported as `who: role2s`, which pairs each hands four's own women again
-  rather than the women of neighbouring hands fours, so the women never reach their partners.
+- Mary Cay's Reel compiles (2026-12-01): its "N2 women allemande left 3/4", imported as
+  `who: nextRole2s`, is the progression by the import's role-allemande reading
+  (`implementation.md` §10.1), and its end larks cross in the shift under end crossing
+  (`fundamentals.md` §10.8).
 
 ### `slice`
 
