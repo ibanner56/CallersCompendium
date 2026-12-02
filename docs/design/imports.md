@@ -1643,11 +1643,10 @@ phrase label (a numbered dancer, `N2 swing`, is not one unless written with a
 off only when its unit is a beat or bar word (`CsvValueVocabulary.beatWords`
 and `barWords`, in the export's languages and English), so `(3 places)` stays
 in the figure. A count in bars is read in beats by `barTimingFor` the row's
-form, meter and default phrase structure, from where the figure starts (the
-beats of the figures before it), so a mixed-meter dance counts each bar as its
-phrase does; a form with no bar length (a contra), a half bar that is not a
-whole number of beats, or beats outside the range leave it to the figure's
-default. Within a line
+form, meter and default phrase structure (a row sets no structure, so it has
+one bar length throughout); a form with no bar length (a contra), a half bar
+that is not a whole number of beats, or beats outside the range leave it to the
+figure's default. Within a line
 of a cell that has line breaks, a `;` line's one count rides on its first
 clause and its later clauses store `beats: 0` (`laterClausesShareLineCount`,
 #2602), unless its clauses state counts of their own (a later clause that
@@ -1657,13 +1656,13 @@ beats is taken off its text, the line is read by the fan-out as usual, and the
 count is put back on its clause's figure. Only a count leading the first clause
 is the line's, which a later clause with no count shares (stores 0); one ending
 the first clause is that clause's own. A clause counted in bars is read in
-beats from where it starts, when every clause before it has a known count;
-otherwise it is given no count, its count left in its text, where the fan-out
-keeps it as a note. That
+beats the same way; where it cannot be, it is given no count, its count left in
+its text, where the fan-out keeps it as a note. That
 needs one figure per clause, no custom, and every count within the beats range;
 any other line (a clause kept as a note, a walk-forward fold into one figure, a
 `||` line, a count over 64) reads as it did before. The export writes such a
-clause on its line's line (`danceCardFigureLines`), so a stored 0 reads back.
+clause on the line of the figure before it (`danceCardFigureLines`), so a
+stored 0 reads back.
 A cell with no line break is split on every top-level `;` first, so each part
 is its own line. A Level cell
 resolves through `CsvValueVocabulary.levels`, the caller's configured levels by

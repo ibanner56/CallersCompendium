@@ -411,7 +411,7 @@ void main() {
         expect(beats[1], balance, reason: meter);
         expect(figures.first.note, 'then turn', reason: meter);
         expect(figures[1].progression, isTrue, reason: meter);
-        // Clause by clause, each from where it starts.
+        // Clause by clause too.
         final circleStart = set + (balance ?? 0);
         expect(
           beats[2],

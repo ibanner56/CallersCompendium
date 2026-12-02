@@ -679,21 +679,18 @@ StructuredDraft csvRowToDraft(
   for (final phrase in phraseLines.keys.toList()..sort()) {
     figureLines.addAll(phraseLines[phrase]!);
   }
-  // A count in bars is read by the bar length of the dance's form, meter and
-  // (default) phrase structure, from where its figure starts.
+  // A count in bars is read by the bar length of the dance's form and meter.
+  // The row sets no phrase structure, so the dance's default one has one bar
+  // length throughout, and a count reads the same wherever its figure starts.
   final timing = barTimingFor(
     danceForm,
-    // As the dance gets it: the row sets no structure.
     PhraseStructure.parse(''),
     meter: meter,
   );
-  final figures = <Figure>[];
-  var start = 0;
-  for (final line in figureLines) {
-    final read = _figuresOf(line.text, vocab, timing: timing, start: start);
-    figures.addAll(_withNote(read, line.note));
-    start += read.fold(0, (sum, f) => sum + f.beats);
-  }
+  final figures = <Figure>[
+    for (final line in figureLines)
+      ..._withNote(_figuresOf(line.text, vocab, timing: timing), line.note),
+  ];
 
   final callingNotes = [...notes, ...keptNotes].join('\n\n');
   final dance = Dance(
@@ -871,18 +868,12 @@ List<Figure> _figuresOf(
   String line,
   CsvValueVocabulary vocab, {
   BarTiming? timing,
-  int start = 0,
 }) {
   if (line.length > maxFreeTextEntryLength) {
     return [customFigure(line, origin: CustomOrigin.importGap)];
   }
   var text = _withoutPhraseLabel(line);
-  final counted = _clauseCountedFigures(
-    text,
-    vocab,
-    timing: timing,
-    start: start,
-  );
+  final counted = _clauseCountedFigures(text, vocab, timing: timing);
   if (counted != null) return counted;
   var beats = 0;
   var progression = false;
@@ -910,7 +901,7 @@ List<Figure> _figuresOf(
     if (isBeats) {
       beats = count;
     } else {
-      beats = _barsAsBeats(_halfBars(trail.group(1)!), timing, start) ?? 0;
+      beats = _barsAsBeats(_halfBars(trail.group(1)!), timing) ?? 0;
     }
     progression = trail.group(3) != null;
     text = text.substring(0, trail.start);
@@ -951,7 +942,6 @@ List<Figure>? _clauseCountedFigures(
   String text,
   CsvValueVocabulary vocab, {
   BarTiming? timing,
-  int start = 0,
 }) {
   var body = text.trimRight();
   final progression = body.endsWith('¶');
@@ -961,28 +951,21 @@ List<Figure>? _clauseCountedFigures(
   final counts = <int?>[];
   final inBars = <bool>[];
   final rests = <String>[];
-  final leadsLine = _leadingBeats.hasMatch(clauses.first);
-  // Where the next clause starts, while every clause before it has a known
-  // count, so a count in bars can be read in beats from there.
-  int? position = start;
-  for (final (i, clause) in clauses.indexed) {
+  for (final clause in clauses) {
     final count = _clauseCount(clause, vocab);
     var beats = count?.beats;
-    if (count?.halfBars case final halfBars? when position != null) {
-      beats = _barsAsBeats(halfBars, timing, position);
+    if (count?.halfBars case final halfBars?) {
+      beats = _barsAsBeats(halfBars, timing);
     }
     final own = beats != null && beats > 0;
     if (own && !_beatsSpec.validate(beats)) return null;
     counts.add(own ? beats : null);
     inBars.add(count != null && !own && count.halfBars != null);
     rests.add(own ? count!.rest : clause);
-    // A clause with no count shares the line's leading count (stores 0), or
-    // takes its move's default, which is not known here.
-    position = own
-        ? (position == null ? null : position + beats)
-        : (count == null && i > 0 && leadsLine ? position : null);
   }
-  final lineBeats = leadsLine ? counts.first ?? 0 : 0;
+  final lineBeats = _leadingBeats.hasMatch(clauses.first)
+      ? counts.first ?? 0
+      : 0;
   final figures = parseFigureLinesFanOut(
     rests.join('; '),
     beats: lineBeats,
@@ -1043,11 +1026,12 @@ int _halfBars(String count) {
   return (whole.isEmpty ? 0 : int.parse(whole)) * 2 + (half ? 1 : 0);
 }
 
-/// [halfBars] counted from [start] in beats, by [timing]; null when the dance
-/// has no bar length (`barTimingFor`), the bars are not a whole number of
-/// beats, or the beats are outside the beats range.
-int? _barsAsBeats(int halfBars, BarTiming? timing, int start) {
-  final beats = timing?.beatsForHalfBars(start, halfBars);
+/// [halfBars] in beats, by [timing] (one bar length throughout, see
+/// [csvRowToDraft]'s figures); null when the dance has no bar length
+/// (`barTimingFor`), the bars are not a whole number of beats, or the beats
+/// are outside the beats range.
+int? _barsAsBeats(int halfBars, BarTiming? timing) {
+  final beats = timing?.beatsForHalfBars(0, halfBars);
   return beats != null && beats > 0 && _beatsSpec.validate(beats)
       ? beats
       : null;
