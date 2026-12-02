@@ -338,10 +338,23 @@
 > shoulder side turns rigidly from there, as an allemande does (§8.5.7).
 > From Hudson's notes on New Suspect Reel, Cha Cha Chatham and The Two
 > Gypsies; the shoulder round's turn and the hey's edge cases are the
-> agent's calls. Against `rubric` at `3a64ef83`: 4,660 to 4,686 compiled in
-> scope (80.0% to 80.5%), 26 gained, none lost, the core set unchanged. Two
+> agent's calls. Against `rubric` at `83600a24`: 4,678 to 4,703 compiled in
+> scope (80.4% to 80.8%), 25 gained, none lost, the core set unchanged. Two
 > compiling dances moved their assumed progression to the last figure: A
 > Dance for Rose 2 (12615) and Rory O'Most (17848).
+>
+> **N2, N3 and N4 counted from original places (2026-12-02)**: after a
+> progression a distance figure travels the distance left, but the couples
+> it meets must have started the named distance apart (user-ruled; the
+> check used to compare the distance left). Measured against `rubric` at
+> `3a64ef83`: 4,660 to 4,678 compiled in scope (80.0% to 80.4%), the core
+> set from 597 to 599, 18 gained (The Round Trip, Do Re Mi Re Do, the three
+> Touch and Go versions among them) and none lost. Two dances now reach a
+> deferred diagonal hey and leave scope. Ten compiling dances changed their
+> assumed progression, most back to the N2 reading they had before end
+> crossing became a plain pass (Alex is an Aries, Epiphany, both Four Have
+> Sprung versions, Not So Fast!). Also checking figures with nothing left to
+> travel lost 83 and was not taken (agent's call).
 >
 > **The Ring of Power (2026-12-02)**: a reach leaves the dancers in the
 > ring it found, and a pass through along the set walks them into the

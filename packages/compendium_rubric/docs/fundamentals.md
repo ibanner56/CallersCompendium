@@ -698,9 +698,10 @@ retry after a mismatch, 3 after a refusal, 1 through the centre-pair turn alone)
 the Seattle core set from 573 to 577. The retry on refusals alone, without the centre-pair turn,
 gained nothing: every such retry refused again at the same figure.
 
-*Measured 2026-12-02 against `rubric` at `3a64ef83`, for the shoulder round and hey readings with
-the shoulder round's turn from a wave (§8.5.7):* 4,660 to 4,686 of 5,822 compiled in scope
-(80.0% to 80.5%), 26 gained, none lost, the core set unchanged. The turn alone gained 9; the
+*Measured 2026-12-02 against `rubric` at `83600a24`, for the shoulder round and hey readings with
+the shoulder round's turn from a wave (§8.5.7):* 4,678 to 4,703 of 5,820 compiled in scope
+(80.4% to 80.8%), 25 gained, none lost, the core set unchanged. The split below was measured
+against `3a64ef83`, where the change gained 26 (2312 too, which `83600a24` already compiles). The turn alone gained 9; the
 shoulder round reading added 4 (109 New Suspect Reel among them) and the hey reading 13 (10846
 The Two Gypsies among them); 11717 compiles from either. Two compiling dances moved their
 assumed progression to the last figure, which now compiles through a hey's reading where the
@@ -1258,8 +1259,9 @@ Under the **Ring of Power** (`withRingOfPower`):
   do not stand together there but do in the other phase, because the set is still in the ring an
   earlier reach found, it is danced in the other phase *(agent's call: the hands fours follow
   the dancers)*. There the couples must have started the set's full distance apart, counted from
-  their original places, so after a progression a nearer set can never stand in for the one named
-  (user-ruled 2026-12-02: N2, N3 and N4 are always indexed from original places). Checked against
+  their original places, as in every reach (`taxonomy.md`, "The neighbor-distance sets"), so after
+  a progression a nearer set can never stand in for the one named (user-ruled 2026-12-02: N2, N3
+  and N4 are always indexed from original places). Checked against
   the distance left after the progressions instead, it gained 10 more dances, but also danced
   Airpants with its closing N2 do-si-do renamed N3.
 - A figure naming only partners that is refused in the ring the set stands in is danced one phase

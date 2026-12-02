@@ -310,10 +310,17 @@ A1, before anything has progressed.
 
 *Consequences worth stating.* Sizing is affected: `requiredHandsFour` measures each figure's
 reach against the progressions that run **before it**, so a dance that progresses and only then
-names its next neighbors needs no extra room at all (Airpants: 2 hands four, not 3). And the
-`whoMismatch` check compares against the effective distance, so naming a *further* set instead
-is still refused — which is what keeps the absolute reading distinguishable from no reading at
-all.
+names its next neighbors needs no extra room at all (Airpants: 2 hands four, not 3). The
+effective distance also picks the phase. But the `whoMismatch` check asks whether the couples
+met **started the named distance apart**, counted from their original places *(user-ruled
+2026-12-02: N2, N3 and N4 are always indexed from dancers' original places)*: an N3 figure
+after one progression travels one grouping, to the couple that started two away, and a couple
+that started one away is refused there. *The Round Trip* (The Caller's Box 39) is the worked
+example: its N3 shoulder round after the progressing slide is danced one grouping on. Checking
+against the effective distance instead refused it and 17 other dances, and lost none when
+changed (measured against `rubric` at `3a64ef83`). A figure whose effective distance is 0 is
+still not checked: checking it too lost 83 dances, nearly all where the import had assumed the
+progression's place *(agent's call)*.
 
 **Reaching one grouping on is danced in the other band phase.** Rather than resolving pairs
 across bands, the engine moves the band grid to its other phase and runs the figure there. The
