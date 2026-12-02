@@ -382,6 +382,19 @@
 > two Indecent dances lost, which had compiled from the Duple Improper start:
 > Passing Through (10637, now lands elsewhere) and Epiphany (18953, now
 > refused at its partner swing).
+> **A chain's courtesy turn ends on the side of the pull-by hand
+> (2026-12-02)**: from Hudson's Summer Time Reel note (11551) of 2026-11-25.
+> A chain used to swap the chaining dancers and leave the turners where they
+> stood. Now each chained dancer ends beside whoever courtesy turns them, on
+> the right after a right-hand chain and on the left after a left-hand one,
+> both facing into the set. Measured against `rubric` at `01ed9dca`: 4,747
+> to 4,753 compiled in scope (81.6% to 81.7%), 20 gained (Summer Time Reel,
+> four Weathervanes, three Merry Dance versions, Jackson Four and more) and
+> 14 lost. Thirteen of the lost dances have a Caller's Box "Ladies chain ...
+> (along the set)", which the import reads as an across chain (most are
+> Sicilian circles, read as Duple Improper); they had compiled through that
+> misreading. The fourteenth is Carried Away (214), a Becket diagonal chain
+> to the shadow, now refused at a later next-neighbours swing.
 >
 > **Hudson ratified the `shift` and across-quarter calls (2026-12-01)**:
 > staying put when the place is taken, two shifting into one cell both

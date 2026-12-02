@@ -843,13 +843,16 @@ To be defined later with worked examples.
     except that the waiting robins in the `leftDiagonal` example now trade with the west-line
     robin below (top) and the east-line robin above (bottom) under the waiting-couple ruling.
     *The Glass Goddess* (#15677) pins the across-then-diagonal case.
-- **normalization:** none — not required if implemented correctly. The chain's closing **courtesy
-  turn** is a **rigid wheel**, so it *preserves* the couple's left/right relationship rather than
-  imposing one: **the crossing (turned) dancer ends on the RIGHT, the stationary turner on the
-  LEFT**, relative to the ending facing (§7). Lark-left/robin-right is the common case, not the
-  rule — a `who:larks` chain correctly leaves the **larks on the right**, which a plain
-  lark↔lark cell swap already produces (DI normalizes to up/down, so its larks already occupy the
-  right-hand spots for the across facing). See `courtesy_turn` for the full invariant.
+- **normalization:** contextual, by the pull-by `hand` *(Hudson's note on Summer Time Reel,
+  2026-11-25)*: in a right-hand chain the pair who pull by right end on the **right** of whoever
+  courtesy turns them, and in a left-hand chain the pair who pull by left end on the **left**,
+  both facing into the set, whichever role pulls by. Lark-left/robin-right is the common case
+  (robins chaining by the right), not the rule — a `who:larks` right-hand chain leaves the
+  **larks on the right**. The turner is the one dancer of the other role standing in the crossing
+  dancer's new column within its hands four; where there is not exactly one (a couple waiting out
+  in an end row), the trade stands as the cell swap left it *(agent's call)*. Measured against
+  `rubric` at `01ed9dca`: 20 dances gained, 14 lost, 13 of them dances whose `(along the set)`
+  chains the import reads as across chains (the Caller's Box Sicilian circles among them).
   - **Do not pair with a separate `courtesy_turn` op** — the turn is internal to this figure, and
     emitting both would double-count the figure and its beats.
 - **facing (output):** dancers end facing **across** (into the set); can be nuanced later.

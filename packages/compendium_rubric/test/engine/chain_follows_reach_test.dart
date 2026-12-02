@@ -99,8 +99,11 @@ void main() {
       }, upTo: _firstChain + 1);
       final before = after[_firstChain];
       final chained = after[_firstChain + 1];
-      // Danced where the set was handed back: R1-A trades with R2-F.
-      expect(robin(chained, 'A'), robin(before, 'F'));
+      // Danced where the set was handed back: R1-A trades with R2-F, and the
+      // courtesy turn places her on the right of whoever turns her, so she
+      // lands in R2-F's column and hands four but not always R2-F's row.
+      expect(robin(chained, 'A').col, robin(before, 'F').col);
+      expect(robin(chained, 'A').row ~/ 2, robin(before, 'F').row ~/ 2);
       expect(robin(chained, 'D'), robin(before, 'D'));
     });
 
