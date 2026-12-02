@@ -197,9 +197,8 @@ String danceToPlainText(
 /// moves, one figure each and none unrecognized. A figure whose text holds a
 /// comma or a dash (a hey's `… - rights in center`, a mad robin's `…, role1s
 /// in front`) can read alone but not beside another, and a custom figure's
-/// text says nothing of where it ends, so those keep a line of their own.
+/// text reads back as a custom, so those keep a line of their own.
 bool _readsBackJoined(List<Figure> figures, List<String> texts) {
-  if (figures.any((f) => f.isCustom)) return false;
   final read = parseFigureLinesFanOut(
     texts.join('; '),
     beats: figures.first.beats,
