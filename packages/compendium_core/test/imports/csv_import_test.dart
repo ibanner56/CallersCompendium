@@ -647,6 +647,25 @@ void main() {
       expect([for (final f in figures) f.params['beats']], [8, 0]);
     });
 
+    test("an English ';' line with bar ranges keeps its one reading", () async {
+      final figures = await ecdFigures(
+        '(1-4) partners set; (5-8) turn single\n(8) circle left',
+        meter: '2/2',
+      );
+      expect(figures.first.isCustom, isTrue);
+      expect(figures.first.params['beats'], 16);
+    });
+
+    test('a one-line cell read whole needs a figure for each part', () async {
+      // The whole reads as one chain with the second part as its note.
+      final figures = await figuresFromCell(
+        'A1  ladies chain; flibber (8 beats)',
+      );
+      expect(figures, hasLength(2));
+      expect(figures.first.move, 'chain');
+      expect(figures.last.isCustom, isTrue);
+    });
+
     test('a numbered dancer leading a line is not a phrase label', () async {
       for (final (cell, who) in [
         ('N2 swing (8 beats)\n(8) Circle left', 'nextNeighbors'),

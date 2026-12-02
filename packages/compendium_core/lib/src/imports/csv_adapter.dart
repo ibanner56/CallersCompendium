@@ -21,7 +21,7 @@ import '../storage/shareable_text.dart' show normalizeShareableText;
 import '../taxonomy/param_types.dart' show ParamKind, ParamSpec;
 import 'author_tokenizer.dart';
 import 'callersbox_figure_dialect.dart' show splitTopLevel;
-import 'ecd_bars.dart' show ecdBeatsPerBar;
+import 'ecd_bars.dart' show ecdBarCount, ecdBeatsPerBar;
 import 'ecd_figure_parser.dart'
     show ecdRingDancers, parseEcdFigureLine, recognizeEcdLine;
 import 'figure_text_scrub.dart' show scrubFigureText;
@@ -755,11 +755,11 @@ StructuredDraft csvRowToDraft(
   final figures = <Figure>[
     for (final line in figureLines)
       ..._withNote(switch ((read(line.text), line.parts)) {
-        // A one-line cell read whole that does not read in full reads part
-        // by part, as before.
-        (final whole, final parts?) when whole.any((f) => f.isCustom) => [
-          for (final part in parts) ...read(part),
-        ],
+        // A one-line cell read whole that does not read in full, one figure
+        // a part, reads part by part, as before.
+        (final whole, final parts?)
+            when whole.length != parts.length || whole.any((f) => f.isCustom) =>
+          [for (final part in parts) ...read(part)],
         (final whole, _) => whole,
       }, line.note),
   ];
@@ -1059,10 +1059,13 @@ List<Figure> _figuresOf(
 /// [text], one line of an English row, read by the ECD grammar
 /// ([parseEcdFigureLine], which reads a sequence such as `partners set and
 /// turn single`). A `;` line it keeps as one custom is read clause by clause
-/// ([recognizeEcdLine]), as the dance editor reads one: the line's count on
-/// its first figure, the later ones sharing it (storing 0), and its
-/// progression mark on the last; any clause that does not read keeps the
-/// whole line one custom.
+/// ([recognizeEcdLine]), as the dance editor reads one, unless it has a bar
+/// range, which the editor too keeps whole. The line's count goes on its first
+/// figure and its progression mark on the last; as this import reads any
+/// counted `;` line (#2602), and unlike the editor, a later figure with no
+/// count of its own stores 0, sharing the line's count (a sequence keeps the
+/// span it is read with). Any clause that does not read keeps the whole line
+/// one custom.
 List<Figure> _englishFigures(
   String text, {
   required int beats,
@@ -1077,7 +1080,14 @@ List<Figure> _englishFigures(
     meter: english.meter,
   );
   final clauses = splitTopLevel(text, ';');
-  if (whole == null || !whole.isCustom || clauses.length < 2) {
+  // A line with a bar range (`(1-4) partners set; (5-8) turn single`) keeps
+  // its one reading, as the editor keeps such a line whole: a clause read on
+  // its own would take its range for a note and lose the count.
+  if (whole == null ||
+      !whole.isCustom ||
+      clauses.length < 2 ||
+      ecdBarCount(text, meter: english.meter) != null ||
+      clauses.any((c) => ecdBarCount(c, meter: english.meter) != null)) {
     return [?whole];
   }
   final figures = <Figure>[];

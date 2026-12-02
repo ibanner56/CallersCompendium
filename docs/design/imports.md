@@ -1681,16 +1681,18 @@ be the article. An English row's lines are read by `parseEcdFigureLine`, with
 the row's meter and its formation's ring size (`ecdRingDancers`), as an
 English dance reads a typed line: a `;` line the ECD grammar keeps as one
 custom is read clause by clause (`recognizeEcdLine`, as `parseFreeTextFigureEntry`
-reads one), its count on the first figure and the rest storing 0; and where its
-clauses state their own counts, each clause is read as its own line (as
+reads one), unless it has a bar range, which both keep whole. Its count goes on
+the first figure; unlike the editor, and as this import reads any counted `;`
+line, a later figure with no count stores 0 (a sequence keeps its span). Where
+its clauses state their own counts, each clause is read as its own line (as
 Caller's Companion reads `(4) X (4) Y`). A one-line cell in the export's form is
-read whole, or part by part when that does not read in full, once the row's
-form and dialect are known. A line that reads
+read whole once the row's form and dialect are known, or part by part when the
+whole does not read in full with one figure a part. A line that reads
 with a custom is read again with `CsvValueVocabulary.dialects`' role words for
 the row's form (`canonicalizeText`; the app passes the caller's active
 dialects, the ones its export words figures in), taken only when that reads in
 full; the export's join check (`_readsBackJoined`) reads its line the same
-way. The export never joins in a free-form dance, whose unlabelled lines would
+way, with the contra fan-out, so an English dance's figures never join. The export never joins in a free-form dance, whose unlabelled lines would
 read as typed text. A Level cell
 resolves through `CsvValueVocabulary.levels`, the caller's configured levels by
 their own and localized label, into `difficultyLevelId`. Authors go through
