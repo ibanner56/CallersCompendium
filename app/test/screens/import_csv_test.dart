@@ -20,12 +20,15 @@ import '../support/test_repositories.dart';
 void main() {
   Future<CompendiumRepositories> pump(
     WidgetTester tester,
-    Uint8List bytes,
-  ) async {
+    Uint8List bytes, {
+    Dialect? activeDialect,
+  }) async {
     await tester.binding.setSurfaceSize(const Size(1000, 2400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final repos = openTestRepositories();
-    final dialect = ValueNotifier<Dialect>(Dialect.larksRobins);
+    final dialect = ValueNotifier<Dialect>(
+      activeDialect ?? Dialect.larksRobins,
+    );
     addTearDown(dialect.dispose);
     await tester.pumpWidget(
       MaterialApp(
@@ -122,6 +125,29 @@ void main() {
       people!.where((c) => dance.authorIds.contains(c.id)).map((c) => c.name),
       ['Pat Shaw'],
     );
+  });
+
+  testWidgets("figures worded in the caller's active dialect are read "
+      '(#2602)', (tester) async {
+    final bytes = Uint8List.fromList(
+      utf8.encode(
+        'Title,Figures\r\nA,"A1  follows chain (8 beats)\n'
+        'A1  circle left (8 beats)"\r\n',
+      ),
+    );
+    final repos = await pump(
+      tester,
+      bytes,
+      activeDialect: Dialect.leadsFollows,
+    );
+    await tester.tap(find.byKey(const ValueKey('csv-continue')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('import-commit-button')));
+    await tester.pumpAndSettle();
+    final dances = await tester.runAsync(repos.dances.listAll);
+    final figures = (dances!.single.figuresSource as DecodedFigures).figures;
+    expect(figures.first.move, 'chain');
+    expect(figures.first.params['who'], 'role2s');
   });
 
   testWidgets('Continue waits for a Title column', (tester) async {
