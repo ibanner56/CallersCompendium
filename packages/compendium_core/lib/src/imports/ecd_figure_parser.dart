@@ -478,6 +478,9 @@ final Map<String, String> _dancerPhrases = {
   'previous neighbors': 'prevNeighbors',
   'next neighbors': 'nextNeighbors',
   'next neighbor': 'nextNeighbors',
+  // The display names the set so (`second neighbor set`), and reads back.
+  'second neighbors': 'nextNeighbors',
+  'second neighbor': 'nextNeighbors',
   'third neighbors': 'thirdNeighbors',
   'fourth neighbors': 'fourthNeighbors',
   'prev partners': 'prevPartners',

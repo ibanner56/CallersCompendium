@@ -56,6 +56,30 @@ void main() {
       const meaning = "[{?if who is 'nextNeighbors'}x]";
       expect(stored('[if who is second neighbors then x]'), meaning);
       expect(stored('[if who is next neighbors then x]'), meaning);
+      expect(stored('[if who is next neighbor then x]'), meaning);
+      expect(stored('[if who is second neighbor then x]'), meaning);
+    });
+
+    test('a dialect word for the next neighbors leaves every other spelling '
+        'readable', () {
+      final custom = larks.copyWith(
+        dancers: {'nextNeighbors': 'the next couple'},
+      );
+      final vocabulary = renderer.moveWordingVocabulary('swing', custom);
+      const meaning = "[{?if who is 'nextNeighbors'}x]";
+      for (final word in [
+        'the next couple',
+        'second neighbors',
+        'second neighbor',
+        'next neighbors',
+        'next neighbor',
+      ]) {
+        expect(
+          stored('[if who is $word then x]', vocabulary),
+          meaning,
+          reason: word,
+        );
+      }
     });
 
     test('renaming a role does not change what a stored condition tests', () {

@@ -1734,9 +1734,17 @@ class FigureRenderer {
     return WordingValueWords(
       token,
       dialect.dancers[token] ?? _squareRoleWords(token, dialect) ?? named,
-      // The canonical words still read in a condition, so one written before
-      // `nextNeighbors` displayed as "second neighbors" keeps its meaning.
-      [if (humanized != named) humanized, ?_singularDancerSets[token]],
+      // The canonical words still read in a condition, singular and plural, so
+      // one written before `nextNeighbors` displayed as "second neighbors"
+      // keeps its meaning. The display's own plural is listed too, for the
+      // dialect whose substitution replaced it as the shown word.
+      [
+        humanized,
+        named,
+        ?_singularDancerSets[token],
+        if (humanized != named && humanized.endsWith('s'))
+          humanized.substring(0, humanized.length - 1),
+      ],
     );
   }
 
