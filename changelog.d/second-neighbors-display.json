@@ -9,7 +9,8 @@
   "core": {
     "changed": [
       "FigureRenderer names the nextNeighbors set \"second neighbors\" (singular \"second neighbor\") in every display path, including displayToken, wording-condition values and dancerTerms, under every dialect. The canonical render keeps \"next neighbors\", so canonicalText, the FTS index and the dedupe key are unchanged, and no taxonomy version moves.",
-      "seriesDancerWords reads \"second neighbor(s)\" as nextNeighbors alongside \"next neighbor(s)\", so free-text entry reads the display's wording back. \"second partner\" is still unread."
+      "seriesDancerWords and the ECD free-text reader read \"second neighbor(s)\" as nextNeighbors alongside \"next neighbor(s)\", so free-text entry reads the display's wording back. \"second partner\" is still unread.",
+      "A wording condition reads the next neighbors by any of \"next neighbor(s)\" and \"second neighbor(s)\", under every dialect, including one that sets its own word for them."
     ]
   }
 }
