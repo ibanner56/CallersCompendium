@@ -236,7 +236,7 @@ class CsvImportMapping {
 
   /// The type of a row whose Type is empty or unread, unless its formation is
   /// one only an English dance offers: the caller's answer in the mapping
-  /// step. Null leaves such a row to its formation's one form, else contra.
+  /// step. Null leaves such a row a contra.
   final DanceForm? defaultForm;
 
   /// One entry per column, in order; a column past the end is ignored.
@@ -708,18 +708,15 @@ StructuredDraft csvRowToDraft(
     throw const FormatException('a row needs a title');
   }
   // A row that gives no type is English when its formation is one only an
-  // English dance offers (`Duple minor`, `Two-couple set`): no contra or
+  // English dance is offered (`Duple minor`, `Two-couple set`): no contra or
   // square is danced in one. Otherwise it takes the type the caller chose for
-  // such rows, then the one form offering its formation, then contra. A
-  // contra-only shape does not overrule the caller's choice: English sheets
-  // write `Improper` and `Becket` too, and an English dance reads them as its
-  // own formations, below.
-  final shapeForm = _formOfShape(formation?.shape);
+  // such rows, then contra. A contra-only shape does not overrule the
+  // caller's choice: English sheets write `Improper` and `Becket` too, and an
+  // English dance reads them as its own formations, below.
   final danceForm =
       form ??
-      (shapeForm == DanceForm.ecd ? shapeForm : null) ??
+      (_englishOnly(formation?.shape) ? DanceForm.ecd : null) ??
       mapping.defaultForm ??
-      shapeForm ??
       DanceForm.contra;
   // An English dance's contra formation is read as the English one it names,
   // as the other imports read it (`Improper` is a duple minor, improper).
@@ -882,16 +879,14 @@ DanceForm? csvFormOf(String value, CsvValueVocabulary vocab) =>
     // sheet, as `ECD` is read by its name.
     (csvFold(value) == 'english' ? DanceForm.ecd : null);
 
-/// The one form that offers [shape] ([offeredFormationShapes]), or null when
-/// none or several do (`Triple minor`, `Longways`, a square or a circle).
-DanceForm? _formOfShape(FormationShape? shape) {
-  if (shape == null) return null;
-  final forms = [
-    for (final form in DanceForm.values)
-      if (offeredFormationShapes(form).contains(shape)) form,
-  ];
-  return forms.length == 1 ? forms.single : null;
-}
+/// Whether [shape] is offered an English dance and no other
+/// ([offeredFormationShapes]): a duple minor, a two-couple set or a three- to
+/// six-couple longways set.
+bool _englishOnly(FormationShape? shape) =>
+    shape != null &&
+    offeredFormationShapes(DanceForm.ecd).contains(shape) &&
+    !offeredFormationShapes(DanceForm.contra).contains(shape) &&
+    !offeredFormationShapes(DanceForm.square).contains(shape);
 
 /// A figure line and its note; [parts] are the `;`-parts of a one-line cell
 /// read whole, to read instead if the whole does not read in full.

@@ -1595,8 +1595,7 @@ A row's form is its Type cell, read by `csvFormOf` (the vocabulary's labels,
 the enum name, or `English`). With no form there, it is English when the row's
 formation shape is one only English dances are offered (`dupleMinor`,
 `twoCoupleSet`, the three- to six-couple longways sets), since no contra or
-square is danced in one; then `CsvImportMapping.defaultForm`; then the one
-form offering the shape (`becketCw`, `dupleImproper` → contra); then contra.
+square is danced in one; then `CsvImportMapping.defaultForm`; then contra.
 An English row's contra shape is read by `ecdFormationFromContra`, as the
 other importers read it, so a sheet the caller calls English keeps its
 `Improper` and `Becket (CW)` rows English. The mapping step asks for
