@@ -384,9 +384,10 @@ sealed class Operation {
   /// reach and picks the phase, because the named couples never move in the
   /// labelling — the dancer does. The couples met must still have started the
   /// named distance apart, counted from original places
-  /// (`crossHandsFourRefusal`, user-ruled 2026-12-02). When that leaves nothing to travel the figure is danced in place,
-  /// with no phase shift and no cross-hands-four check, because the couples it
-  /// names are the ones already standing there.
+  /// (`crossHandsFourRefusal`, user-ruled 2026-12-02). When that leaves
+  /// nothing to travel the figure is danced in place, with no phase shift and
+  /// no cross-hands-four check, because the couples it names are the ones
+  /// already standing there.
   Result<Formation, OpError> _applyReaching(
     Formation formation,
     WhoSet who,
