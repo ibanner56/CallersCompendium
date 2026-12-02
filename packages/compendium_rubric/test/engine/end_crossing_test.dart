@@ -2,6 +2,7 @@
 // dancers at the ends with nobody at an N2, N3 or N4 figure's distance dance
 // it with each other, tried once over the whole dance after it fails.
 import 'package:compendium_rubric/compendium_rubric.dart';
+import 'package:compendium_rubric/src/engine/end_effects.dart';
 import 'package:test/test.dart';
 
 Map<String, Object?> _fig(String move, Map<String, Object?> params) => {
@@ -314,6 +315,39 @@ void main() {
         }
       }
     });
+  });
+
+  test('a couple swapped by the N2 swing does not trade in a circle ½', () {
+    // End crossing's swing with the couples a distance on changes the end
+    // couples over and sends them out, as a progression would, so they come
+    // back in on the side the change-over gives them and a circle ½ after it
+    // leaves them be (§10.7.1; review, 2026-12-02).
+    final dance = _dance([
+      ..._voteWithYourFeet().take(8),
+      _fig('circle', {'direction': 'left', 'places': 2}),
+    ]);
+    final states = withEndCrossing(() {
+      var state = dance.instantiate();
+      final fold = FigureFold();
+      final out = <Formation>[];
+      for (var i = 0; i < dance.figures.length; i++) {
+        final step = fold.step(dance.figures[i], state, index: i);
+        expect(step, isA<Ok<Formation, OpError>>(), reason: 'figure $i');
+        state = (step as Ok<Formation, OpError>).value;
+        out.add(state);
+      }
+      return out;
+    });
+    final swung = states[7];
+    final circled = states[8];
+    expect(waitingOutRows(swung), [0, swung.lastRow]);
+    for (final row in waitingOutRows(swung)) {
+      for (final id in swung.dancersInRow(row)) {
+        expect(circled.stateOf(id).position, swung.stateOf(id).position);
+      }
+    }
+    // Everyone in the set did cross, so the trade itself would apply.
+    expect(mirrorWaitingOut(swung, circled), isNotNull);
   });
 }
 

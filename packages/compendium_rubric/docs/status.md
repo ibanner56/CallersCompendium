@@ -369,12 +369,13 @@
 > takes everyone in the set across (`fundamentals.md` §10.7.1; user-ruled
 > from Hudson's positions for Elevenses, whose figures 4 to 10 now match
 > them). Limiting it to circles and to couples sent out mid-dance is the
-> agent's call. Measured against `rubric` at `83600a24`: no dance gained or
-> lost (4,678 of 5,820 in scope, core set 599), and one compiling dance,
-> Rhythm and Flow, moved its assumed progression from figure 3, the N2
-> reading, to figure 12, the positional one. Mirroring the same couples
-> after any figure that takes everyone across gained 1 and lost 10; mirroring
-> every couple out lost 29 in circles alone and 368 after any such figure.
+> agent's call, as is counting a swap made without a progression (end
+> crossing's swing with the couples a distance on) as a change-over.
+> Measured against `rubric` at `83600a24`: no dance gained or lost (4,678 of
+> 5,820 in scope, core set 599, no crashes), and no compiling dance changed
+> its assumed progression. Mirroring the same couples after any figure that
+> takes everyone across lost 10; mirroring every couple out lost 29 in
+> circles alone and 368 after any such figure.
 >
 > **Hudson ratified the `shift` and across-quarter calls (2026-12-01)**:
 > staying put when the place is taken, two shifting into one cell both

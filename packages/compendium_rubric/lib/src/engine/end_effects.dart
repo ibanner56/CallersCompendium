@@ -96,9 +96,10 @@ Formation tradeInPlace(Formation state, (DancerId, DancerId) pair) {
 /// end of the set. When everyone else crosses the set, as in a circle left
 /// ½, the dancers beyond the end would have crossed too, and the couple
 /// waiting trades sides to match *(user-ruled 2026-12-02, Hudson's positions
-/// for Elevenses)*. A dancer in the middle column has no side, so a figure
-/// leaving one there qualifies nothing. A waiting row holding other than two
-/// dancers qualifies nothing either.
+/// for Elevenses)*. Whoever the two dancers alone in a waiting row are, they
+/// trade. A dancer in the set starting or finishing in the middle column has
+/// no side, so it qualifies nothing, and nor does a waiting row holding other
+/// than two dancers: then no row trades.
 Formation? mirrorWaitingOut(Formation before, Formation after) {
   final rows = waitingOutRows(
     before,

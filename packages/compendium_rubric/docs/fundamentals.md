@@ -940,7 +940,8 @@ row is simply the best way to do it.
 #### 10.3.2 The change-over — how a couple stops waiting out
 
 A couple standing out is outside every active hands four, so **no figure's transform takes it
-out of its end row** (a swing naming a distance set turns it in place, `taxonomy.md` `swing`): it is still sitting
+out of its end row** (a swing naming a distance set turns it in place, `taxonomy.md` `swing`, and a
+couple sent out mid-dance trades sides in a circle ½, §10.7.1): it is still sitting
 in the end row when the next progression fires. Something has to bring
 it back in, and that something is the progression itself. §10.6 fixes the term: **wait-out lasts
 one round.** So each progression, in order:
@@ -1147,17 +1148,24 @@ This one is applied as the figure is danced, not as a retry (`FigureFold`,
 `mirrorWaitingOut` in `engine/end_effects.dart`). Only positions trade, as in §10.7. It is
 limited *(agent's call, measured 2026-12-02 on rubric `83600a24`)*:
 
-- to **circles**: mirroring the same couples after any figure that takes everyone across gained
-  1 dance and lost 10 (under the ring alone, gained 1 and lost 1: Do Re Mi Re Do);
+- to **circles**: mirroring the same couples after any figure that takes everyone across lost
+  10 dances and gained none;
 - to couples **a figure other than a progression sent out**: a couple out after a change-over
   comes back in on the side §10.3.2 gives it. Mirroring every couple out lost 29 dances in
-  circles alone, and 368 after any figure taking everyone across;
+  circles alone, and 368 after any figure taking everyone across (measured on the first
+  version, before swaps were excluded too). A swap made without a
+  progression (end crossing's swing with the couples a distance on, §10.8) counts as a
+  change-over here. A couple a band-phase hand-back sends out (after a reach, or a chain or hey
+  that followed one) counts as sent out;
+- to **every** waiting row at once: when any dancer waiting out is one a change-over sent out,
+  or any waiting row holds other than two dancers, no row trades. The two dancers alone in a
+  row trade whoever they are, as in §10.7;
 - to a figure where **every** dancer in the set changes side and the couples out stood still. A
-  dancer finishing in the middle column has no side, so it qualifies nothing.
+  dancer starting or finishing in the middle column has no side, so it qualifies nothing.
 
-It is not limited to the Ring of Power, since the reason holds wherever a couple is sent out;
-limiting it to the ring measured the same. Measured this way, no dance is gained or lost; one
-compiling dance, Rhythm and Flow, moves its assumed progression.
+It is not limited to the Ring of Power, since the reason holds wherever a couple is sent out.
+Measured this way, no dance is gained or lost and no compiling dance changes its assumed
+progression.
 
 ### 10.8 End crossing — the ends in a figure with the couples a distance on
 

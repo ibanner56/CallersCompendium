@@ -306,6 +306,14 @@ void main() {
       final folded = _foldInRing(elevenses);
       List<String> rowsAfter(int figure) =>
           _rows((folded[figure - 1] as Ok<Formation, OpError>).value);
+      expect(rowsAfter(4), [
+        'R2-B L2-B',
+        'L1-A R1-A',
+        'R2-D L2-D',
+        'L1-C R1-C',
+        'R2-F L2-F',
+        'L1-E R1-E',
+      ]);
       expect(rowsAfter(5), [
         'L2-B R2-B',
         'L2-D R2-D',
@@ -330,6 +338,8 @@ void main() {
         'R2-F L1-E',
         'L2-F R1-E',
       ]);
+      // The turn alone moves nobody.
+      expect(rowsAfter(8), rowsAfter(7));
       expect(rowsAfter(9), [
         'L2-B R1-A',
         'R2-B L1-A',
@@ -346,6 +356,49 @@ void main() {
         'L2-F R2-F',
         'R1-E L1-E',
       ]);
+    });
+  });
+
+  group('the couples sent out stand still', () {
+    // Elevenses up to its N1 pass through, which sends the end couples out,
+    // then [figure] in place of its circle left ½.
+    List<Formation> sentOutThen(Map<String, Object?> figure) {
+      final dance = _dance([
+        _fig('do_si_do', {'who': 'neighbors'}),
+        _fig('swing', {'who': 'neighbors'}),
+        _fig('circle', {'direction': 'left', 'places': 2}),
+        _fig('pass_through', {'where': 'along', 'who': 'neighbors'}),
+        figure,
+      ]);
+      final folded = _foldInRing(dance);
+      expect(folded, hasLength(5));
+      expect(folded, everyElement(isA<Ok<Formation, OpError>>()));
+      return [
+        for (final step in folded.skip(3))
+          (step as Ok<Formation, OpError>).value,
+      ];
+    }
+
+    test('in a circle that does not take everyone across', () {
+      final [before, after] = sentOutThen(
+        _fig('circle', {'direction': 'left', 'places': 3}),
+      );
+      expect(waitingOutRows(before), [0, before.lastRow]);
+      for (final row in waitingOutRows(before)) {
+        expect(_rows(after)[row], _rows(before)[row]);
+      }
+    });
+
+    test('in a figure other than a circle that takes everyone across', () {
+      final [before, after] = sentOutThen(
+        _fig('right_left_through', {'who': 'neighbors'}),
+      );
+      expect(waitingOutRows(before), [0, before.lastRow]);
+      for (final row in waitingOutRows(before)) {
+        expect(_rows(after)[row], _rows(before)[row]);
+      }
+      // Everyone in the set did cross, so a circle's trade would apply.
+      expect(mirrorWaitingOut(before, after), isNotNull);
     });
   });
 

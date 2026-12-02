@@ -44,6 +44,11 @@ import 'result.dart';
 /// an unflagged `across` chain or hey straight after a figure reaching an odd
 /// distance is danced in the phase that figure reached, and the set is handed
 /// back after it.
+///
+/// **A circle ½ with couples sent out** (`docs/fundamentals.md` §10.7.1):
+/// when a circle takes everyone in the set across, the couples waiting out at
+/// the ends trade sides, if a figure other than a progression or a swap sent
+/// every one of them out.
 class FigureFold {
   FigureFold();
 
@@ -221,7 +226,11 @@ class FigureFold {
         _sentOut.addAll(
           next.dancers.keys.where(
             (id) =>
-                next.stateOf(id).waitingOut && !state.stateOf(id).waitingOut,
+                next.stateOf(id).waitingOut &&
+                !state.stateOf(id).waitingOut &&
+                // A swap (end crossing's swing with the couples a distance
+                // on) changes the couple over, as a progression does.
+                next.stateOf(id).number == state.stateOf(id).number,
           ),
         );
       }
