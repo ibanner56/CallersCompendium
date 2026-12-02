@@ -326,6 +326,12 @@ List<({DancerId a, DancerId b})> _pairFirstMatch(
 /// the set has strung out along the hall. A couple's home grouping is fixed by
 /// its letter and does not move, so the same arithmetic holds at every point
 /// in a figure list, including on the way back.
+///
+/// **Dancers waiting out** in the set the figure was handed are not checked:
+/// re-banding to reach can stand a couple that is out beside someone, but a
+/// check that needs waiting-out dancers near a neighbour must neither warn
+/// nor fail on them *(user-ruled 2026-12-02)*. Whoever they stand with, they
+/// dance the figure with.
 OpError? crossHandsFourRefusal(
   Formation before,
   Formation shifted,
@@ -375,6 +381,10 @@ OpError? crossHandsFourRefusal(
       bottomRow: band.bottomRow,
     );
     for (final pair in pairs) {
+      if (before.stateOf(pair.a).waitingOut ||
+          before.stateOf(pair.b).waitingOut) {
+        continue;
+      }
       final travel = travelDirection(shifted, pair.a);
       final actual = homeGrouping(pair.b) - homeGrouping(pair.a);
       if (actual == effective * travel) continue;

@@ -192,8 +192,14 @@ behind §3.5's equality rule.
                       first that Compiles, with an allemandeWaveRetry warning
                       (fundamentals §8.5.8; not inside a fold that is itself a wave retry)
 7. end crossing    <- on anything but Compiled, if a figure names N2, N3 or N4: steps 4-6
-                      again inside withEndCrossing, kept only if it Compiles, with an
-                      endCrossing warning (fundamentals §10.8)
+                      again inside withEndCrossing, kept only if it Compiles; no
+                      warning (fundamentals §10.8)
+8. Ring of Power   <- on anything but Compiled, if a figure names any distance: steps
+                      4-6 inside withRingOfPower, then (if a figure names N2, N3 or N4)
+                      inside both, kept only if it Compiles; no warning
+                      (fundamentals §10.9)
+   Steps 7 and 8 are skipped inside withoutWholeDanceRetries, which the
+   Caller's Box import uses to try every reading without them first.
 ```
 
 Two subtleties worth internalizing:
@@ -232,10 +238,10 @@ diagonal slice is two progressions.)* Tools that trace a dance step by step
 (`tool/probe_dance.dart`, the golden test's failure report) fold through
 `FigureFold` too, so a trace cannot disagree with `compile`, with one
 exception: `FigureFold` does not run the end-effect retry (`fundamentals.md`
-§10.7), the short-wave retry (§8.5.8) or end crossing (§10.8), so a dance that compiled only after a
-waiting pair traded places (an `endEffectSwap` warning) or from an allemande's
-short waves (an `allemandeWaveRetry` warning), or with end crossing (an
-`endCrossing` warning), traces as refusing or
+§10.7), the short-wave retry (§8.5.8), end crossing (§10.8) or the Ring of Power (§10.9), so a
+dance that compiled only after a waiting pair traded places (an `endEffectSwap` warning) or from
+an allemande's short waves (an `allemandeWaveRetry` warning), or with end crossing or the Ring of
+Power (which raise no warning), traces as refusing or
 mismatching where `compile` retried.
 
 - **`servedRound` is read from the state the figure *started* in.** Only
@@ -786,7 +792,7 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 > 2026-12-01, Mary Cay's Reel: "The nextRole2s allemande is the progression",
 > and "that's not always the case but it is for this dance and likely many
 > others")*. When none of the three readings above compiled as a full pass (a near miss
-> or a compile through end crossing is a lesser one), `runCoreDance` places the
+> is a lesser one), `runCoreDance` places the
 > progression on the first `allemande` whose `who` is `nextRole1s` or
 > `nextRole2s` (`roleAllemandeProgressionIndex`), unless that figure was
 > already tried. Tried last, rather than as the positional rule, is the agent's
@@ -795,10 +801,19 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 > §10.8), it gained Mary Cay's Reel and lost none (rubric `1950e21c`). Taking
 > the first such allemande, and only an allemande, are the agent's calls too.
 >
+> **The whole-dance retries come last** *(agent's call, 2026-12-02)*. All four
+> readings are first compiled without end crossing or the Ring of Power
+> (`withoutWholeDanceRetries`, `fundamentals.md` §10.9); only when none
+> compiles are they compiled again, in the same order, with both, and a
+> compile or a crash on that second pass is kept. Letting each reading use
+> them moved the progression of 190 compiling dances, nearly all from the N2
+> reading to the last figure, and 62 more through the ring.
+>
 > This stays inside rule 5 because the landmark comes from the *record*: it reads
 > figure parameters and notes, exactly as the positional rule reads formation and
 > move names. Nothing looks at where the dancers ended up. It is also not a search —
-> four placements at most are ever tried, each chosen by a named rule — which matters, because 155 of the
+> four placements at most are ever tried (each compiled at most twice, without and with
+> the whole-dance retries), each chosen by a named rule — which matters, because 155 of the
 > 416 dances a perfect oracle would rescue admit **more than one** working
 > placement, and a search would have no principled way to choose among them.
 >
@@ -984,7 +999,7 @@ The Carousel's half-hey substitution now asserts a `Mismatch` like Last Hey's.)*
 
 ## 15. Current state and known debt
 
-- **1,709 tests green (one corpus sweep skipped without `RUBRIC_TCB_CORPUS`);
+- **1,729 tests green (one corpus sweep skipped without `RUBRIC_TCB_CORPUS`);
   `analyze` clean; `format` clean** — against `compendium_core` taxonomy v40,
   with `promenade` across and single file along the set, and `shift`, built.
 - **53 figures registered**, plus the three containers (`modifier`,

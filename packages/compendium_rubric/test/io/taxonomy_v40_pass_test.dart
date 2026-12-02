@@ -79,15 +79,28 @@ void main() {
         _figure('pass_through', const {'who': 'neighbors'}),
         const PassThrough(who: WhoSet.neighbors),
       );
-      // Not checked against the pairs and not reached for: the pass trades
-      // every pair facing along, as a pass through always did.
+      // Not checked against the pairs: the pass trades every pair facing
+      // along, as a pass through always did.
       final set = startingFormation(FormationType.dupleImproper, handsFour: 2);
-      const named = PassThrough(who: WhoSet.nextNeighbors);
+      const named = PassThrough(who: WhoSet.neighbors);
       expect(named.dancerSets.whereType<WhoSet>(), isEmpty);
       expect(
         (named.apply(set) as Ok<Formation, OpError>).value,
         (const PassThrough().apply(set) as Ok<Formation, OpError>).value,
       );
+    });
+
+    test('a distance set reaches, like any figure naming one', () {
+      // User-ruled 2026-12-02 ("always reach"): Caller's Box numbers the
+      // neighbour each pass meets.
+      for (final who in [
+        WhoSet.prevNeighbors,
+        WhoSet.nextNeighbors,
+        WhoSet.thirdNeighbors,
+        WhoSet.fourthNeighbors,
+      ]) {
+        expect(PassThrough(who: who).dancerSets, [who], reason: '$who');
+      }
     });
 
     for (final role in ['role1s', 'role2s', 'ones', 'twos']) {

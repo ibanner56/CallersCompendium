@@ -906,11 +906,14 @@ between them, and they are worth keeping distinct:
 |---|---|---|
 | The **progression** (§10.2's end-normalization) | one phase | the change-over: the couples who have served re-enter, and a fresh whole couple at each end takes its end number and stands out |
 | `slide_along_set` | one phase | the slide carries everyone one row along, so the boundaries fall between different rows. It **is** the progression, so a progression flag on it adds nothing. A `slice` dances one slide (two for a diagonal return) and is the same; a flagged diagonal slice is two flagged slides, so two progressions (user-ruled 2026-11-23) |
-| A figure naming a **distance** set (`nextNeighbors` and friends) | *nothing*, unless it also carries the progression flag — in which case, one phase | reaching is **transient**: the figure is danced *d* phases from the one it was handed and always hands that phase back. A progression flag on top names movement the reach did not make, so a flagged reaching figure advances once |
+| A figure naming a **distance** set (`nextNeighbors` and friends) | *nothing*, unless it also carries the progression flag — in which case, one phase | reaching is **transient**: the figure is danced *d* phases from the one it was handed and hands that phase back. A progression flag on top names movement the reach did not make, so a flagged reaching figure advances once. Under the Ring of Power retry (§10.9) it is not transient: an odd reach leaves the set one phase over, and every `pass_through` along the set advances it one phase |
 | A figure naming **only `partners`** that is refused with `whoMismatch` in the current phase | one phase, if it succeeds in the other | the hands fours follow the dancers (user-ruled 2026-11-24): the partners are found where they stand, nobody moves, and the set stays grouped with them. See `docs/taxonomy.md`, "The hands fours follow the dancers" |
 | An unflagged **`across` chain** or **hey** straight after a figure reaching an odd distance (N2, N4), or after a chain or hey that followed one | *nothing* | it is danced in that figure's phase and hands it back, so the robins chain, and the hey weaves, with the couple they have just turned with (user-ruled 2026-11-24, Heather's Hop Redux; the hey is the agent's call). See `docs/taxonomy.md`, "A chain after an N2 figure chains with N2" and "A hey after an N2 figure follows it too" |
 
-**Reaching is decided by parity, not by history.** A distance-*d* set is danced *d* places from
+**Reaching is decided by parity, not by history** (except under the Ring of Power retry, §10.9,
+where a reach whose couples do not stand together in the phase its parity names, but do in the
+other phase, is danced there). A
+distance-*d* set is danced *d* places from
 the current phase, and since there are only two phases, only `d.isOdd` survives: odd distances
 dance in the other phase, even ones in the phase they were given. What matters is that the
 phase is always **handed back** — that is what lets a figure list reach out along the set and
@@ -1146,9 +1149,12 @@ partner while you're waiting out"; worked through figure by figure on Vote With 
   other role **on the same side**, along it. On the third pass of the same grand right and left
   the two couples at the top meet each other along the lines ("Couples B and D then pull by at
   the top").
-- A `pull_by` trades the pair's places; an `allemande` of a half turn does the same; every other
-  figure leaves them where they stand *(agent's call: only these two showed up in the dances
-  measured)*.
+- A `pull_by` trades the pair's places; an `allemande` of a half turn does the same; a
+  `box_the_gnat` trades them and leaves them facing each other; a `pass_through` sends an end
+  couple across the set, facing back into it (pairs inside a hands four have already passed with
+  everyone else). Every other figure leaves them where they stand *(agent's call for the first
+  two: only they showed up in the dances measured; the last two user-ruled 2026-12-02, from
+  Hudson's positions for Pass Thru Two)*.
 - After a `swing` with the couples a distance on, when a couple at an end row swung each other,
   the end couples **go out** and change over there, as at a progression (§10.2): "B and I are
   waiting out at this point".
@@ -1166,14 +1172,83 @@ partner while you're waiting out"; worked through figure by figure on Vote With 
 Like the end-effect trade (§10.7), this is a **retry**, not a rule for every dance
 (`compile`, `withEndCrossing`): a dance that names a forward distance and does not compile is
 danced once more from the start with end crossing on, and that attempt is kept only if the whole
-dance then compiles, with an `endCrossing` warning. The Caller's Box import counts such a pass
-as a lesser one, like a near miss: it still tries the record's N2 reading of the progression, and
-keeps that reading if it compiles without end crossing *(agent's call)*. Unlike the trade, it also answers a dance
+dance then compiles. It raises no warning, and the Caller's Box import counts it as a plain pass:
+the couples at the ends dancing with each other is expected, since they are still partners
+*(user-ruled 2026-12-02; until then an `endCrossing` warning marked it)*. The import still tries
+every reading of the progression without it before any with it (§10.9). Unlike the trade, it also answers a dance
 that runs but **lands elsewhere** *(user-ruled 2026-12-01)*. Applied to every dance it cost
 2 dances that compile without it (an N2 figure followed by an N1 swing, where the end couple
 should stand); as a retry it gained 10 and lost none (rubric `b03408ee`). The shift crossing,
 with the role-allemande reading of the progression (`implementation.md` §10.1), gained Mary Cay's
 Reel and lost none (rubric `1950e21c`).
+
+A dancer waiting out never fails a figure's check that they stand with the neighbours it names
+*(user-ruled 2026-12-02: at best they dance it with their partner, at worst the check neither warns
+nor fails)*. Re-banding to reach can stand a couple that was waiting out in the set the figure was
+handed beside someone, so the distance check (`crossHandsFourRefusal`) skips any pair with a
+dancer who was waiting out there; whoever they stand with, they dance it with. It compiles no
+more or fewer dances (rubric `26375341` with the pass-through change below), and moves 10
+refusals to a later pair or figure. Three wider readings were measured on rubric `26375341` and
+rejected *(agent's call)*: skipping the check for any pair with **one** dancer who has nobody at
+the distance gained 36 dances, but by pairing N3 figures with the original neighbours throughout
+small sets; skipping it for every pair in the hands four at the end of a dancer's travel gained
+10, two of them Reverse progression dances Rubric reads as plain improper; skipping it only when
+both dancers have nobody there gained none.
+
+### 10.9 The Ring of Power — staying in the ring a reach found
+
+A figure naming a distance along the set is danced in the band phase where those couples stand
+together (§10.3, `Operation.apply`), and Rubric used to hand the set straight back to the phase it
+was given. In the hall the dancers stay in the ring they reached: after The Hobbit's "N0 neighbor
+allemande left 1 & 1/4", the women's allemande, the partner swing and the circle are all danced
+with N0, and "dancers only return to their true original neighbors after figure 7, when they
+pass through" *(user-ruled 2026-12-02, from Hudson's figure-by-figure positions; he named it
+the Ring of Power)*. A plain set (`neighbors`, `role2s`) can mean either the original pair or the
+pair in the active ring, and here it means the ring.
+
+Under the **Ring of Power** (`withRingOfPower`):
+
+- A figure that reaches leaves the set in the phase it was danced in. Every figure after it that
+  names no distance is danced there.
+- A `pass_through` along the set walks everyone into the other ring, so after one the set changes
+  phase, whether or not it named a distance. That is what hands it back after a reach, and what
+  sends Elevenses' end couples out after its "Pass through along" with the neighbours, so the
+  circle after it is with N2 *(user-ruled 2026-12-02, from Hudson's positions for Elevenses)*.
+- A reach takes its phase from the parity of its distance, as always. When the couples it names
+  do not stand together there but do in the other phase, because the set is still in the ring an
+  earlier reach found, it is danced in the other phase *(agent's call: the hands fours follow
+  the dancers)*. There the couples must have started the set's full distance apart, counted from
+  their original places, so after a progression a nearer set can never stand in for the one named
+  (user-ruled 2026-12-02: N2, N3 and N4 are always indexed from original places). Checked against
+  the distance left after the progressions instead, it gained 10 more dances, but also danced
+  Airpants with its closing N2 do-si-do renamed N3.
+- A figure naming only partners that is refused in the ring the set stands in is danced one phase
+  over, as without the ring (§10.3), and the set stays there. That is a second way out of a ring,
+  besides a pass through: the hands fours follow the dancers *(user-ruled 2026-11-24)*.
+- An across chain or hey straight after a reach is not moved one phase over (§10.3.0), since the
+  set already stands in the ring the reach was danced in *(agent's call)*.
+- Straight after a progression's change-over, every hands four must hold a 1s couple and a 2s
+  couple. A progression danced while the set stands in the other ring can leave it marked in the
+  wrong one, pairing two 1s couples, and the fold refuses there *(agent's call: without it Paper
+  Lantern and three more dances compiled with two 1s couples dancing together)*. Mid-dance the
+  check is not made, since a run of reaches can pile two couples of one number up at an end, as
+  in a plain compile of Sleepless at Pinewoods. Checked after every figure, it also refused Port
+  and Stilton, whose ring reading piles two 2s couples at the top mid-dance just as its plain
+  reading does after its first figure, and whose hands fours are whole after its progression.
+
+Like end crossing (§10.8) it is a **retry** over the whole dance (`compile`): a dance naming any
+distance that does not compile is danced once more with the Ring of Power on, and, when it names
+N2, N3 or N4, once more with both; an attempt is kept only if the whole dance then compiles. It
+raises no warning *(agent's call, as for end crossing)*. Measured on rubric `986c7571` with the
+reaching pass throughs, the two retries together gained 43 dances and lost none against the same
+code with both switched off, The Hobbit and Elevenses among them.
+
+The Caller's Box import (`runCoreDance`) tries every reading of an unflagged progression without
+either whole-dance retry first, and only when none compiles tries them again with both
+(`withoutWholeDanceRetries`). A reading that compiles plainly, such as the N2 reading, is never
+displaced by an earlier one that compiles only through end crossing or the ring *(agent's call,
+2026-12-02: letting each reading use them moved the progression of 190 compiling dances, nearly
+all from the N2 reading to the last figure, and 62 more through the ring)*.
 
 ---
 

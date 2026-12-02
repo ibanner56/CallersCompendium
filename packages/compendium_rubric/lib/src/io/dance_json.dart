@@ -664,9 +664,9 @@ Operation _buildBoxTheGnat(_Params p) => BoxTheGnat(
 ///   a `where`; a stated direction is deferred rather than ignored, since a
 ///   pass by never had one to read, and so is a `who` left unstated.
 /// - **A pass through** trades every pair facing along `where`. v40 also lets
-///   it name who passes (`who`): a pairing is kept as a description
-///   ([PassThrough.who]), and a role or couple-number set, where only some
-///   pass, is deferred. A `where` stated `unspecified` is deferred (the rule
+///   it name who passes (`who`): a distance set reaches along the set, any
+///   other pairing is kept as a description ([PassThrough.who]), and a role
+///   or couple-number set, where only some pass, is deferred. A `where` stated `unspecified` is deferred (the rule
 ///   `core_taxonomy_alignment_test.dart` enforces).
 Operation _buildPassThrough(_Params p) {
   final shoulder = p.enumOr(['shoulder'], Hand.fromKey, Hand.right);

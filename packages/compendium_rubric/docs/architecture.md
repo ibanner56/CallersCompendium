@@ -94,8 +94,10 @@ required h4 = base
 ```
 
 **Why reach is a maximum while everything else sums.** Reaching is *transient*: a figure
-naming a distance set is danced in another band phase and always hands that phase back
-(taxonomy, "The neighbor-distance sets"). So a figure reaching three groupings along the set
+naming a distance set is danced in another band phase and hands that phase back
+(taxonomy, "The neighbor-distance sets"; under the Ring of Power retry, `fundamentals.md` §10.9,
+the set stays one phase over instead, which needs no more room, since the two phases are the
+whole band grid). So a figure reaching three groupings along the set
 needs three groupings of room to reach across, and a later figure reaching two dances inside
 that same room — the two do not stack. Summing them would size the set larger than any dance
 ever needs. Implemented at `Dance.requiredHandsFour` (`lib/src/engine/compiler.dart`), which

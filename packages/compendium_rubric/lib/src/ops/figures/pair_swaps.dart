@@ -205,6 +205,30 @@ final class BoxTheGnat extends Operation {
     ),
   );
 
+  /// End crossing (§10.8): the pair trades places and ends facing each
+  /// other, as a named pair does *(user-ruled 2026-12-02, from Hudson's
+  /// positions for Pass Thru Two: on the N3 balance and box the gnat, couples
+  /// B and D at the top, with nobody three groupings on, box the gnat with
+  /// each other along the sides)*.
+  @override
+  Map<DancerId, DancerState> _danceAtEnds(
+    Formation formation,
+    List<DancerPair> pairs,
+  ) {
+    final swapped = swapPairs(
+      formation,
+      pairs,
+      facing: (before, after, other) =>
+          facingToward(after, other) ?? before.facing,
+    );
+    return {
+      for (final pair in pairs) ...{
+        pair.a: swapped.stateOf(pair.a),
+        pair.b: swapped.stateOf(pair.b),
+      },
+    };
+  }
+
   @override
   bool operator ==(Object other) =>
       other is BoxTheGnat &&

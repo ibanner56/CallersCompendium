@@ -62,6 +62,26 @@ void main() {
       );
     });
 
+    test('a retry that crashed replaces a mismatch, so it is reported', () {
+      expect(
+        retryReplaces(
+          current: (DanceOutcome.mismatch, none),
+          retry: (DanceOutcome.crashed, none),
+        ),
+        isTrue,
+      );
+    });
+
+    test('a retry that crashed does not replace a near miss', () {
+      expect(
+        retryReplaces(
+          current: (DanceOutcome.compiled, offset),
+          retry: (DanceOutcome.crashed, none),
+        ),
+        isFalse,
+      );
+    });
+
     test('a retry that does not compile replaces nothing', () {
       expect(
         retryReplaces(
@@ -70,6 +90,40 @@ void main() {
         ),
         isFalse,
       );
+    });
+  });
+
+  group('plainReadingsFirst', () {
+    bool settled(String attempt) => attempt != 'refused';
+
+    test('reads without the whole-dance retries first', () {
+      final allowed = <bool>[];
+      final kept = plainReadingsFirst(() {
+        allowed.add(wholeDanceRetriesAllowed);
+        return 'compiled';
+      }, settled: settled);
+      expect(kept, 'compiled');
+      expect(allowed, [false], reason: 'a plain compile is never retried');
+    });
+
+    test('only an unsettled plain run is read again, with them', () {
+      final allowed = <bool>[];
+      final kept = plainReadingsFirst(() {
+        allowed.add(wholeDanceRetriesAllowed);
+        return allowed.length == 1 ? 'refused' : 'crashed';
+      }, settled: settled);
+      expect(allowed, [false, true]);
+      expect(kept, 'crashed', reason: 'a crash on the second pass is kept');
+    });
+
+    test('an unsettled second run leaves the plain one', () {
+      var runs = 0;
+      final kept = plainReadingsFirst(() {
+        runs++;
+        return runs == 1 ? 'plain' : 'retried';
+      }, settled: (attempt) => false);
+      expect(runs, 2);
+      expect(kept, 'plain');
     });
   });
 }

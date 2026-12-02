@@ -195,7 +195,6 @@ Precondition/error kinds accumulated as figures are defined:
 | `assumedProgression` | an **import bridge** (the Caller's Box) assumed which figure progresses, because the source has nowhere to say. Raised whenever the assumption is made, including when the dance compiles. *(User-ruled.)* |
 | `heldProgressionUnfinished` | a progression was held because no couple stood whole at an end when its figure finished, and its change-over never ran: no later unflagged figure brought a couple to an end, or a later flagged figure overtook it (`fundamentals.md` §10.2.1). Raised by the engine after the last figure. *(User-ruled hold, 2026-11-23, in every formation; the warning is the agent's call.)* |
 | `endEffectSwap` | two dancers standing alone at an end, who did not move in the figure before, traded places so that a figure which refused them could be danced, and the whole dance then compiled (`fundamentals.md` §10.7). The source never states the trade; the warning says the engine read one in. Raised by the engine at the figure the trade was made before. *(User-ruled retry, 2026-11-24; the warning is the agent's call.)* |
-| `endCrossing` | the dance compiled only once the dancers at the ends with nobody at an N2, N3 or N4 figure's distance danced it with each other, and the end couples went out at a swing with the couples a distance on (`fundamentals.md` §10.8). The source never states it; the warning says the engine read it in. Raised by the engine for the whole dance. *(User-ruled retry, 2026-12-01, on refusals and on a dance that lands elsewhere; the warning is the agent's call.)* |
 | `allemandeWaveRetry` | the dance was danced on from the short waves an allemande can leave, rather than from the side lines it settles to, and then compiled: either the figure straight after the allemande refused, or the whole dance landed elsewhere than its expected end (`fundamentals.md` §8.5.8). The source never states the wave; the warning says the engine read one in. Raised by the engine at the figure after the allemande. *(User-ruled retry, 2026-11-24, on refusals and on a dance that lands elsewhere; the warning is the agent's call.)* |
 | `endedColumnOffset` | the dance ended with every dancer in the row the oracle expects, with the expected number and in the row's expected order, but some up to one column to the side, for instance in a wave rather than on the side lines; it compiles, and this says it was a near miss rather than an exact match. Raised by the engine on the final comparison (`architecture.md` §3.5). *(User-ruled 2026-11-24, from Hudson's note on Chuck the Budgie; the warning is the agent's call.)* |
 
@@ -380,7 +379,10 @@ compiled in scope and the core set from 532 to 533, losing none. Both dances now
 hey and stop later: they need the progression placed at a half hey, which this does not do.
 
 **Which phase: parity of the distance.** A figure naming a distance-*d* set is danced *d*
-places from the phase it was handed, and **always hands that phase back**. The grid has exactly
+places from the phase it was handed, and **hands that phase back** (except under the Ring of
+Power retry, `fundamentals.md` §10.9, where the set stays in the ring it reached until a pass
+through along the set, and a reach whose couples do not stand together in the phase its parity
+names, but do in the other phase, is danced there). The grid has exactly
 two phases, so only `d.isOdd` survives: odd distances dance in the other phase, even distances
 dance in the one they were given. Reaching is **transient** — you step out along the set to
 meet them and you step back. The *d* here is the **effective** distance above, so a figure
@@ -1694,12 +1696,16 @@ To be defined later with worked examples.
   v40 merged `pass_by` into this move, see `pass_by` below):
   - `passType` — `through` (default) or `by`. A `by` figure is the pass by below, built as that
     figure.
-  - `who` — dancer set, default `unspecified` (v40). **Descriptive**: a pairing (neighbours,
-    partners, shadows, a distance set) is kept on the figure and not checked or reached for, since
-    no pass through read it before v40 *(agent's call, 2026-11-24, at the taxonomy-v40 sync;
-    checking it cost 19 compiling Caller's Box dances, mostly distance sets naming whom the pass
-    meets)*. A role or couple number (`role1s`, `role2s`, `ones`, `twos`), where only some pass, is
-    **deferred** at parse time.
+  - `who` — dancer set, default `unspecified` (v40). A **distance set** (`prevNeighbors`,
+    `nextNeighbors`, `thirdNeighbors`, `fourthNeighbors`) **reaches** along the set like any
+    figure naming one (`fundamentals.md` §10.3), so the pass is danced with the couples that far
+    on *(user-ruled 2026-12-02: "always reach"; Caller's Box numbers the neighbour each pass
+    meets, as in Pass Thru Two)*. Under end crossing (§10.8) a couple in an end row outside every
+    hands four passes through across the set and faces back into it *(user-ruled, from Hudson's
+    positions for Pass Thru Two)*. Any other pairing (neighbours, partners, shadows) is
+    **descriptive**: kept on the figure and not checked *(agent's call, 2026-11-24, at the
+    taxonomy-v40 sync)*. A role or couple number (`role1s`, `role2s`, `ones`, `twos`), where only
+    some pass, is **deferred** at parse time.
   - `where` — direction, default `along`. `across` = across the set; `along` = up/down the set.
     Stated `unspecified` (v40 admits it), it is **deferred** at parse time rather than read as
     `along`.

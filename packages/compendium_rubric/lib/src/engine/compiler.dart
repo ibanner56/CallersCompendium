@@ -68,6 +68,9 @@ class Dance {
   /// A figure reaching three groupings along the set needs three to reach
   /// across, and a later one reaching two dances inside that same room — the
   /// two do not stack, because reaching is transient and hands the set back.
+  /// Under the Ring of Power (`docs/fundamentals.md` §10.9) the set stays in
+  /// the ring it reached, which is one band phase over, never further along:
+  /// the two phases are the whole band grid, so the room needed is the same.
   ///
   /// Each figure's reach is measured against the progressions that run *before*
   /// it, because the distance-named sets are anchored at the start of the dance
@@ -114,9 +117,10 @@ class Dance {
 /// Either a refusal straight after an allemande or a result that lands
 /// elsewhere is first retried from that allemande's short waves
 /// (`docs/fundamentals.md` §8.5.8), kept only if the whole dance compiles.
-/// Last, a dance naming the next, third or fourth neighbours that still does
-/// not compile is run once more with end crossing (§10.8), kept only if it
-/// then compiles.
+/// Then a dance naming the next, third or fourth neighbours that still does
+/// not compile is run once more with end crossing (§10.8), and last, a dance
+/// naming any distance along the set with the Ring of Power (§10.9), then
+/// with both; each is kept only if the whole dance then compiles.
 ///
 /// Three outcomes, and the last two stay distinct on purpose: a [Mismatch]
 /// means the dance *ran* and landed somewhere else, while a [CompileError]
@@ -148,18 +152,34 @@ CompileResult compile(Dance dance) {
     spentRows: const {},
   );
   final first = run();
-  if (first is Compiled || !_reachesForward(dance)) return first;
+  if (first is Compiled || !_reaches(dance)) return first;
+  if (!wholeDanceRetriesAllowed) return first;
   // End crossing (fundamentals §10.8, user-ruled 2026-12-01): the whole dance
   // again with the end dancers of each N2, N3 or N4 figure dancing with each
   // other, kept only if it then compiles. It answers a dance that refuses and
-  // one that lands elsewhere alike.
-  final crossed = withEndCrossing(run);
-  if (crossed is! Compiled) return first;
-  return Compiled(
-    crossed.finalFormation,
-    warnings: [...crossed.warnings, const Warning(WarningKind.endCrossing)],
-  );
+  // one that lands elsewhere alike. It raises no warning: the couples at the
+  // ends dancing with each other is expected *(user-ruled 2026-12-02)*.
+  final forward = _reachesForward(dance);
+  if (forward) {
+    final crossed = withEndCrossing(run);
+    if (crossed is Compiled) return crossed;
+  }
+  // The Ring of Power (fundamentals §10.9, user-ruled 2026-12-02, The
+  // Hobbit): the whole dance again with every reach left in the ring it
+  // reached, then with end crossing as well, kept only if it then compiles.
+  // No warning, as for end crossing *(agent's call)*.
+  final ring = withRingOfPower(run);
+  if (ring is Compiled || !forward) return ring is Compiled ? ring : first;
+  final both = withRingOfPower(() => withEndCrossing(run));
+  return both is Compiled ? both : first;
 }
+
+/// Whether [dance] names a set any distance along the set, the only figures
+/// the Ring of Power changes.
+bool _reaches(Dance dance) => dance.figures.any(
+  (figure) =>
+      figure.operation.dancerSets.any((who) => (who?.distance ?? 0) != 0),
+);
 
 /// Whether [dance] names a set a distance on along the set (the next, third
 /// or fourth neighbours), the only figures end crossing changes.

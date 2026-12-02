@@ -1,3 +1,4 @@
+import '../domain/couple_number.dart';
 import '../domain/formation.dart';
 import '../geometry/geometry.dart';
 import '../ops/diagnostics.dart';
@@ -15,10 +16,12 @@ import 'result.dart';
 /// golden test's failure report) goes through this, so it cannot disagree
 /// with the compile it is explaining. What it does not do is the compiler's
 /// retries: the end-effect retry (`docs/fundamentals.md` §10.7), the
-/// short-wave retry after an allemande (§8.5.8) and end crossing (§10.8). A
-/// dance that compiled only through one says so with an `endEffectSwap`,
-/// `allemandeWaveRetry` or `endCrossing` warning, and a plain step-through of
-/// it refuses or lands elsewhere where the compile retried.
+/// short-wave retry after an allemande (§8.5.8), end crossing (§10.8) and
+/// the Ring of Power (§10.9). A dance that compiled only through one of the
+/// first two says so with an `endEffectSwap` or `allemandeWaveRetry` warning;
+/// end crossing raises none *(user-ruled 2026-12-02)*, nor does the Ring of
+/// Power *(agent's call)*. A plain step-through of such a dance refuses or
+/// lands elsewhere where the compile retried.
 ///
 /// **Holding** (`docs/fundamentals.md` §10.2.1, user-ruled 2026-11-23). A
 /// progression-flagged figure that leaves no whole couple at either end has
@@ -96,9 +99,15 @@ class FigureFold {
   /// couple it names, and a first pass naming a distance set or `shadows`
   /// picks its own phase. *(Agent's call.)* A chain names a role set, as it must to
   /// be danced at all.
+  ///
+  /// Under the Ring of Power (`docs/fundamentals.md` §10.9) nothing follows:
+  /// the set already stands in the ring the reach was danced in, or has
+  /// walked on from it by a pass through, so moving one phase over would take
+  /// the figure out of it *(agent's call, 2026-12-02)*.
   bool _follows(OperationInvocation figure, Formation state) {
     final operation = figure.operation;
     return _followReach &&
+        !ringOfPowerActive &&
         !operation.reachAfter(progressions).isOdd &&
         !figure.progression &&
         ((operation is Chain && operation.dir == ChainDirection.across) ||
@@ -155,8 +164,12 @@ class FigureFold {
                 ),
               )
         : figure.applyHolding(state, progressions: progressions);
-    return outcome.map((value) {
+    // Whether this step ran a progression's change-over: the flagged figure
+    // itself unless it was held, or a held one finishing here.
+    var changedOver = false;
+    final danced = outcome.map((value) {
       var next = value.formation;
+      changedOver = figure.progression && !value.held;
       if (value.held) {
         _held.add(index);
       } else if (figure.progression) {
@@ -175,6 +188,7 @@ class FigureFold {
           servedRound: waitingCouples(state),
         );
         if (finished != null) {
+          changedOver = true;
           next = finished;
           _held.removeAt(0);
         }
@@ -182,5 +196,45 @@ class FigureFold {
       _progressions += figure.progressionCount;
       return next;
     });
+    if (!ringOfPowerActive || !changedOver) return danced;
+    return danced.flatMap((next) {
+      final number = sameNumberHandsFour(next);
+      return number == null
+          ? Ok<Formation, OpError>(next)
+          : Err<Formation, OpError>(
+              OpError(
+                ErrorKind.unresolvableDancerSet,
+                '${figure.name} leaves the ${number.label}s of two hands fours '
+                'in one under the Ring of Power',
+              ),
+            );
+    });
   }
+}
+
+/// The couple number both couples of one of [formation]'s hands fours share,
+/// or `null` when every hands four holds one couple of each.
+///
+/// Under the Ring of Power (`docs/fundamentals.md` §10.9) a progression
+/// danced while the set stands in the other ring can leave the set marked in
+/// the wrong one, so its hands fours pair two 1s couples and two 2s couples,
+/// and a later figure is danced with the wrong dancers or skips them. A fold
+/// under the ring refuses there *(agent's call, 2026-12-02: without it Paper
+/// Lantern and three other dances compiled with two 1s couples dancing
+/// together)*. It is asked only straight after a progression's change-over:
+/// mid-dance, a run of reaches can pile couples of one number up at an end,
+/// which a plain compile accepts (Sleepless at Pinewoods).
+CoupleNumber? sameNumberHandsFour(Formation formation) {
+  for (final band in handsFourBands(formation)) {
+    final numbers = {
+      for (final row in [band.topRow, band.bottomRow])
+        for (final id in formation.dancersInRow(row))
+          formation.stateOf(id).number,
+    };
+    final count =
+        formation.dancersInRow(band.topRow).length +
+        formation.dancersInRow(band.bottomRow).length;
+    if (count == 4 && numbers.length == 1) return numbers.single;
+  }
+  return null;
 }
