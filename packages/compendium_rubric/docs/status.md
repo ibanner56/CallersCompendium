@@ -326,6 +326,17 @@
 > and White Castles, Salutation {alternate}, Elevenses), which are on the
 > positioning sheet for Hudson's positions.
 >
+> **The Ring of Power (2026-12-02)**: a reach leaves the dancers in the
+> ring it found until a pass through along the set walks them into the
+> other one, so the figures between are danced there (`fundamentals.md`
+> §10.9; user-ruled from Hudson's positions for The Hobbit, and named by
+> him). A retry over the whole dance, like end crossing. Measured against
+> `rubric` at `26375341` with the two changes above: 4,598 to 4,623
+> compiled in scope (79.0% to 79.4%), the core set from 588 to 591, 25
+> gained and none lost, among them The Hobbit and Black Knights and White
+> Castles (both lost to the reaching pass throughs), Batja's Breakdown,
+> Traveler's Welcome and many Becket dances that carry on with their N2.
+>
 > **Hudson ratified the `shift` and across-quarter calls (2026-12-01)**:
 > staying put when the place is taken, two shifting into one cell both
 > staying, a `meanwhile`'s shift danced after its other parts, and an

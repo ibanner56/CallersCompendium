@@ -1,0 +1,134 @@
+// The Ring of Power (docs/fundamentals.md §10.9, user-ruled 2026-12-02): a
+// reach leaves the dancers in the ring it reached, until a pass through
+// along the set walks them into the other one; tried once over the whole
+// dance after it fails.
+import 'package:compendium_rubric/compendium_rubric.dart';
+import 'package:test/test.dart';
+
+Map<String, Object?> _fig(String move, Map<String, Object?> params) => {
+  'schemaVersion': 1,
+  'move': move,
+  'params': params,
+};
+
+/// The Hobbit (The Caller's Box 1197), as the importer reads it.
+Dance _hobbit() {
+  final parsed = parseDance({
+    'title': 'The Hobbit',
+    'form': 'contra',
+    'formation': {'shape': 'dupleImproper'},
+    'progression': 'single',
+    'figures': [
+      _fig('box_the_gnat', {'who': 'neighbors', 'balance': true}),
+      _fig('pull_by', {'who': 'neighbors', 'hand': 'right'}),
+      _fig('allemande', {
+        'who': 'prevNeighbors',
+        'hand': 'left',
+        'travel': 1.25,
+      }),
+      _fig('allemande', {'who': 'role2s', 'hand': 'right', 'travel': 1.5}),
+      _fig('swing', {'who': 'partners'}),
+      _fig('circle', {'direction': 'left', 'places': 3}),
+      _fig('pass_through', {'where': 'along', 'who': 'prevNeighbors'}),
+      _fig('swing', {'who': 'neighbors'}),
+      _fig('long_lines', const {}),
+      {
+        ..._fig('star', {'hand': 'left', 'places': 4}),
+        'progression': true,
+      },
+    ],
+  });
+  if (parsed is! Ok<Dance, DanceParseError>) throw StateError('$parsed');
+  return parsed.value;
+}
+
+/// [formation]'s rows, each as the dancers in it from west to east.
+List<String> _rows(Formation formation) => [
+  for (var row = 0; row < formation.rowCount; row++)
+    [
+      for (var col = 0; col < kColumnCount; col++)
+        if (formation.dancerAt(Position(row, col)) case final id?)
+          '${id.role == Role.lark ? 'L' : 'R'}'
+              '${formation.stateOf(id).number == CoupleNumber.one ? 1 : 2}'
+              '-${String.fromCharCode(0x41 + id.coupleIndex)}',
+    ].join(' '),
+];
+
+void main() {
+  final dance = _hobbit();
+
+  /// The set after each figure, folded with the Ring of Power on.
+  List<Formation> steps() => withRingOfPower(() {
+    var state = dance.instantiate();
+    final fold = FigureFold();
+    final out = [state];
+    for (var i = 0; i < dance.figures.length; i++) {
+      final step = fold.step(dance.figures[i], state, index: i);
+      expect(step, isA<Ok<Formation, OpError>>(), reason: 'figure $i: $step');
+      state = (step as Ok<Formation, OpError>).value;
+      out.add(state);
+    }
+    return out;
+  });
+
+  test('The Hobbit compiles', () {
+    final result = compile(dance);
+    expect(result, isA<Compiled>(), reason: '$result');
+  });
+
+  test('without it the dance does not get through', () {
+    var state = dance.instantiate();
+    final fold = FigureFold();
+    Result<Formation, OpError>? refused;
+    for (var i = 0; i < dance.figures.length; i++) {
+      final step = fold.step(dance.figures[i], state, index: i);
+      if (step is Err<Formation, OpError>) {
+        refused = step;
+        break;
+      }
+      state = (step as Ok<Formation, OpError>).value;
+    }
+    expect(refused, isNotNull);
+  });
+
+  // Hudson's positions for The Hobbit (2026-12-02), figure by figure.
+  test("the women's allemande is danced in the N0 ring", () {
+    expect(_rows(steps()[4]), [
+      'R1-A L1-A',
+      'L2-B R1-C',
+      'R2-B L1-C',
+      'L2-D R1-E',
+      'R2-D L1-E',
+      'L2-F R2-F',
+    ]);
+  });
+
+  test('the circle is too, and the N0 pass through walks them back', () {
+    final all = steps();
+    expect(_rows(all[6]), [
+      'R1-A L1-A',
+      'R1-C L1-C',
+      'L2-B R2-B',
+      'R1-E L1-E',
+      'L2-D R2-D',
+      'L2-F R2-F',
+    ]);
+    expect(_rows(all[7]), [
+      'R1-A L1-A',
+      'L2-B R2-B',
+      'R1-C L1-C',
+      'L2-D R2-D',
+      'R1-E L1-E',
+      'L2-F R2-F',
+    ]);
+    // The N1 swing is then with the original neighbours.
+    expect(_rows(all[8]), [
+      'L2-B R2-B',
+      'R1-A L1-A',
+      'L2-D R2-D',
+      'R1-C L1-C',
+      'L2-F R2-F',
+      'R1-E L1-E',
+    ]);
+  });
+}

@@ -194,6 +194,10 @@ behind §3.5's equality rule.
 7. end crossing    <- on anything but Compiled, if a figure names N2, N3 or N4: steps 4-6
                       again inside withEndCrossing, kept only if it Compiles; no
                       warning (fundamentals §10.8)
+8. Ring of Power   <- on anything but Compiled, if a figure names any distance: steps
+                      4-6 inside withRingOfPower, then (if a figure names N2, N3 or N4)
+                      inside both, kept only if it Compiles; no warning
+                      (fundamentals §10.9)
 ```
 
 Two subtleties worth internalizing:
@@ -232,10 +236,10 @@ diagonal slice is two progressions.)* Tools that trace a dance step by step
 (`tool/probe_dance.dart`, the golden test's failure report) fold through
 `FigureFold` too, so a trace cannot disagree with `compile`, with one
 exception: `FigureFold` does not run the end-effect retry (`fundamentals.md`
-§10.7), the short-wave retry (§8.5.8) or end crossing (§10.8), so a dance that compiled only after a
-waiting pair traded places (an `endEffectSwap` warning) or from an allemande's
-short waves (an `allemandeWaveRetry` warning), or with end crossing (which
-raises no warning), traces as refusing or
+§10.7), the short-wave retry (§8.5.8), end crossing (§10.8) or the Ring of Power (§10.9), so a
+dance that compiled only after a waiting pair traded places (an `endEffectSwap` warning) or from
+an allemande's short waves (an `allemandeWaveRetry` warning), or with end crossing or the Ring of
+Power (which raise no warning), traces as refusing or
 mismatching where `compile` retried.
 
 - **`servedRound` is read from the state the figure *started* in.** Only
@@ -984,7 +988,7 @@ The Carousel's half-hey substitution now asserts a `Mismatch` like Last Hey's.)*
 
 ## 15. Current state and known debt
 
-- **1,704 tests green (one corpus sweep skipped without `RUBRIC_TCB_CORPUS`);
+- **1,708 tests green (one corpus sweep skipped without `RUBRIC_TCB_CORPUS`);
   `analyze` clean; `format` clean** — against `compendium_core` taxonomy v40,
   with `promenade` across and single file along the set, and `shift`, built.
 - **53 figures registered**, plus the three containers (`modifier`,

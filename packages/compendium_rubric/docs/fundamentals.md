@@ -1192,6 +1192,38 @@ small sets; skipping it for every pair in the hands four at the end of a dancer'
 10, two of them Reverse progression dances Rubric reads as plain improper; skipping it only when
 both dancers have nobody there gained none.
 
+### 10.9 The Ring of Power — staying in the ring a reach found
+
+A figure naming a distance along the set is danced in the band phase where those couples stand
+together (§10.3, `Operation.apply`), and Rubric used to hand the set straight back to the phase it
+was given. In the hall the dancers stay in the ring they reached: after The Hobbit's "N0 neighbor
+allemande left 1 & 1/4", the women's allemande, the partner swing and the circle are all danced
+with N0, and "dancers only return to their true original neighbors after figure 7, when they
+pass through" *(user-ruled 2026-12-02, from Hudson's figure-by-figure positions; he named it
+the Ring of Power)*. A plain set (`neighbors`, `role2s`) can mean either the original pair or the
+pair in the active ring, and here it means the ring.
+
+Under the **Ring of Power** (`withRingOfPower`):
+
+- A figure that reaches leaves the set in the phase it was danced in. Every figure after it that
+  names no distance is danced there.
+- A `pass_through` along the set walks everyone into the other ring, so after one the set changes
+  phase, whether or not it named a distance. That is what hands it back after a reach.
+- A reach takes its phase from the parity of its distance, as always. When the couples it names
+  do not stand together there but do in the other phase, because the set is still in the ring an
+  earlier reach found, it is danced in the other phase *(agent's call: the hands fours follow
+  the dancers)*. There the couples must have started the set's full distance apart, counted from
+  their original places, so after a progression a nearer set can never stand in for the one named
+  (user-ruled 2026-12-02: N2, N3 and N4 are always indexed from original places). Checked against
+  the distance left after the progressions instead, it gained 10 more dances, but also danced
+  Airpants with its closing N2 do-si-do renamed N3.
+
+Like end crossing (§10.8) it is a **retry** over the whole dance (`compile`): a dance naming any
+distance that does not compile is danced once more with the Ring of Power on, and, when it names
+N2, N3 or N4, once more with both; an attempt is kept only if the whole dance then compiles. It
+raises no warning *(agent's call, as for end crossing)*. Measured on rubric `26375341` with the
+reaching pass throughs, it gained 25 dances and lost none, The Hobbit among them.
+
 ---
 
 ## 11. Worked Example — 8 dancers at the standard start (2 h4, 4 couples ⇒ 4×5)

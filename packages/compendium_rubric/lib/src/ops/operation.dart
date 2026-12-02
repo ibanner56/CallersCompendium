@@ -61,6 +61,19 @@ T withEndCrossing<T>(T Function() body) =>
 
 bool get _endCrossing => Zone.current[_endCrossingKey] == true;
 
+final Object _ringOfPowerKey = Object();
+
+/// Runs [body] with the **Ring of Power** on (`docs/fundamentals.md` §10.9):
+/// a figure that reaches a distance along the set leaves the dancers in the
+/// ring it reached, so the figures after it are danced there, until a pass
+/// through along the set walks them into the other ring. `compile` runs a
+/// failed dance through this once more and keeps it only if the whole dance
+/// then compiles.
+T withRingOfPower<T>(T Function() body) =>
+    runZoned(body, zoneValues: {_ringOfPowerKey: true});
+
+bool get _ringOfPower => Zone.current[_ringOfPowerKey] == true;
+
 /// One figure from the taxonomy, with its parameters bound.
 ///
 /// **Sealed** (`docs/architecture.md` §8.1, D5): the taxonomy is a closed set,
@@ -350,19 +363,56 @@ sealed class Operation {
     int progressions,
   ) {
     final distance = who.distance! - progressions;
-    final stepsOut = distance.isOdd;
-    final shifted = stepsOut ? toggleBandPhase(formation) : formation;
+    var stepsOut = distance.isOdd;
+    var shifted = stepsOut ? toggleBandPhase(formation) : formation;
 
     if (distance != 0) {
-      final unreachable = crossHandsFourRefusal(
+      var unreachable = crossHandsFourRefusal(
         formation,
         shifted,
         who,
         name,
         distance: distance,
       );
+      // Under the Ring of Power the set may already stand in the ring a
+      // reach found, so the parity from the phase it was handed can point
+      // at the wrong one. The figure is then danced in the other phase when
+      // the couples it names stand together there, as the hands fours follow
+      // the dancers *(agent's call, 2026-12-02)*. There the couples must have
+      // started the set's own distance apart, counted from their original
+      // places *(user-ruled 2026-12-02: N2, N3 and N4 are always indexed from
+      // dancers' original places)*, so a set already progressed past can
+      // never stand in for the one named.
+      if (unreachable != null &&
+          _ringOfPower &&
+          unreachable.kind == ErrorKind.whoMismatch) {
+        final other = toggleBandPhase(shifted);
+        if (handsFourBands(other).isNotEmpty &&
+            crossHandsFourRefusal(
+                  formation,
+                  other,
+                  who,
+                  name,
+                  distance: who.distance,
+                ) ==
+                null) {
+          shifted = other;
+          stepsOut = !stepsOut;
+          unreachable = null;
+        }
+      }
       if (unreachable != null) return Err<Formation, OpError>(unreachable);
     }
+    // Under the Ring of Power the set stays in the ring it reached *(user-
+    // ruled 2026-12-02, The Hobbit: after the N0 allemande the women's
+    // allemande, partner swing and circle are danced with N0)*. A pass
+    // through along the set walks everyone into the other ring, so after one
+    // the set changes phase, which hands it back after a reach ("Dancers
+    // only return to their true original neighbors after figure 7, when they
+    // pass through").
+    final walksOn =
+        this is PassThrough && (this as PassThrough).dir == Direction.along;
+    final handBack = _ringOfPower ? walksOn : stepsOut;
 
     // End crossing (§10.8) reaches forward only: the end dancers in an N0
     // figure stand, as they always have *(agent's call, 2026-12-01: crossing
@@ -372,7 +422,7 @@ sealed class Operation {
         : const <DancerPair>[];
     return _tryGuardingShadowMemory(shifted)
         .map((next) => next.withUpdates(_danceAtEnds(next, atEnds)))
-        .map((next) => stepsOut ? toggleBandPhase(next) : next)
+        .map((next) => handBack ? toggleBandPhase(next) : next)
         .map(
           // A swing with the couples at a distance is where the end couples
           // leave the dance: they go out and change over there, as at a
