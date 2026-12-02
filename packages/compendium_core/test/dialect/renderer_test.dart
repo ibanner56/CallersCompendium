@@ -2762,6 +2762,11 @@ void main() {
             reason: token,
           );
         }
+        // The words a calling card sets apart follow the display.
+        final terms = renderer.dancerTerms(Dialect.larksRobins);
+        expect(terms, containsAll(['second neighbor', 'second neighbors']));
+        expect(terms, isNot(contains('next neighbor')));
+        expect(terms, isNot(contains('next neighbors')));
         // A dialect's own word for the set still wins.
         final custom = Dialect.larksRobins.copyWith(
           dancers: {'nextNeighbors': 'the next couple'},
