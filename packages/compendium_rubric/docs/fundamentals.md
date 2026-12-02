@@ -705,10 +705,9 @@ retry after a mismatch, 3 after a refusal, 1 through the centre-pair turn alone)
 the Seattle core set from 573 to 577. The retry on refusals alone, without the centre-pair turn,
 gained nothing: every such retry refused again at the same figure.
 
-*Measured 2026-12-02 against `rubric` at `83600a24`, for the shoulder round and hey readings with
-the shoulder round's turn from a wave (§8.5.7):* 4,678 to 4,703 of 5,820 compiled in scope
-(80.4% to 80.8%), 25 gained, none lost, the core set unchanged; with the ricochet reading,
-4,704 and 26 gained. The split below was measured
+*Measured 2026-12-02 against `rubric` at `01ed9dca`, for the shoulder round and hey readings
+(the ricochet's included) with the shoulder round's turn from a wave (§8.5.7):* 4,747 to 4,773
+of 5,820 compiled in scope (81.6% to 82.0%), 26 gained, none lost, the core set unchanged. The split below was measured
 against `3a64ef83`, where the change gained 26 (2312 too, which `83600a24` already compiles). The turn alone gained 9; the
 shoulder round reading added 4 (109 New Suspect Reel among them) and the hey reading 13 (10846
 The Two Gypsies among them); 11717 compiles from either. Two compiling dances moved their

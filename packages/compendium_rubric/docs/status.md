@@ -338,8 +338,8 @@
 > shoulder side turns rigidly from there, as an allemande does (§8.5.7).
 > From Hudson's notes on New Suspect Reel, Cha Cha Chatham and The Two
 > Gypsies; the shoulder round's turn and the hey's edge cases are the
-> agent's calls. Against `rubric` at `83600a24`: 4,678 to 4,704 compiled in
-> scope (80.4% to 80.8%), 26 gained (one, Coppertunity Knocks, through a
+> agent's calls. Against `rubric` at `01ed9dca`: 4,747 to 4,773 compiled in
+> scope (81.6% to 82.0%), 26 gained (one, Coppertunity Knocks, through a
 > ricochet hey's reading), none lost, the core set unchanged. Two
 > compiling dances moved their assumed progression to the last figure: A
 > Dance for Rose 2 (12615) and Rory O'Most (17848).
