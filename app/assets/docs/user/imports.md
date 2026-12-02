@@ -327,7 +327,12 @@ How the values come in:
   dance's phrases count their bars. A line that
   starts with a numbered dancer, such as `N2 swing`, keeps the dancer, unless
   it is written as a phrase label is, with two spaces after it, a `:` or a
-  `.`.
+  `.`. A named phrase's label on its own, such as `B` followed by two spaces
+  as the app's export writes it, is left out too. An English dance's figures
+  are read as English figures (`partners set`, `turn single`), as the dance
+  editor reads them. Figures in your active [dialect](./dialects.md), as the
+  app's own export writes them (such as `follows chain` in Leads/Follows), are
+  read with that dialect's role words.
 - **Formation** can carry a detail after a dash, as the app's own export
   writes one: `Duple minor, improper — first corners cross` comes in as that
   formation with the detail "first corners cross". A dance whose formation the

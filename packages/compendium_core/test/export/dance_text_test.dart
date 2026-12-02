@@ -184,6 +184,38 @@ void main() {
         ]);
       });
 
+      test('keeps a line of its own in a free-form dance', () {
+        final d = Dance(
+          id: 'd',
+          title: 'A',
+          form: DanceForm.square,
+          formation: const Formation(FormationShape.square),
+          squareKind: SquareKind.patter,
+          figures: [swing, cast],
+          createdAt: now,
+          updatedAt: now,
+        );
+        final lines = render(d).split('\n').where((l) => l.contains('beats'));
+        expect(lines, hasLength(2));
+      });
+
+      test(
+        'joins in Leads/Follows, whose role words the import reads back',
+        () {
+          final lines = render(
+            dance(
+              figures: [
+                swing,
+                fig('chain', const {'who': 'role2s', 'beats': 0}),
+              ],
+            ),
+            dialect: Dialect.leadsFollows,
+          ).split('\n').where((l) => l.startsWith('A1')).toList();
+          expect(lines, hasLength(1));
+          expect(lines.single, contains('; '));
+        },
+      );
+
       test('keeps a line of its own after a figure that stores no count', () {
         expect(
           figureLines([

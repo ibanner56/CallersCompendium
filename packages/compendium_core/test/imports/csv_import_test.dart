@@ -405,7 +405,13 @@ void main() {
         final figures = await ecdFigures(cell, meter: meter);
         expect(
           [for (final f in figures) f.move],
-          ['swing', 'balance', 'circle', 'swing', 'pass_through'],
+          [
+            'ecd_swing',
+            'ecd_balance',
+            'ecd_circle',
+            'ecd_swing',
+            'ecd_pass_through',
+          ],
           reason: meter,
         );
         expect(
@@ -481,6 +487,119 @@ void main() {
         [12, 12, 12],
         reason: cell,
       );
+    });
+
+    test("an English row's figures are read as English figures", () async {
+      final figures = await ecdFigures(
+        'A1  partners set (2 bars)\n'
+        'A2  partners set and turn single (4 bars)',
+        meter: '3/4',
+      );
+      expect(figures.map((f) => f.move), ['ecd_set', 'sequence']);
+      expect([for (final f in figures) f.params['beats']], [6, 12]);
+    });
+
+    test("an English dance's export reads back with its figures", () async {
+      final dance = Dance(
+        id: 'd',
+        title: 'A',
+        form: DanceForm.ecd,
+        meter: '3/4',
+        figures: [
+          parseEcdFigureLine('partners set', beats: 6)!,
+          parseEcdFigureLine('turn single', beats: 6)!,
+        ],
+        createdAt: now,
+        updatedAt: now,
+      );
+      final renderer = FigureRenderer(shippedTaxonomies.anyForm);
+      final content = DanceCardContent.build(
+        dance,
+        dialect: Dialect.canonical,
+        authorNames: const [],
+        formationLabel: '',
+        statusLabel: '',
+        renderer: renderer,
+      );
+      final cell = danceCardFigureLines(
+        dance,
+        content,
+        renderer: renderer,
+        mixedMeterInBeats: true,
+      ).join('\n');
+      final figures = await ecdFigures(cell, meter: '3/4');
+      expect(figures.map((f) => f.move), [
+        'ecd_set',
+        'ecd_turn_single',
+      ], reason: cell);
+      expect(
+        [for (final f in figures) f.params['beats']],
+        [6, 6],
+        reason: cell,
+      );
+    });
+
+    test(
+      "a named phrase's label alone, as the export writes it, is read off",
+      () async {
+        final figures = await figuresFromCell(
+          'A  partners swing (8 beats)\nB  circle left (8 beats)',
+        );
+        expect(figures.map((f) => f.move), ['swing', 'circle']);
+      },
+    );
+
+    test("a Leads/Follows export reads back in the caller's dialect", () async {
+      final dance = Dance(
+        id: 'd',
+        title: 'A',
+        figures: [
+          testFigure(
+            move: 'swing',
+            params: const {'who': 'partners', 'beats': 8},
+          ),
+          testFigure(
+            move: 'chain',
+            params: const {'who': 'role2s', 'beats': 8},
+          ),
+        ],
+        createdAt: now,
+        updatedAt: now,
+      );
+      final renderer = FigureRenderer(contraTaxonomy);
+      final content = DanceCardContent.build(
+        dance,
+        dialect: Dialect.leadsFollows,
+        authorNames: const [],
+        formationLabel: '',
+        statusLabel: '',
+        renderer: renderer,
+      );
+      final cell = danceCardFigureLines(
+        dance,
+        content,
+        renderer: renderer,
+      ).join('\n');
+      expect(cell, contains('follows'));
+      final batch = await plan(
+        'Title,Figures\r\nA,"$cell"\r\n',
+        CsvImportMapping(
+          separator: ',',
+          hasHeader: true,
+          columns: const [
+            CsvColumnMapping(CsvColumnTarget.title),
+            CsvColumnMapping(CsvColumnTarget.figures),
+          ],
+          vocabulary: CsvValueVocabulary(
+            dialects: DialectsByForm.all(Dialect.leadsFollows),
+          ),
+        ),
+      );
+      final figures =
+          (batch.records.single.draft.dance.figuresSource as DecodedFigures)
+              .figures;
+      expect(figures.map((f) => f.move), ['swing', 'chain'], reason: cell);
+      expect(figures.last.params['who'], 'role2s');
     });
 
     test('a numbered dancer leading a line is not a phrase label', () async {

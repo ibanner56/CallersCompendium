@@ -1,3 +1,4 @@
+import '../dialect/canonicalize.dart' show canonicalizeText;
 import '../dialect/dialect.dart';
 import '../dialect/renderer.dart';
 import '../model/bar_count.dart';
@@ -193,17 +194,30 @@ String danceToPlainText(
 }
 
 /// Whether [texts] joined with `; ` read back, as an import reads a line of
-/// this export (the fan-out, the first figure's count shared), as [figures]'
+/// this export (the fan-out, the first figure's count shared, and again in
+/// [dialect]'s role words when it does not read as written), as [figures]'
 /// moves, one figure each and none unrecognized. A figure whose text holds a
 /// comma or a dash (a hey's `… - rights in center`, a mad robin's `…, role1s
 /// in front`) can read alone but not beside another, and a custom figure's
 /// text reads back as a custom, so those keep a line of their own.
-bool _readsBackJoined(List<Figure> figures, List<String> texts) {
-  final read = parseFigureLinesFanOut(
-    texts.join('; '),
+bool _readsBackJoined(
+  List<Figure> figures,
+  List<String> texts,
+  Dialect dialect,
+) {
+  List<Figure> parse(String text) => parseFigureLinesFanOut(
+    text,
     beats: figures.first.beats,
     laterClausesShareLineCount: true,
   );
+  final joined = texts.join('; ');
+  var read = parse(joined);
+  // As the import reads it: again in the card's dialect when it does not read
+  // as written (`follows chain` in Leads/Follows).
+  if (read.any((f) => f.isCustom)) {
+    final again = parse(canonicalizeText(joined, dialect));
+    if (!again.any((f) => f.isCustom)) read = again;
+  }
   if (read.length != figures.length || read.any((f) => f.isCustom)) {
     return false;
   }
@@ -225,8 +239,9 @@ bool _readsBackJoined(List<Figure> figures, List<String> texts) {
 /// an import reads it back sharing that count rather than taking its move's
 /// default. It stays on a line of its own after a figure with a note or a
 /// progression mark (the note or mark would read back as the later figure's),
-/// after one that stores no count, or when the joined line would not read back
-/// as the same figures ([_readsBackJoined]). They are worded in [content]'s dialect, exactly as
+/// after one that stores no count, in a free-form dance (whose unlabelled line
+/// would read as typed text), or when the joined line would not read back as
+/// the same figures ([_readsBackJoined]). They are worded in [content]'s dialect, exactly as
 /// [danceToPlainText] words them: that renderer writes these lines under its
 /// Figures heading, and the dances CSV export (#2332) writes them in its Figures
 /// cell, so the two cannot drift.
@@ -275,6 +290,9 @@ List<String> danceCardFigureLines(
     final group = groups.isEmpty ? null : groups.last;
     final previous = group?.last;
     final shares =
+        // A free-form dance's lines carry no phrase label, so a joined one
+        // would read as typed text (the count the last figure's, #1870).
+        !dance.isFreeForm &&
         previous != null &&
         sf.figure.params['beats'] == 0 &&
         // A line of a figure with no stored count reads back with none, as
@@ -285,6 +303,7 @@ List<String> danceCardFigureLines(
         _readsBackJoined(
           [...group.map((g) => g.sf.figure), sf.figure],
           [...group.map((g) => g.text), text],
+          cardDialect,
         );
     if (shares) {
       group.add((sf: sf, text: text));

@@ -2,6 +2,7 @@ import 'package:compendium_core/compendium_core.dart';
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../data/active_dialect_scope.dart';
 import '../data/csv_import_mapping.dart';
 import '../data/import_error_labels.dart';
 import '../theme/app_spacing.dart';
@@ -206,7 +207,11 @@ class _CsvMappingStepState extends State<CsvMappingStep> {
       separator: _separator,
       hasHeader: _hasHeader,
       columns: _columns,
-      vocabulary: csvValueVocabulary(_languages, levels: widget.levels),
+      vocabulary: csvValueVocabulary(
+        _languages,
+        levels: widget.levels,
+        dialects: ActiveDialectScope.maybeOf(context),
+      ),
       existingFields: {for (final f in widget.fields) f.id: f},
     );
     widget.onContinue(mapping);
