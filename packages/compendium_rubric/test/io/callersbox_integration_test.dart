@@ -1019,6 +1019,7 @@ void main() {
         roleAllemandeProgressionIndex(
           shaped([
             figure('swing', {'who': 'partners'}),
+            // invalid-fixture: a modifier container is not a taxonomy move, and testFigure only builds moves
             core.Figure(
               move: 'modifier',
               params: {
