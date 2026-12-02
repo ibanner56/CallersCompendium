@@ -547,6 +547,16 @@ Operation _buildRoryOMore(_Params p) => RoryOMore(
   balance: p.boolOr(['balance'], true),
   // `slide` names the dancer's own side, so it reads as a hand.
   slide: p.enumOr(['slide'], Hand.fromKey, Hand.right),
+  // Taxonomy v40: the dancers who slide two places, one role. `ends`, which
+  // has no `WhoSet`, and any other set are deferred *(agent's call)*.
+  twoPlaces: p.optionalEnum(
+    ['twoPlaces'],
+    (key) => switch (WhoSet.fromKey(key)) {
+      WhoSet.role1s => WhoSet.role1s,
+      WhoSet.role2s => WhoSet.role2s,
+      _ => null,
+    },
+  ),
 );
 
 Operation _buildTurnAsCouples(_Params p) =>

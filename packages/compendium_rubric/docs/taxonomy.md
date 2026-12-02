@@ -3230,6 +3230,19 @@ To be defined later with worked examples.
     else.)*
   - `balance` — flag, default `true`. **No end-state effect** (styling).
   - `slide` — hand, default `right`. The side each dancer steps toward.
+  - `twoPlaces` — dancer set (taxonomy v40), optional: the dancers who slide **two** places
+    rather than one. Caller's Box writes it "Slide right, men slide two places (W past N, M past
+    (N;M))": the named pair slides past their neighbour as everyone does, then past each other.
+    So after the one-place slide the two of them in each hands four **trade cells**, keeping their
+    facing *(user-asked 2026-12-02; reading the second place as that trade is the agent's call)*.
+    They can pass only as the wave's **two centre dancers** after the one-place slide, so a pair
+    the slide leaves at the ends of the wave, a hands four in which other than exactly two of them
+    slid, and a set in long waves (whose second place would reach into the next hands four) are
+    refused (`unresolvableDancerSet`) *(agent's calls)*. A hands four nobody slid in is left alone.
+    Only `role1s` and `role2s` are read; `ends`, which has no `WhoSet`, and any other set are
+    deferred. The import also writes `twoPlaces` for "Men slide right (past M)" after a wave
+    balance, with no `who`, so everyone slides one place and the men then pass each other
+    *(user-ruled 2026-11-24: that line is a Rory O'More whose `twoPlaces` is that group)*.
   - `beats` — int, default 8. Timing only.
 - **one rule, both wave orientations:** every sliding dancer steps **one cell toward their own
   named side**, computed from **their own facing** (`turnedRight` / `turnedLeft`, `facing.dart`).
