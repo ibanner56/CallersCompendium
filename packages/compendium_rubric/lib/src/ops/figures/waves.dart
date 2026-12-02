@@ -925,33 +925,69 @@ final class RoryOMore extends Operation {
   bool get preservesWaveOffsets => true;
 
   /// [landings] with each hands four's two [twoPlaces] dancers trading the
-  /// cells they slid into, or the reason they cannot. Only dancers who slid
-  /// take the second place, and a hands four whose sliders hold other than
-  /// exactly two of them is refused rather than guessed at *(agent's call)*.
+  /// cells they slid into, or the reason they cannot.
+  ///
+  /// The second place is a pass of the two of them, so it is danced only
+  /// where they can pass: in a short wave across the set, as its **two centre
+  /// dancers** after the one-place slide, next to each other in the line. A
+  /// pair the slide left at the ends of the wave, a hands four in which other
+  /// than exactly two of them slid, and a set in long waves (whose second
+  /// place would reach into the next hands four) are refused rather than
+  /// guessed at *(agent's calls, 2026-12-02)*. A hands four nobody slid in
+  /// is left alone.
   Result<Map<DancerId, Position>, OpError> _secondPlace(
     Formation formation,
     Map<DancerId, Position> landings,
   ) {
     final group = twoPlaces;
     if (group == null) return Ok<Map<DancerId, Position>, OpError>(landings);
-    final traded = Map<DancerId, Position>.of(landings);
-    for (final band in handsFourBands(formation)) {
-      final pair = [
-        for (final id in landings.keys)
-          if (whoIncludes(formation, id, group) &&
-              formation.stateOf(id).row >= band.topRow &&
-              formation.stateOf(id).row <= band.bottomRow)
-            id,
-      ];
-      if (pair.isEmpty) continue;
-      if (pair.length != 2) {
-        return Err<Map<DancerId, Position>, OpError>(
+    Err<Map<DancerId, Position>, OpError> refuse(String why) =>
+        Err<Map<DancerId, Position>, OpError>(
           OpError(
             ErrorKind.unresolvableDancerSet,
-            'rory_o_more: ${group.key} slide two places, but the hands four '
-            'at rows ${band.topRow}-${band.bottomRow} has ${pair.length} of '
-            'them sliding, not a pair to pass each other',
+            'rory_o_more: ${group.key} slide two places, but $why',
           ),
+        );
+    final traded = Map<DancerId, Position>.of(landings);
+    for (final band in handsFourBands(formation)) {
+      bool inBand(DancerId id) {
+        final row = formation.stateOf(id).row;
+        return row >= band.topRow && row <= band.bottomRow;
+      }
+
+      final members = [
+        for (final id in formation.dancers.keys)
+          if (inBand(id) && !formation.stateOf(id).waitingOut) id,
+      ];
+      if (!members.any(landings.containsKey)) continue;
+      final where = 'the hands four at rows ${band.topRow}-${band.bottomRow}';
+      final pair = [
+        for (final id in members)
+          if (landings.containsKey(id) && whoIncludes(formation, id, group)) id,
+      ];
+      if (pair.length != 2) {
+        return refuse(
+          '$where has ${pair.length} of them sliding, not a pair to pass '
+          'each other',
+        );
+      }
+      // The line across the set, west to east, after the one-place slide.
+      final line = [
+        for (final id in members)
+          (id: id, col: (landings[id] ?? formation.stateOf(id).position).col),
+      ]..sort((x, y) => x.col.compareTo(y.col));
+      final columns = {for (final dancer in line) dancer.col};
+      if (line.length != 4 || columns.length != 4) {
+        return refuse(
+          '$where is not one short wave across the set, so there is no line '
+          'for them to pass along',
+        );
+      }
+      final centres = {line[1].id, line[2].id};
+      if (!centres.containsAll(pair)) {
+        return refuse(
+          'the slide leaves them at the ends of the wave in $where, with '
+          'no one left to pass',
         );
       }
       traded[pair[0]] = landings[pair[1]]!;

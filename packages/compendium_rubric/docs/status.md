@@ -283,12 +283,13 @@
 > Not So Fast!, Four Have Sprung and Epiphany.
 >
 > **Two-place Rory O'More (2026-12-02)**: a `rory_o_more` with `twoPlaces`
-> now slides that pair two places, as one place and then a trade with each
-> other (`taxonomy.md`, `rory_o_more`). Measured against `rubric` at
-> `26375341`: 4,593 to 4,629 compiled in scope (78.9% to 79.5%), the core
-> set from 587 to 592, 37 gained and one lost: I Do Like To Be Beside the
-> Seaside (5803), which compiled with its men sliding one place, against the
-> source, and now refuses at the partner swing after the men's ¾ allemande.
+> now slides that pair two places, as one place and then a pass of the two
+> of them, which must be the wave's centre dancers (`taxonomy.md`,
+> `rory_o_more`). Measured against `rubric` at `26375341`: 4,593 to 4,628
+> compiled in scope (78.9% to 79.5%), the core set from 587 to 592, 36
+> gained and one lost: I Do Like To Be Beside the Seaside (5803), which
+> compiled with its men sliding one place, against the source, and now
+> refuses at the partner swing after the men's ¾ allemande.
 >
 > **Mary Cay's Reel (2026-12-01)**: two behaviours from Hudson's positions
 > for it. Under end crossing a `shift` off an end crosses the dancer to the

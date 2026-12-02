@@ -482,13 +482,15 @@ void main() {
       );
     });
 
-    test("a Rory O'More whose ends slide two places is deferred", () {
-      final error = _parseErr(
-        _record('{"move": "rory_o_more", "params": {"twoPlaces": "ends"}}'),
-      );
-      expect(error.deferred, isTrue);
-      expect(error.path, 'figures[0].params.twoPlaces');
-    });
+    for (final key in ['ends', 'ones', 'shadows']) {
+      test("a Rory O'More whose $key slide two places is deferred", () {
+        final error = _parseErr(
+          _record('{"move": "rory_o_more", "params": {"twoPlaces": "$key"}}'),
+        );
+        expect(error.deferred, isTrue);
+        expect(error.path, 'figures[0].params.twoPlaces');
+      });
+    }
 
     test('a bare canonical pull-by is deferred rather than guessed', () {
       final error = _parseErr(_record('{"move": "pull_by", "params": {}}'));

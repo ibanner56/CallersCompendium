@@ -240,53 +240,64 @@ void main() {
   });
 
   group('rory_o_more with a pair sliding two places', () {
-    // Caller's Box: "Slide right, women slide two places (M past N, W past
-    // (N;W))". Everyone slides one place; the two named then pass each other.
-    test('the named pair trades cells after the one-place slide', () {
-      const twice = RoryOMore(twoPlaces: WhoSet.role2s);
+    // Caller's Box: "Slide right, men slide two places (W past N, M past
+    // (N;M))". Everyone slides one place, which brings the Larks from the ends
+    // of the wave into its centre; then the two of them pass each other.
+    const larksTwice = RoryOMore(twoPlaces: WhoSet.role1s);
+
+    test('the named pair trades centre cells after the one-place slide', () {
+      expect(ok(larksTwice, shortWave()).toRolesNotation(), const [
+        'R1-A . . L2-B .',
+        '. L1-A . . R2-B',
+      ]);
+    });
+
+    test('nobody else moves further, and nobody turns', () {
       final once = ok(rightSlide, shortWave());
-      final after = ok(twice, shortWave());
-      final robins = [
-        for (final id in once.dancers.keys)
-          if (id.role == Role.robin) id,
-      ];
-      expect(robins, hasLength(2));
-      expect(
-        after.stateOf(robins[0]).position,
-        once.stateOf(robins[1]).position,
-      );
-      expect(
-        after.stateOf(robins[1]).position,
-        once.stateOf(robins[0]).position,
-      );
+      final after = ok(larksTwice, shortWave());
       for (final id in once.dancers.keys) {
-        if (id.role == Role.lark) {
+        if (id.role == Role.robin) {
           expect(after.stateOf(id).position, once.stateOf(id).position);
         }
         expect(after.stateOf(id).facing, once.stateOf(id).facing);
       }
-      // Partners now stand on one side, ready to swing.
-      expect(after.toRolesNotation(), const [
-        'R2-B . . L1-A .',
-        '. L2-B . . R1-A',
+    });
+
+    test('naming nobody slides everyone one place', () {
+      expect(ok(const RoryOMore(), shortWave()).toRolesNotation(), const [
+        'R1-A . . L1-A .',
+        '. L2-B . . R2-B',
       ]);
     });
 
-    test('naming nobody slides everyone one place, as before', () {
-      expect(
-        ok(const RoryOMore(), shortWave()).toRolesNotation(),
-        ok(rightSlide, shortWave()).toRolesNotation(),
-      );
+    test('a pair the slide leaves at the ends of the wave is refused', () {
+      // The Robins stand in the centre of this wave, so one place right takes
+      // them to its ends, with nobody left to pass.
+      final error = err(const RoryOMore(twoPlaces: WhoSet.role2s), shortWave());
+      expect(error.kind, ErrorKind.unresolvableDancerSet);
+      expect(error.message, contains('ends of the wave'));
     });
 
-    test('a hands four with only one of the pair sliding is refused', () {
+    test('a hands four where the pair does not slide is refused', () {
       final error = err(
-        const RoryOMore(who: WhoSet.role2s, twoPlaces: WhoSet.ones),
+        const RoryOMore(who: WhoSet.role2s, twoPlaces: WhoSet.role1s),
         shortWave(),
       );
       expect(error.kind, ErrorKind.unresolvableDancerSet);
-      expect(error.message, contains('two places'));
+      expect(error.message, contains('0 of them sliding'));
     });
+
+    test(
+      'long waves are refused: the second place would leave the hands four',
+      () {
+        final error = err(
+          const RoryOMore(twoPlaces: WhoSet.role1s),
+          longWaves(),
+        );
+        expect(error.kind, ErrorKind.unresolvableDancerSet);
+        expect(error.message, contains('not one short wave'));
+      },
+    );
   });
 
   group('rory_o_more scoped to some of the wave', () {
