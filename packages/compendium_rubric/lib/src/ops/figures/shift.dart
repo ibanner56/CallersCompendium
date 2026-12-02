@@ -104,7 +104,33 @@ final class Shift extends Operation {
     // cell, so a dancer whose place is taken, or who would step off an end of
     // the set, goes no further than there is room for and stays where they
     // are (user-asked 2026-11-24, that shifting dancers must not run into
-    // each other; staying put is user-ruled 2026-12-01).
+    // each other; staying put is user-ruled 2026-12-01). Off an end, that is
+    // without end crossing; with it, the dancer crosses (below).
+    // Under end crossing (§10.8) a dancer who would step off an end of the
+    // set crosses to the other side instead (user-ruled 2026-12-01: in the
+    // user's positions for Mary Cay's Reel the end larks cross sides in "Men
+    // shift left"). Which dancers cross is the agent's call, kept to the
+    // ruled case: one facing across from a side line, who lands in their own
+    // row facing back into the set, so a second shift the same way carries
+    // them on down the other line. Fuzzy travel still settles the crossing:
+    // a taken cell there keeps them where they are, as staying put is ruled
+    // above.
+    if (_endCrossing) {
+      for (final MapEntry(key: id, value: state) in steps.entries.toList()) {
+        if (state.row >= 0 && state.row <= formation.lastRow) continue;
+        final from = formation.stateOf(id);
+        if (!from.position.isSideColumn || !from.facing.isAcross) continue;
+        steps[id] = state.copyWith(
+          facing: from.facing.reversed,
+          position: Position(
+            from.row,
+            from.col == Position.westColumn
+                ? Position.eastColumn
+                : Position.westColumn,
+          ),
+        );
+      }
+    }
     steps.removeWhere(
       (_, state) => state.row < 0 || state.row > formation.lastRow,
     );
@@ -169,8 +195,11 @@ final class Shift extends Operation {
   }
 
   /// Whether [id] steps into the cell of a shifter stepping into [id]'s own:
-  /// the two would walk through each other, so both stay. A longer cycle
-  /// cannot happen, since every step is one row along one column.
+  /// the two would walk through each other, so both stay. Without end
+  /// crossing a longer cycle cannot happen, since every step is one row along
+  /// one column. With it, steps crossing at both ends can close a cycle
+  /// around the set; then every shifter in it moves, as a ring of dancers
+  /// each stepping into the place the next one leaves *(agent's call)*.
   static bool _swaps(
     Formation formation,
     Map<DancerId, DancerState> steps,

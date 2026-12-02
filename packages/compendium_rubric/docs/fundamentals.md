@@ -1152,8 +1152,16 @@ partner while you're waiting out"; worked through figure by figure on Vote With 
 - After a `swing` with the couples a distance on, when a couple at an end row swung each other,
   the end couples **go out** and change over there, as at a progression (§10.2): "B and I are
   waiting out at this point".
-- Only figures reaching **forward** cross. An N0 figure's end dancers stand, as before *(agent's
-  call, measured 2026-12-01: crossing them too lost 4 dances and gained none)*.
+- A `shift` that would carry a dancer off an end of the set crosses them to the other side
+  instead of leaving them where they stand (`taxonomy.md`, `shift`): in Mary Cay's Reel the larks
+  at the ends cross sides in "Men shift left" *(user-ruled 2026-12-01, from Hudson's
+  figure-by-figure positions)*. Only a dancer facing across from a side line crosses, landing in
+  their own row facing back into the set *(agent's call)*. A taken cell there still keeps them in
+  place, as fuzzy travel's staying put is ruled.
+- Otherwise only figures reaching **forward** cross. An N0 figure's end dancers stand, as before
+  *(agent's call, measured 2026-12-01: crossing them too lost 4 dances and gained none)*; a shift,
+  which names no distance, is the exception above. End crossing runs only in a dance that names
+  N2, N3 or N4 somewhere, so a shift in any other dance never crosses.
 
 Like the end-effect trade (§10.7), this is a **retry**, not a rule for every dance
 (`compile`, `withEndCrossing`): a dance that names a forward distance and does not compile is
@@ -1163,7 +1171,9 @@ as a lesser one, like a near miss: it still tries the record's N2 reading of the
 keeps that reading if it compiles without end crossing *(agent's call)*. Unlike the trade, it also answers a dance
 that runs but **lands elsewhere** *(user-ruled 2026-12-01)*. Applied to every dance it cost
 2 dances that compile without it (an N2 figure followed by an N1 swing, where the end couple
-should stand); as a retry it gained 10 and lost none (rubric `b03408ee`).
+should stand); as a retry it gained 10 and lost none (rubric `b03408ee`). The shift crossing,
+with the role-allemande reading of the progression (`implementation.md` §10.1), gained Mary Cay's
+Reel and lost none (rubric `1950e21c`).
 
 ---
 

@@ -1419,7 +1419,11 @@ To be defined later with worked examples.
   the result does not depend on who is read first, and two who would step into each other's
   cells (walking through each other) both stay too *(staying put is user-ruled 2026-12-01,
   proposed 2026-11-25; the inside-column alternative tried first gained nothing and collided in the next
-  figure)*. A dancer waiting out at an end does not shift *(agent's call)*. A shifter must also
+  figure)*. Under end crossing (`fundamentals.md` §10.8), a retry that runs only in a dance
+  naming N2, N3 or N4, a dancer who would step off an end crosses to the other side instead, as
+  the end larks of Mary Cay's Reel do *(user-ruled 2026-12-01, from Hudson's positions)*. Only a
+  dancer facing across from a side line crosses, landing in their own row and turning to face back
+  into the set *(agent's call)*; a taken cell there keeps them in place, as staying put is ruled. A dancer waiting out at an end does not shift *(agent's call)*. A shifter must also
   leave any wave beside them able to settle into the side lines before the next figure
   (§8.5.4): if settling would put two dancers in one cell, every shifter who landed in a row
   where a dancer stands off the side columns stays put instead (all of them, not only the one
@@ -1439,9 +1443,10 @@ To be defined later with worked examples.
 - **progression-eligible:** no (the default).
 - **Known limit:** a distance the source gives in words ("two places", "to N2") is kept by
   `compendium_core` in the figure's note, which is not read: every shift is one place.
-- **Known limit:** Mary Cay's Reel itself still refuses, at its partner swing: its "N2 women
-  allemande left 3/4" is imported as `who: role2s`, which pairs each hands four's own women again
-  rather than the women of neighbouring hands fours, so the women never reach their partners.
+- Mary Cay's Reel compiles (2026-12-01): its "N2 women allemande left 3/4", imported as
+  `who: nextRole2s`, is the progression by the import's role-allemande reading
+  (`implementation.md` §10.1), and its end larks cross in the shift under end crossing
+  (`fundamentals.md` §10.8).
 
 ### `slice`
 
