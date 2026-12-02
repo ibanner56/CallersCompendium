@@ -770,7 +770,7 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 > retry is compiled whenever it adds a later progression even if its first
 > matches the positional one. A Quadruple gets at most three (no N5 rule).
 >
-> **A last reading: the hey marked "~"** *(user-ruled 2026-11-24: a "~" on a
+> **A third reading: the hey marked "~"** *(user-ruled 2026-11-24: a "~" on a
 > hey pass marks that last pass as the progression)*. When neither the
 > positional placement nor the N2 retry compiles exactly (a one-column near
 > miss counts as not exact), `runCoreDance` tries a third:
@@ -782,10 +782,22 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 > description of Haven't We Met Before?, whose two hey halves are both marked
 > and whose second progresses. It places one progression and no later ones.
 >
+> **A fourth and last reading: a role allemande with N2** *(user-ruled
+> 2026-12-01, Mary Cay's Reel: "The nextRole2s allemande is the progression",
+> and "that's not always the case but it is for this dance and likely many
+> others")*. When the three readings above all fail, `runCoreDance` places the
+> progression on the first `allemande` whose `who` is `nextRole1s` or
+> `nextRole2s` (`roleAllemandeProgressionIndex`), unless that figure was
+> already tried. Tried last, rather than as the positional rule, is the agent's
+> call: as the positional rule it moved 69 dances' placements and compiled none
+> more; as the last retry, with end crossing for shifts (`fundamentals.md`
+> §10.8), it gained Mary Cay's Reel and lost none (rubric `1950e21c`). Taking
+> the first such allemande, and only an allemande, are the agent's calls too.
+>
 > This stays inside rule 5 because the landmark comes from the *record*: it reads
 > figure parameters and notes, exactly as the positional rule reads formation and
 > move names. Nothing looks at where the dancers ended up. It is also not a search —
-> three placements at most are ever tried, each chosen by a named rule — which matters, because 155 of the
+> four placements at most are ever tried, each chosen by a named rule — which matters, because 155 of the
 > 416 dances a perfect oracle would rescue admit **more than one** working
 > placement, and a search would have no principled way to choose among them.
 >
@@ -971,7 +983,7 @@ The Carousel's half-hey substitution now asserts a `Mismatch` like Last Hey's.)*
 
 ## 15. Current state and known debt
 
-- **1,694 tests green (one corpus sweep skipped without `RUBRIC_TCB_CORPUS`);
+- **1,699 tests green (one corpus sweep skipped without `RUBRIC_TCB_CORPUS`);
   `analyze` clean; `format` clean** — against `compendium_core` taxonomy v40,
   with `promenade` across and single file along the set, and `shift`, built.
 - **53 figures registered**, plus the three containers (`modifier`,

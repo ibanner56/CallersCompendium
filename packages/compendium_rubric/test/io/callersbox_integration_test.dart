@@ -837,8 +837,8 @@ void main() {
     });
   });
 
-  group('a hey whose last pass is marked "~" is the last-resort progression '
-      '(user-ruled 2026-11-24)', () {
+  group('the last readings: a hey marked "~" (user-ruled 2026-11-24), then a '
+      'role allemande with N2 (user-ruled 2026-12-01)', () {
     /// A Caller's Box payload for a Becket dance, from its figure lines.
     String payload(String id, String direction, List<List<String>> phrases) =>
         jsonEncode({
@@ -953,6 +953,71 @@ void main() {
         partialPassProgressionIndex(
           shaped([
             hey('last pass partial'),
+            core_test.testFigure(move: 'swing', progression: true),
+          ]),
+        ),
+        isNull,
+      );
+    });
+
+    test(
+      "Mary Cay's Reel compiles progressing on the robins' N2 allemande",
+      () async {
+        // Caller's Box #10579, permission `full`. Neither the positional
+        // reading (the pass through along) nor the N2 one compiles it; the
+        // role-allemande reading does, with end crossing (user-ruled
+        // 2026-12-01).
+        final runs = await runCallersBoxPayload(
+          payload('10579', 'CW', [
+            [
+              '(7) Circle left 3/4',
+              '(2) Pass through along (NR)',
+              '(7) N2 neighbor allemande left 1',
+            ],
+            ['(4) N1 neighbor balance', '(12) N1 neighbor swing'],
+            [
+              '(8) In long lines, go forward and back',
+              '(4) Women allemande right 3/4 || Men shift left',
+              '(4) N2 women allemande left 3/4',
+            ],
+            ['(4) Partner balance', '(12) Partner swing'],
+          ]),
+          label: '10579',
+        );
+        expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+        expect(runs.single.assumedProgressionAt, 6);
+      },
+    );
+
+    test('the first role allemande with N2 is the one, and a flag wins', () {
+      core.Figure figure(String move, Map<String, Object?> params) =>
+          core_test.testFigure(move: move, params: params);
+      core.Dance shaped(List<core.Figure> figures) =>
+          _shapedLike(shape: core.FormationShape.becketCw, figures: figures);
+      expect(
+        roleAllemandeProgressionIndex(
+          shaped([
+            figure('swing', {'who': 'nextRole2s'}),
+            figure('allemande', {'who': 'nextNeighbors'}),
+            figure('allemande', {'who': 'nextRole1s'}),
+            figure('allemande', {'who': 'nextRole2s'}),
+          ]),
+        ),
+        2,
+      );
+      expect(
+        roleAllemandeProgressionIndex(
+          shaped([
+            figure('allemande', {'who': 'role2s'}),
+            figure('swing', {'who': 'partners'}),
+          ]),
+        ),
+        isNull,
+      );
+      expect(
+        roleAllemandeProgressionIndex(
+          shaped([
+            figure('allemande', {'who': 'nextRole2s'}),
             core_test.testFigure(move: 'swing', progression: true),
           ]),
         ),

@@ -355,8 +355,9 @@ DanceRun runCoreDance(core.StructuredDraft draft, {String label = '<draft>'}) {
 
   // One compile with the positional assumption. If the assumption is the only
   // thing in the way, try the alternative the record itself names: the N2
-  // reading *(user-ruled)*, then the hey marked "~" (below). The retries are
-  // deliberately not a search: at most three placements are ever tried, each
+  // reading *(user-ruled)*, then the hey marked "~", then a role allemande
+  // with the next neighbours (below). The retries are
+  // deliberately not a search: at most four placements are ever tried, each
   // chosen by reading the figures rather than the formation, and a failed
   // retry is reported as the positional one's.
   //
@@ -386,19 +387,45 @@ DanceRun runCoreDance(core.StructuredDraft draft, {String label = '<draft>'}) {
       }
       crashed = retry.outcome == DanceOutcome.crashed;
     }
-    // A third and last reading: a hey whose final pass Caller's Box marks
-    // partial ("~") is the progression *(user-ruled 2026-11-24)*. Tried only
-    // after both readings above, so it never displaces one that compiles
-    // exactly *(agent's call)*.
-    // A crash on the N2 reading stops here too, so no later reading can bury
+    // A third reading: a hey whose final pass Caller's Box marks partial
+    // ("~") is the progression *(user-ruled 2026-11-24)*. Tried only after
+    // both readings above, so it never displaces one that compiles exactly
+    // *(agent's call)*.
+    // A crash on any reading stops the chain, so no later reading can bury
     // it, and a placement already tried is not compiled again.
+    final tried = {
+      positional.assumedProgressionAt,
+      fallback.assumedProgressionAt,
+    };
     if (!crashed && triesAnotherReading(attempt.outcome, attempt.warnings)) {
       final partialPass = bridgeCoreDance(dance, usePartialPassFallback: true);
       final at = partialPass.assumedProgressionAt;
-      if (at != null &&
-          at != positional.assumedProgressionAt &&
-          at != fallback.assumedProgressionAt) {
+      if (at != null && tried.add(at)) {
         final retry = _attempt(partialPass);
+        if (retryReplaces(
+          current: (attempt.outcome, attempt.warnings),
+          retry: (retry.outcome, retry.warnings),
+        )) {
+          attempt = retry;
+        }
+        crashed = retry.outcome == DanceOutcome.crashed;
+      }
+    }
+    // A fourth and last reading: an allemande of one role with the next
+    // neighbours' is the progression (user-ruled 2026-12-01, Mary Cay's
+    // Reel: "The nextRole2s allemande is the progression", and "that's not
+    // always the case but it is for this dance and likely many others").
+    // Tried last, so it never displaces a reading that compiles exactly
+    // *(agent's call: as the positional rule it moved 69 placements and
+    // gained nothing)*.
+    if (!crashed && triesAnotherReading(attempt.outcome, attempt.warnings)) {
+      final roleAllemande = bridgeCoreDance(
+        dance,
+        useRoleAllemandeFallback: true,
+      );
+      final at = roleAllemande.assumedProgressionAt;
+      if (at != null && tried.add(at)) {
+        final retry = _attempt(roleAllemande);
         if (retryReplaces(
           current: (attempt.outcome, attempt.warnings),
           retry: (retry.outcome, retry.warnings),
@@ -607,16 +634,24 @@ bool retryPlacesDifferently(BridgedDance attempt, BridgedDance fallback) =>
 /// rule names its fourth.
 ///
 /// Set [usePartialPassFallback] instead to place it by
-/// [partialPassProgressionIndex], the hey marked "~": the third and last
-/// reading [runCoreDance] tries. It places no later progressions.
+/// [partialPassProgressionIndex], the hey marked "~": the third reading
+/// [runCoreDance] tries. Set [useRoleAllemandeFallback] to place it by
+/// [roleAllemandeProgressionIndex], the fourth and last. Neither places later
+/// progressions.
 BridgedDance bridgeCoreDance(
   core.Dance dance, {
   bool useNextNeighborsFallback = false,
   bool usePartialPassFallback = false,
+  bool useRoleAllemandeFallback = false,
 }) {
   assert(
-    !(useNextNeighborsFallback && usePartialPassFallback),
-    'the two retries are separate readings',
+    [
+          useNextNeighborsFallback,
+          usePartialPassFallback,
+          useRoleAllemandeFallback,
+        ].where((on) => on).length <=
+        1,
+    'the retries are separate readings',
   );
   final figures = _requireDecoded(dance);
   final flagged = figures.any((figure) => figure.progression);
@@ -626,7 +661,9 @@ BridgedDance bridgeCoreDance(
   final assumedAt = flagged
       ? null
       : aroundAt ??
-            (usePartialPassFallback
+            (useRoleAllemandeFallback
+                ? roleAllemandeProgressionIndex(dance)
+                : usePartialPassFallback
                 ? partialPassProgressionIndex(dance)
                 : useNextNeighborsFallback
                 ? nextNeighborsProgressionIndex(dance)
@@ -966,6 +1003,28 @@ core.Figure _mainFigure(core.Figure figure) =>
 /// other non-Becket dance falls back to the last figure.
 ///
 /// Returns `null` only for a dance with no figures. *(User-ruled.)*
+/// The danced figure that the role-allemande reading places the progression
+/// on: the first allemande of one role with the next neighbours' dancers of
+/// that role (`who: nextRole1s` or `nextRole2s`), on its own line or as a
+/// modifier's main figure *(user-ruled 2026-12-01: in Mary Cay's Reel "the
+/// nextRole2s allemande is the progression", not always but "likely many
+/// others")*. The first rather than the last, and only an allemande, are the
+/// agent's calls. Null when the source flags a figure itself or has no such
+/// allemande. It is tried only when the three readings before it fail.
+int? roleAllemandeProgressionIndex(core.Dance dance) {
+  final figures = _requireDecoded(dance);
+  if (figures.any((figure) => figure.progression)) return null;
+  for (var index = 0; index < figures.length; index++) {
+    final main = _mainFigure(figures[index]);
+    if (main.move == 'allemande' &&
+        (main.params['who'] == 'nextRole1s' ||
+            main.params['who'] == 'nextRole2s')) {
+      return index;
+    }
+  }
+  return null;
+}
+
 int? assumedProgressionIndex(core.Dance dance) {
   final figures = _requireDecoded(dance);
   if (figures.isEmpty) return null;

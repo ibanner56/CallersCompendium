@@ -64,6 +64,37 @@ Formation _afterFirstPass() => _after(2);
 
 DancerId _at(Formation f, int row, int col) => f.dancerAt(Position(row, col))!;
 
+/// Mary Cay's Reel (The Caller's Box 10579), as the importer reads it, with
+/// the progression on the robins' allemande with the next neighbours.
+List<Map<String, Object?>> _maryCaysReel() => [
+  _fig('circle', {'direction': 'left', 'places': 3}),
+  _fig('pass_through', {
+    'where': 'along',
+    'shoulder': 'right',
+    'who': 'neighbors',
+  }),
+  _fig('allemande', {'who': 'nextNeighbors', 'hand': 'left', 'travel': 1.0}),
+  _fig('swing', {'who': 'neighbors', 'prefix': 'balance'}),
+  _fig('long_lines', {}),
+  _fig('meanwhile', {
+    'figures': [
+      {
+        'move': 'allemande',
+        'params': {'who': 'role2s', 'hand': 'right', 'travel': 0.75},
+      },
+      {
+        'move': 'shift',
+        'params': {'who': 'role1s', 'direction': 'left'},
+      },
+    ],
+  }),
+  {
+    ..._fig('allemande', {'who': 'nextRole2s', 'hand': 'left', 'travel': 0.75}),
+    'progression': true,
+  },
+  _fig('swing', {'who': 'partners', 'prefix': 'balance'}),
+];
+
 void main() {
   test('Vote With Your Feet compiles, and says how', () {
     final result = compile(_dance(_voteWithYourFeet()));
@@ -179,6 +210,75 @@ void main() {
     expect(after.dancerAt(const Position(1, 0)), b.$1);
     expect(after.dancerAt(const Position(0, 4)), d.$2);
     expect(after.dancerAt(const Position(1, 4)), b.$2);
+  });
+
+  group("in Mary Cay's Reel", () {
+    test('it compiles, and says how', () {
+      final result = compile(_dance(_maryCaysReel()));
+      expect(result, isA<Compiled>(), reason: '$result');
+      expect(
+        result.warnings.map((w) => w.kind),
+        contains(WarningKind.endCrossing),
+      );
+    });
+
+    /// The set after the long lines, and the shift's figure.
+    (Formation, Dance) beforeTheShift() {
+      final dance = _dance(_maryCaysReel());
+      var state = dance.instantiate();
+      final fold = FigureFold();
+      for (var i = 0; i < 5; i++) {
+        state = withEndCrossing(
+          () =>
+              (fold.step(dance.figures[i], state, index: i)
+                      as Ok<Formation, OpError>)
+                  .value,
+        );
+      }
+      return (state, dance);
+    }
+
+    test('the larks at the ends cross sides in the shift', () {
+      final (before, dance) = beforeTheShift();
+      final ends = [
+        for (final id in before.dancers.keys)
+          if (id.role == Role.lark &&
+              (before.stateOf(id).row == 0 ||
+                  before.stateOf(id).row == before.lastRow))
+            id,
+      ];
+      expect(ends, hasLength(2));
+      final after = withEndCrossing(
+        () =>
+            (FigureFold().step(dance.figures[5], before, index: 5)
+                    as Ok<Formation, OpError>)
+                .value,
+      );
+      for (final id in ends) {
+        final from = before.stateOf(id).position;
+        expect(after.stateOf(id).position.row, from.row, reason: '$id');
+        expect(
+          after.stateOf(id).position.col,
+          isNot(from.col),
+          reason: '$id crosses',
+        );
+        expect(after.stateOf(id).position.isSideColumn, isTrue);
+      }
+    });
+
+    test('without end crossing they stand, as before', () {
+      final (before, dance) = beforeTheShift();
+      final after =
+          (FigureFold().step(dance.figures[5], before, index: 5)
+                  as Ok<Formation, OpError>)
+              .value;
+      for (final id in before.dancers.keys) {
+        final row = before.stateOf(id).row;
+        if (id.role == Role.lark && (row == 0 || row == before.lastRow)) {
+          expect(after.stateOf(id).position, before.stateOf(id).position);
+        }
+      }
+    });
   });
 
   group('the importer still tries its other readings first', () {

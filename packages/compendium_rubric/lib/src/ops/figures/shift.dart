@@ -104,7 +104,28 @@ final class Shift extends Operation {
     // cell, so a dancer whose place is taken, or who would step off an end of
     // the set, goes no further than there is room for and stays where they
     // are (user-asked 2026-11-24, that shifting dancers must not run into
-    // each other; staying put is user-ruled 2026-12-01).
+    // each other; staying put is user-ruled 2026-12-01). Off an end, that is
+    // without end crossing; with it, the dancer crosses (below).
+    // Under end crossing (§10.8) a dancer who would step off an end of the
+    // set from a side line crosses to the other side in their own row
+    // instead (user-ruled 2026-12-01: in the user's positions for Mary Cay's
+    // Reel the end larks cross sides in "Men shift left"). Fuzzy travel still settles the crossing:
+    // a taken cell there keeps them where they are.
+    if (_endCrossing) {
+      for (final MapEntry(key: id, value: state) in steps.entries.toList()) {
+        if (state.row >= 0 && state.row <= formation.lastRow) continue;
+        final from = formation.stateOf(id).position;
+        if (!from.isSideColumn) continue;
+        steps[id] = state.copyWith(
+          position: Position(
+            from.row,
+            from.col == Position.westColumn
+                ? Position.eastColumn
+                : Position.westColumn,
+          ),
+        );
+      }
+    }
     steps.removeWhere(
       (_, state) => state.row < 0 || state.row > formation.lastRow,
     );

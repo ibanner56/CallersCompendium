@@ -1419,7 +1419,10 @@ To be defined later with worked examples.
   the result does not depend on who is read first, and two who would step into each other's
   cells (walking through each other) both stay too *(staying put is user-ruled 2026-12-01,
   proposed 2026-11-25; the inside-column alternative tried first gained nothing and collided in the next
-  figure)*. A dancer waiting out at an end does not shift *(agent's call)*. A shifter must also
+  figure)*. Under end crossing (`fundamentals.md` §10.8), a retry, a dancer in a side line who
+  would step off an end crosses to the other side in their own row instead, as the end larks of
+  Mary Cay's Reel do *(user-ruled 2026-12-01, from Hudson's positions)*; a taken cell there keeps
+  them in place. A dancer waiting out at an end does not shift *(agent's call)*. A shifter must also
   leave any wave beside them able to settle into the side lines before the next figure
   (§8.5.4): if settling would put two dancers in one cell, every shifter who landed in a row
   where a dancer stands off the side columns stays put instead (all of them, not only the one

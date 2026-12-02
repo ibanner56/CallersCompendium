@@ -282,6 +282,16 @@
 > 10 gained and none lost, including both versions of Vote With Your Feet,
 > Not So Fast!, Four Have Sprung and Epiphany.
 >
+> **Mary Cay's Reel (2026-12-01)**: two behaviours from Hudson's positions
+> for it. Under end crossing a `shift` off an end crosses the dancer to the
+> other side, and the Caller's Box import has a fourth and last reading of the
+> progression, the first role allemande with the next neighbours
+> (`implementation.md` §10.1; user-ruled: "The nextRole2s allemande is the
+> progression"). Measured against `rubric` at `1950e21c`: 4,592 to 4,593
+> compiled in scope, the core set from 586 to 587, Mary Cay's Reel gained and
+> none lost. As the positional rule instead of the last retry, the role
+> allemande moved 69 placements and gained nothing.
+>
 > **Hudson ratified the `shift` and across-quarter calls (2026-12-01)**:
 > staying put when the place is taken, two shifting into one cell both
 > staying, a `meanwhile`'s shift danced after its other parts, and an
