@@ -1687,7 +1687,8 @@ line, a later figure with no count stores 0 (a sequence keeps its span). Where
 its clauses state their own counts, each clause is read as its own line (as
 Caller's Companion reads `(4) X (4) Y`). A one-line cell in the export's form is
 read whole once the row's form and dialect are known, or part by part when the
-whole does not read in full with one figure a part. A line that reads
+whole reads with a custom (a clause read as a note, `…; face down`, stays
+whole). A line that reads
 with a custom is read again with `CsvValueVocabulary.dialects`' role words for
 the row's form (`canonicalizeText`; the app passes the caller's active
 dialects, the ones its export words figures in), taken only when that reads in

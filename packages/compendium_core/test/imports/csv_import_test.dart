@@ -656,14 +656,14 @@ void main() {
       expect(figures.first.params['beats'], 16);
     });
 
-    test('a one-line cell read whole needs a figure for each part', () async {
-      // The whole reads as one chain with the second part as its note.
-      final figures = await figuresFromCell(
-        'A1  ladies chain; flibber (8 beats)',
+    test('a one-line cell that reads in full stays whole, a clause read as '
+        'a note', () async {
+      final noted = await figuresFromCell(
+        'A1  Ladies chain to partner; face down (8 beats)',
       );
-      expect(figures, hasLength(2));
-      expect(figures.first.move, 'chain');
-      expect(figures.last.isCustom, isTrue);
+      expect(noted.single.move, 'chain');
+      expect(noted.single.params['beats'], 8);
+      expect(noted.single.note, contains('face down'));
     });
 
     test('a numbered dancer leading a line is not a phrase label', () async {

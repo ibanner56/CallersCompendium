@@ -755,11 +755,13 @@ StructuredDraft csvRowToDraft(
   final figures = <Figure>[
     for (final line in figureLines)
       ..._withNote(switch ((read(line.text), line.parts)) {
-        // A one-line cell read whole that does not read in full, one figure
-        // a part, reads part by part, as before.
-        (final whole, final parts?)
-            when whole.length != parts.length || whole.any((f) => f.isCustom) =>
-          [for (final part in parts) ...read(part)],
+        // A one-line cell read whole that reads with a custom reads part by
+        // part, as before. One that reads in full stays whole, though it may
+        // give fewer figures than parts: a clause read as a note (`…; face
+        // down`) is the reading the line means.
+        (final whole, final parts?) when whole.any((f) => f.isCustom) => [
+          for (final part in parts) ...read(part),
+        ],
         (final whole, _) => whole,
       }, line.note),
   ];
