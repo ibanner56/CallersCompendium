@@ -584,6 +584,23 @@ void main() {
       expect(f!.move, 'right_left_through');
     });
 
+    test('a right and left through keeps its neighbour number as a note', () {
+      // The N-tag is the only place the line says which neighbours it meets.
+      for (final (line, note) in const [
+        ('Right and left through with neighbor N2', 'with N2'),
+        ('Right and left through with N3', 'with N3'),
+        (
+          'Same-role right and left through with neighbor N2',
+          'same-role; with N2',
+        ),
+        ('Right and left through with neighbor', null),
+        ('Right and left through with partner', null),
+        ('Right and left through with partner N2', null),
+      ]) {
+        expect(_parse(line)!.note, note, reason: line);
+      }
+    });
+
     test('"Ladies chain to neighbor N2" → chain with N-tagged note', () {
       final f = _parse('Ladies chain to neighbor N2');
       expect(f!.move, 'chain');
