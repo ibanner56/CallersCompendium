@@ -328,8 +328,8 @@ List<({DancerId a, DancerId b})> _pairFirstMatch(
 /// in a figure list, including on the way back.
 ///
 /// **After a progression** the travel left is shorter, since the dancer has
-/// come part of the way, so [distance] (what is left) sizes the reach and
-/// picks the phase. The couples met must still have started the set's own
+/// come part of the way, so [distance] (what is left) sizes the reach, as
+/// it picks the phase [shifted] stands in for the caller. The couples met must still have started the set's own
 /// distance apart, counted from their original places *(user-ruled
 /// 2026-12-02: N2, N3 and N4 are always indexed from dancers' original
 /// places)*. An N3 figure after one progression is danced one grouping on,
@@ -401,8 +401,9 @@ OpError? crossHandsFourRefusal(
 
       return OpError(
         ErrorKind.whoMismatch,
-        '$moveName names ${who.key}, the couples who started $named '
-        'grouping(s) along the set, but ${_letter(pair.a)} and ${_letter(pair.b)} started '
+        '$moveName names ${who.key}, the couples who started '
+        '${named.abs()} grouping(s) ${named < 0 ? 'back' : 'on'} along the set '
+        '($effective left to travel), but ${_letter(pair.a)} and ${_letter(pair.b)} started '
         '${actual.abs()} grouping(s) apart and are standing together; the '
         'couples named are not the ones in position to dance',
       );

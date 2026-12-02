@@ -63,6 +63,8 @@ void main() {
     }
   });
 
+  // Not a guard for the rule above on its own: before it, the Ring of Power
+  // retry also got the dance through.
   test('The Round Trip compiles', () {
     final result = compile(_roundTrip());
     expect(result, isA<Compiled>(), reason: '$result');
