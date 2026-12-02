@@ -67,7 +67,7 @@ lib/
       sizing.dart               computeHandsFour
       success_criterion.dart    the oracle
       end_normalization.dart    §10.2 progression end behaviour
-      end_effects.dart          §10.7 which waiting pair a refused figure retries with, traded in place
+      end_effects.dart          §10.7 which waiting pair a refused figure retries with, traded in place; §10.7.1 the circle ½ mirror
       allemande_waves.dart      §8.5.8 the short waves an allemande can leave, for the retry
       figure_fold.dart          FigureFold — threads figures, holds progressions with nobody at an end
       compile_result.dart       sealed Compiled / Mismatch / CompileError
@@ -999,7 +999,7 @@ The Carousel's half-hey substitution now asserts a `Mismatch` like Last Hey's.)*
 
 ## 15. Current state and known debt
 
-- **1,731 tests green (one corpus sweep skipped without `RUBRIC_TCB_CORPUS`);
+- **1,733 tests green (one corpus sweep skipped without `RUBRIC_TCB_CORPUS`);
   `analyze` clean; `format` clean** — against `compendium_core` taxonomy v40,
   with `promenade` across and single file along the set, and `shift`, built.
 - **53 figures registered**, plus the three containers (`modifier`,

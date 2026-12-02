@@ -1,9 +1,11 @@
 import '../domain/couple_number.dart';
+import '../domain/dancer.dart';
 import '../domain/formation.dart';
 import '../geometry/geometry.dart';
 import '../ops/diagnostics.dart';
 import '../ops/operation.dart';
 import '../ops/params.dart';
+import 'end_effects.dart';
 import 'end_normalization.dart';
 import 'invocation.dart';
 import 'result.dart';
@@ -51,6 +53,7 @@ class FigureFold {
     .._progressions = _progressions
     .._followReach = _followReach
     .._reachHandedShifted = _reachHandedShifted
+    .._sentOut.addAll(_sentOut)
     .._held.addAll(_held)
     .._abandoned.addAll(_abandoned);
 
@@ -68,6 +71,12 @@ class FigureFold {
   /// Whether the set was in its shifted phase when the figure just run was
   /// handed it, which is the phase a following figure must find it in again.
   bool _reachHandedShifted = false;
+
+  /// The dancers waiting out because a figure other than a progression sent
+  /// them out, such as a pass through along the set under the Ring of Power
+  /// (§10.9), rather than a change-over. Only these mirror a circle
+  /// (`mirrorWaitingOut`, §10.7.1).
+  final Set<DancerId> _sentOut = {};
 
   /// The figure indexes of progressions still held, oldest first.
   final List<int> _held = [];
@@ -170,6 +179,19 @@ class FigureFold {
     final danced = outcome.map((value) {
       var next = value.formation;
       changedOver = figure.progression && !value.held;
+      // A couple sent out mid-dance trades sides when a circle takes every
+      // dancer in the set across it (§10.7.1). *(User-ruled 2026-12-02 for
+      // Elevenses; limiting it to circles and to couples a figure other than
+      // a progression sent out is the agent's call: a couple out after a
+      // change-over comes back in on the side §10.3.2 gives it, and any
+      // figure crossing everyone cost dances.)*
+      if (!figure.progression &&
+          figure.operation is Circle &&
+          waitingOutRows(
+            state,
+          ).every((row) => state.dancersInRow(row).every(_sentOut.contains))) {
+        next = mirrorWaitingOut(state, next) ?? next;
+      }
       if (value.held) {
         _held.add(index);
       } else if (figure.progression) {
@@ -194,6 +216,15 @@ class FigureFold {
         }
       }
       _progressions += figure.progressionCount;
+      _sentOut.removeWhere((id) => !next.stateOf(id).waitingOut);
+      if (!figure.progression && !changedOver) {
+        _sentOut.addAll(
+          next.dancers.keys.where(
+            (id) =>
+                next.stateOf(id).waitingOut && !state.stateOf(id).waitingOut,
+          ),
+        );
+      }
       return next;
     });
     if (!ringOfPowerActive || !changedOver) return danced;
