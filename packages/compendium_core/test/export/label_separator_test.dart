@@ -32,6 +32,7 @@ void main() {
     );
     expect(text.split('\n'), [
       'Title',
+      'Type|English',
       'Formation|F',
       'Level|L',
       'Status|S',

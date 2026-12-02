@@ -13978,6 +13978,18 @@
   "@importCsvNeedsTitle": {
     "x-sourceSha256": "44f3de11d4f78aa9301dd21d319448923afea067c421fb741fe346e13af97301"
   },
+  "importCsvDefaultFormLabel": "Type des danses qui ne le précisent pas",
+  "@importCsvDefaultFormLabel": {
+    "x-sourceSha256": "456cb068634c537bf98932a8be1c61a363f647027d3eaa30256b65631023681e"
+  },
+  "importCsvDefaultFormHint": "Choisissez un type",
+  "@importCsvDefaultFormHint": {
+    "x-sourceSha256": "251f71e358e4a7dcb0191f4bc27c486e4ffb0431202008e0ab24c07fc3dc8648"
+  },
+  "importCsvNeedsDefaultForm": "Choisissez le type des danses qui ne le précisent pas.",
+  "@importCsvNeedsDefaultForm": {
+    "x-sourceSha256": "7a72320fa9abe4fcd059db4189293fcbfa2bd40d0955c9296d90aedc5b3af054"
+  },
   "importCsvContinue": "Continuer",
   "@importCsvContinue": {
     "x-sourceSha256": "31fbef162594de01bab0cd525c51f74de7bcb15063029fa1a54b2cf5944c80d8"

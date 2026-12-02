@@ -21,10 +21,9 @@ import '../storage/shareable_text.dart' show normalizeShareableText;
 import '../taxonomy/param_types.dart' show ParamKind, ParamSpec;
 import 'author_tokenizer.dart';
 import 'callersbox_figure_dialect.dart' show splitTopLevel;
-import 'ecd_bars.dart' show ecdBarCount, ecdBeatsPerBar;
-import 'ecd_figure_parser.dart'
-    show ecdRingDancers, parseEcdFigureLine, recognizeEcdLine;
-import 'figure_text_scrub.dart' show scrubFigureText;
+import 'ecd_bars.dart' show ecdBeatsPerBar;
+import 'ecd_figure_parser.dart' show ecdRingDancers, readEcdLineFigures;
+import 'ecd_formation.dart' show ecdFormationFromContra;
 import 'figure_front_end_fan_out.dart';
 import 'free_text_entry.dart' show maxFreeTextEntryLength;
 import 'raw_record.dart';
@@ -228,11 +227,20 @@ class CsvImportMapping {
     required List<CsvColumnMapping> columns,
     this.vocabulary = const CsvValueVocabulary(),
     Map<String, CustomFieldDef> existingFields = const {},
+    this.defaultForm,
   }) : columns = List.unmodifiable(columns),
        existingFields = Map.unmodifiable(existingFields);
 
   final String separator;
   final bool hasHeader;
+
+  /// The type of a row whose Type is empty or unread: the caller's answer in
+  /// the mapping step. A formation only an English dance has (a shape only it
+  /// is offered, or one stated improper) makes the row English instead, and a
+  /// form that can't hold the row's shape gives way to contra, except English,
+  /// which reads a contra shape as its own. Null leaves such a row a contra
+  /// unless its formation makes it English.
+  final DanceForm? defaultForm;
 
   /// One entry per column, in order; a column past the end is ignored.
   final List<CsvColumnMapping> columns;
@@ -597,8 +605,7 @@ StructuredDraft csvRowToDraft(
           barnes = (i, value);
         }
       case CsvColumnTarget.form:
-        final f =
-            vocab.forms[csvFold(value)] ?? _byName(DanceForm.values, value);
+        final f = csvFormOf(value, vocab);
         if (f == null) {
           keep(i, value);
         } else {
@@ -703,7 +710,36 @@ StructuredDraft csvRowToDraft(
   if (title == null || title.trim().isEmpty) {
     throw const FormatException('a row needs a title');
   }
-  final danceForm = form ?? DanceForm.contra;
+  // A row that gives no type is English when its formation says so: a shape
+  // only an English dance is offered (`Duple minor`, `Two-couple set`), or
+  // one stated improper, as only an English dance records it
+  // ([formHasImproperFlag]). Otherwise it takes the type the caller chose for
+  // such rows where that type can hold its formation, then contra. An English
+  // choice holds any: English sheets write `Improper` and `Becket` too, and
+  // such a row's formation is read as the English one it names, below. A
+  // square holds no Becket or improper formation, so such a row stays contra.
+  final shape = formation?.shape;
+  final chosen = mapping.defaultForm;
+  final danceForm =
+      form ??
+      (_englishOnly(shape) || (formation?.improper ?? false)
+          ? DanceForm.ecd
+          : null) ??
+      (chosen != null &&
+              (chosen == DanceForm.ecd ||
+                  shape == null ||
+                  offeredFormationShapes(chosen).contains(shape))
+          ? chosen
+          : null) ??
+      DanceForm.contra;
+  // A row whose type was not stated but taken as English reads its contra
+  // formation as the English one it names, as the other imports read it
+  // (`Improper` is a duple minor, improper). A row that states English keeps
+  // its shape as written, so the app's own export of an English dance not yet
+  // migrated from a contra shape (ADR-006 §12, F5) comes back as it was.
+  if (form == null && danceForm == DanceForm.ecd && formation != null) {
+    formation = ecdFormationFromContra(formation);
+  }
   // Only an English dance keeps a Barnes reference; another form's is kept in
   // the notes rather than dropped by the dance.
   if (barnes case (
@@ -849,7 +885,26 @@ Formation? _shapeOf(String value, CsvValueVocabulary vocab) {
   return shape == null ? null : Formation(shape);
 }
 
-/// One figure line of a cell, with the note written under it.
+/// The form a Type cell names, or null when it names none: the caller's
+/// label for a form in the vocabulary's languages, its name (`ecd`), or
+/// `English`. The mapping step asks for [CsvImportMapping.defaultForm] when
+/// some row's Type reads as none.
+DanceForm? csvFormOf(String value, CsvValueVocabulary vocab) =>
+    vocab.forms[csvFold(value)] ??
+    _byName(DanceForm.values, value) ??
+    // The short name callers write for an English dance, in any language's
+    // sheet, as `ECD` is read by its name.
+    (csvFold(value) == 'english' ? DanceForm.ecd : null);
+
+/// Whether [shape] is offered an English dance and no other
+/// ([offeredFormationShapes]): a duple minor, a two-couple set or a three- to
+/// six-couple longways set.
+bool _englishOnly(FormationShape? shape) =>
+    shape != null &&
+    offeredFormationShapes(DanceForm.ecd).contains(shape) &&
+    !offeredFormationShapes(DanceForm.contra).contains(shape) &&
+    !offeredFormationShapes(DanceForm.square).contains(shape);
+
 /// A figure line and its note; [parts] are the `;`-parts of a one-line cell
 /// read whole, to read instead if the whole does not read in full.
 typedef _FigureLine = ({String text, String? note, List<String>? parts});
@@ -1041,11 +1096,12 @@ List<Figure> _figuresOf(
   }
   final read = text.trim().isEmpty ? line : text;
   final figures = english != null
-      ? _englishFigures(
+      ? readEcdLineFigures(
           read,
           beats: beats,
           progression: progression,
-          english: english,
+          ringDancers: english.ringDancers,
+          meter: english.meter,
         )
       : parseFigureLinesFanOut(
           read,
@@ -1056,60 +1112,6 @@ List<Figure> _figuresOf(
   return figures.isEmpty
       ? [customFigure(line, beats: beats, origin: CustomOrigin.importGap)]
       : figures;
-}
-
-/// [text], one line of an English row, read by the ECD grammar
-/// ([parseEcdFigureLine], which reads a sequence such as `partners set and
-/// turn single`). A `;` line it keeps as one custom is read clause by clause
-/// ([recognizeEcdLine]), as the dance editor reads one, unless it has a bar
-/// range, which the editor too keeps whole. The line's count goes on its first
-/// figure and its progression mark on the last; as this import reads any
-/// counted `;` line (#2602), and unlike the editor, a later figure with no
-/// count of its own stores 0, sharing the line's count (a sequence keeps the
-/// span it is read with). Any clause that does not read keeps the whole line
-/// one custom.
-List<Figure> _englishFigures(
-  String text, {
-  required int beats,
-  required bool progression,
-  required ({int? ringDancers, String meter}) english,
-}) {
-  final whole = parseEcdFigureLine(
-    text,
-    beats: beats,
-    progression: progression,
-    ringDancers: english.ringDancers,
-    meter: english.meter,
-  );
-  final clauses = splitTopLevel(text, ';');
-  // A line with a bar range (`(1-4) partners set; (5-8) turn single`) keeps
-  // its one reading, as the editor keeps such a line whole: a clause read on
-  // its own would take its range for a note and lose the count.
-  if (whole == null ||
-      !whole.isCustom ||
-      clauses.length < 2 ||
-      ecdBarCount(text, meter: english.meter) != null ||
-      clauses.any((c) => ecdBarCount(c, meter: english.meter) != null)) {
-    return [?whole];
-  }
-  final figures = <Figure>[];
-  for (final (i, clause) in clauses.indexed) {
-    final figure = recognizeEcdLine(
-      scrubFigureText(clause),
-      beats: i == 0 ? beats : 0,
-      ringDancers: english.ringDancers,
-    );
-    if (figure == null) return [whole];
-    figures.add(
-      i > 0 && beats > 0 && !figure.params.containsKey('beats')
-          ? figure.copyWith(params: {...figure.params, 'beats': 0})
-          : figure,
-    );
-  }
-  if (progression) {
-    figures.last = figures.last.copyWith(progression: true);
-  }
-  return figures;
 }
 
 /// [text], a `;` line whose clauses state counts of their own

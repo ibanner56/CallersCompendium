@@ -78,7 +78,7 @@ One exception: a dance whose author has asked that it only be called with
 and switching dialect does not change them. The rest of your dialect still
 applies — see [Good to know](./dialects.md#good-to-know).
 
-The field labels around the content — *Formation*, *Level*, *Figures*, *Calling
+The field labels around the content — *Type*, *Formation*, *Level*, *Figures*, *Calling
 notes*, and so on — follow the app's language setting, not your dialect, and so
 does the punctuation after them (in Japanese, a full-width colon:
 `フレーズ：AAB`).
@@ -206,7 +206,9 @@ list (text)**, **Copy set list**, or **Export / print PDF**, the app asks
   phrase label and count beside every line, and writes two figures called
   with one count on one line: `A1  partner swing; cast down (8 beats)`. A
   figure keeps a line of its own after one with a note, a progression mark or
-  no count, in a free-form square (whose lines have no phrase label), and where
+  no count, where it would be a free-form square's only line (its lines have
+  no phrase label, so one line on its own would read as two typed figures),
+  and where
   the two would not read back as two figures (a hey or a mad robin, whose
   wording has a comma, or an unrecognized figure).
 
@@ -236,7 +238,11 @@ card can show: author, formation, level, mixer, status, phrase, calling
 notes, walkthrough, suggested tunes, hook, published sources, and meter, key
 and Barnes. Everything except suggested tunes, the hook and published sources
 is on by default; those three are off by default, since no export showed them
-before.
+before. In a dance shared or copied as text, and the dance cards of a set
+list shared with figures, **Formation** also brings the dance's type
+(`Type: English (ECD)`) on the line before it, so text you import again comes
+back as the same type of dance. A PDF or calling card shows the formation
+without it.
 
 **Authors** also prints the year the dance was composed beside its authors,
 such as *Pat Shaw (1951)*, and who interpreted it and when on a line of its

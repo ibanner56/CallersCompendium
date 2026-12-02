@@ -50,6 +50,7 @@ import '../model/figure.dart';
 import '../model/formation.dart';
 import '../taxonomy/ecd_taxonomy.dart';
 import '../validation/validation.dart';
+import 'callersbox_figure_dialect.dart' show splitTopLevel;
 import 'ecd_bars.dart';
 import 'figure_parser.dart' show combineFigureNotes;
 import 'figure_text_scrub.dart';
@@ -2645,3 +2646,60 @@ int _beatsOf(Figure figure) {
 
 Figure _withSpan(Figure container, int beats) =>
     container.copyWith(params: {...container.params, 'beats': beats});
+
+/// [text], one line of an English dance as an import reads it (the CSV
+/// import's English rows, and the export's join check, which must read a line
+/// back as the import will), by the ECD grammar
+/// ([parseEcdFigureLine], which reads a sequence such as `partners set and
+/// turn single`). A `;` line it keeps as one custom is read clause by clause
+/// ([recognizeEcdLine]), as the dance editor reads one, unless it has a bar
+/// range, which the editor too keeps whole. The line's count goes on its first
+/// figure and its progression mark on the last; as an import reads any
+/// counted `;` line (#2602), and unlike the editor, a later figure with no
+/// count of its own stores 0, sharing the line's count (a sequence keeps the
+/// span it is read with). Any clause that does not read keeps the whole line
+/// one custom.
+List<Figure> readEcdLineFigures(
+  String text, {
+  int beats = 0,
+  bool progression = false,
+  int? ringDancers,
+  String meter = '',
+}) {
+  final whole = parseEcdFigureLine(
+    text,
+    beats: beats,
+    progression: progression,
+    ringDancers: ringDancers,
+    meter: meter,
+  );
+  final clauses = splitTopLevel(text, ';');
+  // A line with a bar range (`(1-4) partners set; (5-8) turn single`) keeps
+  // its one reading, as the editor keeps such a line whole: a clause read on
+  // its own would take its range for a note and lose the count.
+  if (whole == null ||
+      !whole.isCustom ||
+      clauses.length < 2 ||
+      ecdBarCount(text, meter: meter) != null ||
+      clauses.any((c) => ecdBarCount(c, meter: meter) != null)) {
+    return [?whole];
+  }
+  final figures = <Figure>[];
+  for (final (i, clause) in clauses.indexed) {
+    final figure = recognizeEcdLine(
+      scrubFigureText(clause),
+      beats: i == 0 ? beats : 0,
+      ringDancers: ringDancers,
+    );
+    if (figure == null) return [whole];
+    figures.add(
+      i > 0 && beats > 0 && !figure.params.containsKey('beats')
+          ? figure.copyWith(params: {...figure.params, 'beats': 0})
+          : figure,
+    );
+  }
+  if (progression) {
+    figures.last = figures.last.copyWith(progression: true);
+  }
+  return figures;
+}

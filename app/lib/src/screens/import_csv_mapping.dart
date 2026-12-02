@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
 import '../data/active_dialect_scope.dart';
 import '../data/csv_import_mapping.dart';
+import '../search/facet_labels.dart' show danceFormLabel;
 import '../data/import_error_labels.dart';
 import '../theme/app_spacing.dart';
 import '../widgets/app_dropdown_field.dart';
@@ -22,7 +23,8 @@ const int kCsvLargeBatchRows = 500;
 /// its values, so the caller can see what each column holds. A column whose
 /// header names a field, in the UI language or in English
 /// ([autoMapCsvColumns]), starts mapped to it; every mapping can be changed,
-/// and Ignore leaves a column out. Continue needs exactly one Title column.
+/// and Ignore leaves a column out. Continue needs exactly one Title column,
+/// and a type for dances that give none it reads, when some row does.
 ///
 /// The plain-text import (#2330) reuses it with [textDocument]: it knows only
 /// the text and the caller's custom fields, and hands back a
@@ -100,6 +102,11 @@ class _CsvMappingStepState extends State<CsvMappingStep> {
   CsvReadException? _error;
   bool _hasHeader = true;
   List<CsvColumnMapping> _columns = const [];
+
+  /// The type of a dance that gives none the import reads, asked for while
+  /// no column is mapped to Type or some row's Type is empty or unread
+  /// (#2602); null until the caller chooses.
+  DanceForm? _defaultForm;
   bool _started = false;
 
   /// Bumped to rebuild the dance-start field from [CsvMappingStep.danceLevel]
@@ -202,17 +209,53 @@ class _CsvMappingStepState extends State<CsvMappingStep> {
   bool get _titleChosen =>
       _columns.where((c) => c.target == CsvColumnTarget.title).length == 1;
 
-  void _continue() {
+  CsvValueVocabulary _vocabulary() => csvValueVocabulary(
+    _languages,
+    levels: widget.levels,
+    dialects: ActiveDialectScope.maybeOf(context),
+  );
+
+  /// The rows, columns, header choice and UI language (whose labels a Type
+  /// cell is read in) [_formAskedMemo] was worked out for.
+  (List<List<String>>, List<CsvColumnMapping>, bool, Locale)? _formAskedFor;
+  bool _formAskedMemo = true;
+
+  /// Whether some row gives no type the import reads: no column is mapped to
+  /// Type, or a row's Type is empty or unread (`Jig`). The type of such a
+  /// dance is then asked for, as the import would otherwise make it a contra.
+  bool _formAsked(List<List<String>> dataRows) {
+    final locale = Localizations.localeOf(context);
+    if (_formAskedFor
+        case (final rows, final columns, final hasHeader, final memoLocale)
+        when identical(rows, _rows) &&
+            identical(columns, _columns) &&
+            hasHeader == _hasHeader &&
+            memoLocale == locale) {
+      return _formAskedMemo;
+    }
+    final formColumns = [
+      for (final (i, c) in _columns.indexed)
+        if (c.target == CsvColumnTarget.form) i,
+    ];
+    _formAskedFor = (_rows, _columns, _hasHeader, locale);
+    final vocab = _vocabulary();
+    return _formAskedMemo =
+        formColumns.isEmpty ||
+        dataRows.any(
+          (row) => !formColumns.any(
+            (i) => i < row.length && csvFormOf(row[i], vocab) != null,
+          ),
+        );
+  }
+
+  void _continue(bool formAsked) {
     final mapping = CsvImportMapping(
       separator: _separator,
       hasHeader: _hasHeader,
       columns: _columns,
-      vocabulary: csvValueVocabulary(
-        _languages,
-        levels: widget.levels,
-        dialects: ActiveDialectScope.maybeOf(context),
-      ),
+      vocabulary: _vocabulary(),
       existingFields: {for (final f in widget.fields) f.id: f},
+      defaultForm: formAsked ? _defaultForm : null,
     );
     widget.onContinue(mapping);
   }
@@ -224,6 +267,8 @@ class _CsvMappingStepState extends State<CsvMappingStep> {
     final fieldsById = {for (final f in widget.fields) f.id: f};
     final error = _error;
     final dataRows = _dataRows;
+    final formAsked = _formAsked(dataRows);
+    final formSettled = !formAsked || _defaultForm != null;
     return ListView(
       key: const ValueKey('csv-mapping'),
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -344,6 +389,29 @@ class _CsvMappingStepState extends State<CsvMappingStep> {
               }),
             ),
           const SizedBox(height: AppSpacing.md),
+          // Some row gives no type: ask for the type of a dance that gives
+          // none (one in a formation only English dances use, or stated
+          // improper, is English whatever the answer).
+          if (formAsked) ...[
+            AppDropdownField<DanceForm?>(
+              key: const ValueKey('csv-default-form'),
+              value: _defaultForm,
+              decoration: InputDecoration(
+                labelText: l10n.importCsvDefaultFormLabel,
+                hintText: l10n.importCsvDefaultFormHint,
+              ),
+              entries: [
+                for (final form in DanceForm.values)
+                  AppDropdownEntry(
+                    key: ValueKey('csv-default-form-option-${form.name}'),
+                    value: form,
+                    label: danceFormLabel(l10n, form),
+                  ),
+              ],
+              onChanged: (form) => setState(() => _defaultForm = form),
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
           if (dataRows.isEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -361,6 +429,15 @@ class _CsvMappingStepState extends State<CsvMappingStep> {
                 key: const ValueKey('csv-needs-title'),
                 style: TextStyle(color: theme.colorScheme.error),
               ),
+            )
+          else if (!formSettled)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              child: Text(
+                l10n.importCsvNeedsDefaultForm,
+                key: const ValueKey('csv-needs-default-form'),
+                style: TextStyle(color: theme.colorScheme.error),
+              ),
             ),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -372,8 +449,8 @@ class _CsvMappingStepState extends State<CsvMappingStep> {
               ),
               FilledButton(
                 key: const ValueKey('csv-continue'),
-                onPressed: _titleChosen && dataRows.isNotEmpty
-                    ? _continue
+                onPressed: _titleChosen && formSettled && dataRows.isNotEmpty
+                    ? () => _continue(formAsked)
                     : null,
                 child: Text(l10n.importCsvContinue),
               ),

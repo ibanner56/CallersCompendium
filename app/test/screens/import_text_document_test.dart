@@ -112,6 +112,7 @@ void main() {
       const CsvColumnMapping(CsvColumnTarget.figures),
     );
 
+    await chooseType(tester);
     await tester.tap(find.byKey(const ValueKey('csv-continue')));
     await tester.pumpAndSettle();
     expect(find.text("Rory's Reel"), findsWidgets);
@@ -152,6 +153,7 @@ void main() {
     );
     expect(start().initialValue, 1);
 
+    await chooseType(tester);
     await tester.tap(find.byKey(const ValueKey('csv-continue')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('import-commit-button')));
@@ -210,6 +212,7 @@ void main() {
       columnValue(tester, 4),
       const CsvColumnMapping(CsvColumnTarget.figures),
     );
+    await chooseType(tester);
     expect(
       tester
           .widget<ButtonStyleButton>(find.byKey(const ValueKey('csv-continue')))
@@ -304,4 +307,18 @@ void main() {
     );
     expect(importSourceKindForFileName('notes.docx'), isNull);
   });
+}
+
+/// Answers the map-columns step's "Type of dances that don't say" (#2602)
+/// with Contra, failing if the step does not ask.
+Future<void> chooseType(WidgetTester tester) async {
+  final field = find.byKey(const ValueKey('csv-default-form'));
+  expect(field, findsOneWidget, reason: 'a file that gives no type asks');
+  await tester.ensureVisible(field);
+  await tester.tap(field);
+  await tester.pumpAndSettle();
+  await tester.tap(
+    find.byKey(const ValueKey('csv-default-form-option-contra')).last,
+  );
+  await tester.pumpAndSettle();
 }
