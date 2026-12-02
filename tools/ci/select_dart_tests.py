@@ -362,8 +362,7 @@ def _declared_by(head: Sequence[str]) -> set[str]:
             assigned = True
         elif token == "<":
             if angle == 0:
-                dotted = index > 1 and head[index - 2] == "."
-                owner = before if _is_name(before) and not dotted else None
+                owner = before if _is_name(before) else None
             angle += 1
         elif token == ">":
             angle = max(0, angle - 1)

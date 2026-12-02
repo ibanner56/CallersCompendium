@@ -114,6 +114,21 @@ def test_declared_names_are_only_the_names_declared() -> None:
         "const raw = r'\\'; class Real {}": {"raw", "Real"},
         "/* class Gone { /* nested */ } */ class Kept {}": {"Kept"},
         "// class Gone {}\nclass Kept {}": {"Kept"},
+        # A function type is no declaration named `Function`, and a body's
+        # modifier none named `async`. Both are words Dart reserves, so taking
+        # either for a name would leave the library unaccounted for.
+        "final void Function(int) onTap = handler;": {"onTap"},
+        "R Function<R>(R) pick = choose;": {"pick"},
+        "Future<int> load() async => 1;": {"load"},
+        # A `}` inside an initialiser does not end the declaration.
+        "final size = {1}.length + other;": {"size"},
+        # A brace inside an interpolation does not end the interpolation: read
+        # as if it did, the `(` here is code, and hides what follows it.
+        "final a = '${ {1: 2}['('] }'; class Seen {} final c = '${ {1: 2}[')'] }';": {
+            "a",
+            "Seen",
+            "c",
+        },
     }
     for source, expected in cases.items():
         assert declared_names(source) == expected, (source, declared_names(source))
@@ -216,6 +231,8 @@ def test_directives_are_read_with_every_uri_they_name() -> None:
         "\n"
         "const template = '''\nimport 'not_a_directive.dart';\n''';\n"
         "class After { String part = 'of this'; }\n"
+        # Below the top level nothing is a directive, whatever it is called.
+        "class part {}\nvoid named() { part of = part(); }\n"
     )
     assert directives(source) == [
         ("library", ()),
@@ -614,9 +631,18 @@ def test_a_name_the_changed_file_used_to_declare_still_selects() -> None:
     labels = f"{CORE}/lib/src/labels.dart"
     with workspace(files, earlier={labels: before}) as loaded:
         assert narrow(loaded, CORE, [labels])[0] == (f"{CORE}/test/label_test.dart",)
-    # What could not be read as text then may have declared anything.
-    with workspace(files, earlier={labels: None}) as loaded:
-        assert narrow(loaded, CORE, [labels])[0] == (f"{CORE}/test/label_test.dart",)
+    # What could not be read then may have declared anything: a file that was
+    # not text, one that did not read as Dart, and one whose extension was
+    # used through an operator, which no caller writes a name for.
+    unreadable = (
+        None,
+        "class Open {",
+        "extension DanceSum on Dance { Dance operator +(Dance other) => this; }\n",
+    )
+    for before in unreadable:
+        with workspace(files, earlier={labels: before}) as loaded:
+            chosen = narrow(loaded, CORE, [labels])[0]
+        assert chosen == (f"{CORE}/test/label_test.dart",), (before, chosen)
     # Control: with nothing known of the file's past, only its present counts.
     with workspace(files) as loaded:
         assert narrow(loaded, CORE, [labels])[0] == ()

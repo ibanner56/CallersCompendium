@@ -970,7 +970,8 @@ def inputs_of(scope: str, paths: Iterable[bytes]) -> tuple[str, ...]:
     Markdown skips validation; beside anything else, one under a package is
     that package's suite's input like any other file there, and tests do load
     them (the bundled User Guide, a text fixture). A suite only runs here when
-    something that is not Markdown changed, so "beside" is the case in hand.
+    the table reads the change as more than Markdown, so "beside" is the case
+    in hand.
 
     Empty only if the table selected the suite by paths taken together.
     """
