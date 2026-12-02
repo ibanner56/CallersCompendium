@@ -99,7 +99,8 @@ suite step runs.
 
 - **The change** is every path that differs between the working tree and the
   point where the branch left `origin/main`: committed, staged, unstaged and
-  untracked. `--base REF` measures from another ref.
+  untracked. Another working tree inside the checkout, such as an agent's
+  worktree, is not part of it. `--base REF` measures from another ref.
 - **The Python gates always run.** Several read the Markdown that CI checks in
   workflows of their own on a Markdown-only pull request.
 - **Each Dart/Flutter step runs when the change routes to the CI job that runs
