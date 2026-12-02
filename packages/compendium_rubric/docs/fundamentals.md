@@ -1166,14 +1166,25 @@ partner while you're waiting out"; worked through figure by figure on Vote With 
 Like the end-effect trade (§10.7), this is a **retry**, not a rule for every dance
 (`compile`, `withEndCrossing`): a dance that names a forward distance and does not compile is
 danced once more from the start with end crossing on, and that attempt is kept only if the whole
-dance then compiles, with an `endCrossing` warning. The Caller's Box import counts such a pass
-as a lesser one, like a near miss: it still tries the record's N2 reading of the progression, and
-keeps that reading if it compiles without end crossing *(agent's call)*. Unlike the trade, it also answers a dance
+dance then compiles. It raises no warning, and the Caller's Box import counts it as a plain pass:
+the couples at the ends dancing with each other is expected, since they are still partners
+*(user-ruled 2026-12-02; until then an `endCrossing` warning marked it and the import tried its
+other readings over it)*. Unlike the trade, it also answers a dance
 that runs but **lands elsewhere** *(user-ruled 2026-12-01)*. Applied to every dance it cost
 2 dances that compile without it (an N2 figure followed by an N1 swing, where the end couple
 should stand); as a retry it gained 10 and lost none (rubric `b03408ee`). The shift crossing,
 with the role-allemande reading of the progression (`implementation.md` §10.1), gained Mary Cay's
 Reel and lost none (rubric `1950e21c`).
+
+A dancer waiting out never fails a figure's check that they stand with the neighbours it names
+*(user-ruled 2026-12-02: at best they dance it with their partner, at worst the check neither warns
+nor fails)*. A waiting-out row stands outside every hands four (§10.3), and the distance check
+(`crossHandsFourRefusal`) reads only the pairs inside one, so it never reads them. Two wider
+readings were measured on rubric `26375341` and rejected *(agent's call)*: skipping the check for any pair with a
+dancer who has nobody at the distance gained 36 dances but did so by pairing N3 figures with the
+original neighbours throughout small sets, and skipping it for every pair in the hands four at the
+end of a dancer's travel gained 10, two of them Reverse progression dances Rubric reads as plain
+improper.
 
 ---
 

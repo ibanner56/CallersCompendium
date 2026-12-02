@@ -297,18 +297,6 @@ enum WarningKind {
     'two dancers waiting at an end traded places so the dance could go on',
   ),
 
-  /// The dance compiled only with end crossing (`docs/fundamentals.md`
-  /// §10.8, user-ruled 2026-12-01): the dancers at the ends with nobody at a
-  /// figure's distance danced it with each other, and the end couples went
-  /// out at a swing with the couples at a distance. The engine tries this
-  /// once, over the whole dance, after it refused or landed elsewhere. Raised
-  /// by the engine for the whole dance, never by a figure.
-  endCrossing(
-    'endCrossing',
-    'the dancers at the ends danced the next-neighbour figures with each '
-        'other, which the source does not say',
-  ),
-
   /// The dance was danced on from the short waves an allemande can leave,
   /// and then compiled: either the figure straight after the allemande
   /// refused, or the whole dance landed somewhere other than its expected end

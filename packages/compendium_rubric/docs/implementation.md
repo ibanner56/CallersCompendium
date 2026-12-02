@@ -192,8 +192,8 @@ behind §3.5's equality rule.
                       first that Compiles, with an allemandeWaveRetry warning
                       (fundamentals §8.5.8; not inside a fold that is itself a wave retry)
 7. end crossing    <- on anything but Compiled, if a figure names N2, N3 or N4: steps 4-6
-                      again inside withEndCrossing, kept only if it Compiles, with an
-                      endCrossing warning (fundamentals §10.8)
+                      again inside withEndCrossing, kept only if it Compiles; no
+                      warning (fundamentals §10.8)
 ```
 
 Two subtleties worth internalizing:
@@ -234,8 +234,8 @@ diagonal slice is two progressions.)* Tools that trace a dance step by step
 exception: `FigureFold` does not run the end-effect retry (`fundamentals.md`
 §10.7), the short-wave retry (§8.5.8) or end crossing (§10.8), so a dance that compiled only after a
 waiting pair traded places (an `endEffectSwap` warning) or from an allemande's
-short waves (an `allemandeWaveRetry` warning), or with end crossing (an
-`endCrossing` warning), traces as refusing or
+short waves (an `allemandeWaveRetry` warning), or with end crossing (which
+raises no warning), traces as refusing or
 mismatching where `compile` retried.
 
 - **`servedRound` is read from the state the figure *started* in.** Only
@@ -786,7 +786,7 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 > 2026-12-01, Mary Cay's Reel: "The nextRole2s allemande is the progression",
 > and "that's not always the case but it is for this dance and likely many
 > others")*. When none of the three readings above compiled as a full pass (a near miss
-> or a compile through end crossing is a lesser one), `runCoreDance` places the
+> is a lesser one), `runCoreDance` places the
 > progression on the first `allemande` whose `who` is `nextRole1s` or
 > `nextRole2s` (`roleAllemandeProgressionIndex`), unless that figure was
 > already tried. Tried last, rather than as the positional rule, is the agent's

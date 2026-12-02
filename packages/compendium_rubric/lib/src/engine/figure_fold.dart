@@ -16,9 +16,10 @@ import 'result.dart';
 /// with the compile it is explaining. What it does not do is the compiler's
 /// retries: the end-effect retry (`docs/fundamentals.md` §10.7), the
 /// short-wave retry after an allemande (§8.5.8) and end crossing (§10.8). A
-/// dance that compiled only through one says so with an `endEffectSwap`,
-/// `allemandeWaveRetry` or `endCrossing` warning, and a plain step-through of
-/// it refuses or lands elsewhere where the compile retried.
+/// dance that compiled only through one of the first two says so with an
+/// `endEffectSwap` or `allemandeWaveRetry` warning; end crossing raises none
+/// *(user-ruled 2026-12-02)*. A plain step-through of such a dance refuses or
+/// lands elsewhere where the compile retried.
 ///
 /// **Holding** (`docs/fundamentals.md` §10.2.1, user-ruled 2026-11-23). A
 /// progression-flagged figure that leaves no whole couple at either end has

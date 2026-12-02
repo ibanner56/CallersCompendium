@@ -301,6 +301,15 @@
 > none lost. As the positional rule instead of the last retry, the role
 > allemande moved 69 placements and gained nothing.
 >
+> **End crossing is a plain pass (2026-12-02)**: the couples at the ends
+> dancing with each other is expected, so a dance compiled through end
+> crossing raises no warning, and the Caller's Box import no longer tries its
+> other readings over it (user-ruled; the `endCrossing` warning is removed).
+> Waiting-out dancers already stand outside the distance check; two wider
+> readings of the ruling were measured and rejected (`fundamentals.md`
+> §10.8). Measured against `rubric` at `26375341`: 4,593 compiled in scope
+> before and after, 11 dances no longer warn.
+>
 > **Hudson ratified the `shift` and across-quarter calls (2026-12-01)**:
 > staying put when the place is taken, two shifting into one cell both
 > staying, a `meanwhile`'s shift danced after its other parts, and an

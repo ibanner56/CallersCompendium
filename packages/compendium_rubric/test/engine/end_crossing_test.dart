@@ -96,12 +96,15 @@ List<Map<String, Object?>> _maryCaysReel() => [
 ];
 
 void main() {
-  test('Vote With Your Feet compiles, and says how', () {
+  test('Vote With Your Feet compiles, as a plain pass', () {
+    // The couples at the ends dancing with each other is expected, so it
+    // raises no warning and the importer tries no other reading over it
+    // (user-ruled 2026-12-02).
     final result = compile(_dance(_voteWithYourFeet()));
     expect(result, isA<Compiled>(), reason: '$result');
     expect(
-      result.warnings.map((w) => w.kind),
-      contains(WarningKind.endCrossing),
+      triesAnotherReading(DanceOutcome.compiled, result.warnings),
+      isFalse,
     );
   });
 
@@ -213,12 +216,12 @@ void main() {
   });
 
   group("in Mary Cay's Reel", () {
-    test('it compiles, and says how', () {
+    test('it compiles, as a plain pass', () {
       final result = compile(_dance(_maryCaysReel()));
       expect(result, isA<Compiled>(), reason: '$result');
       expect(
-        result.warnings.map((w) => w.kind),
-        contains(WarningKind.endCrossing),
+        triesAnotherReading(DanceOutcome.compiled, result.warnings),
+        isFalse,
       );
     });
 
@@ -283,31 +286,6 @@ void main() {
           expect(after.stateOf(id).position, before.stateOf(id).position);
         }
       }
-    });
-  });
-
-  group('the importer still tries its other readings first', () {
-    const crossed = [Warning(WarningKind.endCrossing)];
-    test('a reading compiled through end crossing tries the next', () {
-      expect(triesAnotherReading(DanceOutcome.compiled, crossed), isTrue);
-      expect(triesAnotherReading(DanceOutcome.compiled, const []), isFalse);
-    });
-
-    test('an exact compile replaces it, another crossed one does not', () {
-      expect(
-        retryReplaces(
-          current: (DanceOutcome.compiled, crossed),
-          retry: (DanceOutcome.compiled, const []),
-        ),
-        isTrue,
-      );
-      expect(
-        retryReplaces(
-          current: (DanceOutcome.compiled, crossed),
-          retry: (DanceOutcome.compiled, crossed),
-        ),
-        isFalse,
-      );
     });
   });
 }

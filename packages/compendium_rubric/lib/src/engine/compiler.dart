@@ -152,13 +152,10 @@ CompileResult compile(Dance dance) {
   // End crossing (fundamentals §10.8, user-ruled 2026-12-01): the whole dance
   // again with the end dancers of each N2, N3 or N4 figure dancing with each
   // other, kept only if it then compiles. It answers a dance that refuses and
-  // one that lands elsewhere alike.
+  // one that lands elsewhere alike. It raises no warning: the couples at the
+  // ends dancing with each other is expected *(user-ruled 2026-12-02)*.
   final crossed = withEndCrossing(run);
-  if (crossed is! Compiled) return first;
-  return Compiled(
-    crossed.finalFormation,
-    warnings: [...crossed.warnings, const Warning(WarningKind.endCrossing)],
-  );
+  return crossed is Compiled ? crossed : first;
 }
 
 /// Whether [dance] names a set a distance on along the set (the next, third

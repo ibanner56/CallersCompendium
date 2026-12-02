@@ -367,11 +367,10 @@ DanceRun runCoreDance(core.StructuredDraft draft, {String label = '<draft>'}) {
   // A near miss (compiled one column off, [WarningKind.endedColumnOffset]) is
   // retried too, and gives way to a retry that matches exactly: an exact
   // match on the record's own alternative is the better reading (agent's
-  // call). So is a compile through end crossing ([WarningKind.endCrossing]):
-  // it reads in what the dancers at the ends do, and the N2 reading exists
-  // for the same dances, so it is tried first (agent's call, 2026-12-01). A
-  // compile from an allemande's short waves is a plain pass *(user-ruled
-  // 2026-11-25)*.
+  // call). A compile from an allemande's short waves is a plain pass
+  // *(user-ruled 2026-11-25)*, and so is one through end crossing: the
+  // couples at the ends dancing with each other is expected *(user-ruled
+  // 2026-12-02)*.
   final positional = bridgeCoreDance(dance);
   var attempt = _attempt(positional);
   if (triesAnotherReading(attempt.outcome, attempt.warnings)) {
@@ -464,25 +463,15 @@ bool _isNearMiss(DanceOutcome outcome, List<Warning> warnings) =>
 
 /// Whether [runCoreDance] tries the record's next placement after a reading
 /// that ended in [outcome], with [warnings]: when it did not compile, or
-/// compiled only as a lesser pass ([_isLesserPass]: a near miss or a compile
-/// through end crossing), and did not crash.
+/// compiled only as a near miss ([_isNearMiss]), and did not crash.
 @visibleForTesting
 bool triesAnotherReading(DanceOutcome outcome, List<Warning> warnings) =>
-    (outcome != DanceOutcome.compiled || _isLesserPass(outcome, warnings)) &&
+    (outcome != DanceOutcome.compiled || _isNearMiss(outcome, warnings)) &&
     outcome != DanceOutcome.crashed;
 
-/// Whether a reading compiled only as a near miss ([_isNearMiss]) or only
-/// through end crossing ([WarningKind.endCrossing]): a pass another reading
-/// may still beat by compiling without it.
-bool _isLesserPass(DanceOutcome outcome, List<Warning> warnings) =>
-    _isNearMiss(outcome, warnings) ||
-    (outcome == DanceOutcome.compiled &&
-        warnings.any((w) => w.kind == WarningKind.endCrossing));
-
 /// Whether a [retry] reading replaces the [current] best one in
-/// [runCoreDance]: the retry must compile, and a lesser pass (a near miss, or
-/// a compile through end crossing) never replaces another, so the earlier
-/// reading is kept (agent's call). Only
+/// [runCoreDance]: the retry must compile, and a near miss never replaces
+/// another near miss, so the earlier reading is kept (agent's call). Only
 /// asked when [triesAnotherReading] held for [current].
 @visibleForTesting
 bool retryReplaces({
@@ -490,8 +479,7 @@ bool retryReplaces({
   required (DanceOutcome, List<Warning>) retry,
 }) =>
     retry.$1 == DanceOutcome.compiled &&
-    !(_isLesserPass(current.$1, current.$2) &&
-        _isLesserPass(retry.$1, retry.$2));
+    !(_isNearMiss(current.$1, current.$2) && _isNearMiss(retry.$1, retry.$2));
 
 _Attempt _attempt(BridgedDance bridged) {
   _Attempt done(
