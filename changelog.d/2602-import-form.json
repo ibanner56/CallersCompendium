@@ -8,7 +8,7 @@
     "fixed": [
       "A dance shared or copied as text, and each dance card in a set list shared with figures, now gives its type (Type: English (ECD)) above its formation, so importing the text again brings back an English dance or a square rather than a contra.",
       "An imported dance that doesn't give its type is English when its formation is one only English dances use, such as Duple minor, or is marked improper.",
-      "An imported dance you said is English, whose formation is a contra one such as Improper or Becket (CW), comes in with the English formation it names, as other imports do.",
+      "An imported dance that doesn't give its type, made English by your answer to that question, comes in with the English formation its contra one names, such as a duple minor, improper for Improper, as other imports do. A dance whose Type column says English keeps its formation as written.",
       "A spreadsheet's Type of English is read as an English dance, as ECD already was."
     ]
   },

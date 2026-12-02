@@ -390,7 +390,8 @@ class _CsvMappingStepState extends State<CsvMappingStep> {
             ),
           const SizedBox(height: AppSpacing.md),
           // Some row gives no type: ask for the type of a dance that gives
-          // none (one in a formation only English dances use is English).
+          // none (one in a formation only English dances use, or stated
+          // improper, is English whatever the answer).
           if (formAsked) ...[
             AppDropdownField<DanceForm?>(
               key: const ValueKey('csv-default-form'),

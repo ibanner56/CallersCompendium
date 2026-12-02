@@ -1607,13 +1607,20 @@ yet migrated from a contra shape (ADR-006 §12, F5) reads back unchanged rather
 than migrating its formation without its figures. The mapping step asks for
 `defaultForm` whenever some data row has no Type cell `csvFormOf` reads (no
 column mapped to Type, or a cell that is empty or reads as no form) and holds
-**Continue** until one is chosen, so in the app the contra fallback is reached
-only by a core caller that passes none (#2602). The prompt was the
-maintainer's call. The order is the implementer's: an English-only shape
-outranks the caller's choice because no other form can hold it, and a
-contra-only shape does not, because English sheets write `Improper` and
+**Continue** until one is chosen (#2602). In the app the contra fallback is
+then reached only where the caller chose Square and the row's shape is one no
+square is offered (`becketCw`, `dupleImproper`, `tripleMinor`, `longways`,
+`sicilianCircle`). The prompt was the maintainer's call. The order is the
+implementer's: an English-only shape or a stated improper outranks the
+caller's choice because no other form can hold it; a contra-only shape does
+not outrank an English choice, because English sheets write `Improper` and
 `Becket` too (an English Becket is a longways set with "Becket" as its
-detail, the maintainer, 27 November 2026).
+detail, the maintainer, 27 November 2026); and a Square choice gives way to
+contra where a square can't hold the shape, rather than make a square in a
+contra formation. A row with no Type whose shape contra doesn't offer
+(`square`, `circle`) still falls back to contra when the caller chose none or
+Contra, as before #2602; the implementer left it, as the caller's Contra
+answer is the type the caller gave.
 
 #### Nothing is written before commit
 

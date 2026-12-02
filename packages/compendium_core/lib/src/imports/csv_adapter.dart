@@ -234,9 +234,11 @@ class CsvImportMapping {
   final String separator;
   final bool hasHeader;
 
-  /// The type of a row whose Type is empty or unread, unless its formation is
-  /// one only an English dance offers: the caller's answer in the mapping
-  /// step. Null leaves such a row a contra.
+  /// The type of a row whose Type is empty or unread: the caller's answer in
+  /// the mapping step. A formation only an English dance has (a shape only it
+  /// is offered, or one stated improper) makes the row English instead, and a
+  /// form that can't hold the row's shape gives way to contra, except English,
+  /// which reads a contra shape as its own. Null leaves such a row a contra.
   final DanceForm? defaultForm;
 
   /// One entry per column, in order; a column past the end is ignored.

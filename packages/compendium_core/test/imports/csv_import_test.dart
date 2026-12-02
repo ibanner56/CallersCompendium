@@ -810,6 +810,7 @@ void main() {
                 'becket (cw)': FormationShape.becketCw,
                 'improper': FormationShape.dupleImproper,
                 'triple minor': FormationShape.tripleMinor,
+                'circle': FormationShape.circle,
               },
               improperFormations: {
                 'triple minor, improper': FormationShape.tripleMinor,
@@ -843,6 +844,20 @@ void main() {
       expect((await danceOf('Becket (CW)')).form, DanceForm.contra);
       expect(
         (await danceOf('Improper', defaultForm: DanceForm.square)).form,
+        DanceForm.contra,
+      );
+      // A square holds a circle, and a row with no formation, but not a
+      // triple minor.
+      expect(
+        (await danceOf('Circle', defaultForm: DanceForm.square)).form,
+        DanceForm.square,
+      );
+      expect(
+        (await danceOf('', defaultForm: DanceForm.square)).form,
+        DanceForm.square,
+      );
+      expect(
+        (await danceOf('Triple minor', defaultForm: DanceForm.square)).form,
         DanceForm.contra,
       );
       // Only an English dance records improper apart from its shape.
