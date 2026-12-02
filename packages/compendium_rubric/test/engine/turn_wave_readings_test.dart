@@ -268,7 +268,7 @@ void main() {
 
     test('nor does a hey the fold moved on from, such as a progression', () {
       // Flagged, the hey's change-over crosses the end couples after it, so
-      // the set the fold hands on is not the hey's own (agent's call).
+      // the set the fold hands on is not the hey's own (user-ruled 2026-12-02).
       const hey = HeyForFour(pass1: WhoSet.role2s);
       final start = _set([
         'L1-A . . . R1-A',
