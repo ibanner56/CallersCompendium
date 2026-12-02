@@ -2689,10 +2689,12 @@ To be defined later with worked examples.
     what you get because dancers normally arrive in that relationship (the Lark turns the Robin).
   - **Arrive inverted, end inverted.** If a couple begins the figure cleanly inverted (Lark
     unambiguously on the right, Robin on the left), they end that way.
-  - **Same-role case.** When one role dances the other's part — e.g. two Larks chaining — the
-    crossing/turned Lark ends on the **right** and the stationary Robin on the left. Corroborated
+  - **Same-role case.** When one role turns the other's part in a standalone `courtesy_turn`,
+    the turned Lark ends on the **right** and the stationary Robin on the left. Corroborated
     by the prior verifier's second routine, `ReverseCoupleFacing` (Robin-left/Lark-right),
-    commented *"used after cross-role chains where one role does the other's chain."*
+    commented *"used after cross-role chains where one role does the other's chain."* This is
+    not how `chain` places its dancers: a chain places them by its pull-by hand (see `chain`,
+    **normalization**), so an unstated larks' chain, read as left-hand, ends them on the left.
 - **facing (output):** **reversed 180°** — Up↔Down, Across→↔Across← (in↔out). The couple ends
   facing back the way it came. A **Flexible** input stays Flexible.
 - **interaction scope:** within the hands four.
