@@ -281,14 +281,23 @@ def _directives(tokens: Iterable[tuple[int, str]]) -> list[tuple[str, tuple[str,
             break
     else:
         return found
-    # A keyword of theirs directly before a string, or `part of`, is a
-    # directive and nothing else: no expression puts a name against a string.
+    # A keyword of theirs directly before a string, or `part of`, where a
+    # declaration could start is a directive and nothing else. Inside an
+    # expression the same words can be variables, and `part + ' x'` reads here
+    # as `part` against a string, since operators are not tokens. So nothing
+    # between an `=` or `=>` and the `;` that ends it is looked at.
     before = token
+    expression = token in ("=", "=>")
     for depth, token in tokens:
         if depth:
             continue
-        if (before in ("import", "export", "part") and token.startswith(_STRING)) or (
-            before == "part" and token == "of"
+        if token in ("=", "=>"):
+            expression = True
+        elif token == ";":
+            expression = False
+        elif not expression and (
+            (before in ("import", "export", "part") and token.startswith(_STRING))
+            or (before == "part" and token == "of")
         ):
             raise _Unbalanced
         before = token
@@ -346,7 +355,7 @@ def _declared_by(head: Sequence[str]) -> set[str]:
 
     Two words match these shapes without being names, and are told by their
     own: `Function` before its parameters or type parameters is a function
-    type, and `async` between a parameter list and `=>` is a body's modifier.
+    type, and `async` before `=>` is a body's modifier.
     """
     names: set[str] = set()
     angle = 0
@@ -371,7 +380,7 @@ def _declared_by(head: Sequence[str]) -> set[str]:
         elif angle == 0 and _is_name(token) and before != ".":
             if token == "Function" and after == "(":
                 continue
-            if token == "async" and before == ")" and after == "=>":
+            if token == "async" and after == "=>":
                 continue
             if after in ("(", "=", "=>", ",", ";") or before in ("get", "set"):
                 names.add(token)
@@ -516,9 +525,15 @@ def package_name(root: Path, directory: str) -> str | None:
     return match.group(1) if match else None
 
 
-def _then(text: str | None) -> tuple[frozenset[str], bool, bool] | None:
+def _parts(found: Iterable[tuple[str, tuple[str, ...]]]) -> frozenset:
+    """A file's `part` and `part of` directives: which library it is a part
+    of, or which parts it has."""
+    return frozenset(directive for directive in found if directive[0] == "part")
+
+
+def _then(text: str | None) -> tuple[frozenset[str], bool, frozenset] | None:
     """What a file's earlier text declared, whether it exported anything, and
-    whether it was a library's part or had parts; None if that cannot be said."""
+    its `part` and `part of` directives; None if that cannot be said."""
     if text is None:
         return None
     try:
@@ -529,8 +544,7 @@ def _then(text: str | None) -> tuple[frozenset[str], bool, bool] | None:
     names = _declared_names(tokens)
     if names is None:
         return None
-    kinds = {kind for kind, _ in found}
-    return names, "export" in kinds, "part" in kinds
+    return names, any(kind == "export" for kind, _ in found), _parts(found)
 
 
 def is_test_side(path: str, directories: Iterable[str]) -> bool:
@@ -554,9 +568,10 @@ def load(
     different code while nothing as it now stands shows it was ever involved.
     So a name a file used to declare counts as one it declares; a changed file
     that exports anything, or did, counts as used by everything that can see
-    it, since what it stopped exporting cannot be listed from here; and a
-    deleted file that was one of a library's parts makes the graph one that
-    cannot be trusted.
+    it, since what it stopped exporting cannot be listed from here, and so
+    does one whose `part` directives are not the ones it had, since a part
+    that left took names this file never held; and a deleted file that was
+    one of a library's parts makes the graph one that cannot be trusted.
     """
     files = frozenset(path for path in files if path.endswith(".dart"))
     earlier = earlier or {}
@@ -610,7 +625,12 @@ def load(
         declares[path] = _declared_names(tokens)
         if path in earlier:
             then = _then(earlier[path])
-            if then is None or then[1] or any(kind == "export" for kind, _ in found):
+            if (
+                then is None
+                or then[1]
+                or any(kind == "export" for kind, _ in found)
+                or then[2] != _parts(found)
+            ):
                 declares[path] = None
             elif declares[path] is not None:
                 declares[path] |= then[0]

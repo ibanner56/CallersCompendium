@@ -418,13 +418,13 @@ What that table and the import graph said:
   says so. But `app-tests` is 74% of the run, and an app change needs it.
 - **Following imports literally selects almost everything.** 360 of the 379
   core test files, 407 of the 557 app test files and 269 of the 487 app
-  libraries import `package:compendium_core/compendium_core.dart`, which
-  exports 218 of the package's 246 libraries. Following an `export` only to
-  the libraries whose names the importer mentions is what makes the graph
-  selective. Taking each file under a package's `lib/` as the one changed
-  file, the median number of test files selected is 126 of 379 over the 246
-  core files and 180 of 557 over the 487 app files (90th percentile: 328 and
-  226).
+  libraries import `package:compendium_core/compendium_core.dart`, which has
+  an `export` line for 218 of the package's 246 libraries. Following an
+  `export` only to the libraries whose names the importer mentions is what
+  makes the graph selective. Taking each file under a package's `lib/` as the
+  one changed file, the median number of test files selected is 126 of 379
+  over the 246 core files and 180 of 557 over the 487 app files (90th
+  percentile: 328 and 226).
 - **A core change reaches most of the app.** Over the same 246 core files, one
   reaches a median of 372 of the app's 557 test files. Running those for every
   core edit would give back most of the saving, so a default run follows a
@@ -460,8 +460,12 @@ only held the files as changed), a library imported only by
 `flutter_test_config.dart`, a file opening with `#!` or with an annotation
 that has type arguments (its directives read as none), and a variable named
 with a contextual keyword (`type`) declared beside an ordinary one. Each now
-has a test that failed before its fix. What remains known and unfixed is
-listed at the top of `select_dart_tests.py`.
+has a test that failed before its fix. A second review, of the fixes, found
+two of them incomplete (Markdown under the app beside a change to
+`compendium_core` alone, and a part that leaves its library while its file
+stays) and one that raised a false alarm on legal Dart (a variable named
+`part` added to a string). What remains known and unfixed is listed at the
+top of `select_dart_tests.py`.
 
 Who decided what: the request and its grain were the maintainer's. The rules
 that follow from it were the calls of the session that wrote the change, none

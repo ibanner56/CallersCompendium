@@ -358,8 +358,10 @@ def test_scopes_follow_ci_routing_narrowed_to_a_suites_own_inputs() -> None:
             (b"docs/dev/data-classification.md",), {V, C}, set()),
         "the third-party notices are an app test input": (
             (b"THIRD_PARTY_NOTICES.md",), {V, A}, set()),
-        "an app README beside a core change does not run the app suite": (
-            CORE_CHANGE + (b"app/README.md",), {V, C}, {A, S}),
+        "Markdown under the app beside a core change is the app suite's input": (
+            CORE_CHANGE + (b"app/assets/docs/user/settings.md",), {V, C, A}, {S}),
+        "Markdown outside the packages beside a core change is no suite's": (
+            CORE_CHANGE + (b"docs/user/settings.md",), {V, C}, {A, S}),
     }
     for name, (paths, here, ci_only) in cases.items():
         assert preflight.scopes_for(paths) == (here, ci_only), (
@@ -635,6 +637,9 @@ def test_markdown_inside_a_package_is_an_input_beside_any_other_change() -> None
         HOME_CHANGE + (guide,),
         (guide, b"tools/preflight.py"),
         (b"app/README.md",) + HOME_CHANGE,
+        # What is not Markdown may be compendium_core's: the app suite is then
+        # not one left to CI, since an input of its own changed.
+        CORE_CHANGE + (guide,),
     ):
         with tree_for_test() as log, steps_for_test(suite_step(log)):
             with changes_for_test(change):
@@ -1069,6 +1074,8 @@ def branch_repository():
             "app/lib/deleted.dart",
             "packages/compendium_core/lib/moved.dart",
             "app/lib/untouched.dart",
+            "app/test/home_test.dart",
+            "app/pubspec.yaml",
         ):
             write_for_test(repo, path, "base\n")
         write_for_test(repo, ".gitignore", "build/\n")
@@ -1120,15 +1127,15 @@ def test_another_working_tree_inside_this_one_is_not_a_change() -> None:
     counted, it would route a Markdown-only change to the Dart steps and stop
     an unchanged tree from running every step."""
     with branch_repository() as (repo, branch_point):
-        git_for_test(
-            repo, "worktree", "add", "-q", "--detach", ".claude/worktrees/agent", "HEAD"
-        )
+        # Under a name no one's own git configuration ignores: an ignored
+        # directory is never listed, and would pass this without the rule.
+        git_for_test(repo, "worktree", "add", "-q", "--detach", "nested/worktree", "HEAD")
         base, paths = preflight.changed_paths("origin/main", repo)
         assert (base, paths) == (branch_point, ()), paths
         # Control: an untracked file beside it is still a change.
-        write_for_test(repo, ".claude/notes.md", "new\n")
+        write_for_test(repo, "nested/notes.md", "new\n")
         _base, paths = preflight.changed_paths("origin/main", repo)
-        assert paths == (b".claude/notes.md",), paths
+        assert paths == (b"nested/notes.md",), paths
 
 
 def test_earlier_sources_are_the_changed_dart_files_as_the_branch_point_had_them() -> None:
@@ -1140,12 +1147,17 @@ def test_earlier_sources_are_the_changed_dart_files_as_the_branch_point_had_them
             repo, "mv", "packages/compendium_core/lib/moved.dart", "app/lib/moved.dart"
         )
         write_for_test(repo, "app/test/untracked_test.dart", "new\n")
+        # A test file is Dart the graph follows too; a pubspec is not.
+        write_for_test(repo, "app/test/home_test.dart", "changed\n")
+        write_for_test(repo, "app/pubspec.yaml", "changed\n")
         _base, paths = preflight.changed_paths("origin/main", repo)
+        assert b"app/pubspec.yaml" in paths, paths
         changed = [os.fsdecode(path) for path in paths] + ["tools/gen/emit.dart"]
         earlier = preflight.earlier_sources(branch_point, changed, repo)
         assert earlier == {
             "app/lib/committed.dart": "base\n",
             "app/lib/deleted.dart": "base\n",
+            "app/test/home_test.dart": "base\n",
             "packages/compendium_core/lib/moved.dart": "base\n",
         }, earlier
         # Nothing asked of git when no Dart file of a package changed.

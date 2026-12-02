@@ -948,10 +948,17 @@ def scopes_for(paths: Iterable[bytes]) -> tuple[frozenset[str], frozenset[str]]:
     is how many of the app's test files import a typical compendium_core
     library. The second set returned is those suites, so the run can say what
     it left to CI.
+
+    What is left are asked about beside a change that is not Markdown, as
+    `inputs_of` asks: the compendium_core paths taken out may be all of the
+    change that was not, and Markdown under the app is still the app suite's
+    input then.
     """
     paths = tuple(paths)
     ci = classify(paths)
-    own = classify(path for path in paths if not path.startswith(CORE_PREFIX))
+    own = classify(
+        (*(path for path in paths if not path.startswith(CORE_PREFIX)), NOT_MARKDOWN)
+    )
     in_ci = {scope for scope, output in SCOPE_CI_OUTPUT.items() if ci[output]}
     here = {
         scope

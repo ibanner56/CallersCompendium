@@ -128,7 +128,8 @@ suite step runs.
   are now, so a changed file also answers to the names it declared at the
   branch point: a test that still mentions a declaration the change deleted or
   renamed runs. A changed file that re-exports anything, now or then, counts
-  as used by everything that can see it.
+  as used by everything that can see it, and so does one whose `part` lines
+  changed.
 - **`flutter_test_config.dart` is imported by no test** and wraps every test
   beside or below it, so the files it imports reach all of those.
 - **A test file that reads the source tree always runs.** A ratchet that
@@ -168,8 +169,8 @@ suite step runs.
   on a `skip` and not on an `omit`.
 - **Everything runs, and whole,** with `--all`; when the change cannot be told
   (no `origin/main`, or no merge base because a shallow clone ends before the
-  branch point); and when nothing differs at all. The first line of the run
-  says which of these applied.
+  branch point); and when nothing differs at all. For the last two, the first
+  line of the run says which applied.
 - `--only` runs the steps it names whatever changed. A suite among them still
   runs in part when a default run would have run it in part; `--only app-tests
   --all` runs it whole. `--fast` runs the Python gates and asks git nothing.

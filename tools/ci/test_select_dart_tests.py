@@ -200,6 +200,7 @@ def test_a_keyword_name_is_not_dropped_from_among_ordinary_ones() -> None:
         "later in the list": "const fallback = 'b', type = 'a';",
         "in an extension": "extension E on int { static const int type = 1; int get show => 2; }",
         "beside a plain member": "extension E on int { int get plain => 1; int get show => 2; }",
+        "a function": "int plain() => 1;\nString of(String name) => name;",
     }
     for name, source in cases.items():
         assert declared_names(source) is None, (name, declared_names(source))
@@ -210,7 +211,14 @@ def test_a_keyword_name_is_not_dropped_from_among_ordinary_ones() -> None:
         "int Function<T>(T) generic = pick;\n"
         "Future<void> run() async => wait();\n"
         "Stream<int> count() async* {}\n"
-    ) == {"handler", "generic", "run", "count"}
+        "Future<int> get total async => 42;\n"
+    ) == {"handler", "generic", "run", "count", "total"}
+    assert declared_names(
+        "extension Sums on Ledger { Future<int> get total async => 42; }"
+    ) == {"Sums", "total"}
+    # A getter that is itself called `async` leaves a declaration with no
+    # name to be found, which is not one that declares nothing.
+    assert declared_names("int get plain => 1;\nint get async => 2;") is None
 
 
 def test_directives_are_read_with_every_uri_they_name() -> None:
@@ -267,6 +275,10 @@ def test_a_directive_past_the_first_declaration_is_a_file_misread() -> None:
         "an export": "class A {}\nexport 'alpha.dart';\n",
         "a part": "class A {}\npart 'alpha.dart';\n",
         "a part of": "class A {}\npart of 'alpha.dart';\n",
+        "a part of a named library": "class A {}\npart of some.library;\n",
+        "an import after an expression has ended": (
+            "int one() => 1;\nfinal two = 2;\nimport 'alpha.dart';\n"
+        ),
     }
     for name, source in misread.items():
         try:
@@ -279,6 +291,16 @@ def test_a_directive_past_the_first_declaration_is_a_file_misread() -> None:
         files[f"{CORE}/lib/src/odd.dart"] = source
         why = whole_suite(files, [f"{CORE}/lib/src/alpha.dart"])
         assert why == f"{CORE}/lib/src/odd.dart does not read as Dart", (name, why)
+    # Control: inside an expression these words are variables. Dart lets
+    # `part`, `import`, `export` and `of` name one, and the operators between
+    # a variable and a string are not tokens this reader keeps.
+    legal = (
+        "String label(String part) => part + ' part';\n"
+        "final joined = flag ? export : 'none', other = import ?? 'x';\n"
+        "String both(String part, String of) => part + of;\n"
+        "class A {}\n"
+    )
+    assert directives("import 'alpha.dart';\n" + legal) == [("import", ("alpha.dart",))]
 
 
 TESTS = {
@@ -643,8 +665,57 @@ def test_a_name_the_changed_file_used_to_declare_still_selects() -> None:
         with workspace(files, earlier={labels: before}) as loaded:
             chosen = narrow(loaded, CORE, [labels])[0]
         assert chosen == (f"{CORE}/test/label_test.dart",), (before, chosen)
-    # Control: with nothing known of the file's past, only its present counts.
+    # Controls: with nothing known of the file's past, only its present
+    # counts; and what it declared then is followed by name, as what it
+    # declares now is.
     with workspace(files) as loaded:
+        assert narrow(loaded, CORE, [labels])[0] == ()
+    with workspace(files, earlier={labels: "class Unrelated {}\n"}) as loaded:
+        assert narrow(loaded, CORE, [labels])[0] == ()
+
+
+def test_a_part_that_leaves_its_library_takes_its_names_out_of_it() -> None:
+    """The library's file changes by one `part` line, and the names it loses
+    were never in that file's own text, then or now."""
+    files = {
+        f"{CORE}/lib/core.dart": "export 'src/base.dart';\nexport 'src/labels.dart';\n",
+        f"{CORE}/lib/src/base.dart": (
+            "class Entity {}\nclass Dance extends Entity {}\n"
+            "extension EntityLabel on Entity { String get label => 'entity'; }\n"
+        ),
+        f"{CORE}/lib/src/labels.dart": "class Labels {}\n",
+        f"{CORE}/lib/src/dance_label.dart": (
+            "extension DanceLabel on Dance { String get label => 'dance'; }\n"
+        ),
+        f"{CORE}/test/label_test.dart": (
+            "import 'package:core/core.dart';\nvoid main() { Dance().label; }\n"
+        ),
+        f"{CORE}/test/none_test.dart": "void main() {}\n",
+    }
+    labels = f"{CORE}/lib/src/labels.dart"
+    part = f"{CORE}/lib/src/dance_label.dart"
+    had_it = "part 'dance_label.dart';\nclass Labels {}\n"
+    label_test = (f"{CORE}/test/label_test.dart",)
+    # The part became a library of its own, which nothing exports.
+    earlier = {labels: had_it, part: "part of 'labels.dart';\n" + files[part]}
+    with workspace(files, earlier=earlier) as loaded:
+        assert narrow(loaded, CORE, [labels, part])[0] == label_test
+    # The part said `part of core.labels;`, and its file did not change.
+    with workspace(files, earlier={labels: had_it}) as loaded:
+        assert narrow(loaded, CORE, [labels])[0] == label_test
+    # The part moved to another library.
+    moved = dict(files)
+    moved[f"{CORE}/lib/src/other.dart"] = "part 'dance_label.dart';\nclass Other {}\n"
+    moved[part] = "part of 'other.dart';\n" + files[part]
+    earlier = {labels: had_it, part: "part of 'labels.dart';\n" + files[part]}
+    with workspace(moved, earlier=earlier) as loaded:
+        chosen_tests = narrow(loaded, CORE, [labels, part, f"{CORE}/lib/src/other.dart"])[0]
+    assert chosen_tests == label_test, chosen_tests
+    # Control: a library whose parts are the ones it had is followed by name.
+    kept = dict(files)
+    kept[labels] = had_it + "// a comment\n"
+    kept[part] = "part of 'labels.dart';\nclass Unused {}\n"
+    with workspace(kept, earlier={labels: had_it}) as loaded:
         assert narrow(loaded, CORE, [labels])[0] == ()
 
 
