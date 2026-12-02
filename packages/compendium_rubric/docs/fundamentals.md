@@ -911,7 +911,8 @@ between them, and they are worth keeping distinct:
 | An unflagged **`across` chain** or **hey** straight after a figure reaching an odd distance (N2, N4), or after a chain or hey that followed one | *nothing* | it is danced in that figure's phase and hands it back, so the robins chain, and the hey weaves, with the couple they have just turned with (user-ruled 2026-11-24, Heather's Hop Redux; the hey is the agent's call). See `docs/taxonomy.md`, "A chain after an N2 figure chains with N2" and "A hey after an N2 figure follows it too" |
 
 **Reaching is decided by parity, not by history** (except under the Ring of Power retry, §10.9,
-where a reach whose couples already stand together in the set's current phase is danced there). A
+where a reach whose couples do not stand together in the phase its parity names, but do in the
+other phase, is danced there). A
 distance-*d* set is danced *d* places from
 the current phase, and since there are only two phases, only `d.isOdd` survives: odd distances
 dance in the other phase, even ones in the phase they were given. What matters is that the

@@ -381,8 +381,8 @@ hey and stop later: they need the progression placed at a half hey, which this d
 **Which phase: parity of the distance.** A figure naming a distance-*d* set is danced *d*
 places from the phase it was handed, and **hands that phase back** (except under the Ring of
 Power retry, `fundamentals.md` §10.9, where the set stays in the ring it reached until a pass
-through along the set, and a reach whose couples stand together where the set already is is
-danced there). The grid has exactly
+through along the set, and a reach whose couples do not stand together in the phase its parity
+names, but do in the other phase, is danced there). The grid has exactly
 two phases, so only `d.isOdd` survives: odd distances dance in the other phase, even distances
 dance in the one they were given. Reaching is **transient** — you step out along the set to
 meet them and you step back. The *d* here is the **effective** distance above, so a figure
