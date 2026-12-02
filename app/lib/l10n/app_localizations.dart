@@ -21226,10 +21226,10 @@ abstract class AppLocalizations {
   /// **'Choose a type'**
   String get importCsvDefaultFormHint;
 
-  /// Shown on the map-columns step while no column is set to Type and no type is chosen for dances that don't give one; Continue waits for one of the two.
+  /// Shown on the map-columns step (spreadsheet columns or notes-file labels) while some dance gives no type the import reads and no type is chosen for such dances; Continue waits for one.
   ///
   /// In en, this message translates to:
-  /// **'Choose the type of dances that don\'t say, or a column for Type.'**
+  /// **'Choose the type of dances that don\'t say.'**
   String get importCsvNeedsDefaultForm;
 
   /// Button that moves from the map-columns step to the review of the planned dances.

@@ -238,9 +238,11 @@ card can show: author, formation, level, mixer, status, phrase, calling
 notes, walkthrough, suggested tunes, hook, published sources, and meter, key
 and Barnes. Everything except suggested tunes, the hook and published sources
 is on by default; those three are off by default, since no export showed them
-before. **Formation** also brings the dance's type (`Type: English`) on the
-line before it, so a card you import again comes back as the same type of
-dance.
+before. In a dance shared or copied as text, and the dance cards of a set
+list shared with figures, **Formation** also brings the dance's type
+(`Type: English (ECD)`) on the line before it, so text you import again comes
+back as the same type of dance. A PDF or calling card shows the formation
+without it.
 
 **Authors** also prints the year the dance was composed beside its authors,
 such as *Pat Shaw (1951)*, and who interpreted it and when on a line of its

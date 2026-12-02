@@ -3,16 +3,18 @@
   "user_visible": true,
   "app": {
     "added": [
-      "When a spreadsheet or notes file you import has no column or label for the dances' type, the app asks which type the dances are before you continue."
+      "When a spreadsheet or notes file you import has dances that don't give a type the app reads, the app asks which type they are before you continue."
     ],
     "fixed": [
-      "A dance shared or copied as text now says its type (Type: English) above its formation, so importing the text again brings back an English dance or a square rather than a contra.",
-      "An imported dance that doesn't say its type takes it from its formation when only one type has that formation, such as Duple minor for an English dance or Becket for a contra."
+      "A dance shared or copied as text, and each dance card in a set list shared with figures, now gives its type (Type: English (ECD)) above its formation, so importing the text again brings back an English dance or a square rather than a contra.",
+      "An imported dance that doesn't give its type is English when its formation is one only English dances use, such as Duple minor.",
+      "An imported English dance whose formation is a contra one, such as Improper or Becket (CW), comes in with the English formation it names, as other imports do.",
+      "A spreadsheet's Type of English or ECD is read as an English dance."
     ]
   },
   "core": {
     "added": [
-      "CsvImportMapping.defaultForm is the form of a row that names none and whose formation shape no single form alone offers. DanceExportLabels gains form and formName, and danceToPlainText writes a Type line with the formation field."
+      "csvFormOf reads a Type cell. CsvImportMapping.defaultForm types a row with no Type it reads, after an English-only formation and before the one form offering a contra-only one. An English row's contra formation goes through ecdFormationFromContra. DanceExportLabels gains form and formName, and danceToPlainText writes a Type line with the formation field."
     ]
   }
 }

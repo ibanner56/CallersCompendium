@@ -14728,7 +14728,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get importCsvNeedsDefaultForm =>
-      'Wähle den Typ für Tänze ohne Angabe oder eine Spalte für Typ.';
+      'Wähle den Typ für Tänze ohne Angabe.';
 
   @override
   String get importCsvContinue => 'Weiter';

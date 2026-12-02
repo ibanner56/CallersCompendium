@@ -19694,9 +19694,9 @@
   "@importCsvDefaultFormHint": {
     "description": "Hint shown in the importCsvDefaultFormLabel choice until a type is chosen."
   },
-  "importCsvNeedsDefaultForm": "Choose the type of dances that don't say, or a column for Type.",
+  "importCsvNeedsDefaultForm": "Choose the type of dances that don't say.",
   "@importCsvNeedsDefaultForm": {
-    "description": "Shown on the map-columns step while no column is set to Type and no type is chosen for dances that don't give one; Continue waits for one of the two."
+    "description": "Shown on the map-columns step (spreadsheet columns or notes-file labels) while some dance gives no type the import reads and no type is chosen for such dances; Continue waits for one."
   },
   "importCsvContinue": "Continue",
   "@importCsvContinue": {

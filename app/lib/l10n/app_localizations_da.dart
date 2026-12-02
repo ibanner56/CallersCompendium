@@ -14613,7 +14613,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get importCsvNeedsDefaultForm =>
-      'Vælg typen for danse uden angivelse, eller en kolonne til Type.';
+      'Vælg typen for danse uden angivelse.';
 
   @override
   String get importCsvContinue => 'Fortsæt';

@@ -14776,7 +14776,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get importCsvNeedsDefaultForm =>
-      'Choisissez le type des danses qui ne le précisent pas, ou une colonne pour Type.';
+      'Choisissez le type des danses qui ne le précisent pas.';
 
   @override
   String get importCsvContinue => 'Continuer';

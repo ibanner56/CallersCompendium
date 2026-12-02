@@ -112,7 +112,7 @@ void main() {
       const CsvColumnMapping(CsvColumnTarget.figures),
     );
 
-    await chooseTypeIfAsked(tester);
+    await chooseType(tester);
     await tester.tap(find.byKey(const ValueKey('csv-continue')));
     await tester.pumpAndSettle();
     expect(find.text("Rory's Reel"), findsWidgets);
@@ -153,7 +153,7 @@ void main() {
     );
     expect(start().initialValue, 1);
 
-    await chooseTypeIfAsked(tester);
+    await chooseType(tester);
     await tester.tap(find.byKey(const ValueKey('csv-continue')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('import-commit-button')));
@@ -212,7 +212,7 @@ void main() {
       columnValue(tester, 4),
       const CsvColumnMapping(CsvColumnTarget.figures),
     );
-    await chooseTypeIfAsked(tester);
+    await chooseType(tester);
     expect(
       tester
           .widget<ButtonStyleButton>(find.byKey(const ValueKey('csv-continue')))
@@ -310,10 +310,10 @@ void main() {
 }
 
 /// Answers the map-columns step's "Type of dances that don't say" (#2602)
-/// with its first choice, Contra, when the file maps no column to Type.
-Future<void> chooseTypeIfAsked(WidgetTester tester) async {
+/// with Contra, failing if the step does not ask.
+Future<void> chooseType(WidgetTester tester) async {
   final field = find.byKey(const ValueKey('csv-default-form'));
-  if (field.evaluate().isEmpty) return;
+  expect(field, findsOneWidget, reason: 'a file that gives no type asks');
   await tester.ensureVisible(field);
   await tester.tap(field);
   await tester.pumpAndSettle();

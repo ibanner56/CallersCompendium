@@ -207,25 +207,48 @@ class _CsvMappingStepState extends State<CsvMappingStep> {
   bool get _titleChosen =>
       _columns.where((c) => c.target == CsvColumnTarget.title).length == 1;
 
-  /// Whether a column gives each dance's type, so none is asked for.
-  bool get _formMapped => _columns.any((c) => c.target == CsvColumnTarget.form);
+  CsvValueVocabulary _vocabulary() => csvValueVocabulary(
+    _languages,
+    levels: widget.levels,
+    dialects: ActiveDialectScope.maybeOf(context),
+  );
 
-  /// Whether the type of a dance that gives none is settled: a column gives
-  /// it, or the caller chose one.
-  bool get _formSettled => _formMapped || _defaultForm != null;
+  /// The rows and columns [_formAskedMemo] was worked out for.
+  (List<List<String>>, List<CsvColumnMapping>, bool)? _formAskedFor;
+  bool _formAskedMemo = true;
 
-  void _continue() {
+  /// Whether some row gives no type the import reads: no column is mapped to
+  /// Type, or a row's Type is empty or unread (`Jig`). The type of such a
+  /// dance is then asked for, as the import would otherwise make it a contra.
+  bool _formAsked(List<List<String>> dataRows, CsvValueVocabulary vocab) {
+    if (_formAskedFor case (final rows, final columns, final hasHeader)
+        when identical(rows, _rows) &&
+            identical(columns, _columns) &&
+            hasHeader == _hasHeader) {
+      return _formAskedMemo;
+    }
+    final formColumns = [
+      for (final (i, c) in _columns.indexed)
+        if (c.target == CsvColumnTarget.form) i,
+    ];
+    _formAskedFor = (_rows, _columns, _hasHeader);
+    return _formAskedMemo =
+        formColumns.isEmpty ||
+        dataRows.any(
+          (row) => !formColumns.any(
+            (i) => i < row.length && csvFormOf(row[i], vocab) != null,
+          ),
+        );
+  }
+
+  void _continue(bool formAsked) {
     final mapping = CsvImportMapping(
       separator: _separator,
       hasHeader: _hasHeader,
       columns: _columns,
-      vocabulary: csvValueVocabulary(
-        _languages,
-        levels: widget.levels,
-        dialects: ActiveDialectScope.maybeOf(context),
-      ),
+      vocabulary: _vocabulary(),
       existingFields: {for (final f in widget.fields) f.id: f},
-      defaultForm: _formMapped ? null : _defaultForm,
+      defaultForm: formAsked ? _defaultForm : null,
     );
     widget.onContinue(mapping);
   }
@@ -237,6 +260,8 @@ class _CsvMappingStepState extends State<CsvMappingStep> {
     final fieldsById = {for (final f in widget.fields) f.id: f};
     final error = _error;
     final dataRows = _dataRows;
+    final formAsked = _formAsked(dataRows, _vocabulary());
+    final formSettled = !formAsked || _defaultForm != null;
     return ListView(
       key: const ValueKey('csv-mapping'),
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -357,9 +382,9 @@ class _CsvMappingStepState extends State<CsvMappingStep> {
               }),
             ),
           const SizedBox(height: AppSpacing.md),
-          // No column gives the type: ask for the type of a dance that gives
-          // none (one whose formation names it keeps that one).
-          if (!_formMapped) ...[
+          // Some row gives no type: ask for the type of a dance that gives
+          // none (one in a formation only English dances use is English).
+          if (formAsked) ...[
             AppDropdownField<DanceForm?>(
               key: const ValueKey('csv-default-form'),
               value: _defaultForm,
@@ -397,7 +422,7 @@ class _CsvMappingStepState extends State<CsvMappingStep> {
                 style: TextStyle(color: theme.colorScheme.error),
               ),
             )
-          else if (!_formSettled)
+          else if (!formSettled)
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.sm),
               child: Text(
@@ -416,8 +441,8 @@ class _CsvMappingStepState extends State<CsvMappingStep> {
               ),
               FilledButton(
                 key: const ValueKey('csv-continue'),
-                onPressed: _titleChosen && _formSettled && dataRows.isNotEmpty
-                    ? _continue
+                onPressed: _titleChosen && formSettled && dataRows.isNotEmpty
+                    ? () => _continue(formAsked)
                     : null,
                 child: Text(l10n.importCsvContinue),
               ),

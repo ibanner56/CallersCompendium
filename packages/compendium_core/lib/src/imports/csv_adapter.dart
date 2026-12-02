@@ -23,6 +23,7 @@ import 'author_tokenizer.dart';
 import 'callersbox_figure_dialect.dart' show splitTopLevel;
 import 'ecd_bars.dart' show ecdBeatsPerBar;
 import 'ecd_figure_parser.dart' show ecdRingDancers, readEcdLineFigures;
+import 'ecd_formation.dart' show ecdFormationFromContra;
 import 'figure_front_end_fan_out.dart';
 import 'free_text_entry.dart' show maxFreeTextEntryLength;
 import 'raw_record.dart';
@@ -233,9 +234,9 @@ class CsvImportMapping {
   final String separator;
   final bool hasHeader;
 
-  /// The type of a row that gives none and whose formation does not name one:
-  /// the caller's answer when no column is mapped to the type. Null leaves
-  /// such a row a contra.
+  /// The type of a row whose Type is empty or unread, unless its formation is
+  /// one only an English dance offers: the caller's answer in the mapping
+  /// step. Null leaves such a row to its formation's one form, else contra.
   final DanceForm? defaultForm;
 
   /// One entry per column, in order; a column past the end is ignored.
@@ -601,8 +602,7 @@ StructuredDraft csvRowToDraft(
           barnes = (i, value);
         }
       case CsvColumnTarget.form:
-        final f =
-            vocab.forms[csvFold(value)] ?? _byName(DanceForm.values, value);
+        final f = csvFormOf(value, vocab);
         if (f == null) {
           keep(i, value);
         } else {
@@ -707,14 +707,25 @@ StructuredDraft csvRowToDraft(
   if (title == null || title.trim().isEmpty) {
     throw const FormatException('a row needs a title');
   }
-  // A row that gives no type takes the one its formation names, where only
-  // one form offers that shape (`Duple minor` is English, `Becket` contra),
-  // then the type the caller chose for such rows, then contra.
+  // A row that gives no type is English when its formation is one only an
+  // English dance offers (`Duple minor`, `Two-couple set`): no contra or
+  // square is danced in one. Otherwise it takes the type the caller chose for
+  // such rows, then the one form offering its formation, then contra. A
+  // contra-only shape does not overrule the caller's choice: English sheets
+  // write `Improper` and `Becket` too, and an English dance reads them as its
+  // own formations, below.
+  final shapeForm = _formOfShape(formation?.shape);
   final danceForm =
       form ??
-      _formOfShape(formation?.shape) ??
+      (shapeForm == DanceForm.ecd ? shapeForm : null) ??
       mapping.defaultForm ??
+      shapeForm ??
       DanceForm.contra;
+  // An English dance's contra formation is read as the English one it names,
+  // as the other imports read it (`Improper` is a duple minor, improper).
+  if (danceForm == DanceForm.ecd && formation != null) {
+    formation = ecdFormationFromContra(formation);
+  }
   // Only an English dance keeps a Barnes reference; another form's is kept in
   // the notes rather than dropped by the dance.
   if (barnes case (
@@ -859,6 +870,17 @@ Formation? _shapeOf(String value, CsvValueVocabulary vocab) {
       vocab.formations[folded] ?? _byName(FormationShape.values, value);
   return shape == null ? null : Formation(shape);
 }
+
+/// The form a Type cell names, or null when it names none: the caller's
+/// label for a form in the vocabulary's languages, its name (`ecd`), or
+/// `English`. The mapping step asks for [CsvImportMapping.defaultForm] when
+/// some row's Type reads as none.
+DanceForm? csvFormOf(String value, CsvValueVocabulary vocab) =>
+    vocab.forms[csvFold(value)] ??
+    _byName(DanceForm.values, value) ??
+    // The short name callers write for an English dance, in any language's
+    // sheet, as `ECD` is read by its name.
+    (csvFold(value) == 'english' ? DanceForm.ecd : null);
 
 /// The one form that offers [shape] ([offeredFormationShapes]), or null when
 /// none or several do (`Triple minor`, `Longways`, a square or a circle).

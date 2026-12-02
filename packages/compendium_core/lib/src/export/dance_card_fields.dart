@@ -3,8 +3,9 @@
 ///
 /// `DanceCardContent.build` is the single caller of these helpers; the text
 /// card (`danceToPlainText`) and the PDF builders consume its result, so they
-/// can't drift on which fields a selection emits. Figures are handled
-/// separately (unaffected by this parameter).
+/// can't drift on which fields a selection emits, but for the text card's own
+/// Type line, which `danceToPlainText` writes with the formation (#2602).
+/// Figures are handled separately (unaffected by this parameter).
 library;
 
 import '../model/dance.dart';

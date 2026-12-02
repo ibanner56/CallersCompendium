@@ -14555,7 +14555,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importCsvNeedsDefaultForm =>
-      'Choose the type of dances that don\'t say, or a column for Type.';
+      'Choose the type of dances that don\'t say.';
 
   @override
   String get importCsvContinue => 'Continue';

@@ -301,8 +301,9 @@ column of figures, some notes — you can bring them in without retyping them.
      field** of the type you choose, named after the column;
    - **Ignore**, to leave the column out.
 
-   If no column holds the dances' **Type**, the app asks for the **Type of
-   dances that don't say**, and **Continue** waits until you choose one.
+   If no column holds the dances' **Type**, or a row's type is empty or isn't
+   one the app reads (`Jig`), the app asks for the **Type of dances that don't
+   say**, and **Continue** waits until you choose one.
 
    A column whose first-row name matches a field, in the app's language or in
    English, is chosen for you; you can change any of them. The app also works
@@ -336,10 +337,14 @@ How the values come in:
   editor reads them. Figures in your active [dialect](./dialects.md), as the
   app's own export writes them (such as `follows chain` in Leads/Follows), are
   read with that dialect's role words.
-- **Type**: a row that doesn't say takes its type from its formation when
-  only one type of dance has that formation (**Duple minor** is English,
-  **Becket** a contra), and otherwise the type you chose for dances that don't
-  say.
+- **Type** is read as the app names it (**Contra**, **English (ECD)**,
+  **Square**), in your language or in English, or as `English` or `ECD`. A
+  row that doesn't say is English when its formation is one only English
+  dances use, such as **Duple minor** or **Two-couple set**; otherwise it is
+  the type you chose for dances that don't say. On an English dance, a contra
+  formation is read as the English one it names: **Improper** is a duple
+  minor, improper, and **Becket (CW)** a longways set with the detail
+  "Becket".
 - **Formation** can carry a detail after a dash, as the app's own export
   writes one: `Duple minor, improper — first corners cross` comes in as that
   formation with the detail "first corners cross". A dance whose formation the
@@ -445,8 +450,8 @@ Watch the chain at the top.
    Any other label is set to **Calling notes, with the label**, so `Music: Any
    reel` comes in as that line in the dance's calling notes. Choose **Ignore** to
    leave a label out.
-   If no label gives the dances' **Type**, the app asks for one, as for a
-   spreadsheet, and a dance whose formation only one type has takes that type.
+   If a dance gives no **Type** the app reads, the app asks for one, as for a
+   spreadsheet, and reads the type and formation the same way.
 5. Review and commit, as for any import (see
    [Review before anything changes](#review-before-anything-changes)).
 

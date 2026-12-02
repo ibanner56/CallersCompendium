@@ -792,47 +792,81 @@ void main() {
       );
     });
 
-    test(
-      "a row with no type takes its formation's, then the caller's",
-      () async {
-        Future<DanceForm> formOf(
-          String formation, {
-          DanceForm? defaultForm,
-        }) async {
-          final batch = await plan(
-            'Title,Formation\r\nA,$formation\r\n',
-            CsvImportMapping(
-              separator: ',',
-              hasHeader: true,
-              columns: const [
-                CsvColumnMapping(CsvColumnTarget.title),
-                CsvColumnMapping(CsvColumnTarget.formation),
-              ],
-              vocabulary: const CsvValueVocabulary(
-                formations: {
-                  'duple minor': FormationShape.dupleMinor,
-                  'becket': FormationShape.becketCw,
-                  'triple minor': FormationShape.tripleMinor,
-                },
-              ),
-              defaultForm: defaultForm,
+    test("a row with no type is English on an English-only formation, else "
+        "the caller's choice, else its formation's one form", () async {
+      Future<Dance> danceOf(String formation, {DanceForm? defaultForm}) async {
+        final batch = await plan(
+          'Title,Formation\r\nA,$formation\r\n',
+          CsvImportMapping(
+            separator: ',',
+            hasHeader: true,
+            columns: const [
+              CsvColumnMapping(CsvColumnTarget.title),
+              CsvColumnMapping(CsvColumnTarget.formation),
+            ],
+            vocabulary: const CsvValueVocabulary(
+              formations: {
+                'duple minor': FormationShape.dupleMinor,
+                'becket (cw)': FormationShape.becketCw,
+                'improper': FormationShape.dupleImproper,
+                'triple minor': FormationShape.tripleMinor,
+              },
             ),
-          );
-          return batch.records.single.draft.dance.form;
-        }
+            defaultForm: defaultForm,
+          ),
+        );
+        return batch.records.single.draft.dance;
+      }
 
-        // A shape only one form offers names it.
-        expect(await formOf('Duple minor'), DanceForm.ecd);
-        expect(
-          await formOf('Becket', defaultForm: DanceForm.ecd),
-          DanceForm.contra,
+      // No contra or square is danced in a duple minor, whatever the
+      // caller chose.
+      expect((await danceOf('Duple minor')).form, DanceForm.ecd);
+      expect(
+        (await danceOf('Duple minor', defaultForm: DanceForm.contra)).form,
+        DanceForm.ecd,
+      );
+      // English sheets write contra's formations too: the caller's English
+      // reads them as English ones.
+      final improper = await danceOf('Improper', defaultForm: DanceForm.ecd);
+      expect(improper.form, DanceForm.ecd);
+      expect(improper.formation.shape, FormationShape.dupleMinor);
+      expect(improper.formation.improper, isTrue);
+      final becket = await danceOf('Becket (CW)', defaultForm: DanceForm.ecd);
+      expect(becket.form, DanceForm.ecd);
+      expect(becket.formation.shape, FormationShape.longways);
+      expect(becket.formation.detail, 'Becket');
+      // With no choice, a contra-only formation names contra.
+      expect((await danceOf('Becket (CW)')).form, DanceForm.contra);
+      expect(
+        (await danceOf('Improper', defaultForm: DanceForm.square)).form,
+        DanceForm.square,
+      );
+      // A shape both offer takes the caller's choice, else contra.
+      expect(
+        (await danceOf('Triple minor', defaultForm: DanceForm.ecd)).form,
+        DanceForm.ecd,
+      );
+      expect((await danceOf('Triple minor')).form, DanceForm.contra);
+    });
+
+    test(
+      "a Type cell of English, in any letter case, is an English dance",
+      () async {
+        final batch = await plan(
+          'Title,Type\r\nA,english\r\nB,ECD\r\n',
+          CsvImportMapping(
+            separator: ',',
+            hasHeader: true,
+            columns: const [
+              CsvColumnMapping(CsvColumnTarget.title),
+              CsvColumnMapping(CsvColumnTarget.form),
+            ],
+          ),
         );
-        // A shape both offer takes the caller's choice, else contra.
         expect(
-          await formOf('Triple minor', defaultForm: DanceForm.ecd),
-          DanceForm.ecd,
+          [for (final r in batch.records) r.draft.dance.form],
+          [DanceForm.ecd, DanceForm.ecd],
         );
-        expect(await formOf('Triple minor'), DanceForm.contra);
       },
     );
 
@@ -882,9 +916,6 @@ void main() {
                 _ => CsvColumnMapping.ignore,
               },
           ],
-          vocabulary: const CsvValueVocabulary(
-            forms: {'english': DanceForm.ecd},
-          ),
         ),
       );
       final read = batch.records.single.draft.dance;

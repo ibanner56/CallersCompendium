@@ -14691,7 +14691,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get importCsvNeedsDefaultForm =>
-      'Kies het type van dansen zonder type, of een kolom voor Type.';
+      'Kies het type van dansen zonder type.';
 
   @override
   String get importCsvContinue => 'Doorgaan';

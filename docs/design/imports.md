@@ -1591,16 +1591,24 @@ start on `CsvColumnMapping.labelledNotes`, kept in the calling notes as
 `Column: value`. There is no target for an author's email or location
 (third-party, `deviceLocal`).
 
-A row's form is its Type cell. With no form there, it is the one form whose
-`offeredFormationShapes` include the row's formation shape (`dupleMinor` or
-`twoCoupleSet` → English, `becketCw` or `dupleImproper` → contra; a shape two
-forms offer, such as `tripleMinor` or `longways`, decides nothing), then
-`CsvImportMapping.defaultForm`, then contra. The mapping step asks for
-`defaultForm` whenever no column is mapped to Type and holds **Continue** until
-one is chosen, so in the app the contra fallback is reached only by a core
-caller that passes none (#2602). The prompt was the maintainer's call; putting
-the formation ahead of the caller's choice is the implementer's, since a
-Becket row is a contra whatever the sheet's other dances are.
+A row's form is its Type cell, read by `csvFormOf` (the vocabulary's labels,
+the enum name, or `English`). With no form there, it is English when the row's
+formation shape is one only English dances are offered (`dupleMinor`,
+`twoCoupleSet`, the three- to six-couple longways sets), since no contra or
+square is danced in one; then `CsvImportMapping.defaultForm`; then the one
+form offering the shape (`becketCw`, `dupleImproper` → contra); then contra.
+An English row's contra shape is read by `ecdFormationFromContra`, as the
+other importers read it, so a sheet the caller calls English keeps its
+`Improper` and `Becket (CW)` rows English. The mapping step asks for
+`defaultForm` whenever some data row has no Type cell `csvFormOf` reads (no
+column mapped to Type, or a cell that is empty or reads as no form) and holds
+**Continue** until one is chosen, so in the app the contra fallback is reached
+only by a core caller that passes none (#2602). The prompt was the
+maintainer's call. The order is the implementer's: an English-only shape
+outranks the caller's choice because no other form can hold it, and a
+contra-only shape does not, because English sheets write `Improper` and
+`Becket` too (an English Becket is a longways set with "Becket" as its
+detail, the maintainer, 27 November 2026).
 
 #### Nothing is written before commit
 
