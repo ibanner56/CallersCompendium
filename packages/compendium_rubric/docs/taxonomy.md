@@ -379,7 +379,10 @@ compiled in scope and the core set from 532 to 533, losing none. Both dances now
 hey and stop later: they need the progression placed at a half hey, which this does not do.
 
 **Which phase: parity of the distance.** A figure naming a distance-*d* set is danced *d*
-places from the phase it was handed, and **always hands that phase back**. The grid has exactly
+places from the phase it was handed, and **hands that phase back** (except under the Ring of
+Power retry, `fundamentals.md` §10.9, where the set stays in the ring it reached until a pass
+through along the set, and a reach whose couples stand together where the set already is is
+danced there). The grid has exactly
 two phases, so only `d.isOdd` survives: odd distances dance in the other phase, even distances
 dance in the one they were given. Reaching is **transient** — you step out along the set to
 meet them and you step back. The *d* here is the **effective** distance above, so a figure
