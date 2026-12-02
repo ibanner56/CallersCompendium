@@ -255,10 +255,15 @@ void main() {
       }
     });
 
-    test('a ricochet has no reading', () {
-      const hey = HeyForFour(pass1: WhoSet.role2s, rico1: true);
+    test('a ricochet last pass leaves its pair in the centre, uncrossed', () {
+      // "Ricochet hey 1/2 (WR;PL;M ricochet)": the Larks meet in the centre
+      // on the third pass and go back the way they came, so they stand as
+      // the wave's centre on the side they came from (agent's call, at
+      // Hudson's asking). Without the ricochet they would have crossed.
+      const hey = HeyForFour(pass1: WhoSet.role2s, rico2: true);
       final start = handed();
-      expect(waveReadingAfter(hey, start, _ok(hey, start)), isNull);
+      final waves = waveReadingAfter(hey, start, _ok(hey, start))!;
+      expect(waves.toRolesNotation(), ['R1-A . . L2-B .', '. L1-A . . R2-B']);
     });
 
     test('nor does a hey the fold moved on from, such as a progression', () {

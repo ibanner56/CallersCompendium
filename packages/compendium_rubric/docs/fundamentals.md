@@ -672,9 +672,12 @@ The compiler uses the reading as a **retry**, in two places (`compile`):
   pass; so does the three-pass hey that stops to face the next neighbours. A centre-opening half
   hey ends on a side pass, but the Caller's Box counts its half hey as three passes, "WR;PL;MR",
   ending in the centre (Hudson, The Two Gypsies, 10846), so its reading is the three-pass set
-  with the third pass's pair stepped in. A hey with a ricochet has no reading, nor does a hey
-  the fold moved on from, such as a flagged hey whose change-over crossed the end couples
-  *(agent's calls)*.
+  with the third pass's pair stepped in. The hey is walked pass by pass for this, and a
+  ricocheted centre meeting is walked as one: the pair meet and go back, so a pair whose last
+  meeting is a ricochet stands as the wave's centre on the side it came from, uncrossed. A hey
+  the fold moved on from, such as a flagged hey whose change-over crossed the end couples, has
+  no reading *(agent's calls; Hudson asked on 2026-12-02 that ricochet heys be looked at rather
+  than given no reading, which gained one dance, Coppertunity Knocks, 18526)*.
 
 The retry after a refusal reads the figure **straight before** the one refusing, whatever it
 is; the retry after a dance lands elsewhere reads every figure of the fold that has a reading.
@@ -704,7 +707,8 @@ gained nothing: every such retry refused again at the same figure.
 
 *Measured 2026-12-02 against `rubric` at `83600a24`, for the shoulder round and hey readings with
 the shoulder round's turn from a wave (§8.5.7):* 4,678 to 4,703 of 5,820 compiled in scope
-(80.4% to 80.8%), 25 gained, none lost, the core set unchanged. The split below was measured
+(80.4% to 80.8%), 25 gained, none lost, the core set unchanged; with the ricochet reading,
+4,704 and 26 gained. The split below was measured
 against `3a64ef83`, where the change gained 26 (2312 too, which `83600a24` already compiles). The turn alone gained 9; the
 shoulder round reading added 4 (109 New Suspect Reel among them) and the hey reading 13 (10846
 The Two Gypsies among them); 11717 compiles from either. Two compiling dances moved their

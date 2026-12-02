@@ -534,35 +534,93 @@ final class HeyForFour extends Operation {
   /// - A **three-pass** hey that opens in the centre ends on its centre pass.
   /// - A **full** hey that opens on the side ends on a centre pass as well.
   ///
-  /// Every other hey ends on the sides. A hey with a ricochet has no reading,
-  /// nor does one this figure would refuse *(agent's calls, 2026-12-02)*.
+  /// Every other hey ends on the sides, and has no reading; neither does one
+  /// this figure would refuse. A ricocheted meeting is walked as one, so a
+  /// pair whose last meeting is a ricochet stands in the centre uncrossed
+  /// ([_walk]) *(agent's calls, 2026-12-02)*.
   ({Formation state, List<DancerPair> centres})? lastCentrePass(
     Formation formation,
   ) {
-    if (rico1 || rico2 || rico3 || rico4) return null;
     if (checkPreconditions(formation) != null) return null;
     final lines = _lines(formation).valueOrNull;
     if (lines == null) return null;
     final sideStart = lines.first.sideStart;
     if (lines.any((line) => line.sideStart != sideStart)) return null;
-    final Formation state;
-    switch ((length, sideStart)) {
-      case (HeyLength.half, false):
-        final changes = <DancerId, DancerState>{};
-        for (final line in lines) {
-          _threePasses(formation, changes, line);
-        }
-        state = formation.withUpdates(changes);
-      case (HeyLength.half, true) ||
-          (HeyLength.lessThanHalf, false) ||
-          (HeyLength.full, true):
-        final performed = perform(formation).valueOrNull;
-        if (performed == null) return null;
-        state = performed;
-      default:
-        return null;
+    final passes = switch ((length, sideStart)) {
+      (HeyLength.half, false) || (HeyLength.lessThanHalf, false) => 3,
+      (HeyLength.half, true) => 4,
+      (HeyLength.full, true) => 8,
+      _ => null,
+    };
+    if (passes == null) return null;
+    final changes = <DancerId, DancerState>{};
+    final centres = <DancerPair>[];
+    for (final line in lines) {
+      final walked = _walk(formation, line, passes);
+      changes.addAll(walked.changes);
+      centres.add(walked.centres);
     }
-    return (state: state, centres: [for (final line in lines) line.ends]);
+    return (state: formation.withUpdates(changes), centres: centres);
+  }
+
+  /// [line] walked pass by pass for [passes] passes, opening in the centre
+  /// or on the side as the line says and ending on a centre pass: where each
+  /// dancer stands, and the pair who made that last centre pass.
+  ///
+  /// The line is numbered `west-outer, west-inner | east-inner, east-outer`,
+  /// each place standing in the cell of the dancer who started there. A
+  /// centre pass trades the two inner places, unless that centre meeting is
+  /// ricocheted, when the pair meet and go back the way they came; a side
+  /// pass trades the two places on each side. The centre meetings are
+  /// counted in order, so the ricochet flags fall on the first pair's first
+  /// meeting (`rico1`), the other pair's first (`rico2`), and so on. A pair
+  /// whose last meeting is a ricochet still stands in the inner places, as
+  /// the centre of the wave, but on the side they came from *(agent's call,
+  /// 2026-12-02; Hudson asked that ricochet heys be looked at rather than
+  /// given no reading)*.
+  ({Map<DancerId, DancerState> changes, DancerPair centres}) _walk(
+    Formation formation,
+    _HeyLine line,
+    int passes,
+  ) {
+    bool isWest(DancerId id) =>
+        formation.stateOf(id).position.col < kColumnCount ~/ 2;
+    DancerId west(DancerPair pair) => isWest(pair.a) ? pair.a : pair.b;
+    DancerId east(DancerPair pair) => isWest(pair.a) ? pair.b : pair.a;
+    // A centre-opening hey has its centres inner; a side-opening one has
+    // the pair who meet first in the centre outer.
+    final outer = line.sideStart ? line.centers : line.ends;
+    final inner = line.sideStart ? line.ends : line.centers;
+    final places = [west(outer), west(inner), east(inner), east(outer)];
+    final cells = [for (final id in places) formation.stateOf(id).position];
+    final ricochets = [rico1, rico2, rico3, rico4];
+    var meetings = 0;
+    for (var pass = 0; pass < passes; pass++) {
+      final centre = pass.isEven != line.sideStart;
+      if (centre) {
+        final ricochet = meetings < ricochets.length && ricochets[meetings];
+        meetings++;
+        if (ricochet) continue;
+        final swap = places[1];
+        places[1] = places[2];
+        places[2] = swap;
+      } else {
+        for (final (a, b) in [(0, 1), (2, 3)]) {
+          final swap = places[a];
+          places[a] = places[b];
+          places[b] = swap;
+        }
+      }
+    }
+    return (
+      changes: {
+        for (var place = 0; place < 4; place++)
+          places[place]: formation
+              .stateOf(places[place])
+              .copyWith(position: cells[place], facing: Facing.flexible),
+      },
+      centres: (a: places[1], b: places[2]),
+    );
   }
 
   @override
