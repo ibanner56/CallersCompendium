@@ -240,7 +240,7 @@ diagonal slice is two progressions.)* Tools that trace a dance step by step
 exception: `FigureFold` does not run the end-effect retry (`fundamentals.md`
 §10.7), the short-wave retry (§8.5.8), end crossing (§10.8) or the Ring of Power (§10.9), so a
 dance that compiled only after a waiting pair traded places (an `endEffectSwap` warning) or from
-an allemande's short waves (an `allemandeWaveRetry` warning), or with end crossing or the Ring of
+an allemande's, shoulder round's or hey's short waves (an `allemandeWaveRetry` warning), or with end crossing or the Ring of
 Power (which raise no warning), traces as refusing or
 mismatching where `compile` retried.
 

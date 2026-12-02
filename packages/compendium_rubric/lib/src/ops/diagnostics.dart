@@ -297,16 +297,17 @@ enum WarningKind {
     'two dancers waiting at an end traded places so the dance could go on',
   ),
 
-  /// The dance was danced on from the short waves an allemande can leave,
-  /// and then compiled: either the figure straight after the allemande
-  /// refused, or the whole dance landed somewhere other than its expected end
-  /// (`docs/fundamentals.md` §8.5.8, user-ruled 2026-11-24). Raised by the
-  /// engine at the figure after the allemande, never by a figure.
+  /// The dance was danced on from the short waves an allemande, a shoulder
+  /// round or a hey can leave, and then compiled: either the figure straight
+  /// after it refused, or the whole dance landed somewhere other than its
+  /// expected end (`docs/fundamentals.md` §8.5.8, user-ruled 2026-11-24 for
+  /// the allemande). Raised by the engine at the figure after the one read,
+  /// never by a figure. The name is kept from when only an allemande was read.
   allemandeWaveRetry(
     'allemandeWaveRetry',
-    'the dance was danced on from the short waves an allemande can leave, '
-        'after the figure that followed it refused or the dance landed '
-        'elsewhere',
+    'the dance was danced on from the short waves an allemande, shoulder '
+        'round or hey can leave, after the figure that followed it refused '
+        'or the dance landed elsewhere',
   ),
 
   /// The dance ended with every dancer in the row the oracle expects, with the

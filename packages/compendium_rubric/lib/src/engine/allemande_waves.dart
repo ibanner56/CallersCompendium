@@ -86,11 +86,15 @@ Formation? _turnWaveReading(
   required double turn,
 }) {
   if (rotationAmountOf(turn).landsInWave) return null;
-  final pairs = whoPairsInSet(handed, who);
+  // Read from the set as the turn itself saw it: a whole or half turn
+  // settles any wave offsets first (§8.5.4), and a pair in a wave's offset
+  // columns would otherwise read as across the set (from review).
+  final settled = normalizeWaveOffsets(handed);
+  final pairs = whoPairsInSet(settled, who);
   if (pairs.isEmpty) return null;
   // Across or along is read from where the pairs stood when they started: a
   // flagged allemande's change-over may have crossed the end couples since.
-  Position before(DancerId id) => handed.stateOf(id).position;
+  Position before(DancerId id) => settled.stateOf(id).position;
   final across = pairs.every(
     (pair) => before(pair.a).col != before(pair.b).col,
   );
@@ -178,8 +182,11 @@ Formation? _centreReading(Formation state, List<DancerPair> pairs) {
 /// progression and the end couples changed over: the reading is taken from
 /// the hey's own passes, and would drop that *(agent's call, 2026-12-02)*.
 Formation? _heyWaveReading(HeyForFour hey, Formation handed, Formation state) {
-  if (hey.perform(handed).valueOrNull != state) return null;
-  final ending = hey.lastCentrePass(handed);
+  // A hey settles wave offsets before it weaves (§8.5.4), so it is compared
+  // and read from the settled set (from review).
+  final settled = normalizeWaveOffsets(handed);
+  if (hey.perform(settled).valueOrNull != state) return null;
+  final ending = hey.lastCentrePass(settled);
   if (ending == null) return null;
   return _centreReading(ending.state, ending.centres);
 }

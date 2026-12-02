@@ -7,7 +7,8 @@ part of '../operation.dart';
 /// whole turn returns the dancers to place, a half exchanges them, and a
 /// quarter or three-quarter lands the pair in a short wave (§8.5.6), except
 /// that an `allemande` pair already holding its hand in a wave turns from
-/// there instead (§8.5.7), a centre long-wave pair included, and an
+/// there instead (§8.5.7), a centre long-wave pair included, as does a
+/// `shoulder_round` pair standing in a wave on its shoulder side, and an
 /// `allemande` pair across the set turns into the centre column.
 /// `allemande` and `shoulder_round` each carry a direction token that fixes
 /// that wave's handedness and so implement it; the rest of the family carries
@@ -409,7 +410,10 @@ final class TwoHandTurn extends Operation {
 /// The exception is a **quarter**, where the pair lands in a short wave and
 /// §8.5.6's rule that the wave owns the facing overrides the focus rule — a
 /// wave whose dancers did not alternate would not be a wave. `shoulder` then
-/// plays the part `allemande`'s `hand` plays, fixing the wave's handedness.
+/// plays the part `allemande`'s `hand` plays, fixing the wave's handedness,
+/// and a pair already standing in a wave on that shoulder side turns rigidly
+/// from there, as an allemande holding that hand does (§8.5.7; agent's call,
+/// 2026-12-02).
 final class ShoulderRound extends Operation {
   const ShoulderRound({
     this.who = WhoSet.neighbors,

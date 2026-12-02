@@ -162,6 +162,26 @@ void main() {
       expect(round.toRolesNotation(), ['R1-A . . . L1-A', 'L2-B . . . R2-B']);
     });
 
+    test('the centre pair of the wave turns out of it, as an allemande', () {
+      // Refused before (an across-the-set quarter); the Robins in the
+      // centre of the wave now turn into the centre column.
+      final start = wave();
+      const round = ShoulderRound(
+        who: WhoSet.role2s,
+        shoulder: Hand.left,
+        turn: 0.75,
+      );
+      const allemande = Allemande(
+        who: WhoSet.role2s,
+        hand: Hand.left,
+        turn: 0.75,
+      );
+      expect(
+        _ok(round, start).toRolesNotation(),
+        _ok(allemande, start).toRolesNotation(),
+      );
+    });
+
     test('with the other shoulder it leaves the wave first, as before', () {
       final start = wave();
       final round = _ok(
@@ -220,15 +240,18 @@ void main() {
       final start = _set(['R1-A . . . L1-A', 'L2-B . . . R2-B']);
       final after = _ok(hey, start);
       final waves = waveReadingAfter(hey, start, after)!;
-      final robins = [
-        for (final id in waves.dancers.keys)
-          if (id.role == Role.robin) waves.stateOf(id).col,
-      ];
-      expect(robins, unorderedEquals([1, 3]));
       for (final id in waves.dancers.keys) {
-        if (id.role == Role.lark) {
-          expect(waves.stateOf(id).position, after.stateOf(id).position);
-        }
+        final from = after.stateOf(id).position;
+        expect(
+          waves.stateOf(id).position,
+          id.role == Role.robin
+              ? Position(from.row, from.col == 0 ? 1 : 3)
+              : from,
+        );
+        expect(
+          waves.stateOf(id).facing,
+          from.row == 0 ? Facing.down : Facing.up,
+        );
       }
     });
 
@@ -239,14 +262,59 @@ void main() {
     });
 
     test('nor does a hey the fold moved on from, such as a progression', () {
+      // Flagged, the hey's change-over crosses the end couples after it, so
+      // the set the fold hands on is not the hey's own (agent's call).
       const hey = HeyForFour(pass1: WhoSet.role2s);
-      final start = handed();
+      final start = _set([
+        'L1-A . . . R1-A',
+        'R2-B . . . L2-B',
+        'L1-C . . . R1-C',
+        'R2-D . . . L2-D',
+      ]);
+      const flagged = OperationInvocation(hey, progression: true);
+      final after = (flagged.apply(start) as Ok<Formation, OpError>).value;
+      expect(after, isNot(_ok(hey, start)));
+      expect(waveReadingAfter(hey, start, after), isNull);
+      // Unflagged, the same hey has its reading.
+      expect(waveReadingAfter(hey, start, _ok(hey, start)), isNotNull);
+    });
+
+    test('a hey ending on a side pass has none', () {
+      // Centre-opening full hey: eight passes, the last on the sides.
+      const full = HeyForFour(pass1: WhoSet.role2s, length: HeyLength.full);
+      final across = handed();
+      expect(waveReadingAfter(full, across, _ok(full, across)), isNull);
+      // Side-opening three passes: side, centre, side.
+      const three = HeyForFour(
+        pass1: WhoSet.neighbors,
+        pass2: WhoSet.role1s,
+        length: HeyLength.lessThanHalf,
+        meetTarget: WhoSet.nextNeighbors,
+      );
+      final along = _set(['R1-A . . . L1-A', 'L2-B . . . R2-B']);
+      expect(waveReadingAfter(three, along, _ok(three, along)), isNull);
+    });
+
+    test('a side-opening full hey ends on its centre pass', () {
+      const hey = HeyForFour(
+        pass1: WhoSet.neighbors,
+        pass2: WhoSet.role1s,
+        length: HeyLength.full,
+      );
+      final start = _set(['R1-A . . . L1-A', 'L2-B . . . R2-B']);
       final after = _ok(hey, start);
-      // Handed a set the hey's own passes do not leave, as when the hey is
-      // flagged and the end couples changed over after it.
-      expect(after.toRolesNotation(), isNot(start.toRolesNotation()));
-      final moved = start;
-      expect(waveReadingAfter(hey, start, moved), isNull);
+      final waves = waveReadingAfter(hey, start, after)!;
+      // The Robins, who met second, step in; nobody changes row.
+      for (final id in waves.dancers.keys) {
+        expect(waves.stateOf(id).row, after.stateOf(id).row);
+        final col = waves.stateOf(id).col;
+        expect(
+          col,
+          id.role == Role.robin
+              ? (after.stateOf(id).col == 0 ? 1 : 3)
+              : after.stateOf(id).col,
+        );
+      }
     });
   });
 
