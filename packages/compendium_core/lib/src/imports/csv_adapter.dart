@@ -226,11 +226,17 @@ class CsvImportMapping {
     required List<CsvColumnMapping> columns,
     this.vocabulary = const CsvValueVocabulary(),
     Map<String, CustomFieldDef> existingFields = const {},
+    this.defaultForm,
   }) : columns = List.unmodifiable(columns),
        existingFields = Map.unmodifiable(existingFields);
 
   final String separator;
   final bool hasHeader;
+
+  /// The type of a row that gives none and whose formation does not name one:
+  /// the caller's answer when no column is mapped to the type. Null leaves
+  /// such a row a contra.
+  final DanceForm? defaultForm;
 
   /// One entry per column, in order; a column past the end is ignored.
   final List<CsvColumnMapping> columns;
@@ -701,7 +707,14 @@ StructuredDraft csvRowToDraft(
   if (title == null || title.trim().isEmpty) {
     throw const FormatException('a row needs a title');
   }
-  final danceForm = form ?? DanceForm.contra;
+  // A row that gives no type takes the one its formation names, where only
+  // one form offers that shape (`Duple minor` is English, `Becket` contra),
+  // then the type the caller chose for such rows, then contra.
+  final danceForm =
+      form ??
+      _formOfShape(formation?.shape) ??
+      mapping.defaultForm ??
+      DanceForm.contra;
   // Only an English dance keeps a Barnes reference; another form's is kept in
   // the notes rather than dropped by the dance.
   if (barnes case (
@@ -848,6 +861,17 @@ Formation? _shapeOf(String value, CsvValueVocabulary vocab) {
 }
 
 /// One figure line of a cell, with the note written under it.
+/// The one form that offers [shape] ([offeredFormationShapes]), or null when
+/// none or several do (`Triple minor`, `Longways`, a square or a circle).
+DanceForm? _formOfShape(FormationShape? shape) {
+  if (shape == null) return null;
+  final forms = [
+    for (final form in DanceForm.values)
+      if (offeredFormationShapes(form).contains(shape)) form,
+  ];
+  return forms.length == 1 ? forms.single : null;
+}
+
 /// A figure line and its note; [parts] are the `;`-parts of a one-line cell
 /// read whole, to read instead if the whole does not read in full.
 typedef _FigureLine = ({String text, String? note, List<String>? parts});

@@ -75,6 +75,7 @@ import 'export_labels.dart';
 /// <TITLE>
 /// <author, author> (<composed year>)
 /// Interpreted by <interpreter, interpreter> (<interpreted year>)
+/// Type: <form>
 /// Formation: <formationLabel>
 /// Level: <levelLabel>
 /// Mixer
@@ -147,6 +148,11 @@ String danceToPlainText(
   lines.add(content.title);
 
   lines.addAll(content.creditLines);
+  // The dance's type, with its formation, so a notes-document import of this
+  // text knows an English dance or a square from a contra (#2602).
+  if (fields.contains(DanceShareField.formation)) {
+    lines.add('${labels.labelled(labels.form)}${labels.formName(dance.form)}');
+  }
   lines.addAll(content.metaLines);
   lines.addAll(content.musicLines);
 

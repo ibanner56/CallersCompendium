@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
 import '../data/active_dialect_scope.dart';
 import '../data/csv_import_mapping.dart';
+import '../search/facet_labels.dart' show danceFormLabel;
 import '../data/import_error_labels.dart';
 import '../theme/app_spacing.dart';
 import '../widgets/app_dropdown_field.dart';
@@ -100,6 +101,10 @@ class _CsvMappingStepState extends State<CsvMappingStep> {
   CsvReadException? _error;
   bool _hasHeader = true;
   List<CsvColumnMapping> _columns = const [];
+
+  /// The type of a dance that gives none, asked for while no column is mapped
+  /// to Type (#2602); null until the caller chooses.
+  DanceForm? _defaultForm;
   bool _started = false;
 
   /// Bumped to rebuild the dance-start field from [CsvMappingStep.danceLevel]
@@ -202,6 +207,13 @@ class _CsvMappingStepState extends State<CsvMappingStep> {
   bool get _titleChosen =>
       _columns.where((c) => c.target == CsvColumnTarget.title).length == 1;
 
+  /// Whether a column gives each dance's type, so none is asked for.
+  bool get _formMapped => _columns.any((c) => c.target == CsvColumnTarget.form);
+
+  /// Whether the type of a dance that gives none is settled: a column gives
+  /// it, or the caller chose one.
+  bool get _formSettled => _formMapped || _defaultForm != null;
+
   void _continue() {
     final mapping = CsvImportMapping(
       separator: _separator,
@@ -213,6 +225,7 @@ class _CsvMappingStepState extends State<CsvMappingStep> {
         dialects: ActiveDialectScope.maybeOf(context),
       ),
       existingFields: {for (final f in widget.fields) f.id: f},
+      defaultForm: _formMapped ? null : _defaultForm,
     );
     widget.onContinue(mapping);
   }
@@ -344,6 +357,28 @@ class _CsvMappingStepState extends State<CsvMappingStep> {
               }),
             ),
           const SizedBox(height: AppSpacing.md),
+          // No column gives the type: ask for the type of a dance that gives
+          // none (one whose formation names it keeps that one).
+          if (!_formMapped) ...[
+            AppDropdownField<DanceForm?>(
+              key: const ValueKey('csv-default-form'),
+              value: _defaultForm,
+              decoration: InputDecoration(
+                labelText: l10n.importCsvDefaultFormLabel,
+                hintText: l10n.importCsvDefaultFormHint,
+              ),
+              entries: [
+                for (final form in DanceForm.values)
+                  AppDropdownEntry(
+                    key: ValueKey('csv-default-form-option-${form.name}'),
+                    value: form,
+                    label: danceFormLabel(l10n, form),
+                  ),
+              ],
+              onChanged: (form) => setState(() => _defaultForm = form),
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
           if (dataRows.isEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -361,6 +396,15 @@ class _CsvMappingStepState extends State<CsvMappingStep> {
                 key: const ValueKey('csv-needs-title'),
                 style: TextStyle(color: theme.colorScheme.error),
               ),
+            )
+          else if (!_formSettled)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              child: Text(
+                l10n.importCsvNeedsDefaultForm,
+                key: const ValueKey('csv-needs-default-form'),
+                style: TextStyle(color: theme.colorScheme.error),
+              ),
             ),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -372,7 +416,7 @@ class _CsvMappingStepState extends State<CsvMappingStep> {
               ),
               FilledButton(
                 key: const ValueKey('csv-continue'),
-                onPressed: _titleChosen && dataRows.isNotEmpty
+                onPressed: _titleChosen && _formSettled && dataRows.isNotEmpty
                     ? _continue
                     : null,
                 child: Text(l10n.importCsvContinue),

@@ -14032,6 +14032,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get importCsvNeedsTitle => '各ダンスのタイトルが入っている列を選んでください。';
 
   @override
+  String get importCsvDefaultFormLabel => 'タイプの記載がないダンスのタイプ';
+
+  @override
+  String get importCsvDefaultFormHint => 'タイプを選んでください';
+
+  @override
+  String get importCsvNeedsDefaultForm => 'タイプの記載がないダンスのタイプか、タイプの列を選んでください。';
+
+  @override
   String get importCsvContinue => '続ける';
 
   @override

@@ -792,6 +792,112 @@ void main() {
       );
     });
 
+    test(
+      "a row with no type takes its formation's, then the caller's",
+      () async {
+        Future<DanceForm> formOf(
+          String formation, {
+          DanceForm? defaultForm,
+        }) async {
+          final batch = await plan(
+            'Title,Formation\r\nA,$formation\r\n',
+            CsvImportMapping(
+              separator: ',',
+              hasHeader: true,
+              columns: const [
+                CsvColumnMapping(CsvColumnTarget.title),
+                CsvColumnMapping(CsvColumnTarget.formation),
+              ],
+              vocabulary: const CsvValueVocabulary(
+                formations: {
+                  'duple minor': FormationShape.dupleMinor,
+                  'becket': FormationShape.becketCw,
+                  'triple minor': FormationShape.tripleMinor,
+                },
+              ),
+              defaultForm: defaultForm,
+            ),
+          );
+          return batch.records.single.draft.dance.form;
+        }
+
+        // A shape only one form offers names it.
+        expect(await formOf('Duple minor'), DanceForm.ecd);
+        expect(
+          await formOf('Becket', defaultForm: DanceForm.ecd),
+          DanceForm.contra,
+        );
+        // A shape both offer takes the caller's choice, else contra.
+        expect(
+          await formOf('Triple minor', defaultForm: DanceForm.ecd),
+          DanceForm.ecd,
+        );
+        expect(await formOf('Triple minor'), DanceForm.contra);
+      },
+    );
+
+    test("an English dance's text card reads back as English, its joined line "
+        'with it', () async {
+      final dance = Dance(
+        id: 'd',
+        title: 'A',
+        form: DanceForm.ecd,
+        meter: '3/4',
+        formation: const Formation(FormationShape.tripleMinor),
+        figures: [
+          parseEcdFigureLine('partners set', beats: 6)!,
+          testFigure(move: 'ecd_turn_single', params: const {'beats': 0}),
+          parseEcdFigureLine('circle left', beats: 6)!,
+        ],
+        createdAt: now,
+        updatedAt: now,
+      );
+      final text = danceToPlainText(
+        dance,
+        dialect: Dialect.canonical,
+        authorNames: const [],
+        formationLabel: 'Triple minor',
+        statusLabel: '',
+        fields: DanceShareField.all,
+      );
+      expect(text, contains('Type: English'));
+      final csv = textDocumentToCsv(readTextDocument(text));
+      final header = readCsv(csv).first;
+      final batch = await plan(
+        csv,
+        CsvImportMapping(
+          separator: ',',
+          hasHeader: true,
+          columns: [
+            for (final name in header)
+              switch (name) {
+                kTextDocumentTitleColumn => const CsvColumnMapping(
+                  CsvColumnTarget.title,
+                ),
+                'Type' => const CsvColumnMapping(CsvColumnTarget.form),
+                'Meter' => const CsvColumnMapping(CsvColumnTarget.meter),
+                kTextDocumentFiguresColumn => const CsvColumnMapping(
+                  CsvColumnTarget.figures,
+                ),
+                _ => CsvColumnMapping.ignore,
+              },
+          ],
+          vocabulary: const CsvValueVocabulary(
+            forms: {'english': DanceForm.ecd},
+          ),
+        ),
+      );
+      final read = batch.records.single.draft.dance;
+      expect(read.form, DanceForm.ecd, reason: text);
+      expect(read.figuresSource, isA<DecodedFigures>());
+      final figures = (read.figuresSource as DecodedFigures).figures;
+      expect(figures.map((f) => f.move), [
+        'ecd_set',
+        'ecd_turn_single',
+        'ecd_circle',
+      ], reason: text);
+    });
+
     test('a numbered dancer leading a line is not a phrase label', () async {
       for (final (cell, who) in [
         ('N2 swing (8 beats)\n(8) Circle left', 'nextNeighbors'),

@@ -292,8 +292,8 @@ void main() {
     test('omits the author line when no names are given', () {
       final text = render(dance());
       final lines = text.split('\n');
-      // Line 1 is the title; line 2 should be the Formation, not an author line.
-      expect(lines[1], startsWith('Formation:'));
+      // Line 1 is the title; line 2 should be the type, not an author line.
+      expect(lines[1], startsWith('Type:'));
     });
 
     test('renders formation, level, and status labels', () {

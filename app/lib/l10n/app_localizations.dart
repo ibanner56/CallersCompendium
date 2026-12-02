@@ -21214,6 +21214,24 @@ abstract class AppLocalizations {
   /// **'Choose the column that holds each dance\'s title.'**
   String get importCsvNeedsTitle;
 
+  /// On the map-columns step of a spreadsheet or notes-document import, while no column is set to Type: the label of the choice of type (Contra, English, Square) for each dance whose row gives none and whose formation does not name one.
+  ///
+  /// In en, this message translates to:
+  /// **'Type of dances that don\'t say'**
+  String get importCsvDefaultFormLabel;
+
+  /// Hint shown in the importCsvDefaultFormLabel choice until a type is chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a type'**
+  String get importCsvDefaultFormHint;
+
+  /// Shown on the map-columns step while no column is set to Type and no type is chosen for dances that don't give one; Continue waits for one of the two.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the type of dances that don\'t say, or a column for Type.'**
+  String get importCsvNeedsDefaultForm;
+
   /// Button that moves from the map-columns step to the review of the planned dances.
   ///
   /// In en, this message translates to:
