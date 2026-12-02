@@ -206,7 +206,7 @@ list (text)**, **Copy set list**, or **Export / print PDF**, the app asks
   phrase label and count beside every line, and writes two figures called
   with one count on one line: `A1  partner swing; cast down (8 beats)`. A
   figure keeps a line of its own after one with a note, a progression mark or
-  no count, in a patter square (whose lines have no phrase label), and where
+  no count, in a free-form square (whose lines have no phrase label), and where
   the two would not read back as two figures (a hey or a mad robin, whose
   wording has a comma, or an unrecognized figure).
 

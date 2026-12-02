@@ -22,7 +22,9 @@ import '../taxonomy/param_types.dart' show ParamKind, ParamSpec;
 import 'author_tokenizer.dart';
 import 'callersbox_figure_dialect.dart' show splitTopLevel;
 import 'ecd_bars.dart' show ecdBeatsPerBar;
-import 'ecd_figure_parser.dart' show ecdRingDancers, parseEcdFigureLine;
+import 'ecd_figure_parser.dart'
+    show ecdRingDancers, parseEcdFigureLine, recognizeEcdLine;
+import 'figure_text_scrub.dart' show scrubFigureText;
 import 'figure_front_end_fan_out.dart';
 import 'free_text_entry.dart' show maxFreeTextEntryLength;
 import 'raw_record.dart';
@@ -751,7 +753,15 @@ StructuredDraft csvRowToDraft(
   }
 
   final figures = <Figure>[
-    for (final line in figureLines) ..._withNote(read(line.text), line.note),
+    for (final line in figureLines)
+      ..._withNote(switch ((read(line.text), line.parts)) {
+        // A one-line cell read whole that does not read in full reads part
+        // by part, as before.
+        (final whole, final parts?) when whole.any((f) => f.isCustom) => [
+          for (final part in parts) ...read(part),
+        ],
+        (final whole, _) => whole,
+      }, line.note),
   ];
 
   final callingNotes = [...notes, ...keptNotes].join('\n\n');
@@ -838,7 +848,9 @@ Formation? _shapeOf(String value, CsvValueVocabulary vocab) {
 }
 
 /// One figure line of a cell, with the note written under it.
-typedef _FigureLine = ({String text, String? note});
+/// A figure line and its note; [parts] are the `;`-parts of a one-line cell
+/// read whole, to read instead if the whole does not read in full.
+typedef _FigureLine = ({String text, String? note, List<String>? parts});
 
 /// The figure lines in one figures cell: one per line, or the `;`-separated
 /// parts of a cell with no line breaks.
@@ -862,13 +874,24 @@ List<_FigureLine> _figureLinesOf(String cell, CsvValueVocabulary vocab) {
           final trimmed = part.trimLeft();
           return _phraseLabel.hasMatch(trimmed) ||
               _namedPhraseLabel.hasMatch(trimmed);
-        }) &&
-        !_figuresOf(cell.trim(), vocab).any((f) => f.isCustom)) {
-      return [(text: cell.trim(), note: null)];
+        })) {
+      // Whether it reads whole is known only once the row's form and dialect
+      // are ([csvRowToDraft]'s figures), so its parts go with it.
+      return [
+        (
+          text: cell.trim(),
+          note: null,
+          parts: [
+            for (final part in _cellParts(cell))
+              if (part.trim().isNotEmpty) part.trim(),
+          ],
+        ),
+      ];
     }
     return [
       for (final part in _cellParts(cell))
-        if (part.trim().isNotEmpty) (text: part.trim(), note: null),
+        if (part.trim().isNotEmpty)
+          (text: part.trim(), note: null, parts: null),
     ];
   }
   final lines = <_FigureLine>[];
@@ -884,12 +907,16 @@ List<_FigureLine> _figureLinesOf(String cell, CsvValueVocabulary vocab) {
         !counted &&
         indent > figureIndent) {
       final figure = lines.last;
-      lines.last = (text: figure.text, note: _joinNotes(figure.note, text));
+      lines.last = (
+        text: figure.text,
+        note: _joinNotes(figure.note, text),
+        parts: null,
+      );
       continue;
     }
     figureIndent = indent;
     figureCounted = counted;
-    lines.add((text: text, note: null));
+    lines.add((text: text, note: null, parts: null));
   }
   return lines;
 }
@@ -953,13 +980,21 @@ List<Figure> _figuresOf(
   if (english != null) {
     // An English line whose clauses state their own counts is read clause by
     // clause, each its own line, as Caller's Companion's English import reads
-    // `(4) X (4) Y` (splitCcEcdCountedLine).
-    final clauses = splitTopLevel(text, ';');
+    // `(4) X (4) Y` (splitCcEcdCountedLine); a progression mark ending the
+    // line goes on its last figure.
+    var body = text.trimRight();
+    final marked = body.endsWith('¶');
+    if (marked) body = body.substring(0, body.length - 1).trimRight();
+    final clauses = splitTopLevel(body, ';');
     if (_clausesStateOwnCounts(clauses, vocab)) {
-      return [
+      final figures = [
         for (final clause in clauses)
           ..._figuresOf(clause, vocab, timing: timing, english: english),
       ];
+      if (marked && figures.isNotEmpty) {
+        figures.last = figures.last.copyWith(progression: true);
+      }
+      return figures;
     }
   }
   final counted = english != null
@@ -1003,18 +1038,13 @@ List<Figure> _figuresOf(
     text = text.substring(0, text.length - 1);
   }
   final read = text.trim().isEmpty ? line : text;
-  // An English line, `;` clauses included, is one ECD figure: a sequence's
-  // count is its span (ADR-006 §5.5).
   final figures = english != null
-      ? [
-          ?parseEcdFigureLine(
-            read,
-            beats: beats,
-            progression: progression,
-            ringDancers: english.ringDancers,
-            meter: english.meter,
-          ),
-        ]
+      ? _englishFigures(
+          read,
+          beats: beats,
+          progression: progression,
+          english: english,
+        )
       : parseFigureLinesFanOut(
           read,
           beats: beats,
@@ -1024,6 +1054,50 @@ List<Figure> _figuresOf(
   return figures.isEmpty
       ? [customFigure(line, beats: beats, origin: CustomOrigin.importGap)]
       : figures;
+}
+
+/// [text], one line of an English row, read by the ECD grammar
+/// ([parseEcdFigureLine], which reads a sequence such as `partners set and
+/// turn single`). A `;` line it keeps as one custom is read clause by clause
+/// ([recognizeEcdLine]), as the dance editor reads one: the line's count on
+/// its first figure, the later ones sharing it (storing 0), and its
+/// progression mark on the last; any clause that does not read keeps the
+/// whole line one custom.
+List<Figure> _englishFigures(
+  String text, {
+  required int beats,
+  required bool progression,
+  required ({int? ringDancers, String meter}) english,
+}) {
+  final whole = parseEcdFigureLine(
+    text,
+    beats: beats,
+    progression: progression,
+    ringDancers: english.ringDancers,
+    meter: english.meter,
+  );
+  final clauses = splitTopLevel(text, ';');
+  if (whole == null || !whole.isCustom || clauses.length < 2) {
+    return [?whole];
+  }
+  final figures = <Figure>[];
+  for (final (i, clause) in clauses.indexed) {
+    final figure = recognizeEcdLine(
+      scrubFigureText(clause),
+      beats: i == 0 ? beats : 0,
+      ringDancers: english.ringDancers,
+    );
+    if (figure == null) return [whole];
+    figures.add(
+      i > 0 && beats > 0 && !figure.params.containsKey('beats')
+          ? figure.copyWith(params: {...figure.params, 'beats': 0})
+          : figure,
+    );
+  }
+  if (progression) {
+    figures.last = figures.last.copyWith(progression: true);
+  }
+  return figures;
 }
 
 /// [text], a `;` line whose clauses state counts of their own

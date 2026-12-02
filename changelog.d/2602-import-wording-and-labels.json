@@ -3,9 +3,9 @@
   "user_visible": true,
   "app": {
     "fixed": [
-      "When you import a spreadsheet or notes document, an English dance's figures, such as \"partners set\" or \"turn single\", come in as English figures instead of unrecognized ones.",
-      "When you import a spreadsheet or notes document, figures worded in your active dialect, as the app's export writes them (such as \"follows chain\" in Leads/Follows), are read, and a named phrase's label on its own, such as \"B\", is left out of the figure.",
-      "A patter square's text or spreadsheet export keeps each figure on a line of its own, so its unlabelled lines read back as they were."
+      "When you import a spreadsheet, an English dance's figures, such as \"partners set\" or \"turn single\", come in as English figures instead of unrecognized ones.",
+      "When you import a spreadsheet or notes document, figures worded in your active dialect, as the app's export writes them (such as \"follows chain\" in Leads/Follows), are read. In a spreadsheet, a named phrase's label on its own, such as \"B\", is left out of the figure.",
+      "A free-form square's text or spreadsheet export keeps each figure on a line of its own, so its unlabelled lines read back as they were."
     ]
   },
   "core": {

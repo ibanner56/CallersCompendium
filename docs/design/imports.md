@@ -1679,9 +1679,13 @@ alone (`A`, `B`, `C`, the names a structure takes) is read off only with the
 export's two spaces after it (`B  circle left`), since `A` with one space may
 be the article. An English row's lines are read by `parseEcdFigureLine`, with
 the row's meter and its formation's ring size (`ecdRingDancers`), as an
-English dance reads a typed line; a `;` line is one sequence whose count is
-its span, unless its clauses state their own counts, when each clause is read
-as its own line (as Caller's Companion reads `(4) X (4) Y`). A line that reads
+English dance reads a typed line: a `;` line the ECD grammar keeps as one
+custom is read clause by clause (`recognizeEcdLine`, as `parseFreeTextFigureEntry`
+reads one), its count on the first figure and the rest storing 0; and where its
+clauses state their own counts, each clause is read as its own line (as
+Caller's Companion reads `(4) X (4) Y`). A one-line cell in the export's form is
+read whole, or part by part when that does not read in full, once the row's
+form and dialect are known. A line that reads
 with a custom is read again with `CsvValueVocabulary.dialects`' role words for
 the row's form (`canonicalizeText`; the app passes the caller's active
 dialects, the ones its export words figures in), taken only when that reads in

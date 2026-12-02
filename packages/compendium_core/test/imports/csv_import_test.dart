@@ -602,6 +602,51 @@ void main() {
       expect(figures.last.params['who'], 'role2s');
     });
 
+    test("an English ';' line is read clause by clause, as the editor reads "
+        'it', () async {
+      final figures = await ecdFigures(
+        '(8) partners set; turn single\n'
+        '(4) set; turn single (2 bars) ¶\n'
+        '(8) circle left',
+        meter: '2/2',
+      );
+      expect(figures.map((f) => f.move), [
+        'ecd_set',
+        'ecd_turn_single',
+        'ecd_set',
+        'ecd_turn_single',
+        'ecd_circle',
+      ]);
+      expect([for (final f in figures) f.params['beats']], [8, 0, 4, 4, 8]);
+      expect(
+        [for (final f in figures) f.progression],
+        [false, false, false, true, false],
+      );
+    });
+
+    test("a one-line cell of a Leads/Follows joined line reads back in the "
+        "caller's dialect", () async {
+      final batch = await plan(
+        'Title,Figures\r\nA,A1  partner swing; follows chain (8 beats)\r\n',
+        CsvImportMapping(
+          separator: ',',
+          hasHeader: true,
+          columns: const [
+            CsvColumnMapping(CsvColumnTarget.title),
+            CsvColumnMapping(CsvColumnTarget.figures),
+          ],
+          vocabulary: CsvValueVocabulary(
+            dialects: DialectsByForm.all(Dialect.leadsFollows),
+          ),
+        ),
+      );
+      final figures =
+          (batch.records.single.draft.dance.figuresSource as DecodedFigures)
+              .figures;
+      expect(figures.map((f) => f.move), ['swing', 'chain']);
+      expect([for (final f in figures) f.params['beats']], [8, 0]);
+    });
+
     test('a numbered dancer leading a line is not a phrase label', () async {
       for (final (cell, who) in [
         ('N2 swing (8 beats)\n(8) Circle left', 'nextNeighbors'),
