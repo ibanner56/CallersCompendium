@@ -148,6 +148,8 @@ void main() {
           ('prev neighbor swing', 'prevNeighbors'),
           ('previous neighbor swing', 'prevNeighbors'),
           ('next neighbour swing', 'nextNeighbors'),
+          ('second neighbor swing', 'nextNeighbors'),
+          ('second neighbours swing', 'nextNeighbors'),
           ('fourth neighbours swing', 'fourthNeighbors'),
           ('previous partner swing', 'prevPartners'),
           ('fifth partners swing', 'fifthPartners'),
@@ -165,9 +167,12 @@ void main() {
       expect(only('neighbors trade').move, 'pass_by');
     });
 
-    test('`second neighbor` and `second partner` name no set', () {
-      // The display never writes them, and which set they mean is unsettled.
-      expect(only('second neighbor swing').isCustom, isTrue);
+    test('`second neighbor` is the next neighbors; `second partner` names no '
+        'set', () {
+      // The display writes the next neighbors as `second neighbors`, after
+      // `neighbors` and before the third and fourth. It never writes `second
+      // partner`, and which set that means is unsettled.
+      expect(only('second neighbor swing').params['who'], 'nextNeighbors');
       expect(only('second partner swing').isCustom, isTrue);
     });
 
