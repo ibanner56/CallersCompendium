@@ -21214,7 +21214,7 @@ abstract class AppLocalizations {
   /// **'Choose the column that holds each dance\'s title.'**
   String get importCsvNeedsTitle;
 
-  /// On the map-columns step of a spreadsheet or notes-document import, while no column is set to Type: the label of the choice of type (Contra, English, Square) for each dance whose row gives none and whose formation does not name one.
+  /// On the map-columns step of a spreadsheet or notes-document import, while some dance gives no type the import reads (no column set to Type, or an empty or unread Type): the label of the choice of type (Contra, English, Square) for those dances, unless a dance's formation is one only English dances use.
   ///
   /// In en, this message translates to:
   /// **'Type of dances that don\'t say'**

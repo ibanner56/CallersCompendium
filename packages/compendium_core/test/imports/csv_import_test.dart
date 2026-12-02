@@ -792,8 +792,8 @@ void main() {
       );
     });
 
-    test("a row with no type is English on an English-only formation, else "
-        "the caller's choice, else its formation's one form", () async {
+    test("a row with no type is English on an English formation, else the "
+        "caller's choice where it holds the formation, else contra", () async {
       Future<Dance> danceOf(String formation, {DanceForm? defaultForm}) async {
         final batch = await plan(
           'Title,Formation\r\nA,$formation\r\n',
@@ -810,6 +810,9 @@ void main() {
                 'becket (cw)': FormationShape.becketCw,
                 'improper': FormationShape.dupleImproper,
                 'triple minor': FormationShape.tripleMinor,
+              },
+              improperFormations: {
+                'triple minor, improper': FormationShape.tripleMinor,
               },
             ),
             defaultForm: defaultForm,
@@ -835,18 +838,51 @@ void main() {
       expect(becket.form, DanceForm.ecd);
       expect(becket.formation.shape, FormationShape.longways);
       expect(becket.formation.detail, 'Becket');
-      // With no choice, a contra-only formation names contra.
+      // With no choice, or one that can't hold the formation, it is a
+      // contra: no square is danced in a Becket or improper.
       expect((await danceOf('Becket (CW)')).form, DanceForm.contra);
       expect(
         (await danceOf('Improper', defaultForm: DanceForm.square)).form,
-        DanceForm.square,
+        DanceForm.contra,
       );
+      // Only an English dance records improper apart from its shape.
+      for (final chosen in [null, DanceForm.contra, DanceForm.square]) {
+        final stated = await danceOf(
+          '"Triple minor, improper"',
+          defaultForm: chosen,
+        );
+        expect(stated.form, DanceForm.ecd, reason: '$chosen');
+        expect(stated.formation.shape, FormationShape.tripleMinor);
+        expect(stated.formation.improper, isTrue);
+      }
       // A shape both offer takes the caller's choice, else contra.
       expect(
         (await danceOf('Triple minor', defaultForm: DanceForm.ecd)).form,
         DanceForm.ecd,
       );
       expect((await danceOf('Triple minor')).form, DanceForm.contra);
+    });
+
+    test('a row that states English keeps a contra formation as written, as '
+        "the app's export of an unmigrated English dance writes it", () async {
+      final batch = await plan(
+        'Title,Type,Formation\r\nA,English,Becket (CW)\r\n',
+        CsvImportMapping(
+          separator: ',',
+          hasHeader: true,
+          columns: const [
+            CsvColumnMapping(CsvColumnTarget.title),
+            CsvColumnMapping(CsvColumnTarget.form),
+            CsvColumnMapping(CsvColumnTarget.formation),
+          ],
+          vocabulary: const CsvValueVocabulary(
+            formations: {'becket (cw)': FormationShape.becketCw},
+          ),
+        ),
+      );
+      final dance = batch.records.single.draft.dance;
+      expect(dance.form, DanceForm.ecd);
+      expect(dance.formation.shape, FormationShape.becketCw);
     });
 
     test(

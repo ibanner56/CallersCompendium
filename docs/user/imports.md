@@ -340,11 +340,14 @@ How the values come in:
 - **Type** is read as the app names it (**Contra**, **English (ECD)**,
   **Square**), in your language or in English, or as `English` or `ECD`. A
   row that doesn't say is English when its formation is one only English
-  dances use, such as **Duple minor** or **Two-couple set**; otherwise it is
-  the type you chose for dances that don't say. On an English dance, a contra
-  formation is read as the English one it names: **Improper** is a duple
-  minor, improper, and **Becket (CW)** a longways set with the detail
-  "Becket".
+  dances use, such as **Duple minor**, **Two-couple set** or one marked
+  improper (**Triple minor, improper**); otherwise it is the type you chose for
+  dances that don't say, unless that is **Square** and the formation is one no
+  square uses (**Becket (CW)**, **Improper**), which comes in as a contra. A
+  row you made English that way reads a contra formation as the English one
+  it names: **Improper** is a duple minor, improper, and **Becket (CW)** a
+  longways set with the detail "Becket". A row whose Type says English keeps
+  its formation as written.
 - **Formation** can carry a detail after a dash, as the app's own export
   writes one: `Duple minor, improper — first corners cross` comes in as that
   formation with the detail "first corners cross". A dance whose formation the

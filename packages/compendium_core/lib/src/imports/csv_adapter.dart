@@ -707,20 +707,34 @@ StructuredDraft csvRowToDraft(
   if (title == null || title.trim().isEmpty) {
     throw const FormatException('a row needs a title');
   }
-  // A row that gives no type is English when its formation is one only an
-  // English dance is offered (`Duple minor`, `Two-couple set`): no contra or
-  // square is danced in one. Otherwise it takes the type the caller chose for
-  // such rows, then contra. A contra-only shape does not overrule the
-  // caller's choice: English sheets write `Improper` and `Becket` too, and an
-  // English dance reads them as its own formations, below.
+  // A row that gives no type is English when its formation says so: a shape
+  // only an English dance is offered (`Duple minor`, `Two-couple set`), or
+  // one stated improper, as only an English dance records it
+  // ([formHasImproperFlag]). Otherwise it takes the type the caller chose for
+  // such rows where that type can hold its formation, then contra. An English
+  // choice holds any: English sheets write `Improper` and `Becket` too, and
+  // such a row's formation is read as the English one it names, below. A
+  // square holds no Becket or improper formation, so such a row stays contra.
+  final shape = formation?.shape;
+  final chosen = mapping.defaultForm;
   final danceForm =
       form ??
-      (_englishOnly(formation?.shape) ? DanceForm.ecd : null) ??
-      mapping.defaultForm ??
+      (_englishOnly(shape) || (formation?.improper ?? false)
+          ? DanceForm.ecd
+          : null) ??
+      (chosen != null &&
+              (chosen == DanceForm.ecd ||
+                  shape == null ||
+                  offeredFormationShapes(chosen).contains(shape))
+          ? chosen
+          : null) ??
       DanceForm.contra;
-  // An English dance's contra formation is read as the English one it names,
-  // as the other imports read it (`Improper` is a duple minor, improper).
-  if (danceForm == DanceForm.ecd && formation != null) {
+  // A row whose type was not stated but taken as English reads its contra
+  // formation as the English one it names, as the other imports read it
+  // (`Improper` is a duple minor, improper). A row that states English keeps
+  // its shape as written, so the app's own export of an English dance not yet
+  // migrated from a contra shape (ADR-006 §12, F5) comes back as it was.
+  if (form == null && danceForm == DanceForm.ecd && formation != null) {
     formation = ecdFormationFromContra(formation);
   }
   // Only an English dance keeps a Barnes reference; another form's is kept in

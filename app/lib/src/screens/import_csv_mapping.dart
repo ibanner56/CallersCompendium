@@ -23,7 +23,8 @@ const int kCsvLargeBatchRows = 500;
 /// its values, so the caller can see what each column holds. A column whose
 /// header names a field, in the UI language or in English
 /// ([autoMapCsvColumns]), starts mapped to it; every mapping can be changed,
-/// and Ignore leaves a column out. Continue needs exactly one Title column.
+/// and Ignore leaves a column out. Continue needs exactly one Title column,
+/// and a type for dances that give none it reads, when some row does.
 ///
 /// The plain-text import (#2330) reuses it with [textDocument]: it knows only
 /// the text and the caller's custom fields, and hands back a
@@ -102,8 +103,9 @@ class _CsvMappingStepState extends State<CsvMappingStep> {
   bool _hasHeader = true;
   List<CsvColumnMapping> _columns = const [];
 
-  /// The type of a dance that gives none, asked for while no column is mapped
-  /// to Type (#2602); null until the caller chooses.
+  /// The type of a dance that gives none the import reads, asked for while
+  /// no column is mapped to Type or some row's Type is empty or unread
+  /// (#2602); null until the caller chooses.
   DanceForm? _defaultForm;
   bool _started = false;
 
@@ -213,25 +215,30 @@ class _CsvMappingStepState extends State<CsvMappingStep> {
     dialects: ActiveDialectScope.maybeOf(context),
   );
 
-  /// The rows and columns [_formAskedMemo] was worked out for.
-  (List<List<String>>, List<CsvColumnMapping>, bool)? _formAskedFor;
+  /// The rows, columns, header choice and UI language (whose labels a Type
+  /// cell is read in) [_formAskedMemo] was worked out for.
+  (List<List<String>>, List<CsvColumnMapping>, bool, Locale)? _formAskedFor;
   bool _formAskedMemo = true;
 
   /// Whether some row gives no type the import reads: no column is mapped to
   /// Type, or a row's Type is empty or unread (`Jig`). The type of such a
   /// dance is then asked for, as the import would otherwise make it a contra.
-  bool _formAsked(List<List<String>> dataRows, CsvValueVocabulary vocab) {
-    if (_formAskedFor case (final rows, final columns, final hasHeader)
+  bool _formAsked(List<List<String>> dataRows) {
+    final locale = Localizations.localeOf(context);
+    if (_formAskedFor
+        case (final rows, final columns, final hasHeader, final memoLocale)
         when identical(rows, _rows) &&
             identical(columns, _columns) &&
-            hasHeader == _hasHeader) {
+            hasHeader == _hasHeader &&
+            memoLocale == locale) {
       return _formAskedMemo;
     }
     final formColumns = [
       for (final (i, c) in _columns.indexed)
         if (c.target == CsvColumnTarget.form) i,
     ];
-    _formAskedFor = (_rows, _columns, _hasHeader);
+    _formAskedFor = (_rows, _columns, _hasHeader, locale);
+    final vocab = _vocabulary();
     return _formAskedMemo =
         formColumns.isEmpty ||
         dataRows.any(
@@ -260,7 +267,7 @@ class _CsvMappingStepState extends State<CsvMappingStep> {
     final fieldsById = {for (final f in widget.fields) f.id: f};
     final error = _error;
     final dataRows = _dataRows;
-    final formAsked = _formAsked(dataRows, _vocabulary());
+    final formAsked = _formAsked(dataRows);
     final formSettled = !formAsked || _defaultForm != null;
     return ListView(
       key: const ValueKey('csv-mapping'),

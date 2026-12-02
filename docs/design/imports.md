@@ -1595,10 +1595,16 @@ A row's form is its Type cell, read by `csvFormOf` (the vocabulary's labels,
 the enum name, or `English`). With no form there, it is English when the row's
 formation shape is one only English dances are offered (`dupleMinor`,
 `twoCoupleSet`, the three- to six-couple longways sets), since no contra or
-square is danced in one; then `CsvImportMapping.defaultForm`; then contra.
-An English row's contra shape is read by `ecdFormationFromContra`, as the
-other importers read it, so a sheet the caller calls English keeps its
-`Improper` and `Becket (CW)` rows English. The mapping step asks for
+square is danced in one, or is stated improper, since only English records
+that apart from the shape (`formHasImproperFlag`); then
+`CsvImportMapping.defaultForm` where that form can hold the shape (English
+holds any, below; a square no Becket or improper); then contra. A row taken as
+English without a Type reads its contra shape by `ecdFormationFromContra`, as
+the other importers read it, so a sheet the caller calls English keeps its
+`Improper` and `Becket (CW)` rows English. A row whose Type states English
+keeps its shape as written, so the app's own export of an English dance not
+yet migrated from a contra shape (ADR-006 §12, F5) reads back unchanged rather
+than migrating its formation without its figures. The mapping step asks for
 `defaultForm` whenever some data row has no Type cell `csvFormOf` reads (no
 column mapped to Type, or a cell that is empty or reads as no form) and holds
 **Continue** until one is chosen, so in the app the contra fallback is reached
