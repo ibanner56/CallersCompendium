@@ -1,5 +1,6 @@
 import '../model/figure.dart';
 import '../taxonomy/taxonomy_registry.dart' show shippedTaxonomies;
+import 'callersbox_figure_dialect.dart' show splitTopLevel;
 import 'free_text_entry.dart' show maxFreeTextEntryLength;
 
 /// A phrase label at the start of a line (`A1`…`C2`), with an optional
@@ -56,33 +57,28 @@ class FigureTextLine {
     required this.text,
     this.label,
     this.sharedBeats,
+    this.cardText,
     this.progression = false,
   });
 
   /// What the parser reads: the trimmed line, with any phrase label that
-  /// [splitFigureTextLines] dropped removed, and for a card line
-  /// ([sharedBeats]) its count and progression mark.
+  /// [splitFigureTextLines] dropped removed.
   final String text;
 
   /// The phrase label dropped from the line's start, or null when none was.
   final String? label;
 
-  /// For a line of this app's own dance card (a phrase label, two spaces, and
-  /// a count in beats at the end: `A1  circle left (8 beats)`), that count;
-  /// null for any other line. A card line that calls several figures with one
-  /// count (`A1  partner swing; cast down (8 beats)`, #2602) means the count
-  /// for all of them, where typed entry reads a count at the end of a `;` line
-  /// as the last figure's own (#1870), so the sheet reads it with
-  /// [figuresSharingCardCount]. Typed entry does not read the card's
-  /// progression mark either, which [progression] carries instead.
+  /// For a line written as this app's own dance card writes one (a phrase
+  /// label, exactly two spaces, and a count in beats at the end:
+  /// `A1  partner swing; cast down (8 beats)`), that count; null for any other
+  /// line. [readFigureTextLine] reads such a line as the card meant it.
   final int? sharedBeats;
 
-  /// Whether a card line ([sharedBeats]) ended with the progression mark.
-  final bool progression;
+  /// A card line's [text] without its count and progression mark.
+  final String? cardText;
 
-  /// What to hand typed entry: [text], with a card line's count leading it,
-  /// where typed entry gives it to the first figure.
-  String get parseText => sharedBeats == null ? text : '($sharedBeats) $text';
+  /// Whether a card line ended with the progression mark.
+  final bool progression;
 
   @override
   bool operator ==(Object other) =>
@@ -90,28 +86,43 @@ class FigureTextLine {
       other.text == text &&
       other.label == label &&
       other.sharedBeats == sharedBeats &&
+      other.cardText == cardText &&
       other.progression == progression;
 
   @override
-  int get hashCode => Object.hash(text, label, sharedBeats, progression);
+  int get hashCode =>
+      Object.hash(text, label, sharedBeats, cardText, progression);
 
   @override
-  String toString() => 'FigureTextLine($label, $text)';
+  String toString() => sharedBeats == null
+      ? 'FigureTextLine($label, $text)'
+      : 'FigureTextLine($label, $cardText, $sharedBeats beats'
+            '${progression ? ', ¶' : ''})';
 }
 
-/// [figures], typed entry's reading of [line]'s [FigureTextLine.parseText],
-/// as the card line meant them: every figure after the first that states no
-/// count shares the line's (stores 0), and the last takes the line's
-/// progression mark. Any other line's figures, and a reading that kept the
-/// line as one custom, are returned as they are.
-List<Figure> figuresSharingCardCount(
-  List<Figure> figures,
+/// The figures [line] gives, [parse] being typed entry's reading of a text
+/// (`parseFreeTextFigureEntry` with the sheet's options).
+///
+/// A card line ([FigureTextLine.sharedBeats]) is read as the card meant it
+/// (#2602): its count is the line's, so its first figure takes it and a later
+/// figure with no count of its own shares it (stores 0), where typed entry
+/// would give a count at the end of a `;` line to the last figure (#1870); and
+/// its progression mark, which typed entry does not read, goes on its last
+/// figure. That reading is taken only where it gives one figure per `;` clause
+/// and no unrecognized one; otherwise (a shorthand that gives several
+/// figures, a clause with its own count) the line is read as typed, as any
+/// other line is.
+List<Figure> readFigureTextLine(
   FigureTextLine line,
+  List<Figure> Function(String text) parse,
 ) {
-  if (line.sharedBeats == null || figures.length < 2) {
-    return figures.length == 1 && line.progression
-        ? [figures.single.copyWith(progression: true)]
-        : figures;
+  final beats = line.sharedBeats;
+  final cardText = line.cardText;
+  if (beats == null || cardText == null) return parse(line.text);
+  final figures = parse('($beats) $cardText');
+  if (figures.length != splitTopLevel(cardText, ';').length ||
+      figures.any((f) => f.isCustom)) {
+    return parse(line.text);
   }
   return [
     for (final (i, figure) in figures.indexed)
@@ -189,9 +200,10 @@ FigureTextLines splitFigureTextLines(
         : null;
     final line = card != null
         ? FigureTextLine(
-            text: rest.substring(0, card.start).trim(),
+            text: rest,
             label: label,
             sharedBeats: int.parse(card.group(1)!),
+            cardText: rest.substring(0, card.start).trim(),
             progression: card.group(2) != null,
           )
         : dropped

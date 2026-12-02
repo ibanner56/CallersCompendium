@@ -536,6 +536,17 @@ void main() {
       expect([for (final f in figures) f.params['beats']], [8, 0]);
     });
 
+    test(
+      "a one-line cell of several labelled lines splits at each ';'",
+      () async {
+        final figures = await figuresFromCell(
+          'A1  neighbor balance and swing (16 beats); A2  long lines (8 beats)',
+        );
+        expect(figures.map((f) => f.move), ['swing', 'long_lines']);
+        expect([for (final f in figures) f.params['beats']], [16, 8]);
+      },
+    );
+
     test('a count in bars on a clause stays its note', () async {
       final figures = await figuresFromCell(
         'Circle left (2 bars); swing (4 beats)\n(8) Pass through',

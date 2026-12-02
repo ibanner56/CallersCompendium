@@ -323,7 +323,8 @@ How the values come in:
   down (4 beats)`, and each keeps it. An English dance's count in bars, such as
   `(2 bars)`, is read as that many bars of the dance's meter. A line that
   starts with a numbered dancer, such as `N2 swing`, keeps the dancer, unless
-  it is written as a phrase label is, with two spaces after it or a `:`.
+  it is written as a phrase label is, with two spaces after it, a `:` or a
+  `.`.
 - **Formation** can carry a detail after a dash, as the app's own export
   writes one: `Duple minor, improper — first corners cross` comes in as that
   formation with the detail "first corners cross". A dance whose formation the

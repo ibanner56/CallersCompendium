@@ -1646,7 +1646,7 @@ in the figure. A count in bars is read in beats by `barTimingFor` the row's
 form, meter and default phrase structure (a row sets no structure, so it has
 one bar length throughout); a form with no bar length (a contra), a half bar
 that is not a whole number of beats, or beats outside the range leave it to the
-figure's default. Within a line
+line's leading `(N)` count, or the figure's default. Within a line
 of a cell that has line breaks, a `;` line's one count rides on its first
 clause and its later clauses store `beats: 0` (`laterClausesShareLineCount`,
 #2602), unless its clauses state counts of their own (a later clause that
@@ -2022,7 +2022,17 @@ has to be judged in its own context.
   corner dancer as The Caller's Box writes one (`C2 corner allemande left
   1`). English dances keep the label: the ECD bar reader drops
   one only in front of a bar range (`A1 1-8 lead up`), and other labelled
-  lines stay custom.
+  lines stay custom. A contra or square line written as this app's card
+  writes one (a dropped label, exactly two spaces, and an English `(N beats)`
+  with an optional ` ¶` at the end; `FigureTextLine.sharedBeats`) is read by
+  `readFigureTextLine` as the card meant it (#2602): `(N)` leads the text
+  without its count, so typed entry gives it to the first figure, a later
+  figure with no count stores 0, and the mark goes on the last figure. That
+  reading is taken only where it gives one figure per top-level `;` part and
+  no custom; otherwise (a shorthand of several figures, a clause with its own
+  count) the line is read as typed (#1870 gives a `;` line's trailing count to
+  its last clause). A card in another language, or a square's unlabelled
+  card, is read as typed.
 - **Only the dance's own form's calls.** Free-text entry and the re-read of
   import-gap lines (`reparseImportGapFigures`) keep a figure only when it
   and every figure inside it belong to the dance's form (`figureFitsForm`,

@@ -370,11 +370,12 @@ class DanceEditorForm extends StatelessWidget {
         );
       }
     }
-    // A line of this app's own card that calls several figures with one
-    // count (#2602) shares it, rather than giving it to the last figure.
-    final figures = figuresSharingCardCount(
-      parseFreeTextFigureEntry(
-        line.parseText,
+    // A line written as this app's own card writes one is read as the card
+    // meant it (#2602); any other line as the Move box reads it.
+    final figures = readFigureTextLine(
+      line,
+      (text) => parseFreeTextFigureEntry(
+        text,
         taxonomy: taxonomy,
         shorthands: shorthandMappings,
         dialect: dialect,
@@ -384,7 +385,6 @@ class DanceEditorForm extends StatelessWidget {
         timing: timing,
         startBeat: timing == null ? 0 : lineStart,
       ),
-      line,
     );
     return FigureTextLineReading(
       line: line,

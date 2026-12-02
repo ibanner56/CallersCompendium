@@ -24,14 +24,14 @@ void main() {
   });
 
   group("a card line that shares one count (#2602)", () {
-    List<Figure> sheet(String text) => [
+    List<Figure> sheet(String text, {ShorthandMappings? shorthands}) => [
       for (final line in splitFigureTextLines(
         text,
         dropPhraseLabels: true,
       ).lines)
-        ...figuresSharingCardCount(
-          parseFreeTextFigureEntry(line.parseText),
+        ...readFigureTextLine(
           line,
+          (t) => parseFreeTextFigureEntry(t, shorthands: shorthands),
         ),
     ];
 
@@ -49,6 +49,30 @@ void main() {
       final figures = sheet('A1  partner swing; cast down (8 beats) ¶');
       expect([for (final f in figures) f.progression], [false, true]);
       expect([for (final f in figures) f.params['beats']], [8, 0]);
+    });
+
+    test('a card line typed entry reads otherwise is read as typed', () {
+      // A clause with its own count, and a shorthand of several figures.
+      for (final (text, beats) in [
+        ('A1  balance (4); swing (12 beats)', [4, 12]),
+        ('A1  (4) balance; swing (8 beats)', [4, 8]),
+      ]) {
+        expect(
+          [for (final f in sheet(text)) f.params['beats']],
+          beats,
+          reason: text,
+        );
+      }
+      final shorthands = ShorthandMappings([
+        ShorthandMapping(
+          token: 'nbs',
+          figures: parseFreeTextFigureEntry('neighbors balance and swing'),
+        ),
+      ]);
+      expect(
+        sheet('A1  nbs (16 beats)', shorthands: shorthands),
+        parseFreeTextFigureEntry('nbs (16 beats)', shorthands: shorthands),
+      );
     });
 
     test('a typed line keeps typed entry\'s own reading (#1870)', () {

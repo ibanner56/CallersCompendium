@@ -808,8 +808,10 @@ List<_FigureLine> _figureLinesOf(String cell, CsvValueVocabulary vocab) {
   if (!cell.contains('\n') && !cell.contains('\r')) {
     // The export's own line (`A1  partner swing; cast down (8 beats)`, a
     // dance whose figures are that one line) is read whole, so its count is
-    // the line's (#2602).
-    if (_exportLabel.hasMatch(cell) && _endsWithExportCount(cell, vocab)) {
+    // the line's (#2602); not several labelled lines joined by `;`.
+    if (_exportLabel.hasMatch(cell) &&
+        _endsWithExportCount(cell, vocab) &&
+        !_cellParts(cell).skip(1).any(_phraseLabel.hasMatch)) {
       return [(text: cell.trim(), note: null)];
     }
     return [
