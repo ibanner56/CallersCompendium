@@ -196,7 +196,8 @@ class CsvValueVocabulary {
 
   /// The words the same count uses for bars (an English dance's export),
   /// folded. A count in bars is read off the line and set in beats by the
-  /// dance's bar length, where its form has one.
+  /// single meter the row's Meter cell states (English rows only); otherwise
+  /// it is left to the figure's default.
   final Set<String> barWords;
 
   /// The caller's configured difficulty levels, by folded name (their own
@@ -924,8 +925,9 @@ List<Figure> _figuresOf(
   // Only a count in beats or bars (this app's own export) is read off; any
   // other trailing bracket, `(3 places)`, is part of the figure.
   if (trail != null && (isBeats || isBars)) {
-    // A count in bars is read in beats by the dance's bar length; one the
-    // dance has no bar length for is left to the figure's default.
+    // A count in bars is read in beats by the row's stated meter; one it
+    // cannot be read by is left to the line's leading count, or the figure's
+    // default.
     if (isBeats) {
       beats = count;
     } else {
@@ -958,8 +960,11 @@ List<Figure> _figuresOf(
 /// Only a count leading the first clause is the line's, which a later clause
 /// with no count of its own shares (it stores 0), as in `(8) Partner swing;
 /// cast down`; one ending the first clause is that clause's own, so the
-/// others are given none. A clause counted in bars is given none, its count
-/// left in its text, where the fan-out keeps it as a note.
+/// others are given none. A clause counted in bars is read in beats by the
+/// row's stated meter ([_barsAsBeats]); where it cannot be (no meter, or one
+/// naming several, a contra, a half bar that is not a whole number of beats, or
+/// a count out of range) it is given none, its count left in its text, where
+/// the fan-out keeps it as a note.
 ///
 /// That needs one figure per clause (a custom keeps its whole line as one), and
 /// every count within the beats range: any other line (a clause kept as a
