@@ -422,26 +422,28 @@ What that table and the import graph said:
   selective: per changed library file, the median is 127 of 379 core test
   files and 180 of 557 app test files (90th percentile: 328 and 226).
 - **A core change reaches most of the app.** A `compendium_core` library
-  reaches a median of 372 of the app's 557 test files. Running
-  those for every core edit would give back most of the saving, so a default
-  run follows a core change into core's suite only.
+  reaches a median of 372 of the app's 557 test files. Running those for every
+  core edit would give back most of the saving, so a default run follows a
+  core change into core's suite only.
 - **Some tests depend on files they do not import.** 41 app, 18 core and 9
   server test files read the source tree at run time, the ratchets that search
   `lib/` among them. They run whenever their suite does.
 
 A one-line change to `app/lib/src/screens/settings_screen.dart` selected 169
-of the 557 app test files, which took 936s on the same host, again with
-unrelated work beside it for part of the run.
+of the 557 app test files. Run by themselves on the same host, with nothing
+else on it, they took 16 min 9 s: 30% of the files and 46% of the suite's
+time, because what a change like this reaches includes the slowest test files.
+The ten slowest of the 169 were 44% of their time.
 
 `select_dart_tests.py` reads Dart with a scanner of its own rather than the
 Dart analyzer, so that preflight can plan without a toolchain and in about two
-seconds. Its directives and declared names were compared once, by hand, with
-`package:analyzer` 13.3.0 over all 1,764 Dart files of the three packages at
-`89a9f73`: they agreed on every directive and on all 5,095 public names. That
-comparison is not a gate. What guards the scanner in CI is its own tests, the
-whole-suite fallback for a declaration it cannot account for, and the check in
-`tools/test_preflight.py` that the repository's own sources still read without
-a problem.
+seconds. Its directives and declared names were compared once, by a one-off
+script, with `package:analyzer` 13.3.0 over all 1,764 Dart files of the three
+packages at `89a9f73`: they agreed on every directive and on all 5,095 public
+names. That comparison is not a gate. What guards the scanner in CI is its own
+tests, the whole-suite fallback for a declaration it cannot account for, and
+the check in `tools/test_preflight.py` that the repository's own sources still
+read without a problem.
 
 Who decided what: the request and its grain were the maintainer's. The rules
 that follow from it were the calls of the session that wrote the change, none
@@ -453,6 +455,8 @@ analyzer, which needs the toolchain and a new dependency); a test that reads
 the tree is recognised by its text (rejected: running none of them, or every
 one of the 128 test files that import `dart:io`); a coverage floor is left to
 CI after part of a suite; and `--only` runs a suite in part when a default run
-would.
+would. Not built: following declarations rather than files, which a rough
+probe put at a median of 139 app test files per changed app library where
+following files gives 180.
 
 Rule: [verification.md](verification.md#what-a-default-run-selects).
