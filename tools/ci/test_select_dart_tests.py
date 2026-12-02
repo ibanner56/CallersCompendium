@@ -700,8 +700,10 @@ def test_a_part_that_leaves_its_library_takes_its_names_out_of_it() -> None:
     earlier = {labels: had_it, part: "part of 'labels.dart';\n" + files[part]}
     with workspace(files, earlier=earlier) as loaded:
         assert narrow(loaded, CORE, [labels, part])[0] == label_test
-    # The part said `part of core.labels;`, and its file did not change.
-    with workspace(files, earlier={labels: had_it}) as loaded:
+    # The part says `part of core.labels;`, and its file did not change.
+    named = dict(files)
+    named[part] = "part of core.labels;\n" + files[part]
+    with workspace(named, earlier={labels: had_it}) as loaded:
         assert narrow(loaded, CORE, [labels])[0] == label_test
     # The part moved to another library.
     moved = dict(files)
@@ -711,6 +713,21 @@ def test_a_part_that_leaves_its_library_takes_its_names_out_of_it() -> None:
     with workspace(moved, earlier=earlier) as loaded:
         chosen_tests = narrow(loaded, CORE, [labels, part, f"{CORE}/lib/src/other.dart"])[0]
     assert chosen_tests == label_test, chosen_tests
+    # The library keeps another part: it still has parts, and one fewer.
+    more = f"{CORE}/lib/src/more.dart"
+    two = dict(files)
+    two[labels] = "part 'more.dart';\nclass Labels {}\n"
+    two[more] = "part of 'labels.dart';\nclass More {}\n"
+    earlier = {
+        labels: "part 'dance_label.dart';\npart 'more.dart';\nclass Labels {}\n",
+        part: "part of 'labels.dart';\n" + files[part],
+    }
+    with workspace(two, earlier=earlier) as loaded:
+        assert narrow(loaded, CORE, [labels, part])[0] == label_test
+    # One part is swapped for another: as many parts as before, not the same.
+    earlier = {labels: had_it, part: "part of 'labels.dart';\n" + files[part]}
+    with workspace(two, earlier=earlier) as loaded:
+        assert narrow(loaded, CORE, [labels, part, more])[0] == label_test
     # Control: a library whose parts are the ones it had is followed by name.
     kept = dict(files)
     kept[labels] = had_it + "// a comment\n"

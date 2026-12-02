@@ -8,7 +8,8 @@ test that imports none of what changed runs the same code as before the change.
 
 Following every directive literally leaves almost nothing out: nearly every
 compendium_core test file, and most of the app's libraries, import
-`package:compendium_core/compendium_core.dart`, which exports the whole package.
+`package:compendium_core/compendium_core.dart`, which exports most of the
+package.
 So an `export` is followed by name instead. Importing a library depends on
 that library's own file, and on a library it re-exports only when the importer
 mentions a name that library declares. Dart runs nothing at import -- top-level
@@ -29,7 +30,8 @@ selects more.
   library counts as mentioned by every importer.
 - Directives are read by the same lexer, from the top of the file to its first
   declaration, which is the only place Dart allows them. One found further
-  down means the reader lost its place, and the file does not count as read.
+  down, where a declaration could start, means the reader lost its place, and
+  the file does not count as read.
 - The graph is of the files as they are, so what a change took away is added
   from what the changed files held before it (`load`'s `earlier`).
 - `narrow` returns None, meaning the whole suite, for a change it cannot place
@@ -247,11 +249,13 @@ def _directives(tokens: Iterable[tuple[int, str]]) -> list[tuple[str, tuple[str,
     further down that looks like one is a string or a comment.
 
     The rest of the file is still read, for one thing. A directive found past
-    the first declaration means that "declaration" was something else, which
-    this reader did not know to step over (`@Annotation<T>()` before `library;`
-    is one), and that the directives collected are not all of them. Missing an
-    import leaves tests out silently, so that raises _Unbalanced, as does a
-    file whose brackets, quotes or comments do not close.
+    the first declaration, where another declaration could start, means that
+    "declaration" was something else, which this reader did not know to step
+    over (`@Annotation<T>()` before `library;` is one), and that the
+    directives collected are not all of them. Missing an import leaves tests
+    out silently, so that raises _Unbalanced, as does a file whose brackets,
+    quotes or comments do not close. Inside an expression, between an `=` or
+    `=>` and its `;`, nothing is taken for a directive.
     """
     found: list[tuple[str, tuple[str, ...]]] = []
     kind: str | None = None

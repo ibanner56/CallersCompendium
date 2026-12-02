@@ -417,9 +417,10 @@ What that table and the import graph said:
   under `tools/` or `docs/` needs no suite, and CI's own classifier already
   says so. But `app-tests` is 74% of the run, and an app change needs it.
 - **Following imports literally selects almost everything.** 360 of the 379
-  core test files, 407 of the 557 app test files and 269 of the 487 app
-  libraries import `package:compendium_core/compendium_core.dart`, which has
-  an `export` line for 218 of the package's 246 libraries. Following an
+  core test files, 407 of the 557 app test files and 269 of the 487 Dart
+  files under the app's `lib/` import
+  `package:compendium_core/compendium_core.dart`, which has an `export` line
+  for 218 of the 246 Dart files under the package's `lib/`. Following an
   `export` only to the libraries whose names the importer mentions is what
   makes the graph selective. Taking each file under a package's `lib/` as the
   one changed file, the median number of test files selected is 126 of 379
@@ -438,6 +439,16 @@ of the 557 app test files. Run by themselves on the same host, with nothing
 else on it, they took 16 min 9 s: 30% of the files and 46% of the suite's
 time, because what a change like this reaches includes the slowest test files.
 The ten slowest of the 169 were 44% of their time.
+
+What the selection does for whole pull requests is less than those medians
+suggest, because the change a run sees just before a push is the whole branch.
+Replaying the 50 first-parent commits on `main` up to `aa7a051`, each against
+its parent, through `scopes_for` and `inputs_of` as merged: `app-tests` is
+left out for 11, left to CI for 8 (only `compendium_core` changed), chosen
+from the import graph for 4 (every app input is Dart), and run whole for 27.
+In 22 of the 27 the only inputs that are not Dart are ARB files and bundled
+User Guide Markdown. So the file-level selection mostly helps while a branch
+is still Dart only; which steps run is what helps a finished one.
 
 `select_dart_tests.py` reads Dart with a scanner of its own rather than the
 Dart analyzer, so that preflight can plan without a toolchain and in about
