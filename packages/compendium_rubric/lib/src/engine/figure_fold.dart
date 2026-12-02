@@ -1,3 +1,4 @@
+import '../domain/couple_number.dart';
 import '../domain/formation.dart';
 import '../geometry/geometry.dart';
 import '../ops/diagnostics.dart';
@@ -98,9 +99,15 @@ class FigureFold {
   /// couple it names, and a first pass naming a distance set or `shadows`
   /// picks its own phase. *(Agent's call.)* A chain names a role set, as it must to
   /// be danced at all.
+  ///
+  /// Under the Ring of Power (`docs/fundamentals.md` §10.9) nothing follows:
+  /// the set already stands in the ring the reach was danced in, or has
+  /// walked on from it by a pass through, so moving one phase over would take
+  /// the figure out of it *(agent's call, 2026-12-02)*.
   bool _follows(OperationInvocation figure, Formation state) {
     final operation = figure.operation;
     return _followReach &&
+        !ringOfPowerActive &&
         !operation.reachAfter(progressions).isOdd &&
         !figure.progression &&
         ((operation is Chain && operation.dir == ChainDirection.across) ||
@@ -157,7 +164,7 @@ class FigureFold {
                 ),
               )
         : figure.applyHolding(state, progressions: progressions);
-    return outcome.map((value) {
+    final danced = outcome.map((value) {
       var next = value.formation;
       if (value.held) {
         _held.add(index);
@@ -184,5 +191,44 @@ class FigureFold {
       _progressions += figure.progressionCount;
       return next;
     });
+    if (!ringOfPowerActive) return danced;
+    return danced.flatMap((next) {
+      final number = sameNumberHandsFour(next);
+      return number == null
+          ? Ok<Formation, OpError>(next)
+          : Err<Formation, OpError>(
+              OpError(
+                ErrorKind.unresolvableDancerSet,
+                '${figure.name} leaves the ${number.label}s of two hands fours '
+                'in one under the Ring of Power',
+              ),
+            );
+    });
   }
+}
+
+/// The couple number both couples of one of [formation]'s hands fours share,
+/// or `null` when every hands four holds one couple of each.
+///
+/// Every hands four of a duple minor set holds a 1s couple and a 2s couple,
+/// in whichever grouping the set stands. Under the Ring of Power
+/// (`docs/fundamentals.md` §10.9) a progression danced while the set stands
+/// in the other ring can leave it marked in the wrong one, so its hands fours
+/// pair two 1s couples and two 2s couples, and a later figure is danced with
+/// the wrong dancers or skips them. A fold under the ring refuses there
+/// *(agent's call, 2026-12-02: without it Paper Lantern and four other
+/// dances compiled with two 1s couples dancing together)*.
+CoupleNumber? sameNumberHandsFour(Formation formation) {
+  for (final band in handsFourBands(formation)) {
+    final numbers = {
+      for (final row in [band.topRow, band.bottomRow])
+        for (final id in formation.dancersInRow(row))
+          formation.stateOf(id).number,
+    };
+    final count =
+        formation.dancersInRow(band.topRow).length +
+        formation.dancersInRow(band.bottomRow).length;
+    if (count == 4 && numbers.length == 1) return numbers.single;
+  }
+  return null;
 }

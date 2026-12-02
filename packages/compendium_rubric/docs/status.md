@@ -303,8 +303,12 @@
 >
 > **End crossing is a plain pass (2026-12-02)**: the couples at the ends
 > dancing with each other is expected, so a dance compiled through end
-> crossing raises no warning, and the Caller's Box import no longer tries its
-> other readings over it (user-ruled; the `endCrossing` warning is removed).
+> crossing raises no warning (user-ruled; the `endCrossing` warning is
+> removed). The Caller's Box import still tries its other readings first:
+> every reading is compiled without end crossing or the Ring of Power before
+> any is compiled with them, so a plain N2 reading is never displaced (the
+> agent's call; letting each reading use them moved the progression of 190
+> compiling dances, nearly all from the N2 reading to the last figure).
 > The distance check also skips dancers who were waiting out, so a re-band
 > that stands them beside someone never refuses them (user-ruled; 0 compile
 > change, 10 refusals move on); three wider readings were measured and
@@ -330,13 +334,20 @@
 > ring it found, and a pass through along the set walks them into the
 > other one, so the figures between are danced there (`fundamentals.md`
 > §10.9; user-ruled from Hudson's positions for The Hobbit and Elevenses,
-> and named by him). A retry over the whole dance, like end crossing.
-> Measured against `rubric` at `26375341` with the two changes above: 4,598
-> to 4,629 compiled in scope (79.0% to 79.5%), the core set from 588 to
-> 592, 31 gained and none lost, among them The Hobbit, Elevenses and Black
-> Knights and White Castles (all three lost to the reaching pass throughs),
-> Batja's Breakdown, Traveler's Welcome and many Becket dances that carry on
-> with their N2.
+> and named by him). A retry over the whole dance, like end crossing. Under
+> it an across chain or hey after a reach is not moved one phase over, and a
+> fold refuses a hands four holding two 1s or two 2s couples (both the
+> agent's calls, from review: Paper Lantern, Port and Stilton and three more
+> had compiled that way). Measured against `rubric` at `986c7571` for the
+> whole change (end crossing as a plain pass, the waiting-out skip, reaching
+> pass throughs and the ring): 4,628 to 4,659 compiled in scope (79.5% to
+> 80.0%), the core set from 592 to 597, 37 gained and 6 lost (both Sure
+> Shots, Pass the Pie, Request and Receive B, A Moment in Time, Salutation
+> {alternate}, all on the positioning sheet). The ring alone gained 26 and
+> lost none, among them The Hobbit, Elevenses and Black Knights and White
+> Castles. Four compiling dances moved their assumed progression (Air Dance
+> {double progression version}, Dance One, Pass Two, Not So Fast!, Right &
+> Left Reel); every other compiling dance kept its reading.
 >
 > **Hudson ratified the `shift` and across-quarter calls (2026-12-01)**:
 > staying put when the place is taken, two shifting into one cell both

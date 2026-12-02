@@ -74,6 +74,21 @@ T withRingOfPower<T>(T Function() body) =>
 
 bool get _ringOfPower => Zone.current[_ringOfPowerKey] == true;
 
+/// Whether this code runs under the Ring of Power (§10.9).
+bool get ringOfPowerActive => _ringOfPower;
+
+final Object _noWholeDanceRetriesKey = Object();
+
+/// Runs [body] with `compile` making neither of its whole-dance retries, end
+/// crossing (§10.8) and the Ring of Power (§10.9): the Caller's Box import
+/// tries every reading of a dance without them first.
+T withoutWholeDanceRetries<T>(T Function() body) =>
+    runZoned(body, zoneValues: {_noWholeDanceRetriesKey: true});
+
+/// Whether `compile` may make its whole-dance retries here.
+bool get wholeDanceRetriesAllowed =>
+    Zone.current[_noWholeDanceRetriesKey] != true;
+
 /// One figure from the taxonomy, with its parameters bound.
 ///
 /// **Sealed** (`docs/architecture.md` §8.1, D5): the taxonomy is a closed set,
@@ -351,7 +366,9 @@ sealed class Operation {
   /// Reaching is **transient**: the figure steps out into the band phase where
   /// the named couples stand together, dances there, and hands back the phase
   /// it was given. Every band-scoped resolver inside it then pairs the right
-  /// dancers without knowing anything about it.
+  /// dancers without knowing anything about it. Under the Ring of Power
+  /// (`docs/fundamentals.md` §10.9) it is not: the set stays in the phase it
+  /// reached, and only a pass through along the set changes it.
   ///
   /// **Which phase is fixed by the parity of the distance**, not by toggling
   /// from wherever the set happens to be. The band grid has exactly two phases,

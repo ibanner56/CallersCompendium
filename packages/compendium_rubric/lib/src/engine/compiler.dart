@@ -68,6 +68,9 @@ class Dance {
   /// A figure reaching three groupings along the set needs three to reach
   /// across, and a later one reaching two dances inside that same room — the
   /// two do not stack, because reaching is transient and hands the set back.
+  /// Under the Ring of Power (`docs/fundamentals.md` §10.9) the set stays in
+  /// the ring it reached, which is one band phase over, never further along:
+  /// the two phases are the whole band grid, so the room needed is the same.
   ///
   /// Each figure's reach is measured against the progressions that run *before*
   /// it, because the distance-named sets are anchored at the start of the dance
@@ -150,6 +153,7 @@ CompileResult compile(Dance dance) {
   );
   final first = run();
   if (first is Compiled || !_reaches(dance)) return first;
+  if (!wholeDanceRetriesAllowed) return first;
   // End crossing (fundamentals §10.8, user-ruled 2026-12-01): the whole dance
   // again with the end dancers of each N2, N3 or N4 figure dancing with each
   // other, kept only if it then compiles. It answers a dance that refuses and

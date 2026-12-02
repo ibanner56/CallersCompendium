@@ -20,6 +20,7 @@ import '../engine/compile_result.dart';
 import '../engine/compiler.dart';
 import '../engine/result.dart';
 import '../ops/diagnostics.dart';
+import '../ops/operation.dart' show withoutWholeDanceRetries;
 import 'dance_json.dart';
 
 /// What became of one dance, from payload to verdict.
@@ -356,10 +357,11 @@ DanceRun runCoreDance(core.StructuredDraft draft, {String label = '<draft>'}) {
   // One compile with the positional assumption. If the assumption is the only
   // thing in the way, try the alternative the record itself names: the N2
   // reading *(user-ruled)*, then the hey marked "~", then a role allemande
-  // with the next neighbours (below). The retries are
-  // deliberately not a search: at most four placements are ever tried, each
-  // chosen by reading the figures rather than the formation, and a failed
-  // retry is reported as the positional one's.
+  // with the next neighbours (below). The retries are deliberately not a
+  // search: at most four placements are ever tried (each compiled twice at
+  // most, without and then with the whole-dance retries, below), each chosen
+  // by reading the figures rather than the formation, and a failed retry is
+  // reported as the positional one's.
   //
   // A crash is never retried. The compiler throwing is a defect here, and a
   // second placement that happens to land would bury it.
@@ -371,36 +373,24 @@ DanceRun runCoreDance(core.StructuredDraft draft, {String label = '<draft>'}) {
   // *(user-ruled 2026-11-25)*, and so is one through end crossing: the
   // couples at the ends dancing with each other is expected *(user-ruled
   // 2026-12-02)*.
-  final positional = bridgeCoreDance(dance);
-  var attempt = _attempt(positional);
-  if (triesAnotherReading(attempt.outcome, attempt.warnings)) {
-    final fallback = bridgeCoreDance(dance, useNextNeighborsFallback: true);
-    var crashed = false;
-    if (retryPlacesDifferently(positional, fallback)) {
-      final retry = _attempt(fallback);
-      if (retryReplaces(
-        current: (attempt.outcome, attempt.warnings),
-        retry: (retry.outcome, retry.warnings),
-      )) {
-        attempt = retry;
-      }
-      crashed = retry.outcome == DanceOutcome.crashed;
-    }
-    // A third reading: a hey whose final pass Caller's Box marks partial
-    // ("~") is the progression *(user-ruled 2026-11-24)*. Tried only after
-    // both readings above, so it never displaces one that compiles exactly
-    // *(agent's call)*.
-    // A crash on any reading stops the chain, so no later reading can bury
-    // it, and a placement already tried is not compiled again.
-    final tried = {
-      positional.assumedProgressionAt,
-      fallback.assumedProgressionAt,
-    };
-    if (!crashed && triesAnotherReading(attempt.outcome, attempt.warnings)) {
-      final partialPass = bridgeCoreDance(dance, usePartialPassFallback: true);
-      final at = partialPass.assumedProgressionAt;
-      if (at != null && tried.add(at)) {
-        final retry = _attempt(partialPass);
+  //
+  // Every reading is first compiled without the compiler's whole-dance
+  // retries, end crossing (fundamentals §10.8) and the Ring of Power
+  // (§10.9), and only when none compiles are they compiled again with them,
+  // in the same order. The retries are the last resort: a reading that
+  // compiles without them, such as the N2 reading, is never displaced by an
+  // earlier reading that compiles only through one *(agent's call,
+  // 2026-12-02: letting each reading use them moved the progression of 190
+  // dances that already compiled, nearly all from the N2 reading to the last
+  // figure, and of 62 more through the ring)*.
+  _Attempt readings() {
+    final positional = bridgeCoreDance(dance);
+    var attempt = _attempt(positional);
+    if (triesAnotherReading(attempt.outcome, attempt.warnings)) {
+      final fallback = bridgeCoreDance(dance, useNextNeighborsFallback: true);
+      var crashed = false;
+      if (retryPlacesDifferently(positional, fallback)) {
+        final retry = _attempt(fallback);
         if (retryReplaces(
           current: (attempt.outcome, attempt.warnings),
           retry: (retry.outcome, retry.warnings),
@@ -409,29 +399,68 @@ DanceRun runCoreDance(core.StructuredDraft draft, {String label = '<draft>'}) {
         }
         crashed = retry.outcome == DanceOutcome.crashed;
       }
-    }
-    // A fourth and last reading: an allemande of one role with the next
-    // neighbours' is the progression (user-ruled 2026-12-01, Mary Cay's
-    // Reel: "The nextRole2s allemande is the progression", and "that's not
-    // always the case but it is for this dance and likely many others").
-    // Tried last, so it never displaces a reading that compiles exactly
-    // *(agent's call: as the positional rule it moved 69 placements and
-    // gained nothing)*.
-    if (!crashed && triesAnotherReading(attempt.outcome, attempt.warnings)) {
-      final roleAllemande = bridgeCoreDance(
-        dance,
-        useRoleAllemandeFallback: true,
-      );
-      final at = roleAllemande.assumedProgressionAt;
-      if (at != null && tried.add(at)) {
-        final retry = _attempt(roleAllemande);
-        if (retryReplaces(
-          current: (attempt.outcome, attempt.warnings),
-          retry: (retry.outcome, retry.warnings),
-        )) {
-          attempt = retry;
+      // A third reading: a hey whose final pass Caller's Box marks partial
+      // ("~") is the progression *(user-ruled 2026-11-24)*. Tried only after
+      // both readings above, so it never displaces one that compiles exactly
+      // *(agent's call)*.
+      // A crash on any reading stops the chain, so no later reading can bury
+      // it, and a placement already tried is not compiled again.
+      final tried = {
+        positional.assumedProgressionAt,
+        fallback.assumedProgressionAt,
+      };
+      if (!crashed && triesAnotherReading(attempt.outcome, attempt.warnings)) {
+        final partialPass = bridgeCoreDance(
+          dance,
+          usePartialPassFallback: true,
+        );
+        final at = partialPass.assumedProgressionAt;
+        if (at != null && tried.add(at)) {
+          final retry = _attempt(partialPass);
+          if (retryReplaces(
+            current: (attempt.outcome, attempt.warnings),
+            retry: (retry.outcome, retry.warnings),
+          )) {
+            attempt = retry;
+          }
+          crashed = retry.outcome == DanceOutcome.crashed;
         }
       }
+      // A fourth and last reading: an allemande of one role with the next
+      // neighbours' is the progression (user-ruled 2026-12-01, Mary Cay's
+      // Reel: "The nextRole2s allemande is the progression", and "that's not
+      // always the case but it is for this dance and likely many others").
+      // Tried last, so it never displaces a reading that compiles exactly
+      // *(agent's call: as the positional rule it moved 69 placements and
+      // gained nothing)*.
+      if (!crashed && triesAnotherReading(attempt.outcome, attempt.warnings)) {
+        final roleAllemande = bridgeCoreDance(
+          dance,
+          useRoleAllemandeFallback: true,
+        );
+        final at = roleAllemande.assumedProgressionAt;
+        if (at != null && tried.add(at)) {
+          final retry = _attempt(roleAllemande);
+          if (retryReplaces(
+            current: (attempt.outcome, attempt.warnings),
+            retry: (retry.outcome, retry.warnings),
+          )) {
+            attempt = retry;
+          }
+        }
+      }
+    }
+    return attempt;
+  }
+
+  var attempt = withoutWholeDanceRetries(readings);
+  if (attempt.outcome != DanceOutcome.compiled &&
+      attempt.outcome != DanceOutcome.crashed) {
+    // A crash here is kept too, so the second pass cannot hide one.
+    final retried = readings();
+    if (retried.outcome == DanceOutcome.compiled ||
+        retried.outcome == DanceOutcome.crashed) {
+      attempt = retried;
     }
   }
   return finish(

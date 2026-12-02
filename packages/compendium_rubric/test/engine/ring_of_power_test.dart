@@ -72,6 +72,35 @@ Dance _elevenses() {
   return parsed.value;
 }
 
+/// A made-up dance with [figures], read as the importer reads one.
+Dance _dance(List<Map<String, Object?>> figures) {
+  final parsed = parseDance({
+    'title': 'made up',
+    'form': 'contra',
+    'formation': {'shape': 'dupleImproper'},
+    'progression': 'single',
+    'figures': figures,
+  });
+  if (parsed is! Ok<Dance, DanceParseError>) throw StateError('$parsed');
+  return parsed.value;
+}
+
+/// [dance] folded under the Ring of Power: the set after each figure, up to
+/// and including the first refusal.
+List<Result<Formation, OpError>> _foldInRing(Dance dance) =>
+    withRingOfPower(() {
+      var state = dance.instantiate();
+      final fold = FigureFold();
+      final out = <Result<Formation, OpError>>[];
+      for (var i = 0; i < dance.figures.length; i++) {
+        final step = fold.step(dance.figures[i], state, index: i);
+        out.add(step);
+        if (step is! Ok<Formation, OpError>) break;
+        state = step.value;
+      }
+      return out;
+    });
+
 /// [formation]'s rows, each as the dancers in it from west to east.
 List<String> _rows(Formation formation) => [
   for (var row = 0; row < formation.rowCount; row++)
@@ -159,6 +188,65 @@ void main() {
       'R1-C L1-C',
       'L2-F R2-F',
       'R1-E L1-E',
+    ]);
+  });
+
+  test('a hands four never holds two couples of the same number', () {
+    // A progression danced while the set stands in the N0 ring leaves it
+    // marked in the wrong one: the top hands four would hold the 1s of A and
+    // of C (review of the Ring of Power, 2026-12-02; Paper Lantern compiled
+    // that way).
+    final folded = _foldInRing(
+      _dance([
+        _fig('allemande', {
+          'who': 'prevNeighbors',
+          'hand': 'left',
+          'travel': 1.0,
+        }),
+        {
+          ..._fig('pass_through', {'where': 'along'}),
+          'progression': true,
+        },
+        _fig('allemande', {'who': 'neighbors', 'hand': 'left', 'travel': 0.5}),
+      ]),
+    );
+    expect(folded, hasLength(2));
+    final refused = folded.last;
+    expect(refused, isA<Err<Formation, OpError>>());
+    expect(
+      (refused as Err<Formation, OpError>).error.kind,
+      ErrorKind.unresolvableDancerSet,
+    );
+    // The check itself is silent on a set whose hands fours are whole.
+    final first = (folded.first as Ok<Formation, OpError>).value;
+    expect(sameNumberHandsFour(first), isNull);
+  });
+
+  test('a chain after a reach danced where the set stood stays there', () {
+    // The N0 do-si-do, with the set still in the N0 ring the allemande
+    // found, is danced where it stands. The chain after it is danced in that
+    // ring too, not one phase over as a chain after a reach is without the
+    // ring (§10.3.0).
+    final dance = _dance([
+      _fig('allemande', {
+        'who': 'prevNeighbors',
+        'hand': 'left',
+        'travel': 1.0,
+      }),
+      _fig('do_si_do', {'who': 'prevNeighbors'}),
+      _fig('chain', {'who': 'role2s', 'hand': 'right'}),
+    ]);
+    final folded = _foldInRing(dance);
+    expect(folded, hasLength(3));
+    final chained = folded.last;
+    expect(chained, isA<Ok<Formation, OpError>>(), reason: '$chained');
+    expect(_rows((chained as Ok<Formation, OpError>).value), [
+      'R1-A L1-A',
+      'L2-B R1-C',
+      'R2-B L1-C',
+      'L2-D R1-E',
+      'R2-D L1-E',
+      'L2-F R2-F',
     ]);
   });
 

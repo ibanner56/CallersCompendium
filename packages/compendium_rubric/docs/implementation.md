@@ -198,6 +198,8 @@ behind §3.5's equality rule.
                       4-6 inside withRingOfPower, then (if a figure names N2, N3 or N4)
                       inside both, kept only if it Compiles; no warning
                       (fundamentals §10.9)
+   Steps 7 and 8 are skipped inside withoutWholeDanceRetries, which the
+   Caller's Box import uses to try every reading without them first.
 ```
 
 Two subtleties worth internalizing:
@@ -799,10 +801,19 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 > §10.8), it gained Mary Cay's Reel and lost none (rubric `1950e21c`). Taking
 > the first such allemande, and only an allemande, are the agent's calls too.
 >
+> **The whole-dance retries come last** *(agent's call, 2026-12-02)*. All four
+> readings are first compiled without end crossing or the Ring of Power
+> (`withoutWholeDanceRetries`, `fundamentals.md` §10.9); only when none
+> compiles are they compiled again, in the same order, with both, and a
+> compile or a crash on that second pass is kept. Letting each reading use
+> them moved the progression of 190 compiling dances, nearly all from the N2
+> reading to the last figure, and 62 more through the ring.
+>
 > This stays inside rule 5 because the landmark comes from the *record*: it reads
 > figure parameters and notes, exactly as the positional rule reads formation and
 > move names. Nothing looks at where the dancers ended up. It is also not a search —
-> four placements at most are ever tried, each chosen by a named rule — which matters, because 155 of the
+> four placements at most are ever tried (each compiled at most twice, without and with
+> the whole-dance retries), each chosen by a named rule — which matters, because 155 of the
 > 416 dances a perfect oracle would rescue admit **more than one** working
 > placement, and a search would have no principled way to choose among them.
 >
@@ -988,7 +999,7 @@ The Carousel's half-hey substitution now asserts a `Mismatch` like Last Hey's.)*
 
 ## 15. Current state and known debt
 
-- **1,720 tests green (one corpus sweep skipped without `RUBRIC_TCB_CORPUS`);
+- **1,722 tests green (one corpus sweep skipped without `RUBRIC_TCB_CORPUS`);
   `analyze` clean; `format` clean** — against `compendium_core` taxonomy v40,
   with `promenade` across and single file along the set, and `shift`, built.
 - **53 figures registered**, plus the three containers (`modifier`,

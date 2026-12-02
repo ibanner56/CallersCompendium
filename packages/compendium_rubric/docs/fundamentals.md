@@ -1171,8 +1171,8 @@ Like the end-effect trade (§10.7), this is a **retry**, not a rule for every da
 danced once more from the start with end crossing on, and that attempt is kept only if the whole
 dance then compiles. It raises no warning, and the Caller's Box import counts it as a plain pass:
 the couples at the ends dancing with each other is expected, since they are still partners
-*(user-ruled 2026-12-02; until then an `endCrossing` warning marked it and the import tried its
-other readings over it)*. Unlike the trade, it also answers a dance
+*(user-ruled 2026-12-02; until then an `endCrossing` warning marked it)*. The import still tries
+every reading of the progression without it before any with it (§10.9). Unlike the trade, it also answers a dance
 that runs but **lands elsewhere** *(user-ruled 2026-12-01)*. Applied to every dance it cost
 2 dances that compile without it (an N2 figure followed by an N1 swing, where the end couple
 should stand); as a retry it gained 10 and lost none (rubric `b03408ee`). The shift crossing,
@@ -1219,12 +1219,29 @@ Under the **Ring of Power** (`withRingOfPower`):
   (user-ruled 2026-12-02: N2, N3 and N4 are always indexed from original places). Checked against
   the distance left after the progressions instead, it gained 10 more dances, but also danced
   Airpants with its closing N2 do-si-do renamed N3.
+- A figure naming only partners that is refused in the ring the set stands in is danced one phase
+  over, as without the ring (§10.3), and the set stays there. That is a second way out of a ring,
+  besides a pass through: the hands fours follow the dancers *(user-ruled 2026-11-24)*.
+- An across chain or hey straight after a reach is not moved one phase over (§10.3.0), since the
+  set already stands in the ring the reach was danced in *(agent's call)*.
+- Every hands four must still hold a 1s couple and a 2s couple. A progression danced while the
+  set stands in the other ring can leave it marked in the wrong one, pairing two 1s couples, and
+  the fold refuses there *(agent's call: without it Paper Lantern, Port and Stilton and three
+  more compiled with two 1s couples dancing together)*.
 
 Like end crossing (§10.8) it is a **retry** over the whole dance (`compile`): a dance naming any
 distance that does not compile is danced once more with the Ring of Power on, and, when it names
 N2, N3 or N4, once more with both; an attempt is kept only if the whole dance then compiles. It
-raises no warning *(agent's call, as for end crossing)*. Measured on rubric `26375341` with the
-reaching pass throughs, it gained 31 dances and lost none, The Hobbit and Elevenses among them.
+raises no warning *(agent's call, as for end crossing)*. Measured on rubric `986c7571` with end
+crossing and the reaching pass throughs, it gained 26 dances and lost none, The Hobbit and
+Elevenses among them.
+
+The Caller's Box import (`runCoreDance`) tries every reading of an unflagged progression without
+either whole-dance retry first, and only when none compiles tries them again with both
+(`withoutWholeDanceRetries`). A reading that compiles plainly, such as the N2 reading, is never
+displaced by an earlier one that compiles only through end crossing or the ring *(agent's call,
+2026-12-02: letting each reading use them moved the progression of 190 compiling dances, nearly
+all from the N2 reading to the last figure, and 62 more through the ring)*.
 
 ---
 
