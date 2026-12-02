@@ -772,14 +772,15 @@ To be defined later with worked examples.
 - **params:**
   - `who` — enum {`role1s`, `role2s`} (legacy `larks` / `robins`). The role that chains across
     (the crossing dancers). Default `role2s`.
-  - `hand` — enum {`left`, `right`}. The pull-by hand. Default `right`.
+  - `hand` — enum {`left`, `right`}. The pull-by hand, which sets the side the courtesy turn
+    ends on (see **normalization**). Default: the role-implied side, `left` for `role1s` and
+    `right` for `role2s`.
 
     ⚠️ **Upstream has no default here.** Its schema carries an `unspecified` sentinel and most
-    records leave the hand unstated, so the value very often arrives absent. We substitute
-    `right` rather than modelling the sentinel, which is safe only because the pull-by hand is
-    recorded for fidelity and **has no end-state effect** — the chain trades the same dancers to
-    the same cells either way. If a figure is ever added whose hand *does* move someone, this
-    substitution stops being harmless and the sentinel has to be modelled properly.
+    records leave the hand unstated, so the value very often arrives absent. An absent or
+    `unspecified` hand is read as the role implies, as the core import resolves it
+    (`chainHandForWho`) *(agent's call, 2026-12-02: the hand now moves dancers, so the old flat
+    `right` would have left an unstated gents chain's larks on the wrong side)*.
   - `where` — enum {`across`, `along`, `rightDiagonal`, `leftDiagonal`}. Direction of the chain.
   - `beats` — int [0–16]. Timing (universal).
 - **preconditions (D12):** none that can refuse. `where` describes the direction the chain
@@ -820,7 +821,8 @@ To be defined later with worked examples.
   - **Each dancer is swapped at most once — vital.** Iterate the starting dancers only — the #2s
     across, the west-line dancers on a diagonal; a dancer already involved in a swap is never
     swapped again.
-  - `hand` (left/right) does not change end positions (Op1 vs Op2).
+  - `hand` (left/right) does not change which dancers trade; it sets the side each chained
+    dancer ends on beside their turner (**normalization**, below).
   - **A diagonal chain from beside a neighbour is to a shadow** *(user-ruled 2026-11-24, for
     robins)*: a robin who stood beside a neighbour (her side-line column-mate, not her partner)
     before a diagonal chain remembers the lark she ends beside as her shadow, and he her
@@ -839,7 +841,9 @@ To be defined later with worked examples.
     stand between them too *(agent's call)*.
   - **Verified against:** base Op1 (across/robins), Op2 (across/larks), Op3 (leftDiagonal),
     Op4 (rightDiagonal), and the waiting-out `leftDiagonal` example (couples B & E out at the
-    ends); all still hold under the where-they-stand pairing, as does The Judge's golden trace,
+    ends); all still hold under the where-they-stand pairing, as does The Judge's golden trace
+    (Op2 except where the courtesy-turn normalization below now moves the robins who turn the
+    larks),
     except that the waiting robins in the `leftDiagonal` example now trade with the west-line
     robin below (top) and the east-line robin above (bottom) under the waiting-couple ruling.
     *The Glass Goddess* (#15677) pins the across-then-diagonal case.
@@ -2652,7 +2656,8 @@ To be defined later with worked examples.
 - **summary:** A couple **wheels 180° as a rigid unit** — one dancer backs up as the pivot while
   the other walks forward around them — ending facing back the way they came. The sub-component
   that `chain` and `right_left_through` each end with, here as TCB's standalone figure
-  (CallersCompendium v23).
+  (CallersCompendium v23). `chain` places its turned dancers by the pull-by hand instead of
+  this rigid-wheel rule (see `chain`, **normalization**).
 - **params** (meets CallersCompendium baseline `{who, whom, direction, endFacing, beats}`):
   - `who` — dancer set, default `partners`. **The pairing the turn is danced with** (TCB states it
     on every line: partner ×53, neighbor ×39, N2 neighbor ×13). Selects the couples that wheel.
