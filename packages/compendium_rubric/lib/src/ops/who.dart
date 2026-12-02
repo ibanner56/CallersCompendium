@@ -327,6 +327,14 @@ List<({DancerId a, DancerId b})> _pairFirstMatch(
 /// its letter and does not move, so the same arithmetic holds at every point
 /// in a figure list, including on the way back.
 ///
+/// **After a progression** the travel left is shorter, since the dancer has
+/// come part of the way, so [distance] (what is left) sizes the reach, as
+/// it picks the phase [shifted] stands in for the caller. The couples met must still have started the set's own
+/// distance apart, counted from their original places *(user-ruled
+/// 2026-12-02: N2, N3 and N4 are always indexed from dancers' original
+/// places)*. An N3 figure after one progression is danced one grouping on,
+/// with the couple that started two away.
+///
 /// **Dancers waiting out** in the set the figure was handed are not checked:
 /// re-banding to reach can stand a couple that is out beside someone, but a
 /// check that needs waiting-out dancers near a neighbour must neither warn
@@ -341,9 +349,11 @@ OpError? crossHandsFourRefusal(
 }) {
   // The set's own distance is its label at the start of the dance; the caller
   // passes what is left of it here and now. They differ once the dance has
-  // progressed, and it is the remaining travel that has to be reachable.
-  final effective = distance ?? who.distance;
-  if (effective == null) return null;
+  // progressed: it is the remaining travel that has to be reachable, but the
+  // couples met must still have started the set's own distance apart.
+  final named = who.distance;
+  final effective = distance ?? named;
+  if (effective == null || named == null) return null;
   if (!who.isVerifiedDistance) {
     return OpError(
       ErrorKind.unsupportedParam,
@@ -387,12 +397,13 @@ OpError? crossHandsFourRefusal(
       }
       final travel = travelDirection(shifted, pair.a);
       final actual = homeGrouping(pair.b) - homeGrouping(pair.a);
-      if (actual == effective * travel) continue;
+      if (actual == named * travel) continue;
 
       return OpError(
         ErrorKind.whoMismatch,
-        '$moveName names ${who.key}, which reaches $effective grouping(s) '
-        'along the set, but ${_letter(pair.a)} and ${_letter(pair.b)} started '
+        '$moveName names ${who.key}, the couples who started '
+        '${named.abs()} grouping(s) ${named < 0 ? 'back' : 'on'} along the set '
+        '($effective left to travel), but ${_letter(pair.a)} and ${_letter(pair.b)} started '
         '${actual.abs()} grouping(s) apart and are standing together; the '
         'couples named are not the ones in position to dance',
       );
