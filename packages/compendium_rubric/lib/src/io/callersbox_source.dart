@@ -621,7 +621,7 @@ bool retryPlacesDifferently(BridgedDance attempt, BridgedDance fallback) =>
 /// (see [_heyStopsAtNextNeighbours]).
 ///
 /// A single-file promenade around the major set, when the dance has one, is
-/// the progression on every reading, so neither retry below moves it (agent's
+/// the progression on every reading, so no retry below moves it (agent's
 /// call).
 ///
 /// Set [useNextNeighborsFallback] to place the progression by
@@ -953,6 +953,29 @@ core.Figure _mainFigure(core.Figure figure) =>
     ? figure.subFigures.first
     : figure;
 
+/// The danced figure that the role-allemande reading places the progression
+/// on: the first allemande of one role with the next neighbours' dancers of
+/// that role (`who: nextRole1s` or `nextRole2s`), on its own line or as a
+/// modifier's main figure *(user-ruled 2026-12-01: in Mary Cay's Reel "the
+/// nextRole2s allemande is the progression", not always but "likely many
+/// others")*. The first rather than the last, and only an allemande, are the
+/// agent's calls. Null when the source flags a figure itself or has no such
+/// allemande. It is tried only when none of the three readings before it
+/// compiled as a full pass.
+int? roleAllemandeProgressionIndex(core.Dance dance) {
+  final figures = _requireDecoded(dance);
+  if (figures.any((figure) => figure.progression)) return null;
+  for (var index = 0; index < figures.length; index++) {
+    final main = _mainFigure(figures[index]);
+    if (main.move == 'allemande' &&
+        (main.params['who'] == 'nextRole1s' ||
+            main.params['who'] == 'nextRole2s')) {
+      return index;
+    }
+  }
+  return null;
+}
+
 /// Which figure to treat as the progression when the source never said.
 ///
 /// The Caller's Box has nowhere to record this. Its figure lines are prose, and
@@ -1003,28 +1026,6 @@ core.Figure _mainFigure(core.Figure figure) =>
 /// other non-Becket dance falls back to the last figure.
 ///
 /// Returns `null` only for a dance with no figures. *(User-ruled.)*
-/// The danced figure that the role-allemande reading places the progression
-/// on: the first allemande of one role with the next neighbours' dancers of
-/// that role (`who: nextRole1s` or `nextRole2s`), on its own line or as a
-/// modifier's main figure *(user-ruled 2026-12-01: in Mary Cay's Reel "the
-/// nextRole2s allemande is the progression", not always but "likely many
-/// others")*. The first rather than the last, and only an allemande, are the
-/// agent's calls. Null when the source flags a figure itself or has no such
-/// allemande. It is tried only when the three readings before it fail.
-int? roleAllemandeProgressionIndex(core.Dance dance) {
-  final figures = _requireDecoded(dance);
-  if (figures.any((figure) => figure.progression)) return null;
-  for (var index = 0; index < figures.length; index++) {
-    final main = _mainFigure(figures[index]);
-    if (main.move == 'allemande' &&
-        (main.params['who'] == 'nextRole1s' ||
-            main.params['who'] == 'nextRole2s')) {
-      return index;
-    }
-  }
-  return null;
-}
-
 int? assumedProgressionIndex(core.Dance dance) {
   final figures = _requireDecoded(dance);
   if (figures.isEmpty) return null;

@@ -1014,6 +1014,24 @@ void main() {
         ),
         isNull,
       );
+      // As a modifier's main figure, it counts too.
+      expect(
+        roleAllemandeProgressionIndex(
+          shaped([
+            figure('swing', {'who': 'partners'}),
+            core.Figure(
+              move: 'modifier',
+              params: {
+                'figures': [
+                  figure('allemande', {'who': 'nextRole2s', 'hand': 'left'}),
+                  figure('roll_away', {'who': 'role1s', 'whom': 'partners'}),
+                ],
+              },
+            ),
+          ]),
+        ),
+        1,
+      );
       expect(
         roleAllemandeProgressionIndex(
           shaped([

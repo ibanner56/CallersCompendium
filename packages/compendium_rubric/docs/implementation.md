@@ -693,7 +693,7 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 > First, in any formation, a **single-file promenade around the major set to
 > N2** progresses: Hudson ruled (2026-11-24) that it carries every dancer on to
 > the next neighbours, and taking it as the progression, on the positional
-> reading and on both retries below (so no retry moves it), is the agent's
+> reading and on every retry below (so no retry moves it), is the agent's
 > call. Otherwise the placement is
 > the **last figure**, except in a Becket dance. There, a first figure that is
 > `slide_along_set` sliding left, or a `slice` left (which lands exactly like
@@ -785,7 +785,8 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 > **A fourth and last reading: a role allemande with N2** *(user-ruled
 > 2026-12-01, Mary Cay's Reel: "The nextRole2s allemande is the progression",
 > and "that's not always the case but it is for this dance and likely many
-> others")*. When the three readings above all fail, `runCoreDance` places the
+> others")*. When none of the three readings above compiled as a full pass (a near miss
+> or a compile through end crossing is a lesser one), `runCoreDance` places the
 > progression on the first `allemande` whose `who` is `nextRole1s` or
 > `nextRole2s` (`roleAllemandeProgressionIndex`), unless that figure was
 > already tried. Tried last, rather than as the positional rule, is the agent's

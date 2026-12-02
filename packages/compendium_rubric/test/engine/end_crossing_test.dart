@@ -263,6 +263,11 @@ void main() {
           reason: '$id crosses',
         );
         expect(after.stateOf(id).position.isSideColumn, isTrue);
+        expect(
+          after.stateOf(id).facing,
+          before.stateOf(id).facing.reversed,
+          reason: '$id faces back into the set',
+        );
       }
     });
 
