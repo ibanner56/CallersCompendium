@@ -78,7 +78,7 @@ One exception: a dance whose author has asked that it only be called with
 and switching dialect does not change them. The rest of your dialect still
 applies — see [Good to know](./dialects.md#good-to-know).
 
-The field labels around the content — *Formation*, *Level*, *Figures*, *Calling
+The field labels around the content — *Type*, *Formation*, *Level*, *Figures*, *Calling
 notes*, and so on — follow the app's language setting, not your dialect, and so
 does the punctuation after them (in Japanese, a full-width colon:
 `フレーズ：AAB`).
@@ -238,7 +238,9 @@ card can show: author, formation, level, mixer, status, phrase, calling
 notes, walkthrough, suggested tunes, hook, published sources, and meter, key
 and Barnes. Everything except suggested tunes, the hook and published sources
 is on by default; those three are off by default, since no export showed them
-before.
+before. **Formation** also brings the dance's type (`Type: English`) on the
+line before it, so a card you import again comes back as the same type of
+dance.
 
 **Authors** also prints the year the dance was composed beside its authors,
 such as *Pat Shaw (1951)*, and who interpreted it and when on a line of its

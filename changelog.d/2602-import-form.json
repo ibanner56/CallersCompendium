@@ -1,0 +1,18 @@
+{
+  "id": "2602-import-form",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "When a spreadsheet or notes file you import has no column or label for the dances' type, the app asks which type the dances are before you continue."
+    ],
+    "fixed": [
+      "A dance shared or copied as text now says its type (Type: English) above its formation, so importing the text again brings back an English dance or a square rather than a contra.",
+      "An imported dance that doesn't say its type takes it from its formation when only one type has that formation, such as Duple minor for an English dance or Becket for a contra."
+    ]
+  },
+  "core": {
+    "added": [
+      "CsvImportMapping.defaultForm is the form of a row that names none and whose formation shape no single form alone offers. DanceExportLabels gains form and formName, and danceToPlainText writes a Type line with the formation field."
+    ]
+  }
+}

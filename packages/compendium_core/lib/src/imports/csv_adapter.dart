@@ -860,7 +860,6 @@ Formation? _shapeOf(String value, CsvValueVocabulary vocab) {
   return shape == null ? null : Formation(shape);
 }
 
-/// One figure line of a cell, with the note written under it.
 /// The one form that offers [shape] ([offeredFormationShapes]), or null when
 /// none or several do (`Triple minor`, `Longways`, a square or a circle).
 DanceForm? _formOfShape(FormationShape? shape) {

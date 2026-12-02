@@ -1591,6 +1591,17 @@ start on `CsvColumnMapping.labelledNotes`, kept in the calling notes as
 `Column: value`. There is no target for an author's email or location
 (third-party, `deviceLocal`).
 
+A row's form is its Type cell. With no form there, it is the one form whose
+`offeredFormationShapes` include the row's formation shape (`dupleMinor` or
+`twoCoupleSet` → English, `becketCw` or `dupleImproper` → contra; a shape two
+forms offer, such as `tripleMinor` or `longways`, decides nothing), then
+`CsvImportMapping.defaultForm`, then contra. The mapping step asks for
+`defaultForm` whenever no column is mapped to Type and holds **Continue** until
+one is chosen, so in the app the contra fallback is reached only by a core
+caller that passes none (#2602). The prompt was the maintainer's call; putting
+the formation ahead of the caller's choice is the implementer's, since a
+Becket row is a contra whatever the sheet's other dances are.
+
 #### Nothing is written before commit
 
 The plan carries placeholder ids: `csv-tag:<name>` for tags and
