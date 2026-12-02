@@ -453,16 +453,12 @@ DanceRun runCoreDance(core.StructuredDraft draft, {String label = '<draft>'}) {
     return attempt;
   }
 
-  var attempt = withoutWholeDanceRetries(readings);
-  if (attempt.outcome != DanceOutcome.compiled &&
-      attempt.outcome != DanceOutcome.crashed) {
-    // A crash here is kept too, so the second pass cannot hide one.
-    final retried = readings();
-    if (retried.outcome == DanceOutcome.compiled ||
-        retried.outcome == DanceOutcome.crashed) {
-      attempt = retried;
-    }
-  }
+  final attempt = plainReadingsFirst(
+    readings,
+    settled: (attempt) =>
+        attempt.outcome == DanceOutcome.compiled ||
+        attempt.outcome == DanceOutcome.crashed,
+  );
   return finish(
     attempt.outcome,
     detail: attempt.detail,
@@ -500,15 +496,19 @@ bool triesAnotherReading(DanceOutcome outcome, List<Warning> warnings) =>
 
 /// Whether a [retry] reading replaces the [current] best one in
 /// [runCoreDance]: the retry must compile, and a near miss never replaces
-/// another near miss, so the earlier reading is kept (agent's call). Only
+/// another near miss, so the earlier reading is kept (agent's call). A retry
+/// that crashed always replaces it, so the crash is reported rather than
+/// hidden behind the reading before it (agent's call, 2026-12-02). Only
 /// asked when [triesAnotherReading] held for [current].
 @visibleForTesting
 bool retryReplaces({
   required (DanceOutcome, List<Warning>) current,
   required (DanceOutcome, List<Warning>) retry,
 }) =>
-    retry.$1 == DanceOutcome.compiled &&
-    !(_isNearMiss(current.$1, current.$2) && _isNearMiss(retry.$1, retry.$2));
+    retry.$1 == DanceOutcome.crashed ||
+    (retry.$1 == DanceOutcome.compiled &&
+        !(_isNearMiss(current.$1, current.$2) &&
+            _isNearMiss(retry.$1, retry.$2)));
 
 _Attempt _attempt(BridgedDance bridged) {
   _Attempt done(
@@ -1575,4 +1575,20 @@ String? _swingNoteFacing(core.Figure figure) {
     }
   }
   return null;
+}
+
+/// Runs [readings] without the compiler's whole-dance retries (end crossing
+/// and the Ring of Power, `withoutWholeDanceRetries`), and, unless that
+/// result is [settled], once more with them, keeping the second result only
+/// if it is [settled]. A compile or a crash settles a run in
+/// [runCoreDance], so a crash on the second pass is reported, not hidden.
+@visibleForTesting
+T plainReadingsFirst<T>(
+  T Function() readings, {
+  required bool Function(T attempt) settled,
+}) {
+  final plain = withoutWholeDanceRetries(readings);
+  if (settled(plain)) return plain;
+  final retried = readings();
+  return settled(retried) ? retried : plain;
 }

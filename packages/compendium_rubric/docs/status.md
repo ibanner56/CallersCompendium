@@ -336,18 +336,19 @@
 > §10.9; user-ruled from Hudson's positions for The Hobbit and Elevenses,
 > and named by him). A retry over the whole dance, like end crossing. Under
 > it an across chain or hey after a reach is not moved one phase over, and a
-> fold refuses a hands four holding two 1s or two 2s couples (both the
-> agent's calls, from review: Paper Lantern, Port and Stilton and three more
-> had compiled that way). Measured against `rubric` at `986c7571` for the
-> whole change (end crossing as a plain pass, the waiting-out skip, reaching
-> pass throughs and the ring): 4,628 to 4,659 compiled in scope (79.5% to
-> 80.0%), the core set from 592 to 597, 37 gained and 6 lost (both Sure
-> Shots, Pass the Pie, Request and Receive B, A Moment in Time, Salutation
-> {alternate}, all on the positioning sheet). The ring alone gained 26 and
-> lost none, among them The Hobbit, Elevenses and Black Knights and White
-> Castles. Four compiling dances moved their assumed progression (Air Dance
-> {double progression version}, Dance One, Pass Two, Not So Fast!, Right &
-> Left Reel); every other compiling dance kept its reading.
+> fold refuses a progression that leaves a hands four holding two 1s or two
+> 2s couples (both the agent's calls, from review: Paper Lantern and four
+> more had compiled that way). Measured against `rubric` at `986c7571` for
+> the whole change (end crossing as a plain pass, the waiting-out skip,
+> reaching pass throughs and the ring): 4,628 to 4,660 compiled in scope
+> (79.5% to 80.0%), the core set from 592 to 597, 38 gained and 6 lost (both
+> Sure Shots, Pass the Pie, Request and Receive B, A Moment in Time,
+> Salutation {alternate}, all on the positioning sheet), no crashes. The two
+> whole-dance retries gain 43 and lose none against the same code with both
+> off. Four compiling dances moved their assumed progression: three through
+> the reaching pass throughs (Air Dance {double progression version}; Dance
+> One, Pass Two; Right & Left Reel) and one, Not So Fast!, through the
+> retries, from the hey marked "~" to the last figure.
 >
 > **Hudson ratified the `shift` and across-quarter calls (2026-12-01)**:
 > staying put when the place is taken, two shifting into one cell both

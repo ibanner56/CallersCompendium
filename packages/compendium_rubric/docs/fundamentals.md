@@ -1224,17 +1224,20 @@ Under the **Ring of Power** (`withRingOfPower`):
   besides a pass through: the hands fours follow the dancers *(user-ruled 2026-11-24)*.
 - An across chain or hey straight after a reach is not moved one phase over (§10.3.0), since the
   set already stands in the ring the reach was danced in *(agent's call)*.
-- Every hands four must still hold a 1s couple and a 2s couple. A progression danced while the
-  set stands in the other ring can leave it marked in the wrong one, pairing two 1s couples, and
-  the fold refuses there *(agent's call: without it Paper Lantern, Port and Stilton and three
-  more compiled with two 1s couples dancing together)*.
+- Straight after a progression's change-over, every hands four must hold a 1s couple and a 2s
+  couple. A progression danced while the set stands in the other ring can leave it marked in the
+  wrong one, pairing two 1s couples, and the fold refuses there *(agent's call: without it Paper
+  Lantern and four more dances compiled with two 1s couples dancing together)*. Mid-dance the
+  check is not made, since a run of reaches can pile two couples of one number up at an end, as
+  in a plain compile of Sleepless at Pinewoods; checked after every figure, it also refused Port
+  and Stilton.
 
 Like end crossing (§10.8) it is a **retry** over the whole dance (`compile`): a dance naming any
 distance that does not compile is danced once more with the Ring of Power on, and, when it names
 N2, N3 or N4, once more with both; an attempt is kept only if the whole dance then compiles. It
-raises no warning *(agent's call, as for end crossing)*. Measured on rubric `986c7571` with end
-crossing and the reaching pass throughs, it gained 26 dances and lost none, The Hobbit and
-Elevenses among them.
+raises no warning *(agent's call, as for end crossing)*. Measured on rubric `986c7571` with the
+reaching pass throughs, the two retries together gained 43 dances and lost none against the same
+code with both switched off, The Hobbit and Elevenses among them.
 
 The Caller's Box import (`runCoreDance`) tries every reading of an unflagged progression without
 either whole-dance retry first, and only when none compiles tries them again with both

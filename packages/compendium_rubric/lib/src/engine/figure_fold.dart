@@ -164,8 +164,12 @@ class FigureFold {
                 ),
               )
         : figure.applyHolding(state, progressions: progressions);
+    // Whether this step ran a progression's change-over: the flagged figure
+    // itself unless it was held, or a held one finishing here.
+    var changedOver = false;
     final danced = outcome.map((value) {
       var next = value.formation;
+      changedOver = figure.progression && !value.held;
       if (value.held) {
         _held.add(index);
       } else if (figure.progression) {
@@ -184,6 +188,7 @@ class FigureFold {
           servedRound: waitingCouples(state),
         );
         if (finished != null) {
+          changedOver = true;
           next = finished;
           _held.removeAt(0);
         }
@@ -191,7 +196,7 @@ class FigureFold {
       _progressions += figure.progressionCount;
       return next;
     });
-    if (!ringOfPowerActive) return danced;
+    if (!ringOfPowerActive || !changedOver) return danced;
     return danced.flatMap((next) {
       final number = sameNumberHandsFour(next);
       return number == null
@@ -210,14 +215,15 @@ class FigureFold {
 /// The couple number both couples of one of [formation]'s hands fours share,
 /// or `null` when every hands four holds one couple of each.
 ///
-/// Every hands four of a duple minor set holds a 1s couple and a 2s couple,
-/// in whichever grouping the set stands. Under the Ring of Power
-/// (`docs/fundamentals.md` §10.9) a progression danced while the set stands
-/// in the other ring can leave it marked in the wrong one, so its hands fours
-/// pair two 1s couples and two 2s couples, and a later figure is danced with
-/// the wrong dancers or skips them. A fold under the ring refuses there
-/// *(agent's call, 2026-12-02: without it Paper Lantern and four other
-/// dances compiled with two 1s couples dancing together)*.
+/// Under the Ring of Power (`docs/fundamentals.md` §10.9) a progression
+/// danced while the set stands in the other ring can leave the set marked in
+/// the wrong one, so its hands fours pair two 1s couples and two 2s couples,
+/// and a later figure is danced with the wrong dancers or skips them. A fold
+/// under the ring refuses there *(agent's call, 2026-12-02: without it Paper
+/// Lantern and four other dances compiled with two 1s couples dancing
+/// together)*. It is asked only straight after a progression's change-over:
+/// mid-dance, a run of reaches can pile couples of one number up at an end,
+/// which a plain compile accepts (Sleepless at Pinewoods).
 CoupleNumber? sameNumberHandsFour(Formation formation) {
   for (final band in handsFourBands(formation)) {
     final numbers = {

@@ -2,6 +2,8 @@
 // reach leaves the dancers in the ring it reached, until a pass through
 // along the set walks them into the other one; tried once over the whole
 // dance after it fails.
+import 'dart:io';
+
 import 'package:compendium_rubric/compendium_rubric.dart';
 import 'package:test/test.dart';
 
@@ -220,6 +222,25 @@ void main() {
     // The check itself is silent on a set whose hands fours are whole.
     final first = (folded.first as Ok<Formation, OpError>).value;
     expect(sameNumberHandsFour(first), isNull);
+  });
+
+  test('couples piled up at an end mid-dance are not refused', () {
+    // Sleepless at Pinewoods reaches out to the fourth neighbours and back,
+    // so for a few figures two couples of one number stand at an end, as
+    // they do in a plain compile. Only a progression's change-over is
+    // checked (review of the Ring of Power, 2026-12-02), so under the ring
+    // every figure before its progression is danced.
+    final parsed = parseDanceJson(
+      File('test/golden/sleepless_at_pinewoods.json').readAsStringSync(),
+    );
+    final dance = (parsed as Ok<Dance, DanceParseError>).value;
+    final progression = dance.figures.indexWhere((f) => f.progression);
+    final folded = _foldInRing(dance);
+    expect(folded.length, greaterThan(progression));
+    expect(
+      folded.take(progression),
+      everyElement(isA<Ok<Formation, OpError>>()),
+    );
   });
 
   test('a chain after a reach danced where the set stood stays there', () {

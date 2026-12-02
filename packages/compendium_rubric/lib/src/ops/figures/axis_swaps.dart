@@ -81,6 +81,14 @@ final class PassThrough extends Operation {
             null)
           pair,
     ]);
+    // Facing back into the set is the along pass's ending; a pass across
+    // ends as [perform] leaves the dancers who passed in the hands fours.
+    if (dir != Direction.along) {
+      return {
+        for (final MapEntry(key: id, value: state) in traded.entries)
+          id: state.copyWith(facing: Facing.flexible),
+      };
+    }
     return {
       for (final MapEntry(key: id, value: state) in traded.entries)
         id: switch (state.position.row) {

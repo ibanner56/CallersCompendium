@@ -100,13 +100,18 @@ void main() {
 
   test('Vote With Your Feet compiles, as a plain pass', () {
     // The couples at the ends dancing with each other is expected, so it
-    // raises no warning and the importer tries no other reading over it
-    // (user-ruled 2026-12-02).
-    final result = compile(_dance(_voteWithYourFeet()));
+    // raises no warning (user-ruled 2026-12-02).
+    final dance = _dance(_voteWithYourFeet());
+    final result = compile(dance);
     expect(result, isA<Compiled>(), reason: '$result');
     expect(
       triesAnotherReading(DanceOutcome.compiled, result.warnings),
       isFalse,
+    );
+    // And it is end crossing that gets it through.
+    expect(
+      withoutWholeDanceRetries(() => compile(dance)),
+      isNot(isA<Compiled>()),
     );
   });
 
@@ -132,6 +137,21 @@ void main() {
       expect(after.dancerAt(const Position(0, 0)), _at(before, 0, 0));
       expect(after.dancerAt(const Position(0, 4)), _at(before, 0, 4));
     });
+  });
+
+  test('an across N2 pass through leaves the end couple as it leaves the '
+      'others, not facing back in', () {
+    // Facing back into the set ends a pass along it (Pass Thru Two); a pass
+    // across ends as everyone else's does (review, 2026-12-02).
+    const pass = PassThrough(dir: Direction.across, who: WhoSet.nextNeighbors);
+    final before = _afterFirstPass();
+    final top = (_at(before, 0, 0), _at(before, 0, 4));
+    final result = withEndCrossing(() => pass.apply(before, progressions: 0));
+    expect(result, isA<Ok<Formation, OpError>>(), reason: '$result');
+    final after = (result as Ok<Formation, OpError>).value;
+    expect(after.dancerAt(const Position(0, 0)), top.$2);
+    expect(after.stateOf(top.$1).facing, Facing.flexible);
+    expect(after.stateOf(top.$2).facing, Facing.flexible);
   });
 
   test('an N0 figure leaves the end dancers standing', () {
@@ -219,11 +239,16 @@ void main() {
 
   group("in Mary Cay's Reel", () {
     test('it compiles, as a plain pass', () {
-      final result = compile(_dance(_maryCaysReel()));
+      final dance = _dance(_maryCaysReel());
+      final result = compile(dance);
       expect(result, isA<Compiled>(), reason: '$result');
       expect(
         triesAnotherReading(DanceOutcome.compiled, result.warnings),
         isFalse,
+      );
+      expect(
+        withoutWholeDanceRetries(() => compile(dance)),
+        isNot(isA<Compiled>()),
       );
     });
 
