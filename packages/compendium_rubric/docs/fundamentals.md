@@ -1152,11 +1152,6 @@ partner while you're waiting out"; worked through figure by figure on Vote With 
   everyone else). Every other figure leaves them where they stand *(agent's call for the first
   two: only they showed up in the dances measured; the last two user-ruled 2026-12-02, from
   Hudson's positions for Pass Thru Two)*.
-- The check that a pair inside a hands four started the named distance apart
-  (`crossHandsFourRefusal`) is skipped for a pair in which **neither** dancer has anyone at that
-  distance: both are at the end of their travel, as Pass Thru Two's couples B and D are at the top
-  on its N3 box the gnat *(user-ruled 2026-12-02, from Hudson's positions; requiring both is the
-  agent's call, see below)*.
 - After a `swing` with the couples a distance on, when a couple at an end row swung each other,
   the end couples **go out** and change over there, as at a progression (§10.2): "B and I are
   waiting out at this point".
@@ -1186,14 +1181,16 @@ Reel and lost none (rubric `1950e21c`).
 
 A dancer waiting out never fails a figure's check that they stand with the neighbours it names
 *(user-ruled 2026-12-02: at best they dance it with their partner, at worst the check neither warns
-nor fails)*. A waiting-out row stands outside every hands four (§10.3), and the distance check
-(`crossHandsFourRefusal`) reads only the pairs inside one, so it never reads them. Three wider
-readings, applied to every compile rather than under end crossing, were measured on rubric
-`26375341` and rejected *(agent's call)*: skipping the check for any pair with **one** dancer who
-has nobody at the distance gained 36 dances, but by pairing N3 figures with the original
-neighbours throughout small sets; skipping it for every pair in the hands four at the end of a
-dancer's travel gained 10, two of them Reverse progression dances Rubric reads as plain improper;
-skipping it only when both dancers have nobody there gained none on its own.
+nor fails)*. Re-banding to reach can stand a couple that was waiting out in the set the figure was
+handed beside someone, so the distance check (`crossHandsFourRefusal`) skips any pair with a
+dancer who was waiting out there; whoever they stand with, they dance it with. It compiles no
+more or fewer dances (rubric `26375341` with the pass-through change below), and moves 10
+refusals to a later pair or figure. Three wider readings were measured on rubric `26375341` and
+rejected *(agent's call)*: skipping the check for any pair with **one** dancer who has nobody at
+the distance gained 36 dances, but by pairing N3 figures with the original neighbours throughout
+small sets; skipping it for every pair in the hands four at the end of a dancer's travel gained
+10, two of them Reverse progression dances Rubric reads as plain improper; skipping it only when
+both dancers have nobody there gained none.
 
 ---
 

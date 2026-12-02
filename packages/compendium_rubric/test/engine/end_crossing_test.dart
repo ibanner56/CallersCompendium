@@ -374,7 +374,11 @@ void _passThruTwoTests() {
   });
 
   test('the N3 box the gnat: the end couples trade along the sides', () {
-    expect(_rows(steps()[5]), [
+    final after = steps()[5];
+    // B and D trade rows at the top and end facing each other.
+    expect(after.stateOf(const DancerId(3, Role.lark)).facing, Facing.down);
+    expect(after.stateOf(const DancerId(1, Role.robin)).facing, Facing.up);
+    expect(_rows(after), [
       'L2-D R2-D',
       'R2-B L2-B',
       'L2-F R2-F',

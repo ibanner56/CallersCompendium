@@ -52,7 +52,8 @@ final class PassThrough extends Operation {
   final Hand shoulder;
 
   /// The pairing the source names as passing, or `null` when it names none.
-  /// Descriptive: see the class comment.
+  /// A distance set reaches; any other is descriptive (see the class
+  /// comment).
   final WhoSet? who;
 
   @override

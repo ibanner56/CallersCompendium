@@ -305,16 +305,18 @@
 > dancing with each other is expected, so a dance compiled through end
 > crossing raises no warning, and the Caller's Box import no longer tries its
 > other readings over it (user-ruled; the `endCrossing` warning is removed).
-> Waiting-out dancers already stand outside the distance check; two wider
-> readings of the ruling were measured and rejected (`fundamentals.md`
-> §10.8). Measured against `rubric` at `26375341`: 4,593 compiled in scope
-> before and after, 11 dances no longer warn.
+> The distance check also skips dancers who were waiting out, so a re-band
+> that stands them beside someone never refuses them (user-ruled; 0 compile
+> change, 10 refusals move on); three wider readings were measured and
+> rejected (`fundamentals.md` §10.8). Measured against `rubric` at
+> `26375341`: 4,593 compiled in scope before and after, 11 dances no longer
+> warn.
 >
 > **Pass throughs reach their numbered neighbours (2026-12-02)**: a
 > `pass_through` naming N2, N3 or N4 is danced with the couples that far on
 > (user-ruled: "always reach"), and under end crossing an end couple passes
 > through across the set and faces back in, a `box_the_gnat` trades an end
-> pair, and two couples at an end with nobody at the distance dance it with
+> pair, so two couples at an end with nobody at the distance dance it with
 > each other (from Hudson's positions for Pass Thru Two). Measured against
 > `rubric` at `26375341` with the change above: 4,593 to 4,598 compiled in
 > scope (78.9% to 79.0%), the core set from 587 to 588, 14 gained (all three

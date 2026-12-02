@@ -360,7 +360,6 @@ sealed class Operation {
         who,
         name,
         distance: distance,
-        endCrossing: distance > 0 && _endCrossing,
       );
       if (unreachable != null) return Err<Formation, OpError>(unreachable);
     }
@@ -458,14 +457,15 @@ sealed class Operation {
 
   /// The new states of [pairs] (from [_endCrossingPairs]) after dancing this
   /// figure with each other, or none for a figure that leaves them where
-  /// they stand. Only `pull_by` and an allemande of a half turn move them.
+  /// they stand. `pull_by`, an allemande of a half turn, `box_the_gnat` and
+  /// `pass_through` move them (`docs/fundamentals.md` §10.8).
   Map<DancerId, DancerState> _danceAtEnds(
     Formation formation,
     List<DancerPair> pairs,
   ) => const {};
 
-  /// [pairs] with their places traded, as a pull by or a half turn leaves
-  /// them.
+  /// [pairs] with their places traded and their facing kept, as a pull by or
+  /// a half turn leaves them.
   static Map<DancerId, DancerState> _traded(
     Formation formation,
     List<DancerPair> pairs,

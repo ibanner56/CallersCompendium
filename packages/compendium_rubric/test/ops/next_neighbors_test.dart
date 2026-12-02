@@ -326,6 +326,51 @@ void main() {
     });
   });
 
+  group('nextNeighbors: dancers waiting out', () {
+    // Re-banding to reach can stand a couple that was waiting out beside
+    // someone who is not their next neighbour. They are not refused for it
+    // (user-ruled 2026-12-02): a check that needs waiting-out dancers near a
+    // neighbour neither warns nor fails on them.
+    final shifted = duple([
+      'L2-B . . . R2-B',
+      'R1-C . . . L1-C',
+      'L2-D . . . R2-D',
+      'R1-A . . . L1-A',
+      'L2-F . . . R2-F',
+      'R1-E . . . L1-E',
+    ]);
+    Formation handed({required bool waiting}) => shifted.withUpdates({
+      for (final couple in [1, 4])
+        for (final role in Role.values)
+          DancerId(couple, role): shifted
+              .stateOf(DancerId(couple, role))
+              .copyWith(waitingOut: waiting),
+    });
+
+    test('a waiting couple standing beside anyone is not refused', () {
+      expect(
+        crossHandsFourRefusal(
+          handed(waiting: true),
+          shifted,
+          WhoSet.nextNeighbors,
+          'swing',
+        ),
+        isNull,
+      );
+    });
+
+    test('the same couples, not waiting, are refused', () {
+      final error = crossHandsFourRefusal(
+        handed(waiting: false),
+        shifted,
+        WhoSet.nextNeighbors,
+        'swing',
+      );
+      expect(error?.kind, ErrorKind.whoMismatch);
+      expect(error?.detail, contains('B and C'));
+    });
+  });
+
   group('prevNeighbors: reaching against the direction of travel', () {
     // The shape both worked examples reach. Box the gnat with the neighbours
     // and pull by: the first exchange swaps the pair and turns them to face
