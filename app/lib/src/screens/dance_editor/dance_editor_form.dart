@@ -370,16 +370,21 @@ class DanceEditorForm extends StatelessWidget {
         );
       }
     }
-    final figures = parseFreeTextFigureEntry(
-      text,
-      taxonomy: taxonomy,
-      shorthands: shorthandMappings,
-      dialect: dialect,
-      formationShape: controller.formationShape,
-      formationDetail: controller.formationDetailController.text,
-      meter: _meterForBars,
-      timing: timing,
-      startBeat: timing == null ? 0 : lineStart,
+    // A line of this app's own card that calls several figures with one
+    // count (#2602) shares it, rather than giving it to the last figure.
+    final figures = figuresSharingCardCount(
+      parseFreeTextFigureEntry(
+        line.parseText,
+        taxonomy: taxonomy,
+        shorthands: shorthandMappings,
+        dialect: dialect,
+        formationShape: controller.formationShape,
+        formationDetail: controller.formationDetailController.text,
+        meter: _meterForBars,
+        timing: timing,
+        startBeat: timing == null ? 0 : lineStart,
+      ),
+      line,
     );
     return FigureTextLineReading(
       line: line,

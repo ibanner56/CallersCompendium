@@ -107,6 +107,26 @@ void main() {
         );
       });
 
+      test("keeps a line of its own beside a text with a ';' of its own", () {
+        final custom = fig('custom', const {
+          'text': 'role2s chain; half hey',
+          'beats': 8,
+        });
+        final lines = figureLines([custom, cast]);
+        expect(lines, hasLength(2));
+        expect(lines.last, 'A1  cast down (0 beats)');
+      });
+
+      test('keeps a line of its own after a figure that stores no count', () {
+        expect(
+          figureLines([
+            fig('swing', const {'who': 'partners'}),
+            cast,
+          ]),
+          ['A1  partner swing (0 beats)', 'A1  cast down (0 beats)'],
+        );
+      });
+
       test('a figure with no stored count keeps a line of its own', () {
         expect(
           figureLines([

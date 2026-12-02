@@ -202,7 +202,8 @@ String danceToPlainText(
 /// an import reads it back sharing that count rather than taking its move's
 /// default. It stays on a line of its own after a figure with a note or a
 /// progression mark (the note or mark would read back as the later figure's),
-/// or when either figure's text holds a `;` of its own. They are worded in [content]'s dialect, exactly as
+/// after one that stores no count, or when either figure's text holds a `;` of
+/// its own. They are worded in [content]'s dialect, exactly as
 /// [danceToPlainText] words them: that renderer writes these lines under its
 /// Figures heading, and the dances CSV export (#2332) writes them in its Figures
 /// cell, so the two cannot drift.
@@ -248,12 +249,15 @@ List<String> danceCardFigureLines(
     final shares =
         previous != null &&
         sf.figure.params['beats'] == 0 &&
+        // A line of a figure with no stored count reads back with none, as
+        // its two lines would; joined, it would only read `(0 beats)`.
+        group!.first.sf.figure.params['beats'] is int &&
         !previous.sf.figure.progression &&
         (previous.sf.figure.note?.trim() ?? '').isEmpty &&
         !previous.text.contains(';') &&
         !text.contains(';');
     if (shares) {
-      group!.add((sf: sf, text: text));
+      group.add((sf: sf, text: text));
     } else {
       groups.add([(sf: sf, text: text)]);
     }

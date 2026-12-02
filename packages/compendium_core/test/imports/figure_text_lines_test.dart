@@ -23,6 +23,50 @@ void main() {
     });
   });
 
+  group("a card line that shares one count (#2602)", () {
+    List<Figure> sheet(String text) => [
+      for (final line in splitFigureTextLines(
+        text,
+        dropPhraseLabels: true,
+      ).lines)
+        ...figuresSharingCardCount(
+          parseFreeTextFigureEntry(line.parseText),
+          line,
+        ),
+    ];
+
+    test('gives the count to its first figure and 0 to the rest', () {
+      final figures = sheet(
+        'A1  partner swing; cast down (8 beats)\n'
+        'A1  circle left 3 places (8 beats) ¶',
+      );
+      expect(figures.map((f) => f.move), ['swing', 'cast', 'circle']);
+      expect([for (final f in figures) f.params['beats']], [8, 0, 8]);
+      expect([for (final f in figures) f.progression], [false, false, true]);
+    });
+
+    test('keeps its progression mark on its last figure', () {
+      final figures = sheet('A1  partner swing; cast down (8 beats) ¶');
+      expect([for (final f in figures) f.progression], [false, true]);
+      expect([for (final f in figures) f.params['beats']], [8, 0]);
+    });
+
+    test('a typed line keeps typed entry\'s own reading (#1870)', () {
+      // One space after the label, or none: not the card's form.
+      for (final text in [
+        'A1 circle left; turn alone (4)',
+        'circle left; turn alone (4 beats)',
+      ]) {
+        final figures = sheet(text);
+        expect(
+          [for (final f in figures) f.params['beats']],
+          [null, 4],
+          reason: text,
+        );
+      }
+    });
+  });
+
   group('splitFigureTextLines', () {
     List<String> texts(FigureTextLines result) => [
       for (final line in result.lines) line.text,

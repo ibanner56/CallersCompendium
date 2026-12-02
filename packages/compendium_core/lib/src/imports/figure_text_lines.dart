@@ -1,3 +1,5 @@
+import '../model/figure.dart';
+import '../taxonomy/taxonomy_registry.dart' show shippedTaxonomies;
 import 'free_text_entry.dart' show maxFreeTextEntryLength;
 
 /// A phrase label at the start of a line (`A1`…`C2`), with an optional
@@ -50,25 +52,93 @@ enum FigureTextRefusal {
 /// One figure line of the **Add figures from text** sheet, ready for
 /// `parseFreeTextFigureEntry`.
 class FigureTextLine {
-  const FigureTextLine({required this.text, this.label});
+  const FigureTextLine({
+    required this.text,
+    this.label,
+    this.sharedBeats,
+    this.progression = false,
+  });
 
   /// What the parser reads: the trimmed line, with any phrase label that
-  /// [splitFigureTextLines] dropped removed.
+  /// [splitFigureTextLines] dropped removed, and for a card line
+  /// ([sharedBeats]) its count and progression mark.
   final String text;
 
   /// The phrase label dropped from the line's start, or null when none was.
   final String? label;
 
-  @override
-  bool operator ==(Object other) =>
-      other is FigureTextLine && other.text == text && other.label == label;
+  /// For a line of this app's own dance card (a phrase label, two spaces, and
+  /// a count in beats at the end: `A1  circle left (8 beats)`), that count;
+  /// null for any other line. A card line that calls several figures with one
+  /// count (`A1  partner swing; cast down (8 beats)`, #2602) means the count
+  /// for all of them, where typed entry reads a count at the end of a `;` line
+  /// as the last figure's own (#1870), so the sheet reads it with
+  /// [figuresSharingCardCount]. Typed entry does not read the card's
+  /// progression mark either, which [progression] carries instead.
+  final int? sharedBeats;
+
+  /// Whether a card line ([sharedBeats]) ended with the progression mark.
+  final bool progression;
+
+  /// What to hand typed entry: [text], with a card line's count leading it,
+  /// where typed entry gives it to the first figure.
+  String get parseText => sharedBeats == null ? text : '($sharedBeats) $text';
 
   @override
-  int get hashCode => Object.hash(text, label);
+  bool operator ==(Object other) =>
+      other is FigureTextLine &&
+      other.text == text &&
+      other.label == label &&
+      other.sharedBeats == sharedBeats &&
+      other.progression == progression;
+
+  @override
+  int get hashCode => Object.hash(text, label, sharedBeats, progression);
 
   @override
   String toString() => 'FigureTextLine($label, $text)';
 }
+
+/// [figures], typed entry's reading of [line]'s [FigureTextLine.parseText],
+/// as the card line meant them: every figure after the first that states no
+/// count shares the line's (stores 0), and the last takes the line's
+/// progression mark. Any other line's figures, and a reading that kept the
+/// line as one custom, are returned as they are.
+List<Figure> figuresSharingCardCount(
+  List<Figure> figures,
+  FigureTextLine line,
+) {
+  if (line.sharedBeats == null || figures.length < 2) {
+    return figures.length == 1 && line.progression
+        ? [figures.single.copyWith(progression: true)]
+        : figures;
+  }
+  return [
+    for (final (i, figure) in figures.indexed)
+      () {
+        var f = figure;
+        final takesBeats =
+            shippedTaxonomies.anyForm
+                .resolve(f.move)
+                ?.params
+                .containsKey('beats') ??
+            false;
+        if (i > 0 && takesBeats && !f.params.containsKey('beats')) {
+          f = f.copyWith(params: {...f.params, 'beats': 0});
+        }
+        if (i == figures.length - 1 && line.progression) {
+          f = f.copyWith(progression: true);
+        }
+        return f;
+      }(),
+  ];
+}
+
+/// A card line's count and mark at its end: `… (8 beats)`, `… (8 beats) ¶`.
+final RegExp _cardCount = RegExp(r'\s*\((\d{1,2}) beats?\)( ¶)?$');
+
+/// A phrase label as the card writes one: the label, then exactly two spaces.
+final RegExp _cardLabel = RegExp(r'^[A-Za-z][0-9]{1,2} {2}\S');
 
 /// The result of [splitFigureTextLines]: the lines to parse, or why there are
 /// none.
@@ -112,8 +182,19 @@ FigureTextLines splitFigureTextLines(
     // figure, in any form.
     final (label, rest) = splitPhraseLabel(trimmed);
     if (label != null && rest.isEmpty) continue;
-    final line =
-        dropPhraseLabels && label != null && !_cornerCode.hasMatch(trimmed)
+    final dropped =
+        dropPhraseLabels && label != null && !_cornerCode.hasMatch(trimmed);
+    final card = dropped && _cardLabel.hasMatch(trimmed)
+        ? _cardCount.firstMatch(rest)
+        : null;
+    final line = card != null
+        ? FigureTextLine(
+            text: rest.substring(0, card.start).trim(),
+            label: label,
+            sharedBeats: int.parse(card.group(1)!),
+            progression: card.group(2) != null,
+          )
+        : dropped
         ? FigureTextLine(text: rest, label: label)
         : FigureTextLine(text: trimmed);
     if (line.text.length > maxFreeTextEntryLength) {

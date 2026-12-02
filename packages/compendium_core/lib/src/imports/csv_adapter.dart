@@ -267,8 +267,9 @@ final RegExp _phraseLabel = RegExp(r'^([A-Za-z][0-9]{1,2})([:.]?)(\s+)');
 /// [line] without a leading phrase label (`A1 `, `B2: `, the export's
 /// `A1  `). A numbered dancer (`N2 swing`, `P3`, `S1`, `M1`) is not a label
 /// unless it is written as one, with a `:` or `.` or the export's two spaces:
-/// no phrase structure runs to an N, P, S, M or W label, and dropping a
-/// dancer would read `N2 swing` as a partner swing.
+/// only a structure of 25 or more unnamed phrases runs to an M, N, P, S or W
+/// label, which the export writes with two spaces, and dropping a dancer would
+/// read `N2 swing` as a partner swing.
 String _withoutPhraseLabel(String line) {
   final label = _phraseLabel.firstMatch(line);
   if (label == null) return line;
@@ -279,6 +280,21 @@ String _withoutPhraseLabel(String line) {
     return line;
   }
   return line.substring(label.end);
+}
+
+/// A phrase label as the export writes one: the label and exactly two spaces.
+final RegExp _exportLabel = RegExp(r'^\s*[A-Za-z][0-9]{1,2} {2}\S');
+
+/// [cell]'s `;`-parts, outside brackets ([splitTopLevel]), so a hey's
+/// `(PR;WL;NR;ML)` stays whole; at every `;` when a bracket is left open,
+/// which would otherwise hide the rest of the cell in one part.
+List<String> _cellParts(String cell) {
+  var depth = 0;
+  for (final c in cell.split('')) {
+    if (c == '(' || c == '[') depth++;
+    if ((c == ')' || c == ']') && depth > 0) depth--;
+  }
+  return depth == 0 ? splitTopLevel(cell, ';') : cell.split(';');
 }
 
 /// A leading beat count in brackets, as Caller's Companion writes one: `(8)`.
@@ -790,8 +806,14 @@ typedef _FigureLine = ({String text, String? note});
 /// both.
 List<_FigureLine> _figureLinesOf(String cell, CsvValueVocabulary vocab) {
   if (!cell.contains('\n') && !cell.contains('\r')) {
+    // The export's own line (`A1  partner swing; cast down (8 beats)`, a
+    // dance whose figures are that one line) is read whole, so its count is
+    // the line's (#2602).
+    if (_exportLabel.hasMatch(cell) && _endsWithExportCount(cell, vocab)) {
+      return [(text: cell.trim(), note: null)];
+    }
     return [
-      for (final part in splitTopLevel(cell, ';'))
+      for (final part in _cellParts(cell))
         if (part.trim().isNotEmpty) (text: part.trim(), note: null),
     ];
   }
@@ -901,7 +923,7 @@ List<Figure> _figuresOf(
     if (isBeats) {
       beats = count;
     } else {
-      beats = _barsAsBeats(_halfBars(trail.group(1)!), timing) ?? 0;
+      beats = _barsAsBeats(_halfBars(trail.group(1)!), timing) ?? beats;
     }
     progression = trail.group(3) != null;
     text = text.substring(0, trail.start);

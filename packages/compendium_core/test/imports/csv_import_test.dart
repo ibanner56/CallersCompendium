@@ -500,6 +500,42 @@ void main() {
       );
     });
 
+    test('a leading count stays when a count in bars cannot be read', () async {
+      // A contra has no bar length.
+      final figures = await figuresFromCell(
+        '(8) Circle left (2 bars)\n(8) Pass through',
+      );
+      expect(figures.first.params['beats'], 8);
+    });
+
+    test(
+      'a numbered dancer written as a label, with two spaces, is one',
+      () async {
+        final figures = await figuresFromCell(
+          'N2  partners swing (8 beats)\n(8) Circle left',
+        );
+        expect(figures.first.params['who'], 'partners');
+      },
+    );
+
+    test(
+      "a one-line cell with a bracket left open splits at every ';'",
+      () async {
+        final figures = await figuresFromCell(
+          'Circle left (3 places; partners swing (8 beats); pass through',
+        );
+        expect(figures.map((f) => f.move).skip(1), ['swing', 'pass_through']);
+      },
+    );
+
+    test("a one-line cell in the export's own form is read whole", () async {
+      final figures = await figuresFromCell(
+        'A1  partner swing; cast down (8 beats)',
+      );
+      expect(figures.map((f) => f.move), ['swing', 'cast']);
+      expect([for (final f in figures) f.params['beats']], [8, 0]);
+    });
+
     test('a count in bars on a clause stays its note', () async {
       final figures = await figuresFromCell(
         'Circle left (2 bars); swing (4 beats)\n(8) Pass through',
