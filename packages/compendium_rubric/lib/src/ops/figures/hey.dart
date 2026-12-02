@@ -515,6 +515,56 @@ final class HeyForFour extends Operation {
     );
   }
 
+  /// The set this hey leaves when its **last pass is read as a centre pass**,
+  /// and the pairs who make that pass, one per hands four; `null` when no
+  /// such reading exists. For the short-wave retry (`docs/fundamentals.md`
+  /// §8.5.8), which stands each of those pairs as the centre of a short wave.
+  ///
+  /// The pair who meet in the centre last is always the line's `ends` pair:
+  /// in a centre-opening hey the centres meet on the first pass and the
+  /// other pair on the third, and in a side-opening one the centres meet on
+  /// the second pass and the other pair on the fourth.
+  ///
+  /// - A **half** hey that opens on the side ends on that centre pass, so the
+  ///   set is the one [perform] leaves.
+  /// - A **half** hey that opens in the centre ends on a side pass, but the
+  ///   Caller's Box counts its half hey as three passes ("WR;PL;MR"), ending
+  ///   in the centre *(Hudson's note on The Two Gypsies, 2026-11-25)*. The set
+  ///   is the three-pass one [HeyLength.lessThanHalf] dances.
+  /// - A **three-pass** hey that opens in the centre ends on its centre pass.
+  /// - A **full** hey that opens on the side ends on a centre pass as well.
+  ///
+  /// Every other hey ends on the sides. A hey with a ricochet has no reading,
+  /// nor does one this figure would refuse *(agent's calls, 2026-12-02)*.
+  ({Formation state, List<DancerPair> centres})? lastCentrePass(
+    Formation formation,
+  ) {
+    if (rico1 || rico2 || rico3 || rico4) return null;
+    if (checkPreconditions(formation) != null) return null;
+    final lines = _lines(formation).valueOrNull;
+    if (lines == null) return null;
+    final sideStart = lines.first.sideStart;
+    if (lines.any((line) => line.sideStart != sideStart)) return null;
+    final Formation state;
+    switch ((length, sideStart)) {
+      case (HeyLength.half, false):
+        final changes = <DancerId, DancerState>{};
+        for (final line in lines) {
+          _threePasses(formation, changes, line);
+        }
+        state = formation.withUpdates(changes);
+      case (HeyLength.half, true) ||
+          (HeyLength.lessThanHalf, false) ||
+          (HeyLength.full, true):
+        final performed = perform(formation).valueOrNull;
+        if (performed == null) return null;
+        state = performed;
+      default:
+        return null;
+    }
+    return (state: state, centres: [for (final line in lines) line.ends]);
+  }
+
   @override
   Result<Formation, OpError> perform(Formation formation) =>
       _lines(formation).map((lines) {

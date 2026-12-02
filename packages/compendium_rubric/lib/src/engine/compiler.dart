@@ -114,8 +114,9 @@ class Dance {
 /// refusal (§3.2, §3.3) unless a pair waiting at an end trading places lets
 /// the whole dance compile (`docs/fundamentals.md` §10.7) → compare the result
 /// against the criterion's independently computed expectation (§3.4, §3.5).
-/// Either a refusal straight after an allemande or a result that lands
-/// elsewhere is first retried from that allemande's short waves
+/// Either a refusal straight after an allemande, shoulder round or hey, or a
+/// result that lands elsewhere, is first retried from that figure's short
+/// waves
 /// (`docs/fundamentals.md` §8.5.8), kept only if the whole dance compiles.
 /// Then a dance naming the next, third or fourth neighbours that still does
 /// not compile is run once more with end crossing (§10.8), and last, a dance
@@ -205,12 +206,12 @@ bool _reachesForward(Dance dance) => dance.figures.any(
 /// most once along one path ([spentRows]; [maxEndEffectSwaps]).
 ///
 /// **Short waves after an allemande** (`docs/fundamentals.md` §8.5.8,
-/// user-ruled 2026-11-24). When the figure straight after an allemande
-/// refuses (and no end-effect trade rescued it), the fold is re-run from that
-/// figure with the set in the allemande's short-wave reading
-/// ([allemandeWaveReading]). When every figure runs but the dance lands
-/// elsewhere, it is re-run from the figure after each allemande of this fold
-/// that has a reading, in order. Either is kept only if the whole dance
+/// user-ruled 2026-11-24), **a shoulder round or a hey** (Hudson's notes,
+/// 2026-11-25). When the figure straight after one of them refuses (and no
+/// end-effect trade rescued it), the fold is re-run from that figure with the
+/// set in its short-wave reading ([waveReadingAfter]). When every figure runs
+/// but the dance lands elsewhere, it is re-run from the figure after each
+/// figure of this fold that has a reading, in order. Either is kept only if the whole dance
 /// compiles. [waveRetried] holds the figures already retried this way along
 /// one path, so none is retried twice; a fold that is itself a wave retry
 /// makes no retry after a mismatch.
@@ -258,10 +259,9 @@ CompileResult _foldFrom(
         warnings.addAll(lints);
         // Kept for the retry after a mismatched end, below. A fold that is
         // already a wave retry records none, so a mismatch is retried from
-        // one allemande's waves at most (a refusal inside it still may be).
-        if (figure.operation case final Allemande allemande
-            when waveRetried.isEmpty) {
-          final waves = allemandeWaveReading(handed, value, allemande);
+        // one figure's waves at most (a refusal inside it still may be).
+        if (waveRetried.isEmpty) {
+          final waves = waveReadingAfter(figure.operation, handed, value);
           if (waves != null) {
             allemandeWaves.add((
               index: index,
@@ -307,10 +307,10 @@ CompileResult _foldFrom(
           }
         }
         final before = index > 0 ? dance.figures[index - 1].operation : null;
-        if (before is Allemande &&
+        if (before != null &&
             previousState != null &&
             !waveRetried.contains(index)) {
-          final waves = allemandeWaveReading(previousState, state, before);
+          final waves = waveReadingAfter(before, previousState, state);
           if (waves != null) {
             final retry = _foldFrom(
               dance,
@@ -325,9 +325,9 @@ CompileResult _foldFrom(
                   WarningKind.allemandeWaveRetry,
                   opIndex: index,
                   detail:
-                      '${figure.name} refused straight after an allemande, '
-                      'and is danced from the short waves that allemande '
-                      'can leave',
+                      '${figure.name} refused straight after '
+                      '${dance.figures[index - 1].name}, and is danced from '
+                      'the short waves that figure can leave',
                 ),
               ],
               spentRows: spentRows,
@@ -384,7 +384,8 @@ CompileResult _foldFrom(
             opIndex: reading.index + 1,
             detail:
                 'the dance landed elsewhere, and is danced on from the '
-                'short waves the allemande before can leave',
+                'short waves the ${dance.figures[reading.index].name} before '
+                'can leave',
           ),
         ],
         spentRows: spentRows,

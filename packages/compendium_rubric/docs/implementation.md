@@ -68,7 +68,7 @@ lib/
       success_criterion.dart    the oracle
       end_normalization.dart    §10.2 progression end behaviour
       end_effects.dart          §10.7 which waiting pair a refused figure retries with, traded in place
-      allemande_waves.dart      §8.5.8 the short waves an allemande can leave, for the retry
+      allemande_waves.dart      §8.5.8 the short waves an allemande, shoulder round or hey can leave, for the retry
       figure_fold.dart          FigureFold — threads figures, holds progressions with nobody at an end
       compile_result.dart       sealed Compiled / Mismatch / CompileError
       result.dart               Result<T, E> — Ok / Err
@@ -172,14 +172,14 @@ behind §3.5's equality rule.
                                    re-fold from here with that pair traded in place
                                    (tradeInPlace; each end at most once); keep it only if it
                                    Compiles, with an endEffectSwap warning (fundamentals §10.7)
-                                   else, if the figure before was an allemande with a
-                                   short-wave reading (allemandeWaveReading), and this figure
+                                   else, if the figure before has a short-wave reading
+                                   (waveReadingAfter: allemande, shoulder round, hey), and this figure
                                    has not been wave-retried on this path, re-fold from
                                    here with the set in that reading; keep it only if it
                                    Compiles, with an allemandeWaveRetry warning (§8.5.8)
                                    else return CompileError(opIndex, opName, error, warnings)
-                        d. Ok   -> state = value; if the figure is an allemande with a
-                                   short-wave reading, remember it and the fold so far
+                        d. Ok   -> state = value; if the figure has a short-wave
+                                   reading, remember it and the fold so far
    then            <- a held progression never finished -> heldProgressionUnfinished warning
 5. oracle          <- expected = dance.success.expected(input)      // from the INPUT
 6. compare         <- normalizeWaveOffsets(state) == expected
@@ -188,7 +188,7 @@ behind §3.5's equality rule.
                           ? Compiled(state) + endedColumnOffset warning
                           : Mismatch(actual: state, expected: expected)
                       on anything but Compiled, re-fold from the figure after each
-                      remembered allemande, from its short-wave reading, and return the
+                      remembered figure, from its short-wave reading, and return the
                       first that Compiles, with an allemandeWaveRetry warning
                       (fundamentals §8.5.8; not inside a fold that is itself a wave retry)
 7. end crossing    <- on anything but Compiled, if a figure names N2, N3 or N4: steps 4-6

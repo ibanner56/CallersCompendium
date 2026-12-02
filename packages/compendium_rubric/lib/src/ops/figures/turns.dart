@@ -438,29 +438,70 @@ final class ShoulderRound extends Operation {
   @override
   bool get progressionEligible => true;
 
+  /// A quarter or three-quarter turn reads the wave it may start from, so it
+  /// keeps the offsets, as `allemande` does (§8.5.7). Whole and half turns
+  /// settle them.
+  @override
+  bool get preservesWaveOffsets => rotationAmountOf(turn).landsInWave;
+
   @override
   OpError? checkPreconditions(Formation formation) {
     if (!rotationAmountOf(turn).landsInWave) return null;
+    // A pair standing in a wave with this shoulder joined turns from there
+    // (§8.5.7); every other pair leaves the wave first and is held to the
+    // along-the-set rule from the settled cells.
+    final settled = normalizeWaveOffsets(formation, alsoOutsideBands: true);
     return _requireAlongTheSet(
-      formation,
+      settled,
       name,
       'turn',
       turn,
-      pairs: whoPairsInSet(formation, who),
+      pairs: [
+        for (final pair in whoPairsInSet(formation, who))
+          if (!_heldFor(formation, pair)) pair,
+      ],
     );
+  }
+
+  /// Whether [pair] stands in a wave joined by this [shoulder]'s hand, and so
+  /// turns rigidly from there, as an `allemande` holding that hand does
+  /// (§8.5.7). A centre long-wave pair counts only when its band has a side
+  /// dancer on each side to bring in as the ends. *(Agent's call, 2026-12-02,
+  /// from Hudson's notes on New Suspect Reel and Cha Cha Chatham: a shoulder
+  /// round three quarters from the short waves a turn left lands where an
+  /// allemande would.)*
+  bool _heldFor(Formation formation, DancerPair pair) {
+    final hold = waveHoldOf(formation, pair);
+    if (hold == null || hold.hand != shoulder) return false;
+    return hold.shape != WaveHoldShape.centre ||
+        centreWaveSides(formation, pair) != null;
   }
 
   @override
   Result<Formation, OpError> perform(Formation formation) {
     final amount = rotationAmountOf(turn);
     if (amount.landsInWave) {
+      final pairs = whoPairsInSet(formation, who);
+      final held = [
+        for (final pair in pairs)
+          if (_heldFor(formation, pair)) pair,
+      ];
+      final turnedFromHold = quarterTurnFromWaveHold(
+        formation,
+        held,
+        hand: shoulder,
+        threeQuarters: amount == RotationAmount.threeQuarter,
+      );
       return Ok(
         quarterTurnIntoWave(
-          formation,
-          whoPairsInSet(formation, who),
+          normalizeWaveOffsets(formation, alsoOutsideBands: true),
+          [
+            for (final pair in pairs)
+              if (!held.contains(pair)) pair,
+          ],
           hand: shoulder,
           afterHalfTurn: amount == RotationAmount.threeQuarter,
-        ),
+        ).withUpdates(turnedFromHold),
       );
     }
     final moved = amount == RotationAmount.half

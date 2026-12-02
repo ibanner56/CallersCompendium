@@ -531,8 +531,10 @@ R2-B  .    .    .   L2-B                           .    .   R2-B  .   L2-B  (R2-
 ### 8.5.7 A quarter turn from a wave
 
 > **Status:** user-ruled (2026-11-22, for `allemande`): a pair already holding hands in a wave
-> turns **from where it stands**. `do_si_do` and `shoulder_round`, which hold no hands, are not
-> covered and still leave the wave first.
+> turns **from where it stands**. A `shoulder_round` whose pair stands in a wave joined on the
+> side of its `shoulder` turns the same way *(agent's call, 2026-12-02, from Hudson's notes on
+> New Suspect Reel and Cha Cha Chatham; see below)*. `do_si_do` is not covered and still leaves
+> the wave first.
 
 §8.5.6 counts a turn from a pair **facing each other**, which is how a turn is called from an
 ordinary position. A pair already standing in a wave is somewhere else: they are holding hands,
@@ -610,7 +612,17 @@ wave — is not turning from a hold it has, so it leaves the wave and turns from
 other, exactly as before this ruling. So does every pair that is not one of the four shapes
 above. Whole and half turns still settle the wave first.
 
-### 8.5.8 Short waves after an allemande — a retry
+**A shoulder round turns the same way.** It holds no hands, but a pair standing in one of the
+four shapes with the other dancer on the side of its `shoulder` is placed exactly as a pair
+holding that hand, and a quarter or three quarters of a shoulder round from there lands where
+the allemande would. Hudson's notes on New Suspect Reel (109) and Cha Cha Chatham (11012) both
+end on a neighbour shoulder round ¾ from the short waves of §8.5.8 that "places dancers in
+progressed places", which only this turn gives. *(Agent's call, 2026-12-02: the notes ask for
+the retry; turning from the wave is what makes the retry land.)* Measured alone against `rubric`
+at `3a64ef83` (with the allemande's reading of §8.5.8 already in place), it gained 9 dances and
+lost none.
+
+### 8.5.8 Short waves after an allemande, shoulder round or hey — a retry
 
 > **Status:** user-ruled (2026-11-24). Hudson: a figure that fails straight after an allemande
 > is retried "from short waves instead", and the retry runs on a dance that lands elsewhere too,
@@ -648,6 +660,25 @@ The compiler uses the reading as a **retry**, in two places (`compile`):
 - When every figure runs but the dance **lands elsewhere** than the expected end, the fold is run
   again from the figure after each allemande that has a reading, in order, until one compiles.
 
+**A shoulder round and a hey have readings too** *(Hudson's notes of 2026-11-25, built
+2026-12-02; `waveReadingAfter`)*:
+
+- a `shoulder_round` that is not a quarter is read as an allemande is, its `shoulder` in place
+  of the hand. New Suspect Reel (109): the Robins' right shoulder round 1 can end with them
+  joined in the centre and the neighbours on the sides.
+- a `hey` whose **last pass is in the centre** stands the pair who made that pass as the centre
+  of a short wave, as the centre case above does. The pair who meet in the centre last is the
+  pair who did not meet first. A side-opening half hey and a side-opening full hey end on that
+  pass; so does the three-pass hey that stops to face the next neighbours. A centre-opening half
+  hey ends on a side pass, but the Caller's Box counts its half hey as three passes, "WR;PL;MR",
+  ending in the centre (Hudson, The Two Gypsies, 10846), so its reading is the three-pass set
+  with the third pass's pair stepped in. A hey with a ricochet has no reading, nor does a hey
+  the fold moved on from, such as a flagged hey whose change-over crossed the end couples
+  *(agent's calls)*.
+
+The retry after a refusal reads the figure **straight before** the one refusing, whatever it
+is; the retry after a dance lands elsewhere reads every figure of the fold that has a reading.
+
 Either way the retried fold is kept **only if the whole dance compiles**, with an
 `allemandeWaveRetry` warning at the figure after the allemande; otherwise the original result is
 reported unchanged. So it cannot cost a dance that compiles without it. Each figure is retried
@@ -666,6 +697,15 @@ placement this way, where the near-miss reading had moved it to the next-neighbo
 retry after a mismatch, 3 after a refusal, 1 through the centre-pair turn alone), none lost, and
 the Seattle core set from 573 to 577. The retry on refusals alone, without the centre-pair turn,
 gained nothing: every such retry refused again at the same figure.
+
+*Measured 2026-12-02 against `rubric` at `3a64ef83`, for the shoulder round and hey readings with
+the shoulder round's turn from a wave (§8.5.7):* 4,660 to 4,686 of 5,822 compiled in scope
+(80.0% to 80.5%), 26 gained, none lost, the core set unchanged. The turn alone gained 9; the
+shoulder round reading added 4 (109 New Suspect Reel among them) and the hey reading 13 (10846
+The Two Gypsies among them); 11717 compiles from either. Two compiling dances moved their
+assumed progression to the last figure, which now compiles through a hey's reading where the
+next-neighbour placement had been used before: A Dance for Rose 2 (12615, from the roll away)
+and Rory O'Most (17848, from the slide).
 
 ---
 
