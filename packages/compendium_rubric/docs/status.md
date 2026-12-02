@@ -330,6 +330,20 @@
 > and White Castles, Salutation {alternate}, Elevenses), which are on the
 > positioning sheet for Hudson's positions.
 >
+> **A ricochet hey's second pass stays on its own side (2026-12-02)**: a
+> centre-opening `hey` whose first centre meeting ricochets (`rico1`) is now
+> checked as passing the end dancer on each centre dancer's own side, not the
+> far one, when its `pass2` anchor is linted. Warnings only; the weave is
+> unchanged. Hudson asked for the ricochet hey's placement to be inspected;
+> the placement itself held up (dancing the Caller's Box's three-pass
+> ricochet, stopping at the ricochet, lost 34 dances and gained none;
+> swapping which pair each flag suppresses lost 20 and gained 1), so the
+> change is to the lint only, and it is the agent's call. Against `rubric`
+> at `0787eb9a`: 4,777 compiled in scope before and after; the
+> misdescribed-second-pass warning falls from 104 to 42 across the corpus,
+> cleared from 59 dances and newly raised on 1 (Bobbing for Isaacs); Chili
+> Rubbed Contra keeps its one warning, now naming a different pair.
+>
 > **Shoulder rounds and heys leave short waves too (2026-12-02)**: the
 > short-wave retry (`fundamentals.md` §8.5.8) now also reads a
 > `shoulder_round` that is not a quarter, and a `hey` whose last pass is in

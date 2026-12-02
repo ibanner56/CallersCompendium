@@ -518,7 +518,8 @@ shape:
 > the *who of the second pass code* (`callersbox_figure_dialect.dart`, the
 > `position == 2` branch). A hey's passes alternate centre and side, so the
 > second pass is danced on the **sides**, pairing a centre dancer with the end
-> dancer standing where that centre dancer arrives after crossing. The check now
+> dancer standing where that centre dancer arrives after crossing (or, when
+> that first meeting is a ricochet, on the centre dancer's own side). The check now
 > runs against those derived side pairs. A misread anchor is invisible to a
 > compile check — it only ever warns — so the golden that covers it asserts the
 > **absence** of `anchorMismatch`, not merely that the dance lands.
@@ -999,7 +1000,7 @@ The Carousel's half-hey substitution now asserts a `Mismatch` like Last Hey's.)*
 
 ## 15. Current state and known debt
 
-- **1,757 tests green (one corpus sweep skipped without `RUBRIC_TCB_CORPUS`);
+- **1,758 tests green (one corpus sweep skipped without `RUBRIC_TCB_CORPUS`);
   `analyze` clean; `format` clean** — against `compendium_core` taxonomy v40,
   with `promenade` across and single file along the set, and `shift`, built.
 - **53 figures registered**, plus the three containers (`modifier`,
