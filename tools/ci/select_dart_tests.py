@@ -17,24 +17,38 @@ importer never writes cannot change what the importer does. Reaching it some
 other way (an object returned by a function, a superclass) goes through a
 library that does write the name, and that library's imports are followed.
 
-Everything here leans the same way: when it cannot be sure, it selects more.
+Everything here is meant to lean the same way: where it cannot be sure, it
+selects more.
 
 - The names an importer "mentions" are every identifier in its text, comments
   and strings included.
 - The names a library declares are read by `declared_names`, which returns
-  None for a library it cannot account for declaration by declaration, and
-  for one whose extension declares an operator or `call` (used without the
-  name being written). Such a library counts as mentioned by every importer.
+  None for a library it cannot account for declaration by declaration, for one
+  that declares a name Dart also uses as a keyword, and for one whose extension
+  declares an operator or `call` (used without the name being written). Such a
+  library counts as mentioned by every importer.
 - Directives are read by the same lexer, from the top of the file to its first
-  declaration, which is the only place Dart allows them.
+  declaration, which is the only place Dart allows them. One found further
+  down means the reader lost its place, and the file does not count as read.
+- The graph is of the files as they are, so what a change took away is added
+  from what the changed files held before it (`load`'s `earlier`).
 - `narrow` returns None, meaning the whole suite, for a change it cannot place
-  in the graph: a path that is not a Dart file of the workspace, or a
-  directive naming a workspace file that does not exist.
+  in the graph: a path that is not a Dart file of the workspace, a directive
+  naming a workspace file that does not exist, a file that does not read as
+  Dart.
 - A test that reads the source tree at run time depends on files it does not
   import, and always runs (`Workspace.readers`).
 
-What it does not see: a test that finds the source tree by a route
-`names_the_tree` does not recognise.
+What it is known not to see:
+
+- A test that finds the source tree by a route `names_the_tree` does not
+  recognise.
+- A declaration in a shape `declared_names` reads wrongly without noticing.
+  Its reading agreed with `package:analyzer` on every Dart file of this
+  repository when it was written; nothing compares the two since.
+- A file a test depends on that is neither Dart nor routed to the suite by
+  CI's table. That is `tools/preflight.py`'s side: it runs the whole suite for
+  any input that is not a Dart file of the workspace.
 """
 
 from __future__ import annotations
@@ -54,8 +68,9 @@ _PUBSPEC_NAME = re.compile(r"^name:\s*([A-Za-z_][A-Za-z0-9_]*)\s*$", re.MULTILIN
 # the script's own location, a path that climbs with `..`, or a path through a
 # directory that holds them (`'test'` itself, but not `'test/fixtures/a.json'`:
 # that is a test naming its own fixture). Directories of other things --
-# `assets`, `android`, an ARB file -- are left out on purpose: a change to a
-# file that is not Dart already runs the whole suite. See `Workspace.readers`.
+# `assets`, `android`, an ARB file -- are left out on purpose: when a suite
+# runs for a change that holds a file of its package that is not Dart source,
+# `tools/preflight.py` runs it whole (`inputs_of`). See `Workspace.readers`.
 _TREE_ACCESS = re.compile(
     r"""Directory\s*\.\s*current|Platform\s*\.\s*(?:script|resolvedExecutable)"""
     r"""|\bresolvePackageUri\b|\bpackageConfig\b"""
@@ -88,10 +103,11 @@ _CLOSERS = frozenset("})]")
 _DIRECTIVES = frozenset({"import", "export", "part", "library"})
 _MODIFIERS = frozenset({"abstract", "base", "final", "interface", "sealed"})
 _CLASS_LIKE = frozenset({"class", "mixin", "enum", "extension"})
-# Words that can stand where a declared name would without being one: reserved
-# words, built-in identifiers and contextual keywords. Dart lets several of
-# them name a function or a variable; a declaration that yields only these is
-# one `declared_names` reports it cannot account for, never one it skips.
+# Reserved words, built-in identifiers and contextual keywords. Dart lets
+# several of them name a function or a variable (`type`, `of`, `show`), and
+# this reader cannot tell that from a declaration it has misread. So one found
+# where a name would be makes the file one `declared_names` cannot account
+# for: never a name it skips, since a skipped name is a test left out.
 _NOT_NAMES = frozenset(
     """
     abstract as assert async await base break case catch class const continue
@@ -121,7 +137,8 @@ def _after_block_comment(text: str, position: int) -> int | None:
 
 
 class _Unbalanced(Exception):
-    """The text's brackets, quotes or comments do not close."""
+    """The text does not read as Dart: its brackets, quotes or comments do not
+    close, or it has a directive where Dart allows none."""
 
 
 def _lex(text: str) -> Iterator[tuple[int, str]]:
@@ -142,6 +159,10 @@ def _lex(text: str) -> Iterator[tuple[int, str]]:
     # walked for where it ends.
     interpolations: list[list] = []
     position = 0
+    if text.startswith("#!"):
+        # A script's first line, which Dart reads as a comment.
+        end = text.find("\n")
+        position = len(text) if end < 0 else end
     while position < len(text):
         if quote is not None:
             match = _STRING_PART[quote].search(text, position)
@@ -213,18 +234,31 @@ def _lex(text: str) -> Iterator[tuple[int, str]]:
 
 def directives(text: str) -> list[tuple[str, tuple[str, ...]]]:
     """A Dart file's `import`, `export` and `part` directives, with their URIs.
+    See `_directives`."""
+    return _directives(_lex(text))
+
+
+def _directives(tokens: Iterable[tuple[int, str]]) -> list[tuple[str, tuple[str, ...]]]:
+    """The `import`, `export` and `part` directives in a file's tokens.
 
     A configured import (`import 'a.dart' if (dart.library.io) 'b.dart';`) has
     several, and `part of some.library;` none. Dart allows directives only
-    before the first declaration, so reading stops there: text further down
-    that looks like one is a string or a comment. Raises _Unbalanced if the
-    file stops making sense before that point.
+    before the first declaration, so they are collected up to there: text
+    further down that looks like one is a string or a comment.
+
+    The rest of the file is still read, for one thing. A directive found past
+    the first declaration means that "declaration" was something else, which
+    this reader did not know to step over (`@Annotation<T>()` before `library;`
+    is one), and that the directives collected are not all of them. Missing an
+    import leaves tests out silently, so that raises _Unbalanced, as does a
+    file whose brackets, quotes or comments do not close.
     """
     found: list[tuple[str, tuple[str, ...]]] = []
     kind: str | None = None
     uris: list[str] = []
     annotation = ""  # the last token of a leading `@annotation(...)`, while in one
-    for depth, token in _lex(text):
+    tokens = iter(tokens)
+    for depth, token in tokens:
         if depth:
             continue  # an annotation's arguments, a configuration's condition
         if kind is not None:
@@ -245,6 +279,19 @@ def directives(text: str) -> list[tuple[str, tuple[str, ...]]]:
             kind, uris = token, []
         elif token != ";":
             break
+    else:
+        return found
+    # A keyword of theirs directly before a string, or `part of`, is a
+    # directive and nothing else: no expression puts a name against a string.
+    before = token
+    for depth, token in tokens:
+        if depth:
+            continue
+        if (before in ("import", "export", "part") and token.startswith(_STRING)) or (
+            before == "part" and token == "of"
+        ):
+            raise _Unbalanced
+        before = token
     return found
 
 
@@ -297,8 +344,9 @@ def _declared_by(head: Sequence[str]) -> set[str]:
     then `(` or `=`, or one that follows `get` or `set`. After the `=` the only
     declarations left are a variable list's later entries: `a = 1, b = 2`.
 
-    Words that are not names (`Function(`, `async =>`) match these shapes too
-    and are removed by the caller.
+    Two words match these shapes without being names, and are told by their
+    own: `Function` before its parameters or type parameters is a function
+    type, and `async` between a parameter list and `=>` is a body's modifier.
     """
     names: set[str] = set()
     angle = 0
@@ -319,9 +367,13 @@ def _declared_by(head: Sequence[str]) -> set[str]:
             angle += 1
         elif token == ">":
             angle = max(0, angle - 1)
-            if angle == 0 and owner and after in ("(", "="):
+            if angle == 0 and owner and owner != "Function" and after in ("(", "="):
                 names.add(owner)
         elif angle == 0 and _is_name(token) and before != ".":
+            if token == "Function" and after == "(":
+                continue
+            if token == "async" and before == ")" and after == "=>":
+                continue
             if after in ("(", "=", "=>", ",", ";") or before in ("get", "set"):
                 names.add(token)
     return names
@@ -336,19 +388,23 @@ def declared_names(text: str) -> frozenset[str] | None:
     library can write them.
 
     None means "treat every importer as using this file": the text does not
-    lex, a declaration yields no name, or an extension declares an operator or
-    `call`, which are used without any name appearing.
+    lex, a declaration yields no name or one that is a keyword, or an extension
+    declares an operator or `call`, which are used without any name appearing.
     """
     try:
         tokens = list(_lex(text))
     except _Unbalanced:
         return None
+    return _declared_names(tokens)
+
+
+def _declared_names(tokens: Sequence[tuple[int, str]]) -> frozenset[str] | None:
     names: set[str] = set()
 
     def declare(found: Iterable[str]) -> bool:
-        found = {name for name in found if name not in _NOT_NAMES}
+        found = set(found)
         names.update(name for name in found if not name.startswith("_"))
-        return bool(found)
+        return bool(found) and found.isdisjoint(_NOT_NAMES)
 
     for start, end in _declarations(tokens, 0, len(tokens), 0):
         head = [token for depth, token in tokens[start:end] if depth == 0]
@@ -440,8 +496,10 @@ class Workspace:
         A Dart file of a workspace package, read into the graph, or deleted:
         every importer of a deleted file had to change with it, or names a
         file that is not there, which `problems` reports.
-        `flutter_test_config.dart` is not followed, because `flutter test`
-        applies it to the tests beside and below it without any import.
+        `flutter_test_config.dart` itself is not followed: `flutter test`
+        applies it to the tests beside and below it without any import, and a
+        change to it runs them all. What it imports is followed to those
+        tests (see `load`).
         """
         if not path.endswith(".dart") or path.endswith("/flutter_test_config.dart"):
             return False
@@ -459,14 +517,50 @@ def package_name(root: Path, directory: str) -> str | None:
     return match.group(1) if match else None
 
 
+def _then(text: str | None) -> tuple[frozenset[str], bool, bool] | None:
+    """What a file's earlier text declared, whether it exported anything, and
+    whether it was a library's part or had parts; None if that cannot be said."""
+    if text is None:
+        return None
+    try:
+        tokens = list(_lex(text))
+        found = _directives(tokens)
+    except _Unbalanced:
+        return None
+    names = _declared_names(tokens)
+    if names is None:
+        return None
+    kinds = {kind for kind, _ in found}
+    return names, "export" in kinds, "part" in kinds
+
+
 def is_test_side(path: str, directories: Iterable[str]) -> bool:
     return any(path.startswith(f"{directory}/test/") for directory in directories)
 
 
-def load(root: Path, directories: Sequence[str], files: Iterable[str]) -> Workspace:
+def load(
+    root: Path,
+    directories: Sequence[str],
+    files: Iterable[str],
+    earlier: Mapping[str, str | None] | None = None,
+) -> Workspace:
     """Read `files` -- the Dart sources under the package `directories`, as
-    repository-relative POSIX paths -- into a Workspace."""
+    repository-relative POSIX paths -- into a Workspace.
+
+    `earlier` is the text each changed file held before the change, for those
+    that existed then, or None for one that was not text. The graph is of the
+    files as they are now, and by itself would miss what a change took away:
+    remove an extension, and a call to its member can go on compiling against
+    another extension on a supertype, so the test that makes the call runs
+    different code while nothing as it now stands shows it was ever involved.
+    So a name a file used to declare counts as one it declares; a changed file
+    that exports anything, or did, counts as used by everything that can see
+    it, since what it stopped exporting cannot be listed from here; and a
+    deleted file that was one of a library's parts makes the graph one that
+    cannot be trusted.
+    """
     files = frozenset(path for path in files if path.endswith(".dart"))
+    earlier = earlier or {}
     problems: list[str] = []
     packages: dict[str, str] = {}
     for directory in directories:
@@ -498,6 +592,7 @@ def load(root: Path, directories: Sequence[str], files: Iterable[str]) -> Worksp
     library: dict[str, set[str]] = {path: {path} for path in files}  # with its parts
     words: dict[str, set[str]] = {}
     texts: dict[str, str] = {}
+    declares: dict[str, frozenset[str] | None] = {}  # one file's own names
     reads: set[str] = set()  # imports dart:io
     for path in sorted(files):
         try:
@@ -508,10 +603,18 @@ def load(root: Path, directories: Sequence[str], files: Iterable[str]) -> Worksp
         texts[path] = text
         words[path] = set(_WORD.findall(text))
         try:
-            found = directives(text)
+            tokens = list(_lex(text))
+            found = _directives(tokens)
         except _Unbalanced:
             problems.append(f"{path} does not read as Dart")
             continue
+        declares[path] = _declared_names(tokens)
+        if path in earlier:
+            then = _then(earlier[path])
+            if then is None or then[1] or any(kind == "export" for kind, _ in found):
+                declares[path] = None
+            elif declares[path] is not None:
+                declares[path] |= then[0]
         for kind, uris in found:
             for uri in uris:
                 if uri == "dart:io":
@@ -530,6 +633,11 @@ def load(root: Path, directories: Sequence[str], files: Iterable[str]) -> Worksp
                 else:
                     imports[path].add(target)
 
+    for path in sorted(set(earlier) - files):
+        then = _then(earlier[path])
+        if then is None or then[2]:
+            problems.append(f"{path} is gone, and may have been part of a library")
+
     declared: dict[str, frozenset[str] | None] = {}
 
     def names(path: str) -> frozenset[str] | None:
@@ -537,7 +645,7 @@ def load(root: Path, directories: Sequence[str], files: Iterable[str]) -> Worksp
         if path not in declared:
             found: set[str] | None = set()
             for member in library[path]:
-                part = declared_names(texts[member]) if member in texts else None
+                part = declares.get(member)
                 if part is None:
                     found = None
                     break
@@ -579,6 +687,16 @@ def load(root: Path, directories: Sequence[str], files: Iterable[str]) -> Worksp
             if exports[target]:
                 for used in exported(target, mentioned):
                     users[used].add(path)
+
+    # `flutter test` runs a `flutter_test_config.dart` around every test file
+    # beside and below it, and none of them imports it. (It runs the nearest
+    # one; counting every one above a test selects more.)
+    for path in files:
+        if posixpath.basename(path) == "flutter_test_config.dart":
+            below = posixpath.dirname(path) + "/"
+            users[path].update(
+                test for test in files if test.startswith(below) and test.endswith("_test.dart")
+            )
 
     # What each test-side file imports from the test side, itself included.
     beside: dict[str, set[str]] = {

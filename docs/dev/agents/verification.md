@@ -87,8 +87,10 @@ literally and every test still passes, so a drifted fixture is invisible
 locally. See [incidents.md](incidents.md#747-drifted-figure-fixtures-were-invisible-to-dart-test).
 
 `.github/workflows/copilot-setup-steps.yml` installs the pinned Flutter SDK for
-Copilot cloud sessions. On a host with no `fvm` on PATH the Python gates still
-run, and each Dart/Flutter step prints `skip` with the reason.
+Copilot cloud sessions with `flutter-action`; it does not install `fvm`. Every
+Dart/Flutter step here runs through `fvm`, and on a host with none on PATH the
+Python gates still run and each Dart/Flutter step prints `skip` with the
+reason.
 
 ## What a default run selects
 
@@ -122,23 +124,36 @@ suite step runs.
   declarations the importer mentions, not on all of them. Followed literally,
   the one import of `package:compendium_core/compendium_core.dart` that most
   test files carry would reach every one of them.
+- **What a change took away counts.** The graph is read from the files as they
+  are now, so a changed file also answers to the names it declared at the
+  branch point: a test that still mentions a declaration the change deleted or
+  renamed runs. A changed file that re-exports anything, now or then, counts
+  as used by everything that can see it.
+- **`flutter_test_config.dart` is imported by no test** and wraps every test
+  beside or below it, so the files it imports reach all of those.
 - **A test file that reads the source tree always runs.** A ratchet that
   searches `lib/` for a pattern depends on files it never imports. A test file
   counts as one when the code under `test/` that it runs, itself and the
   helpers it imports, both imports `dart:io` and names a way to the sources:
-  `Directory.current`, a `..` segment, a path through `lib` and the like. This
-  is the one place selection can leave out a test that the change affects: a
-  test that finds the tree by a route `names_the_tree` does not recognise.
+  `Directory.current`, a `..` segment, a path through `lib` and the like.
 - **A suite runs whole** when anything that selects it is not Dart source in
   one of the packages (a pubspec, an ARB file, an asset, a golden image, a
-  fixture, `flutter_test_config.dart`), when the import graph cannot be read (a
-  directive naming a workspace file that is not there, a file the scanner
-  cannot follow), and when the change reaches every test file anyway.
+  fixture, `flutter_test_config.dart` itself, and Markdown inside the package
+  when anything that is not Markdown changed with it), when the import graph
+  cannot be read (a directive naming a workspace file that is not there, a
+  file the scanner cannot follow, a deleted file that was a `part` or held
+  one), and when the change reaches every test file anyway.
+- **What selection can still miss** is listed at the top of
+  `select_dart_tests.py`. The two that matter: a test that finds the source
+  tree by a route `names_the_tree` does not recognise, and a declaration the
+  scanner misreads without noticing. Nothing in CI compares the scanner with
+  the Dart analyzer; the pull request's whole-suite run is what catches either.
 - **A coverage floor is not checked after part of a suite.** `core-coverage`
   and `app-coverage` measure a whole run, so they print `omit` and the pull
   request's CI checks them.
-- **One thing is narrower than CI.** The app and the server depend on
-  `compendium_core`, so CI runs their suites for a core change. A default run
+- **Which suites run is narrower than CI in one way.** The app and the server
+  depend on `compendium_core`, so CI runs their suites for a core change. A
+  default run
   follows a core change into core's own suite only; the workspace-wide
   `analyze` still fails a core change that no longer compiles against either.
   A core change that breaks the app or the server only in behaviour therefore

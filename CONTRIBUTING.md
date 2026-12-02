@@ -489,9 +489,10 @@ symlink you can point your editor/PATH at — see the FVM docs.)
    not `compendium_core`'s. A suite then runs the test files that import what
    you changed, and the ones that read the source tree, rather than all of
    them; anything other than Dart source among the changes that select it (a
-   pubspec, an ARB file, an asset) runs it whole. One case is narrower than CI:
-   a change to `compendium_core` runs its own tests and leaves the app and
-   server suites, which depend on it, to the pull request's CI. A step left out
+   pubspec, an ARB file, an asset, Markdown inside the package) runs it whole.
+   Which suites run is narrower than CI in one case: a change to
+   `compendium_core` runs its own tests and leaves the app and server suites,
+   which depend on it, to the pull request's CI. A step left out
    prints `omit` with the reason, a suite run in part says how many of its test
    files ran, and `--all` runs everything. The details are in
    [docs/dev/agents/verification.md](docs/dev/agents/verification.md#what-a-default-run-selects).

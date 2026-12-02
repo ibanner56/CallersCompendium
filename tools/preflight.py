@@ -28,14 +28,14 @@ A suite then runs only the test files the change reaches, when everything that
 changed for it is Dart source: the files that import a changed file, however
 indirectly, plus those that read the source tree for themselves
 (`tools/ci/select_dart_tests.py`). Any other input -- a pubspec, an ARB file,
-an asset, a fixture -- runs the whole suite, as does a change that every test
-file imports. A coverage floor is measured over a whole suite, so it is left to
-CI when part of one ran.
+an asset, a fixture, Markdown inside the package -- runs the whole suite, as
+does a change that every test file imports. A coverage floor is measured over
+a whole suite, so it is left to CI when part of one ran.
 
-One thing is narrower than CI on purpose: a change to compendium_core is
-followed into compendium_core's suite only. The app and the server depend on
-it, and CI runs both their suites on the pull request; here they run for their
-own inputs.
+Which suites run is narrower than CI in one way, on purpose: a change to
+compendium_core is followed into compendium_core's suite only. The app and the
+server depend on it, and CI runs both their suites on the pull request; here
+they run for their own inputs.
 
 A step left out prints `omit` and its reason, and counts as neither passed nor
 skipped; a suite run in part says how many of its test files ran. `--all` turns
@@ -133,6 +133,9 @@ SCOPE_CI_OUTPUT = {
     SERVER: "server_tests_changed",
 }
 CORE_PREFIX = b"packages/compendium_core/"
+# Stands for "some change that is not Markdown" when CI's table is asked which
+# suites one path selects. It is no path of this repository, and selects none.
+NOT_MARKDOWN = b"<a change that is not Markdown>"
 DEFAULT_BASE = "origin/main"
 
 # The workspace's packages (the root pubspec's `workspace:` list, which
@@ -140,10 +143,21 @@ DEFAULT_BASE = "origin/main"
 # suite's test files are chosen from.
 PACKAGE_DIRECTORIES = ("packages/compendium_core", "app", "server")
 
-# The longest command line a suite's chosen test files are spelled out on; past
-# it they are split over several runs. Windows gives a batch-file shim 8191
-# characters, and `fvm` may be one. Elsewhere the limit is the kernel's, far off.
-COMMAND_CHARACTERS = 8000 if os.name == "nt" else 100_000
+def command_characters(windows: bool) -> int:
+    """The longest command line a suite's chosen test files are spelled out
+    on; past it they are split over several runs.
+
+    On Windows `fvm` and the SDK's `flutter` are batch files, and cmd.exe
+    refuses a line of more than 8191 characters, measured after each has put
+    its own paths around the arguments it was given: `flutter.bat` alone adds
+    four absolute ones. 6000 leaves them 2191. Not run on Windows: the figure
+    is from reading the SDK's batch file. Elsewhere the limit is the kernel's,
+    and far off.
+    """
+    return 6000 if windows else 100_000
+
+
+COMMAND_CHARACTERS = command_characters(os.name == "nt")
 
 
 @dataclass(frozen=True)
@@ -885,6 +899,39 @@ def dart_sources(root: Path = ROOT) -> tuple[str, ...]:
     )
 
 
+def earlier_sources(
+    base: str, paths: Iterable[str], root: Path = ROOT
+) -> dict[str, str | None]:
+    """The text each of the changed `paths` held at commit `base`: the Dart
+    files of the workspace's packages among them that existed then, deleted
+    since or not. None for one that was not text.
+
+    The import graph is read from the files as they are, and cannot show what
+    a change removed; `select_dart_tests.load` says what it does with this.
+    """
+    wanted = {
+        path
+        for path in paths
+        if path.endswith(".dart")
+        and path.startswith(tuple(f"{directory}/" for directory in PACKAGE_DIRECTORIES))
+    }
+    if not wanted:
+        return {}
+    listed = _git(
+        root, "ls-tree", "-r", "--name-only", "--full-tree", "-z", base, "--",
+        *PACKAGE_DIRECTORIES,
+    )
+    existed = {os.fsdecode(path) for path in listed.split(b"\0") if path}
+    earlier: dict[str, str | None] = {}
+    for path in sorted(wanted & existed):
+        held = _git(root, "show", f"{base}:{path}")
+        try:
+            earlier[path] = held.decode("utf-8")
+        except UnicodeDecodeError:
+            earlier[path] = None
+    return earlier
+
+
 def scopes_for(paths: Iterable[bytes]) -> tuple[frozenset[str], frozenset[str]]:
     """The scopes a change selects here, and those only its pull request's CI runs.
 
@@ -915,19 +962,24 @@ def scopes_for(paths: Iterable[bytes]) -> tuple[frozenset[str], frozenset[str]]:
 
 
 def inputs_of(scope: str, paths: Iterable[bytes]) -> tuple[str, ...]:
-    """Those of a change's `paths` that select a scope's suite here, each by
-    itself: what its test files are chosen by.
+    """Those of a change's `paths` that CI's table routes to a scope's suite
+    here: what its test files are chosen by.
 
-    Asked of one path at a time, the classifier leaves out a Markdown file
-    beside the sources, as it does for a change that is nothing else. Empty
-    when the suite is selected only by paths taken together.
+    Each path is asked about beside a change that is not Markdown. Alone, a
+    Markdown file selects nothing, because a pull request of nothing but
+    Markdown skips validation; beside anything else, one under a package is
+    that package's suite's input like any other file there, and tests do load
+    them (the bundled User Guide, a text fixture). A suite only runs here when
+    something that is not Markdown changed, so "beside" is the case in hand.
+
+    Empty only if the table selected the suite by paths taken together.
     """
     output = SCOPE_CI_OUTPUT[scope]
     return tuple(
         os.fsdecode(path)
         for path in paths
         if (scope == CORE or not path.startswith(CORE_PREFIX))
-        and classify((path,))[output]
+        and classify((path, NOT_MARKDOWN))[output]
     )
 
 
@@ -1005,7 +1057,12 @@ def plan(steps: Sequence[Step], base_ref: str, named: bool = False) -> Plan:
     whole = ""
     if suites:
         try:
-            workspace = select_dart_tests.load(ROOT, PACKAGE_DIRECTORIES, dart_sources())
+            workspace = select_dart_tests.load(
+                ROOT,
+                PACKAGE_DIRECTORIES,
+                dart_sources(),
+                earlier_sources(base, (os.fsdecode(path) for path in paths)),
+            )
         except ChangesUnknown as error:
             suites, whole = [], f"; whole suites: {error}"
     core_changed = any(path.startswith(CORE_PREFIX) for path in paths)

@@ -20,8 +20,13 @@ BARREL = "export 'src/alpha.dart';\nexport 'src/beta.dart';\n"
 
 
 @contextlib.contextmanager
-def workspace(files: dict[str, str], packages=((CORE, "core"), (APP, "app"))):
-    """A throwaway tree holding `files`, loaded as a Workspace of `packages`."""
+def workspace(
+    files: dict[str, str | bytes],
+    packages=((CORE, "core"), (APP, "app")),
+    earlier=None,
+):
+    """A throwaway tree holding `files`, loaded as a Workspace of `packages`.
+    `earlier` is what some of them held before the change being chosen for."""
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
         for package, name in packages:
@@ -32,9 +37,12 @@ def workspace(files: dict[str, str], packages=((CORE, "core"), (APP, "app"))):
         for path, text in files.items():
             target = root / path
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(text, encoding="utf-8")
+            if isinstance(text, bytes):
+                target.write_bytes(text)
+            else:
+                target.write_text(text, encoding="utf-8")
         listed = [path for path in files if path.endswith(".dart")]
-        yield load(root, [package for package, _ in packages], listed)
+        yield load(root, [package for package, _ in packages], listed, earlier)
 
 
 def chosen(files: dict[str, str], changed: list[str], package: str = CORE):
@@ -168,6 +176,28 @@ def test_what_cannot_be_accounted_for_is_everyones_dependency() -> None:
     assert declared_names("int kind = 0;\nvoid reveal() {}") == {"kind", "reveal"}
 
 
+def test_a_keyword_name_is_not_dropped_from_among_ordinary_ones() -> None:
+    """`type`, `of` and `show` are words Dart lets a variable be called. One of
+    them beside a name that reads plainly used to be left out and the rest
+    kept, so a test that used it through an export was not chosen."""
+    cases = {
+        "in a variable list": "const type = 'a', fallback = 'b';",
+        "later in the list": "const fallback = 'b', type = 'a';",
+        "in an extension": "extension E on int { static const int type = 1; int get show => 2; }",
+        "beside a plain member": "extension E on int { int get plain => 1; int get show => 2; }",
+    }
+    for name, source in cases.items():
+        assert declared_names(source) is None, (name, declared_names(source))
+    # Controls: the words this reader meets where a name could stand without
+    # their being one. They are not names, and do not make the rest unknown.
+    assert declared_names(
+        "void Function(int) handler = print;\n"
+        "int Function<T>(T) generic = pick;\n"
+        "Future<void> run() async => wait();\n"
+        "Stream<int> count() async* {}\n"
+    ) == {"handler", "generic", "run", "count"}
+
+
 def test_directives_are_read_with_every_uri_they_name() -> None:
     source = (
         "// import 'commented.dart';\n"
@@ -185,7 +215,7 @@ def test_directives_are_read_with_every_uri_they_name() -> None:
         "part 'model.g.dart';\n"
         "\n"
         "const template = '''\nimport 'not_a_directive.dart';\n''';\n"
-        "import 'too_late.dart';\n"
+        "class After { String part = 'of this'; }\n"
     )
     assert directives(source) == [
         ("library", ()),
@@ -201,6 +231,37 @@ def test_directives_are_read_with_every_uri_they_name() -> None:
         ("library", ()),
         ("import", ("raw.dart",)),
     ]
+    assert directives("#!/usr/bin/env dart\nimport 'a.dart';\nvoid main() {}") == [
+        ("import", ("a.dart",))
+    ], "a script's first line is a comment to Dart"
+
+
+def test_a_directive_past_the_first_declaration_is_a_file_misread() -> None:
+    """Dart allows none there, so one found there means reading stopped early,
+    at something before the directives that was taken for a declaration. An
+    annotation with type arguments is one such thing. The directives read so
+    far are then not all of them, and a graph missing an import leaves tests
+    out without a word."""
+    misread = {
+        "an annotation this reader does not follow": (
+            "@Tag<int>()\nlibrary;\nimport 'alpha.dart';\nclass A {}\n"
+        ),
+        "an import": "class A {}\nimport 'alpha.dart';\n",
+        "an export": "class A {}\nexport 'alpha.dart';\n",
+        "a part": "class A {}\npart 'alpha.dart';\n",
+        "a part of": "class A {}\npart of 'alpha.dart';\n",
+    }
+    for name, source in misread.items():
+        try:
+            found = directives(source)
+        except selection._Unbalanced:
+            pass
+        else:
+            raise AssertionError(f"{name} was read as {found}")
+        files = dict(TESTS)
+        files[f"{CORE}/lib/src/odd.dart"] = source
+        why = whole_suite(files, [f"{CORE}/lib/src/alpha.dart"])
+        assert why == f"{CORE}/lib/src/odd.dart does not read as Dart", (name, why)
 
 
 TESTS = {
@@ -529,6 +590,141 @@ def test_the_reason_counts_what_was_chosen_and_why() -> None:
         tests, why = narrow(loaded, CORE, [f"{CORE}/lib/src/gamma.dart"])
     assert len(tests) == 3, tests
     assert why == "3 of 5 test files: 2 import what changed, 1 read the source tree", why
+
+
+def test_a_name_the_changed_file_used_to_declare_still_selects() -> None:
+    """Delete an extension from a file, and a call that named its member can
+    go on compiling against another extension further up the type's hierarchy.
+    The test then runs different code, and nothing in the file as it now is
+    says that it ever depended on it. What the file declared before the change
+    says so."""
+    before = "extension DanceLabel on Dance { String get label => 'dance'; }\n"
+    files = {
+        f"{CORE}/lib/core.dart": "export 'src/base.dart';\nexport 'src/labels.dart';\n",
+        f"{CORE}/lib/src/base.dart": (
+            "class Entity {}\nclass Dance extends Entity {}\n"
+            "extension EntityLabel on Entity { String get label => 'entity'; }\n"
+        ),
+        f"{CORE}/lib/src/labels.dart": "// nothing is declared here any more\n",
+        f"{CORE}/test/label_test.dart": (
+            "import 'package:core/core.dart';\nvoid main() { Dance().label; }\n"
+        ),
+        f"{CORE}/test/none_test.dart": "void main() {}\n",
+    }
+    labels = f"{CORE}/lib/src/labels.dart"
+    with workspace(files, earlier={labels: before}) as loaded:
+        assert narrow(loaded, CORE, [labels])[0] == (f"{CORE}/test/label_test.dart",)
+    # What could not be read as text then may have declared anything.
+    with workspace(files, earlier={labels: None}) as loaded:
+        assert narrow(loaded, CORE, [labels])[0] == (f"{CORE}/test/label_test.dart",)
+    # Control: with nothing known of the file's past, only its present counts.
+    with workspace(files) as loaded:
+        assert narrow(loaded, CORE, [labels])[0] == ()
+
+
+def test_a_changed_file_that_exports_is_used_by_all_that_can_see_it() -> None:
+    """What it stopped exporting cannot be listed, so a test that reached a
+    name through it, and through a second export above it, is not told from
+    one that did not."""
+    files = {
+        f"{CORE}/lib/core.dart": "export 'inner.dart';\n",
+        f"{CORE}/lib/inner.dart": "export 'src/alpha.dart';\n",
+        f"{CORE}/lib/src/alpha.dart": "class Alpha {}\n",
+        f"{CORE}/test/outer_test.dart": "import 'package:core/core.dart';\nvoid main() {}\n",
+        f"{CORE}/test/none_test.dart": "void main() {}\n",
+    }
+    inner = f"{CORE}/lib/inner.dart"
+    was = "export 'src/alpha.dart';\nexport 'src/gone.dart';\n"
+    with workspace(files, earlier={inner: was}) as loaded:
+        assert narrow(loaded, CORE, [inner])[0] == (f"{CORE}/test/outer_test.dart",)
+    # It exports now, whatever it did before.
+    with workspace(files, earlier={inner: "class Inner {}\n"}) as loaded:
+        assert narrow(loaded, CORE, [inner])[0] == (f"{CORE}/test/outer_test.dart",)
+    # It exported before, whatever it does now.
+    files[inner] = "class Inner {}\n"
+    with workspace(files, earlier={inner: was}) as loaded:
+        assert narrow(loaded, CORE, [inner])[0] == (f"{CORE}/test/outer_test.dart",)
+    # Control: a changed file that never exported is followed by name.
+    with workspace(files, earlier={inner: "class Inner {}\n"}) as loaded:
+        assert narrow(loaded, CORE, [inner])[0] == ()
+
+
+def test_a_deleted_part_runs_the_whole_suite() -> None:
+    """Its names belonged to a library that is still here, and no longer says
+    it ever had them."""
+    gone = f"{CORE}/lib/src/alpha_part.dart"
+    cases = {
+        "a part": "part of 'alpha.dart';\nclass InPart {}\n",
+        "a library that had parts": "part 'alpha_more.dart';\nclass Had {}\n",
+        "a file that was not text": None,
+        "a file that did not read as Dart": "class Open {",
+    }
+    for name, before in cases.items():
+        with workspace(TESTS, earlier={gone: before}) as loaded:
+            tests, why = narrow(loaded, CORE, [gone])
+        assert tests is None, (name, tests)
+        assert why == f"{gone} is gone, and may have been part of a library", (name, why)
+    # Control: a deleted library takes its importers with it, or breaks them.
+    with workspace(TESTS, earlier={gone: "class Alone {}\n"}) as loaded:
+        assert narrow(loaded, CORE, [gone])[0] == ()
+
+
+def test_what_a_test_config_imports_reaches_the_tests_it_applies_to() -> None:
+    """`flutter test` runs `flutter_test_config.dart` around every test beside
+    and below it, and no test imports it."""
+    files = dict(TESTS)
+    files[f"{CORE}/test/widgets/flutter_test_config.dart"] = (
+        "import 'support/setup.dart';\nFuture<void> testExecutable(run) async { setUp(); await run(); }\n"
+    )
+    files[f"{CORE}/test/widgets/support/setup.dart"] = "void setUp() {}\n"
+    files[f"{CORE}/test/widgets/panel_test.dart"] = "void main() {}\n"
+    files[f"{CORE}/test/widgets/deep/leaf_test.dart"] = "void main() {}\n"
+    assert chosen(files, [f"{CORE}/test/widgets/support/setup.dart"]) == (
+        f"{CORE}/test/widgets/deep/leaf_test.dart",
+        f"{CORE}/test/widgets/panel_test.dart",
+    )
+    # A config that reads the tree makes readers of the tests it runs around.
+    files[f"{CORE}/test/widgets/support/setup.dart"] = (
+        "import 'dart:io';\nvoid setUp() { Directory('lib').listSync(); }\n"
+    )
+    assert readers(files) == {
+        f"{CORE}/test/widgets/deep/leaf_test.dart",
+        f"{CORE}/test/widgets/panel_test.dart",
+    }
+
+
+def test_libraries_that_export_each_other_are_followed_once() -> None:
+    files = {
+        f"{CORE}/lib/a.dart": "export 'b.dart';\nclass A {}\n",
+        f"{CORE}/lib/b.dart": "export 'a.dart';\nclass B {}\n",
+        f"{CORE}/test/a_test.dart": "import 'package:core/a.dart';\nvoid main() { A(); }\n",
+        f"{CORE}/test/b_test.dart": "import 'package:core/a.dart';\nvoid main() { B(); }\n",
+        f"{CORE}/test/none_test.dart": "void main() {}\n",
+    }
+    tests = chosen(files, [f"{CORE}/lib/b.dart"])
+    assert f"{CORE}/test/b_test.dart" in tests, tests
+    assert f"{CORE}/test/none_test.dart" not in tests, tests
+
+
+def test_a_file_that_is_not_text_runs_the_whole_suite() -> None:
+    files: dict[str, str | bytes] = dict(TESTS)
+    files[f"{CORE}/lib/src/latin.dart"] = "// caf\u00e9\nclass L {}\n".encode("latin-1")
+    with workspace(files) as loaded:
+        tests, why = narrow(loaded, CORE, [f"{CORE}/lib/src/alpha.dart"])
+    assert tests is None and why.startswith(f"{CORE}/lib/src/latin.dart cannot be read"), why
+
+
+def test_a_helper_under_another_package_s_tests_is_test_side_too() -> None:
+    """The app's tests borrow a scanning helper from compendium_core's."""
+    files = dict(TESTS)
+    files[f"{CORE}/test/support/scan.dart"] = (
+        "import 'dart:io';\nList<File> dartFiles(String root) => [];\n"
+    )
+    files[f"{APP}/test/borrow_test.dart"] = (
+        "import '../../packages/core/test/support/scan.dart';\n"
+        "void main() { dartFiles('lib'); }\n"
+    )
+    assert readers(files) == {f"{APP}/test/borrow_test.dart"}
 
 
 def main() -> int:
