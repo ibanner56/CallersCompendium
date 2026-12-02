@@ -1613,9 +1613,10 @@ then reached only where the caller chose Square and the row's shape is one no
 square is offered (`becketCw`, `dupleImproper`, `tripleMinor`, `longways`,
 `sicilianCircle`). The prompt was the maintainer's call. The order is the
 implementer's, and the maintainer approved it for the cases put to them on
-2 December 2026: a duple minor or improper row is English even when the
-caller answered Contra, a Becket or improper row follows an English answer,
-and a Square answer gives way to contra for a Becket, improper or triple
+2 December 2026: a duple minor row, or one stated improper (`Triple minor,
+improper`), is English even when the caller answered Contra; a `Becket (CW)`
+or `Improper` (contra's duple improper) row follows an English answer; and a
+Square answer gives way to contra for a `Becket (CW)`, `Improper` or triple
 minor row. The rule as written: an English-only shape or a stated improper
 outranks the caller's choice because no other form can hold it; a contra-only shape does
 not outrank an English choice, because English sheets write `Improper` and
