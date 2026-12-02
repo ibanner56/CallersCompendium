@@ -313,7 +313,7 @@ whole-file OS lock tied to the open file, which is what makes it safe here: the
 process that holds it may be killed without warning by the very reaper this
 prevents, and the OS then drops the lock with no PID file to go stale.
 
-Rule: [verification.md](verification.md#one-full-preflight-per-change-run-by-the-session-that-owns-the-change).
+Rule: [verification.md](verification.md#one-preflight-per-change-run-by-the-session-that-owns-the-change).
 
 ## #1314: a squashed sync pinned the merge base
 
@@ -388,3 +388,71 @@ again and returned `APPROVE-WITH-NITS` with a finding the previous round had
 not raised, which took another push to clear.
 
 Rule: [code-review.md](code-review.md#retrying-a-failed-round).
+
+## A full preflight took 47 minutes
+
+Preflight ran every step on every run, whatever the change, and the suites grew
+under it. The maintainer reported that it took exceptionally long and often
+timed out, and asked for it to run only what a change can affect, at a finer
+grain than "the app changed, so run the app suite".
+
+The measurement, one run of every step at `89a9f73` on the host a cloud agent
+session gets (4 cores, 15 GB, Linux), with light unrelated work on the host for
+part of it:
+
+| steps | wall |
+| --- | --- |
+| `app-tests` (557 test files) | 2095s |
+| `core-tests` (379 test files) | 367s |
+| the 47 Python gates (`sync-invariants` is 128s of it) | 215s |
+| `format`, `analyze`, `fixtures` and the rest of `validate` | 126s |
+| `benchmark`, `server-tests` | 20s each |
+| **the whole run** | **47 min 24 s** |
+
+What that table and the import graph said:
+
+- **Which suite runs is most of the saving, except for the app.** A change
+  under `tools/` or `docs/` needs no suite, and CI's own classifier already
+  says so. But `app-tests` is 74% of the run, and an app change needs it.
+- **Following imports literally selects almost everything.** 360 of the 379
+  core test files, 407 of the 557 app test files and 270 of the 487 app
+  libraries import `package:compendium_core/compendium_core.dart`, which
+  exports 218 of the package's 246 libraries. Following an `export` only to
+  the libraries whose names the importer mentions is what makes the graph
+  selective: per changed library file, the median is 127 of 379 core test
+  files and 180 of 557 app test files (90th percentile: 328 and 226).
+- **A core change reaches most of the app.** A `compendium_core` library
+  reaches a median of 372 of the app's 557 test files. Running
+  those for every core edit would give back most of the saving, so a default
+  run follows a core change into core's suite only.
+- **Some tests depend on files they do not import.** 41 app, 18 core and 9
+  server test files read the source tree at run time, the ratchets that search
+  `lib/` among them. They run whenever their suite does.
+
+A one-line change to `app/lib/src/screens/settings_screen.dart` selected 169
+of the 557 app test files, which took 936s on the same host, again with
+unrelated work beside it for part of the run.
+
+`select_dart_tests.py` reads Dart with a scanner of its own rather than the
+Dart analyzer, so that preflight can plan without a toolchain and in about two
+seconds. Its directives and declared names were compared once, by hand, with
+`package:analyzer` 13.3.0 over all 1,764 Dart files of the three packages at
+`89a9f73`: they agreed on every directive and on all 5,095 public names. That
+comparison is not a gate. What guards the scanner in CI is its own tests, the
+whole-suite fallback for a declaration it cannot account for, and the check in
+`tools/test_preflight.py` that the repository's own sources still read without
+a problem.
+
+Who decided what: the request and its grain were the maintainer's. The rules
+that follow from it were the calls of the session that wrote the change, none
+of them ruled on by the maintainer when it was written: a core change is not
+followed into the app and server suites (rejected: running the test files it
+reaches there, for the median above); exports are followed by name with a
+scanner (rejected: literal following, which selects nearly everything, and the
+analyzer, which needs the toolchain and a new dependency); a test that reads
+the tree is recognised by its text (rejected: running none of them, or every
+one of the 128 test files that import `dart:io`); a coverage floor is left to
+CI after part of a suite; and `--only` runs a suite in part when a default run
+would.
+
+Rule: [verification.md](verification.md#what-a-default-run-selects).
