@@ -689,7 +689,7 @@ void main() {
           fig({'who': 'partners', 'endFacing': 'nextNeighbors'}),
           Dialect.canonical,
         ),
-        'partner courtesy turn to face next neighbor',
+        'partner courtesy turn to face second neighbor',
       );
       expect(
         renderer.render(

@@ -1,0 +1,15 @@
+{
+  "id": "second-neighbors-display",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "A figure's next neighbors are now worded \"second neighbors\" (\"second neighbor swing\"), to match the third and fourth neighbors, in the figure list, the dialect editor, the pickers and the search filters. The previous neighbors are still \"prev neighbors\". Nothing stored changes, a dialect word you set for them still wins, and typing \"next neighbor\" or \"second neighbor\" in a figure or a wording condition still means the same dancers."
+    ]
+  },
+  "core": {
+    "changed": [
+      "FigureRenderer names the nextNeighbors set \"second neighbors\" (singular \"second neighbor\") in every display path, including displayToken, wording-condition values and dancerTerms, under every dialect. The canonical render keeps \"next neighbors\", so canonicalText, the FTS index and the dedupe key are unchanged, and no taxonomy version moves.",
+      "seriesDancerWords reads \"second neighbor(s)\" as nextNeighbors alongside \"next neighbor(s)\", so free-text entry reads the display's wording back. \"second partner\" is still unread."
+    ]
+  }
+}

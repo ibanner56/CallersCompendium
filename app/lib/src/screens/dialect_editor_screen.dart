@@ -1828,9 +1828,10 @@ class _DancerSubstitutionsEditor extends StatelessWidget {
 
   /// Human-readable label for a dancer token: the single-dancer identities read
   /// as their dialect-aware default (`twosRole2` -> "second robin"), everything
-  /// else humanizes its camelCase (`nextNeighbors` -> `next neighbors`), except
-  /// a role selector, which reads in the dialect's role words (`nextRole1s` ->
-  /// `next larks`).
+  /// else humanizes its camelCase (`prevNeighbors` -> `prev neighbors`), except
+  /// the next neighbors, which read as the display names them (`nextNeighbors`
+  /// -> `second neighbors`), and a role selector, which reads in the dialect's
+  /// role words (`nextRole1s` -> `next larks`).
   ///
   /// The default, NOT [Dialect.dancers]-aware: the label names the token being
   /// overridden, so echoing the substitution the caller is typing into the

@@ -185,7 +185,8 @@ wrong beats or turn, with the rest hidden in its note. Use the leading
 `16 neighbors swing` form to set the beats.
 
 Dancers can be named the way the figure list names them: `prev neighbor
-swing`, `third partner allemande left once`, `second shadow balance`, `same
+swing`, `second neighbor swing` (your next neighbors; `next neighbor` reads
+too), `third partner allemande left once`, `second shadow balance`, `same
 roles dosido once`, `centers two hand turn once`, or, in your dialect's role
 words, `first lark two hand turn once` and `next larks swing` (the larks among
 your next neighbors).

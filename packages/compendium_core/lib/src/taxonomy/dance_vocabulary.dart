@@ -87,14 +87,17 @@ const Map<String, String> dancerWords = {
 /// These are two-word names: neither word alone names the set, and `next`,
 /// `third` and `second` are ordinary words elsewhere in a call. `previous` is
 /// read as `prev` (ContraDB's JSON API spells the previous neighbors that
-/// way). `second neighbor` and `second partner` are
-/// not listed: the display never writes them, and which set they mean is not
-/// settled (ContraDB's `2nd neighbors` is the next neighbours).
+/// way). The display names the next neighbors `second neighbors` (the third
+/// and fourth follow), so `second neighbor` reads as `nextNeighbors` beside
+/// `next neighbor`, which it also still reads (ContraDB's `2nd neighbors` is
+/// the same set). `second partner` is not listed: the display never writes it,
+/// and which set it means is not settled.
 const Map<String, Map<String, String>> seriesDancerWords = {
   'neighbor': {
     'prev': 'prevNeighbors',
     'previous': 'prevNeighbors',
     'next': 'nextNeighbors',
+    'second': 'nextNeighbors',
     'third': 'thirdNeighbors',
     'fourth': 'fourthNeighbors',
   },

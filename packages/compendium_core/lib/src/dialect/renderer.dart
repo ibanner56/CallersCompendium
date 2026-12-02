@@ -1730,10 +1730,13 @@ class FigureRenderer {
     final single = _singleDancerTerm(token, dialect);
     if (single != null) return WordingValueWords(token, single);
     final humanized = _humanize(token);
+    final named = _humanizeDancer(token);
     return WordingValueWords(
       token,
-      dialect.dancers[token] ?? _squareRoleWords(token, dialect) ?? humanized,
-      [humanized, ?_singularDancerSets[token]],
+      dialect.dancers[token] ?? _squareRoleWords(token, dialect) ?? named,
+      // The canonical words still read in a condition, so one written before
+      // `nextNeighbors` displayed as "second neighbors" keeps its meaning.
+      [if (humanized != named) humanized, ?_singularDancerSets[token]],
     );
   }
 
@@ -2107,7 +2110,7 @@ class FigureRenderer {
     if (substitution != null) return substitution;
     return _singularDancerSets[token] ??
         _squareRoleWords(token, dialect) ??
-        _humanize(token);
+        _humanizeDancer(token);
   }
 
   /// DISPLAY-ONLY rendering of a dancer/role [token] as a PLURAL group noun,
@@ -2123,7 +2126,7 @@ class FigureRenderer {
     if (single != null) return single;
     final substitution = dialect.dancers[token];
     if (substitution != null) return substitution;
-    return _squareRoleWords(token, dialect) ?? _humanize(token);
+    return _squareRoleWords(token, dialect) ?? _humanizeDancer(token);
   }
 
   /// DISPLAY-ONLY: renders a dancer/role subject [value] of any type for the
@@ -2319,7 +2322,7 @@ class FigureRenderer {
       final substitution = dialect.dancers[token];
       if (substitution != null) return substitution;
     }
-    return _squareRoleWords(token, dialect) ?? _humanize(token);
+    return _squareRoleWords(token, dialect) ?? _humanizeDancer(token);
   }
 
   static String _applyMoveSubstitution(
@@ -2867,7 +2870,7 @@ class FigureRenderer {
     'shadows': 'shadow',
     'secondShadows': 'second shadow',
     'prevNeighbors': 'prev neighbor',
-    'nextNeighbors': 'next neighbor',
+    'nextNeighbors': 'second neighbor',
     'thirdNeighbors': 'third neighbor',
     'fourthNeighbors': 'fourth neighbor',
     'prevPartners': 'prev partner',
@@ -3169,7 +3172,7 @@ class FigureRenderer {
     // vanishing, mirroring `gate`.
     //
     // `endFacing` renders in ContraDB's "to face …" idiom, but the value it
-    // names is a DANCER (`face N2` → "to face next neighbors"), not one of the
+    // names is a DANCER (`face N2` → "to face second neighbor"), not one of the
     // four cardinals `swing.endFacing`/`gate.face` use — see the taxonomy param
     // comment. It therefore goes through `_displaySubject` (dialect-aware),
     // never `_gateFacingPhrase`.
@@ -3806,7 +3809,7 @@ class FigureRenderer {
     // so a ContraDB import renders as it did at v20. Consulted only when
     // `!forCanonical`, so `renderCanonical` stays byte-stable (dedupe/FTS).
     //
-    // v40 (#2331): `whom2` is the pair held by the OTHER hand ("next neighbors
+    // v40 (#2331): `whom2` is the pair held by the OTHER hand ("second neighbor
     // by the right, neighbors by the left"), shown only beside a stated
     // right/left `whomHand`. A `who` of `unspecified` (TCB's bare `form long
     // wave`) names no facing, so neither facing clause is shown — and with no
@@ -4374,6 +4377,21 @@ class FigureRenderer {
 
   static String _humanize(String token) =>
       token.replaceAll(_camelBoundary, ' ').toLowerCase();
+
+  /// DISPLAY-ONLY plural names that differ from the humanized token. The
+  /// next neighbors are the ones after your neighbors, so they read as the
+  /// `second neighbors` that the third and fourth neighbors follow, while
+  /// `prev neighbors` keeps its word. The canonical render never reads this:
+  /// it keeps `next neighbors`, which is persisted in `canonicalText` and the
+  /// FTS index and is the dedupe key.
+  static const Map<String, String> _displayDancerNames = {
+    'nextNeighbors': 'second neighbors',
+  };
+
+  /// [token] as the display names a dancer set when no dialect substitution
+  /// applies: [_displayDancerNames], else [_humanize].
+  static String _humanizeDancer(String token) =>
+      _displayDancerNames[token] ?? _humanize(token);
   static String _collapseSpaces(String s) =>
       s.replaceAll(RegExp(r'\s+'), ' ').trim();
 

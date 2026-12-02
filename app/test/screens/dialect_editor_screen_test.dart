@@ -1074,7 +1074,10 @@ void main() {
       await expectFieldLabel('dialect-move-swing', 'swing');
       await expectFieldLabel('dialect-move-balance', 'balance');
       await expectFieldLabel('dialect-dancer-neighbors', 'neighbors');
-      await expectFieldLabel('dialect-dancer-nextNeighbors', 'next neighbors');
+      await expectFieldLabel(
+        'dialect-dancer-nextNeighbors',
+        'second neighbors',
+      );
     },
   );
 
@@ -1154,7 +1157,7 @@ void main() {
 
         // The group dancer sets are still there, still humanized.
         expect(menu.values, containsAll(['neighbors', 'nextNeighbors']));
-        expect(menu.labels, contains('next neighbors'));
+        expect(menu.labels, contains('second neighbors'));
         // The neighbors' role1s and role2s (v40) read in the dialect's role
         // words, not as the raw `next role1s`.
         expect(
