@@ -359,6 +359,73 @@ void main() {
     });
   });
 
+  group('the circle ½ trade is all or nothing', () {
+    // Elevenses after its N1 pass through, both end couples out, and the set
+    // its circle left ½ leaves before any trade.
+    final dance = _elevenses();
+    final (before, after) = withRingOfPower(() {
+      var state = dance.instantiate();
+      final fold = FigureFold();
+      for (var i = 0; i < 4; i++) {
+        state =
+            (fold.step(dance.figures[i], state, index: i)
+                    as Ok<Formation, OpError>)
+                .value;
+      }
+      final circled =
+          (dance.figures[4].operation.apply(state, progressions: 0)
+                  as Ok<Formation, OpError>)
+              .value;
+      return (state, circled);
+    });
+    Set<DancerId> outIn(Formation formation, List<int> rows) => {
+      for (final row in rows) ...formation.dancersInRow(row),
+    };
+
+    test('both ends sent out: both trade', () {
+      final mirrored = mirrorWaitingOut(
+        before,
+        after,
+        sentOut: outIn(before, [0, before.lastRow]),
+      );
+      expect(mirrored, isNotNull);
+      expect(_rows(mirrored!).first, 'L2-B R2-B');
+      expect(_rows(mirrored).last, 'R1-E L1-E');
+    });
+
+    test('one end changed over instead: neither trades', () {
+      expect(
+        mirrorWaitingOut(before, after, sentOut: outIn(before, [0])),
+        isNull,
+      );
+    });
+
+    test('a waiting row of one dancer: neither trades', () {
+      // The top row's robin taken off the floor, so it holds one dancer.
+      final robin = before
+          .dancersInRow(0)
+          .firstWhere((id) => id.role == Role.robin);
+      Formation without(Formation formation) => Formation(
+        type: formation.type,
+        rowCount: formation.rowCount,
+        dancers: {
+          for (final id in formation.dancers.keys)
+            if (id != robin) id: formation.stateOf(id),
+        },
+      );
+      final lone = without(before);
+      expect(waitingOutRows(lone), [0, lone.lastRow]);
+      expect(
+        mirrorWaitingOut(
+          lone,
+          without(after),
+          sentOut: outIn(lone, [0, lone.lastRow]),
+        ),
+        isNull,
+      );
+    });
+  });
+
   group('the couples sent out stand still', () {
     // Elevenses up to its N1 pass through, which sends the end couples out,
     // then [figure] in place of its circle left ½.
@@ -398,7 +465,17 @@ void main() {
         expect(_rows(after)[row], _rows(before)[row]);
       }
       // Everyone in the set did cross, so a circle's trade would apply.
-      expect(mirrorWaitingOut(before, after), isNotNull);
+      expect(
+        mirrorWaitingOut(
+          before,
+          after,
+          sentOut: {
+            for (final row in waitingOutRows(before))
+              ...before.dancersInRow(row),
+          },
+        ),
+        isNotNull,
+      );
     });
   });
 
@@ -428,6 +505,16 @@ void main() {
       expect(_rows(circled)[row], _rows(progressed)[row]);
     }
     // The in-set dancers did all cross, so the trade itself would apply.
-    expect(mirrorWaitingOut(progressed, circled), isNotNull);
+    expect(
+      mirrorWaitingOut(
+        progressed,
+        circled,
+        sentOut: {
+          for (final row in waitingOutRows(progressed))
+            ...progressed.dancersInRow(row),
+        },
+      ),
+      isNotNull,
+    );
   });
 }

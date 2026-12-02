@@ -347,7 +347,16 @@ void main() {
       }
     }
     // Everyone in the set did cross, so the trade itself would apply.
-    expect(mirrorWaitingOut(swung, circled), isNotNull);
+    expect(
+      mirrorWaitingOut(
+        swung,
+        circled,
+        sentOut: {
+          for (final row in waitingOutRows(swung)) ...swung.dancersInRow(row),
+        },
+      ),
+      isNotNull,
+    );
   });
 }
 

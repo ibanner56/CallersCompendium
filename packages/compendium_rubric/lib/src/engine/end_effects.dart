@@ -89,8 +89,10 @@ Formation tradeInPlace(Formation state, (DancerId, DancerId) pair) {
 
 /// [after] with every couple waiting out at an end traded in place, when the
 /// figure danced from [before] sent **every** dancer in the set across to the
-/// other side while those at the ends stood still; `null` otherwise
-/// (`docs/fundamentals.md` §10.7.1).
+/// other side while those at the ends stood still, and every dancer waiting
+/// out is in [sentOut] (sent out by a figure other than a progression or a
+/// swap); `null` otherwise (`docs/fundamentals.md` §10.7.1). It is all or
+/// nothing: one dancer waiting out who is not in [sentOut] stops every row.
 ///
 /// A couple waiting out stands in for a hands four with couples beyond the
 /// end of the set. When everyone else crosses the set, as in a circle left
@@ -100,10 +102,18 @@ Formation tradeInPlace(Formation state, (DancerId, DancerId) pair) {
 /// trade. A dancer in the set starting or finishing in the middle column has
 /// no side, so it qualifies nothing, and nor does a waiting row holding other
 /// than two dancers: then no row trades.
-Formation? mirrorWaitingOut(Formation before, Formation after) {
-  final rows = waitingOutRows(
-    before,
-  ).toSet().intersection(waitingOutRows(after).toSet());
+Formation? mirrorWaitingOut(
+  Formation before,
+  Formation after, {
+  required Set<DancerId> sentOut,
+}) {
+  final waiting = waitingOutRows(before);
+  if (!waiting.every(
+    (row) => before.dancersInRow(row).every(sentOut.contains),
+  )) {
+    return null;
+  }
+  final rows = waiting.toSet().intersection(waitingOutRows(after).toSet());
   if (rows.isEmpty) return null;
   const middle = kColumnCount ~/ 2;
   var anyCrossed = false;

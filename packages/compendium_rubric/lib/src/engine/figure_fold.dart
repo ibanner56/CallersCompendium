@@ -190,12 +190,8 @@ class FigureFold {
       // a progression sent out is the agent's call: a couple out after a
       // change-over comes back in on the side §10.3.2 gives it, and any
       // figure crossing everyone cost dances.)*
-      if (!figure.progression &&
-          figure.operation is Circle &&
-          waitingOutRows(
-            state,
-          ).every((row) => state.dancersInRow(row).every(_sentOut.contains))) {
-        next = mirrorWaitingOut(state, next) ?? next;
+      if (!figure.progression && figure.operation is Circle) {
+        next = mirrorWaitingOut(state, next, sentOut: _sentOut) ?? next;
       }
       if (value.held) {
         _held.add(index);
