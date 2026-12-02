@@ -1227,10 +1227,11 @@ Under the **Ring of Power** (`withRingOfPower`):
 - Straight after a progression's change-over, every hands four must hold a 1s couple and a 2s
   couple. A progression danced while the set stands in the other ring can leave it marked in the
   wrong one, pairing two 1s couples, and the fold refuses there *(agent's call: without it Paper
-  Lantern and four more dances compiled with two 1s couples dancing together)*. Mid-dance the
+  Lantern and three more dances compiled with two 1s couples dancing together)*. Mid-dance the
   check is not made, since a run of reaches can pile two couples of one number up at an end, as
-  in a plain compile of Sleepless at Pinewoods; checked after every figure, it also refused Port
-  and Stilton.
+  in a plain compile of Sleepless at Pinewoods. Checked after every figure, it also refused Port
+  and Stilton, whose ring reading piles two 2s couples at the top mid-dance just as its plain
+  reading does after its first figure, and whose hands fours are whole after its progression.
 
 Like end crossing (§10.8) it is a **retry** over the whole dance (`compile`): a dance naming any
 distance that does not compile is danced once more with the Ring of Power on, and, when it names

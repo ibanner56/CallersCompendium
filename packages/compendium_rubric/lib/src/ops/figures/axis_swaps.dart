@@ -66,10 +66,12 @@ final class PassThrough extends Operation {
   bool get progressionEligible => true;
 
   /// End crossing (§10.8): a couple in an end row outside every hands four
-  /// passes through across the set and turns to face back into it
-  /// *(user-ruled 2026-12-02, from Hudson's positions for Pass Thru Two:
-  /// couple B crosses at the top on the N2 pass and faces down)*. Pairs inside
-  /// a hands four are left alone: [perform] already passed everyone there.
+  /// trades places across the set. After a pass along the set they turn to
+  /// face back into it *(user-ruled 2026-12-02, from Hudson's positions for
+  /// Pass Thru Two: couple B crosses at the top on the N2 pass and faces
+  /// down)*; after any other pass their facing is left open (`flexible`)
+  /// *(agent's call)*. Pairs inside a hands four are left alone: [perform]
+  /// already passed everyone there.
   @override
   Map<DancerId, DancerState> _danceAtEnds(
     Formation formation,
@@ -81,8 +83,7 @@ final class PassThrough extends Operation {
             null)
           pair,
     ]);
-    // Facing back into the set is the along pass's ending; a pass across
-    // ends as [perform] leaves the dancers who passed in the hands fours.
+    // Facing back into the set is the along pass's ending only.
     if (dir != Direction.along) {
       return {
         for (final MapEntry(key: id, value: state) in traded.entries)

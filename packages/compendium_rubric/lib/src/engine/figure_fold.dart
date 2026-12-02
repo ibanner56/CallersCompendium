@@ -220,7 +220,7 @@ class FigureFold {
 /// the wrong one, so its hands fours pair two 1s couples and two 2s couples,
 /// and a later figure is danced with the wrong dancers or skips them. A fold
 /// under the ring refuses there *(agent's call, 2026-12-02: without it Paper
-/// Lantern and four other dances compiled with two 1s couples dancing
+/// Lantern and three other dances compiled with two 1s couples dancing
 /// together)*. It is asked only straight after a progression's change-over:
 /// mid-dance, a run of reaches can pile couples of one number up at an end,
 /// which a plain compile accepts (Sleepless at Pinewoods).

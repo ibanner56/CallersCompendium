@@ -497,15 +497,16 @@ bool triesAnotherReading(DanceOutcome outcome, List<Warning> warnings) =>
 /// Whether a [retry] reading replaces the [current] best one in
 /// [runCoreDance]: the retry must compile, and a near miss never replaces
 /// another near miss, so the earlier reading is kept (agent's call). A retry
-/// that crashed always replaces it, so the crash is reported rather than
-/// hidden behind the reading before it (agent's call, 2026-12-02). Only
+/// that crashed replaces a reading that did not compile, so the crash is
+/// reported rather than hidden behind it; a near miss is kept over it
+/// (agent's calls, 2026-12-02). Only
 /// asked when [triesAnotherReading] held for [current].
 @visibleForTesting
 bool retryReplaces({
   required (DanceOutcome, List<Warning>) current,
   required (DanceOutcome, List<Warning>) retry,
 }) =>
-    retry.$1 == DanceOutcome.crashed ||
+    (retry.$1 == DanceOutcome.crashed && current.$1 != DanceOutcome.compiled) ||
     (retry.$1 == DanceOutcome.compiled &&
         !(_isNearMiss(current.$1, current.$2) &&
             _isNearMiss(retry.$1, retry.$2)));

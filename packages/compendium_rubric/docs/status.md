@@ -337,7 +337,7 @@
 > and named by him). A retry over the whole dance, like end crossing. Under
 > it an across chain or hey after a reach is not moved one phase over, and a
 > fold refuses a progression that leaves a hands four holding two 1s or two
-> 2s couples (both the agent's calls, from review: Paper Lantern and four
+> 2s couples (both the agent's calls, from review: Paper Lantern and three
 > more had compiled that way). Measured against `rubric` at `986c7571` for
 > the whole change (end crossing as a plain pass, the waiting-out skip,
 > reaching pass throughs and the ring): 4,628 to 4,660 compiled in scope

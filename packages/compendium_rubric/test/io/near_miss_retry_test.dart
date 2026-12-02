@@ -62,13 +62,23 @@ void main() {
       );
     });
 
-    test('a retry that crashed replaces anything, so it is reported', () {
+    test('a retry that crashed replaces a mismatch, so it is reported', () {
       expect(
         retryReplaces(
           current: (DanceOutcome.mismatch, none),
           retry: (DanceOutcome.crashed, none),
         ),
         isTrue,
+      );
+    });
+
+    test('a retry that crashed does not replace a near miss', () {
+      expect(
+        retryReplaces(
+          current: (DanceOutcome.compiled, offset),
+          retry: (DanceOutcome.crashed, none),
+        ),
+        isFalse,
       );
     });
 
