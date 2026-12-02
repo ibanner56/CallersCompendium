@@ -171,6 +171,18 @@ void main() {
         }
       });
 
+      test('a figure storing 0 does not take the next one onto its line', () {
+        final lines = figureLines([
+          fig('swing', const {'who': 'partners', 'beats': 8}, note: 'twirl'),
+          cast,
+          fig('circle', const {'direction': 'left', 'beats': 0}),
+        ]);
+        expect(lines.skip(2), [
+          'A1  cast down (0 beats)',
+          'A1  circle left 3 places (0 beats)',
+        ]);
+      });
+
       test('keeps a line of its own after a figure that stores no count', () {
         expect(
           figureLines([

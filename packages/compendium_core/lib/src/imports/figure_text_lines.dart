@@ -108,8 +108,8 @@ class FigureTextLine {
 /// figure with no count of its own shares it (stores 0), where typed entry
 /// would give a count at the end of a `;` line to the last figure (#1870); and
 /// its progression mark, which typed entry does not read, goes on its last
-/// figure. That reading is taken only where it gives one figure per `;` clause
-/// and no unrecognized one; otherwise (a shorthand that gives several
+/// figure. That reading is taken only where it gives one figure per `;` clause;
+/// otherwise (a shorthand that gives several
 /// figures, a clause with its own count) the line is read as typed, as any
 /// other line is.
 List<Figure> readFigureTextLine(
@@ -120,8 +120,9 @@ List<Figure> readFigureTextLine(
   final cardText = line.cardText;
   if (beats == null || cardText == null) return parse(line.text);
   final figures = parse('($beats) $cardText');
-  if (figures.length != splitTopLevel(cardText, ';').length ||
-      figures.any((f) => f.isCustom)) {
+  // Typed entry keeps a line it cannot read in full as one custom, so this
+  // also turns away a card line with a clause it cannot read.
+  if (figures.length != splitTopLevel(cardText, ';').length) {
     return parse(line.text);
   }
   return [
