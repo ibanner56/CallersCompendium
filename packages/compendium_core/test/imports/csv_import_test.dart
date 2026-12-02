@@ -417,6 +417,71 @@ void main() {
       }
     });
 
+    test(
+      "a contra row's count in bars is not read, whatever its meter",
+      () async {
+        final batch = await plan(
+          'Title,Meter,Figures\r\nA,2/4,"circle left (2 bars)\n(8) pass through"\r\n',
+          CsvImportMapping(
+            separator: ',',
+            hasHeader: true,
+            columns: const [
+              CsvColumnMapping(CsvColumnTarget.title),
+              CsvColumnMapping(CsvColumnTarget.meter),
+              CsvColumnMapping(CsvColumnTarget.figures),
+            ],
+          ),
+        );
+        final figures =
+            (batch.records.single.draft.dance.figuresSource as DecodedFigures)
+                .figures;
+        expect(figures.first.params['beats'], isNull);
+      },
+    );
+
+    test("a mixed-meter English dance's spreadsheet export reads back with "
+        'its counts', () async {
+      final dance = Dance(
+        id: 'd',
+        title: 'A',
+        form: DanceForm.ecd,
+        phraseStructure: '2*8*2 + 2*8*3',
+        meter: '3/4',
+        figures: [
+          for (final (move, params) in [
+            ('swing', {'who': 'partners'}),
+            ('circle', {'direction': 'left'}),
+            ('swing', {'who': 'neighbors'}),
+          ])
+            Figure(move: move, params: {...params, 'beats': 12}),
+        ],
+        createdAt: now,
+        updatedAt: now,
+      );
+      final renderer = FigureRenderer(contraTaxonomy);
+      final content = DanceCardContent.build(
+        dance,
+        dialect: Dialect.canonical,
+        authorNames: const [],
+        formationLabel: '',
+        statusLabel: '',
+        renderer: renderer,
+      );
+      final cell = danceCardFigureLines(
+        dance,
+        content,
+        renderer: renderer,
+        mixedMeterInBeats: true,
+      ).join('\n');
+      expect(cell, isNot(contains('bars')));
+      final figures = await ecdFigures(cell, meter: '3/4');
+      expect(
+        [for (final f in figures) f.params['beats']],
+        [12, 12, 12],
+        reason: cell,
+      );
+    });
+
     test('a numbered dancer leading a line is not a phrase label', () async {
       for (final (cell, who) in [
         ('N2 swing (8 beats)\n(8) Circle left', 'nextNeighbors'),

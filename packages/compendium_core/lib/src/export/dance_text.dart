@@ -236,6 +236,12 @@ bool _readsBackJoined(List<Figure> figures, List<String> texts) {
 /// a line of its own, written once above the figures that start in that
 /// phrase.
 ///
+/// With [mixedMeterInBeats] (the dances CSV export) an English dance whose
+/// phrases differ in meter counts its figures in beats rather than in each
+/// phrase's own bars: the sheet holds no phrase structure, so an import could
+/// read its bars only by the one meter its row states, and get the others
+/// wrong (#2602).
+///
 /// [content] must be built from [dance] with the same [renderer] and
 /// [canonicalizeDiscouragedTerms]. Empty when the dance has no readable
 /// figures.
@@ -246,6 +252,7 @@ List<String> danceCardFigureLines(
   DanceExportLabels labels = const DanceExportLabels(),
   bool canonicalizeDiscouragedTerms = false,
   bool compact = false,
+  bool mixedMeterInBeats = false,
 }) {
   if (content.figures.isEmpty) return const [];
   final cardDialect = content.dialect;
@@ -255,11 +262,9 @@ List<String> danceCardFigureLines(
     dance.phraseStructure,
     freeForm: dance.isFreeForm,
   );
-  final timing = barTimingFor(
-    dance.form,
-    dance.phraseStructure,
-    meter: dance.meter,
-  );
+  final timing = mixedMeterInBeats && dance.phraseStructure.hasMixedMeter
+      ? null
+      : barTimingFor(dance.form, dance.phraseStructure, meter: dance.meter);
   String render(Figure figure) => canonicalizeDiscouragedTerms
       ? renderer.renderSummaryWithCanonicalDiscouragedTerms(figure, cardDialect)
       : renderer.renderSummary(figure, cardDialect);

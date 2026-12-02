@@ -59,6 +59,13 @@ void main() {
       );
     });
 
+    test('a one-clause card line it cannot read keeps its count and mark', () {
+      final figure = sheet('A1  frobnicate (8 beats) ¶').single;
+      expect(figure.isCustom, isTrue);
+      expect(figure.params['beats'], 8);
+      expect(figure.progression, isTrue);
+    });
+
     test('a card line typed entry reads otherwise is read as typed', () {
       // A clause with its own count, and a shorthand of several figures.
       for (final (text, beats) in [

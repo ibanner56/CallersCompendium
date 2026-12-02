@@ -1647,7 +1647,10 @@ Meter cell states (`ecdBeatsPerBar(meter).stated`, one bar length
 throughout). No meter, or one that names several, leaves it unread: the sheet
 holds no phrase structure, by which the export counted bars where the dance
 states no meter or its phrases differ in meter, so a default would be a guess
-(an English dance in `4*8*3` with no meter exports 12 beats as `(4 bars)`).
+(an English dance in `4*8*3` with no meter exports 12 beats as `(4 bars)`); the
+dances CSV export writes a mixed-meter dance's counts in beats
+(`danceCardFigureLines(mixedMeterInBeats: true)`), so a stated meter is not
+misapplied to its other phrases.
 So does a form with no bar length (a contra), a half bar that is not a whole
 number of beats, or beats outside the range; the line's leading `(N)` count,
 or the figure's default, stands. Within a line

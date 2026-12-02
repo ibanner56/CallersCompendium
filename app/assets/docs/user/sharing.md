@@ -407,7 +407,8 @@ per line with their phrase labels, worded in your active
 figures called with one count, as an imported line such as
 `(8) Partner swing; cast down` calls them, share a line: `A1  partner swing;
 cast down (8 beats)`, so importing the file again keeps them sharing that
-count.
+count. An English dance whose phrases differ in meter has its counts in beats
+here, not in each phrase's bars, so they read back the same.
 
 The file is the same wherever you are: the columns are always separated by
 commas, and the text is UTF-8, so accented and Japanese text shows correctly.

@@ -120,8 +120,10 @@ List<Figure> readFigureTextLine(
   final cardText = line.cardText;
   if (beats == null || cardText == null) return parse(line.text);
   final figures = parse('($beats) $cardText');
-  // Typed entry keeps a line it cannot read in full as one custom, so this
-  // also turns away a card line with a clause it cannot read.
+  // Typed entry keeps a `;` line it cannot read in full as one custom, so
+  // this also turns away a card line of several clauses with one it cannot
+  // read. A one-clause card line it cannot read is a custom with the line's
+  // count and progression mark.
   if (figures.length != splitTopLevel(cardText, ';').length) {
     return parse(line.text);
   }
