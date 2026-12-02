@@ -25,7 +25,7 @@ const int kMaxFigureNote = 400;
 ///
 /// Notes arrive from two independent producers and a figure can legitimately
 /// carry both: a recognizer's own note (`chain`'s `to partner` target,
-/// `right_left_through`'s `same-role`) and a note the caller layers on (a
+/// `right_left_through`'s `same-role` and `with N2`) and a note the caller layers on (a
 /// CallersBox `()`/`[]` annotation, or a `;`-clause the splitter could not
 /// structure). Resolving that with `existing ?? added` — as this code did
 /// before — silently discards one of them; measured over the Caller's Box
@@ -2270,8 +2270,11 @@ _Match? _rightLeftThrough(List<String> w) {
   String? neighborTag;
   if (_consumePhrase(w, ['with'])) {
     // The tag first: a bare "with N3" would otherwise be taken as the dancer.
+    // Kept only when it tags the neighbours ("with neighbor N2", "with N2"),
+    // never another dancer ("with partner N2").
     neighborTag = _takeNeighborNumber(w);
-    _takeDancer(w);
+    final dancer = _takeDancer(w);
+    if (dancer != null && dancer != 'neighbors') neighborTag = null;
   }
   _dropFiller(w);
   if (w.isNotEmpty) return null;

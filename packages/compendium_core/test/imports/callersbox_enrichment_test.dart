@@ -595,6 +595,7 @@ void main() {
         ),
         ('Right and left through with neighbor', null),
         ('Right and left through with partner', null),
+        ('Right and left through with partner N2', null),
       ]) {
         expect(_parse(line)!.note, note, reason: line);
       }

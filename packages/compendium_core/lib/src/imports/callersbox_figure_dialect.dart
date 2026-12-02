@@ -2070,7 +2070,7 @@ final RegExp _walkForwardAnchor = RegExp(
 /// it, it just does not attempt it.
 ///
 /// `chain` and `right_left_through` already emit their OWN note
-/// (`` `to <dancer>` `` / `` `same-role` ``), so without
+/// (`` `to <dancer>` `` / `` `same-role` `` or `` `with N2` ``), so without
 /// [_withAnnotationNote]'s combine fix a naive `existing ?? added` would make
 /// these two pre-recognizers silent no-ops whenever that note already fired —
 /// invisible, because *a* note is still present, just not the annotation.
