@@ -274,7 +274,7 @@ List<String> danceCardFigureLines(
         sf.figure.params['beats'] == 0 &&
         // A line of a figure with no stored count reads back with none, as
         // its two lines would; joined, it would only read `(0 beats)`.
-        group!.first.sf.figure.params['beats'] is int &&
+        (group!.first.sf.figure.params['beats'] as int? ?? 0) > 0 &&
         !previous.sf.figure.progression &&
         (previous.sf.figure.note?.trim() ?? '').isEmpty &&
         _readsBackJoined(

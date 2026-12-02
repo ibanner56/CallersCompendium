@@ -384,45 +384,36 @@ void main() {
           .figures;
     }
 
-    test("an English dance's count in bars is read in beats", () async {
-      for (final meter in ['', '3/4', '6/8']) {
-        final timing = barTimingFor(
-          DanceForm.ecd,
-          PhraseStructure.parse(''),
-          meter: meter,
-        )!;
-        final figures = await ecdFigures(
+    test("an English dance's count in bars is read in beats by the row's "
+        'meter', () async {
+      const cell =
           'A1  partners swing (2 bars)\n'
           '    then turn\n'
           'neighbors balance (1½ bars) ¶\n'
-          'circle left (2 bars); neighbors swing (2 bars)',
-          meter: meter,
-        );
-        final set = timing.beatsForHalfBars(0, 4)!;
-        final balance = timing.beatsForHalfBars(set, 3);
+          'circle left (2 bars); neighbors swing (2 bars)\n'
+          'pass through (40 bars)';
+      // Beats a bar: 3/4 and 9/8 are 3, 6/8 is 2. A half bar of an odd bar,
+      // and 40 bars past the beats range, are not counts.
+      for (final (meter, beats) in [
+        ('3/4', [6, null, 6, 6, null]),
+        ('6/8', [4, 3, 4, 4, null]),
+        ('9/8', [6, null, 6, 6, null]),
+        // No meter: the sheet holds no phrase structure to count by.
+        ('', [null, null, null, null, null]),
+      ]) {
+        final figures = await ecdFigures(cell, meter: meter);
         expect(
           [for (final f in figures) f.move],
-          ['swing', 'balance', 'circle', 'swing'],
+          ['swing', 'balance', 'circle', 'swing', 'pass_through'],
           reason: meter,
         );
-        final beats = [for (final f in figures) f.params['beats']];
-        expect(beats.first, set, reason: meter);
-        // A half bar that is not a whole number of beats is not a count.
-        expect(beats[1], balance, reason: meter);
+        expect(
+          [for (final f in figures) f.params['beats']],
+          beats,
+          reason: meter,
+        );
         expect(figures.first.note, 'then turn', reason: meter);
         expect(figures[1].progression, isTrue, reason: meter);
-        // Clause by clause too.
-        final circleStart = set + (balance ?? 0);
-        expect(
-          beats[2],
-          timing.beatsForHalfBars(circleStart, 4),
-          reason: meter,
-        );
-        expect(
-          beats[3],
-          timing.beatsForHalfBars(circleStart + (beats[2]! as int), 4),
-          reason: meter,
-        );
       }
     });
 

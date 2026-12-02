@@ -321,8 +321,10 @@ How the values come in:
   `(8) Partner swing; cast down`, gives that count to the pair, as a Caller's
   Box line does; give each figure its own count, `Partner swing (4 beats); cast
   down (4 beats)`, and each keeps it. An English dance's count in bars, such as
-  `(2 bars)`, is read as that many bars of the dance's meter (with no meter, or
-  one that names several, a bar counts as 2 beats). A line that
+  `(2 bars)`, is read as that many bars of the meter its row's Meter column
+  states, such as `3/4`; with no meter there, or one that names several, the
+  count is left to the move's usual length, as the sheet does not say how the
+  dance's phrases count their bars. A line that
   starts with a numbered dancer, such as `N2 swing`, keeps the dancer, unless
   it is written as a phrase label is, with two spaces after it, a `:` or a
   `.`.

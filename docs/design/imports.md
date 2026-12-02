@@ -1642,11 +1642,15 @@ phrase label (a numbered dancer, `N2 swing`, is not one unless written with a
 `(16 beats) ¶` or `(1½ bars) ¶` are read off first. A trailing bracket is read
 off only when its unit is a beat or bar word (`CsvValueVocabulary.beatWords`
 and `barWords`, in the export's languages and English), so `(3 places)` stays
-in the figure. A count in bars is read in beats by `barTimingFor` the row's
-form, meter and default phrase structure (a row sets no structure, so it has
-one bar length throughout); a form with no bar length (a contra), a half bar
-that is not a whole number of beats, or beats outside the range leave it to the
-line's leading `(N)` count, or the figure's default. Within a line
+in the figure. An English row's count in bars is read in beats by the meter its
+Meter cell states (`ecdBeatsPerBar(meter).stated`, one bar length
+throughout). No meter, or one that names several, leaves it unread: the sheet
+holds no phrase structure, by which the export counted bars where the dance
+states no meter or its phrases differ in meter, so a default would be a guess
+(an English dance in `4*8*3` with no meter exports 12 beats as `(4 bars)`).
+So does a form with no bar length (a contra), a half bar that is not a whole
+number of beats, or beats outside the range; the line's leading `(N)` count,
+or the figure's default, stands. Within a line
 of a cell that has line breaks, a `;` line's one count rides on its first
 clause and its later clauses store `beats: 0` (`laterClausesShareLineCount`,
 #2602), unless its clauses state counts of their own (a later clause that

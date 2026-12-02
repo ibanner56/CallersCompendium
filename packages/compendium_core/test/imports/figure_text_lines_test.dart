@@ -51,6 +51,14 @@ void main() {
       expect([for (final f in figures) f.params['beats']], [8, 0]);
     });
 
+    test('a card line with a clause typed entry cannot read is read as '
+        'typed', () {
+      expect(
+        sheet('A1  frobnicate; partner swing (8 beats)'),
+        parseFreeTextFigureEntry('frobnicate; partner swing (8 beats)'),
+      );
+    });
+
     test('a card line typed entry reads otherwise is read as typed', () {
       // A clause with its own count, and a shorthand of several figures.
       for (final (text, beats) in [

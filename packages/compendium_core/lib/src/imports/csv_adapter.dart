@@ -13,14 +13,13 @@ import '../model/enums.dart';
 import '../model/figure.dart';
 import '../model/formation.dart';
 import '../model/partial_date.dart';
-import '../model/bar_count.dart' show barTimingFor;
 import '../model/bar_timing.dart' show BarTiming;
-import '../model/phrase_structure.dart' show PhraseStructure;
 import '../taxonomy/dance_vocabulary.dart' show dancerWords;
 import '../storage/shareable_text.dart' show normalizeShareableText;
 import '../taxonomy/param_types.dart' show ParamKind, ParamSpec;
 import 'author_tokenizer.dart';
 import 'callersbox_figure_dialect.dart' show splitTopLevel;
+import 'ecd_bars.dart' show ecdBeatsPerBar;
 import 'figure_front_end_fan_out.dart';
 import 'free_text_entry.dart' show maxFreeTextEntryLength;
 import 'raw_record.dart';
@@ -695,14 +694,15 @@ StructuredDraft csvRowToDraft(
   for (final phrase in phraseLines.keys.toList()..sort()) {
     figureLines.addAll(phraseLines[phrase]!);
   }
-  // A count in bars is read by the bar length of the dance's form and meter.
-  // The row sets no phrase structure, so the dance's default one has one bar
-  // length throughout, and a count reads the same wherever its figure starts.
-  final timing = barTimingFor(
-    danceForm,
-    PhraseStructure.parse(''),
-    meter: meter,
-  );
+  // A count in bars is read in beats only by a meter the row states, one
+  // bar length throughout (an English dance's `3/4`, `6/8`). The sheet holds
+  // no phrase structure, which the export counted the bars by where there is
+  // no meter, or where its phrases differ in meter, so without one stated
+  // here the count is left to the figure's default rather than guessed.
+  final stated = ecdBeatsPerBar(meter);
+  final timing = danceForm == DanceForm.ecd && stated.stated
+      ? BarTiming.fixed(stated.beatsPerBar)
+      : null;
   final figures = <Figure>[
     for (final line in figureLines)
       ..._withNote(_figuresOf(line.text, vocab, timing: timing), line.note),
@@ -812,7 +812,9 @@ List<_FigureLine> _figureLinesOf(String cell, CsvValueVocabulary vocab) {
     // that does not read whole, which reads part by part as before.
     if (_exportLabel.hasMatch(cell) &&
         _endsWithExportCount(cell, vocab) &&
-        !_cellParts(cell).skip(1).any(_phraseLabel.hasMatch) &&
+        !_cellParts(
+          cell,
+        ).skip(1).any((part) => _phraseLabel.hasMatch(part.trimLeft())) &&
         !_figuresOf(cell.trim(), vocab).any((f) => f.isCustom)) {
       return [(text: cell.trim(), note: null)];
     }
@@ -1052,10 +1054,9 @@ int _halfBars(String count) {
   return (whole.isEmpty ? 0 : int.parse(whole)) * 2 + (half ? 1 : 0);
 }
 
-/// [halfBars] in beats, by [timing] (one bar length throughout, see
-/// [csvRowToDraft]'s figures); null when the dance has no bar length
-/// (`barTimingFor`), the bars are not a whole number of beats, or the beats
-/// are outside the beats range.
+/// [halfBars] in beats, by [timing] (the row's stated meter, see
+/// [csvRowToDraft]'s figures); null when the row states none, the bars are not
+/// a whole number of beats, or the beats are outside the beats range.
 int? _barsAsBeats(int halfBars, BarTiming? timing) {
   final beats = timing?.beatsForHalfBars(0, halfBars);
   return beats != null && beats > 0 && _beatsSpec.validate(beats)

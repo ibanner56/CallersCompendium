@@ -5,14 +5,14 @@
     "fixed": [
       "When you export dances as text or a spreadsheet, two figures called with one count (such as \"partner swing; cast down\" for 8 beats) share a line, so importing the file again keeps them sharing that count in the program matrix.",
       "When you paste a contra dance copied from the app's own dance card in English into Add figures from text, each line's count is kept as the card meant it, shared by two figures written on one line, and a progression mark at the end of a line is kept.",
-      "When you import a spreadsheet or notes document, an English dance's count in bars, such as \"(2 bars)\", is read as that many bars of the dance's meter instead of being ignored.",
+      "When you import a spreadsheet or notes document, an English dance's count in bars, such as \"(2 bars)\", is read as that many bars of the meter its row's Meter column states, such as 3/4, instead of being ignored.",
       "When you import a spreadsheet or notes document, a line that starts with a numbered dancer, such as \"N2 swing\", keeps the dancer instead of reading it as a phrase label, and a one-line cell no longer splits a figure at a \";\" inside brackets, such as a hey's \"(PR;WL;NR;ML)\"."
     ]
   },
   "core": {
     "fixed": [
-      "danceCardFigureLines writes a figure that stores beats 0 on the line of the figure before it, joined with \"; \", unless that figure has a note or a progression mark, stores no count, or either text holds a \";\". FigureTextLine gains sharedBeats, cardText and progression for a line in the card's form, read with readFigureTextLine.",
-      "The CSV importer reads a count in bars in beats by barTimingFor the row's form, meter and default phrase structure, keeps a leading numbered dancer that is not written as a label, and splits a one-line cell with splitTopLevel."
+      "danceCardFigureLines writes a figure that stores beats 0 on the line of the figure before it, joined with \"; \", when the figure before it stores a count and has no note or progression mark, and the joined line reads back through parseFigureLinesFanOut as the same moves, one each. FigureTextLine gains sharedBeats, cardText and progression for a line in the card's form, read with readFigureTextLine.",
+      "The CSV importer reads an English row's count in bars in beats by the meter its Meter cell states, keeps a leading numbered dancer that is not written as a label, and splits a one-line cell with splitTopLevel."
     ]
   }
 }

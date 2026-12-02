@@ -83,6 +83,34 @@ void main() {
         ]);
       });
 
+      test("joins in a dialect's wording and in the set-list layout", () {
+        final d = dance(figures: [swing, cast, circle]);
+        final larks = render(
+          d,
+          dialect: Dialect.larksRobins,
+        ).split('\n').where((l) => l.startsWith('A')).toList();
+        expect(larks.first, endsWith('; cast down (8 beats)'));
+        expect(larks, hasLength(2));
+        final content = DanceCardContent.build(
+          d,
+          dialect: Dialect.canonical,
+          authorNames: const [],
+          formationLabel: '',
+          statusLabel: '',
+        );
+        final compact = danceCardFigureLines(
+          d,
+          content,
+          renderer: FigureRenderer(shippedTaxonomies.anyForm),
+          compact: true,
+        );
+        expect(compact, [
+          'A1',
+          'partner swing; cast down',
+          'circle left 3 places',
+        ]);
+      });
+
       test('keeps a line of its own after a note or a progression mark', () {
         expect(
           figureLines([
