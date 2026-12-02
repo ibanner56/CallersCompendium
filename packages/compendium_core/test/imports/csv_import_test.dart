@@ -1,4 +1,5 @@
 import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/testing.dart';
 import 'package:test/test.dart';
 
 import '../storage/test_database.dart';
@@ -453,7 +454,7 @@ void main() {
             ('circle', {'direction': 'left'}),
             ('swing', {'who': 'neighbors'}),
           ])
-            Figure(move: move, params: {...params, 'beats': 12}),
+            testFigure(move: move, params: {...params, 'beats': 12}),
         ],
         createdAt: now,
         updatedAt: now,

@@ -1,4 +1,5 @@
 import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/testing.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -61,7 +62,7 @@ void main() {
         Map<String, Object?> params, {
         String? note,
         bool progression = false,
-      }) => Figure(
+      }) => testFigure(
         move: move,
         params: params,
         note: note,
