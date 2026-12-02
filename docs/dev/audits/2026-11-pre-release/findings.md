@@ -1144,7 +1144,7 @@ Both pickers call file_selector's openFile. On iOS that plugin presents the docu
 
 **User impact:** An iPhone caller who photographed cards earlier, or was sent a screenshot of a code, cannot pick it from the place it lives. Take a photo and Scan a dance code still work, so the feature is narrowed, not broken. Likely for every iPhone user who tries the picture route.
 
-**Outcome:** Routed to S13, whose PRs merged: #2576. The simulator check is part of the maintainer's answer to question 73 (b), before the tag.
+**Outcome:** Routed to S13, whose PRs merged: #2576. Checked on 2026-12-01 for the maintainer's answer to question 73 (b), on the iPad Air 11-inch simulator (iOS 26.5) with a debug build of `main` at 31429c4c: "Dance code from a picture…" and "From an image…" each open the Photos picker with no permission prompt, the picked code opened the import review, and no `image_picker_` files were left in the app's temporary folder. The iPhone simulator would not launch the app, so only iPad was checked; real devices were not.
 
 ## E2-03: Scan a dance code has never read a real photograph, and photo-like pictures of real-size codes miss about one time in five in simulation
 
@@ -1252,7 +1252,7 @@ The screen shown when the stored library is below the schema floor (kMinSupporte
 
 **User impact:** An Android caller who skipped from v0.7.x follows the screen's primary, reassuring instruction and has to uninstall to do it, which deletes the whole library the screen said could be recovered. An iPhone caller reaches a dead end. Few people are likely to still be on v0.7.x, but for each of them this is total loss while being told the opposite.
 
-**Outcome:** Routed to S15, whose PRs merged: #2579, #2584. The emulator check is part of the maintainer's answer to question 73 (b), before the tag.
+**Outcome:** Routed to S15, whose PRs merged: #2579, #2584. Checked on 2026-12-01 for the maintainer's answer to question 73 (b), on an Android 17 emulator (Pixel 10 Pro) with a debug build of `main` at 31429c4c and a library older than schema 35: the screen tells the caller the data is still on the device and not to uninstall, names the v0.6.0-beta bridge and offers no Get button, and its main action, "Share a copy of your data", opens the share sheet with the recovery copy. "Reset only" asks before it acts. Not checked: iOS, and a schema-39 library, for which the screen names v0.10.0-beta.
 
 ## F-02: Six text-entry surfaces added after the typed-text PRs still throw typed text away on a stray tap, Esc or Back; the worst is "Add figures from text", which can hold a whole pasted or photographed dance
 
@@ -1324,7 +1324,7 @@ Every drop-down in the app (61 AppDropdownField call sites, including all the Se
 
 **User impact:** If any of these tools cannot activate the node, a blind or switch user cannot change any select-only drop-down on a phone or tablet: language, date format, dance type, formation, program status and the rest. The same migration already lost mouse clicks once (#2315) for a reason its tests did not model.
 
-**Outcome:** Not fixed: #2581 (S16) fixed the sibling TESTS-06 and showed the tap action cannot be added from outside Flutter's DropdownMenu. The maintainer files it upstream (questions 40 and 52), and issue #2603 tracks it (question 53). The simulator check is part of the maintainer's answer to question 73 (b), before the tag.
+**Outcome:** Not fixed: #2581 (S16) fixed the sibling TESTS-06 and showed the tap action cannot be added from outside Flutter's DropdownMenu. The maintainer files it upstream (questions 40 and 52), and issue #2603 tracks it (question 53). Checked on 2026-12-01 for the maintainer's answer to question 73 (b), on the iPad Air 11-inch simulator (iOS 26.5) with a debug build of `main` at 31429c4c: Accessibility Inspector lists **Activate** on the Settings ▸ General ▸ Undo prompt drop-down, and performing it opens the list, though the field's semantics still offer no tap action (probably iOS simulating a touch; not confirmed). Android (TalkBack, Switch Access, Voice Access) and real devices remain unchecked; #2603 has the results. Also seen, not judged: the drop-down's own accessibility label is empty, so VoiceOver gets "Undo prompt" only from the text before it.
 
 ## F-08: The new launch screens have never been drawn on any device; three things may look wrong when they are
 
