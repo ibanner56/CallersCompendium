@@ -330,6 +330,19 @@
 > and White Castles, Salutation {alternate}, Elevenses), which are on the
 > positioning sheet for Hudson's positions.
 >
+> **N2, N3 and N4 counted from original places (2026-12-02)**: after a
+> progression a distance figure travels the distance left, but the couples
+> it meets must have started the named distance apart (user-ruled; the
+> check used to compare the distance left). Measured against `rubric` at
+> `3a64ef83`: 4,660 to 4,678 compiled in scope (80.0% to 80.4%), the core
+> set from 597 to 599, 18 gained (The Round Trip, Do Re Mi Re Do, the three
+> Touch and Go versions among them) and none lost. Two dances now reach a
+> deferred diagonal hey and leave scope. Ten compiling dances changed their
+> assumed progression, most back to the N2 reading they had before end
+> crossing became a plain pass (Alex is an Aries, Epiphany, both Four Have
+> Sprung versions, Not So Fast!). Also checking figures with nothing left to
+> travel lost 83 and was not taken (agent's call).
+>
 > **The Ring of Power (2026-12-02)**: a reach leaves the dancers in the
 > ring it found, and a pass through along the set walks them into the
 > other one, so the figures between are danced there (`fundamentals.md`

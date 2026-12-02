@@ -1218,8 +1218,9 @@ Under the **Ring of Power** (`withRingOfPower`):
   do not stand together there but do in the other phase, because the set is still in the ring an
   earlier reach found, it is danced in the other phase *(agent's call: the hands fours follow
   the dancers)*. There the couples must have started the set's full distance apart, counted from
-  their original places, so after a progression a nearer set can never stand in for the one named
-  (user-ruled 2026-12-02: N2, N3 and N4 are always indexed from original places). Checked against
+  their original places, as in every reach (`taxonomy.md`, "The neighbor-distance sets"), so after
+  a progression a nearer set can never stand in for the one named (user-ruled 2026-12-02: N2, N3
+  and N4 are always indexed from original places). Checked against
   the distance left after the progressions instead, it gained 10 more dances, but also danced
   Airpants with its closing N2 do-si-do renamed N3.
 - A figure naming only partners that is refused in the ring the set stands in is danced one phase

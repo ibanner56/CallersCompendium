@@ -421,7 +421,7 @@ sealed class Operation {
                   other,
                   who,
                   name,
-                  distance: who.distance,
+                  distance: distance,
                 ) ==
                 null) {
           shifted = other;
