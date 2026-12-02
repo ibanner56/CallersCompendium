@@ -190,7 +190,8 @@ couple at an end whose change-over never ran), or two dancers trading places in 
 mismatch. The Caller's Box bridge retries the record's own alternative progression placement on a
 near miss too, and takes it if it matches exactly *(agent's call)*. A dance that compiled from an
 allemande's short waves (`allemandeWaveRetry`, `fundamentals.md` §8.5.8) is not a near miss: it
-passes *(user-ruled 2026-11-25)*.
+passes *(user-ruled 2026-11-25)*, and so does one that compiled from a shoulder round's or a
+hey's *(agent's call, 2026-12-02, carrying the ruling over)*.
 
 The projection is **how the two are compared, not a claim about where the dancers stand**: both
 `Compiled` and `Mismatch` still carry the **raw** final formation, so the reported end state is

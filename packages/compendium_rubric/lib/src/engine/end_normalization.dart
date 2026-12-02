@@ -125,10 +125,12 @@ Formation _normalizeEndRow(
       : formation.type.bottomEndNumber;
   final normal = normalizeAlongHall(row: row, facing: facing);
   // A Duple Proper couple turning down at the top stands crossed, as the 1s
-  // start: nobody crosses the set at the top of a proper set.
-  final placement = row == 0 && formation.type.topEndCrossed
-      ? (lark: normal.robin, robin: normal.lark)
-      : normal;
+  // start: nobody crosses the set at the top of a proper set. An Indecent
+  // couple stands crossed at either end, as both of its starts do.
+  final crossed = row == 0
+      ? formation.type.topEndCrossed
+      : formation.type.bottomEndCrossed;
+  final placement = crossed ? (lark: normal.robin, robin: normal.lark) : normal;
 
   return formation.withUpdates({
     couple.lark: formation

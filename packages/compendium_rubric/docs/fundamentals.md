@@ -255,10 +255,12 @@ and the **c4** pair faces Across ← (Lark r1, Robin r0). Worked example: `swing
 > `face:down` / `face:up`.
 
 > **Caveat — normalization is not universal.** Several figures *preserve* handedness rather
-> than imposing it. The courtesy-turn family (`courtesy_turn`, `chain`, `right_left_through`)
-> wheels the couple rigidly, so **the turned dancer ends on the RIGHT and the turner on the
-> LEFT**; lark-left/robin-right is the common case there, not the rule. A couple arriving
-> cleanly inverted ends inverted. See the `courtesy_turn` entry for the full invariant.
+> than imposing it. The courtesy turns of `courtesy_turn` and `right_left_through` wheel the
+> couple rigidly, so **the turned dancer ends on the RIGHT and the turner on the LEFT**;
+> lark-left/robin-right is the common case there, not the rule. A couple arriving cleanly
+> inverted ends inverted. See the `courtesy_turn` entry for the full invariant. A `chain`
+> instead places the turned dancer by its pull-by hand: on the right after a right-hand chain,
+> on the left after a left-hand one (`taxonomy.md`, `chain`).
 
 ### 8.1 The line of four (transient formation)
 
@@ -531,8 +533,10 @@ R2-B  .    .    .   L2-B                           .    .   R2-B  .   L2-B  (R2-
 ### 8.5.7 A quarter turn from a wave
 
 > **Status:** user-ruled (2026-11-22, for `allemande`): a pair already holding hands in a wave
-> turns **from where it stands**. `do_si_do` and `shoulder_round`, which hold no hands, are not
-> covered and still leave the wave first.
+> turns **from where it stands**. A `shoulder_round` whose pair stands in a wave joined on the
+> side of its `shoulder` turns the same way, on every compile *(user-ruled 2026-12-02, from
+> Hudson's notes on New Suspect Reel and Cha Cha Chatham; see below)*. `do_si_do` is not covered and still leaves
+> the wave first.
 
 §8.5.6 counts a turn from a pair **facing each other**, which is how a turn is called from an
 ordinary position. A pair already standing in a wave is somewhere else: they are holding hands,
@@ -610,7 +614,18 @@ wave — is not turning from a hold it has, so it leaves the wave and turns from
 other, exactly as before this ruling. So does every pair that is not one of the four shapes
 above. Whole and half turns still settle the wave first.
 
-### 8.5.8 Short waves after an allemande — a retry
+**A shoulder round turns the same way.** It holds no hands, but a pair standing in one of the
+four shapes with the other dancer on the side of its `shoulder` is placed exactly as a pair
+holding that hand, and a quarter or three quarters of a shoulder round from there lands where
+the allemande would. Hudson's notes on New Suspect Reel (109) and Cha Cha Chatham (11012) both
+end on a neighbour shoulder round ¾ from the short waves of §8.5.8 that "places dancers in
+progressed places", which only this turn gives. *(Proposed by the agent, since the notes ask
+only for the retry and turning from the wave is what makes it land; Hudson ratified it on
+2026-12-02, always on rather than only inside a retry.)* Measured alone against `rubric`
+at `3a64ef83` (with the allemande's reading of §8.5.8 already in place), it gained 9 dances and
+lost none.
+
+### 8.5.8 Short waves after an allemande, shoulder round or hey — a retry
 
 > **Status:** user-ruled (2026-11-24). Hudson: a figure that fails straight after an allemande
 > is retried "from short waves instead", and the retry runs on a dance that lands elsewhere too,
@@ -648,13 +663,40 @@ The compiler uses the reading as a **retry**, in two places (`compile`):
 - When every figure runs but the dance **lands elsewhere** than the expected end, the fold is run
   again from the figure after each allemande that has a reading, in order, until one compiles.
 
+**A shoulder round and a hey have readings too** *(Hudson's notes of 2026-11-25, built
+2026-12-02; `waveReadingAfter`)*:
+
+- a `shoulder_round` that is not a quarter is read as an allemande is, its `shoulder` in place
+  of the hand. New Suspect Reel (109): the Robins' right shoulder round 1 can end with them
+  joined in the centre and the neighbours on the sides.
+- a `hey` whose **last pass is in the centre** stands the pair who made that pass as the centre
+  of a short wave, as the centre case above does. The pair who meet in the centre last is the
+  pair who did not meet first. A side-opening half hey and a side-opening full hey end on that
+  pass; so does the three-pass hey that stops to face the next neighbours. A centre-opening half
+  hey ends on a side pass, but the Caller's Box counts its half hey as three passes, "WR;PL;MR",
+  ending in the centre (Hudson, The Two Gypsies, 10846), so its reading is the three-pass set
+  with the third pass's pair stepped in. The hey is walked pass by pass for this, and a
+  ricocheted centre meeting is walked as one: the pair meet and go back, so a pair whose last
+  meeting is a ricochet stands as the wave's centre on the side it came from, uncrossed. A hey
+  the fold moved on from, such as a flagged hey whose change-over crossed the end couples, has
+  no reading *(user-ruled 2026-12-02)*. The ricochet walk is the agent's call: Hudson asked on
+  2026-12-02 that ricochet heys be looked at rather than given no reading, and it gained one
+  dance, Coppertunity Knocks (18526).
+
+The retry after a refusal reads the figure **straight before** the one refusing, whatever it
+is; the retry after a dance lands elsewhere reads every figure of the fold that has a reading.
+
 Either way the retried fold is kept **only if the whole dance compiles**, with an
-`allemandeWaveRetry` warning at the figure after the allemande; otherwise the original result is
+`allemandeWaveRetry` warning at the figure after the one read; otherwise the original result is
 reported unchanged. So it cannot cost a dance that compiles without it. Each figure is retried
 this way at most once along one path, and a fold that is itself a wave retry makes no retry after
-a mismatch, so a mismatch is retried from one allemande's waves at most *(agent's call)*; a
+a mismatch, so a mismatch is retried from one figure's waves at most *(agent's call)*; a
 refusal inside such a fold may still be. Unlike the end-effect retry (§10.7), this one does run on a dance that lands elsewhere:
-there is one reading per allemande, not one per figure, so the search stays small.
+there is at most one reading per allemande, shoulder round or hey, and only whole or half turns
+and heys ending on a centre pass have one, so a mismatch starts at most one re-fold per such
+figure, none of which retries a mismatch again. On the Caller's Box corpus the harness took
+27 to 31 seconds with the shoulder round and hey readings and 26 to 27 without them (two runs
+each, 2026-12-02).
 
 A dance that compiles this way **passes**: the Caller's Box bridge does not treat it as a near
 miss, and tries no other progression placement for it *(user-ruled 2026-11-25, replacing the
@@ -667,6 +709,17 @@ retry after a mismatch, 3 after a refusal, 1 through the centre-pair turn alone)
 the Seattle core set from 573 to 577. The retry on refusals alone, without the centre-pair turn,
 gained nothing: every such retry refused again at the same figure.
 
+*Measured 2026-12-02 against `rubric` at `261af727`, for the shoulder round and hey readings
+(the ricochet's included) with the shoulder round's turn from a wave (§8.5.7):* 4,753 to 4,777
+of 5,820 compiled in scope (81.7% to 82.1%), 24 gained, none lost, the core set unchanged. The split below was measured
+against `3a64ef83`, where the change gained 26 (2312, 2116 and 18768 too, which later `rubric`
+compiles without it). The turn alone gained 9; the
+shoulder round reading added 4 (109 New Suspect Reel among them) and the hey reading 13 (10846
+The Two Gypsies among them); 11717 compiles from either. Two compiling dances moved their
+assumed progression to the last figure, which now compiles through a hey's reading where the
+next-neighbour placement had been used before: A Dance for Rose 2 (12615, from the roll away)
+and Rory O'Most (17848, from the slide).
+
 ---
 
 ## 9. Starting Formations
@@ -676,7 +729,7 @@ gained nothing: every such retry refused again at the same figure.
 | **Duple Improper** (our standard start) | 1s face down & normalize (Lark c4, Robin c0); 2s face up & normalize (Lark c0, Robin c4). Larks and Robins alternate down each line. | **Active** |
 | **Duple Proper** | All Larks in c0, all Robins in c4. The 2s face up and stand as in Duple Improper; the 1s face down **crossed** (Lark c0), so a swing that normalizes them leaves them improper *(user-ruled 2026-11-24: "the dance is proper. The ones do end improper after they swing")*. The 1s facing down is the *agent's call*: on the Caller's Box corpus, facing them up instead changes no outcome (end-state equality compares cells, not facing). A couple changing over to #1 at the top turns down standing crossed the same way, since nobody crosses the set at the top of a proper set. Same hands fours, numbering and travel as Duple Improper. | **Active** |
 | **Becket CW** / **Becket CCW** (two separate formations) | DI circled **left one place** — **partners share a column**, both lines facing **across (in)**. c4 = 1s line, c0 = 2s line. Direction sets progression sense (§10.6). Tracked as two formations for now (only two directions exist); easy to unify later. | **Active** |
-| **Indecent** | Variant start. | Future |
+| **Indecent** | Duple Improper with every couple on the other side: the **1s proper**, the **2s improper** *(Hudson's note on Circular Logic, 2026-11-25)*: `[[L1-A,0,0,0,R1-A],[R2-B,0,0,0,L2-B]]`. Each couple keeps its DI facing (1s face down, 2s face up) and so stands **crossed**, Lark on the right; a swing that normalizes a couple leaves it as in Duple Improper. The facings are the *agent's call*. A couple changing over at **either** end stands crossed as that number's start does (§10.2). Same hands fours, numbering and travel as Duple Improper. Caller's Box "Duple Minor - Indecent". | **Active** |
 | **Progressed Improper** | Duple Improper with the **1s below the 2s** in each hands four *(user-ruled 2026-11-24)*: `[[L2-B,0,0,0,R2-B],[R1-A,0,0,0,L1-A]]`. Each couple keeps its DI side and facing (2s face up, 1s face down), which the normalization rule gives for that matrix *(agent's call; on the Caller's Box corpus, facing every couple the other way changes no outcome)*. Same hands fours, numbering and travel as Duple Improper. | **Active** |
 
 ---
@@ -724,7 +777,9 @@ When the flagged progression executes, the **couple** currently collected into t
    right). Facing down ⇒ Lark→c4, Robin→c0. Facing up ⇒ Lark→c0, Robin→c4. **Except** at the
    top of a **Duple Proper** set, where the couple turning down stands **crossed** (Lark→c0,
    Robin→c4), as the 1s start (§9, `FormationType.topEndCrossed`): nobody crosses the set at
-   the top of a proper set *(agent's call, following the 2026-11-24 ruling in §9)*.
+   the top of a proper set *(agent's call, following the 2026-11-24 ruling in §9)*. In an
+   **Indecent** set the couple stands crossed at **both** ends, as both of its starts do
+   (`topEndCrossed`, `bottomEndCrossed`; agent's call, from Hudson's 2026-11-25 start).
 
 All **interior** rows are left **unchanged** by the progression step itself.
 
@@ -987,7 +1042,7 @@ into a hands four — with D.
 ### 10.4 End vs. middle — the mechanical difference
 
 - **Ends (row 0 & row N):** take that end's number (§10.2.2 — assigned, not flipped), turn to
-  face into the set, re-normalize (crossed at the top of a Duple Proper set, §10.2), and (per §10.3) drop out of the active h4 for a round —
+  face into the set, re-normalize (crossed at the top of a Duple Proper set and at either end of an Indecent one, §10.2), and (per §10.3) drop out of the active h4 for a round —
   waiting at the very top / bottom.
 - **Middle:** interior couples keep their number and facing, but because the end couples
   drop out, the interior couples **re-pair with the couple from the adjacent original h4** —

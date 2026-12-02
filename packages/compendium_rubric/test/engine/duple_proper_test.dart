@@ -86,6 +86,32 @@ void main() {
     }
   });
 
+  test('an Indecent couple changing over at either end crosses into '
+      'that number\'s start', () {
+    // Indecent's 1s stand proper and its 2s improper, so a couple turning
+    // down at the top or up at the bottom stands crossed, as the start does.
+    final start = startingFormation(FormationType.dupleIndecent, handsFour: 2);
+    final end = ProgressionCriterion().expected(start);
+    for (final (row, number, facing) in [
+      (0, CoupleNumber.one, Facing.down),
+      (end.rowCount - 1, CoupleNumber.two, Facing.up),
+    ]) {
+      final ids = end.dancersInRow(row).toList();
+      expect(ids, hasLength(2), reason: 'row $row');
+      final normal = normalizeAlongHall(row: row, facing: facing);
+      for (final id in ids) {
+        final state = end.stateOf(id);
+        expect(state.number, number, reason: '$id');
+        expect(state.facing, facing, reason: '$id');
+        expect(
+          state.position,
+          id.role == Role.lark ? normal.robin : normal.lark,
+          reason: '$id',
+        );
+      }
+    }
+  });
+
   group('a swing that ends "face up" finishes facing up', () {
     test('Chorus Jig compiles: the 1s swing back to proper', () {
       expect(_compile(chorusJig()), isA<Compiled>());

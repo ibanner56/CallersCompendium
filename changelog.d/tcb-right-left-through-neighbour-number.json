@@ -1,0 +1,14 @@
+{
+  "id": "tcb-right-left-through-neighbour-number",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "Dances you import from The Caller's Box keep the neighbour number on a right and left through: \"Right and left through with neighbor N2\" now carries the note \"with N2\" instead of losing it."
+    ]
+  },
+  "core": {
+    "changed": [
+      "The figure parser keeps a right and left through's neighbour tag (`with neighbor N2`, `with N3`) as a `with N2` note, combined with the same-role note when both apply."
+    ]
+  }
+}

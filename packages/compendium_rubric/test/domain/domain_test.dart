@@ -172,6 +172,65 @@ void main() {
     });
   });
 
+  group('indecent start (Hudson\'s Circular Logic note, 2026-11-25)', () {
+    final formation = startingFormation(
+      FormationType.dupleIndecent,
+      handsFour: 2,
+    );
+
+    test('puts the 1s proper and the 2s improper', () {
+      expect(formation.toRolesNotation(), [
+        'L1-A . . . R1-A',
+        'R2-B . . . L2-B',
+        'L1-C . . . R1-C',
+        'R2-D . . . L2-D',
+      ]);
+    });
+
+    test(
+      'keeps the Duple Improper facings, so every couple stands crossed',
+      () {
+        for (final id in formation.dancers.keys) {
+          final state = formation.stateOf(id);
+          final facing = state.number == CoupleNumber.one
+              ? Facing.down
+              : Facing.up;
+          expect(state.facing, facing, reason: '$id');
+          final normal = normalizeAlongHall(
+            row: state.position.row,
+            facing: facing,
+          );
+          expect(
+            state.position,
+            id.role == Role.lark ? normal.robin : normal.lark,
+            reason: '$id',
+          );
+        }
+      },
+    );
+
+    test('keeps the Duple Improper hands fours and sizing', () {
+      expect(formation.rowCount, 4);
+      expect(formation.handsFourCount, 2);
+      expect(waitingOutRows(formation), isEmpty);
+    });
+
+    test('is read from the record spellings', () {
+      for (final key in [
+        'dupleIndecent',
+        'duple_indecent',
+        'Duple Minor - Indecent',
+        'Indecent',
+      ]) {
+        expect(
+          FormationType.fromKey(key),
+          FormationType.dupleIndecent,
+          reason: key,
+        );
+      }
+    });
+  });
+
   group('duple proper start (user-ruled 2026-11-24)', () {
     final formation = startingFormation(
       FormationType.dupleProper,

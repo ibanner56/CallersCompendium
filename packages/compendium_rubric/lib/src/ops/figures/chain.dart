@@ -60,9 +60,10 @@ enum ChainDirection {
 /// reaching further down — or the couple there has no chaining dancer, the
 /// dancer simply stays put.
 ///
-/// [hand] does not affect end positions, and no normalization is applied: the
-/// closing courtesy turn is a rigid wheel that preserves the couple's
-/// handedness rather than imposing lark-left/robin-right.
+/// The closing courtesy turn places each chained dancer beside whoever turns
+/// them on the side of [hand], the pull-by hand: on the right after a
+/// right-hand chain, on the left after a left-hand one, whichever role pulls
+/// by (see [_courtesyTurned]).
 ///
 /// `along` is deferred — the taxonomy believes it occurs only in
 /// four-facing-four dances, which are out of scope.
@@ -76,7 +77,7 @@ final class Chain extends Operation {
   /// The role that chains across. Only the role sets are meaningful here.
   final WhoSet who;
 
-  /// The pull-by hand. Recorded for fidelity; no end-state effect.
+  /// The pull-by hand, which sets the side the courtesy turn ends on.
   final Hand hand;
 
   /// The direction of the chain.
@@ -280,10 +281,63 @@ final class Chain extends Operation {
         ..add(initiator)
         ..add(receiver);
     }
-    final chained = formation.withUpdates(changes);
+    final chained = _courtesyTurned(
+      formation,
+      formation.withUpdates(changes),
+      swapped,
+    );
     return Ok(
       dir.isDiagonal ? _rememberShadows(formation, chained, swapped) : chained,
     );
+  }
+
+  /// [after] with each chained dancer placed beside whoever courtesy turns
+  /// them, on the side of the hand they pulled by *(Hudson's note on Summer
+  /// Time Reel, 2026-11-25)*: in a right-hand chain the pair who pulled by
+  /// right end on the right of whoever turns them, in a left-hand chain on
+  /// the left, both facing into the set. Larks may be the ones pulling by.
+  ///
+  /// The turner is the one dancer of the other role standing in the chained
+  /// dancer's new column within its hands four. Where there is not exactly
+  /// one (a couple waiting out in an end row, a line of four), the trade
+  /// stands as it is *(agent's call)*.
+  Formation _courtesyTurned(
+    Formation before,
+    Formation after,
+    Set<DancerId> swapped,
+  ) {
+    final bands = handsFourBands(before);
+    final changes = <DancerId, DancerState>{};
+    for (final id in swapped) {
+      final at = after.stateOf(id).position;
+      final band = bands
+          .where((b) => at.row == b.topRow || at.row == b.bottomRow)
+          .firstOrNull;
+      if (band == null) continue;
+      final turners = [
+        for (final row in [band.topRow, band.bottomRow])
+          if (after.dancerAt(Position(row, at.col)) case final other?
+              when other != id && other.role != id.role)
+            other,
+      ];
+      if (turners.length != 1) continue;
+      final turner = turners.single;
+      final facing = _facingIn(at.col);
+      // Facing east from the west line, your right is down the set; facing
+      // west from the east line, up it.
+      final rightIsDown = at.col == 0;
+      final onRight = hand == Hand.right;
+      final chainerDown = rightIsDown == onRight;
+      final chainerRow = chainerDown ? band.bottomRow : band.topRow;
+      final turnerRow = chainerDown ? band.topRow : band.bottomRow;
+      changes[id] = after
+          .stateOf(id)
+          .copyWith(position: Position(chainerRow, at.col), facing: facing);
+      changes[turner] = after
+          .stateOf(turner)
+          .copyWith(position: Position(turnerRow, at.col), facing: facing);
+    }
+    return changes.isEmpty ? after : after.withUpdates(changes);
   }
 
   /// [after] with the shadows a diagonal chain makes remembered.

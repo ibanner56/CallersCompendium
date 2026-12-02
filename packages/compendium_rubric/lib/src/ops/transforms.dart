@@ -419,8 +419,9 @@ enum WaveHoldShape {
 ///   ends stay where they stand (§8.5.7, agent's call).
 ///
 /// Throws [ArgumentError] for a pair not holding [hand], or a centre pair whose
-/// band has no side dancer on each side ([centreWaveSides]); callers refuse
-/// both in their preconditions.
+/// band has no side dancer on each side ([centreWaveSides]). `allemande`
+/// refuses both in its preconditions; `shoulder_round` passes only the pairs
+/// that qualify and turns the rest from facing.
 Map<DancerId, DancerState> quarterTurnFromWaveHold(
   Formation formation,
   List<DancerPair> pairs, {

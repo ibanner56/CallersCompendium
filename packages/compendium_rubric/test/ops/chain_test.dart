@@ -191,8 +191,38 @@ void main() {
 
     test('chaining the other role moves the other set of dancers', () {
       final after = applyOk(const Chain(who: WhoSet.role1s), judgeOp4Input());
-      // The larks trade; the robins are untouched.
-      expect(after.toRolesNotation()[0], 'L2-B . . . R1-A');
+      // The larks trade, pulling by right, so each ends on the right of the
+      // robin who courtesy turns them (Hudson's Summer Time Reel note): on
+      // the east line, facing west, right is up the set.
+      expect(after.toRolesNotation()[0], 'R2-B . . . L1-A');
+    });
+
+    test('the courtesy turn puts the pair who pulled by on the side of '
+        'their pull-by hand', () {
+      // Hudson's Summer Time Reel note: in a right-hand chain the pair who
+      // pull by right end on the right of whoever turns them; in a left-hand
+      // chain on the left. Both face into the set.
+      final right = applyOk(const Chain(who: WhoSet.role2s), judgeOp4Input());
+      expect(right.toRolesNotation().take(2), [
+        'L1-A . . . R2-B',
+        'R1-A . . . L2-B',
+      ]);
+      final left = applyOk(
+        const Chain(who: WhoSet.role2s, hand: Hand.left),
+        judgeOp4Input(),
+      );
+      expect(left.toRolesNotation().take(2), [
+        'R1-A . . . L2-B',
+        'L1-A . . . R2-B',
+      ]);
+      for (final id in left.dancersInRow(0).followedBy(left.dancersInRow(1))) {
+        final state = left.stateOf(id);
+        expect(
+          state.facing,
+          state.position.col == 0 ? Facing.acrossEast : Facing.acrossWest,
+          reason: '$id',
+        );
+      }
     });
 
     test('a diagonal contributes one extra hands four', () {

@@ -882,7 +882,7 @@ final class PassTheOcean extends Operation {
 /// left then works, which is exactly the pair of slides a dance calls.
 ///
 /// Declares [Operation.preservesWaveOffsets], alongside `balance`,
-/// `stand_still` and a quarter-amount `allemande`. It meets the §8.5.4
+/// `stand_still` and a quarter-amount `allemande` or `shoulder_round`. It meets the §8.5.4
 /// premise squarely: this is not a figure that merely tolerates a wave but one
 /// that has no meaning outside of it, so settling the offsets away first would
 /// delete the very state it reads.

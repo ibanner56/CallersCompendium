@@ -370,7 +370,8 @@ DanceRun runCoreDance(core.StructuredDraft draft, {String label = '<draft>'}) {
   // retried too, and gives way to a retry that matches exactly: an exact
   // match on the record's own alternative is the better reading (agent's
   // call). A compile from an allemande's short waves is a plain pass
-  // *(user-ruled 2026-11-25)*, and so is one through end crossing: the
+  // *(user-ruled 2026-11-25)*, as is one from a shoulder round's or a
+  // hey's (agent's call, 2026-12-02), and so is one through end crossing: the
   // couples at the ends dancing with each other is expected *(user-ruled
   // 2026-12-02)*.
   //
@@ -479,9 +480,10 @@ typedef _Attempt = ({
 
 /// Whether a reading that ended in [outcome], with [warnings], compiled only
 /// as a near miss: one column off ([WarningKind.endedColumnOffset]). A dance
-/// that compiles once an allemande is read as leaving short waves
-/// ([WarningKind.allemandeWaveRetry]) is a plain pass, not a near miss
-/// *(user-ruled 2026-11-25)*.
+/// that compiles once an allemande (or a shoulder round or hey) is read as
+/// leaving short waves ([WarningKind.allemandeWaveRetry]) is a plain pass,
+/// not a near miss *(user-ruled 2026-11-25; the shoulder round and hey are
+/// the agent's call, 2026-12-02)*.
 bool _isNearMiss(DanceOutcome outcome, List<Warning> warnings) =>
     outcome == DanceOutcome.compiled &&
     warnings.any((w) => w.kind == WarningKind.endedColumnOffset);

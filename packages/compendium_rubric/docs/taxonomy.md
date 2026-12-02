@@ -195,7 +195,7 @@ Precondition/error kinds accumulated as figures are defined:
 | `assumedProgression` | an **import bridge** (the Caller's Box) assumed which figure progresses, because the source has nowhere to say. Raised whenever the assumption is made, including when the dance compiles. *(User-ruled.)* |
 | `heldProgressionUnfinished` | a progression was held because no couple stood whole at an end when its figure finished, and its change-over never ran: no later unflagged figure brought a couple to an end, or a later flagged figure overtook it (`fundamentals.md` §10.2.1). Raised by the engine after the last figure. *(User-ruled hold, 2026-11-23, in every formation; the warning is the agent's call.)* |
 | `endEffectSwap` | two dancers standing alone at an end, who did not move in the figure before, traded places so that a figure which refused them could be danced, and the whole dance then compiled (`fundamentals.md` §10.7). The source never states the trade; the warning says the engine read one in. Raised by the engine at the figure the trade was made before. *(User-ruled retry, 2026-11-24; the warning is the agent's call.)* |
-| `allemandeWaveRetry` | the dance was danced on from the short waves an allemande can leave, rather than from the side lines it settles to, and then compiled: either the figure straight after the allemande refused, or the whole dance landed elsewhere than its expected end (`fundamentals.md` §8.5.8). The source never states the wave; the warning says the engine read one in. Raised by the engine at the figure after the allemande. *(User-ruled retry, 2026-11-24, on refusals and on a dance that lands elsewhere; the warning is the agent's call.)* |
+| `allemandeWaveRetry` | the dance was danced on from the short waves an allemande, a shoulder round or a hey can leave, rather than from the side lines it settles to, and then compiled: either the figure straight after it refused, or the whole dance landed elsewhere than its expected end (`fundamentals.md` §8.5.8). The source never states the wave; the warning says the engine read one in. Raised by the engine at the figure after the one read. The name is kept from when only an allemande was read. *(User-ruled retry, 2026-11-24, on refusals and on a dance that lands elsewhere; the warning is the agent's call.)* |
 | `endedColumnOffset` | the dance ended with every dancer in the row the oracle expects, with the expected number and in the row's expected order, but some up to one column to the side, for instance in a wave rather than on the side lines; it compiles, and this says it was a near miss rather than an exact match. Raised by the engine on the final comparison (`architecture.md` §3.5). *(User-ruled 2026-11-24, from Hudson's note on Chuck the Budgie; the warning is the agent's call.)* |
 
 ---
@@ -776,14 +776,15 @@ To be defined later with worked examples.
 - **params:**
   - `who` — enum {`role1s`, `role2s`} (legacy `larks` / `robins`). The role that chains across
     (the crossing dancers). Default `role2s`.
-  - `hand` — enum {`left`, `right`}. The pull-by hand. Default `right`.
+  - `hand` — enum {`left`, `right`}. The pull-by hand, which sets the side the courtesy turn
+    ends on (see **normalization**). Default: the role-implied side, `left` for `role1s` and
+    `right` for `role2s`.
 
     ⚠️ **Upstream has no default here.** Its schema carries an `unspecified` sentinel and most
-    records leave the hand unstated, so the value very often arrives absent. We substitute
-    `right` rather than modelling the sentinel, which is safe only because the pull-by hand is
-    recorded for fidelity and **has no end-state effect** — the chain trades the same dancers to
-    the same cells either way. If a figure is ever added whose hand *does* move someone, this
-    substitution stops being harmless and the sentinel has to be modelled properly.
+    records leave the hand unstated, so the value very often arrives absent. An absent or
+    `unspecified` hand is read as the role implies, as the core import resolves it
+    (`chainHandForWho`) *(agent's call, 2026-12-02: the hand now moves dancers, so the old flat
+    `right` would have left an unstated gents chain's larks on the wrong side)*.
   - `where` — enum {`across`, `along`, `rightDiagonal`, `leftDiagonal`}. Direction of the chain.
   - `beats` — int [0–16]. Timing (universal).
 - **preconditions (D12):** none that can refuse. `where` describes the direction the chain
@@ -824,7 +825,8 @@ To be defined later with worked examples.
   - **Each dancer is swapped at most once — vital.** Iterate the starting dancers only — the #2s
     across, the west-line dancers on a diagonal; a dancer already involved in a swap is never
     swapped again.
-  - `hand` (left/right) does not change end positions (Op1 vs Op2).
+  - `hand` (left/right) does not change which dancers trade; it sets the side each chained
+    dancer ends on beside their turner (**normalization**, below).
   - **A diagonal chain from beside a neighbour is to a shadow** *(user-ruled 2026-11-24, for
     robins)*: a robin who stood beside a neighbour (her side-line column-mate, not her partner)
     before a diagonal chain remembers the lark she ends beside as her shadow, and he her
@@ -843,17 +845,22 @@ To be defined later with worked examples.
     stand between them too *(agent's call)*.
   - **Verified against:** base Op1 (across/robins), Op2 (across/larks), Op3 (leftDiagonal),
     Op4 (rightDiagonal), and the waiting-out `leftDiagonal` example (couples B & E out at the
-    ends); all still hold under the where-they-stand pairing, as does The Judge's golden trace,
+    ends); all still hold under the where-they-stand pairing, as does The Judge's golden trace
+    (Op2 except where the courtesy-turn normalization below now moves the robins who turn the
+    larks),
     except that the waiting robins in the `leftDiagonal` example now trade with the west-line
     robin below (top) and the east-line robin above (bottom) under the waiting-couple ruling.
     *The Glass Goddess* (#15677) pins the across-then-diagonal case.
-- **normalization:** none — not required if implemented correctly. The chain's closing **courtesy
-  turn** is a **rigid wheel**, so it *preserves* the couple's left/right relationship rather than
-  imposing one: **the crossing (turned) dancer ends on the RIGHT, the stationary turner on the
-  LEFT**, relative to the ending facing (§7). Lark-left/robin-right is the common case, not the
-  rule — a `who:larks` chain correctly leaves the **larks on the right**, which a plain
-  lark↔lark cell swap already produces (DI normalizes to up/down, so its larks already occupy the
-  right-hand spots for the across facing). See `courtesy_turn` for the full invariant.
+- **normalization:** contextual, by the pull-by `hand` *(Hudson's note on Summer Time Reel,
+  2026-11-25)*: in a right-hand chain the pair who pull by right end on the **right** of whoever
+  courtesy turns them, and in a left-hand chain the pair who pull by left end on the **left**,
+  both facing into the set, whichever role pulls by. Lark-left/robin-right is the common case
+  (robins chaining by the right), not the rule — a `who:larks` right-hand chain leaves the
+  **larks on the right**. The turner is the one dancer of the other role standing in the crossing
+  dancer's new column within its hands four; where there is not exactly one (a couple waiting out
+  in an end row), the trade stands as the cell swap left it *(agent's call)*. Measured against
+  `rubric` at `01ed9dca`: 20 dances gained, 14 lost, 13 of them dances whose `(along the set)`
+  chains the import reads as across chains (the Caller's Box Sicilian circles among them).
   - **Do not pair with a separate `courtesy_turn` op** — the turn is internal to this figure, and
     emitting both would double-count the figure and its beats.
 - **facing (output):** dancers end facing **across** (into the set); can be nuanced later.
@@ -1141,7 +1148,8 @@ To be defined later with worked examples.
     the centre pair of a short wave; the band's two side dancers join it as the ends. This is the
     "Trip to Lambertville" family: "men walk forward, form long wave in center || women fall back;
     men allemande left ¾". A band whose other two dancers are not one on each side is refused
-    (`unresolvableDancerSet`). `do_si_do` and `shoulder_round` hold no hands and still refuse.
+    (`unresolvableDancerSet`). `do_si_do` holds no hands and still refuses; `shoulder_round`
+    turns from a wave standing on its `shoulder` side, as below.
   - **quarter from the centre of a short wave** (fundamentals §8.5.7; agent's call 2026-11-24,
     which Hudson said was worth keeping) ⇒ the centre pair of a short wave (c1 and c3, the top
     row facing Down) holding `hand` turns rigidly the same way into the centre column, the
@@ -1655,7 +1663,13 @@ To be defined later with worked examples.
     `do_si_do`'s quarter does, with `shoulder` fixing the handedness — `right` builds the
     canonical wave, `left` its mirror, and ¾ is a half turn followed by the same handed
     quarter. Across-the-set quarters are **deferred**.
-- **normalization:** none (like `do_si_do`).
+  - **quarter from a wave** (fundamentals §8.5.7; user-ruled 2026-12-02, from Hudson's notes
+    on New Suspect Reel and Cha Cha Chatham) ⇒ a pair standing in a wave with the other dancer
+    on its `shoulder` side turns **rigidly from where it stands**, exactly as an `allemande`
+    holding that hand; every other pair leaves the wave and turns from facing, as above.
+- **normalization:** none (like `do_si_do`). A whole or half turn settles wave offsets first
+  (§8.5.4); a quarter or three-quarter keeps them, because it may start from the wave. A whole
+  or half turn has a short-wave reading for the compiler's retry (§8.5.8).
 - **facing (output):** **determinate — carries facing** (this is the key difference from
   `do_si_do`, which preserves facing), per the focus `shoulder`: with `shoulder:right`, the
   dancers ending at **(topRow,c0)** and **(botRow,c4)** face **in** and the other two
@@ -2653,7 +2667,8 @@ To be defined later with worked examples.
 - **summary:** A couple **wheels 180° as a rigid unit** — one dancer backs up as the pivot while
   the other walks forward around them — ending facing back the way they came. The sub-component
   that `chain` and `right_left_through` each end with, here as TCB's standalone figure
-  (CallersCompendium v23).
+  (CallersCompendium v23). `chain` places its turned dancers by the pull-by hand instead of
+  this rigid-wheel rule (see `chain`, **normalization**).
 - **params** (meets CallersCompendium baseline `{who, whom, direction, endFacing, beats}`):
   - `who` — dancer set, default `partners`. **The pairing the turn is danced with** (TCB states it
     on every line: partner ×53, neighbor ×39, N2 neighbor ×13). Selects the couples that wheel.
@@ -2685,10 +2700,12 @@ To be defined later with worked examples.
     what you get because dancers normally arrive in that relationship (the Lark turns the Robin).
   - **Arrive inverted, end inverted.** If a couple begins the figure cleanly inverted (Lark
     unambiguously on the right, Robin on the left), they end that way.
-  - **Same-role case.** When one role dances the other's part — e.g. two Larks chaining — the
-    crossing/turned Lark ends on the **right** and the stationary Robin on the left. Corroborated
+  - **Same-role case.** When one role turns the other's part in a standalone `courtesy_turn`,
+    the turned Lark ends on the **right** and the stationary Robin on the left. Corroborated
     by the prior verifier's second routine, `ReverseCoupleFacing` (Robin-left/Lark-right),
-    commented *"used after cross-role chains where one role does the other's chain."*
+    commented *"used after cross-role chains where one role does the other's chain."* This is
+    not how `chain` places its dancers: a chain places them by its pull-by hand (see `chain`,
+    **normalization**), so an unstated larks' chain, read as left-hand, ends them on the left.
 - **facing (output):** **reversed 180°** — Up↔Down, Across→↔Across← (in↔out). The couple ends
   facing back the way it came. A **Flexible** input stays Flexible.
 - **interaction scope:** within the hands four.
