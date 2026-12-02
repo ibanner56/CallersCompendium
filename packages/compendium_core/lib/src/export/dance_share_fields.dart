@@ -21,7 +21,8 @@ enum DanceShareField {
   /// The dance's resolved author/choreographer names.
   authors,
 
-  /// The dance's formation label.
+  /// The dance's formation label; on the text card (`danceToPlainText`) also
+  /// the dance's type, for an import of the text to read back (#2602).
   formation,
 
   /// The dance's resolved difficulty-level label.

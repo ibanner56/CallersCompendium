@@ -1591,6 +1591,37 @@ start on `CsvColumnMapping.labelledNotes`, kept in the calling notes as
 `Column: value`. There is no target for an author's email or location
 (third-party, `deviceLocal`).
 
+A row's form is its Type cell, read by `csvFormOf` (the vocabulary's labels,
+the enum name, or `English`). With no form there, it is English when the row's
+formation shape is one only English dances are offered (`dupleMinor`,
+`twoCoupleSet`, the three- to six-couple longways sets), since no contra or
+square is danced in one, or is stated improper, since only English records
+that apart from the shape (`formHasImproperFlag`); then
+`CsvImportMapping.defaultForm` where that form can hold the shape (English
+holds any, below; a square no Becket or improper); then contra. A row taken as
+English without a Type reads its contra shape by `ecdFormationFromContra`, as
+the other importers read it, so a sheet the caller calls English keeps its
+`Improper` and `Becket (CW)` rows English. A row whose Type states English
+keeps its shape as written, so the app's own export of an English dance not
+yet migrated from a contra shape (ADR-006 §12, F5) reads back unchanged rather
+than migrating its formation without its figures. The mapping step asks for
+`defaultForm` whenever some data row has no Type cell `csvFormOf` reads (no
+column mapped to Type, or a cell that is empty or reads as no form) and holds
+**Continue** until one is chosen (#2602). In the app the contra fallback is
+then reached only where the caller chose Square and the row's shape is one no
+square is offered (`becketCw`, `dupleImproper`, `tripleMinor`, `longways`,
+`sicilianCircle`). The prompt was the maintainer's call. The order is the
+implementer's: an English-only shape or a stated improper outranks the
+caller's choice because no other form can hold it; a contra-only shape does
+not outrank an English choice, because English sheets write `Improper` and
+`Becket` too (an English Becket is a longways set with "Becket" as its
+detail, the maintainer, 27 November 2026); and a Square choice gives way to
+contra where a square can't hold the shape, rather than make a square in a
+contra formation. A row with no Type whose shape contra doesn't offer
+(`square`, `circle`) still falls back to contra when the caller chose none or
+Contra, as before #2602; the implementer left it, as the caller's Contra
+answer is the type the caller gave.
+
 #### Nothing is written before commit
 
 The plan carries placeholder ids: `csv-tag:<name>` for tags and
@@ -1693,8 +1724,11 @@ with a custom is read again with `CsvValueVocabulary.dialects`' role words for
 the row's form (`canonicalizeText`; the app passes the caller's active
 dialects, the ones its export words figures in), taken only when that reads in
 full; the export's join check (`_readsBackJoined`) reads its line the same
-way, with the contra fan-out, so an English dance's figures never join. The export never joins in a free-form dance, whose unlabelled lines would
-read as typed text. A Level cell
+way: an English dance's with `readEcdLineFigures`, the English reader the
+import uses, with the dance's ring size and meter, and any other's with the
+fan-out. A free-form dance's lines carry no label, so a joined line that would
+be its only line, a one-line cell the import splits at its `;`s, stays one line
+a figure; among other lines it joins, which a cell with line breaks reads back. A Level cell
 resolves through `CsvValueVocabulary.levels`, the caller's configured levels by
 their own and localized label, into `difficultyLevelId`. Authors go through
 `splitAuthorNames(backslashEscapes: true)`, which skips a `\,` in its comma pass (suffix protection and the word and symbol delimiters are unchanged) and unescapes `\,` and `\\` in each name afterwards; the option is the CSV import's alone, every other importer reads a backslash literally, and a cell with no backslash splits as it did. The escape protects the comma only, so an author named with `and`, `with`, `&`, `/`, `+` or `;` still splits. The interpreters column is read the same way, into `StructuredDraft.interpreterNames`, which the pipeline resolves as it does authors. Composed and interpreted are read by `PartialDate.parse`, mixed level as a yes or no, rating as a whole number 1 to 5; a Barnes reference is kept in the notes when the row's form has none or the dance would cut it short. Suffix protection still applies after an unescaped comma, so separate authors `Doe` and `Sr` export as `Doe, Sr` and read back as one. A field cut at the 500-character cap can end in a lone backslash, kept literally. Tags and tunes split on commas (tunes also on semicolons and line breaks) through `splitNameList` (`csv/csv_name_list.dart`), which reads `\,` as a comma and `\\` as a backslash in a name, as the dances export writes them (`joinNameList`); any other backslash stays literal. A sheet written before the escape reads the same unless a name held a backslash beside a comma or another backslash. Only the comma is escapable, so a tune name with `;` or a line break still splits. A value that does not fit

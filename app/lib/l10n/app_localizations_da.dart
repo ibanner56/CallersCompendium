@@ -14606,6 +14606,16 @@ class AppLocalizationsDa extends AppLocalizations {
       'Vælg den kolonne, der indeholder hver dans\' titel.';
 
   @override
+  String get importCsvDefaultFormLabel => 'Type for danse uden angivelse';
+
+  @override
+  String get importCsvDefaultFormHint => 'Vælg en type';
+
+  @override
+  String get importCsvNeedsDefaultForm =>
+      'Vælg typen for danse uden angivelse.';
+
+  @override
   String get importCsvContinue => 'Fortsæt';
 
   @override

@@ -14721,6 +14721,16 @@ class AppLocalizationsDe extends AppLocalizations {
       'Wähle die Spalte, die den Titel jedes Tanzes enthält.';
 
   @override
+  String get importCsvDefaultFormLabel => 'Typ von Tänzen ohne Angabe';
+
+  @override
+  String get importCsvDefaultFormHint => 'Wähle einen Typ';
+
+  @override
+  String get importCsvNeedsDefaultForm =>
+      'Wähle den Typ für Tänze ohne Angabe.';
+
+  @override
   String get importCsvContinue => 'Weiter';
 
   @override

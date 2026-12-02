@@ -19686,6 +19686,18 @@
   "@importCsvNeedsTitle": {
     "description": "Shown on the map-columns step while no column, or more than one, is set to Title."
   },
+  "importCsvDefaultFormLabel": "Type of dances that don't say",
+  "@importCsvDefaultFormLabel": {
+    "description": "On the map-columns step of a spreadsheet or notes-document import, while some dance gives no type the import reads (no column set to Type, or an empty or unread Type): the label of the choice of type (Contra, English, Square) for those dances, unless a dance's formation is one only English dances use or is marked improper (then English), or is one the chosen type can't hold (then Contra)."
+  },
+  "importCsvDefaultFormHint": "Choose a type",
+  "@importCsvDefaultFormHint": {
+    "description": "Hint shown in the importCsvDefaultFormLabel choice until a type is chosen."
+  },
+  "importCsvNeedsDefaultForm": "Choose the type of dances that don't say.",
+  "@importCsvNeedsDefaultForm": {
+    "description": "Shown on the map-columns step (spreadsheet columns or notes-file labels) while some dance gives no type the import reads and no type is chosen for such dances; Continue waits for one."
+  },
   "importCsvContinue": "Continue",
   "@importCsvContinue": {
     "description": "Button that moves from the map-columns step to the review of the planned dances."
