@@ -42,6 +42,36 @@ Dance _hobbit() {
   return parsed.value;
 }
 
+/// Elevenses (The Caller's Box 6939), as the importer reads it.
+Dance _elevenses() {
+  Map<String, Object?> pass(String who) =>
+      _fig('pass_through', {'where': 'along', 'who': who});
+  final parsed = parseDance({
+    'title': 'Elevenses',
+    'form': 'contra',
+    'formation': {'shape': 'dupleImproper'},
+    'progression': 'single',
+    'figures': [
+      _fig('do_si_do', {'who': 'neighbors'}),
+      _fig('swing', {'who': 'neighbors'}),
+      _fig('circle', {'direction': 'left', 'places': 2}),
+      pass('neighbors'),
+      _fig('circle', {'direction': 'left', 'places': 2}),
+      pass('nextNeighbors'),
+      _fig('star', {'hand': 'right', 'places': 3}),
+      _fig('turn_alone', {'who': 'role1s'}),
+      _fig('swing', {'who': 'partners'}),
+      _fig('chain', {'who': 'role2s', 'hand': 'right'}),
+      {
+        ..._fig('star', {'hand': 'left', 'places': 4}),
+        'progression': true,
+      },
+    ],
+  });
+  if (parsed is! Ok<Dance, DanceParseError>) throw StateError('$parsed');
+  return parsed.value;
+}
+
 /// [formation]'s rows, each as the dancers in it from west to east.
 List<String> _rows(Formation formation) => [
   for (var row = 0; row < formation.rowCount; row++)
@@ -130,5 +160,33 @@ void main() {
       'L2-F R2-F',
       'R1-E L1-E',
     ]);
+  });
+
+  group('Elevenses', () {
+    final elevenses = _elevenses();
+
+    test('compiles', () {
+      final result = compile(elevenses);
+      expect(result, isA<Compiled>(), reason: '$result');
+    });
+
+    test('a pass through with the neighbours walks into the N2 ring', () {
+      // Hudson's positions (2026-12-02): after "Pass through along" with the
+      // neighbours the couples at the ends are out, and the circle after it
+      // is with N2.
+      final state = withRingOfPower(() {
+        var state = elevenses.instantiate();
+        final fold = FigureFold();
+        for (var i = 0; i < 4; i++) {
+          state =
+              (fold.step(elevenses.figures[i], state, index: i)
+                      as Ok<Formation, OpError>)
+                  .value;
+        }
+        return state;
+      });
+      expect(waitingOutRows(state), [0, state.lastRow]);
+      expect(_rows(state).first, 'R2-B L2-B');
+    });
   });
 }

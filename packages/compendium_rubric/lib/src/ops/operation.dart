@@ -303,7 +303,13 @@ sealed class Operation {
     // phase over it would accept the next neighbours in their place, and
     // allowing it gained no dance.
     final here = _tryIn(settled);
-    if (here is Ok<Formation, OpError>) return here;
+    // Under the Ring of Power a pass through along the set walks everyone
+    // into the other ring, so the set changes phase after it (§10.9,
+    // Elevenses: after "Pass through along" with the neighbours, the ends
+    // are out and the next circle is with N2).
+    if (here is Ok<Formation, OpError>) {
+      return _ringOfPower && _walksOn ? here.map(toggleBandPhase) : here;
+    }
     if (!_namesPartners || !_isPairingRefusal(here)) return here;
     final otherPhase = toggleBandPhase(settled);
     // With no hands four in the other phase, nothing would be danced there.
@@ -311,6 +317,11 @@ sealed class Operation {
     final over = _tryIn(otherPhase);
     return over is Ok<Formation, OpError> ? over : here;
   }
+
+  /// Whether this figure is a pass through along the set, which under the
+  /// Ring of Power (§10.9) walks the dancers into the other ring.
+  bool get _walksOn =>
+      this is PassThrough && (this as PassThrough).dir == Direction.along;
 
   /// Whether partners are the only set this figure names (stated, or the
   /// parser's default when the record names no one): the one pairing that is
@@ -410,9 +421,7 @@ sealed class Operation {
     // the set changes phase, which hands it back after a reach ("Dancers
     // only return to their true original neighbors after figure 7, when they
     // pass through").
-    final walksOn =
-        this is PassThrough && (this as PassThrough).dir == Direction.along;
-    final handBack = _ringOfPower ? walksOn : stepsOut;
+    final handBack = _ringOfPower ? _walksOn : stepsOut;
 
     // End crossing (§10.8) reaches forward only: the end dancers in an N0
     // figure stand, as they always have *(agent's call, 2026-12-01: crossing

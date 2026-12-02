@@ -1208,7 +1208,9 @@ Under the **Ring of Power** (`withRingOfPower`):
 - A figure that reaches leaves the set in the phase it was danced in. Every figure after it that
   names no distance is danced there.
 - A `pass_through` along the set walks everyone into the other ring, so after one the set changes
-  phase, whether or not it named a distance. That is what hands it back after a reach.
+  phase, whether or not it named a distance. That is what hands it back after a reach, and what
+  sends Elevenses' end couples out after its "Pass through along" with the neighbours, so the
+  circle after it is with N2 *(user-ruled 2026-12-02, from Hudson's positions for Elevenses)*.
 - A reach takes its phase from the parity of its distance, as always. When the couples it names
   do not stand together there but do in the other phase, because the set is still in the ring an
   earlier reach found, it is danced in the other phase *(agent's call: the hands fours follow
@@ -1222,7 +1224,7 @@ Like end crossing (§10.8) it is a **retry** over the whole dance (`compile`): a
 distance that does not compile is danced once more with the Ring of Power on, and, when it names
 N2, N3 or N4, once more with both; an attempt is kept only if the whole dance then compiles. It
 raises no warning *(agent's call, as for end crossing)*. Measured on rubric `26375341` with the
-reaching pass throughs, it gained 25 dances and lost none, The Hobbit among them.
+reaching pass throughs, it gained 31 dances and lost none, The Hobbit and Elevenses among them.
 
 ---
 
