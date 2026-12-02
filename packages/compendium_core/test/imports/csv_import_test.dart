@@ -711,13 +711,34 @@ void main() {
       },
     );
 
-    test(
-      "a free-form square's joined line, among others, reads back",
-      () async {
+    test("a free-form square's export reads back with its stored 0", () async {
+      Future<List<Object?>> roundTrip(List<Figure> figures) async {
+        final dance = Dance(
+          id: 'd',
+          title: 'A',
+          form: DanceForm.square,
+          formation: const Formation(FormationShape.square),
+          squareKind: SquareKind.patter,
+          figures: figures,
+          createdAt: now,
+          updatedAt: now,
+        );
+        final renderer = FigureRenderer(contraTaxonomy);
+        final content = DanceCardContent.build(
+          dance,
+          dialect: Dialect.canonical,
+          authorNames: const [],
+          formationLabel: '',
+          statusLabel: '',
+          renderer: renderer,
+        );
+        final cell = danceCardFigureLines(
+          dance,
+          content,
+          renderer: renderer,
+        ).join('\n').replaceAll('"', '""');
         final batch = await plan(
-          'Title,Form,Figures\r\n'
-          'A,square,"partner swing; cast down (8 beats)\n'
-          'circle left 3 places (8 beats)"\r\n',
+          'Title,Form,Figures\r\nA,square,"$cell"\r\n',
           CsvImportMapping(
             separator: ',',
             hasHeader: true,
@@ -728,13 +749,48 @@ void main() {
             ],
           ),
         );
-        final figures =
-            (batch.records.single.draft.dance.figuresSource as DecodedFigures)
-                .figures;
-        expect(figures.map((f) => f.move), ['swing', 'cast', 'circle']);
-        expect([for (final f in figures) f.params['beats']], [8, 0, 8]);
-      },
-    );
+        return [
+          for (final f
+              in (batch.records.single.draft.dance.figuresSource
+                      as DecodedFigures)
+                  .figures)
+            f.params['beats'],
+        ];
+      }
+
+      final swing = testFigure(
+        move: 'swing',
+        params: const {'who': 'partners', 'beats': 8},
+      );
+      final circle = testFigure(
+        move: 'circle',
+        params: const {'direction': 'left', 'beats': 8},
+      );
+      // Among other lines.
+      expect(
+        await roundTrip([
+          swing,
+          testFigure(
+            move: 'cast',
+            params: const {'direction': 'down', 'beats': 0},
+          ),
+          circle,
+        ]),
+        [8, 0, 8],
+      );
+      // Its only line, with a note after it, which puts the cell on two lines.
+      expect(
+        await roundTrip([
+          swing,
+          testFigure(
+            move: 'cast',
+            params: const {'direction': 'down', 'beats': 0},
+            note: 'twirl',
+          ),
+        ]),
+        [8, 0],
+      );
+    });
 
     test('a numbered dancer leading a line is not a phrase label', () async {
       for (final (cell, who) in [

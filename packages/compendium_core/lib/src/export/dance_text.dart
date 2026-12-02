@@ -197,9 +197,10 @@ String danceToPlainText(
 }
 
 /// Whether [texts] joined with `; ` read back, as an import reads a line of
-/// this export (the fan-out, the first figure's count shared, and again in
-/// [dialect]'s role words when it does not read as written), as [figures]'
-/// moves, one figure each and none unrecognized. A figure whose text holds a
+/// this export ([dance]'s form's reader: [readEcdLineFigures] for an English
+/// dance, the fan-out for any other; the first figure's count shared; and
+/// again in [dialect]'s role words when it does not read as written), as
+/// [figures]' moves, one figure each and none unrecognized. A figure whose text holds a
 /// comma or a dash (a hey's `… - rights in center`, a mad robin's `…, role1s
 /// in front`) can read alone but not beside another, and a custom figure's
 /// text reads back as a custom, so those keep a line of their own.
@@ -330,7 +331,11 @@ List<String> danceCardFigureLines(
   // its only line would be one cell a spreadsheet import splits at its `;`s,
   // and the count would land on the last figure: it stays one line a figure.
   // Among other lines, a cell with line breaks reads a joined one back.
-  if (dance.isFreeForm && groups.length == 1 && groups.single.length > 1) {
+  // A note after it puts the cell on two lines, which reads the line whole.
+  if (dance.isFreeForm &&
+      groups.length == 1 &&
+      groups.single.length > 1 &&
+      (groups.single.last.sf.figure.note?.trim() ?? '').isEmpty) {
     final only = groups.single;
     groups
       ..clear()
