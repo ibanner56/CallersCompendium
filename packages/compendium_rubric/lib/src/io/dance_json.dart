@@ -418,18 +418,24 @@ Operation _buildRightLeftThrough(_Params p) => RightLeftThrough(
   },
 );
 
-Operation _buildChain(_Params p) => Chain(
-  who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.role2s),
-  // Upstream defaults this to the `unspecified` sentinel rather than the
-  // role-implied side, so it very often arrives unstated. Harmless here: the
-  // pull-by hand is recorded for fidelity and has no end-state effect.
-  hand: p.enumOr(['hand'], Hand.fromKey, Hand.right),
-  dir: p.enumOr(
-    ['where', 'dir'],
-    ChainDirection.fromKey,
-    ChainDirection.across,
-  ),
-);
+Operation _buildChain(_Params p) {
+  final who = p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.role2s);
+  return Chain(
+    who: who,
+    // Upstream defaults this to the `unspecified` sentinel, so it very often
+    // arrives unstated. The hand sets the side the courtesy turn ends on, so
+    // an unstated one is read as the role implies, as the core import does
+    // (`chainHandForWho`): larks chain by the left, robins by the right.
+    hand:
+        p.optionalEnum(['hand'], Hand.fromKey) ??
+        (who == WhoSet.role1s ? Hand.left : Hand.right),
+    dir: p.enumOr(
+      ['where', 'dir'],
+      ChainDirection.fromKey,
+      ChainDirection.across,
+    ),
+  );
+}
 
 Operation _buildStandStill(_Params p) =>
     StandStill(beats: p.intOr(['beats'], 8));

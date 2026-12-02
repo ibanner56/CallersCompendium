@@ -282,6 +282,22 @@ void main() {
       expect((dance.figures.single.operation as Chain).hand, Hand.right);
     });
 
+    test('an unstated chain hand is the one the role implies', () {
+      // The hand sets the side the courtesy turn ends on, so larks with no
+      // stated hand chain by the left, as the core import reads them.
+      Hand hand(String params) =>
+          (_parseOk(
+                    _record('{"move": "chain", "params": $params}'),
+                  ).figures.single.operation
+                  as Chain)
+              .hand;
+
+      expect(hand('{"who": "role1s"}'), Hand.left);
+      expect(hand('{"who": "role1s", "hand": "unspecified"}'), Hand.left);
+      expect(hand('{"who": "role2s"}'), Hand.right);
+      expect(hand('{"who": "role1s", "hand": "right"}'), Hand.right);
+    });
+
     test('star grip `none` is carried as no stated grip', () {
       final dance = _parseOk(
         _record(
