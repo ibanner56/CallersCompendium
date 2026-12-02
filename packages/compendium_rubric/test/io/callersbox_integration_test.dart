@@ -2604,6 +2604,103 @@ void main() {
     });
   });
 
+  group('Hudson\'s 2026-11-25 sheet notes: the start and the turn alone', () {
+    /// A Caller's Box payload from its figure lines.
+    String payload(
+      String id,
+      String formation,
+      String progression,
+      List<List<String>> phrases,
+    ) => jsonEncode({
+      'ID': id,
+      'Name': 'Caller\'s Box #$id',
+      'Authors': ['Test'],
+      'Permission': 'full',
+      'FormationBase': formation,
+      'FormationDetail': '',
+      'Progression': progression,
+      'Direction': '',
+      'Mixer?': '',
+      'phrases': [
+        for (final (i, lines) in phrases.indexed)
+          {
+            'name': ['A1', 'A2', 'B1', 'B2'][i],
+            'figures': lines,
+          },
+      ],
+      'CallingNotes': <Object?>[],
+    });
+
+    /// Portland Reel (Caller's Box #11179, permission `full`), verbatim.
+    String portlandReel({String rltWith = 'neighbor N2'}) =>
+        payload('11179', 'Duple Minor - Improper', 'Double', [
+          ['(8) In long lines, go forward and back', '(8) Neighbor swing'],
+          [
+            '(6) In a line of four, go down the hall (M1-W2-M2-W1)',
+            '(2) Neighbor turn as couples',
+            '(6) In a line of four, go up the hall (W2-M1-W1-M2)',
+            '(2) Bend the line',
+          ],
+          ['(8) Star right 1', '(8) Star left 1'],
+          [
+            '(4) Pass through across (PR)',
+            '(4) Turn alone',
+            '(8) Right and left through with $rltWith',
+          ],
+        ]);
+
+    test('the turn alone before a right and left through with N2 '
+        'progresses: Portland Reel compiles', () async {
+      // Note on 11179: "turn alone is the progression, hinted by the N2 on
+      // the following right and left through". The import keeps the N2 as
+      // the figure's note, and the next-neighbours reading places the
+      // progression on the figure before it.
+      final runs = await runCallersBoxPayload(portlandReel(), label: '11179');
+      expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+      expect(runs.single.assumedProgressionAt, 7);
+    });
+
+    test('without the N2 the same dance does not compile', () async {
+      final runs = await runCallersBoxPayload(
+        portlandReel(rltWith: 'neighbor'),
+        label: '11179',
+      );
+      expect(runs.single.outcome, isNot(DanceOutcome.compiled));
+    });
+
+    /// Circular Logic (Caller's Box #10349, permission `full`), verbatim.
+    String circularLogic({String start = 'Duple Minor - Indecent'}) =>
+        payload('10349', start, 'Single', [
+          ['(12) Neighbor swing'],
+          [
+            '(4) Circle left 1/2',
+            '(2) Shift left with neighbor',
+            '(4) Circle left 1/2 [with shadow]',
+            '(2) Shift left with neighbor',
+          ],
+          ['(3) Men cross by right', '(9) Partner swing'],
+          ['(6) In long lines, go forward and back', '(6) Star left 3/4'],
+        ]);
+
+    test('an Indecent dance starts with the 2s improper: Circular Logic '
+        'compiles, unwarned about its formation', () async {
+      final runs = await runCallersBoxPayload(circularLogic(), label: '10349');
+      expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+      expect(
+        runs.single.warnings.map((w) => w.kind),
+        isNot(contains(WarningKind.unrecognizedFormation)),
+      );
+    });
+
+    test('started Duple Improper, the same dance does not compile', () async {
+      final runs = await runCallersBoxPayload(
+        circularLogic(start: 'Duple Minor - Improper'),
+        label: '10349',
+      );
+      expect(runs.single.outcome, isNot(DanceOutcome.compiled));
+    });
+  });
+
   group('local corpus sweep', () {
     final corpus = Platform.environment['RUBRIC_TCB_CORPUS'];
 

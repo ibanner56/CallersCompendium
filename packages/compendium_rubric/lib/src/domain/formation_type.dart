@@ -12,6 +12,7 @@ enum FormationType {
   dupleImproper(key: 'duple_improper', label: 'Duple Improper'),
   progressedImproper(key: 'progressed_improper', label: 'Progressed Improper'),
   dupleProper(key: 'duple_proper', label: 'Duple Proper'),
+  dupleIndecent(key: 'duple_indecent', label: 'Indecent'),
   becketCw(key: 'becket_cw', label: 'Becket CW'),
   becketCcw(key: 'becket_ccw', label: 'Becket CCW');
 
@@ -50,7 +51,7 @@ enum FormationType {
   ///
   /// | Formation | Runs off the top | Re-enters | Top-end number |
   /// |---|---|---|---|
-  /// | Duple Improper, Progressed Improper, Duple Proper | the 2s (they travel up) | as 1s | **#1** |
+  /// | Duple Improper, Progressed Improper, Duple Proper, Indecent | the 2s (they travel up) | as 1s | **#1** |
   /// | Becket CW | c0, the 2s line | c4, the 1s line | **#1** |
   /// | Becket CCW | c4, the 1s line | c0, the 2s line | **#2** |
   ///
@@ -64,7 +65,16 @@ enum FormationType {
   /// *(user-ruled 2026-11-24: "the dance is proper. The ones do end improper
   /// after they swing")*. A couple changing over to #1 at the top of a proper
   /// set stays on its side, so the end step places it as the 1s start.
-  bool get topEndCrossed => this == dupleProper;
+  ///
+  /// Also true for Indecent, whose 1s start proper the same way.
+  bool get topEndCrossed => this == dupleProper || this == dupleIndecent;
+
+  /// Whether a couple facing up at the **bottom** stands crossed, lark in c4,
+  /// rather than normalized: true for Indecent, whose 2s start improper that
+  /// way *(Hudson's note on Circular Logic, 2026-11-25: couple 2 improper,
+  /// `[[L1-A,0,0,0,R1-A],[R2-B,0,0,0,L2-B]]`)*. A couple changing over to #2
+  /// at the bottom of an Indecent set crosses into the 2s' start.
+  bool get bottomEndCrossed => this == dupleIndecent;
 
   /// The number a couple takes when it normalizes at the **bottom** row.
   CoupleNumber get bottomEndNumber => topEndNumber.flipped;
@@ -83,6 +93,9 @@ enum FormationType {
     return switch (normalized) {
       'dupleimproper' || 'duple_minor_improper' => FormationType.dupleImproper,
       'dupleproper' || 'duple_minor_proper' => FormationType.dupleProper,
+      'dupleindecent' ||
+      'indecent' ||
+      'duple_minor_indecent' => FormationType.dupleIndecent,
       'progressedimproper' ||
       'duple_minor_progressed_improper' => FormationType.progressedImproper,
       'becket' || 'becketcw' || 'becket_clockwise' => FormationType.becketCw,
