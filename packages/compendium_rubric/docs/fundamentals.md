@@ -532,8 +532,8 @@ R2-B  .    .    .   L2-B                           .    .   R2-B  .   L2-B  (R2-
 
 > **Status:** user-ruled (2026-11-22, for `allemande`): a pair already holding hands in a wave
 > turns **from where it stands**. A `shoulder_round` whose pair stands in a wave joined on the
-> side of its `shoulder` turns the same way *(agent's call, 2026-12-02, from Hudson's notes on
-> New Suspect Reel and Cha Cha Chatham; see below)*. `do_si_do` is not covered and still leaves
+> side of its `shoulder` turns the same way, on every compile *(user-ruled 2026-12-02, from
+> Hudson's notes on New Suspect Reel and Cha Cha Chatham; see below)*. `do_si_do` is not covered and still leaves
 > the wave first.
 
 §8.5.6 counts a turn from a pair **facing each other**, which is how a turn is called from an
@@ -617,8 +617,9 @@ four shapes with the other dancer on the side of its `shoulder` is placed exactl
 holding that hand, and a quarter or three quarters of a shoulder round from there lands where
 the allemande would. Hudson's notes on New Suspect Reel (109) and Cha Cha Chatham (11012) both
 end on a neighbour shoulder round ¾ from the short waves of §8.5.8 that "places dancers in
-progressed places", which only this turn gives. *(Agent's call, 2026-12-02: the notes ask for
-the retry; turning from the wave is what makes the retry land.)* Measured alone against `rubric`
+progressed places", which only this turn gives. *(Proposed by the agent, since the notes ask
+only for the retry and turning from the wave is what makes it land; Hudson ratified it on
+2026-12-02, always on rather than only inside a retry.)* Measured alone against `rubric`
 at `3a64ef83` (with the allemande's reading of §8.5.8 already in place), it gained 9 dances and
 lost none.
 
@@ -676,8 +677,9 @@ The compiler uses the reading as a **retry**, in two places (`compile`):
   ricocheted centre meeting is walked as one: the pair meet and go back, so a pair whose last
   meeting is a ricochet stands as the wave's centre on the side it came from, uncrossed. A hey
   the fold moved on from, such as a flagged hey whose change-over crossed the end couples, has
-  no reading *(agent's calls; Hudson asked on 2026-12-02 that ricochet heys be looked at rather
-  than given no reading, which gained one dance, Coppertunity Knocks, 18526)*.
+  no reading *(user-ruled 2026-12-02)*. The ricochet walk is the agent's call: Hudson asked on
+  2026-12-02 that ricochet heys be looked at rather than given no reading, and it gained one
+  dance, Coppertunity Knocks (18526).
 
 The retry after a refusal reads the figure **straight before** the one refusing, whatever it
 is; the retry after a dance lands elsewhere reads every figure of the fold that has a reading.

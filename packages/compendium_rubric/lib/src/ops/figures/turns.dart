@@ -412,7 +412,7 @@ final class TwoHandTurn extends Operation {
 /// wave whose dancers did not alternate would not be a wave. `shoulder` then
 /// plays the part `allemande`'s `hand` plays, fixing the wave's handedness,
 /// and a pair already standing in a wave on that shoulder side turns rigidly
-/// from there, as an allemande holding that hand does (§8.5.7; agent's call,
+/// from there, as an allemande holding that hand does (§8.5.7; user-ruled
 /// 2026-12-02).
 final class ShoulderRound extends Operation {
   const ShoulderRound({
@@ -470,7 +470,7 @@ final class ShoulderRound extends Operation {
   /// Whether [pair] stands in a wave joined by this [shoulder]'s hand, and so
   /// turns rigidly from there, as an `allemande` holding that hand does
   /// (§8.5.7). A centre long-wave pair counts only when its band has a side
-  /// dancer on each side to bring in as the ends. *(Agent's call, 2026-12-02,
+  /// dancer on each side to bring in as the ends. *(User-ruled 2026-12-02,
   /// from Hudson's notes on New Suspect Reel and Cha Cha Chatham: a shoulder
   /// round three quarters from the short waves a turn left lands where an
   /// allemande would.)*

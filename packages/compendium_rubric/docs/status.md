@@ -337,8 +337,9 @@
 > passes ("WR;PL;MR"); and a shoulder round ¼ or ¾ from a wave on its
 > shoulder side turns rigidly from there, as an allemande does (§8.5.7).
 > From Hudson's notes on New Suspect Reel, Cha Cha Chatham and The Two
-> Gypsies; the shoulder round's turn and the hey's edge cases are the
-> agent's calls. Against `rubric` at `01ed9dca`: 4,747 to 4,773 compiled in
+> Gypsies. Hudson ratified the shoulder round's turn (always on) and a
+> moved-on hey having no reading; the ricochet walk and reading from the
+> settled set are the agent's calls. Against `rubric` at `01ed9dca`: 4,747 to 4,773 compiled in
 > scope (81.6% to 82.0%), 26 gained (one, Coppertunity Knocks, through a
 > ricochet hey's reading), none lost, the core set unchanged. Two
 > compiling dances moved their assumed progression to the last figure: A

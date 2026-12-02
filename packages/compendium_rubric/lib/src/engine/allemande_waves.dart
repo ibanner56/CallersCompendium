@@ -180,7 +180,7 @@ Formation? _centreReading(Formation state, List<DancerPair> pairs) {
 /// The reading of a `hey` ([HeyForFour.lastCentrePass]), or `null` when the
 /// fold did more to the set than the hey itself, as when the hey is the
 /// progression and the end couples changed over: the reading is taken from
-/// the hey's own passes, and would drop that *(agent's call, 2026-12-02)*.
+/// the hey's own passes, and would drop that *(user-ruled 2026-12-02)*.
 Formation? _heyWaveReading(HeyForFour hey, Formation handed, Formation state) {
   // A hey settles wave offsets before it weaves (§8.5.4), so it is compared
   // and read from the settled set (from review).

@@ -1652,7 +1652,7 @@ To be defined later with worked examples.
     `do_si_do`'s quarter does, with `shoulder` fixing the handedness — `right` builds the
     canonical wave, `left` its mirror, and ¾ is a half turn followed by the same handed
     quarter. Across-the-set quarters are **deferred**.
-  - **quarter from a wave** (fundamentals §8.5.7; agent's call 2026-12-02, from Hudson's notes
+  - **quarter from a wave** (fundamentals §8.5.7; user-ruled 2026-12-02, from Hudson's notes
     on New Suspect Reel and Cha Cha Chatham) ⇒ a pair standing in a wave with the other dancer
     on its `shoulder` side turns **rigidly from where it stands**, exactly as an `allemande`
     holding that hand; every other pair leaves the wave and turns from facing, as above.
