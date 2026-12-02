@@ -377,6 +377,26 @@
 > One, Pass Two; Right & Left Reel) and one, Not So Fast!, through the
 > retries, from the hey marked "~" to the last figure.
 >
+> **Indecent starts with the 2s improper, and a turn alone before an N2
+> right and left through progresses (2026-12-02)**: two of Hudson's
+> failure-sheet notes of 2026-11-25. Caller's Box's "Duple Minor - Indecent"
+> was read as Duple Improper, with a warning. It now has its own start, the
+> 1s proper and the 2s improper (Circular Logic note), each couple crossed
+> for its Duple Improper facing, and an end couple stands crossed at either
+> end as that start does (the agent's calls). Of the corpus's 136 Indecent
+> dances, the in-scope failures went from 69 to 16. The `compendium_core`
+> import read "Right and left through with neighbor N2" as a plain
+> `right_left_through` and dropped the N2; it now keeps it as the note
+> `with N2` (the agent's call), so the next-neighbours reading places the
+> progression on the figure before, the turn alone in Portland Reel and The
+> Eighteenth of January (Hudson's notes on 11179 and 11480). Measured
+> against `rubric` at `83600a24`: 4,678 to 4,747 compiled in scope (80.4% to
+> 81.6%), in-scope core failures 78 to 76 (Rhyme or Rhythm, Slam Poetry), 71
+> gained (55 from the start, 16 from the note, Contra Madness among them) and
+> two Indecent dances lost, which had compiled from the Duple Improper start:
+> Passing Through (10637, now lands elsewhere) and Epiphany (18953, now
+> refused at its partner swing).
+>
 > **Hudson ratified the `shift` and across-quarter calls (2026-12-01)**:
 > staying put when the place is taken, two shifting into one cell both
 > staying, a `meanwhile`'s shift danced after its other parts, and an

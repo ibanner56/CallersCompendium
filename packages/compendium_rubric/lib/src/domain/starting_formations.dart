@@ -20,6 +20,7 @@ Formation startingFormation(FormationType type, {required int handsFour}) {
     FormationType.dupleImproper => _dupleImproper(handsFour),
     FormationType.progressedImproper => _progressedImproper(handsFour),
     FormationType.dupleProper => _dupleProper(handsFour),
+    FormationType.dupleIndecent => _dupleIndecent(handsFour),
     FormationType.becketCw ||
     FormationType.becketCcw => _becket(type, handsFour),
   };
@@ -114,6 +115,35 @@ Formation _dupleProper(int handsFour) {
   }
   return Formation(
     type: FormationType.dupleProper,
+    rowCount: handsFour * kRowsPerHandsFour,
+    dancers: dancers,
+  );
+}
+
+/// Indecent: Duple Improper with every couple on the other side, the 1s
+/// proper and the 2s improper *(Hudson's note on Circular Logic, 2026-11-25:
+/// `[[L1-A,0,0,0,R1-A],[R2-B,0,0,0,L2-B]]`)*. Each couple keeps its Duple
+/// Improper facing (1s down, 2s up) and so stands **crossed**, robin on the
+/// lark's left, as Duple Proper's 1s do; a swing that normalizes them leaves
+/// them as in Duple Improper. The facings are the agent's call. Same hands
+/// fours, numbering and travel as Duple Improper.
+Formation _dupleIndecent(int handsFour) {
+  final dancers = <DancerId, DancerState>{};
+  for (var block = 0; block < handsFour; block++) {
+    final row = block * kRowsPerHandsFour;
+    for (final (coupleIndex, number, r, facing) in [
+      (block * 2, CoupleNumber.one, row, Facing.down),
+      (block * 2 + 1, CoupleNumber.two, row + 1, Facing.up),
+    ]) {
+      final normal = normalizeAlongHall(row: r, facing: facing);
+      _place(dancers, coupleIndex, number, facing, (
+        lark: normal.robin,
+        robin: normal.lark,
+      ));
+    }
+  }
+  return Formation(
+    type: FormationType.dupleIndecent,
     rowCount: handsFour * kRowsPerHandsFour,
     dancers: dancers,
   );

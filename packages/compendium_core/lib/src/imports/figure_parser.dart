@@ -25,7 +25,7 @@ const int kMaxFigureNote = 400;
 ///
 /// Notes arrive from two independent producers and a figure can legitimately
 /// carry both: a recognizer's own note (`chain`'s `to partner` target,
-/// `right_left_through`'s `same-role`) and a note the caller layers on (a
+/// `right_left_through`'s `same-role` and `with N2`) and a note the caller layers on (a
 /// CallersBox `()`/`[]` annotation, or a `;`-clause the splitter could not
 /// structure). Resolving that with `existing ?? added` — as this code did
 /// before — silently discards one of them; measured over the Caller's Box
@@ -2263,18 +2263,30 @@ _Match? _rightLeftThrough(List<String> w) {
   }
   // TCB writes "...right and left through with partner/neighbor" exclusively;
   // consume the trailing "with <dancer>" qualifier (no structured slot), plus
-  // an optional numeric neighbor tag ("with neighbor N2").
+  // an optional numeric neighbor tag ("with neighbor N2"). The tag is kept as
+  // a `with N2` note, in the bracket notes' spelling: it is the only place the
+  // line says which neighbours are met, which is where a Caller's Box dance
+  // marks its progression.
+  String? neighborTag;
   if (_consumePhrase(w, ['with'])) {
-    _takeDancer(w);
-    _takeNeighborNumber(w);
+    // The tag first: a bare "with N3" would otherwise be taken as the dancer.
+    // Kept only when it tags the neighbours ("with neighbor N2", "with N2"),
+    // never another dancer ("with partner N2").
+    neighborTag = _takeNeighborNumber(w);
+    final dancer = _takeDancer(w);
+    if (dancer != null && dancer != 'neighbors') neighborTag = null;
   }
   _dropFiller(w);
   if (w.isNotEmpty) return null;
   // right_left_through has no same-role slot, so the same-role variant is
   // preserved as a note (the move + dir still structure faithfully).
+  final notes = [
+    if (sameRole) 'same-role',
+    if (neighborTag != null) 'with ${neighborTag.toUpperCase()}',
+  ];
   return _Match('right_left_through', {
     'where': ?dir,
-  }, sameRole ? 'same-role' : null);
+  }, notes.isEmpty ? null : notes.join('; '));
 }
 
 _Match? _passThrough(List<String> w) {

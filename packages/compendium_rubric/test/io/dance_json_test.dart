@@ -573,6 +573,18 @@ void main() {
       expect(dance.warnings, isEmpty);
     });
 
+    test('reads an indecent record as its own start, unwarned', () {
+      // Caller's Box's "Duple Minor - Indecent" arrives through the core
+      // import as `dupleIndecent`.
+      final dance = _parseOk(
+        '{"form": "contra", "formation": {"shape": "dupleIndecent"}, '
+        '"progression": "single", "figures": []}',
+      );
+
+      expect(dance.formation, FormationType.dupleIndecent);
+      expect(dance.warnings, isEmpty);
+    });
+
     test('reads a duple proper record as its own start, unwarned', () {
       // Caller's Box's "Duple Minor - Proper" arrives through the core import
       // as `dupleProper`. *(User-ruled 2026-11-24: the dance is proper.)*

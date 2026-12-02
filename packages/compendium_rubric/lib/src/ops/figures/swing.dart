@@ -238,8 +238,8 @@ final class Swing extends Operation {
   /// agent's call, to stay with what was ruled; reading it too changed no
   /// Caller's Box dance). A stated `face` is not applied to them, and at the
   /// top of a
-  /// Duple Proper set they stand crossed, as end normalization leaves them
-  /// (the agent's calls).
+  /// Duple Proper set, or at either end of an Indecent one, they stand crossed,
+  /// as end normalization leaves them (the agent's calls).
   Map<DancerId, DancerState> _waitingCouplesSwing(Formation formation) {
     if (who.distance == null) return const {};
     final changes = <DancerId, DancerState>{};
@@ -251,9 +251,13 @@ final class Swing extends Operation {
       if (ids.any((id) => !formation.stateOf(id).waitingOut)) continue;
       final facing = row == 0 ? Facing.down : Facing.up;
       final normal = normalizeAlongHall(row: row, facing: facing);
-      // At the top of a proper set a couple facing down stands crossed, as end
-      // normalization places it (`FormationType.topEndCrossed`).
-      final crossed = row == 0 && formation.type.topEndCrossed;
+      // At the top of a proper or Indecent set a couple facing down stands
+      // crossed, and at the bottom of an Indecent set one facing up, as end
+      // normalization places it (`FormationType.topEndCrossed`,
+      // `bottomEndCrossed`).
+      final crossed = row == 0
+          ? formation.type.topEndCrossed
+          : formation.type.bottomEndCrossed;
       for (final id in ids) {
         final isLark = (id.role == Role.lark) != crossed;
         changes[id] = formation
