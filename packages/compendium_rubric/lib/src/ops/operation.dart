@@ -360,6 +360,7 @@ sealed class Operation {
         who,
         name,
         distance: distance,
+        endCrossing: distance > 0 && _endCrossing,
       );
       if (unreachable != null) return Err<Formation, OpError>(unreachable);
     }

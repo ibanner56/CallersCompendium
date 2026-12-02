@@ -310,6 +310,20 @@
 > §10.8). Measured against `rubric` at `26375341`: 4,593 compiled in scope
 > before and after, 11 dances no longer warn.
 >
+> **Pass throughs reach their numbered neighbours (2026-12-02)**: a
+> `pass_through` naming N2, N3 or N4 is danced with the couples that far on
+> (user-ruled: "always reach"), and under end crossing an end couple passes
+> through across the set and faces back in, a `box_the_gnat` trades an end
+> pair, and two couples at an end with nobody at the distance dance it with
+> each other (from Hudson's positions for Pass Thru Two). Measured against
+> `rubric` at `26375341` with the change above: 4,593 to 4,598 compiled in
+> scope (78.9% to 79.0%), the core set from 587 to 588, 14 gained (all three
+> Pass Thru Two versions, A Rare Bird and The Emptied Crack in the core set,
+> five Rainmaker versions) and 9 lost (The Hobbit in the core set, both Sure
+> Shots, Pass the Pie, Request and Receive B, A Moment in Time, Black Knights
+> and White Castles, Salutation {alternate}, Elevenses), which are on the
+> positioning sheet for Hudson's positions.
+>
 > **Hudson ratified the `shift` and across-quarter calls (2026-12-01)**:
 > staying put when the place is taken, two shifting into one cell both
 > staying, a `meanwhile`'s shift danced after its other parts, and an

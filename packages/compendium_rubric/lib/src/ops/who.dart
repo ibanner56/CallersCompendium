@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' show max;
 
 import '../domain/couple_number.dart';
 import '../domain/dancer.dart';
@@ -326,12 +327,23 @@ List<({DancerId a, DancerId b})> _pairFirstMatch(
 /// the set has strung out along the hall. A couple's home grouping is fixed by
 /// its letter and does not move, so the same arithmetic holds at every point
 /// in a figure list, including on the way back.
+///
+/// **Under end crossing** ([endCrossing], `docs/fundamentals.md` §10.8) a pair
+/// in which **neither** dancer has a couple at the distance is not checked:
+/// their home grouping plus the distance, in their direction of travel, lies
+/// off the end of the set for both. They are the couples at that end, and they
+/// dance the figure with each other, as Pass Thru Two's couples B and D box
+/// the gnat at the top on the N3 balance *(user-ruled 2026-12-02 from Hudson's
+/// positions; that it takes both dancers is the agent's call: skipping a pair
+/// where only one has nobody there let N3 figures pair the original
+/// neighbours throughout a small set)*.
 OpError? crossHandsFourRefusal(
   Formation before,
   Formation shifted,
   WhoSet who,
   String moveName, {
   int? distance,
+  bool endCrossing = false,
 }) {
   // The set's own distance is its label at the start of the dance; the caller
   // passes what is left of it here and now. They differ once the dance has
@@ -367,6 +379,12 @@ OpError? crossHandsFourRefusal(
     );
   }
 
+  final lastGrouping = before.dancers.keys.map(homeGrouping).reduce(max);
+  bool nobodyThere(DancerId id) {
+    final target = homeGrouping(id) + effective * travelDirection(shifted, id);
+    return target < 0 || target > lastGrouping;
+  }
+
   for (final band in handsFourBands(shifted)) {
     final pairs = resolveWhoPairs(
       shifted,
@@ -375,6 +393,7 @@ OpError? crossHandsFourRefusal(
       bottomRow: band.bottomRow,
     );
     for (final pair in pairs) {
+      if (endCrossing && nobodyThere(pair.a) && nobodyThere(pair.b)) continue;
       final travel = travelDirection(shifted, pair.a);
       final actual = homeGrouping(pair.b) - homeGrouping(pair.a);
       if (actual == effective * travel) continue;

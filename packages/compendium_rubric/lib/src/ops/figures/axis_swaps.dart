@@ -28,14 +28,16 @@ OpError? _requireTravelAxis(Direction dir, String moveName) {
 /// `dir:along`; here it is a plain in-hands-four swap unless the invocation
 /// carries the explicit `progression` flag.
 ///
-/// **Who passes** (taxonomy v40) is optional and descriptive here: a pass
-/// through trades every pair facing along [dir], and [who] names the pairing
-/// the source gave them (neighbours, partners, shadows, a distance set). It is
-/// not checked or used to reach along the set, as no pass through read it
-/// before v40 *(agent's call, 2026-11-24, at the taxonomy-v40 sync; checking
-/// it cost 19 compiling Caller's Box dances, mostly distance sets naming whom
-/// the pass meets)*. A role or couple-number set, where only some dancers
-/// pass, is refused by the parser instead.
+/// **Who passes** (taxonomy v40) is optional: a pass through trades every pair
+/// facing along [dir], and [who] names the pairing the source gave them
+/// (neighbours, partners, shadows, a distance set). A distance set (N2, N3,
+/// N4, or the previous neighbours) **reaches** along the set like any other
+/// figure naming one, so the pass is danced with the couples that far on
+/// *(user-ruled 2026-12-02: "always reach"; Caller's Box annotates each pass
+/// with a numbered neighbour, as in Pass Thru Two)*. Any other [who] is
+/// descriptive and not checked *(agent's call, 2026-11-24: checking every set
+/// cost 19 compiling dances)*. A role or couple-number set, where only some
+/// dancers pass, is refused by the parser instead.
 final class PassThrough extends Operation {
   const PassThrough({
     this.dir = Direction.along,
@@ -57,7 +59,41 @@ final class PassThrough extends Operation {
   String get name => 'pass_through';
 
   @override
+  Iterable<WhoSet?> get dancerSets => [if (who?.isCrossHandsFour ?? false) who];
+
+  @override
   bool get progressionEligible => true;
+
+  /// End crossing (§10.8): a couple in an end row outside every hands four
+  /// passes through across the set and turns to face back into it
+  /// *(user-ruled 2026-12-02, from Hudson's positions for Pass Thru Two:
+  /// couple B crosses at the top on the N2 pass and faces down)*. Pairs inside
+  /// a hands four are left alone: [perform] already passed everyone there.
+  @override
+  Map<DancerId, DancerState> _danceAtEnds(
+    Formation formation,
+    List<DancerPair> pairs,
+  ) {
+    final traded = Operation._traded(formation, [
+      for (final pair in pairs)
+        if (handsFourBandContaining(formation, formation.stateOf(pair.a).row) ==
+            null)
+          pair,
+    ]);
+    return {
+      for (final MapEntry(key: id, value: state) in traded.entries)
+        id: switch (state.position.row) {
+          0 when formation.stateOf(id).row == 0 => state.copyWith(
+            facing: Facing.down,
+          ),
+          final row
+              when row == formation.lastRow &&
+                  formation.stateOf(id).row == row =>
+            state.copyWith(facing: Facing.up),
+          _ => state,
+        },
+    };
+  }
 
   @override
   OpError? checkPreconditions(Formation formation) =>

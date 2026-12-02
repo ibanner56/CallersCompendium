@@ -1693,12 +1693,16 @@ To be defined later with worked examples.
   v40 merged `pass_by` into this move, see `pass_by` below):
   - `passType` — `through` (default) or `by`. A `by` figure is the pass by below, built as that
     figure.
-  - `who` — dancer set, default `unspecified` (v40). **Descriptive**: a pairing (neighbours,
-    partners, shadows, a distance set) is kept on the figure and not checked or reached for, since
-    no pass through read it before v40 *(agent's call, 2026-11-24, at the taxonomy-v40 sync;
-    checking it cost 19 compiling Caller's Box dances, mostly distance sets naming whom the pass
-    meets)*. A role or couple number (`role1s`, `role2s`, `ones`, `twos`), where only some pass, is
-    **deferred** at parse time.
+  - `who` — dancer set, default `unspecified` (v40). A **distance set** (`prevNeighbors`,
+    `nextNeighbors`, `thirdNeighbors`, `fourthNeighbors`) **reaches** along the set like any
+    figure naming one (`fundamentals.md` §10.3), so the pass is danced with the couples that far
+    on *(user-ruled 2026-12-02: "always reach"; Caller's Box numbers the neighbour each pass
+    meets, as in Pass Thru Two)*. Under end crossing (§10.8) a couple in an end row outside every
+    hands four passes through across the set and faces back into it *(user-ruled, from Hudson's
+    positions for Pass Thru Two)*. Any other pairing (neighbours, partners, shadows) is
+    **descriptive**: kept on the figure and not checked *(agent's call, 2026-11-24, at the
+    taxonomy-v40 sync)*. A role or couple number (`role1s`, `role2s`, `ones`, `twos`), where only
+    some pass, is **deferred** at parse time.
   - `where` — direction, default `along`. `across` = across the set; `along` = up/down the set.
     Stated `unspecified` (v40 admits it), it is **deferred** at parse time rather than read as
     `along`.

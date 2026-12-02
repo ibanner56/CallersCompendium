@@ -96,6 +96,8 @@ List<Map<String, Object?>> _maryCaysReel() => [
 ];
 
 void main() {
+  group('Pass Thru Two', _passThruTwoTests);
+
   test('Vote With Your Feet compiles, as a plain pass', () {
     // The couples at the ends dancing with each other is expected, so it
     // raises no warning and the importer tries no other reading over it
@@ -287,5 +289,124 @@ void main() {
         }
       }
     });
+  });
+}
+
+/// Pass Thru Two (The Caller's Box 1005), as the importer reads it: each pass
+/// of A2 names the neighbours it meets, out to N3 and back.
+List<Map<String, Object?>> _passThruTwo() {
+  Map<String, Object?> pass(String who) =>
+      _fig('pass_through', {'where': 'along', 'shoulder': 'right', 'who': who});
+  return [
+    _fig('circle', {'direction': 'left', 'places': 4}),
+    _fig('do_si_do', {'who': 'neighbors'}),
+    pass('neighbors'),
+    pass('nextNeighbors'),
+    _fig('box_the_gnat', {
+      'who': 'thirdNeighbors',
+      'balance': true,
+      'hand': 'right',
+    }),
+    pass('thirdNeighbors'),
+    pass('nextNeighbors'),
+    _fig('swing', {'who': 'neighbors'}),
+    _fig('chain', {'who': 'role2s', 'hand': 'right'}),
+    {
+      ..._fig('chain', {'who': 'role2s', 'hand': 'right'}),
+      'progression': true,
+    },
+  ];
+}
+
+/// [formation]'s rows, each as the couples' letters and sides from west to
+/// east, facing left out: `'R2-B L2-B'`.
+List<String> _rows(Formation formation) => [
+  for (var row = 0; row < formation.rowCount; row++)
+    [
+      for (var col = 0; col < kColumnCount; col++)
+        if (formation.dancerAt(Position(row, col)) case final id?)
+          '${id.role == Role.lark ? 'L' : 'R'}'
+              '${formation.stateOf(id).number == CoupleNumber.one ? 1 : 2}'
+              '-${String.fromCharCode(0x41 + id.coupleIndex)}',
+    ].join(' '),
+];
+
+// Hudson's positions for Pass Thru Two (2026-12-02), figure by figure: at
+// the ends the lone couple crosses on the N2 passes, and the two couples at
+// each end, with nobody three groupings on, box the gnat and pass through
+// each other along the sides.
+void _passThruTwoTests() {
+  final dance = _dance(_passThruTwo(), shape: 'dupleImproper');
+
+  List<Formation> steps() => withEndCrossing(() {
+    var state = dance.instantiate();
+    final fold = FigureFold();
+    final out = [state];
+    for (var i = 0; i < dance.figures.length; i++) {
+      state =
+          (fold.step(dance.figures[i], state, index: i)
+                  as Ok<Formation, OpError>)
+              .value;
+      out.add(state);
+    }
+    return out;
+  });
+
+  test('Pass Thru Two compiles', () {
+    final result = compile(dance);
+    expect(result, isA<Compiled>(), reason: '$result');
+  });
+
+  test('the N2 pass: the lone end couples cross and face in', () {
+    final after = steps()[4];
+    expect(_rows(after), [
+      'R2-B L2-B',
+      'L2-D R2-D',
+      'R1-A L1-A',
+      'L2-F R2-F',
+      'R1-C L1-C',
+      'L2-H R2-H',
+      'R1-E L1-E',
+      'L1-G R1-G',
+    ]);
+    expect(after.stateOf(const DancerId(1, Role.lark)).facing, Facing.down);
+    expect(after.stateOf(const DancerId(6, Role.lark)).facing, Facing.up);
+  });
+
+  test('the N3 box the gnat: the end couples trade along the sides', () {
+    expect(_rows(steps()[5]), [
+      'L2-D R2-D',
+      'R2-B L2-B',
+      'L2-F R2-F',
+      'R1-A L1-A',
+      'L2-H R2-H',
+      'R1-C L1-C',
+      'L1-G R1-G',
+      'R1-E L1-E',
+    ]);
+  });
+
+  test('the N3 and N2 passes back leave everyone beside N1', () {
+    final all = steps();
+    expect(_rows(all[6]), [
+      'R2-B L2-B',
+      'L2-D R2-D',
+      'R1-A L1-A',
+      'L2-F R2-F',
+      'R1-C L1-C',
+      'L2-H R2-H',
+      'R1-E L1-E',
+      'L1-G R1-G',
+    ]);
+    expect(_rows(all[7]), [
+      'L2-B R2-B',
+      'R1-A L1-A',
+      'L2-D R2-D',
+      'R1-C L1-C',
+      'L2-F R2-F',
+      'R1-E L1-E',
+      'L2-H R2-H',
+      'R1-G L1-G',
+    ]);
   });
 }

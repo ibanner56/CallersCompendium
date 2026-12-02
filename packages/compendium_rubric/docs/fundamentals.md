@@ -1146,9 +1146,17 @@ partner while you're waiting out"; worked through figure by figure on Vote With 
   other role **on the same side**, along it. On the third pass of the same grand right and left
   the two couples at the top meet each other along the lines ("Couples B and D then pull by at
   the top").
-- A `pull_by` trades the pair's places; an `allemande` of a half turn does the same; every other
-  figure leaves them where they stand *(agent's call: only these two showed up in the dances
-  measured)*.
+- A `pull_by` trades the pair's places; an `allemande` of a half turn does the same; a
+  `box_the_gnat` trades them and leaves them facing each other; a `pass_through` sends an end
+  couple across the set, facing back into it (pairs inside a hands four have already passed with
+  everyone else). Every other figure leaves them where they stand *(agent's call for the first
+  two: only they showed up in the dances measured; the last two user-ruled 2026-12-02, from
+  Hudson's positions for Pass Thru Two)*.
+- The check that a pair inside a hands four started the named distance apart
+  (`crossHandsFourRefusal`) is skipped for a pair in which **neither** dancer has anyone at that
+  distance: both are at the end of their travel, as Pass Thru Two's couples B and D are at the top
+  on its N3 box the gnat *(user-ruled 2026-12-02, from Hudson's positions; requiring both is the
+  agent's call, see below)*.
 - After a `swing` with the couples a distance on, when a couple at an end row swung each other,
   the end couples **go out** and change over there, as at a progression (§10.2): "B and I are
   waiting out at this point".
@@ -1179,12 +1187,13 @@ Reel and lost none (rubric `1950e21c`).
 A dancer waiting out never fails a figure's check that they stand with the neighbours it names
 *(user-ruled 2026-12-02: at best they dance it with their partner, at worst the check neither warns
 nor fails)*. A waiting-out row stands outside every hands four (§10.3), and the distance check
-(`crossHandsFourRefusal`) reads only the pairs inside one, so it never reads them. Two wider
-readings were measured on rubric `26375341` and rejected *(agent's call)*: skipping the check for any pair with a
-dancer who has nobody at the distance gained 36 dances but did so by pairing N3 figures with the
-original neighbours throughout small sets, and skipping it for every pair in the hands four at the
-end of a dancer's travel gained 10, two of them Reverse progression dances Rubric reads as plain
-improper.
+(`crossHandsFourRefusal`) reads only the pairs inside one, so it never reads them. Three wider
+readings, applied to every compile rather than under end crossing, were measured on rubric
+`26375341` and rejected *(agent's call)*: skipping the check for any pair with **one** dancer who
+has nobody at the distance gained 36 dances, but by pairing N3 figures with the original
+neighbours throughout small sets; skipping it for every pair in the hands four at the end of a
+dancer's travel gained 10, two of them Reverse progression dances Rubric reads as plain improper;
+skipping it only when both dancers have nobody there gained none on its own.
 
 ---
 
