@@ -255,10 +255,12 @@ and the **c4** pair faces Across ← (Lark r1, Robin r0). Worked example: `swing
 > `face:down` / `face:up`.
 
 > **Caveat — normalization is not universal.** Several figures *preserve* handedness rather
-> than imposing it. The courtesy-turn family (`courtesy_turn`, `chain`, `right_left_through`)
-> wheels the couple rigidly, so **the turned dancer ends on the RIGHT and the turner on the
-> LEFT**; lark-left/robin-right is the common case there, not the rule. A couple arriving
-> cleanly inverted ends inverted. See the `courtesy_turn` entry for the full invariant.
+> than imposing it. The courtesy turns of `courtesy_turn` and `right_left_through` wheel the
+> couple rigidly, so **the turned dancer ends on the RIGHT and the turner on the LEFT**;
+> lark-left/robin-right is the common case there, not the rule. A couple arriving cleanly
+> inverted ends inverted. See the `courtesy_turn` entry for the full invariant. A `chain`
+> instead places the turned dancer by its pull-by hand: on the right after a right-hand chain,
+> on the left after a left-hand one (`taxonomy.md`, `chain`).
 
 ### 8.1 The line of four (transient formation)
 

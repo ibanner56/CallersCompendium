@@ -99,8 +99,17 @@ void main() {
       }, upTo: _firstChain + 1);
       final before = after[_firstChain];
       final chained = after[_firstChain + 1];
-      // Danced where the set was handed back: R1-A trades with R2-F.
-      expect(robin(chained, 'A'), robin(before, 'F'));
+      // Danced where the set was handed back: R1-A trades with R2-F, and the
+      // courtesy turn places her on the right of whoever turns her, so she
+      // lands in R2-F's column and hands four but not R2-F's row.
+      final a = robin(chained, 'A');
+      expect(a.col, robin(before, 'F').col);
+      expect(a.row ~/ 2, robin(before, 'F').row ~/ 2);
+      final top = a.row ~/ 2 * 2;
+      expect(chained.toRolesNotation().sublist(top, top + 2), [
+        'L2-F . . . R1-A',
+        'R2-F . . . L1-A',
+      ]);
       expect(robin(chained, 'D'), robin(before, 'D'));
     });
 
