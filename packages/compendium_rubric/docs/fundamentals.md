@@ -680,12 +680,16 @@ The retry after a refusal reads the figure **straight before** the one refusing,
 is; the retry after a dance lands elsewhere reads every figure of the fold that has a reading.
 
 Either way the retried fold is kept **only if the whole dance compiles**, with an
-`allemandeWaveRetry` warning at the figure after the allemande; otherwise the original result is
+`allemandeWaveRetry` warning at the figure after the one read; otherwise the original result is
 reported unchanged. So it cannot cost a dance that compiles without it. Each figure is retried
 this way at most once along one path, and a fold that is itself a wave retry makes no retry after
-a mismatch, so a mismatch is retried from one allemande's waves at most *(agent's call)*; a
+a mismatch, so a mismatch is retried from one figure's waves at most *(agent's call)*; a
 refusal inside such a fold may still be. Unlike the end-effect retry (§10.7), this one does run on a dance that lands elsewhere:
-there is one reading per allemande, not one per figure, so the search stays small.
+there is at most one reading per allemande, shoulder round or hey, and only whole or half turns
+and heys ending on a centre pass have one, so a mismatch starts at most one re-fold per such
+figure, none of which retries a mismatch again. On the Caller's Box corpus the harness took
+27 to 31 seconds with the shoulder round and hey readings and 26 to 27 without them (two runs
+each, 2026-12-02).
 
 A dance that compiles this way **passes**: the Caller's Box bridge does not treat it as a near
 miss, and tries no other progression placement for it *(user-ruled 2026-11-25, replacing the
