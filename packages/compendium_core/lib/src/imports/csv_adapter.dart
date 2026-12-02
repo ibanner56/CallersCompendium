@@ -21,10 +21,8 @@ import '../storage/shareable_text.dart' show normalizeShareableText;
 import '../taxonomy/param_types.dart' show ParamKind, ParamSpec;
 import 'author_tokenizer.dart';
 import 'callersbox_figure_dialect.dart' show splitTopLevel;
-import 'ecd_bars.dart' show ecdBarCount, ecdBeatsPerBar;
-import 'ecd_figure_parser.dart'
-    show ecdRingDancers, parseEcdFigureLine, recognizeEcdLine;
-import 'figure_text_scrub.dart' show scrubFigureText;
+import 'ecd_bars.dart' show ecdBeatsPerBar;
+import 'ecd_figure_parser.dart' show ecdRingDancers, readEcdLineFigures;
 import 'figure_front_end_fan_out.dart';
 import 'free_text_entry.dart' show maxFreeTextEntryLength;
 import 'raw_record.dart';
@@ -1041,11 +1039,12 @@ List<Figure> _figuresOf(
   }
   final read = text.trim().isEmpty ? line : text;
   final figures = english != null
-      ? _englishFigures(
+      ? readEcdLineFigures(
           read,
           beats: beats,
           progression: progression,
-          english: english,
+          ringDancers: english.ringDancers,
+          meter: english.meter,
         )
       : parseFigureLinesFanOut(
           read,
@@ -1056,60 +1055,6 @@ List<Figure> _figuresOf(
   return figures.isEmpty
       ? [customFigure(line, beats: beats, origin: CustomOrigin.importGap)]
       : figures;
-}
-
-/// [text], one line of an English row, read by the ECD grammar
-/// ([parseEcdFigureLine], which reads a sequence such as `partners set and
-/// turn single`). A `;` line it keeps as one custom is read clause by clause
-/// ([recognizeEcdLine]), as the dance editor reads one, unless it has a bar
-/// range, which the editor too keeps whole. The line's count goes on its first
-/// figure and its progression mark on the last; as this import reads any
-/// counted `;` line (#2602), and unlike the editor, a later figure with no
-/// count of its own stores 0, sharing the line's count (a sequence keeps the
-/// span it is read with). Any clause that does not read keeps the whole line
-/// one custom.
-List<Figure> _englishFigures(
-  String text, {
-  required int beats,
-  required bool progression,
-  required ({int? ringDancers, String meter}) english,
-}) {
-  final whole = parseEcdFigureLine(
-    text,
-    beats: beats,
-    progression: progression,
-    ringDancers: english.ringDancers,
-    meter: english.meter,
-  );
-  final clauses = splitTopLevel(text, ';');
-  // A line with a bar range (`(1-4) partners set; (5-8) turn single`) keeps
-  // its one reading, as the editor keeps such a line whole: a clause read on
-  // its own would take its range for a note and lose the count.
-  if (whole == null ||
-      !whole.isCustom ||
-      clauses.length < 2 ||
-      ecdBarCount(text, meter: english.meter) != null ||
-      clauses.any((c) => ecdBarCount(c, meter: english.meter) != null)) {
-    return [?whole];
-  }
-  final figures = <Figure>[];
-  for (final (i, clause) in clauses.indexed) {
-    final figure = recognizeEcdLine(
-      scrubFigureText(clause),
-      beats: i == 0 ? beats : 0,
-      ringDancers: english.ringDancers,
-    );
-    if (figure == null) return [whole];
-    figures.add(
-      i > 0 && beats > 0 && !figure.params.containsKey('beats')
-          ? figure.copyWith(params: {...figure.params, 'beats': 0})
-          : figure,
-    );
-  }
-  if (progression) {
-    figures.last = figures.last.copyWith(progression: true);
-  }
-  return figures;
 }
 
 /// [text], a `;` line whose clauses state counts of their own

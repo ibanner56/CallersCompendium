@@ -666,6 +666,76 @@ void main() {
       expect(noted.single.note, contains('face down'));
     });
 
+    test(
+      "an English dance's joined export line reads back with its stored 0",
+      () async {
+        final dance = Dance(
+          id: 'd',
+          title: 'A',
+          form: DanceForm.ecd,
+          meter: '3/4',
+          figures: [
+            parseEcdFigureLine('partners set', beats: 6)!,
+            testFigure(move: 'ecd_turn_single', params: const {'beats': 0}),
+            parseEcdFigureLine('circle left', beats: 6)!,
+          ],
+          createdAt: now,
+          updatedAt: now,
+        );
+        final renderer = FigureRenderer(shippedTaxonomies.anyForm);
+        final content = DanceCardContent.build(
+          dance,
+          dialect: Dialect.canonical,
+          authorNames: const [],
+          formationLabel: '',
+          statusLabel: '',
+          renderer: renderer,
+        );
+        final cell = danceCardFigureLines(
+          dance,
+          content,
+          renderer: renderer,
+          mixedMeterInBeats: true,
+        ).join('\n');
+        final figures = await ecdFigures(cell, meter: '3/4');
+        expect(figures.map((f) => f.move), [
+          'ecd_set',
+          'ecd_turn_single',
+          'ecd_circle',
+        ], reason: cell);
+        expect(
+          [for (final f in figures) f.params['beats']],
+          [6, 0, 6],
+          reason: cell,
+        );
+      },
+    );
+
+    test(
+      "a free-form square's joined line, among others, reads back",
+      () async {
+        final batch = await plan(
+          'Title,Form,Figures\r\n'
+          'A,square,"partner swing; cast down (8 beats)\n'
+          'circle left 3 places (8 beats)"\r\n',
+          CsvImportMapping(
+            separator: ',',
+            hasHeader: true,
+            columns: const [
+              CsvColumnMapping(CsvColumnTarget.title),
+              CsvColumnMapping(CsvColumnTarget.form),
+              CsvColumnMapping(CsvColumnTarget.figures),
+            ],
+          ),
+        );
+        final figures =
+            (batch.records.single.draft.dance.figuresSource as DecodedFigures)
+                .figures;
+        expect(figures.map((f) => f.move), ['swing', 'cast', 'circle']);
+        expect([for (final f in figures) f.params['beats']], [8, 0, 8]);
+      },
+    );
+
     test('a numbered dancer leading a line is not a phrase label', () async {
       for (final (cell, who) in [
         ('N2 swing (8 beats)\n(8) Circle left', 'nextNeighbors'),

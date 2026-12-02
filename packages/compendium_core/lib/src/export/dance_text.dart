@@ -3,7 +3,10 @@ import '../dialect/dialect.dart';
 import '../dialect/renderer.dart';
 import '../model/bar_count.dart';
 import '../model/dance.dart';
+import '../model/enums.dart' show DanceForm;
 import '../model/figure.dart';
+import '../imports/ecd_figure_parser.dart'
+    show ecdRingDancers, readEcdLineFigures;
 import '../imports/figure_front_end_fan_out.dart' show parseFigureLinesFanOut;
 import '../model/phrase_structure.dart';
 import '../taxonomy/taxonomy_registry.dart';
@@ -204,12 +207,25 @@ bool _readsBackJoined(
   List<Figure> figures,
   List<String> texts,
   Dialect dialect,
+  Dance dance,
 ) {
-  List<Figure> parse(String text) => parseFigureLinesFanOut(
-    text,
-    beats: figures.first.beats,
-    laterClausesShareLineCount: true,
-  );
+  // An English dance's line is read by the ECD grammar, as the import reads
+  // an English row ([readEcdLineFigures]); any other by the fan-out.
+  List<Figure> parse(String text) => dance.form == DanceForm.ecd
+      ? readEcdLineFigures(
+          text,
+          beats: figures.first.beats,
+          ringDancers: ecdRingDancers(
+            dance.formation.shape,
+            detail: dance.formation.detail,
+          ),
+          meter: dance.meter,
+        )
+      : parseFigureLinesFanOut(
+          text,
+          beats: figures.first.beats,
+          laterClausesShareLineCount: true,
+        );
   final joined = texts.join('; ');
   var read = parse(joined);
   // As the import reads it: again in the card's dialect when it does not read
@@ -239,8 +255,9 @@ bool _readsBackJoined(
 /// an import reads it back sharing that count rather than taking its move's
 /// default. It stays on a line of its own after a figure with a note or a
 /// progression mark (the note or mark would read back as the later figure's),
-/// after one that stores no count, in a free-form dance (whose unlabelled line
-/// would read as typed text), or when the joined line would not read back as
+/// after one that stores no count, when it would be a free-form dance's only
+/// line (an unlabelled one-line cell a spreadsheet import splits at its
+/// `;`s), or when the joined line would not read back as
 /// the same figures ([_readsBackJoined]). They are worded in [content]'s dialect, exactly as
 /// [danceToPlainText] words them: that renderer writes these lines under its
 /// Figures heading, and the dances CSV export (#2332) writes them in its Figures
@@ -290,9 +307,6 @@ List<String> danceCardFigureLines(
     final group = groups.isEmpty ? null : groups.last;
     final previous = group?.last;
     final shares =
-        // A free-form dance's lines carry no phrase label, so a joined one
-        // would read as typed text (the count the last figure's, #1870).
-        !dance.isFreeForm &&
         previous != null &&
         sf.figure.params['beats'] == 0 &&
         // A line of a figure with no stored count reads back with none, as
@@ -304,12 +318,25 @@ List<String> danceCardFigureLines(
           [...group.map((g) => g.sf.figure), sf.figure],
           [...group.map((g) => g.text), text],
           cardDialect,
+          dance,
         );
     if (shares) {
       group.add((sf: sf, text: text));
     } else {
       groups.add([(sf: sf, text: text)]);
     }
+  }
+  // A free-form dance's lines carry no phrase label, so a joined line that is
+  // its only line would be one cell a spreadsheet import splits at its `;`s,
+  // and the count would land on the last figure: it stays one line a figure.
+  // Among other lines, a cell with line breaks reads a joined one back.
+  if (dance.isFreeForm && groups.length == 1 && groups.single.length > 1) {
+    final only = groups.single;
+    groups
+      ..clear()
+      ..addAll([
+        for (final g in only) [g],
+      ]);
   }
   String? previousLabel;
   for (final group in groups) {

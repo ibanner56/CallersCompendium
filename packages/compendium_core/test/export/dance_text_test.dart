@@ -184,19 +184,43 @@ void main() {
         ]);
       });
 
-      test('keeps a line of its own in a free-form dance', () {
-        final d = Dance(
+      test("a free-form dance joins, but not into its only line", () {
+        Dance patter(List<Figure> figures) => Dance(
           id: 'd',
           title: 'A',
           form: DanceForm.square,
           formation: const Formation(FormationShape.square),
           squareKind: SquareKind.patter,
-          figures: [swing, cast],
+          figures: figures,
           createdAt: now,
           updatedAt: now,
         );
-        final lines = render(d).split('\n').where((l) => l.contains('beats'));
-        expect(lines, hasLength(2));
+        List<String> lines(Dance d) =>
+            render(d).split('\n').where((l) => l.contains('beats')).toList();
+        // Its only line would be a one-line cell split at its `;`.
+        expect(lines(patter([swing, cast])), hasLength(2));
+        // Among other lines it joins, which a cell with line breaks reads.
+        expect(lines(patter([swing, cast, circle])), [
+          'partner swing; cast down (8 beats)',
+          'circle left 3 places (8 beats)',
+        ]);
+      });
+
+      test("joins in an English dance, read as the import reads it", () {
+        final d = Dance(
+          id: 'd',
+          title: 'A',
+          form: DanceForm.ecd,
+          meter: '3/4',
+          figures: [
+            parseEcdFigureLine('partners set', beats: 6)!,
+            testFigure(move: 'ecd_turn_single', params: const {'beats': 0}),
+          ],
+          createdAt: now,
+          updatedAt: now,
+        );
+        final lines = render(d).split('\n').where((l) => l.startsWith('A1'));
+        expect(lines.single, contains('; '));
       });
 
       test(
