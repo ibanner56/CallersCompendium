@@ -469,6 +469,27 @@ void main() {
       );
     });
 
+    test("a Rory O'More's twoPlaces names who slides two places", () {
+      final dance = _parseOk(
+        _record(
+          '{"move": "rory_o_more", '
+          '"params": {"slide": "left", "twoPlaces": "role2s"}}',
+        ),
+      );
+      expect(
+        dance.figures.single.operation,
+        const RoryOMore(slide: Hand.left, twoPlaces: WhoSet.role2s),
+      );
+    });
+
+    test("a Rory O'More whose ends slide two places is deferred", () {
+      final error = _parseErr(
+        _record('{"move": "rory_o_more", "params": {"twoPlaces": "ends"}}'),
+      );
+      expect(error.deferred, isTrue);
+      expect(error.path, 'figures[0].params.twoPlaces');
+    });
+
     test('a bare canonical pull-by is deferred rather than guessed', () {
       final error = _parseErr(_record('{"move": "pull_by", "params": {}}'));
 

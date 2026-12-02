@@ -891,7 +891,17 @@ final class RoryOMore extends Operation {
     this.who = WhoSet.everyone,
     this.balance = true,
     this.slide = Hand.right,
+    this.twoPlaces,
   });
+
+  /// The dancers who slide two places rather than one (taxonomy v40
+  /// `twoPlaces`), or `null` when everyone slides one. Caller's Box writes
+  /// it "Slide right, men slide two places (W past N, M past (N;M))": the
+  /// named pair slides past their neighbour as everyone does, and then past
+  /// each other. So after the one-place slide the two of them in each hands
+  /// four trade cells, keeping their facing *(user-asked 2026-12-02; reading
+  /// the second place as that trade is the agent's call)*.
+  final WhoSet? twoPlaces;
 
   /// The dancers who slide. Defaults to the whole wave.
   final WhoSet who;
@@ -913,6 +923,42 @@ final class RoryOMore extends Operation {
 
   @override
   bool get preservesWaveOffsets => true;
+
+  /// [landings] with each hands four's two [twoPlaces] dancers trading the
+  /// cells they slid into, or the reason they cannot. Only dancers who slid
+  /// take the second place, and a hands four whose sliders hold other than
+  /// exactly two of them is refused rather than guessed at *(agent's call)*.
+  Result<Map<DancerId, Position>, OpError> _secondPlace(
+    Formation formation,
+    Map<DancerId, Position> landings,
+  ) {
+    final group = twoPlaces;
+    if (group == null) return Ok<Map<DancerId, Position>, OpError>(landings);
+    final traded = Map<DancerId, Position>.of(landings);
+    for (final band in handsFourBands(formation)) {
+      final pair = [
+        for (final id in landings.keys)
+          if (whoIncludes(formation, id, group) &&
+              formation.stateOf(id).row >= band.topRow &&
+              formation.stateOf(id).row <= band.bottomRow)
+            id,
+      ];
+      if (pair.isEmpty) continue;
+      if (pair.length != 2) {
+        return Err<Map<DancerId, Position>, OpError>(
+          OpError(
+            ErrorKind.unresolvableDancerSet,
+            'rory_o_more: ${group.key} slide two places, but the hands four '
+            'at rows ${band.topRow}-${band.bottomRow} has ${pair.length} of '
+            'them sliding, not a pair to pass each other',
+          ),
+        );
+      }
+      traded[pair[0]] = landings[pair[1]]!;
+      traded[pair[1]] = landings[pair[0]]!;
+    }
+    return Ok<Map<DancerId, Position>, OpError>(traded);
+  }
 
   /// Where [state] lands, or `null` if the step leaves the matrix or the
   /// dancer has no side to step toward.
@@ -1043,18 +1089,26 @@ final class RoryOMore extends Operation {
   }
 
   @override
-  OpError? checkPreconditions(Formation formation) =>
-      _slides(_waved(formation)).errorOrNull;
+  OpError? checkPreconditions(Formation formation) {
+    final waved = _waved(formation);
+    return _slides(
+      waved,
+    ).flatMap((landings) => _secondPlace(waved, landings)).errorOrNull;
+  }
 
   @override
   Result<Formation, OpError> perform(Formation formation) {
     final waved = _waved(formation);
-    return _slides(waved).map(
-      (landings) => waved.withUpdates({
-        for (final entry in landings.entries)
-          entry.key: waved.stateOf(entry.key).copyWith(position: entry.value),
-      }),
-    );
+    return _slides(waved)
+        .flatMap((landings) => _secondPlace(waved, landings))
+        .map(
+          (landings) => waved.withUpdates({
+            for (final entry in landings.entries)
+              entry.key: waved
+                  .stateOf(entry.key)
+                  .copyWith(position: entry.value),
+          }),
+        );
   }
 
   @override
@@ -1062,11 +1116,14 @@ final class RoryOMore extends Operation {
       other is RoryOMore &&
       other.who == who &&
       other.balance == balance &&
-      other.slide == slide;
+      other.slide == slide &&
+      other.twoPlaces == twoPlaces;
 
   @override
-  int get hashCode => Object.hash(name, who, balance, slide);
+  int get hashCode => Object.hash(name, who, balance, slide, twoPlaces);
 
   @override
-  String toString() => 'rory_o_more(${who.key}, slide: ${slide.key})';
+  String toString() =>
+      'rory_o_more(${who.key}, slide: ${slide.key}'
+      '${twoPlaces == null ? '' : ', twoPlaces: ${twoPlaces!.key}'})';
 }

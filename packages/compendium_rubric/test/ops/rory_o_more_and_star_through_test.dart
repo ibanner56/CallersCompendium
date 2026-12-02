@@ -239,6 +239,56 @@ void main() {
     });
   });
 
+  group('rory_o_more with a pair sliding two places', () {
+    // Caller's Box: "Slide right, women slide two places (M past N, W past
+    // (N;W))". Everyone slides one place; the two named then pass each other.
+    test('the named pair trades cells after the one-place slide', () {
+      const twice = RoryOMore(twoPlaces: WhoSet.role2s);
+      final once = ok(rightSlide, shortWave());
+      final after = ok(twice, shortWave());
+      final robins = [
+        for (final id in once.dancers.keys)
+          if (id.role == Role.robin) id,
+      ];
+      expect(robins, hasLength(2));
+      expect(
+        after.stateOf(robins[0]).position,
+        once.stateOf(robins[1]).position,
+      );
+      expect(
+        after.stateOf(robins[1]).position,
+        once.stateOf(robins[0]).position,
+      );
+      for (final id in once.dancers.keys) {
+        if (id.role == Role.lark) {
+          expect(after.stateOf(id).position, once.stateOf(id).position);
+        }
+        expect(after.stateOf(id).facing, once.stateOf(id).facing);
+      }
+      // Partners now stand on one side, ready to swing.
+      expect(after.toRolesNotation(), const [
+        'R2-B . . L1-A .',
+        '. L2-B . . R1-A',
+      ]);
+    });
+
+    test('naming nobody slides everyone one place, as before', () {
+      expect(
+        ok(const RoryOMore(), shortWave()).toRolesNotation(),
+        ok(rightSlide, shortWave()).toRolesNotation(),
+      );
+    });
+
+    test('a hands four with only one of the pair sliding is refused', () {
+      final error = err(
+        const RoryOMore(who: WhoSet.role2s, twoPlaces: WhoSet.ones),
+        shortWave(),
+      );
+      expect(error.kind, ErrorKind.unresolvableDancerSet);
+      expect(error.message, contains('two places'));
+    });
+  });
+
   group('rory_o_more scoped to some of the wave', () {
     test('naming one role slides only that role', () {
       final after = ok(const RoryOMore(who: WhoSet.role1s), shortWave());
