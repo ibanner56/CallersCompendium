@@ -2,6 +2,7 @@ import '../dialect/dialect.dart';
 import '../dialect/renderer.dart';
 import '../model/bar_count.dart';
 import '../model/dance.dart';
+import '../model/figure.dart';
 import '../model/phrase_structure.dart';
 import '../taxonomy/taxonomy_registry.dart';
 import 'dance_card_content.dart';
@@ -193,7 +194,15 @@ String danceToPlainText(
 /// The figure lines of [dance]'s card: by default one per figure with its
 /// phrase label (none for a free-form dance), beat or bar count and
 /// progression mark, each followed by its indented note when it
-/// has one. They are worded in [content]'s dialect, exactly as
+/// has one.
+///
+/// A figure that stores a count of 0 (the later clause of a `;` line, which
+/// shares that line's count, #2602) is written on the line of the figure
+/// before it, `Partner swing; cast down (8 beats)`, as its source wrote it, so
+/// an import reads it back sharing that count rather than taking its move's
+/// default. It stays on a line of its own after a figure with a note or a
+/// progression mark (the note or mark would read back as the later figure's),
+/// or when either figure's text holds a `;` of its own. They are worded in [content]'s dialect, exactly as
 /// [danceToPlainText] words them: that renderer writes these lines under its
 /// Figures heading, and the dances CSV export (#2332) writes them in its Figures
 /// cell, so the two cannot drift.
@@ -227,15 +236,34 @@ List<String> danceCardFigureLines(
     dance.phraseStructure,
     meter: dance.meter,
   );
-  String? previousLabel;
+  String render(Figure figure) => canonicalizeDiscouragedTerms
+      ? renderer.renderSummaryWithCanonicalDiscouragedTerms(figure, cardDialect)
+      : renderer.renderSummary(figure, cardDialect);
+  // Each line's figures: the first, then any that share its count.
+  final groups = <List<({SectionedFigure sf, String text})>>[];
   for (final sf in sectioned) {
-    final text = canonicalizeDiscouragedTerms
-        ? renderer.renderSummaryWithCanonicalDiscouragedTerms(
-            sf.figure,
-            cardDialect,
-          )
-        : renderer.renderSummary(sf.figure, cardDialect);
-    final marker = sf.figure.progression ? ' ¶' : '';
+    final text = render(sf.figure);
+    final group = groups.isEmpty ? null : groups.last;
+    final previous = group?.last;
+    final shares =
+        previous != null &&
+        sf.figure.params['beats'] == 0 &&
+        !previous.sf.figure.progression &&
+        (previous.sf.figure.note?.trim() ?? '').isEmpty &&
+        !previous.text.contains(';') &&
+        !text.contains(';');
+    if (shares) {
+      group!.add((sf: sf, text: text));
+    } else {
+      groups.add([(sf: sf, text: text)]);
+    }
+  }
+  String? previousLabel;
+  for (final group in groups) {
+    final sf = group.first.sf;
+    final last = group.last.sf.figure;
+    final text = group.map((g) => g.text).join('; ');
+    final marker = last.progression ? ' ¶' : '';
     // A free-form dance's figures have no phrase label to lead with.
     if (compact) {
       // The compact layout heads each phrase with its label on a line of its
@@ -247,10 +275,11 @@ List<String> danceCardFigureLines(
       lines.add('$text$marker');
     } else {
       final lead = sf.label.isEmpty ? '' : '${sf.label}  ';
+      // The figures after the first store 0, so the line's count is its own.
       final beatsLabel = labels.count(sf.figure.beats, timing, sf.startBeat);
       lines.add('$lead$text ($beatsLabel)$marker');
     }
-    final note = sf.figure.note?.trim();
+    final note = last.note?.trim();
     if (note != null && note.isNotEmpty) {
       final renderedNote = canonicalizeDiscouragedTerms
           ? renderer.renderFreeTextWithCanonicalDiscouragedTerms(

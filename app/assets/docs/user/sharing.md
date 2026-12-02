@@ -396,7 +396,11 @@ fields.) Dates are written
 as a year, year-month or year-month-day, as precisely as you know them (for
 example `1951`, `1951-03` or `1951-03-14`). The figures are in one cell, one
 per line with their phrase labels, worded in your active
-[dialect](./dialects.md) exactly as the dance's text export words them.
+[dialect](./dialects.md) exactly as the dance's text export words them. Two
+figures called with one count, as an imported line such as
+`(8) Partner swing; cast down` calls them, share a line: `A1  partner swing;
+cast down (8 beats)`, so importing the file again keeps them sharing that
+count.
 
 The file is the same wherever you are: the columns are always separated by
 commas, and the text is UTF-8, so accented and Japanese text shows correctly.

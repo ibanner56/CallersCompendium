@@ -55,6 +55,84 @@ void main() {
   );
 
   group('danceToPlainText', () {
+    group("a figure that stores 0 shares its line (#2602)", () {
+      Figure fig(
+        String move,
+        Map<String, Object?> params, {
+        String? note,
+        bool progression = false,
+      }) => Figure(
+        move: move,
+        params: params,
+        note: note,
+        progression: progression,
+      );
+      final swing = fig('swing', const {'who': 'partners', 'beats': 8});
+      final cast = fig('cast', const {'direction': 'down', 'beats': 0});
+      final circle = fig('circle', const {'direction': 'left', 'beats': 8});
+      List<String> figureLines(List<Figure> figures) =>
+          render(dance(figures: figures))
+              .split('\n')
+              .where((l) => l.startsWith('A') || l.startsWith('    '))
+              .toList();
+
+      test('is written on the line before it, under that count', () {
+        expect(figureLines([swing, cast, circle]), [
+          'A1  partner swing; cast down (8 beats)',
+          'A1  circle left 3 places (8 beats)',
+        ]);
+      });
+
+      test('keeps a line of its own after a note or a progression mark', () {
+        expect(
+          figureLines([
+            fig('swing', const {'who': 'partners', 'beats': 8}, note: 'twirl'),
+            cast,
+          ]),
+          [
+            'A1  partner swing (8 beats)',
+            '    twirl',
+            'A1  cast down (0 beats)',
+          ],
+        );
+        expect(
+          figureLines([
+            fig('swing', const {
+              'who': 'partners',
+              'beats': 8,
+            }, progression: true),
+            cast,
+          ]),
+          ['A1  partner swing (8 beats) ¶', 'A1  cast down (0 beats)'],
+        );
+      });
+
+      test('a figure with no stored count keeps a line of its own', () {
+        expect(
+          figureLines([
+            swing,
+            fig('cast', const {'direction': 'down'}),
+          ]),
+          ['A1  partner swing (8 beats)', 'A1  cast down (0 beats)'],
+        );
+      });
+
+      test("the joined line's note and mark are its last figure's", () {
+        expect(
+          figureLines([
+            swing,
+            fig(
+              'cast',
+              const {'direction': 'down', 'beats': 0},
+              note: 'face up',
+              progression: true,
+            ),
+          ]),
+          ['A1  partner swing; cast down (8 beats) ¶', '    face up'],
+        );
+      });
+    });
+
     test('renders the title as the first line', () {
       final text = render(dance(title: 'Rory O\'More'));
       expect(text.split('\n').first, 'Rory O\'More');

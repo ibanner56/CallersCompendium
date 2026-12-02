@@ -1623,7 +1623,8 @@ re-imported file's dances surface as possible matches defaulting to **Skip**.
 #### Reading values
 
 Figures go through `parseFigureLinesFanOut`, one line at a time: a cell's lines,
-or its `;`-parts when it has no line break, or each phrase column in phrase
+or its `;`-parts outside brackets (`splitTopLevel`) when it has no line break,
+so a hey's `(PR;WL;NR;ML)` stays whole, or each phrase column in phrase
 order; two columns for one phrase are read one after the other. A line indented
 further than the figure line above it is that figure's note, as the export
 writes one, when the figure line ends with the export's count (`(16 beats)`) and
@@ -1636,11 +1637,17 @@ is also linear, `bracket_blank.dart`). A formation cell is a shape, or an
 English shape marked improper, optionally followed by ` — ` and a detail, as
 `commonFormationWithDetail` writes one in every language; a row with no
 readable formation gets `offeredFormationShapes(form).first`. A leading
-phrase label, a leading `(8)` count, and the export's own trailing
+phrase label (a numbered dancer, `N2 swing`, is not one unless written with a
+`:`, a `.` or the export's two spaces), a leading `(8)` count, and the export's own trailing
 `(16 beats) ¶` or `(1½ bars) ¶` are read off first. A trailing bracket is read
 off only when its unit is a beat or bar word (`CsvValueVocabulary.beatWords`
 and `barWords`, in the export's languages and English), so `(3 places)` stays
-in the figure; a count in bars is left to the figure's default. Within a line
+in the figure. A count in bars is read in beats by `barTimingFor` the row's
+form, meter and default phrase structure, from where the figure starts (the
+beats of the figures before it), so a mixed-meter dance counts each bar as its
+phrase does; a form with no bar length (a contra), a half bar that is not a
+whole number of beats, or beats outside the range leave it to the figure's
+default. Within a line
 of a cell that has line breaks, a `;` line's one count rides on its first
 clause and its later clauses store `beats: 0` (`laterClausesShareLineCount`,
 #2602), unless its clauses state counts of their own (a later clause that
@@ -1649,12 +1656,16 @@ and ends with one; a count of 0 says nothing): then each clause's count in
 beats is taken off its text, the line is read by the fan-out as usual, and the
 count is put back on its clause's figure. Only a count leading the first clause
 is the line's, which a later clause with no count shares (stores 0); one ending
-the first clause is that clause's own. A clause counted in bars is given no
-count, its count left in its text, where the fan-out keeps it as a note. That
+the first clause is that clause's own. A clause counted in bars is read in
+beats from where it starts, when every clause before it has a known count;
+otherwise it is given no count, its count left in its text, where the fan-out
+keeps it as a note. That
 needs one figure per clause, no custom, and every count within the beats range;
 any other line (a clause kept as a note, a walk-forward fold into one figure, a
-`||` line, a count over 64) reads as it did before. A cell with no line break is
-split on every `;` first, so each part is its own line. A Level cell
+`||` line, a count over 64) reads as it did before. The export writes such a
+clause on its line's line (`danceCardFigureLines`), so a stored 0 reads back.
+A cell with no line break is split on every top-level `;` first, so each part
+is its own line. A Level cell
 resolves through `CsvValueVocabulary.levels`, the caller's configured levels by
 their own and localized label, into `difficultyLevelId`. Authors go through
 `splitAuthorNames(backslashEscapes: true)`, which skips a `\,` in its comma pass (suffix protection and the word and symbol delimiters are unchanged) and unescapes `\,` and `\\` in each name afterwards; the option is the CSV import's alone, every other importer reads a backslash literally, and a cell with no backslash splits as it did. The escape protects the comma only, so an author named with `and`, `with`, `&`, `/`, `+` or `;` still splits. The interpreters column is read the same way, into `StructuredDraft.interpreterNames`, which the pipeline resolves as it does authors. Composed and interpreted are read by `PartialDate.parse`, mixed level as a yes or no, rating as a whole number 1 to 5; a Barnes reference is kept in the notes when the row's form has none or the dance would cut it short. Suffix protection still applies after an unescaped comma, so separate authors `Doe` and `Sr` export as `Doe, Sr` and read back as one. A field cut at the 500-character cap can end in a lone backslash, kept literally. Tags and tunes split on commas (tunes also on semicolons and line breaks) through `splitNameList` (`csv/csv_name_list.dart`), which reads `\,` as a comma and `\\` as a backslash in a name, as the dances export writes them (`joinNameList`); any other backslash stays literal. A sheet written before the escape reads the same unless a name held a backslash beside a comma or another backslash. Only the comma is escapable, so a tune name with `;` or a line break still splits. A value that does not fit
