@@ -833,6 +833,11 @@ def changed_paths(base_ref: str, root: Path = ROOT) -> tuple[str, tuple[bytes, .
     sides of a rename, as CI does, so moving a file out of a package still
     counts as changing that package.
 
+    Another repository's working tree inside this one (an agent's worktree, a
+    nested clone) is not part of the change. Git lists it as one untracked
+    directory, the only kind of untracked path that ends with a slash, and none
+    of its files belongs to this branch.
+
     Raises ChangesUnknown when git cannot answer: no such ref, or no merge base
     because a shallow clone ends before the branch point. A stale `base_ref` is
     not an error and errs wide: its merge base is an older commit, so the diff
@@ -852,7 +857,11 @@ def changed_paths(base_ref: str, root: Path = ROOT) -> tuple[str, tuple[bytes, .
     untracked = _git(
         root, "ls-files", "--others", "--exclude-standard", "--full-name", "-z"
     )
-    paths = {path for path in (tracked + untracked).split(b"\0") if path}
+    paths = {
+        path
+        for path in (tracked + untracked).split(b"\0")
+        if path and not path.endswith(b"/")
+    }
     return base, tuple(sorted(paths))
 
 

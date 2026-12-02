@@ -1018,6 +1018,23 @@ def test_changed_paths_are_the_branch_s_own_in_every_state() -> None:
     ), paths
 
 
+def test_another_working_tree_inside_this_one_is_not_a_change() -> None:
+    """An agent's worktree under the checkout is untracked, and git lists it as
+    one directory. It holds another branch's files, not a change to this one:
+    counted, it would route a Markdown-only change to the Dart steps and stop
+    an unchanged tree from running every step."""
+    with branch_repository() as (repo, branch_point):
+        git_for_test(
+            repo, "worktree", "add", "-q", "--detach", ".claude/worktrees/agent", "HEAD"
+        )
+        base, paths = preflight.changed_paths("origin/main", repo)
+        assert (base, paths) == (branch_point, ()), paths
+        # Control: an untracked file beside it is still a change.
+        write_for_test(repo, ".claude/notes.md", "new\n")
+        _base, paths = preflight.changed_paths("origin/main", repo)
+        assert paths == (b".claude/notes.md",), paths
+
+
 def test_changed_paths_say_why_when_git_cannot_answer() -> None:
     with branch_repository() as (repo, _branch_point):
         try:
