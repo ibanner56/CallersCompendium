@@ -330,6 +330,21 @@
 > and White Castles, Salutation {alternate}, Elevenses), which are on the
 > positioning sheet for Hudson's positions.
 >
+> **Shoulder rounds and heys leave short waves too (2026-12-02)**: the
+> short-wave retry (`fundamentals.md` §8.5.8) now also reads a
+> `shoulder_round` that is not a quarter, and a `hey` whose last pass is in
+> the centre, counting a centre-opening half hey as the Caller's Box's three
+> passes ("WR;PL;MR"); and a shoulder round ¼ or ¾ from a wave on its
+> shoulder side turns rigidly from there, as an allemande does (§8.5.7).
+> From Hudson's notes on New Suspect Reel, Cha Cha Chatham and The Two
+> Gypsies. Hudson ratified the shoulder round's turn (always on) and a
+> moved-on hey having no reading; the ricochet walk and reading from the
+> settled set are the agent's calls. Against `rubric` at `261af727`: 4,753 to 4,777 compiled in
+> scope (81.7% to 82.1%), 24 gained (one, Coppertunity Knocks, through a
+> ricochet hey's reading), none lost, the core set unchanged. Two
+> compiling dances moved their assumed progression to the last figure: A
+> Dance for Rose 2 (12615) and Rory O'Most (17848).
+>
 > **N2, N3 and N4 counted from original places (2026-12-02)**: after a
 > progression a distance figure travels the distance left, but the couples
 > it meets must have started the named distance apart (user-ruled; the
@@ -852,7 +867,9 @@ from this table because the compiler never ran against them. **Pass rate** is
 
 ### Rotation and wave landings
 
-- `do_si_do` and `shoulder_round` defer across-the-set quarter-turn landings.
+- `do_si_do` and `shoulder_round` defer across-the-set quarter-turn landings
+  (a `shoulder_round` from a wave on its shoulder side turns from there,
+  §8.5.7).
   An `allemande` across the set turns into the centre column (fundamentals
   §8.5.6), and defers only when two pairs claim the same centre cells, the
   cells are taken, or a pair turning from its hold lands there; turning the
