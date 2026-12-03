@@ -27,7 +27,8 @@ touch it.
 ## Run the gates before you push
 
 ```sh
-python3 tools/preflight.py          # every locally available CI gate; missing SDKs visibly skip
+python3 tools/preflight.py          # the CI gates your changes route to; missing SDKs visibly skip
+python3 tools/preflight.py --all    # every gate, whatever changed
 python3 tools/preflight.py --list   # what it will run, and why
 ```
 
@@ -35,13 +36,12 @@ A clean `dart test` is not the same as a clean gate run: some ratchets — figur
 fixtures against the taxonomy, most notably — are not exercised by the test
 suites at all.
 
-A full run peaks above 5 GB, so its Dart steps take a machine-wide lock and a
-second run queues. Subagents verify their own edits with `--fast` or `--only`;
-the session that owns the change runs the full preflight once, on the final tree.
-
-Copilot cloud sessions created after `.github/workflows/copilot-setup-steps.yml`
-reaches `main` receive the pinned Flutter SDK; it cannot provision a session
-that has already started.
+A default run is scoped to the branch's changes: a suite runs the test files
+they reach, a step left out prints `omit` and why, and a core change leaves
+the app and server suites to the PR's CI. The Dart steps peak above 5 GB, so
+they take a machine-wide lock and a second run queues. Subagents verify their
+own edits with `--fast` or `--only`; the session that owns the change runs
+preflight once, on the final tree.
 
 Before merging, run:
 

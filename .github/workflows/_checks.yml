@@ -72,6 +72,11 @@ jobs:
       # always runs for one.
       - name: Test the CI path classifier (which gates run for a PR)
         run: python3 tools/ci/test_classify_changes.py
+      # Local preflight runs part of a Dart suite when this module names the
+      # test files a change reaches. One it leaves out by mistake is a test
+      # that did not run before a push, with nothing red to show for it.
+      - name: Test the Dart test-file selection behind local preflight
+        run: python3 tools/ci/test_select_dart_tests.py
       # Ratchet: the instruction text that is RESIDENT in every agent turn
       # (AGENTS.md plus each path-scoped .github/instructions file) must stay
       # within its byte budget. AGENTS.md grew 21.7x in three weeks — thirteen

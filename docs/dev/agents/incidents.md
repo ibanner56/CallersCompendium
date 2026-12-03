@@ -313,7 +313,7 @@ whole-file OS lock tied to the open file, which is what makes it safe here: the
 process that holds it may be killed without warning by the very reaper this
 prevents, and the OS then drops the lock with no PID file to go stale.
 
-Rule: [verification.md](verification.md#one-full-preflight-per-change-run-by-the-session-that-owns-the-change).
+Rule: [verification.md](verification.md#one-preflight-per-change-run-by-the-session-that-owns-the-change).
 
 ## #1314: a squashed sync pinned the merge base
 
@@ -388,3 +388,111 @@ again and returned `APPROVE-WITH-NITS` with a finding the previous round had
 not raised, which took another push to clear.
 
 Rule: [code-review.md](code-review.md#retrying-a-failed-round).
+
+## A full preflight took 47 minutes
+
+Preflight ran every step on every run, whatever the change, and the suites grew
+under it. The maintainer reported that it took exceptionally long and often
+timed out, and asked for it to run only what a change can affect, at a finer
+grain than "the app changed, so run the app suite". The request was made to
+the agent session that wrote the change; the pull request that added this
+entry quotes it.
+
+The measurement, one run of every step at `89a9f73` on the host a cloud agent
+session gets (4 cores, 15 GB, Linux), with light unrelated work on the host for
+part of it:
+
+| steps | wall |
+| --- | --- |
+| `app-tests` (557 test files) | 2095s |
+| `core-tests` (379 test files) | 367s |
+| the 47 Python gates (`sync-invariants` is 128s of it) | 215s |
+| `format`, `analyze`, `fixtures` and the rest of `validate` | 126s |
+| `benchmark`, `server-tests` | 20s each |
+| **the whole run**, by the clock (2843.7s) | **47 min 24 s** |
+
+What that table and the import graph said:
+
+- **Which suite runs is most of the saving, except for the app.** A change
+  under `tools/` or `docs/` needs no suite, and CI's own classifier already
+  says so. But `app-tests` is 74% of the run, and an app change needs it.
+- **Following imports literally selects almost everything.** 360 of the 379
+  core test files, 407 of the 557 app test files and 269 of the 487 Dart
+  files under the app's `lib/` import
+  `package:compendium_core/compendium_core.dart`, which has an `export` line
+  for 218 of the 246 Dart files under the package's `lib/`. Following an
+  `export` only to the libraries whose names the importer mentions is what
+  makes the graph selective. Taking each file under a package's `lib/` as the
+  one changed file, the median number of test files selected is 126 of 379
+  over the 246 core files and 180 of 557 over the 487 app files (90th
+  percentile: 328 and 226).
+- **A core change reaches most of the app.** Over the same 246 core files, one
+  reaches a median of 372 of the app's 557 test files. Running those for every
+  core edit would give back most of the saving, so a default run follows a
+  core change into core's suite only.
+- **Some tests depend on files they do not import.** 41 app, 18 core and 9
+  server test files read the source tree at run time, the ratchets that search
+  `lib/` among them. They run whenever their suite does.
+
+A one-line change to `app/lib/src/screens/settings_screen.dart` selected 169
+of the 557 app test files. Run by themselves on the same host, with nothing
+else on it, they took 16 min 9 s (969s). The whole suite took 1791s on that
+host with nothing else on it, in a run of every step with this change applied
+on top of `aa7a051` (39 min 22 s in all; the table above was taken under some
+load). So 30% of the files are 54% of the suite's time: what a change like
+this reaches includes the slowest test files. The ten slowest of the 169 were
+44% of their time.
+
+What the selection does for whole pull requests is less than those medians
+suggest, because the change a run sees just before a push is the whole branch.
+Replaying the 50 first-parent commits on `main` up to `aa7a051`, each against
+its parent, through `scopes_for` and `inputs_of` as merged: `app-tests` is
+left out for 11, left to CI for 8 (only `compendium_core` changed), chosen
+from the import graph for 4 (every app input is Dart), and run whole for 27.
+In 22 of the 27 the only inputs that are not Dart are ARB files and bundled
+User Guide Markdown. So the file-level selection mostly helps while a branch
+is still Dart only; which steps run is what helps a finished one.
+
+`select_dart_tests.py` reads Dart with a scanner of its own rather than the
+Dart analyzer, so that preflight can plan without a toolchain and in about
+four seconds. Its directives and declared names were compared, by a one-off
+script, with `package:analyzer` 13.3.0 over all 1,764 Dart files of the three
+packages at `89a9f73`: they agreed on every directive and on all 5,095 public
+names. That comparison is not a gate. What guards the scanner in CI is its own
+tests, the whole-suite fallback for a declaration it cannot account for, and
+the check in `tools/test_preflight.py` that the repository's own sources still
+read without a problem.
+
+Agreeing with the analyzer on this tree did not make the first version sound.
+An independent review of it, before it was proposed for merge, found five
+ways it left out a test the change could break. One was live in this
+repository: Markdown inside a package, changed beside Dart, was not counted
+as an input, and `app/test/calendar_startup_sync_test.dart` reads a bundled
+User Guide page that no import leads to. The other four took inputs the
+repository does not hold today: a declaration the change deleted (the graph
+only held the files as changed), a library imported only by
+`flutter_test_config.dart`, a file opening with `#!` or with an annotation
+that has type arguments (its directives read as none), and a variable named
+with a contextual keyword (`type`) declared beside an ordinary one. Each now
+has a test that failed before its fix. A second review, of the fixes, found
+two of them incomplete (Markdown under the app beside a change to
+`compendium_core` alone, and a part that leaves its library while its file
+stays) and one that raised a false alarm on legal Dart (a variable named
+`part` added to a string). What remains known and unfixed is listed at the
+top of `select_dart_tests.py`.
+
+Who decided what: the request and its grain were the maintainer's. The rules
+that follow from it were the calls of the session that wrote the change, none
+of them ruled on by the maintainer when it was written: a core change is not
+followed into the app and server suites (rejected: running the test files it
+reaches there, for the median above); exports are followed by name with a
+scanner (rejected: literal following, which selects nearly everything, and the
+analyzer, which needs the toolchain and a new dependency); a test that reads
+the tree is recognised by its text (rejected: running none of them, or every
+one of the 125 test files that import `dart:io`); a coverage floor is left to
+CI after part of a suite; and `--only` runs a suite in part when a default run
+would. Not built: following declarations rather than files, which a rough
+probe put at a median of 139 app test files per changed app library where
+following files gives 180.
+
+Rule: [verification.md](verification.md#what-a-default-run-selects).

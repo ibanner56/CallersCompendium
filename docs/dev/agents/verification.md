@@ -76,7 +76,8 @@ balanced parens) the truth. Walk the delimiters.
 ## Run the gates locally before pushing
 
 ```sh
-python3 tools/preflight.py
+python3 tools/preflight.py          # the gates the branch's changes route to
+python3 tools/preflight.py --all    # every gate, whatever changed
 ```
 
 One entry point for the gates CI runs, including
@@ -85,14 +86,109 @@ does **not** run over the real suites — an invalid figure param renders
 literally and every test still passes, so a drifted fixture is invisible
 locally. See [incidents.md](incidents.md#747-drifted-figure-fixtures-were-invisible-to-dart-test).
 
-## One full preflight per change, run by the session that owns the change
+`.github/workflows/copilot-setup-steps.yml` installs the pinned Flutter SDK for
+Copilot cloud sessions with `flutter-action`; it does not install `fvm`. Every
+Dart/Flutter step here runs through `fvm`, and on a host with none on PATH the
+Python gates still run and each Dart/Flutter step prints `skip` with the
+reason.
 
-A full run is cheap in wall time and expensive in memory: measured on a
-16-thread, 16 GB Windows host, `app-tests` peaks at **5.1 GB** and takes system
-commit to 18.46 GB of an 18.8 GB limit, `core-tests` at 2.5 GB, `analyze` at
-1.5 GB. The Python gates together cost megabytes. That budget fits one run, not
-two, which is why the Dart/Flutter steps hold a machine-wide lock and a second
-run now queues behind them rather than being killed by the host
+## What a default run selects
+
+Every step on every run stopped fitting a working loop
+([incidents.md](incidents.md#a-full-preflight-took-47-minutes)), so a default
+run is scoped to the change twice over: which steps run, and which test files a
+suite step runs.
+
+- **The change** is every path that differs between the working tree and the
+  point where the branch left `origin/main`: committed, staged, unstaged and
+  untracked. Another working tree inside the checkout, such as an agent's
+  worktree, is not part of it. `--base REF` measures from another ref.
+- **The Python gates always run.** Several read the Markdown that CI checks in
+  workflows of their own on a Markdown-only pull request.
+- **Each Dart/Flutter step runs when the change routes to the CI job that runs
+  it**, by CI's own table, `classify()` in
+  [`tools/ci/classify_changes.py`](../../../tools/ci/classify_changes.py):
+  `format`, `flutter-version`, `analyze`, `l10n-drift` and `fixtures` (the
+  `validate` job) for any change that is not Markdown-only, and a package's
+  suite when CI would run it for that package's own inputs. A path added to the
+  classifier therefore reaches the local selection in the same change, and
+  `tools/test_preflight.py` fails if a step is scoped to a different job from
+  the one `_checks.yml` runs it in.
+- **A suite runs the test files the change reaches.** `core-tests`, `app-tests`
+  and `server-tests` run the test files that import a changed file, however
+  indirectly, and a changed test file runs itself.
+  [`tools/ci/select_dart_tests.py`](../../../tools/ci/select_dart_tests.py)
+  reads the `import`, `export` and `part` directives of the three packages'
+  Dart files for this; it compiles and runs nothing. An `export` is followed by
+  name: importing a library that re-exports others depends on the ones whose
+  declarations the importer mentions, not on all of them. Followed literally,
+  the one import of `package:compendium_core/compendium_core.dart` that most
+  test files carry would reach every one of them.
+- **What a change took away counts.** The graph is read from the files as they
+  are now, so a changed file also answers to the names it declared at the
+  branch point: a test that still mentions a declaration the change deleted or
+  renamed runs. A changed file that re-exports anything, now or then, counts
+  as used by everything that can see it, and so does one whose `part` lines
+  changed.
+- **`flutter_test_config.dart` is imported by no test** and wraps every test
+  beside or below it, so the files it imports reach all of those.
+- **A test file that reads the source tree always runs.** A ratchet that
+  searches `lib/` for a pattern depends on files it never imports. A test file
+  counts as one when the code under `test/` that it runs, itself and the
+  helpers it imports, both imports `dart:io` and names a way to the sources:
+  `Directory.current`, a `..` segment, a path through `lib` and the like.
+- **A suite runs whole** when anything that selects it is not Dart source in
+  one of the packages (a pubspec, an ARB file, an asset, a golden image, a
+  fixture, `flutter_test_config.dart` itself, and Markdown inside the package
+  when anything that is not Markdown changed with it), when the import graph
+  cannot be read (a directive naming a workspace file that is not there, a
+  file the scanner cannot follow, a deleted file that was a `part` or held
+  one), and when the change reaches every test file anyway.
+- **What selection can still miss** is listed at the top of
+  `select_dart_tests.py`. The two that matter: a test that finds the source
+  tree by a route `names_the_tree` does not recognise, and a declaration the
+  scanner misreads without noticing. Nothing in CI compares the scanner with
+  the Dart analyzer; the pull request's whole-suite run is what catches either.
+- **A coverage floor is not checked after part of a suite.** `core-coverage`
+  and `app-coverage` measure a whole run, so they print `omit` and the pull
+  request's CI checks them.
+- **Which suites run is narrower than CI in one way.** The app and the server
+  depend on `compendium_core`, so CI runs their suites for a core change. A
+  default run
+  follows a core change into core's own suite only; the workspace-wide
+  `analyze` still fails a core change that no longer compiles against either.
+  A core change that breaks the app or the server only in behaviour therefore
+  fails on the pull request, not here. When a change touches both, the app's
+  and the server's test files are chosen by their own packages' changes, and
+  the step's line says so.
+- **A step left out prints `omit` and the reason**, and counts as neither
+  passed nor skipped. A suite run in part prints a `note` line first, such as
+  `169 of 557 test files: 130 import what changed, 39 read the source tree`,
+  and the last line counts the steps run in part. `skip` still means a gate
+  that could not run for want of a toolchain, and `--require-available` fails
+  on a `skip` and not on an `omit`.
+- **Everything runs, and whole,** with `--all`; when the change cannot be told
+  (no `origin/main`, or no merge base because a shallow clone ends before the
+  branch point); and when nothing differs at all. For the last two, the first
+  line of the run says which applied.
+- `--only` runs the steps it names whatever changed. A suite among them still
+  runs in part when a default run would have run it in part; `--only app-tests
+  --all` runs it whole. `--fast` runs the Python gates and asks git nothing.
+
+A green default run is evidence for the steps and the test files it ran. Its
+`omit` and `note` lines are the list of what it is not evidence for, and
+`--list` prints them without running anything. Reach for `--all` when the
+change is to `compendium_core` and its effect on the app or the server is the
+point of it: a wire-model default, a registry entry, a schema bump.
+
+## One preflight per change, run by the session that owns the change
+
+The Dart/Flutter steps are expensive in memory: measured on a 16-thread, 16 GB
+Windows host, `app-tests` peaks at **5.1 GB** and takes system commit to
+18.46 GB of an 18.8 GB limit, `core-tests` at 2.5 GB, `analyze` at 1.5 GB. The
+Python gates together cost megabytes. That budget fits one run, not two, which
+is why the Dart/Flutter steps hold a machine-wide lock and a second run now
+queues behind them rather than being killed by the host
 ([incidents.md](incidents.md#two-preflights-at-once-exhausted-the-host)).
 
 Queueing is the fallback, not the plan. Divide the work so it is not needed:
@@ -103,9 +199,9 @@ Queueing is the fallback, not the plan. Divide the work so it is not needed:
   `fixtures`, `format` or `analyze`, because they need Dart: a change to a Dart
   file or a test also runs `--only fixtures format analyze`. A test that built a
   `Figure` from a variable passed `--fast` and failed `fixtures` in CI (#1814).
-- The session that owns the change runs the **full** preflight once, on the
-  final tree, after its subagents have finished. A subagent's pass on a subset
-  is not evidence for the merged result.
+- The session that owns the change runs preflight once, on the final tree,
+  after its subagents have finished. A subagent's pass on a subset is not
+  evidence for the merged result.
 - Never run a whole-disk search (`find / …`) next to a gate run. One at 06:45 on
   2026-09-22 was reaped alongside two preflights.
 

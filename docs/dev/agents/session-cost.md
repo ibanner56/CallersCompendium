@@ -101,7 +101,9 @@ Copilot's suppressed block — rather than paginated review JSON. See
 ### Fail early, locally
 
 A failure found by CI costs a wait, a log fetch, and a full re-reason at the
-current prompt size. `python3 tools/preflight.py` runs the same gates locally.
+current prompt size. `python3 tools/preflight.py` runs locally the gates the
+branch's changes route to, and `--all` every gate
+([verification.md](verification.md#what-a-default-run-selects)).
 
 ### Read the smallest thing that answers the question
 
