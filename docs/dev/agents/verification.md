@@ -245,10 +245,17 @@ writes, in the temporary directory or an ignored one such as `build/`, goes
 under a name made for that run, as `tempfile` and `mktemp` make them. (The
 ignored directory itself it may make, and then leaves.) Nothing checks this.
 
-An interrupt stops the gates in flight and starts no more. A run killed by
-any other signal stops nothing itself. GNU `timeout` signals the whole
-process group, so the commands end with the run. A signal sent to the
-preflight process alone, as `kill` and `timeout --foreground` send it, leaves
-the commands it had started to run on to their own end, and with the gates
-several at a time there can be that many of them, for the 20 seconds or so a
-gate takes at most.
+An interrupt stops the run: it starts no more commands and kills each one in
+flight. So does a SIGTERM sent to the preflight process, which is what `kill`
+and `timeout --foreground` send; the run then ends as that signal ends any
+process. On Linux a killed command takes with it the processes it had
+started. They are found by their parents, so one whose parent had already
+ended is not found, and runs on to its own end. On macOS and Windows the
+command alone is killed and what it started is left, as it was everywhere
+before.
+
+A run ended by any other signal stops nothing itself: SIGKILL cannot be
+acted on, and SIGHUP is left to do what it does. The commands in flight then
+run on to their own end unless the signal reached them too. GNU `timeout`
+without `--foreground` signals the whole process group, so there the commands
+end with the run.

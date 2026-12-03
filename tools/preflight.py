@@ -1340,18 +1340,20 @@ def _held_back() -> Iterator[None]:
     if threading.current_thread() is not threading.main_thread():
         yield
         return
-    previous = {
-        signum: signal.signal(signum, lambda *_: None)
+    held = {
+        signum: handler
         for signum in (signal.SIGINT, signal.SIGTERM)
+        # None is a handler that was not set from Python. It raises nothing
+        # here, and could not be put back: left as it is.
+        if (handler := signal.getsignal(signum)) is not None
     }
+    for signum in held:
+        signal.signal(signum, lambda *_: None)
     try:
         yield
     finally:
-        for signum, handler in previous.items():
-            # None is a handler that was not set from Python: left replaced,
-            # since there is no way to put it back.
-            if handler is not None:
-                signal.signal(signum, handler)
+        for signum, handler in held.items():
+            signal.signal(signum, handler)
 
 
 def _kill_tree(process: subprocess.Popen[str]) -> None:

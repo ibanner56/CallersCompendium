@@ -1244,6 +1244,8 @@ def test_a_stop_while_a_module_is_looked_for_is_not_a_missing_module() -> None:
         raise AssertionError("a stop was taken for a module that is not installed")
     finally:
         preflight.importlib.import_module = real
+    # Nor is it an error of a step's own, to anything that catches those.
+    assert not issubclass(preflight.Terminated, Exception)
 
 
 # A run of its own with one step, as the script runs it: it loads the
