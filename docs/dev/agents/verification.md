@@ -247,15 +247,16 @@ ignored directory itself it may make, and then leaves.) Nothing checks this.
 
 An interrupt stops the run: it starts no more commands and kills each one in
 flight. So does a SIGTERM sent to the preflight process, which is what `kill`
-and `timeout --foreground` send; the run then ends as that signal ends any
-process. On Linux a killed command takes with it the processes it had
+and `timeout --foreground` send, and a SIGHUP, which is what a closing
+terminal sends; the run then ends as that signal ends any process. (A run
+started with one of the two ignored, under `nohup` for one, leaves it
+ignored.) On Linux a killed command takes with it the processes it had
 started. They are found by their parents, so one whose parent had already
 ended is not found, and runs on to its own end. On macOS and Windows the
 command alone is killed and what it started is left, as it was everywhere
 before.
 
-A run ended by any other signal stops nothing itself: SIGKILL cannot be
-acted on, and SIGHUP is left to do what it does. The commands in flight then
-run on to their own end unless the signal reached them too. GNU `timeout`
-without `--foreground` signals the whole process group, so there the commands
-end with the run.
+A run ended by SIGKILL stops nothing: nothing can act on that signal. The
+commands in flight run on to their own end unless it reached them too, as it
+does when GNU `timeout -s KILL`, without `--foreground`, sends it to the
+whole process group.

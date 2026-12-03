@@ -1132,13 +1132,14 @@ class _Broke(BaseException):
 def test_a_second_signal_does_not_break_into_the_killing() -> None:
     """Python runs a signal's handler in the main thread, which is where a
     toolchain step's command is killed. An interrupt raised there half-way
-    would leave processes stopped and not killed, for good; so would a
-    SIGTERM. Both come during the listings here, and every process is killed
-    all the same. The handlers are the run's again afterwards."""
+    would cut the listing short, and could leave processes stopped and not
+    killed, for good; so would a stop signal. One of each comes during each
+    listing here, and every process is killed all the same. The handlers are
+    the run's again afterwards."""
     if not hasattr(signal, "SIGSTOP"):
         return
     kill = signal.SIGKILL
-    signals = (signal.SIGINT, signal.SIGTERM)
+    signals = (signal.SIGINT, *preflight.STOP_SIGNALS)
 
     def breaks(signum: int, _frame: object) -> None:
         raise _Broke(signum)
@@ -1150,7 +1151,7 @@ def test_a_second_signal_does_not_break_into_the_killing() -> None:
             events,
             {COMMAND: 1, 11: COMMAND},
             {COMMAND: 1, 11: COMMAND, 12: 11},
-            during=lambda number: signal.raise_signal(signals[number % 2]),
+            during=lambda number: [signal.raise_signal(signum) for signum in signals],
         ):
             preflight._kill_tree(_FakeCommand(events))
         after = [signal.getsignal(signum) for signum in signals]
@@ -1159,49 +1160,55 @@ def test_a_second_signal_does_not_break_into_the_killing() -> None:
             signal.signal(signum, handler)
     assert between_listings(events)[-1] == {(kill, 11), (kill, 12), ("kill", COMMAND)}, events
     assert events.count("listed") == 3, events
-    assert after == [breaks, breaks], after
+    assert after == [breaks] * len(signals), after
 
 
 @contextlib.contextmanager
-def sigterm_as(handler):
-    """The test's own process with SIGTERM handled as given, then as it was."""
-    previous = signal.signal(signal.SIGTERM, handler)
+def signals_as(handler):
+    """The test's own process with each stop signal handled as given, then as
+    it was."""
+    previous = {signum: signal.signal(signum, handler) for signum in preflight.STOP_SIGNALS}
     try:
         yield
     finally:
-        signal.signal(signal.SIGTERM, previous)
+        for signum, was in previous.items():
+            signal.signal(signum, was)
 
 
-def test_sigterm_stops_a_run_once() -> None:
-    """The first SIGTERM is raised where the run is, for the run to stop on.
-    A second, to a run that is already stopping, would break into that: it
-    is dropped. Afterwards the signal does again what it did. The handler is
-    called as a signal would call it, so that nothing here waits on when one
-    is delivered; the runs below are sent the signal itself."""
-    with sigterm_as(signal.SIG_DFL):
-        with preflight.stopped_by_sigterm():
-            stop = signal.getsignal(signal.SIGTERM)
-            assert callable(stop), stop
+def test_a_signal_stops_a_run_once() -> None:
+    """The first stop signal is raised where the run is, for the run to stop
+    on. Another, to a run that is already stopping, would break into that: it
+    is dropped, whichever it is. Afterwards each does again what it did. The
+    handler is called as a signal would call it, so that nothing here waits
+    on when one is delivered; the runs below are sent the signals themselves."""
+    assert signal.SIGTERM in preflight.STOP_SIGNALS
+    with signals_as(signal.SIG_DFL):
+        with preflight.stopped_by_signals():
+            stops = [signal.getsignal(signum) for signum in preflight.STOP_SIGNALS]
+            assert all(map(callable, stops)), stops
             try:
-                stop(signal.SIGTERM, None)
+                stops[0](preflight.STOP_SIGNALS[0], None)
             except preflight.Terminated as ended:
-                assert ended.signum == signal.SIGTERM, ended.signum
+                assert ended.signum == preflight.STOP_SIGNALS[0], ended.signum
             else:
-                raise AssertionError("SIGTERM was not raised in the run")
-            stop(signal.SIGTERM, None)
-        assert signal.getsignal(signal.SIGTERM) is signal.SIG_DFL
+                raise AssertionError("the signal was not raised in the run")
+            for signum, stop in zip(preflight.STOP_SIGNALS, stops):
+                stop(signum, None)
+        after = [signal.getsignal(signum) for signum in preflight.STOP_SIGNALS]
+        assert after == [signal.SIG_DFL] * len(after), after
 
 
-def test_a_sigterm_that_was_ignored_stays_ignored() -> None:
-    """A process started with SIGTERM ignored was meant to be left running,
+def test_a_signal_that_was_ignored_stays_ignored() -> None:
+    """A process started with a signal ignored was meant to be left running,
     and a handler someone else set is theirs: neither is replaced."""
 
     def theirs(signum: int, _frame: object) -> None:
         raise _Broke(signum)
 
     for handler in (signal.SIG_IGN, theirs):
-        with sigterm_as(handler), preflight.stopped_by_sigterm():
-            assert signal.getsignal(signal.SIGTERM) is handler, handler
+        with signals_as(handler), preflight.stopped_by_signals():
+            now = [signal.getsignal(signum) for signum in preflight.STOP_SIGNALS]
+            assert now == [handler] * len(now), now
 
 
 def test_a_run_outside_the_main_thread_takes_no_signal() -> None:
@@ -1215,7 +1222,7 @@ def test_a_run_outside_the_main_thread_takes_no_signal() -> None:
         except BaseException as error:  # noqa: BLE001 - recorded for the assertion
             outcome.append(error)
 
-    with steps_for_test(RUNNABLE_FAST_STEP), sigterm_as(signal.SIG_DFL):
+    with steps_for_test(RUNNABLE_FAST_STEP), signals_as(signal.SIG_DFL):
         thread = threading.Thread(target=run)
         thread.start()
         thread.join()
@@ -1249,24 +1256,29 @@ def test_a_stop_while_a_module_is_looked_for_is_not_a_missing_module() -> None:
 
 
 # A run of its own with one step, as the script runs it: it loads the
-# preflight named first and gives it the command (the third argument on) as
-# its only step, a Python gate if the second argument is "gate".
+# preflight named first and gives it the command (the fourth argument on) as
+# its only step, a Python gate if the second argument is "gate". The signal
+# named third does in it what it does by default, whatever the test's own
+# process was started with: one that is ignored is not this run's to take.
 SIGNALLED_RUN = (
-    "import importlib.util, sys\n"
+    "import importlib.util, signal, sys\n"
     "spec = importlib.util.spec_from_file_location('preflight_in_a_run', sys.argv[1])\n"
     "preflight = importlib.util.module_from_spec(spec)\n"
     "sys.modules[spec.name] = preflight\n"
     "spec.loader.exec_module(preflight)\n"
-    "step = preflight.Step('hangs', 'test hangs', (tuple(sys.argv[3:]),), fast=sys.argv[2] == 'gate')\n"
+    "kind, name = sys.argv[2:4]\n"
+    "step = preflight.Step('hangs', 'test hangs', (tuple(sys.argv[4:]),), fast=kind == 'gate')\n"
     "preflight.STEPS = (step,)\n"
+    "signal.signal(getattr(signal, name), signal.SIG_DFL)\n"
     "sys.argv[1:] = ['--all', '--no-lock']\n"
     "preflight.script()\n"
 )
 
 
-def _sigterm_stops_the_run(step_is_fast: bool) -> None:
+def _signal_stops_the_run(name: str, step_is_fast: bool) -> None:
     if os.name != "posix":
         return
+    signum = getattr(signal, name)
     with tempfile.TemporaryDirectory() as directory:
         command, files = chain(directory, more=1)
         said = Path(directory) / "said"
@@ -1274,7 +1286,7 @@ def _sigterm_stops_the_run(step_is_fast: bool) -> None:
             run = subprocess.Popen(
                 (
                     sys.executable, "-c", SIGNALLED_RUN,
-                    str(SCRIPT), "gate" if step_is_fast else "toolchain", *command,
+                    str(SCRIPT), "gate" if step_is_fast else "toolchain", name, *command,
                 ),
                 cwd=ROOT,
                 stdout=output,
@@ -1286,7 +1298,7 @@ def _sigterm_stops_the_run(step_is_fast: bool) -> None:
             if began:
                 numbers = numbers_in(files)
                 # To the run alone: not to its command, nor what that started.
-                run.send_signal(signal.SIGTERM)
+                run.send_signal(signum)
             try:
                 run.wait(timeout=30 if began else 0)
             except subprocess.TimeoutExpired:
@@ -1302,11 +1314,11 @@ def _sigterm_stops_the_run(step_is_fast: bool) -> None:
         text = said.read_text(encoding="utf-8")
         assert began, f"the command never started: {text}"
         assert not left, "the test left a process behind"
-        assert ended, f"the run went on after SIGTERM: {text}"
+        assert ended, f"the run went on after {name}: {text}"
         assert stopped, f"the run ended and left its command running: {text}"
         # As the signal ends a process that does not handle it, and with
         # nothing said that the run's own lines do not say.
-        assert run.returncode == -signal.SIGTERM, (run.returncode, text)
+        assert run.returncode == -signum, (run.returncode, text)
         assert "Traceback" not in text, text
 
 
@@ -1316,11 +1328,17 @@ def test_sigterm_stops_a_python_gate() -> None:
     run had started ran on. Now the run stops them, as for an interrupt, and
     then ends by the signal all the same. The run here is an interpreter of
     its own, and its command has started a process of its own."""
-    _sigterm_stops_the_run(step_is_fast=True)
+    _signal_stops_the_run("SIGTERM", step_is_fast=True)
 
 
 def test_sigterm_stops_a_toolchain_step() -> None:
-    _sigterm_stops_the_run(step_is_fast=False)
+    _signal_stops_the_run("SIGTERM", step_is_fast=False)
+
+
+def test_sighup_stops_a_run_too() -> None:
+    """What a terminal sends as it closes, and it ended the run where it
+    stood in the same way."""
+    _signal_stops_the_run("SIGHUP", step_is_fast=True)
 
 
 def test_the_script_ends_through_the_entry_that_ends_by_the_signal() -> None:

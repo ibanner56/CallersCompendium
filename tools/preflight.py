@@ -50,10 +50,10 @@ The Python gates run several at a time, one per CPU up to eight
 (`PREFLIGHT_GATE_JOBS` overrides; 1 runs them one after another). The
 Dart/Flutter steps run one at a time, after every Python gate has finished.
 
-An interrupt, or a SIGTERM sent to this process, stops the run: no further
-command is started, and each one in flight is killed. On Linux the processes
-that command started are killed with it; elsewhere they are left, as they
-always were.
+An interrupt, or a SIGTERM or SIGHUP sent to this process, stops the run: no
+further command is started, and each one in flight is killed. On Linux the
+processes that command started are killed with it; elsewhere they are left,
+as they always were.
 
 Output is one line per step, in the order `--list` gives: a step's line is
 written when it and every step listed before it have finished. On failure the
@@ -171,6 +171,14 @@ GATE_JOBS_ENV = "PREFLIGHT_GATE_JOBS"
 # How long a wait for a gate, or for a command's output, goes on before it
 # looks again at whether the run is being stopped.
 STOP_POLL_SECONDS = 0.1
+
+# The signals, besides an interrupt, that stop a run: what `kill` sends unless
+# told otherwise, and what a terminal sends as it closes. Left alone, either
+# ends this process where it stands, and the commands it started run on.
+# (Windows has the first only, and nothing there sends it.)
+STOP_SIGNALS = tuple(
+    getattr(signal, name) for name in ("SIGTERM", "SIGHUP") if hasattr(signal, name)
+)
 
 # How many times a stopped command's processes are listed before the ones
 # found so far are killed as they stand. Each listing stops what the one
@@ -1278,7 +1286,7 @@ class Terminated(BaseException):
 
 
 def _parents() -> dict[int, int] | None:
-    """Every live process and the process that started it, or None.
+    """Every live process and its parent, or None.
 
     Read from `/proc`, so on Linux. None wherever it cannot be read that way:
     a stop there kills the command it is on and nothing that command started,
@@ -1330,19 +1338,21 @@ def _signal(pid: int, signum: int) -> None:
 
 @contextlib.contextmanager
 def _held_back() -> Iterator[None]:
-    """Keep an interrupt and a SIGTERM out of the block, in the main thread.
+    """Keep an interrupt and a stop signal out of the block, in the main thread.
 
     Python runs its signal handlers in the main thread, wherever the signal
-    arrived. One that raised there half-way through `_kill_tree` would leave
-    processes stopped and never killed. The run is already ending when this
-    is used, so a second request to end it has nothing to add, and is dropped.
+    arrived. One that raised there half-way through `_kill_tree` would cut
+    its listing short, and another, raised while what had been stopped was
+    being killed or let go, would leave it stopped for good. The run is
+    already ending when this is used, so another request to end it has
+    nothing to add, and is dropped.
     """
     if threading.current_thread() is not threading.main_thread():
         yield
         return
     held = {
         signum: handler
-        for signum in (signal.SIGINT, signal.SIGTERM)
+        for signum in (signal.SIGINT, *STOP_SIGNALS)
         # None is a handler that was not set from Python. It raises nothing
         # here, and could not be put back: left as it is.
         if (handler := signal.getsignal(signum)) is not None
@@ -1410,23 +1420,21 @@ def _kill_tree(process: subprocess.Popen[str]) -> None:
 
 
 @contextlib.contextmanager
-def stopped_by_sigterm() -> Iterator[None]:
-    """Have a SIGTERM sent to this process raise Terminated in the block.
+def stopped_by_signals() -> Iterator[None]:
+    """Have a signal that asks this process to end raise Terminated in the block.
 
-    Left alone, SIGTERM ends this process where it stands and its commands
-    run on. Raised, it is a stop like an interrupt: `main` sets the flag the
-    gate threads watch, and the command this thread is on is killed on the
-    way out.
+    Left alone, one of `STOP_SIGNALS` ends this process where it stands and
+    its commands run on. Raised, it is a stop like an interrupt: `main` sets
+    the flag the gate threads watch, and the command this thread is on is
+    killed on the way out.
 
     Only in the main thread, which is where Python runs a handler, and only
-    where SIGTERM still does what it does by default: a process started with
-    it ignored was meant to be left running, and a handler someone else set
-    is theirs. Once: by the time a second one comes the run is ending.
+    for a signal that still does what it does by default: a process started
+    with one ignored (under `nohup`, for one) was meant to be left running,
+    and a handler someone else set is theirs. Once: by the time another
+    comes the run is ending.
     """
-    if (
-        threading.current_thread() is not threading.main_thread()
-        or signal.getsignal(signal.SIGTERM) is not signal.SIG_DFL
-    ):
+    if threading.current_thread() is not threading.main_thread():
         yield
         return
     taken: list[int] = []
@@ -1436,11 +1444,14 @@ def stopped_by_sigterm() -> Iterator[None]:
             taken.append(signum)
             raise Terminated(signum)
 
-    signal.signal(signal.SIGTERM, stop)
+    ours = [signum for signum in STOP_SIGNALS if signal.getsignal(signum) is signal.SIG_DFL]
+    for signum in ours:
+        signal.signal(signum, stop)
     try:
         yield
     finally:
-        signal.signal(signal.SIGTERM, signal.SIG_DFL)
+        for signum in ours:
+            signal.signal(signum, signal.SIG_DFL)
 
 
 def _output(process: subprocess.Popen[str]) -> concurrent.futures.Future[str]:
@@ -1510,8 +1521,8 @@ def run_command(
                 if stopped.is_set():
                     raise RunStopped from None
     except BaseException:
-        # A stop, or an interrupt or a SIGTERM in this thread. The output is
-        # not waited for: see `_output`.
+        # A stop, or an interrupt or a stop signal in this thread. The output
+        # is not waited for: see `_output`.
         _kill_tree(process)
         process.wait()
         raise
@@ -1630,9 +1641,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     skipped = 0
     in_part = 0
     stopped = threading.Event()
-    with contextlib.ExitStack() as lock, stopped_by_sigterm(), concurrent.futures.ThreadPoolExecutor(
+    gate_threads = concurrent.futures.ThreadPoolExecutor(
         max_workers=GATE_JOBS, thread_name_prefix="preflight-gate"
-    ) as pool:
+    )
+    with contextlib.ExitStack() as lock, stopped_by_signals(), gate_threads as pool:
         try:
             # The Python gates start now, GATE_JOBS at a time, each in a
             # thread that does nothing but wait for its commands. The loop
@@ -1691,13 +1703,14 @@ def main(argv: Sequence[str] | None = None) -> int:
                     failures.append(step.name)
                     print(f"FAIL {step.name:16} {detail}", flush=True)
         except BaseException:
-            # An interrupt, a SIGTERM, or an error of this run's own. Leaving
-            # the `with` waits for the gate threads, so they are left nothing
-            # to wait for: each kills the command it is on, and starts no
-            # other. (A run ended by a signal that cannot be handled, SIGKILL
-            # for one, never gets here, and its commands run on to their own
-            # end unless the signal reached them too. GNU `timeout` signals
-            # the whole process group, whichever signal it sends.)
+            # An interrupt, a stop signal, or an error of this run's own.
+            # Leaving the `with` waits for the gate threads, so they are left
+            # nothing to wait for: each kills the command it is on, and
+            # starts no other. (A run ended by SIGKILL, which nothing can
+            # act on, never gets here, and its commands run on to their own
+            # end unless the signal reached them too. GNU `timeout` without
+            # `--foreground` signals the whole process group, whichever
+            # signal it sends.)
             stopped.set()
             raise
 
@@ -1718,9 +1731,10 @@ def main(argv: Sequence[str] | None = None) -> int:
 def script() -> None:
     """Run as a command: `main`, then the end of this process.
 
-    A run stopped by SIGTERM has ended its commands by the time it gets here.
-    It then ends the way that signal ends a process that does not handle it,
-    so whoever sent it, or is waiting for this process, is told the same.
+    A run stopped by a signal has ended its commands by the time it gets
+    here. It then ends the way that signal ends a process that does not
+    handle it, so whoever sent it, or is waiting for this process, is told
+    the same.
     """
     try:
         sys.exit(main())
