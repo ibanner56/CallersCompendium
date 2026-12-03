@@ -867,8 +867,10 @@ number as the couple's, so the latent break is real.
 >
 > Storing waiting-out state **per dancer** (§10.3) also makes a non-partner pair at an end
 > directly representable, so nothing here depends on the pair happening to be a couple. The
-> *marking* pass still requires a whole couple, by design — a number is a property of the
-> couple, and writing it for both partners at once is what keeps the two in step.
+> *marking* pass still requires a whole couple to write a number, by design — a number is a
+> property of the couple, and writing it for both partners at once is what keeps the two in
+> step. The one pair it marks without one, after a flagged Becket `petronella` (§10.2.3), keeps
+> its numbers and is renumbered only as whole couples, when it comes back in.
 
 #### 10.2.2 The end number is assigned by destination line, not flipped
 
@@ -920,6 +922,36 @@ whole couple, so the end rows qualify for marking (§10.3.2). Mid-dance that nee
 circle or a swing can leave partners split across rows), which is when a progression is held
 (§10.2.1). Normalization only ever runs
 behind an explicit progression flag (§10.1), so a start state is never passed through it.
+
+#### 10.2.3 Becket end pairs after a flagged petronella
+
+*(Hudson's positioning-sheet answers on Pigtown Petronella, Caller's Box #10654, 2026-12-03;
+the limits below are the agent's calls.)* In Becket the two dancers at an end row are seldom
+partners. When a flagged `petronella` leaves an end row holding a lark and a robin of two
+different couples, and no whole couple stands at either end, the change-over is **not held**
+(§10.2.1). It marks each such pair **waiting out where it stands**, numbers unchanged, and
+the hands fours move one band over as usual. Hudson: *"After this petronella is the first
+progression. Dancers turn away from the first ring and face the next."*
+
+The pair comes back in at the next change-over, whatever figure runs it. Before the marking
+pass, each pair that served its round **trades places across the set**, so each dancer stands
+beside their partner at the end, and each of the two couples takes the number of the dancer
+two rows further along the column it now stands in, which is that line's number (§10.2.2).
+Hudson, on the second petronella: *"on the ends R1C/L2A trade and R2F/L1H trade, so that
+they are next to their partner"*. The trade and the number are written for whole couples
+only, so the couple-number invariant of §10.2.1 holds.
+
+Limits:
+
+- **Only a flagged `petronella`** marks an end pair. Letting every flagged Becket figure do so
+  dropped 126 compiling Caller's Box dances that hold a diagonal chain's progression until a
+  couple reaches an end (§10.2.1).
+- The trade happens only when **both** dancers of the pair were waiting out and they are still
+  the only two in their end row.
+- The Judge (`test/golden/the_judge.json`, a single progression) flagged on its *first*
+  petronella used to compile, through holding; now its end pairs step out there, the second
+  petronella is danced one ring over, and its partner swing refuses. Its golden flag, on the
+  second petronella, is unchanged.
 
 ### 10.3 Governing rule — where the hands four begin
 

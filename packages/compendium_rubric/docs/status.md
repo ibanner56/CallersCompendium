@@ -345,6 +345,26 @@
 > lost. In Maid Marian's Fancy the men still stay where they are, by fuzzy
 > travel, because they stand beside the women's wave.
 >
+> **Multiple progressions placed in full (2026-12-03)**, from Hudson's
+> positioning-sheet answers on three Double dances. The N2 reading now
+> places a Double dance's last progression, when no farther neighbour marks
+> it, on the hey marked "~" or else the last figure; a multiple progression
+> tries the N2 reading first when it places every progression; a multiple
+> progression with one "face next" figure per progression progresses on
+> those figures; and a flagged Becket `petronella` sends an end pair of two
+> couples' dancers out where it stands, to come back traded beside their
+> partners (`fundamentals.md` §10.2.3). All four are the agent's calls
+> generalising Hudson's positions for A Dance for Rose 2, Rory O'Most and
+> Pigtown Petronella (`implementation.md` §10.1). Against `rubric` at
+> `8866d1ee`: 4,784 to 4,793 compiled in scope (of 5,820), the core set
+> from 595 to 597 (`diagnostics/core-ids.txt`), 9 gained (Pigtown Petronella
+> in the core set and its variant, 500 Miles, One Step at a Time in the core
+> set, Passers By, Midsummer Nightmare, The Teaser, A Rock in the Storm,
+> California Star Boxing Flea, Airdance), none lost. The placements of 206
+> compiling Double and Quadruple dances moved or gained a later flag. The
+> Second Ring and its blues variant, and Pigtown Breakdown, have two "face
+> next" petronellas too and still fail.
+>
 > **A ricochet hey's second pass stays on its own side (2026-12-02)**: a
 > centre-opening `hey` whose first centre meeting ricochets (`rico1`) is now
 > checked as passing the end dancer on each centre dancer's own side, not the

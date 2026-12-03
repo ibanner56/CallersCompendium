@@ -2701,6 +2701,275 @@ void main() {
     });
   });
 
+  group('Hudson\'s 2026-12-03 positioning-sheet answers: multiple '
+      'progressions', () {
+    core.Figure figure(String move, [Map<String, Object?> params = const {}]) =>
+        core_test.testFigure(move: move, params: params);
+    core.Figure noted(String move, String note) =>
+        core_test.testFigure(move: move, note: note);
+    core.Dance dance(
+      List<core.Figure> figures, {
+      core.Progression progression = core.Progression.double,
+      core.FormationShape shape = core.FormationShape.dupleImproper,
+    }) => _shapedLike(
+      shape: shape,
+      figures: figures,
+    ).copyWith(progression: progression);
+    List<int> flagged(BridgedDance bridged) => [
+      for (final (i, f) in (bridged.record['figures']! as List).indexed)
+        if ((f as Map)['progression'] == true) i,
+    ];
+
+    /// A Caller's Box payload from its figure lines.
+    String payload(
+      String id,
+      String formation,
+      String detail,
+      String progression,
+      List<List<String>> phrases,
+    ) => jsonEncode({
+      'ID': id,
+      'Name': 'Caller\'s Box #$id',
+      'Authors': ['Test'],
+      'Permission': 'full',
+      'FormationBase': formation,
+      'FormationDetail': detail,
+      'Progression': progression,
+      'Direction': formation.contains('Becket') ? 'CCW' : '',
+      'Mixer?': '',
+      'phrases': [
+        for (final (i, lines) in phrases.indexed)
+          {
+            'name': ['A1', 'A2', 'B1', 'B2'][i],
+            'figures': lines,
+          },
+      ],
+      'CallingNotes': <Object?>[],
+    });
+
+    group('the last progression no farther neighbour marks', () {
+      test('is the hey marked "~" after the previous one', () {
+        final source = dance([
+          figure('circle'),
+          figure('swing', {'who': 'nextNeighbors'}),
+          noted('hey', 'last pass partial'),
+          figure('swing', {'who': 'partners'}),
+        ]);
+        expect(lastProgressionIndex(source, after: 0)?.at, 2);
+        final bridged = bridgeCoreDance(source, useNextNeighborsFallback: true);
+        expect(flagged(bridged), [0, 2]);
+        expect(placesEveryProgression(source, bridged), isTrue);
+      });
+
+      test('is otherwise the last figure', () {
+        final source = dance([
+          figure('circle'),
+          figure('swing', {'who': 'nextNeighbors'}),
+          figure('long_lines'),
+          figure('star'),
+        ]);
+        final bridged = bridgeCoreDance(source, useNextNeighborsFallback: true);
+        expect(flagged(bridged), [0, 3]);
+        expect(bridged.warnings.last.detail, contains('last figure'));
+      });
+
+      test('is never on or before the previous progression', () {
+        final source = dance([figure('circle'), noted('swing', 'face N2')]);
+        expect(lastProgressionIndex(source, after: 1), isNull);
+        final bridged = bridgeCoreDance(source, useNextNeighborsFallback: true);
+        expect(flagged(bridged), [1]);
+        expect(placesEveryProgression(source, bridged), isFalse);
+      });
+
+      test('a single progression gets none', () {
+        final source = dance([
+          figure('circle'),
+          figure('swing', {'who': 'nextNeighbors'}),
+          figure('star'),
+        ], progression: core.Progression.single);
+        final bridged = bridgeCoreDance(source, useNextNeighborsFallback: true);
+        expect(flagged(bridged), [0]);
+        expect(placesEveryProgression(source, bridged), isFalse);
+      });
+
+      test('N3 still places the second when it is named', () {
+        final source = dance([
+          figure('circle'),
+          figure('swing', {'who': 'nextNeighbors'}),
+          figure('long_lines'),
+          figure('do_si_do', {'who': 'thirdNeighbors'}),
+          figure('star'),
+        ]);
+        final bridged = bridgeCoreDance(source, useNextNeighborsFallback: true);
+        expect(flagged(bridged), [0, 2]);
+      });
+    });
+
+    group('"face next" figures of a multiple progression', () {
+      test('are its progressions when there is one per progression', () {
+        expect(
+          faceNextProgressionIndexes(
+            dance([
+              figure('swing'),
+              noted('petronella', 'face next; with N2, shadow'),
+              noted('petronella', 'face next; with N3, shadow'),
+              figure('swing', {'who': 'partners'}),
+            ]),
+          ),
+          [1, 2],
+        );
+      });
+
+      for (final (label, figures, progression) in [
+        (
+          'a single progression',
+          [noted('petronella', 'face next'), figure('swing')],
+          core.Progression.single,
+        ),
+        (
+          'fewer than its progressions',
+          [noted('petronella', 'face next'), figure('swing')],
+          core.Progression.double,
+        ),
+        (
+          'a "face next" of only some dancers',
+          [
+            noted('petronella', 'ones face next'),
+            noted('petronella', 'face next'),
+          ],
+          core.Progression.double,
+        ),
+      ]) {
+        test('are not read for $label', () {
+          expect(
+            faceNextProgressionIndexes(
+              dance(figures, progression: progression),
+            ),
+            isNull,
+          );
+        });
+      }
+    });
+
+    /// A Dance for Rose 2 (Caller's Box #12615, permission `full`).
+    String danceForRose({String heyWith = ' [with N2]'}) => payload(
+      '12615',
+      'Duple Minor - Improper',
+      '',
+      'Double',
+      [
+        ['(8) Circle left 3/4', '(8) Ladies chain to neighbor'],
+        [
+          '(4) Balance ring',
+          '(4) Neighbor roll away (W roll L, M side-step R)',
+          '(8) Hey 1/2 (ML;PR;WL)$heyWith',
+        ],
+        ['(4) N2 neighbor balance', '(12) N2 neighbor swing'],
+        ['(8) In long lines, go forward and back', '(8) Star left 1 [with N2]'],
+      ],
+    );
+
+    test(
+      'A Dance for Rose 2 progresses on the roll away and the star',
+      () async {
+        // "The next figure is annotated as [With N2], indicating that this
+        // figure was the progression", and the star: "The dance is marked as a
+        // double progression, so these are the correct end positions". It
+        // compiles positionally too, with one flag on the star, so the reading
+        // that places both is tried first.
+        final runs = await runCallersBoxPayload(danceForRose(), label: '12615');
+        expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+        expect(runs.single.assumedProgressionAt, 3);
+        expect(
+          runs.single.warnings
+              .where((w) => w.kind == WarningKind.assumedProgression)
+              .map((w) => w.opIndex),
+          [3, 7],
+        );
+      },
+    );
+
+    /// Rory O'Most (Caller's Box #17848, permission `full`).
+    String roryOMost() => payload(
+      '17848',
+      'Duple Minor - Improper',
+      'Long wave (NR, women face in)',
+      'Double',
+      [
+        [
+          '(4) Balance long wave (NR, women face in)',
+          '(4) Slide right (past N)',
+          '(4) Balance long wave (NL, women face in)',
+          '(4) Slide left (past N)',
+        ],
+        [
+          '(4) Balance long wave (NR, women face in)',
+          '(4) Slide right (past N)',
+          '(8) N2 neighbor swing',
+        ],
+        ['(8) Men allemande left 1 & 1/2', '(8) Partner swing'],
+        [
+          '(8) Ladies chain to neighbor N2',
+          '(8) Hey 1/2 (WR;PL;MR;N2L~); form long wave',
+        ],
+      ],
+    );
+
+    test('Rory O\'Most progresses on the last slide and the "~" hey', () async {
+      // "The half hey is the second progression"; the first is the slide
+      // before the N2 swing.
+      final runs = await runCallersBoxPayload(roryOMost(), label: '17848');
+      expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+      expect(
+        runs.single.warnings
+            .where((w) => w.kind == WarningKind.assumedProgression)
+            .map((w) => w.opIndex),
+        [5, 10],
+      );
+    });
+
+    /// Pigtown Petronella (Caller's Box #10654, permission `full`).
+    String pigtown({String faceNext = '; face next'}) =>
+        payload('10654', 'Duple Minor - Becket', '', 'Double', [
+          ['(8) Men allemande left 1 & 1/2', '(8) Neighbor swing'],
+          [
+            '(8) Right and left through with neighbor',
+            '(8) On left diagonal, ladies chain to shadow',
+          ],
+          [
+            '(4) Balance ring [with N2, shadow]',
+            '(4) Petronella turn$faceNext',
+            '(4) Balance ring [with N3, shadow]',
+            '(4) Petronella turn$faceNext',
+          ],
+          ['(4) Partner balance', '(12) Partner swing'],
+        ]);
+
+    test(
+      'Pigtown Petronella progresses on both "face next" petronellas',
+      () async {
+        // "After this petronella is the first progression. Dancers turn away
+        // from the first ring and face the next", and after the second.
+        final runs = await runCallersBoxPayload(pigtown(), label: '10654');
+        expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+        expect(
+          runs.single.warnings
+              .where((w) => w.kind == WarningKind.assumedProgression)
+              .map((w) => w.opIndex),
+          [4, 5],
+        );
+      },
+    );
+
+    test('without its "face next" notes it does not compile', () async {
+      final runs = await runCallersBoxPayload(
+        pigtown(faceNext: ''),
+        label: '10654',
+      );
+      expect(runs.single.outcome, isNot(DanceOutcome.compiled));
+    });
+  });
+
   group('local corpus sweep', () {
     final corpus = Platform.environment['RUBRIC_TCB_CORPUS'];
 
