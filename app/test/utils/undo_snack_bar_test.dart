@@ -1051,8 +1051,8 @@ void main() {
         onGone: () => gone++,
       );
       await tester.pumpAndSettle();
-      // The owner of the next prompt withdraws it (as the dance editor's
-      // figure-bars notice is withdrawn by the next edit).
+      // The owner of the next prompt closes it (as the dance editor closes
+      // its figure-bars notice on the next edit).
       final b = show(messenger, 'B', onUndo: () => ran.add('B'));
       await tester.pumpAndSettle();
       expect(find.text('Undo also reverses 1 earlier change.'), findsOneWidget);
