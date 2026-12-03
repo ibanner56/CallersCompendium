@@ -1107,6 +1107,11 @@ final class RoryOMore extends Operation {
   /// [who] still chooses who slides. Who ends in the centre follows from the
   /// hand, as it does for `form_short_waves` (§8.5.1), so the centre and side
   /// pairs are not checked against a role here.
+  ///
+  /// For one role's slide ([_rolePass]), [_roleCentredWave] is tried first:
+  /// it forms that role's wave, the role in the centre joining the hand it
+  /// slides toward, and turns dancers who face across the set or are
+  /// unsettled. The paragraph above describes the fallback.
   Formation _waved(Formation formation) {
     final bands = handsFourBands(formation);
     if (bands.isEmpty) return formation;
@@ -1195,8 +1200,8 @@ final class RoryOMore extends Operation {
   /// dances, its two dancers are the short wave's centres and each slides
   /// toward the other, so they pass and trade cells, keeping their facing.
   /// Everyone else stays where they are. `null` when any hands four does not
-  /// stand that way, and the slide is danced step by step instead
-  /// ([_slides]).
+  /// stand that way, and [_landings] refuses the figure
+  /// (`unresolvableDancerSet`) rather than stepping it.
   Map<DancerId, Position>? _rolePassLandings(Formation waved) {
     final standing = {
       for (final MapEntry(key: id, value: state) in waved.dancers.entries)
