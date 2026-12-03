@@ -847,7 +847,7 @@ jobs:
                 "$RUNNER_TEMP/cc-asc-api-key.p8" 2>/dev/null || true
           exit 0
 
-      # --- iOS: signed App Store archive + TestFlight upload ----------------
+      # --- iOS: signed App Store .ipa (publish_mobile uploads it) ----------
       # Xcode signs the App Store build with the team's Apple Distribution
       # certificate, imported from a base64 .p12 secret into an ephemeral
       # keychain, plus the two pre-provisioned App Store profiles (base64
@@ -858,13 +858,15 @@ jobs:
       # used for the distribution
       # export: the distribution cert is not Apple-managed, so cloud signing
       # fails with "Cloud signing permission error / no profiles found". The App
-      # Store Connect API key is used ONLY by the TestFlight upload (the archive
-      # used to consume it too, which is what leaked a certificate per run —
-      # #758); it needs the App Manager role (Developer is not enough).
+      # Store Connect API key is used ONLY by the TestFlight upload, which runs
+      # in the approval-gated `publish_mobile` job with its own copy of the key
+      # (the archive used to consume it too, which is what leaked a certificate
+      # per run — #758); it needs the App Manager role (Developer is not
+      # enough).
       #
       # Secrets arrive via `env:` and are only ever decoded to files with
       # `base64 -D` (never echoed); `set -x` is deliberately NOT used. The .p8 is
-      # written to the two dirs xcodebuild + altool auto-search
+      # written to the two dirs altool auto-searches
       # (~/.appstoreconnect/private_keys and ~/.private_keys) as
       # AuthKey_<KEYID>.p8; the .p12 is imported into an ephemeral keychain under
       # $RUNNER_TEMP; the provisioning profiles are installed under
@@ -885,8 +887,10 @@ jobs:
           APPLE_SHAREEXT_DISTRIBUTION_PROFILE: ${{ secrets.APPLE_SHAREEXT_DISTRIBUTION_PROFILE }}
         run: |
           set -euo pipefail
-          # App Store Connect API key, in BOTH well-known locations that
-          # xcodebuild (automatic signing) and altool (upload) auto-discover.
+          # App Store Connect API key, in BOTH well-known locations altool
+          # auto-discovers. No step in this leg reads it or uploads to App Store
+          # Connect: the archive is unsigned, the export signs manually, and
+          # `publish_mobile` writes its own copy for its TestFlight upload.
           asc_dir="$HOME/.appstoreconnect/private_keys"
           alt_dir="$HOME/.private_keys"
           mkdir -p "$asc_dir" "$alt_dir"
@@ -996,8 +1000,8 @@ jobs:
           # heredoc indentation leaks into the file. `app-store` is accepted by
           # every Xcode the runner is likely to ship (newer Xcode may emit a
           # non-fatal deprecation notice for the renamed `app-store-connect`).
-          # destination=export keeps the build local; the actual TestFlight
-          # upload is a separate, tag-gated altool step below.
+          # destination=export keeps the build local; the TestFlight upload
+          # is an altool step in the approval-gated `publish_mobile` job.
           # manageAppVersionAndBuildNumber=false so our --build-number stays
           # authoritative (TestFlight rejects duplicate build numbers).
           # signingStyle=manual with an explicit signingCertificate +
@@ -1028,10 +1032,12 @@ jobs:
       - name: Build signed iOS .ipa (App Store archive)
         if: matrix.platform == 'ios' && steps.ios_signing.outputs.signing == 'configured'
         working-directory: app
-        # No App Store Connect API key here on purpose: this step no longer
-        # talks to the portal (see the archive comment below), so withholding
-        # the credential makes that structural rather than merely intended.
-        # The key is still available to the TestFlight upload step, which needs it.
+        # No App Store Connect API key in this step's env on purpose: it no
+        # longer talks to the portal (see the archive comment below), and no
+        # -authenticationKey flag is passed. The .p8 the prepare step wrote
+        # stays on disk until the cleanup step, which runs after this one.
+        # The TestFlight upload, which needs the key, runs in `publish_mobile`
+        # with its own copy.
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
@@ -1099,8 +1105,8 @@ jobs:
           # 2) Archive WITHOUT signing. No -allowProvisioningUpdates (that flag
           #    is what authorizes Xcode to create portal resources) and no API
           #    key: the archive needs neither, because it no longer signs. The
-          #    App Store Connect key is still written by the prepare step for the
-          #    altool upload below.
+          #    prepare step still writes the App Store Connect key; the altool
+          #    upload that needs one is in `publish_mobile`, which writes its own.
           xcodebuild archive \
             -workspace ios/Runner.xcworkspace \
             -scheme Runner \
