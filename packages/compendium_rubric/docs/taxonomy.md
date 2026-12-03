@@ -529,7 +529,14 @@ is refused as before. *(Agent's calls, not ratified:*
   picks its own pairs (every shadow figure but `swing` and `promenade`, which pair whoever stands
   beside them in a side column) pairs two dancers of a hands four who remember **each other**,
   and still match, first; then the rest first match first, by couple number or, at an end with
-  nobody out, by the wrap to the neighbour (2026-11-24). The principle is the user's ruling
+  nobody out, by the wrap to the neighbour (2026-11-24). Since 2026-12-03 the rest pair as many
+  dancers as can be paired, and among those pairings the one with the most pairs by couple number
+  rather than by the wrap, ties first match first: the couple that has just come back in at an end
+  shares a band with the set's last hands four there, and first match alone let the two dancers
+  of that hands four take each other by the wrap at the bottom, where they are listed first, and
+  leave the couple unpaired, while at the top the couple is listed first and paired (In Cahoots).
+  Preferring by-number pairs outright was rejected: in an end band holding two 2s of different
+  couples beside a couple of 1s it pairs the 2s and leaves the couple idle. The principle is the user's ruling
   above; how it is applied is the agent's. Before this, the first match could take one of a
   remembered pair: in Lauren's Lagniappe, at the top after the diagonal chain, the shadow
   allemande paired the lark beside the robin who went nowhere with the robin who had just

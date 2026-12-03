@@ -109,11 +109,13 @@ bool whoIncludes(Formation formation, DancerId id, WhoSet who) {
 ///
 /// Pairs the band's dancers first match first, so a dancer who matches two
 /// others pairs with the first, and a dancer left with no match stays
-/// unpaired. Used by the figures that *act on* a named pair (`do_si_do`)
+/// unpaired (for `shadows`, see below). Used by the figures that *act on* a named pair (`do_si_do`)
 /// rather than those that merely validate one (`swing`).
 ///
 /// For `shadows`, two dancers who remember each other as shadows
-/// ([DancerState.shadow]) pair first, and the rest pair first match first.
+/// ([DancerState.shadow]) pair first, and the rest pair as many as can be
+/// made, those that are shadows by number before those matched only by the
+/// wrap at an end, ties first match first ([_pairShadows]).
 /// Your shadow is the same dancer all dance *(user-ruled 2026-11-23)*; at an
 /// end with nobody out the first match could otherwise take one of a
 /// remembered pair, since the wrap lets a neighbour match too. Only a mutual
@@ -277,12 +279,15 @@ List<({DancerId a, DancerId b})> _rememberedShadowPairs(
 }
 
 /// [seed] followed by [members] not in it, paired first match first.
+///
+/// For `shadows` the rest are paired by [_pairShadows] instead.
 List<({DancerId a, DancerId b})> _pairFirstMatch(
   Formation formation,
   WhoSet who,
   List<DancerId> members,
   List<({DancerId a, DancerId b})> seed,
 ) {
+  if (who == WhoSet.shadows) return _pairShadows(formation, members, seed);
   final pairs = [...seed];
   final taken = <DancerId>{
     for (final pair in seed) ...[pair.a, pair.b],
@@ -301,6 +306,78 @@ List<({DancerId a, DancerId b})> _pairFirstMatch(
   }
   return pairs;
 }
+
+/// [seed] followed by [members] not in it paired as shadows: as many pairs
+/// as can be made, and among those the pairing with the most pairs that are
+/// shadows by number ([_shadowsByNumber]) rather than by the wrap at an end;
+/// ties go to first match first.
+///
+/// *(Agent's call, 2026-12-03, from Hudson's report note on In Cahoots,
+/// 10508.)* When a couple comes back in at an end, its band also holds the
+/// set's last hands four there, and the wrap lets those two dancers match
+/// each other as well as the couple. First match alone made the answer depend
+/// on which row the couple stands in: at the top it is listed first and
+/// paired, at the bottom the two dancers of the last hands four were listed
+/// first, took each other, and left the couple unpaired. Taking by-number
+/// pairs first, but only among the largest pairings, pairs both ends alike
+/// without leaving anyone idle who could have danced. A band holds a handful
+/// of dancers, so the search is exhaustive.
+List<({DancerId a, DancerId b})> _pairShadows(
+  Formation formation,
+  List<DancerId> members,
+  List<({DancerId a, DancerId b})> seed,
+) {
+  final seeded = {
+    for (final pair in seed) ...[pair.a, pair.b],
+  };
+  final free = [
+    for (final id in members)
+      if (!seeded.contains(id)) id,
+  ];
+  var best = <({DancerId a, DancerId b})>[];
+  var bestByNumber = -1;
+  void search(
+    int from,
+    Set<DancerId> taken,
+    List<({DancerId a, DancerId b})> chosen,
+    int byNumber,
+  ) {
+    var i = from;
+    while (i < free.length && taken.contains(free[i])) {
+      i++;
+    }
+    if (i >= free.length) {
+      if (chosen.length > best.length ||
+          (chosen.length == best.length && byNumber > bestByNumber)) {
+        best = chosen;
+        bestByNumber = byNumber;
+      }
+      return;
+    }
+    for (var j = i + 1; j < free.length; j++) {
+      if (taken.contains(free[j])) continue;
+      if (!whoMatches(formation, free[i], free[j], WhoSet.shadows)) continue;
+      search(
+        i + 1,
+        {...taken, free[i], free[j]},
+        [...chosen, (a: free[i], b: free[j])],
+        byNumber + (_shadowsByNumber(formation, free[i], free[j]) ? 1 : 0),
+      );
+    }
+    search(i + 1, taken, chosen, byNumber);
+  }
+
+  search(0, const {}, const [], 0);
+  return [...seed, ...best];
+}
+
+/// Whether [a] and [b] are shadows by number alone: opposite role, different
+/// couple, same current number, without the wrap at an end that [whoMatches]
+/// also allows.
+bool _shadowsByNumber(Formation formation, DancerId a, DancerId b) =>
+    a.coupleIndex != b.coupleIndex &&
+    a.role != b.role &&
+    formation.stateOf(a).number == formation.stateOf(b).number;
 
 /// Refuses a [who] naming a distance along the set that the set cannot serve.
 ///
