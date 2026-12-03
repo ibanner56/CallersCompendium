@@ -8,6 +8,7 @@ import sys
 import tempfile
 from pathlib import Path
 
+import check_sync_invariants
 from check_sync_invariants import (
     ALTERNATE_TITLE_EXEMPTIONS,
     SYNC_WRITE_PATH,
@@ -38,6 +39,56 @@ def _run_checker(root: Path) -> subprocess.CompletedProcess[str]:
         text=True,
         check=False,
     )
+
+
+def test_a_scan_masks_each_file_once() -> None:
+    """Masking walks a file one character at a time, and every check reads the
+    same masked text of the same file. Masked again by each check, and once
+    more for each function the title check looks inside, the repository's own
+    scan spent nearly all of its time here.
+
+    The sources are this test's own, so no earlier test in this process has
+    masked the same text already.
+    """
+    sources = {
+        "packages/core/lib/src/imports/dedupe.dart": (
+            "// masked once: the shared definition\n"
+            "String normalizeTitle(String value) => value.trim();\n"
+        ),
+        "packages/core/lib/src/sync/client.dart": (
+            "// masked once: a sync source with two functions about titles\n"
+            "import '../imports/dedupe.dart';\n"
+            "String encodeTitle(String title) { return normalizeTitle(title); }\n"
+            "String echoTitle(String title) { return title; }\n"
+        ),
+        "app/lib/src/app.dart": (
+            "// masked once: a soft-delete join\n"
+            "final query = 'SELECT * FROM dances JOIN tags t ON t.id = x "
+            "WHERE t.deleted_at IS NULL';\n"
+        ),
+    }
+    masked: list[str] = []
+    real = check_sync_invariants.mask_source
+
+    def counting(text: str) -> list[str]:
+        masked.append(text)
+        return real(text)
+
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        for relative, text in sources.items():
+            (root / relative).parent.mkdir(parents=True, exist_ok=True)
+            (root / relative).write_text(text, encoding="utf-8")
+        check_sync_invariants.mask_source = counting
+        try:
+            result = scan(root)
+        finally:
+            check_sync_invariants.mask_source = real
+    assert_no(result.violations)
+    assert result.soft_join_candidates == 1
+    assert sorted(masked) == sorted(sources.values()), [
+        (text.splitlines()[0], masked.count(text)) for text in sources.values()
+    ]
 
 
 def test_comment_stripping_and_exact_source_roots() -> None:
