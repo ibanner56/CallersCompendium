@@ -645,18 +645,44 @@ directory two runs each made 1,436 names at the top, and none was in both.
 Nothing checks any of this for a gate added later; the comment on `Step.fast`
 asks it of whoever adds one.
 
-An interrupted run now kills the gates it has in flight and starts no more:
-on the same tree, sent an interrupt a second into a run of four at a time, it
-had exited 0.12 seconds later. A killed gate does not take the processes it
-started with it, though. One outlived that run, a child of preflight's own
-tests that waits up to two minutes before giving up, and it took the two
-minutes. A run killed by any other signal stops nothing itself, which is as it
-was. GNU `timeout` signals the whole process group, and a run it ended two
-seconds in left nothing behind. A signal sent to the preflight process alone
-leaves what the run had started, and that is no longer one command: SIGTERM
-sent that way a second into such a run left two gates' commands going, and
-both had ended by themselves six seconds later. `timeout --foreground`, which
-signals the one process, left two gates' commands in one run and four in
-another, gone within six seconds both times.
+An interrupted run then killed the gates it had in flight and started no
+more: on the same tree, sent an interrupt a second into a run of four at a
+time, it had exited 0.12 seconds later. A killed gate did not take the
+processes it had started with it, though. One outlived that run, a child of
+preflight's own tests that waits up to two minutes before giving up, and it
+took the two minutes. A run killed by any other signal stopped nothing
+itself, which was as it had been. GNU `timeout` signals the whole process
+group, and a run it ended two seconds in left nothing behind. A signal sent
+to the preflight process alone left what the run had started, and that was no
+longer one command: SIGTERM sent that way a second into such a run left two
+gates' commands going, and both had ended by themselves six seconds later.
+`timeout --foreground`, which signals the one process, left two gates'
+commands in one run and four in another, gone within six seconds both times.
+
+What a stopped run left behind was taken up next. The maintainer was asked
+whether to file an issue for it and answered "Fix all three now" (the pull
+request that added this paragraph quotes the exchange);
+taking that as "do it" and not "file it", and how it was done, are the
+authoring session's. A stop now kills, with each command, the processes that
+command had started, wherever they can be listed, which is on Linux, from
+`/proc`. Each is stopped before any is killed, so that none starts another on
+its way out. And a SIGTERM or a SIGHUP sent to the preflight process is now a
+stop like an interrupt, where it used to end the run where it stood: the run
+kills its commands and then ends by the signal. Measured on `3547f99` with
+this change applied, every Python gate four at a time, the signal sent to the
+preflight process alone a second after it had three commands going, twice
+each: after an interrupt the run had exited 0.16 seconds later both times,
+after a SIGTERM 0.06 and 0.11, after a SIGHUP 0.11 both times, and of the six
+to nine processes then under it none was left. `timeout --foreground` left
+none either, twice. The count can come out otherwise: on `3547f99` as it was,
+the same SIGTERM left eight processes, four gates' commands and four that
+those had started, for six seconds, and `timeout --foreground` left five.
+SIGKILL sent to the one process still leaves them all, eight here for seven
+seconds, since nothing can act on it. What a stop does not reach: a process
+whose parent had ended before the stop, which nothing lists under the
+command (one of preflight's own tests hands a command's output to such a
+process, to show that a stop does not wait for it); and anything a command
+started on a host where they cannot be listed. macOS and Windows are such
+hosts, the command alone is killed there as before, and neither was run.
 
 Rule: [verification.md](verification.md#what-a-default-run-selects).

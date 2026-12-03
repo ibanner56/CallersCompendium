@@ -653,12 +653,12 @@ STOPPED_RUN = (
 
 
 def test_a_run_ends_while_a_killed_command_s_output_is_still_held() -> None:
-    """The thread that reads a command's output ends only when everything the
-    command started has let go of it, and Python does not exit while a
+    """The thread that reads a command's output ends only when everything
+    that was handed it has let go of it, and Python does not exit while a
     thread that is not a daemon is running. A stopped run has to be able to
     end all the same. The run here is an interpreter of its own: it stops
-    its one command, whose output a process that command started still
-    holds, and has to have exited before that process lets go."""
+    its one command, whose output a process that is no longer the command's
+    still holds, and has to have exited before that process lets go."""
     with tempfile.TemporaryDirectory() as directory:
         command, started, child_started, release, gone = handed_on(Path(directory))
         said = Path(directory) / "said"

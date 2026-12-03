@@ -1458,8 +1458,9 @@ def _output(process: subprocess.Popen[str]) -> concurrent.futures.Future[str]:
     """Everything `process` writes, read to its end in a thread of its own.
 
     A thread, so that whoever waits for the output can stop waiting: it ends
-    only when everything the command started has let go of it, however long
-    ago the command was killed. A daemon, so that a run does not wait for it
+    only when everything that was handed the pipe has let go of it, however
+    long ago the command was killed, and a stop does not find all of that to
+    kill (see `_kill_tree`). A daemon, so that a run does not wait for it
     either; it closes the pipe when the end does come.
     """
     read: concurrent.futures.Future[str] = concurrent.futures.Future()
