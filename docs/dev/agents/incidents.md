@@ -651,7 +651,7 @@ had exited 0.12 seconds later. A killed gate does not take the processes it
 started with it, though. One outlived that run, a child of preflight's own
 tests that waits up to two minutes before giving up, and it took the two
 minutes. A run killed by any other signal stops nothing itself, which is as it
-was. Plain `timeout` signals the whole process group, and a run it ended two
+was. GNU `timeout` signals the whole process group, and a run it ended two
 seconds in left nothing behind. A signal sent to the preflight process alone
 leaves what the run had started, and that is no longer one command: SIGTERM
 sent that way a second into such a run left two gates' commands going, and

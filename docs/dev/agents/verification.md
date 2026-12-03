@@ -246,7 +246,7 @@ under a name made for that run, as `tempfile` and `mktemp` make them. (The
 ignored directory itself it may make, and then leaves.) Nothing checks this.
 
 An interrupt stops the gates in flight and starts no more. A run killed by
-any other signal stops nothing itself. Plain `timeout` signals the whole
+any other signal stops nothing itself. GNU `timeout` signals the whole
 process group, so the commands end with the run. A signal sent to the
 preflight process alone, as `kill` and `timeout --foreground` send it, leaves
 the commands it had started to run on to their own end, and with the gates

@@ -1504,7 +1504,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             # An interrupt, or an error of this run's own. Leaving the `with`
             # waits for the gate threads, so they are left nothing to wait
             # for: each kills the command it is on, and starts no other.
-            # (A run killed by any other signal never gets here. Plain
+            # (A run killed by any other signal never gets here. GNU
             # `timeout` signals the whole process group, so the commands end
             # with the run. A signal sent to this process alone, as `kill`
             # and `timeout --foreground` send it, leaves them to run on to
