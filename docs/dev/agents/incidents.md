@@ -495,4 +495,37 @@ would. Not built: following declarations rather than files, which a rough
 probe put at a median of 139 app test files per changed app library where
 following files gives 180.
 
+The maintainer has since ruled on three questions the change left open, in
+answers that the pull request which added this paragraph quotes: a core
+change stays out of the app and server suites; a change that carries ARB
+strings or bundled User Guide Markdown keeps running the whole app suite; and
+the session that owns a change runs the scoped default, with `--all` when the
+change is to the tooling itself.
+
+Two fixed costs in the table above were taken up next, on the maintainer's
+instruction, and measured on the same kind of host (4 cores, 15 GB):
+
+- **`sync-invariants`.** The gate and its tests each scan the repository, and
+  each scan masked every file's strings and comments again for every check,
+  and once more for every function the title check looked inside: 5,964
+  maskings for 733 files, a character at a time. Masking each file once took
+  the gate from 78s to 13s and its tests from 76s to 13s. The Python gates
+  together (`--fast`) took 4 min 33 s at `3a8ae72` and 2 min 18 s after.
+- **Test processes.** The core and app suites ran with half as many test
+  processes as the host has cores, capped at 4, so this host ran 2 and left
+  two cores idle. Measured one run after another at `446ea10`:
+
+  | test processes | `app-tests`, 169 of 557 files | `core-tests`, whole | lowest available memory, app / core |
+  | --- | --- | --- | --- |
+  | 2 | 1032s | 394s | 8.9 GB / 13.1 GB |
+  | 3 | 732s | 283s | 8.7 GB / 13.0 GB |
+  | 4 | 670s | 236s | 8.7 GB / 13.0 GB |
+
+  The default is now one per core, still capped at 4: 35% less time for that
+  part of the app suite and 40% less for the core suite, for the same memory
+  here, and no change on a host with eight or more cores. One per core with
+  one held back (3 here) was the alternative, and it was slower for both
+  suites. Not measured: a host with fewer than 4 cores, or one whose cores are
+  two threads of the same processor.
+
 Rule: [verification.md](verification.md#what-a-default-run-selects).
