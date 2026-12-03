@@ -168,7 +168,9 @@ final class FiguresInOrder extends _Container {
 /// A [Shift] part is the exception to "from the same starting state": the
 /// shifting dancers step around the others, so every shift part is danced
 /// after the other parts are merged, all together in one step
-/// ([Shift.danceTogether]), from where they leave the set *(user-ruled 2026-12-01)*. A dancer a shift and another part both move is refused. Danced from the start instead, the men of Mary Cay's Reel
+/// ([Shift.danceTogether]), from where they leave the set *(user-ruled 2026-12-01)*,
+/// each shifter's left and right read from the way they faced at the start
+/// *(agent's call, 2026-12-03)*. A dancer a shift and another part both move is refused. Danced from the start instead, the men of Mary Cay's Reel
 /// would be refused for stepping where the women's allemande begins.
 final class Meanwhile extends _Container {
   const Meanwhile(super.figures);
@@ -279,7 +281,7 @@ final class Meanwhile extends _Container {
     // the others have left the set (user-ruled 2026-12-01). Every shift
     // part steps at once, so their order cannot matter either.
     final Formation shifted;
-    switch (Shift.danceTogether(danced, shifts)) {
+    switch (Shift.danceTogether(danced, shifts, started: start)) {
       case Err() && final error:
         return error;
       case Ok(:final value):

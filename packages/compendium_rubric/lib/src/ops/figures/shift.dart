@@ -31,14 +31,15 @@ final class Shift extends Operation {
   @override
   bool get preservesWaveOffsets => true;
 
-  /// The row step for [state], or null when this shift has no reading for it.
-  int? _rowStep(DancerState state) => switch (direction) {
+  /// The row step for a dancer facing [facing], or null when this shift has
+  /// no reading for it.
+  int? _rowStep(Facing facing) => switch (direction) {
     'up' => -1,
     'down' => 1,
-    'left' when state.facing == Facing.acrossEast => -1,
-    'left' when state.facing == Facing.acrossWest => 1,
-    'right' when state.facing == Facing.acrossEast => 1,
-    'right' when state.facing == Facing.acrossWest => -1,
+    'left' when facing == Facing.acrossEast => -1,
+    'left' when facing == Facing.acrossWest => 1,
+    'right' when facing == Facing.acrossEast => 1,
+    'right' when facing == Facing.acrossWest => -1,
     _ => null,
   };
 
@@ -47,20 +48,27 @@ final class Shift extends Operation {
       danceTogether(formation, [this]);
 
   /// Where each of this shift's dancers would step, before fuzzy travel.
-  Result<Map<DancerId, DancerState>, OpError> _steps(Formation formation) {
+  ///
+  /// [facingOf] gives the facing a dancer's own left and right are read
+  /// from (see [danceTogether]).
+  Result<Map<DancerId, DancerState>, OpError> _steps(
+    Formation formation,
+    Facing Function(DancerId) facingOf,
+  ) {
     final steps = <DancerId, DancerState>{};
     for (final entry in formation.dancers.entries) {
       if (!whoIncludes(formation, entry.key, who)) continue;
       final state = entry.value;
       // Out at an end, a dancer has no line to shift along (agent's call).
       if (state.waitingOut) continue;
-      final step = _rowStep(state);
+      final facing = facingOf(entry.key);
+      final step = _rowStep(facing);
       if (step == null) {
         return Err(
           OpError(
             ErrorKind.unsupportedParam,
             'a shift $direction by ${entry.key} facing '
-            '${state.facing.label} is deferred',
+            '${facing.label} is deferred',
           ),
         );
       }
@@ -76,13 +84,25 @@ final class Shift extends Operation {
   /// result does not depend on the order the parts are written in. A dancer
   /// two of them name is refused, as two parts of a meanwhile moving one
   /// dancer are.
+  ///
+  /// [started] is the set as the meanwhile began, when the shift parts are
+  /// danced after its other parts: a shifter's left and right are read from
+  /// the way they faced then, not from a facing another part gave them, since
+  /// they shift while that part is danced rather than after it. A wave the
+  /// other part forms can re-face the dancers beside it along the set, and a
+  /// shift read from that facing has no reading (*agent's call, 2026-12-03*:
+  /// "N2 women allemande left 3/4 || Men shift left" in Maid Marian's
+  /// Fancy). Where they step to is still read from where that part left the
+  /// set, and they keep the facing it gave them.
   static Result<Formation, OpError> danceTogether(
     Formation formation,
-    List<Shift> shifts,
-  ) {
+    List<Shift> shifts, {
+    Formation? started,
+  }) {
+    Facing facingOf(DancerId id) => (started ?? formation).stateOf(id).facing;
     final steps = <DancerId, DancerState>{};
     for (final shift in shifts) {
-      switch (shift._steps(formation)) {
+      switch (shift._steps(formation, facingOf)) {
         case Err(:final error):
           return Err(error);
         case Ok(:final value):
@@ -119,9 +139,10 @@ final class Shift extends Operation {
       for (final MapEntry(key: id, value: state) in steps.entries.toList()) {
         if (state.row >= 0 && state.row <= formation.lastRow) continue;
         final from = formation.stateOf(id);
-        if (!from.position.isSideColumn || !from.facing.isAcross) continue;
+        final facing = facingOf(id);
+        if (!from.position.isSideColumn || !facing.isAcross) continue;
         steps[id] = state.copyWith(
-          facing: from.facing.reversed,
+          facing: facing.reversed,
           position: Position(
             from.row,
             from.col == Position.westColumn

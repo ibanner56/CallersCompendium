@@ -148,6 +148,41 @@ void main() {
     expect(after, applyOk(const Shift(), robinsInTheCentre()));
   });
 
+  // Maid Marian's Fancy (Caller's Box 10574): "N2 women allemande left 3/4
+  // || Men shift left". The Robins' turn from their hold into a short wave
+  // re-faces the Larks beside them along the set; the Larks shift while it is
+  // danced, so their left is read from the way they faced when the meanwhile
+  // began, not from that facing *(agent's call, 2026-12-03)*.
+  test('in a meanwhile, a shifter reads left from where it faced at the '
+      'start', () {
+    const turn = Allemande(who: WhoSet.role2s, turn: 0.75);
+    final waves = applyOk(turn, robinsInTheCentre());
+    // The premise: the turn alone re-faces the Larks along the set, where a
+    // shift left has no reading.
+    expect(waves.stateOf(at(waves, 0, 0)).facing, Facing.down);
+    expect(applyErr(const Shift(), waves).kind, ErrorKind.unsupportedParam);
+    expect(
+      applyOk(const Meanwhile([turn, Shift()]), robinsInTheCentre()),
+      // Every Lark stands beside a Robin off the side lines, so fuzzy travel
+      // keeps each where they are.
+      waves,
+    );
+  });
+
+  test('a shifter steps by its starting facing and keeps the one it has', () {
+    final start = di(['. . . . .', 'L1-A . . . .', '. . . . .']);
+    final lark = at(start, 1, 0);
+    final started = faced(start, {lark: Facing.acrossEast});
+    final turned = faced(start, {lark: Facing.down});
+    final result = Shift.danceTogether(turned, [
+      const Shift(),
+    ], started: started);
+    final after = (result as Ok<Formation, OpError>).value;
+    // Facing east, a Lark's left is up the hall.
+    expect(after.stateOf(lark).position, const Position(0, 0));
+    expect(after.stateOf(lark).facing, Facing.down);
+  });
+
   test('a shifter beside a wave never leaves it unable to settle', () {
     // Neighbours ¼ into short waves, then the Larks shift up the hall: the
     // next figure settles the waves into the side lines, which must find
