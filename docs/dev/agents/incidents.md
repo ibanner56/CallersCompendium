@@ -436,9 +436,12 @@ What that table and the import graph said:
 
 A one-line change to `app/lib/src/screens/settings_screen.dart` selected 169
 of the 557 app test files. Run by themselves on the same host, with nothing
-else on it, they took 16 min 9 s: 30% of the files and 46% of the suite's
-time, because what a change like this reaches includes the slowest test files.
-The ten slowest of the 169 were 44% of their time.
+else on it, they took 16 min 9 s (969s). The whole suite took 1791s on that
+host with nothing else on it, in a run of every step with this change applied
+on top of `aa7a051` (39 min 22 s in all; the table above was taken under some
+load). So 30% of the files are 54% of the suite's time: what a change like
+this reaches includes the slowest test files. The ten slowest of the 169 were
+44% of their time.
 
 What the selection does for whole pull requests is less than those medians
 suggest, because the change a run sees just before a push is the whole branch.
