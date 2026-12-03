@@ -600,4 +600,54 @@ host (4 CPUs, one thread per core, 15 GB):
   and 4), and a host with two threads to a core now gets a process per thread
   up to the cap. `PREFLIGHT_TEST_JOBS` sets it back.
 
+A third was taken up after those: the Python gates ran one after another, on
+a host with four CPUs. The maintainer was asked whether to file a follow-up
+issue for running them in parallel and answered "do this now" (the pull
+request that added this paragraph quotes the exchange); how it was done is
+the authoring session's choice. They now run one per reported CPU, capped at
+8, and the Dart/Flutter steps start when the last of them has finished.
+`PREFLIGHT_GATE_JOBS` sets the count, and 1 is the run as it was. Measured on
+the same kind of host, on `ab6ff70` with this change applied, every Python
+gate (`--fast --all`) twice at each count:
+
+| gates at a time | by the clock | lowest available memory |
+| --- | --- | --- |
+| 1 | 122s, 121s | 14.9, 14.8 GB |
+| 2 | 60s, 64s | 14.8 GB |
+| 3 | 41s, 44s | 14.8 GB |
+| 4 | 35s, 37s | 14.8 GB |
+| 8 | 35s, 40s | 14.7 GB |
+
+Eight on four CPUs was no faster than four, so the default is the CPU count and
+no more. The cap of 8 is arithmetic, not measurement: the longest gate,
+`sync-invariants`, took 20 to 24 seconds of the runs at up to four with its
+two commands one after the other, as they were left, and an eighth of all the
+gates' time is already less than that. No host with more than 4 CPUs was
+measured. The lines still come out in the order of the steps (rejected: as
+each gate finishes, which shows a finished gate sooner and gives every run a
+different order to compare).
+
+Running them together is safe only while no gate depends on what another
+writes, so every gate's writes were traced (`strace`, in a fresh clone of the
+same tree). A comparison of the checkout before and after a run would not
+do: it cannot see what is made and removed within the run, and sees no
+bytecode written when the caches are warm. Nothing git tracks or would list
+as untracked was written, and nothing in `.git`. Inside the checkout the
+gates wrote Python's bytecode caches under `tools/`, @@PYC@@ files, each
+under a temporary name and renamed into place whole, and two directories
+under the ignored `build/`, made and removed by the `user-docs` gate's tests
+and opened by no other gate. Those two had fixed names, which two runs in one
+checkout would have shared; each now gets a name of its own. Everything else
+went to the temporary directory, under names made for the purpose. Nothing
+checks any of this for a gate added later; the comment on `Step.fast` asks it
+of whoever adds one.
+
+An interrupted run now kills the gates it has in flight and starts no more:
+sent an interrupt while four were running, it had exited @@INT_WORDS@@ later.
+A killed gate does not take the processes it started with it, though.
+@@INT_LEFT@@ A run ended by any other signal stops nothing, which is as it
+was, except that what it leaves running is no longer one command: sent the
+SIGTERM that `timeout` sends while four gates were running,
+@@TERM_WORDS@@
+
 Rule: [verification.md](verification.md#what-a-default-run-selects).

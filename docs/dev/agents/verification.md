@@ -230,3 +230,22 @@ run (default: one per CPU the host reports, capped at 4) when a host has more
 or less memory to spare. `--no-lock`
 runs the toolchain steps without the machine-wide lock; use it when you know
 nothing else is running, not to jump a queue.
+
+The Python gates run several at a time: one per CPU the host reports, capped
+at 8, with `PREFLIGHT_GATE_JOBS` to override it (`1` runs them one after
+another). All of them finish before the first Dart/Flutter step starts, and
+the lines come out in the order `--list` gives, so a gate's line can wait for
+a slower gate listed before it. Four at a time took the 48 gates from about
+two minutes to 35 to 37 seconds on a 4-CPU host
+([incidents.md](incidents.md#a-full-preflight-took-47-minutes)). A gate added
+to `tools/preflight.py` runs beside the others, and beside another run's in
+the same checkout, so it has to keep to itself: it writes nothing that git
+tracks or would list as untracked and nothing in `.git`, and whatever else it
+writes, in the temporary directory or an ignored one such as `build/`, goes
+under a name made for that run, as `tempfile` and `mktemp` make them. Nothing
+checks this.
+
+An interrupt stops the gates in flight and starts no more. A run ended any
+other way, by `timeout` for one, stops nothing: the commands it had started
+run on to their own end, and with the gates several at a time there can be
+that many of them, for the 20 seconds or so a gate takes at most.

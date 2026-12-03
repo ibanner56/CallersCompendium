@@ -46,9 +46,14 @@ selector, CI's classifier). `--base REF` compares against another ref. `--only` 
 names whatever changed; a suite among them still runs in part when a default
 run would run it in part, unless `--all` is given too.
 
-Output is one line per step, written as the step finishes. On failure the first
-and last few lines of that step's output are shown, so both the cause at the
-start and the error at the end are on screen. When there is more than that, the
+The Python gates run several at a time, one per CPU up to eight
+(`PREFLIGHT_GATE_JOBS` overrides; 1 runs them one after another). The
+Dart/Flutter steps run one at a time, after every Python gate has finished.
+
+Output is one line per step, in the order `--list` gives: a step's line is
+written when it and every step listed before it have finished. On failure the
+first and last few lines of that step's output are shown, so both the cause at
+the start and the error at the end are on screen. When there is more than that, the
 whole output (stderr merged in the order it was written) goes to a log file
 whose path is printed with them. Nothing is retried: a red step is reported as
 it failed.
@@ -75,6 +80,7 @@ or a selected step failed / was unavailable under --require-available.
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import contextlib
 import dataclasses
 import importlib
@@ -84,6 +90,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
@@ -130,6 +137,33 @@ LOCK_POLL_SECONDS = 2.0
 # test_preflight.py), so neither rule reaches it.
 MAX_TEST_JOBS = 4
 TEST_JOBS_ENV = "PREFLIGHT_TEST_JOBS"
+
+# How many Python gates run at once: one per CPU the host reports, capped at 8.
+#
+# Each gate is a process of its own, and none depends on what another writes.
+# A trace of every gate's writes found nothing that git tracks or would list
+# as untracked, and nothing in `.git`. What they do write is Python's bytecode
+# caches under `tools/`, each renamed into place whole, and files and
+# directories under names made for that run, in the temporary directory and
+# in the ignored `build/`. What the gates share is the CPUs, so each gets one.
+# On a 4-CPU host the 48 of them took 121-122s one at a time, 60-64s at 2,
+# 41-44s at 3 and 35-37s at 4; at 8, which is twice its CPUs, 35-40s
+# (incidents.md, "A full preflight took 47 minutes", has the trace and the
+# timings).
+#
+# The cap is where more could no longer pay, by arithmetic and not by
+# measurement: the longest gate, `sync-invariants`, took 20-24s of the runs
+# at up to 4, with its two commands one after the other as they are left, and
+# an eighth of all the gates' time is already less than that. No host with
+# more than 4 CPUs was measured.
+#
+# A step that runs this way has to keep to itself: see `Step.fast`.
+MAX_GATE_JOBS = 8
+GATE_JOBS_ENV = "PREFLIGHT_GATE_JOBS"
+
+# How long a wait for a gate, or for a command's output, goes on before it
+# looks again at whether the run is being stopped.
+STOP_POLL_SECONDS = 0.1
 
 # What a step answers for, and so which changes select it in a default run.
 # ALWAYS steps run on every invocation. Each of the others is named after the
@@ -211,6 +245,14 @@ class Step:
     # True when the step needs no Dart/Flutter toolchain, so `--fast` can run
     # it in seconds. Not the same as pure-stdlib: `release-tooling` is a fast
     # step that needs the `cryptography` wheel, and reports SKIP without it.
+    #
+    # These are also the steps that run several at a time (GATE_JOBS), in no
+    # fixed order, and two runs can be going in one checkout. So a gate
+    # writes nothing that git tracks or would list as untracked, and nothing
+    # in `.git`; whatever else it writes (in the temporary directory, or an
+    # ignored one such as `build/`) goes under a name made for that run, as
+    # `tempfile` and `mktemp` make them. Python's own bytecode caches need no
+    # care. Nothing checks this: it is asked of whoever adds a gate.
     fast: bool = True
     # Executable that must be on PATH, or an import that must resolve, for this
     # step to mean anything. A missing one is reported as SKIP with the reason,
@@ -230,29 +272,40 @@ class Step:
     whole: str | None = None
 
 
-def test_jobs(environ: Mapping[str, str], cpu_count: int | None) -> int:
-    """Concurrency for the core and app test steps: see MAX_TEST_JOBS.
+def _jobs(environ: Mapping[str, str], name: str, cap: int, cpu_count: int | None) -> int:
+    """The override in the variable `name`, or one per CPU up to `cap`.
 
     A host that cannot say how many cores it has gets the cap.
 
     Raises ValueError for an unusable override rather than falling back to the
-    default: a typo in the variable that is there to bound memory should say so,
-    not silently restore the 8-process run it was set to prevent.
+    default: a typo in a variable that is there to bound what a run costs
+    should say so, not silently restore the run it was set to prevent.
     """
-    override = environ.get(TEST_JOBS_ENV)
+    override = environ.get(name)
     if override is not None:
         try:
             jobs = int(override)
         except ValueError:
-            raise ValueError(f"{TEST_JOBS_ENV}={override!r} is not an integer") from None
+            raise ValueError(f"{name}={override!r} is not an integer") from None
         if jobs < 1:
-            raise ValueError(f"{TEST_JOBS_ENV}={override!r} must be at least 1")
+            raise ValueError(f"{name}={override!r} must be at least 1")
         return jobs
-    return max(1, min(MAX_TEST_JOBS, cpu_count or MAX_TEST_JOBS))
+    return max(1, min(cap, cpu_count or cap))
+
+
+def test_jobs(environ: Mapping[str, str], cpu_count: int | None) -> int:
+    """Concurrency for the core and app test steps: see MAX_TEST_JOBS."""
+    return _jobs(environ, TEST_JOBS_ENV, MAX_TEST_JOBS, cpu_count)
+
+
+def gate_jobs(environ: Mapping[str, str], cpu_count: int | None) -> int:
+    """How many Python gates run at once: see MAX_GATE_JOBS."""
+    return _jobs(environ, GATE_JOBS_ENV, MAX_GATE_JOBS, cpu_count)
 
 
 try:
     TEST_JOBS = test_jobs(os.environ, os.cpu_count())
+    GATE_JOBS = gate_jobs(os.environ, os.cpu_count())
 except ValueError as error:
     sys.exit(f"preflight: {error}")
 
@@ -1194,27 +1247,113 @@ def _spelled(command: Sequence[str]) -> str:
     return " ".join(shown)
 
 
-def run_step(step: Step) -> tuple[str, str]:
-    """Return (status, detail) where status is one of ok / FAIL / skip."""
+class RunStopped(Exception):
+    """A command was not started, or was cut short, because its run is ending."""
+
+
+def _output(process: subprocess.Popen[str]) -> concurrent.futures.Future[str]:
+    """Everything `process` writes, read to its end in a thread of its own.
+
+    A thread, so that whoever waits for the output can stop waiting: it ends
+    only when everything the command started has let go of it, however long
+    ago the command was killed. A daemon, so that a run does not wait for it
+    either; it closes the pipe when the end does come.
+    """
+    read: concurrent.futures.Future[str] = concurrent.futures.Future()
+
+    def drain() -> None:
+        try:
+            with process.stdout:
+                text = process.stdout.read()
+        except BaseException as error:  # noqa: BLE001 - raised where it is asked for
+            read.set_exception(error)
+        else:
+            read.set_result(text)
+
+    threading.Thread(target=drain, name="preflight-output", daemon=True).start()
+    return read
+
+
+def run_command(
+    command: Sequence[str], cwd: Path, stopped: threading.Event
+) -> tuple[int, str]:
+    """Exit code and output of `command`, stderr merged in write order.
+
+    Raises RunStopped once `stopped` is set: at once for a command not yet
+    started, and for one that is running after killing it.
+
+    With one command at a time, an interrupt reached the thread that was
+    waiting for it, and `subprocess.run` killed the command on the way out. A
+    gate now waits in a thread of its own, where no interrupt arrives; left
+    alone it would finish its step behind a run that had already ended, and
+    the gates queued after it would start.
+    """
+    if stopped.is_set():
+        raise RunStopped
+    process = subprocess.Popen(
+        command,
+        cwd=cwd,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        encoding="utf-8",
+        errors="replace",
+    )
+    try:
+        # Both waits are in turns, not once: a turn's end is where a stop is
+        # noticed. `Popen.communicate(timeout=...)` in turns would do for
+        # that, but on POSIX each turn that times out joins up everything
+        # read so far: a quarter of a CPU, measured, while a command that
+        # had written 50 MB ran on. So the output is read once, by `_output`,
+        # as `subprocess.run` read it.
+        output = _output(process)
+        while not concurrent.futures.wait([output], timeout=STOP_POLL_SECONDS).done:
+            if stopped.is_set():
+                raise RunStopped
+        text = output.result()
+        # A command can close its output and go on running.
+        while True:
+            try:
+                return process.wait(timeout=STOP_POLL_SECONDS), text
+            except subprocess.TimeoutExpired:
+                if stopped.is_set():
+                    raise RunStopped from None
+    except BaseException:
+        # A stop, or an interrupt in this thread. The output is not waited
+        # for: see `_output`.
+        process.kill()
+        process.wait()
+        raise
+
+
+def run_step(step: Step, stopped: threading.Event | None = None) -> tuple[str, str]:
+    """Return (status, detail) where status is one of ok / FAIL / skip.
+
+    `stopped` is set by the run this step is part of, when that run is ending
+    early; a step run on its own has nothing to stop it.
+    """
     unavailable = _unavailable(step)
     if unavailable:
         return "skip", unavailable
 
+    stopped = stopped or threading.Event()
     started = time.monotonic()
     for command in step.commands:
-        result = subprocess.run(
-            command,
-            cwd=step.cwd,
-            check=False,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            encoding="utf-8",
-            errors="replace",
-        )
-        if result.returncode != 0:
-            detail = _failure_excerpt(step, result.stdout)
+        returncode, output = run_command(command, step.cwd, stopped)
+        if returncode != 0:
+            detail = _failure_excerpt(step, output)
             return "FAIL", f"{_spelled(command)}\n{detail}"
     return "ok", f"{time.monotonic() - started:.1f}s"
+
+
+def _finished(futures: Iterable[concurrent.futures.Future[tuple[str, str]]]) -> None:
+    """Wait until every one of `futures` is done.
+
+    In turns: the wait is on a lock, and an interrupt is acted on only between
+    turns wherever one does not break into a wait on a lock.
+    """
+    pending = set(futures)
+    while pending:
+        pending = concurrent.futures.wait(pending, timeout=STOP_POLL_SECONDS).not_done
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -1293,40 +1432,81 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     # Every line is flushed as it is written: into a pipe Python would otherwise
     # hold them all until exit, and a run stopped by a timeout would show none
-    # of the steps that had finished.
+    # of the steps that had finished. (It still shows none that finished behind
+    # a gate listed earlier and not yet done: the lines keep the steps' order.)
     failures: list[str] = []
     skipped = 0
     in_part = 0
-    with contextlib.ExitStack() as lock:
-        held = args.no_lock
-        for step in steps:
-            if step.name in omitted:
-                # Not a skip: `skip` is a gate that could not run, and
-                # --require-available fails on it. This one was not asked for.
-                print(f"omit {step.name:16} {omitted[step.name]}", flush=True)
-                continue
-            # Lazily, and only for a step that will really run: an unavailable
-            # Dart step costs no memory, and a run that took the lock to skip
-            # eleven of them would stall the run that needs it. Held from there
-            # to the end of the run rather than per step, so two runs do not
-            # trade the lock back and forth and pay both their compile costs.
-            if not held and not step.fast and _unavailable(step) is None:
-                lock.enter_context(toolchain_lock())
-                held = True
-            status, detail = run_step(scoped.narrowed.get(step.name, step))
-            in_part += status != "skip" and step.name in scoped.narrowed
-            if status == "ok":
-                print(f"ok   {step.name:16} {detail}", flush=True)
-            elif status == "skip":
-                if args.require_available:
-                    failures.append(step.name)
-                    print(f"FAIL {step.name:16} unavailable: {detail}", flush=True)
+    stopped = threading.Event()
+    with contextlib.ExitStack() as lock, concurrent.futures.ThreadPoolExecutor(
+        max_workers=GATE_JOBS, thread_name_prefix="preflight-gate"
+    ) as pool:
+        try:
+            # The Python gates start now, GATE_JOBS at a time, each in a
+            # thread that does nothing but wait for its commands. The loop
+            # below still goes through the steps in order, so the lines come
+            # out in the order they always have, each as soon as the steps
+            # before it are done.
+            gates = {
+                step.name: pool.submit(
+                    run_step, scoped.narrowed.get(step.name, step), stopped
+                )
+                for step in steps
+                if step.fast and step.name not in omitted
+            }
+            held = args.no_lock
+            for step in steps:
+                if step.name in omitted:
+                    # Not a skip: `skip` is a gate that could not run, and
+                    # --require-available fails on it. This one was not asked for.
+                    print(f"omit {step.name:16} {omitted[step.name]}", flush=True)
+                    continue
+                if step.name in gates:
+                    _finished([gates[step.name]])
+                    status, detail = gates[step.name].result()
                 else:
-                    skipped += 1
-                    print(f"skip {step.name:16} {detail}", flush=True)
-            else:
-                failures.append(step.name)
-                print(f"FAIL {step.name:16} {detail}", flush=True)
+                    # A Dart step shares the machine with nothing else in
+                    # this run: the lock below budgets its memory against the
+                    # whole host, and its suites run a test process per CPU.
+                    # So every gate is done first, wherever it is listed.
+                    # (Another run's Python gates take no lock and can be
+                    # running beside it, as they always could; they now use
+                    # GATE_JOBS CPUs while they last, not one.)
+                    _finished(gates.values())
+                    # Lazily, and only for a step that will really run: an
+                    # unavailable Dart step costs no memory, and a run that took
+                    # the lock to skip eleven of them would stall the run that
+                    # needs it. Held from there to the end of the run rather
+                    # than per step, so two runs do not trade the lock back and
+                    # forth and pay both their compile costs.
+                    if not held and _unavailable(step) is None:
+                        lock.enter_context(toolchain_lock())
+                        held = True
+                    status, detail = run_step(
+                        scoped.narrowed.get(step.name, step), stopped
+                    )
+                in_part += status != "skip" and step.name in scoped.narrowed
+                if status == "ok":
+                    print(f"ok   {step.name:16} {detail}", flush=True)
+                elif status == "skip":
+                    if args.require_available:
+                        failures.append(step.name)
+                        print(f"FAIL {step.name:16} unavailable: {detail}", flush=True)
+                    else:
+                        skipped += 1
+                        print(f"skip {step.name:16} {detail}", flush=True)
+                else:
+                    failures.append(step.name)
+                    print(f"FAIL {step.name:16} {detail}", flush=True)
+        except BaseException:
+            # An interrupt, or an error of this run's own. Leaving the `with`
+            # waits for the gate threads, so they are left nothing to wait
+            # for: each kills the command it is on, and starts no other.
+            # (A run ended by a signal that is not an interrupt, such as the
+            # SIGTERM that `timeout` sends, never gets here: its commands run
+            # on to their own end, as the one command in flight always did.)
+            stopped.set()
+            raise
 
     ran = len(steps) - skipped - len(omitted) - len(failures)
     counts = f"{skipped} skipped"

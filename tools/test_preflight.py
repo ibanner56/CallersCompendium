@@ -11,11 +11,13 @@ import io
 import os
 import queue
 import re
+import signal
 import subprocess
 import sys
 import tempfile
 import threading
 import time
+import _thread
 from pathlib import Path, PurePath
 
 SCRIPT = Path(__file__).resolve().with_name("preflight.py")
@@ -265,6 +267,414 @@ def test_app_tests_cap_flutter_test_concurrency() -> None:
     # the cap. Not `TEST_JOBS <= MAX_TEST_JOBS`: `PREFLIGHT_TEST_JOBS` may ask
     # for more, and that is the choice of whoever set it, not a failure here.
     assert preflight.TEST_JOBS == preflight.test_jobs(os.environ, os.cpu_count())
+
+
+def test_default_gate_jobs_are_one_per_cpu_capped_at_eight() -> None:
+    assert preflight.gate_jobs({}, 16) == 8
+    assert preflight.gate_jobs({}, 8) == 8
+    assert preflight.gate_jobs({}, 4) == 4
+    assert preflight.gate_jobs({}, 1) == 1
+    assert preflight.gate_jobs({}, None) == 8
+    # What a run uses is what `gate_jobs` chose (see the same line for
+    # TEST_JOBS, and why it is not a comparison with the cap).
+    assert preflight.GATE_JOBS == preflight.gate_jobs(os.environ, os.cpu_count())
+
+
+def test_gate_jobs_override_is_honoured_and_validated() -> None:
+    assert preflight.gate_jobs({preflight.GATE_JOBS_ENV: "1"}, 16) == 1
+    assert preflight.gate_jobs({preflight.GATE_JOBS_ENV: "12"}, 4) == 12
+    # Each override is its own: one does not set the other.
+    assert preflight.gate_jobs({preflight.TEST_JOBS_ENV: "1"}, 4) == 4
+    assert preflight.test_jobs({preflight.GATE_JOBS_ENV: "1"}, 4) == 4
+    for bad in ("0", "-1", "", "four", "4.5"):
+        try:
+            preflight.gate_jobs({preflight.GATE_JOBS_ENV: bad}, 16)
+        except ValueError as error:
+            assert preflight.GATE_JOBS_ENV in str(error), error
+            continue
+        raise AssertionError(f"{bad!r} should be rejected, not silently defaulted")
+
+
+@contextlib.contextmanager
+def gate_jobs_for_test(jobs: int):
+    previous = preflight.GATE_JOBS
+    preflight.GATE_JOBS = jobs
+    try:
+        yield
+    finally:
+        preflight.GATE_JOBS = previous
+
+
+# Makes the file named first, then waits for the file named second: exits 0
+# once it is there, 1 if the seconds given third pass without it.
+MEET = (
+    "import os, sys, time\n"
+    "mine, theirs, patience = sys.argv[1], sys.argv[2], float(sys.argv[3])\n"
+    "open(mine, 'w').close()\n"
+    "deadline = time.monotonic() + patience\n"
+    "while not os.path.exists(theirs):\n"
+    "    if time.monotonic() > deadline:\n"
+    "        sys.exit(1)\n"
+    "    time.sleep(0.01)\n"
+)
+# Exit 7 is this script giving up by itself, which a test can tell from the
+# command having been killed.
+GAVE_UP = 7
+# Makes the file named first, then waits to be killed: for the file named
+# second, which the tests that use this never make while they are asserting.
+HANG = MEET.replace("sys.exit(1)", f"sys.exit({GAVE_UP})")
+# Long enough that a loaded host does not reach it; reached only by a run
+# that is already going to fail.
+PATIENCE = "120"
+TOUCH = "import sys; open(sys.argv[1], 'w').close()"
+
+
+def python_step(name: str, script: str, *arguments: object, fast: bool = True):
+    command = (sys.executable, "-c", script, *(str(argument) for argument in arguments))
+    return preflight.Step(name, f"test {name}", (command,), fast=fast)
+
+
+def wait_for(path: Path, seconds: float = 60) -> bool:
+    deadline = time.monotonic() + seconds
+    while not path.exists():
+        if time.monotonic() > deadline:
+            return False
+        time.sleep(0.01)
+    return True
+
+
+@contextlib.contextmanager
+def started_processes():
+    """Every process preflight starts, so a test can ask how each one ended."""
+    started: list[subprocess.Popen] = []
+    real = preflight.subprocess.Popen
+
+    def recording(*args, **kwargs):
+        process = real(*args, **kwargs)
+        started.append(process)
+        return process
+
+    # preflight.subprocess is the process-wide module: restore it.
+    preflight.subprocess.Popen = recording
+    try:
+        yield started
+    finally:
+        preflight.subprocess.Popen = real
+
+
+def test_python_gates_run_at_the_same_time() -> None:
+    """The Python gates were run one after another, which left all but one of
+    a host's CPUs idle for as long as they took (incidents.md, "A full
+    preflight took 47 minutes", has the measurements). Each of the two here
+    waits for a file the other makes as it starts, so one after another the
+    first gives up."""
+    with tempfile.TemporaryDirectory() as directory:
+        one, two = Path(directory) / "one", Path(directory) / "two"
+        steps = (
+            python_step("first", MEET, one, two, PATIENCE),
+            python_step("second", MEET, two, one, PATIENCE),
+        )
+        with steps_for_test(*steps), gate_jobs_for_test(2):
+            code, output = invoke()
+    assert code == 0, output
+    assert "OK: 2 step(s) passed" in output, output
+
+
+def test_one_gate_job_runs_the_gates_one_after_another() -> None:
+    """`PREFLIGHT_GATE_JOBS=1` is the run as it was. The first gate cannot be
+    met by a second that has not started, however long it waits, so its wait
+    is short; the second finds the first's file already there."""
+    with tempfile.TemporaryDirectory() as directory:
+        one, two = Path(directory) / "one", Path(directory) / "two"
+        steps = (
+            python_step("first", MEET, one, two, "0.2"),
+            python_step("second", MEET, two, one, PATIENCE),
+        )
+        with steps_for_test(*steps), gate_jobs_for_test(1):
+            code, output = invoke()
+    assert code == 1, output
+    assert "FAIL first" in output and "ok   second" in output, output
+
+
+def test_step_lines_keep_the_order_of_the_steps() -> None:
+    """A gate that finishes first is not printed first: the lines come in the
+    order `--list` gives, whichever run they are from. The first gate here
+    ends only once the second has made its file, which is all the second does."""
+    with tempfile.TemporaryDirectory() as directory:
+        one, two = Path(directory) / "one", Path(directory) / "two"
+        steps = (
+            python_step("first", MEET, one, two, PATIENCE),
+            python_step("second", TOUCH, two),
+            python_step("third", TOUCH, Path(directory) / "three"),
+        )
+        with steps_for_test(*steps), gate_jobs_for_test(3):
+            code, output = invoke()
+    assert code == 0, output
+    assert [line.split()[1] for line in output.splitlines()[:3]] == [
+        "first",
+        "second",
+        "third",
+    ], output
+
+
+def test_a_toolchain_step_starts_after_every_python_gate() -> None:
+    """A Dart step is budgeted the machine's memory and timed on all its CPUs,
+    so no gate runs beside it: not even one listed after it, which is where
+    this one is. The gate waits a moment for the toolchain step to start, then
+    makes the file that step needs to find when it does."""
+    with tempfile.TemporaryDirectory() as directory:
+        early, done = Path(directory) / "early", Path(directory) / "done"
+        toolchain = (
+            "import os, sys\n"
+            "if not os.path.exists(sys.argv[1]):\n"
+            "    open(sys.argv[2], 'w').close()\n"
+            "    sys.exit(1)\n"
+        )
+        gate = (
+            "import os, sys, time\n"
+            "deadline = time.monotonic() + 0.3\n"
+            "while not os.path.exists(sys.argv[2]) and time.monotonic() < deadline:\n"
+            "    time.sleep(0.01)\n"
+            "open(sys.argv[1], 'w').close()\n"
+        )
+        steps = (
+            python_step("slow", toolchain, done, early, fast=False),
+            python_step("fast", gate, done, early),
+        )
+        with private_lock_path(), steps_for_test(*steps), gate_jobs_for_test(2):
+            code, output = invoke()
+        assert not early.exists(), "the toolchain step started beside a gate"
+    assert code == 0, output
+
+
+def test_a_stopped_run_starts_no_command() -> None:
+    """Asked of what was started, not of what a command got done: one that
+    is started and then killed can die before it has anything to show."""
+    stopped = threading.Event()
+    stopped.set()
+    with started_processes() as processes:
+        try:
+            preflight.run_command(NOOP, ROOT, stopped)
+        except preflight.RunStopped:
+            pass
+        else:
+            raise AssertionError("a command ran in a run that had been stopped")
+    assert not processes, "the command was started, then disowned"
+
+
+def test_a_command_s_output_is_what_subprocess_run_gave() -> None:
+    """The output is read by a thread of preflight's own, where
+    `subprocess.run` used to read it; the text has to be the same: every
+    kind of line ending as a newline, bytes that are not UTF-8 replaced,
+    stderr where it was written, and more than a pipe holds."""
+    script = (
+        "import os, sys\n"
+        "out = sys.stdout.buffer\n"
+        "out.write(b'one\\r\\ntwo\\rthree\\n\\xff\\xfe caf\\xc3\\xa9\\n')\n"
+        "out.write(b'x' * 300000 + b'\\n')\n"
+        "out.flush()\n"
+        "os.write(2, b'last, on stderr\\n')\n"
+        "sys.exit(5)\n"
+    )
+    command = (sys.executable, "-c", script)
+    expected = subprocess.run(
+        command,
+        cwd=ROOT,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        encoding="utf-8",
+        errors="replace",
+    )
+    assert expected.returncode == 5, expected
+    assert expected.stdout.startswith("one\ntwo\nthree\n\ufffd\ufffd caf\u00e9\nxxx"), (
+        expected.stdout[:40]
+    )
+    assert expected.stdout.endswith("xxx\nlast, on stderr\n"), expected.stdout[-40:]
+    code, output = preflight.run_command(command, ROOT, threading.Event())
+    assert (code, output) == (5, expected.stdout), (code, len(output), output[:40])
+
+
+def test_stopping_a_run_does_not_wait_for_what_a_command_started() -> None:
+    """A killed command's output stays open while anything it started holds
+    it, and a gate's tests start processes of their own. The command here
+    hands its output to one that outlives it; the wait for the command must
+    end when the run stops, not when that process lets go."""
+    with tempfile.TemporaryDirectory() as directory:
+        started, release = Path(directory) / "started", Path(directory) / "release"
+        child_started = Path(directory) / "child-started"
+        gone = Path(directory) / "gone"
+        child = (
+            "import os, sys, time\n"
+            "open(sys.argv[3], 'w').close()\n"
+            "deadline = time.monotonic() + 120\n"
+            "while not os.path.exists(sys.argv[1]) and time.monotonic() < deadline:\n"
+            "    time.sleep(0.01)\n"
+            "open(sys.argv[2], 'w').close()\n"
+        )
+        parent = (
+            "import subprocess, sys\n"
+            f"subprocess.Popen([sys.executable, '-c', {child!r}, sys.argv[2], *sys.argv[4:6]])\n"
+            f"exec({HANG!r})\n"
+        )
+        command = (
+            sys.executable, "-c", parent,
+            str(started), str(release), PATIENCE, str(gone), str(child_started),
+        )
+        stopped = threading.Event()
+        outcome: list[object] = []
+
+        def run() -> None:
+            try:
+                outcome.append(preflight.run_command(command, ROOT, stopped))
+            except BaseException as error:  # noqa: BLE001 - recorded for the assertion
+                outcome.append(error)
+
+        with started_processes() as processes:
+            waiter = threading.Thread(target=run)
+            waiter.start()
+            try:
+                assert wait_for(started) and wait_for(child_started), "the command never started"
+                stopped.set()
+                waiter.join(timeout=30)
+                held = not gone.exists()
+                returned = not waiter.is_alive()
+            finally:
+                release.write_text("", encoding="utf-8")
+                waiter.join(timeout=180)
+                assert wait_for(gone, 180), "the test left a process behind"
+        assert held, "the started process had already let go; this showed nothing"
+        assert returned, "the wait went on until the started process let go"
+        assert isinstance(outcome[0], preflight.RunStopped), outcome
+        (process,) = processes
+        assert process.returncode not in (None, GAVE_UP), process.returncode
+
+
+@contextlib.contextmanager
+def exit_waited_for():
+    """An event set once preflight has waited for a process to exit."""
+    waited = threading.Event()
+    real = preflight.subprocess.Popen
+
+    class Watched(real):
+        def wait(self, timeout=None):
+            waited.set()
+            return super().wait(timeout)
+
+    # preflight.subprocess is the process-wide module: restore it.
+    preflight.subprocess.Popen = Watched
+    try:
+        yield waited
+    finally:
+        preflight.subprocess.Popen = real
+
+
+def test_stopping_a_run_does_not_wait_for_a_command_that_closed_its_output() -> None:
+    """A command can close its output and go on running. The end of its
+    output is then not the end of the wait for it, and a stop has to be
+    noticed in the wait that follows. The stop here comes only once that
+    wait has begun, so it is that wait which has to notice it."""
+    quiet = "import os\nos.close(1)\nos.close(2)\n" + HANG
+    with tempfile.TemporaryDirectory() as directory:
+        started, release = Path(directory) / "started", Path(directory) / "release"
+        command = (sys.executable, "-c", quiet, str(started), str(release), PATIENCE)
+        stopped = threading.Event()
+        outcome: list[object] = []
+
+        def run() -> None:
+            try:
+                outcome.append(preflight.run_command(command, ROOT, stopped))
+            except BaseException as error:  # noqa: BLE001 - recorded for the assertion
+                outcome.append(error)
+
+        with exit_waited_for() as waited, started_processes() as processes:
+            waiter = threading.Thread(target=run)
+            waiter.start()
+            try:
+                assert wait_for(started), "the command never started"
+                assert waited.wait(60), "the end of the output was never reached"
+                stopped.set()
+                waiter.join(timeout=30)
+                returned = not waiter.is_alive()
+            finally:
+                release.write_text("", encoding="utf-8")
+                waiter.join(timeout=180)
+        assert returned, "the wait went on until the command ended by itself"
+        assert isinstance(outcome[0], preflight.RunStopped), outcome
+        (process,) = processes
+        assert process.returncode not in (None, 0, GAVE_UP), process.returncode
+
+
+class _ClosedOutput(io.StringIO):
+    """Where the run's lines go, once whatever was reading them has gone."""
+
+    def write(self, text: str) -> int:
+        raise BrokenPipeError(32, "Broken pipe")
+
+
+def test_a_run_that_fails_itself_stops_its_gates() -> None:
+    """With one step at a time, a run that died while printing a line had
+    nothing left running. Now the other gates are, in threads the run waits
+    for as it leaves. The first gate here ends once the second has started,
+    and its line cannot be written; the second never ends by itself."""
+    with tempfile.TemporaryDirectory() as directory:
+        one, two = Path(directory) / "one", Path(directory) / "two"
+        never = Path(directory) / "never"
+        steps = (
+            python_step("first", MEET, one, two, PATIENCE),
+            python_step("second", HANG, two, never, PATIENCE),
+        )
+        with steps_for_test(*steps), gate_jobs_for_test(2), started_processes() as processes:
+            try:
+                with contextlib.redirect_stdout(_ClosedOutput()):
+                    preflight.main([])
+            except BrokenPipeError:
+                pass
+            else:
+                raise AssertionError("the run went on without anywhere to print")
+    assert len(processes) == 2, processes
+    for process in processes:
+        assert process.returncode not in (None, GAVE_UP), process.returncode
+
+
+def _interrupted_run_stops(step_is_fast: bool) -> None:
+    with tempfile.TemporaryDirectory() as directory:
+        started, never = Path(directory) / "started", Path(directory) / "never"
+        step = python_step("hangs", HANG, started, never, PATIENCE, fast=step_is_fast)
+
+        def interrupt() -> None:
+            if wait_for(started):
+                _thread.interrupt_main()
+
+        # An interrupt is only an exception while Python's own handler is
+        # installed, and it is not in a process started with SIGINT ignored
+        # (a shell's background job, for one).
+        previous = signal.signal(signal.SIGINT, signal.default_int_handler)
+        interrupter = threading.Thread(target=interrupt)
+        try:
+            with private_lock_path(), steps_for_test(step), started_processes() as processes:
+                interrupter.start()
+                try:
+                    invoke()
+                except KeyboardInterrupt:
+                    pass
+                else:
+                    raise AssertionError("the run was not interrupted")
+        finally:
+            interrupter.join()
+            signal.signal(signal.SIGINT, previous)
+    (process,) = processes
+    assert process.returncode not in (None, GAVE_UP), process.returncode
+
+
+def test_an_interrupt_stops_a_python_gate() -> None:
+    """The run waits for a gate on a lock, in turns: an interrupt that does
+    not break into such a wait (this one, raised from a thread, does not) is
+    acted on at the next turn, and the gate is killed rather than waited for."""
+    _interrupted_run_stops(step_is_fast=True)
+
+
+def test_an_interrupt_stops_a_toolchain_step() -> None:
+    _interrupted_run_stops(step_is_fast=False)
 
 
 def test_workflow_app_tests_pass_explicit_jobs() -> None:
