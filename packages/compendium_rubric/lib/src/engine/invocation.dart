@@ -123,6 +123,10 @@ class OperationInvocation {
   ///
   /// A figure danced in several progression steps is never held: each step is
   /// its own progression, run as [apply] runs it.
+  ///
+  /// Nor is a flagged `petronella` in a Becket set whose end rows hold a
+  /// lark and a robin of two couples: its change-over marks that pair
+  /// waiting out instead (`docs/fundamentals.md` §10.2.3).
   Result<({Formation formation, bool held}), OpError> applyHolding(
     Formation formation, {
     int progressions = 0,
@@ -139,7 +143,12 @@ class OperationInvocation {
           progression &&
           !operation.isItsOwnProgression &&
           !_reached(progressions) &&
-          !endHasWholeCouple(next);
+          !endHasWholeCouple(next) &&
+          !(_endPairs &&
+              changesOverBecketEndPair(
+                next,
+                exempt: waitingCouples(formation),
+              ));
       return hold
           ? (formation: next, held: true)
           : (formation: _finish(formation, next, progressions), held: false);
@@ -153,9 +162,18 @@ class OperationInvocation {
     final normalized = applyEndNormalization(
       next,
       servedRound: waitingCouples(before),
+      endPairs: _endPairs,
     );
     return _reached(progressions) ? toggleBandPhase(normalized) : normalized;
   }
+
+  /// Whether this figure's change-over marks a Becket end pair waiting out
+  /// (`applyEndNormalization`, `docs/fundamentals.md` §10.2.3): only a
+  /// flagged `petronella`, whose dancers turn away from one ring to face the
+  /// next *(Hudson, 2026-12-03, Pigtown Petronella; limiting it to the
+  /// petronella is the agent's call: allowing it for every Becket figure
+  /// dropped 126 dances that hold their diagonal-chain progression)*.
+  bool get _endPairs => operation is Petronella;
 
   /// Whether the figure names dancers a distance along the set, and so has
   /// already moved the set once before the flag asks for more.

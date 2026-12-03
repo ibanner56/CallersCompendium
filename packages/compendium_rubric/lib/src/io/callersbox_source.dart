@@ -357,9 +357,12 @@ DanceRun runCoreDance(core.StructuredDraft draft, {String label = '<draft>'}) {
   // One compile with the positional assumption. If the assumption is the only
   // thing in the way, try the alternative the record itself names: the N2
   // reading *(user-ruled)*, then the hey marked "~", then a role allemande
-  // with the next neighbours (below). The retries are deliberately not a
-  // search: at most four placements are ever tried (each compiled twice at
-  // most, without and then with the whole-dance retries, below), each chosen
+  // with the next neighbours (below). A multiple progression may try a
+  // reading first: its "face next" figures, or the N2 reading when that
+  // places every progression (below). The retries are deliberately not a
+  // search: at most five placements are ever tried (each compiled twice at
+  // most, without and then with the whole-dance retries, below, and the N2
+  // one up to twice more when it is tried first), each chosen
   // by reading the figures rather than the formation, and a failed retry is
   // reported as the positional one's.
   //
@@ -384,11 +387,36 @@ DanceRun runCoreDance(core.StructuredDraft draft, {String label = '<draft>'}) {
   // 2026-12-02: letting each reading use them moved the progression of 190
   // dances that already compiled, nearly all from the N2 reading to the last
   // figure, and of 62 more through the ring)*.
+  //
+  // A multiple progression is the exception: the positional rule places only
+  // one of its progressions, so when the N2 reading places every one of them
+  // it is tried first, and kept if it compiles (agent's call, from Hudson's
+  // positioning-sheet answers of 2026-12-03 on A Dance for Rose 2 and Rory
+  // O'Most, both Double, both compiling positionally with the flag on the
+  // last figure where he placed the first progression by the N2 mention).
   _Attempt readings() {
+    // A multiple progression's "face next" figures, one per progression, are
+    // its progressions (agent's call, from Hudson's 2026-12-03 answer on
+    // Pigtown Petronella): tried before every other reading, kept if it
+    // compiles.
+    if (faceNextProgressionIndexes(dance) != null) {
+      final first = _attempt(bridgeCoreDance(dance, useFaceNextReading: true));
+      if (!triesAnotherReading(first.outcome, first.warnings) ||
+          first.outcome == DanceOutcome.crashed) {
+        return first;
+      }
+    }
     final positional = bridgeCoreDance(dance);
+    final fallback = bridgeCoreDance(dance, useNextNeighborsFallback: true);
+    if (placesEveryProgression(dance, fallback)) {
+      final first = _attempt(fallback);
+      if (!triesAnotherReading(first.outcome, first.warnings) ||
+          first.outcome == DanceOutcome.crashed) {
+        return first;
+      }
+    }
     var attempt = _attempt(positional);
     if (triesAnotherReading(attempt.outcome, attempt.warnings)) {
-      final fallback = bridgeCoreDance(dance, useNextNeighborsFallback: true);
       var crashed = false;
       if (retryPlacesDifferently(positional, fallback)) {
         final retry = _attempt(fallback);
@@ -587,6 +615,55 @@ class BridgedDance {
   final List<int> laterProgressionsAt;
 }
 
+/// The figures a multiple-progression [dance] progresses on by its "face
+/// next" notes: every top-level figure whose note has the clause `face next`
+/// alone, when there are exactly as many as the dance progresses; otherwise
+/// `null`, as for a single progression, a dance with a flagged figure, or a
+/// "face next" spoken of only some dancers ("ones face next").
+///
+/// From Hudson's positioning-sheet answers on Pigtown Petronella (Caller's
+/// Box #10654, Double, 2026-12-03): after each "Petronella turn; face next"
+/// the dancers "turn away from the first ring and face the next", so each
+/// is a progression. Reading every multiple-progression dance's "face next"
+/// figures the same way, when their count matches, is the agent's call. A
+/// single progression keeps its earlier ruling: a Becket dance progresses on
+/// the obvious move, not a later petronella (user-ruled 2026-11-23).
+@visibleForTesting
+List<int>? faceNextProgressionIndexes(core.Dance dance) {
+  final rounds = _progressionRounds(dance);
+  if (rounds < 2) return null;
+  final figures = _requireDecoded(dance);
+  if (figures.any((figure) => figure.progression)) return null;
+  final at = [
+    for (final (index, figure) in figures.indexed)
+      if ((figure.note ?? '')
+          .split(';')
+          .any((clause) => clause.trim().toLowerCase() == 'face next'))
+        index,
+  ];
+  return at.length == rounds ? at : null;
+}
+
+/// How many times [dance] progresses: 2 for a Double, 3 for a Triple, 4 for
+/// a Quadruple, otherwise 1.
+int _progressionRounds(core.Dance dance) => switch (dance.progression) {
+  core.Progression.double => 2,
+  core.Progression.triple => 3,
+  core.Progression.quadruple => 4,
+  _ => 1,
+};
+
+/// Whether the N2 reading [fallback] of a multiple-progression [dance] places
+/// every one of its progressions, which the positional reading, placing one,
+/// never does; [runCoreDance] then tries it first.
+@visibleForTesting
+bool placesEveryProgression(core.Dance dance, BridgedDance fallback) {
+  final rounds = _progressionRounds(dance);
+  return rounds >= 2 &&
+      fallback.assumedProgressionAt != null &&
+      1 + fallback.laterProgressionsAt.length == rounds;
+}
+
 /// The danced figure that the source's `~` places the progression on: the
 /// last `hey` whose final pass Caller's Box marks partial (`Hey 1/2
 /// (ML;PR;WL;N0R~)`), which the import keeps as the note clause
@@ -650,25 +727,32 @@ bool retryPlacesDifferently(BridgedDance attempt, BridgedDance fallback) =>
 /// better rule, only a second guess, and it warns just as loudly. On that
 /// retry a Double or Triple dance also gets its later progressions by
 /// [laterNeighborsProgressionIndex] (N3, then N4), reported in
-/// [BridgedDance.laterProgressionsAt]. A Quadruple gets at most three: no
-/// rule names its fourth.
+/// [BridgedDance.laterProgressionsAt], and its last one by
+/// [lastProgressionIndex] when those placed every progression but it. A
+/// Quadruple gets its fourth that way only after N3 and N4.
 ///
 /// Set [usePartialPassFallback] instead to place it by
 /// [partialPassProgressionIndex], the hey marked "~": the third reading
 /// [runCoreDance] tries. Set [useRoleAllemandeFallback] to place it by
 /// [roleAllemandeProgressionIndex], the fourth and last. Neither places later
 /// progressions.
+///
+/// Set [useFaceNextReading] to place a multiple progression on its "face
+/// next" figures ([faceNextProgressionIndexes]), which [runCoreDance] tries
+/// before every other reading.
 BridgedDance bridgeCoreDance(
   core.Dance dance, {
   bool useNextNeighborsFallback = false,
   bool usePartialPassFallback = false,
   bool useRoleAllemandeFallback = false,
+  bool useFaceNextReading = false,
 }) {
   assert(
     [
           useNextNeighborsFallback,
           usePartialPassFallback,
           useRoleAllemandeFallback,
+          useFaceNextReading,
         ].where((on) => on).length <=
         1,
     'the retries are separate readings',
@@ -678,9 +762,13 @@ BridgedDance bridgeCoreDance(
   // A single-file promenade around the major set is the progression on every
   // reading, so a retry never moves the progression off it (agent's call).
   final aroundAt = flagged ? null : _aroundTheSetIndex(figures);
+  final faceNextAt = useFaceNextReading && !flagged && aroundAt == null
+      ? faceNextProgressionIndexes(dance)
+      : null;
   final assumedAt = flagged
       ? null
-      : aroundAt ??
+      : faceNextAt?.first ??
+            aroundAt ??
             (useRoleAllemandeFallback
                 ? roleAllemandeProgressionIndex(dance)
                 : usePartialPassFallback
@@ -690,21 +778,33 @@ BridgedDance bridgeCoreDance(
                 : assumedProgressionIndex(dance));
   // A double progression places its second progression by the first N3
   // mention, and a triple its third by N4, on the same retry (user-ruled
-  // 2026-11-23).
-  final rounds = switch (dance.progression) {
-    core.Progression.double => 2,
-    core.Progression.triple => 3,
-    core.Progression.quadruple => 4,
-    _ => 1,
-  };
-  final laterAt = <int>[];
+  // 2026-11-23); the last one no mention places is the "~" hey or the last
+  // figure ([lastProgressionIndex], agent's call).
+  final rounds = _progressionRounds(dance);
+  final laterAt = <int>[...?faceNextAt?.skip(1)];
+  final laterWhy = <String>[
+    for (final _ in laterAt)
+      'the source ends this figure "face next" too, as it ends one for each '
+          'progression',
+  ];
   if (useNextNeighborsFallback && assumedAt != null) {
     var previous = assumedAt;
     for (var n = 3; n <= 4 && n <= rounds + 1; n++) {
       final at = laterNeighborsProgressionIndex(dance, n: n, after: previous);
       if (at == null) break;
       laterAt.add(at);
+      laterWhy.add(
+        'this is where the first mention of '
+        '${_laterNeighbours[n]!.label} (${_laterNeighbours[n]!.key}) puts it',
+      );
       previous = at;
+    }
+    final last = aroundAt == null
+        ? lastProgressionIndex(dance, after: previous)
+        : null;
+    if (laterAt.length == rounds - 2 && last != null) {
+      laterAt.add(last.at);
+      laterWhy.add(last.why);
     }
   }
   final warnings = <Warning>[
@@ -721,9 +821,11 @@ BridgedDance bridgeCoreDance(
             '${aroundAt != null ? ', because a single-file promenade around '
                       'the major set carries every dancer on to the next '
                       'neighbours' : ''}'
-            '${useNextNeighborsFallback && aroundAt == null ? ', because the positional rule did '
-                      'not compile and this is where the first mention of the '
+            '${useNextNeighborsFallback && aroundAt == null ? ', because ${laterAt.length + 1 == rounds && rounds > 1 ? 'this reading places every progression of the dance' : 'the positional rule did not compile'} '
+                      'and this is where the first mention of the '
                       'next neighbours (nextNeighbors, N2) puts it' : ''}'
+            '${faceNextAt != null ? ', because the source ends it "face next", and ends one '
+                      'figure so for each progression the dance makes' : ''}'
             '${usePartialPassFallback && aroundAt == null ? ', because the earlier placements '
                       'did not compile and this is the last hey whose final '
                       'pass the source marks partial ("~")' : ''}',
@@ -735,9 +837,7 @@ BridgedDance bridgeCoreDance(
         detail:
             'the source flagged no figure as the progression, so figure '
             '${at + 1} (${figures[at].move}) was assumed to be progression '
-            '${step + 2}, because this is where the first mention of '
-            '${_laterNeighbours[step + 3]!.label} '
-            '(${_laterNeighbours[step + 3]!.key}) puts it',
+            '${step + 2}, because ${laterWhy[step]}',
       ),
   ];
 
@@ -1415,6 +1515,46 @@ int? laterNeighborsProgressionIndex(
       continue;
     }
     return later(reaches ? index - 1 : index);
+  }
+  return null;
+}
+
+/// The last progression of a multiple progression, when the farther
+/// neighbours ([laterNeighborsProgressionIndex]) placed every progression but
+/// it: the last hey whose final pass the source marks partial ("~",
+/// [partialPassProgressionIndex]) when it comes after [after], the previous
+/// progression's figure, or else the dance's last figure, as the positional
+/// rule takes it; `null` when neither comes after [after].
+///
+/// From Hudson's positioning-sheet answers (2026-12-03) on two Double
+/// dances whose second progression no N3 mention marks: A Dance for Rose 2
+/// (Caller's Box #12615), "The dance is marked as a double progression, so
+/// these are the correct end positions", on its last figure, and Rory
+/// O'Most (#17848), "The half hey is the second progression", on its hey
+/// marked "~". Making that the rule for every such dance is the agent's
+/// call.
+({int at, String why})? lastProgressionIndex(
+  core.Dance dance, {
+  required int after,
+}) {
+  final figures = _requireDecoded(dance);
+  final partial = partialPassProgressionIndex(dance);
+  if (partial != null && partial > after) {
+    return (
+      at: partial,
+      why:
+          'no farther neighbours are named after the previous one, and this '
+          'is the last hey whose final pass the source marks partial ("~")',
+    );
+  }
+  final last = figures.length - 1;
+  if (last > after) {
+    return (
+      at: last,
+      why:
+          'no farther neighbours are named after the previous one, so the '
+          'last figure is taken, as the positional rule takes it',
+    );
   }
   return null;
 }
