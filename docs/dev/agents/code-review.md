@@ -195,7 +195,7 @@ without opening anything:
 
 | Label | Color | Meaning |
 | --- | --- | --- |
-| `claude: reviewing` | gray | a round is requested or running on the current head (set on label, push, ready-for-review, reopen) |
+| `claude: reviewing` | gray | a round is requested or running on the current head (set on label, push, ready-for-review, reopen; not while the PR conflicts with its base, when GitHub starts no `pull_request` workflow) |
 | `claude: approved` | green | verdict `APPROVE`: no findings, no Suspected items, complete Coverage |
 | `claude: nits` | yellow | verdict `APPROVE-WITH-NITS`: no blocker, but a minor finding or Suspected item remains |
 | `claude: blocked` | red | verdict `BLOCK` |
