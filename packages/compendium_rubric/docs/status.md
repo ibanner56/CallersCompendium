@@ -449,9 +449,9 @@
 > order, the couple was paired first at the top, where its row is listed
 > first, but at the bottom the last hands four's two dancers took each other
 > and left the couple out, and the wrong pair was then remembered as shadows
-> for the rest of the dance. Measured against `rubric` at `dfcb6ad4`: 4,777
-> of 5,820 to 4,779 of 5,821 compiled in scope, core in-scope failures 76 to
-> 75, no previously compiling dance lost. Now compiling: In Cahoots (10508,
+> for the rest of the dance. Measured against `rubric` at `8866d1ee`: 4,784
+> of 5,820 to 4,786 of 5,821 compiled in scope, core in-scope failures 74 to
+> 73, no previously compiling dance lost. Now compiling: In Cahoots (10508,
 > core) and Moving Day (15858). Maybe You Should Write an Easy Dance (634)
 > gets past a deferred shoulder round and now refuses at the partner swing
 > after it. `swing` and `promenade` still pair by side column first. A
