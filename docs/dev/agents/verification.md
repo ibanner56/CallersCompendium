@@ -242,10 +242,13 @@ to `tools/preflight.py` runs beside the others, and beside another run's in
 the same checkout, so it has to keep to itself: it writes nothing that git
 tracks or would list as untracked and nothing in `.git`, and whatever else it
 writes, in the temporary directory or an ignored one such as `build/`, goes
-under a name made for that run, as `tempfile` and `mktemp` make them. Nothing
-checks this.
+under a name made for that run, as `tempfile` and `mktemp` make them. (The
+ignored directory itself it may make, and then leaves.) Nothing checks this.
 
-An interrupt stops the gates in flight and starts no more. A run ended any
-other way, by `timeout` for one, stops nothing: the commands it had started
-run on to their own end, and with the gates several at a time there can be
-that many of them, for the 20 seconds or so a gate takes at most.
+An interrupt stops the gates in flight and starts no more. A run killed by
+any other signal stops nothing itself. Plain `timeout` signals the whole
+process group, so the commands end with the run. A signal sent to the
+preflight process alone, as `kill` and `timeout --foreground` send it, leaves
+the commands it had started to run on to their own end, and with the gates
+several at a time there can be that many of them, for the 20 seconds or so a
+gate takes at most.

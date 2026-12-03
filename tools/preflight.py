@@ -252,8 +252,9 @@ class Step:
     # writes nothing that git tracks or would list as untracked, and nothing
     # in `.git`; whatever else it writes (in the temporary directory, or an
     # ignored one such as `build/`) goes under a name made for that run, as
-    # `tempfile` and `mktemp` make them. Python's own bytecode caches need no
-    # care. Nothing checks this: it is asked of whoever adds a gate.
+    # `tempfile` and `mktemp` make them. The ignored directory itself a gate
+    # may make, and then leaves. Python's own bytecode caches need no care.
+    # Nothing checks this: it is asked of whoever adds a gate.
     fast: bool = True
     # Executable that must be on PATH, or an import that must resolve, for this
     # step to mean anything. A missing one is reported as SKIP with the reason,
@@ -1303,9 +1304,9 @@ def run_command(
         # Both waits are in turns, not once: a turn's end is where a stop is
         # noticed. `Popen.communicate(timeout=...)` in turns would do for
         # that, but on POSIX each turn that times out joins up everything
-        # read so far: a quarter of a CPU, measured, while a command that
-        # had written 50 MB ran on. So the output is read once, by `_output`,
-        # as `subprocess.run` read it.
+        # read so far, ten times a second for as long as a command that has
+        # written a lot runs on. So the output is read once, by `_output`, as
+        # `subprocess.run` read it.
         output = _output(process)
         while not concurrent.futures.wait([output], timeout=STOP_POLL_SECONDS).done:
             if stopped.is_set():
@@ -1503,9 +1504,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             # An interrupt, or an error of this run's own. Leaving the `with`
             # waits for the gate threads, so they are left nothing to wait
             # for: each kills the command it is on, and starts no other.
-            # (A run ended by a signal that is not an interrupt, such as the
-            # SIGTERM that `timeout` sends, never gets here: its commands run
-            # on to their own end, as the one command in flight always did.)
+            # (A run killed by any other signal never gets here. Plain
+            # `timeout` signals the whole process group, so the commands end
+            # with the run. A signal sent to this process alone, as `kill`
+            # and `timeout --foreground` send it, leaves them to run on to
+            # their own end, as the one command in flight always did.)
             stopped.set()
             raise
 

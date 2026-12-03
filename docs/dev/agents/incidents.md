@@ -638,20 +638,24 @@ list as untracked was written, and nothing in `.git`. Inside the checkout the
 gates wrote Python's bytecode caches under `tools/`, 59 files, each under a
 temporary name and renamed into place whole, and two directories under the
 ignored `build/`, made and removed by the `user-docs` gate's tests and opened
-by no other gate. Those two had fixed names, which two runs in one checkout
+by no other gate. (`build/` itself those tests make where it is missing, and
+leave.) Those two had fixed names, which two runs in one checkout
 would have shared; each now gets a name of its own. In the temporary
 directory two runs each made 1,433 names at the top, and none was in both.
 Nothing checks any of this for a gate added later; the comment on `Step.fast`
 asks it of whoever adds one.
 
 An interrupted run now kills the gates it has in flight and starts no more:
-sent an interrupt a second into a run of four at a time, it had exited 0.12
-seconds later. A killed gate does not take the processes it started with it,
-though. One outlived that run, a child of preflight's own tests that waits up
-to two minutes before giving up, and it took the two minutes. A run ended by
-any other signal stops nothing, which is as it was, except that what it
-leaves running is no longer one command: sent the SIGTERM that `timeout`
-sends, a second into such a run, it left two gates' commands going, and both
-had ended by themselves six seconds later.
+on the same tree, sent an interrupt a second into a run of four at a time, it
+had exited 0.12 seconds later. A killed gate does not take the processes it
+started with it, though. One outlived that run, a child of preflight's own
+tests that waits up to two minutes before giving up, and it took the two
+minutes. A run killed by any other signal stops nothing itself, which is as it
+was. Plain `timeout` signals the whole process group, and a run it ended two
+seconds in left nothing behind. A signal sent to the preflight process alone
+leaves what the run had started, and that is no longer one command: SIGTERM
+sent that way a second into such a run left two gates' commands going, and
+both had ended by themselves six seconds later; `timeout --foreground`, which
+signals the one process, did the same.
 
 Rule: [verification.md](verification.md#what-a-default-run-selects).

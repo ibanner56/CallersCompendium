@@ -494,32 +494,43 @@ def test_a_command_s_output_is_what_subprocess_run_gave() -> None:
     assert (code, output) == (5, expected.stdout), (code, len(output), output[:40])
 
 
+def handed_on(directory: Path):
+    """A command that hands its output to a process it starts, then waits to
+    be killed, and the four files that say how far the two have got.
+
+    `started` and `child_started` are there once both are running. The
+    started process holds the output until `release` is made, two minutes at
+    most, and makes `gone` as it ends.
+    """
+    started, release = directory / "started", directory / "release"
+    child_started, gone = directory / "child-started", directory / "gone"
+    child = (
+        "import os, sys, time\n"
+        "open(sys.argv[3], 'w').close()\n"
+        "deadline = time.monotonic() + 120\n"
+        "while not os.path.exists(sys.argv[1]) and time.monotonic() < deadline:\n"
+        "    time.sleep(0.01)\n"
+        "open(sys.argv[2], 'w').close()\n"
+    )
+    parent = (
+        "import subprocess, sys\n"
+        f"subprocess.Popen([sys.executable, '-c', {child!r}, sys.argv[2], *sys.argv[4:6]])\n"
+        f"exec({HANG!r})\n"
+    )
+    command = (
+        sys.executable, "-c", parent,
+        str(started), str(release), PATIENCE, str(gone), str(child_started),
+    )
+    return command, started, child_started, release, gone
+
+
 def test_stopping_a_run_does_not_wait_for_what_a_command_started() -> None:
     """A killed command's output stays open while anything it started holds
     it, and a gate's tests start processes of their own. The command here
     hands its output to one that outlives it; the wait for the command must
     end when the run stops, not when that process lets go."""
     with tempfile.TemporaryDirectory() as directory:
-        started, release = Path(directory) / "started", Path(directory) / "release"
-        child_started = Path(directory) / "child-started"
-        gone = Path(directory) / "gone"
-        child = (
-            "import os, sys, time\n"
-            "open(sys.argv[3], 'w').close()\n"
-            "deadline = time.monotonic() + 120\n"
-            "while not os.path.exists(sys.argv[1]) and time.monotonic() < deadline:\n"
-            "    time.sleep(0.01)\n"
-            "open(sys.argv[2], 'w').close()\n"
-        )
-        parent = (
-            "import subprocess, sys\n"
-            f"subprocess.Popen([sys.executable, '-c', {child!r}, sys.argv[2], *sys.argv[4:6]])\n"
-            f"exec({HANG!r})\n"
-        )
-        command = (
-            sys.executable, "-c", parent,
-            str(started), str(release), PATIENCE, str(gone), str(child_started),
-        )
+        command, started, child_started, release, gone = handed_on(Path(directory))
         stopped = threading.Event()
         outcome: list[object] = []
 
@@ -602,6 +613,141 @@ def test_stopping_a_run_does_not_wait_for_a_command_that_closed_its_output() -> 
         assert isinstance(outcome[0], preflight.RunStopped), outcome
         (process,) = processes
         assert process.returncode not in (None, 0, GAVE_UP), process.returncode
+
+
+# A run of its own, as far as one command goes: it loads the preflight named
+# first, stops the command (the fourth argument on) once the two files named
+# second and third are there, says so, and ends by running off its end.
+STOPPED_RUN = (
+    "import importlib.util, os, sys, threading, time\n"
+    "spec = importlib.util.spec_from_file_location('preflight_in_a_run', sys.argv[1])\n"
+    "preflight = importlib.util.module_from_spec(spec)\n"
+    "sys.modules[spec.name] = preflight\n"
+    "spec.loader.exec_module(preflight)\n"
+    "stopped = threading.Event()\n"
+    "def stop():\n"
+    "    deadline = time.monotonic() + 120\n"
+    "    while not all(map(os.path.exists, sys.argv[2:4])) and time.monotonic() < deadline:\n"
+    "        time.sleep(0.01)\n"
+    "    stopped.set()\n"
+    "threading.Thread(target=stop, daemon=True).start()\n"
+    "try:\n"
+    "    preflight.run_command(sys.argv[4:], os.getcwd(), stopped)\n"
+    "except preflight.RunStopped:\n"
+    "    print('stopped', flush=True)\n"
+    "else:\n"
+    "    sys.exit(3)\n"
+)
+
+
+def test_a_run_ends_while_a_killed_command_s_output_is_still_held() -> None:
+    """The thread that reads a command's output ends only when everything the
+    command started has let go of it, and Python does not exit while a
+    thread that is not a daemon is running. A stopped run has to be able to
+    end all the same. The run here is an interpreter of its own: it stops
+    its one command, whose output a process that command started still
+    holds, and has to have exited before that process lets go."""
+    with tempfile.TemporaryDirectory() as directory:
+        command, started, child_started, release, gone = handed_on(Path(directory))
+        said = Path(directory) / "said"
+        with said.open("w", encoding="utf-8") as output:
+            run = subprocess.Popen(
+                (
+                    sys.executable, "-c", STOPPED_RUN,
+                    str(SCRIPT), str(started), str(child_started), *command,
+                ),
+                cwd=ROOT,
+                stdout=output,
+                stderr=subprocess.STDOUT,
+            )
+        try:
+            began = wait_for(started) and wait_for(child_started)
+            try:
+                run.wait(timeout=30 if began else 0)
+            except subprocess.TimeoutExpired:
+                pass
+            ended = run.returncode is not None
+            held = not gone.exists()
+        finally:
+            release.write_text("", encoding="utf-8")
+            run.wait(timeout=180)
+            left = began and not wait_for(gone, 180)
+        text = said.read_text(encoding="utf-8")
+        assert began, f"the command never started: {text}"
+        assert not left, "the test left a process behind"
+        assert held, "the started process had already let go; this showed nothing"
+        assert ended, "the run did not end until the started process let go"
+        assert (run.returncode, text.strip()) == (0, "stopped"), (run.returncode, text)
+
+
+@contextlib.contextmanager
+def unreadable_output(error: BaseException):
+    """Every process preflight starts has output that raises `error` when read."""
+    real = preflight.subprocess.Popen
+
+    class Unreadable(real):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+
+            def read(*_size):
+                raise error
+
+            self.stdout.read = read
+
+    # preflight.subprocess is the process-wide module: restore it.
+    preflight.subprocess.Popen = Unreadable
+    try:
+        yield
+    finally:
+        preflight.subprocess.Popen = real
+
+
+class _Unreadable(BaseException):
+    """Not an Exception, so that it is passed on for what it is, not its kind."""
+
+
+def test_an_error_reading_a_command_s_output_ends_the_wait_for_it() -> None:
+    """The output is read in a thread of its own. An error there, of any
+    kind, has to come out where the output is waited for: left in that
+    thread, the wait would never end, and passed over, the command would be
+    waited for as if it had written nothing. The command is killed, as for
+    any other error."""
+    error = _Unreadable("the output could not be read")
+    with tempfile.TemporaryDirectory() as directory:
+        started, release = Path(directory) / "started", Path(directory) / "release"
+        command = (sys.executable, "-c", HANG, str(started), str(release), PATIENCE)
+        stopped = threading.Event()
+        outcome: list[object] = []
+
+        def run() -> None:
+            try:
+                outcome.append(preflight.run_command(command, ROOT, stopped))
+            except BaseException as raised:  # noqa: BLE001 - recorded for the assertion
+                outcome.append(raised)
+
+        with unreadable_output(error), started_processes() as processes:
+            waiter = threading.Thread(target=run)
+            waiter.start()
+            try:
+                waiter.join(timeout=30)
+                returned = not waiter.is_alive()
+            finally:
+                release.write_text("", encoding="utf-8")
+                stopped.set()
+                waiter.join(timeout=180)
+        assert returned, "the wait went on after the output could not be read"
+        assert outcome == [error], outcome
+        (process,) = processes
+        assert process.returncode not in (None, 0, GAVE_UP), process.returncode
+
+
+def test_a_command_s_output_is_closed_once_it_has_been_read() -> None:
+    """Each command has a pipe of its own. The thread that read it closes
+    it; left open, it would last until the garbage collector got to it."""
+    with started_processes() as processes:
+        code, _ = preflight.run_command(NOOP, ROOT, threading.Event())
+    (process,) = processes
+    assert code == 0 and process.stdout.closed, (code, process.stdout)
 
 
 class _ClosedOutput(io.StringIO):
