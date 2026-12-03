@@ -733,6 +733,48 @@ assumed progression to the last figure, which now compiles through a hey's readi
 next-neighbour placement had been used before: A Dance for Rose 2 (12615, from the roll away)
 and Rory O'Most (17848, from the slide).
 
+### 8.5.9 The Spin Orbit Decoupler — which side a centre swing ends on
+
+> **Status:** user-ruled (2026-12-03). Hudson, on Fool Around for Lori (Caller's Box 10442):
+> "Role1s swing and role2s swing both happen in the center of the set and it's acceptable if the
+> dancers are on opposite sides of the set when we encounter one of these figures. Additionally,
+> dancers can end that swing wherever they are needed for the next figure, which is how the
+> following Partner swing (or a dance like String of Swings) works", and a new recovery tool,
+> the **Spin Orbit Decoupler**, "retries failing dances by flipping which dancer ends on which
+> side of a swing in the center".
+
+A `role1s` or `role2s` swing ("Men swing", "Women swing") is danced in the **centre**: in each
+hands four the two dancers of that role meet in the middle of the set, whether they start on one
+side, straight across or diagonally (`Swing.centrePairs`, `taxonomy.md` `swing`). The source does
+not say which side each ends on. The swing is first read as each dancer returning to the place
+they came from, facing whatever the next figure needs (`Facing.flexible`; both the agent's
+calls).
+
+The **Spin Orbit Decoupler** (`spinOrbitReadingAfter`, `engine/spin_orbit.dart`) is the other
+reading: the same set, with the two of each pair trading the places they returned to. The
+compiler tries it as it tries §8.5.8's short-wave readings, and after them: when the figure
+straight after the swing refuses, and when every figure runs but the dance lands elsewhere. The
+retry is kept only if the whole dance compiles, and it shares §8.5.8's budget, so a figure is
+retried with one reading or the other at most once along one path. A swing the fold moved on
+from, such as a flagged swing whose change-over crossed the end couples, has no reading. Its
+warning is `spinOrbitRetry`.
+
+The agent's calls: the Decoupler is tried on a dance that lands elsewhere as well as on a
+refusal, and after the short-wave readings; every pair in the set flips together, not one hands
+four at a time; the pair may start on the same side too (a pair sharing a side column used to
+refuse, because the other column's pair is not of that role, and reading it as a centre swing
+changed no Caller's Box dance), where the flip trades their rows along that side (no Caller's
+Box dance compiles that way; all five that need the Decoupler flip a diagonal pair); and a set
+where every column pair is of that role still swings on the sides. `where: center` itself is
+still deferred: the import writes these swings as `where: sides`.
+
+*Measured 2026-12-03 against `rubric` at `e02ca3dc`:* 4,811 to 4,824 of 5,821 compiled in scope
+(82.6% to 82.9%), 13 gained, none lost, the core set unchanged. The centre swing alone gained 8
+(Fool Around for Lori, Uncle Steve's Contra, Dr. Brown's Prescription, Next Neighbor and four
+Ding, Dong, the Witch is Dead versions); the Decoupler added 5 (The Day Before, Comet Contra,
+Matriarchal Contra, Galway Swing, Catch them on the Fly). No dance that compiled before changed
+its output or warnings.
+
 ---
 
 ## 9. Starting Formations

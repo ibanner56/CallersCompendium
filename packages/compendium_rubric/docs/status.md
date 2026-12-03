@@ -330,6 +330,17 @@
 > and White Castles, Salutation {alternate}, Elevenses), which are on the
 > positioning sheet for Hudson's positions.
 >
+> **Same-role swings in the centre, and the Spin Orbit Decoupler
+> (2026-12-03)**: a `role1s` or `role2s` swing is danced in the centre of the
+> set, from one side, across or diagonally, each dancer returning to their
+> own place; when the next figure refuses or the dance lands elsewhere, the
+> compiler retries with the two of each pair in each other's place
+> (`fundamentals.md` §8.5.9, `taxonomy.md` `swing`). Both are user-ruled
+> (Hudson on Fool Around for Lori); the details are the agent's calls.
+> Against `rubric` at `e02ca3dc`: 4,811 to 4,824 compiled in scope (of
+> 5,821), 13 gained, none lost, the core set unchanged; 8 from the centre
+> swing alone and 5 needing the Decoupler. No compiling dance changed.
+>
 > **A group's slide alone, and a full hey's wave (2026-12-03)**: a
 > `rory_o_more` whose `twoPlaces` group is named, where everyone sliding
 > would step a dancer off the grid, is danced as that group's slide alone,
@@ -1052,7 +1063,9 @@ from this table because the compiler never ran against them. **Pass rate** is
   refused except for a bare hand cast closing a line of four, which lands as
   `bendTheLine` does. `face:along` is refused.
 - `long_lines` requires `goBack:true`.
-- `swing` supports side-column landings but not `where:center`.
+- `swing` supports side-column landings but not `where:center`; a `role1s` or
+  `role2s` swing is danced in the centre from where the pair stand
+  (`fundamentals.md` §8.5.9).
 - Couple-`who` `orbit` executes under the existing ruling, but its true
   compound `meanwhile` interaction remains unresolved. It is less strongly
   grounded than the same-role case.

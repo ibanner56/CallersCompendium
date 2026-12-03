@@ -17,6 +17,7 @@ import 'figure_fold.dart';
 import 'invocation.dart';
 import 'result.dart';
 import 'sizing.dart';
+import 'spin_orbit.dart';
 import 'success_criterion.dart';
 
 /// A dance as the compiler takes it: a starting formation, the success
@@ -116,8 +117,9 @@ class Dance {
 /// against the criterion's independently computed expectation (§3.4, §3.5).
 /// Either a refusal straight after an allemande, shoulder round or hey, or a
 /// result that lands elsewhere, is first retried from that figure's short
-/// waves
-/// (`docs/fundamentals.md` §8.5.8), kept only if the whole dance compiles.
+/// waves (`docs/fundamentals.md` §8.5.8), or, after a centre same-role
+/// swing, with each pair ending in the other's place (the Spin Orbit
+/// Decoupler, §8.5.9), kept only if the whole dance compiles.
 /// Then a dance naming the next, third or fourth neighbours that still does
 /// not compile is run once more with end crossing (§10.8), and last, a dance
 /// naming any distance along the set with the Ring of Power (§10.9), then
@@ -189,6 +191,43 @@ bool _reachesForward(Dance dance) => dance.figures.any(
       figure.operation.dancerSets.any((who) => (who?.distance ?? 0) > 0),
 );
 
+/// Another way the set a figure left can be read, for the retries
+/// [_foldFrom] makes: the state, the warning it raises, and what it is, for
+/// that warning's text.
+typedef _Reading = ({
+  Formation state,
+  WarningKind kind,
+  String Function(String figure) what,
+});
+
+/// The readings of the set [operation], danced from [handed], left as
+/// [state], in the order the retries try them: the short waves an
+/// allemande, shoulder round or hey can leave ([waveReadingAfter]), and a
+/// centre same-role swing ended with each pair in the other's place
+/// ([spinOrbitReadingAfter]).
+List<_Reading> _readingsAfter(
+  Operation operation,
+  Formation handed,
+  Formation state,
+) {
+  final waves = waveReadingAfter(operation, handed, state);
+  final flipped = spinOrbitReadingAfter(operation, handed, state);
+  return [
+    if (waves != null)
+      (
+        state: waves,
+        kind: WarningKind.allemandeWaveRetry,
+        what: (figure) => 'the short waves $figure can leave',
+      ),
+    if (flipped != null)
+      (
+        state: flipped,
+        kind: WarningKind.spinOrbitRetry,
+        what: (figure) => '$figure ended with each pair in the other\'s place',
+      ),
+  ];
+}
+
 /// Folds [dance]'s figures from figure [from] over [state], then checks the
 /// result against the oracle computed from [input].
 ///
@@ -213,9 +252,18 @@ bool _reachesForward(Dance dance) => dance.figures.any(
 /// but the dance lands elsewhere, it is re-run from the figure after each
 /// figure of this fold that has a reading, in order. A refusal straight after
 /// a whole-turn allemande is also re-run from the allemande with the set in
-/// the reading of the figure before it (§8.5.8). Each is kept only if the whole dance
-/// compiles. [waveRetried] holds the figures already retried this way along
-/// one path, so none is retried twice; a fold that is itself a wave retry
+/// the short-wave reading of the figure before it (§8.5.8). Each is kept only
+/// if the whole dance compiles.
+///
+/// **Spin Orbit Decoupler** (`docs/fundamentals.md` §8.5.9, user-ruled
+/// 2026-12-03). A role1s or role2s swing danced in the centre of the set
+/// ([Swing.centrePairs]) may end with each pair on either side. It is first
+/// read as each dancer ending on their own side; the retries above then also
+/// try the other reading ([spinOrbitReadingAfter]), after the short-wave one,
+/// on the same terms.
+///
+/// [waveRetried] holds the figures already retried with either reading along
+/// one path, so none is retried twice; a fold that is itself such a retry
 /// makes no retry after a mismatch.
 CompileResult _foldFrom(
   Dance dance, {
@@ -230,12 +278,12 @@ CompileResult _foldFrom(
 }) {
   final warnings = [...inherited];
   var previousState = previous;
-  final allemandeWaves =
+  final readings =
       <
         ({
           int index,
           Formation handed,
-          Formation waves,
+          _Reading reading,
           FigureFold fold,
           List<Warning> warnings,
         })
@@ -260,15 +308,18 @@ CompileResult _foldFrom(
       case Ok(:final value):
         warnings.addAll(lints);
         // Kept for the retry after a mismatched end, below. A fold that is
-        // already a wave retry records none, so a mismatch is retried from
-        // one figure's waves at most (a refusal inside it still may be).
+        // already a retry records none, so a mismatch is retried from one
+        // figure's reading at most (a refusal inside it still may be).
         if (waveRetried.isEmpty) {
-          final waves = waveReadingAfter(figure.operation, handed, value);
-          if (waves != null) {
-            allemandeWaves.add((
+          for (final reading in _readingsAfter(
+            figure.operation,
+            handed,
+            value,
+          )) {
+            readings.add((
               index: index,
               handed: handed,
-              waves: waves,
+              reading: reading,
               fold: fold.copy(),
               warnings: [...warnings],
             ));
@@ -312,24 +363,23 @@ CompileResult _foldFrom(
         if (before != null &&
             previousState != null &&
             !waveRetried.contains(index)) {
-          final waves = waveReadingAfter(before, previousState, state);
-          if (waves != null) {
+          for (final reading in _readingsAfter(before, previousState, state)) {
             final retry = _foldFrom(
               dance,
               input: input,
-              state: waves,
+              state: reading.state,
               fold: foldBefore.copy(),
               from: index,
               previous: previousState,
               inherited: [
                 ...warnings,
                 Warning(
-                  WarningKind.allemandeWaveRetry,
+                  reading.kind,
                   opIndex: index,
                   detail:
                       '${figure.name} refused straight after '
                       '${dance.figures[index - 1].name}, and is danced from '
-                      'the short waves that figure can leave',
+                      '${reading.what('that figure')}',
                 ),
               ],
               spentRows: spentRows,
@@ -346,12 +396,15 @@ CompileResult _foldFrom(
         if (index >= 2 && !waveRetried.contains(index - 1)) {
           final turn = dance.figures[index - 1].operation;
           if (turn is Allemande && turn.turn % 1 == 0) {
-            for (final reading in allemandeWaves) {
+            for (final reading in readings) {
               if (reading.index != index - 2) continue;
+              if (reading.reading.kind != WarningKind.allemandeWaveRetry) {
+                continue;
+              }
               final retry = _foldFrom(
                 dance,
                 input: input,
-                state: reading.waves,
+                state: reading.reading.state,
                 fold: reading.fold.copy(),
                 from: index - 1,
                 previous: reading.handed,
@@ -405,24 +458,23 @@ CompileResult _foldFrom(
   // the two are compared, not a claim about where the dancers are standing.
   final judged = judgeEnd(state, expected, warnings: warnings);
   if (judged is! Compiled) {
-    for (final reading in allemandeWaves) {
+    for (final reading in readings) {
       if (reading.index + 1 >= dance.figures.length) continue;
       final retry = _foldFrom(
         dance,
         input: input,
-        state: reading.waves,
+        state: reading.reading.state,
         fold: reading.fold.copy(),
         from: reading.index + 1,
         previous: reading.handed,
         inherited: [
           ...reading.warnings,
           Warning(
-            WarningKind.allemandeWaveRetry,
+            reading.reading.kind,
             opIndex: reading.index + 1,
             detail:
-                'the dance landed elsewhere, and is danced on from the '
-                'short waves the ${dance.figures[reading.index].name} before '
-                'can leave',
+                'the dance landed elsewhere, and is danced on from '
+                '${reading.reading.what('the ${dance.figures[reading.index].name} before')}',
           ),
         ],
         spentRows: spentRows,
