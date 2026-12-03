@@ -8,15 +8,18 @@ part of '../operation.dart';
 /// arrangement is discarded. Placement is set by `where` × `face`; [who] only
 /// **validates** the pairing, except that a swing naming a distance set (N0,
 /// N2, N3, ...) also turns a couple waiting out at an end in place, facing
-/// into the set (see [_waitingCouplesSwing]).
+/// into the set (see [_waitingCouplesSwing]). A `role1s` or `role2s` swing
+/// danced in the centre is the other exception: [who] picks the two who
+/// swing, and they neither normalize nor take [face] (see [centrePairs]).
 ///
 /// Only `where: sides` is implemented. It is the case both golden fixtures use,
 /// and the one the taxonomy marks *verified*; `where: center` is partly
 /// deferred in the spec itself (its not-aligned branch is explicitly
 /// incomplete) and raises [ErrorKind.unsupportedParam] rather than guessing.
-/// The one exception is "Ones swing" / "Twos swing", the centre swing's
-/// aligned case, which the import writes as `where: sides`; see
-/// [_ownRowSwing].
+/// The exceptions are "Ones swing" / "Twos swing", the centre swing's
+/// aligned case, which the import writes as `where: sides` (see
+/// [_ownRowSwing]), and "Men swing" / "Women swing", danced in the centre
+/// from wherever the two stand (see [centrePairs]).
 final class Swing extends Operation {
   const Swing({
     required this.who,
@@ -27,13 +30,16 @@ final class Swing extends Operation {
 
   /// The relationship the swinging pairs must stand in. A **precondition**:
   /// the figure swings whoever is physically in position, and this validates
-  /// that they are the dancers the caller named.
+  /// that they are the dancers the caller named. A `role1s` or `role2s`
+  /// swing danced in the centre is the exception: this picks the pair
+  /// ([centrePairs]).
   final WhoSet who;
 
   /// Where the swing resolves. Only [SwingWhere.sides] is supported.
   final SwingWhere where;
 
-  /// The finishing facing. Accepts the `endFacing` synonym on input.
+  /// The finishing facing. Accepts the `endFacing` synonym on input. Not
+  /// applied to a centre swing's pair ([centrePairs]).
   final FaceDirection face;
 
   /// An optional lead-in (`none` / `balance` / `meltdown`). No end-state
@@ -81,6 +87,7 @@ final class Swing extends Operation {
       }
       return null;
     }
+    if (centrePairs(formation) != null) return null;
     for (final band in handsFourBands(formation)) {
       for (final pair in _columnPairs(formation, band)) {
         if (!whoMatches(formation, pair.top, pair.bottom, who) &&
@@ -116,6 +123,53 @@ final class Swing extends Operation {
     final travel = travelDirection(formation, a);
     return (band == bands.first && travel < 0) ||
         (band == bands.last && travel > 0);
+  }
+
+  /// The pairs of a same-role swing danced in the **centre** of the set, one
+  /// per hands four, or `null` when this swing is not one.
+  ///
+  /// "Men swing" and "Women swing" (`role1s`, `role2s`) happen in the centre,
+  /// so the two of them may start on opposite sides of the set, across or
+  /// diagonally *(user-ruled 2026-12-03, Hudson on Fool Around for Lori)*.
+  /// Each ends on the side it came from, facing whatever the next figure
+  /// needs; ending on the other side is the Spin Orbit Decoupler's reading
+  /// ([spinOrbitReadingAfter]). Ending in their own places first, with the
+  /// other reading only as a retry, and facing [Facing.flexible] are the
+  /// agent's calls. Every active hands four must hold exactly
+  /// two of them; on the same side or opposite sides is the same centre
+  /// swing (a pair sharing a side column used to refuse, as the other
+  /// column's pair is not [who]). Taken only when the column swing cannot
+  /// be danced, so a set whose every column pair is [who] swings there as
+  /// before *(agent's calls; neither changed a Caller's Box dance)*.
+  List<DancerPair>? centrePairs(Formation formation) {
+    if (who != WhoSet.role1s && who != WhoSet.role2s) return null;
+    if (where != SwingWhere.sides) return null;
+    final bands = handsFourBands(formation);
+    if (bands.isEmpty) return null;
+    bool sidesSwing = true;
+    for (final band in bands) {
+      final pairs = _columnPairs(formation, band);
+      if (pairs.isEmpty ||
+          pairs.any(
+            (pair) => !whoMatches(formation, pair.top, pair.bottom, who),
+          )) {
+        sidesSwing = false;
+      }
+    }
+    if (sidesSwing) return null;
+    final found = <DancerPair>[];
+    for (final band in bands) {
+      final named = [
+        for (final row in [band.topRow, band.bottomRow])
+          for (final id in formation.dancersInRow(row))
+            if (!formation.stateOf(id).waitingOut &&
+                whoIncludes(formation, id, who))
+              id,
+      ];
+      if (named.length != 2) return null;
+      found.add((a: named[0], b: named[1]));
+    }
+    return found;
   }
 
   /// The across facing a dancer in [col] takes to satisfy [face].
@@ -195,6 +249,16 @@ final class Swing extends Operation {
   Result<Formation, OpError> perform(Formation formation) {
     final ownRow = _ownRowSwing(formation);
     if (ownRow != null) return Ok(formation.withUpdates(ownRow));
+    final centre = centrePairs(formation);
+    if (centre != null) {
+      return Ok(
+        formation.withUpdates({
+          for (final pair in centre)
+            for (final id in [pair.a, pair.b])
+              id: formation.stateOf(id).copyWith(facing: Facing.flexible),
+        }),
+      );
+    }
     final changes = <DancerId, DancerState>{..._waitingCouplesSwing(formation)};
     for (final band in handsFourBands(formation)) {
       for (final pair in _columnPairs(formation, band)) {

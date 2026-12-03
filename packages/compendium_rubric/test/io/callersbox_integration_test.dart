@@ -2970,6 +2970,102 @@ void main() {
     });
   });
 
+  group("Hudson's 2026-12-03 ruling: same-role swings in the centre", () {
+    /// A Duple Improper, Single Caller's Box payload from its figure lines.
+    String payload(String id, List<List<String>> phrases) => jsonEncode({
+      'ID': id,
+      'Name': 'Caller\'s Box #$id',
+      'Authors': ['Test'],
+      'Permission': 'full',
+      'FormationBase': 'Duple Minor - Improper',
+      'FormationDetail': '',
+      'Progression': 'Single',
+      'Direction': '',
+      'Mixer?': '',
+      'phrases': [
+        for (final (i, lines) in phrases.indexed)
+          {
+            'name': ['A1', 'A2', 'B1', 'B2'][i],
+            'figures': lines,
+          },
+      ],
+      'CallingNotes': <Object?>[],
+    });
+
+    List<WarningKind> kinds(DanceRun run) => [
+      for (final warning in run.warnings) warning.kind,
+    ];
+
+    test('Fool Around for Lori (#10442, permission `full`): the women swing '
+        'from opposite sides, each ending on her own side', () async {
+      final runs = await runCallersBoxPayload(
+        payload('10442', [
+          ['(8) Neighbor right shoulder round', '(8) Neighbor swing'],
+          [
+            '(8) Ricochet hey 1/2 (ML;PR;W ricochet;PR~)',
+            '(8) Circle left 7/8',
+          ],
+          ['(8) Women swing', '(8) Partner swing'],
+          ['(8) Ladies chain to neighbor', '(8) Hey 1/2 (WR;PL;MR;NL~)'],
+        ]),
+        label: '10442',
+      );
+      expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+      expect(kinds(runs.single), isNot(contains(WarningKind.spinOrbitRetry)));
+    });
+
+    test(
+      'The Day Before (#378, permission `full`): the partner swing refuses '
+      'until the Spin Orbit Decoupler ends the women on the other sides',
+      () async {
+        final runs = await runCallersBoxPayload(
+          payload('378', [
+            ['(8) Neighbor seesaw', '(8) Neighbor allemande left 1 & 1/2'],
+            ['(8) Women swing', '(8) Partner swing'],
+            [
+              '(8) Men allemande left 1 & 1/2',
+              '(8) Right and left through with neighbor',
+            ],
+            ['(8) Star left 1', '(8) Star right 1'],
+          ]),
+          label: '378',
+        );
+        expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+        final retries = [
+          for (final warning in runs.single.warnings)
+            if (warning.kind == WarningKind.spinOrbitRetry) warning.opIndex,
+        ];
+        // The partner swing, figure 3, is danced from the flipped women swing.
+        expect(retries, [3]);
+      },
+    );
+
+    test('Galway Swing (#12107, permission `full`): a flip after a mismatch '
+        'and another after a refusal', () async {
+      final runs = await runCallersBoxPayload(
+        payload('12107', [
+          ['(8) Men swing; face partner', '(8) Partner right shoulder round 1'],
+          [
+            '(4) Balance wave of four (PR,ML)',
+            '(4) Slide right (past P)',
+            '(8) Women swing; face neighbor',
+          ],
+          ['(8) Neighbor right shoulder round', '(8) Neighbor swing'],
+          [
+            '(8) In long lines, go forward and back',
+            '(8) Hey 1/2 (WR;PL;MR;NL~)',
+          ],
+        ]),
+        label: '12107',
+      );
+      expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+      expect(
+        kinds(runs.single).where((kind) => kind == WarningKind.spinOrbitRetry),
+        hasLength(2),
+      );
+    });
+  });
+
   group('local corpus sweep', () {
     final corpus = Platform.environment['RUBRIC_TCB_CORPUS'];
 

@@ -13,7 +13,9 @@ import 'params.dart';
 /// `docs/taxonomy.md` ("`who` semantics"), read within a single hands four
 /// `L1-x / R1-x / L2-y / R2-y`. This is a **validation** predicate: figures like
 /// `swing` pair whoever is physically in position and use `who` only to check
-/// that the dancers who ended up together are the ones the caller named.
+/// that the dancers who ended up together are the ones the caller named (a
+/// `role1s` or `role2s` swing danced in the centre is the exception: it uses
+/// [whoIncludes] to pick its pair, `Swing.centrePairs`).
 ///
 /// The cross-hands-four sets test the same thing `neighbors` does. That is not
 /// a shortcut: [Operation.apply] re-bands the set *before* the figure runs, so
