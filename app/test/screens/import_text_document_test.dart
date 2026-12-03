@@ -322,7 +322,7 @@ void main() {
 
   // The text card's Type line read back by the notes import (#2602), in each
   // language the app is in: the card is written in the UI language, and the
-  // import reads that language's labels and type names. A triple minor and a
+  // import reads that language's labels and type names (and English ones). A triple minor and a
   // square are formations two types share, so only the Type line can say
   // which; a type the import did not read would ask for one.
   for (final locale in AppLocalizations.supportedLocales) {
@@ -351,15 +351,20 @@ void main() {
           statusLabel: danceStatusLabel(l10n, dance.status),
           labels: danceExportLabels(l10n),
         );
+        final appLocale = ValueNotifier(locale);
+        addTearDown(appLocale.dispose);
+        // The Type line itself: a square's formation line alone can carry
+        // the same word as its type.
+        final labels = danceExportLabels(l10n);
         expect(
           text,
-          contains(danceFormLabel(l10n, form)),
-          reason: 'the card names the type: $text',
+          contains('${labels.labelled(labels.form)}${labels.formName(form)}'),
+          reason: 'the card has its Type line: $text',
         );
         final repos = await pump(
           tester,
           Uint8List.fromList(utf8.encode(text)),
-          locale: ValueNotifier(locale),
+          locale: appLocale,
         );
         expect(
           find.byKey(const ValueKey('csv-default-form')),
