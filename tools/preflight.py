@@ -1723,12 +1723,12 @@ def script() -> None:
     try:
         sys.exit(main())
     except Terminated as ended:
-        # The signal leaves Python no time to write out what it was holding.
-        with contextlib.suppress(OSError, ValueError):
-            sys.stdout.flush()
+        # Nothing is left to write out first: every line of a run is written
+        # as it is printed.
         signal.signal(ended.signum, signal.SIG_DFL)
         os.kill(os.getpid(), ended.signum)
-        # Reached only if the signal is blocked for this process.
+        # Not reached unless the signal is held up. This is how a shell
+        # reports a command the signal ended.
         sys.exit(128 + ended.signum)
 
 
