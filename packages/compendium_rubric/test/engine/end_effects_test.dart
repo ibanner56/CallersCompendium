@@ -71,7 +71,8 @@ void main() {
       // The partner swing replaced by one the set cannot dance: the trade
       // gets past the N1 swing, but the dance still fails, so the result is
       // the refusal the dance met first, without the trade.
-      final figures = _jamDoodle()..[5] = _fig('swing', {'who': 'role1s'});
+      final figures = _jamDoodle()
+        ..[5] = _fig('swing', {'who': 'nextNeighbors'});
       final result = compile(_dance(figures));
       expect(result, isA<CompileError>());
       final error = result as CompileError;

@@ -175,14 +175,17 @@ behind §3.5's equality rule.
                                    re-fold from here with that pair traded in place
                                    (tradeInPlace; each end at most once); keep it only if it
                                    Compiles, with an endEffectSwap warning (fundamentals §10.7)
-                                   else, if the figure before has a short-wave reading
-                                   (waveReadingAfter: allemande, shoulder round, hey), and this figure
-                                   has not been wave-retried on this path, re-fold from
-                                   here with the set in that reading; keep it only if it
-                                   Compiles, with an allemandeWaveRetry warning (§8.5.8)
+                                   else, for each reading of the figure before (the
+                                   short waves of waveReadingAfter: allemande, shoulder
+                                   round, hey; then a centre same-role swing ended on the
+                                   other sides, spinOrbitReadingAfter), if this figure
+                                   has not been retried on this path, re-fold from
+                                   here with the set in that reading; keep the first that
+                                   Compiles, with an allemandeWaveRetry or spinOrbitRetry
+                                   warning (§8.5.8, §8.5.9)
                                    else return CompileError(opIndex, opName, error, warnings)
-                        d. Ok   -> state = value; if the figure has a short-wave
-                                   reading, remember it and the fold so far
+                        d. Ok   -> state = value; if the figure has a short-wave or
+                                   spin-orbit reading, remember it and the fold so far
    then            <- a held progression never finished -> heldProgressionUnfinished warning
 5. oracle          <- expected = dance.success.expected(input)      // from the INPUT
 6. compare         <- normalizeWaveOffsets(state) == expected
@@ -191,9 +194,10 @@ behind §3.5's equality rule.
                           ? Compiled(state) + endedColumnOffset warning
                           : Mismatch(actual: state, expected: expected)
                       on anything but Compiled, re-fold from the figure after each
-                      remembered figure, from its short-wave reading, and return the
-                      first that Compiles, with an allemandeWaveRetry warning
-                      (fundamentals §8.5.8; not inside a fold that is itself a wave retry)
+                      remembered figure, from each of its readings, and return the
+                      first that Compiles, with an allemandeWaveRetry or spinOrbitRetry
+                      warning (fundamentals §8.5.8, §8.5.9; not inside a fold that is
+                      itself such a retry)
 7. end crossing    <- on anything but Compiled, if a figure names N2, N3 or N4: steps 4-6
                       again inside withEndCrossing, kept only if it Compiles; no
                       warning (fundamentals §10.8)
@@ -241,9 +245,11 @@ diagonal slice is two progressions.)* Tools that trace a dance step by step
 (`tool/probe_dance.dart`, the golden test's failure report) fold through
 `FigureFold` too, so a trace cannot disagree with `compile`, with one
 exception: `FigureFold` does not run the end-effect retry (`fundamentals.md`
-§10.7), the short-wave retry (§8.5.8), end crossing (§10.8) or the Ring of Power (§10.9), so a
-dance that compiled only after a waiting pair traded places (an `endEffectSwap` warning) or from
-an allemande's, shoulder round's or hey's short waves (an `allemandeWaveRetry` warning), or with end crossing or the Ring of
+§10.7), the short-wave retry (§8.5.8), the Spin Orbit Decoupler (§8.5.9), end crossing (§10.8) or
+the Ring of Power (§10.9), so a
+dance that compiled only after a waiting pair traded places (an `endEffectSwap` warning), from
+an allemande's, shoulder round's or hey's short waves (an `allemandeWaveRetry` warning), from a
+centre swing ended on the other sides (a `spinOrbitRetry` warning), or with end crossing or the Ring of
 Power (which raise no warning), traces as refusing or
 mismatching where `compile` retried.
 
@@ -475,6 +481,7 @@ index.
 | `heldProgressionUnfinished` | engine (`FigureFold`) | a held progression's change-over never ran |
 | `endEffectSwap` | engine (`compile`) | a pair waiting at an end traded places so a refused figure could be danced, and the dance then compiled |
 | `allemandeWaveRetry` | engine (`compile`) | the dance was danced on from the short waves an allemande can leave, after the next figure refused or the dance landed elsewhere, and then compiled *(user-ruled 2026-11-24)* |
+| `spinOrbitRetry` | engine (`compile`) | the dance was danced on with a centre same-role swing ended on the other sides (the Spin Orbit Decoupler), after the next figure refused or the dance landed elsewhere, and then compiled *(user-ruled 2026-12-03)* |
 | `endedColumnOffset` | engine (comparison) | the dance compiled with every dancer in the expected row but some one column off *(user-ruled 2026-11-24)* |
 
 Three rules about warnings:
@@ -1035,7 +1042,7 @@ The Carousel's half-hey substitution now asserts a `Mismatch` like Last Hey's.)*
 
 ## 15. Current state and known debt
 
-- **1,773 tests green (one corpus sweep skipped without `RUBRIC_TCB_CORPUS`);
+- **1,803 tests green (one corpus sweep skipped without `RUBRIC_TCB_CORPUS`);
   `analyze` clean; `format` clean** — against `compendium_core` taxonomy v40,
   with `promenade` across and single file along the set, and `shift`, built.
 - **53 figures registered**, plus the three containers (`modifier`,

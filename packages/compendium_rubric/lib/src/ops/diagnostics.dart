@@ -310,6 +310,17 @@ enum WarningKind {
         'or the dance landed elsewhere',
   ),
 
+  /// A same-role swing danced in the centre was re-read with each pair ending
+  /// on the other side (the Spin Orbit Decoupler, `docs/fundamentals.md`
+  /// §8.5.9), after the figure that followed it refused or the dance landed
+  /// elsewhere. Raised by the engine at the figure after the swing.
+  spinOrbitRetry(
+    'spinOrbitRetry',
+    'the dance was danced on with a centre same-role swing ended on the '
+        'other sides, after the figure that followed it refused or the dance '
+        'landed elsewhere',
+  ),
+
   /// The dance ended with every dancer in the row the oracle expects, with the
   /// expected number and in the row's expected order, but some up to one
   /// column to the side of it, so it compiled without matching
