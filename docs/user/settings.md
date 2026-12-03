@@ -90,7 +90,7 @@ The **General** section gathers everyday behavior into small groups.
   custom field, tag, author, source, difficulty level, shorthand, dialect,
   custom theme, walkthrough snippet, matrix column, program template, event
   rule or saved search can't be undone any other way, and nor can renaming or
-  merging a tag, author, source or difficulty level. So if another **Undo**
+  merging a tag, author or source. So if another **Undo**
   message comes up while its message still shows, the new message says so
   ("Undo also reverses 1 earlier change.") and its **Undo** reverses that
   change too. If the app takes such a message away itself, rather than you

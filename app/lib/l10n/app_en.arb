@@ -5183,7 +5183,7 @@
   },
   "commonUndoAlsoRestores": "{count, plural, =1{Undo also reverses 1 earlier change.} other{Undo also reverses {count} earlier changes.}}",
   "@commonUndoAlsoRestores": {
-    "description": "Line shown under an Undo prompt's message when its Undo will also reverse changes made just before it, whose own prompts it replaced: deletes of venues, custom fields, tags, authors, sources, difficulty levels, dialects, themes, shorthands, snippets, matrix columns, templates, rules or saved searches, and renames or merges of tags, authors, sources or difficulty levels. Those have no other way back, so their Undo is carried into the newest prompt instead of being lost. 'Change' must cover a delete, a rename and a merge alike. A full sentence on its own line, for example under '\"Town Hall\" deleted.'",
+    "description": "Line shown under an Undo prompt's message when its Undo will also reverse changes made just before it, whose own prompts it replaced: deletes of venues, custom fields, tags, authors, sources, difficulty levels, dialects, themes, shorthands, snippets, matrix columns, templates, rules or saved searches, and renames or merges of tags, authors or sources. Those have no other way back, so their Undo is carried into the newest prompt instead of being lost. 'Change' must cover a delete, a rename and a merge alike. A full sentence on its own line, for example under '\"Town Hall\" deleted.'",
     "placeholders": {
       "count": {
         "type": "int",

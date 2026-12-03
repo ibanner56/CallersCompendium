@@ -239,17 +239,19 @@ class _UndoPrompt {
   bool waits = false;
 
   /// This prompt again, for [undos] only (copied: the caller may change
-  /// its own list afterwards).
-  _UndoPrompt copyWith(List<_PendingUndo> undos) => _UndoPrompt(
-    messenger,
-    shown,
-    pending: [...undos],
-    key: key,
-    actionKey: actionKey,
-    extraActions: extraActions,
-    onVisible: onVisible,
-    revived: revived,
-  );
+  /// its own list afterwards); [revived] when it is offered again after the
+  /// app closed or dropped this one.
+  _UndoPrompt copyWith(List<_PendingUndo> undos, {bool? revived}) =>
+      _UndoPrompt(
+        messenger,
+        shown,
+        pending: [...undos],
+        key: key,
+        actionKey: actionKey,
+        extraActions: extraActions,
+        onVisible: onVisible,
+        revived: revived ?? this.revived,
+      );
 
   /// The undos not yet run, newest first, marked as run.
   List<_PendingUndo> takePending() => [
@@ -361,7 +363,7 @@ class _UndoPrompt {
       ];
       if (again.isNotEmpty) {
         (whole
-                ? copyWith(again)
+                ? copyWith(again, revived: true)
                 : _UndoPrompt(messenger, shown, pending: again, revived: true))
             .show(replace: false);
         orphans.removeWhere(again.contains);
