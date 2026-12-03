@@ -50,6 +50,11 @@ The Python gates run several at a time, one per CPU up to eight
 (`PREFLIGHT_GATE_JOBS` overrides; 1 runs them one after another). The
 Dart/Flutter steps run one at a time, after every Python gate has finished.
 
+An interrupt, or a SIGTERM sent to this process, stops the run: no further
+command is started, and each one in flight is killed. On Linux the processes
+that command started are killed with it; elsewhere they are left, as they
+always were.
+
 Output is one line per step, in the order `--list` gives: a step's line is
 written when it and every step listed before it have finished. On failure the
 first and last few lines of that step's output are shown, so both the cause at
@@ -87,6 +92,7 @@ import importlib
 import os
 import posixpath
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -165,6 +171,12 @@ GATE_JOBS_ENV = "PREFLIGHT_GATE_JOBS"
 # How long a wait for a gate, or for a command's output, goes on before it
 # looks again at whether the run is being stopped.
 STOP_POLL_SECONDS = 0.1
+
+# How many times a stopped command's processes are listed before the ones
+# found so far are killed as they stand. Each listing stops what the one
+# before it missed, so two or three is the rule; this is for a command that
+# starts processes faster than they can be stopped.
+TREE_LISTINGS = 100
 
 # What a step answers for, and so which changes select it in a default run.
 # ALWAYS steps run on every invocation. Each of the others is named after the
@@ -887,7 +899,7 @@ def _unavailable(step: Step) -> str | None:
     if step.needs_import:
         try:
             importlib.import_module(step.needs_import)
-        except (KeyboardInterrupt, SystemExit):
+        except (KeyboardInterrupt, SystemExit, Terminated):
             raise
         except ImportError:
             return f"python module {step.needs_import!r} is not installed"
@@ -1253,6 +1265,182 @@ class RunStopped(Exception):
     """A command was not started, or was cut short, because its run is ending."""
 
 
+class Terminated(BaseException):
+    """This process was sent a signal that asks it to end.
+
+    Not an Exception, for the reason KeyboardInterrupt is not one: nothing
+    that catches a step's own errors should take this for one of them.
+    """
+
+    def __init__(self, signum: int) -> None:
+        super().__init__(signum)
+        self.signum = signum
+
+
+def _parents() -> dict[int, int] | None:
+    """Every live process and the process that started it, or None.
+
+    Read from `/proc`, so on Linux. None wherever it cannot be read that way:
+    a stop there kills the command it is on and nothing that command started,
+    which is what every stop did before.
+    """
+    try:
+        entries = os.listdir("/proc")
+    except OSError:
+        return None
+    parents: dict[int, int] = {}
+    for entry in entries:
+        if not entry.isdigit():
+            continue
+        try:
+            stat = Path("/proc", entry, "stat").read_bytes()
+        except OSError:
+            continue  # It ended between the listing and the read.
+        # "pid (name) state parent ...", and the name can hold spaces and
+        # brackets of its own.
+        fields = stat.rpartition(b")")[2].split()
+        # A zombie has ended: it starts nothing, and there is nothing to kill.
+        if len(fields) > 1 and fields[0] != b"Z":
+            parents[int(entry)] = int(fields[1])
+    return parents or None
+
+
+def _started_by(root: int, parents: Mapping[int, int]) -> set[int]:
+    """The processes in `parents` that `root` started, however indirectly."""
+    children: dict[int, list[int]] = {}
+    for pid, parent in parents.items():
+        children.setdefault(parent, []).append(pid)
+    found: set[int] = set()
+    queue = [root]
+    while queue:
+        for child in children.get(queue.pop(), ()):
+            if child not in found:
+                found.add(child)
+                queue.append(child)
+    return found
+
+
+def _signal(pid: int, signum: int) -> None:
+    """Send `signum` to `pid`, if it is still there and this user's."""
+    try:
+        os.kill(pid, signum)
+    except (ProcessLookupError, PermissionError):
+        pass
+
+
+@contextlib.contextmanager
+def _held_back() -> Iterator[None]:
+    """Keep an interrupt and a SIGTERM out of the block, in the main thread.
+
+    Python runs its signal handlers in the main thread, wherever the signal
+    arrived. One that raised there half-way through `_kill_tree` would leave
+    processes stopped and never killed. The run is already ending when this
+    is used, so a second request to end it has nothing to add, and is dropped.
+    """
+    if threading.current_thread() is not threading.main_thread():
+        yield
+        return
+    previous = {
+        signum: signal.signal(signum, lambda *_: None)
+        for signum in (signal.SIGINT, signal.SIGTERM)
+    }
+    try:
+        yield
+    finally:
+        for signum, handler in previous.items():
+            # None is a handler that was not set from Python: left replaced,
+            # since there is no way to put it back.
+            if handler is not None:
+                signal.signal(signum, handler)
+
+
+def _kill_tree(process: subprocess.Popen[str]) -> None:
+    """Kill `process` and, where they can be listed, every process it started.
+
+    Killing a command alone leaves what it started running behind a run that
+    has ended: a test runner's test processes, for one. They are found by
+    their parents, so a process whose parent ended before the stop is not
+    found, and nothing is where `_parents` has no answer.
+
+    Each one is stopped before any is killed. A stopped process starts
+    nothing, so a listing that shows none still running shows them all.
+    Killed as they were found, a process could start another between the
+    listing and its own end, and that one would have no parent left to be
+    found by.
+
+    A listing taken after a process was stopped also shows that its number
+    is still its own. A number can pass to an unrelated process in the
+    moment between a listing and the signal; one that is no longer under
+    the command is let go again, and only those seen there after they were
+    stopped are killed.
+    """
+    if _parents() is None:
+        process.kill()
+        return
+    stopped: set[int] = set()  # Each stopped, then listed under the command.
+    unsure: set[int] = set()  # Stopped since the last listing.
+    with _held_back():
+        try:
+            # Stopped first, so that it starts nothing while it is listed.
+            process.send_signal(signal.SIGSTOP)
+            # Sending a signal first asks whether the command has ended. One
+            # that has leaves nothing under it, and its number is free for an
+            # unrelated process to be given: nothing is looked for under it.
+            listings = TREE_LISTINGS if process.returncode is None else 0
+            for _ in range(listings):
+                below = _started_by(process.pid, _parents() or {})
+                for pid in (stopped | unsure) - below:
+                    _signal(pid, signal.SIGCONT)
+                stopped = (stopped | unsure) & below
+                unsure = below - stopped
+                if not unsure:
+                    break
+                for pid in unsure:
+                    _signal(pid, signal.SIGSTOP)
+        finally:
+            # Empty unless the listing was cut short: not known to be the
+            # command's, so let go.
+            for pid in unsure:
+                _signal(pid, signal.SIGCONT)
+            for pid in stopped:
+                _signal(pid, signal.SIGKILL)
+            process.kill()
+
+
+@contextlib.contextmanager
+def stopped_by_sigterm() -> Iterator[None]:
+    """Have a SIGTERM sent to this process raise Terminated in the block.
+
+    Left alone, SIGTERM ends this process where it stands and its commands
+    run on. Raised, it is a stop like an interrupt: `main` sets the flag the
+    gate threads watch, and the command this thread is on is killed on the
+    way out.
+
+    Only in the main thread, which is where Python runs a handler, and only
+    where SIGTERM still does what it does by default: a process started with
+    it ignored was meant to be left running, and a handler someone else set
+    is theirs. Once: by the time a second one comes the run is ending.
+    """
+    if (
+        threading.current_thread() is not threading.main_thread()
+        or signal.getsignal(signal.SIGTERM) is not signal.SIG_DFL
+    ):
+        yield
+        return
+    taken: list[int] = []
+
+    def stop(signum: int, _frame: object) -> None:
+        if not taken:
+            taken.append(signum)
+            raise Terminated(signum)
+
+    signal.signal(signal.SIGTERM, stop)
+    try:
+        yield
+    finally:
+        signal.signal(signal.SIGTERM, signal.SIG_DFL)
+
+
 def _output(process: subprocess.Popen[str]) -> concurrent.futures.Future[str]:
     """Everything `process` writes, read to its end in a thread of its own.
 
@@ -1320,9 +1508,9 @@ def run_command(
                 if stopped.is_set():
                     raise RunStopped from None
     except BaseException:
-        # A stop, or an interrupt in this thread. The output is not waited
-        # for: see `_output`.
-        process.kill()
+        # A stop, or an interrupt or a SIGTERM in this thread. The output is
+        # not waited for: see `_output`.
+        _kill_tree(process)
         process.wait()
         raise
 
@@ -1440,7 +1628,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     skipped = 0
     in_part = 0
     stopped = threading.Event()
-    with contextlib.ExitStack() as lock, concurrent.futures.ThreadPoolExecutor(
+    with contextlib.ExitStack() as lock, stopped_by_sigterm(), concurrent.futures.ThreadPoolExecutor(
         max_workers=GATE_JOBS, thread_name_prefix="preflight-gate"
     ) as pool:
         try:
@@ -1501,14 +1689,13 @@ def main(argv: Sequence[str] | None = None) -> int:
                     failures.append(step.name)
                     print(f"FAIL {step.name:16} {detail}", flush=True)
         except BaseException:
-            # An interrupt, or an error of this run's own. Leaving the `with`
-            # waits for the gate threads, so they are left nothing to wait
-            # for: each kills the command it is on, and starts no other.
-            # (A run killed by any other signal never gets here. GNU
-            # `timeout` signals the whole process group, so the commands end
-            # with the run. A signal sent to this process alone, as `kill`
-            # and `timeout --foreground` send it, leaves them to run on to
-            # their own end, as the one command in flight always did.)
+            # An interrupt, a SIGTERM, or an error of this run's own. Leaving
+            # the `with` waits for the gate threads, so they are left nothing
+            # to wait for: each kills the command it is on, and starts no
+            # other. (A run ended by a signal that cannot be handled, SIGKILL
+            # for one, never gets here, and its commands run on to their own
+            # end unless the signal reached them too. GNU `timeout` signals
+            # the whole process group, whichever signal it sends.)
             stopped.set()
             raise
 
@@ -1526,5 +1713,24 @@ def main(argv: Sequence[str] | None = None) -> int:
     return 0
 
 
+def script() -> None:
+    """Run as a command: `main`, then the end of this process.
+
+    A run stopped by SIGTERM has ended its commands by the time it gets here.
+    It then ends the way that signal ends a process that does not handle it,
+    so whoever sent it, or is waiting for this process, is told the same.
+    """
+    try:
+        sys.exit(main())
+    except Terminated as ended:
+        # The signal leaves Python no time to write out what it was holding.
+        with contextlib.suppress(OSError, ValueError):
+            sys.stdout.flush()
+        signal.signal(ended.signum, signal.SIG_DFL)
+        os.kill(os.getpid(), ended.signum)
+        # Reached only if the signal is blocked for this process.
+        sys.exit(128 + ended.signum)
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    script()
