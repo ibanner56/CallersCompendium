@@ -33,13 +33,16 @@ from urllib.request import Request, urlopen
 
 # Paths that affect every suite regardless of which directory they sit in:
 # the pinned Flutter version, the workspace pubspec (and its lockfile), the
-# shared analyzer config, and the reusable checks workflow itself.
+# shared analyzer config, the reusable checks workflow itself, and the wrapper
+# that every suite and every platform build runs its Dart and Flutter commands
+# through (a broken copy must meet all of them on its own PR, not on main).
 SHARED_RUNTIME_PATHS = {
     b".fvmrc",
     b"pubspec.yaml",
     b"pubspec.lock",
     b"analysis_options.yaml",
     b".github/workflows/_checks.yml",
+    b"tools/ci/retry_transient.sh",
 }
 
 # The core suite's own coverage/guard drivers: a change here can break core

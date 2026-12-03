@@ -13,7 +13,8 @@ import 'program_pdf.dart';
 /// (`docs/design/ux.md` §2 print/share).
 ///
 /// The PDF mirrors the field ordering of [danceToPlainText] — title, authors,
-/// formation, level/status, phrase notation, then the figure table grouped by
+/// formation (without the text card's Type line, which is there for an import
+/// to read back), level/status, phrase notation, then the figure table grouped by
 /// derived phrase section (A1, A2, …), then optional calling notes. Figures and
 /// notes are rendered **dialect-aware** via the same [FigureRenderer] the
 /// on-screen card uses, so the export matches what the caller sees.

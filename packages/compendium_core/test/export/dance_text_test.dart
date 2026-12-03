@@ -1,4 +1,5 @@
 import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/testing.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -55,6 +56,226 @@ void main() {
   );
 
   group('danceToPlainText', () {
+    group("a figure that stores 0 shares its line (#2602)", () {
+      Figure fig(
+        String move,
+        Map<String, Object?> params, {
+        String? note,
+        bool progression = false,
+      }) => testFigure(
+        move: move,
+        params: params,
+        note: note,
+        progression: progression,
+      );
+      final swing = fig('swing', const {'who': 'partners', 'beats': 8});
+      final cast = fig('cast', const {'direction': 'down', 'beats': 0});
+      final circle = fig('circle', const {'direction': 'left', 'beats': 8});
+      List<String> figureLines(List<Figure> figures) =>
+          render(dance(figures: figures))
+              .split('\n')
+              .where((l) => l.startsWith('A') || l.startsWith('    '))
+              .toList();
+
+      test('is written on the line before it, under that count', () {
+        expect(figureLines([swing, cast, circle]), [
+          'A1  partner swing; cast down (8 beats)',
+          'A1  circle left 3 places (8 beats)',
+        ]);
+      });
+
+      test("joins in a dialect's wording and in the set-list layout", () {
+        final d = dance(figures: [swing, cast, circle]);
+        final larks = render(
+          d,
+          dialect: Dialect.larksRobins,
+        ).split('\n').where((l) => l.startsWith('A')).toList();
+        expect(larks.first, endsWith('; cast down (8 beats)'));
+        expect(larks, hasLength(2));
+        final content = DanceCardContent.build(
+          d,
+          dialect: Dialect.canonical,
+          authorNames: const [],
+          formationLabel: '',
+          statusLabel: '',
+        );
+        final compact = danceCardFigureLines(
+          d,
+          content,
+          renderer: FigureRenderer(shippedTaxonomies.anyForm),
+          compact: true,
+        );
+        expect(compact, [
+          'A1',
+          'partner swing; cast down',
+          'circle left 3 places',
+        ]);
+      });
+
+      test('keeps a line of its own after a note or a progression mark', () {
+        expect(
+          figureLines([
+            fig('swing', const {'who': 'partners', 'beats': 8}, note: 'twirl'),
+            cast,
+          ]),
+          [
+            'A1  partner swing (8 beats)',
+            '    twirl',
+            'A1  cast down (0 beats)',
+          ],
+        );
+        expect(
+          figureLines([
+            fig('swing', const {
+              'who': 'partners',
+              'beats': 8,
+            }, progression: true),
+            cast,
+          ]),
+          ['A1  partner swing (8 beats) ¶', 'A1  cast down (0 beats)'],
+        );
+      });
+
+      test("keeps a line of its own beside a text with a ';' of its own", () {
+        final custom = fig('custom', const {
+          'text': 'role2s chain; half hey',
+          'beats': 8,
+        });
+        final lines = figureLines([custom, cast]);
+        expect(lines, hasLength(2));
+        expect(lines.last, 'A1  cast down (0 beats)');
+      });
+
+      test('keeps a line of its own where the joined line would not read '
+          'back', () {
+        for (final figures in [
+          // A hey's text holds a dash and a comma; a mad robin's a comma.
+          [
+            fig('hey', const {
+              'pass1': 'partners',
+              'length': 'full',
+              'beats': 16,
+            }),
+            cast,
+          ],
+          [
+            swing,
+            fig('mad_robin', const {'who': 'role1s', 'beats': 0}),
+          ],
+          // A custom figure's text says nothing of where it ends.
+          [
+            swing,
+            fig('custom', const {'text': 'frobnicate', 'beats': 0}),
+          ],
+        ]) {
+          expect(figureLines(figures), hasLength(2), reason: '$figures');
+        }
+      });
+
+      test('a figure storing 0 does not take the next one onto its line', () {
+        final lines = figureLines([
+          fig('swing', const {'who': 'partners', 'beats': 8}, note: 'twirl'),
+          cast,
+          fig('circle', const {'direction': 'left', 'beats': 0}),
+        ]);
+        expect(lines.skip(2), [
+          'A1  cast down (0 beats)',
+          'A1  circle left 3 places (0 beats)',
+        ]);
+      });
+
+      test("a free-form dance joins, but not into its only line", () {
+        Dance patter(List<Figure> figures) => Dance(
+          id: 'd',
+          title: 'A',
+          form: DanceForm.square,
+          formation: const Formation(FormationShape.square),
+          squareKind: SquareKind.patter,
+          figures: figures,
+          createdAt: now,
+          updatedAt: now,
+        );
+        List<String> lines(Dance d) =>
+            render(d).split('\n').where((l) => l.contains('beats')).toList();
+        // Its only line would be a one-line cell split at its `;`.
+        expect(lines(patter([swing, cast])), hasLength(2));
+        // Among other lines it joins, which a cell with line breaks reads.
+        expect(lines(patter([swing, cast, circle])), [
+          'partner swing; cast down (8 beats)',
+          'circle left 3 places (8 beats)',
+        ]);
+      });
+
+      test("joins in an English dance, read as the import reads it", () {
+        final d = Dance(
+          id: 'd',
+          title: 'A',
+          form: DanceForm.ecd,
+          meter: '3/4',
+          figures: [
+            parseEcdFigureLine('partners set', beats: 6)!,
+            testFigure(move: 'ecd_turn_single', params: const {'beats': 0}),
+          ],
+          createdAt: now,
+          updatedAt: now,
+        );
+        final lines = render(d).split('\n').where((l) => l.startsWith('A1'));
+        expect(lines.single, contains('; '));
+      });
+
+      test(
+        'joins in Leads/Follows, whose role words the import reads back',
+        () {
+          final lines = render(
+            dance(
+              figures: [
+                swing,
+                fig('chain', const {'who': 'role2s', 'beats': 0}),
+              ],
+            ),
+            dialect: Dialect.leadsFollows,
+          ).split('\n').where((l) => l.startsWith('A1')).toList();
+          expect(lines, hasLength(1));
+          expect(lines.single, contains('; '));
+        },
+      );
+
+      test('keeps a line of its own after a figure that stores no count', () {
+        expect(
+          figureLines([
+            fig('swing', const {'who': 'partners'}),
+            cast,
+          ]),
+          ['A1  partner swing (0 beats)', 'A1  cast down (0 beats)'],
+        );
+      });
+
+      test('a figure with no stored count keeps a line of its own', () {
+        expect(
+          figureLines([
+            swing,
+            fig('cast', const {'direction': 'down'}),
+          ]),
+          ['A1  partner swing (8 beats)', 'A1  cast down (0 beats)'],
+        );
+      });
+
+      test("the joined line's note and mark are its last figure's", () {
+        expect(
+          figureLines([
+            swing,
+            fig(
+              'cast',
+              const {'direction': 'down', 'beats': 0},
+              note: 'face up',
+              progression: true,
+            ),
+          ]),
+          ['A1  partner swing; cast down (8 beats) ¶', '    face up'],
+        );
+      });
+    });
+
     test('renders the title as the first line', () {
       final text = render(dance(title: 'Rory O\'More'));
       expect(text.split('\n').first, 'Rory O\'More');
@@ -71,8 +292,8 @@ void main() {
     test('omits the author line when no names are given', () {
       final text = render(dance());
       final lines = text.split('\n');
-      // Line 1 is the title; line 2 should be the Formation, not an author line.
-      expect(lines[1], startsWith('Formation:'));
+      // Line 1 is the title; line 2 should be the type, not an author line.
+      expect(lines[1], startsWith('Type:'));
     });
 
     test('renders formation, level, and status labels', () {

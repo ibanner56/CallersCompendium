@@ -653,6 +653,28 @@ void main() {
     }
   });
 
+  test("a mixed-meter English dance's figure counts are written in beats "
+      '(#2602)', () {
+    final mixed = Dance(
+      id: 'd-mixed',
+      title: 'Mixed',
+      form: DanceForm.ecd,
+      phraseStructure: '2*8*2 + 2*8*3',
+      meter: '3/4',
+      figures: [
+        Figure(
+          move: 'circle',
+          params: const {'direction': 'left', 'beats': 12},
+        ),
+      ],
+      createdAt: now,
+      updatedAt: now,
+    );
+    final csv = build([mixed]);
+    expect(csv, contains('(12 beats)'));
+    expect(csv, isNot(contains('bars)')));
+  });
+
   test('rows sort by title with accents folded, as the Collection does', () {
     final csv = build([
       dance(id: 'd1', title: 'Zany'),

@@ -8,6 +8,8 @@ import importlib.abc
 import importlib.machinery
 import importlib.util
 import io
+import os
+import queue
 import re
 import subprocess
 import sys
@@ -71,6 +73,37 @@ def invoke(*argv: str) -> tuple[int, str]:
     with contextlib.redirect_stdout(output):
         code = preflight.main(list(argv))
     return code, output.getvalue()
+
+
+# Exits 1, so a run that reaches it says FAIL: a scoped step that must be
+# left out is given this, and "it did not run" is then an exit code, not the
+# absence of a line.
+MUST_NOT_RUN = (sys.executable, "-c", "raise SystemExit(1)")
+APP_CHANGE = (b"app/lib/src/screens/home.dart",)
+CORE_CHANGE = (b"packages/compendium_core/lib/src/model/dance.dart",)
+
+
+def scoped_step(scope: str, command=MUST_NOT_RUN, **kwargs):
+    return preflight.Step(f"{scope}-step", f"test {scope}", (command,), scope=scope, **kwargs)
+
+
+@contextlib.contextmanager
+def changes_for_test(paths=None, error=None):
+    """Stand in for git: the run sees `paths` as its change, or cannot tell."""
+    calls: list[str] = []
+
+    def fake(base_ref, root=None):
+        calls.append(base_ref)
+        if error is not None:
+            raise preflight.ChangesUnknown(error)
+        return "0123456789abcdef", tuple(paths)
+
+    previous = preflight.changed_paths
+    preflight.changed_paths = fake
+    try:
+        yield calls
+    finally:
+        preflight.changed_paths = previous
 
 
 def test_fast_only_slow_step_is_invalid() -> None:
@@ -249,10 +282,17 @@ def test_an_unwritable_log_does_not_hide_the_failure() -> None:
     assert "could not be written" in detail, detail
 
 
-def test_default_test_jobs_halve_cores_capped_at_four() -> None:
+def test_default_test_jobs_are_one_per_cpu_capped_at_four() -> None:
+    """The cap is what bounds memory; below it, a CPU left idle is time lost.
+    Half the CPUs gave a 4-CPU host two test processes; with four its suites
+    took a quarter to two fifths less time over two measurements, for much the
+    same lowest available memory."""
     assert preflight.test_jobs({}, 16) == 4
     assert preflight.test_jobs({}, 8) == 4
-    assert preflight.test_jobs({}, 4) == 2
+    assert preflight.test_jobs({}, 5) == 4
+    assert preflight.test_jobs({}, 4) == 4
+    assert preflight.test_jobs({}, 3) == 3
+    assert preflight.test_jobs({}, 2) == 2
     assert preflight.test_jobs({}, 1) == 1
     assert preflight.test_jobs({}, None) == 4
 
@@ -275,7 +315,10 @@ def test_app_tests_cap_flutter_test_concurrency() -> None:
     # `flutter test --concurrency=N --coverage`.
     assert "tools/ci/run_app_tests_with_coverage.py" in " ".join(command)
     assert command[command.index("-j") + 1] == str(preflight.TEST_JOBS)
-    assert preflight.TEST_JOBS <= preflight.MAX_TEST_JOBS
+    # The step runs what `test_jobs` chose, which is what holds the default to
+    # the cap. Not `TEST_JOBS <= MAX_TEST_JOBS`: `PREFLIGHT_TEST_JOBS` may ask
+    # for more, and that is the choice of whoever set it, not a failure here.
+    assert preflight.TEST_JOBS == preflight.test_jobs(os.environ, os.cpu_count())
 
 
 def test_workflow_app_tests_pass_explicit_jobs() -> None:
@@ -352,6 +395,1011 @@ def test_no_lock_runs_a_toolchain_step_while_the_lock_is_held() -> None:
         assert code == 0
         assert "wait toolchain" not in output
         assert "ok   slow" in output
+
+
+def test_scopes_follow_ci_routing_narrowed_to_a_suites_own_inputs() -> None:
+    V, C, A, S = preflight.VALIDATE, preflight.CORE, preflight.APP, preflight.SERVER
+    cases = {
+        "an app change runs the app suite, not core's or the server's": (
+            APP_CHANGE, {V, A}, set()),
+        "an app test alone still runs the app suite": (
+            (b"app/test/widgets/chip_test.dart",), {V, A}, set()),
+        "a server change runs the server suite": (
+            (b"server/lib/src/athenaeum_app.dart",), {V, S}, set()),
+        "a core change runs core's suite and leaves its dependents to CI": (
+            CORE_CHANGE, {V, C}, {A, S}),
+        "core and app together run both, and only the server is left to CI": (
+            CORE_CHANGE + APP_CHANGE, {V, C, A}, {S}),
+        "a tool-only change runs the validate steps and no suite": (
+            (b"tools/ci/check_debug_print.py",), {V}, set()),
+        "Markdown alone selects no Dart step": (
+            (b"docs/design/search.md", b"README.md"), set(), set()),
+        "the lockfile reaches every suite, as in CI": (
+            (b"pubspec.lock",), {V, C, A, S}, set()),
+        "a core change beside the lockfile leaves nothing to CI": (
+            CORE_CHANGE + (b"pubspec.lock",), {V, C, A, S}, set()),
+        "the generated classification document is core's test input": (
+            (b"docs/dev/data-classification.md",), {V, C}, set()),
+        "the third-party notices are an app test input": (
+            (b"THIRD_PARTY_NOTICES.md",), {V, A}, set()),
+        "Markdown under the app beside a core change is the app suite's input": (
+            CORE_CHANGE + (b"app/assets/docs/user/settings.md",), {V, C, A}, {S}),
+        "Markdown outside the packages beside a core change is no suite's": (
+            CORE_CHANGE + (b"docs/user/settings.md",), {V, C}, {A, S}),
+    }
+    for name, (paths, here, ci_only) in cases.items():
+        assert preflight.scopes_for(paths) == (here, ci_only), (
+            f"{name}: {preflight.scopes_for(paths)}"
+        )
+
+
+def test_what_is_left_to_ci_is_what_ci_selects() -> None:
+    """The narrowing is only safe to describe as "left to CI" while CI's own
+    routing still runs those suites for a core change. Control for the test
+    above: if `classify` stopped doing that, nothing would run them at all."""
+    routed = preflight.classify(CORE_CHANGE)
+    assert routed["app_tests_changed"] and routed["server_tests_changed"], routed
+    here, ci_only = preflight.scopes_for(CORE_CHANGE + APP_CHANGE + (b"server/bin/a.dart",))
+    assert ci_only == set(), "a suite whose own inputs changed is run here"
+    assert here == set(preflight.SCOPE_CI_OUTPUT), here
+
+
+def test_default_run_omits_a_step_no_changed_path_routes_to() -> None:
+    with steps_for_test(RUNNABLE_FAST_STEP, scoped_step(preflight.CORE)):
+        with changes_for_test(APP_CHANGE) as calls:
+            code, output = invoke()
+    assert code == 0, output
+    assert calls == [preflight.DEFAULT_BASE], calls
+    assert f"omit core-step        {preflight.NOT_ROUTED}" in output, output
+    assert "ok   fast" in output, "an unscoped step runs whatever changed"
+    assert "1 step(s) passed, 0 skipped, 1 omitted" in output, output
+
+
+def test_default_run_runs_a_step_the_change_routes_to() -> None:
+    with steps_for_test(scoped_step(preflight.APP)):
+        with changes_for_test(APP_CHANGE):
+            code, output = invoke()
+    assert code == 1, "the app-scoped step was not run for an app change"
+    assert "FAIL app-step" in output, output
+
+
+def test_core_change_says_its_dependents_are_left_to_ci() -> None:
+    with steps_for_test(scoped_step(preflight.CORE, NOOP), scoped_step(preflight.APP)):
+        with changes_for_test(CORE_CHANGE):
+            code, output = invoke()
+    assert code == 0, output
+    assert "ok   core-step" in output, output
+    assert f"omit app-step         {preflight.LEFT_TO_CI}" in output, output
+
+
+def test_all_runs_every_step_whatever_changed() -> None:
+    with steps_for_test(scoped_step(preflight.CORE)):
+        with changes_for_test(APP_CHANGE) as calls:
+            code, output = invoke("--all")
+    assert code == 1 and "FAIL core-step" in output, output
+    assert calls == [], "--all has no use for the change"
+
+
+def test_only_runs_a_named_step_whatever_changed() -> None:
+    """A subagent's `--only app-tests` is an explicit request for that step."""
+    with steps_for_test(scoped_step(preflight.CORE)):
+        with changes_for_test(APP_CHANGE) as calls:
+            code, output = invoke("--only", "core-step")
+    assert code == 1 and "FAIL core-step" in output, output
+    assert calls == [], calls
+
+
+def test_base_names_the_ref_the_change_is_measured_from() -> None:
+    with steps_for_test(scoped_step(preflight.CORE)):
+        with changes_for_test(APP_CHANGE) as calls:
+            code, output = invoke("--base", "upstream/main")
+    assert code == 0 and calls == ["upstream/main"], (output, calls)
+    assert "differ from upstream/main at 0123456789" in output, output
+
+
+def test_an_unknown_change_runs_every_step() -> None:
+    """Fail closed: a run that cannot tell what changed must not read as a
+    pass for the suites it would have left out."""
+    with steps_for_test(scoped_step(preflight.CORE)):
+        with changes_for_test(error="git merge-base: fatal: bad ref"):
+            code, output = invoke()
+    assert code == 1 and "FAIL core-step" in output, output
+    assert "every step: cannot tell what changed (git merge-base: fatal: bad ref)" in output
+
+
+def test_a_change_to_what_scopes_the_run_runs_every_step() -> None:
+    """A run scoped by a changed scoper is no evidence for what it leaves out.
+    The change that made the test default one process per CPU was to
+    `tools/preflight.py`, and a default run on it ran no suite at all, so
+    nothing but an explicit `--all` exercised the new default."""
+    scoping = (
+        b"tools/preflight.py",
+        b"tools/ci/select_dart_tests.py",
+        b"tools/ci/classify_changes.py",
+    )
+    for path in scoping:
+        with steps_for_test(scoped_step(preflight.CORE), scoped_step(preflight.APP, NOOP)):
+            with changes_for_test((b"docs/dev/README.md", path)):
+                code, output = invoke()
+        assert code == 1 and "FAIL core-step" in output, (path, output)
+        assert "ok   app-step" in output, (path, output)
+        assert f"every step: {os.fsdecode(path)} changed" in output, (path, output)
+    assert preflight.SCOPING_TOOLS == frozenset(scoping)
+    # The first line names every one that changed.
+    with steps_for_test(scoped_step(preflight.CORE, NOOP)):
+        with changes_for_test((scoping[0], b"docs/dev/README.md", scoping[2])):
+            code, output = invoke()
+    assert code == 0, output
+    assert (
+        "every step: tools/ci/classify_changes.py, tools/preflight.py changed"
+    ) in output, output
+    # A suite named with `--only` runs whole as well: what would have chosen
+    # its test files is what changed. Without the tool's change it runs in
+    # part (test_only_runs_a_named_suite_as_a_default_run_would_have).
+    with tree_for_test() as log, steps_for_test(suite_step(log)):
+        with changes_for_test(HOME_CHANGE + (scoping[1],)):
+            code, output = invoke("--only", "app-tests")
+        assert code == 0 and ran(log) == ["whole checkout"], (output, ran(log))
+    assert "every step: tools/ci/select_dart_tests.py changed" in output, output
+    # Controls: another gate's script under tools/, a file of the same name
+    # elsewhere, and the name in another case each leave the suites out.
+    for other in (
+        b"tools/ci/check_sync_invariants.py",
+        b"tools/ci/preflight.py",
+        b"tools/Preflight.py",
+    ):
+        with steps_for_test(scoped_step(preflight.CORE)):
+            with changes_for_test((other,)):
+                code, output = invoke()
+        assert code == 0, (other, output)
+        assert f"omit core-step        {preflight.NOT_ROUTED}" in output, (other, output)
+
+
+def test_scoping_tools_are_every_tool_a_run_loads() -> None:
+    """SCOPING_TOOLS is a list someone has to keep. Code that decides what a
+    run leaves out, moved into a module of its own, would be a scoper whose
+    changes got a scoped run. So the list is every file under `tools/` that
+    importing preflight loads: a module added to those fails here until it is
+    listed, whether or not it scopes anything."""
+    listing = subprocess.run(
+        [
+            sys.executable,
+            "-B",
+            "-c",
+            "import os, sys\n"
+            "tools = os.path.join(os.path.realpath(sys.argv[1]), 'tools')\n"
+            "sys.path.insert(0, tools)\n"
+            "import preflight\n"
+            "for module in list(sys.modules.values()):\n"
+            "    path = os.path.realpath(getattr(module, '__file__', None) or os.sep)\n"
+            "    if path.startswith(tools + os.sep):\n"
+            "        print(os.path.relpath(path, os.path.dirname(tools)).replace(os.sep, '/'))\n",
+            str(ROOT),
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    loaded = frozenset(os.fsencode(line) for line in listing.stdout.split())
+    assert loaded == preflight.SCOPING_TOOLS, sorted(loaded ^ preflight.SCOPING_TOOLS)
+
+
+def test_no_change_at_all_runs_every_step() -> None:
+    with steps_for_test(scoped_step(preflight.CORE)):
+        with changes_for_test(()):
+            code, output = invoke()
+    assert code == 1 and "FAIL core-step" in output, output
+    assert "every step: nothing differs from origin/main" in output, output
+
+
+def test_require_available_does_not_fail_an_omitted_step() -> None:
+    unavailable = scoped_step(
+        preflight.CORE, needs_binary="__preflight_test_missing_binary__"
+    )
+    with steps_for_test(unavailable):
+        with changes_for_test(APP_CHANGE):
+            code, output = invoke("--require-available")
+        assert code == 0 and "omit core-step" in output, output
+        # Control: the same step, selected, is the failure the flag is for.
+        with changes_for_test(CORE_CHANGE):
+            code, output = invoke("--require-available")
+        assert code == 1 and "FAIL core-step        unavailable" in output, output
+
+
+def test_omitted_toolchain_step_does_not_take_the_lock() -> None:
+    """A run that leaves every Dart step out must not queue behind one that
+    needs them. The lock is replaced by a recorder rather than held, so a run
+    that wrongly takes it fails here instead of waiting for ever."""
+    taken: list[str] = []
+
+    @contextlib.contextmanager
+    def recording_lock():
+        taken.append("taken")
+        yield
+
+    previous = preflight.toolchain_lock
+    preflight.toolchain_lock = recording_lock
+    try:
+        with steps_for_test(scoped_step(preflight.CORE, NOOP, fast=False)):
+            with changes_for_test(APP_CHANGE):
+                code, output = invoke()
+            assert code == 0 and "omit core-step" in output, output
+            assert taken == [], "an omitted step took the toolchain lock"
+            # Control: selected, the same step does take it.
+            with changes_for_test(CORE_CHANGE):
+                code, output = invoke()
+            assert code == 0 and taken == ["taken"], (output, taken)
+    finally:
+        preflight.toolchain_lock = previous
+
+
+def test_fast_run_does_not_ask_git_what_changed() -> None:
+    """No Python gate is scoped, so `--fast` has nothing to leave out: it
+    should not depend on a merge base, or say anything about one."""
+    with steps_for_test(RUNNABLE_FAST_STEP, scoped_step(preflight.CORE, fast=False)):
+        with changes_for_test(APP_CHANGE) as calls:
+            code, output = invoke("--fast")
+    assert code == 0 and calls == [], (output, calls)
+    assert "scope" not in output, output
+
+
+def test_list_marks_the_steps_a_default_run_would_omit() -> None:
+    with steps_for_test(RUNNABLE_FAST_STEP, scoped_step(preflight.CORE)):
+        with changes_for_test(APP_CHANGE):
+            code, output = invoke("--list")
+            _code, everything = invoke("--list", "--all")
+    assert code == 0, output
+    assert "1 path(s) differ from origin/main at 0123456789: the Python gates, validate, app" in output
+    assert f"core-step        [omitted: {preflight.NOT_ROUTED}] test core" in output, output
+    assert "fast             test fast" in output, output
+    assert everything == "fast             test fast\ncore-step        test core\n", everything
+
+
+TREE = {
+    "app/lib/home.dart": "class Home {}\n",
+    "app/lib/about.dart": "class About {}\n",
+    "app/lib/unused.dart": "class Unused {}\n",
+    "app/test/home_test.dart": (
+        "import 'package:compendium_app/home.dart';\nvoid main() { Home(); }\n"
+    ),
+    "app/test/about_test.dart": (
+        "import 'package:compendium_app/about.dart';\nvoid main() { About(); }\n"
+    ),
+    "app/test/core_test.dart": (
+        "import 'package:compendium_core/core.dart';\nvoid main() { Core(); }\n"
+    ),
+    "packages/compendium_core/lib/core.dart": "class Core {}\n",
+    "packages/compendium_core/test/core_test.dart": (
+        "import 'package:compendium_core/core.dart';\nvoid main() { Core(); }\n"
+    ),
+}
+HOME_CHANGE = (b"app/lib/home.dart",)
+TREE_CORE_CHANGE = (b"packages/compendium_core/lib/core.dart",)
+
+
+@contextlib.contextmanager
+def tree_for_test(files=TREE, sources=None, earlier=None):
+    """A throwaway checkout holding `files`, in place of the repository, of
+    git's list of its Dart sources, and of what git says the changed ones held
+    before (`earlier`: nothing, unless given). Yields the log `recording`
+    commands write."""
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory).resolve() / "checkout"
+        for package, name in (
+            ("packages/compendium_core", "compendium_core"),
+            ("app", "compendium_app"),
+            ("server", "callers_compendium_server"),
+        ):
+            write_for_test(root, f"{package}/pubspec.yaml", f"name: {name}\n")
+        for path, text in files.items():
+            write_for_test(root, path, text)
+        listed = tuple(path for path in files if path.endswith(".dart"))
+        previous = preflight.ROOT, preflight.dart_sources, preflight.earlier_sources
+        preflight.ROOT = root
+        preflight.dart_sources = sources or (lambda: listed)
+        preflight.earlier_sources = earlier or (lambda base, paths: {})
+        try:
+            yield root.parent / "ran.log"
+        finally:
+            preflight.ROOT, preflight.dart_sources, preflight.earlier_sources = previous
+
+
+def recording(log: Path, label: str) -> tuple[str, ...]:
+    """A command that appends `label`, the directory it ran in and its further
+    arguments to `log`, one line per run."""
+    script = (
+        "import os, sys\n"
+        "words = [sys.argv[2], os.path.basename(os.getcwd()), *sys.argv[3:]]\n"
+        "open(sys.argv[1], 'a', encoding='utf-8').write(' '.join(words) + '\\n')\n"
+    )
+    return (sys.executable, "-c", script, str(log), label)
+
+
+def ran(log: Path) -> list[str]:
+    return log.read_text(encoding="utf-8").splitlines() if log.exists() else []
+
+
+def suite_step(log: Path, scope: str = "app", directory: str = "app", first=()):
+    """A step shaped like `app-tests`: one command for the whole suite, and a
+    Suite that says how to run some of its files from the package directory."""
+    return preflight.Step(
+        f"{scope}-tests",
+        f"test {scope} suite",
+        (recording(log, "whole"),),
+        cwd=preflight.ROOT,
+        scope=scope,
+        suite=preflight.Suite(
+            directory, recording(log, "part"), run_from=directory, first=tuple(first)
+        ),
+    )
+
+
+def test_a_suite_runs_only_the_test_files_the_change_reaches() -> None:
+    with tree_for_test() as log, steps_for_test(suite_step(log)):
+        with changes_for_test(HOME_CHANGE):
+            code, output = invoke()
+        assert code == 0, output
+        # From the package directory, with the path the runner expects there.
+        assert ran(log) == ["part app test/home_test.dart"], ran(log)
+    assert (
+        "note app-tests        1 of 3 test files: 1 import what changed, "
+        "0 read the source tree\n"
+    ) in output, output
+    assert "ok   app-tests" in output, output
+    assert "1 step(s) passed, 0 skipped, 0 omitted, 1 run in part" in output, output
+
+
+def test_a_changed_test_file_runs_itself() -> None:
+    with tree_for_test() as log, steps_for_test(suite_step(log)):
+        with changes_for_test((b"app/test/about_test.dart", b"docs/dev/notes.md")):
+            code, output = invoke()
+        assert code == 0 and ran(log) == ["part app test/about_test.dart"], (output, ran(log))
+
+
+def test_a_suite_runs_whole_for_an_input_that_is_not_dart_source() -> None:
+    with tree_for_test() as log, steps_for_test(suite_step(log)):
+        with changes_for_test(HOME_CHANGE + (b"app/pubspec.yaml",)):
+            code, output = invoke()
+        assert code == 0 and ran(log) == ["whole checkout"], (output, ran(log))
+    assert (
+        "note app-tests        the whole suite: app/pubspec.yaml is not Dart "
+        "source the import graph follows"
+    ) in output, output
+    assert "run in part" not in output, output
+
+
+def test_markdown_inside_a_package_is_an_input_beside_any_other_change() -> None:
+    """The bundled User Guide is Markdown under `app/`, and app tests load it.
+    CI runs the app suite for it beside any change that is not Markdown; asked
+    about it alone, CI's table says no suite runs, which is how it once went
+    missing from the app suite's inputs whenever a Dart file changed with it."""
+    guide = b"app/assets/docs/user/settings.md"
+    for change in (
+        HOME_CHANGE + (guide,),
+        # Not Markdown and no package's. Not one of SCOPING_TOOLS either: a
+        # change to those runs every step whatever came with it.
+        (guide, b"tools/ci/check_sync_invariants.py"),
+        (b"app/README.md",) + HOME_CHANGE,
+        # What is not Markdown may be compendium_core's: the app suite is then
+        # not one left to CI, since an input of its own changed.
+        CORE_CHANGE + (guide,),
+    ):
+        with tree_for_test() as log, steps_for_test(suite_step(log)):
+            with changes_for_test(change):
+                code, output = invoke()
+            assert code == 0 and ran(log) == ["whole checkout"], (change, output, ran(log))
+        assert "is not Dart source the import graph follows" in output, (change, output)
+    # Control: alone, as in CI, it selects no suite at all.
+    with tree_for_test() as log, steps_for_test(suite_step(log)):
+        with changes_for_test((guide,)):
+            code, output = invoke()
+        assert code == 0 and ran(log) == [], (output, ran(log))
+    assert f"omit app-tests        {preflight.NOT_ROUTED}" in output, output
+
+
+def test_a_name_a_changed_file_no_longer_declares_still_chooses_its_tests() -> None:
+    """What the changed files held at the branch point reaches the selection."""
+    files = dict(TREE)
+    files["app/lib/all.dart"] = "export 'home.dart';\nexport 'about.dart';\n"
+    files["app/lib/about.dart"] = "// About has moved out\n"
+    files["app/test/about_test.dart"] = (
+        "import 'package:compendium_app/all.dart';\nvoid main() { About(); }\n"
+    )
+    asked: list = []
+
+    def earlier(base, paths):
+        asked.append((base, sorted(paths)))
+        return {"app/lib/about.dart": "class About {}\n"}
+
+    change = (b"app/lib/about.dart", b"docs/dev/notes.md")
+    with tree_for_test(files, earlier=earlier) as log, steps_for_test(suite_step(log)):
+        with changes_for_test(change):
+            code, output = invoke()
+        assert code == 0 and ran(log) == ["part app test/about_test.dart"], (output, ran(log))
+    assert asked == [("0123456789abcdef", ["app/lib/about.dart", "docs/dev/notes.md"])], asked
+    # Control: without it the file as it now is declares nothing to depend on.
+    with tree_for_test(files) as log, steps_for_test(suite_step(log)):
+        with changes_for_test(change):
+            code, output = invoke()
+        assert code == 0 and ran(log) == [], (output, ran(log))
+    # What git cannot say about the past runs the suite whole.
+    def unknown(base, paths):
+        raise preflight.ChangesUnknown("git show: fatal: bad object")
+
+    with tree_for_test(files, earlier=unknown) as log, steps_for_test(suite_step(log)):
+        with changes_for_test(change):
+            code, output = invoke()
+        assert code == 0 and ran(log) == ["whole checkout"], (output, ran(log))
+    assert "; whole suites: git show: fatal: bad object" in output, output
+
+
+def test_a_suite_runs_whole_when_its_sources_cannot_be_listed() -> None:
+    def unlisted():
+        raise preflight.ChangesUnknown("git ls-files: fatal: index file corrupt")
+
+    with tree_for_test(sources=unlisted) as log, steps_for_test(suite_step(log)):
+        with changes_for_test(HOME_CHANGE):
+            code, output = invoke()
+        assert code == 0 and ran(log) == ["whole checkout"], (output, ran(log))
+    assert "; whole suites: git ls-files: fatal: index file corrupt" in output, output
+
+
+def test_a_suite_runs_whole_when_the_import_graph_cannot_be_trusted() -> None:
+    files = dict(TREE)
+    files["app/lib/about.dart"] = "import 'gone.dart';\nclass About {}\n"
+    with tree_for_test(files) as log, steps_for_test(suite_step(log)):
+        with changes_for_test(HOME_CHANGE):
+            code, output = invoke()
+        assert code == 0 and ran(log) == ["whole checkout"], (output, ran(log))
+    assert (
+        "the whole suite: app/lib/about.dart names gone.dart, which is not a file here"
+    ) in output, output
+
+
+def test_a_suite_no_changed_file_reaches_is_left_out() -> None:
+    with tree_for_test() as log, steps_for_test(suite_step(log)):
+        with changes_for_test((b"app/lib/unused.dart",)):
+            code, output = invoke()
+        assert code == 0 and ran(log) == [], (output, ran(log))
+    assert f"omit app-tests        {preflight.NOTHING_REACHED}" in output, output
+
+
+def test_a_suite_s_first_commands_run_whatever_is_chosen() -> None:
+    """The server step analyses before it tests; a change that reaches none of
+    its test files still has to be analysed."""
+    with tree_for_test() as log:
+        step = suite_step(log, first=(recording(log, "first"),))
+        with steps_for_test(step), changes_for_test((b"app/lib/unused.dart",)):
+            code, output = invoke()
+        assert code == 0 and ran(log) == ["first app"], (output, ran(log))
+        log.unlink()
+        with steps_for_test(step), changes_for_test(HOME_CHANGE):
+            code, output = invoke()
+        assert ran(log) == ["first app", "part app test/home_test.dart"], ran(log)
+
+
+def test_a_coverage_floor_is_left_out_when_part_of_its_suite_ran() -> None:
+    def steps(log):
+        floor = preflight.Step(
+            "app-floor", "test floor", (MUST_NOT_RUN,), scope="app", whole="app-tests"
+        )
+        return steps_for_test(suite_step(log), floor)
+
+    reason = preflight.PART_RAN.format(step="app-tests")
+    with tree_for_test() as log, steps(log):
+        with changes_for_test(HOME_CHANGE):
+            code, output = invoke()
+        assert code == 0 and f"omit app-floor        {reason}" in output, output
+        with changes_for_test((b"app/lib/unused.dart",)):
+            code, output = invoke()
+        assert code == 0 and f"omit app-floor        {reason}" in output, output
+        # Control: after the whole suite, the floor is checked.
+        with changes_for_test(HOME_CHANGE + (b"app/pubspec.yaml",)):
+            code, output = invoke()
+        assert code == 1 and "FAIL app-floor" in output, output
+
+
+def test_a_core_change_does_not_choose_another_suite_s_test_files() -> None:
+    """`app/test/core_test.dart` imports what changed in compendium_core, and
+    would be chosen if the app suite followed that change. It is left to CI,
+    and the run says so."""
+    with tree_for_test() as log, steps_for_test(suite_step(log)):
+        with changes_for_test(TREE_CORE_CHANGE + HOME_CHANGE):
+            code, output = invoke()
+        assert code == 0 and ran(log) == ["part app test/home_test.dart"], (output, ran(log))
+    assert (
+        "1 of 3 test files: 1 import what changed, 0 read the source tree"
+        + preflight.CORE_LEFT_TO_CI
+    ) in output, output
+    # Control: compendium_core's own suite does follow it.
+    with tree_for_test() as log:
+        core = suite_step(log, preflight.CORE, "packages/compendium_core")
+        with steps_for_test(core), changes_for_test(TREE_CORE_CHANGE + (b"app/lib/unused.dart",)):
+            code, output = invoke()
+        assert ran(log) == ["whole checkout"], "its one test file is the whole suite"
+        assert preflight.CORE_LEFT_TO_CI not in output, output
+
+
+def test_all_runs_a_suite_whole() -> None:
+    with tree_for_test() as log, steps_for_test(suite_step(log)):
+        with changes_for_test(HOME_CHANGE):
+            code, output = invoke("--all")
+        assert code == 0 and ran(log) == ["whole checkout"], (output, ran(log))
+    assert "note" not in output, output
+
+
+def test_only_runs_a_named_suite_as_a_default_run_would_have() -> None:
+    """`--only app-tests` is how a subagent checks its own edit: it gets the
+    test files the edit reaches. Named for a change that does not select the
+    suite, the step still runs, and then there is no part to run: all of it."""
+    with tree_for_test() as log, steps_for_test(suite_step(log)):
+        with changes_for_test(HOME_CHANGE):
+            code, output = invoke("--only", "app-tests")
+        assert code == 0 and ran(log) == ["part app test/home_test.dart"], (output, ran(log))
+        log.unlink()
+        for name, change in (
+            ("left to CI", TREE_CORE_CHANGE),
+            ("not routed", (b"server/lib/a.dart",)),
+        ):
+            with changes_for_test(change):
+                code, output = invoke("--only", "app-tests")
+            assert code == 0 and ran(log) == ["whole checkout"], (name, output, ran(log))
+            assert "omit" not in output, (name, output)
+            log.unlink()
+        with changes_for_test(HOME_CHANGE) as calls:
+            code, output = invoke("--only", "app-tests", "--all")
+        assert code == 0 and ran(log) == ["whole checkout"], (output, ran(log))
+        assert calls == [], "--all has no use for the change"
+
+
+def test_list_says_which_part_of_a_suite_would_run() -> None:
+    with tree_for_test() as log, steps_for_test(suite_step(log)):
+        with changes_for_test(HOME_CHANGE):
+            code, output = invoke("--list")
+        assert code == 0 and ran(log) == [], (output, ran(log))
+    assert "note app-tests        1 of 3 test files" in output, output
+
+
+def test_a_skipped_suite_is_not_counted_as_run_in_part() -> None:
+    with tree_for_test() as log:
+        step = suite_step(log)
+        step = preflight.dataclasses.replace(
+            step, needs_binary="__preflight_test_missing_binary__"
+        )
+        with steps_for_test(step), changes_for_test(HOME_CHANGE):
+            code, output = invoke()
+        assert code == 0 and ran(log) == [], (output, ran(log))
+    assert output.endswith("OK: 0 step(s) passed, 1 skipped\n"), output
+
+
+def test_inputs_are_the_paths_ci_routes_to_a_suite() -> None:
+    C, A, S = preflight.CORE, preflight.APP, preflight.SERVER
+    core, app = CORE_CHANGE[0].decode(), APP_CHANGE[0].decode()
+    change = CORE_CHANGE + APP_CHANGE + (
+        b"app/README.md",
+        b"app/assets/docs/user/settings.md",
+        b"packages/compendium_core/test/fixtures/three_dances.md",
+        b"docs/dev/notes.md",
+        b"tools/preflight.py",
+        b"pubspec.lock",
+        b"THIRD_PARTY_NOTICES.md",
+        b"docs/dev/data-classification.md",
+    )
+    assert set(preflight.inputs_of(C, change)) == {
+        core,
+        "packages/compendium_core/test/fixtures/three_dances.md",
+        "pubspec.lock",
+        "docs/dev/data-classification.md",
+    }, preflight.inputs_of(C, change)
+    # Not compendium_core's change, which the app suite leaves to CI. Markdown
+    # under `app/` is one of them: CI routes it to the suite beside any change
+    # that is not Markdown, and a default run with a suite in it is one.
+    assert set(preflight.inputs_of(A, change)) == {
+        app,
+        "app/README.md",
+        "app/assets/docs/user/settings.md",
+        "pubspec.lock",
+        "THIRD_PARTY_NOTICES.md",
+    }, preflight.inputs_of(A, change)
+    assert preflight.inputs_of(S, change) == ("pubspec.lock",)
+    assert preflight.inputs_of(A, CORE_CHANGE) == ()
+
+
+def test_the_path_inputs_are_asked_beside_selects_nothing_itself() -> None:
+    routed = preflight.classify((preflight.NOT_MARKDOWN,))
+    suites = {
+        output
+        for scope, output in preflight.SCOPE_CI_OUTPUT.items()
+        if scope != preflight.VALIDATE
+    }
+    assert routed["validation_changed"], routed
+    assert len(suites) == 3 and not any(routed[output] for output in suites), routed
+
+
+def test_a_suite_selected_by_no_one_path_runs_whole() -> None:
+    """CI's table selects a suite by a path of the change. Were it ever to
+    select one by paths taken together, no path would be there to choose test
+    files by, and none may be left out."""
+    previous = preflight.inputs_of
+    preflight.inputs_of = lambda scope, paths: ()
+    try:
+        with tree_for_test() as log, steps_for_test(suite_step(log)):
+            with changes_for_test(HOME_CHANGE):
+                code, output = invoke()
+            assert code == 0 and ran(log) == ["whole checkout"], (output, ran(log))
+    finally:
+        preflight.inputs_of = previous
+    assert "the whole suite: no one changed path selects it" in output, output
+
+
+def test_test_files_are_spread_over_commands_that_fit() -> None:
+    command = ("fvm", "flutter", "test")
+    files = [f"test/{'x' * length}_test.dart" for length in (5, 40, 1, 12, 30, 2, 2, 25)]
+    batches = preflight.in_batches(command, files, limit=80)
+    assert len(batches) > 2, batches
+    assert all(batch[:3] == command for batch in batches), batches
+    assert [file for batch in batches for file in batch[3:]] == files, "each once, in order"
+    assert all(len(" ".join(batch)) <= 80 for batch in batches), batches
+    # One file longer than the limit still runs, alone.
+    assert preflight.in_batches(command, ["a", "b" * 99, "c"], limit=20) == (
+        (*command, "a"), (*command, "b" * 99), (*command, "c")
+    )
+    assert preflight.in_batches(command, [], limit=80) == ()
+    assert preflight.in_batches(command, files) == ((*command, *files),)
+
+
+def test_a_command_leaves_room_for_what_windows_batch_files_add() -> None:
+    """cmd.exe refuses a line of more than 8191 characters, and measures it
+    after `fvm` and `flutter.bat` have each put their own paths around the
+    arguments. A budget that only fits the arguments fails on the long runs."""
+    assert preflight.command_characters(windows=True) <= 8191 - 2000
+    assert preflight.command_characters(windows=False) > 8191
+    assert preflight.COMMAND_CHARACTERS == preflight.command_characters(os.name == "nt")
+
+
+def test_a_failed_command_naming_many_files_is_abbreviated() -> None:
+    short = ("fvm", "dart", "test", "test/a_test.dart")
+    assert preflight._spelled(short) == "fvm dart test test/a_test.dart"
+    files = [f"test/number_{index}_test.dart" for index in range(300)]
+    spelled = preflight._spelled(("fvm", "dart", "test", *files))
+    assert spelled.startswith("fvm dart test test/number_0_test.dart "), spelled
+    assert len(spelled) <= preflight.COMMAND_SHOWN + 20, len(spelled)
+    shown = len(spelled.split(" ... ")[0].split())
+    assert spelled.endswith(f" ... ({303 - shown} more)"), spelled
+
+
+def test_dart_sources_are_what_git_does_not_ignore_and_is_on_disk() -> None:
+    with tempfile.TemporaryDirectory() as directory:
+        repo = Path(directory)
+        git_for_test(repo, "init", "-q", "-b", "main")
+        for path in (
+            "app/lib/tracked.dart",
+            "app/lib/deleted.dart",
+            "app/assets/data.json",
+            "server/bin/main.dart",
+            "packages/compendium_core/test/a_test.dart",
+            "tools/gen/outside.dart",
+        ):
+            write_for_test(repo, path, "\n")
+        write_for_test(repo, ".gitignore", "build/\n")
+        git_for_test(repo, "add", "-A")
+        git_for_test(repo, "commit", "-q", "-m", "base")
+        (repo / "app/lib/deleted.dart").unlink()
+        write_for_test(repo, "app/test/untracked_test.dart", "\n")
+        write_for_test(repo, "app/build/generated.dart", "\n")
+        assert sorted(preflight.dart_sources(repo)) == [
+            "app/lib/tracked.dart",
+            "app/test/untracked_test.dart",
+            "packages/compendium_core/test/a_test.dart",
+            "server/bin/main.dart",
+        ], preflight.dart_sources(repo)
+    with tempfile.TemporaryDirectory() as not_a_repository:
+        try:
+            preflight.dart_sources(Path(not_a_repository))
+        except preflight.ChangesUnknown:
+            pass
+        else:
+            raise AssertionError("a directory that is no repository was not reported")
+
+
+def test_package_directories_are_the_workspace_s() -> None:
+    """A package the root pubspec gains has to be added here too, or imports of
+    it are taken for third-party code and its changes run whole suites."""
+    pubspec = (ROOT / "pubspec.yaml").read_text(encoding="utf-8")
+    listed = re.search(r"^workspace:\n((?:[ \t]+-[^\n]*\n)+)", pubspec, re.MULTILINE)
+    assert listed, "the root pubspec lists no workspace"
+    members = tuple(re.findall(r"-\s*(\S+)", listed.group(1)))
+    assert members == preflight.PACKAGE_DIRECTORIES, members
+
+
+def test_the_repository_s_own_sources_can_be_narrowed() -> None:
+    """Anything `select_dart_tests` cannot place in the real tree makes every
+    suite run whole on every change, and says so only in a note. This says so
+    in CI instead, on the change that introduced it."""
+    selection = preflight.select_dart_tests
+    workspace = selection.load(ROOT, preflight.PACKAGE_DIRECTORIES, preflight.dart_sources())
+    assert workspace.problems == (), workspace.problems
+    barrel = "packages/compendium_core/lib/compendium_core.dart"
+    assert barrel in workspace.files, "the barrel this narrowing exists for has moved"
+    for step in preflight.STEPS:
+        if step.suite is None:
+            continue
+        tests, why = selection.narrow(workspace, step.suite.directory, [])
+        assert tests is not None, (step.name, why)
+        prefix = f"{step.suite.directory}/test/"
+        assert all(test.startswith(prefix) for test in tests), step.name
+    # The barrel is followed by name: were its exports followed whole, a change
+    # to any compendium_core library would select every test that imports it.
+    core = "packages/compendium_core"
+    importers = [
+        path
+        for path in workspace.users[barrel]
+        if path.startswith(f"{core}/test/") and path.endswith("_test.dart")
+    ]
+    reached = {
+        library: len(selection.narrow(workspace, core, [library])[0] or importers)
+        for library in workspace.files
+        if library.startswith(f"{core}/lib/src/")
+    }
+    below = [library for library, count in reached.items() if count < len(importers) / 2]
+    assert len(below) > len(reached) / 3, (len(below), len(reached), len(importers))
+
+
+def test_every_suite_step_can_run_part_of_the_suite_it_runs_whole() -> None:
+    names = [step.name for step in preflight.STEPS]
+    suites = {step.name: step for step in preflight.STEPS if step.suite}
+    assert sorted(suites) == ["app-tests", "core-tests", "server-tests"], sorted(suites)
+    for name, step in suites.items():
+        suite = step.suite
+        assert suite.directory in preflight.PACKAGE_DIRECTORIES, name
+        assert (ROOT / suite.directory / "test").is_dir(), name
+        assert suite.runner[0] == "fvm" and "test" in suite.runner, suite.runner
+        assert step.scope != preflight.ALWAYS and not step.fast, name
+        assert step.needs_binary == "fvm", name
+    # The cap on test processes holds for part of a suite as for all of it.
+    jobs = str(preflight.TEST_JOBS)
+    assert suites["app-tests"].suite.runner[-1] == f"--concurrency={jobs}"
+    assert suites["core-tests"].suite.runner[-2:] == ("-j", jobs)
+    # The server step's two commands, split: analyse first, then the tests.
+    server = suites["server-tests"]
+    assert server.commands == (
+        *server.suite.first,
+        (*server.suite.runner, "server/test"),
+    ), server.commands
+    assert server.suite.run_from == "" and server.cwd == ROOT
+    for step in preflight.STEPS:
+        if step.whole is not None:
+            assert step.whole in suites, (step.name, step.whole)
+            assert names.index(step.whole) < names.index(step.name), step.name
+            assert step.scope == suites[step.whole].scope, step.name
+    assert sorted(step.name for step in preflight.STEPS if step.whole) == [
+        "app-coverage",
+        "core-coverage",
+    ]
+
+
+def git_for_test(repo: Path, *args: str, stdin: str | None = None) -> str:
+    """git in a throwaway repository, with an identity and no signing so a
+    commit does not depend on the host's configuration."""
+    result = subprocess.run(
+        [
+            "git",
+            "-c", "user.name=preflight test",
+            "-c", "user.email=preflight@example.invalid",
+            "-c", "commit.gpgsign=false",
+            *args,
+        ],
+        cwd=repo,
+        input=stdin,
+        check=True,
+        capture_output=True,
+        encoding="utf-8",
+    )
+    return result.stdout.strip()
+
+
+def write_for_test(repo: Path, path: str, text: str) -> None:
+    target = repo / path
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(text, encoding="utf-8")
+
+
+@contextlib.contextmanager
+def branch_repository():
+    """A `work` branch cut from `main`, after which `origin/main` moved on."""
+    with tempfile.TemporaryDirectory() as directory:
+        repo = Path(directory)
+        git_for_test(repo, "init", "-q", "-b", "main")
+        for path in (
+            "app/lib/committed.dart",
+            "server/lib/staged.dart",
+            "docs/unstaged.md",
+            "app/lib/deleted.dart",
+            "packages/compendium_core/lib/moved.dart",
+            "app/lib/untouched.dart",
+            "app/test/home_test.dart",
+            "app/pubspec.yaml",
+        ):
+            write_for_test(repo, path, "base\n")
+        write_for_test(repo, ".gitignore", "build/\n")
+        git_for_test(repo, "add", "-A")
+        git_for_test(repo, "commit", "-q", "-m", "base")
+        branch_point = git_for_test(repo, "rev-parse", "HEAD")
+        git_for_test(repo, "checkout", "-q", "-b", "work")
+        git_for_test(repo, "checkout", "-q", "main")
+        write_for_test(repo, "server/lib/only_on_main.dart", "main\n")
+        git_for_test(repo, "add", "-A")
+        git_for_test(repo, "commit", "-q", "-m", "main moves on")
+        git_for_test(repo, "update-ref", "refs/remotes/origin/main", "main")
+        git_for_test(repo, "checkout", "-q", "work")
+        yield repo, branch_point
+
+
+def test_changed_paths_are_the_branch_s_own_in_every_state() -> None:
+    """Committed, staged, unstaged, deleted, renamed and untracked: each is a
+    change the steps will run against, and missing one leaves its suite out."""
+    with branch_repository() as (repo, branch_point):
+        write_for_test(repo, "app/lib/committed.dart", "changed\n")
+        git_for_test(repo, "commit", "-q", "-am", "work")
+        write_for_test(repo, "server/lib/staged.dart", "changed\n")
+        git_for_test(repo, "add", "server/lib/staged.dart")
+        write_for_test(repo, "docs/unstaged.md", "changed\n")
+        (repo / "app/lib/deleted.dart").unlink()
+        git_for_test(
+            repo, "mv", "packages/compendium_core/lib/moved.dart", "app/lib/moved.dart"
+        )
+        write_for_test(repo, "packages/compendium_core/test/untracked_test.dart", "new\n")
+        write_for_test(repo, "build/ignored.dart", "ignored\n")
+
+        base, paths = preflight.changed_paths("origin/main", repo)
+    assert base == branch_point, "measured from the branch point, not origin/main's tip"
+    assert paths == (
+        b"app/lib/committed.dart",
+        b"app/lib/deleted.dart",
+        b"app/lib/moved.dart",
+        b"docs/unstaged.md",
+        b"packages/compendium_core/lib/moved.dart",
+        b"packages/compendium_core/test/untracked_test.dart",
+        b"server/lib/staged.dart",
+    ), paths
+
+
+def test_another_working_tree_inside_this_one_is_not_a_change() -> None:
+    """An agent's worktree under the checkout is untracked, and git lists it as
+    one directory. It holds another branch's files, not a change to this one:
+    counted, it would route a Markdown-only change to the Dart steps and stop
+    an unchanged tree from running every step."""
+    with branch_repository() as (repo, branch_point):
+        # Under a name no one's own git configuration ignores: an ignored
+        # directory is never listed, and would pass this without the rule.
+        git_for_test(repo, "worktree", "add", "-q", "--detach", "nested/worktree", "HEAD")
+        base, paths = preflight.changed_paths("origin/main", repo)
+        assert (base, paths) == (branch_point, ()), paths
+        # Control: an untracked file beside it is still a change.
+        write_for_test(repo, "nested/notes.md", "new\n")
+        _base, paths = preflight.changed_paths("origin/main", repo)
+        assert paths == (b"nested/notes.md",), paths
+
+
+def test_earlier_sources_are_the_changed_dart_files_as_the_branch_point_had_them() -> None:
+    with branch_repository() as (repo, branch_point):
+        write_for_test(repo, "app/lib/committed.dart", "changed\n")
+        git_for_test(repo, "commit", "-q", "-am", "work")
+        (repo / "app/lib/deleted.dart").unlink()
+        git_for_test(
+            repo, "mv", "packages/compendium_core/lib/moved.dart", "app/lib/moved.dart"
+        )
+        write_for_test(repo, "app/test/untracked_test.dart", "new\n")
+        # A test file is Dart the graph follows too; a pubspec is not.
+        write_for_test(repo, "app/test/home_test.dart", "changed\n")
+        write_for_test(repo, "app/pubspec.yaml", "changed\n")
+        _base, paths = preflight.changed_paths("origin/main", repo)
+        assert b"app/pubspec.yaml" in paths, paths
+        changed = [os.fsdecode(path) for path in paths] + ["tools/gen/emit.dart"]
+        earlier = preflight.earlier_sources(branch_point, changed, repo)
+        assert earlier == {
+            "app/lib/committed.dart": "base\n",
+            "app/lib/deleted.dart": "base\n",
+            "app/test/home_test.dart": "base\n",
+            "packages/compendium_core/lib/moved.dart": "base\n",
+        }, earlier
+        # Nothing asked of git when no Dart file of a package changed.
+        assert preflight.earlier_sources("no-such-commit", ["docs/unstaged.md"], repo) == {}
+        try:
+            preflight.earlier_sources("no-such-commit", ["app/lib/committed.dart"], repo)
+        except preflight.ChangesUnknown:
+            pass
+        else:
+            raise AssertionError("a commit git does not have was not reported")
+
+    with branch_repository() as (repo, _branch_point):
+        git_for_test(repo, "checkout", "-q", "main")
+        (repo / "app/lib/latin.dart").write_bytes("// caf\u00e9\n".encode("latin-1"))
+        git_for_test(repo, "add", "-A")
+        git_for_test(repo, "commit", "-q", "-m", "not text")
+        was = git_for_test(repo, "rev-parse", "HEAD")
+        assert preflight.earlier_sources(was, ["app/lib/latin.dart"], repo) == {
+            "app/lib/latin.dart": None
+        }
+
+
+def test_changed_paths_say_why_when_git_cannot_answer() -> None:
+    with branch_repository() as (repo, _branch_point):
+        try:
+            preflight.changed_paths("origin/no-such-branch", repo)
+        except preflight.ChangesUnknown as error:
+            assert "origin/no-such-branch" in str(error), error
+        else:
+            raise AssertionError("a ref that does not resolve was not reported")
+
+        # A shallow clone that ends before the branch point looks like this:
+        # two histories with no commit in common.
+        tree = git_for_test(repo, "mktree", stdin="")
+        unrelated = git_for_test(repo, "commit-tree", tree, "-m", "unrelated")
+        try:
+            preflight.changed_paths(unrelated, repo)
+        except preflight.ChangesUnknown as error:
+            assert "no merge base" in str(error) and "--unshallow" in str(error), error
+        else:
+            raise AssertionError("a missing merge base was not reported")
+
+    with tempfile.TemporaryDirectory() as not_a_repository:
+        try:
+            preflight.changed_paths("origin/main", Path(not_a_repository))
+        except preflight.ChangesUnknown:
+            pass
+        else:
+            raise AssertionError("a directory that is no repository was not reported")
+
+
+def test_step_lines_reach_a_pipe_as_each_step_finishes() -> None:
+    """Into a pipe, Python holds printed lines until its buffer fills or the
+    process exits, so a run stopped by a timeout showed none of the steps that
+    had finished. The second step here waits for a file this test writes only
+    after it has read the first step's line."""
+    with tempfile.TemporaryDirectory() as directory:
+        release = Path(directory) / "release"
+        wait = (
+            "import os, sys, time\n"
+            "deadline = time.monotonic() + 120\n"
+            "while not os.path.exists(sys.argv[1]) and time.monotonic() < deadline:\n"
+            "    time.sleep(0.02)\n"
+        )
+        child = (
+            "import importlib.util, sys\n"
+            f"spec = importlib.util.spec_from_file_location('preflight_child', {str(SCRIPT)!r})\n"
+            "module = importlib.util.module_from_spec(spec)\n"
+            "sys.modules[spec.name] = module\n"
+            "spec.loader.exec_module(module)\n"
+            "module.STEPS = (\n"
+            "    module.Step('first', 'test', ((sys.executable, '-c', 'pass'),)),\n"
+            f"    module.Step('second', 'test', ((sys.executable, '-c', {wait!r}, {str(release)!r}),)),\n"
+            ")\n"
+            "sys.exit(module.main([]))\n"
+        )
+        # PYTHONUNBUFFERED would flush for it and hide a missing flush.
+        environment = {k: v for k, v in os.environ.items() if k != "PYTHONUNBUFFERED"}
+        process = subprocess.Popen(
+            [sys.executable, "-c", child],
+            stdout=subprocess.PIPE,
+            encoding="utf-8",
+            env=environment,
+        )
+        lines: queue.Queue[str] = queue.Queue()
+        threading.Thread(
+            target=lambda: lines.put(process.stdout.readline()), daemon=True
+        ).start()
+        try:
+            first = lines.get(timeout=60)
+        except queue.Empty:
+            first = None
+        finally:
+            release.write_text("", encoding="utf-8")
+            process.wait(timeout=180)
+            process.stdout.close()
+    assert first is not None, "nothing reached the pipe while the second step ran"
+    assert first.startswith("ok   first"), first
+    assert process.returncode == 0, process.returncode
 
 
 def python_test_files() -> list[str]:
@@ -499,6 +1547,99 @@ def test_unbounded_test_commands_flags_missing_concurrency() -> None:
     assert unbounded_test_commands(commands) == ["flutter test", "dart test test"]
 
 
+def workflow_jobs(workflow_text: str) -> dict[str, str]:
+    """Each job's text in one workflow file, by job id: the keys indented two
+    spaces under the top-level ``jobs:``."""
+    jobs: dict[str, list[str]] = {}
+    current: list[str] | None = None
+    in_jobs = False
+    for line in workflow_text.splitlines():
+        if not in_jobs:
+            in_jobs = line.rstrip() == "jobs:"
+            continue
+        header = re.fullmatch(r"  ([A-Za-z0-9_-]+):\s*", line)
+        if header:
+            current = jobs.setdefault(header.group(1), [])
+        elif current is not None:
+            current.append(line)
+    return {job: "\n".join(lines) for job, lines in jobs.items()}
+
+
+def ci_probes(step) -> set[str]:
+    """What to look for in a workflow to find the job that runs a step: each
+    command's script when it names one, otherwise its first two words."""
+    probes: set[str] = set()
+    for command in step.commands:
+        # py() writes the script path with the host's separator.
+        words = [PurePath(word).as_posix() for word in command]
+        scripts = [word for word in words if word.endswith((".py", ".dart"))]
+        if scripts:
+            probes.add(scripts[0])
+        else:
+            probes.add(" ".join([w for w in words if w not in ("fvm", "exec")][:2]))
+    # Resolving packages is a step of every job, so it places nothing.
+    probes.discard("flutter pub")
+    return probes
+
+
+JOB_SCOPE = {
+    "validate": preflight.VALIDATE,
+    "core-tests": preflight.CORE,
+    "app-tests": preflight.APP,
+    "server-tests": preflight.SERVER,
+}
+
+
+def scopes_running(step, checks_jobs: dict[str, str]) -> set[str]:
+    commands = {
+        job: "\n".join(run_commands_from_text(text)) for job, text in checks_jobs.items()
+    }
+    found: set[str] = set()
+    for probe in ci_probes(step):
+        jobs = {job for job, text in commands.items() if probe in text}
+        assert jobs, f"{step.name}: no _checks.yml job runs {probe!r}"
+        found |= {JOB_SCOPE[job] for job in jobs}
+    return found
+
+
+def test_every_toolchain_step_is_scoped_to_the_ci_job_that_runs_it() -> None:
+    """A step scoped more narrowly than its CI job is left out here for a
+    change CI runs it for, which then fails on the pull request alone. The
+    fixture ratchet is the worked example: it scans app/test as well, so CI
+    moved it from `core-tests` to `validate` (#747), and scoping it to `core`
+    here would leave it out of every app-only change."""
+    checks_jobs = workflow_jobs((WORKFLOWS / "_checks.yml").read_text(encoding="utf-8"))
+    assert set(checks_jobs) == set(JOB_SCOPE), sorted(checks_jobs)
+    for step in preflight.STEPS:
+        if step.fast:
+            assert step.scope == preflight.ALWAYS, f"{step.name}: a Python gate is not scoped"
+            continue
+        assert scopes_running(step, checks_jobs) == {step.scope}, (
+            f"{step.name}: scoped to {step.scope!r}, but _checks.yml runs it in "
+            f"{sorted(scopes_running(step, checks_jobs))}"
+        )
+
+
+def test_each_scope_is_selected_by_the_output_that_runs_its_ci_job() -> None:
+    """`SCOPE_CI_OUTPUT` restates two pieces of workflow wiring: which
+    classifier output `ci.yml` passes for a suite, and that the job obeys it."""
+    ci_jobs = workflow_jobs((WORKFLOWS / "ci.yml").read_text(encoding="utf-8"))
+    checks_jobs = workflow_jobs((WORKFLOWS / "_checks.yml").read_text(encoding="utf-8"))
+    caller = ci_jobs["checks"]
+    validation = preflight.SCOPE_CI_OUTPUT[preflight.VALIDATE]
+    assert f"if: needs.classify.outputs.{validation} == 'true'" in caller, caller
+    for job, scope in JOB_SCOPE.items():
+        if scope == preflight.VALIDATE:
+            assert "\n    if:" not in "\n" + checks_jobs[job], "validate runs unconditionally"
+            continue
+        suite_input = f"run_{job.replace('-', '_')}"
+        output = preflight.SCOPE_CI_OUTPUT[scope]
+        assert f"{suite_input}: ${{{{ needs.classify.outputs.{output} == 'true' }}}}" in caller, (
+            f"ci.yml does not pass {output} as {suite_input}"
+        )
+        assert f"    if: inputs.{suite_input}\n" in checks_jobs[job] + "\n", job
+
+
 class _Panic(BaseException):
     """Stands in for pyo3's PanicException, which is not an Exception."""
 
@@ -596,10 +1737,10 @@ def test_core_tests_step_passes_preflight_jobs() -> None:
 
 
 def test_every_python_test_file_is_a_preflight_step() -> None:
-    """docs/dev/README.md calls preflight the local mirror of CI, and the
-    mirror had holes in both directions: the changelog-fragment compiler's
-    test and ``test_resolve_release_codename.py`` ran only in CI, so a
-    malformed ``changelog.d`` fragment passed ``--fast`` and failed on the PR.
+    """Preflight is the local entry point for CI's gates, and it had holes in
+    both directions: the changelog-fragment compiler's test and
+    ``test_resolve_release_codename.py`` ran only in CI, so a malformed
+    ``changelog.d`` fragment passed ``--fast`` and failed on the PR.
     """
     commands = {
         PurePath(part).as_posix()

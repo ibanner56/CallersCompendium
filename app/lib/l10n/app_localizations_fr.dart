@@ -4186,8 +4186,8 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Annuler restaure aussi $count suppressions précédentes.',
-      one: 'Annuler restaure aussi 1 suppression précédente.',
+      other: 'Annuler annule aussi $count modifications précédentes.',
+      one: 'Annuler annule aussi 1 modification précédente.',
     );
     return '$_temp0';
   }
@@ -14766,6 +14766,17 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get importCsvNeedsTitle =>
       'Choisissez la colonne qui contient le titre de chaque danse.';
+
+  @override
+  String get importCsvDefaultFormLabel =>
+      'Type des danses qui ne le précisent pas';
+
+  @override
+  String get importCsvDefaultFormHint => 'Choisissez un type';
+
+  @override
+  String get importCsvNeedsDefaultForm =>
+      'Choisissez le type des danses qui ne le précisent pas.';
 
   @override
   String get importCsvContinue => 'Continuer';

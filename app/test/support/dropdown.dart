@@ -102,7 +102,15 @@ Finder findDropdown<T>() => find.byType(AppDropdownField<T>);
 /// Fails if the closed dropdown [field] cuts its value off: the closed field
 /// cannot ellipsize, so a value wider than its text box is silently clipped.
 /// Meaningful only with the real fonts loaded (`loadBundledFonts`).
-void expectClosedValueFits(WidgetTester tester, Finder field) {
+///
+/// [tolerance] is the width, in logical pixels, a value may overrun its text
+/// box by. It is for a single value a caller has accepted clipping a little,
+/// and is never a default.
+void expectClosedValueFits(
+  WidgetTester tester,
+  Finder field, {
+  double tolerance = 0,
+}) {
   final editable = tester.renderObject<RenderEditable>(
     find.descendant(
       of: field,
@@ -112,7 +120,7 @@ void expectClosedValueFits(WidgetTester tester, Finder field) {
     ),
   );
   expect(
-    editable.size.width,
+    editable.size.width + tolerance,
     greaterThanOrEqualTo(editable.getMaxIntrinsicWidth(double.infinity)),
     reason: dropdownShown(tester, field),
   );

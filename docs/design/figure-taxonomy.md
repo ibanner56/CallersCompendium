@@ -1581,7 +1581,9 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     display and canonical renders for `promenade.singleFile=true`, suppressed
     when the value is `unspecified`. The canonical form is:
       `single file promenade {dir} to {next neighbors}` — destination
-      humanized via [_humanize] (e.g. `nextNeighbors` → "next neighbors").
+      humanized via [_humanize] (e.g. `nextNeighbors` → "next neighbors"). The
+      display names that set `second neighbors` (below), so it reads
+      `single file promenade counterclockwise along to second neighbors`.
 
     **Import.** The ContraDB `_promenade` recognizer now consumes the
     destination tail — optional "major set", then "to [new/the same]
@@ -2364,7 +2366,7 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     writes `Balance long wave (N2R,N1L, women face in)`: next neighbors by
     the right, neighbors by the left, women facing in. `whom2` (default
     `unspecified`) is the pair held by the hand opposite `whomHand`, so it has
-    no hand of its own; the display reads "next neighbor by the right,
+    no hand of its own; the display reads "second neighbor by the right,
     neighbor by the left, …". `who` now admits `unspecified` (its default
     stays `role1s`, so ContraDB imports and new figures read as before), for
     the bare `form long wave` that states long waves but not who faces in;

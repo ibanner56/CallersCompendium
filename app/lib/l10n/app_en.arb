@@ -5181,9 +5181,9 @@
   "@commonUndoFailed": {
     "description": "Snackbar shown when tapping Undo fails (for example, a full disk or a locked database), so the action may not have been reversed. Shared by every Undo prompt; screens whose Undo has a more specific failure (e.g. bulk performed marks) use their own string."
   },
-  "commonUndoAlsoRestores": "{count, plural, =1{Undo also restores 1 earlier delete.} other{Undo also restores {count} earlier deletes.}}",
+  "commonUndoAlsoRestores": "{count, plural, =1{Undo also reverses 1 earlier change.} other{Undo also reverses {count} earlier changes.}}",
   "@commonUndoAlsoRestores": {
-    "description": "Line shown under an Undo prompt's message when its Undo will also bring back deletes made just before it, whose own prompts it replaced. Those items (venues, custom fields, tags, authors, sources, difficulty levels, dialects, themes, shorthands, snippets, matrix columns, templates, rules, saved searches) have no other way back, so their Undo is carried into the newest prompt instead of being lost. A full sentence on its own line, for example under '\"Town Hall\" deleted.'",
+    "description": "Line shown under an Undo prompt's message when its Undo will also reverse changes made just before it, whose own prompts it replaced: deletes of venues, custom fields, tags, authors, sources, difficulty levels, dialects, themes, shorthands, snippets, matrix columns, templates, rules or saved searches, and renames or merges of tags, authors or sources. Those have no other way back, so their Undo is carried into the newest prompt instead of being lost. 'Change' must cover a delete, a rename and a merge alike. A full sentence on its own line, for example under '\"Town Hall\" deleted.'",
     "placeholders": {
       "count": {
         "type": "int",
@@ -19685,6 +19685,18 @@
   "importCsvNeedsTitle": "Choose the column that holds each dance's title.",
   "@importCsvNeedsTitle": {
     "description": "Shown on the map-columns step while no column, or more than one, is set to Title."
+  },
+  "importCsvDefaultFormLabel": "Type of dances that don't say",
+  "@importCsvDefaultFormLabel": {
+    "description": "On the map-columns step of a spreadsheet or notes-document import, while some dance gives no type the import reads (no column set to Type, or an empty or unread Type): the label of the choice of type (Contra, English, Square) for those dances, unless a dance's formation is one only English dances use or is marked improper (then English), or is one the chosen type can't hold (then Contra)."
+  },
+  "importCsvDefaultFormHint": "Choose a type",
+  "@importCsvDefaultFormHint": {
+    "description": "Hint shown in the importCsvDefaultFormLabel choice until a type is chosen."
+  },
+  "importCsvNeedsDefaultForm": "Choose the type of dances that don't say.",
+  "@importCsvNeedsDefaultForm": {
+    "description": "Shown on the map-columns step (spreadsheet columns or notes-file labels) while some dance gives no type the import reads and no type is chosen for such dances; Continue waits for one."
   },
   "importCsvContinue": "Continue",
   "@importCsvContinue": {

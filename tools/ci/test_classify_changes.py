@@ -181,6 +181,17 @@ def test_non_markdown_paths_route_to_their_suites() -> None:
         # The Flutter version decides the engine framework the Swift tests link.
         apple_native_changed=True,
     )
+    # Every suite and every platform build runs its Dart and Flutter commands
+    # through it, so a broken copy must meet all of them on its own PR.
+    expect(
+        "the fetch-retry wrapper alone reaches every suite and the builds",
+        (b"tools/ci/retry_transient.sh",),
+        validation_changed=True,
+        core_tests_changed=True,
+        app_tests_changed=True,
+        server_tests_changed=True,
+        builds_changed=True,
+    )
     expect(
         "packages/compendium_rubric/ path reaches only the rubric suite",
         (b"packages/compendium_rubric/lib/src/engine/compiler.dart",),

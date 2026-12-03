@@ -3,11 +3,13 @@
 
 from __future__ import annotations
 
+import itertools
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
+import check_sync_invariants
 from check_sync_invariants import (
     ALTERNATE_TITLE_EXEMPTIONS,
     SYNC_WRITE_PATH,
@@ -38,6 +40,72 @@ def _run_checker(root: Path) -> subprocess.CompletedProcess[str]:
         text=True,
         check=False,
     )
+
+
+_SCANS = itertools.count(1)
+
+
+def test_a_scan_masks_each_file_once() -> None:
+    """Masking walks a file one character at a time, and every check reads the
+    same masked text of the same file. Masked again by each check, and once
+    more for each function the title check looks inside, the repository's own
+    scan spent nearly all of its time here.
+
+    Each call writes sources no other scan in this process has read (the
+    first line of each carries a number that goes up), so what an earlier test,
+    or an earlier call of this one, left in the cache cannot stand in for a
+    masking. The sync sources sit where the real ones do, under
+    `packages/compendium_core/lib/src/sync/`, because one check reads nothing
+    anywhere else. Two of them call the shared definition: the scan comes back
+    to those after it has read every file, so a cache that only remembered the
+    last file would mask them twice.
+    """
+    scan_number = next(_SCANS)
+    once = f"// masked once, scan {scan_number}: "
+    sources = {
+        "packages/compendium_core/lib/src/imports/dedupe.dart": (
+            f"{once}the shared definition\n"
+            "String normalizeTitle(String value) => value.trim();\n"
+        ),
+        "packages/compendium_core/lib/src/sync/client.dart": (
+            f"{once}a sync source with two functions about titles\n"
+            "import '../imports/dedupe.dart';\n"
+            "String encodeTitle(String title) { return normalizeTitle(title); }\n"
+            "String echoTitle(String title) { return title; }\n"
+        ),
+        "packages/compendium_core/lib/src/sync/server.dart": (
+            f"{once}a second sync source that calls it\n"
+            "import '../imports/dedupe.dart';\n"
+            "String storedTitle(String title) { return normalizeTitle(title); }\n"
+        ),
+        "app/lib/src/app.dart": (
+            f"{once}a soft-delete join\n"
+            "final query = 'SELECT * FROM dances JOIN tags t ON t.id = x "
+            "WHERE t.deleted_at IS NULL';\n"
+        ),
+    }
+    masked: list[str] = []
+    real = check_sync_invariants.mask_source
+
+    def counting(text: str) -> list[str]:
+        masked.append(text)
+        return real(text)
+
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        for relative, text in sources.items():
+            (root / relative).parent.mkdir(parents=True, exist_ok=True)
+            (root / relative).write_text(text, encoding="utf-8")
+        check_sync_invariants.mask_source = counting
+        try:
+            result = scan(root)
+        finally:
+            check_sync_invariants.mask_source = real
+    assert_no(result.violations)
+    assert result.soft_join_candidates == 1
+    assert sorted(masked) == sorted(sources.values()), [
+        (text.splitlines()[0], masked.count(text)) for text in sources.values()
+    ]
 
 
 def test_comment_stripping_and_exact_source_roots() -> None:

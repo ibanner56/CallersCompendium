@@ -21,6 +21,7 @@
 library;
 
 import '../model/bar_timing.dart';
+import '../model/enums.dart' show DanceForm;
 
 String _englishBeats(int beats) => '$beats ${beats == 1 ? 'beat' : 'beats'}';
 
@@ -61,6 +62,12 @@ String _englishNextDay(String times) => '$times (next day)';
 String _englishPhrasesOfBars(int phrases, String bars) =>
     '$phrases ${phrases == 1 ? 'phrase' : 'phrases'} of $bars';
 
+String _englishFormName(DanceForm form) => switch (form) {
+  DanceForm.contra => 'Contra',
+  DanceForm.ecd => 'English',
+  DanceForm.square => 'Square',
+};
+
 String _englishBarsOfBeats(String bars, int beats) =>
     '$bars of $beats ${beats == 1 ? 'beat' : 'beats'}';
 
@@ -74,6 +81,8 @@ String _englishOmittedCaption(int count) =>
 /// bars, for a dance timed in bars ([count]).
 class DanceExportLabels {
   const DanceExportLabels({
+    this.form = 'Type',
+    this.formName = _englishFormName,
     this.formation = 'Formation',
     this.level = 'Level',
     this.mixer = 'Mixer',
@@ -102,6 +111,13 @@ class DanceExportLabels {
     this.musicalKey = _englishMusicalKey,
     this.barnes = _englishBarnes,
   });
+
+  /// Label for the text card's line naming the dance's form (`Type:
+  /// English`), which a notes-document import reads back as its type.
+  final String form;
+
+  /// A form's name as the text card writes it, in the UI language.
+  final String Function(DanceForm form) formName;
 
   final String formation;
   final String level;

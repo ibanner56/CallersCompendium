@@ -26,28 +26,30 @@ This is the operator runbook for cutting a desktop release. It documents the
 > per-platform signing table.
 
 <!-- section-index -->
-> **Section index.** This document is ~79 KB — read the section you
+> **Section index.** This document is ~114 KB — read the section you
 > need rather than the whole file. Line counts indicate size, not position;
 > follow the anchor. Keep this index current when you add or retitle a
 > section.
 
-- [What the pipeline produces](#what-the-pipeline-produces) — 55 lines
-- [Safety model](#safety-model) — 15 lines
-- [Cutting a release](#cutting-a-release) — 202 lines
+- [What the pipeline produces](#what-the-pipeline-produces) — 57 lines
+- [Safety model](#safety-model) — 25 lines
+- [Cutting a release](#cutting-a-release) — 288 lines
 - [Release cadence](#release-cadence) — 31 lines
-- [Deploying the Athenaeum server](#deploying-the-athenaeum-server) — 52 lines
-- [CHANGELOG-driven release notes](#changelog-driven-release-notes) — 48 lines
+- [Deploying the Athenaeum server](#deploying-the-athenaeum-server) — 62 lines
+- [CHANGELOG-driven release notes](#changelog-driven-release-notes) — 46 lines
 - [Software Bill of Materials (SBOM)](#software-bill-of-materials-sbom) — 93 lines
-- [Publishing the update manifest (GitHub Pages)](#publishing-the-update-manifest-github-pages) — 124 lines
-- [Signing the update manifest (Ed25519, issue #431)](#signing-the-update-manifest-ed25519-issue-431) — 96 lines
+- [Publishing the update manifest (GitHub Pages)](#publishing-the-update-manifest-github-pages) — 179 lines
+- [Signing the update manifest (Ed25519, issue #431)](#signing-the-update-manifest-ed25519-issue-431) — 141 lines
 - [Signing the published-collection catalog (Ed25519, issue #2161)](#signing-the-published-collection-catalog-ed25519-issue-2161) — 84 lines
 - [Landing page and user guides (GitHub Pages)](#landing-page-and-user-guides-github-pages) — 74 lines
-- [Dry run (no release created)](#dry-run-no-release-created) — 36 lines
+- [Dry run (no release created)](#dry-run-no-release-created) — 46 lines
+- [Windows (Azure Trusted Signing)](#windows-azure-trusted-signing) — 71 lines
 - [macOS (Developer ID signed + notarized)](#macos-developer-id-signed--notarized) — 85 lines
-- [Android (signed APK)](#android-signed-apk) — 143 lines
+- [Android (signed APK)](#android-signed-apk) — 281 lines
 - [iOS (TestFlight via App Store Connect API)](#ios-testflight-via-app-store-connect-api) — 125 lines
-- [Packaging tooling notes](#packaging-tooling-notes) — 101 lines
-- [Pinned native dependencies](#pinned-native-dependencies) — 81 lines
+- [Packaging tooling notes](#packaging-tooling-notes) — 102 lines
+- [Pinned native dependencies](#pinned-native-dependencies) — 83 lines
+- [Transient download failures in CI and release builds](#transient-download-failures-in-ci-and-release-builds) — 45 lines
 <!-- /section-index -->
 
 ## What the pipeline produces
@@ -1922,3 +1924,49 @@ plugin's `linux/` and `windows/CMakeLists.txt` (the verifier depends on where
 `download_project` leaves the archive), and build on Windows before
 releasing. A newer pdfium release also needs checking against the `printing`
 plugin's C++, which is written against this release's API.
+
+## Transient download failures in CI and release builds
+
+Dart and Flutter commands fetch native binaries from the network while they
+run, and those hosts fail now and then: the `sqlite3` package's build hook,
+which `flutter build`, `flutter test`, `dart test` and `dart run` all run, downloads a
+prebuilt `libsqlite3` from GitHub releases, `packaging/pdfium/pdfium.cmake`
+downloads the pinned pdfium archive, and the Android build installs the NDK
+through `sdkmanager` and resolves Gradle plugins. Between October and
+December 2026 each of these failed CI builds with an error that names the
+download, not the code.
+
+So every such command in `ci.yml`, `release.yml` and `_checks.yml` (the
+platform builds, the test suites, and the `dart run` gates) runs under
+`tools/ci/retry_transient.sh`; `tools/ci/test_retry_transient.py` fails if one
+does not. The `sqlite3` library is also restored from an Actions cache in
+the platform builds (`ci.yml` saves it, `release.yml` restores it) and in the
+app and server test jobs (issue #939); the wrapper covers a cache miss, the
+jobs that restore nothing (the `validate` gates and the core suite), and the
+other downloads. The wrapper re-runs the command, at most three
+attempts in all and 30 s then 60 s apart, **only** when one of the
+download-failure messages listed in the script is among the last 80 lines of
+the command's output (the failures seen ended within 31). Anything else (a
+compile error, a failed test, a pdfium pin mismatch) fails on the first
+attempt with the command's own exit status. Two messages are broader than a
+download, and the script says why it accepts them: any failure of the
+`sqlite3` build hook, and a `sqlite3` hash mismatch, which is also what a
+wrong or tampered asset looks like. Either costs at most two extra attempts
+before the failure is reported unchanged. A retry does not weaken a pin: the
+pdfium pin and the `sqlite3` hook check the same hashes on every attempt.
+Each retry leaves a `::warning::` annotation on the run naming the line that
+matched, so a flaky host shows on the run summary instead of passing
+unnoticed.
+
+The Linux legs' `apt-get update` and `install` in the `ubuntu:22.04`
+container run before checkout, so they cannot use the script. They retry
+the pair inline instead, because a mirror that cannot be resolved during
+`update` is only a warning, and the install then fails with "Unable to
+locate package". A package that really is missing reads the same, so it too
+is tried three times before failing with apt's own exit status.
+
+When a build fails on a fetch the script does not recognise, add the message
+to the script's pattern list and the log text to
+`tools/ci/test_retry_transient.py`, rather than widening an existing
+pattern. The test feeds it real failure text, including Windows line endings
+and CMake's wrapped messages, and checks that real failures are not retried.
