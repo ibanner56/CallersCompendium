@@ -1,6 +1,7 @@
 import '../domain/dancer.dart';
 import '../domain/facing.dart';
 import '../domain/formation.dart';
+import '../domain/position.dart';
 import '../domain/role.dart';
 import '../geometry/geometry.dart';
 
@@ -22,6 +23,9 @@ import '../geometry/geometry.dart';
 ///    their round (§10.6: *"wait-out = one round"*) and re-enters the set.
 /// 2. **Mark** — the sole whole couple at each end (§10.2.1) is normalized and
 ///    marked as waiting out, *unless* it is one of the couples just cleared.
+///
+/// A flagged Becket `petronella` adds a step between the two and widens the
+/// second: see **Becket end pairs** below.
 ///
 /// The exemption in step 2 is what makes the change-over actually happen. A
 /// couple standing out is outside every active hands four, so no figure's
@@ -60,7 +64,33 @@ import '../geometry/geometry.dart';
 /// but the slide, `slice` and the single-file promenade along the set;
 /// [OperationInvocation.apply] passes it explicitly because it
 /// is the one path that must be right for all of them.
-Formation applyEndNormalization(Formation formation, {Set<int>? servedRound}) {
+///
+/// **Becket end pairs** (`docs/fundamentals.md` §10.2.3). In a Becket
+/// formation the two dancers at an end row are seldom partners. When
+/// [endPairs] is set, as it is for a flagged `petronella` (Hudson's
+/// positioning-sheet answer on Pigtown Petronella, Caller's Box #10654,
+/// 2026-12-03: "Dancers turn away from the first ring and face the next"),
+/// an end row holding a lark and a robin of two different couples, and no
+/// whole couple, is marked waiting out where it stands, numbers unchanged.
+/// The next such change-over, when it clears a pair that served its round
+/// (both couples in [servedRound]), trades its two dancers across the set, so
+/// each stands beside their partner at the end ("on the ends R1C/L2A trade
+/// and R2F/L1H trade, so that they are next to their partner"), and each of
+/// the two couples takes the number of the dancer two rows further along its
+/// new column, that line's number (agent's call). The trade is made only
+/// when it does leave each dancer directly beside their partner and both
+/// numbers can be read; otherwise the pair is cleared where it stands. Pairs
+/// stranded at an end by a slide, a slice or a band toggle
+/// ([markWaitingOut]) are never traded, since no change-over without
+/// [endPairs] trades anyone.
+///
+/// With [endPairs] the lifecycle above is then: clear, trade such pairs, mark
+/// (whole couples, then end pairs).
+Formation applyEndNormalization(
+  Formation formation, {
+  Set<int>? servedRound,
+  bool endPairs = false,
+}) {
   final served = servedRound ?? waitingCouples(formation);
 
   var result = formation.withUpdates({
@@ -72,9 +102,82 @@ Formation applyEndNormalization(Formation formation, {Set<int>? servedRound}) {
   // A set-of-rows, so a degenerate single-row matrix is not processed twice.
   final endRows = <int>{0, result.lastRow};
   for (final row in endRows) {
-    result = _normalizeEndRow(result, row, exempt: served);
+    final pair = becketEndPair(formation, row);
+    if (endPairs &&
+        pair != null &&
+        pair.every(
+          (id) =>
+              formation.stateOf(id).waitingOut &&
+              served.contains(id.coupleIndex),
+        )) {
+      result = _returnEndPair(result, row, pair) ?? result;
+    }
+  }
+  for (final row in endRows) {
+    result = _normalizeEndRow(result, row, exempt: served, endPairs: endPairs);
   }
   return result;
+}
+
+/// The lark and robin of two different couples who are the only dancers in
+/// end [row] of a Becket [formation], or `null` when the row holds anything
+/// else, or the formation is not Becket (`docs/fundamentals.md` §10.2.3).
+List<DancerId>? becketEndPair(Formation formation, int row) {
+  if (!formation.type.couplesShareColumn) return null;
+  final ids = formation.dancersInRow(row).toList();
+  if (ids.length != 2) return null;
+  final [first, second] = ids;
+  if (first.coupleIndex == second.coupleIndex) return null;
+  if (first.role == second.role) return null;
+  return ids;
+}
+
+/// Whether a change-over with `endPairs` has a Becket end pair in
+/// [formation] to work on: an end row holding one ([becketEndPair]) that it
+/// would mark, neither of its couples in [exempt], or that is waiting out and
+/// would be brought back in. A pair only one of whose couples is exempt is
+/// neither, as for a whole couple, so `applyHolding` holds on it.
+bool changesOverBecketEndPair(
+  Formation formation, {
+  required Set<int> exempt,
+}) => {0, formation.lastRow}.any((row) {
+  final pair = becketEndPair(formation, row);
+  if (pair == null) return false;
+  if (pair.every((id) => formation.stateOf(id).waitingOut)) return true;
+  return !pair.any((id) => exempt.contains(id.coupleIndex));
+});
+
+/// Brings a Becket end [pair] that served its round back in: the two trade
+/// places across the set, and each one's couple takes the number of the
+/// dancer two rows further along the column it now stands in. `null`, and no
+/// trade, unless each then stands directly beside their partner in one column
+/// and both of those numbers can be read.
+Formation? _returnEndPair(Formation formation, int row, List<DancerId> pair) {
+  final [first, second] = pair;
+  final a = formation.stateOf(first);
+  final b = formation.stateOf(second);
+  var result = formation.withUpdates({
+    first: a.copyWith(position: b.position),
+    second: b.copyWith(position: a.position),
+  });
+  final along = row == 0 ? 2 : -2;
+  final updates = <DancerId, DancerState>{};
+  for (final id in pair) {
+    final at = result.stateOf(id);
+    final partner = result.stateOf(
+      DancerId(id.coupleIndex, id.role == Role.lark ? Role.robin : Role.lark),
+    );
+    if (partner.col != at.col || partner.row != row + along ~/ 2) return null;
+    final further = result.dancerAt(Position(row + along, at.col));
+    if (further == null) return null;
+    final number = result.stateOf(further).number;
+    for (final member in result.dancers.keys) {
+      if (member.coupleIndex == id.coupleIndex) {
+        updates[member] = result.stateOf(member).copyWith(number: number);
+      }
+    }
+  }
+  return result.withUpdates(updates);
 }
 
 /// The couples with a dancer currently standing out.
@@ -88,7 +191,7 @@ Set<int> waitingCouples(Formation formation) => {
 };
 
 /// Normalizes one end row, or returns [formation] unchanged if that row does
-/// not hold exactly one whole couple.
+/// not hold exactly one whole couple (or, with [endPairs], a Becket end pair).
 ///
 /// **Selection is by whole couple** (§10.2.1). §10.6 describes the mechanic as
 /// *"a **couple** that reaches an end **collects into that end row**"*, and in
@@ -105,6 +208,9 @@ Set<int> waitingCouples(Formation formation) => {
 /// flagged ordinary figure that leaves no whole couple at either end (couples
 /// already standing out included) has its change-over held instead
 /// (`OperationInvocation.applyHolding`, `docs/fundamentals.md` §10.2.1).
+/// The one exception is a Becket end pair when [endPairs] is set
+/// ([becketEndPair], §10.2.3): it is marked waiting out where it stands, its
+/// numbers unchanged, unless either of its couples is in [exempt].
 ///
 /// A couple whose index is in [exempt] has just finished waiting out and is
 /// re-entering the set, so it is left entirely alone — position, number and
@@ -113,9 +219,19 @@ Formation _normalizeEndRow(
   Formation formation,
   int row, {
   required Set<int> exempt,
+  bool endPairs = false,
 }) {
   final couple = _soleWholeCoupleIn(formation, row);
-  if (couple == null) return formation;
+  if (couple == null) {
+    final pair = endPairs ? becketEndPair(formation, row) : null;
+    if (pair == null || pair.any((id) => exempt.contains(id.coupleIndex))) {
+      return formation;
+    }
+    return formation.withUpdates({
+      for (final id in pair)
+        id: formation.stateOf(id).copyWith(waitingOut: true),
+    });
+  }
   if (exempt.contains(couple.lark.coupleIndex)) return formation;
 
   // They have reached an end and turn back into the set.
