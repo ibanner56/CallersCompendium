@@ -330,6 +330,21 @@
 > and White Castles, Salutation {alternate}, Elevenses), which are on the
 > positioning sheet for Hudson's positions.
 >
+> **A shift in a meanwhile reads its starting facing (2026-12-03)**: in a
+> `meanwhile`, a `shift` part's `left` and `right` are now read from the way
+> each shifter faced when the meanwhile began, not from a facing another part
+> gave them. Hudson's note on Maid Marian's Fancy asked why its "N2 women
+> allemande left 3/4 || Men shift left" failed where Mary Cay's Reel's did
+> not: the women's ¾ turn from their hold re-faced the men beside them along
+> the set, and the shift then had no reading for "left" (Mary Cay's shift
+> shares a meanwhile with the women's first allemande instead). Reading the
+> starting facing is the agent's call. Against `rubric` at `dfcb6ad4`: 4,777
+> to 4,784 compiled in scope (of 5,820), 7 gained (Maid Marian's Fancy, The
+> Handmaid's Tale, For David, Triptoflurry, David K's Reel, Reeling Him In,
+> One-Third Century Reel, every one an N2 allemande beside a shift), none
+> lost. In Maid Marian's Fancy the men still stay where they are, by fuzzy
+> travel, because they stand beside the women's wave.
+>
 > **A ricochet hey's second pass stays on its own side (2026-12-02)**: a
 > centre-opening `hey` whose first centre meeting ricochets (`rico1`) is now
 > checked as passing the end dancer on each centre dancer's own side, not the
