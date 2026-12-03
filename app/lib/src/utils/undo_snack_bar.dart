@@ -221,6 +221,10 @@ class _UndoPrompt {
   /// to a message shown after it ([undoPromptsSnackBarShown]).
   final bool revived;
 
+  /// Withdrawn by its owner, who shows it again itself
+  /// ([withdrawCurrentUndoPrompt]): not offered again when it closes.
+  bool withdrawn = false;
+
   /// The messenger's controller for this prompt, once shown.
   ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? controller;
   final List<_PendingUndo> pending;
@@ -353,8 +357,9 @@ class _UndoPrompt {
     // prompt nobody asked for that was never seen comes back whole; of any
     // other, only a delete nothing else brings back.
     final byApp =
-        reason == SnackBarClosedReason.hide ||
-        reason == SnackBarClosedReason.remove;
+        !withdrawn &&
+        (reason == SnackBarClosedReason.hide ||
+            reason == SnackBarClosedReason.remove);
     if (byApp && messenger.mounted) {
       final whole = waits && !cameIn;
       final again = [
@@ -489,6 +494,30 @@ void undoPromptsSnackBarShown(
   if (yields) {
     messenger.removeCurrentSnackBar(reason: SnackBarClosedReason.remove);
   }
+}
+
+/// Takes away the Undo prompt that [context] is inside, at the front of
+/// [messenger]'s queue, for an owner that will show it again itself later
+/// (the startup calendar message, held while Perform is open). Unlike a
+/// prompt the app closes, it is not offered again; its undos that no other
+/// prompt holds have gone (`onGone`). Returns false, doing nothing, if
+/// [context] is not inside one of [messenger]'s Undo prompts or that prompt
+/// has closed.
+bool withdrawUndoPromptOf(
+  BuildContext context,
+  ScaffoldMessengerState messenger,
+) {
+  final content = context.findAncestorWidgetOfExactType<_UndoPromptContent>();
+  final shown = _ShownUndoPrompts._byMessenger[messenger];
+  if (content == null || shown == null) return false;
+  final prompt = shown._prompts
+      .where((p) => identical(p._hold, content.hold))
+      .firstOrNull;
+  if (prompt == null || prompt.closed || !prompt.built) return false;
+  prompt.withdrawn = true;
+  // Built, and only the snackbar at the front is: it is the current one.
+  messenger.removeCurrentSnackBar();
+  return true;
 }
 
 /// The Undo prompts one messenger is showing or holding in its queue.

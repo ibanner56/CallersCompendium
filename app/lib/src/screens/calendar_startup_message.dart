@@ -70,11 +70,12 @@ void presentCalendarStartupOutcome({
 /// prompt it replaced would lose its Undo (pre-release audit finding E1-09).
 /// For the same reason it waits while [performing] is true (a Perform route
 /// is open, under whatever covers it: `PerformRouteObserver`), and is shown
-/// once Perform has closed. That is checked again when the message reaches
-/// the front of the queue, for a message that was queued behind another
-/// before Perform opened: it then steps aside, unseen, and waits for Perform
-/// to close ([_PerformHold]). If [messenger] goes first (the app closes), it
-/// is never shown; the drafts were added all the same.
+/// once Perform has closed. That is checked again each time the message, or
+/// a copy the Undo prompts put back, reaches the front of the queue, for one
+/// that was queued behind another before Perform opened: it then steps aside
+/// before it comes in, and waits for Perform to close ([_PerformHold]). If
+/// [messenger] goes first (the app closes), it is never shown; the drafts
+/// were added all the same.
 ///
 /// Either way, upstream changes and cancellations (#2354) are only counted
 /// ("1 change needs you") with **Review**; the startup run never applies
@@ -134,9 +135,14 @@ void showCalendarStartupMessage({
   );
   final hold = performing == null
       ? null
-      : _PerformHold(messenger: messenger, performing: performing);
+      : _PerformHold(
+          messenger: messenger,
+          performing: performing,
+          again: again,
+          undoPrompt: added.isNotEmpty,
+        );
   if (added.isEmpty) {
-    final controller = messenger.showSnackBar(
+    messenger.showSnackBar(
       SnackBar(
         key: const ValueKey('calendar-startup-message'),
         content: _withHold(hold, Text(message)),
@@ -150,10 +156,9 @@ void showCalendarStartupMessage({
         ),
       ),
     );
-    hold?.bind(controller, again, reason: SnackBarClosedReason.remove);
     return;
   }
-  final controller = showUndoSnackBar(
+  showUndoSnackBar(
     messenger,
     key: const ValueKey('calendar-startup-message'),
     actionKey: const ValueKey('calendar-startup-undo'),
@@ -190,60 +195,57 @@ void showCalendarStartupMessage({
         ),
     ],
   );
-  // Closed as if it had timed out, not by the app: an Undo prompt the app
-  // closes is offered again ([showUndoSnackBar]), and [again] shows this one
-  // again itself, once Perform has closed.
-  hold?.bind(controller, again, reason: SnackBarClosedReason.timeout);
 }
 
 /// [child], with [hold]'s check when there is one.
 Widget _withHold(_PerformHold? hold, Widget child) =>
     hold == null ? child : _PerformHoldCheck(hold: hold, child: child);
 
-/// The startup message's second look at [performing], when the message
-/// reaches the front of [messenger]'s queue: if Perform has opened since it
-/// was queued, it is taken out before it comes in, and shown again by the
-/// callback [bind] gave once Perform has closed.
+/// The startup message's second look at [performing], each time a snackbar
+/// carrying it reaches the front of [messenger]'s queue (the message itself,
+/// or a copy the Undo prompts put back after a clear): if Perform has opened
+/// since, the snackbar is taken out before it comes in, and [again] shows the
+/// message once Perform has closed.
 class _PerformHold {
-  _PerformHold({required this.messenger, required this.performing});
+  _PerformHold({
+    required this.messenger,
+    required this.performing,
+    required this.again,
+    required this.undoPrompt,
+  });
 
   final ScaffoldMessengerState messenger;
   final ValueListenable<bool> performing;
+  final VoidCallback again;
 
-  ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? _controller;
-  VoidCallback? _again;
-  SnackBarClosedReason _reason = SnackBarClosedReason.remove;
-  bool _checked = false;
-  bool _closed = false;
+  /// Shown with [showUndoSnackBar]: withdrawn through
+  /// [withdrawUndoPromptOf], so the prompt is not also offered again.
+  final bool undoPrompt;
 
-  void bind(
-    ScaffoldFeatureController<SnackBar, SnackBarClosedReason> controller,
-    VoidCallback again, {
-    required SnackBarClosedReason reason,
-  }) {
-    _controller = controller;
-    _again = again;
-    _reason = reason;
-    unawaited(controller.closed.whenComplete(() => _closed = true));
-  }
+  /// The snackbars already looked at. The messenger builds one into every
+  /// Scaffold it serves, so each is looked at once, not once a copy.
+  final Set<SnackBar> _seen = Set.identity();
 
-  /// The message has been built at the front of the queue (once for each
-  /// Scaffold the messenger draws it in; only the first counts).
-  void reachedFront() {
-    if (_checked) return;
-    _checked = true;
+  /// [context], inside a snackbar's content, has been built: only the
+  /// snackbar at the front of the queue is.
+  void reachedFront(BuildContext context, bool Function() stillThere) {
+    final bar = context.findAncestorWidgetOfExactType<SnackBar>();
+    if (bar == null || !_seen.add(bar)) return;
     // After this frame: the messenger is mid-build now.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_closed || _controller == null || !messenger.mounted) return;
-      if (!performing.value) return;
-      messenger.removeCurrentSnackBar(reason: _reason);
-      _again?.call();
+      // Still built, so still at the front, and Perform open.
+      if (!stillThere() || !messenger.mounted || !performing.value) return;
+      if (undoPrompt) {
+        if (!withdrawUndoPromptOf(context, messenger)) return;
+      } else {
+        messenger.removeCurrentSnackBar();
+      }
+      again();
     });
   }
 }
 
-/// Tells [hold] when the message it sits in is first built: the messenger
-/// builds only the snackbar at the front of its queue.
+/// Tells [hold] when the snackbar it sits in is built.
 class _PerformHoldCheck extends StatefulWidget {
   const _PerformHoldCheck({required this.hold, required this.child});
 
@@ -255,10 +257,14 @@ class _PerformHoldCheck extends StatefulWidget {
 }
 
 class _PerformHoldCheckState extends State<_PerformHoldCheck> {
+  bool _looked = false;
+
   @override
-  void initState() {
-    super.initState();
-    widget.hold.reachedFront();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_looked) return;
+    _looked = true;
+    widget.hold.reachedFront(context, () => mounted);
   }
 
   @override
