@@ -1,40 +1,40 @@
 {
   "manifestSchemaVersion": 1,
   "channel": "beta",
-  "version": "0.10.0-beta",
-  "releaseNotesUrl": "https://github.com/ibanner56/CallersCompendium/releases/tag/v0.10.0-beta",
-  "pubDate": "2026-11-17T01:21:11Z",
+  "version": "0.11.0-beta",
+  "releaseNotesUrl": "https://github.com/ibanner56/CallersCompendium/releases/tag/v0.11.0-beta",
+  "pubDate": "2026-12-03T22:41:23Z",
   "artifacts": [
     {
       "platform": "android",
       "arch": "universal",
-      "url": "https://github.com/ibanner56/CallersCompendium/releases/download/v0.10.0-beta/CallersCompendium-0.10.0-beta-android-universal.apk",
-      "sha256": "fc04940df29cacb85d4e9a7a4046b0615629d9ee43c4181f4389ad26a1afc503",
-      "size": 112773249
+      "url": "https://github.com/ibanner56/CallersCompendium/releases/download/v0.11.0-beta/CallersCompendium-0.11.0-beta-android-universal.apk",
+      "sha256": "972f308df87141aafd7b3e52ffe78f13f1ec512ad3d548e4c9c7c87440179eb4",
+      "size": 125233614
     },
     {
       "platform": "linux",
       "arch": "x64",
-      "url": "https://github.com/ibanner56/CallersCompendium/releases/download/v0.10.0-beta/CallersCompendium-0.10.0-beta-linux-x64.AppImage",
-      "sha256": "edb8eea4bae63a133c7468d55c650af5870d54912d280bd0d91b584e8231ab5f",
-      "size": 22542840
+      "url": "https://github.com/ibanner56/CallersCompendium/releases/download/v0.11.0-beta/CallersCompendium-0.11.0-beta-linux-x64.AppImage",
+      "sha256": "5f09297169ab3103367f95aff708e8ba229315f1fc2b8cc2ae0ab8e709004730",
+      "size": 24226296
     },
     {
       "platform": "macos",
       "arch": "universal",
-      "url": "https://github.com/ibanner56/CallersCompendium/releases/download/v0.10.0-beta/CallersCompendium-0.10.0-beta-macos-universal.dmg",
-      "sha256": "99ff348a24e705fd59a81bc21fdc1ccc3c31d631c429ecf62eac2ffd511256cd",
-      "size": 41969707
+      "url": "https://github.com/ibanner56/CallersCompendium/releases/download/v0.11.0-beta/CallersCompendium-0.11.0-beta-macos-universal.dmg",
+      "sha256": "0043bb84498e913c11a75c454bf9628ad1aad38127c40a5121fc40e3eeccf1c7",
+      "size": 45898412
     },
     {
       "platform": "windows",
       "arch": "x64",
-      "url": "https://github.com/ibanner56/CallersCompendium/releases/download/v0.10.0-beta/CallersCompendium-0.10.0-beta-windows-x64.exe",
-      "sha256": "caf91dc26d4252b5fa88ed3f1dba1037beb051cc4b4ef03348f84e2749378690",
-      "size": 20646552
+      "url": "https://github.com/ibanner56/CallersCompendium/releases/download/v0.11.0-beta/CallersCompendium-0.11.0-beta-windows-x64.exe",
+      "sha256": "1606975ab74fc2e210c5915985df752b2b0f045f0b17a2d2d4afafdaaf347860",
+      "size": 21918144
     }
   ],
-  "codename": "Forward and Back",
+  "codename": "Give and Take",
   "retirements": [
     {
       "through": "0.7.0",
