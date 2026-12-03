@@ -110,8 +110,58 @@ should be checkable.
 ## #729: a measurement that went stale before merge
 
 Corpus figures quoted in the PR body were taken before a sibling PR landed, and
-the sibling itself changed them. Re-take any measurement quoted in a PR body
-after the final rebase.
+the sibling itself changed them. A measurement quoted in a PR body is taken on
+the final head, or it names the tree it was taken on and still holds: nothing
+since that tree, in the pull request's own later commits or in a rebase or
+sync with `main`, has changed what it measures.
+
+The rule first read "re-take any measurement quoted in a PR body after the
+final rebase". The maintainer narrowed it: asked whether a measurement should
+stand when it states its tree and the sync did not touch what it measures,
+they answered yes (the pull request that added this paragraph quotes the
+exchange). Two things in the wording above are the authoring session's, not
+the maintainer's:
+
+- **What changes what a figure measures** is read as anything after which the
+  figure, taken again, would come out different by more than it varies
+  between two takes on one tree. A count, a total or a percentage over files
+  does not vary, so any change to what it counts is one; the corpus figures
+  above are caught that way. A timing does vary. It is changed by a change to
+  the code, tool or setting it times, and by a change to the load it ran only
+  when that could show above the spread, which turns on how much of the time
+  the changed files are, not on how many changed (the ten slowest of 169 test
+  files were 44% of one run's time, below). A figure taken once has no known
+  spread to appeal to. Rejected: every file the
+  measurement runs or reads, under which any change to the app's sources ends
+  every timing of its suite whether or not it could move one, which is the
+  case the maintainer was asked about; and the test a sync is judged by
+  before a merge
+  ([merging.md](merging.md#sync-with-main-when-its-changes-touch-yours)),
+  which asks what touches the change, where a figure can count what the
+  change never touches.
+- **The pull request's own later commits count, as a sync does.** The question
+  was about a sync. But the first wording also caught most of a pull request's
+  own changes to what it measured, since they come before its final rebase,
+  and a rule that looked at syncs alone would have let those through.
+
+The question came out of #2678. A comparison of six timing runs was taken
+twice there, 56 and then 59 minutes of runs: on `3a8ae72`, and on `5360ff5`
+once `main` had moved to it. `main` then moved again, by one app widget, its
+test file and a changelog fragment, and the branch was synced with that.
+Quoted in the pull request's body, the comparison was owed a third take under
+the first wording, and one more after any later sync; the body pointed to the
+record of it instead
+(["A full preflight took 47 minutes"](#a-full-preflight-took-47-minutes)).
+The comparison is of 2, 3 and 4 test processes over the same 169 app test
+files and the whole core suite, and one setting differed by up to 14% between
+its two takes. That is an upper bound on the spread, the takes being on
+different trees. 37 of the 169 reach the changed widget through their
+imports, so by the files it ran it was changed. What changed in the widget
+is how one export action treats a second use while the first is still at
+work, and the session judged, without measuring it, that no share of an
+eleven-to-seventeen-minute run large enough to show above that spread passes
+through it. On the reading above its timings stand. Its label does not: "169
+of 557 files" is a count, and the sync's new test file made the 557 into 558.
 
 ## #747: drifted figure fixtures were invisible to `dart test`
 

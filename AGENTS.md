@@ -90,7 +90,7 @@ design docs, roadmap status, and code comments.
 - Do not carry a claim forward from adjacent prose just because it was already
   there. Verify it against the code, or delete it.
 - A doc comment that asserts runtime behaviour should be checkable.
-- **Re-take any measurement quoted in a PR body after the final rebase.**
+- A PR-body figure is from the final head, or names its tree and still holds.
 
 ## Every persisted field must be classified
 
