@@ -68,8 +68,9 @@ implementation notes and deviations against each item — is in
     - iOS release signing + TestFlight leg **wired** (gated on the App Store
       Connect API-key, Apple Distribution certificate, and provisioning-profile
       secrets): a `release.yml` iOS leg (`macos-latest`) archives unsigned, then
-      manually exports a signed App Store `.ipa` and uploads it to **TestFlight**
-      via `xcrun altool --upload-app`. Its `CFBundleVersion` is the bounded
+      manually exports a signed App Store `.ipa`, which the approval-gated
+      `publish_mobile` job uploads to **TestFlight** via
+      `xcrun altool --upload-app`. Its `CFBundleVersion` is the bounded
       SemVer-derived code for the tag, shared with Android's `versionCode`; the
       visible `pubspec.yaml` version remains `X.Y.Z`. Upload is gated to **real
       `v*` tags** (a `workflow_dispatch` builds + signs for validation but never
