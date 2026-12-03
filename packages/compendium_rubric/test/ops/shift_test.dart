@@ -183,6 +183,36 @@ void main() {
     expect(after.stateOf(lark).facing, Facing.down);
   });
 
+  test('a shifter not facing across at the start reads the facing it has', () {
+    final start = di(['. . . . .', 'L1-A . . . .', '. . . . .']);
+    final lark = at(start, 1, 0);
+    final started = faced(start, {lark: Facing.down});
+    final turned = faced(start, {lark: Facing.acrossWest});
+    final after =
+        (Shift.danceTogether(turned, [const Shift()], started: started)
+                as Ok<Formation, OpError>)
+            .value;
+    // Facing west, a Lark's left is down the hall.
+    expect(after.stateOf(lark).position, const Position(2, 0));
+  });
+
+  test('under end crossing, a crosser turns from its starting facing', () {
+    final start = di(['L1-A . . . .', '. . . . .']);
+    final lark = at(start, 0, 0);
+    final started = faced(start, {lark: Facing.acrossEast});
+    final turned = faced(start, {lark: Facing.down});
+    final after = withEndCrossing(
+      () =>
+          (Shift.danceTogether(turned, [const Shift()], started: started)
+                  as Ok<Formation, OpError>)
+              .value,
+    );
+    // Facing east at the top, left is off the end: the Lark crosses in its
+    // own row and faces back in, west.
+    expect(after.stateOf(lark).position, Position(0, kColumnCount - 1));
+    expect(after.stateOf(lark).facing, Facing.acrossWest);
+  });
+
   test('a shifter beside a wave never leaves it unable to settle', () {
     // Neighbours ¼ into short waves, then the Larks shift up the hall: the
     // next figure settles the waves into the side lines, which must find

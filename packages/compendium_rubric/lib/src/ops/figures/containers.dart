@@ -170,7 +170,7 @@ final class FiguresInOrder extends _Container {
 /// after the other parts are merged, all together in one step
 /// ([Shift.danceTogether]), from where they leave the set *(user-ruled 2026-12-01)*,
 /// each shifter's left and right read from the way they faced at the start
-/// *(agent's call, 2026-12-03)*. A dancer a shift and another part both move is refused. Danced from the start instead, the men of Mary Cay's Reel
+/// when that was across the set *(agent's call, 2026-12-03)*. A dancer a shift and another part both move is refused. Danced from the start instead, the men of Mary Cay's Reel
 /// would be refused for stepping where the women's allemande begins.
 final class Meanwhile extends _Container {
   const Meanwhile(super.figures);

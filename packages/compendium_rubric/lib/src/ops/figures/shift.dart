@@ -86,20 +86,29 @@ final class Shift extends Operation {
   /// dancer are.
   ///
   /// [started] is the set as the meanwhile began, when the shift parts are
-  /// danced after its other parts: a shifter's left and right are read from
-  /// the way they faced then, not from a facing another part gave them, since
-  /// they shift while that part is danced rather than after it. A wave the
-  /// other part forms can re-face the dancers beside it along the set, and a
-  /// shift read from that facing has no reading (*agent's call, 2026-12-03*:
-  /// "N2 women allemande left 3/4 || Men shift left" in Maid Marian's
-  /// Fancy). Where they step to is still read from where that part left the
-  /// set, and they keep the facing it gave them.
+  /// danced after its other parts: a shifter who faced across the set then
+  /// has their left and right read from that facing, not from one another
+  /// part gave them, since they shift while that part is danced rather than
+  /// after it. A wave the other part forms can re-face the dancers beside it
+  /// along the set, and a shift read from that facing has no reading
+  /// (*agent's call, 2026-12-03*: "N2 women allemande left 3/4 || Men shift
+  /// left" in Maid Marian's Fancy). A shifter not facing across at the start
+  /// is read from the facing the other parts left them, as before. Where they
+  /// step to is still read from where those parts left the set; a crosser at
+  /// an end turns back into the set from the facing read, and every other
+  /// shifter keeps the facing the other parts gave them.
   static Result<Formation, OpError> danceTogether(
     Formation formation,
     List<Shift> shifts, {
     Formation? started,
   }) {
-    Facing facingOf(DancerId id) => (started ?? formation).stateOf(id).facing;
+    Facing facingOf(DancerId id) {
+      final atStart = started?.stateOf(id).facing;
+      return atStart != null && atStart.isAcross
+          ? atStart
+          : formation.stateOf(id).facing;
+    }
+
     final steps = <DancerId, DancerState>{};
     for (final shift in shifts) {
       switch (shift._steps(formation, facingOf)) {

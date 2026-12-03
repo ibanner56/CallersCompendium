@@ -662,8 +662,8 @@ exactly as it would be on a line of its own. Implemented in `lib/src/ops/figures
   its own progression if any part is *(agent's call)*. A `shift` part is the exception to "from
   the same starting state": every shift part is danced after the others are merged, all of them
   in one step, from where the others leave the set (see `shift`; user-ruled 2026-12-01), reading
-  each shifter's left and right from the way they faced when the meanwhile began *(agent's call,
-  2026-12-03)*.
+  each shifter's left and right from the way they faced when the meanwhile began, when that was
+  across the set *(agent's call, 2026-12-03)*.
 - **`sequence`** — a top-level sequence is spliced into its children by the bridge
   (`implementation.md` §10.1). A sequence **inside** a container is one side of it, so it stays
   together and is danced in order, like a modifier. Having no main figure, it is its own
@@ -1453,7 +1453,8 @@ To be defined later with worked examples.
   whose cell collides), and if that is still not enough the shift is refused
   (`unresolvableDancerSet`) *(agent's call)*.
 - **deferred:** `left` or `right` by a dancer facing up, down or Flexible (`unsupportedParam`):
-  which way their left points along the set is not known.
+  which way their left points along the set is not known. In a `meanwhile`, a dancer who faced
+  across when it began is read from that facing instead (below).
 - **in a `meanwhile`:** a shift travels **around** the parts danced beside it: the other parts are
   danced and merged first, and the shift steps from where they left the set *(user-ruled 2026-12-01)*. Several shift parts step **together**, in one pass of fuzzy travel, so their
   order cannot matter, and a dancer that a shift and another part both move, or that two shifts
@@ -1463,7 +1464,11 @@ To be defined later with worked examples.
   `right` are read from the way they faced when the meanwhile **began**, not from a facing
   another part gave them, because they shift while that part is danced: a ¾ allemande turning
   from its hold into a short wave re-faces the dancers beside it along the set, where `left`
-  has no reading. They keep the facing that part gave them *(agent's call, 2026-12-03, from
+  has no reading. Only a starting facing across the set is read this way; a shifter facing up,
+  down or Flexible at the start is read from the facing the other parts left them, as before.
+  The facing read also decides who crosses at an end under end crossing (above), and a crosser
+  turns back into the set from it; every other shifter keeps the facing the other part gave
+  them *(agent's call, 2026-12-03, from
   Hudson's note on Maid Marian's Fancy, Caller's Box 10574: "N2 women allemande left 3/4 || Men
   shift left")*.
 - **normalization:** `preservesWaveOffsets` — only the shifting dancers move, so a wave the
