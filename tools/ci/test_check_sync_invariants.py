@@ -48,7 +48,9 @@ def test_a_scan_masks_each_file_once() -> None:
     scan spent nearly all of its time here.
 
     The sources are this test's own, so no earlier test in this process has
-    masked the same text already.
+    masked the same text already. Two of them are sync sources that call the
+    shared definition: the scan comes back to those after it has read every
+    file, so a cache that only remembered the last file would mask them twice.
     """
     sources = {
         "packages/core/lib/src/imports/dedupe.dart": (
@@ -60,6 +62,11 @@ def test_a_scan_masks_each_file_once() -> None:
             "import '../imports/dedupe.dart';\n"
             "String encodeTitle(String title) { return normalizeTitle(title); }\n"
             "String echoTitle(String title) { return title; }\n"
+        ),
+        "packages/core/lib/src/sync/server.dart": (
+            "// masked once: a second sync source that calls it\n"
+            "import '../imports/dedupe.dart';\n"
+            "String storedTitle(String title) { return normalizeTitle(title); }\n"
         ),
         "app/lib/src/app.dart": (
             "// masked once: a soft-delete join\n"
