@@ -358,7 +358,7 @@
 > a slide is bridged with the role as its centre, and a refusal after a
 > whole-turn allemande is retried from the reading of the figure before it
 > (`fundamentals.md` §8.5.8); these are the agent's calls. Against
-> `rubric` at `537f8038`: 4,802 to 4,804 compiled in scope (of 5,821), 2
+> `rubric` at `e02ca3dc`: 4,811 to 4,813 compiled in scope (of 5,821), 2
 > gained (Renewal, in the core set, and Angle of Incidence), none lost.
 >
 > **A shift in a meanwhile reads its starting facing (2026-12-03)**: in a
