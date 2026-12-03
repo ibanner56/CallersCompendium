@@ -767,7 +767,7 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 > a container count, as params do *(agent's call)*.
 >
 > **Later progressions follow N3 and N4** *(user-ruled 2026-11-23: "N3 marks
-> the second", "N4 marks a third")*. On the same retry, a Double dance also
+> the second", "N4 marks a third")*. In the same N2 reading, a Double dance also
 > flags its second progression by the first mention of the third neighbours
 > after the first progression, and a Triple (or longer) its third by the first
 > mention of the fourth (`laterNeighborsProgressionIndex`). The reading is the

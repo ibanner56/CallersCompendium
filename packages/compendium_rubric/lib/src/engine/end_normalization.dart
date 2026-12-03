@@ -24,6 +24,9 @@ import '../geometry/geometry.dart';
 /// 2. **Mark** — the sole whole couple at each end (§10.2.1) is normalized and
 ///    marked as waiting out, *unless* it is one of the couples just cleared.
 ///
+/// A flagged Becket `petronella` adds a step between the two and widens the
+/// second: see **Becket end pairs** below.
+///
 /// The exemption in step 2 is what makes the change-over actually happen. A
 /// couple standing out is outside every active hands four, so no figure's
 /// transform takes it out of its end row (a swing naming a distance set turns it in place,
@@ -69,11 +72,20 @@ import '../geometry/geometry.dart';
 /// 2026-12-03: "Dancers turn away from the first ring and face the next"),
 /// an end row holding a lark and a robin of two different couples, and no
 /// whole couple, is marked waiting out where it stands, numbers unchanged.
-/// Whatever change-over later clears such a pair trades its two dancers
-/// across the set, so each stands beside their partner at the end ("on the
-/// ends R1C/L2A trade and R2F/L1H trade, so that they are next to their
-/// partner"), and each of the two couples takes the number of the couples
-/// standing further along its column (agent's call).
+/// The next such change-over, when it clears a pair that served its round
+/// (both couples in [servedRound]), trades its two dancers across the set, so
+/// each stands beside their partner at the end ("on the ends R1C/L2A trade
+/// and R2F/L1H trade, so that they are next to their partner"), and each of
+/// the two couples takes the number of the dancer two rows further along its
+/// new column, that line's number (agent's call). The trade is made only
+/// when it does leave each dancer directly beside their partner and both
+/// numbers can be read; otherwise the pair is cleared where it stands. Pairs
+/// stranded at an end by a slide, a slice or a band toggle
+/// ([markWaitingOut]) are never traded, since no change-over without
+/// [endPairs] trades anyone.
+///
+/// With [endPairs] the lifecycle above is then: clear, trade such pairs, mark
+/// (whole couples, then end pairs).
 Formation applyEndNormalization(
   Formation formation, {
   Set<int>? servedRound,
@@ -91,8 +103,14 @@ Formation applyEndNormalization(
   final endRows = <int>{0, result.lastRow};
   for (final row in endRows) {
     final pair = becketEndPair(formation, row);
-    if (pair != null && pair.every((id) => formation.stateOf(id).waitingOut)) {
-      result = _returnEndPair(result, row, pair);
+    if (endPairs &&
+        pair != null &&
+        pair.every(
+          (id) =>
+              formation.stateOf(id).waitingOut &&
+              served.contains(id.coupleIndex),
+        )) {
+      result = _returnEndPair(result, row, pair) ?? result;
     }
   }
   for (final row in endRows) {
@@ -114,10 +132,27 @@ List<DancerId>? becketEndPair(Formation formation, int row) {
   return ids;
 }
 
+/// Whether a change-over with `endPairs` has a Becket end pair in
+/// [formation] to work on: an end row holding one ([becketEndPair]) that it
+/// would mark, neither of its couples in [exempt], or that is waiting out and
+/// would be brought back in. A pair only one of whose couples is exempt is
+/// neither, as for a whole couple, so `applyHolding` holds on it.
+bool changesOverBecketEndPair(
+  Formation formation, {
+  required Set<int> exempt,
+}) => {0, formation.lastRow}.any((row) {
+  final pair = becketEndPair(formation, row);
+  if (pair == null) return false;
+  if (pair.every((id) => formation.stateOf(id).waitingOut)) return true;
+  return !pair.any((id) => exempt.contains(id.coupleIndex));
+});
+
 /// Brings a Becket end [pair] that served its round back in: the two trade
 /// places across the set, and each one's couple takes the number of the
-/// dancer two rows further along the column it now stands in.
-Formation _returnEndPair(Formation formation, int row, List<DancerId> pair) {
+/// dancer two rows further along the column it now stands in. `null`, and no
+/// trade, unless each then stands directly beside their partner in one column
+/// and both of those numbers can be read.
+Formation? _returnEndPair(Formation formation, int row, List<DancerId> pair) {
   final [first, second] = pair;
   final a = formation.stateOf(first);
   final b = formation.stateOf(second);
@@ -128,10 +163,13 @@ Formation _returnEndPair(Formation formation, int row, List<DancerId> pair) {
   final along = row == 0 ? 2 : -2;
   final updates = <DancerId, DancerState>{};
   for (final id in pair) {
-    final further = result.dancerAt(
-      Position(row + along, result.stateOf(id).col),
+    final at = result.stateOf(id);
+    final partner = result.stateOf(
+      DancerId(id.coupleIndex, id.role == Role.lark ? Role.robin : Role.lark),
     );
-    if (further == null) continue;
+    if (partner.col != at.col || partner.row != row + along ~/ 2) return null;
+    final further = result.dancerAt(Position(row + along, at.col));
+    if (further == null) return null;
     final number = result.stateOf(further).number;
     for (final member in result.dancers.keys) {
       if (member.coupleIndex == id.coupleIndex) {
@@ -153,7 +191,7 @@ Set<int> waitingCouples(Formation formation) => {
 };
 
 /// Normalizes one end row, or returns [formation] unchanged if that row does
-/// not hold exactly one whole couple.
+/// not hold exactly one whole couple (or, with [endPairs], a Becket end pair).
 ///
 /// **Selection is by whole couple** (§10.2.1). §10.6 describes the mechanic as
 /// *"a **couple** that reaches an end **collects into that end row**"*, and in

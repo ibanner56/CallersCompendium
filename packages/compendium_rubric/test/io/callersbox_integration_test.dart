@@ -2852,7 +2852,7 @@ void main() {
     });
 
     /// A Dance for Rose 2 (Caller's Box #12615, permission `full`).
-    String danceForRose({String heyWith = ' [with N2]'}) => payload(
+    String danceForRose() => payload(
       '12615',
       'Duple Minor - Improper',
       '',
@@ -2862,7 +2862,7 @@ void main() {
         [
           '(4) Balance ring',
           '(4) Neighbor roll away (W roll L, M side-step R)',
-          '(8) Hey 1/2 (ML;PR;WL)$heyWith',
+          '(8) Hey 1/2 (ML;PR;WL) [with N2]',
         ],
         ['(4) N2 neighbor balance', '(12) N2 neighbor swing'],
         ['(8) In long lines, go forward and back', '(8) Star left 1 [with N2]'],

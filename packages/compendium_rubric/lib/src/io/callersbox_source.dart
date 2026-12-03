@@ -408,8 +408,7 @@ DanceRun runCoreDance(core.StructuredDraft draft, {String label = '<draft>'}) {
     }
     final positional = bridgeCoreDance(dance);
     final fallback = bridgeCoreDance(dance, useNextNeighborsFallback: true);
-    if (placesEveryProgression(dance, fallback) &&
-        retryPlacesDifferently(positional, fallback)) {
+    if (placesEveryProgression(dance, fallback)) {
       final first = _attempt(fallback);
       if (!triesAnotherReading(first.outcome, first.warnings) ||
           first.outcome == DanceOutcome.crashed) {
@@ -800,7 +799,9 @@ BridgedDance bridgeCoreDance(
       );
       previous = at;
     }
-    final last = lastProgressionIndex(dance, after: previous);
+    final last = aroundAt == null
+        ? lastProgressionIndex(dance, after: previous)
+        : null;
     if (laterAt.length == rounds - 2 && last != null) {
       laterAt.add(last.at);
       laterWhy.add(last.why);

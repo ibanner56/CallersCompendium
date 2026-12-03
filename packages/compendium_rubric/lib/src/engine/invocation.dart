@@ -144,7 +144,11 @@ class OperationInvocation {
           !operation.isItsOwnProgression &&
           !_reached(progressions) &&
           !endHasWholeCouple(next) &&
-          !(_endPairs && _endHasBecketPair(next));
+          !(_endPairs &&
+              changesOverBecketEndPair(
+                next,
+                exempt: waitingCouples(formation),
+              ));
       return hold
           ? (formation: next, held: true)
           : (formation: _finish(formation, next, progressions), held: false);
@@ -170,11 +174,6 @@ class OperationInvocation {
   /// petronella is the agent's call: allowing it for every Becket figure
   /// dropped 126 dances that hold their diagonal-chain progression)*.
   bool get _endPairs => operation is Petronella;
-
-  static bool _endHasBecketPair(Formation formation) => {
-    0,
-    formation.lastRow,
-  }.any((row) => becketEndPair(formation, row) != null);
 
   /// Whether the figure names dancers a distance along the set, and so has
   /// already moved the set once before the flag asks for more.

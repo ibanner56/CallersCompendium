@@ -830,6 +830,8 @@ figure from its circle onward (four figures early), *Once More With Feeling* (Ca
 #14948) on either petronella. On the Caller's Box corpus, where the importer places the flag by
 rule, it changed no dance's outcome.
 
+A flagged Becket `petronella` with an end pair to send out is not held either (§10.2.3).
+
 Two limits, each the *agent's call (2026-11-23)*: a figure that is its own progression (`slide_along_set`) or that reached along the
 set is never held; and a later flagged figure that runs its own change-over **overtakes** a
 held progression, which is then given up and reported with the same warning, since finishing it
@@ -928,15 +930,22 @@ behind an explicit progression flag (§10.1), so a start state is never passed t
 *(Hudson's positioning-sheet answers on Pigtown Petronella, Caller's Box #10654, 2026-12-03;
 the limits below are the agent's calls.)* In Becket the two dancers at an end row are seldom
 partners. When a flagged `petronella` leaves an end row holding a lark and a robin of two
-different couples, and no whole couple stands at either end, the change-over is **not held**
-(§10.2.1). It marks each such pair **waiting out where it stands**, numbers unchanged, and
-the hands fours move one band over as usual. Hudson: *"After this petronella is the first
+different couples, neither of which has just served a round, its change-over marks that pair
+**waiting out where it stands**, numbers unchanged, at each end independently, and the hands
+fours move one band over as usual. Such a pair is reason enough **not to hold** (§10.2.1); so
+is one already waiting out, which the change-over brings back in. A pair only one of whose
+couples has just served a round is neither, and holds as before. Hudson: *"After this petronella is the first
 progression. Dancers turn away from the first ring and face the next."*
 
-The pair comes back in at the next change-over, whatever figure runs it. Before the marking
-pass, each pair that served its round **trades places across the set**, so each dancer stands
-beside their partner at the end, and each of the two couples takes the number of the dancer
-two rows further along the column it now stands in, which is that line's number (§10.2.2).
+The pair comes back in at the next change-over. When that change-over is a flagged
+`petronella`'s too, it first **trades the pair across the set**, if both of its couples were
+waiting out, so each dancer stands beside their partner at the end, and each of the two
+couples takes the number of the dancer two rows further along the column it now stands in,
+which is that line's number (§10.2.2). The trade is made only when it does leave each dancer
+directly beside their partner and both numbers can be read; otherwise the pair is cleared
+where it stands. A pair stranded at an end by a slide, a slice or a band toggle is never
+traded, since no other change-over trades anyone: letting every change-over do so changed the
+failure of 8 single-progression Becket dances that progress on a slide.
 Hudson, on the second petronella: *"on the ends R1C/L2A trade and R2F/L1H trade, so that
 they are next to their partner"*. The trade and the number are written for whole couples
 only, so the couple-number invariant of §10.2.1 holds.

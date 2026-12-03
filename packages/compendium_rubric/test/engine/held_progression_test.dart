@@ -296,6 +296,32 @@ void main() {
       }
     });
 
+    test('a pair stranded at an end by a band toggle is never traded', () {
+      // markWaitingOut strands a lark and a robin of two couples at each end
+      // of a Becket set; only a petronella's change-over trades end pairs,
+      // and only pairs whose couples served a round.
+      final start = progressingOn('the_judge', _chain).instantiate();
+      final stranded = toggleBandPhase(start);
+      for (final endPairs in [false, true]) {
+        final next = applyEndNormalization(
+          stranded,
+          servedRound: const {},
+          endPairs: endPairs,
+        );
+        for (final id in stranded.dancers.keys) {
+          expect(next.stateOf(id).position, stranded.stateOf(id).position);
+          expect(next.stateOf(id).number, stranded.stateOf(id).number);
+        }
+      }
+      final notEndPairs = applyEndNormalization(
+        stranded,
+        servedRound: waitingCouples(stranded),
+      );
+      for (final id in stranded.dancers.keys) {
+        expect(notEndPairs.stateOf(id).position, stranded.stateOf(id).position);
+      }
+    });
+
     test('a flagged diagonal chain is still held', () {
       // Only a petronella marks an end pair; The Judge's chain holds as
       // before (126 corpus dances relied on that when every figure did).
