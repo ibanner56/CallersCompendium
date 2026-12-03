@@ -458,6 +458,25 @@
 > misreading. The fourteenth is Carried Away (214), a Becket diagonal chain
 > to the shadow, now refused at a later next-neighbours swing.
 >
+> **Shadows pair alike at both ends of the set (2026-12-03)**: a figure
+> naming shadows now pairs as many dancers as it can, and among those
+> pairings takes the one with the most pairs by couple number rather than
+> by the end wrap (agent's call, from Hudson's report note on In Cahoots).
+> When a couple comes back in at an end, the end hands four holds it and the
+> set's last hands four together, and both pairings match there. Taken in
+> order, the couple was paired first at the top, where its row is listed
+> first, but at the bottom the last hands four's two dancers took each other
+> and left the couple out, and the wrong pair was then remembered as shadows
+> for the rest of the dance. Measured against `rubric` at `8866d1ee`: 4,784
+> of 5,820 to 4,786 of 5,821 compiled in scope, core in-scope failures 74 to
+> 73, no previously compiling dance lost. Now compiling: In Cahoots (10508,
+> core) and Moving Day (15858). Maybe You Should Write an Easy Dance (634)
+> gets past a deferred shoulder round and now refuses at the partner swing
+> after it. `swing` and `promenade` still pair by side column first. A
+> remembered shadow pair that would leave more dancers unpaired now gives way
+> to this largest pairing rather than to first match, so it gives way in more
+> bands; the measurement above includes that.
+>
 > **A couple sent out mirrors the circle ½ (2026-12-02)**: a couple waiting
 > out at an end because a figure other than a progression sent it out (a
 > pass through along under the Ring of Power) trades sides when a circle
