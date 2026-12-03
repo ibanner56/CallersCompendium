@@ -3326,11 +3326,6 @@ To be defined later with worked examples.
     or with no settled facing is turned to face along it as a wave stands (§8.5.1); one facing
     the wrong way along the set is not, and the ordinary reading below is tried instead
     *(agent's calls)*. A `who` naming a number (`ones`, `twos`) still slides step by step.
-    Caller's Box often forms the wave at the end of one phrase ("Partner seesaw 1 & 1/4; form
-    wave of four") and balances it at the start of the next, and the import does not carry the
-    balance's hands back across the phrase, so a `form_short_waves` stating neither `center` nor
-    `centerHand` straight before one role's slide is bridged with that role as its `center`,
-    joining the slide's hand (`callersbox_source.dart`; Playground, 7996) *(agent's call)*.
   - `beats` — int, default 8. Timing only.
 - **one rule, both wave orientations:** every sliding dancer steps **one cell toward their own
   named side**, computed from **their own facing** (`turnedRight` / `turnedLeft`, `facing.dart`).

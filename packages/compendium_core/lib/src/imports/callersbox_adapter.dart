@@ -328,6 +328,7 @@ class CallersBoxAdapter implements SourceAdapter {
       final namedCompounds = <_NamedCompound>[];
       final promotedFrom = Map<Figure, Figure>.identity();
       final waveLines = Map<Figure, _WaveLine>.identity();
+      final roryBalances = Map<Figure, Figure>.identity();
       // Where this phrase's figures start: the beats of every figure before
       // them, as `deriveSections` will count the dance.
       final phraseStart = figures.fold(0, (sum, f) => sum + f.beats);
@@ -341,6 +342,7 @@ class CallersBoxAdapter implements SourceAdapter {
           ),
           promotedFrom: promotedFrom,
           waveLines: waveLines,
+          roryBalances: roryBalances,
         ),
         namedCompounds,
         structure: structure,
@@ -359,10 +361,47 @@ class CallersBoxAdapter implements SourceAdapter {
         promotedFrom,
         previousWaveLines,
       );
+      _foldRoryWaveAcrossPhrases(figures, phraseFigures, roryBalances);
       figures.addAll(phraseFigures);
       previousWaveLines = waveLines;
     }
     return _promoteRoleCentreWaveBalances(figures);
+  }
+
+  /// A short wave formed at the end of one phrase (`Partner seesaw 1 & 1/4;
+  /// form wave of four`) and balanced and slid at the start of the next
+  /// (`Balance wave of four (PL,WR)` / `Women slide right (past W)`,
+  /// Playground, TCB #7996): the balance folded into the Rory O'More within
+  /// its own phrase, so what it says about the wave is carried back to the
+  /// forming figure here, as [_foldFormedWaveIntoRory] does when all three
+  /// lines share a phrase. [roryBalances] maps each Rory O'More this phrase
+  /// folded to its balance line. Only a `form_short_waves` or
+  /// `pass_the_ocean` ending the previous phrase, followed by a Rory O'More
+  /// opening this one, takes part, and only what
+  /// [_foldTrailingBalanceIntoWave] accepts is carried; the balance itself
+  /// stays with the Rory O'More. (Hudson, 2026-12-03: the balance states the
+  /// wave's hands, so read them rather than guess.)
+  static void _foldRoryWaveAcrossPhrases(
+    List<Figure> figures,
+    List<Figure> next,
+    Map<Figure, Figure> roryBalances,
+  ) {
+    if (figures.isEmpty || next.isEmpty) return;
+    final wave = figures.last;
+    if (wave.move != 'form_short_waves' && wave.move != 'pass_the_ocean') {
+      return;
+    }
+    final balance = roryBalances[next.first];
+    if (balance == null) return;
+    final balanced = _foldTrailingBalanceIntoWave(wave, balance);
+    if (balanced == null) return;
+    final params = Map<String, Object?>.of(balanced.params)
+      ..remove('balance')
+      ..remove('beats');
+    final beats = wave.params['beats'];
+    figures[figures.length - 1] = wave.copyWith(
+      params: {...params, 'beats': ?beats},
+    );
   }
 
   /// The one fold that crosses a phrase boundary (#2331): a bare `form long
@@ -982,6 +1021,7 @@ class CallersBoxAdapter implements SourceAdapter {
     List<Figure> figures, {
     Map<Figure, Figure>? promotedFrom,
     Map<Figure, _WaveLine> waveLines = const {},
+    Map<Figure, Figure>? roryBalances,
   }) {
     // A copy: a fold that joins two lines writes the result in place.
     figures = List.of(figures);
@@ -1026,6 +1066,7 @@ class CallersBoxAdapter implements SourceAdapter {
         // the wave is not left as a separate formation figure.
         final rory = _foldBalanceWaveIntoRory(current, next);
         if (rory != null) {
+          roryBalances?[rory] = current;
           merged.add(rory);
           i += 2;
           continue;

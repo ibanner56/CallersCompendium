@@ -1664,6 +1664,48 @@ void main() {
         }
       });
 
+      test('a wave formed at the end of one phrase takes the hands of the '
+          'balance opening the next (TCB #7996)', () async {
+        // Hudson (2026-12-03): the balance states the wave's hands, so they
+        // are read across the phrase rather than lost.
+        final draft = await _importOne(
+          jsonEncode(
+            _dance(
+              phrases: [
+                _phrase('A1', [
+                  '(8) Circle right 3/4',
+                  '(8) Partner seesaw 1 & 1/4; form wave of four',
+                ]),
+                _phrase('A2', [
+                  '(4) Balance wave of four (PL,WR)',
+                  '(4) Women slide right (past W)',
+                  '(8) Neighbor swing',
+                ]),
+              ],
+            ),
+          ),
+        );
+        final figures = figuresOf(draft.dance);
+        expect(figures.map((f) => f.move), [
+          'circle',
+          'see_saw',
+          'form_short_waves',
+          'rory_o_more',
+          'swing',
+        ]);
+        expect(figures[2].params, {
+          'sides': 'partners',
+          'center': 'role2s',
+          'centerHand': 'right',
+        });
+        expect(figures[3].params, {
+          'balance': true,
+          'slide': 'right',
+          'who': 'role2s',
+          'beats': 8,
+        });
+      });
+
       test('a pass the ocean, balanced and slid, is the ocean then a Rory '
           'O\'More', () async {
         final figures = await figuresFor([

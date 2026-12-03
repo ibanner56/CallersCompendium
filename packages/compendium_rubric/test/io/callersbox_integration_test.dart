@@ -2760,8 +2760,7 @@ void main() {
     });
 
     /// Playground (Caller's Box #7996, permission `full`), verbatim. Its wave
-    /// is formed at the end of A1 and balanced at the start of A2, so the
-    /// import leaves the forming figure bare.
+    /// is formed at the end of A1 and balanced at the start of A2.
     String playground() => payload('7996', 'Duple Minor - Improper', [
       ['(8) Circle right 3/4', '(8) Partner seesaw 1 & 1/4; form wave of four'],
       [
@@ -2781,24 +2780,10 @@ void main() {
       ],
     ]);
 
-    test('a bare wave before the role\'s slide takes that role as its '
-        'centre: Playground compiles', () async {
+    test('a wave formed in the phrase before its balance takes the '
+        'balance\'s hands: Playground compiles', () async {
       final runs = await runCallersBoxPayload(playground(), label: '7996');
       expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
-    });
-
-    test('the bridged wave states the centre and its hand', () async {
-      final adapter = core.CallersBoxAdapter();
-      final discovered = await adapter.discover(
-        core.ImportRequest(payload: playground()),
-      );
-      final draft = adapter.parse(await adapter.fetch(discovered.single));
-      final figures =
-          bridgeCoreDance(draft.dance).record['figures']! as List<Object?>;
-      final wave = figures.cast<Map<String, Object?>>().singleWhere(
-        (f) => f['move'] == 'form_short_waves',
-      );
-      expect(wave['params'], {'center': 'role2s', 'centerHand': 'right'});
     });
 
     /// Angle of Incidence (Caller's Box #15067, permission `full`), verbatim.
