@@ -130,6 +130,86 @@ void main() {
     });
   });
 
+  group('pairing shadows at the ends of the set', () {
+    // In Cahoots (Caller's Box 10508), mid-B1: a couple has just come back in
+    // at each end, B at the top as 1s and G at the bottom as 2s, and the
+    // hands fours run 0-1, 2-3, 4-5. The end wrap lets a dancer match their
+    // neighbour in the end hands four as well as the couple that came in, so
+    // the two ends only pair alike when shadows by number pair first.
+    final ends = duple([
+      'R1-B . . . L1-B',
+      'L2-D . . . R1-A',
+      'R2-D . . . L1-A',
+      'L2-F . . . R1-C',
+      'R2-F . . . L1-C',
+      'L2-G . . . R2-G',
+    ]);
+
+    Set<Set<DancerId>> pairsIn(int topRow, int bottomRow) => {
+      for (final pair in resolveWhoPairs(
+        ends,
+        WhoSet.shadows,
+        topRow: topRow,
+        bottomRow: bottomRow,
+      ))
+        {pair.a, pair.b},
+    };
+
+    test('at the top, each dancer pairs with the couple that came in', () {
+      expect(bandRows(ends), [
+        [0, 1],
+        [2, 3],
+        [4, 5],
+      ]);
+      expect(pairsIn(0, 1), {
+        {robin('B'), lark('D')},
+        {lark('B'), robin('A')},
+      });
+    });
+
+    test('at the bottom, the same: the neighbours do not take each other '
+        'and leave the couple unpaired', () {
+      expect(pairsIn(4, 5), {
+        {robin('F'), lark('G')},
+        {lark('C'), robin('G')},
+      });
+    });
+  });
+
+  group('pairing shadows: nobody idle who could dance', () {
+    // Nobody out, so the top band wraps. Its 2s come from two couples, D and
+    // A, beside couple B. D and A are shadows by number, but pairing them
+    // first would leave couple B, partners, standing; two wrap pairs dance
+    // everyone, so the largest pairing wins over the by-number preference.
+    final mixed = duple([
+      'L2-D . . . R1-B',
+      'L1-B . . . R2-A',
+      'L2-A . . . R2-D',
+      'R1-C . . . L1-C',
+      'L2-E . . . R2-E',
+      'R1-F . . . L1-F',
+    ]);
+
+    test('the wrap pairs everyone rather than leave a couple idle', () {
+      expect(bandRows(mixed).first, [0, 1]);
+      expect(
+        {
+          for (final pair in resolveWhoPairs(
+            mixed,
+            WhoSet.shadows,
+            topRow: 0,
+            bottomRow: 1,
+          ))
+            {pair.a, pair.b},
+        },
+        {
+          {lark('D'), robin('B')},
+          {lark('B'), robin('A')},
+        },
+      );
+    });
+  });
+
   group('whoIncludes: shadows', () {
     test('everyone has a shadow, so the set is total', () {
       final formation = startingFormation(

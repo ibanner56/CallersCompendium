@@ -335,11 +335,14 @@ void main() {
     expect(after.stateOf(id('R2-D')).shadow, id('L2-B'));
   });
 
-  test('a shadow do-si-do remembers the pair it danced, across the set', () {
-    // The same wrap band as above, with nobody there remembering a shadow:
-    // do_si_do pairs first match first, so L1-A dances with R2-D across the
-    // set (once around, so nobody moves), and that is what he remembers. The
-    // pair remembered in the middle hands four only settles the band phase.
+  test('a shadow do-si-do remembers the pair it danced, at an end', () {
+    // The same wrap band as above, with nobody there remembering a shadow.
+    // L1-A matches both R2-D across the set and R2-B beside him by the wrap.
+    // Pairing L1-A with R2-B lets R2-D pair with L2-B, so two pairs beat
+    // first match's one (2026-12-03), and L1-A dances with R2-B (once around,
+    // so nobody moves); each remembers the pair they danced. Before, first
+    // match paired L1-A with R2-D and left couple B standing. The pair remembered in the
+    // middle hands four only settles the band phase.
     DancerId id(String cell) => DancerId(
       cell.codeUnitAt(cell.length - 1) - 0x41,
       cell.startsWith('L') ? Role.lark : Role.robin,
@@ -357,8 +360,10 @@ void main() {
       id('R1-A'): unremembered.stateOf(id('R1-A')).copyWith(shadow: id('L1-C')),
     });
     final after = applyOk(const DoSiDo(who: WhoSet.shadows), standing);
-    expect(after.stateOf(id('L1-A')).shadow, id('R2-D'));
-    expect(after.stateOf(id('R2-B')).shadow, isNull);
+    expect(after.stateOf(id('L1-A')).shadow, id('R2-B'));
+    expect(after.stateOf(id('R2-B')).shadow, id('L1-A'));
+    expect(after.stateOf(id('R2-D')).shadow, id('L2-B'));
+    expect(after.stateOf(id('L2-B')).shadow, id('R2-D'));
   });
 
   test(
