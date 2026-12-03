@@ -1327,6 +1327,48 @@ void main() {
       expect(ran, ['A']);
     });
 
+    testWidgets('a waiting replace-false prompt a clear puts back gives way '
+        'to a plain message shown a frame later', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          builder: (context, child) => AppScaffoldMessenger(child: child!),
+          home: Scaffold(body: SizedBox.expand(key: body)),
+        ),
+      );
+      final messenger = ScaffoldMessenger.of(body.currentContext!);
+      final ran = <String>[];
+      show(messenger, 'P', onUndo: () => ran.add('P'));
+      await tester.pumpAndSettle();
+      // The startup message, waiting; never times out, as under a screen
+      // reader.
+      show(
+        messenger,
+        'S',
+        onUndo: () => ran.add('S'),
+        replace: false,
+        accessibleNavigation: true,
+      );
+      await tester.pumpAndSettle();
+
+      messenger
+        ..clearSnackBars()
+        ..removeCurrentSnackBar();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        messenger.showSnackBar(const SnackBar(content: Text('Failed.')));
+      });
+      await tester.pumpAndSettle();
+      expect(find.text('Failed.'), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      expect(find.text('S deleted.'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('undo-S')));
+      await tester.pumpAndSettle();
+      expect(ran, ['S']);
+    });
+
     testWidgets('a message shown behind a prompt stays behind it when the '
         'prompt was not offered again, or has come in', (tester) async {
       await tester.pumpWidget(
