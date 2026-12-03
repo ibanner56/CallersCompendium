@@ -339,7 +339,7 @@
 > ricochet, stopping at the ricochet, lost 34 dances and gained none;
 > swapping which pair each flag suppresses lost 20 and gained 1), so the
 > change is to the lint only, and it is the agent's call. Against `rubric`
-> at `0787eb9a`: 4,777 compiled in scope before and after; the
+> at `46aa9c5b`: 4,777 compiled in scope before and after; the
 > misdescribed-second-pass warning falls from 104 to 42 across the corpus,
 > cleared from 59 dances and newly raised on 1 (Bobbing for Isaacs); Chili
 > Rubbed Contra keeps its one warning, now naming a different pair.
