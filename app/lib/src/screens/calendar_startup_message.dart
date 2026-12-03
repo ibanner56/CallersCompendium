@@ -70,8 +70,11 @@ void presentCalendarStartupOutcome({
 /// prompt it replaced would lose its Undo (pre-release audit finding E1-09).
 /// For the same reason it waits while [performing] is true (a Perform route
 /// is open, under whatever covers it: `PerformRouteObserver`), and is shown
-/// once Perform has closed. If [messenger] goes first (the app closes), it is
-/// never shown; the drafts were added all the same.
+/// once Perform has closed. That is checked again when the message reaches
+/// the front of the queue, for a message that was queued behind another
+/// before Perform opened: it then steps aside, unseen, and waits for Perform
+/// to close ([_PerformHold]). If [messenger] goes first (the app closes), it
+/// is never shown; the drafts were added all the same.
 ///
 /// Either way, upstream changes and cancellations (#2354) are only counted
 /// ("1 change needs you") with **Review**; the startup run never applies
@@ -119,11 +122,24 @@ void showCalendarStartupMessage({
     if (outcome.changes > 0) l10n.calendarStartupChanges(outcome.changes),
   ];
   final message = joinSentences(l10n, parts);
+  void again() => showCalendarStartupMessage(
+    messenger: messenger,
+    l10n: l10n,
+    outcome: outcome,
+    accessibleNavigation: accessibleNavigation,
+    repositories: repositories,
+    openReview: openReview,
+    openProgram: openProgram,
+    performing: performing,
+  );
+  final hold = performing == null
+      ? null
+      : _PerformHold(messenger: messenger, performing: performing);
   if (added.isEmpty) {
-    messenger.showSnackBar(
+    final controller = messenger.showSnackBar(
       SnackBar(
         key: const ValueKey('calendar-startup-message'),
-        content: Text(message),
+        content: _withHold(hold, Text(message)),
         duration: const Duration(seconds: 10),
         showCloseIcon: true,
         behavior: SnackBarBehavior.floating,
@@ -134,9 +150,10 @@ void showCalendarStartupMessage({
         ),
       ),
     );
+    hold?.bind(controller, again, reason: SnackBarClosedReason.remove);
     return;
   }
-  showUndoSnackBar(
+  final controller = showUndoSnackBar(
     messenger,
     key: const ValueKey('calendar-startup-message'),
     actionKey: const ValueKey('calendar-startup-undo'),
@@ -151,13 +168,16 @@ void showCalendarStartupMessage({
     // audit finding E1-09).
     replace: false,
     extraActions: [
-      TextButton(
-        key: const ValueKey('calendar-startup-show'),
-        onPressed: () {
-          messenger.hideCurrentSnackBar();
-          openProgram(added.first);
-        },
-        child: Text(l10n.calendarStartupShow),
+      _withHold(
+        hold,
+        TextButton(
+          key: const ValueKey('calendar-startup-show'),
+          onPressed: () {
+            messenger.hideCurrentSnackBar();
+            openProgram(added.first);
+          },
+          child: Text(l10n.calendarStartupShow),
+        ),
       ),
       if (outcome.changes > 0)
         TextButton(
@@ -170,4 +190,77 @@ void showCalendarStartupMessage({
         ),
     ],
   );
+  // Closed as if it had timed out, not by the app: an Undo prompt the app
+  // closes is offered again ([showUndoSnackBar]), and [again] shows this one
+  // again itself, once Perform has closed.
+  hold?.bind(controller, again, reason: SnackBarClosedReason.timeout);
+}
+
+/// [child], with [hold]'s check when there is one.
+Widget _withHold(_PerformHold? hold, Widget child) =>
+    hold == null ? child : _PerformHoldCheck(hold: hold, child: child);
+
+/// The startup message's second look at [performing], when the message
+/// reaches the front of [messenger]'s queue: if Perform has opened since it
+/// was queued, it is taken out before it comes in, and shown again by the
+/// callback [bind] gave once Perform has closed.
+class _PerformHold {
+  _PerformHold({required this.messenger, required this.performing});
+
+  final ScaffoldMessengerState messenger;
+  final ValueListenable<bool> performing;
+
+  ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? _controller;
+  VoidCallback? _again;
+  SnackBarClosedReason _reason = SnackBarClosedReason.remove;
+  bool _checked = false;
+  bool _closed = false;
+
+  void bind(
+    ScaffoldFeatureController<SnackBar, SnackBarClosedReason> controller,
+    VoidCallback again, {
+    required SnackBarClosedReason reason,
+  }) {
+    _controller = controller;
+    _again = again;
+    _reason = reason;
+    unawaited(controller.closed.whenComplete(() => _closed = true));
+  }
+
+  /// The message has been built at the front of the queue (once for each
+  /// Scaffold the messenger draws it in; only the first counts).
+  void reachedFront() {
+    if (_checked) return;
+    _checked = true;
+    // After this frame: the messenger is mid-build now.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_closed || _controller == null || !messenger.mounted) return;
+      if (!performing.value) return;
+      messenger.removeCurrentSnackBar(reason: _reason);
+      _again?.call();
+    });
+  }
+}
+
+/// Tells [hold] when the message it sits in is first built: the messenger
+/// builds only the snackbar at the front of its queue.
+class _PerformHoldCheck extends StatefulWidget {
+  const _PerformHoldCheck({required this.hold, required this.child});
+
+  final _PerformHold hold;
+  final Widget child;
+
+  @override
+  State<_PerformHoldCheck> createState() => _PerformHoldCheckState();
+}
+
+class _PerformHoldCheckState extends State<_PerformHoldCheck> {
+  @override
+  void initState() {
+    super.initState();
+    widget.hold.reachedFront();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
