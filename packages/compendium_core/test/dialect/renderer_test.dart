@@ -278,7 +278,7 @@ void main() {
           Figure(move: 'swing', params: {'who': 'nextNeighbors'}),
           dialect,
         ),
-        'next neighbor swing',
+        'second neighbor swing',
       );
     });
   });
@@ -1195,7 +1195,7 @@ void main() {
       );
       expect(
         FigureRenderer.displayToken('nextNeighbors', dancerSpec, custom),
-        'next neighbors',
+        'second neighbors',
       );
     });
 
@@ -2585,7 +2585,7 @@ void main() {
             ),
             d,
           ),
-          'partner promenade clockwise along to next neighbors',
+          'partner promenade clockwise along to second neighbors',
         );
       });
       test('pull_by with no direction renders none', () {
@@ -2733,14 +2733,45 @@ void main() {
           'shadow swing',
         );
       });
-      test('nextNeighbors → next neighbor', () {
+      test('nextNeighbors → second neighbor', () {
         expect(
           renderer.render(
             Figure(move: 'swing', params: {'who': 'nextNeighbors'}),
             d,
           ),
-          'next neighbor swing',
+          'second neighbor swing',
         );
+      });
+      test('the stored token keeps its words: only the display says second', () {
+        final f = Figure(move: 'swing', params: {'who': 'nextNeighbors'});
+        // Canonical text is persisted (canonicalText, FTS, the dedupe key), so
+        // the rename must not reach it.
+        expect(renderer.renderCanonical(f), 'next neighbors swing');
+        expect(renderer.render(f, Dialect.canonical), 'second neighbor swing');
+        // The set the display names before the third and fourth neighbors,
+        // while the previous neighbors keep their word.
+        for (final (token, words) in [
+          ('prevNeighbors', 'prev neighbors'),
+          ('nextNeighbors', 'second neighbors'),
+          ('thirdNeighbors', 'third neighbors'),
+          ('fourthNeighbors', 'fourth neighbors'),
+        ]) {
+          expect(
+            FigureRenderer.displayToken(token, null, Dialect.canonical),
+            words,
+            reason: token,
+          );
+        }
+        // The words a calling card sets apart follow the display.
+        final terms = renderer.dancerTerms(Dialect.larksRobins);
+        expect(terms, containsAll(['second neighbor', 'second neighbors']));
+        expect(terms, isNot(contains('next neighbor')));
+        expect(terms, isNot(contains('next neighbors')));
+        // A dialect's own word for the set still wins.
+        final custom = Dialect.larksRobins.copyWith(
+          dancers: {'nextNeighbors': 'the next couple'},
+        );
+        expect(renderer.render(f, custom), 'the next couple swing');
       });
       // Mixer partner-series tokens (issue #732, v24).
       // Falsification target: removing one entry from `_singularDancerSets`
@@ -3593,7 +3624,7 @@ void main() {
               ),
               larks,
             ),
-            'form long waves - next neighbor by the right, neighbor by the '
+            'form long waves - second neighbor by the right, neighbor by the '
             'left, robins facing in, larks facing out - and balance',
           );
         },

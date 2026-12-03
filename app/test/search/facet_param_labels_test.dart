@@ -90,6 +90,15 @@ void main() {
       );
     });
 
+    test('names the next neighbors as the second neighbors', () {
+      // The stored token stays `nextNeighbors`; the picker words it as the
+      // display does, after `neighbors` and before the third and fourth.
+      expect(
+        figureParamChoiceLabel(l10n, dancerSpec, larksRobins, 'nextNeighbors'),
+        'second neighbors',
+      );
+    });
+
     // Issue #832: the people picker showed `twos role2`. The identities are
     // COMPOUND tokens, so the renderer's whole-token role check never matched
     // them and they fell through to camelCase humanization. This is the exact

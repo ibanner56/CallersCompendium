@@ -231,7 +231,7 @@ parentheses to say which goes first:
 `(who is robins or who is larks) and beats is more than 8`.
 
 Write values the way they read on your dances: your role names in this
-dialect, dancer words such as "next neighbors", the labels of your own
+dialect, dancer words such as "second neighbors", the labels of your own
 figures' options, and numbers as digits (a turn can be `1.5`, `1½`, `once` or
 `twice`). The app keeps what a condition means, not the words, so renaming a
 role or an option later never changes what it tests, and the editor shows it

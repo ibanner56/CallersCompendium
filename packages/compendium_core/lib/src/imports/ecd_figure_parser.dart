@@ -401,9 +401,10 @@ const Map<String, int> _counts = {
 const List<String> _coupleTokens = ['ones', 'twos', 'threes', 'fours', 'fives'];
 
 /// One- and two-word dancer phrases, to the ECD selector each names
-/// (ADR-006 §6.2). Longer phrases are tried first. Couples by number,
-/// singles (`1st role2`) and the neighbour series are read by
-/// [_Reader.dancerAt] rather than listed.
+/// (ADR-006 §6.2). Longer phrases are tried first. Couples by number and
+/// singles (`1st role2`) are read by [_Reader.dancerAt] rather than listed;
+/// the neighbour series (`prev`, `next`, `second`, `third`, `fourth`
+/// neighbors) is listed here.
 final Map<String, String> _dancerPhrases = {
   'all': 'everyone',
   'everyone': 'everyone',
@@ -479,6 +480,9 @@ final Map<String, String> _dancerPhrases = {
   'previous neighbors': 'prevNeighbors',
   'next neighbors': 'nextNeighbors',
   'next neighbor': 'nextNeighbors',
+  // The display names the set so (`second neighbor set`), and reads back.
+  'second neighbors': 'nextNeighbors',
+  'second neighbor': 'nextNeighbors',
   'third neighbors': 'thirdNeighbors',
   'fourth neighbors': 'fourthNeighbors',
   'prev partners': 'prevPartners',

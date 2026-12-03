@@ -1602,17 +1602,23 @@ holds any, below; a square no Becket or improper); then contra. A row taken as
 English without a Type reads its contra shape by `ecdFormationFromContra`, as
 the other importers read it, so a sheet the caller calls English keeps its
 `Improper` and `Becket (CW)` rows English. A row whose Type states English
-keeps its shape as written, so the app's own export of an English dance not
-yet migrated from a contra shape (ADR-006 §12, F5) reads back unchanged rather
-than migrating its formation without its figures. The mapping step asks for
+keeps its shape as written (the maintainer, 2 December 2026), so the app's
+own export of an English dance not yet migrated from a contra shape (ADR-006
+§12, F5) reads back unchanged rather than migrating its formation without its
+figures. The mapping step asks for
 `defaultForm` whenever some data row has no Type cell `csvFormOf` reads (no
 column mapped to Type, or a cell that is empty or reads as no form) and holds
 **Continue** until one is chosen (#2602). In the app the contra fallback is
 then reached only where the caller chose Square and the row's shape is one no
 square is offered (`becketCw`, `dupleImproper`, `tripleMinor`, `longways`,
 `sicilianCircle`). The prompt was the maintainer's call. The order is the
-implementer's: an English-only shape or a stated improper outranks the
-caller's choice because no other form can hold it; a contra-only shape does
+implementer's, and the maintainer approved it for the cases put to them on
+2 December 2026: a duple minor row, or one stated improper (`Triple minor,
+improper`), is English even when the caller answered Contra; a `Becket (CW)`
+or `Improper` (contra's duple improper) row follows an English answer; and a
+Square answer gives way to contra for a `Becket (CW)`, `Improper` or triple
+minor row. The rule as written: an English-only shape or a stated improper
+outranks the caller's choice because no other form can hold it; a contra-only shape does
 not outrank an English choice, because English sheets write `Improper` and
 `Becket` too (an English Becket is a longways set with "Becket" as its
 detail, the maintainer, 27 November 2026); and a Square choice gives way to
@@ -1621,6 +1627,14 @@ contra formation. A row with no Type whose shape contra doesn't offer
 (`square`, `circle`) still falls back to contra when the caller chose none or
 Contra, as before #2602; the implementer left it, as the caller's Contra
 answer is the type the caller gave.
+
+The text card's half of the round trip: `danceToPlainText` writes a `Type:`
+line, in the UI language, above the formation, so the notes import above reads
+the type back. A set list shared with figures writes it on each dance card.
+The maintainer approved (2 December 2026) that it rides on the Formation share
+field rather than a share field of its own, which would be a new persisted
+settings key needing a privacy classification, and that it is on shared or
+copied text only, not on a PDF or calling card.
 
 #### Nothing is written before commit
 

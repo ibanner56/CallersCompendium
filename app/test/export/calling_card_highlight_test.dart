@@ -51,11 +51,11 @@ void main() {
     test('a longer name wins over a shorter one inside it', () {
       expect(
         spans(
-          'next neighbors swing',
+          'second neighbors swing',
           moves: ['swing'],
-          dancers: {'neighbors', 'next neighbors'},
+          dancers: {'neighbors', 'second neighbors'},
         ),
-        [('next neighbors', dancer), (' ', plain), ('swing', move)],
+        [('second neighbors', dancer), (' ', plain), ('swing', move)],
       );
     });
 

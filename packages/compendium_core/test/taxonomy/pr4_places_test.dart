@@ -352,7 +352,7 @@ void main() {
       });
 
       test(
-        'singleFile: true, destination:nextNeighbors — "single file promenade counterclockwise along to next neighbors"',
+        'singleFile: true, destination:nextNeighbors — "single file promenade counterclockwise along to second neighbors"',
         () {
           final f = testFigure(
             move: 'promenade',
@@ -363,11 +363,11 @@ void main() {
             },
           );
           // v30 (#989): a stated destination un-silences `direction` even though
-          // it's the default — "to next neighbors" alone doesn't say which
+          // it's the default — "to second neighbors" alone doesn't say which
           // way they travel.
           expect(
             renderer.render(f, d),
-            'single file promenade counterclockwise along to next neighbors',
+            'single file promenade counterclockwise along to second neighbors',
           );
         },
       );

@@ -68,6 +68,10 @@ Future<void> _pump(
 
 const _field = ValueKey('f-p');
 
+/// The most "second neighbors" may overrun its closed field at 2x on a phone
+/// (measured: 3.9 dp), the single clipping the maintainer accepted for now.
+const double _secondNeighborsClip = 4;
+
 /// Every fixed vocabulary the dropdown offers, with "not stated" admitted so
 /// the hint and the clear button are measured too.
 final _specs = <String, ParamSpec>{
@@ -149,7 +153,15 @@ void main() {
         final box = tester.getRect(field);
         expect(box.left, greaterThanOrEqualTo(16), reason: choice);
         expect(box.right, lessThanOrEqualTo(_phone.width - 16), reason: choice);
-        expectClosedValueFits(tester, field);
+        // The maintainer accepted that "second neighbors" (the display's
+        // word for `nextNeighbors`) is clipped by under 4 dp on a 360 dp phone
+        // at twice the text size, rather than narrow the field's padding for
+        // it. Every other choice, and every width at 1x, still fits in full.
+        expectClosedValueFits(
+          tester,
+          field,
+          tolerance: choice == 'nextNeighbors' ? _secondNeighborsClip : 0,
+        );
       }
     });
   }

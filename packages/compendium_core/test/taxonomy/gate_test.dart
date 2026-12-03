@@ -478,7 +478,7 @@ void main() {
     test('a half turn no longer fabricates "to face out of the set"', () {
       final f = gate('nextNeighbors', 'counterclockwise', 0.5, beats: 4);
       final out = renderer.render(f, Dialect.canonical);
-      expect(out, 'next neighbor gate counterclockwise ½');
+      expect(out, 'second neighbor gate counterclockwise ½');
       expect(out, isNot(contains('to face')));
     });
 
@@ -497,7 +497,7 @@ void main() {
       );
       expect(
         renderer.render(f, Dialect.canonical),
-        'next neighbor gate counterclockwise ½ to face up the hall',
+        'second neighbor gate counterclockwise ½ to face up the hall',
       );
     });
 

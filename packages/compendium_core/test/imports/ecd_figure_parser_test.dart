@@ -39,6 +39,23 @@ Iterable<Figure> _leaves(Iterable<Figure> figures) sync* {
 }
 
 void main() {
+  // The display names the next neighbors `second neighbors`, so a typed line
+  // reads that back as well as `next neighbors`.
+  test(
+    'the next neighbors read as `second neighbors` and `next neighbors`',
+    () {
+      for (final word in [
+        'second neighbors',
+        'second neighbor',
+        'next neighbors',
+        'next neighbor',
+      ]) {
+        final f = _one('$word circle left');
+        expect(f.params['who'], ['nextNeighbors'], reason: word);
+      }
+    },
+  );
+
   group('ECD typed entry reads ECD moves', () {
     final cases = <String, (String, Map<String, Object?>)>{
       'Circle left': ('ecd_circle', {'direction': 'left'}),
