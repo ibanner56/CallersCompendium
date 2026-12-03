@@ -1152,8 +1152,8 @@ final class RoryOMore extends Operation {
 
   /// [formation] with the wave a role's slide alone is danced from, when the
   /// hands four stand on their side lines: [who] in the centre, joining the
-  /// hand they slide toward (in all 65 Caller's Box waves balanced before
-  /// such a slide, the named role is the centre pair and joins that hand).
+  /// hand they slide toward, as every Caller's Box wave balanced before such
+  /// a slide has it (`docs/taxonomy.md` `rory_o_more`, "one role's slide").
   /// A dancer facing across the set or with no settled facing is turned to
   /// face along it as a wave stands (§8.5.1), since the balance names the
   /// wave; one facing the wrong way along the set is not, and nothing is

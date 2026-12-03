@@ -3275,7 +3275,8 @@ To be defined later with worked examples.
 - **summary:** Dancers standing in a wave balance and then **slide one place sideways**, keeping
   the wave and swapping which hand is which.
 - **params** (meets CallersCompendium baseline `{who, balance, slide, beats}`):
-  - `who` — dancer set, default `everyone`. Which dancers slide. *(The baseline also lists
+  - `who` — dancer set, default `everyone`. Which dancers slide; a role is that role's pass in
+    the centre (see "one role's slide" below). *(The baseline also lists
     `centers`; we have no `centers` in `WhoSet`, so a record naming it is a parse error. That is
     the right outcome — inventing a positional `who` value would let it silently mean something
     else.)*
@@ -3303,9 +3304,11 @@ To be defined later with worked examples.
     slide right (past W)" after "Balance wave of four (NL,WR)" (Renewal, 10679). The women, the
     short wave's centres joining the hand they slide toward, slide past each other and **trade
     cells**, keeping their facing; everyone else stays where they are *(Hudson's note on Renewal;
-    he chose on 2026-12-03 to record the line as the role's Rory O'More)*. In all 65 Caller's Box
-    waves balanced before such a slide, the named role is the centre pair and joins the slide's
-    hand. A hands four where the role is not the two centres, or where they would slide apart,
+    he chose on 2026-12-03 to record the line as the role's Rory O'More)*. The evidence for
+    reading the role as the centres: in the Caller's Box snapshot of 2026-03-04 (24,107 records,
+    counted 2026-12-03), every one of the 65 lines "Men/Women slide left/right (past M/W)" that
+    follows "Balance wave of four (…)" names that role as the wave's centre, joining the slide's
+    hand. The code cites this paragraph. A hands four where the role is not the two centres, or where they would slide apart,
     is refused (`unresolvableDancerSet`), rather than stepped one cell each *(agent's call)*.
     From the side lines the figure first forms **that role's** wave: the role in the centre,
     joining the hand it slides toward, the sides as they stand. A dancer facing across the set
@@ -3339,7 +3342,8 @@ To be defined later with worked examples.
   bottom row up — the facing `form_short_waves` needs, so nobody is turned), the figure first
   forms the short wave its slide implies: `slide: right` from the right-hand wave (ends giving
   right, the centre pair left), `slide: left` from the left-hand one. Who ends in the centre
-  follows from the hand and is not checked against a role. The whole hands four steps into the
+  follows from the hand and is not checked against a role (one role's slide forms that role's
+  wave instead, turning dancers facing across or unsettled; see above). The whole hands four steps into the
   wave whatever `who` names; `who` still chooses who slides *(agent's call)*. Then it slides as
   below. *(User-ruled 2026-11-23: many Caller's Box records start in or form that wave and the
   import does not carry it; a dancer can slide only toward the hand they hold, so the slide names
@@ -3355,7 +3359,8 @@ To be defined later with worked examples.
     names the wave's centre pair, settled and sliding toward each other, that group's slide alone
     is danced instead (see `twoPlaces`); and one role's slide is the centres' pass, not steps
     (see above).
-  - Any slider has `Facing.flexible` → refused; there is no side to step toward.
+  - Any slider has `Facing.flexible` → refused; there is no side to step toward (except on the
+    side lines before one role's slide, which turns them into its wave).
   - A landing is **occupied** — by a held dancer, or by another slider — → refused. (`Formation`
     throws on a shared cell, so this must be caught before projection.)
 - **§8.5.4 exemption:** `preservesWaveOffsets => true`. This is a wave figure that reads the wave,

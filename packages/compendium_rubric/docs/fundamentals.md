@@ -694,8 +694,10 @@ One more retry after a refusal looks **past a whole-turn allemande** (once, twic
 allemande leaves the set where it found it, so the figure refusing after it is also retried from
 the reading of the figure before the allemande, the allemande danced again from there. Renewal
 (10679) needs it: "Hey 1/2 (WR;NL;MR)", "Partner allemande left 2", then "Balance wave of four
-(PL,MR)" and the men's slide, which stands in the hey's short waves *(agent's call,
-2026-12-03)*.
+(PL,MR)" and the men's slide, which stands in the hey's short waves. Its `allemandeWaveRetry`
+warning is at the refusing figure, two after the one read. Like the mismatch retry, it reads
+only figures of a fold that is not itself a wave retry, and only figures that fold danced, so
+it is not tried in a retried fold that starts at the allemande *(agent's calls, 2026-12-03)*.
 
 Either way the retried fold is kept **only if the whole dance compiles**, with an
 `allemandeWaveRetry` warning at the figure after the one read; otherwise the original result is

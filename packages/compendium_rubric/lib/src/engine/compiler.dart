@@ -211,7 +211,9 @@ bool _reachesForward(Dance dance) => dance.figures.any(
 /// end-effect trade rescued it), the fold is re-run from that figure with the
 /// set in its short-wave reading ([waveReadingAfter]). When every figure runs
 /// but the dance lands elsewhere, it is re-run from the figure after each
-/// figure of this fold that has a reading, in order. Either is kept only if the whole dance
+/// figure of this fold that has a reading, in order. A refusal straight after
+/// a whole-turn allemande is also re-run from the allemande with the set in
+/// the reading of the figure before it (§8.5.8). Each is kept only if the whole dance
 /// compiles. [waveRetried] holds the figures already retried this way along
 /// one path, so none is retried twice; a fold that is itself a wave retry
 /// makes no retry after a mismatch.

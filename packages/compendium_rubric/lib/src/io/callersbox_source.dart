@@ -789,9 +789,10 @@ BridgedDance bridgeCoreDance(
 /// seesaw 1 & 1/4; form wave of four") and balances it at the start of the
 /// next ("Balance wave of four (PL,WR)", "Women slide right (past W)"), and
 /// the import does not carry the balance's hands back across the phrase, so
-/// the wave reaches Rubric bare and would take the default centre. In all 65
-/// Caller's Box waves balanced before one role's slide, that role is the
-/// centre pair and joins the hand it slides toward, so the wave is given
+/// the wave reaches Rubric bare and would take the default centre. Every
+/// Caller's Box wave balanced before one role's slide has that role as the
+/// centre pair joining the hand it slides toward (`docs/taxonomy.md`
+/// `rory_o_more`, "one role's slide"), so the wave is given
 /// that centre and hand *(agent's call, 2026-12-03, after the maintainer's
 /// choice to record the slide as the role's Rory O'More)*. A wave that states
 /// either is left as it is.

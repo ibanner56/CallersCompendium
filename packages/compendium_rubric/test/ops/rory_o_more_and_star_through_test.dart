@@ -279,9 +279,9 @@ void main() {
     });
 
     test('a slide off the set leaves the named centres to pass alone', () {
-      // "Balance wave of four (NL,MR); Men slide right (past M)": only the
-      // centre pair slides, past each other, and the ends stay put. Here the
-      // Robins are the centres and everyone sliding left would take the
+      // A `twoPlaces` group whose one-place slide would leave the set: only
+      // the centre pair slides, past each other, and the ends stay put. Here
+      // the Robins are the centres and everyone sliding left would take the
       // Larks at the ends out of the set (agent's call, 2026-12-03).
       expect(err(leftSlide, shortWave()).message, contains('leaves the set'));
       final after = ok(

@@ -508,6 +508,18 @@ void main() {
       });
     }
 
+    test("a role's Rory O'More with an unread twoPlaces is deferred, not "
+        "read as the role's pass alone", () {
+      final error = _parseErr(
+        _record(
+          '{"move": "rory_o_more", '
+          '"params": {"who": "role1s", "twoPlaces": "ends"}}',
+        ),
+      );
+      expect(error.deferred, isTrue);
+      expect(error.path, 'figures[0].params.twoPlaces');
+    });
+
     test('a bare canonical pull-by is deferred rather than guessed', () {
       final error = _parseErr(_record('{"move": "pull_by", "params": {}}'));
 

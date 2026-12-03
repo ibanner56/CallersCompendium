@@ -2056,10 +2056,11 @@ has to be judged in its own context.
   (→ balanced Rory O'More; a slide whose role or ends `slide two places`,
   TCB #1797's `Slide left, women slide two places (…)`, fills `twoPlaces`
   and keeps the bracket as its note, taxonomy v40; a slide naming only one
-  role, TCB #10679's `Women slide right (past W)`, with no bracket or one
-  naming a dancer of that role, is that role's Rory O'More, `who: role2s`,
-  bracket kept as the note (maintainer's choice, 2026-12-03; `ends`, or a
-  bracket naming anyone else, keeps `twoPlaces`)), and directed promenade around the major set
+  role, TCB #10679's `Women slide right (past W)`, with no bracket,
+  `past each other`, or a bracket naming a dancer of that role, is that
+  role's Rory O'More, `who: role2s`, bracket kept as the note (maintainer's
+  choice, 2026-12-03; `ends`, a bracket naming anyone else, or a balance
+  naming another centre or hand keeps `twoPlaces`)), and directed promenade around the major set
   (→ structured turn plus a preserved note; a `to <dancer>` tail or
   `(to <dancer>)` annotation also fills `destination`, and its words stay in
   the note because the v30 render gate hides the clause at the `across`

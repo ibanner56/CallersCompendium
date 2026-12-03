@@ -1528,6 +1528,20 @@ void main() {
             'right',
             null,
           ),
+          (
+            '(4) Balance wave of four (NL,WR)',
+            '(4) Women slide right (past W1)',
+            'role2s',
+            'right',
+            'past W1',
+          ),
+          (
+            '(4) Balance wave of four (NL,WR)',
+            '(4) Women slide right (past each other)',
+            'role2s',
+            'right',
+            'past each other',
+          ),
         ]) {
           final figures = await figuresFor([wave, line]);
           expect(figures, hasLength(1), reason: line);
@@ -1548,6 +1562,41 @@ void main() {
           ('(4) Ends slide right (past E)', 'ends', 'past E'),
           // Passing a dancer of the other role is not the role's slide alone.
           ('(4) Women slide right (past N)', 'role2s', 'past N'),
+        ]) {
+          final figures = await figuresFor([
+            '(4) Balance wave of four (NL,WR)',
+            line,
+          ]);
+          expect(figures, hasLength(1), reason: line);
+          expect(figures.single.params, {
+            'balance': true,
+            'slide': 'right',
+            'twoPlaces': twoPlaces,
+            'beats': 8,
+          }, reason: line);
+          expect(figures.single.note, note, reason: line);
+        }
+        // A balance naming another centre, or the centre joining the other
+        // hand, disagrees with the role sliding alone (from review).
+        for (final (wave, line, slide) in [
+          (
+            '(4) Balance wave of four (NL,MR)',
+            '(4) Women slide right',
+            'right',
+          ),
+          ('(4) Balance wave of four (NL,WR)', '(4) Women slide left', 'left'),
+        ]) {
+          final figures = await figuresFor([wave, line]);
+          expect(figures, hasLength(1), reason: line);
+          expect(figures.single.params, {
+            'balance': true,
+            'slide': slide,
+            'twoPlaces': 'role2s',
+            'beats': 8,
+          }, reason: line);
+        }
+        for (final (line, twoPlaces, note) in [
+          ('(4) Ends slide right (past E)', 'ends', 'past E'),
         ]) {
           final figures = await figuresFor([
             '(4) Balance wave of four (NL,WR)',

@@ -1509,13 +1509,28 @@ class CallersBoxAdapter implements SourceAdapter {
     final longSlide = slideDirection == null ? _longSlide(slide) : null;
     final direction = slideDirection ?? longSlide?.slide;
     if (direction == null) return null;
+    // One role's slide alone is read only where the balance does not
+    // disagree: the role in the centre, joining the hand it slides toward.
+    // A balance naming another centre or hand keeps the group's `twoPlaces`
+    // reading (from review, 2026-12-03).
+    var who = longSlide?.who;
+    var twoPlaces = longSlide?.twoPlaces;
+    if (who != null) {
+      final center = form.params['center'];
+      final centerHand = form.params['centerHand'];
+      if ((center != null && center != who) ||
+          (centerHand != null && centerHand != direction)) {
+        twoPlaces = who;
+        who = null;
+      }
+    }
     return slide.copyWith(
       move: 'rory_o_more',
       params: {
         'balance': true,
         'slide': direction,
-        'who': ?longSlide?.who,
-        roryTwoPlacesParam: ?longSlide?.twoPlaces,
+        'who': ?who,
+        roryTwoPlacesParam: ?twoPlaces,
         'beats': ?_sumBeats(balanceWave, slide),
       },
       note: combineFigureNotes(
@@ -1574,9 +1589,11 @@ class CallersBoxAdapter implements SourceAdapter {
   /// where they are. The maintainer chose (2026-12-03) to record it as a
   /// Rory O'More whose `who` is that role, replacing the 2026-11-24
   /// `twoPlaces` reading of this spelling. Read for the two roles only, with
-  /// no bracket or a bracket naming a dancer of the same role (`past W`,
-  /// `past N2W`); `ends`, which `who` cannot name, and a bracket naming
-  /// anyone else (`past N`) keep `twoPlaces` *(agent's calls)*.
+  /// no bracket, `past each other`, or a bracket naming a dancer of the same
+  /// role (`past W`, `past N2W`, `past W1`); `ends`, which `who` cannot name,
+  /// and a bracket naming anyone else (`past N`) keep `twoPlaces`, as does a
+  /// balance naming another centre or hand ([_foldBalanceWaveIntoRory])
+  /// *(agent's calls)*.
   static String? _groupSlideWho(String group, String? note) {
     final letter = switch (group) {
       'role1s' => 'M',
@@ -1585,15 +1602,16 @@ class CallersBoxAdapter implements SourceAdapter {
     };
     if (letter == null) return null;
     if (note == null || note.isEmpty) return group;
+    if (note.toLowerCase() == 'past each other') return group;
     final past = _pastSameRoleRe.firstMatch(note);
     if (past == null || past[1]!.toUpperCase() != letter) return null;
     return group;
   }
 
-  /// `past W`, `past N2W`, `past N0M`: a group's slide bracket naming one
-  /// dancer of a role, optionally by neighbour number.
+  /// `past W`, `past N2W`, `past W1`: a group's slide bracket naming one
+  /// dancer of a role, optionally by neighbour or couple number.
   static final RegExp _pastSameRoleRe = RegExp(
-    r'^past\s+(?:N\d?)?([MW])$',
+    r'^past\s+(?:N\d?\s*)?([MW])\d?$',
     caseSensitive: false,
   );
 

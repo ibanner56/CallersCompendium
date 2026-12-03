@@ -306,8 +306,9 @@ enum WarningKind {
   allemandeWaveRetry(
     'allemandeWaveRetry',
     'the dance was danced on from the short waves an allemande, shoulder '
-        'round or hey can leave, after the figure that followed it refused '
-        'or the dance landed elsewhere',
+        'round or hey can leave, after the figure that followed it (or '
+        'followed a whole-turn allemande after it) refused, or the dance '
+        'landed elsewhere',
   ),
 
   /// The dance ended with every dancer in the row the oracle expects, with the
