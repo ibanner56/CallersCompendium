@@ -1,98 +1,129 @@
 # Mark issues closed by a merged main PR as awaiting release. Terminal closure
 # reasons remain maintainer decisions and are deliberately never overwritten.
+#
+# Triggered by the push a merge makes to main, not by `pull_request_target`:
+# since 2026-12-02 GitHub refuses to start `pull_request_target` workflows on a
+# public repository unless an Actions policy allows the trigger, and every run
+# of this workflow ended in `startup_failure` with that annotation. A push to
+# main runs this file from main with the repository's own token, so no PR code
+# is involved; the PR is recovered from the pushed commits instead.
 name: Set fixed-pending-release status
 
 on:
-  pull_request_target:
-    types: [closed]
+  push:
+    branches: [main]
 permissions:
   issues: write
   pull-requests: read
 
 jobs:
   set-status:
-    if: >-
-      github.repository == 'ibanner56/CallersCompendium' &&
-      github.event.pull_request.merged &&
-      github.event.pull_request.base.ref == 'main'
+    if: github.repository == 'ibanner56/CallersCompendium'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
-            const terminalStatuses = new Set([
-              'status: duplicate',
-              'status: wont-fix',
-            ]);
-            const targetStatus = 'status: fixed-pending-release';
-            let cursor = null;
+            // The merged main PRs that brought in this push's commits. A squash
+            // or merge commit maps to one PR; a rebase merge brings several
+            // commits of the same PR. A direct push with no PR finds none.
+            const shas = new Set(
+              (context.payload.commits ?? []).map(({id}) => id),
+            );
+            shas.add(context.sha);
+            const prNumbers = new Set();
+            for (const sha of shas) {
+              const {data: pulls} =
+                await github.rest.repos.listPullRequestsAssociatedWithCommit({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  commit_sha: sha,
+                });
+              for (const pull of pulls) {
+                if (pull.merged_at && pull.base.ref === 'main') {
+                  prNumbers.add(pull.number);
+                }
+              }
+            }
+            if (prNumbers.size === 0) {
+              core.info(`No merged main PR found for ${context.sha}.`);
+            }
 
-            do {
-              const result = await github.graphql(
-                `query closingIssues(
-                  $owner: String!,
-                  $repo: String!,
-                  $number: Int!,
-                  $cursor: String
-                ) {
-                  repository(owner: $owner, name: $repo) {
-                    pullRequest(number: $number) {
-                      closingIssuesReferences(first: 100, after: $cursor) {
-                        nodes {
-                          number
-                          labels(first: 100) {
-                            nodes { name }
+            for (const prNumber of prNumbers) {
+              const terminalStatuses = new Set([
+                'status: duplicate',
+                'status: wont-fix',
+              ]);
+              const targetStatus = 'status: fixed-pending-release';
+              let cursor = null;
+
+              do {
+                const result = await github.graphql(
+                  `query closingIssues(
+                    $owner: String!,
+                    $repo: String!,
+                    $number: Int!,
+                    $cursor: String
+                  ) {
+                    repository(owner: $owner, name: $repo) {
+                      pullRequest(number: $number) {
+                        closingIssuesReferences(first: 100, after: $cursor) {
+                          nodes {
+                            number
+                            labels(first: 100) {
+                              nodes { name }
+                            }
                           }
-                        }
-                        pageInfo {
-                          hasNextPage
-                          endCursor
+                          pageInfo {
+                            hasNextPage
+                            endCursor
+                          }
                         }
                       }
                     }
+                  }`,
+                  {
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    number: prNumber,
+                    cursor,
+                  },
+                );
+
+                const closingIssues =
+                  result.repository.pullRequest.closingIssuesReferences;
+                for (const issue of closingIssues.nodes) {
+                  const statuses = issue.labels.nodes
+                    .map(({name}) => name)
+                    .filter((name) => name.startsWith('status: '));
+
+                  if (statuses.some((status) => terminalStatuses.has(status))) {
+                    core.info(
+                      `Leaving #${issue.number} terminal status unchanged: ${statuses.join(', ')}`,
+                    );
+                    continue;
                   }
-                }`,
-                {
-                  owner: context.repo.owner,
-                  repo: context.repo.repo,
-                  number: context.payload.pull_request.number,
-                  cursor,
-                },
-              );
 
-              const closingIssues =
-                result.repository.pullRequest.closingIssuesReferences;
-              for (const issue of closingIssues.nodes) {
-                const statuses = issue.labels.nodes
-                  .map(({name}) => name)
-                  .filter((name) => name.startsWith('status: '));
-
-                if (statuses.some((status) => terminalStatuses.has(status))) {
-                  core.info(
-                    `Leaving #${issue.number} terminal status unchanged: ${statuses.join(', ')}`,
-                  );
-                  continue;
+                  await github.rest.issues.addLabels({
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    issue_number: issue.number,
+                    labels: [targetStatus],
+                  });
+                  for (const status of statuses) {
+                    if (status !== targetStatus) {
+                      await github.rest.issues.removeLabel({
+                        owner: context.repo.owner,
+                        repo: context.repo.repo,
+                        issue_number: issue.number,
+                        name: status,
+                      });
+                    }
+                  }
                 }
 
-                await github.rest.issues.addLabels({
-                  owner: context.repo.owner,
-                  repo: context.repo.repo,
-                  issue_number: issue.number,
-                  labels: [targetStatus],
-                });
-                for (const status of statuses) {
-                  if (status !== targetStatus) {
-                    await github.rest.issues.removeLabel({
-                      owner: context.repo.owner,
-                      repo: context.repo.repo,
-                      issue_number: issue.number,
-                      name: status,
-                    });
-                  }
-                }
-              }
-
-              cursor = closingIssues.pageInfo.hasNextPage
-                ? closingIssues.pageInfo.endCursor
-                : null;
-            } while (cursor);
+                cursor = closingIssues.pageInfo.hasNextPage
+                  ? closingIssues.pageInfo.endCursor
+                  : null;
+              } while (cursor);
+            }
