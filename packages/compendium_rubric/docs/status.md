@@ -364,7 +364,8 @@
 > Surfer) and 2 lost (Kindred Spirits {no neighbor swing} and Sliding
 > Waves). Both lost dances form their wave in the phrase before its
 > balance, and Rubric's wave there disagrees with the hands the balance
-> states; they compiled only while those hands were dropped.
+> states; they compiled only while those hands were dropped Hudson chose
+> (2026-12-03) to carry the hands for every wave anyway.
 >
 > **A shift in a meanwhile reads its starting facing (2026-12-03)**: in a
 > `meanwhile`, a `shift` part's `left` and `right` are now read from the way
