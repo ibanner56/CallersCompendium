@@ -2211,7 +2211,10 @@ has to be judged in its own context.
   hey
   / right-&-left-through (→ `dir: left/rightDiagonal`), same-role right & left
   through (variant kept as a note), weave-the-line `with <dancer>`, relationship
-  N-suffix (`with/to neighbor N2`, in either word order), explicit dancer codes
+  N-suffix (`with/to neighbor N2`, in either word order; a right and left
+  through has no dancer slot, so its `with neighbor N2` is kept as the note
+  `with N2`, the bracket notes' spelling, since it is the only place the line
+  names the neighbours it meets — 2026-12-02, agent's call), explicit dancer codes
   (M1/W1/M2/W2 →
   ones/twos single-dancer identities, and since taxonomy v39 M3/W3/M4/W4 →
   the threes'/fours' single dancers `threesRole1` … `foursRole2`), the same
