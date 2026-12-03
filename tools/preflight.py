@@ -107,13 +107,23 @@ FAIL_TAIL_LINES = 12
 TOOLCHAIN_LOCK = Path(tempfile.gettempdir()) / "callers-compendium-preflight.lock"
 LOCK_POLL_SECONDS = 2.0
 
-# Half the cores, capped at 4. `flutter test` otherwise defaults to
-# `numberOfProcessors / 2` test processes -- 8 here -- and each holds a full
-# engine: measured 5.1 GB peak at 8 against 3.3 GB at 4, for 196s against
-# 208-235s over three capped runs. Half a minute is worth 1.8 GB on a host whose
-# spare commit is ~5 GB. CI pins its own concurrency (`-j 4` on the app test
-# wrapper, `--concurrency=4` / `-j 4` on the other test commands, enforced by
-# test_preflight.py), so this cap does not reach it.
+# One test process per core, capped at 4.
+#
+# The cap is what bounds memory. `flutter test` otherwise defaults to
+# `numberOfProcessors / 2` test processes -- 8 on the 16-thread host this was
+# measured on -- and each holds a full engine: 5.1 GB peak at 8 against 3.3 GB
+# at 4, for 196s against 208-235s over three capped runs. Half a minute is
+# worth 1.8 GB on a host whose spare commit is ~5 GB.
+#
+# Below the cap every core gets a process. Half the cores, which this used to
+# be, gave a 4-core host 2. Measured on one (15 GB): part of the app suite took
+# 1032s at 2, 732s at 3 and 670s at 4, the core suite 394s, 283s and 236s, and
+# the lowest available memory stayed within 0.3 GB (incidents.md, "A full
+# preflight took 47 minutes").
+#
+# CI pins its own concurrency (`-j 4` on the app test wrapper,
+# `--concurrency=4` / `-j 4` on the other test commands, enforced by
+# test_preflight.py), so neither rule reaches it.
 MAX_TEST_JOBS = 4
 TEST_JOBS_ENV = "PREFLIGHT_TEST_JOBS"
 
@@ -203,7 +213,9 @@ class Step:
 
 
 def test_jobs(environ: Mapping[str, str], cpu_count: int | None) -> int:
-    """Concurrency for the Flutter test step: see MAX_TEST_JOBS.
+    """Concurrency for the core and app test steps: see MAX_TEST_JOBS.
+
+    A host that cannot say how many cores it has gets the cap.
 
     Raises ValueError for an unusable override rather than falling back to the
     default: a typo in the variable that is there to bound memory should say so,
@@ -218,7 +230,7 @@ def test_jobs(environ: Mapping[str, str], cpu_count: int | None) -> int:
         if jobs < 1:
             raise ValueError(f"{TEST_JOBS_ENV}={override!r} must be at least 1")
         return jobs
-    return max(1, min(MAX_TEST_JOBS, (cpu_count or 2 * MAX_TEST_JOBS) // 2))
+    return max(1, min(MAX_TEST_JOBS, cpu_count or MAX_TEST_JOBS))
 
 
 try:

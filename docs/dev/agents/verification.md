@@ -181,6 +181,14 @@ A green default run is evidence for the steps and the test files it ran. Its
 change is to `compendium_core` and its effect on the app or the server is the
 point of it: a wire-model default, a registry entry, a schema bump.
 
+Run `--all` as well when the change is to this tooling itself: a scoped run
+made by a changed scoper is no evidence for what it left out. The maintainer
+confirmed that rule as it was put to them: the session that owns a change runs
+the scoped default, "with `--all` when a change touches the tooling itself"
+(the pull request that added this paragraph quotes the exchange). Reading "the
+tooling" as `tools/preflight.py`, `tools/ci/select_dart_tests.py` and
+`tools/ci/classify_changes.py` is this chapter's, not theirs.
+
 ## One preflight per change, run by the session that owns the change
 
 The Dart/Flutter steps are expensive in memory: measured on a 16-thread, 16 GB
@@ -205,7 +213,8 @@ Queueing is the fallback, not the plan. Divide the work so it is not needed:
 - Never run a whole-disk search (`find / …`) next to a gate run. One at 06:45 on
   2026-09-22 was reaped alongside two preflights.
 
-`PREFLIGHT_TEST_JOBS` overrides the Flutter test concurrency (default: half the
-cores, capped at 4) when a host has more or less memory to spare. `--no-lock`
+`PREFLIGHT_TEST_JOBS` overrides how many test processes the core and app suites
+run (default: one per core, capped at 4) when a host has more or less memory
+to spare. `--no-lock`
 runs the toolchain steps without the machine-wide lock; use it when you know
 nothing else is running, not to jump a queue.

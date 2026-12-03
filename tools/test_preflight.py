@@ -228,10 +228,16 @@ def test_an_unwritable_log_does_not_hide_the_failure() -> None:
     assert "could not be written" in detail, detail
 
 
-def test_default_test_jobs_halve_cores_capped_at_four() -> None:
+def test_default_test_jobs_are_one_per_core_capped_at_four() -> None:
+    """The cap is what bounds memory; below it, a core left idle is time lost.
+    Half the cores gave a 4-core host two test processes, and its suites ran
+    about a third slower for the same peak memory."""
     assert preflight.test_jobs({}, 16) == 4
     assert preflight.test_jobs({}, 8) == 4
-    assert preflight.test_jobs({}, 4) == 2
+    assert preflight.test_jobs({}, 5) == 4
+    assert preflight.test_jobs({}, 4) == 4
+    assert preflight.test_jobs({}, 3) == 3
+    assert preflight.test_jobs({}, 2) == 2
     assert preflight.test_jobs({}, 1) == 1
     assert preflight.test_jobs({}, None) == 4
 
