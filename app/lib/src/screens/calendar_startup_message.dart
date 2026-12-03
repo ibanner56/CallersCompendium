@@ -1,5 +1,6 @@
 import 'package:clock/clock.dart';
 import 'package:compendium_core/compendium_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -32,10 +33,12 @@ void presentCalendarStartupOutcome({
   required CompendiumRepositories repositories,
   required VoidCallback openReview,
   required void Function(String programId) openProgram,
+  ValueListenable<bool>? performing,
 }) {
   if (outcome is! CalendarStartupFound) return;
   showCalendarStartupMessage(
     messenger: messenger,
+    performing: performing,
     l10n: l10n,
     outcome: outcome,
     accessibleNavigation: accessibleNavigation,
@@ -75,6 +78,7 @@ void showCalendarStartupMessage({
   required CompendiumRepositories repositories,
   required VoidCallback openReview,
   required void Function(String programId) openProgram,
+  ValueListenable<bool>? performing,
 }) {
   final added = outcome.addedIds;
   final parts = [
