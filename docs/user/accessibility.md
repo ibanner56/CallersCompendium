@@ -289,10 +289,10 @@ A few smaller settings and behaviors round out the experience:
   or renaming or merging a tag, for example) keeps its **Undo** when another
   **Undo** message replaces its own: the new message says "Undo also
   reverses 1 earlier change.", and its **Undo** reverses both. If the app
-  takes its message away itself, its **Undo** comes back after whatever
-  message shows then, and a message the app shows right after it goes
-  first. That includes a message in one of two side-by-side panes when the
-  window narrows to one.
+  takes its message away itself, or the message is in one of two
+  side-by-side panes and the window narrows to one, its **Undo** comes back
+  after whatever message shows then. A message the app shows just as that
+  **Undo** comes back may go first.
 - **Meaning is never carried by color alone.** Statuses and special slots — like
   an [alt](./glossary.md#alt) — always include an icon and a text label as well as
   color, so nothing depends on being able to distinguish hues. That holds for the

@@ -73,8 +73,9 @@ class AppScaffoldMessengerState extends ScaffoldMessengerState {
     final shown = _Shown(text, controller);
     _shown.add(shown);
     controller.closed.whenComplete(() => _shown.remove(shown));
-    // An Undo prompt offered again that has not come in yet gives way to a
-    // message shown after it.
+    // If the snackbar at the front of the queue is an Undo prompt offered
+    // again that has not come in yet, it gives way to this one, unless this
+    // one is an Undo prompt too ([undoPromptsSnackBarShown]).
     if (_shown.length > 1) {
       undoPromptsSnackBarShown(
         this,
