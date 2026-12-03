@@ -655,7 +655,8 @@ was. Plain `timeout` signals the whole process group, and a run it ended two
 seconds in left nothing behind. A signal sent to the preflight process alone
 leaves what the run had started, and that is no longer one command: SIGTERM
 sent that way a second into such a run left two gates' commands going, and
-both had ended by themselves six seconds later; `timeout --foreground`, which
-signals the one process, did the same.
+both had ended by themselves six seconds later. `timeout --foreground`, which
+signals the one process, left two gates' commands in one run and four in
+another, gone within six seconds both times.
 
 Rule: [verification.md](verification.md#what-a-default-run-selects).
