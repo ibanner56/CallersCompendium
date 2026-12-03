@@ -340,8 +340,8 @@
 > pair as the centres (`taxonomy.md` `rory_o_more`, `fundamentals.md`
 > §8.5.8). Both are the agent's calls, from Hudson's go-ahead on "slide
 > right (past X)"; the user-ruled Rory reading is still tried first.
-> Against `rubric` at `dfcb6ad4`: 4,777 to 4,793 compiled in scope (82.1%
-> to 82.4%), 16 gained (three in the core set: Rick O'Shay's Hay, The Queen
+> Against `rubric` at `8866d1ee`: 4,784 to 4,800 compiled in scope (82.2%
+> to 82.5%), 16 gained (three in the core set: Rick O'Shay's Hay, The Queen
 > Bee and Catch Me if you Can), none lost; 13 from the Rory reading, 3
 > (Rick O'Shay's Hay and both Queen Bees) needing both. One compiling
 > dance, Pull a Fast One (6910), moved its assumed progression from the
