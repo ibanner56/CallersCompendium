@@ -6,13 +6,16 @@
 # public repository unless an Actions policy allows the trigger, and every run
 # of this workflow ended in `startup_failure` with that annotation. A push to
 # main runs this file from main with the repository's own token, so no PR code
-# is involved; the PR is recovered from the pushed commits instead.
+# is involved; the PR is recovered from the pushed commits instead (or, if
+# GitHub has not associated them yet, from the squash title's "(#N)").
 name: Set fixed-pending-release status
 
 on:
   push:
     branches: [main]
 permissions:
+  # contents + pull-requests: read for the commit-to-PR lookup.
+  contents: read
   issues: write
   pull-requests: read
 
@@ -31,6 +34,8 @@ jobs:
               (context.payload.commits ?? []).map(({id}) => id),
             );
             shas.add(context.sha);
+            const isMergedMainPr = (pull) =>
+              Boolean(pull.merged_at) && pull.base.ref === 'main';
             const prNumbers = new Set();
             for (const sha of shas) {
               const {data: pulls} =
@@ -40,21 +45,45 @@ jobs:
                   commit_sha: sha,
                 });
               for (const pull of pulls) {
-                if (pull.merged_at && pull.base.ref === 'main') {
+                if (isMergedMainPr(pull)) {
+                  prNumbers.add(pull.number);
+                }
+              }
+            }
+            // The commit-to-PR association can lag the push. A squash merge's
+            // title ends in "(#N)", so fall back to that PR, accepted only if it
+            // is merged into main as this very commit (a direct push titled
+            // "Revert ... (#N)" must not relabel #N's issues).
+            if (prNumbers.size === 0) {
+              const title = (context.payload.head_commit?.message ?? '')
+                .split('\n')[0];
+              const match = title.match(/\(#(\d+)\)$/);
+              if (match) {
+                const {data: pull} = await github.rest.pulls.get({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  pull_number: Number(match[1]),
+                });
+                if (isMergedMainPr(pull) && pull.merge_commit_sha === context.sha) {
                   prNumbers.add(pull.number);
                 }
               }
             }
             if (prNumbers.size === 0) {
-              core.info(`No merged main PR found for ${context.sha}.`);
+              // A direct push has no PR; anything else here is a lookup that
+              // came back empty, so say so where the run summary shows it.
+              core.warning(
+                `No merged main PR found for ${context.sha}; no issue labelled.`,
+              );
             }
 
+            const terminalStatuses = new Set([
+              'status: duplicate',
+              'status: wont-fix',
+            ]);
+            const targetStatus = 'status: fixed-pending-release';
+
             for (const prNumber of prNumbers) {
-              const terminalStatuses = new Set([
-                'status: duplicate',
-                'status: wont-fix',
-              ]);
-              const targetStatus = 'status: fixed-pending-release';
               let cursor = null;
 
               do {
