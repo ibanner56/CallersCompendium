@@ -54,7 +54,7 @@ void main(List<String> args) {
     // count, and any progression held until a couple reaches an end. Folding
     // by hand made the trace disagree with `compile` on both. The retries
     // (end effects, §10.7; the short waves an allemande, shoulder round or
-    // hey can leave, §8.5.8) are left to
+    // hey can leave, §8.5.8; the Spin Orbit Decoupler, §8.5.9) are left to
     // `compile`, printed below.
     final r = fold.step(fig, state, index: i);
     print('\nop $i  $fig');
@@ -67,7 +67,8 @@ void main(List<String> args) {
         // `compile` may still go on: a refusal naming a pair waiting at an
         // end is retried with them traded (`docs/fundamentals.md` §10.7), and
         // one straight after an allemande, shoulder round or hey from its
-        // short waves (§8.5.8),
+        // short waves (§8.5.8), or after a centre same-role swing with each
+        // pair in the other's place (§8.5.9),
         // which this step-through does not do.
         print('\ncompile: ${compile(dance)}');
         return;
