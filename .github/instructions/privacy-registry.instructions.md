@@ -102,11 +102,13 @@ the same rule applies to the next false positive.)
 ## Before pushing
 
 ```sh
-python3 tools/preflight.py
+python3 tools/preflight.py --all
 ```
 
-runs the privacy ratchets along with the rest. If you changed the registry,
-regenerate the document in the same PR:
+runs the privacy ratchets of both suites. A default run leaves the app suite,
+and so the ratchets in `app/test/`, to the pull request's CI when only
+`compendium_core` changed. If you changed the registry, regenerate the document
+in the same PR:
 
 ```sh
 fvm dart run packages/compendium_core/tool/generate_data_classification_doc.dart

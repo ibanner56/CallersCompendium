@@ -1,6 +1,7 @@
 import 'package:compendium_core/compendium_core.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../search/facet_labels.dart' show danceFormLabel;
 
 /// Resolves the app's [AppLocalizations] into the plain-Dart export label value
 /// objects the renderers/PDF builders consume, so exported documents (plain
@@ -11,6 +12,10 @@ import '../../l10n/app_localizations.dart';
 /// call site and injects them — the same contract used for facet display
 /// strings (formation/level/status).
 DanceExportLabels danceExportLabels(AppLocalizations l10n) => DanceExportLabels(
+  // The spreadsheet column's name and the type's name, which a notes-document
+  // import maps back to the dance's type.
+  form: l10n.csvColumnForm,
+  formName: (form) => danceFormLabel(l10n, form),
   formation: l10n.exportLabelFormation,
   level: l10n.exportLabelLevel,
   mixer: l10n.exportLabelMixer,

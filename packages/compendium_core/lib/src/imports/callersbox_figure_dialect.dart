@@ -329,7 +329,11 @@ final RegExp _amountAlternativeParenRe = RegExp(
 ///   line's TOTAL beats exactly — no more (double-count) and no less (section
 ///   underflow/drift). The source states only one combined total for the whole
 ///   compound (never per-move beats), so that total rides on the FIRST clause
-///   and the remaining clauses are beats-absent. The cumulative beat total is
+///   and the remaining clauses are beats-absent. With
+///   `laterClausesShareLineCount` (an importer whose source states one count
+///   for the whole line) a later clause of a counted line stores an explicit
+///   `beats: 0` instead ([_laterClausesShareLineCount], #2602), so a reader can
+///   tell it from a figure given no count. The cumulative beat total is
 ///   then byte-identical to the un-split compound, and nothing the source
 ///   actually stated is dropped or invented.
 /// - **`Grand right and left (<pass list>)` decomposes (#295).** A line with NO
@@ -353,6 +357,7 @@ List<Figure> parseFigureLines(
   Taxonomy? taxonomy,
   String Function(String)? scrub,
   FigureFrontEnd frontEnd = canonicalFigureFrontEnd,
+  bool laterClausesShareLineCount = false,
 }) {
   Figure? whole() => parseFigureLine(
     rawText,
@@ -457,8 +462,10 @@ List<Figure> parseFigureLines(
   final declined = <_DeclinedClause>[];
   for (var i = 0; i < clauses.length; i++) {
     // Option A beats distribution: the source's combined total rides on the
-    // first clause; every later clause is beats-absent so the cumulative total
-    // equals the original compound (no double-count, no section drift). A
+    // first clause; every later clause is parsed beats-absent (then, for an
+    // importer that asks, stores an explicit 0: [_laterClausesShareLineCount])
+    // so the cumulative total equals the original compound (no double-count,
+    // no section drift). A
     // note-ified clause emits no figure at all, so it contributes 0 either way
     // and the line's total is unchanged by the fallback.
     final clauseBeats = i == 0 ? beats : 0;
@@ -511,9 +518,90 @@ List<Figure> parseFigureLines(
       parsed.add(f);
     }
   }
-  if (declined.isEmpty) return parsed;
-  return _withClauseNotes(clauses, parsed, declined, scrub) ?? wholeAsList();
+  _moveTurnAloneWithNotes(parsed, declined);
+  final split = declined.isEmpty
+      ? parsed
+      : _withClauseNotes(clauses, parsed, declined, scrub);
+  if (split == null) return wholeAsList();
+  return laterClausesShareLineCount
+      ? _laterClausesShareLineCount(split, beats, taxonomy)
+      : split;
 }
+
+/// Stores an explicit `beats: 0` on every figure after the first of a `;`
+/// line that states a count ([lineBeats] > 0) and leaves the count out, so a
+/// reader can tell "this clause shares the line's count" from "no count was
+/// given" (issue #2602). Only for an importer whose source states one count
+/// for the whole line: free-text entry reads a count on a clause as that
+/// clause's own (#1870), so a clause with none there means "no count given".
+/// The program matrix gives a figure with no stored count its move's default
+/// length; a stored 0 places the next figure where [deriveSections] does. A
+/// line with no count leaves every clause beats-absent. A figure whose move
+/// takes no `beats` would be left alone, as a `beats` key would be an unknown
+/// parameter for it; every contra move takes one, so that check is defensive.
+List<Figure> _laterClausesShareLineCount(
+  List<Figure> figures,
+  int lineBeats,
+  Taxonomy? taxonomy,
+) {
+  if (lineBeats <= 0 || figures.length < 2) return figures;
+  final tax = taxonomy ?? contraTaxonomy;
+  return [
+    for (final (i, figure) in figures.indexed)
+      i == 0 ||
+              figure.params.containsKey('beats') ||
+              !(tax.resolve(figure.move)?.params.containsKey('beats') ?? false)
+          ? figure
+          : figure.copyWith(params: {...figure.params, 'beats': 0}),
+  ];
+}
+
+/// Moves a `with …` note off a `turn_alone` clause onto the star before it.
+///
+/// The Caller's Box writes a line's `[with N2]` at its end, so in `Star right
+/// 3/4; men turn around [with N3]` the bracket lands on the turn alone, though
+/// it says which couples make the star: it was the star's note while the
+/// whole `men turn around [with N3]` clause was one (before turn around became
+/// `turn_alone`, 2026-11-27). The Caller's Box mirror has eleven such lines,
+/// every one a star then a turn around. Only a star takes the note: after
+/// another figure (`Partner swing; men turn around [with N2]`) the number
+/// stays on the turn alone, as ruled on 2026-11-28. So does a note that is not
+/// one `with N…` clause (`with a twirl` is how the turn is danced), one whose
+/// star already says whom it is with, and one with a clause kept as a note
+/// between the two, so the notes stay in source order. *(Agent's call, on the
+/// maintainer's 2026-12-01 ask to keep the bracket on the clause it
+/// describes.)*
+void _moveTurnAloneWithNotes(
+  List<Figure> parsed,
+  List<_DeclinedClause> declined,
+) {
+  for (var i = 1; i < parsed.length; i++) {
+    final figure = parsed[i];
+    final note = figure.note;
+    if (figure.move != 'turn_alone' || note == null) continue;
+    if (parsed[i - 1].move != 'star') continue;
+    if (declined.any((d) => d.host == i - 1)) continue;
+    if (_withNoteRe.hasMatch(parsed[i - 1].note ?? '')) continue;
+    if (!_withNoteRe.hasMatch(note)) continue;
+    final host = parsed[i - 1];
+    parsed[i - 1] = host.copyWith(note: combineFigureNotes(host.note, note));
+    // `copyWith` cannot clear a note, so the turn alone is rebuilt without it.
+    parsed[i] = Figure(
+      schemaVersion: figure.schemaVersion,
+      move: figure.move,
+      params: figure.params,
+      progression: figure.progression,
+      customOrigin: figure.customOrigin,
+      assumedSubject: figure.assumedSubject,
+      walkthroughOverride: figure.walkthroughOverride,
+      wordingOverride: figure.wordingOverride,
+    );
+  }
+}
+
+/// A note that is a single `with N…` clause, as a `[with N2]` or `[with N2,
+/// partner]` bracket leaves.
+final RegExp _withNoteRe = RegExp(r'^with\s+N[0-4]\b[^;]*$');
 
 /// A `;` clause that failed to structure: its index in the clause list, and the
 /// index in the parsed figures of the last figure emitted before it (its note's
@@ -1433,12 +1521,21 @@ FigureMatch? _readNumberedRolePair(
 /// The moves in which the two dancers `who` names do something **together**,
 /// meeting each other: only then does the role token name *which* pair meets
 /// (`N2 Men allemande` is the next larks, `nextRole1s`). When the role acts by
-/// itself (`N2 Men turn alone`, `… shift left`, `N0 Women form long wave`)
-/// it is all the larks or robins acting, which pair does not matter, and the line reads as the
-/// role with the number kept as the note *(user-ruled 2026-11-28, replacing
-/// the 2026-11-27 ruling that a solo move takes the token)*. Aliases count as
-/// their target (`see_saw` is a `do_si_do`). *(Which moves are listed:
-/// agent's call.)*
+/// itself (`N2 Men turn alone`, `… shift left`, `N0 Women form long wave`,
+/// `… box circulate`) it is all the larks or robins acting, which pair does
+/// not matter, and the line reads as the role with the number kept as the
+/// note *(user-ruled 2026-11-28, replacing the 2026-11-27 ruling that a solo
+/// move takes the token)*. Aliases count as their target (`see_saw` is a
+/// `do_si_do`).
+///
+/// The list was the agent's proposal and the maintainer reviewed it move by
+/// move on 2026-12-01: box circulate is the role acting by itself ("all
+/// dancers of a role cross the set or loop, this is a corporate figure"), and
+/// zig zag and contra corners are together, which the agent had proposed the
+/// other way. Every other entry, and every move left off, is the proposal as
+/// the maintainer reviewed it without change. This dialect reaches zig zag
+/// through `weave the line` and contra corners through `turn contra corners`,
+/// so `N2 Men weave the line` reads as `nextRole1s`.
 const Set<String> _togetherMoves = {
   'swing',
   'allemande',
@@ -1450,11 +1547,11 @@ const Set<String> _togetherMoves = {
   'pass_through',
   'chain',
   'california_twirl',
-  // Taxonomy: star through mirrors california twirl, and box circulate is
-  // modelled on box the gnat; in each the `who` pair meets.
+  // Taxonomy: star through mirrors california twirl; the `who` pair meets.
   'star_through',
-  'box_circulate',
   'balance',
+  'zig_zag',
+  'contra_corners',
 };
 
 /// Whether [match]'s move is one of [_togetherMoves], through its alias.

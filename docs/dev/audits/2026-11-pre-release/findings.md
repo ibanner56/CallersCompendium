@@ -1084,7 +1084,7 @@ In Add-drafts mode the message is shown with showUndoSnackBar, whose first act i
 
 **User impact:** Rare for sighted users (the earlier prompt lasts a few seconds), likely for screen-reader users who act in the first minute: the Undo for their delete vanishes. The item is still in Recently deleted, so nothing is lost for good.
 
-**Outcome:** Fixed in part in #2629 (S34), on the maintainer's answer to question 71 ("Fix all of them now."): the startup message now waits behind an Undo prompt instead of replacing it. Holding it back while Perform is open was deferred (#2629).
+**Outcome:** Fixed in #2629 (S34) and in #2677 (S40). #2629, on the maintainer's answer to question 71 ("Fix all of them now."), made the startup message wait behind an Undo prompt instead of replacing it. #2677, which the maintainer asked for in chat on 2026-12-03, holds it while a Perform route is open and shows it once Perform closes; if the app closes first it is not shown, and the drafts stay added.
 
 ## E1-10: A response cut off mid-file still counts as "the whole calendar", so programs whose events were in the lost part are flagged gone
 
@@ -1144,7 +1144,7 @@ Both pickers call file_selector's openFile. On iOS that plugin presents the docu
 
 **User impact:** An iPhone caller who photographed cards earlier, or was sent a screenshot of a code, cannot pick it from the place it lives. Take a photo and Scan a dance code still work, so the feature is narrowed, not broken. Likely for every iPhone user who tries the picture route.
 
-**Outcome:** Routed to S13, whose PRs merged: #2576. The simulator check is part of the maintainer's answer to question 73 (b), before the tag.
+**Outcome:** Routed to S13, whose PRs merged: #2576. Checked on 2026-12-01 for the maintainer's answer to question 73 (b), on the iPad Air 11-inch simulator (iOS 26.5 runtime) with a debug build of `main` at 31429c4c. "Dance code from a picture…" opened the Photos picker with no permission prompt, and the picked code opened the import review. "From an image…" opened the same picker with no prompt, and the picked picture was read: it holds only a QR code, so the app said "No text was found in this picture." After both, no `image_picker_` files were left in the app's temporary folder or caches. Not checked: an iPhone (the iPhone simulator would not launch the app, and the cause was not looked into) and real devices.
 
 ## E2-03: Scan a dance code has never read a real photograph, and photo-like pictures of real-size codes miss about one time in five in simulation
 
@@ -1180,7 +1180,7 @@ MainActivity handles `intent` every time configureFlutterEngine runs. That runs 
 
 **User impact:** A repeated, confusing import prompt for a dance already dealt with. Nothing is written without the user's commit, so no data is at risk. Likelihood depends on step 4, which needs a device.
 
-**Outcome:** A simulator or emulator check before the tag, on the maintainer's answer to question 73 (b), 2026-11-29; it waits for the maintainer's Mac to be attached to a session.
+**Outcome:** Reproduced on an Android emulator on 2026-12-01 (process killed in the background, then the app reopened from Recents: the import review opened again for a dance already discarded). Fixed in PR #2649, at the maintainer's request in chat on 2026-12-01. Checked on 2026-12-02 on the same Android 17 emulator (Pixel 10 Pro AVD) with a debug build of `main` at 6c4335cf: after the same steps (a dance link, Discard, the process killed in the background, the app reopened from Recents), the app came back on the Collection, not the review. A fresh link still opened the review, and a second link sent to the running app opened it too. Not checked: "Don't keep activities", which re-creates the activity from saved state while the process lives on; a task reopened from Recents with no saved state (after a reboot, say), which the fix handles through the launched-from-history flag (read from the code, not run); the shared-URL, shared-file and opened-file intents, which pass the same launch-intent check; and real devices.
 
 ## E2-06: The decoder's doc promises the exact bundle or a refusal, but a link with one wrong character often opens as a different dance
 
@@ -1252,7 +1252,7 @@ The screen shown when the stored library is below the schema floor (kMinSupporte
 
 **User impact:** An Android caller who skipped from v0.7.x follows the screen's primary, reassuring instruction and has to uninstall to do it, which deletes the whole library the screen said could be recovered. An iPhone caller reaches a dead end. Few people are likely to still be on v0.7.x, but for each of them this is total loss while being told the opposite.
 
-**Outcome:** Routed to S15, whose PRs merged: #2579, #2584. The emulator check is part of the maintainer's answer to question 73 (b), before the tag.
+**Outcome:** Routed to S15, whose PRs merged: #2579, #2584. Checked on 2026-12-01 for the maintainer's answer to question 73 (b), on an Android 17 emulator (Pixel 10 Pro AVD) with a debug build of `main` at 31429c4c and an old library at schema 20 to 34 (the screen named the v0.6.0-beta bridge, which only that range gets; the exact version was not read). The screen tells the caller the data is still on the device and not to uninstall, and offers no Get button. Its main action, "Share a copy of your data", opens the share sheet with the recovery copy, which was not sent anywhere. "Reset only" asks before it acts. Not checked: "Back up + reset" and its confirmation, the "How to update it on a computer" link, the round trip through a bridge release on a computer, iOS, and a schema-39 library, for which the screen names v0.10.0-beta.
 
 ## F-02: Six text-entry surfaces added after the typed-text PRs still throw typed text away on a stray tap, Esc or Back; the worst is "Add figures from text", which can hold a whole pasted or photographed dance
 
@@ -1288,7 +1288,7 @@ showUndoSnackBar clears the queue before showing, so prompts replace each other.
 
 **User impact:** Tidying a list by deleting several venues or dialects in a row leaves Undo for the last one only; a mis-tap among the earlier ones is permanent, where before this release each delete asked first. A dialect or custom theme can represent real work.
 
-**Outcome:** Fixed in #2629 (S34), on the maintainer's answer to question 71 ("Fix all of them now.").
+**Outcome:** Fixed in #2629 (S34), on the maintainer's answer to question 71 ("Fix all of them now."), and its follow-ups in #2677 (S40), which the maintainer asked for in chat on 2026-12-03: a prompt in a split view's pane is offered again in the messenger above when the pane goes; a prompt offered again gives way to a message (not another Undo prompt) shown while it is at the front of the queue and has not yet come in, though not to one shown while it still waits behind another snackbar; and library renames and merges (the dance editor's author merge among them) are carried like deletes, under a line that now reads "Undo also reverses 1 earlier change."
 
 ## F-05: The Event rules manager (Experimental) uses none of the shared patterns: its New rule button does not fold on a landscape phone, its empty state is a bare line, and its failures are silent
 
@@ -1324,7 +1324,7 @@ Every drop-down in the app (61 AppDropdownField call sites, including all the Se
 
 **User impact:** If any of these tools cannot activate the node, a blind or switch user cannot change any select-only drop-down on a phone or tablet: language, date format, dance type, formation, program status and the rest. The same migration already lost mouse clicks once (#2315) for a reason its tests did not model.
 
-**Outcome:** Not fixed: #2581 (S16) fixed the sibling TESTS-06 and showed the tap action cannot be added from outside Flutter's DropdownMenu. The maintainer files it upstream (questions 40 and 52), and issue #2603 tracks it (question 53). The simulator check is part of the maintainer's answer to question 73 (b), before the tag.
+**Outcome:** Not fixed: #2581 (S16) fixed the sibling TESTS-06 and showed the tap action cannot be added from outside Flutter's DropdownMenu. The maintainer files it upstream (questions 40 and 52), and issue #2603 tracks it (question 53). Checked on 2026-12-01 for the maintainer's answer to question 73 (b), on the iPad Air 11-inch simulator (iOS 26.5 runtime) with a debug build of `main` at 31429c4c: Accessibility Inspector lists **Activate** on the Settings ▸ General ▸ Undo prompt drop-down, and performing it opens the list, though the field's semantics still offer no tap action (probably iOS simulating a touch; not confirmed). No assistive tool was run, so whether VoiceOver, Voice Control and Switch Control on iOS, or TalkBack, Switch Access and Voice Access on Android, can open it is still unchecked. #2603 has these results. Also seen in the Inspector, not judged: the drop-down's own label is empty (its title reads "10 seconds, Button, Collapsed"), so its name, "Undo prompt", is only in the separate text element before it.
 
 ## F-08: The new launch screens have never been drawn on any device; three things may look wrong when they are
 

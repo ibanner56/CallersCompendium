@@ -206,8 +206,8 @@ final List<MapEntry<String, String>> _dancerPhrases = [
 /// anything else on the line is a miss. A name read whole wins over the same
 /// words read as a dancer and a name.
 ///
-/// The dancer form is one of [_dancerPhrases] then a name (`neighbor pass by`,
-/// `ones arch and dive`): the figure's `who` is that dancer set. A move with no
+/// The dancer form is one of [_dancerPhrases] then a name
+/// (`ones arch and dive`): the figure's `who` is that dancer set. A move with no
 /// `who` (`neighbor slice`), or a set the taxonomy rejects for the move, is a
 /// miss (validation rejects the unknown param), and so is an unknown word in
 /// the dancer's place; nothing is guessed.

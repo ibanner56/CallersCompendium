@@ -4091,8 +4091,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Undo also restores $count earlier deletes.',
-      one: 'Undo also restores 1 earlier delete.',
+      other: 'Undo also reverses $count earlier changes.',
+      one: 'Undo also reverses 1 earlier change.',
     );
     return '$_temp0';
   }
@@ -14546,6 +14546,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get importCsvNeedsTitle =>
       'Choose the column that holds each dance\'s title.';
+
+  @override
+  String get importCsvDefaultFormLabel => 'Type of dances that don\'t say';
+
+  @override
+  String get importCsvDefaultFormHint => 'Choose a type';
+
+  @override
+  String get importCsvNeedsDefaultForm =>
+      'Choose the type of dances that don\'t say.';
 
   @override
   String get importCsvContinue => 'Continue';

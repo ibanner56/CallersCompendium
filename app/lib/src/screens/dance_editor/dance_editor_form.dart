@@ -370,16 +370,21 @@ class DanceEditorForm extends StatelessWidget {
         );
       }
     }
-    final figures = parseFreeTextFigureEntry(
-      text,
-      taxonomy: taxonomy,
-      shorthands: shorthandMappings,
-      dialect: dialect,
-      formationShape: controller.formationShape,
-      formationDetail: controller.formationDetailController.text,
-      meter: _meterForBars,
-      timing: timing,
-      startBeat: timing == null ? 0 : lineStart,
+    // A line written as this app's own card writes one is read as the card
+    // meant it (#2602); any other line as the Move box reads it.
+    final figures = readFigureTextLine(
+      line,
+      (text) => parseFreeTextFigureEntry(
+        text,
+        taxonomy: taxonomy,
+        shorthands: shorthandMappings,
+        dialect: dialect,
+        formationShape: controller.formationShape,
+        formationDetail: controller.formationDetailController.text,
+        meter: _meterForBars,
+        timing: timing,
+        startBeat: timing == null ? 0 : lineStart,
+      ),
     );
     return FigureTextLineReading(
       line: line,

@@ -35,14 +35,18 @@ rendering.
 ## Run the gates
 
 ```sh
-python3 tools/preflight.py           # every gate CI runs, one line each
-python3 tools/preflight.py --fast    # Python gates only, no Dart/Flutter, seconds
-python3 tools/preflight.py --list    # what runs, and why
+python3 tools/preflight.py           # the gates CI runs for what the branch changes, one line each
+python3 tools/preflight.py --all     # every gate, whatever changed
+python3 tools/preflight.py --fast    # Python gates only, no Dart/Flutter
+python3 tools/preflight.py --list    # what runs, what is left out, and why
 ```
 
 Each gate also lives in [`.github/workflows/_checks.yml`](../../.github/workflows/_checks.yml)
 with a comment saying which defect it exists to prevent — that file is the
-authoritative list; `preflight.py` is the local mirror of it.
+authoritative list. `preflight.py` holds the same gates and, by default, runs
+the ones the branch's changes route to, and within a Dart suite the test files
+those changes reach:
+[what a default run selects](agents/verification.md#what-a-default-run-selects).
 
 ## Citing a record
 
@@ -141,6 +145,6 @@ reproducible generated files.
 | Athenaeum sync server (pure Dart, a workspace member) | `server/` |
 | UI | `app/lib/src/screens/`, `app/lib/src/widgets/` |
 | Android share intake (size cap, staging, cold vs warm) | `app/android/app/src/main/kotlin/.../IncomingFileStager.kt`; JVM tests in `app/android/app/src/test/` |
-| CI ratchets | `tools/ci/` (each `check_*.py` / `report_*.py` should have a matching `test_*.py`; `check_l10n_drift.py`, a thin wrapper, has none. `tools/ci/check_doc_gate_references.py` fails when a developer doc cites a `tools/` script that does not exist, or a cited `check_*.py` / `tools/release/*.py` with no sibling test, so renaming a gate means updating the docs that name it. `tools/test_preflight.py` asserts every `test_*.py` under `tools/` is run by a workflow and by preflight) |
+| CI ratchets | `tools/ci/` (each `check_*.py` / `report_*.py` should have a matching `test_*.py`; `check_l10n_drift.py`, a thin wrapper, has none. `tools/ci/check_doc_gate_references.py` fails when a developer doc cites a `tools/` script that does not exist, or a cited `check_*.py` / `tools/release/*.py` with no sibling test, so renaming a gate means updating the docs that name it. `tools/test_preflight.py` asserts every `test_*.py` under `tools/` is run by a workflow and by preflight. `select_dart_tests.py` is not a gate: preflight asks it which test files a change reaches) |
 | Release tooling | `tools/release/` |
 | Site rendering | `tools/site/` |

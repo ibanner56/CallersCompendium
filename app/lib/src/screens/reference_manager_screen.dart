@@ -324,11 +324,7 @@ class _ReferenceManagerScreenState extends State<ReferenceManagerScreen> {
     final l10n = AppLocalizations.of(context);
     try {
       final edit = await _repos.references.deleteUnused(widget.kind, entry.id);
-      _offerUndo(
-        edit,
-        l10n.libraryManagerDeletedSnack(entry.name),
-        delete: true,
-      );
+      _offerUndo(edit, l10n.libraryManagerDeletedSnack(entry.name));
     } catch (e, stackTrace) {
       // A dance may have started using it since the list was drawn; the
       // guard refused, and nothing was written.
@@ -337,11 +333,7 @@ class _ReferenceManagerScreenState extends State<ReferenceManagerScreen> {
     }
   }
 
-  void _offerUndo(
-    ReferenceEditUndo edit,
-    String message, {
-    bool delete = false,
-  }) {
+  void _offerUndo(ReferenceEditUndo edit, String message) {
     if (!mounted) return;
     final repos = _repos;
     showLibraryUndoSnackBar(
@@ -349,7 +341,6 @@ class _ReferenceManagerScreenState extends State<ReferenceManagerScreen> {
       keyPrefix: '$_keyPrefix-manager',
       message: message,
       onUndo: () => repos.references.undo(edit),
-      delete: delete,
     );
   }
 

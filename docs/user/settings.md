@@ -89,13 +89,15 @@ The **General** section gathers everyday behavior into small groups.
   message always stays until you act on it or close it. Deleting a venue,
   custom field, tag, author, source, difficulty level, shorthand, dialect,
   custom theme, walkthrough snippet, matrix column, program template, event
-  rule or saved search can't be undone any other way, so if another **Undo**
+  rule or saved search can't be undone any other way, and nor can renaming or
+  merging a tag, author or source. So if another **Undo**
   message comes up while its message still shows, the new message says so
-  ("Undo also restores 1 earlier delete.") and its **Undo** puts that delete
-  back too. If the app takes such a message away itself, rather than you
+  ("Undo also reverses 1 earlier change.") and its **Undo** reverses that
+  change too. If the app takes such a message away itself, rather than you
   closing it or letting it time out, its **Undo** comes back after whatever
-  message shows then. On a wide screen showing two panes, a message in a pane
-  goes with the pane if the window narrows to one.
+  message shows then. On a wide screen showing two panes, that includes a
+  message in a pane when the window narrows to one: its **Undo** comes back
+  once the window shows one pane.
 
 These are the highlights; the [Accessibility guide](./accessibility.md) gives you
 the full picture.
@@ -496,7 +498,10 @@ as draft programs.
 
   Either way, if another message is showing when the run finishes (the
   **Undo** of something you just deleted, say), this one waits until it has
-  gone.
+  gone. It also waits while you are in [Perform mode](./perform.md), and
+  shows once you leave it. If the app closes while you are still performing,
+  the message is not shown, but in **Add them as drafts** mode the drafts
+  have been added all the same.
 
   Either way it never changes a program you already have. If an event you
   imported has changed or been canceled, the message only counts it ("1 change

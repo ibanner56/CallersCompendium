@@ -2209,18 +2209,28 @@ const Map<String, String> _singleDancerCouples = {
 };
 
 /// pass by (generic renderer): `<who> pass by [<side> shoulders] [<dir>]`; the
-/// direction is the app's display of a stated `where` (taxonomy v40).
+/// direction is the app's display of a stated `where` (taxonomy v40). A bare
+/// side (`pass by [the] left`, `pass by L`) is the shoulder too (#2591), as the
+/// shared `trade by [the] left` reads it, rather than a note beside a
+/// defaulted right shoulder.
 FigureMatch? _passBy(String text) {
   final s = _Scan(text);
   // The display's subjects too (`neighbor`, #2121), but only with the shoulder
-  // the display always writes: `neighbor pass by` alone stays as it was, text
-  // in an import (free text reads it by name).
+  // phrase the display always writes. Any other line with one (`neighbor pass
+  // by`, `neighbor pass by left`) is left to the shared grammar, which reads a
+  // stated "pass by" in order and with nothing else on the line (#2591),
+  // rather than kept here with its leftover words as a note.
   final contraDbWho = _subject(s);
   final who = contraDbWho ?? _displaySubject(s);
   if (who == null) return null;
   if (!s.eatPhrase('pass by')) return null;
   final params = <String, Object?>{'who': who};
-  final side = _shoulderPhrase(s);
+  var side = _shoulderPhrase(s);
+  if (side == null && contraDbWho != null) {
+    final bare = _bareSide(s);
+    if (bare.declines) return null;
+    side = bare.side;
+  }
   if (side == null && contraDbWho == null) return null;
   if (side != null) params['shoulder'] = side;
   // A stated direction, as the display writes it after the shoulder (taxonomy
@@ -2231,11 +2241,14 @@ FigureMatch? _passBy(String text) {
     params['where'] = dir;
   }
   _readTrailingDisplayDirection(s, params);
+  if (side == null && _restNamesSide(s)) return null;
   return FigureMatch('pass_by', params: params, note: s.note());
 }
 
 /// trade by (issue #945, defect C): `[who] trade by [the] [side
-/// shoulder(s)]`, preserving any trailing text as a verbatim note. This
+/// shoulder(s)]`, preserving any trailing text as a verbatim note, except
+/// that with no shoulder read a side straight after the move keeps the line
+/// as text ([_restNamesSide], #2591), so `ladles trade by L` stays text. This
 /// mirrors [_passBy] rather than the shared `_tradePassBy` in
 /// figure_parser.dart (which also structures `trade by` as of this issue)
 /// because a ContraDB dance can carry a trailing tail after the shoulder
@@ -2258,9 +2271,39 @@ FigureMatch? _tradeBy(String text) {
     s.take();
     if (!s.eat('shoulder')) s.eat('shoulders');
     params['shoulder'] = side;
+  } else if (_restNamesSide(s)) {
+    return null;
   }
   return FigureMatch('pass_by', params: params, note: s.note());
 }
+
+/// Whether the words straight after the move name a side, consuming nothing:
+/// the first word left, after any of [_sideLeadIns] (`the l`, `on the left`,
+/// `along left`), is `left`, `right`, a lone `L`/`R`, or a word such as
+/// `left-hand`. A pass by or trade by that read no shoulder declines such a
+/// line, so it stays text rather than keeping the default right shoulder
+/// beside a note that names one (`neighbors pass by along left`; the
+/// maintainer's rule on #2591: the shoulder, or the line stays text). A side
+/// further into the note (`then right hand balance`, `across the set to the
+/// left`) is not the pass's shoulder and is kept as before.
+bool _restNamesSide(_Scan s) {
+  final save = s.pos;
+  while (_sideLeadIns.contains(s.peek())) {
+    s.take();
+  }
+  final t = s.peek();
+  s.reset(save);
+  if (t == null) return false;
+  return t == 'left' ||
+      t == 'right' ||
+      t == 'l' ||
+      t == 'r' ||
+      t.startsWith('left-') ||
+      t.startsWith('right-');
+}
+
+/// Words [_restNamesSide] skips before the side they lead into.
+const Set<String> _sideLeadIns = {'on', 'the', 'to', 'your', 'along', 'across'};
 
 /// passThroughWords: `pass through [<side> shoulders] [<dir>]`. ContraDB usually
 /// renders a set direction (`across`/`along`), but real programs also render a
@@ -3136,7 +3179,8 @@ String? _leftRight(String? token) =>
 
 /// [_leftRight], plus Caller's Companion's bare `L`/`R` straight after `zig`
 /// and `zag` (`Zig L, Zag R`, maintainer decision on #1975). Only the zig-zag
-/// reads them: elsewhere a lone letter may be a position note.
+/// reads them through this; [_bareSide] reads a pass by's own `L`/`R`
+/// (#2591). Elsewhere a lone letter may be a position note.
 String? _zigZagSide(String? token) =>
     _leftRight(token) ??
     switch (token) {
@@ -3155,6 +3199,56 @@ String? _shoulderPhrase(_Scan s) {
   if (s.eat('shoulders') || s.eat('shoulder')) return side;
   s.reset(save);
   return null;
+}
+
+/// Reads a side after `pass by` that [_shoulderPhrase] did not (#2591):
+/// `[the] left|right [shoulder|shoulders]`, or a lone `L`/`R` straight after
+/// it as the shared reader spells one after a move (maintainer decision on
+/// #1975), with an optional `shoulder(s)` after the letter too.
+///
+/// With a `shoulder(s)` word the side is stated as a shoulder, so, as with
+/// [_shoulderPhrase], anything after it is [_passBy]'s to read or keep as a
+/// note: `the left shoulder in front` reads as `left shoulder in front` does.
+/// A bare side (no `shoulder` word) counts only when the line ends after it,
+/// or after an `across`/`along` that [_passBy] reads next; the scan is left
+/// before that direction.
+///
+/// `side` is null when no side follows (nothing is consumed). `declines` is
+/// true when a bare side is followed by more of the line (`left hand`, `L in
+/// front`, `left of center`, `R L`): the side cannot be told from the rest,
+/// so [_passBy] keeps the line as text rather than a shoulder beside a note.
+({String? side, bool declines}) _bareSide(_Scan s) {
+  const none = (side: null, declines: false);
+  final save = s.pos;
+  final letter = switch (s.peek()) {
+    'l' => 'left',
+    'r' => 'right',
+    _ => null,
+  };
+  final String? side;
+  if (letter != null) {
+    side = letter;
+  } else {
+    s.eat('the');
+    side = _leftRight(s.peek());
+  }
+  if (side == null) {
+    s.reset(save);
+    return none;
+  }
+  s.take();
+  if (s.eat('shoulders') || s.eat('shoulder')) {
+    return (side: side, declines: false);
+  }
+  final afterSide = s.pos;
+  if (_direction(s.peek()) != null) s.take();
+  final ends = s.peek() == null;
+  s.reset(afterSide);
+  if (!ends) {
+    s.reset(save);
+    return (side: null, declines: true);
+  }
+  return (side: side, declines: false);
 }
 
 /// ContraDB rendered set-direction words → our direction vocabulary. Only the

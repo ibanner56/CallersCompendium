@@ -673,7 +673,11 @@ CcDanceMapping mapCallersCompanionDance(
         figures.addAll(read);
         continue;
       }
-      final first = parseFigureLinesFanOut(prefix.text, beats: prefix.beats);
+      final first = parseFigureLinesFanOut(
+        prefix.text,
+        beats: prefix.beats,
+        laterClausesShareLineCount: true,
+      );
       final produced =
           _retryHyphenatedHand(prefix.text, prefix.beats, first) ?? first;
       // A line that names several figures separated by commas is split only

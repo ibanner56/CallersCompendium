@@ -348,6 +348,9 @@ class _DancesCsvSheet {
         renderer: renderer,
         labels: labels,
         canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+        // The sheet holds no phrase structure, so a mixed-meter dance's bars
+        // could not be read back (#2602).
+        mixedMeterInBeats: true,
       ).join('\n'),
       for (final field in sharedFields) customValue(field, dance),
     ];

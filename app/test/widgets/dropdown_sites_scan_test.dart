@@ -51,6 +51,8 @@ const _sites = <String, List<(String, String)>>{
   'lib/src/screens/import_csv_mapping.dart': [
     ("const ValueKey('text-dance-start')", 'false'),
     ("const ValueKey('csv-separator')", 'false'),
+    // Three types.
+    ("const ValueKey('csv-default-form')", 'false'),
     // Some thirty column targets plus the caller's custom fields.
     (r"ValueKey('csv-column-$index')", 'true'),
   ],

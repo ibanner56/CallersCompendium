@@ -110,8 +110,58 @@ should be checkable.
 ## #729: a measurement that went stale before merge
 
 Corpus figures quoted in the PR body were taken before a sibling PR landed, and
-the sibling itself changed them. Re-take any measurement quoted in a PR body
-after the final rebase.
+the sibling itself changed them. A measurement quoted in a PR body is taken on
+the final head, or it names the tree it was taken on and still holds: nothing
+since that tree, in the pull request's own later commits or in a rebase or
+sync with `main`, has changed what it measures.
+
+The rule first read "re-take any measurement quoted in a PR body after the
+final rebase". The maintainer narrowed it: asked whether a measurement should
+stand when it states its tree and the sync did not touch what it measures,
+they answered yes (the pull request that added this paragraph quotes the
+exchange). Two things in the wording above are the authoring session's, not
+the maintainer's:
+
+- **What changes what a figure measures** is read as anything after which the
+  figure, taken again, would come out different by more than it varies
+  between two takes on one tree. A count, a total or a percentage over files
+  does not vary, so any change to what it counts is one; the corpus figures
+  above are caught that way. A timing does vary. It is changed by a change to
+  the code, tool or setting it times, and by a change to the load it ran only
+  when that could show above the spread, which turns on how much of the time
+  the changed files are, not on how many changed (the ten slowest of 169 test
+  files were 44% of one run's time, below). A figure taken once has no known
+  spread to appeal to. Rejected: every file the
+  measurement runs or reads, under which any change to the app's sources ends
+  every timing of its suite whether or not it could move one, which is the
+  case the maintainer was asked about; and the test a sync is judged by
+  before a merge
+  ([merging.md](merging.md#sync-with-main-when-its-changes-touch-yours)),
+  which asks what touches the change, where a figure can count what the
+  change never touches.
+- **The pull request's own later commits count, as a sync does.** The question
+  was about a sync. But the first wording also caught most of a pull request's
+  own changes to what it measured, since they come before its final rebase,
+  and a rule that looked at syncs alone would have let those through.
+
+The question came out of #2678. A comparison of six timing runs was taken
+twice there, 56 and then 59 minutes of runs: on `3a8ae72`, and on `5360ff5`
+once `main` had moved to it. `main` then moved again, by one app widget, its
+test file and a changelog fragment, and the branch was synced with that.
+Quoted in the pull request's body, the comparison was owed a third take under
+the first wording, and one more after any later sync; the body pointed to the
+record of it instead
+(["A full preflight took 47 minutes"](#a-full-preflight-took-47-minutes)).
+The comparison is of 2, 3 and 4 test processes over the same 169 app test
+files and the whole core suite, and one setting differed by up to 14% between
+its two takes. That is an upper bound on the spread, the takes being on
+different trees. 37 of the 169 reach the changed widget through their
+imports, so by the files it ran it was changed. What changed in the widget
+is how one export action treats a second use while the first is still at
+work, and the session judged, without measuring it, that no share of an
+eleven-to-seventeen-minute run large enough to show above that spread passes
+through it. On the reading above its timings stand. Its label does not: "169
+of 557 files" is a count, and the sync's new test file made the 557 into 558.
 
 ## #747: drifted figure fixtures were invisible to `dart test`
 
@@ -313,7 +363,7 @@ whole-file OS lock tied to the open file, which is what makes it safe here: the
 process that holds it may be killed without warning by the very reaper this
 prevents, and the OS then drops the lock with no PID file to go stale.
 
-Rule: [verification.md](verification.md#one-full-preflight-per-change-run-by-the-session-that-owns-the-change).
+Rule: [verification.md](verification.md#one-preflight-per-change-run-by-the-session-that-owns-the-change).
 
 ## #1314: a squashed sync pinned the merge base
 
@@ -388,3 +438,166 @@ again and returned `APPROVE-WITH-NITS` with a finding the previous round had
 not raised, which took another push to clear.
 
 Rule: [code-review.md](code-review.md#retrying-a-failed-round).
+
+## A full preflight took 47 minutes
+
+Preflight ran every step on every run, whatever the change, and the suites grew
+under it. The maintainer reported that it took exceptionally long and often
+timed out, and asked for it to run only what a change can affect, at a finer
+grain than "the app changed, so run the app suite". The request was made to
+the agent session that wrote the change; the pull request that added this
+entry quotes it.
+
+The measurement, one run of every step at `89a9f73` on the host a cloud agent
+session gets (4 cores, 15 GB, Linux), with light unrelated work on the host for
+part of it:
+
+| steps | wall |
+| --- | --- |
+| `app-tests` (557 test files) | 2095s |
+| `core-tests` (379 test files) | 367s |
+| the 47 Python gates (`sync-invariants` is 128s of it) | 215s |
+| `format`, `analyze`, `fixtures` and the rest of `validate` | 126s |
+| `benchmark`, `server-tests` | 20s each |
+| **the whole run**, by the clock (2843.7s) | **47 min 24 s** |
+
+What that table and the import graph said:
+
+- **Which suite runs is most of the saving, except for the app.** A change
+  under `tools/` or `docs/` needs no suite, and CI's own classifier already
+  says so. But `app-tests` is 74% of the run, and an app change needs it.
+- **Following imports literally selects almost everything.** 360 of the 379
+  core test files, 407 of the 557 app test files and 269 of the 487 Dart
+  files under the app's `lib/` import
+  `package:compendium_core/compendium_core.dart`, which has an `export` line
+  for 218 of the 246 Dart files under the package's `lib/`. Following an
+  `export` only to the libraries whose names the importer mentions is what
+  makes the graph selective. Taking each file under a package's `lib/` as the
+  one changed file, the median number of test files selected is 126 of 379
+  over the 246 core files and 180 of 557 over the 487 app files (90th
+  percentile: 328 and 226).
+- **A core change reaches most of the app.** Over the same 246 core files, one
+  reaches a median of 372 of the app's 557 test files. Running those for every
+  core edit would give back most of the saving, so a default run follows a
+  core change into core's suite only.
+- **Some tests depend on files they do not import.** 41 app, 18 core and 9
+  server test files read the source tree at run time, the ratchets that search
+  `lib/` among them. They run whenever their suite does.
+
+A one-line change to `app/lib/src/screens/settings_screen.dart` selected 169
+of the 557 app test files. Run by themselves on the same host, with nothing
+else on it, they took 16 min 9 s (969s). The whole suite took 1791s on that
+host with nothing else on it, in a run of every step with this change applied
+on top of `aa7a051` (39 min 22 s in all; the table above was taken under some
+load). So 30% of the files are 54% of the suite's time: what a change like
+this reaches includes the slowest test files. The ten slowest of the 169 were
+44% of their time.
+
+What the selection does for whole pull requests is less than those medians
+suggest, because the change a run sees just before a push is the whole branch.
+Replaying the 50 first-parent commits on `main` up to `aa7a051`, each against
+its parent, through `scopes_for` and `inputs_of` as merged: `app-tests` is
+left out for 11, left to CI for 8 (only `compendium_core` changed), chosen
+from the import graph for 4 (every app input is Dart), and run whole for 27.
+In 22 of the 27 the only inputs that are not Dart are ARB files and bundled
+User Guide Markdown. So the file-level selection mostly helps while a branch
+is still Dart only; which steps run is what helps a finished one.
+
+`select_dart_tests.py` reads Dart with a scanner of its own rather than the
+Dart analyzer, so that preflight can plan without a toolchain and in about
+four seconds. Its directives and declared names were compared, by a one-off
+script, with `package:analyzer` 13.3.0 over all 1,764 Dart files of the three
+packages at `89a9f73`: they agreed on every directive and on all 5,095 public
+names. That comparison is not a gate. What guards the scanner in CI is its own
+tests, the whole-suite fallback for a declaration it cannot account for, and
+the check in `tools/test_preflight.py` that the repository's own sources still
+read without a problem.
+
+Agreeing with the analyzer on this tree did not make the first version sound.
+An independent review of it, before it was proposed for merge, found five
+ways it left out a test the change could break. One was live in this
+repository: Markdown inside a package, changed beside Dart, was not counted
+as an input, and `app/test/calendar_startup_sync_test.dart` reads a bundled
+User Guide page that no import leads to. The other four took inputs the
+repository does not hold today: a declaration the change deleted (the graph
+only held the files as changed), a library imported only by
+`flutter_test_config.dart`, a file opening with `#!` or with an annotation
+that has type arguments (its directives read as none), and a variable named
+with a contextual keyword (`type`) declared beside an ordinary one. Each now
+has a test that failed before its fix. A second review, of the fixes, found
+two of them incomplete (Markdown under the app beside a change to
+`compendium_core` alone, and a part that leaves its library while its file
+stays) and one that raised a false alarm on legal Dart (a variable named
+`part` added to a string). What remains known and unfixed is listed at the
+top of `select_dart_tests.py`.
+
+Who decided what: the request and its grain were the maintainer's. The rules
+that follow from it were the calls of the session that wrote the change, none
+of them ruled on by the maintainer when it was written: a core change is not
+followed into the app and server suites (rejected: running the test files it
+reaches there, for the median above); exports are followed by name with a
+scanner (rejected: literal following, which selects nearly everything, and the
+analyzer, which needs the toolchain and a new dependency); a test that reads
+the tree is recognised by its text (rejected: running none of them, or every
+one of the 125 test files that import `dart:io`); a coverage floor is left to
+CI after part of a suite; and `--only` runs a suite in part when a default run
+would. Not built: following declarations rather than files, which a rough
+probe put at a median of 139 app test files per changed app library where
+following files gives 180.
+
+The maintainer has since ruled on three questions the change left open, in
+answers that the pull request which added this paragraph quotes: a core
+change stays out of the app and server suites; a change that carries ARB
+strings or bundled User Guide Markdown keeps running the whole app suite; and
+the session that owns a change runs the scoped default, with `--all` when the
+change is to the tooling itself.
+
+Preflight now applies the last of those without being asked: a change to
+`tools/preflight.py`, `tools/ci/select_dart_tests.py` or
+`tools/ci/classify_changes.py` runs every step, whole. Having the tool do it,
+and reading "the tooling" as those three files, are the authoring session's
+calls, not the maintainer's. Prose alone had already failed once: the change
+to the test-process default below was to `tools/preflight.py`, and a default
+run on it selected the Python gates and the `validate` steps and no suite.
+
+Two fixed costs in the table above were taken up next. The maintainer was
+asked whether to file follow-up issues for them and answered that they should
+be done at once (the same pull request quotes it); what was done about each
+is the authoring session's choice. Both were measured on the same kind of
+host (4 CPUs, one thread per core, 15 GB):
+
+- **`sync-invariants`.** The gate and its tests each scan the repository, and
+  each scan masked every file's strings and comments again for every check,
+  and once more for every function the title check looked inside: 5,964
+  maskings for 733 files, a character at a time. Masking each file once took
+  the gate from 78s to 13s and its tests from 76s to 13s. The Python gates
+  together (`--fast`) took 4 min 33 s at `3a8ae72` and 2 min 18 s after.
+- **Test processes.** The core and app suites ran with half as many test
+  processes as the host reports CPUs (`os.cpu_count()`, which counts hardware
+  threads), capped at 4, so this host ran 2 and left two cores idle. Measured
+  twice, the six runs one after another each time: first on `3a8ae72` with
+  the masking change above applied, then on `5360ff5` with all of this change
+  applied. Each cell gives the first figure, then the second:
+
+  | test processes | `app-tests`, 169 of 557 files | `core-tests`, whole | lowest available memory, app / core |
+  | --- | --- | --- | --- |
+  | 2 | 1032s, 977s | 394s, 409s | 8.9, 8.6 GB / 13.1, 13.2 GB |
+  | 3 | 732s, 829s | 283s, 322s | 8.7, 8.6 GB / 13.0, 13.0 GB |
+  | 4 | 670s, 743s | 236s, 262s | 8.7, 8.8 GB / 13.0, 12.9 GB |
+
+  The default is now one per reported CPU, still capped at 4. Four was the
+  fastest setting for both suites both times: 35% and then 24% less time than
+  2 for that part of the app suite, 40% and then 36% less for the core suite,
+  for memory within 0.4 GB, and no change on a host that reports eight or
+  more. One setting differed by up to 14% between the two times, so the size
+  of the gain is known no better than that. Holding one back (3 here) was the
+  alternative, and it was slower for both suites both times; choosing between
+  them on these numbers was the authoring session's call. A run of every step
+  on the second tree, at 4 processes, took 33 min 1 s by the clock: 1460s of
+  it `app-tests`, 272s `core-tests`, 26s `sync-invariants`.
+  Not measured: any host but this one. The default also changes where a host
+  reports 2, 3, 5, 6 or 7 CPUs (from 1, 1, 2, 3 and 3 processes to 2, 3, 4, 4
+  and 4), and a host with two threads to a core now gets a process per thread
+  up to the cap. `PREFLIGHT_TEST_JOBS` sets it back.
+
+Rule: [verification.md](verification.md#what-a-default-run-selects).
