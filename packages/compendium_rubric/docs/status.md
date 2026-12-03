@@ -439,7 +439,10 @@
 > 75, no previously compiling dance lost. Now compiling: In Cahoots (10508,
 > core) and Moving Day (15858). Maybe You Should Write an Easy Dance (634)
 > gets past a deferred shoulder round and now refuses at the partner swing
-> after it. `swing` and `promenade` still pair by side column first.
+> after it. `swing` and `promenade` still pair by side column first. A
+> remembered shadow pair that would leave more dancers unpaired now gives way
+> to this largest pairing rather than to first match, so it gives way in more
+> bands; the measurement above includes that.
 >
 > **A couple sent out mirrors the circle ½ (2026-12-02)**: a couple waiting
 > out at an end because a figure other than a progression sent it out (a

@@ -554,7 +554,9 @@ figure succeeds, and pairing everyone would break the pair up. Neither: the figu
   largest pairing, so the answer does not depend on which way round the dancers stand). It is
   only asked where a remembered pair stand beside each other, as in the case ruled on. A
   remembered pair across the set from each other with a couple beside them pairs as before (it
-  gives way to first match where that pairs more dancers, and is kept otherwise): at
+  gives way to the pairing made without memory where that pairs more dancers, and is kept
+  otherwise; that pairing was first match until 2026-12-03 and is now the largest, by number
+  first, so the pair gives way in more bands): at
   the bottom of the set that couple is often the one waiting out, brought into the band only by
   the phase the figure is danced in, and refusing there cost Chaos Pie, Train Delay and Salute to
   Denice Reese, which compile.*
@@ -571,7 +573,8 @@ figure succeeds, and pairing everyone would break the pair up. Neither: the figu
   where the shadow wraps to the neighbour, a dancer can match both the dancer beside them and
   one across the set; each figure remembers the pair it danced: `swing` and `promenade`, which
   pair by side column, the pair side by side; the others, which pair mutual memories first and
-  then first match first (above), that pair (2026-11-24).*
+  then the rest as above (the largest pairing, by number first, ties first match first), that
+  pair (2026-11-24; the rest's rule 2026-12-03).*
 - *At an end with nobody out, the neighbours who count as shadows there are remembered as each
   other's shadows for the rest of the dance. A wrong memory can only make a later figure refuse,
   never pick a wrong phase, because a phase must keep every remembered pair together.*

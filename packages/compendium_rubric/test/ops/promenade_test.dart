@@ -337,11 +337,11 @@ void main() {
 
   test('a shadow do-si-do remembers the pair it danced, at an end', () {
     // The same wrap band as above, with nobody there remembering a shadow.
-    // L1-A matches both R2-D across the set and R2-B beside him by the wrap,
-    // but R2-D is L2-B's shadow by number, and pairs by number come first
-    // (2026-12-03), so L1-A dances with R2-B (once around, so nobody moves),
-    // and each remembers the pair they danced. Before, first match paired
-    // L1-A with R2-D and left couple B standing. The pair remembered in the
+    // L1-A matches both R2-D across the set and R2-B beside him by the wrap.
+    // Pairing L1-A with R2-B lets R2-D pair with L2-B, so two pairs beat
+    // first match's one (2026-12-03), and L1-A dances with R2-B (once around,
+    // so nobody moves); each remembers the pair they danced. Before, first
+    // match paired L1-A with R2-D and left couple B standing. The pair remembered in the
     // middle hands four only settles the band phase.
     DancerId id(String cell) => DancerId(
       cell.codeUnitAt(cell.length - 1) - 0x41,

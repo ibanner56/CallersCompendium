@@ -127,8 +127,10 @@ bool whoIncludes(Formation formation, DancerId id, WhoSet who) {
 /// ([shadowMemoryStrandsDancers]), the remembered pairs are still returned and
 /// the band is reported to the enclosing [watchShadowStrands], whose figure is
 /// then refused: it never falls back to another pairing. Anywhere else,
-/// remembered pairs that would leave more dancers unpaired than first match
-/// give way to first match.
+/// remembered pairs that would leave more dancers unpaired than the pairing
+/// made without them ([_pairShadows]: the largest, by number first) give way
+/// to it. Until 2026-12-03 that pairing was first match, which could pair
+/// fewer dancers, so a remembered pair now gives way in more bands.
 List<({DancerId a, DancerId b})> resolveWhoPairs(
   Formation formation,
   WhoSet who, {
@@ -152,10 +154,11 @@ List<({DancerId a, DancerId b})> resolveWhoPairs(
     return pairs;
   }
   // Outside the case ruled on, remembered pairs that would leave more dancers
-  // unpaired than first match give way to first match, as they did before the
-  // ruling *(agent's call, 2026-11-24)*.
-  final firstMatch = _pairFirstMatch(formation, who, members, const []);
-  return pairs.length < firstMatch.length ? firstMatch : pairs;
+  // unpaired than the pairing made without them give way to it, as they did
+  // to first match before the ruling *(agent's calls, 2026-11-24, and
+  // 2026-12-03 for comparing against the largest pairing)*.
+  final unremembered = _pairFirstMatch(formation, who, members, const []);
+  return pairs.length < unremembered.length ? unremembered : pairs;
 }
 
 final Object _strandsKey = Object();
@@ -194,7 +197,8 @@ T watchShadowStrands<T>(
 /// only asked where a remembered pair stands beside each other, as in the case
 /// ruled on. A remembered pair across the set from each other, with a couple
 /// beside them, is left to pair as before ([resolveWhoPairs] falls back to
-/// first match there when that pairs more): at the bottom of the set that couple
+/// the pairing made without memory there when that pairs more): at the bottom
+/// of the set that couple
 /// is often the one waiting out, brought into the band only by the phase the
 /// figure is danced in, and refusing there cost three dances that compile.
 bool shadowMemoryStrandsDancers(
