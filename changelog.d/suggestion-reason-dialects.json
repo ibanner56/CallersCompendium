@@ -1,9 +1,0 @@
-{
-  "id": "suggestion-reason-dialects",
-  "user_visible": true,
-  "app": {
-    "added": [
-      "With Suggestions on, the reason a dance is suggested (\"Same swing beats as the previous dance\") names a figure of your own, or an English or square figure, in the dialect of its own type, as its column in the program matrix does. A figure of the app's own that has no type prefix reads in the type of the program's dances when they are all one type."
-    ]
-  }
-}

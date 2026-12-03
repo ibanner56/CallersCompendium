@@ -8,8 +8,12 @@ the app and of `compendium_core`; version headings below refer to
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-03
+
 ### Changed
 
+- Built for app schema v41 → v42 (`kCompendiumSchemaVersion`). The wire
+  fields and the record kind that schema adds are listed in the next entry.
 - **Deploy this server before any client on app `0.11.0` syncs with it.**
   Every client on that app version needs it, not only those using one
   feature. The generated sync allow-list and the settings registry this

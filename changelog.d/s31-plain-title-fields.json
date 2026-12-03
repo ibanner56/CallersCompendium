@@ -1,9 +1,0 @@
-{
-  "id": "s31-plain-title-fields",
-  "user_visible": true,
-  "app": {
-    "changed": [
-      "In the dance editor, the Title field no longer strikes through a word such as \"Gypsy\" as a discouraged term: a title names the dance, and it still shows everywhere as you typed it."
-    ]
-  }
-}
