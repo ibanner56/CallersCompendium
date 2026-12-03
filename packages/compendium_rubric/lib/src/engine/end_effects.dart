@@ -1,5 +1,6 @@
 import '../domain/dancer.dart';
 import '../domain/formation.dart';
+import '../domain/position.dart';
 import '../geometry/geometry.dart';
 import '../ops/diagnostics.dart';
 
@@ -84,4 +85,55 @@ Formation tradeInPlace(Formation state, (DancerId, DancerId) pair) {
     a: first.copyWith(position: second.position),
     b: second.copyWith(position: first.position),
   });
+}
+
+/// [after] with every couple waiting out at an end traded in place, when the
+/// figure danced from [before] sent **every** dancer in the set across to the
+/// other side while those at the ends stood still, and every dancer waiting
+/// out is in [sentOut] (sent out by a figure other than a progression or a
+/// swap); `null` otherwise (`docs/fundamentals.md` §10.7.1). It is all or
+/// nothing: one dancer waiting out who is not in [sentOut] stops every row.
+///
+/// A couple waiting out stands in for a hands four with couples beyond the
+/// end of the set. When everyone else crosses the set, as in a circle left
+/// ½, the dancers beyond the end would have crossed too, and the couple
+/// waiting trades sides to match *(user-ruled 2026-12-02, Hudson's positions
+/// for Elevenses)*. Whoever the two dancers alone in a waiting row are, they
+/// trade. A dancer in the set starting or finishing in the middle column has
+/// no side, so it qualifies nothing, and nor does a waiting row holding other
+/// than two dancers: then no row trades.
+Formation? mirrorWaitingOut(
+  Formation before,
+  Formation after, {
+  required Set<DancerId> sentOut,
+}) {
+  final waiting = waitingOutRows(before);
+  if (!waiting.every(
+    (row) => before.dancersInRow(row).every(sentOut.contains),
+  )) {
+    return null;
+  }
+  final rows = waiting.toSet().intersection(waitingOutRows(after).toSet());
+  if (rows.isEmpty) return null;
+  const middle = kColumnCount ~/ 2;
+  var anyCrossed = false;
+  for (final id in before.dancers.keys) {
+    final was = before.stateOf(id).position;
+    final now = after.stateOf(id).position;
+    if (rows.contains(was.row)) {
+      if (was != now) return null;
+      continue;
+    }
+    if (was.col == middle || now.col == middle) return null;
+    if ((was.col < middle) == (now.col < middle)) return null;
+    anyCrossed = true;
+  }
+  if (!anyCrossed) return null;
+  var next = after;
+  for (final row in rows) {
+    final ids = after.dancersInRow(row);
+    if (ids.length != 2) return null;
+    next = tradeInPlace(next, (ids[0], ids[1]));
+  }
+  return next;
 }

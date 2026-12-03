@@ -995,7 +995,8 @@ row is simply the best way to do it.
 #### 10.3.2 The change-over — how a couple stops waiting out
 
 A couple standing out is outside every active hands four, so **no figure's transform takes it
-out of its end row** (a swing naming a distance set turns it in place, `taxonomy.md` `swing`): it is still sitting
+out of its end row** (a swing naming a distance set turns it in place, `taxonomy.md` `swing`, and a
+couple sent out mid-dance trades sides in a circle ½, §10.7.1): it is still sitting
 in the end row when the next progression fires. Something has to bring
 it back in, and that something is the progression itself. §10.6 fixes the term: **wait-out lasts
 one round.** So each progression, in order:
@@ -1142,7 +1143,8 @@ number-derived rule as §10.3.
 ### 10.7 End effects — a waiting pair trades places
 
 Dancers waiting out at an end stand outside every hands four, so no figure moves them, apart from
-a swing naming a distance set, which turns them in place (`taxonomy.md` `swing`). In the
+a swing naming a distance set, which turns them in place (`taxonomy.md` `swing`), and a circle ½
+after a figure sent them out mid-dance (§10.7.1). In the
 hall they do not stand perfectly still: when the active couples all cross the set, or swap with
 a neighbour, the pair waiting at the end often crosses too, so as to be in the right place when
 they come back in. The source never writes this down. *(User-ruled, 2026-11-24: "This is
@@ -1185,6 +1187,40 @@ having stood still when their position is unchanged, whatever their facing,
 **ahead of time** whenever every active couple crosses the set gained 10 dances and lost 687.
 The change-over already decides which side a returning couple comes back on (§10.3.2), so
 mirroring every crossing counts it twice.
+
+#### 10.7.1 A couple sent out mid-dance mirrors a circle ½
+
+A couple can also stand out at an end in the middle of a dance, not because of a change-over but
+because a figure sent it there: under the Ring of Power (§10.9) a pass through along the set
+walks the set into the other ring, and the couples left at the ends are out. Such a couple stands
+in for a hands four with couples beyond the end of the set. When a **circle** takes **every**
+dancer in the set across to the other side (a circle left ½), the dancers beyond the end would
+have crossed too, so the couple waiting **trades sides** to match, and comes back in on those
+sides. *(User-ruled, 2026-12-02, from Hudson's positions for Elevenses: "the dancers on the ends
+trading places simulates that.")*
+
+This one is applied as the figure is danced, not as a retry (`FigureFold`,
+`mirrorWaitingOut` in `engine/end_effects.dart`). Only positions trade, as in §10.7. It is
+limited *(agent's call, measured 2026-12-02 on rubric `83600a24`)*:
+
+- to **circles**: mirroring the same couples after any figure that takes everyone across lost
+  10 dances and gained none;
+- to couples **a figure other than a progression sent out**: a couple out after a change-over
+  comes back in on the side §10.3.2 gives it. Mirroring every couple out lost 29 dances in
+  circles alone, and 368 after any figure taking everyone across (measured on the first
+  version, before swaps were excluded too). A swap made without a
+  progression (end crossing's swing with the couples a distance on, §10.8) counts as a
+  change-over here. A couple a band-phase hand-back sends out (after a reach, or a chain or hey
+  that followed one) counts as sent out;
+- to **every** waiting row at once: when any dancer waiting out is one a change-over sent out,
+  or any waiting row holds other than two dancers, no row trades. The two dancers alone in a
+  row trade whoever they are, as in §10.7;
+- to a figure where **every** dancer in the set changes side and the couples out stood still. A
+  dancer starting or finishing in the middle column has no side, so it qualifies nothing.
+
+It is not limited to the Ring of Power, since the reason holds wherever a couple is sent out.
+Measured this way, no dance is gained or lost and no compiling dance changes its assumed
+progression.
 
 ### 10.8 End crossing — the ends in a figure with the couples a distance on
 
