@@ -188,6 +188,7 @@ def test_non_markdown_paths_route_to_their_suites() -> None:
         (b"tools/ci/retry_transient.sh",),
         validation_changed=True,
         core_tests_changed=True,
+        rubric_tests_changed=True,
         app_tests_changed=True,
         server_tests_changed=True,
         builds_changed=True,

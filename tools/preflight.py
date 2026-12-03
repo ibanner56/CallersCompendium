@@ -138,11 +138,13 @@ TEST_JOBS_ENV = "PREFLIGHT_TEST_JOBS"
 ALWAYS = "always"
 VALIDATE = "validate"
 CORE = "core"
+RUBRIC = "rubric"
 APP = "app"
 SERVER = "server"
 SCOPE_CI_OUTPUT = {
     VALIDATE: "validation_changed",
     CORE: "core_tests_changed",
+    RUBRIC: "rubric_tests_changed",
     APP: "app_tests_changed",
     SERVER: "server_tests_changed",
 }
@@ -781,6 +783,7 @@ STEPS: tuple[Step, ...] = (
         ),
         cwd=ROOT / "packages" / "compendium_rubric",
         fast=False,
+        scope=RUBRIC,
         needs_binary="fvm",
     ),
     Step(
@@ -980,8 +983,8 @@ def scopes_for(paths: Iterable[bytes]) -> tuple[frozenset[str], frozenset[str]]:
     that job's steps here. `validate` and `core` are selected exactly when
     `ci.yml` would run those jobs for the same paths.
 
-    The app and server suites are narrower. CI also runs them for a change to
-    compendium_core, because both depend on it. Here each runs for its own
+    The app, server and rubric suites are narrower. CI also runs them for a change to
+    compendium_core, because all three depend on it. Here each runs for its own
     inputs only, which is CI's rule applied to the change with its
     compendium_core paths left out: the workspace-wide `analyze` still fails a
     core change that no longer compiles against either, and a behavioural break
