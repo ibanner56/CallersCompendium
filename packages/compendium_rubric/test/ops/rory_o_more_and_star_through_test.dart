@@ -333,6 +333,22 @@ void main() {
         ).message,
         contains('leaves the set'),
       );
+      // Two sliders meeting in one cell is refused, not read as the slide
+      // alone: the Robins in the centre of one line step into the same cell.
+      final line = parseRolesNotation(const [
+        'L1-A R1-A . R2-B L2-B',
+        '. . . . .',
+      ], type: FormationType.dupleImproper);
+      final meeting = line.withUpdates({
+        for (final entry in line.dancers.entries)
+          entry.key: entry.value.copyWith(
+            facing: entry.value.col < 2 ? Facing.up : Facing.down,
+          ),
+      });
+      expect(
+        err(const RoryOMore(twoPlaces: WhoSet.role2s), meeting).message,
+        contains('share a cell'),
+      );
       // Everyone facing down: the centres would slide apart, not past.
       expect(
         err(robinsAlone, faced((_, _) => Facing.down)).message,

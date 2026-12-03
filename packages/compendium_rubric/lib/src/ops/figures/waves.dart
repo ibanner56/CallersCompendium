@@ -1157,6 +1157,14 @@ final class RoryOMore extends Operation {
     if (active.any((id) => waved.stateOf(id).facing == Facing.flexible)) {
       return slides;
     }
+    // Only a step off the grid, not two sliders meeting in one cell.
+    if (!active.any(
+      (id) =>
+          whoIncludes(waved, id, who) &&
+          _landing(waved, waved.stateOf(id)) == null,
+    )) {
+      return slides;
+    }
     final standing = {for (final id in active) id: waved.stateOf(id).position};
     final groupAlone = _secondPlace(waved, standing);
     if (groupAlone case Ok(:final value)) {
