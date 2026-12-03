@@ -477,6 +477,78 @@ void main() {
       });
     }
 
+    for (final mode in [
+      CalendarStartupMode.addDrafts,
+      CalendarStartupMode.report,
+    ]) {
+      testWidgets('${mode.name}: a message queued behind another before '
+          'Perform opens still waits for Perform to close', (tester) async {
+        final repos = openTestRepositories();
+        await _turnOn(repos, mode: mode);
+        final outcome = await tester.runAsync(() => _run(repos));
+        final observer = PerformRouteObserver();
+        final navigator = GlobalKey<NavigatorState>();
+        await tester.binding.setSurfaceSize(const Size(800, 1400));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await tester.pumpWidget(
+          MaterialApp(
+            navigatorKey: navigator,
+            navigatorObservers: [observer],
+            localizationsDelegates: testLocalizationsDelegates,
+            supportedLocales: testSupportedLocales,
+            builder: (context, child) =>
+                RepositoriesScope(repositories: repos, child: child!),
+            home: const Scaffold(body: Text('home')),
+          ),
+        );
+        final context = navigator.currentContext!;
+        final messenger = ScaffoldMessenger.of(context);
+        // An Undo prompt that never times out, as under a screen reader.
+        final earlier = showUndoSnackBar(
+          messenger,
+          message: 'Earlier delete.',
+          undoLabel: 'Undo',
+          undoFailedMessage: 'Failed.',
+          accessibleNavigation: true,
+          onUndo: () {},
+        );
+        await tester.pumpAndSettle();
+        showCalendarStartupMessage(
+          messenger: messenger,
+          l10n: AppLocalizations.of(context),
+          outcome: outcome! as CalendarStartupFound,
+          accessibleNavigation: false,
+          repositories: repos,
+          openReview: () {},
+          openProgram: (_) {},
+          performing: observer.performingChanges,
+        );
+        await tester.pumpAndSettle();
+        final message = find.byKey(const ValueKey('calendar-startup-message'));
+        expect(message, findsNothing, reason: 'it waits behind the prompt');
+
+        unawaited(
+          navigator.currentState!.push(
+            MaterialPageRoute<void>(
+              settings: const RouteSettings(name: performRouteName),
+              builder: (_) => const Scaffold(body: Text('performing')),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        earlier.close();
+        await tester.pumpAndSettle();
+        expect(find.text('Earlier delete.'), findsNothing);
+        expect(message, findsNothing, reason: 'Perform is open');
+
+        navigator.currentState!.pop();
+        await tester.pumpAndSettle();
+        expect(find.text('home'), findsOneWidget);
+        expect(message, findsOneWidget);
+        expect(find.byType(SnackBar), findsOneWidget, reason: 'shown once');
+      });
+    }
+
     testWidgets('a message still waiting for Perform when the app closes is '
         'never shown', (tester) async {
       final repos = openTestRepositories();
