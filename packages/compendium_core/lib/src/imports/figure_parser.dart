@@ -2278,10 +2278,22 @@ _Match? _rightLeftThrough(List<String> w) {
   if (_consumePhrase(w, ['with'])) {
     // The tag first: a bare "with N3" would otherwise be taken as the dancer.
     // Kept only when it tags the neighbours ("with neighbor N2", "with N2"),
-    // never another dancer ("with partner N2").
+    // never another dancer ("with partner N2"). A tag written before another
+    // dancer ("with N2 partner") is not a reading this knows: it stays custom,
+    // so the text is kept rather than the tag dropped.
+    final tagAt = w.indexWhere(_neighborNumbers.contains);
     neighborTag = _takeNeighborNumber(w);
+    final before = [...w];
     final dancer = _takeDancer(w);
-    if (dancer != null && dancer != 'neighbors') neighborTag = null;
+    // Where the dancer stood: the first word _takeDancer removed.
+    var dancerAt = 0;
+    while (dancerAt < w.length && w[dancerAt] == before[dancerAt]) {
+      dancerAt++;
+    }
+    if (dancer != null && dancer != 'neighbors') {
+      if (neighborTag != null && tagAt <= dancerAt) return null;
+      neighborTag = null;
+    }
   }
   _dropFiller(w);
   if (w.isNotEmpty) return null;
