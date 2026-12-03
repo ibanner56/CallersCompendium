@@ -278,6 +278,84 @@ void main() {
       expect(error.message, contains('ends of the wave'));
     });
 
+    test('a slide off the set leaves the named centres to pass alone', () {
+      // "Balance wave of four (NL,MR); Men slide right (past M)": only the
+      // centre pair slides, past each other, and the ends stay put. Here the
+      // Robins are the centres and everyone sliding left would take the
+      // Larks at the ends out of the set (agent's call, 2026-12-03).
+      expect(err(leftSlide, shortWave()).message, contains('leaves the set'));
+      final after = ok(
+        const RoryOMore(slide: Hand.left, twoPlaces: WhoSet.role2s),
+        shortWave(),
+      );
+      final wave = shortWave();
+      for (final id in wave.dancers.keys) {
+        final traded = id.role == Role.robin
+            ? wave.dancers.keys.singleWhere(
+                (other) => other.role == Role.robin && other != id,
+              )
+            : id;
+        expect(after.stateOf(id).position, wave.stateOf(traded).position);
+        expect(after.stateOf(id).facing, wave.stateOf(id).facing);
+      }
+    });
+
+    test('the slide alone is only for everyone, settled, sliding past', () {
+      const robinsAlone = RoryOMore(slide: Hand.left, twoPlaces: WhoSet.role2s);
+      Formation faced(Facing Function(DancerId, DancerState) facing) =>
+          shortWave().withUpdates({
+            for (final entry in shortWave().dancers.entries)
+              entry.key: entry.value.copyWith(
+                facing: facing(entry.key, entry.value),
+              ),
+          });
+      // A named `who` keeps the slide to them, so nobody else is moved.
+      expect(
+        err(
+          const RoryOMore(
+            who: WhoSet.role1s,
+            slide: Hand.left,
+            twoPlaces: WhoSet.role2s,
+          ),
+          shortWave(),
+        ).kind,
+        ErrorKind.unresolvableDancerSet,
+      );
+      // Larks at the ends with no settled facing have no side to slide
+      // toward, which is a refusal, not a slide off the set.
+      expect(
+        err(
+          robinsAlone,
+          faced(
+            (id, state) =>
+                id.role == Role.lark ? Facing.flexible : state.facing,
+          ),
+        ).message,
+        contains('leaves the set'),
+      );
+      // Two sliders meeting in one cell is refused, not read as the slide
+      // alone: the Robins in the centre of one line step into the same cell.
+      final line = parseRolesNotation(const [
+        'L1-A R1-A . R2-B L2-B',
+        '. . . . .',
+      ], type: FormationType.dupleImproper);
+      final meeting = line.withUpdates({
+        for (final entry in line.dancers.entries)
+          entry.key: entry.value.copyWith(
+            facing: entry.value.col < 2 ? Facing.up : Facing.down,
+          ),
+      });
+      expect(
+        err(const RoryOMore(twoPlaces: WhoSet.role2s), meeting).message,
+        contains('share a cell'),
+      );
+      // Everyone facing down: the centres would slide apart, not past.
+      expect(
+        err(robinsAlone, faced((_, _) => Facing.down)).message,
+        contains('leaves the set'),
+      );
+    });
+
     test('a hands four where the pair does not slide is refused', () {
       final error = err(
         const RoryOMore(who: WhoSet.role2s, twoPlaces: WhoSet.role1s),

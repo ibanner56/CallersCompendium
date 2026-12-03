@@ -669,13 +669,18 @@ The compiler uses the reading as a **retry**, in two places (`compile`):
 - a `shoulder_round` that is not a quarter is read as an allemande is, its `shoulder` in place
   of the hand. New Suspect Reel (109): the Robins' right shoulder round 1 can end with them
   joined in the centre and the neighbours on the sides.
-- a `hey` whose **last pass is in the centre** stands the pair who made that pass as the centre
+- a `hey` whose **last pass is in the centre**, or a centre-opening full hey, stands the pair who
+  made that last centre pass, or are about to make the next one, as the centre
   of a short wave, as the centre case above does. The pair who meet in the centre last is the
   pair who did not meet first. A side-opening half hey and a side-opening full hey end on that
   pass; so does the three-pass hey that stops to face the next neighbours. A centre-opening half
   hey ends on a side pass, but the Caller's Box counts its half hey as three passes, "WR;PL;MR",
   ending in the centre (Hudson, The Two Gypsies, 10846), so its reading is the three-pass set
-  with the third pass's pair stepped in. The hey is walked pass by pass for this, and a
+  with the third pass's pair stepped in. A centre-opening full hey ends on a side pass too, and
+  is read from where it ends: the pair in the inner places, who would meet in the centre next,
+  are the wave's centres, as "Ricochet hey (M ricochet;NL;…;NL)" then "Balance wave of four
+  (NL,MR)" has it in Rick O'Shay's Hay (6185) *(agent's call, 2026-12-03)*. The hey is walked
+  pass by pass for this, and a
   ricocheted centre meeting is walked as one: the pair meet and go back, so a pair whose last
   meeting is a ricochet stands as the wave's centre on the side it came from, uncrossed. A hey
   the fold moved on from, such as a flagged hey whose change-over crossed the end couples, has
@@ -693,7 +698,7 @@ this way at most once along one path, and a fold that is itself a wave retry mak
 a mismatch, so a mismatch is retried from one figure's waves at most *(agent's call)*; a
 refusal inside such a fold may still be. Unlike the end-effect retry (§10.7), this one does run on a dance that lands elsewhere:
 there is at most one reading per allemande, shoulder round or hey, and only whole or half turns
-and heys ending on a centre pass have one, so a mismatch starts at most one re-fold per such
+and heys ending on a centre pass or full centre-opening heys have one, so a mismatch starts at most one re-fold per such
 figure, none of which retries a mismatch again. On the Caller's Box corpus the harness took
 27 to 31 seconds with the shoulder round and hey readings and 26 to 27 without them (two runs
 each, 2026-12-02).

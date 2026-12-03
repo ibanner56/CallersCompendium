@@ -284,11 +284,18 @@ void main() {
       expect(waveReadingAfter(hey, start, _ok(hey, start)), isNotNull);
     });
 
-    test('a hey ending on a side pass has none', () {
-      // Centre-opening full hey: eight passes, the last on the sides.
+    test('a centre-opening full hey stands its inner pair as the centre', () {
+      // Eight passes, the last on the sides: the Robins, who opened in the
+      // centre, are back in the inner places and would meet there next, as
+      // "Balance wave of four (NL,MR)" after Rick O'Shay's Hay's full
+      // ricochet hey has it (agent's call, 2026-12-03).
       const full = HeyForFour(pass1: WhoSet.role2s, length: HeyLength.full);
       final across = handed();
-      expect(waveReadingAfter(full, across, _ok(full, across)), isNull);
+      final waves = waveReadingAfter(full, across, _ok(full, across))!;
+      expect(waves.toRolesNotation(), ['L1-A . . R1-A .', '. R2-B . . L2-B']);
+    });
+
+    test('a side-opening three-pass hey, ending on the sides, has none', () {
       // Side-opening three passes: side, centre, side.
       const three = HeyForFour(
         pass1: WhoSet.neighbors,

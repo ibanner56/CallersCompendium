@@ -58,9 +58,11 @@ Formation? allemandeWaveReading(
 ///   2026-11-25: the Robins' right shoulder round 1 can end with them as the
 ///   centre of a short wave)*;
 /// - a `hey` whose last pass is read as a centre pass
-///   ([HeyForFour.lastCentrePass]) stands the pair who made it as the centre
+///   ([HeyForFour.shortWaveEnding]) stands the pair who made it as the centre
 ///   of a short wave, as the centre case of an allemande does *(Hudson's note
-///   on The Two Gypsies, 2026-11-25)*.
+///   on The Two Gypsies, 2026-11-25)*; a full hey that opens in the centre
+///   and so ends on the sides stands the pair in its inner places there
+///   instead *(agent's call, 2026-12-03)*.
 Formation? waveReadingAfter(
   Operation operation,
   Formation handed,
@@ -177,7 +179,7 @@ Formation? _centreReading(Formation state, List<DancerPair> pairs) {
   return state.withUpdates(changes);
 }
 
-/// The reading of a `hey` ([HeyForFour.lastCentrePass]), or `null` when the
+/// The reading of a `hey` ([HeyForFour.shortWaveEnding]), or `null` when the
 /// fold did more to the set than the hey itself, as when the hey is the
 /// progression and the end couples changed over: the reading is taken from
 /// the hey's own passes, and would drop that *(user-ruled 2026-12-02)*.
@@ -186,7 +188,7 @@ Formation? _heyWaveReading(HeyForFour hey, Formation handed, Formation state) {
   // and read from the settled set (from review).
   final settled = normalizeWaveOffsets(handed);
   if (hey.perform(settled).valueOrNull != state) return null;
-  final ending = hey.lastCentrePass(settled);
+  final ending = hey.shortWaveEnding(settled);
   if (ending == null) return null;
   return _centreReading(ending.state, ending.centres);
 }

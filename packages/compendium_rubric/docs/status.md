@@ -330,6 +330,24 @@
 > and White Castles, Salutation {alternate}, Elevenses), which are on the
 > positioning sheet for Hudson's positions.
 >
+> **A group's slide alone, and a full hey's wave (2026-12-03)**: a
+> `rory_o_more` whose `twoPlaces` group is named, where everyone sliding
+> would step a dancer off the grid, is danced as that group's slide alone,
+> the wave's centre pair passing each other ("Men slide right (past M)"),
+> when everyone slides, every facing is settled and the pair slide toward
+> each other;
+> and a centre-opening full `hey` now has a short-wave reading, its inner
+> pair as the centres (`taxonomy.md` `rory_o_more`, `fundamentals.md`
+> §8.5.8). Both are the agent's calls, from Hudson's go-ahead on "slide
+> right (past X)"; the user-ruled Rory reading is still tried first.
+> Against `rubric` at `8866d1ee`: 4,784 to 4,800 compiled in scope (82.2%
+> to 82.5%), 16 gained (three in the core set: Rick O'Shay's Hay, The Queen
+> Bee and Catch Me if you Can), none lost; 13 from the Rory reading, 3
+> (Rick O'Shay's Hay and both Queen Bees) needing both. One compiling
+> dance, Pull a Fast One (6910), moved its assumed progression from the
+> hey marked "~" to the next-neighbour placement, through the full hey's
+> reading.
+>
 > **A shift in a meanwhile reads its starting facing (2026-12-03)**: in a
 > `meanwhile`, a `shift` part's `left` and `right` are now read from the way
 > each shifter faced when the meanwhile began, not from a facing another part
