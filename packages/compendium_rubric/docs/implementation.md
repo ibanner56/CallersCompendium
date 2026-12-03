@@ -767,7 +767,7 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 > a container count, as params do *(agent's call)*.
 >
 > **Later progressions follow N3 and N4** *(user-ruled 2026-11-23: "N3 marks
-> the second", "N4 marks a third")*. On the same retry, a Double dance also
+> the second", "N4 marks a third")*. In the same N2 reading, a Double dance also
 > flags its second progression by the first mention of the third neighbours
 > after the first progression, and a Triple (or longer) its third by the first
 > mention of the fourth (`laterNeighborsProgressionIndex`). The reading is the
@@ -778,7 +778,38 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 > already dances several flags (`progressionCount`, `reachAfter`); only the
 > bridge was placing one. Positional placement never adds a second, and the
 > retry is compiled whenever it adds a later progression even if its first
-> matches the positional one. A Quadruple gets at most three (no N5 rule).
+> matches the positional one.
+>
+> **The last progression no farther neighbour marks** *(agent's call,
+> 2026-12-03, from Hudson's positioning-sheet answers on A Dance for Rose 2,
+> #12615, and Rory O'Most, #17848, both Double)*. When N2 and the farther
+> neighbours place every progression but the last, the N2 reading takes the
+> last one from the hey marked "~" if it comes after the previous one, or
+> else from the dance's last figure (`lastProgressionIndex`). Hudson placed
+> Rory O'Most's second on its "~" hey ("The half hey is the second
+> progression") and A Dance for Rose 2's on its last figure. A Quadruple gets
+> its fourth this way only when N3 and N4 placed the second and third.
+>
+> **A multiple progression tries the N2 reading first** when that reading
+> places every one of its progressions (`placesEveryProgression`), and keeps
+> it if it compiles; otherwise the order below is unchanged *(agent's call,
+> 2026-12-03)*. Both dances above compiled positionally with one flag on the
+> last figure, where Hudson put the first progression on the figure before
+> the first N2 mention ("The next figure is annotated as [With N2],
+> indicating that this figure was the progression"). Measured against
+> `rubric` at `8866d1ee`: 7 dances gained, none lost, and the placements of
+> 206 compiling Double and Quadruple dances moved or gained a second flag.
+>
+> **"Face next" figures of a multiple progression** *(agent's call, from
+> Hudson's answer on Pigtown Petronella, #10654: "After this petronella is
+> the first progression. Dancers turn away from the first ring and face the
+> next")*. When a Double (or longer) dance has exactly as many top-level
+> figures whose note has the clause `face next` as it progresses, those
+> figures are its progressions (`faceNextProgressionIndexes`). This reading
+> is tried before every other and kept if it compiles. A clause about some
+> dancers only ("ones face next") does not count, and a single progression
+> keeps the Becket ruling above (the obvious move, not a later petronella).
+> It needs the Becket end pairs of `fundamentals.md` §10.2.3 to compile.
 >
 > **A third reading: the hey marked "~"** *(user-ruled 2026-11-24: a "~" on a
 > hey pass marks that last pass as the progression)*. When neither the
@@ -816,8 +847,9 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 > This stays inside rule 5 because the landmark comes from the *record*: it reads
 > figure parameters and notes, exactly as the positional rule reads formation and
 > move names. Nothing looks at where the dancers ended up. It is also not a search —
-> four placements at most are ever tried (each compiled at most twice, without and with
-> the whole-dance retries), each chosen by a named rule — which matters, because 155 of the
+> five placements at most are ever tried (each compiled at most twice, without and with
+> the whole-dance retries, and the N2 one up to twice more when a multiple progression
+> tries it first), each chosen by a named rule — which matters, because 155 of the
 > 416 dances a perfect oracle would rescue admit **more than one** working
 > placement, and a search would have no principled way to choose among them.
 >
