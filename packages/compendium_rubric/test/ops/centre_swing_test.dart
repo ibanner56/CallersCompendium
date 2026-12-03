@@ -68,6 +68,19 @@ void main() {
       expect(flipped.stateOf(_ra).facing, Facing.flexible);
     });
 
+    test('has a reading when the swing was handed a set in waves', () {
+      // The swing is danced from the settled set, so a wave's offsets in
+      // what it was handed must not hide the reading.
+      final waves = applyOk(const FormShortWaves(), base());
+      const swing = Swing(who: WhoSet.role2s);
+      expect(swing.centrePairs(waves), [(a: _ra, b: _rb)]);
+      final after = applyOk(swing, waves);
+      final flipped = spinOrbitReadingAfter(swing, waves, after);
+      expect(flipped, isNotNull);
+      expect(flipped!.stateOf(_ra).position, after.stateOf(_rb).position);
+      expect(flipped.stateOf(_rb).position, after.stateOf(_ra).position);
+    });
+
     test('has no reading for a swing of anyone else', () {
       const neighbours = Swing(who: WhoSet.neighbors);
       expect(

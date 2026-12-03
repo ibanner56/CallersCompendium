@@ -144,10 +144,13 @@ an **error result** instead of an output formation. This short-circuits the exec
 an additional exit case distinct from the normal completion path. No `expected`/`actual`
 comparison is performed in this case.
 
-One refusal is retried before the loop exits: when the error names a dancer waiting at an end,
+A refusal can be retried before the loop exits: when the error names a dancer waiting at an end,
 the loop runs again from that figure with the waiting pair traded in place, and the retry is
 kept only if the whole dance then compiles (`fundamentals.md` §10.7). Otherwise the original
-error is the result.
+error is the result. A refusal straight after a figure with another reading of where it left the
+set, the short waves of an allemande, shoulder round or hey (`fundamentals.md` §8.5.8) or a centre
+same-role swing ended with each pair in the other's place (§8.5.9), is retried from that reading
+the same way.
 
 ### 3.4 Reference state (`expected`)
 
@@ -191,8 +194,9 @@ mismatch. The Caller's Box bridge retries the record's own alternative progressi
 near miss too, and takes it if it matches exactly *(agent's call)*. A dance that compiled from an
 allemande's short waves (`allemandeWaveRetry`, `fundamentals.md` §8.5.8) is not a near miss: it
 passes *(user-ruled 2026-11-25)*, and so does one that compiled from a shoulder round's or a
-hey's *(agent's call, 2026-12-02, carrying the ruling over)*, or with a centre swing ended on the
-other sides (`spinOrbitRetry`, §8.5.9; agent's call, 2026-12-03, likewise).
+hey's *(agent's call, 2026-12-02, carrying the ruling over)*, or with a centre swing ended with the
+two of each pair in each other's place (`spinOrbitRetry`, §8.5.9; agent's call, 2026-12-03,
+likewise).
 
 The projection is **how the two are compared, not a claim about where the dancers stand**: both
 `Compiled` and `Mismatch` still carry the **raw** final formation, so the reported end state is

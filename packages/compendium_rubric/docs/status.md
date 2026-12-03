@@ -334,7 +334,7 @@
 > (2026-12-03)**: a `role1s` or `role2s` swing is danced in the centre of the
 > set, from one side, across or diagonally, each dancer returning to their
 > own place; when the next figure refuses or the dance lands elsewhere, the
-> compiler retries with each pair ending on the other sides
+> compiler retries with the two of each pair in each other's place
 > (`fundamentals.md` §8.5.9, `taxonomy.md` `swing`). Both are user-ruled
 > (Hudson on Fool Around for Lori); the details are the agent's calls.
 > Against `rubric` at `e02ca3dc`: 4,811 to 4,824 compiled in scope (of

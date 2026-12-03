@@ -69,6 +69,7 @@ lib/
       end_normalization.dart    §10.2 progression end behaviour
       end_effects.dart          §10.7 which waiting pair a refused figure retries with, traded in place; §10.7.1 the circle ½ mirror
       allemande_waves.dart      §8.5.8 the short waves an allemande, shoulder round or hey can leave, for the retry
+      spin_orbit.dart           §8.5.9 the Spin Orbit Decoupler: a centre same-role swing ended with each pair in the other's place, for the retry
       figure_fold.dart          FigureFold — threads figures, holds progressions with nobody at an end, mirrors a circle ½
       compile_result.dart       sealed Compiled / Mismatch / CompileError
       result.dart               Result<T, E> — Ok / Err
@@ -177,8 +178,9 @@ behind §3.5's equality rule.
                                    Compiles, with an endEffectSwap warning (fundamentals §10.7)
                                    else, for each reading of the figure before (the
                                    short waves of waveReadingAfter: allemande, shoulder
-                                   round, hey; then a centre same-role swing ended on the
-                                   other sides, spinOrbitReadingAfter), if this figure
+                                   round, hey; then a centre same-role swing ended with
+                                   each pair in the other's place, spinOrbitReadingAfter),
+                                   if this figure
                                    has not been retried on this path, re-fold from
                                    here with the set in that reading; keep the first that
                                    Compiles, with an allemandeWaveRetry or spinOrbitRetry
@@ -249,7 +251,7 @@ exception: `FigureFold` does not run the end-effect retry (`fundamentals.md`
 the Ring of Power (§10.9), so a
 dance that compiled only after a waiting pair traded places (an `endEffectSwap` warning), from
 an allemande's, shoulder round's or hey's short waves (an `allemandeWaveRetry` warning), from a
-centre swing ended on the other sides (a `spinOrbitRetry` warning), or with end crossing or the Ring of
+centre swing ended with each pair in the other's place (a `spinOrbitRetry` warning), or with end crossing or the Ring of
 Power (which raise no warning), traces as refusing or
 mismatching where `compile` retried.
 
@@ -481,7 +483,7 @@ index.
 | `heldProgressionUnfinished` | engine (`FigureFold`) | a held progression's change-over never ran |
 | `endEffectSwap` | engine (`compile`) | a pair waiting at an end traded places so a refused figure could be danced, and the dance then compiled |
 | `allemandeWaveRetry` | engine (`compile`) | the dance was danced on from the short waves an allemande can leave, after the next figure refused or the dance landed elsewhere, and then compiled *(user-ruled 2026-11-24)* |
-| `spinOrbitRetry` | engine (`compile`) | the dance was danced on with a centre same-role swing ended on the other sides (the Spin Orbit Decoupler), after the next figure refused or the dance landed elsewhere, and then compiled *(user-ruled 2026-12-03)* |
+| `spinOrbitRetry` | engine (`compile`) | the dance was danced on with a centre same-role swing ended with each pair in the other's place (the Spin Orbit Decoupler), after the next figure refused or the dance landed elsewhere, and then compiled *(retry user-ruled 2026-12-03; the warning, and the retry on a dance that lands elsewhere, are the agent's calls)* |
 | `endedColumnOffset` | engine (comparison) | the dance compiled with every dancer in the expected row but some one column off *(user-ruled 2026-11-24)* |
 
 Three rules about warnings:
@@ -1042,7 +1044,7 @@ The Carousel's half-hey substitution now asserts a `Mismatch` like Last Hey's.)*
 
 ## 15. Current state and known debt
 
-- **1,803 tests green (one corpus sweep skipped without `RUBRIC_TCB_CORPUS`);
+- **1,804 tests green (one corpus sweep skipped without `RUBRIC_TCB_CORPUS`);
   `analyze` clean; `format` clean** — against `compendium_core` taxonomy v40,
   with `promenade` across and single file along the set, and `shift`, built.
 - **53 figures registered**, plus the three containers (`modifier`,

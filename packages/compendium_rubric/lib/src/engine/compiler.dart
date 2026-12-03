@@ -117,8 +117,9 @@ class Dance {
 /// against the criterion's independently computed expectation (§3.4, §3.5).
 /// Either a refusal straight after an allemande, shoulder round or hey, or a
 /// result that lands elsewhere, is first retried from that figure's short
-/// waves
-/// (`docs/fundamentals.md` §8.5.8), kept only if the whole dance compiles.
+/// waves (`docs/fundamentals.md` §8.5.8), or, after a centre same-role
+/// swing, with each pair ending in the other's place (the Spin Orbit
+/// Decoupler, §8.5.9), kept only if the whole dance compiles.
 /// Then a dance naming the next, third or fourth neighbours that still does
 /// not compile is run once more with end crossing (§10.8), and last, a dance
 /// naming any distance along the set with the Ring of Power (§10.9), then
@@ -202,7 +203,8 @@ typedef _Reading = ({
 /// The readings of the set [operation], danced from [handed], left as
 /// [state], in the order the retries try them: the short waves an
 /// allemande, shoulder round or hey can leave ([waveReadingAfter]), and a
-/// centre same-role swing ended on the other sides ([spinOrbitReadingAfter]).
+/// centre same-role swing ended with each pair in the other's place
+/// ([spinOrbitReadingAfter]).
 List<_Reading> _readingsAfter(
   Operation operation,
   Formation handed,
@@ -221,7 +223,7 @@ List<_Reading> _readingsAfter(
       (
         state: flipped,
         kind: WarningKind.spinOrbitRetry,
-        what: (figure) => '$figure ended with each pair on the other sides',
+        what: (figure) => '$figure ended with each pair in the other\'s place',
       ),
   ];
 }

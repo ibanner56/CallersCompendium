@@ -512,7 +512,8 @@ typedef _Attempt = ({
 /// leaving short waves ([WarningKind.allemandeWaveRetry]) is a plain pass,
 /// not a near miss *(user-ruled 2026-11-25; the shoulder round and hey are
 /// the agent's call, 2026-12-02)*, and so is one that compiles once a centre
-/// swing is read as ending on the other sides ([WarningKind.spinOrbitRetry],
+/// swing is read as ending with each pair in the other's place
+/// ([WarningKind.spinOrbitRetry],
 /// the agent's call, 2026-12-03).
 bool _isNearMiss(DanceOutcome outcome, List<Warning> warnings) =>
     outcome == DanceOutcome.compiled &&

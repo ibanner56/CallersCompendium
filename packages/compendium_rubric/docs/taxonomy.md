@@ -196,7 +196,7 @@ Precondition/error kinds accumulated as figures are defined:
 | `heldProgressionUnfinished` | a progression was held because no couple stood whole at an end when its figure finished, and its change-over never ran: no later unflagged figure brought a couple to an end, or a later flagged figure overtook it (`fundamentals.md` §10.2.1). Raised by the engine after the last figure. *(User-ruled hold, 2026-11-23, in every formation; the warning is the agent's call.)* |
 | `endEffectSwap` | two dancers standing alone at an end, who did not move in the figure before, traded places so that a figure which refused them could be danced, and the whole dance then compiled (`fundamentals.md` §10.7). The source never states the trade; the warning says the engine read one in. Raised by the engine at the figure the trade was made before. *(User-ruled retry, 2026-11-24; the warning is the agent's call.)* |
 | `allemandeWaveRetry` | the dance was danced on from the short waves an allemande, a shoulder round or a hey can leave, rather than from the side lines it settles to, and then compiled: either the figure straight after it refused, or the whole dance landed elsewhere than its expected end (`fundamentals.md` §8.5.8). The source never states the wave; the warning says the engine read one in. Raised by the engine at the figure after the one read. The name is kept from when only an allemande was read. *(User-ruled retry, 2026-11-24, on refusals and on a dance that lands elsewhere; the warning is the agent's call.)* |
-| `spinOrbitRetry` | the dance was danced on with a centre `role1s` or `role2s` swing ended with each pair on the other sides, rather than each dancer back in their own place, and then compiled: either the figure straight after the swing refused, or the whole dance landed elsewhere than its expected end (the Spin Orbit Decoupler, `fundamentals.md` §8.5.9). Raised by the engine at the figure after the swing. *(User-ruled retry, 2026-12-03; the warning, and trying it on a dance that lands elsewhere as the short-wave retry does, are the agent's calls.)* |
+| `spinOrbitRetry` | the dance was danced on with a centre `role1s` or `role2s` swing ended with the two of each pair in each other's place, rather than each dancer back in their own, and then compiled: either the figure straight after the swing refused, or the whole dance landed elsewhere than its expected end (the Spin Orbit Decoupler, `fundamentals.md` §8.5.9). Raised by the engine at the figure after the swing. *(User-ruled retry, 2026-12-03; the warning, and trying it on a dance that lands elsewhere as the short-wave retry does, are the agent's calls.)* |
 | `endedColumnOffset` | the dance ended with every dancer in the row the oracle expects, with the expected number and in the row's expected order, but some up to one column to the side, for instance in a wave rather than on the side lines; it compiles, and this says it was a near miss rather than an exact match. Raised by the engine on the final comparison (`architecture.md` §3.5). *(User-ruled 2026-11-24, from Hudson's note on Chuck the Budgie; the warning is the agent's call.)* |
 
 ---
@@ -964,12 +964,15 @@ To be defined later with worked examples.
     band phase over, in which case the swing is danced there (see "The hands fours follow the
     dancers").
   - **`role1s` / `role2s` in the centre:** "Men swing" and "Women swing" happen in the centre of
-    the set, so the two of that role in each hands four swing wherever they stand, on one side,
-    straight across or diagonally, and each returns to the place they came from, facing whatever
-    the next figure needs *(user-ruled 2026-12-03, Hudson on Fool Around for Lori)*. Each active
-    hands four must hold exactly two of them. Ending on the other sides is the **Spin Orbit
-    Decoupler**'s retry (`fundamentals.md` §8.5.9). The agent's calls: a stated `face` is not
-    applied to them, and a set whose every column pair is of that role still swings on the sides.
+    the set, and the two may start on opposite sides; they can end wherever the next figure
+    needs them *(user-ruled 2026-12-03, Hudson on Fool Around for Lori)*. Here `who` picks the
+    pair rather than validating whoever is in a column. The swing is first read as each dancer
+    returning to the place they came from, facing Flexible; the two of each pair ending in each
+    other's place is the **Spin Orbit Decoupler**'s retry (`fundamentals.md` §8.5.9). The
+    agent's calls: that order and the Flexible facing; a stated `face` is not applied to them;
+    the two may start on the same side too, where the Decoupler trades their rows; each active
+    hands four must hold exactly two of them; and a set whose every column pair is of that role
+    still swings on the sides.
   - **an end couple with no one at the distance:** when the swing names a distance set and the
     column pair in the hands four at an end of the set is a couple travelling off that end, they
     swing each other *(user-ruled 2026-11-24: "they swing each other, basically")*. The agent's
@@ -1009,10 +1012,13 @@ To be defined later with worked examples.
   - **`where:center`:** precondition depends on alignment (aligned / not-aligned) — _PENDING_.
 - **core rule:** a swing is a **normalizing figure** — the swinging pair(s) finish
   **lark-left / robin-right relative to `face`** (§7 geometry). Placement is set by
-  `where` × `face`; `who` selects the pair(s).
+  `where` × `face`; `who` selects the pair(s). The exception is a `role1s` or `role2s` swing
+  danced in the centre (below): it neither normalizes nor takes `face`.
 - **effect — `where: sides`** (verified). Pairs = the two **column pairs** (the c0 pair and the
   c4 pair) — whoever is physically on each side swings; `who` only validates their relationship
-  (a precondition, above) and does not change placement. Each pair normalizes
+  (a precondition, above) and does not change placement, except for a `role1s` or `role2s`
+  swing, which `who` picks and which is danced in the centre (see its precondition bullet
+  above). Each pair normalizes
   lark-left/robin-right per `face`. Base input `[[R1-A,0,0,0,L1-A],[L2-B,0,0,0,R2-B]]`,
   `who:neighbor`:
   - `face:in` → `[[L2-B,0,0,0,R2-B],[R1-A,0,0,0,L1-A]]` — each pair stays in its column,
@@ -1055,8 +1061,10 @@ To be defined later with worked examples.
     context-dependent on the following figure — **largely deferred**. For now: `face:out` →
     dancers stay put `[[L2-B,0,0,0,R2-B],[R1-A,0,0,0,L1-A]]` (placeholder, known-incomplete);
     `face:in` → N/A; `face:up` / `face:down` → deferred.
-- **normalization:** yes — lark-left / robin-right relative to `face` (the core rule above).
-- **facing (output):** the concrete **`face`** value (up/down/in/out) — **not Flexible**.
+- **normalization:** yes — lark-left / robin-right relative to `face` (the core rule above),
+  except a `role1s` / `role2s` swing danced in the centre.
+- **facing (output):** the concrete **`face`** value (up/down/in/out) — **not Flexible**, except
+  a `role1s` / `role2s` swing danced in the centre, whose pair face Flexible.
 - **interaction scope:** within the **current hands four** — a swing always resolves inside it
   (invariant: no one swings with someone outside the hands four they are standing in). A
   distance-set `who` does not break that invariant: the band grid moves first, so the figure
