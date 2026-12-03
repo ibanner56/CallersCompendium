@@ -943,6 +943,17 @@ final class RoryOMore extends Operation {
   ) {
     final group = twoPlaces;
     if (group == null) return Ok<Map<DancerId, Position>, OpError>(landings);
+    return _trade(formation, landings, group);
+  }
+
+  /// [landings] with each hands four's two [group] dancers, standing as the
+  /// centres of a short wave across the set, trading cells; the checks
+  /// [_secondPlace] describes.
+  Result<Map<DancerId, Position>, OpError> _trade(
+    Formation formation,
+    Map<DancerId, Position> landings,
+    WhoSet group,
+  ) {
     Err<Map<DancerId, Position>, OpError> refuse(String why) =>
         Err<Map<DancerId, Position>, OpError>(
           OpError(
@@ -1096,9 +1107,18 @@ final class RoryOMore extends Operation {
   /// [who] still chooses who slides. Who ends in the centre follows from the
   /// hand, as it does for `form_short_waves` (§8.5.1), so the centre and side
   /// pairs are not checked against a role here.
+  ///
+  /// For one role's slide ([_rolePass]), [_roleCentredWave] is tried first:
+  /// it forms that role's wave, the role in the centre joining the hand it
+  /// slides toward, and turns dancers who face across the set or are
+  /// unsettled. The paragraph above describes the fallback.
   Formation _waved(Formation formation) {
     final bands = handsFourBands(formation);
     if (bands.isEmpty) return formation;
+    if (_rolePass) {
+      final centred = _roleCentredWave(formation, bands);
+      if (centred != null) return centred;
+    }
     for (final band in bands) {
       for (final (row, facing) in [
         (band.topRow, Facing.down),
@@ -1126,24 +1146,116 @@ final class RoryOMore extends Operation {
     };
   }
 
-  /// Where everyone lands: the slide and any [twoPlaces] pass after it.
+  /// Whether this is one role's slide on its own: [who] names a role and
+  /// nobody slides two places. The Caller's Box writes it "Women slide right
+  /// (past W)" (Renewal, TCB #10679): the women, the centres of the wave
+  /// holding the hand they slide toward, slide past each other and the men
+  /// stay where they are *(the maintainer's choice, 2026-12-03, to record it
+  /// as `who`)*.
+  bool get _rolePass =>
+      twoPlaces == null && (who == WhoSet.role1s || who == WhoSet.role2s);
+
+  /// [formation] with the wave a role's slide alone is danced from, when the
+  /// hands four stand on their side lines: [who] in the centre, joining the
+  /// hand they slide toward, as every Caller's Box wave balanced before such
+  /// a slide has it (`docs/taxonomy.md` `rory_o_more`, "one role's slide").
+  /// A dancer facing across the set or with no settled facing is turned to
+  /// face along it as a wave stands (§8.5.1), since the balance names the
+  /// wave; one facing the wrong way along the set is not, and nothing is
+  /// formed. `null` when there is no such wave, and the ordinary reading
+  /// ([_waved]) is tried instead *(agent's calls, 2026-12-03)*.
+  Formation? _roleCentredWave(
+    Formation formation,
+    List<({int topRow, int bottomRow})> bands,
+  ) {
+    final updates = <DancerId, DancerState>{};
+    for (final band in bands) {
+      for (final (row, facing) in [
+        (band.topRow, Facing.down),
+        (band.bottomRow, Facing.up),
+      ]) {
+        for (final id in formation.dancersInRow(row)) {
+          final state = formation.stateOf(id);
+          if (state.col != 0 && state.col != kColumnCount - 1) return null;
+          if (state.facing == facing) continue;
+          if (state.facing == Facing.up || state.facing == Facing.down) {
+            return null;
+          }
+          updates[id] = state.copyWith(facing: facing);
+        }
+      }
+    }
+    final formed = FormShortWaves(
+      center: who,
+      centerHand: slide,
+      sides: WhoSet.everyone,
+    ).apply(updates.isEmpty ? formation : formation.withUpdates(updates));
+    return switch (formed) {
+      Ok(:final value) => value,
+      Err() => null,
+    };
+  }
+
+  /// A role's slide alone ([_rolePass]): in every hands four where [who]
+  /// dances, its two dancers are the short wave's centres and each slides
+  /// toward the other, so they pass and trade cells, keeping their facing.
+  /// Everyone else stays where they are. `null` when any hands four does not
+  /// stand that way, and [_landings] refuses the figure
+  /// (`unresolvableDancerSet`) rather than stepping it.
+  Map<DancerId, Position>? _rolePassLandings(Formation waved) {
+    final standing = {
+      for (final MapEntry(key: id, value: state) in waved.dancers.entries)
+        if (!state.waitingOut && whoIncludes(waved, id, who))
+          id: state.position,
+    };
+    if (standing.isEmpty) return null;
+    if (standing.keys.any(
+      (id) => waved.stateOf(id).facing == Facing.flexible,
+    )) {
+      return null;
+    }
+    final traded = _trade(waved, standing, who);
+    if (traded is! Ok<Map<DancerId, Position>, OpError>) return null;
+    final landings = traded.value;
+    for (final MapEntry(key: id, value: to) in landings.entries) {
+      final from = waved.stateOf(id);
+      if (to == from.position) return null;
+      final step = slide == Hand.right
+          ? from.facing.turnedRight
+          : from.facing.turnedLeft;
+      final toward = to.col > from.col ? Facing.acrossEast : Facing.acrossWest;
+      if (step != toward) return null;
+    }
+    return landings;
+  }
+
+  /// Where everyone lands: one role's pass ([_rolePass]), or the slide and
+  /// any [twoPlaces] pass after it.
   ///
   /// When everyone slides ([who] is everyone), a group slides two places, and
   /// the one-place slide would step a dancer off the grid, the line is read
-  /// as that group's slide **alone**: the Caller's Box's "Men slide right
-  /// (past M)" after "Balance wave of four (NL,MR)" names only the men, who
-  /// are the wave's centres and slide past each other while the women stay
-  /// where they are. So the group trades cells as the second place does
-  /// ([_secondPlace]: the wave's two centres in each hands four), from where
-  /// they stand, and only when each of them slides toward the other. The
-  /// operation cannot tell that line from "Slide right, men slide two places
-  /// (W past N, M past (N;M))", so the same reading covers both; and the
-  /// choice is made for the whole set, not per hands four. The user-ruled
-  /// reading, everyone one place and then the group past each other, is
-  /// tried first and kept wherever it can be danced *(agent's calls,
-  /// 2026-12-03, from Hudson's go-ahead on "slide right (past X)": Rick
-  /// O'Shay's Hay, The Queen Bee)*.
+  /// as that group's slide **alone**, as one role's slide is: the group
+  /// trades cells as the second place does ([_secondPlace]: the wave's two
+  /// centres in each hands four), from where they stand, and only when each
+  /// of them slides toward the other. The choice is made for the whole set,
+  /// not per hands four. The reading of "Slide right, men slide two places
+  /// (W past N, M past (N;M))", everyone one place and then the group past
+  /// each other, is tried first and kept wherever it can be danced *(agent's
+  /// calls, 2026-12-03)*. The import wrote `twoPlaces` for "Men slide right
+  /// (past M)" until it was recorded as `who` (2026-12-03).
   Result<Map<DancerId, Position>, OpError> _landings(Formation waved) {
+    if (_rolePass) {
+      final passed = _rolePassLandings(waved);
+      if (passed != null) return Ok<Map<DancerId, Position>, OpError>(passed);
+      return Err<Map<DancerId, Position>, OpError>(
+        OpError(
+          ErrorKind.unresolvableDancerSet,
+          'rory_o_more: only ${who.key} slide ${slide.key}, so they must be '
+          'the centres of a short wave in every hands four they dance in, '
+          'each sliding toward the other to pass',
+        ),
+      );
+    }
     final slides = _slides(waved);
     if (slides is Ok || twoPlaces == null || who != WhoSet.everyone) {
       return slides.flatMap((landings) => _secondPlace(waved, landings));

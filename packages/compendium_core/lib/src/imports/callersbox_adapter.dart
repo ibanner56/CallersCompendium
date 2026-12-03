@@ -328,6 +328,7 @@ class CallersBoxAdapter implements SourceAdapter {
       final namedCompounds = <_NamedCompound>[];
       final promotedFrom = Map<Figure, Figure>.identity();
       final waveLines = Map<Figure, _WaveLine>.identity();
+      final roryBalances = Map<Figure, Figure>.identity();
       // Where this phrase's figures start: the beats of every figure before
       // them, as `deriveSections` will count the dance.
       final phraseStart = figures.fold(0, (sum, f) => sum + f.beats);
@@ -341,6 +342,7 @@ class CallersBoxAdapter implements SourceAdapter {
           ),
           promotedFrom: promotedFrom,
           waveLines: waveLines,
+          roryBalances: roryBalances,
         ),
         namedCompounds,
         structure: structure,
@@ -359,10 +361,47 @@ class CallersBoxAdapter implements SourceAdapter {
         promotedFrom,
         previousWaveLines,
       );
+      _foldRoryWaveAcrossPhrases(figures, phraseFigures, roryBalances);
       figures.addAll(phraseFigures);
       previousWaveLines = waveLines;
     }
     return _promoteRoleCentreWaveBalances(figures);
+  }
+
+  /// A short wave formed at the end of one phrase (`Partner seesaw 1 & 1/4;
+  /// form wave of four`) and balanced and slid at the start of the next
+  /// (`Balance wave of four (PL,WR)` / `Women slide right (past W)`,
+  /// Playground, TCB #7996): the balance folded into the Rory O'More within
+  /// its own phrase, so what it says about the wave is carried back to the
+  /// forming figure here, as [_foldFormedWaveIntoRory] does when all three
+  /// lines share a phrase. [roryBalances] maps each Rory O'More this phrase
+  /// folded to its balance line. Only a `form_short_waves` or
+  /// `pass_the_ocean` ending the previous phrase, followed by a Rory O'More
+  /// opening this one, takes part, and only what
+  /// [_foldTrailingBalanceIntoWave] accepts is carried; the balance itself
+  /// stays with the Rory O'More. (Hudson, 2026-12-03: the balance states the
+  /// wave's hands, so read them rather than guess.)
+  static void _foldRoryWaveAcrossPhrases(
+    List<Figure> figures,
+    List<Figure> next,
+    Map<Figure, Figure> roryBalances,
+  ) {
+    if (figures.isEmpty || next.isEmpty) return;
+    final wave = figures.last;
+    if (wave.move != 'form_short_waves' && wave.move != 'pass_the_ocean') {
+      return;
+    }
+    final balance = roryBalances[next.first];
+    if (balance == null) return;
+    final balanced = _foldTrailingBalanceIntoWave(wave, balance);
+    if (balanced == null) return;
+    final params = Map<String, Object?>.of(balanced.params)
+      ..remove('balance')
+      ..remove('beats');
+    final beats = wave.params['beats'];
+    figures[figures.length - 1] = wave.copyWith(
+      params: {...params, 'beats': ?beats},
+    );
   }
 
   /// The one fold that crosses a phrase boundary (#2331): a bare `form long
@@ -984,6 +1023,7 @@ class CallersBoxAdapter implements SourceAdapter {
     List<Figure> figures, {
     Map<Figure, Figure>? promotedFrom,
     Map<Figure, _WaveLine> waveLines = const {},
+    Map<Figure, Figure>? roryBalances,
   }) {
     // A copy: a fold that joins two lines writes the result in place.
     figures = List.of(figures);
@@ -1028,6 +1068,7 @@ class CallersBoxAdapter implements SourceAdapter {
         // the wave is not left as a separate formation figure.
         final rory = _foldBalanceWaveIntoRory(current, next);
         if (rory != null) {
+          roryBalances?[rory] = current;
           merged.add(rory);
           i += 2;
           continue;
@@ -1511,12 +1552,28 @@ class CallersBoxAdapter implements SourceAdapter {
     final longSlide = slideDirection == null ? _longSlide(slide) : null;
     final direction = slideDirection ?? longSlide?.slide;
     if (direction == null) return null;
+    // One role's slide alone is read only where the balance does not
+    // disagree: the role in the centre, joining the hand it slides toward.
+    // A balance naming another centre or hand keeps the group's `twoPlaces`
+    // reading (from review, 2026-12-03).
+    var who = longSlide?.who;
+    var twoPlaces = longSlide?.twoPlaces;
+    if (who != null) {
+      final center = form.params['center'];
+      final centerHand = form.params['centerHand'];
+      if ((center != null && center != who) ||
+          (centerHand != null && centerHand != direction)) {
+        twoPlaces = who;
+        who = null;
+      }
+    }
     return slide.copyWith(
       move: 'rory_o_more',
       params: {
         'balance': true,
         'slide': direction,
-        roryTwoPlacesParam: ?longSlide?.twoPlaces,
+        'who': ?who,
+        roryTwoPlacesParam: ?twoPlaces,
         'beats': ?_sumBeats(balanceWave, slide),
       },
       note: combineFigureNotes(
@@ -1530,16 +1587,20 @@ class CallersBoxAdapter implements SourceAdapter {
   /// `Slide left, women slide two places (M past N, W past (N;W))` ("Leap of
   /// Faith", TCB #1797). It reaches here as custom text with the role already
   /// scrubbed to `role2s`. Its dancers fill a Rory O'More's `twoPlaces`
-  /// (taxonomy v40) and the bracket is kept as the note. The shorter
-  /// spelling that names only the sliding group is read too
-  /// ([_groupSlideRe]). Only the two roles
+  /// (taxonomy v40) and the bracket is kept as the note. Only the two roles
   /// and `ends`, `twoPlaces`' own choices, match; anything else, or any other
-  /// wording, returns `null` and the line stays custom. Read only as the slide
-  /// of a balance-wave pair ([_foldBalanceWaveIntoRory]), so a line standing
-  /// alone stays custom.
-  static ({String slide, String twoPlaces, String? note})? _longSlide(
-    Figure f,
-  ) {
+  /// wording, returns `null` and the line stays custom.
+  ///
+  /// The shorter spelling that names only the sliding group
+  /// ([_groupSlideRe]), `Women slide right (past W)`, is that group's slide
+  /// alone: the Rory O'More's `who` is the role, and nobody else moves
+  /// ([_groupSlideWho]). A group spelling that cannot be read that way keeps
+  /// the `twoPlaces` reading.
+  ///
+  /// Read only as the slide of a balance-wave pair
+  /// ([_foldBalanceWaveIntoRory]), so a line standing alone stays custom.
+  static ({String slide, String? twoPlaces, String? who, String? note})?
+  _longSlide(Figure f) {
     if (!f.isCustom) return null;
     final text = f.params['text'];
     if (text is! String) return null;
@@ -1548,23 +1609,58 @@ class CallersBoxAdapter implements SourceAdapter {
     final group = long == null ? _groupSlideRe.firstMatch(trimmed) : null;
     if (long == null && group == null) return null;
     final slide = long != null ? long[1]! : group![2]!;
-    final twoPlaces = long != null ? long[2]! : group![1]!;
+    final named = (long != null ? long[2]! : group![1]!).toLowerCase();
     final note = (long ?? group)![3]?.trim();
     // `(past N) (to P)` matches as one bracket holding `past N) (to P`; a
     // note whose brackets do not balance is declined, not kept garbled.
     if (note != null && !_bracketsBalance(note)) return null;
+    final who = group == null ? null : _groupSlideWho(named, note);
     return (
       slide: slide.toLowerCase(),
-      twoPlaces: twoPlaces.toLowerCase(),
+      twoPlaces: who == null ? named : null,
+      who: who,
       note: note == null || note.isEmpty ? null : note,
     );
   }
 
-  /// TCB's other spelling of the two-place slide: only the group that slides
-  /// two places is named, `Men slide right (past M)` after `Balance wave of
-  /// four (NL,MR)` (Rick O'Shay's Hay, TCB #6185). The maintainer ruled
-  /// (2026-11-24) that this is a Rory O'More whose named group slides two
-  /// places, so the group fills `twoPlaces` and the bracket is the note.
+  /// The `who` of a group's slide alone, or `null` when [group] and [note]
+  /// do not say it.
+  ///
+  /// `Women slide right (past W)` after `Balance wave of four (NL,WR)`
+  /// (Renewal, TCB #10679): the women are the wave's centres, holding the
+  /// hand they slide toward, and slide past each other while the men stay
+  /// where they are. The maintainer chose (2026-12-03) to record it as a
+  /// Rory O'More whose `who` is that role, replacing the 2026-11-24
+  /// `twoPlaces` reading of this spelling. Read for the two roles only, with
+  /// no bracket, `past each other`, or a bracket naming a dancer of the same
+  /// role (`past W`, `past N2W`, `past W1`); `ends`, which `who` cannot name,
+  /// and a bracket naming anyone else (`past N`) keep `twoPlaces`, as does a
+  /// balance naming another centre or hand ([_foldBalanceWaveIntoRory])
+  /// *(agent's calls)*.
+  static String? _groupSlideWho(String group, String? note) {
+    final letter = switch (group) {
+      'role1s' => 'M',
+      'role2s' => 'W',
+      _ => null,
+    };
+    if (letter == null) return null;
+    if (note == null || note.isEmpty) return group;
+    if (note.toLowerCase() == 'past each other') return group;
+    final past = _pastSameRoleRe.firstMatch(note);
+    if (past == null || past[1]!.toUpperCase() != letter) return null;
+    return group;
+  }
+
+  /// `past W`, `past N2W`, `past W1`: a group's slide bracket naming one
+  /// dancer of a role, optionally by neighbour or couple number.
+  static final RegExp _pastSameRoleRe = RegExp(
+    r'^past\s+(?:N\d?\s*)?([MW])\d?$',
+    caseSensitive: false,
+  );
+
+  /// A slide naming only the group that slides, `Men slide right (past M)`
+  /// after `Balance wave of four (NL,MR)` (Rick O'Shay's Hay, TCB #6185).
+  /// Read by [_groupSlideWho] as that group's slide alone.
   static final RegExp _groupSlideRe = RegExp(
     r'^(role1s|role2s|ends) slide (left|right)(?: \((.*)\))?$',
     caseSensitive: false,

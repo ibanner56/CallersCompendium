@@ -1519,10 +1519,11 @@ void main() {
         }
       });
 
-      test('balance wave → one group\'s slide is that group sliding two '
-          'places (TCB #6185)', () async {
-        // The maintainer's ruling (2026-11-24): "Men slide right (past M)"
-        // after a balanced wave is a Rory O'More whose men slide two places.
+      test('balance wave → one role\'s slide is that role\'s Rory O\'More '
+          '(TCB #10679, #6185)', () async {
+        // The maintainer chose (2026-12-03): "Women slide right (past W)"
+        // after a balanced wave is a Rory O'More danced by the women alone,
+        // recorded with `who`. It replaces the 2026-11-24 `twoPlaces` reading.
         for (final (wave, line, who, slide, note) in [
           (
             '(4) Balance wave of four (NL,MR)',
@@ -1538,6 +1539,34 @@ void main() {
             'left',
             'past W',
           ),
+          (
+            '(4) Balance wave of four (N2L,MR)',
+            '(4) Men slide right (past N2M)',
+            'role1s',
+            'right',
+            'past N2M',
+          ),
+          (
+            '(4) Balance wave of four (NL,WR)',
+            '(4) Women slide right',
+            'role2s',
+            'right',
+            null,
+          ),
+          (
+            '(4) Balance wave of four (NL,WR)',
+            '(4) Women slide right (past W1)',
+            'role2s',
+            'right',
+            'past W1',
+          ),
+          (
+            '(4) Balance wave of four (NL,WR)',
+            '(4) Women slide right (past each other)',
+            'role2s',
+            'right',
+            'past each other',
+          ),
         ]) {
           final figures = await figuresFor([wave, line]);
           expect(figures, hasLength(1), reason: line);
@@ -1545,7 +1574,64 @@ void main() {
           expect(figures.single.params, {
             'balance': true,
             'slide': slide,
-            'twoPlaces': who,
+            'who': who,
+            'beats': 8,
+          }, reason: line);
+          expect(figures.single.note, note, reason: line);
+        }
+      });
+
+      test('a group\'s slide that who cannot say keeps twoPlaces', () async {
+        for (final (line, twoPlaces, note) in [
+          // `who` has no `ends`.
+          ('(4) Ends slide right (past E)', 'ends', 'past E'),
+          // Passing a dancer of the other role is not the role's slide alone.
+          ('(4) Women slide right (past N)', 'role2s', 'past N'),
+        ]) {
+          final figures = await figuresFor([
+            '(4) Balance wave of four (NL,WR)',
+            line,
+          ]);
+          expect(figures, hasLength(1), reason: line);
+          expect(figures.single.params, {
+            'balance': true,
+            'slide': 'right',
+            'twoPlaces': twoPlaces,
+            'beats': 8,
+          }, reason: line);
+          expect(figures.single.note, note, reason: line);
+        }
+        // A balance naming another centre, or the centre joining the other
+        // hand, disagrees with the role sliding alone (from review).
+        for (final (wave, line, slide) in [
+          (
+            '(4) Balance wave of four (NL,MR)',
+            '(4) Women slide right',
+            'right',
+          ),
+          ('(4) Balance wave of four (NL,WR)', '(4) Women slide left', 'left'),
+        ]) {
+          final figures = await figuresFor([wave, line]);
+          expect(figures, hasLength(1), reason: line);
+          expect(figures.single.params, {
+            'balance': true,
+            'slide': slide,
+            'twoPlaces': 'role2s',
+            'beats': 8,
+          }, reason: line);
+        }
+        for (final (line, twoPlaces, note) in [
+          ('(4) Ends slide right (past E)', 'ends', 'past E'),
+        ]) {
+          final figures = await figuresFor([
+            '(4) Balance wave of four (NL,WR)',
+            line,
+          ]);
+          expect(figures, hasLength(1), reason: line);
+          expect(figures.single.params, {
+            'balance': true,
+            'slide': 'right',
+            'twoPlaces': twoPlaces,
             'beats': 8,
           }, reason: line);
           expect(figures.single.note, note, reason: line);
@@ -1603,6 +1689,51 @@ void main() {
           }, reason: slide);
           expect(figures[2].note, note, reason: slide);
         }
+      });
+
+      test('a wave formed at the end of one phrase takes the hands of the '
+          'balance opening the next (TCB #7996)', () async {
+        // Hudson (2026-12-03): the balance states the wave's hands, so they
+        // are read across the phrase rather than lost.
+        final draft = await _importOne(
+          jsonEncode(
+            _dance(
+              phrases: [
+                _phrase('A1', [
+                  '(8) Circle right 3/4',
+                  '(8) Partner seesaw 1 & 1/4; form wave of four',
+                ]),
+                _phrase('A2', [
+                  '(4) Balance wave of four (PL,WR)',
+                  '(4) Women slide right (past W)',
+                  '(8) Neighbor swing',
+                ]),
+              ],
+            ),
+          ),
+        );
+        final figures = figuresOf(draft.dance);
+        expect(figures.map((f) => f.move), [
+          'circle',
+          'see_saw',
+          'form_short_waves',
+          'rory_o_more',
+          'swing',
+        ]);
+        // The forming figure keeps its own beats; the balance's stay with
+        // the Rory O'More.
+        expect(figures[2].params, {
+          'sides': 'partners',
+          'center': 'role2s',
+          'centerHand': 'right',
+          'beats': 0,
+        });
+        expect(figures[3].params, {
+          'balance': true,
+          'slide': 'right',
+          'who': 'role2s',
+          'beats': 8,
+        });
       });
 
       test('a pass the ocean, balanced and slid, is the ocean then a Rory '

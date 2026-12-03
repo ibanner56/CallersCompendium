@@ -195,7 +195,7 @@ Precondition/error kinds accumulated as figures are defined:
 | `assumedProgression` | an **import bridge** (the Caller's Box) assumed which figure progresses, because the source has nowhere to say. Raised whenever the assumption is made, including when the dance compiles. *(User-ruled.)* |
 | `heldProgressionUnfinished` | a progression was held because no couple stood whole at an end when its figure finished, and its change-over never ran: no later unflagged figure brought a couple to an end, or a later flagged figure overtook it (`fundamentals.md` §10.2.1). Raised by the engine after the last figure. *(User-ruled hold, 2026-11-23, in every formation; the warning is the agent's call.)* |
 | `endEffectSwap` | two dancers standing alone at an end, who did not move in the figure before, traded places so that a figure which refused them could be danced, and the whole dance then compiled (`fundamentals.md` §10.7). The source never states the trade; the warning says the engine read one in. Raised by the engine at the figure the trade was made before. *(User-ruled retry, 2026-11-24; the warning is the agent's call.)* |
-| `allemandeWaveRetry` | the dance was danced on from the short waves an allemande, a shoulder round or a hey can leave, rather than from the side lines it settles to, and then compiled: either the figure straight after it refused, or the whole dance landed elsewhere than its expected end (`fundamentals.md` §8.5.8). The source never states the wave; the warning says the engine read one in. Raised by the engine at the figure after the one read. The name is kept from when only an allemande was read. *(User-ruled retry, 2026-11-24, on refusals and on a dance that lands elsewhere; the warning is the agent's call.)* |
+| `allemandeWaveRetry` | the dance was danced on from the short waves an allemande, a shoulder round or a hey can leave, rather than from the side lines it settles to, and then compiled: either the figure straight after it (or after a whole-turn allemande after it) refused, or the whole dance landed elsewhere than its expected end (`fundamentals.md` §8.5.8). The source never states the wave; the warning says the engine read one in. Raised by the engine at the figure after the one read (two after it, past a whole-turn allemande). The name is kept from when only an allemande was read. *(User-ruled retry, 2026-11-24, on refusals and on a dance that lands elsewhere; the warning is the agent's call.)* |
 | `spinOrbitRetry` | the dance was danced on with a centre `role1s` or `role2s` swing ended with the two of each pair in each other's place, rather than each dancer back in their own, and then compiled: either the figure straight after the swing refused, or the whole dance landed elsewhere than its expected end (the Spin Orbit Decoupler, `fundamentals.md` §8.5.9). Raised by the engine at the figure after the swing. *(User-ruled retry, 2026-12-03; the warning, and trying it on a dance that lands elsewhere as the short-wave retry does, are the agent's calls.)* |
 | `endedColumnOffset` | the dance ended with every dancer in the row the oracle expects, with the expected number and in the row's expected order, but some up to one column to the side, for instance in a wave rather than on the side lines; it compiles, and this says it was a near miss rather than an exact match. Raised by the engine on the final comparison (`architecture.md` §3.5). *(User-ruled 2026-11-24, from Hudson's note on Chuck the Budgie; the warning is the agent's call.)* |
 
@@ -3301,7 +3301,8 @@ To be defined later with worked examples.
 - **summary:** Dancers standing in a wave balance and then **slide one place sideways**, keeping
   the wave and swapping which hand is which.
 - **params** (meets CallersCompendium baseline `{who, balance, slide, beats}`):
-  - `who` — dancer set, default `everyone`. Which dancers slide. *(The baseline also lists
+  - `who` — dancer set, default `everyone`. Which dancers slide; a role is that role's pass in
+    the centre (see "one role's slide" below). *(The baseline also lists
     `centers`; we have no `centers` in `WhoSet`, so a record naming it is a parse error. That is
     the right outcome — inventing a positional `who` value would let it silently mean something
     else.)*
@@ -3317,19 +3318,30 @@ To be defined later with worked examples.
     slid, and a set in long waves (whose second place would reach into the next hands four) are
     refused (`unresolvableDancerSet`) *(agent's calls)*. A hands four nobody slid in is left alone.
     Only `role1s` and `role2s` are read; `ends`, which has no `WhoSet`, and any other set are
-    deferred. The import also writes `twoPlaces` for "Men slide right (past M)" after a wave
-    balance, with no `who`, so everyone slides one place and the men then pass each other
-    *(user-ruled 2026-11-24: that line is a Rory O'More whose `twoPlaces` is that group)*. Where
-    that slide would step a dancer off the grid, the line is read as the group's slide alone: the
-    named pair trade cells, and nobody else moves. "Men slide right (past M)" after "Balance wave
-    of four (NL,MR)" (Rick O'Shay's Hay, 6185) has the women at the wave's ends, where a slide to
-    their right leaves the set. This reading is taken only when `who` is everyone, every active
-    dancer has a settled facing, the pair are the short wave's two centres in each hands four, and
-    each of them slides toward the other; otherwise the slide's refusal stands. It is chosen for
-    the whole set, not per hands four, and covers the long spelling ("Slide right, men slide two
-    places (…)") as well, since the record cannot tell the two apart *(agent's calls, 2026-12-03;
-    the user-ruled reading is still tried first)*. A slide off the set with no `twoPlaces` is
-    refused as before.
+    deferred. Where a one-place slide would step a dancer off the grid, a `twoPlaces` Rory O'More
+    is read as the group's slide alone: the named pair trade cells, and nobody else moves. This
+    reading is taken only when `who` is everyone, every active dancer has a settled facing, the
+    pair are the short wave's two centres in each hands four, and each of them slides toward the
+    other; otherwise the slide's refusal stands. It is chosen for the whole set, not per hands
+    four *(agent's calls, 2026-12-03; the one-place-then-pass reading is tried first)*. A slide
+    off the set with no `twoPlaces` is refused as before. (Until 2026-12-03 the import also wrote
+    `twoPlaces` for "Men slide right (past M)"; that line is now `who`, below.)
+  - **one role's slide** (`who` is `role1s` or `role2s`, no `twoPlaces`): Caller's Box "Women
+    slide right (past W)" after "Balance wave of four (NL,WR)" (Renewal, 10679). The women, the
+    short wave's centres joining the hand they slide toward, slide past each other and **trade
+    cells**, keeping their facing; everyone else stays where they are *(Hudson's note on Renewal;
+    he chose on 2026-12-03 to record the line as the role's Rory O'More)*. The evidence for
+    reading the role as the centres: in the Caller's Box snapshot of 2026-03-04 (24,107 records,
+    counted 2026-12-03), every one of the 65 lines "Men/Women slide left/right (past M/W)" that
+    follows "Balance wave of four (…)" names that role as the wave's centre, joining the slide's
+    hand. The code cites this paragraph. A hands four where the role is not the two centres, or
+    where they would slide apart, is refused (`unresolvableDancerSet`), rather than stepped one
+    cell each *(agent's call)*.
+    From the side lines the figure first forms **that role's** wave: the role in the centre,
+    joining the hand it slides toward, the sides as they stand. A dancer facing across the set
+    or with no settled facing is turned to face along it as a wave stands (§8.5.1); one facing
+    the wrong way along the set is not, and the ordinary reading below is tried instead
+    *(agent's calls)*. A `who` naming a number (`ones`, `twos`) still slides step by step.
   - `beats` — int, default 8. Timing only.
 - **one rule, both wave orientations:** every sliding dancer steps **one cell toward their own
   named side**, computed from **their own facing** (`turnedRight` / `turnedLeft`, `facing.dart`).
@@ -3352,7 +3364,8 @@ To be defined later with worked examples.
   bottom row up — the facing `form_short_waves` needs, so nobody is turned), the figure first
   forms the short wave its slide implies: `slide: right` from the right-hand wave (ends giving
   right, the centre pair left), `slide: left` from the left-hand one. Who ends in the centre
-  follows from the hand and is not checked against a role. The whole hands four steps into the
+  follows from the hand and is not checked against a role (one role's slide forms that role's
+  wave instead, turning dancers facing across or unsettled; see above). The whole hands four steps into the
   wave whatever `who` names; `who` still chooses who slides *(agent's call)*. Then it slides as
   below. *(User-ruled 2026-11-23: many Caller's Box records start in or form that wave and the
   import does not carry it; a dancer can slide only toward the hand they hold, so the slide names
@@ -3364,10 +3377,12 @@ To be defined later with worked examples.
 - **preconditions** (all `unresolvableDancerSet`):
   - Any slider would land **off the grid** → refused. This is the handedness rule above, and it is
     a refusal rather than a silent hold on purpose: a figure that quietly moved nobody is the one
-    outcome worth never producing. The one exception: when `who` is everyone and `twoPlaces`
+    outcome worth never producing. The exceptions: when `who` is everyone and `twoPlaces`
     names the wave's centre pair, settled and sliding toward each other, that group's slide alone
-    is danced instead (see `twoPlaces`).
-  - Any slider has `Facing.flexible` → refused; there is no side to step toward.
+    is danced instead (see `twoPlaces`); and one role's slide is the centres' pass, not steps
+    (see above).
+  - Any slider has `Facing.flexible` → refused; there is no side to step toward (except on the
+    side lines before one role's slide, which turns them into its wave).
   - A landing is **occupied** — by a held dancer, or by another slider — → refused. (`Formation`
     throws on a shared cell, so this must be caught before projection.)
 - **§8.5.4 exemption:** `preservesWaveOffsets => true`. This is a wave figure that reads the wave,

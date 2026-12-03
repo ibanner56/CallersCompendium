@@ -250,8 +250,10 @@ List<_Reading> _readingsAfter(
 /// end-effect trade rescued it), the fold is re-run from that figure with the
 /// set in its short-wave reading ([waveReadingAfter]). When every figure runs
 /// but the dance lands elsewhere, it is re-run from the figure after each
-/// figure of this fold that has a reading, in order. Either is kept only if
-/// the whole dance compiles.
+/// figure of this fold that has a reading, in order. A refusal straight after
+/// a whole-turn allemande is also re-run from the allemande with the set in
+/// the short-wave reading of the figure before it (§8.5.8). Each is kept only
+/// if the whole dance compiles.
 ///
 /// **Spin Orbit Decoupler** (`docs/fundamentals.md` §8.5.9, user-ruled
 /// 2026-12-03). A role1s or role2s swing danced in the centre of the set
@@ -384,6 +386,44 @@ CompileResult _foldFrom(
               waveRetried: {...waveRetried, index},
             );
             if (retry is Compiled) return retry;
+          }
+        }
+        // A whole-turn allemande leaves the set where it found it, so a
+        // figure refusing straight after one is also retried from the short
+        // waves the figure before the allemande can leave: Renewal's
+        // "Hey 1/2 (WR;NL;MR)", "Partner allemande left 2", "Balance wave of
+        // four (PL,MR)" (agent's call, 2026-12-03).
+        if (index >= 2 && !waveRetried.contains(index - 1)) {
+          final turn = dance.figures[index - 1].operation;
+          if (turn is Allemande && turn.turn % 1 == 0) {
+            for (final reading in readings) {
+              if (reading.index != index - 2) continue;
+              if (reading.reading.kind != WarningKind.allemandeWaveRetry) {
+                continue;
+              }
+              final retry = _foldFrom(
+                dance,
+                input: input,
+                state: reading.reading.state,
+                fold: reading.fold.copy(),
+                from: index - 1,
+                previous: reading.handed,
+                inherited: [
+                  ...reading.warnings,
+                  Warning(
+                    WarningKind.allemandeWaveRetry,
+                    opIndex: index,
+                    detail:
+                        '${figure.name} refused after a whole-turn '
+                        '${turn.name}, and is danced from the short waves the '
+                        '${dance.figures[index - 2].name} before it can leave',
+                  ),
+                ],
+                spentRows: spentRows,
+                waveRetried: {...waveRetried, index - 1},
+              );
+              if (retry is Compiled) return retry;
+            }
           }
         }
         warnings.addAll(lints);
