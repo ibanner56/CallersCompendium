@@ -40,8 +40,9 @@ they run for their own inputs.
 A step left out prints `omit` and its reason, and counts as neither passed nor
 skipped; a suite run in part says how many of its test files ran. `--all` turns
 all of this off and runs every step whole, as does a run that cannot tell what
-changed (no `origin/main`, no merge base in a shallow clone) or finds no change
-at all. `--base REF` compares against another ref. `--only` runs the steps it
+changed (no `origin/main`, no merge base in a shallow clone), finds no change
+at all, or finds a change to what does the scoping (this file, the test-file
+selector, CI's classifier). `--base REF` compares against another ref. `--only` runs the steps it
 names whatever changed; a suite among them still runs in part when a default
 run would run it in part, unless `--all` is given too.
 
@@ -107,7 +108,8 @@ FAIL_TAIL_LINES = 12
 TOOLCHAIN_LOCK = Path(tempfile.gettempdir()) / "callers-compendium-preflight.lock"
 LOCK_POLL_SECONDS = 2.0
 
-# One test process per core, capped at 4.
+# One test process per CPU the host reports (`os.cpu_count()`, which counts
+# hardware threads), capped at 4.
 #
 # The cap is what bounds memory. `flutter test` otherwise defaults to
 # `numberOfProcessors / 2` test processes -- 8 on the 16-thread host this was
@@ -115,11 +117,12 @@ LOCK_POLL_SECONDS = 2.0
 # at 4, for 196s against 208-235s over three capped runs. Half a minute is
 # worth 1.8 GB on a host whose spare commit is ~5 GB.
 #
-# Below the cap every core gets a process. Half the cores, which this used to
-# be, gave a 4-core host 2. Measured on one (15 GB): part of the app suite took
-# 1032s at 2, 732s at 3 and 670s at 4, the core suite 394s, 283s and 236s, and
-# the lowest available memory stayed within 0.3 GB (incidents.md, "A full
-# preflight took 47 minutes").
+# Below the cap every CPU gets a process. Half of them, which this used to
+# be, gave a 4-core host 2. Measured on one (15 GB, one thread per core), one
+# run at each setting: part of the app suite took 1032s at 2, 732s at 3 and
+# 670s at 4, the core suite 394s, 283s and 236s, and the lowest available
+# memory stayed within 0.3 GB (incidents.md, "A full preflight took 47
+# minutes"). No host with another CPU count below 8 was measured.
 #
 # CI pins its own concurrency (`-j 4` on the app test wrapper,
 # `--concurrency=4` / `-j 4` on the other test commands, enforced by
@@ -147,6 +150,18 @@ CORE_PREFIX = b"packages/compendium_core/"
 # suites one path selects. It is no path of this repository, and selects none.
 NOT_MARKDOWN = b"<a change that is not Markdown>"
 DEFAULT_BASE = "origin/main"
+# What decides which steps and test files a default run leaves out. A run
+# scoped by a changed one of these is no evidence for what it left out, so a
+# change to any of them runs every step, whole. The maintainer's rule is
+# `--all` for a change to the tooling itself (verification.md, "What a default
+# run selects"); which files that means is this list's reading of it.
+SCOPING_TOOLS = frozenset(
+    {
+        b"tools/preflight.py",
+        b"tools/ci/select_dart_tests.py",
+        b"tools/ci/classify_changes.py",
+    }
+)
 
 # The workspace's packages (the root pubspec's `workspace:` list, which
 # test_preflight.py holds this to). Their Dart files are the import graph a
@@ -1053,7 +1068,8 @@ def plan(steps: Sequence[Step], base_ref: str, named: bool = False) -> Plan:
     empty one is treated like an unknown one, as `classify_changes.py` refuses
     to skip validation for a pull request with no changed paths: a tree
     identical to its branch point is someone checking the toolchain or `main`
-    itself.
+    itself. So is a change to one of SCOPING_TOOLS: what would scope the run
+    is what changed.
 
     `named` is a run whose steps were chosen with `--only`. None of them is
     left out for the change not routing to it, and a suite the change does not
@@ -1065,6 +1081,12 @@ def plan(steps: Sequence[Step], base_ref: str, named: bool = False) -> Plan:
         return Plan(f"every step: cannot tell what changed ({error})")
     if not paths:
         return Plan(f"every step: nothing differs from {base_ref} at {base[:10]}")
+    scoping = sorted(os.fsdecode(path) for path in paths if path in SCOPING_TOOLS)
+    if scoping:
+        return Plan(
+            f"every step: {', '.join(scoping)} changed, and a run scoped by what "
+            "changed is no evidence for the steps it leaves out"
+        )
     here, ci_only = scopes_for(paths)
     omitted = {
         step.name: LEFT_TO_CI if step.scope in ci_only else NOT_ROUTED

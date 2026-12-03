@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import itertools
 import subprocess
 import sys
 import tempfile
@@ -41,35 +42,44 @@ def _run_checker(root: Path) -> subprocess.CompletedProcess[str]:
     )
 
 
+_SCANS = itertools.count(1)
+
+
 def test_a_scan_masks_each_file_once() -> None:
     """Masking walks a file one character at a time, and every check reads the
     same masked text of the same file. Masked again by each check, and once
     more for each function the title check looks inside, the repository's own
     scan spent nearly all of its time here.
 
-    The sources are this test's own, so no earlier test in this process has
-    masked the same text already. Two of them are sync sources that call the
-    shared definition: the scan comes back to those after it has read every
-    file, so a cache that only remembered the last file would mask them twice.
+    Each call writes sources no other scan in this process has read (the
+    first line of each carries a number that goes up), so what an earlier test,
+    or an earlier call of this one, left in the cache cannot stand in for a
+    masking. The sync sources sit where the real ones do, under
+    `packages/compendium_core/lib/src/sync/`, because one check reads nothing
+    anywhere else. Two of them call the shared definition: the scan comes back
+    to those after it has read every file, so a cache that only remembered the
+    last file would mask them twice.
     """
+    scan_number = next(_SCANS)
+    once = f"// masked once, scan {scan_number}: "
     sources = {
-        "packages/core/lib/src/imports/dedupe.dart": (
-            "// masked once: the shared definition\n"
+        "packages/compendium_core/lib/src/imports/dedupe.dart": (
+            f"{once}the shared definition\n"
             "String normalizeTitle(String value) => value.trim();\n"
         ),
-        "packages/core/lib/src/sync/client.dart": (
-            "// masked once: a sync source with two functions about titles\n"
+        "packages/compendium_core/lib/src/sync/client.dart": (
+            f"{once}a sync source with two functions about titles\n"
             "import '../imports/dedupe.dart';\n"
             "String encodeTitle(String title) { return normalizeTitle(title); }\n"
             "String echoTitle(String title) { return title; }\n"
         ),
-        "packages/core/lib/src/sync/server.dart": (
-            "// masked once: a second sync source that calls it\n"
+        "packages/compendium_core/lib/src/sync/server.dart": (
+            f"{once}a second sync source that calls it\n"
             "import '../imports/dedupe.dart';\n"
             "String storedTitle(String title) { return normalizeTitle(title); }\n"
         ),
         "app/lib/src/app.dart": (
-            "// masked once: a soft-delete join\n"
+            f"{once}a soft-delete join\n"
             "final query = 'SELECT * FROM dances JOIN tags t ON t.id = x "
             "WHERE t.deleted_at IS NULL';\n"
         ),

@@ -281,11 +281,14 @@ class ScanResult:
 def _masked(source: str) -> str:
     """[source] with every string literal and comment blanked, as one string.
 
-    Every check below reads the same masked text of the same file, and masking
-    walks the file one character at a time. Cached, a scan masks each file
-    once, where it used to mask it once per check and once more per function
-    the title check looks inside. The cache holds what one scan reads and no
-    more: the process ends with the scan.
+    Most of the checks below read the same masked text of the same file, and
+    masking walks the file one character at a time. Cached, a scan masks each
+    file once, where it used to mask it once per check that reads it and once
+    more per function the title check looks inside.
+
+    The cache is not bounded: it keeps every source a process scans, and its
+    masked copy, until the process ends. For this repository that is some tens
+    of megabytes (the gate peaked at 73 MB with it and 36 MB without).
     """
 
     return "\n".join(mask_source(source))

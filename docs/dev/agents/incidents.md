@@ -502,8 +502,19 @@ strings or bundled User Guide Markdown keeps running the whole app suite; and
 the session that owns a change runs the scoped default, with `--all` when the
 change is to the tooling itself.
 
-Two fixed costs in the table above were taken up next, on the maintainer's
-instruction, and measured on the same kind of host (4 cores, 15 GB):
+Preflight now applies the last of those without being asked: a change to
+`tools/preflight.py`, `tools/ci/select_dart_tests.py` or
+`tools/ci/classify_changes.py` runs every step, whole. Having the tool do it,
+and reading "the tooling" as those three files, are the authoring session's
+calls, not the maintainer's. Prose alone had already failed once: the change
+to the test-process default below was to `tools/preflight.py`, and a default
+run on it selected the Python gates and the `validate` steps and no suite.
+
+Two fixed costs in the table above were taken up next. The maintainer was
+asked whether to file follow-up issues for them and answered that they should
+be done at once (the same pull request quotes it); what was done about each
+is the authoring session's choice. Both were measured on the same kind of
+host (4 CPUs, one thread per core, 15 GB):
 
 - **`sync-invariants`.** The gate and its tests each scan the repository, and
   each scan masked every file's strings and comments again for every check,
@@ -512,8 +523,10 @@ instruction, and measured on the same kind of host (4 cores, 15 GB):
   the gate from 78s to 13s and its tests from 76s to 13s. The Python gates
   together (`--fast`) took 4 min 33 s at `3a8ae72` and 2 min 18 s after.
 - **Test processes.** The core and app suites ran with half as many test
-  processes as the host has cores, capped at 4, so this host ran 2 and left
-  two cores idle. Measured one run after another at `446ea10`:
+  processes as the host reports CPUs (`os.cpu_count()`, which counts hardware
+  threads), capped at 4, so this host ran 2 and left two cores idle. Measured
+  one run after another, once at each setting, on `3a8ae72` with the masking
+  change above applied:
 
   | test processes | `app-tests`, 169 of 557 files | `core-tests`, whole | lowest available memory, app / core |
   | --- | --- | --- | --- |
@@ -521,11 +534,14 @@ instruction, and measured on the same kind of host (4 cores, 15 GB):
   | 3 | 732s | 283s | 8.7 GB / 13.0 GB |
   | 4 | 670s | 236s | 8.7 GB / 13.0 GB |
 
-  The default is now one per core, still capped at 4: 35% less time for that
-  part of the app suite and 40% less for the core suite, for the same memory
-  here, and no change on a host with eight or more cores. One per core with
-  one held back (3 here) was the alternative, and it was slower for both
-  suites. Not measured: a host with fewer than 4 cores, or one whose cores are
-  two threads of the same processor.
+  The default is now one per reported CPU, still capped at 4: 35% less time
+  for that part of the app suite and 40% less for the core suite, for the same
+  memory here, and no change on a host that reports eight or more. Holding one
+  back (3 here) was the alternative, and it was slower for both suites;
+  choosing between them on these numbers was the authoring session's call.
+  Not measured: any host but this one. The default also changes where a host
+  reports 2, 3, 5, 6 or 7 CPUs (from 1, 1, 2, 3 and 3 processes to 2, 3, 4, 4
+  and 4), and a host with two threads to a core now gets a process per thread
+  up to the cap. `PREFLIGHT_TEST_JOBS` sets it back.
 
 Rule: [verification.md](verification.md#what-a-default-run-selects).

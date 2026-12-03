@@ -228,10 +228,10 @@ def test_an_unwritable_log_does_not_hide_the_failure() -> None:
     assert "could not be written" in detail, detail
 
 
-def test_default_test_jobs_are_one_per_core_capped_at_four() -> None:
-    """The cap is what bounds memory; below it, a core left idle is time lost.
-    Half the cores gave a 4-core host two test processes, and its suites ran
-    about a third slower for the same peak memory."""
+def test_default_test_jobs_are_one_per_cpu_capped_at_four() -> None:
+    """The cap is what bounds memory; below it, a CPU left idle is time lost.
+    Half the CPUs gave a 4-CPU host two test processes; with four its suites
+    took about a third less time, for the same lowest available memory."""
     assert preflight.test_jobs({}, 16) == 4
     assert preflight.test_jobs({}, 8) == 4
     assert preflight.test_jobs({}, 5) == 4
@@ -260,7 +260,9 @@ def test_app_tests_cap_flutter_test_concurrency() -> None:
     # `flutter test --concurrency=N --coverage`.
     assert "tools/ci/run_app_tests_with_coverage.py" in " ".join(command)
     assert command[command.index("-j") + 1] == str(preflight.TEST_JOBS)
-    assert preflight.TEST_JOBS <= preflight.MAX_TEST_JOBS
+    # The cap binds the default. `PREFLIGHT_TEST_JOBS` above it is the choice
+    # of whoever set it, and must not turn this file red.
+    assert preflight.test_jobs({}, os.cpu_count()) <= preflight.MAX_TEST_JOBS
 
 
 def test_workflow_app_tests_pass_explicit_jobs() -> None:
@@ -447,6 +449,32 @@ def test_an_unknown_change_runs_every_step() -> None:
             code, output = invoke()
     assert code == 1 and "FAIL core-step" in output, output
     assert "every step: cannot tell what changed (git merge-base: fatal: bad ref)" in output
+
+
+def test_a_change_to_what_scopes_the_run_runs_every_step() -> None:
+    """A run scoped by a changed scoper is no evidence for what it leaves out.
+    The change that made the test default one process per CPU was to
+    `tools/preflight.py`, and a default run on it ran no suite at all, so
+    nothing but an explicit `--all` exercised the new default."""
+    scoping = (
+        b"tools/preflight.py",
+        b"tools/ci/select_dart_tests.py",
+        b"tools/ci/classify_changes.py",
+    )
+    for path in scoping:
+        with steps_for_test(scoped_step(preflight.CORE), scoped_step(preflight.APP, NOOP)):
+            with changes_for_test((b"docs/dev/README.md", path)):
+                code, output = invoke()
+        assert code == 1 and "FAIL core-step" in output, (path, output)
+        assert "ok   app-step" in output, (path, output)
+        assert f"every step: {os.fsdecode(path)} changed" in output, (path, output)
+    assert preflight.SCOPING_TOOLS == frozenset(scoping)
+    # Control: another gate's script under tools/ leaves the suites out.
+    with steps_for_test(scoped_step(preflight.CORE)):
+        with changes_for_test((b"tools/ci/check_sync_invariants.py",)):
+            code, output = invoke()
+    assert code == 0, output
+    assert f"omit core-step        {preflight.NOT_ROUTED}" in output, output
 
 
 def test_no_change_at_all_runs_every_step() -> None:
@@ -641,7 +669,9 @@ def test_markdown_inside_a_package_is_an_input_beside_any_other_change() -> None
     guide = b"app/assets/docs/user/settings.md"
     for change in (
         HOME_CHANGE + (guide,),
-        (guide, b"tools/preflight.py"),
+        # Not Markdown and no package's. Not one of SCOPING_TOOLS either: a
+        # change to those runs every step whatever came with it.
+        (guide, b"tools/ci/check_sync_invariants.py"),
         (b"app/README.md",) + HOME_CHANGE,
         # What is not Markdown may be compendium_core's: the app suite is then
         # not one left to CI, since an input of its own changed.
