@@ -38,8 +38,8 @@ class _GatedPrograms extends ProgramRepository {
 }
 
 /// The programs CSV export runs one at a time: a second activation while one
-/// is loading and building its rows does nothing (S35's follow-up to #2627,
-/// which gave the dances CSV export the same guard).
+/// is loading and building its rows does nothing, as #2627 made the dances
+/// CSV export do.
 void main() {
   // A worker isolate's reply never arrives under testWidgets' fake async.
   setUp(() => defaultBackupCodecRunner = runBackupCodecInline);
