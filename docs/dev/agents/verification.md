@@ -174,8 +174,11 @@ suite step runs.
   `tools/ci/classify_changes.py`. For the last three, the first line of the
   run says which applied.
 - `--only` runs the steps it names whatever changed. A suite among them still
-  runs in part when a default run would have run it in part; `--only app-tests
-  --all` runs it whole. `--fast` runs the Python gates and asks git nothing.
+  runs in part when a default run would have run it in part, and whole when a
+  default run would have run every step: beside a change to one of the three
+  scoping files, `--only app-tests` is the whole app suite. `--only app-tests
+  --all` runs it whole in any case. `--fast` runs the Python gates and asks
+  git nothing.
 
 A green default run is evidence for the steps and the test files it ran. Its
 `omit` and `note` lines are the list of what it is not evidence for, and
@@ -192,9 +195,11 @@ scoped run made by a changed scoper is no evidence for what it left out); the
 reading of "the tooling" as the three files that decide what a run leaves
 out, `tools/preflight.py`, `tools/ci/select_dart_tests.py` and
 `tools/ci/classify_changes.py`; and having preflight apply the rule itself,
-as `SCOPING_TOOLS`, where it was first left to whoever ran it. A change to
-any other script a run depends on is scoped like any other change, and takes
-an explicit `--all` when what the run leaves out is the point.
+as `SCOPING_TOOLS`, where it was first left to whoever ran it. The cost is
+that a one-line edit to any of the three makes the default run a whole one;
+`--fast` stays the quick loop while editing them, and runs their own tests. A
+change to any other script a run depends on is scoped like any other change,
+and takes an explicit `--all` when what the run leaves out is the point.
 
 ## One preflight per change, run by the session that owns the change
 

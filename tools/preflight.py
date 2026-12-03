@@ -154,7 +154,9 @@ DEFAULT_BASE = "origin/main"
 # scoped by a changed one of these is no evidence for what it left out, so a
 # change to any of them runs every step, whole. The maintainer's rule is
 # `--all` for a change to the tooling itself (verification.md, "What a default
-# run selects"); which files that means is this list's reading of it.
+# run selects"); which files that means is this list's reading of it: every
+# file under `tools/` that importing this one loads, which
+# `tools/test_preflight.py` holds it to.
 SCOPING_TOOLS = frozenset(
     {
         b"tools/preflight.py",
@@ -1073,7 +1075,8 @@ def plan(steps: Sequence[Step], base_ref: str, named: bool = False) -> Plan:
 
     `named` is a run whose steps were chosen with `--only`. None of them is
     left out for the change not routing to it, and a suite the change does not
-    route to runs whole; one it does route to runs in part as it would have.
+    route to runs whole; one it does route to runs in part as it would have,
+    which after a change to one of SCOPING_TOOLS is whole as well.
     """
     try:
         base, paths = changed_paths(base_ref)
