@@ -641,7 +641,7 @@ ignored `build/`, made and removed by the `user-docs` gate's tests and opened
 by no other gate. (`build/` itself those tests make where it is missing, and
 leave.) Those two had fixed names, which two runs in one checkout
 would have shared; each now gets a name of its own. In the temporary
-directory two runs each made 1,433 names at the top, and none was in both.
+directory two runs each made 1,436 names at the top, and none was in both.
 Nothing checks any of this for a gate added later; the comment on `Step.fast`
 asks it of whoever adds one.
 
