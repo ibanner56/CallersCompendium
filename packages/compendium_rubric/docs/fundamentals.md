@@ -1258,7 +1258,8 @@ partner while you're waiting out"; worked through figure by figure on Vote With 
   instead of leaving them where they stand (`taxonomy.md`, `shift`): in Mary Cay's Reel the larks
   at the ends cross sides in "Men shift left" *(user-ruled 2026-12-01, from Hudson's
   figure-by-figure positions)*. Only a dancer facing across from a side line crosses, landing in
-  their own row facing back into the set *(agent's call)*. A taken cell there still keeps them in
+  their own row facing back into the set *(agent's call)*; in a `meanwhile`, that is the facing
+  they began it with when it was across (`taxonomy.md`, `shift`; agent's call, 2026-12-03). A taken cell there still keeps them in
   place, as fuzzy travel's staying put is ruled.
 - Otherwise only figures reaching **forward** cross. An N0 figure's end dancers stand, as before
   *(agent's call, measured 2026-12-01: crossing them too lost 4 dances and gained none)*; a shift,

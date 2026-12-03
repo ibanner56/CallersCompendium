@@ -661,7 +661,9 @@ exactly as it would be on a line of its own. Implemented in `lib/src/ops/figures
   is not caught; catching it would need each figure to report who dances it. A `meanwhile` is
   its own progression if any part is *(agent's call)*. A `shift` part is the exception to "from
   the same starting state": every shift part is danced after the others are merged, all of them
-  in one step, from where the others leave the set (see `shift`; user-ruled 2026-12-01).
+  in one step, from where the others leave the set (see `shift`; user-ruled 2026-12-01), reading
+  each shifter's left and right from the way they faced when the meanwhile began, when that was
+  across the set *(agent's call, 2026-12-03)*.
 - **`sequence`** — a top-level sequence is spliced into its children by the bridge
   (`implementation.md` §10.1). A sequence **inside** a container is one side of it, so it stays
   together and is danced in order, like a modifier. Having no main figure, it is its own
@@ -1451,13 +1453,24 @@ To be defined later with worked examples.
   whose cell collides), and if that is still not enough the shift is refused
   (`unresolvableDancerSet`) *(agent's call)*.
 - **deferred:** `left` or `right` by a dancer facing up, down or Flexible (`unsupportedParam`):
-  which way their left points along the set is not known.
+  which way their left points along the set is not known. In a `meanwhile`, a dancer who faced
+  across when it began is read from that facing instead (below).
 - **in a `meanwhile`:** a shift travels **around** the parts danced beside it: the other parts are
   danced and merged first, and the shift steps from where they left the set *(user-ruled 2026-12-01)*. Several shift parts step **together**, in one pass of fuzzy travel, so their
   order cannot matter, and a dancer that a shift and another part both move, or that two shifts
   name, is refused as any dancer two parts move is. Only a top-level part is a shift in this
   sense: a shift inside a nested `sequence` is danced in order from the meanwhile's start. So the men of Mary Cay's Reel step past the women's allemande into the room it
-  leaves, rather than being refused for meeting them in a cell.
+  leaves, rather than being refused for meeting them in a cell. A shifter's own `left` and
+  `right` are read from the way they faced when the meanwhile **began**, not from a facing
+  another part gave them, because they shift while that part is danced: a ¾ allemande turning
+  from its hold into a short wave re-faces the dancers beside it along the set, where `left`
+  has no reading. Only a starting facing across the set is read this way; a shifter facing up,
+  down or Flexible at the start is read from the facing the other parts left them, as before.
+  The facing read also decides who crosses at an end under end crossing (above), and a crosser
+  turns back into the set from it; every other shifter keeps the facing the other part gave
+  them *(agent's call, 2026-12-03, from
+  Hudson's note on Maid Marian's Fancy, Caller's Box 10574: "N2 women allemande left 3/4 || Men
+  shift left")*.
 - **normalization:** `preservesWaveOffsets` — only the shifting dancers move, so a wave the
   others stand in (usually one the meanwhile's other part has just formed) is kept.
 - **h4 contribution** (D7): 1, as for `slide_along_set`: a shift reaches into the next hands four.
@@ -1468,6 +1481,10 @@ To be defined later with worked examples.
   `who: nextRole2s`, is the progression by the import's role-allemande reading
   (`implementation.md` §10.1), and its end larks cross in the shift under end crossing
   (`fundamentals.md` §10.8).
+- Maid Marian's Fancy compiles (2026-12-03), with six more dances whose N2 allemande shares a
+  `meanwhile` with a shift, once a shifter reads its facing from the meanwhile's start (above).
+  Its progression lands on the women's allemande right before, by the import's N2 reading, so
+  the N2 women's allemande is danced one hands four on, R1-A with R2-D.
 
 ### `slice`
 
