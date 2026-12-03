@@ -866,7 +866,7 @@ jobs:
       #
       # Secrets arrive via `env:` and are only ever decoded to files with
       # `base64 -D` (never echoed); `set -x` is deliberately NOT used. The .p8 is
-      # written to the two dirs xcodebuild + altool auto-search
+      # written to the two dirs altool auto-searches
       # (~/.appstoreconnect/private_keys and ~/.private_keys) as
       # AuthKey_<KEYID>.p8; the .p12 is imported into an ephemeral keychain under
       # $RUNNER_TEMP; the provisioning profiles are installed under
@@ -1032,9 +1032,10 @@ jobs:
       - name: Build signed iOS .ipa (App Store archive)
         if: matrix.platform == 'ios' && steps.ios_signing.outputs.signing == 'configured'
         working-directory: app
-        # No App Store Connect API key here on purpose: this step no longer
-        # talks to the portal (see the archive comment below), so withholding
-        # the credential makes that structural rather than merely intended.
+        # No App Store Connect API key in this step's env on purpose: it no
+        # longer talks to the portal (see the archive comment below), and no
+        # -authenticationKey flag is passed. The .p8 the prepare step wrote
+        # stays on disk until the cleanup step, which runs after this one.
         # The TestFlight upload, which needs the key, runs in `publish_mobile`
         # with its own copy.
         env:
