@@ -1,9 +1,0 @@
-{
-  "id": "0-audit-combined-matrix-block-heading",
-  "user_visible": true,
-  "app": {
-    "fixed": [
-      "In a combined view's Matrix tab (an experimental feature), a program's heading now takes up to two lines, so two sessions of a weekend whose titles start the same way keep their dates in view; a heading still too long can be touched and held to read it whole."
-    ]
-  }
-}

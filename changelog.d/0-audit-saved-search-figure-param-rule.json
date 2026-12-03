@@ -1,9 +1,0 @@
-{
-  "id": "0-audit-saved-search-figure-param-rule",
-  "user_visible": false,
-  "core": {
-    "fixed": [
-      "resolveSavedSearch reports a stored figure parameter the Advanced panel does not offer because the figure's id already names it (Taxonomy.isParamNamedById, such as a pass through's passType: by) or because that value is stored under an alias listed as a move (a forward and back's formation: longLines, stored as long_lines), instead of resolving it to a filter that can never match."
-    ]
-  }
-}

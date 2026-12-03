@@ -1,9 +1,0 @@
-{
-  "id": "0-audit-not-in-share-files",
-  "user_visible": false,
-  "core": {
-    "added": [
-      "Add DataClassification.notInShareFiles, set on the thirteen shareable fields that share files leave out while Device Sync and backups keep them; the generated data-classification catalogue shows them as \"shareable (not in share files)\"."
-    ]
-  }
-}

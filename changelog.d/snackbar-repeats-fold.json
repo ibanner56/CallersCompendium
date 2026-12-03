@@ -1,9 +1,0 @@
-{
-  "id": "snackbar-repeats-fold",
-  "user_visible": true,
-  "app": {
-    "fixed": [
-      "The same notice several times in a row, such as \"Sync decision applied.\" after several decisions, now shows once, instead of once for each time, each for its full time."
-    ]
-  }
-}

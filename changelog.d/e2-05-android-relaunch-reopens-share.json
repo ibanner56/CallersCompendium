@@ -1,9 +1,0 @@
-{
-  "id": "e2-05-android-relaunch-reopens-share",
-  "user_visible": true,
-  "app": {
-    "fixed": [
-      "On Android, reopening the app from Recents after the system closed it in the background no longer brings back a link or shared web page you had already imported or dismissed."
-    ]
-  }
-}

@@ -1,9 +1,0 @@
-{
-  "id": "q44-paste-translated-break",
-  "user_visible": true,
-  "app": {
-    "fixed": [
-      "In **From title list**, a pasted “Break” line is labelled as a break in the preview, and **Resolve unmatched online** no longer looks it up as a dance title."
-    ]
-  }
-}
