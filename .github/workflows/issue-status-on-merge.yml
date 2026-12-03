@@ -59,13 +59,22 @@ jobs:
                 .split('\n')[0];
               const match = title.match(/\(#(\d+)\)$/);
               if (match) {
-                const {data: pull} = await github.rest.pulls.get({
-                  owner: context.repo.owner,
-                  repo: context.repo.repo,
-                  pull_number: Number(match[1]),
-                });
-                if (isMergedMainPr(pull) && pull.merge_commit_sha === context.sha) {
-                  prNumbers.add(pull.number);
+                try {
+                  const {data: pull} = await github.rest.pulls.get({
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    pull_number: Number(match[1]),
+                  });
+                  if (
+                    isMergedMainPr(pull) &&
+                    pull.merge_commit_sha === context.sha
+                  ) {
+                    prNumbers.add(pull.number);
+                  }
+                } catch (error) {
+                  // "#N" is an issue, not a PR: no PR, so fall through to
+                  // the warning below.
+                  if (error.status !== 404) throw error;
                 }
               }
             }
