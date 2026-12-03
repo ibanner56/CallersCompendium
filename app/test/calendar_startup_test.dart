@@ -11,7 +11,10 @@ import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/screens/calendar_import_screen.dart';
 import 'package:compendium_app/src/screens/calendar_startup_message.dart';
 import 'package:compendium_app/src/screens/settings/calendar_settings_tiles.dart';
+import 'package:compendium_app/src/utils/perform_route_observer.dart';
 import 'package:compendium_app/src/utils/undo_snack_bar.dart';
+import 'package:compendium_app/src/widgets/command_palette.dart'
+    show performRouteName;
 import 'package:compendium_app/l10n/app_localizations.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
@@ -404,6 +407,118 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(const ValueKey('calendar-startup-undo')), findsOne);
+    });
+
+    for (final mode in [
+      CalendarStartupMode.addDrafts,
+      CalendarStartupMode.report,
+    ]) {
+      testWidgets('${mode.name}: the message waits while Perform is open, '
+          'even under a dialog of its own, and shows once Perform closes '
+          '(pre-release audit finding E1-09)', (tester) async {
+        final repos = openTestRepositories();
+        await _turnOn(repos, mode: mode);
+        final outcome = await tester.runAsync(() => _run(repos));
+        final observer = PerformRouteObserver();
+        final navigator = GlobalKey<NavigatorState>();
+        await tester.binding.setSurfaceSize(const Size(800, 1400));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await tester.pumpWidget(
+          MaterialApp(
+            navigatorKey: navigator,
+            navigatorObservers: [observer],
+            localizationsDelegates: testLocalizationsDelegates,
+            supportedLocales: testSupportedLocales,
+            builder: (context, child) =>
+                RepositoriesScope(repositories: repos, child: child!),
+            home: const Scaffold(body: Text('home')),
+          ),
+        );
+        unawaited(
+          navigator.currentState!.push(
+            MaterialPageRoute<void>(
+              settings: const RouteSettings(name: performRouteName),
+              builder: (_) => const Scaffold(body: Text('performing')),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        unawaited(
+          showDialog<void>(
+            context: navigator.currentContext!,
+            builder: (_) => const AlertDialog(content: Text('adjust')),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final context = navigator.currentContext!;
+        showCalendarStartupMessage(
+          messenger: ScaffoldMessenger.of(context),
+          l10n: AppLocalizations.of(context),
+          outcome: outcome! as CalendarStartupFound,
+          accessibleNavigation: false,
+          repositories: repos,
+          openReview: () {},
+          openProgram: (_) {},
+          performing: observer.performingChanges,
+        );
+        await tester.pumpAndSettle();
+        final message = find.byKey(const ValueKey('calendar-startup-message'));
+        expect(message, findsNothing);
+
+        navigator.currentState!.pop(); // the dialog
+        await tester.pumpAndSettle();
+        expect(message, findsNothing, reason: 'Perform is still open');
+
+        navigator.currentState!.pop(); // Perform
+        await tester.pumpAndSettle();
+        expect(find.text('home'), findsOneWidget);
+        expect(message, findsOneWidget);
+      });
+    }
+
+    testWidgets('a message still waiting for Perform when the app closes is '
+        'never shown', (tester) async {
+      final repos = openTestRepositories();
+      await _turnOn(repos, mode: CalendarStartupMode.addDrafts);
+      final outcome = await tester.runAsync(() => _run(repos));
+      final performing = ValueNotifier(true);
+      addTearDown(performing.dispose);
+      late ScaffoldMessengerState messenger;
+      late BuildContext context;
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          home: Scaffold(
+            body: Builder(
+              builder: (c) {
+                context = c;
+                messenger = ScaffoldMessenger.of(c);
+                return const SizedBox.expand();
+              },
+            ),
+          ),
+        ),
+      );
+      showCalendarStartupMessage(
+        messenger: messenger,
+        l10n: AppLocalizations.of(context),
+        outcome: outcome! as CalendarStartupFound,
+        accessibleNavigation: false,
+        repositories: repos,
+        openReview: () {},
+        openProgram: (_) {},
+        performing: performing,
+      );
+      await tester.pumpWidget(const SizedBox());
+      performing.value = false;
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byType(SnackBar), findsNothing);
+      // The drafts were added all the same.
+      final programs = await tester.runAsync(() => repos.programs.listAll());
+      expect(programs, hasLength(2));
     });
 
     testWidgets('launches 1 and 2 show nothing anywhere; after launch 3 only '

@@ -121,24 +121,25 @@ void main() {
       expect(find.text('Undo'), findsNothing);
     });
 
-    testWidgets('clears the current prompt so successive prompts do not stack', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _harness(
-          accessibleNavigation: false,
-          onUndo: () {},
-          duration: const Duration(seconds: 3),
-        ),
-      );
-      await _showAndAwaitEntrance(tester);
-      // Fire a second undoable action while the first prompt is still on screen.
-      await tester.tap(find.byKey(const ValueKey('show')));
-      await tester.pumpAndSettle();
+    testWidgets(
+      'clears the current prompt so successive prompts do not stack',
+      (tester) async {
+        await tester.pumpWidget(
+          _harness(
+            accessibleNavigation: false,
+            onUndo: () {},
+            duration: const Duration(seconds: 3),
+          ),
+        );
+        await _showAndAwaitEntrance(tester);
+        // Fire a second undoable action while the first prompt is still on screen.
+        await tester.tap(find.byKey(const ValueKey('show')));
+        await tester.pumpAndSettle();
 
-      expect(find.byType(SnackBar), findsOneWidget);
-      expect(find.text('Undo'), findsOneWidget);
-    });
+        expect(find.byType(SnackBar), findsOneWidget);
+        expect(find.text('Undo'), findsOneWidget);
+      },
+    );
 
     testWidgets('an Undo that throws asynchronously says it failed', (
       tester,
@@ -1184,6 +1185,146 @@ void main() {
       await tester.pumpWidget(const MaterialApp(home: SizedBox()));
       await tester.pumpAndSettle();
       expect(gone, 1);
+    });
+
+    group('in a split view\'s pane', () {
+      // Two panes, each with its own messenger, while the window is wide; one
+      // pane under the app's messenger once it narrows, as the collection
+      // and programs shells lay themselves out.
+      final pane = GlobalKey();
+      final single = GlobalKey();
+
+      Future<ScaffoldMessengerState> pumpSplit(WidgetTester tester) async {
+        await tester.binding.setSurfaceSize(const Size(1000, 800));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: testLocalizationsDelegates,
+            supportedLocales: testSupportedLocales,
+            builder: (context, child) => AppScaffoldMessenger(child: child!),
+            home: LayoutBuilder(
+              builder: (context, constraints) => constraints.maxWidth >= 800
+                  ? Row(
+                      children: [
+                        Expanded(
+                          child: AppScaffoldMessenger(
+                            child: Scaffold(body: SizedBox.expand(key: pane)),
+                          ),
+                        ),
+                        Expanded(
+                          child: AppScaffoldMessenger(
+                            child: Scaffold(body: Container()),
+                          ),
+                        ),
+                      ],
+                    )
+                  : Scaffold(body: SizedBox.expand(key: single)),
+            ),
+          ),
+        );
+        return ScaffoldMessenger.of(pane.currentContext!);
+      }
+
+      Future<void> narrow(WidgetTester tester) async {
+        await tester.binding.setSurfaceSize(const Size(500, 800));
+        await tester.pumpAndSettle();
+        expect(pane.currentContext, isNull, reason: 'the pane has gone');
+      }
+
+      testWidgets('a delete with no other way back is offered again in the '
+          'outer messenger when the window narrows to one pane', (
+        tester,
+      ) async {
+        final messenger = await pumpSplit(tester);
+        final ran = <String>[];
+        var gone = 0;
+        show(
+          messenger,
+          'A',
+          onUndo: () => ran.add('A'),
+          onlyWayBack: true,
+          onGone: () => gone++,
+        );
+        await tester.pumpAndSettle();
+        await narrow(tester);
+
+        expect(find.text('A deleted.'), findsOneWidget);
+        expect(gone, 0);
+        await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));
+        await tester.pumpAndSettle();
+        expect(ran, ['A']);
+        expect(gone, 0, reason: 'it ran');
+      });
+
+      testWidgets('its onGone runs once the prompt offering it again times '
+          'out, not when the pane goes; an Undo with another way back goes '
+          'with the pane', (tester) async {
+        final messenger = await pumpSplit(tester);
+        var gone = 0;
+        var otherGone = 0;
+        show(
+          messenger,
+          'A',
+          onUndo: () {},
+          onlyWayBack: true,
+          onGone: () => gone++,
+        );
+        await tester.pumpAndSettle();
+        show(messenger, 'B', onUndo: () {}, onGone: () => otherGone++);
+        await tester.pumpAndSettle();
+        await narrow(tester);
+
+        expect(otherGone, 1);
+        expect(gone, 0);
+        expect(find.text('A deleted.'), findsOneWidget);
+        expect(find.text('B deleted.'), findsNothing);
+        await tester.pump(const Duration(seconds: 4));
+        await tester.pumpAndSettle();
+        expect(find.byType(SnackBar), findsNothing);
+        expect(gone, 1);
+      });
+    });
+
+    testWidgets('a plain message shown a frame after a clear is not held '
+        'behind the Undo that clear brought back', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          builder: (context, child) => AppScaffoldMessenger(child: child!),
+          home: Scaffold(body: SizedBox.expand(key: body)),
+        ),
+      );
+      final messenger = ScaffoldMessenger.of(body.currentContext!);
+      final ran = <String>[];
+      // Never times out, as under a screen reader.
+      show(
+        messenger,
+        'A',
+        onUndo: () => ran.add('A'),
+        onlyWayBack: true,
+        accessibleNavigation: true,
+      );
+      await tester.pumpAndSettle();
+
+      // The program screens' failed-undo idiom: replace the prompt showing,
+      // then show the message on the next frame.
+      messenger
+        ..clearSnackBars()
+        ..removeCurrentSnackBar();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        messenger.showSnackBar(const SnackBar(content: Text('Failed.')));
+      });
+      await tester.pumpAndSettle();
+      expect(find.text('Failed.'), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      expect(find.text('Failed.'), findsNothing);
+      expect(find.text('A deleted.'), findsOneWidget);
+      await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));
+      await tester.pumpAndSettle();
+      expect(ran, ['A']);
     });
 
     testWidgets('closed by the user, it is gone', (tester) async {

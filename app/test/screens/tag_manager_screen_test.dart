@@ -487,6 +487,36 @@ void main() {
       expect((await repos.dances.getById('one'))!.tagIds.toSet(), {a, b});
     });
 
+    testWidgets('a merge keeps its Undo under a later prompt, which then '
+        'splits the tags again (pre-release audit finding F-04)', (
+      tester,
+    ) async {
+      // Nothing else in the app splits a merge again (D-N2-5).
+      await tag(a, 'Flowy');
+      await tag(b, 'Flowing');
+      await tag(c, 'Bouncey');
+      await dance('one', [b]);
+      await dance('two', [c]);
+      await _pump(tester, repos);
+
+      await act(tester, b, 'merge');
+      await tester.tap(find.byKey(const ValueKey('library-merge-into-$a')));
+      await tester.pumpAndSettle();
+      expect((await repos.dances.getById('one'))!.tagIds, [a]);
+      await act(tester, c, 'delete');
+      expect(find.byKey(const ValueKey('undo-prompt-carried')), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('tag-manager-undo')));
+      await tester.pumpAndSettle();
+      expect((await liveTags()).map((t) => t.name), [
+        'Bouncey',
+        'Flowing',
+        'Flowy',
+      ]);
+      expect((await repos.dances.getById('one'))!.tagIds, [b]);
+      expect((await repos.dances.getById('two'))!.tagIds, [c]);
+    });
+
     testWidgets('an Undo whose name has been taken since says so', (
       tester,
     ) async {
