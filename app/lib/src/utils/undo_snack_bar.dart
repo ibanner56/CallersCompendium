@@ -222,7 +222,7 @@ class _UndoPrompt {
   final bool revived;
 
   /// Withdrawn by its owner, who shows it again itself
-  /// ([withdrawCurrentUndoPrompt]): not offered again when it closes.
+  /// ([withdrawUndoPromptOf]): not offered again when it closes.
   bool withdrawn = false;
 
   /// The messenger's controller for this prompt, once shown.
