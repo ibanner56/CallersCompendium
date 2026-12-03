@@ -357,10 +357,9 @@
 > lines (`taxonomy.md` `rory_o_more`). A bare `form_short_waves` before such
 > a slide is bridged with the role as its centre, and a refusal after a
 > whole-turn allemande is retried from the reading of the figure before it
-> (`fundamentals.md` §8.5.8); these are the agent's calls. Measured against
-> `rubric` at `8866d1ee` with #2669 (head `ea958aa7`): 4,800 to 4,802
-> compiled in scope (of 5,820), 2 gained (Renewal, in the core set, and
-> Angle of Incidence), none lost.
+> (`fundamentals.md` §8.5.8); these are the agent's calls. Against
+> `rubric` at `537f8038`: 4,802 to 4,804 compiled in scope (of 5,821), 2
+> gained (Renewal, in the core set, and Angle of Incidence), none lost.
 >
 > **A shift in a meanwhile reads its starting facing (2026-12-03)**: in a
 > `meanwhile`, a `shift` part's `left` and `right` are now read from the way
