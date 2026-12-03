@@ -656,12 +656,14 @@ may already have crossed the end couples. A quarter or three-quarter allemande a
 a wave and has no reading; neither does a set whose turning pairs are some across and some along,
 or a centre allemande whose turners are not on the side lines.
 
-The compiler uses the reading as a **retry**, in two places (`compile`):
+The compiler uses the reading as a **retry**, in three places (`compile`):
 
 - When the figure **straight after** an allemande refuses, the fold is run again from that figure
   with the set in the allemande's short-wave reading.
 - When every figure runs but the dance **lands elsewhere** than the expected end, the fold is run
   again from the figure after each allemande that has a reading, in order, until one compiles.
+- When the figure straight after a whole-turn allemande refuses, the fold is run again from the
+  allemande with the set in the reading of the figure before it (below).
 
 **A shoulder round and a hey have readings too** *(Hudson's notes of 2026-11-25, built
 2026-12-02; `waveReadingAfter`)*:
@@ -699,8 +701,9 @@ warning is at the refusing figure, two after the one read. Like the mismatch ret
 only figures of a fold that is not itself a wave retry, and only figures that fold danced, so
 it is not tried in a retried fold that starts at the allemande *(agent's calls, 2026-12-03)*.
 
-Either way the retried fold is kept **only if the whole dance compiles**, with an
-`allemandeWaveRetry` warning at the figure after the one read; otherwise the original result is
+Each way, the retried fold is kept **only if the whole dance compiles**, with an
+`allemandeWaveRetry` warning at the figure after the one read (two after it, for the retry past a
+whole-turn allemande); otherwise the original result is
 reported unchanged. So it cannot cost a dance that compiles without it. Each figure is retried
 this way at most once along one path, and a fold that is itself a wave retry makes no retry after
 a mismatch, so a mismatch is retried from one figure's waves at most *(agent's call)*; a
