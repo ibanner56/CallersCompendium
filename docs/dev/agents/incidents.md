@@ -628,19 +628,21 @@ each gate finishes, which shows a finished gate sooner and gives every run a
 different order to compare).
 
 Running them together is safe only while no gate depends on what another
-writes, so every gate's writes were traced (`strace`, in a fresh clone of the
-same tree). A comparison of the checkout before and after a run would not
-do: it cannot see what is made and removed within the run, and sees no
-bytecode written when the caches are warm. Nothing git tracks or would list
-as untracked was written, and nothing in `.git`. Inside the checkout the
-gates wrote Python's bytecode caches under `tools/`, 59 files, each
-under a temporary name and renamed into place whole, and two directories
-under the ignored `build/`, made and removed by the `user-docs` gate's tests
-and opened by no other gate. Those two had fixed names, which two runs in one
-checkout would have shared; each now gets a name of its own. Everything else
-went to the temporary directory, under names made for the purpose. Nothing
-checks any of this for a gate added later; the comment on `Step.fast` asks it
-of whoever adds one.
+writes, so their writes were observed in a fresh clone of the same tree, two
+ways: an inotify watch on every directory of the clone, which sees a write
+however its path was spelled, and a `strace` of the file-system calls, which
+shows how each was made. A comparison of the checkout before and after a run
+would not do: it cannot see what is made and removed within the run, and sees
+no bytecode written when the caches are warm. Nothing git tracks or would
+list as untracked was written, and nothing in `.git`. Inside the checkout the
+gates wrote Python's bytecode caches under `tools/`, 59 files, each under a
+temporary name and renamed into place whole, and two directories under the
+ignored `build/`, made and removed by the `user-docs` gate's tests and opened
+by no other gate. Those two had fixed names, which two runs in one checkout
+would have shared; each now gets a name of its own. In the temporary
+directory two runs each made 1,433 names at the top, and none was in both.
+Nothing checks any of this for a gate added later; the comment on `Step.fast`
+asks it of whoever adds one.
 
 An interrupted run now kills the gates it has in flight and starts no more:
 sent an interrupt a second into a run of four at a time, it had exited 0.12

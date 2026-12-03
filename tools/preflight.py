@@ -141,14 +141,15 @@ TEST_JOBS_ENV = "PREFLIGHT_TEST_JOBS"
 # How many Python gates run at once: one per CPU the host reports, capped at 8.
 #
 # Each gate is a process of its own, and none depends on what another writes.
-# A trace of every gate's writes found nothing that git tracks or would list
-# as untracked, and nothing in `.git`. What they do write is Python's bytecode
-# caches under `tools/`, each renamed into place whole, and files and
-# directories under names made for that run, in the temporary directory and
-# in the ignored `build/`. What the gates share is the CPUs, so each gets one.
+# A watch on every directory of a checkout, and a trace of the gates' file
+# calls, found nothing written that git tracks or would list as untracked,
+# and nothing in `.git`. What they do write is Python's bytecode caches under
+# `tools/`, each renamed into place whole, and files and directories under
+# names made for that run, in the temporary directory and in the ignored
+# `build/`. What the gates share is the CPUs, so each gets one.
 # On a 4-CPU host the 48 of them took 121-122s one at a time, 60-64s at 2,
 # 41-44s at 3 and 35-37s at 4; at 8, which is twice its CPUs, 35-40s
-# (incidents.md, "A full preflight took 47 minutes", has the trace and the
+# (incidents.md, "A full preflight took 47 minutes", has both and the
 # timings).
 #
 # The cap is where more could no longer pay, by arithmetic and not by
