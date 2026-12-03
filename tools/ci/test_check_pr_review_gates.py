@@ -743,7 +743,8 @@ def test_ci_requests_max_page_size_and_paginates() -> None:
 # one, so no `pull_request` workflow (CI, "Claude Code Review") runs. #2421's
 # body records three such heads. What still reported there was bookkeeping --
 # the `status` job of "Claude review status" (then on `pull_request_target`;
-# now on `pull_request`, so it no longer runs on a conflicted PR) and the
+# its PR events now come through `pull_request`, which GitHub does not start on
+# a conflicted PR) and the
 # `claude` job of "Claude Code", which skips unless summoned. Names are the
 # check-run (job) names GitHub reports, as read on #2421's merged head.
 BOOKKEEPING_ONLY = [

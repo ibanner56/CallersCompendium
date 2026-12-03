@@ -195,7 +195,7 @@ without opening anything:
 
 | Label | Color | Meaning |
 | --- | --- | --- |
-| `claude: reviewing` | gray | a round is requested or running on the current head (set on label, push, ready-for-review, reopen; not while the PR conflicts with its base, when GitHub starts no `pull_request` workflow) |
+| `claude: reviewing` | gray | a round is requested or running on the current head (set on label, push, ready-for-review, reopen) |
 | `claude: approved` | green | verdict `APPROVE`: no findings, no Suspected items, complete Coverage |
 | `claude: nits` | yellow | verdict `APPROVE-WITH-NITS`: no blocker, but a minor finding or Suspected item remains |
 | `claude: blocked` | red | verdict `BLOCK` |
@@ -204,7 +204,10 @@ Only a true `APPROVE` is green. The label is read from the first
 `## Review verdict:` line of the `claude[bot]` review whose `commit_id` is the
 PR's current head; a review of an older head is ignored, and a review with no
 readable verdict clears the label and fails the job rather than leave a stale
-color. Removing `review: claude` removes the status label. It is a display
+color. Removing `review: claude` removes the status label. While the PR
+conflicts with its base, GitHub starts no `pull_request` workflow, so a push,
+label change, ready-for-review or reopen leaves the label as it was (an
+earlier verdict included) until the push that resolves the conflict. It is a display
 aid: the merge gate does not read it, so read the review itself
 before merging. It is a separate workflow because a PR that edits
 `claude-code-review.yml` may change nothing else (see Traps below). The labels

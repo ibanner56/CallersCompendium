@@ -35,8 +35,9 @@
 # run of this workflow ended in `startup_failure`. The job below runs only for
 # same-repository PRs, whose `pull_request` token is write-capable. GitHub
 # starts no `pull_request` workflow on a PR that conflicts with its base, so a
-# push to a conflicted PR leaves its label as it was until the conflict is
-# resolved.
+# push, label change, ready-for-review or reopen on a conflicted PR leaves its
+# label as it was, an earlier verdict included, until the push that resolves
+# the conflict (docs/dev/agents/code-review.md).
 name: Claude review status
 
 on:
