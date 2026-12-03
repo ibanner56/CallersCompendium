@@ -1514,6 +1514,7 @@ class CallersBoxAdapter implements SourceAdapter {
       params: {
         'balance': true,
         'slide': direction,
+        'who': ?longSlide?.who,
         roryTwoPlacesParam: ?longSlide?.twoPlaces,
         'beats': ?_sumBeats(balanceWave, slide),
       },
@@ -1528,16 +1529,20 @@ class CallersBoxAdapter implements SourceAdapter {
   /// `Slide left, women slide two places (M past N, W past (N;W))` ("Leap of
   /// Faith", TCB #1797). It reaches here as custom text with the role already
   /// scrubbed to `role2s`. Its dancers fill a Rory O'More's `twoPlaces`
-  /// (taxonomy v40) and the bracket is kept as the note. The shorter
-  /// spelling that names only the sliding group is read too
-  /// ([_groupSlideRe]). Only the two roles
+  /// (taxonomy v40) and the bracket is kept as the note. Only the two roles
   /// and `ends`, `twoPlaces`' own choices, match; anything else, or any other
-  /// wording, returns `null` and the line stays custom. Read only as the slide
-  /// of a balance-wave pair ([_foldBalanceWaveIntoRory]), so a line standing
-  /// alone stays custom.
-  static ({String slide, String twoPlaces, String? note})? _longSlide(
-    Figure f,
-  ) {
+  /// wording, returns `null` and the line stays custom.
+  ///
+  /// The shorter spelling that names only the sliding group
+  /// ([_groupSlideRe]), `Women slide right (past W)`, is that group's slide
+  /// alone: the Rory O'More's `who` is the role, and nobody else moves
+  /// ([_groupSlideWho]). A group spelling that cannot be read that way keeps
+  /// the `twoPlaces` reading.
+  ///
+  /// Read only as the slide of a balance-wave pair
+  /// ([_foldBalanceWaveIntoRory]), so a line standing alone stays custom.
+  static ({String slide, String? twoPlaces, String? who, String? note})?
+  _longSlide(Figure f) {
     if (!f.isCustom) return null;
     final text = f.params['text'];
     if (text is! String) return null;
@@ -1546,23 +1551,55 @@ class CallersBoxAdapter implements SourceAdapter {
     final group = long == null ? _groupSlideRe.firstMatch(trimmed) : null;
     if (long == null && group == null) return null;
     final slide = long != null ? long[1]! : group![2]!;
-    final twoPlaces = long != null ? long[2]! : group![1]!;
+    final named = (long != null ? long[2]! : group![1]!).toLowerCase();
     final note = (long ?? group)![3]?.trim();
     // `(past N) (to P)` matches as one bracket holding `past N) (to P`; a
     // note whose brackets do not balance is declined, not kept garbled.
     if (note != null && !_bracketsBalance(note)) return null;
+    final who = group == null ? null : _groupSlideWho(named, note);
     return (
       slide: slide.toLowerCase(),
-      twoPlaces: twoPlaces.toLowerCase(),
+      twoPlaces: who == null ? named : null,
+      who: who,
       note: note == null || note.isEmpty ? null : note,
     );
   }
 
-  /// TCB's other spelling of the two-place slide: only the group that slides
-  /// two places is named, `Men slide right (past M)` after `Balance wave of
-  /// four (NL,MR)` (Rick O'Shay's Hay, TCB #6185). The maintainer ruled
-  /// (2026-11-24) that this is a Rory O'More whose named group slides two
-  /// places, so the group fills `twoPlaces` and the bracket is the note.
+  /// The `who` of a group's slide alone, or `null` when [group] and [note]
+  /// do not say it.
+  ///
+  /// `Women slide right (past W)` after `Balance wave of four (NL,WR)`
+  /// (Renewal, TCB #10679): the women are the wave's centres, holding the
+  /// hand they slide toward, and slide past each other while the men stay
+  /// where they are. The maintainer chose (2026-12-03) to record it as a
+  /// Rory O'More whose `who` is that role, replacing the 2026-11-24
+  /// `twoPlaces` reading of this spelling. Read for the two roles only, with
+  /// no bracket or a bracket naming a dancer of the same role (`past W`,
+  /// `past N2W`); `ends`, which `who` cannot name, and a bracket naming
+  /// anyone else (`past N`) keep `twoPlaces` *(agent's calls)*.
+  static String? _groupSlideWho(String group, String? note) {
+    final letter = switch (group) {
+      'role1s' => 'M',
+      'role2s' => 'W',
+      _ => null,
+    };
+    if (letter == null) return null;
+    if (note == null || note.isEmpty) return group;
+    final past = _pastSameRoleRe.firstMatch(note);
+    if (past == null || past[1]!.toUpperCase() != letter) return null;
+    return group;
+  }
+
+  /// `past W`, `past N2W`, `past N0M`: a group's slide bracket naming one
+  /// dancer of a role, optionally by neighbour number.
+  static final RegExp _pastSameRoleRe = RegExp(
+    r'^past\s+(?:N\d?)?([MW])$',
+    caseSensitive: false,
+  );
+
+  /// A slide naming only the group that slides, `Men slide right (past M)`
+  /// after `Balance wave of four (NL,MR)` (Rick O'Shay's Hay, TCB #6185).
+  /// Read by [_groupSlideWho] as that group's slide alone.
   static final RegExp _groupSlideRe = RegExp(
     r'^(role1s|role2s|ends) slide (left|right)(?: \((.*)\))?$',
     caseSensitive: false,

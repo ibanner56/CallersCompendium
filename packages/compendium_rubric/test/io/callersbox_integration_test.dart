@@ -2701,6 +2701,127 @@ void main() {
     });
   });
 
+  group('one role\'s slide is that role passing in the centre (Hudson\'s '
+      'note on Renewal, chosen 2026-12-03)', () {
+    /// A Caller's Box payload from its figure lines.
+    String payload(String id, String formation, List<List<String>> phrases) =>
+        jsonEncode({
+          'ID': id,
+          'Name': 'Caller\'s Box #$id',
+          'Authors': ['Test'],
+          'Permission': 'full',
+          'FormationBase': formation,
+          'FormationDetail': '',
+          'Progression': 'Single',
+          'Direction': '',
+          'Mixer?': '',
+          'phrases': [
+            for (final (i, lines) in phrases.indexed)
+              {
+                'name': ['A1', 'A2', 'B1', 'B2'][i],
+                'figures': lines,
+              },
+          ],
+          'CallingNotes': <Object?>[],
+        });
+
+    /// Renewal (Caller's Box #10679, permission `full`), verbatim.
+    String renewal() => payload('10679', 'Duple Minor - Improper', [
+      [
+        '(8) In long lines, go forward and back',
+        '(8) Neighbor allemande left 1 & 3/4',
+      ],
+      [
+        '(4) Balance wave of four (NL,WR)',
+        '(4) Women slide right (past W)',
+        '(8) Partner swing',
+      ],
+      ['(6) Hey 1/2 (WR;NL;MR)', '(10) Partner allemande left 2'],
+      [
+        '(4) Balance wave of four (PL,MR)',
+        '(4) Men slide right (past M)',
+        '(8) Neighbor swing',
+      ],
+    ]);
+
+    test('Renewal compiles: the women pass in A2, the men in B2', () async {
+      // B2 is danced from the short waves the hey leaves, carried through
+      // the partner allemande left 2, which turns whole times.
+      final runs = await runCallersBoxPayload(renewal(), label: '10679');
+      expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+      expect(
+        runs.single.warnings.where(
+          (w) =>
+              w.kind == WarningKind.allemandeWaveRetry &&
+              w.detail!.contains('whole-turn allemande'),
+        ),
+        hasLength(1),
+      );
+    });
+
+    /// Playground (Caller's Box #7996, permission `full`), verbatim. Its wave
+    /// is formed at the end of A1 and balanced at the start of A2, so the
+    /// import leaves the forming figure bare.
+    String playground() => payload('7996', 'Duple Minor - Improper', [
+      ['(8) Circle right 3/4', '(8) Partner seesaw 1 & 1/4; form wave of four'],
+      [
+        '(4) Balance wave of four (PL,WR)',
+        '(4) Women slide right (past W)',
+        '(8) Neighbor swing',
+      ],
+      [
+        '(4) Balance ring',
+        '(4) Men give-and-take partner',
+        '(8) Partner swing',
+      ],
+      [
+        '(8) In long lines, go forward and back',
+        '(6) Circle left 3/4',
+        '(2) Weave the line with partner (L;R to N2)',
+      ],
+    ]);
+
+    test('a bare wave before the role\'s slide takes that role as its '
+        'centre: Playground compiles', () async {
+      final runs = await runCallersBoxPayload(playground(), label: '7996');
+      expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+    });
+
+    test('the bridged wave states the centre and its hand', () async {
+      final adapter = core.CallersBoxAdapter();
+      final discovered = await adapter.discover(
+        core.ImportRequest(payload: playground()),
+      );
+      final draft = adapter.parse(await adapter.fetch(discovered.single));
+      final figures =
+          bridgeCoreDance(draft.dance).record['figures']! as List<Object?>;
+      final wave = figures.cast<Map<String, Object?>>().singleWhere(
+        (f) => f['move'] == 'form_short_waves',
+      );
+      expect(wave['params'], {'center': 'role2s', 'centerHand': 'right'});
+    });
+
+    /// Angle of Incidence (Caller's Box #15067, permission `full`), verbatim.
+    test('a role\'s slide from the side lines forms its wave: Angle of '
+        'Incidence compiles', () async {
+      final runs = await runCallersBoxPayload(
+        payload('15067', 'Duple Minor - Becket', [
+          [
+            '(8) Right and left through with partner; face partner '
+                '("courtesy fling")',
+            '(4) Balance wave of four (PL,WR)',
+            '(4) Women slide right (past W)',
+          ],
+          ['(4) Neighbor balance', '(12) Neighbor swing'],
+          ['(6) Circle left 3/4', '(10) Partner swing'],
+          ['(8) Slice right', '(8) Partner promenade across'],
+        ]),
+        label: '15067',
+      );
+      expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+    });
+  });
+
   group('local corpus sweep', () {
     final corpus = Platform.environment['RUBRIC_TCB_CORPUS'];
 

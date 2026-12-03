@@ -378,34 +378,108 @@ void main() {
     );
   });
 
-  group('rory_o_more scoped to some of the wave', () {
-    test('naming one role slides only that role', () {
-      final after = ok(const RoryOMore(who: WhoSet.role1s), shortWave());
-      // Each Lark steps toward their own right, which the two of them face
-      // opposite ways to find; the Robins hold the cells they were standing in.
-      expect(after.toRolesNotation(), const [
-        '. R1-A . L1-A .',
-        '. L2-B . R2-B .',
-      ]);
+  group('rory_o_more danced by one role', () {
+    // Caller's Box "Women slide right (past W)" after "Balance wave of four
+    // (NL,WR)": the women, the centres of the wave joining the hand they
+    // slide toward, slide past each other and the men stay put (Hudson's
+    // note on Renewal; recorded as `who`, his choice 2026-12-03).
+    Formation traded(Formation wave, Role role) => wave.withUpdates({
+      for (final id in wave.dancers.keys)
+        if (id.role == role)
+          id: wave
+              .stateOf(id)
+              .copyWith(
+                position: wave
+                    .stateOf(
+                      wave.dancers.keys.singleWhere(
+                        (other) => other.role == role && other != id,
+                      ),
+                    )
+                    .position,
+              ),
     });
 
-    test('naming the other role slides the wave back onto the side lines', () {
+    test('the role\'s two centres pass and trade cells; nobody else moves', () {
+      // The canonical wave's Robins are its centres, joining left.
+      final after = ok(
+        const RoryOMore(who: WhoSet.role2s, slide: Hand.left),
+        shortWave(),
+      );
+      expect(after, traded(shortWave(), Role.robin));
+    });
+
+    test('a role sliding away from the hand it holds is refused', () {
+      final error = err(const RoryOMore(who: WhoSet.role2s), shortWave());
+      expect(error.kind, ErrorKind.unresolvableDancerSet);
+      expect(error.message, contains('centres of a short wave'));
+    });
+
+    test('a role at the ends of the wave is refused', () {
+      for (final slide in Hand.values) {
+        final error = err(
+          RoryOMore(who: WhoSet.role1s, slide: slide),
+          shortWave(),
+        );
+        expect(error.message, contains('centres of a short wave'));
+      }
+    });
+
+    test('from the side lines the role\'s own wave is formed first', () {
+      // Its centre is the role, joining the hand it slides toward.
+      final wave = ok(
+        const FormShortWaves(center: WhoSet.role2s, centerHand: Hand.left),
+        start(),
+      );
       expect(
-        ok(const RoryOMore(who: WhoSet.role2s), shortWave()).toRolesNotation(),
-        const ['R1-A . . . L1-A', 'L2-B . . . R2-B'],
+        ok(const RoryOMore(who: WhoSet.role2s, slide: Hand.left), start()),
+        traded(wave, Role.robin),
       );
     });
 
+    test('dancers facing across or unsettled on the side lines are turned '
+        'into the wave', () {
+      final wave = ok(
+        const FormShortWaves(center: WhoSet.role1s, centerHand: Hand.right),
+        start(),
+      );
+      for (final facing in [Facing.acrossEast, Facing.flexible]) {
+        final turned = start().withUpdates({
+          for (final MapEntry(key: id, value: state) in start().dancers.entries)
+            id: state.copyWith(facing: facing),
+        });
+        expect(
+          ok(const RoryOMore(who: WhoSet.role1s), turned),
+          traded(wave, Role.lark),
+          reason: '$facing',
+        );
+      }
+    });
+
+    test('dancers facing away along the set are not turned', () {
+      final away = start().withUpdates({
+        for (final MapEntry(key: id, value: state) in start().dancers.entries)
+          id: state.copyWith(
+            facing: state.facing == Facing.down ? Facing.up : Facing.down,
+          ),
+      });
+      expect(
+        err(const RoryOMore(who: WhoSet.role2s), away).kind,
+        ErrorKind.unresolvableDancerSet,
+      );
+    });
+  });
+
+  group('rory_o_more scoped to a number', () {
     test('a slide onto a dancer standing still is refused, not overwritten', () {
-      // A Lark whose step lands on a Robin who was not named. Formation's own
+      // A One whose step lands on a Two who was not named. Formation's own
       // projection would throw on the shared cell; refusing here reports it as
       // the dance error it is.
       final blocked = parseRolesNotation(
-        const ['. R1-A L1-A . .', '. L2-B . R2-B .'],
+        const ['. L2-B R1-A . L1-A', 'R2-B . . . .'],
         type: FormationType.dupleImproper,
         defaultFacing: Facing.down,
       );
-      final error = err(const RoryOMore(who: WhoSet.role1s), blocked);
+      final error = err(const RoryOMore(who: WhoSet.ones), blocked);
       expect(error.kind, ErrorKind.unresolvableDancerSet);
       expect(error.message, contains('cannot share a cell'));
     });

@@ -336,6 +336,41 @@ CompileResult _foldFrom(
             if (retry is Compiled) return retry;
           }
         }
+        // A whole-turn allemande leaves the set where it found it, so a
+        // figure refusing straight after one is also retried from the short
+        // waves the figure before the allemande can leave: Renewal's
+        // "Hey 1/2 (WR;NL;MR)", "Partner allemande left 2", "Balance wave of
+        // four (PL,MR)" (agent's call, 2026-12-03).
+        if (index >= 2 && !waveRetried.contains(index - 1)) {
+          final turn = dance.figures[index - 1].operation;
+          if (turn is Allemande && turn.turn % 1 == 0) {
+            for (final reading in allemandeWaves) {
+              if (reading.index != index - 2) continue;
+              final retry = _foldFrom(
+                dance,
+                input: input,
+                state: reading.waves,
+                fold: reading.fold.copy(),
+                from: index - 1,
+                previous: reading.handed,
+                inherited: [
+                  ...reading.warnings,
+                  Warning(
+                    WarningKind.allemandeWaveRetry,
+                    opIndex: index,
+                    detail:
+                        '${figure.name} refused after a whole-turn '
+                        '${turn.name}, and is danced from the short waves the '
+                        '${dance.figures[index - 2].name} before it can leave',
+                  ),
+                ],
+                spentRows: spentRows,
+                waveRetried: {...waveRetried, index - 1},
+              );
+              if (retry is Compiled) return retry;
+            }
+          }
+        }
         warnings.addAll(lints);
         // Short-circuit (§3.3): no expected/actual comparison is performed
         // once a figure refuses, so there is no final state to report.

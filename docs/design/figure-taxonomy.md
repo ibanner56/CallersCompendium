@@ -2394,7 +2394,10 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     (#1797): `Slide left, women slide two places (M past N, W past (N;W))`.
     The maintainer also ruled (2026-11-24) that a slide naming only one
     group after the wave balance, `Men slide right (past M)` (#6185), is
-    that group sliding two places.
+    that group sliding two places. He replaced that on 2026-12-03 (note on
+    Renewal, #10679): a slide naming only one role is that role's slide
+    alone, the centres passing each other, recorded with the existing
+    `who` param rather than `twoPlaces`; `ends` keeps `twoPlaces`.
     The maintainer chose the shape and its choices (2026-11-24): a dancer
     set of `role1s`, `role2s` or `ends` (the wave's ends; the token ECD and
     squares already use), not `centers` and not `everyone`, defaulting to

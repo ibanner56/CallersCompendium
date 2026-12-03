@@ -761,6 +761,7 @@ BridgedDance bridgeCoreDance(
                 ? _aroundTheSetParams(figures[index])
                 : {
                     ..._recordParams(figures[index].params),
+                    ...?_roleSlideWave(figures, index),
                     if (_hallBackwards(figures[index])) 'facing': 'backward',
                     'endFacing': ?_swingNoteFacing(figures[index]),
                     if (_heyStopsAtNextNeighbours(figures[index])) ...{
@@ -779,6 +780,39 @@ BridgedDance bridgeCoreDance(
     assumedProgressionAt: assumedAt,
     laterProgressionsAt: laterAt,
   );
+}
+
+/// The centre of the short wave formed at [index] when the source does not
+/// state it and one role's Rory O'More slides from it next, or `null`.
+///
+/// Caller's Box often forms the wave at the end of one phrase ("Partner
+/// seesaw 1 & 1/4; form wave of four") and balances it at the start of the
+/// next ("Balance wave of four (PL,WR)", "Women slide right (past W)"), and
+/// the import does not carry the balance's hands back across the phrase, so
+/// the wave reaches Rubric bare and would take the default centre. In all 65
+/// Caller's Box waves balanced before one role's slide, that role is the
+/// centre pair and joins the hand it slides toward, so the wave is given
+/// that centre and hand *(agent's call, 2026-12-03, after the maintainer's
+/// choice to record the slide as the role's Rory O'More)*. A wave that states
+/// either is left as it is.
+Map<String, Object?>? _roleSlideWave(List<core.Figure> figures, int index) {
+  final wave = figures[index];
+  if (wave.move != 'form_short_waves') return null;
+  if (wave.params.containsKey('center') ||
+      wave.params.containsKey('centerHand')) {
+    return null;
+  }
+  if (index + 1 >= figures.length) return null;
+  final rory = figures[index + 1];
+  if (rory.move != 'rory_o_more') return null;
+  final who = rory.params['who'];
+  if (who != 'role1s' && who != 'role2s') return null;
+  final twoPlaces = rory.params[core.roryTwoPlacesParam];
+  if (twoPlaces != null && twoPlaces != core.ParamVocab.unspecified) {
+    return null;
+  }
+  final slide = rory.params['slide'];
+  return {'center': who, 'centerHand': slide is String ? slide : 'right'};
 }
 
 /// Whether [figure] is a half hey Caller's Box writes as "Hey 1/2 (…); face

@@ -690,6 +690,12 @@ The compiler uses the reading as a **retry**, in two places (`compile`):
 
 The retry after a refusal reads the figure **straight before** the one refusing, whatever it
 is; the retry after a dance lands elsewhere reads every figure of the fold that has a reading.
+One more retry after a refusal looks **past a whole-turn allemande** (once, twice, …): such an
+allemande leaves the set where it found it, so the figure refusing after it is also retried from
+the reading of the figure before the allemande, the allemande danced again from there. Renewal
+(10679) needs it: "Hey 1/2 (WR;NL;MR)", "Partner allemande left 2", then "Balance wave of four
+(PL,MR)" and the men's slide, which stands in the hey's short waves *(agent's call,
+2026-12-03)*.
 
 Either way the retried fold is kept **only if the whole dance compiles**, with an
 `allemandeWaveRetry` warning at the figure after the one read; otherwise the original result is

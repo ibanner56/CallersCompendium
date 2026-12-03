@@ -1,0 +1,14 @@
+{
+  "id": "rory-single-role-slide",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "When you import from The Caller's Box, a line like “Women slide right (past W)” after a wave balance is now a Rory O'More danced by the women alone. Before, it was recorded as everyone sliding with the women sliding two places."
+    ]
+  },
+  "core": {
+    "changed": [
+      "The Caller's Box `<Role> slide <dir>` after a balanced wave, with no bracket or a `(past …)` bracket naming a dancer of the same role (`past W`, `past N2M`), structures as `rory_o_more` with `who` set to that role instead of `twoPlaces`; the bracket stays the note. `Ends slide …` and a bracket naming another dancer keep `twoPlaces`."
+    ]
+  }
+}

@@ -3291,19 +3291,32 @@ To be defined later with worked examples.
     slid, and a set in long waves (whose second place would reach into the next hands four) are
     refused (`unresolvableDancerSet`) *(agent's calls)*. A hands four nobody slid in is left alone.
     Only `role1s` and `role2s` are read; `ends`, which has no `WhoSet`, and any other set are
-    deferred. The import also writes `twoPlaces` for "Men slide right (past M)" after a wave
-    balance, with no `who`, so everyone slides one place and the men then pass each other
-    *(user-ruled 2026-11-24: that line is a Rory O'More whose `twoPlaces` is that group)*. Where
-    that slide would step a dancer off the grid, the line is read as the group's slide alone: the
-    named pair trade cells, and nobody else moves. "Men slide right (past M)" after "Balance wave
-    of four (NL,MR)" (Rick O'Shay's Hay, 6185) has the women at the wave's ends, where a slide to
-    their right leaves the set. This reading is taken only when `who` is everyone, every active
-    dancer has a settled facing, the pair are the short wave's two centres in each hands four, and
-    each of them slides toward the other; otherwise the slide's refusal stands. It is chosen for
-    the whole set, not per hands four, and covers the long spelling ("Slide right, men slide two
-    places (…)") as well, since the record cannot tell the two apart *(agent's calls, 2026-12-03;
-    the user-ruled reading is still tried first)*. A slide off the set with no `twoPlaces` is
-    refused as before.
+    deferred. Where a one-place slide would step a dancer off the grid, a `twoPlaces` Rory O'More
+    is read as the group's slide alone: the named pair trade cells, and nobody else moves. This
+    reading is taken only when `who` is everyone, every active dancer has a settled facing, the
+    pair are the short wave's two centres in each hands four, and each of them slides toward the
+    other; otherwise the slide's refusal stands. It is chosen for the whole set, not per hands
+    four *(agent's calls, 2026-12-03; the one-place-then-pass reading is tried first)*. A slide
+    off the set with no `twoPlaces` is refused as before. (Until 2026-12-03 the import also wrote
+    `twoPlaces` for "Men slide right (past M)"; that line is now `who`, below.)
+  - **one role's slide** (`who` is `role1s` or `role2s`, no `twoPlaces`): Caller's Box "Women
+    slide right (past W)" after "Balance wave of four (NL,WR)" (Renewal, 10679). The women, the
+    short wave's centres joining the hand they slide toward, slide past each other and **trade
+    cells**, keeping their facing; everyone else stays where they are *(Hudson's note on Renewal;
+    he chose on 2026-12-03 to record the line as the role's Rory O'More)*. In all 65 Caller's Box
+    waves balanced before such a slide, the named role is the centre pair and joins the slide's
+    hand. A hands four where the role is not the two centres, or where they would slide apart,
+    is refused (`unresolvableDancerSet`), rather than stepped one cell each *(agent's call)*.
+    From the side lines the figure first forms **that role's** wave: the role in the centre,
+    joining the hand it slides toward, the sides as they stand. A dancer facing across the set
+    or with no settled facing is turned to face along it as a wave stands (§8.5.1); one facing
+    the wrong way along the set is not, and the ordinary reading below is tried instead
+    *(agent's calls)*. A `who` naming a number (`ones`, `twos`) still slides step by step.
+    Caller's Box often forms the wave at the end of one phrase ("Partner seesaw 1 & 1/4; form
+    wave of four") and balances it at the start of the next, and the import does not carry the
+    balance's hands back across the phrase, so a `form_short_waves` stating neither `center` nor
+    `centerHand` straight before one role's slide is bridged with that role as its `center`,
+    joining the slide's hand (`callersbox_source.dart`; Playground, 7996) *(agent's call)*.
   - `beats` — int, default 8. Timing only.
 - **one rule, both wave orientations:** every sliding dancer steps **one cell toward their own
   named side**, computed from **their own facing** (`turnedRight` / `turnedLeft`, `facing.dart`).
@@ -3338,9 +3351,10 @@ To be defined later with worked examples.
 - **preconditions** (all `unresolvableDancerSet`):
   - Any slider would land **off the grid** → refused. This is the handedness rule above, and it is
     a refusal rather than a silent hold on purpose: a figure that quietly moved nobody is the one
-    outcome worth never producing. The one exception: when `who` is everyone and `twoPlaces`
+    outcome worth never producing. The exceptions: when `who` is everyone and `twoPlaces`
     names the wave's centre pair, settled and sliding toward each other, that group's slide alone
-    is danced instead (see `twoPlaces`).
+    is danced instead (see `twoPlaces`); and one role's slide is the centres' pass, not steps
+    (see above).
   - Any slider has `Facing.flexible` → refused; there is no side to step toward.
   - A landing is **occupied** — by a held dancer, or by another slider — → refused. (`Formation`
     throws on a shared cell, so this must be caught before projection.)
