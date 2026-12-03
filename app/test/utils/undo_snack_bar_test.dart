@@ -1327,6 +1327,52 @@ void main() {
       expect(ran, ['A']);
     });
 
+    testWidgets('a message shown behind a prompt stays behind it when the '
+        'prompt was not offered again, or has come in', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          builder: (context, child) => AppScaffoldMessenger(child: child!),
+          home: Scaffold(body: SizedBox.expand(key: body)),
+        ),
+      );
+      final messenger = ScaffoldMessenger.of(body.currentContext!);
+
+      // A new prompt, still coming in: the message waits behind it.
+      show(messenger, 'A', onUndo: () {}, onlyWayBack: true);
+      messenger.showSnackBar(const SnackBar(content: Text('Saved.')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('A deleted.'), findsOneWidget);
+      expect(find.text('Saved.'), findsNothing);
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+      expect(find.text('Saved.'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsNothing);
+
+      // Offered again, and come in: the message waits behind it too.
+      show(
+        messenger,
+        'B',
+        onUndo: () {},
+        onlyWayBack: true,
+        accessibleNavigation: true,
+      );
+      await tester.pumpAndSettle();
+      final c = show(messenger, 'C', onUndo: () {});
+      await tester.pumpAndSettle();
+      c.close();
+      await tester.pumpAndSettle();
+      expect(find.text('B deleted.'), findsOneWidget, reason: 'offered again');
+      messenger.showSnackBar(const SnackBar(content: Text('Later.')));
+      await tester.pumpAndSettle();
+      expect(find.text('B deleted.'), findsOneWidget);
+      expect(find.text('Later.'), findsNothing);
+    });
+
     testWidgets('closed by the user, it is gone', (tester) async {
       final messenger = await pump(tester);
       var gone = 0;
