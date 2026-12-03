@@ -3321,7 +3321,9 @@ To be defined later with worked examples.
 - **preconditions** (all `unresolvableDancerSet`):
   - Any slider would land **off the grid** → refused. This is the handedness rule above, and it is
     a refusal rather than a silent hold on purpose: a figure that quietly moved nobody is the one
-    outcome worth never producing.
+    outcome worth never producing. The one exception: when `who` is everyone and `twoPlaces`
+    names the wave's centre pair, settled and sliding toward each other, that group's slide alone
+    is danced instead (see `twoPlaces`).
   - Any slider has `Facing.flexible` → refused; there is no side to step toward.
   - A landing is **occupied** — by a held dancer, or by another slider — → refused. (`Formation`
     throws on a shared cell, so this must be caught before projection.)
