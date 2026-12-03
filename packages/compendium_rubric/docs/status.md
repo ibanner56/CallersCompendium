@@ -330,6 +330,24 @@
 > and White Castles, Salutation {alternate}, Elevenses), which are on the
 > positioning sheet for Hudson's positions.
 >
+> **A group's slide alone, and a full hey's wave (2026-12-03)**: a
+> `rory_o_more` whose `twoPlaces` group is named, where everyone sliding
+> would step a dancer off the grid, is danced as that group's slide alone,
+> the wave's centre pair passing each other ("Men slide right (past M)"),
+> when everyone slides, every facing is settled and the pair slide toward
+> each other;
+> and a centre-opening full `hey` now has a short-wave reading, its inner
+> pair as the centres (`taxonomy.md` `rory_o_more`, `fundamentals.md`
+> §8.5.8). Both are the agent's calls, from Hudson's go-ahead on "slide
+> right (past X)"; the user-ruled Rory reading is still tried first.
+> Against `rubric` at `dfcb6ad4`: 4,777 to 4,793 compiled in scope (82.1%
+> to 82.4%), 16 gained (three in the core set: Rick O'Shay's Hay, The Queen
+> Bee and Catch Me if you Can), none lost; 13 from the Rory reading, 3
+> (Rick O'Shay's Hay and both Queen Bees) needing both. One compiling
+> dance, Pull a Fast One (6910), moved its assumed progression from the
+> hey marked "~" to the next-neighbour placement, through the full hey's
+> reading.
+>
 > **A ricochet hey's second pass stays on its own side (2026-12-02)**: a
 > centre-opening `hey` whose first centre meeting ricochets (`rico1`) is now
 > checked as passing the end dancer on each centre dancer's own side, not the

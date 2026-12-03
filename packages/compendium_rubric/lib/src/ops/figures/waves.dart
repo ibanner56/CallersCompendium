@@ -879,7 +879,9 @@ final class PassTheOcean extends Operation {
 /// whose dancers would step off the matrix, so the grid boundary refuses it.
 /// From the canonical right-hand short wave a slide left sends the c4 dancer
 /// to c5 and is rejected; a slide right lands cleanly and the return slide
-/// left then works, which is exactly the pair of slides a dance calls.
+/// left then works, which is exactly the pair of slides a dance calls. (With
+/// [twoPlaces], a slide the boundary refuses may still be read as that
+/// group's slide alone; see [_landings].)
 ///
 /// Declares [Operation.preservesWaveOffsets], alongside `balance`,
 /// `stand_still` and a quarter-amount `allemande` or `shoulder_round`. It meets the §8.5.4
@@ -1124,27 +1126,71 @@ final class RoryOMore extends Operation {
     };
   }
 
+  /// Where everyone lands: the slide and any [twoPlaces] pass after it.
+  ///
+  /// When everyone slides ([who] is everyone), a group slides two places, and
+  /// the one-place slide would step a dancer off the grid, the line is read
+  /// as that group's slide **alone**: the Caller's Box's "Men slide right
+  /// (past M)" after "Balance wave of four (NL,MR)" names only the men, who
+  /// are the wave's centres and slide past each other while the women stay
+  /// where they are. So the group trades cells as the second place does
+  /// ([_secondPlace]: the wave's two centres in each hands four), from where
+  /// they stand, and only when each of them slides toward the other. The
+  /// operation cannot tell that line from "Slide right, men slide two places
+  /// (W past N, M past (N;M))", so the same reading covers both; and the
+  /// choice is made for the whole set, not per hands four. The user-ruled
+  /// reading, everyone one place and then the group past each other, is
+  /// tried first and kept wherever it can be danced *(agent's calls,
+  /// 2026-12-03, from Hudson's go-ahead on "slide right (past X)": Rick
+  /// O'Shay's Hay, The Queen Bee)*.
+  Result<Map<DancerId, Position>, OpError> _landings(Formation waved) {
+    final slides = _slides(waved);
+    if (slides is Ok || twoPlaces == null || who != WhoSet.everyone) {
+      return slides.flatMap((landings) => _secondPlace(waved, landings));
+    }
+    final active = [
+      for (final MapEntry(key: id, value: state) in waved.dancers.entries)
+        if (!state.waitingOut) id,
+    ];
+    // A dancer with no settled facing has no side to slide toward, which is
+    // a refusal, not a slide off the grid.
+    if (active.any((id) => waved.stateOf(id).facing == Facing.flexible)) {
+      return slides;
+    }
+    final standing = {for (final id in active) id: waved.stateOf(id).position};
+    final groupAlone = _secondPlace(waved, standing);
+    if (groupAlone case Ok(:final value)) {
+      final towardEachOther = value.entries.every((entry) {
+        final from = waved.stateOf(entry.key);
+        if (entry.value == from.position) return true;
+        final step = slide == Hand.right
+            ? from.facing.turnedRight
+            : from.facing.turnedLeft;
+        final toward = entry.value.col > from.col
+            ? Facing.acrossEast
+            : Facing.acrossWest;
+        return step == toward;
+      });
+      if (towardEachOther) return groupAlone;
+    }
+    return slides;
+  }
+
   @override
   OpError? checkPreconditions(Formation formation) {
     final waved = _waved(formation);
-    return _slides(
-      waved,
-    ).flatMap((landings) => _secondPlace(waved, landings)).errorOrNull;
+    return _landings(waved).errorOrNull;
   }
 
   @override
   Result<Formation, OpError> perform(Formation formation) {
     final waved = _waved(formation);
-    return _slides(waved)
-        .flatMap((landings) => _secondPlace(waved, landings))
-        .map(
-          (landings) => waved.withUpdates({
-            for (final entry in landings.entries)
-              entry.key: waved
-                  .stateOf(entry.key)
-                  .copyWith(position: entry.value),
-          }),
-        );
+    return _landings(waved).map(
+      (landings) => waved.withUpdates({
+        for (final entry in landings.entries)
+          entry.key: waved.stateOf(entry.key).copyWith(position: entry.value),
+      }),
+    );
   }
 
   @override

@@ -521,12 +521,15 @@ final class HeyForFour extends Operation {
     );
   }
 
-  /// The set this hey leaves when its **last pass is read as a centre pass**,
-  /// and the pairs who make that pass, one per hands four; `null` when no
-  /// such reading exists. For the short-wave retry (`docs/fundamentals.md`
-  /// §8.5.8), which stands each of those pairs as the centre of a short wave.
+  /// The set this hey leaves read as **short waves**, and the pair, one per
+  /// hands four, who stand as each wave's centre: the pair who made the last
+  /// centre pass, or, for a hey that ends on the sides, the pair that last
+  /// side pass brought into the inner places; `null` when no such reading
+  /// exists. For the short-wave retry (`docs/fundamentals.md` §8.5.8), which
+  /// steps each of those pairs in as the centre of a short wave.
   ///
-  /// The pair who meet in the centre last is always the line's `ends` pair:
+  /// In the readings ending on a centre pass, the pair who meet in the centre
+  /// last is the line's `ends` pair:
   /// in a centre-opening hey the centres meet on the first pass and the
   /// other pair on the third, and in a side-opening one the centres meet on
   /// the second pass and the other pair on the fourth.
@@ -539,12 +542,17 @@ final class HeyForFour extends Operation {
   ///   is the three-pass one [HeyLength.lessThanHalf] dances.
   /// - A **three-pass** hey that opens in the centre ends on its centre pass.
   /// - A **full** hey that opens on the side ends on a centre pass as well.
+  /// - A **full** hey that opens in the centre ends on a side pass, and the
+  ///   wave it leaves has the pair that pass brought into the inner places,
+  ///   who would meet next, as its centres: "Ricochet hey (M ricochet;NL;…
+  ///   ;NL)" then "Balance wave of four (NL,MR)" (Rick O'Shay's Hay) *(agent's
+  ///   call, 2026-12-03)*. That pair is the line's `centers`, not its ends.
   ///
   /// Every other hey ends on the sides, and has no reading; neither does one
   /// this figure would refuse. A ricocheted meeting is walked as one, so a
   /// pair whose last meeting is a ricochet stands in the centre uncrossed
   /// ([_walk]) *(agent's calls, 2026-12-02)*.
-  ({Formation state, List<DancerPair> centres})? lastCentrePass(
+  ({Formation state, List<DancerPair> centres})? shortWaveEnding(
     Formation formation,
   ) {
     if (checkPreconditions(formation) != null) return null;
@@ -555,7 +563,7 @@ final class HeyForFour extends Operation {
     final passes = switch ((length, sideStart)) {
       (HeyLength.half, false) || (HeyLength.lessThanHalf, false) => 3,
       (HeyLength.half, true) => 4,
-      (HeyLength.full, true) => 8,
+      (HeyLength.full, _) => 8,
       _ => null,
     };
     if (passes == null) return null;
@@ -570,8 +578,9 @@ final class HeyForFour extends Operation {
   }
 
   /// [line] walked pass by pass for [passes] passes, opening in the centre
-  /// or on the side as the line says and ending on a centre pass: where each
-  /// dancer stands, and the pair who made that last centre pass.
+  /// or on the side as the line says: where each dancer stands, and the pair
+  /// in the two inner places, who made the last pass if it was in the centre
+  /// and are about to meet there if it was on the sides.
   ///
   /// The line is numbered `west-outer, west-inner | east-inner, east-outer`,
   /// each place standing in the cell of the dancer who started there. A

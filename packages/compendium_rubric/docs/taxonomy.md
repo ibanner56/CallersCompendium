@@ -3276,7 +3276,17 @@ To be defined later with worked examples.
     Only `role1s` and `role2s` are read; `ends`, which has no `WhoSet`, and any other set are
     deferred. The import also writes `twoPlaces` for "Men slide right (past M)" after a wave
     balance, with no `who`, so everyone slides one place and the men then pass each other
-    *(user-ruled 2026-11-24: that line is a Rory O'More whose `twoPlaces` is that group)*.
+    *(user-ruled 2026-11-24: that line is a Rory O'More whose `twoPlaces` is that group)*. Where
+    that slide would step a dancer off the grid, the line is read as the group's slide alone: the
+    named pair trade cells, and nobody else moves. "Men slide right (past M)" after "Balance wave
+    of four (NL,MR)" (Rick O'Shay's Hay, 6185) has the women at the wave's ends, where a slide to
+    their right leaves the set. This reading is taken only when `who` is everyone, every active
+    dancer has a settled facing, the pair are the short wave's two centres in each hands four, and
+    each of them slides toward the other; otherwise the slide's refusal stands. It is chosen for
+    the whole set, not per hands four, and covers the long spelling ("Slide right, men slide two
+    places (…)") as well, since the record cannot tell the two apart *(agent's calls, 2026-12-03;
+    the user-ruled reading is still tried first)*. A slide off the set with no `twoPlaces` is
+    refused as before.
   - `beats` — int, default 8. Timing only.
 - **one rule, both wave orientations:** every sliding dancer steps **one cell toward their own
   named side**, computed from **their own facing** (`turnedRight` / `turnedLeft`, `facing.dart`).
@@ -3292,7 +3302,8 @@ To be defined later with worked examples.
 - **handedness needs no detection.** The slide a given wave cannot take is exactly the one that
   walks a dancer off the end of the matrix, so the grid boundary refuses it and no separate
   reading of the wave's handedness is needed. From the canonical wave a left slide fails; from the
-  slid position a right slide fails and a left slide returns everyone home.
+  slid position a right slide fails and a left slide returns everyone home. (With `twoPlaces`, a
+  slide the boundary refuses may still be read as the named group's slide alone; see above.)
 - **from the side lines:** when every dancer of an active hands four is in `c0` or `c4` (nobody
   stands in a wave) and each pair already looks at the other across its band (top row down,
   bottom row up — the facing `form_short_waves` needs, so nobody is turned), the figure first
