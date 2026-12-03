@@ -118,11 +118,12 @@ LOCK_POLL_SECONDS = 2.0
 # worth 1.8 GB on a host whose spare commit is ~5 GB.
 #
 # Below the cap every CPU gets a process. Half of them, which this used to
-# be, gave a 4-core host 2. Measured on one (15 GB, one thread per core), one
-# run at each setting: part of the app suite took 1032s at 2, 732s at 3 and
-# 670s at 4, the core suite 394s, 283s and 236s, and the lowest available
-# memory stayed within 0.3 GB (incidents.md, "A full preflight took 47
-# minutes"). No host with another CPU count below 8 was measured.
+# be, gave a 4-core host 2. Measured twice on one (15 GB, one thread per
+# core): 4 was the fastest of 2, 3 and 4 both times, taking 24% to 35% less
+# time than 2 for part of the app suite and 36% to 40% less for the core
+# suite, and the lowest available memory stayed within 0.4 GB (incidents.md,
+# "A full preflight took 47 minutes"). No host with another CPU count below 8
+# was measured.
 #
 # CI pins its own concurrency (`-j 4` on the app test wrapper,
 # `--concurrency=4` / `-j 4` on the other test commands, enforced by

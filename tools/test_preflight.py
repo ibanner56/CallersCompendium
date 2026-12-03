@@ -231,7 +231,8 @@ def test_an_unwritable_log_does_not_hide_the_failure() -> None:
 def test_default_test_jobs_are_one_per_cpu_capped_at_four() -> None:
     """The cap is what bounds memory; below it, a CPU left idle is time lost.
     Half the CPUs gave a 4-CPU host two test processes; with four its suites
-    took about a third less time, for the same lowest available memory."""
+    took a quarter to two fifths less time over two measurements, for much the
+    same lowest available memory."""
     assert preflight.test_jobs({}, 16) == 4
     assert preflight.test_jobs({}, 8) == 4
     assert preflight.test_jobs({}, 5) == 4

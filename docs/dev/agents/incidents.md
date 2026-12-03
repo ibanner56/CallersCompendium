@@ -525,20 +525,26 @@ host (4 CPUs, one thread per core, 15 GB):
 - **Test processes.** The core and app suites ran with half as many test
   processes as the host reports CPUs (`os.cpu_count()`, which counts hardware
   threads), capped at 4, so this host ran 2 and left two cores idle. Measured
-  one run after another, once at each setting, on `3a8ae72` with the masking
-  change above applied:
+  twice, the six runs one after another each time: first on `3a8ae72` with
+  the masking change above applied, then on `5360ff5` with all of this change
+  applied. Each cell gives the first figure, then the second:
 
   | test processes | `app-tests`, 169 of 557 files | `core-tests`, whole | lowest available memory, app / core |
   | --- | --- | --- | --- |
-  | 2 | 1032s | 394s | 8.9 GB / 13.1 GB |
-  | 3 | 732s | 283s | 8.7 GB / 13.0 GB |
-  | 4 | 670s | 236s | 8.7 GB / 13.0 GB |
+  | 2 | 1032s, 977s | 394s, 409s | 8.9, 8.6 GB / 13.1, 13.2 GB |
+  | 3 | 732s, 829s | 283s, 322s | 8.7, 8.6 GB / 13.0, 13.0 GB |
+  | 4 | 670s, 743s | 236s, 262s | 8.7, 8.8 GB / 13.0, 12.9 GB |
 
-  The default is now one per reported CPU, still capped at 4: 35% less time
-  for that part of the app suite and 40% less for the core suite, for the same
-  memory here, and no change on a host that reports eight or more. Holding one
-  back (3 here) was the alternative, and it was slower for both suites;
-  choosing between them on these numbers was the authoring session's call.
+  The default is now one per reported CPU, still capped at 4. Four was the
+  fastest setting for both suites both times: 35% and then 24% less time than
+  2 for that part of the app suite, 40% and then 36% less for the core suite,
+  for memory within 0.4 GB, and no change on a host that reports eight or
+  more. One setting differed by up to 14% between the two times, so the size
+  of the gain is known no better than that. Holding one back (3 here) was the
+  alternative, and it was slower for both suites both times; choosing between
+  them on these numbers was the authoring session's call. A run of every step
+  on the second tree, at 4 processes, took 33 min 1 s by the clock: 1460s of
+  it `app-tests`, 272s `core-tests`, 26s `sync-invariants`.
   Not measured: any host but this one. The default also changes where a host
   reports 2, 3, 5, 6 or 7 CPUs (from 1, 1, 2, 3 and 3 processes to 2, 3, 4, 4
   and 4), and a host with two threads to a core now gets a process per thread
