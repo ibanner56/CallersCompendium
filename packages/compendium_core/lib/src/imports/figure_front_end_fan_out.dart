@@ -504,6 +504,7 @@ List<Figure> _attemptLines(
   required int beats,
   required bool progression,
   required Taxonomy? taxonomy,
+  required bool laterClausesShareLineCount,
 }) {
   if (identical(frontEnd, tcbFigureFrontEnd)) {
     return parseFigureLines(
@@ -512,6 +513,7 @@ List<Figure> _attemptLines(
       progression: progression,
       taxonomy: taxonomy,
       frontEnd: frontEnd,
+      laterClausesShareLineCount: laterClausesShareLineCount,
     );
   }
   if (identical(frontEnd, contraDbHtmlFigureFrontEnd)) {
@@ -756,6 +758,9 @@ Figure? parseFigureLineFanOut(
 /// because source-rendered imports (ContraDB HTML, `.USR`, CallersBox)
 /// legitimately rely on the note tail, and changing it there would churn the
 /// import fixtures.
+///
+/// [laterClausesShareLineCount] is passed to [parseFigureLines]: true for an
+/// importer whose source states one count for a whole `;` line.
 List<Figure> parseFigureLinesFanOut(
   String rawText, {
   int beats = 0,
@@ -763,6 +768,7 @@ List<Figure> parseFigureLinesFanOut(
   Taxonomy? taxonomy,
   List<FigureFrontEnd>? frontEnds,
   bool demoteNoteTails = false,
+  bool laterClausesShareLineCount = false,
 }) {
   final fes = (frontEnds == null || frontEnds.isEmpty)
       ? figureFanOutFrontEnds
@@ -780,6 +786,7 @@ List<Figure> parseFigureLinesFanOut(
       beats: beats,
       progression: progression,
       taxonomy: taxonomy,
+      laterClausesShareLineCount: laterClausesShareLineCount,
     );
     // Empty after scrubbing is front-end-independent: nothing to insert.
     if (result.isEmpty) return const [];

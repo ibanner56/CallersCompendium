@@ -18,7 +18,9 @@ import 'export_labels.dart';
 /// the [DanceShareField] selection turns on, the dialect conversion of the
 /// free text, and trimming. Pure Dart; consumers only choose layout (plain
 /// text lines, PDF widgets, font sizes), so the text card and the PDFs cannot
-/// drift on which blocks appear or how their text reads.
+/// drift on which blocks appear or how their text reads. One line is the text
+/// card's alone: `danceToPlainText` writes the dance's type with the formation,
+/// for an import of the text to read back (#2602); a PDF is not read back.
 ///
 /// Figures are resolved here ([figures]) but their per-figure rendering stays
 /// with the consumer: the text card and the PDF share `deriveSections` and

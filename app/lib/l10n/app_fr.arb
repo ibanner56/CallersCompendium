@@ -4152,9 +4152,9 @@
   "@commonUndoFailed": {
     "x-sourceSha256": "e10956ec63c225f047950779827cff618012f8b9487508a0fcbf01222bfb6c8a"
   },
-  "commonUndoAlsoRestores": "{count, plural, =1{Annuler restaure aussi 1 suppression précédente.} other{Annuler restaure aussi {count} suppressions précédentes.}}",
+  "commonUndoAlsoRestores": "{count, plural, =1{Annuler annule aussi 1 modification précédente.} other{Annuler annule aussi {count} modifications précédentes.}}",
   "@commonUndoAlsoRestores": {
-    "x-sourceSha256": "8a5c23b5ba25325555186eebaf5828761ae5e03db9c0ed57598db6578d6e3adc"
+    "x-sourceSha256": "6f097044dced5882e210464869daf0aa5a6818cffb2ac104f776b5aaec80d510"
   },
   "commonDelete": "Supprimer",
   "@commonDelete": {
@@ -13977,6 +13977,18 @@
   "importCsvNeedsTitle": "Choisissez la colonne qui contient le titre de chaque danse.",
   "@importCsvNeedsTitle": {
     "x-sourceSha256": "44f3de11d4f78aa9301dd21d319448923afea067c421fb741fe346e13af97301"
+  },
+  "importCsvDefaultFormLabel": "Type des danses qui ne le précisent pas",
+  "@importCsvDefaultFormLabel": {
+    "x-sourceSha256": "456cb068634c537bf98932a8be1c61a363f647027d3eaa30256b65631023681e"
+  },
+  "importCsvDefaultFormHint": "Choisissez un type",
+  "@importCsvDefaultFormHint": {
+    "x-sourceSha256": "251f71e358e4a7dcb0191f4bc27c486e4ffb0431202008e0ab24c07fc3dc8648"
+  },
+  "importCsvNeedsDefaultForm": "Choisissez le type des danses qui ne le précisent pas.",
+  "@importCsvNeedsDefaultForm": {
+    "x-sourceSha256": "7a72320fa9abe4fcd059db4189293fcbfa2bd40d0955c9296d90aedc5b3af054"
   },
   "importCsvContinue": "Continuer",
   "@importCsvContinue": {

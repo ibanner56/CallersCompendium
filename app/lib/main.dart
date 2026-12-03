@@ -150,6 +150,7 @@ import 'src/theme/keyboard_dismiss.dart';
 import 'src/update/update_controller.dart';
 import 'src/update/update_scope.dart';
 import 'src/utils/app_scaffold_messenger.dart';
+import 'src/utils/perform_route_observer.dart';
 import 'src/utils/undo_snack_bar.dart';
 import 'src/widgets/app_bootstrap.dart';
 import 'src/widgets/app_closing_overlay.dart';
@@ -1012,7 +1013,7 @@ class _CompendiumAppState extends State<CompendiumApp>
 
   /// Tracks the live route stack so Perform is detected even when a dialog or
   /// sheet of Perform's own is on top of it.
-  final _PerformRouteObserver _performObserver = _PerformRouteObserver();
+  final PerformRouteObserver _performObserver = PerformRouteObserver();
 
   /// Opens global search from any route, except while performing a program.
   void _openGlobalSearch() {
@@ -2282,6 +2283,7 @@ class _CompendiumAppState extends State<CompendiumApp>
       presentCalendarStartupOutcome(
         outcome: outcome,
         messenger: messenger,
+        performing: _performObserver.performingChanges,
         l10n: AppLocalizations.of(shownContext),
         accessibleNavigation: MediaQuery.accessibleNavigationOf(shownContext),
         repositories: repositories,
@@ -3692,41 +3694,5 @@ class _DismissProbeAction extends ContextAction<_DismissProbe> {
   Object? invoke(_DismissProbe intent, [BuildContext? context]) {
     if (_probes.isNotEmpty && context != null) _probes.last(context);
     return null;
-  }
-}
-
-/// Keeps the navigator's live route stack, so "is a Perform route anywhere in
-/// it" does not depend on which route is on top (Perform opens unnamed dialogs
-/// and sheets over itself).
-class _PerformRouteObserver extends NavigatorObserver {
-  final List<Route<dynamic>> _routes = [];
-
-  bool get performing =>
-      _routes.any((route) => route.settings.name == performRouteName);
-
-  @override
-  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) =>
-      _routes.add(route);
-
-  @override
-  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) =>
-      _routes.remove(route);
-
-  @override
-  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) =>
-      _routes.remove(route);
-
-  @override
-  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
-    final index = oldRoute == null ? -1 : _routes.indexOf(oldRoute);
-    if (index >= 0) {
-      if (newRoute == null) {
-        _routes.removeAt(index);
-      } else {
-        _routes[index] = newRoute;
-      }
-    } else if (newRoute != null) {
-      _routes.add(newRoute);
-    }
   }
 }

@@ -23,6 +23,89 @@ void main() {
     });
   });
 
+  group("a card line that shares one count (#2602)", () {
+    List<Figure> sheet(String text, {ShorthandMappings? shorthands}) => [
+      for (final line in splitFigureTextLines(
+        text,
+        dropPhraseLabels: true,
+      ).lines)
+        ...readFigureTextLine(
+          line,
+          (t) => parseFreeTextFigureEntry(t, shorthands: shorthands),
+        ),
+    ];
+
+    test('gives the count to its first figure and 0 to the rest', () {
+      final figures = sheet(
+        'A1  partner swing; cast down (8 beats)\n'
+        'A1  circle left 3 places (8 beats) ¶',
+      );
+      expect(figures.map((f) => f.move), ['swing', 'cast', 'circle']);
+      expect([for (final f in figures) f.params['beats']], [8, 0, 8]);
+      expect([for (final f in figures) f.progression], [false, false, true]);
+    });
+
+    test('keeps its progression mark on its last figure', () {
+      final figures = sheet('A1  partner swing; cast down (8 beats) ¶');
+      expect([for (final f in figures) f.progression], [false, true]);
+      expect([for (final f in figures) f.params['beats']], [8, 0]);
+    });
+
+    test('a card line with a clause typed entry cannot read is read as '
+        'typed', () {
+      expect(
+        sheet('A1  frobnicate; partner swing (8 beats)'),
+        parseFreeTextFigureEntry('frobnicate; partner swing (8 beats)'),
+      );
+    });
+
+    test('a one-clause card line it cannot read keeps its count and mark', () {
+      final figure = sheet('A1  frobnicate (8 beats) ¶').single;
+      expect(figure.isCustom, isTrue);
+      expect(figure.params['beats'], 8);
+      expect(figure.progression, isTrue);
+    });
+
+    test('a card line typed entry reads otherwise is read as typed', () {
+      // A clause with its own count, and a shorthand of several figures.
+      for (final (text, beats) in [
+        ('A1  balance (4); swing (12 beats)', [4, 12]),
+        ('A1  (4) balance; swing (8 beats)', [4, 8]),
+      ]) {
+        expect(
+          [for (final f in sheet(text)) f.params['beats']],
+          beats,
+          reason: text,
+        );
+      }
+      final shorthands = ShorthandMappings([
+        ShorthandMapping(
+          token: 'nbs',
+          figures: parseFreeTextFigureEntry('neighbors balance and swing'),
+        ),
+      ]);
+      expect(
+        sheet('A1  nbs (16 beats)', shorthands: shorthands),
+        parseFreeTextFigureEntry('nbs (16 beats)', shorthands: shorthands),
+      );
+    });
+
+    test('a typed line keeps typed entry\'s own reading (#1870)', () {
+      // One space after the label, or none: not the card's form.
+      for (final text in [
+        'A1 circle left; turn alone (4)',
+        'circle left; turn alone (4 beats)',
+      ]) {
+        final figures = sheet(text);
+        expect(
+          [for (final f in figures) f.params['beats']],
+          [null, 4],
+          reason: text,
+        );
+      }
+    });
+  });
+
   group('splitFigureTextLines', () {
     List<String> texts(FigureTextLines result) => [
       for (final line in result.lines) line.text,

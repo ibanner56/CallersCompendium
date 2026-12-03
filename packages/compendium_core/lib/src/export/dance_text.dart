@@ -1,7 +1,13 @@
+import '../dialect/canonicalize.dart' show canonicalizeText;
 import '../dialect/dialect.dart';
 import '../dialect/renderer.dart';
 import '../model/bar_count.dart';
 import '../model/dance.dart';
+import '../model/enums.dart' show DanceForm;
+import '../model/figure.dart';
+import '../imports/ecd_figure_parser.dart'
+    show ecdRingDancers, readEcdLineFigures;
+import '../imports/figure_front_end_fan_out.dart' show parseFigureLinesFanOut;
 import '../model/phrase_structure.dart';
 import '../taxonomy/taxonomy_registry.dart';
 import 'dance_card_content.dart';
@@ -69,6 +75,7 @@ import 'export_labels.dart';
 /// <TITLE>
 /// <author, author> (<composed year>)
 /// Interpreted by <interpreter, interpreter> (<interpreted year>)
+/// Type: <form>
 /// Formation: <formationLabel>
 /// Level: <levelLabel>
 /// Mixer
@@ -141,6 +148,11 @@ String danceToPlainText(
   lines.add(content.title);
 
   lines.addAll(content.creditLines);
+  // The dance's type, with its formation, so a notes-document import of this
+  // text knows an English dance or a square from a contra (#2602).
+  if (fields.contains(DanceShareField.formation)) {
+    lines.add('${labels.labelled(labels.form)}${labels.formName(dance.form)}');
+  }
   lines.addAll(content.metaLines);
   lines.addAll(content.musicLines);
 
@@ -190,10 +202,70 @@ String danceToPlainText(
   return lines.join('\n');
 }
 
+/// Whether [texts] joined with `; ` read back, as an import reads a line of
+/// this export ([dance]'s form's reader: [readEcdLineFigures] for an English
+/// dance, the fan-out for any other; the first figure's count shared; and
+/// again in [dialect]'s role words when it does not read as written), as
+/// [figures]' moves, one figure each and none unrecognized. A figure whose text holds a
+/// comma or a dash (a hey's `… - rights in center`, a mad robin's `…, role1s
+/// in front`) can read alone but not beside another, and a custom figure's
+/// text reads back as a custom, so those keep a line of their own.
+bool _readsBackJoined(
+  List<Figure> figures,
+  List<String> texts,
+  Dialect dialect,
+  Dance dance,
+) {
+  // An English dance's line is read by the ECD grammar, as the import reads
+  // an English row ([readEcdLineFigures]); any other by the fan-out.
+  List<Figure> parse(String text) => dance.form == DanceForm.ecd
+      ? readEcdLineFigures(
+          text,
+          beats: figures.first.beats,
+          ringDancers: ecdRingDancers(
+            dance.formation.shape,
+            detail: dance.formation.detail,
+          ),
+          meter: dance.meter,
+        )
+      : parseFigureLinesFanOut(
+          text,
+          beats: figures.first.beats,
+          laterClausesShareLineCount: true,
+        );
+  final joined = texts.join('; ');
+  var read = parse(joined);
+  // As the import reads it: again in the card's dialect when it does not read
+  // as written (`follows chain` in Leads/Follows).
+  if (read.any((f) => f.isCustom)) {
+    final again = parse(canonicalizeText(joined, dialect));
+    if (!again.any((f) => f.isCustom)) read = again;
+  }
+  if (read.length != figures.length || read.any((f) => f.isCustom)) {
+    return false;
+  }
+  String id(String move) => shippedTaxonomies.anyForm.resolve(move)?.id ?? move;
+  for (final (i, f) in figures.indexed) {
+    if (id(read[i].move) != id(f.move)) return false;
+  }
+  return true;
+}
+
 /// The figure lines of [dance]'s card: by default one per figure with its
 /// phrase label (none for a free-form dance), beat or bar count and
 /// progression mark, each followed by its indented note when it
-/// has one. They are worded in [content]'s dialect, exactly as
+/// has one.
+///
+/// A figure that stores a count of 0 (the later clause of a `;` line, which
+/// shares that line's count, #2602) is written on the line of the figure
+/// before it, `Partner swing; cast down (8 beats)`, as its source wrote it, so
+/// an import reads it back sharing that count rather than taking its move's
+/// default. It stays on a line of its own after a figure with a note or a
+/// progression mark (the note or mark would read back as the later figure's),
+/// after one that stores no count, when it would be a free-form dance's only
+/// line (an unlabelled one-line cell a spreadsheet import splits at its
+/// `;`s), or when the joined line would not read back as
+/// the same figures ([_readsBackJoined]). They are worded in [content]'s dialect, exactly as
 /// [danceToPlainText] words them: that renderer writes these lines under its
 /// Figures heading, and the dances CSV export (#2332) writes them in its Figures
 /// cell, so the two cannot drift.
@@ -202,6 +274,12 @@ String danceToPlainText(
 /// `compactFigures`) the beat and bar counts are left off, and each phrase label gets
 /// a line of its own, written once above the figures that start in that
 /// phrase.
+///
+/// With [mixedMeterInBeats] (the dances CSV export) an English dance whose
+/// phrases differ in meter counts its figures in beats rather than in each
+/// phrase's own bars: the sheet holds no phrase structure, so an import could
+/// read its bars only by the one meter its row states, and get the others
+/// wrong (#2602).
 ///
 /// [content] must be built from [dance] with the same [renderer] and
 /// [canonicalizeDiscouragedTerms]. Empty when the dance has no readable
@@ -213,6 +291,7 @@ List<String> danceCardFigureLines(
   DanceExportLabels labels = const DanceExportLabels(),
   bool canonicalizeDiscouragedTerms = false,
   bool compact = false,
+  bool mixedMeterInBeats = false,
 }) {
   if (content.figures.isEmpty) return const [];
   final cardDialect = content.dialect;
@@ -222,20 +301,60 @@ List<String> danceCardFigureLines(
     dance.phraseStructure,
     freeForm: dance.isFreeForm,
   );
-  final timing = barTimingFor(
-    dance.form,
-    dance.phraseStructure,
-    meter: dance.meter,
-  );
-  String? previousLabel;
+  final timing = mixedMeterInBeats && dance.phraseStructure.hasMixedMeter
+      ? null
+      : barTimingFor(dance.form, dance.phraseStructure, meter: dance.meter);
+  String render(Figure figure) => canonicalizeDiscouragedTerms
+      ? renderer.renderSummaryWithCanonicalDiscouragedTerms(figure, cardDialect)
+      : renderer.renderSummary(figure, cardDialect);
+  // Each line's figures: the first, then any that share its count.
+  final groups = <List<({SectionedFigure sf, String text})>>[];
   for (final sf in sectioned) {
-    final text = canonicalizeDiscouragedTerms
-        ? renderer.renderSummaryWithCanonicalDiscouragedTerms(
-            sf.figure,
-            cardDialect,
-          )
-        : renderer.renderSummary(sf.figure, cardDialect);
-    final marker = sf.figure.progression ? ' ¶' : '';
+    final text = render(sf.figure);
+    final group = groups.isEmpty ? null : groups.last;
+    final previous = group?.last;
+    final shares =
+        previous != null &&
+        sf.figure.params['beats'] == 0 &&
+        // A line of a figure with no stored count reads back with none, as
+        // its two lines would; joined, it would only read `(0 beats)`.
+        (group!.first.sf.figure.params['beats'] as int? ?? 0) > 0 &&
+        !previous.sf.figure.progression &&
+        (previous.sf.figure.note?.trim() ?? '').isEmpty &&
+        _readsBackJoined(
+          [...group.map((g) => g.sf.figure), sf.figure],
+          [...group.map((g) => g.text), text],
+          cardDialect,
+          dance,
+        );
+    if (shares) {
+      group.add((sf: sf, text: text));
+    } else {
+      groups.add([(sf: sf, text: text)]);
+    }
+  }
+  // A free-form dance's lines carry no phrase label, so a joined line that is
+  // its only line would be one cell a spreadsheet import splits at its `;`s,
+  // and the count would land on the last figure: it stays one line a figure.
+  // Among other lines, a cell with line breaks reads a joined one back.
+  // A note after it puts the cell on two lines, which reads the line whole.
+  if (dance.isFreeForm &&
+      groups.length == 1 &&
+      groups.single.length > 1 &&
+      (groups.single.last.sf.figure.note?.trim() ?? '').isEmpty) {
+    final only = groups.single;
+    groups
+      ..clear()
+      ..addAll([
+        for (final g in only) [g],
+      ]);
+  }
+  String? previousLabel;
+  for (final group in groups) {
+    final sf = group.first.sf;
+    final last = group.last.sf.figure;
+    final text = group.map((g) => g.text).join('; ');
+    final marker = last.progression ? ' ¶' : '';
     // A free-form dance's figures have no phrase label to lead with.
     if (compact) {
       // The compact layout heads each phrase with its label on a line of its
@@ -247,10 +366,11 @@ List<String> danceCardFigureLines(
       lines.add('$text$marker');
     } else {
       final lead = sf.label.isEmpty ? '' : '${sf.label}  ';
+      // The figures after the first store 0, so the line's count is its own.
       final beatsLabel = labels.count(sf.figure.beats, timing, sf.startBeat);
       lines.add('$lead$text ($beatsLabel)$marker');
     }
-    final note = sf.figure.note?.trim();
+    final note = last.note?.trim();
     if (note != null && note.isNotEmpty) {
       final renderedNote = canonicalizeDiscouragedTerms
           ? renderer.renderFreeTextWithCanonicalDiscouragedTerms(

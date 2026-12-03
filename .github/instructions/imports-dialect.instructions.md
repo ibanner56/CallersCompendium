@@ -29,7 +29,8 @@ Run the ratchet yourself whenever you change a move's params:
 (cd packages/compendium_core && fvm dart run tool/check_fixture_validity.dart)
 ```
 
-or `python3 tools/preflight.py`, which runs it along with everything else.
+or `python3 tools/preflight.py`, which runs it for any change that is not
+Markdown-only.
 
 Every `Figure(...)` in either suite must be valid under the shipped taxonomies
 (`shippedTaxonomies.anyForm`: contra's moves, ECD's `ecd_` moves and the

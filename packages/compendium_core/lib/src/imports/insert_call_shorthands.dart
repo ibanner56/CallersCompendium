@@ -165,11 +165,16 @@ int countUnreadableInsertCalls(
 /// Structures [text] through the free-text fan-out and returns the expansion
 /// only when it is a usable seed: non-empty, within [maxShorthandTargetFigures],
 /// and entirely non-custom. Returns `null` otherwise.
+///
+/// A button states one count for its whole call, so a `;` call's later
+/// clauses share it and store 0 (`laterClausesShareLineCount`, #2602); left
+/// without a count, the editor would give each its move's default on insert.
 List<Figure>? _parseExpansion(String text, int beats, Taxonomy taxonomy) {
   final figures = parseFigureLinesFanOut(
     text,
     beats: beats,
     taxonomy: taxonomy,
+    laterClausesShareLineCount: true,
   );
   if (figures.isEmpty || figures.length > maxShorthandTargetFigures) {
     return null;

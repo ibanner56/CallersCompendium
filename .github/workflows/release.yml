@@ -356,7 +356,6 @@ jobs:
         env:
           DEBIAN_FRONTEND: noninteractive
         run: |
-          apt-get update
           # git, curl, jq, unzip, xz-utils, zip: actions/checkout,
           #   subosito/flutter-action and the Flutter tool.
           # clang, cmake, ninja-build, pkg-config, libgtk-3-dev: Flutter's
@@ -373,11 +372,31 @@ jobs:
           # binutils, python3: tools/ci/check_linux_glibc_floor.py.
           # file: appimagetool refuses to run without it.
           # desktop-file-utils: appimagetool validates the .desktop file with it.
-          apt-get install -y --no-install-recommends \
-            ca-certificates git curl jq unzip xz-utils zip \
-            clang cmake ninja-build pkg-config libgtk-3-dev libstdc++-12-dev \
-            binutils python3 \
-            file desktop-file-utils
+          #
+          # Retried as a pair: Acquire::Retries repeats a failed download, but
+          # an unresolvable mirror during `update` is only a warning, and the
+          # install then fails with "Unable to locate package". This runs
+          # before checkout, so tools/ci/retry_transient.sh is not here yet.
+          # A package that really is missing reads the same, so it costs 90 s
+          # before failing with apt's own exit status.
+          for attempt in 1 2 3; do
+            status=0
+            { apt-get -o Acquire::Retries=3 update &&
+              apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
+                ca-certificates git curl jq unzip xz-utils zip \
+                clang cmake ninja-build pkg-config libgtk-3-dev libstdc++-12-dev \
+                binutils python3 \
+                file desktop-file-utils; } || status=$?
+            if [ "$status" -eq 0 ]; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "::error::apt-get failed $attempt times, last with exit status $status."
+              exit "$status"
+            fi
+            echo "::warning::apt-get failed (exit status $status) on attempt $attempt of 3; retrying in $((attempt * 30))s."
+            sleep $((attempt * 30))
+          done
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -527,6 +546,38 @@ jobs:
 
       - run: flutter pub get --enforce-lockfile
 
+      # package:sqlite3's build hook downloads its prebuilt native library from
+      # the package's GitHub release while `flutter build` runs, and a failed
+      # download fails the leg. Restore it from the cache that ci.yml's build
+      # job saves on main: the key is the same, because these platform names
+      # match ci.yml's build targets. A hit also needs the same cache version,
+      # which includes the compression method: the Linux legs match only while
+      # both ubuntu:22.04 containers compress the same way (neither installs
+      # zstd, so both use gzip). Restore only: a cache saved by a tag's run
+      # is visible to that tag alone, so saving here would not help a later
+      # release. The hook reuses a restored file only when its SHA-256 matches
+      # the hash pinned in the package, and on a miss it downloads as before.
+      - name: Resolve the pinned sqlite3 version (cache key input)
+        id: sqlite3
+        shell: bash
+        run: |
+          version="$(awk '/^  sqlite3:/{f=1} f&&/^    version:/{gsub(/[" ]/,"",$2); print $2; exit}' pubspec.lock)"
+          if [ -z "$version" ]; then
+            echo "::error::could not resolve the sqlite3 version from pubspec.lock"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Restore the sqlite3 prebuilt native library
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .dart_tool/hooks_runner/shared/sqlite3
+          key: sqlite3-prebuilt-build-v1-${{ matrix.platform }}-${{ runner.os }}-${{ runner.arch }}-${{ steps.sqlite3.outputs.version }}
+      # Every `flutter build` in this job runs under tools/ci/retry_transient.sh,
+      # which re-runs it only when its output ends with a known message for a
+      # failed fetch of a prebuilt binary (sqlite3, pdfium, the NDK, a Gradle
+      # plugin); other failures stop it at once (the script lists the
+      # exceptions). The hash checks run again on each attempt.
+
       # --- Linux: tar.gz (portable) + AppImage -----------------------------
       - name: Build Linux release bundle
         if: matrix.platform == 'linux'
@@ -536,7 +587,7 @@ jobs:
           if [ -n "${CODENAME:-}" ]; then
             codename_define+=(--dart-define=CALLERS_COMPENDIUM_RELEASE_CODENAME="$CODENAME")
           fi
-          flutter build linux --release \
+          bash ../tools/ci/retry_transient.sh flutter build linux --release \
             --dart-define=CALLERS_COMPENDIUM_RELEASE_VERSION="$VERSION" \
             "${codename_define[@]}"
 
@@ -618,7 +669,7 @@ jobs:
           if [ -n "${CODENAME:-}" ]; then
             codename_define+=(--dart-define=CALLERS_COMPENDIUM_RELEASE_CODENAME="$CODENAME")
           fi
-          flutter build macos --release \
+          bash ../tools/ci/retry_transient.sh flutter build macos --release \
             --dart-define=CALLERS_COMPENDIUM_RELEASE_VERSION="$VERSION" \
             "${codename_define[@]}"
 
@@ -796,7 +847,7 @@ jobs:
                 "$RUNNER_TEMP/cc-asc-api-key.p8" 2>/dev/null || true
           exit 0
 
-      # --- iOS: signed App Store archive + TestFlight upload ----------------
+      # --- iOS: signed App Store .ipa (publish_mobile uploads it) ----------
       # Xcode signs the App Store build with the team's Apple Distribution
       # certificate, imported from a base64 .p12 secret into an ephemeral
       # keychain, plus the two pre-provisioned App Store profiles (base64
@@ -807,13 +858,15 @@ jobs:
       # used for the distribution
       # export: the distribution cert is not Apple-managed, so cloud signing
       # fails with "Cloud signing permission error / no profiles found". The App
-      # Store Connect API key is used ONLY by the TestFlight upload (the archive
-      # used to consume it too, which is what leaked a certificate per run —
-      # #758); it needs the App Manager role (Developer is not enough).
+      # Store Connect API key is used ONLY by the TestFlight upload, which runs
+      # in the approval-gated `publish_mobile` job with its own copy of the key
+      # (the archive used to consume it too, which is what leaked a certificate
+      # per run — #758); it needs the App Manager role (Developer is not
+      # enough).
       #
       # Secrets arrive via `env:` and are only ever decoded to files with
       # `base64 -D` (never echoed); `set -x` is deliberately NOT used. The .p8 is
-      # written to the two dirs xcodebuild + altool auto-search
+      # written to the two dirs altool auto-searches
       # (~/.appstoreconnect/private_keys and ~/.private_keys) as
       # AuthKey_<KEYID>.p8; the .p12 is imported into an ephemeral keychain under
       # $RUNNER_TEMP; the provisioning profiles are installed under
@@ -834,8 +887,10 @@ jobs:
           APPLE_SHAREEXT_DISTRIBUTION_PROFILE: ${{ secrets.APPLE_SHAREEXT_DISTRIBUTION_PROFILE }}
         run: |
           set -euo pipefail
-          # App Store Connect API key, in BOTH well-known locations that
-          # xcodebuild (automatic signing) and altool (upload) auto-discover.
+          # App Store Connect API key, in BOTH well-known locations altool
+          # auto-discovers. No step in this leg reads it or uploads to App Store
+          # Connect: the archive is unsigned, the export signs manually, and
+          # `publish_mobile` writes its own copy for its TestFlight upload.
           asc_dir="$HOME/.appstoreconnect/private_keys"
           alt_dir="$HOME/.private_keys"
           mkdir -p "$asc_dir" "$alt_dir"
@@ -945,8 +1000,8 @@ jobs:
           # heredoc indentation leaks into the file. `app-store` is accepted by
           # every Xcode the runner is likely to ship (newer Xcode may emit a
           # non-fatal deprecation notice for the renamed `app-store-connect`).
-          # destination=export keeps the build local; the actual TestFlight
-          # upload is a separate, tag-gated altool step below.
+          # destination=export keeps the build local; the TestFlight upload
+          # is an altool step in the approval-gated `publish_mobile` job.
           # manageAppVersionAndBuildNumber=false so our --build-number stays
           # authoritative (TestFlight rejects duplicate build numbers).
           # signingStyle=manual with an explicit signingCertificate +
@@ -977,10 +1032,12 @@ jobs:
       - name: Build signed iOS .ipa (App Store archive)
         if: matrix.platform == 'ios' && steps.ios_signing.outputs.signing == 'configured'
         working-directory: app
-        # No App Store Connect API key here on purpose: this step no longer
-        # talks to the portal (see the archive comment below), so withholding
-        # the credential makes that structural rather than merely intended.
-        # The key is still available to the TestFlight upload step, which needs it.
+        # No App Store Connect API key in this step's env on purpose: it no
+        # longer talks to the portal (see the archive comment below), and no
+        # -authenticationKey flag is passed. The .p8 the prepare step wrote
+        # stays on disk until the cleanup step, which runs after this one.
+        # The TestFlight upload, which needs the key, runs in `publish_mobile`
+        # with its own copy.
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
@@ -1041,15 +1098,15 @@ jobs:
           # The ${arr[@]+...} form: this step runs under `set -u`, and the
           # macOS runner's /bin/bash 3.2 calls a bare "${arr[@]}" of an empty
           # array unbound, so an input-free dry run (no codename) stopped here.
-          flutter build ios --release --no-codesign --build-number="${build_number}" \
+          bash ../tools/ci/retry_transient.sh flutter build ios --release --no-codesign --build-number="${build_number}" \
             --dart-define=CALLERS_COMPENDIUM_RELEASE_VERSION="$VERSION" \
             ${codename_define[@]+"${codename_define[@]}"}
 
           # 2) Archive WITHOUT signing. No -allowProvisioningUpdates (that flag
           #    is what authorizes Xcode to create portal resources) and no API
           #    key: the archive needs neither, because it no longer signs. The
-          #    App Store Connect key is still written by the prepare step for the
-          #    altool upload below.
+          #    prepare step still writes the App Store Connect key; the altool
+          #    upload that needs one is in `publish_mobile`, which writes its own.
           xcodebuild archive \
             -workspace ios/Runner.xcworkspace \
             -scheme Runner \
@@ -1190,7 +1247,7 @@ jobs:
           if [ -n "${CODENAME:-}" ]; then
             codename_define+=(--dart-define=CALLERS_COMPENDIUM_RELEASE_CODENAME="$CODENAME")
           fi
-          flutter build apk --release --build-number="$ANDROID_VERSION_CODE" \
+          bash ../tools/ci/retry_transient.sh flutter build apk --release --build-number="$ANDROID_VERSION_CODE" \
             --dart-define=CALLERS_COMPENDIUM_RELEASE_VERSION="$VERSION" \
             "${codename_define[@]}"
 
@@ -1222,7 +1279,7 @@ jobs:
           if [ -n "${CODENAME:-}" ]; then
             codename_define+=(--dart-define=CALLERS_COMPENDIUM_RELEASE_CODENAME="$CODENAME")
           fi
-          flutter build appbundle --release --build-number="$ANDROID_VERSION_CODE" \
+          bash ../tools/ci/retry_transient.sh flutter build appbundle --release --build-number="$ANDROID_VERSION_CODE" \
             --dart-define=CALLERS_COMPENDIUM_RELEASE_VERSION="$VERSION" \
             --dart-define=CALLERS_COMPENDIUM_PLAY_BUILD=true \
             "${codename_define[@]}"
@@ -1278,7 +1335,7 @@ jobs:
           if [ -n "${CODENAME:-}" ]; then
             codename_define+=(--dart-define=CALLERS_COMPENDIUM_RELEASE_CODENAME="$CODENAME")
           fi
-          flutter build windows --release \
+          bash ../tools/ci/retry_transient.sh flutter build windows --release \
             --dart-define=CALLERS_COMPENDIUM_RELEASE_VERSION="$VERSION" \
             "${codename_define[@]}"
 

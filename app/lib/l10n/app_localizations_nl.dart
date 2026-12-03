@@ -4153,8 +4153,8 @@ class AppLocalizationsNl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Ongedaan maken herstelt ook $count eerdere verwijderingen.',
-      one: 'Ongedaan maken herstelt ook 1 eerdere verwijdering.',
+      other: 'Ongedaan maken draait ook $count eerdere wijzigingen terug.',
+      one: 'Ongedaan maken draait ook 1 eerdere wijziging terug.',
     );
     return '$_temp0';
   }
@@ -14682,6 +14682,16 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get importCsvNeedsTitle => 'Kies de kolom met de titel van elke dans.';
+
+  @override
+  String get importCsvDefaultFormLabel => 'Type van dansen zonder type';
+
+  @override
+  String get importCsvDefaultFormHint => 'Kies een type';
+
+  @override
+  String get importCsvNeedsDefaultForm =>
+      'Kies het type van dansen zonder type.';
 
   @override
   String get importCsvContinue => 'Doorgaan';

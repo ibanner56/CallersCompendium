@@ -485,6 +485,7 @@ void main() {
         'Hole in the Wall',
         'Pat Shaw (1951)',
         'Interpreted by Cecil Sharp (1916)',
+        'Type: English',
         'Formation: Duple minor',
         'Meter: 6/8 · Key: G minor',
         'Barnes: BIII p. 92',

@@ -468,18 +468,34 @@ symlink you can point your editor/PATH at — see the FVM docs.)
 3. Run the gates locally, from the repo root:
 
    ```sh
-   python3 tools/preflight.py          # every gate CI runs, one line each
-   python3 tools/preflight.py --fast   # Python gates only, no Dart/Flutter (seconds)
-   python3 tools/preflight.py --list   # what it runs, and why
+   python3 tools/preflight.py          # the gates CI runs for what you changed, one line each
+   python3 tools/preflight.py --all    # every gate, whatever changed
+   python3 tools/preflight.py --fast   # Python gates only, no Dart/Flutter
+   python3 tools/preflight.py --list   # what it runs, what it leaves out, and why
    ```
 
-   `preflight.py` mirrors [`.github/workflows/_checks.yml`](.github/workflows/_checks.yml),
+   `preflight.py` holds the gates of [`.github/workflows/_checks.yml`](.github/workflows/_checks.yml),
    which remains the authoritative list of what gates a PR. It exists because
    several gates have no obvious local equivalent — the one that most often bites
    is the figure-fixture ratchet: `dart test` does not run it over the real
    suites, so an invalidated fixture passes locally and fails only in CI, where
    it looks like flakiness rather than a missing local step. `preflight.py` runs
-   it.
+   it for every change that is not Markdown-only.
+
+   A default run is scoped to your change. It compares your working tree with
+   the point where your branch left `origin/main` and runs the Python ratchets
+   plus the Dart and Flutter steps those paths route to, using the same table
+   CI uses for your pull request: a change under `app/` runs the app suite and
+   not `compendium_core`'s. A suite then runs the test files that import what
+   you changed, and the ones that read the source tree, rather than all of
+   them; anything other than Dart source among the changes that select it (a
+   pubspec, an ARB file, an asset, Markdown inside the package) runs it whole.
+   Which suites run is narrower than CI in one case: a change to
+   `compendium_core` runs its own tests and leaves the app and server suites,
+   which depend on it, to the pull request's CI. A step left out
+   prints `omit` with the reason, a suite run in part says how many of its test
+   files ran, and `--all` runs everything. The details are in
+   [docs/dev/agents/verification.md](docs/dev/agents/verification.md#what-a-default-run-selects).
 
    It reports `skip` (with the reason) for any step whose toolchain is missing —
    a step that silently no-ops would be worse than one that fails — so on a

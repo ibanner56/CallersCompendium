@@ -77,6 +77,11 @@ jobs:
       # always runs for one.
       - name: Test the CI path classifier (which gates run for a PR)
         run: python3 tools/ci/test_classify_changes.py
+      # Local preflight runs part of a Dart suite when this module names the
+      # test files a change reaches. One it leaves out by mistake is a test
+      # that did not run before a push, with nothing red to show for it.
+      - name: Test the Dart test-file selection behind local preflight
+        run: python3 tools/ci/test_select_dart_tests.py
       # Ratchet: the instruction text that is RESIDENT in every agent turn
       # (AGENTS.md plus each path-scoped .github/instructions file) must stay
       # within its byte budget. AGENTS.md grew 21.7x in three weeks — thirteen
@@ -280,6 +285,12 @@ jobs:
         run: |
           python3 tools/ci/test_check_linux_build_runner.py
           python3 tools/ci/test_check_linux_glibc_floor.py
+      # Every Dart and Flutter command in this workflow, ci.yml and release.yml
+      # runs under tools/ci/retry_transient.sh, which re-runs it only on a known
+      # fetch failure; the suite feeds it real failure text from CI logs and
+      # fails if a command in those workflows is not wrapped.
+      - name: Test the build-time fetch retry wrapper
+        run: python3 tools/ci/test_retry_transient.py
       # The ios and macos build legs in ci.yml run the native Swift RunnerTests
       # (xcodebuild test) when Apple native code changes (platform-7); without
       # it they could stop compiling unnoticed. The suite also checks ci.yml.
@@ -447,7 +458,7 @@ jobs:
       # input); tools/preflight.py runs it locally as its `fixtures` step.
       - name: Guard figure fixtures against the taxonomy (#747)
         working-directory: packages/compendium_core
-        run: dart run tool/check_fixture_validity.dart
+        run: bash ../../tools/ci/retry_transient.sh dart run tool/check_fixture_validity.dart
       - run: dart format --output=none --set-exit-if-changed .
       # --fatal-infos: the analysis_options here are deliberately strict
       # (strict-casts/strict-inference/strict-raw-types + error escalations), but
@@ -500,12 +511,12 @@ jobs:
       # `validate` because it scans app/test as well, and this job is skipped
       # for an app-test-only PR.
       - name: Test compendium_core (with coverage)
-        run: python3 tools/ci/run_core_tests_with_coverage.py
+        run: bash tools/ci/retry_transient.sh python3 tools/ci/run_core_tests_with_coverage.py
       - name: Enforce compendium_core coverage floor
         run: python3 tools/ci/check_core_coverage.py
       - name: Benchmark compendium_core search (20k dances)
         working-directory: packages/compendium_core
-        run: dart run benchmark/search_benchmark.dart
+        run: bash ../../tools/ci/retry_transient.sh dart run benchmark/search_benchmark.dart
 
   rubric-tests:
     name: Test compendium_rubric
@@ -528,7 +539,7 @@ jobs:
         run: dart analyze
       - name: Test compendium_rubric
         working-directory: packages/compendium_rubric
-        run: dart test -j 4
+        run: bash ../../tools/ci/retry_transient.sh dart test -j 4
 
   app-tests:
     name: Test app
@@ -567,7 +578,7 @@ jobs:
       # With coverage, for the floor below. The wrapper deletes a stale
       # app/coverage first. See tools/ci/run_app_tests_with_coverage.py.
       - name: Test app (with coverage)
-        run: python3 tools/ci/run_app_tests_with_coverage.py -j 4
+        run: bash tools/ci/retry_transient.sh python3 tools/ci/run_app_tests_with_coverage.py -j 4
       # Exits 2 when the report is missing or empty (unlike the core gate, which
       # skips): a step that stopped producing coverage must not pass for ever.
       # See tools/ci/check_app_coverage.py.
@@ -627,7 +638,7 @@ jobs:
         if: steps.server-package.outputs.present == 'true'
       - name: Test server
         working-directory: server
-        run: dart test -j 4 test
+        run: bash ../tools/ci/retry_transient.sh dart test -j 4 test
         if: steps.server-package.outputs.present == 'true'
       # Save the prebuilt only on a miss, and only once the build hook has
       # actually produced the library. The guard matters: a fetch failure — the

@@ -255,6 +255,19 @@ void main() {
     });
   });
 
+  testWidgets("a pasted line of the app's own card reads as the card meant "
+      'it (#2602)', (tester) async {
+    final figures = await _pasted(
+      tester,
+      'A1  partner swing; cast down (8 beats)\n'
+      'A1  circle left 3 places (8 beats) ¶',
+      freeText: false,
+    );
+    expect(figures.map((f) => f.move), ['swing', 'cast', 'circle']);
+    expect([for (final f in figures) f.params['beats']], [8, 0, 8]);
+    expect(figures.last.progression, isTrue);
+  });
+
   testWidgets('it works the same with Free-text entry off', (tester) async {
     final typed = await _typedOneByOne(tester, _lines);
     final pasted = await _pasted(tester, _lines.join('\n'), freeText: false);

@@ -2533,7 +2533,7 @@
 {"in":"gentlespoons roll away ladles","scrub":"role1s roll away role2s","fanOut":"[{\"schemaVersion\":1,\"move\":\"roll_away\",\"params\":{\"who\":\"role1s\",\"whom\":\"role2s\"}}]"}
 {"in":"turn alone → everyone","fanOut":"[{\"schemaVersion\":1,\"move\":\"turn_alone\",\"params\":{\"who\":\"everyone\"},\"note\":\"→ everyone\"}]"}
 {"in":"turn alone","fanOut":"[{\"schemaVersion\":1,\"move\":\"turn_alone\",\"params\":{\"who\":\"everyone\"}}]"}
-{"in":"pass by right shoulders","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"pass by right shoulders\"},\"customOrigin\":\"importGap\"}]"}
+{"in":"pass by right shoulders","fanOut":"[{\"schemaVersion\":1,\"move\":\"pass_by\",\"params\":{\"shoulder\":\"right\"},\"assumedSubject\":true}]"}
 {"in":"neighbors pass by right shoulders","fanOut":"[{\"schemaVersion\":1,\"move\":\"pass_by\",\"params\":{\"who\":\"neighbors\",\"shoulder\":\"right\"}}]"}
 {"in":"mad robin (move name protected from robin→role2 scrub)","scrub":"mad robin (move name protected from role2→role2 scrub)","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"mad robin (move name protected from role2→role2 scrub)\"},\"customOrigin\":\"importGap\"}]"}
 {"in":"mad robin, gentlespoons in front","scrub":"mad robin, role1s in front","fanOut":"[{\"schemaVersion\":1,\"move\":\"mad_robin\",\"params\":{\"who\":\"role1s\"}}]"}
@@ -3073,7 +3073,7 @@
 {"in":"dolphin hey","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"dolphin hey\"},\"customOrigin\":\"importGap\"}]","freeText":"[{\"schemaVersion\":1,\"move\":\"dolphin_hey\",\"assumedSubject\":true}]"}
 {"in":"long lines","fanOut":"[{\"schemaVersion\":1,\"move\":\"long_lines\"}]"}
 {"in":"mad robin","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"mad robin\"},\"customOrigin\":\"importGap\"}]","freeText":"[{\"schemaVersion\":1,\"move\":\"mad_robin\",\"assumedSubject\":true}]"}
-{"in":"pass by","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"pass by\"},\"customOrigin\":\"importGap\"}]","freeText":"[{\"schemaVersion\":1,\"move\":\"pass_by\",\"assumedSubject\":true}]"}
+{"in":"pass by","fanOut":"[{\"schemaVersion\":1,\"move\":\"pass_by\",\"assumedSubject\":true}]"}
 {"in":"slide along set","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"slide along set\"},\"customOrigin\":\"importGap\"}]","freeText":"[{\"schemaVersion\":1,\"move\":\"slide_along_set\"}]"}
 {"in":"rejects a partial or unknown figure filter","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"rejects a partial or unknown figure filter\"},\"customOrigin\":\"importGap\"}]"}
 {"in":"box circul","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"box circul\"},\"customOrigin\":\"importGap\"}]"}
