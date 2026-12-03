@@ -370,7 +370,7 @@
 > (Hudson, 2026-12-03: read the stated hands rather than guess), and a
 > refusal after a whole-turn allemande is retried from the reading of the figure before it
 > (`fundamentals.md` §8.5.8); these are the agent's calls. Against
-> `rubric` at `cdac74cf`: 4,824 to 4,825 compiled in scope (of 5,821), 3
+> `rubric` at `b85777f9`: 4,825 to 4,826 compiled in scope (of 5,821), 3
 > gained (Renewal, in the core set, Angle of Incidence and The See Saw
 > Surfer) and 2 lost (Kindred Spirits {no neighbor swing} and Sliding
 > Waves). Both lost dances form their wave in the phrase before its

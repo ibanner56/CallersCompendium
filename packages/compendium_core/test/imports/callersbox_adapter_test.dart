@@ -1720,10 +1720,13 @@ void main() {
           'rory_o_more',
           'swing',
         ]);
+        // The forming figure keeps its own beats; the balance's stay with
+        // the Rory O'More.
         expect(figures[2].params, {
           'sides': 'partners',
           'center': 'role2s',
           'centerHand': 'right',
+          'beats': 0,
         });
         expect(figures[3].params, {
           'balance': true,
