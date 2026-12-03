@@ -3439,7 +3439,11 @@ To be defined later with worked examples.
   Because the centre pair **cross** as they pass, each comes out beside the end dancer who was
   standing on the far side — so the side pairs are centre-west with end-east, and centre-east with
   end-west, never the two ends with each other. In Duple Improper the dancer across the set is the
-  partner, so a hey there has a **partner** second pass.
+  partner, so a hey there has a **partner** second pass. A ricochet on that first meeting
+  (`rico1`) is the exception: the centre pair do not cross but go back the way they came, so each
+  passes the end dancer on their **own** side, and from a Duple Improper start that is the
+  neighbour ("Ricochet hey (M ricochet;NL;…)") *(agent's call, 2026-12-02: across the Caller's Box
+  corpus this clears the warning from 59 dances and raises it on 1)*.
 
   > This corrects an earlier reading. `compendium_core`'s `hey` MoveDef comments `pass2` as "the
   > ends pair", and that comment is wrong; core's own Caller's Box dialect fills the parameter from

@@ -85,7 +85,8 @@ typedef _HeyLine = ({DancerPair centers, DancerPair ends, bool sideStart});
 /// first; then, having crossed, each of them passes the end dancer who was
 /// standing on the far side. So the second pass is a **side** pass, and it
 /// pairs a centre dancer with an end dancer rather than naming the ends pair —
-/// which is what [pass2] describes.
+/// which is what [pass2] describes. (A centre pair who ricochet at that first
+/// meeting go back uncrossed, and pass the end dancer on their own side.)
 ///
 /// This is deliberately **state-dependent** rather than a fixed permutation.
 /// From a Duple Improper start with `pass1: role2s` the Robins are diagonally
@@ -404,13 +405,18 @@ final class HeyForFour extends Operation {
   /// the set, so each comes out beside the end dancer who was standing there.
   /// The side passes therefore cross the line: centre-west with end-east, and
   /// centre-east with end-west.
+  ///
+  /// A ricochet on that first meeting ([rico1]) sends each centre dancer back
+  /// to the side they came from, so each passes the end dancer on their own
+  /// side instead *(agent's call, 2026-12-02: "Ricochet hey (M ricochet;NL;…)"
+  /// from a Duple Improper start, where the men's neighbours stand on their
+  /// own side, was warned about as a misdescribed second pass)*.
   List<DancerPair> _sidePairs(Formation formation, _HeyLine line) {
     bool isWest(DancerId id) =>
         formation.stateOf(id).position.col < kColumnCount ~/ 2;
 
-    final forCenterA = isWest(line.ends.a) == isWest(line.centers.a)
-        ? line.ends.b
-        : line.ends.a;
+    final sameSide = isWest(line.ends.a) == isWest(line.centers.a);
+    final forCenterA = sameSide == rico1 ? line.ends.a : line.ends.b;
     return [
       (a: line.centers.a, b: forCenterA),
       (

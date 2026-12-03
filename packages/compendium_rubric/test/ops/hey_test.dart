@@ -301,6 +301,23 @@ void main() {
       ]);
     });
 
+    test(
+      'a ricochet on the first meeting keeps the side pass on its own side',
+      () {
+        // The Robins meet and ricochet back to the side they came from, so each
+        // passes the Lark standing on their own side: in Duple Improper, the
+        // neighbour ("Ricochet hey (W ricochet;NL;…)"). Naming it is silent and
+        // naming the partner, whom they never meet on this pass, warns.
+        const neighbours = HeyForFour(pass2: WhoSet.neighbors, rico1: true);
+        expect(neighbours.lint(di(_start)), isEmpty);
+        const partners = HeyForFour(pass2: WhoSet.partners, rico1: true);
+        expect(
+          partners.lint(di(_start)).single.kind,
+          WarningKind.anchorMismatch,
+        );
+      },
+    );
+
     test('an absent pass2 asserts nothing', () {
       expect(const HeyForFour().lint(di(_start)), isEmpty);
     });
