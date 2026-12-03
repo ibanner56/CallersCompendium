@@ -10,17 +10,48 @@ locally has never implied "CI will be green".
 
 Usage:
 
-    python3 tools/preflight.py            # everything available in this checkout
+    python3 tools/preflight.py            # the gates for what this branch changes
+    python3 tools/preflight.py --all      # every gate, whatever changed
     python3 tools/preflight.py --list     # what would run, and why
-    python3 tools/preflight.py --fast     # only the Python gates, no Dart/Flutter (seconds)
+    python3 tools/preflight.py --fast     # only the Python gates, no Dart/Flutter
     python3 tools/preflight.py --only format fixtures
     python3 tools/preflight.py --require-available
 
-Output is one line per step. On failure the first and last few lines of that
-step's output are shown, so both the cause at the start and the error at the
-end are on screen. When there is more than that, the whole output (stderr
-merged in the order it was written) goes to a log file whose path is printed
-with them. Nothing is retried: a red step is reported as it failed.
+A default run is scoped to the change: the paths that differ from the branch
+point on `origin/main`, committed, staged, unstaged or untracked. The Python
+gates always run. Each Dart/Flutter step runs when those paths route to it, by
+the table the pull request's CI uses (`tools/ci/classify_changes.py`): format,
+analyze and the fixture ratchet for any change that is not Markdown-only, and a
+package's suite when that package's own inputs changed.
+
+A suite then runs only the test files the change reaches, when everything that
+changed for it is Dart source: the files that import a changed file, however
+indirectly, plus those that read the source tree for themselves
+(`tools/ci/select_dart_tests.py`). Any other input -- a pubspec, an ARB file,
+an asset, a fixture, Markdown inside the package -- runs the whole suite, as
+does a change that every test file imports. A coverage floor is measured over
+a whole suite, so it is left to CI when part of one ran.
+
+Which suites run is narrower than CI in one way, on purpose: a change to
+compendium_core is followed into compendium_core's suite only. The app and the
+server depend on it, and CI runs both their suites on the pull request; here
+they run for their own inputs.
+
+A step left out prints `omit` and its reason, and counts as neither passed nor
+skipped; a suite run in part says how many of its test files ran. `--all` turns
+all of this off and runs every step whole, as does a run that cannot tell what
+changed (no `origin/main`, no merge base in a shallow clone), finds no change
+at all, or finds a change to what does the scoping (this file, the test-file
+selector, CI's classifier). `--base REF` compares against another ref. `--only` runs the steps it
+names whatever changed; a suite among them still runs in part when a default
+run would run it in part, unless `--all` is given too.
+
+Output is one line per step, written as the step finishes. On failure the first
+and last few lines of that step's output are shown, so both the cause at the
+start and the error at the end are on screen. When there is more than that, the
+whole output (stderr merged in the order it was written) goes to a log file
+whose path is printed with them. Nothing is retried: a red step is reported as
+it failed.
 
 Missing toolchains are visibly skipped by default, so cloud and local sessions
 without FVM still run every applicable Python gate. Pass --require-available
@@ -45,19 +76,28 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import dataclasses
 import importlib
 import os
+import posixpath
 import shutil
 import subprocess
 import sys
 import tempfile
 import time
-from collections.abc import Iterator, Mapping
-from dataclasses import dataclass
+from collections.abc import Iterable, Iterator, Mapping
+from dataclasses import dataclass, field
 from pathlib import Path, PurePath
 from typing import IO, Sequence
 
 ROOT = Path(__file__).resolve().parent.parent
+
+# CI's own path-to-suite routing, imported rather than restated so that a path
+# added to it there reaches the local selection in the same change.
+sys.path.insert(0, str(ROOT / "tools" / "ci"))
+import select_dart_tests  # noqa: E402
+from classify_changes import classify  # noqa: E402
+
 FAIL_HEAD_LINES = 12
 FAIL_TAIL_LINES = 12
 
@@ -68,15 +108,100 @@ FAIL_TAIL_LINES = 12
 TOOLCHAIN_LOCK = Path(tempfile.gettempdir()) / "callers-compendium-preflight.lock"
 LOCK_POLL_SECONDS = 2.0
 
-# Half the cores, capped at 4. `flutter test` otherwise defaults to
-# `numberOfProcessors / 2` test processes -- 8 here -- and each holds a full
-# engine: measured 5.1 GB peak at 8 against 3.3 GB at 4, for 196s against
-# 208-235s over three capped runs. Half a minute is worth 1.8 GB on a host whose
-# spare commit is ~5 GB. CI pins its own concurrency (`-j 4` on the app test
-# wrapper, `--concurrency=4` / `-j 4` on the other test commands, enforced by
-# test_preflight.py), so this cap does not reach it.
+# One test process per CPU the host reports (`os.cpu_count()`, which counts
+# hardware threads), capped at 4.
+#
+# The cap is what bounds memory. `flutter test` otherwise defaults to
+# `numberOfProcessors / 2` test processes -- 8 on the 16-thread host this was
+# measured on -- and each holds a full engine: 5.1 GB peak at 8 against 3.3 GB
+# at 4, for 196s against 208-235s over three capped runs. Half a minute is
+# worth 1.8 GB on a host whose spare commit is ~5 GB.
+#
+# Below the cap every CPU gets a process. Half of them, which this used to
+# be, gave a 4-core host 2. Measured twice on one (15 GB, one thread per
+# core): 4 was the fastest of 2, 3 and 4 both times, taking 24% to 35% less
+# time than 2 for part of the app suite and 36% to 40% less for the core
+# suite, and the lowest available memory stayed within 0.4 GB (incidents.md,
+# "A full preflight took 47 minutes"). No host with another CPU count below 8
+# was measured.
+#
+# CI pins its own concurrency (`-j 4` on the app test wrapper,
+# `--concurrency=4` / `-j 4` on the other test commands, enforced by
+# test_preflight.py), so neither rule reaches it.
 MAX_TEST_JOBS = 4
 TEST_JOBS_ENV = "PREFLIGHT_TEST_JOBS"
+
+# What a step answers for, and so which changes select it in a default run.
+# ALWAYS steps run on every invocation. Each of the others is named after the
+# `_checks.yml` job that runs the same command, and is selected by the classifier
+# output that makes `ci.yml` run that job (see `scopes_for`).
+ALWAYS = "always"
+VALIDATE = "validate"
+CORE = "core"
+RUBRIC = "rubric"
+APP = "app"
+SERVER = "server"
+SCOPE_CI_OUTPUT = {
+    VALIDATE: "validation_changed",
+    CORE: "core_tests_changed",
+    RUBRIC: "rubric_tests_changed",
+    APP: "app_tests_changed",
+    SERVER: "server_tests_changed",
+}
+CORE_PREFIX = b"packages/compendium_core/"
+# Stands for "some change that is not Markdown" when CI's table is asked which
+# suites one path selects. It is no path of this repository, and selects none.
+NOT_MARKDOWN = b"<a change that is not Markdown>"
+DEFAULT_BASE = "origin/main"
+# What decides which steps and test files a default run leaves out. A run
+# scoped by a changed one of these is no evidence for what it left out, so a
+# change to any of them runs every step, whole. The maintainer's rule is
+# `--all` for a change to the tooling itself (verification.md, "What a default
+# run selects"); which files that means is this list's reading of it: every
+# file under `tools/` that importing this one loads, which
+# `tools/test_preflight.py` holds it to.
+SCOPING_TOOLS = frozenset(
+    {
+        b"tools/preflight.py",
+        b"tools/ci/select_dart_tests.py",
+        b"tools/ci/classify_changes.py",
+    }
+)
+
+# The workspace's packages (the root pubspec's `workspace:` list, which
+# test_preflight.py holds this to). Their Dart files are the import graph a
+# suite's test files are chosen from.
+PACKAGE_DIRECTORIES = ("packages/compendium_core", "app", "server")
+
+def command_characters(windows: bool) -> int:
+    """The longest command line a suite's chosen test files are spelled out
+    on; past it they are split over several runs.
+
+    On Windows `fvm` and the SDK's `flutter` are batch files, and cmd.exe
+    refuses a line of more than 8191 characters, measured after each has put
+    its own paths around the arguments it was given: `flutter.bat` alone adds
+    four absolute ones. 6000 leaves them 2191. Not run on Windows: the figure
+    is from reading the SDK's batch file. Elsewhere the limit is the kernel's,
+    and far off.
+    """
+    return 6000 if windows else 100_000
+
+
+COMMAND_CHARACTERS = command_characters(os.name == "nt")
+
+
+@dataclass(frozen=True)
+class Suite:
+    """A package's test files, for a step that can run only some of them."""
+
+    # The package, from the repository root; its tests are under `test/`.
+    directory: str
+    # Runs the test files named after it...
+    runner: tuple[str, ...]
+    # ...as paths relative to this directory, where it is run ("" is the root).
+    run_from: str
+    # Commands the step runs first whichever files are chosen.
+    first: tuple[tuple[str, ...], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -95,10 +220,22 @@ class Step:
     needs_binary: str | None = None
     needs_import: str | None = None
     needs_path: Path | None = None
+    # One of the scopes above. The Python gates stay ALWAYS: together they cost
+    # megabytes, and several read the Markdown that CI checks in workflows of
+    # their own on a Markdown-only pull request.
+    scope: str = ALWAYS
+    # Set on a step that runs a package's test suite: `commands` runs all of
+    # it, and this says how to run part.
+    suite: Suite | None = None
+    # Set on a step that reads what the named suite step leaves behind when it
+    # runs whole (its coverage report), and so means nothing after part of one.
+    whole: str | None = None
 
 
 def test_jobs(environ: Mapping[str, str], cpu_count: int | None) -> int:
-    """Concurrency for the Flutter test step: see MAX_TEST_JOBS.
+    """Concurrency for the core and app test steps: see MAX_TEST_JOBS.
+
+    A host that cannot say how many cores it has gets the cap.
 
     Raises ValueError for an unusable override rather than falling back to the
     default: a typo in the variable that is there to bound memory should say so,
@@ -113,7 +250,7 @@ def test_jobs(environ: Mapping[str, str], cpu_count: int | None) -> int:
         if jobs < 1:
             raise ValueError(f"{TEST_JOBS_ENV}={override!r} must be at least 1")
         return jobs
-    return max(1, min(MAX_TEST_JOBS, (cpu_count or 2 * MAX_TEST_JOBS) // 2))
+    return max(1, min(MAX_TEST_JOBS, cpu_count or MAX_TEST_JOBS))
 
 
 try:
@@ -206,6 +343,11 @@ STEPS: tuple[Step, ...] = (
         (py("tools/ci/test_classify_changes.py"),),
     ),
     Step(
+        "dart-test-selection",
+        "which Dart test files a change reaches: the import graph behind a suite run in part",
+        (py("tools/ci/test_select_dart_tests.py"),),
+    ),
+    Step(
         "agent-context",
         "resident agent instructions stay within their byte budget",
         (
@@ -265,6 +407,11 @@ STEPS: tuple[Step, ...] = (
             py("tools/ci/test_check_linux_build_runner.py"),
             py("tools/ci/test_check_linux_glibc_floor.py"),
         ),
+    ),
+    Step(
+        "build-fetch-retry",
+        "CI re-runs a Dart or Flutter command on a known fetch failure only, never on a real one, and every such command goes through the wrapper",
+        (py("tools/ci/test_retry_transient.py"),),
     ),
     Step(
         "apple-native-tests",
@@ -558,6 +705,7 @@ STEPS: tuple[Step, ...] = (
             fvm("dart", "format", "--output=none", "--set-exit-if-changed", "."),
         ),
         fast=False,
+        scope=VALIDATE,
         needs_binary="fvm",
     ),
     Step(
@@ -565,6 +713,7 @@ STEPS: tuple[Step, ...] = (
         "the installed Flutter SDK matches .fvmrc",
         (fvm_py("tools/ci/check_flutter_version.py"),),
         fast=False,
+        scope=VALIDATE,
         needs_binary="fvm",
     ),
     Step(
@@ -572,6 +721,7 @@ STEPS: tuple[Step, ...] = (
         "flutter analyze --fatal-infos",
         (fvm("flutter", "analyze", "--fatal-infos"),),
         fast=False,
+        scope=VALIDATE,
         needs_binary="fvm",
     ),
     Step(
@@ -582,6 +732,7 @@ STEPS: tuple[Step, ...] = (
             fvm_py("tools/ci/test_arb_quote_style_gen_l10n.py"),
         ),
         fast=False,
+        scope=VALIDATE,
         needs_binary="fvm",
     ),
     Step(
@@ -589,6 +740,7 @@ STEPS: tuple[Step, ...] = (
         "compendium_core's dependency closure and source directives exclude Flutter",
         (fvm_py("tools/ci/check_core_flutter_free.py"),),
         fast=False,
+        scope=CORE,
         needs_binary="fvm",
     ),
     Step(
@@ -597,6 +749,7 @@ STEPS: tuple[Step, ...] = (
         (fvm("dart", "run", "tool/check_fixture_validity.dart"),),
         cwd=ROOT / "packages" / "compendium_core",
         fast=False,
+        scope=VALIDATE,
         needs_binary="fvm",
     ),
     Step(
@@ -604,14 +757,22 @@ STEPS: tuple[Step, ...] = (
         "compendium_core suite with CI-equivalent LCOV generation",
         (fvm_py("tools/ci/run_core_tests_with_coverage.py", "-j", str(TEST_JOBS)),),
         fast=False,
+        scope=CORE,
         needs_binary="fvm",
+        suite=Suite(
+            "packages/compendium_core",
+            fvm("dart", "test", "-j", str(TEST_JOBS)),
+            run_from="packages/compendium_core",
+        ),
     ),
     Step(
         "core-coverage",
         "compendium_core's generated-source-excluded 80% coverage floor",
         (fvm_py("tools/ci/check_core_coverage.py"),),
         fast=False,
+        scope=CORE,
         needs_binary="fvm",
+        whole="core-tests",
     ),
     Step(
         "rubric-tests",
@@ -622,6 +783,7 @@ STEPS: tuple[Step, ...] = (
         ),
         cwd=ROOT / "packages" / "compendium_rubric",
         fast=False,
+        scope=RUBRIC,
         needs_binary="fvm",
     ),
     Step(
@@ -630,6 +792,7 @@ STEPS: tuple[Step, ...] = (
         (fvm("dart", "run", "benchmark/search_benchmark.dart"),),
         cwd=ROOT / "packages" / "compendium_core",
         fast=False,
+        scope=CORE,
         needs_binary="fvm",
     ),
     Step(
@@ -637,14 +800,22 @@ STEPS: tuple[Step, ...] = (
         "app suite (includes the privacy classification ratchets)",
         (fvm_py("tools/ci/run_app_tests_with_coverage.py", "-j", str(TEST_JOBS)),),
         fast=False,
+        scope=APP,
         needs_binary="fvm",
+        suite=Suite(
+            "app",
+            fvm("flutter", "test", f"--concurrency={TEST_JOBS}"),
+            run_from="app",
+        ),
     ),
     Step(
         "app-coverage",
         "the app's generated-source-excluded line-coverage floor (reads app-tests' report)",
         (fvm_py("tools/ci/check_app_coverage.py"),),
         fast=False,
+        scope=APP,
         needs_binary="fvm",
+        whole="app-tests",
     ),
     Step(
         "server-tests",
@@ -654,8 +825,15 @@ STEPS: tuple[Step, ...] = (
             fvm("dart", "test", "server/test"),
         ),
         fast=False,
+        scope=SERVER,
         needs_binary="fvm",
         needs_path=ROOT / "server" / "pubspec.yaml",
+        suite=Suite(
+            "server",
+            fvm("dart", "test"),
+            run_from="",
+            first=(fvm("dart", "analyze", "server"),),
+        ),
     ),
 )
 
@@ -681,6 +859,305 @@ def _unavailable(step: Step) -> str | None:
                 f"{type(error).__name__}"
             )
     return None
+
+
+class ChangesUnknown(Exception):
+    """The changed paths could not be listed; the message says why."""
+
+
+def _git(root: Path, *args: str) -> bytes:
+    try:
+        result = subprocess.run(
+            ("git", *args), cwd=root, capture_output=True, check=False
+        )
+    except OSError as error:
+        raise ChangesUnknown(f"git did not run: {error}") from None
+    if result.returncode:
+        lines = result.stderr.decode(errors="replace").strip().splitlines()
+        detail = lines[0] if lines else f"exit status {result.returncode}"
+        raise ChangesUnknown(f"git {args[0]}: {detail}")
+    return result.stdout
+
+
+def changed_paths(base_ref: str, root: Path = ROOT) -> tuple[str, tuple[bytes, ...]]:
+    """The branch point on `base_ref`, and every path that differs from it.
+
+    The comparison is against the merge base rather than `base_ref` itself, so
+    what `main` gained after the branch was cut is not counted as this branch's
+    change; `ci.yml` classifies a pull request's `base...head` the same way. It
+    is against the working tree rather than HEAD, plus untracked files, because
+    the steps run on the files as they are on disk: an edit not yet committed,
+    or a new test not yet added, selects its suite. `--no-renames` lists both
+    sides of a rename, as CI does, so moving a file out of a package still
+    counts as changing that package.
+
+    Another repository's working tree inside this one (an agent's worktree, a
+    nested clone) is not part of the change. Git lists it as one untracked
+    directory, the only kind of untracked path that ends with a slash, and none
+    of its files belongs to this branch.
+
+    Raises ChangesUnknown when git cannot answer: no such ref, or no merge base
+    because a shallow clone ends before the branch point. A stale `base_ref` is
+    not an error and errs wide: its merge base is an older commit, so the diff
+    holds main's later changes too.
+    """
+    try:
+        base = _git(root, "merge-base", base_ref, "HEAD").decode().strip()
+    except ChangesUnknown as error:
+        if str(error).endswith("exit status 1"):
+            # How `git merge-base` says "none": status 1 and nothing printed.
+            raise ChangesUnknown(
+                f"no merge base with {base_ref}; in a shallow clone, "
+                "`git fetch --unshallow origin` finds it"
+            ) from None
+        raise
+    tracked = _git(root, "diff", "--no-renames", "--name-only", "-z", base, "--")
+    untracked = _git(
+        root, "ls-files", "--others", "--exclude-standard", "--full-name", "-z"
+    )
+    paths = {
+        path
+        for path in (tracked + untracked).split(b"\0")
+        if path and not path.endswith(b"/")
+    }
+    return base, tuple(sorted(paths))
+
+
+def dart_sources(root: Path = ROOT) -> tuple[str, ...]:
+    """The Dart files of the workspace's packages that are on disk and that git
+    does not ignore: what a suite is compiled from, and nothing a build left."""
+    listed = _git(
+        root,
+        "ls-files",
+        "--cached",
+        "--others",
+        "--exclude-standard",
+        "--full-name",
+        "-z",
+        "--",
+        *PACKAGE_DIRECTORIES,
+    )
+    paths = (os.fsdecode(path) for path in listed.split(b"\0") if path)
+    return tuple(
+        path for path in paths if path.endswith(".dart") and (root / path).is_file()
+    )
+
+
+def earlier_sources(
+    base: str, paths: Iterable[str], root: Path = ROOT
+) -> dict[str, str | None]:
+    """The text each of the changed `paths` held at commit `base`: the Dart
+    files of the workspace's packages among them that existed then, deleted
+    since or not. None for one that was not text.
+
+    The import graph is read from the files as they are, and cannot show what
+    a change removed; `select_dart_tests.load` says what it does with this.
+    """
+    wanted = {
+        path
+        for path in paths
+        if path.endswith(".dart")
+        and path.startswith(tuple(f"{directory}/" for directory in PACKAGE_DIRECTORIES))
+    }
+    if not wanted:
+        return {}
+    listed = _git(
+        root, "ls-tree", "-r", "--name-only", "--full-tree", "-z", base, "--",
+        *PACKAGE_DIRECTORIES,
+    )
+    existed = {os.fsdecode(path) for path in listed.split(b"\0") if path}
+    earlier: dict[str, str | None] = {}
+    for path in sorted(wanted & existed):
+        held = _git(root, "show", f"{base}:{path}")
+        try:
+            earlier[path] = held.decode("utf-8")
+        except UnicodeDecodeError:
+            earlier[path] = None
+    return earlier
+
+
+def scopes_for(paths: Iterable[bytes]) -> tuple[frozenset[str], frozenset[str]]:
+    """The scopes a change selects here, and those only its pull request's CI runs.
+
+    The routing is CI's (`classify`), so a path it sends to a job there selects
+    that job's steps here. `validate` and `core` are selected exactly when
+    `ci.yml` would run those jobs for the same paths.
+
+    The app, server and rubric suites are narrower. CI also runs them for a change to
+    compendium_core, because all three depend on it. Here each runs for its own
+    inputs only, which is CI's rule applied to the change with its
+    compendium_core paths left out: the workspace-wide `analyze` still fails a
+    core change that no longer compiles against either, and a behavioural break
+    costs one CI run rather than most of the app suite on every core edit: that
+    is how many of the app's test files import a typical compendium_core
+    library. The second set returned is those suites, so the run can say what
+    it left to CI.
+
+    What is left are asked about beside a change that is not Markdown, as
+    `inputs_of` asks: the compendium_core paths taken out may be all of the
+    change that was not, and Markdown under the app is still the app suite's
+    input then.
+    """
+    paths = tuple(paths)
+    ci = classify(paths)
+    own = classify(
+        (*(path for path in paths if not path.startswith(CORE_PREFIX)), NOT_MARKDOWN)
+    )
+    in_ci = {scope for scope, output in SCOPE_CI_OUTPUT.items() if ci[output]}
+    here = {
+        scope
+        for scope in in_ci
+        if scope in (VALIDATE, CORE) or own[SCOPE_CI_OUTPUT[scope]]
+    }
+    return frozenset(here), frozenset(in_ci - here)
+
+
+def inputs_of(scope: str, paths: Iterable[bytes]) -> tuple[str, ...]:
+    """Those of a change's `paths` that CI's table routes to a scope's suite
+    here: what its test files are chosen by.
+
+    Each path is asked about beside a change that is not Markdown. Alone, a
+    Markdown file selects nothing, because a pull request of nothing but
+    Markdown skips validation; beside anything else, one under a package is
+    that package's suite's input like any other file there, and tests do load
+    them (the bundled User Guide, a text fixture). A suite only runs here when
+    the table reads the change as more than Markdown, so "beside" is the case
+    in hand.
+
+    Empty only if the table selected the suite by paths taken together.
+    """
+    output = SCOPE_CI_OUTPUT[scope]
+    return tuple(
+        os.fsdecode(path)
+        for path in paths
+        if (scope == CORE or not path.startswith(CORE_PREFIX))
+        and classify((path, NOT_MARKDOWN))[output]
+    )
+
+
+def in_batches(
+    command: Sequence[str], files: Sequence[str], limit: int = COMMAND_CHARACTERS
+) -> tuple[tuple[str, ...], ...]:
+    """`command` followed by `files`, over as many runs as keep each within
+    `limit` characters. Every file is in exactly one, in order."""
+    batches: list[tuple[str, ...]] = []
+    batch: list[str] = []
+    empty = size = sum(len(argument) + 1 for argument in command)
+    for file in files:
+        if batch and size + len(file) + 1 > limit:
+            batches.append((*command, *batch))
+            batch, size = [], empty
+        batch.append(file)
+        size += len(file) + 1
+    if batch:
+        batches.append((*command, *batch))
+    return tuple(batches)
+
+
+@dataclass(frozen=True)
+class Plan:
+    """What a change-scoped run does differently from running every step."""
+
+    # One line on what the scope is.
+    note: str
+    # Step name -> why the step is left out.
+    omitted: Mapping[str, str] = field(default_factory=dict)
+    # Step name -> the step with the commands that run part of its suite.
+    narrowed: Mapping[str, Step] = field(default_factory=dict)
+    # Step name -> which part, for a narrowed step.
+    parts: Mapping[str, str] = field(default_factory=dict)
+
+
+NOT_ROUTED = "no changed path routes to it"
+LEFT_TO_CI = (
+    "compendium_core changed and this suite's own inputs did not: "
+    "the pull request's CI runs it"
+)
+CORE_LEFT_TO_CI = "; what changed in compendium_core is followed into this suite by CI only"
+NOTHING_REACHED = "no test file imports what changed"
+PART_RAN = "{step} does not run its whole suite; the pull request's CI measures this over all of it"
+
+
+def plan(steps: Sequence[Step], base_ref: str, named: bool = False) -> Plan:
+    """How this run is scoped to what differs from `base_ref`.
+
+    Anything short of a known, non-empty change leaves the run as it is. An
+    empty one is treated like an unknown one, as `classify_changes.py` refuses
+    to skip validation for a pull request with no changed paths: a tree
+    identical to its branch point is someone checking the toolchain or `main`
+    itself. So is a change to one of SCOPING_TOOLS: what would scope the run
+    is what changed.
+
+    `named` is a run whose steps were chosen with `--only`. None of them is
+    left out for the change not routing to it, and a suite the change does not
+    route to runs whole; one it does route to runs in part as it would have,
+    which after a change to one of SCOPING_TOOLS is whole as well.
+    """
+    try:
+        base, paths = changed_paths(base_ref)
+    except ChangesUnknown as error:
+        return Plan(f"every step: cannot tell what changed ({error})")
+    if not paths:
+        return Plan(f"every step: nothing differs from {base_ref} at {base[:10]}")
+    scoping = sorted(os.fsdecode(path) for path in paths if path in SCOPING_TOOLS)
+    if scoping:
+        return Plan(
+            f"every step: {', '.join(scoping)} changed, and a run scoped by what "
+            "changed is no evidence for the steps it leaves out"
+        )
+    here, ci_only = scopes_for(paths)
+    omitted = {
+        step.name: LEFT_TO_CI if step.scope in ci_only else NOT_ROUTED
+        for step in steps
+        if step.scope != ALWAYS and step.scope not in here and not named
+    }
+    narrowed: dict[str, Step] = {}
+    parts: dict[str, str] = {}
+    suites = [step for step in steps if step.suite and step.scope in here]
+    whole = ""
+    if suites:
+        try:
+            workspace = select_dart_tests.load(
+                ROOT,
+                PACKAGE_DIRECTORIES,
+                dart_sources(),
+                earlier_sources(base, (os.fsdecode(path) for path in paths)),
+            )
+        except ChangesUnknown as error:
+            suites, whole = [], f"; whole suites: {error}"
+    core_changed = any(path.startswith(CORE_PREFIX) for path in paths)
+    for step in suites:
+        suite = step.suite
+        inputs = inputs_of(step.scope, paths)
+        if not inputs:
+            parts[step.name] = "the whole suite: no one changed path selects it"
+            continue
+        tests, why = select_dart_tests.narrow(workspace, suite.directory, inputs)
+        if tests is None:
+            parts[step.name] = f"the whole suite: {why}"
+            continue
+        files = [posixpath.relpath(test, suite.run_from or ".") for test in tests]
+        commands = (*suite.first, *in_batches(suite.runner, files))
+        if not commands:
+            omitted[step.name] = NOTHING_REACHED
+            continue
+        narrowed[step.name] = dataclasses.replace(
+            step, commands=commands, cwd=ROOT / suite.run_from
+        )
+        parts[step.name] = why + (
+            CORE_LEFT_TO_CI if core_changed and step.scope != CORE else ""
+        )
+    for step in steps:
+        if step.whole in narrowed or omitted.get(step.whole) == NOTHING_REACHED:
+            omitted[step.name] = PART_RAN.format(step=step.whole)
+    selected = [scope for scope in SCOPE_CI_OUTPUT if scope in here]
+    return Plan(
+        f"{len(paths)} path(s) differ from {base_ref} at {base[:10]}: "
+        f"the Python gates{''.join(', ' + scope for scope in selected)}{whole}",
+        omitted,
+        narrowed,
+        parts,
+    )
 
 
 def _failure_excerpt(step: Step, output: str) -> str:
@@ -717,6 +1194,20 @@ def _failure_excerpt(step: Step, output: str) -> str:
     )
 
 
+COMMAND_SHOWN = 240
+
+
+def _spelled(command: Sequence[str]) -> str:
+    """A failed command as one line: whole, or when it names hundreds of test
+    files, its start and how many arguments are not shown."""
+    shown: list[str] = []
+    for argument in command:
+        if shown and len(" ".join((*shown, argument))) > COMMAND_SHOWN:
+            return f"{' '.join(shown)} ... ({len(command) - len(shown)} more)"
+        shown.append(argument)
+    return " ".join(shown)
+
+
 def run_step(step: Step) -> tuple[str, str]:
     """Return (status, detail) where status is one of ok / FAIL / skip."""
     unavailable = _unavailable(step)
@@ -736,13 +1227,24 @@ def run_step(step: Step) -> tuple[str, str]:
         )
         if result.returncode != 0:
             detail = _failure_excerpt(step, result.stdout)
-            return "FAIL", f"{' '.join(command)}\n{detail}"
+            return "FAIL", f"{_spelled(command)}\n{detail}"
     return "ok", f"{time.monotonic() - started:.1f}s"
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--list", action="store_true", help="show the steps and exit")
+    parser.add_argument(
+        "--all",
+        action="store_true",
+        help="run every step, not only those the branch's changes route to",
+    )
+    parser.add_argument(
+        "--base",
+        default=DEFAULT_BASE,
+        metavar="REF",
+        help=f"the ref the branch's changes are measured from (default {DEFAULT_BASE})",
+    )
     parser.add_argument(
         "--fast",
         action="store_true",
@@ -784,16 +1286,39 @@ def main(argv: Sequence[str] | None = None) -> int:
     else:
         steps = [s for s in STEPS if not args.fast or s.fast]
 
+    # Git is not asked at all when nothing selected could be left out or run in
+    # part: a `--fast` run, or `--only` naming steps that are not suites.
+    scoped = Plan("")
+    if not args.all and any(
+        s.suite if args.only else s.scope != ALWAYS for s in steps
+    ):
+        scoped = plan(steps, args.base, named=bool(args.only))
+        print(f"note {'scope':16} {scoped.note}", flush=True)
+        for step in steps:
+            if step.name in scoped.parts and step.name not in scoped.omitted:
+                print(f"note {step.name:16} {scoped.parts[step.name]}", flush=True)
+    omitted = scoped.omitted
+
     if args.list:
         for step in steps:
-            print(f"{step.name:16} {step.why}")
+            reason = omitted.get(step.name)
+            print(f"{step.name:16} {f'[omitted: {reason}] ' if reason else ''}{step.why}")
         return 0
 
+    # Every line is flushed as it is written: into a pipe Python would otherwise
+    # hold them all until exit, and a run stopped by a timeout would show none
+    # of the steps that had finished.
     failures: list[str] = []
     skipped = 0
+    in_part = 0
     with contextlib.ExitStack() as lock:
         held = args.no_lock
         for step in steps:
+            if step.name in omitted:
+                # Not a skip: `skip` is a gate that could not run, and
+                # --require-available fails on it. This one was not asked for.
+                print(f"omit {step.name:16} {omitted[step.name]}", flush=True)
+                continue
             # Lazily, and only for a step that will really run: an unavailable
             # Dart step costs no memory, and a run that took the lock to skip
             # eleven of them would stall the run that needs it. Held from there
@@ -802,25 +1327,32 @@ def main(argv: Sequence[str] | None = None) -> int:
             if not held and not step.fast and _unavailable(step) is None:
                 lock.enter_context(toolchain_lock())
                 held = True
-            status, detail = run_step(step)
+            status, detail = run_step(scoped.narrowed.get(step.name, step))
+            in_part += status != "skip" and step.name in scoped.narrowed
             if status == "ok":
-                print(f"ok   {step.name:16} {detail}")
+                print(f"ok   {step.name:16} {detail}", flush=True)
             elif status == "skip":
                 if args.require_available:
                     failures.append(step.name)
-                    print(f"FAIL {step.name:16} unavailable: {detail}")
+                    print(f"FAIL {step.name:16} unavailable: {detail}", flush=True)
                 else:
                     skipped += 1
-                    print(f"skip {step.name:16} {detail}")
+                    print(f"skip {step.name:16} {detail}", flush=True)
             else:
                 failures.append(step.name)
-                print(f"FAIL {step.name:16} {detail}")
+                print(f"FAIL {step.name:16} {detail}", flush=True)
 
-    ran = len(steps) - skipped - len(failures)
+    ran = len(steps) - skipped - len(omitted) - len(failures)
+    counts = f"{skipped} skipped"
+    if omitted or in_part:
+        counts += (
+            f", {len(omitted)} omitted, {in_part} run in part "
+            "(--all runs every step whole)"
+        )
     if failures:
-        print(f"FAIL: {', '.join(failures)} ({ran} passed, {skipped} skipped)")
+        print(f"FAIL: {', '.join(failures)} ({ran} passed, {counts})")
         return 1
-    print(f"OK: {ran} step(s) passed, {skipped} skipped")
+    print(f"OK: {ran} step(s) passed, {counts}")
     return 0
 
 

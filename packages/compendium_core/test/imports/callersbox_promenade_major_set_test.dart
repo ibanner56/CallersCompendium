@@ -113,7 +113,7 @@ void main() {
       expect(f.note, isNull);
       expect(
         FigureRenderer(contraTaxonomy).render(f, Dialect.canonical),
-        contains('to next neighbors'),
+        contains('to second neighbors'),
       );
     });
 
@@ -217,7 +217,7 @@ void main() {
         );
         expect(
           FigureRenderer(contraTaxonomy).render(f, Dialect.canonical),
-          'single file promenade counterclockwise along to next neighbors',
+          'single file promenade counterclockwise along to second neighbors',
         );
       });
 
@@ -248,7 +248,7 @@ void main() {
           ({'direction': 'clockwise'}, 'single file promenade clockwise along'),
           (
             {'direction': 'counterclockwise', 'destination': 'nextNeighbors'},
-            'single file promenade counterclockwise along to next neighbors',
+            'single file promenade counterclockwise along to second neighbors',
           ),
           (
             {'direction': 'clockwise', 'destination': 'partners'},

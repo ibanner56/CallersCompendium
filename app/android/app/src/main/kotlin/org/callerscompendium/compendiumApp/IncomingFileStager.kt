@@ -98,6 +98,11 @@ internal fun deleteStagedCopy(path: String) {
  * payload and is retained for the pull; after it, an incoming payload is a warm
  * event pushed through [push] — so exactly one import happens per payload,
  * never a cold/warm double. [push] receives the method name and its argument.
+ *
+ * Its state lives as long as one activity instance. An instance Android
+ * re-creates gets a new router, so MainActivity keeps the original launch
+ * intent away from it (LaunchIntentPolicy.kt); otherwise that intent would
+ * route as a launch payload a second time.
  */
 internal class IncomingPayloadRouter(
     private val push: (method: String, argument: Any) -> Unit,

@@ -1000,6 +1000,8 @@ Your answer to question 5 was to run the device checks, and your note said the r
 
 **Decision:** (b) Before the tag: you attach your Mac to a session, and I run them from a step list. *(differs from the recommendation, (a))* Answered 2026-11-29 16:14 UTC.
 
+*Run on 2026-12-01, with the maintainer's Mac attached: E2-02 and F-07 on the iPad Air 11-inch simulator, by a local session the maintainer ran there, and F-01 and E2-05 on an Android emulator. E2-02 and F-01 passed. F-07's check found that the drop-down's Activate action opens it, but F-07 stays open: the assistive tools themselves were not tried. E2-05 reproduced; the maintainer asked in chat the same day for it to be fixed before the tag; #2649 fixed it, and the fix was checked on the same emulator on 2026-12-02. Each finding's outcome has the details.*
+
 ## Question 74: Undo after switching an English dance to contra flattens its hand-set phrases
 
 S3 found this while fixing English phrase structure (#2563). On an English dance whose phrases you set by hand: change the type to contra, make another edit and undo it, then choose English again. The Meter now flattens the hand-set phrases, though it never changed. The fix stores the Meter's beats in the editor's undo snapshot, which is also the format the autosave draft is saved in. That is a persisted format, so it is yours to decide. The Meter field is new in this release.

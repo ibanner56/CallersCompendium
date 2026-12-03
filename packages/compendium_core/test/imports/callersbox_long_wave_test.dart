@@ -296,7 +296,7 @@ void main() {
           'A1': ['(8) Neighbor do-si-do; form long wave', balance],
         });
         expect(figures, hasLength(3));
-        expect(figures[1].params, {'who': _unspecified});
+        expect(figures[1].params, {'who': _unspecified, 'beats': 0});
         expect(figures[2].isCustom, isTrue);
         expect(_total(figures), 12);
       });
@@ -317,7 +317,7 @@ void main() {
         'form_long_waves',
         'form_short_waves',
       ]);
-      expect(figures[1].params, {'who': _unspecified});
+      expect(figures[1].params, {'who': _unspecified, 'beats': 0});
       expect(figures[2].params['sides'], 'nextNeighbors');
     });
   });
@@ -399,7 +399,7 @@ void main() {
         'A2': ['(4) Men balance long wave', '(12) Partner swing'],
       });
       expect(figures, hasLength(5));
-      expect(figures[2].params, {'who': _unspecified});
+      expect(figures[2].params, {'who': _unspecified, 'beats': 0});
       expect(figures[3].isCustom, isTrue);
       expect(_total(figures), 32);
     });
@@ -842,7 +842,7 @@ void main() {
           'custom',
           'allemande',
         ]);
-        expect(figures[1].params, {'who': _unspecified});
+        expect(figures[1].params, {'who': _unspecified, 'beats': 0});
         expect(_total(figures), 16);
       },
     );
@@ -895,6 +895,7 @@ void main() {
           'whom': 'nextNeighbors',
           'whomHand': 'right',
           'who': 'role2s',
+          'beats': 0,
         });
         expect(_total(figures), 12);
       });
@@ -952,6 +953,7 @@ void main() {
         'whom': 'fourthPartners',
         'whomHand': 'right',
         'whom2': 'fifthPartners',
+        'beats': 0,
       });
       expect(figures.last.note, 'release left hands');
       expect(_total(figures), 16);

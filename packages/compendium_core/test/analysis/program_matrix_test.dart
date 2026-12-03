@@ -1475,6 +1475,97 @@ void main() {
     );
   });
 
+  group("a ';' line's later clause advances 0 (issue #2602)", () {
+    // The issue's three lines, read by `parseFigureLines` as the Caller's Box
+    // importer reads them: the line's 8 beats ride on the first clause and
+    // the later clause stores 0, so the next figure starts at beat 8, where
+    // `deriveSections` puts it.
+    for (final (line, laterKey) in [
+      ('Partner swing; cast down', 'cast'),
+      ('Partner swing; women turn around', 'turn_alone'),
+      ('Neighbor allemande right; balance', 'balance'),
+    ]) {
+      test(line, () {
+        final compound = parseFigureLines(
+          line,
+          beats: 8,
+          frontEnd: tcbFigureFrontEnd,
+          laterClausesShareLineCount: true,
+        );
+        expect(compound, hasLength(2), reason: 'the line splits on ";"');
+        final figures = [
+          ...compound,
+          testFigure(move: 'circle', params: const {'beats': 8}),
+        ];
+        final d = dance('d1', 'A', figures);
+        final row = buildProgramMatrix([d]).rows.single;
+        final later = row.beatSpansByMove.entries
+            .where((e) => e.key.startsWith(laterKey))
+            .single
+            .value;
+        expect(later, [const BeatSpan(8, 0)]);
+        expect(row.beatSpansByMove['circle'], [const BeatSpan(8, 8)]);
+        // The matrix agrees with the dance's own section math.
+        expect(deriveSections(figures, d.phraseStructure)[2].startBeat, 8);
+      });
+    }
+
+    test('exact-beat and phrase checks agree on a later clause at the end '
+        'of its line', () {
+      // `(16) Partner swing; cast down`: the cast ends A1, danced at the tail
+      // of the swing. It collides with a neighbour's cast that ends A1, not
+      // with one that starts A2, under either check.
+      Dance withCompound() => dance('d1', 'A', [
+        ...parseFigureLines(
+          'Partner swing; cast down',
+          beats: 16,
+          frontEnd: tcbFigureFrontEnd,
+          laterClausesShareLineCount: true,
+        ),
+        testFigure(move: 'circle', params: const {'beats': 16}),
+      ]);
+      Dance castAt(String id, int before) => dance(id, 'B', [
+        testFigure(move: 'do_si_do', params: {'beats': before}),
+        testFigure(move: 'cast', params: const {'beats': 4}),
+      ]);
+      for (final mode in MatrixCollisionMode.values) {
+        final startsA2 = buildProgramMatrix([
+          withCompound(),
+          castAt('d2', 16),
+        ], collisionMode: mode);
+        final endsA1 = buildProgramMatrix([
+          withCompound(),
+          castAt('d3', 12),
+        ], collisionMode: mode);
+        int col(ProgramMatrix m) =>
+            m.columns.indexWhere((c) => c.moveId.startsWith('cast'));
+        expect(
+          startsA2.isCollision(0, col(startsA2)),
+          isFalse,
+          reason: '$mode',
+        );
+        expect(endsA1.isCollision(0, col(endsA1)), isTrue, reason: '$mode');
+      }
+    });
+
+    test('a figure with no stored count keeps its move default', () {
+      // "No count given" (a Caller's Companion line with no `(N)`, say) is
+      // not a later clause: it takes its move's length rather than piling
+      // the dance up at beat 0.
+      final m = buildProgramMatrix([
+        dance('d1', 'A', [
+          testFigure(move: 'do_si_do', params: const {}),
+          testFigure(move: 'balance', params: const {'beats': 8}),
+          testFigure(move: 'circle', params: const {}),
+        ]),
+      ]);
+      final spans = m.rows.single.beatSpansByMove;
+      expect(spans['do_si_do'], [const BeatSpan(0, 8)]);
+      expect(spans['balance'], [const BeatSpan(8, 8)]);
+      expect(spans['circle']!.single.start, 16);
+    });
+  });
+
   group('isCollision — exact-beat mode (issue #962, the default)', () {
     Figure fig(String id, int beats) =>
         testFigure(move: id, params: {'beats': beats});
@@ -1600,12 +1691,17 @@ void main() {
       'a zero-beat span overlaps a non-zero span iff it falls inside it',
       () {
         expect(const BeatSpan(16, 0).overlaps(const BeatSpan(12, 8)), isTrue);
-        expect(const BeatSpan(20, 0).overlaps(const BeatSpan(12, 8)), isFalse);
-        // Boundary: the zero-beat point exactly at the non-zero span's start is
-        // inside (half-open on the low end); exactly at its end is NOT.
-        expect(const BeatSpan(12, 0).overlaps(const BeatSpan(12, 8)), isTrue);
-        expect(const BeatSpan(20, 0).overlaps(const BeatSpan(12, 8)), isFalse);
-        expect(const BeatSpan(12, 8).overlaps(const BeatSpan(12, 0)), isTrue);
+        expect(const BeatSpan(24, 0).overlaps(const BeatSpan(12, 8)), isFalse);
+        // Boundary (#2602): a zero-beat figure is danced at the tail of the
+        // figure before it, so it is the beat before its start. At a span's
+        // end it is inside; at a span's start it is NOT (it belongs to
+        // whatever ended there), as phrase labels count it.
+        expect(const BeatSpan(20, 0).overlaps(const BeatSpan(12, 8)), isTrue);
+        expect(const BeatSpan(12, 0).overlaps(const BeatSpan(12, 8)), isFalse);
+        expect(const BeatSpan(12, 8).overlaps(const BeatSpan(20, 0)), isTrue);
+        expect(const BeatSpan(12, 8).overlaps(const BeatSpan(12, 0)), isFalse);
+        // At beat 0 there is no beat before: it is beat 0.
+        expect(const BeatSpan(0, 0).overlaps(const BeatSpan(0, 8)), isTrue);
       },
     );
   });

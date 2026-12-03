@@ -41,6 +41,15 @@ void main() {
       expect(candidate.figures.single.params['beats'], 8);
     });
 
+    test("a ';' button's later clause stores 0, sharing the button's count "
+        '(#2602)', () {
+      final candidate = build([
+        CcInsertCall(label: 'SwC', text: 'partner swing; cast down', beats: 8),
+      ]).single;
+      expect(candidate.figures.map((f) => f.move), ['swing', 'cast']);
+      expect([for (final f in candidate.figures) f.params['beats']], [8, 0]);
+    });
+
     test('a button that only parses to custom yields NO candidate', () {
       // Deliberately unstructurable gibberish → custom → dropped (no raw-text
       // shorthand is seeded in v1).

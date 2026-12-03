@@ -48,7 +48,14 @@ built figure.
   tokens `role1s`/`role2s` are **excluded**: they flow through role-term substitution
   (`roles`) instead, so they are never listed here. Like `moves`, presets ship
   an **empty** `dancers` map — no gendered or house-specific dancer terms are
-  baked in.
+  baked in. The display does name one set otherwise than its token: the
+  `nextNeighbors` set reads `second neighbors` (singular `second neighbor`), so
+  the series runs `prev`, `second`, `third`, `fourth` neighbors. That is a
+  display-only default of the renderer, not a `dancers` entry, so it applies
+  under every dialect, a `dancers` entry still replaces it, and the canonical
+  render, which is persisted and is the dedupe key, keeps `next neighbors`.
+  The dialect editor labels the row the same way. Free-text entry and a
+  dialect's wording conditions still read `next neighbors` as well.
 - A single-dancer identity is the one dancer token with a **derived default**
   rather than a humanized one: with no substitution set it renders
   `<first|second|third|fourth> <role singular>` ("second robin"), composed
@@ -505,11 +512,13 @@ active dialect's own move names, so a dialect name that is another move's
 taxonomy name does not shadow that move. Punctuation at the end of the line
 (`hey.`) is ignored. A name read whole wins; failing that, a dancer word
 (`ones`, `twos`, `partner(s)`, `neighbor(s)`, `everyone`, `role1s`, `role2s`)
-followed by a name reads as the move with that `who` (#1857, `neighbor pass by`).
+followed by a name reads as the move with that `who` (#1857, `ones arch and dive`;
+`neighbor pass by` is read by the import grammar since #2591).
 Since #2121 the dancer may be any the figure display names before a move
 (`_dancerPhrases`): `shadow(s)`, `centers`, `opposites`, `same roles`, the
 corners, `first`/`second` before a role word, and the neighbour, partner and
-shadow series (`prev neighbor`, `third partners`, `second shadow`), so
+shadow series (`prev neighbor`, `second neighbor`, `third partners`, `second
+shadow`), so
 `third corners gate` reads back. Only a move with a `who` param takes one; for
 any other (`hey` names its dancers in `pass1`) or an unknown word the line
 stays custom. Role words (`ravens mad robin`) are not in that list: the dancer

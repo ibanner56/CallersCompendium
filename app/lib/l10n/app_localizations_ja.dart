@@ -3921,7 +3921,7 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '元に戻すと、その前に削除した$count件も復元されます。',
+      other: '元に戻すと、その前の$count件の変更も元に戻ります。',
     );
     return '$_temp0';
   }
@@ -14030,6 +14030,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get importCsvNeedsTitle => '各ダンスのタイトルが入っている列を選んでください。';
+
+  @override
+  String get importCsvDefaultFormLabel => 'タイプの記載がないダンスのタイプ';
+
+  @override
+  String get importCsvDefaultFormHint => 'タイプを選んでください';
+
+  @override
+  String get importCsvNeedsDefaultForm => 'タイプの記載がないダンスのタイプを選んでください。';
 
   @override
   String get importCsvContinue => '続ける';

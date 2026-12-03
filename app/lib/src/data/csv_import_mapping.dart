@@ -240,7 +240,10 @@ List<CsvColumnMapping> autoMapCsvColumns(
 CsvValueVocabulary csvValueVocabulary(
   List<AppLocalizations> languages, {
   List<DifficultyLevel> levels = const [],
+  DialectsByForm? dialects,
 }) => CsvValueVocabulary(
+  // The export words figures in the caller's active dialect (#2602).
+  dialects: dialects,
   levels: {
     for (final level in levels) csvFold(level.label): level.id,
     for (final l10n in languages)

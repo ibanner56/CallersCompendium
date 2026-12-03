@@ -20,12 +20,15 @@ import '../support/test_repositories.dart';
 void main() {
   Future<CompendiumRepositories> pump(
     WidgetTester tester,
-    Uint8List bytes,
-  ) async {
+    Uint8List bytes, {
+    Dialect? activeDialect,
+  }) async {
     await tester.binding.setSurfaceSize(const Size(1000, 2400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final repos = openTestRepositories();
-    final dialect = ValueNotifier<Dialect>(Dialect.larksRobins);
+    final dialect = ValueNotifier<Dialect>(
+      activeDialect ?? Dialect.larksRobins,
+    );
     addTearDown(dialect.dispose);
     await tester.pumpWidget(
       MaterialApp(
@@ -61,6 +64,91 @@ void main() {
         find.byKey(ValueKey('csv-column-$i')),
       )
       .initialValue;
+
+  testWidgets('a file with no Type column asks for the type, and holds '
+      'Continue until one is chosen', (tester) async {
+    final repos = await pump(
+      tester,
+      Uint8List.fromList(utf8.encode('Title,Figures\r\nRory,(8) Swing\r\n')),
+    );
+    ButtonStyleButton continueButton() => tester.widget<ButtonStyleButton>(
+      find.byKey(const ValueKey('csv-continue')),
+    );
+    expect(find.byKey(const ValueKey('csv-default-form')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('csv-needs-default-form')),
+      findsOneWidget,
+    );
+    expect(continueButton().onPressed, isNull);
+
+    await tester.tap(find.byKey(const ValueKey('csv-default-form')));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey('csv-default-form-option-ecd')).last,
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('csv-needs-default-form')), findsNothing);
+    expect(continueButton().onPressed, isNotNull);
+
+    await tester.tap(find.byKey(const ValueKey('csv-continue')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('import-commit-button')));
+    await tester.pumpAndSettle();
+    final dance = (await tester.runAsync(repos.dances.listAll))!.single;
+    expect(dance.form, DanceForm.ecd);
+  });
+
+  testWidgets('a Type column a row leaves unread still asks, and the answer '
+      'types that row only', (tester) async {
+    final repos = await pump(
+      tester,
+      Uint8List.fromList(
+        utf8.encode('Title,Type\r\nRory,Jig\r\nAnna,Contra\r\n'),
+      ),
+    );
+    expect(
+      columnValue(tester, 1),
+      const CsvColumnMapping(CsvColumnTarget.form),
+    );
+    expect(
+      find.byKey(const ValueKey('csv-needs-default-form')),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const ValueKey('csv-default-form')));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey('csv-default-form-option-ecd')).last,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('csv-continue')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('import-commit-button')));
+    await tester.pumpAndSettle();
+    final forms = {
+      for (final d in (await tester.runAsync(repos.dances.listAll))!)
+        d.title: d.form,
+    };
+    expect(forms, {'Rory': DanceForm.ecd, 'Anna': DanceForm.contra});
+  });
+
+  testWidgets('a file with a Type column asks nothing more', (tester) async {
+    await pump(
+      tester,
+      Uint8List.fromList(utf8.encode('Title,Type\r\nRory,Contra\r\n')),
+    );
+    expect(
+      columnValue(tester, 1),
+      const CsvColumnMapping(CsvColumnTarget.form),
+    );
+    expect(find.byKey(const ValueKey('csv-default-form')), findsNothing);
+    expect(find.byKey(const ValueKey('csv-needs-default-form')), findsNothing);
+    expect(
+      tester
+          .widget<ButtonStyleButton>(find.byKey(const ValueKey('csv-continue')))
+          .onPressed,
+      isNotNull,
+    );
+  });
 
   testWidgets('maps the columns, lets one be ignored, and imports what the '
       'review confirms, with no provenance', (tester) async {
@@ -104,6 +192,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(columnValue(tester, 2), CsvColumnMapping.ignore);
 
+    await chooseType(tester);
     await tester.tap(find.byKey(const ValueKey('csv-continue')));
     await tester.pumpAndSettle();
     expect(find.text("Rory O'More"), findsWidgets);
@@ -122,6 +211,30 @@ void main() {
       people!.where((c) => dance.authorIds.contains(c.id)).map((c) => c.name),
       ['Pat Shaw'],
     );
+  });
+
+  testWidgets("figures worded in the caller's active dialect are read "
+      '(#2602)', (tester) async {
+    final bytes = Uint8List.fromList(
+      utf8.encode(
+        'Title,Figures\r\nA,"A1  follows chain (8 beats)\n'
+        'A1  circle left (8 beats)"\r\n',
+      ),
+    );
+    final repos = await pump(
+      tester,
+      bytes,
+      activeDialect: Dialect.leadsFollows,
+    );
+    await chooseType(tester);
+    await tester.tap(find.byKey(const ValueKey('csv-continue')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('import-commit-button')));
+    await tester.pumpAndSettle();
+    final dances = await tester.runAsync(repos.dances.listAll);
+    final figures = (dances!.single.figuresSource as DecodedFigures).figures;
+    expect(figures.first.move, 'chain');
+    expect(figures.first.params['who'], 'role2s');
   });
 
   testWidgets('Continue waits for a Title column', (tester) async {
@@ -176,6 +289,7 @@ void main() {
         utf8.encode('Title,Authors\r\nPetronella,Pat Shaw\r\n'),
       ),
     );
+    await chooseType(tester);
     await tester.tap(find.byKey(const ValueKey('csv-continue')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('import-commit-button')));
@@ -212,6 +326,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('import-continue')));
     await tester.pumpAndSettle();
+    await chooseType(tester);
     await tester.tap(find.byKey(const ValueKey('csv-continue')));
     await tester.pumpAndSettle();
     expect(
@@ -238,6 +353,7 @@ void main() {
         utf8.encode('Title,Tags\r\nPetronella,"Jig, Favourite"\r\n'),
       ),
     );
+    await chooseType(tester);
     await tester.tap(find.byKey(const ValueKey('csv-continue')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('import-row-0-edit')));
@@ -279,6 +395,7 @@ void main() {
     ) async {
       final repos = await pump(tester, bytes);
       await newTextField(tester, 1);
+      await chooseType(tester);
       await tester.tap(find.byKey(const ValueKey('csv-continue')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('import-commit-button')));
@@ -307,6 +424,7 @@ void main() {
     testWidgets('shows the notice on Import and edit', (tester) async {
       final repos = await pump(tester, bytes);
       await newTextField(tester, 1);
+      await chooseType(tester);
       await tester.tap(find.byKey(const ValueKey('csv-continue')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('import-row-0-edit')));
@@ -332,6 +450,7 @@ void main() {
         () => repos.settings.set(kCustomFieldSharingDisclosureKey, true),
       );
       await newTextField(tester, 1);
+      await chooseType(tester);
       await tester.tap(find.byKey(const ValueKey('csv-continue')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('import-commit-button')));
@@ -347,6 +466,7 @@ void main() {
       tester,
     ) async {
       final repos = await pump(tester, bytes);
+      await chooseType(tester);
       await tester.tap(find.byKey(const ValueKey('csv-continue')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('import-commit-button')));
@@ -405,4 +525,18 @@ void main() {
     await pump(tester, Uint8List.fromList(utf8.encode('Title,Authors\r\n')));
     expect(find.byKey(const ValueKey('csv-no-rows')), findsOneWidget);
   });
+}
+
+/// Answers the map-columns step's "Type of dances that don't say" (#2602)
+/// with Contra, failing if the step does not ask.
+Future<void> chooseType(WidgetTester tester) async {
+  final field = find.byKey(const ValueKey('csv-default-form'));
+  expect(field, findsOneWidget, reason: 'a file that gives no type asks');
+  await tester.ensureVisible(field);
+  await tester.tap(field);
+  await tester.pumpAndSettle();
+  await tester.tap(
+    find.byKey(const ValueKey('csv-default-form-option-contra')).last,
+  );
+  await tester.pumpAndSettle();
 }

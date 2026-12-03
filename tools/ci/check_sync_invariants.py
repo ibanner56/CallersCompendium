@@ -23,6 +23,7 @@ import requirements.  Unsupported source shapes fail closed.
 
 from __future__ import annotations
 
+import functools
 import re
 import sys
 from dataclasses import dataclass
@@ -276,6 +277,23 @@ class ScanResult:
     sync_id_activated: bool
 
 
+@functools.lru_cache(maxsize=None)
+def _masked(source: str) -> str:
+    """[source] with every string literal and comment blanked, as one string.
+
+    Most of the checks below read the same masked text of the same file, and
+    masking walks the file one character at a time. Cached, a scan masks each
+    file once, where it used to mask it once per check that reads it and once
+    more per function the title check looks inside.
+
+    The cache is not bounded: it keeps every source a process scans, and its
+    masked copy, until the process ends. For this repository that is some tens
+    of megabytes (the gate peaked at 73 MB with it and 36 MB without).
+    """
+
+    return "\n".join(mask_source(source))
+
+
 def blank_comments(source: str) -> str:
     """Blank comments exactly as the settings classification ratchet does."""
 
@@ -526,7 +544,7 @@ def _first_call_argument(source: str, open_at: int) -> str:
 
 
 def _drift_join_violations(source: str, path: str) -> tuple[list[Violation], int]:
-    masked = "\n".join(mask_source(source))
+    masked = _masked(source)
     violations: list[Violation] = []
     candidates = 0
     for match in DRIFT_JOIN_RE.finditer(masked):
@@ -716,7 +734,7 @@ def _interactive_upsert_violations(source: str, path: str) -> list[Violation]:
 
     if not path.startswith(SYNC_WRITE_DIR):
         return []
-    masked = "\n".join(mask_source(source))
+    masked = _masked(source)
     exempt = _write_from_sync_bodies(masked)
     violations: list[Violation] = []
     for match in INTERACTIVE_UPSERT_RE.finditer(masked):
@@ -742,7 +760,7 @@ def _interactive_upsert_violations(source: str, path: str) -> list[Violation]:
 def _drift_write_violations(source: str, path: str) -> list[Violation]:
     """Check direct Drift writes to sync-record tables for I1 and I2."""
 
-    masked = "\n".join(mask_source(source))
+    masked = _masked(source)
     violations: list[Violation] = []
     matches = {
         match.start(): match
@@ -823,7 +841,7 @@ def _drift_write_violations(source: str, path: str) -> list[Violation]:
 
 
 def _certificate_violations(source: str, path: str) -> list[Violation]:
-    masked = "\n".join(mask_source(source))
+    masked = _masked(source)
     violations: list[Violation] = []
     for name, pattern in CERTIFICATE_PATTERNS:
         for match in pattern.finditer(masked):
@@ -839,7 +857,7 @@ def _certificate_violations(source: str, path: str) -> list[Violation]:
 
 
 def _definitions(source: str, pattern: re.Pattern[str]) -> list[int]:
-    masked = "\n".join(mask_source(source))
+    masked = _masked(source)
     return [match.start() for match in pattern.finditer(masked)]
 
 
@@ -856,7 +874,7 @@ def _balanced_block_end(source: str, open_at: int) -> int | None:
 
 
 def _function_body(source: str, match: re.Match[str]) -> str:
-    masked = "\n".join(mask_source(source))
+    masked = _masked(source)
     body_at = match.end() - 1
     if match.group("body") == "=>":
         end = masked.find(";", body_at)
@@ -870,7 +888,7 @@ def _alternate_title_definitions(
 ) -> list[int]:
     """Find functions that implement title normalization under another name."""
 
-    masked = "\n".join(mask_source(source))
+    masked = _masked(source)
     definitions: list[int] = []
     for match in FUNCTION_DEF_RE.finditer(masked):
         name = match.group("name")
@@ -997,7 +1015,7 @@ def _imports_definition(
 
 
 def _has_function_call(source: str, name: str) -> bool:
-    masked = "\n".join(mask_source(source))
+    masked = _masked(source)
     definition_spans = [
         range(match.start("name"), match.end("name"))
         for match in FUNCTION_DEF_RE.finditer(masked)
@@ -1071,7 +1089,7 @@ def scan(root: Path = REPO_ROOT) -> ScanResult:
                     "definition",
                 )
             )
-        sync_id_uses = SYNC_ID_MARKER_RE.search("\n".join(mask_source(source)))
+        sync_id_uses = SYNC_ID_MARKER_RE.search(_masked(source))
         if sync_id_uses:
             sync_id_activated = True
         for offset in _definitions(source, SYNC_ID_DEF_RE):

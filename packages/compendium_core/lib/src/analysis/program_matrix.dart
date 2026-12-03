@@ -318,9 +318,11 @@ const MapEquality<String, List<BeatSpan>> _beatSpanMapEq =
 /// A figure's cumulative-beat extent within a dance: `[start, start + beats)`.
 /// [beats] is the figure's **effective** beat count ([Taxonomy.effectiveParams]),
 /// so a figure with no explicitly-stored count still carries a real span.
-/// [beats] may be `0` (e.g. `form_long_waves`, a bare formation label) — such a
-/// figure is compared as a single **point** at [start] rather than an empty
-/// range (see the overlap rule at [ProgramMatrix.isCollision]).
+/// [beats] may be `0` (e.g. `form_long_waves`, a bare formation label, or the
+/// later clause of a `;` line, #2602) — such a figure is compared as a single
+/// **point** rather than an empty range: the beat just before [start] (beat 0
+/// when [start] is 0), as it is danced at the tail of the figure before it
+/// (see [overlaps]).
 @immutable
 class BeatSpan {
   const BeatSpan(this.start, this.beats)
@@ -335,21 +337,30 @@ class BeatSpan {
 
   /// Whether this span overlaps [other] under the exact-beat-overlap rule
   /// (issue #962): half-open range intersection for two non-zero-length spans;
-  /// a zero-length span is treated as a **point** that must fall within (or
-  /// equal, for two zero-length spans) the other span. This point treatment is
-  /// a deliberate departure from [labelForFigure]'s backward phrase tie-break —
-  /// that rule exists to choose between two *named buckets* at a boundary, and
-  /// there are no buckets in exact-overlap mode to tie-break between.
+  /// a zero-length span is treated as a **point** ([_point]) that must fall
+  /// within (or equal, for two zero-length spans) the other span.
+  ///
+  /// The point is the beat before [start]: a zero-beat figure is danced at
+  /// the tail of the figure before it, as [labelForFigure] counts one at a
+  /// phrase boundary (by the phrase that just ended), so at a boundary the two
+  /// collision modes agree on its side of it. A `;` line's later clause at the
+  /// end of its line collides with a figure that ends there, not with one that
+  /// starts there (#2602). Inside a phrase this is finer than the phrase
+  /// check, as exact-beat mode always is. A point at beat 0 is beat 0, so it is
+  /// also the point of one at beat 1 (after a one-beat figure).
   bool overlaps(BeatSpan other) {
-    if (beats == 0 && other.beats == 0) return start == other.start;
+    if (beats == 0 && other.beats == 0) return _point == other._point;
     if (beats == 0) {
-      return other.start <= start && start < other.start + other.beats;
+      return other.start <= _point && _point < other.start + other.beats;
     }
     if (other.beats == 0) {
-      return start <= other.start && other.start < start + beats;
+      return start <= other._point && other._point < start + beats;
     }
     return start < other.start + other.beats && other.start < start + beats;
   }
+
+  /// The beat a zero-length span occupies: the one before [start], or 0.
+  int get _point => start > 0 ? start - 1 : 0;
 
   @override
   bool operator ==(Object other) =>
@@ -835,7 +846,10 @@ bool _containsCompoundRun(
 /// default, else the neutral unknown-move fallback ([Taxonomy.effectiveParams]).
 /// A move that legitimately carries no beat cost (absent from `effectiveParams`)
 /// contributes 0. Never negative. This is the phrase-safe counterpart to raw
-/// [Figure.beats], which reads 0 for any figure whose count wasn't stored.
+/// [Figure.beats], which reads 0 for any figure whose count wasn't stored. A
+/// stored 0 counts 0: an importer, or a shorthand seeded from an insert button,
+/// stores it on the later clauses of a `;` line, whose count rides on the
+/// first clause (issue #2602).
 int _effectiveBeats(Taxonomy taxonomy, Figure figure) {
   final beats = taxonomy.effectiveParams(figure)['beats'];
   return beats is int && beats > 0 ? beats : 0;

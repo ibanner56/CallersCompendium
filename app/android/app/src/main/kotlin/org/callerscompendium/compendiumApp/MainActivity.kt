@@ -2,6 +2,7 @@ package org.callerscompendium.compendiumApp
 
 import android.content.Intent
 import android.net.Uri
+import android.os.Bundle
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -22,6 +23,13 @@ import java.io.IOException
  *   string** verbatim.
  * - **Dance link** (#2335): an `ACTION_VIEW` of a `ccdance:` URI, from a camera
  *   app that read a dance's QR code. Handed to Dart verbatim, like a URL.
+ *
+ * The intent the activity was **created** with is routed only on a fresh
+ * launch: an activity Android re-creates (after its process died in the
+ * background, say) is handed its original launch intent again, and routing it
+ * would re-open a payload the user already imported or discarded (audit
+ * finding E2-05; the rule is in LaunchIntentPolicy.kt). A new intent delivered
+ * to the running activity (`onNewIntent`) is always routed.
  *
  * The native side never parses, trusts, or interprets a payload — Dart owns all
  * validation and import (the file, via `ArchiveIntakeService`, the URL, via
@@ -45,6 +53,15 @@ class MainActivity : FlutterActivity() {
     private val router = IncomingPayloadRouter(
         push = { method, argument -> channel?.invokeMethod(method, argument) },
     )
+
+    // Whether onCreate got saved state, captured before super.onCreate, which
+    // is what calls configureFlutterEngine.
+    private var restoredFromSavedState = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        restoredFromSavedState = savedInstanceState != null
+        super.onCreate(savedInstanceState)
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -76,8 +93,15 @@ class MainActivity : FlutterActivity() {
                     result.error("io", e.message, null)
                 }
             }
-        // The intent that launched the activity may carry a payload to open.
-        handleIntent(intent)
+        // The intent that launched the activity may carry a payload to open,
+        // unless this is a re-creation handing back the original launch intent
+        // (audit finding E2-05).
+        val launch = intent
+        val launchedFromHistory = launch != null &&
+            (launch.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0
+        if (shouldHandleLaunchIntent(restoredFromSavedState, launchedFromHistory)) {
+            handleIntent(launch)
+        }
     }
 
     override fun onNewIntent(intent: Intent) {

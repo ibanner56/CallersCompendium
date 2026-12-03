@@ -1591,6 +1591,51 @@ start on `CsvColumnMapping.labelledNotes`, kept in the calling notes as
 `Column: value`. There is no target for an author's email or location
 (third-party, `deviceLocal`).
 
+A row's form is its Type cell, read by `csvFormOf` (the vocabulary's labels,
+the enum name, or `English`). With no form there, it is English when the row's
+formation shape is one only English dances are offered (`dupleMinor`,
+`twoCoupleSet`, the three- to six-couple longways sets), since no contra or
+square is danced in one, or is stated improper, since only English records
+that apart from the shape (`formHasImproperFlag`); then
+`CsvImportMapping.defaultForm` where that form can hold the shape (English
+holds any, below; a square no Becket or improper); then contra. A row taken as
+English without a Type reads its contra shape by `ecdFormationFromContra`, as
+the other importers read it, so a sheet the caller calls English keeps its
+`Improper` and `Becket (CW)` rows English. A row whose Type states English
+keeps its shape as written (the maintainer, 2 December 2026), so the app's
+own export of an English dance not yet migrated from a contra shape (ADR-006
+§12, F5) reads back unchanged rather than migrating its formation without its
+figures. The mapping step asks for
+`defaultForm` whenever some data row has no Type cell `csvFormOf` reads (no
+column mapped to Type, or a cell that is empty or reads as no form) and holds
+**Continue** until one is chosen (#2602). In the app the contra fallback is
+then reached only where the caller chose Square and the row's shape is one no
+square is offered (`becketCw`, `dupleImproper`, `tripleMinor`, `longways`,
+`sicilianCircle`). The prompt was the maintainer's call. The order is the
+implementer's, and the maintainer approved it for the cases put to them on
+2 December 2026: a duple minor row, or one stated improper (`Triple minor,
+improper`), is English even when the caller answered Contra; a `Becket (CW)`
+or `Improper` (contra's duple improper) row follows an English answer; and a
+Square answer gives way to contra for a `Becket (CW)`, `Improper` or triple
+minor row. The rule as written: an English-only shape or a stated improper
+outranks the caller's choice because no other form can hold it; a contra-only shape does
+not outrank an English choice, because English sheets write `Improper` and
+`Becket` too (an English Becket is a longways set with "Becket" as its
+detail, the maintainer, 27 November 2026); and a Square choice gives way to
+contra where a square can't hold the shape, rather than make a square in a
+contra formation. A row with no Type whose shape contra doesn't offer
+(`square`, `circle`) still falls back to contra when the caller chose none or
+Contra, as before #2602; the implementer left it, as the caller's Contra
+answer is the type the caller gave.
+
+The text card's half of the round trip: `danceToPlainText` writes a `Type:`
+line, in the UI language, above the formation, so the notes import above reads
+the type back. A set list shared with figures writes it on each dance card.
+The maintainer approved (2 December 2026) that it rides on the Formation share
+field rather than a share field of its own, which would be a new persisted
+settings key needing a privacy classification, and that it is on shared or
+copied text only, not on a PDF or calling card.
+
 #### Nothing is written before commit
 
 The plan carries placeholder ids: `csv-tag:<name>` for tags and
@@ -1623,7 +1668,8 @@ re-imported file's dances surface as possible matches defaulting to **Skip**.
 #### Reading values
 
 Figures go through `parseFigureLinesFanOut`, one line at a time: a cell's lines,
-or its `;`-parts when it has no line break, or each phrase column in phrase
+or its `;`-parts outside brackets (`splitTopLevel`) when it has no line break,
+so a hey's `(PR;WL;NR;ML)` stays whole, or each phrase column in phrase
 order; two columns for one phrase are read one after the other. A line indented
 further than the figure line above it is that figure's note, as the export
 writes one, when the figure line ends with the export's count (`(16 beats)`) and
@@ -1636,11 +1682,67 @@ is also linear, `bracket_blank.dart`). A formation cell is a shape, or an
 English shape marked improper, optionally followed by ` — ` and a detail, as
 `commonFormationWithDetail` writes one in every language; a row with no
 readable formation gets `offeredFormationShapes(form).first`. A leading
-phrase label, a leading `(8)` count, and the export's own trailing
+phrase label (a numbered dancer, `N2 swing`, is not one unless written with a
+`:`, a `.` or the export's two spaces), a leading `(8)` count, and the export's own trailing
 `(16 beats) ¶` or `(1½ bars) ¶` are read off first. A trailing bracket is read
 off only when its unit is a beat or bar word (`CsvValueVocabulary.beatWords`
 and `barWords`, in the export's languages and English), so `(3 places)` stays
-in the figure; a count in bars is left to the figure's default. A Level cell
+in the figure. An English row's count in bars is read in beats by the meter its
+Meter cell states (`ecdBeatsPerBar(meter).stated`, one bar length
+throughout). No meter, or one that names several, leaves it unread: the sheet
+holds no phrase structure, by which the export counted bars where the dance
+states no meter or its phrases differ in meter, so a default would be a guess
+(an English dance in `4*8*3` with no meter exports 12 beats as `(4 bars)`); the
+dances CSV export writes a mixed-meter dance's counts in beats
+(`danceCardFigureLines(mixedMeterInBeats: true)`), so a stated meter is not
+misapplied to its other phrases.
+So does a form with no bar length (a contra), a half bar that is not a whole
+number of beats, or beats outside the range; the line's leading `(N)` count,
+or the figure's default, stands. Within a line
+of a cell that has line breaks, a `;` line's one count rides on its first
+clause and its later clauses store `beats: 0` (`laterClausesShareLineCount`,
+#2602), unless its clauses state counts of their own (a later clause that
+opens with one, an earlier clause that ends with one, or a line that both opens
+and ends with one; a count of 0 says nothing): then each clause's count in
+beats is taken off its text, the line is read by the fan-out as usual, and the
+count is put back on its clause's figure. Only a count leading the first clause
+is the line's, which a later clause with no count shares (stores 0); one ending
+the first clause is that clause's own. A clause counted in bars is read in
+beats the same way; where it cannot be, it is given no count, its count left in
+its text, where the fan-out keeps it as a note. That
+needs one figure per clause, no custom, and every count within the beats range;
+any other line (a clause kept as a note, a walk-forward fold into one figure, a
+`||` line, a count over 64) reads as it did before. The export writes such a
+clause on the line of the figure before it (`danceCardFigureLines`), when the
+joined line reads back through the fan-out as the same moves, so a stored 0
+reads back.
+A cell with no line break is split on every top-level `;` first (at every
+`;` if a bracket is left open), so each part is its own line, unless it is the
+export's own line (a phrase label and two spaces, ending with the export's
+count, reading with no custom), which is read whole. A named phrase's label
+alone (`A`, `B`, `C`, the names a structure takes) is read off only with the
+export's two spaces after it (`B  circle left`), since `A` with one space may
+be the article. An English row's lines are read by `parseEcdFigureLine`, with
+the row's meter and its formation's ring size (`ecdRingDancers`), as an
+English dance reads a typed line: a `;` line the ECD grammar keeps as one
+custom is read clause by clause (`recognizeEcdLine`, as `parseFreeTextFigureEntry`
+reads one), unless it has a bar range, which both keep whole. Its count goes on
+the first figure; unlike the editor, and as this import reads any counted `;`
+line, a later figure with no count stores 0 (a sequence keeps its span). Where
+its clauses state their own counts, each clause is read as its own line (as
+Caller's Companion reads `(4) X (4) Y`). A one-line cell in the export's form is
+read whole once the row's form and dialect are known, or part by part when the
+whole reads with a custom (a clause read as a note, `…; face down`, stays
+whole). A line that reads
+with a custom is read again with `CsvValueVocabulary.dialects`' role words for
+the row's form (`canonicalizeText`; the app passes the caller's active
+dialects, the ones its export words figures in), taken only when that reads in
+full; the export's join check (`_readsBackJoined`) reads its line the same
+way: an English dance's with `readEcdLineFigures`, the English reader the
+import uses, with the dance's ring size and meter, and any other's with the
+fan-out. A free-form dance's lines carry no label, so a joined line that would
+be its only line, a one-line cell the import splits at its `;`s, stays one line
+a figure; among other lines it joins, which a cell with line breaks reads back. A Level cell
 resolves through `CsvValueVocabulary.levels`, the caller's configured levels by
 their own and localized label, into `difficultyLevelId`. Authors go through
 `splitAuthorNames(backslashEscapes: true)`, which skips a `\,` in its comma pass (suffix protection and the word and symbol delimiters are unchanged) and unescapes `\,` and `\\` in each name afterwards; the option is the CSV import's alone, every other importer reads a backslash literally, and a cell with no backslash splits as it did. The escape protects the comma only, so an author named with `and`, `with`, `&`, `/`, `+` or `;` still splits. The interpreters column is read the same way, into `StructuredDraft.interpreterNames`, which the pipeline resolves as it does authors. Composed and interpreted are read by `PartialDate.parse`, mixed level as a yes or no, rating as a whole number 1 to 5; a Barnes reference is kept in the notes when the row's form has none or the dance would cut it short. Suffix protection still applies after an unescaped comma, so separate authors `Doe` and `Sr` export as `Doe, Sr` and read back as one. A field cut at the 500-character cap can end in a lone backslash, kept literally. Tags and tunes split on commas (tunes also on semicolons and line breaks) through `splitNameList` (`csv/csv_name_list.dart`), which reads `\,` as a comma and `\\` as a backslash in a name, as the dances export writes them (`joinNameList`); any other backslash stays literal. A sheet written before the escape reads the same unless a name held a backslash beside a comma or another backslash. Only the comma is escapable, so a tune name with `;` or a line break still splits. A value that does not fit
@@ -1996,7 +2098,17 @@ has to be judged in its own context.
   corner dancer as The Caller's Box writes one (`C2 corner allemande left
   1`). English dances keep the label: the ECD bar reader drops
   one only in front of a bar range (`A1 1-8 lead up`), and other labelled
-  lines stay custom.
+  lines stay custom. A contra or square line written as this app's card
+  writes one (a dropped label, exactly two spaces, and an English `(N beats)`
+  with an optional ` ¶` at the end; `FigureTextLine.sharedBeats`) is read by
+  `readFigureTextLine` as the card meant it (#2602): `(N)` leads the text
+  without its count, so typed entry gives it to the first figure, a later
+  figure with no count stores 0, and the mark goes on the last figure. That
+  reading is taken only where it gives one figure per top-level `;` part and
+  no custom; otherwise (a shorthand of several figures, a clause with its own
+  count) the line is read as typed (#1870 gives a `;` line's trailing count to
+  its last clause). A card in another language, or a square's unlabelled
+  card, is read as typed.
 - **Only the dance's own form's calls.** Free-text entry and the re-read of
   import-gap lines (`reparseImportGapFigures`) keep a figure only when it
   and every figure inside it belong to the dance's form (`figureFitsForm`,
@@ -2046,7 +2158,11 @@ has to be judged in its own context.
   that only names the figure's own move (`(petronella)`) is not a leftover for
   free-text entry's note-tail demotion. **Enriched for CallersBox
   (#553):** roll away, cross trails, figure eight, form (a) long wave(s), trade
-  (→ pass by), pass/cross-by left/right (→ pass by), lead down/up & go down/up
+  (→ pass by), pass/cross-by left/right (→ pass by), `[who] pass by [[the] left/right
+  [shoulders]] [direction]` (→ pass by, the direction as the display words it:
+  `across`, `along`, `facing in`, `on right diagonal` and the like; in that
+  order with nothing else on the line; the side is optional because the line names the move, and a stated
+  hand or a dancer after the move keeps the line as text, #2591), lead down/up & go down/up
   outside (→ down/up the hall `moving`), circulate (→ box circulate with the
   crossing subject as `who` and explicit loop direction as `hand`, scrubbed/
   canonicalized clause retained as a note, balance folded), hall + turn as couples
@@ -2414,18 +2530,40 @@ has to be judged in its own context.
   one inside a position note is not, that `alle` is the allemande, and that
   Caller's Companion's `R&L` is right and left through. `_normalize` spells a
   bare `l`/`r` as `left`/`right` only straight after `circle`, `pull by`,
-  `pass`, `slide`, `slice` or `allemande`: `Circle L`, `Larks pull by L`,
+  `pass`, `pass by` (#2591), `slide`, `slice` or `allemande`: `Circle L`, `Larks pull by L`,
   `Slice L`, `Larks pass R shoulder`, `Neighbor alle R 1.5`. That closed list
   is the author's reading of the maintainer's examples: the other words they
   listed (`loop R`, `cross R`, `step R`) name no move the parser reads with a
   side, so spelling them changed no figure, and they were left out. The
-  ContraDB dialect's zig-zag reader takes `Zig L, Zag R` itself. Anywhere else
+  ContraDB dialect's zig-zag reader takes `Zig L, Zag R` itself, and its pass
+  by reader takes `pass by L` (#2591, below). Anywhere else
   a lone letter stays as written, so a position note such as `(Rob R, Lar L)`
   or `Balance the Wave (R, L)` is not read as directions. `R&L thru` reads as
   `R&L` does, and so, by the author's call, does a spaced `R & L`. `Grand
   R&L` stays text: the line reads as `grand` followed by a right and left
-  through, and the leftover word keeps it custom. `pass by L` is not read
-  either, as before this change.
+  through, and the leftover word keeps it custom. `pass by L` was not read
+  either until #2591, when the shared grammar learned `pass by` with a side:
+  it is now the left shoulder, in the shared grammar and the ContraDB
+  dialect's pass by reader alike. A bare side (one with no `shoulder` word
+  after it) counts only when nothing but a direction follows it: in the
+  shared grammar, a direction as the display words it (`across`, `along`,
+  `facing in`, `on right diagonal`, …); in the ContraDB reader, `across` or
+  `along` only. So `neighbors pass by L in front`, `ones pass by left hand`
+  and `ones pass by left of center` stay text, since the side cannot be told
+  from the words after it. The ContraDB reader used to keep such a line as a pass
+  by with the default shoulder and the rest as a note. A side stated as a
+  shoulder (`ones pass by [the] left shoulder in front`) is read as one, and
+  the ContraDB reader keeps what follows as a note, as it always has for its
+  `<side> shoulders` phrase; the shared grammar keeps that line as text. When
+  the ContraDB pass by or trade by reader reads no shoulder, a side named
+  straight after the move (`neighbors pass by along left`, `… on the left`,
+  `… left-hand`) keeps the line as text rather than as the default right
+  shoulder beside that note. Leftover words that name no side there stay a
+  note (`neighbors pass by twice`, and `neighbors pass by then right hand
+  balance`, whose side belongs to the next movement). In the pass by reader a
+  display direction that ends the line (`on left diagonal`) is read as `where`
+  first; the trade by reader reads none, so `ladles trade by on left diagonal`
+  stays text, as does `ladles trade by L`, a lone letter it does not read.
 
   **Caller's Companion comma lines (#1975):** a body line that names several
   figures separated by commas is split into them

@@ -29,8 +29,8 @@ limited to reading files and `gh pr diff` uses the equivalents
 available to it (the PR description's linked text where an issue cannot be
 read), and does not need to run `git` or `tools/preflight.py`. The checks only
 an author can perform (a test proven red before green, a measurement re-taken
-after the final rebase) are flagged when the diff or PR body shows they were
-skipped, not assumed missing.
+once what it measures has changed) are flagged when the diff or PR body shows
+they were skipped, not assumed missing.
 
 1. **Get the actual diff.** Review what changed, not the repository at large:
    `git diff <base>...<head>`, the PR's `get_diff`, or the staged/unstaged tree.
@@ -214,8 +214,13 @@ Documentation drift is this repo's most persistent defect class.
   **once**. Appending a second `### Fixed` renders as two lists and hides the
   first. `tools/ci/check_changelog_structure.py` gates this and the ordering of
   version headings.
-- Re-take any measurement quoted in the PR body after the final rebase
-  ([#729](../../../docs/dev/agents/incidents.md#729-a-measurement-that-went-stale-before-merge)).
+- A measurement quoted in the PR body is taken on the final head, or it names
+  the tree it was taken on and still holds: nothing since that tree, in the
+  pull request's own later commits or in a rebase or sync with `main`, has
+  changed what it measures. One taken earlier with no tree named, or one that
+  no longer holds, is to be re-taken
+  ([#729](../../../docs/dev/agents/incidents.md#729-a-measurement-that-went-stale-before-merge)
+  says how that is judged).
 
 ### Every persisted field must be classified
 

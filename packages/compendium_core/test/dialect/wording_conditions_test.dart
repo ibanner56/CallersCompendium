@@ -43,12 +43,43 @@ void main() {
       );
       expect(
         stored(
-          '[if who is in (neighbors, next neighbors) and not prefix is none '
+          '[if who is in (neighbors, second neighbors) and not prefix is none '
           'then x]',
         ),
         "[{?if who is in ('neighbors', 'nextNeighbors') and "
         "not prefix is 'none'}x]",
       );
+    });
+
+    test('the next neighbors are second neighbors, and still next neighbors in '
+        'a condition written before the rename', () {
+      const meaning = "[{?if who is 'nextNeighbors'}x]";
+      expect(stored('[if who is second neighbors then x]'), meaning);
+      expect(stored('[if who is next neighbors then x]'), meaning);
+      expect(stored('[if who is next neighbor then x]'), meaning);
+      expect(stored('[if who is second neighbor then x]'), meaning);
+    });
+
+    test('a dialect word for the next neighbors leaves every other spelling '
+        'readable', () {
+      final custom = larks.copyWith(
+        dancers: {'nextNeighbors': 'the next couple'},
+      );
+      final vocabulary = renderer.moveWordingVocabulary('swing', custom);
+      const meaning = "[{?if who is 'nextNeighbors'}x]";
+      for (final word in [
+        'the next couple',
+        'second neighbors',
+        'second neighbor',
+        'next neighbors',
+        'next neighbor',
+      ]) {
+        expect(
+          stored('[if who is $word then x]', vocabulary),
+          meaning,
+          reason: word,
+        );
+      }
     });
 
     test('renaming a role does not change what a stored condition tests', () {
@@ -81,7 +112,7 @@ void main() {
         '[if who is robins then robins swing else {who} swing]',
         '[if prefix is balance then balance and ]{who} swing',
         '[if who is partners then partner swing else if who is in '
-            '(neighbors, next neighbors) then neighbor swing else {who} swing]',
+            '(neighbors, second neighbors) then neighbor swing else {who} swing]',
         '[if (who is robins or who is larks) and beats is more than 8 then '
             'long {move}]',
         '[if not beats is at most 8 then x else  y]',
@@ -165,7 +196,7 @@ void main() {
   group('rendering a dialect wording', () {
     const display =
         '[if who is partners then partner swing else if who is in '
-        '(neighbors, next neighbors) then neighbor swing else {who} swing]';
+        '(neighbors, second neighbors) then neighbor swing else {who} swing]';
 
     test('shows the wording of the first condition that holds', () {
       expect(renderSwing(display, {'who': 'partners'}), 'partner swing');

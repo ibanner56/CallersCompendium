@@ -81,6 +81,56 @@ void main() {
       expect(fs.last.params.containsKey('beats'), isFalse);
     });
 
+    group('laterClausesShareLineCount (issue #2602)', () {
+      test('a counted line stores 0 on every later clause', () {
+        final fs = parseFigureLines(
+          'Partner swing; cast down; turn alone',
+          beats: 8,
+          frontEnd: tcbFigureFrontEnd,
+          laterClausesShareLineCount: true,
+        );
+        expect(fs.map((f) => f.move), ['swing', 'cast', 'turn_alone']);
+        expect([for (final f in fs) f.params['beats']], [8, 0, 0]);
+      });
+
+      test('a line with no count leaves every clause beats-absent', () {
+        final fs = parseFigureLines(
+          'Partner swing; cast down',
+          frontEnd: tcbFigureFrontEnd,
+          laterClausesShareLineCount: true,
+        );
+        expect(fs, hasLength(2));
+        expect(fs.any((f) => f.params.containsKey('beats')), isFalse);
+      });
+
+      test('a walk-forward fold later in the line shares the count', () {
+        // #733's fold reads the last two clauses as one figure, which is a
+        // later figure of the line.
+        final fs = parseFigureLines(
+          'Partner swing; walk forward; form long wave in center',
+          beats: 8,
+          frontEnd: tcbFigureFrontEnd,
+          laterClausesShareLineCount: true,
+        );
+        expect(fs.map((f) => f.move), ['swing', 'form_a_long_wave']);
+        expect([for (final f in fs) f.params['beats']], [8, 0]);
+      });
+
+      test('a clause note fallback keeps the later figure at 0', () {
+        // The facing clause becomes a note on the circle; turn alone still
+        // shares the line's count.
+        final fs = parseFigureLines(
+          'Circle left 3/4; face up; turn alone',
+          beats: 8,
+          frontEnd: tcbFigureFrontEnd,
+          laterClausesShareLineCount: true,
+        );
+        expect(fs.map((f) => f.move), ['circle', 'turn_alone']);
+        expect(fs.first.note, 'face up');
+        expect([for (final f in fs) f.params['beats']], [8, 0]);
+      });
+    });
+
     test('the front-end flows through to each clause (all-or-nothing)', () {
       // First clause needs the TCB annotation strip. With the front-end both
       // clauses structure; without it the first clause fails and the whole

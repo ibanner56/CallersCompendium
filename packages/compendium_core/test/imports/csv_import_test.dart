@@ -1,4 +1,5 @@
 import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/testing.dart';
 import 'package:test/test.dart';
 
 import '../storage/test_database.dart';
@@ -201,6 +202,998 @@ void main() {
       for (final batch in [perLine, semicolons, phrases]) {
         expect(figuresOf(batch.records.single.draft), expected);
       }
+    });
+
+    test("a ';' line's later figure stores 0, sharing the line's count "
+        '(issue #2602)', () async {
+      final batch = await plan(
+        'Title,Figures\r\nA,"(8) Partner swing; cast down\n(8) Circle left"\r\n',
+        mapping(
+          ',',
+          cols: const [
+            CsvColumnMapping(CsvColumnTarget.title),
+            CsvColumnMapping(CsvColumnTarget.figures),
+          ],
+        ),
+      );
+      final figures =
+          (batch.records.single.draft.dance.figuresSource as DecodedFigures)
+              .figures;
+      expect(figures.map((f) => f.move), ['swing', 'cast', 'circle']);
+      expect([for (final f in figures) f.params['beats']], [8, 0, 8]);
+    });
+
+    Future<List<Figure>> figuresFromCell(
+      String cell, {
+      CsvValueVocabulary vocab = const CsvValueVocabulary(),
+    }) async {
+      final batch = await plan(
+        'Title,Figures\r\nA,"$cell"\r\n',
+        CsvImportMapping(
+          separator: ',',
+          hasHeader: true,
+          columns: const [
+            CsvColumnMapping(CsvColumnTarget.title),
+            CsvColumnMapping(CsvColumnTarget.figures),
+          ],
+          vocabulary: vocab,
+        ),
+      );
+      return (batch.records.single.draft.dance.figuresSource as DecodedFigures)
+          .figures;
+    }
+
+    test(
+      "a ';' line whose clauses state their own counts keeps each one",
+      () async {
+        for (final (cell, beats) in [
+          (
+            'Partner swing (4 beats); cast down (4 beats)\n(8) Circle left',
+            [4, 4, 8],
+          ),
+          ('(8) Partner swing; (4) cast down\n(8) Circle left', [8, 4, 8]),
+          // A count ending the first clause is its own; the next has none.
+          ('Partner swing (8 beats); cast down\n(8) Circle left', [8, null, 8]),
+        ]) {
+          final figures = await figuresFromCell(cell);
+          expect(figures.map((f) => f.move), [
+            'swing',
+            'cast',
+            'circle',
+          ], reason: cell);
+          expect(
+            [for (final f in figures) f.params['beats']],
+            beats,
+            reason: cell,
+          );
+        }
+      },
+    );
+
+    test("a per-clause line the fan-out does not read one figure per clause "
+        'reads as it did before', () async {
+      for (final line in [
+        // A clause read as a note.
+        'Partner swing (8 beats); face down the hall',
+        // A clause it cannot read.
+        '(8) Partner swing; (4) cast down; zzzz qqq',
+        // A meanwhile.
+        '(8) Ladies chain || gents allemande; (8) swing',
+      ]) {
+        final figures = await figuresFromCell('$line\n(8) Circle left');
+        final counted = line.startsWith('(8) ');
+        final before = parseFigureLinesFanOut(
+          counted ? line.substring(4) : line,
+          beats: counted ? 8 : 0,
+          laterClausesShareLineCount: true,
+        );
+        expect(figures.take(figures.length - 1), before, reason: line);
+      }
+    });
+
+    test('a bracketed spoken amount stays its note, and each count its '
+        "clause's", () async {
+      final figures = await figuresFromCell(
+        '(8) Allemande left (once and a half); (8) swing\n(8) Circle left',
+      );
+      expect(figures.map((f) => f.move), ['allemande', 'swing', 'circle']);
+      expect(figures.first.note, 'once and a half');
+      expect([for (final f in figures) f.params['beats']], [8, 8, 8]);
+    });
+
+    test(
+      'a clause counted in bars is given no count, after a counted one too',
+      () async {
+        final figures = await figuresFromCell(
+          'Circle left (4 beats); swing (2 bars)\n(8) Pass through',
+        );
+        expect(figures.map((f) => f.move), ['circle', 'swing', 'pass_through']);
+        expect(figures[1].note, '2 bars');
+        expect([for (final f in figures) f.params['beats']], [4, null, 8]);
+        // After the line's own leading count too, rather than sharing it.
+        final led = await figuresFromCell(
+          '(4) Circle left; swing (2 bars)\n(8) Pass through',
+        );
+        expect(led[1].note, '2 bars');
+        expect([for (final f in led) f.params['beats']], [4, null, 8]);
+      },
+    );
+
+    test(
+      'a per-clause count outside the beats range reads as before',
+      () async {
+        // As before: the line's leading count is shared, the 9999 is not read.
+        final shared = await figuresFromCell(
+          '(8) Circle left; (9999) swing\n(8) Pass through',
+        );
+        expect(shared.map((f) => f.move), ['circle', 'swing', 'pass_through']);
+        expect([for (final f in shared) f.params['beats']], [8, 0, 8]);
+        // As before: the line ending in an unreadable count is kept as text.
+        final kept = await figuresFromCell(
+          'Circle left (4 beats); swing (65 beats)\n(8) Pass through',
+        );
+        expect(kept.first.isCustom, isTrue);
+      },
+    );
+
+    test("a ';' inside brackets does not split a clause", () async {
+      final figures = await figuresFromCell(
+        'Allemande left [once; twice] (8 beats); swing (8 beats)\n'
+        '(8) Circle left',
+      );
+      expect(figures.map((f) => f.move), ['allemande', 'swing', 'circle']);
+      expect(figures.first.note, 'once; twice');
+      expect([for (final f in figures) f.params['beats']], [8, 8, 8]);
+    });
+
+    test('a progression mark inside the line is not a clause count', () async {
+      // Not this path's: the line reads as it did before, one custom.
+      final figures = await figuresFromCell(
+        'Partner swing (4 beats) ¶; cast down (4 beats)\n(8) Circle left',
+      );
+      expect(figures.first.isCustom, isTrue);
+    });
+
+    test('a count of 0 is not put on its clause, nor shared', () async {
+      final own = await figuresFromCell(
+        '(0) Partner swing; (4) cast down\n(8) Circle left',
+      );
+      expect(own.map((f) => f.move), ['swing', 'cast', 'circle']);
+      expect([for (final f in own) f.params['beats']], [null, 4, 8]);
+      // A later clause's leading 0 does not make the clauses counted.
+      final later = await figuresFromCell(
+        'Partner swing; (0) cast down (8 beats)\n(8) Circle left',
+      );
+      expect(later.first.params['beats'], 8);
+    });
+
+    Future<List<Figure>> ecdFigures(String cell, {String meter = ''}) async {
+      final batch = await plan(
+        'Title,Form,Meter,Figures\r\nA,ecd,$meter,"$cell"\r\n',
+        CsvImportMapping(
+          separator: ',',
+          hasHeader: true,
+          columns: const [
+            CsvColumnMapping(CsvColumnTarget.title),
+            CsvColumnMapping(CsvColumnTarget.form),
+            CsvColumnMapping(CsvColumnTarget.meter),
+            CsvColumnMapping(CsvColumnTarget.figures),
+          ],
+        ),
+      );
+      return (batch.records.single.draft.dance.figuresSource as DecodedFigures)
+          .figures;
+    }
+
+    test("an English dance's count in bars is read in beats by the row's "
+        'meter', () async {
+      const cell =
+          'A1  partners swing (2 bars)\n'
+          '    then turn\n'
+          'neighbors balance (1½ bars) ¶\n'
+          'circle left (2 bars); neighbors swing (2 bars)\n'
+          'pass through (40 bars)';
+      // Beats a bar: 3/4 and 9/8 are 3, 6/8 is 2. A half bar of an odd bar,
+      // and 40 bars past the beats range, are not counts.
+      for (final (meter, beats) in [
+        ('3/4', [6, null, 6, 6, null]),
+        ('6/8', [4, 3, 4, 4, null]),
+        ('9/8', [6, null, 6, 6, null]),
+        // No meter: the sheet holds no phrase structure to count by.
+        ('', [null, null, null, null, null]),
+      ]) {
+        final figures = await ecdFigures(cell, meter: meter);
+        expect(
+          [for (final f in figures) f.move],
+          [
+            'ecd_swing',
+            'ecd_balance',
+            'ecd_circle',
+            'ecd_swing',
+            'ecd_pass_through',
+          ],
+          reason: meter,
+        );
+        expect(
+          [for (final f in figures) f.params['beats']],
+          beats,
+          reason: meter,
+        );
+        expect(figures.first.note, 'then turn', reason: meter);
+        expect(figures[1].progression, isTrue, reason: meter);
+      }
+    });
+
+    test(
+      "a contra row's count in bars is not read, whatever its meter",
+      () async {
+        final batch = await plan(
+          'Title,Meter,Figures\r\nA,2/4,"circle left (2 bars)\n(8) pass through"\r\n',
+          CsvImportMapping(
+            separator: ',',
+            hasHeader: true,
+            columns: const [
+              CsvColumnMapping(CsvColumnTarget.title),
+              CsvColumnMapping(CsvColumnTarget.meter),
+              CsvColumnMapping(CsvColumnTarget.figures),
+            ],
+          ),
+        );
+        final figures =
+            (batch.records.single.draft.dance.figuresSource as DecodedFigures)
+                .figures;
+        expect(figures.first.params['beats'], isNull);
+      },
+    );
+
+    test("a mixed-meter English dance's spreadsheet export reads back with "
+        'its counts', () async {
+      final dance = Dance(
+        id: 'd',
+        title: 'A',
+        form: DanceForm.ecd,
+        phraseStructure: '2*8*2 + 2*8*3',
+        meter: '3/4',
+        figures: [
+          for (final (move, params) in [
+            ('swing', {'who': 'partners'}),
+            ('circle', {'direction': 'left'}),
+            ('swing', {'who': 'neighbors'}),
+          ])
+            testFigure(move: move, params: {...params, 'beats': 12}),
+        ],
+        createdAt: now,
+        updatedAt: now,
+      );
+      final renderer = FigureRenderer(contraTaxonomy);
+      final content = DanceCardContent.build(
+        dance,
+        dialect: Dialect.canonical,
+        authorNames: const [],
+        formationLabel: '',
+        statusLabel: '',
+        renderer: renderer,
+      );
+      final cell = danceCardFigureLines(
+        dance,
+        content,
+        renderer: renderer,
+        mixedMeterInBeats: true,
+      ).join('\n');
+      expect(cell, isNot(contains('bars')));
+      final figures = await ecdFigures(cell, meter: '3/4');
+      expect(
+        [for (final f in figures) f.params['beats']],
+        [12, 12, 12],
+        reason: cell,
+      );
+    });
+
+    test("an English row's figures are read as English figures", () async {
+      final figures = await ecdFigures(
+        'A1  partners set (2 bars)\n'
+        'A2  partners set and turn single (4 bars)',
+        meter: '3/4',
+      );
+      expect(figures.map((f) => f.move), ['ecd_set', 'sequence']);
+      expect([for (final f in figures) f.params['beats']], [6, 12]);
+    });
+
+    test("an English dance's export reads back with its figures", () async {
+      final dance = Dance(
+        id: 'd',
+        title: 'A',
+        form: DanceForm.ecd,
+        meter: '3/4',
+        figures: [
+          parseEcdFigureLine('partners set', beats: 6)!,
+          parseEcdFigureLine('turn single', beats: 6)!,
+        ],
+        createdAt: now,
+        updatedAt: now,
+      );
+      final renderer = FigureRenderer(shippedTaxonomies.anyForm);
+      final content = DanceCardContent.build(
+        dance,
+        dialect: Dialect.canonical,
+        authorNames: const [],
+        formationLabel: '',
+        statusLabel: '',
+        renderer: renderer,
+      );
+      final cell = danceCardFigureLines(
+        dance,
+        content,
+        renderer: renderer,
+        mixedMeterInBeats: true,
+      ).join('\n');
+      final figures = await ecdFigures(cell, meter: '3/4');
+      expect(figures.map((f) => f.move), [
+        'ecd_set',
+        'ecd_turn_single',
+      ], reason: cell);
+      expect(
+        [for (final f in figures) f.params['beats']],
+        [6, 6],
+        reason: cell,
+      );
+    });
+
+    test(
+      "a named phrase's label alone, as the export writes it, is read off",
+      () async {
+        final figures = await figuresFromCell(
+          'A  partners swing (8 beats)\nB  circle left (8 beats)',
+        );
+        expect(figures.map((f) => f.move), ['swing', 'circle']);
+      },
+    );
+
+    test("a Leads/Follows export reads back in the caller's dialect", () async {
+      final dance = Dance(
+        id: 'd',
+        title: 'A',
+        figures: [
+          testFigure(
+            move: 'swing',
+            params: const {'who': 'partners', 'beats': 8},
+          ),
+          testFigure(
+            move: 'chain',
+            params: const {'who': 'role2s', 'beats': 8},
+          ),
+        ],
+        createdAt: now,
+        updatedAt: now,
+      );
+      final renderer = FigureRenderer(contraTaxonomy);
+      final content = DanceCardContent.build(
+        dance,
+        dialect: Dialect.leadsFollows,
+        authorNames: const [],
+        formationLabel: '',
+        statusLabel: '',
+        renderer: renderer,
+      );
+      final cell = danceCardFigureLines(
+        dance,
+        content,
+        renderer: renderer,
+      ).join('\n');
+      expect(cell, contains('follows'));
+      final batch = await plan(
+        'Title,Figures\r\nA,"$cell"\r\n',
+        CsvImportMapping(
+          separator: ',',
+          hasHeader: true,
+          columns: const [
+            CsvColumnMapping(CsvColumnTarget.title),
+            CsvColumnMapping(CsvColumnTarget.figures),
+          ],
+          vocabulary: CsvValueVocabulary(
+            dialects: DialectsByForm.all(Dialect.leadsFollows),
+          ),
+        ),
+      );
+      final figures =
+          (batch.records.single.draft.dance.figuresSource as DecodedFigures)
+              .figures;
+      expect(figures.map((f) => f.move), ['swing', 'chain'], reason: cell);
+      expect(figures.last.params['who'], 'role2s');
+    });
+
+    test("an English ';' line is read clause by clause, as the editor reads "
+        'it', () async {
+      final figures = await ecdFigures(
+        '(8) partners set; turn single\n'
+        '(4) set; turn single (2 bars) ¶\n'
+        '(8) circle left',
+        meter: '2/2',
+      );
+      expect(figures.map((f) => f.move), [
+        'ecd_set',
+        'ecd_turn_single',
+        'ecd_set',
+        'ecd_turn_single',
+        'ecd_circle',
+      ]);
+      expect([for (final f in figures) f.params['beats']], [8, 0, 4, 4, 8]);
+      expect(
+        [for (final f in figures) f.progression],
+        [false, false, false, true, false],
+      );
+    });
+
+    test("a one-line cell of a Leads/Follows joined line reads back in the "
+        "caller's dialect", () async {
+      final batch = await plan(
+        'Title,Figures\r\nA,A1  partner swing; follows chain (8 beats)\r\n',
+        CsvImportMapping(
+          separator: ',',
+          hasHeader: true,
+          columns: const [
+            CsvColumnMapping(CsvColumnTarget.title),
+            CsvColumnMapping(CsvColumnTarget.figures),
+          ],
+          vocabulary: CsvValueVocabulary(
+            dialects: DialectsByForm.all(Dialect.leadsFollows),
+          ),
+        ),
+      );
+      final figures =
+          (batch.records.single.draft.dance.figuresSource as DecodedFigures)
+              .figures;
+      expect(figures.map((f) => f.move), ['swing', 'chain']);
+      expect([for (final f in figures) f.params['beats']], [8, 0]);
+    });
+
+    test("an English ';' line with bar ranges keeps its one reading", () async {
+      final figures = await ecdFigures(
+        '(1-4) partners set; (5-8) turn single\n(8) circle left',
+        meter: '2/2',
+      );
+      expect(figures.first.isCustom, isTrue);
+      expect(figures.first.params['beats'], 16);
+    });
+
+    test('a one-line cell that reads in full stays whole, a clause read as '
+        'a note', () async {
+      final noted = await figuresFromCell(
+        'A1  Ladies chain to partner; face down (8 beats)',
+      );
+      expect(noted.single.move, 'chain');
+      expect(noted.single.params['beats'], 8);
+      expect(noted.single.note, contains('face down'));
+    });
+
+    test(
+      "an English dance's joined export line reads back with its stored 0",
+      () async {
+        final dance = Dance(
+          id: 'd',
+          title: 'A',
+          form: DanceForm.ecd,
+          meter: '3/4',
+          figures: [
+            parseEcdFigureLine('partners set', beats: 6)!,
+            testFigure(move: 'ecd_turn_single', params: const {'beats': 0}),
+            parseEcdFigureLine('circle left', beats: 6)!,
+          ],
+          createdAt: now,
+          updatedAt: now,
+        );
+        final renderer = FigureRenderer(shippedTaxonomies.anyForm);
+        final content = DanceCardContent.build(
+          dance,
+          dialect: Dialect.canonical,
+          authorNames: const [],
+          formationLabel: '',
+          statusLabel: '',
+          renderer: renderer,
+        );
+        final cell = danceCardFigureLines(
+          dance,
+          content,
+          renderer: renderer,
+          mixedMeterInBeats: true,
+        ).join('\n');
+        final figures = await ecdFigures(cell, meter: '3/4');
+        expect(figures.map((f) => f.move), [
+          'ecd_set',
+          'ecd_turn_single',
+          'ecd_circle',
+        ], reason: cell);
+        expect(
+          [for (final f in figures) f.params['beats']],
+          [6, 0, 6],
+          reason: cell,
+        );
+      },
+    );
+
+    test("a free-form square's export reads back with its stored 0", () async {
+      Future<List<Object?>> roundTrip(List<Figure> figures) async {
+        final dance = Dance(
+          id: 'd',
+          title: 'A',
+          form: DanceForm.square,
+          formation: const Formation(FormationShape.square),
+          squareKind: SquareKind.patter,
+          figures: figures,
+          createdAt: now,
+          updatedAt: now,
+        );
+        final renderer = FigureRenderer(contraTaxonomy);
+        final content = DanceCardContent.build(
+          dance,
+          dialect: Dialect.canonical,
+          authorNames: const [],
+          formationLabel: '',
+          statusLabel: '',
+          renderer: renderer,
+        );
+        final cell = danceCardFigureLines(
+          dance,
+          content,
+          renderer: renderer,
+        ).join('\n').replaceAll('"', '""');
+        final batch = await plan(
+          'Title,Form,Figures\r\nA,square,"$cell"\r\n',
+          CsvImportMapping(
+            separator: ',',
+            hasHeader: true,
+            columns: const [
+              CsvColumnMapping(CsvColumnTarget.title),
+              CsvColumnMapping(CsvColumnTarget.form),
+              CsvColumnMapping(CsvColumnTarget.figures),
+            ],
+          ),
+        );
+        return [
+          for (final f
+              in (batch.records.single.draft.dance.figuresSource
+                      as DecodedFigures)
+                  .figures)
+            f.params['beats'],
+        ];
+      }
+
+      final swing = testFigure(
+        move: 'swing',
+        params: const {'who': 'partners', 'beats': 8},
+      );
+      final circle = testFigure(
+        move: 'circle',
+        params: const {'direction': 'left', 'beats': 8},
+      );
+      // Among other lines.
+      expect(
+        await roundTrip([
+          swing,
+          testFigure(
+            move: 'cast',
+            params: const {'direction': 'down', 'beats': 0},
+          ),
+          circle,
+        ]),
+        [8, 0, 8],
+      );
+      // Its only line, with a note after it, which puts the cell on two lines.
+      expect(
+        await roundTrip([
+          swing,
+          testFigure(
+            move: 'cast',
+            params: const {'direction': 'down', 'beats': 0},
+            note: 'twirl',
+          ),
+        ]),
+        [8, 0],
+      );
+    });
+
+    test("a row with no type is English on an English formation, else the "
+        "caller's choice where it holds the formation, else contra", () async {
+      Future<Dance> danceOf(String formation, {DanceForm? defaultForm}) async {
+        final batch = await plan(
+          'Title,Formation\r\nA,$formation\r\n',
+          CsvImportMapping(
+            separator: ',',
+            hasHeader: true,
+            columns: const [
+              CsvColumnMapping(CsvColumnTarget.title),
+              CsvColumnMapping(CsvColumnTarget.formation),
+            ],
+            vocabulary: const CsvValueVocabulary(
+              formations: {
+                'duple minor': FormationShape.dupleMinor,
+                'becket (cw)': FormationShape.becketCw,
+                'improper': FormationShape.dupleImproper,
+                'triple minor': FormationShape.tripleMinor,
+                'circle': FormationShape.circle,
+              },
+              improperFormations: {
+                'triple minor, improper': FormationShape.tripleMinor,
+              },
+            ),
+            defaultForm: defaultForm,
+          ),
+        );
+        return batch.records.single.draft.dance;
+      }
+
+      // No contra or square is danced in a duple minor, whatever the
+      // caller chose.
+      expect((await danceOf('Duple minor')).form, DanceForm.ecd);
+      expect(
+        (await danceOf('Duple minor', defaultForm: DanceForm.contra)).form,
+        DanceForm.ecd,
+      );
+      // English sheets write contra's formations too: the caller's English
+      // reads them as English ones.
+      final improper = await danceOf('Improper', defaultForm: DanceForm.ecd);
+      expect(improper.form, DanceForm.ecd);
+      expect(improper.formation.shape, FormationShape.dupleMinor);
+      expect(improper.formation.improper, isTrue);
+      final becket = await danceOf('Becket (CW)', defaultForm: DanceForm.ecd);
+      expect(becket.form, DanceForm.ecd);
+      expect(becket.formation.shape, FormationShape.longways);
+      expect(becket.formation.detail, 'Becket');
+      // With no choice, or one that can't hold the formation, it is a
+      // contra: no square is danced in a Becket or improper.
+      expect((await danceOf('Becket (CW)')).form, DanceForm.contra);
+      expect(
+        (await danceOf('Improper', defaultForm: DanceForm.square)).form,
+        DanceForm.contra,
+      );
+      // A square holds a circle, and a row with no formation, but not a
+      // triple minor.
+      expect(
+        (await danceOf('Circle', defaultForm: DanceForm.square)).form,
+        DanceForm.square,
+      );
+      expect(
+        (await danceOf('', defaultForm: DanceForm.square)).form,
+        DanceForm.square,
+      );
+      expect(
+        (await danceOf('Triple minor', defaultForm: DanceForm.square)).form,
+        DanceForm.contra,
+      );
+      // Only an English dance records improper apart from its shape.
+      for (final chosen in [null, DanceForm.contra, DanceForm.square]) {
+        final stated = await danceOf(
+          '"Triple minor, improper"',
+          defaultForm: chosen,
+        );
+        expect(stated.form, DanceForm.ecd, reason: '$chosen');
+        expect(stated.formation.shape, FormationShape.tripleMinor);
+        expect(stated.formation.improper, isTrue);
+      }
+      // A shape both offer takes the caller's choice, else contra.
+      expect(
+        (await danceOf('Triple minor', defaultForm: DanceForm.ecd)).form,
+        DanceForm.ecd,
+      );
+      expect((await danceOf('Triple minor')).form, DanceForm.contra);
+    });
+
+    test('a row that states English keeps a contra formation as written, as '
+        "the app's export of an unmigrated English dance writes it", () async {
+      final batch = await plan(
+        'Title,Type,Formation\r\nA,English,Becket (CW)\r\n',
+        CsvImportMapping(
+          separator: ',',
+          hasHeader: true,
+          columns: const [
+            CsvColumnMapping(CsvColumnTarget.title),
+            CsvColumnMapping(CsvColumnTarget.form),
+            CsvColumnMapping(CsvColumnTarget.formation),
+          ],
+          vocabulary: const CsvValueVocabulary(
+            formations: {'becket (cw)': FormationShape.becketCw},
+          ),
+        ),
+      );
+      final dance = batch.records.single.draft.dance;
+      expect(dance.form, DanceForm.ecd);
+      expect(dance.formation.shape, FormationShape.becketCw);
+    });
+
+    test(
+      "a Type cell of English, in any letter case, is an English dance",
+      () async {
+        final batch = await plan(
+          'Title,Type\r\nA,english\r\nB,ECD\r\n',
+          CsvImportMapping(
+            separator: ',',
+            hasHeader: true,
+            columns: const [
+              CsvColumnMapping(CsvColumnTarget.title),
+              CsvColumnMapping(CsvColumnTarget.form),
+            ],
+          ),
+        );
+        expect(
+          [for (final r in batch.records) r.draft.dance.form],
+          [DanceForm.ecd, DanceForm.ecd],
+        );
+      },
+    );
+
+    test("an English dance's text card reads back as English, its joined line "
+        'with it', () async {
+      final dance = Dance(
+        id: 'd',
+        title: 'A',
+        form: DanceForm.ecd,
+        meter: '3/4',
+        formation: const Formation(FormationShape.tripleMinor),
+        figures: [
+          parseEcdFigureLine('partners set', beats: 6)!,
+          testFigure(move: 'ecd_turn_single', params: const {'beats': 0}),
+          parseEcdFigureLine('circle left', beats: 6)!,
+        ],
+        createdAt: now,
+        updatedAt: now,
+      );
+      final text = danceToPlainText(
+        dance,
+        dialect: Dialect.canonical,
+        authorNames: const [],
+        formationLabel: 'Triple minor',
+        statusLabel: '',
+        fields: DanceShareField.all,
+      );
+      expect(text, contains('Type: English'));
+      final csv = textDocumentToCsv(readTextDocument(text));
+      final header = readCsv(csv).first;
+      final batch = await plan(
+        csv,
+        CsvImportMapping(
+          separator: ',',
+          hasHeader: true,
+          columns: [
+            for (final name in header)
+              switch (name) {
+                kTextDocumentTitleColumn => const CsvColumnMapping(
+                  CsvColumnTarget.title,
+                ),
+                'Type' => const CsvColumnMapping(CsvColumnTarget.form),
+                'Meter' => const CsvColumnMapping(CsvColumnTarget.meter),
+                kTextDocumentFiguresColumn => const CsvColumnMapping(
+                  CsvColumnTarget.figures,
+                ),
+                _ => CsvColumnMapping.ignore,
+              },
+          ],
+        ),
+      );
+      final read = batch.records.single.draft.dance;
+      expect(read.form, DanceForm.ecd, reason: text);
+      expect(read.figuresSource, isA<DecodedFigures>());
+      final figures = (read.figuresSource as DecodedFigures).figures;
+      expect(figures.map((f) => f.move), [
+        'ecd_set',
+        'ecd_turn_single',
+        'ecd_circle',
+      ], reason: text);
+    });
+
+    test('a numbered dancer leading a line is not a phrase label', () async {
+      for (final (cell, who) in [
+        ('N2 swing (8 beats)\n(8) Circle left', 'nextNeighbors'),
+        ('A1 N2 swing (8 beats)\n(8) Circle left', 'nextNeighbors'),
+        // Written as a label, it is one.
+        ('N2: partners swing (8 beats)\n(8) Circle left', 'partners'),
+      ]) {
+        final figures = await figuresFromCell(cell);
+        expect(figures.first.move, 'swing', reason: cell);
+        expect(figures.first.params['who'], who, reason: cell);
+      }
+    });
+
+    test(
+      "a single-line cell keeps a bracket's ';' inside its figure",
+      () async {
+        final figures = await figuresFromCell(
+          'Hey (PR;WL;NR;ML) (8 beats); partners swing (8 beats)',
+        );
+        expect(figures.map((f) => f.move), ['hey', 'swing']);
+        expect([for (final f in figures) f.params['beats']], [8, 8]);
+      },
+    );
+
+    test("this app's export of a ';' line's later clause reads back with "
+        'its stored 0 (#2602)', () async {
+      final dance = Dance(
+        id: 'd',
+        title: 'A',
+        figures: [
+          ...parseFigureLines(
+            'Partner swing; cast down',
+            beats: 8,
+            frontEnd: tcbFigureFrontEnd,
+            laterClausesShareLineCount: true,
+          ),
+          // One stored with no count keeps its default through the trip.
+          Figure(move: 'balance', params: const {'who': 'neighbors'}),
+          Figure(
+            move: 'circle',
+            params: const {'direction': 'left', 'beats': 8},
+          ),
+        ],
+        createdAt: now,
+        updatedAt: now,
+      );
+      final renderer = FigureRenderer(contraTaxonomy);
+      final content = DanceCardContent.build(
+        dance,
+        dialect: Dialect.canonical,
+        authorNames: const [],
+        formationLabel: '',
+        statusLabel: '',
+        renderer: renderer,
+      );
+      final cell = danceCardFigureLines(
+        dance,
+        content,
+        renderer: renderer,
+      ).join('\n');
+      final figures = await figuresFromCell(cell.replaceAll('"', '""'));
+      expect(figures.map((f) => f.move), [
+        'swing',
+        'cast',
+        'balance',
+        'circle',
+      ], reason: cell);
+      expect(
+        [for (final f in figures) f.params['beats']],
+        [8, 0, null, 8],
+        reason: cell,
+      );
+    });
+
+    test('a leading count stays when a count in bars cannot be read', () async {
+      // A contra has no bar length.
+      final figures = await figuresFromCell(
+        '(8) Circle left (2 bars)\n(8) Pass through',
+      );
+      expect(figures.first.params['beats'], 8);
+    });
+
+    test(
+      'a numbered dancer written as a label, with two spaces, is one',
+      () async {
+        final figures = await figuresFromCell(
+          'N2  partners swing (8 beats)\n(8) Circle left',
+        );
+        expect(figures.first.params['who'], 'partners');
+      },
+    );
+
+    test(
+      "a one-line cell with a bracket left open splits at every ';'",
+      () async {
+        final figures = await figuresFromCell(
+          'Circle left (3 places; partners swing (8 beats); pass through',
+        );
+        expect(figures.map((f) => f.move).skip(1), ['swing', 'pass_through']);
+      },
+    );
+
+    test("a one-line cell in the export's own form is read whole", () async {
+      final figures = await figuresFromCell(
+        'A1  partner swing; cast down (8 beats)',
+      );
+      expect(figures.map((f) => f.move), ['swing', 'cast']);
+      expect([for (final f in figures) f.params['beats']], [8, 0]);
+    });
+
+    test(
+      "a one-line cell of several labelled lines splits at each ';'",
+      () async {
+        final figures = await figuresFromCell(
+          'A1  neighbor balance and swing (16 beats); A2  long lines (8 beats)',
+        );
+        expect(figures.map((f) => f.move), ['swing', 'long_lines']);
+        expect([for (final f in figures) f.params['beats']], [16, 8]);
+      },
+    );
+
+    test("a one-line cell in the export's form that does not read whole "
+        'reads part by part', () async {
+      final figures = await figuresFromCell(
+        'A1  frobnicate; partner swing (8 beats)',
+      );
+      expect(figures.map((f) => f.move), ['custom', 'swing']);
+      expect(figures.last.params['beats'], 8);
+    });
+
+    test('a count in bars on a clause stays its note', () async {
+      final figures = await figuresFromCell(
+        'Circle left (2 bars); swing (4 beats)\n(8) Pass through',
+      );
+      expect(figures.map((f) => f.move), ['circle', 'swing', 'pass_through']);
+      expect(figures.first.note, '2 bars');
+      expect([for (final f in figures) f.params['beats']], [null, 4, 8]);
+    });
+
+    test("a later clause's dancer is read with its own count", () async {
+      final figures = await figuresFromCell(
+        'Circle left (8 beats); N2 swing (8 beats)\n(8) Pass through',
+      );
+      expect(figures.map((f) => f.move), ['circle', 'swing', 'pass_through']);
+      expect(figures[1].params['who'], 'nextNeighbors');
+      expect([for (final f in figures) f.params['beats']], [8, 8, 8]);
+    });
+
+    test('per-clause counts in any form the sheet reads are kept', () async {
+      const vocab = CsvValueVocabulary(beatWords: {'schläge'});
+      for (final (cell, beats) in [
+        // This sheet's own beat word, spaces in the brackets.
+        ('Partner swing (4 Schläge); cast down (4 Schläge)', [4, 4]),
+        ('(8) Partner swing; ( 4 ) cast down', [8, 4]),
+        // A count leading the line and one ending it are both the clauses'.
+        ('(12) Partner swing; cast down (4 beats)', [12, 4]),
+      ]) {
+        final figures = await figuresFromCell(
+          '$cell\n(8) Circle left',
+          vocab: vocab,
+        );
+        expect(figures.map((f) => f.move), [
+          'swing',
+          'cast',
+          'circle',
+        ], reason: cell);
+        expect(
+          [for (final f in figures) f.params['beats']],
+          [...beats, 8],
+          reason: cell,
+        );
+      }
+    });
+
+    test("one count, leading or ending the line, is the line's", () async {
+      for (final cell in [
+        'Partner swing; cast down (8 beats)',
+        '(8) Partner swing; cast down',
+        // A stated 0 does not make the clauses counted one by one.
+        '(8) Partner swing; (0) cast down',
+      ]) {
+        final figures = await figuresFromCell('$cell\n(8) Circle left');
+        expect(
+          [for (final f in figures) f.params['beats']],
+          [8, 0, 8],
+          reason: cell,
+        );
+      }
+    });
+
+    test(
+      'a progression mark after per-clause counts is the last figure\'s',
+      () async {
+        final figures = await figuresFromCell(
+          '(8) Circle left\nPartner swing (4 beats); cast down (4 beats) ¶',
+        );
+        expect([for (final f in figures) f.progression], [false, false, true]);
+        expect([for (final f in figures) f.params['beats']], [8, 4, 4]);
+      },
+    );
+
+    test('a per-clause line with a clause it cannot read is read as before, '
+        'and its text reads back the same after an export', () async {
+      final first = await figuresFromCell(
+        'Partner swing (4 beats); zzz qqq (4 beats)\n(8) Circle left',
+      );
+      expect(first.first.isCustom, isTrue);
+      expect(first.first.params['text'], 'Partner swing (4 beats); zzz qqq');
+      expect(first.first.params['beats'], 4);
+      // The export writes the custom's text with its count after it.
+      final again = await figuresFromCell(
+        '${first.first.params['text']} (4 beats)\n(8) Circle left',
+      );
+      expect(again.first.params['text'], first.first.params['text']);
     });
 
     test(

@@ -6346,10 +6346,10 @@ abstract class AppLocalizations {
   /// **'Couldn\'t undo that. Check the result, then try again.'**
   String get commonUndoFailed;
 
-  /// Line shown under an Undo prompt's message when its Undo will also bring back deletes made just before it, whose own prompts it replaced. Those items (venues, custom fields, tags, authors, sources, difficulty levels, dialects, themes, shorthands, snippets, matrix columns, templates, rules, saved searches) have no other way back, so their Undo is carried into the newest prompt instead of being lost. A full sentence on its own line, for example under '"Town Hall" deleted.'
+  /// Line shown under an Undo prompt's message when its Undo will also reverse changes made just before it, whose own prompts it replaced: deletes of venues, custom fields, tags, authors, sources, difficulty levels, dialects, themes, shorthands, snippets, matrix columns, templates, rules or saved searches, and renames or merges of tags, authors or sources. Those have no other way back, so their Undo is carried into the newest prompt instead of being lost. 'Change' must cover a delete, a rename and a merge alike. A full sentence on its own line, for example under '"Town Hall" deleted.'
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Undo also restores 1 earlier delete.} other{Undo also restores {count} earlier deletes.}}'**
+  /// **'{count, plural, =1{Undo also reverses 1 earlier change.} other{Undo also reverses {count} earlier changes.}}'**
   String commonUndoAlsoRestores(int count);
 
   /// Generic destructive action label for removing a single item (row menu, swipe action).
@@ -21213,6 +21213,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose the column that holds each dance\'s title.'**
   String get importCsvNeedsTitle;
+
+  /// On the map-columns step of a spreadsheet or notes-document import, while some dance gives no type the import reads (no column set to Type, or an empty or unread Type): the label of the choice of type (Contra, English, Square) for those dances, unless a dance's formation is one only English dances use or is marked improper (then English), or is one the chosen type can't hold (then Contra).
+  ///
+  /// In en, this message translates to:
+  /// **'Type of dances that don\'t say'**
+  String get importCsvDefaultFormLabel;
+
+  /// Hint shown in the importCsvDefaultFormLabel choice until a type is chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a type'**
+  String get importCsvDefaultFormHint;
+
+  /// Shown on the map-columns step (spreadsheet columns or notes-file labels) while some dance gives no type the import reads and no type is chosen for such dances; Continue waits for one.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the type of dances that don\'t say.'**
+  String get importCsvNeedsDefaultForm;
 
   /// Button that moves from the map-columns step to the review of the planned dances.
   ///

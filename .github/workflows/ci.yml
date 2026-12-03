@@ -211,7 +211,6 @@ jobs:
         env:
           DEBIAN_FRONTEND: noninteractive
         run: |
-          apt-get update
           # git, curl, jq, unzip, xz-utils, zip: actions/checkout,
           #   subosito/flutter-action and the Flutter tool.
           # clang, cmake, ninja-build, pkg-config, libgtk-3-dev: Flutter's
@@ -226,10 +225,30 @@ jobs:
           #   no Linux code loads and that cannot load anyway: it needs
           #   libjvm.so through a RUNPATH into the build machine's JDK.
           # binutils, python3: tools/ci/check_linux_glibc_floor.py.
-          apt-get install -y --no-install-recommends \
-            ca-certificates git curl jq unzip xz-utils zip \
-            clang cmake ninja-build pkg-config libgtk-3-dev libstdc++-12-dev \
-            binutils python3
+          #
+          # Retried as a pair: Acquire::Retries repeats a failed download, but
+          # an unresolvable mirror during `update` is only a warning, and the
+          # install then fails with "Unable to locate package". This runs
+          # before checkout, so tools/ci/retry_transient.sh is not here yet.
+          # A package that really is missing reads the same, so it costs 90 s
+          # before failing with apt's own exit status.
+          for attempt in 1 2 3; do
+            status=0
+            { apt-get -o Acquire::Retries=3 update &&
+              apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
+                ca-certificates git curl jq unzip xz-utils zip \
+                clang cmake ninja-build pkg-config libgtk-3-dev libstdc++-12-dev \
+                binutils python3; } || status=$?
+            if [ "$status" -eq 0 ]; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "::error::apt-get failed $attempt times, last with exit status $status."
+              exit "$status"
+            fi
+            echo "::warning::apt-get failed (exit status $status) on attempt $attempt of 3; retrying in $((attempt * 30))s."
+            sleep $((attempt * 30))
+          done
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         if: matrix.target == 'android'
@@ -253,9 +272,42 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git config --global --add safe.directory "$FLUTTER_ROOT"
       - run: flutter pub get --enforce-lockfile
+      # package:sqlite3's build hook downloads its prebuilt native library from
+      # the package's GitHub release while `flutter build` runs, and a failed
+      # download fails the build (on 2026-12-01 main's Build (linux) failed in
+      # that hook and passed on a re-run of the same tree). Restore the library
+      # by version, as _checks.yml does for the test jobs (issue #939), and here
+      # also by target. The hook reuses a restored file only when its SHA-256
+      # matches the hash pinned in the package, so a cached copy cannot change
+      # what is built. The key names the target because Linux and Android, and macOS and
+      # iOS, share a runner OS but download different files. release.yml's build
+      # legs restore these same keys.
+      - name: Resolve the pinned sqlite3 version (cache key input)
+        id: sqlite3
+        shell: bash
+        run: |
+          version="$(awk '/^  sqlite3:/{f=1} f&&/^    version:/{gsub(/[" ]/,"",$2); print $2; exit}' pubspec.lock)"
+          if [ -z "$version" ]; then
+            echo "::error::could not resolve the sqlite3 version from pubspec.lock"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Restore the sqlite3 prebuilt native library
+        id: sqlite3_cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .dart_tool/hooks_runner/shared/sqlite3
+          key: sqlite3-prebuilt-build-v1-${{ matrix.target }}-${{ runner.os }}-${{ runner.arch }}-${{ steps.sqlite3.outputs.version }}
+      # retry_transient.sh re-runs the build only when its output ends with a
+      # known message for a failed fetch of a prebuilt binary (sqlite3, pdfium,
+      # the NDK, a Gradle plugin); other failures stop it at once (the script
+      # lists the exceptions). bash on every leg, Windows included (Git Bash),
+      # because the wrapper is a bash script.
       - name: Build
+        id: build
         working-directory: app
-        run: flutter build ${{ matrix.build_args }}
+        shell: bash
+        run: bash ../tools/ci/retry_transient.sh flutter build ${{ matrix.build_args }}
       # The binaries need at most the glibc of the container that built them;
       # this reads what they actually need and fails above the floor.
       - name: Check the Linux bundle's glibc floor
@@ -308,6 +360,7 @@ jobs:
       # scheme's TestAction uses. Xcode is the runner image's default, the
       # same one release.yml builds the shipped app with.
       - name: Test native Swift code (iOS RunnerTests)
+        id: ios_runner_tests
         if: >-
           matrix.target == 'ios' &&
           needs.classify.outputs.apple_native_changed == 'true'
@@ -421,6 +474,20 @@ jobs:
         if: matrix.target == 'android'
         working-directory: app/android
         run: ./gradlew :app:testDebugUnitTest
+      # Save the sqlite3 library on a miss, last, so the cache holds every
+      # library this leg fetched: one per ABI for Android, and for iOS both the
+      # device library (`flutter build`) and the simulator library (the
+      # RunnerTests build above). It needs a successful build, and on iOS a
+      # RunnerTests step that did not fail, so a failed or partial download is
+      # never cached. The file is libsqlite3.so or libsqlite3.dylib, or
+      # sqlite3.dll on Windows; the hashFiles() check skips the save if the hook
+      # downloaded nothing.
+      - name: Save the sqlite3 prebuilt native library
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.ios_runner_tests.outcome != 'failure' && steps.sqlite3_cache.outputs.cache-hit != 'true' && hashFiles('.dart_tool/hooks_runner/shared/sqlite3/build/download-*/*sqlite3.*') != '' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .dart_tool/hooks_runner/shared/sqlite3
+          key: sqlite3-prebuilt-build-v1-${{ matrix.target }}-${{ runner.os }}-${{ runner.arch }}-${{ steps.sqlite3.outputs.version }}
 
   # PR-only single-source gate on compendium_core's schema. A schemaVersion
   # bump in database.dart must ship migration evidence (the migration test, a
