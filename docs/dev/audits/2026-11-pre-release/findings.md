@@ -1084,7 +1084,7 @@ In Add-drafts mode the message is shown with showUndoSnackBar, whose first act i
 
 **User impact:** Rare for sighted users (the earlier prompt lasts a few seconds), likely for screen-reader users who act in the first minute: the Undo for their delete vanishes. The item is still in Recently deleted, so nothing is lost for good.
 
-**Outcome:** Fixed in part in #2629 (S34), on the maintainer's answer to question 71 ("Fix all of them now."): the startup message now waits behind an Undo prompt instead of replacing it. Holding it back while Perform is open was deferred (#2629).
+**Outcome:** Fixed in #2629 (S34) and in the Undo-prompt follow-up PR (S40). #2629, on the maintainer's answer to question 71 ("Fix all of them now."), made the startup message wait behind an Undo prompt instead of replacing it. S40, which the maintainer asked for in chat on 2026-12-03, holds it while a Perform route is open and shows it once Perform closes; if the app closes first it is not shown, and the drafts stay added.
 
 ## E1-10: A response cut off mid-file still counts as "the whole calendar", so programs whose events were in the lost part are flagged gone
 
@@ -1288,7 +1288,7 @@ showUndoSnackBar clears the queue before showing, so prompts replace each other.
 
 **User impact:** Tidying a list by deleting several venues or dialects in a row leaves Undo for the last one only; a mis-tap among the earlier ones is permanent, where before this release each delete asked first. A dialect or custom theme can represent real work.
 
-**Outcome:** Fixed in #2629 (S34), on the maintainer's answer to question 71 ("Fix all of them now.").
+**Outcome:** Fixed in #2629 (S34), on the maintainer's answer to question 71 ("Fix all of them now."), and its follow-ups in the Undo-prompt follow-up PR (S40), which the maintainer asked for in chat on 2026-12-03: a prompt in a split view's pane is offered again in the messenger above when the pane goes; a prompt offered again gives way, until it has come in, to a message shown after it; and library renames and merges (the dance editor's author merge among them) are carried like deletes, under a line that now reads "Undo also reverses 1 earlier change."
 
 ## F-05: The Event rules manager (Experimental) uses none of the shared patterns: its New rule button does not fold on a landscape phone, its empty state is a bare line, and its failures are silent
 
