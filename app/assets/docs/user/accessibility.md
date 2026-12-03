@@ -284,14 +284,15 @@ A few smaller settings and behaviors round out the experience:
   starts again when you move away. Each key you press also starts its full time
   again, so it doesn't go while you're tabbing toward it; and you needn't tab
   there at all: **Ctrl-Z** (**Cmd-Z** on a Mac) presses its **Undo**. With a
-  screen reader running, it stays until you act on it or close it. A delete
-  nothing else can bring back (a venue, tag, dialect or custom theme, for
-  example) keeps its **Undo** when another **Undo** message replaces its own:
-  the new message says "Undo also restores 1 earlier delete.", and its
-  **Undo** puts both back. If the app takes its message away itself, its
-  **Undo** comes back after whatever message shows then (except a message in
-  one of two side-by-side panes, which goes with the pane if the window
-  narrows to one).
+  screen reader running, it stays until you act on it or close it. A change
+  nothing else can reverse (deleting a venue, tag, dialect or custom theme,
+  or renaming or merging a tag, for example) keeps its **Undo** when another
+  **Undo** message replaces its own: the new message says "Undo also
+  reverses 1 earlier change.", and its **Undo** reverses both. If the app
+  takes its message away itself, its **Undo** comes back after whatever
+  message shows then, and a message the app shows right after it goes
+  first. That includes a message in one of two side-by-side panes when the
+  window narrows to one.
 - **Meaning is never carried by color alone.** Statuses and special slots — like
   an [alt](./glossary.md#alt) — always include an icon and a text label as well as
   color, so nothing depends on being able to distinguish hues. That holds for the

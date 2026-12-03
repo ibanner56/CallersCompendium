@@ -4186,8 +4186,8 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Annuler restaure aussi $count suppressions précédentes.',
-      one: 'Annuler restaure aussi 1 suppression précédente.',
+      other: 'Annuler annule aussi $count modifications précédentes.',
+      one: 'Annuler annule aussi 1 modification précédente.',
     );
     return '$_temp0';
   }

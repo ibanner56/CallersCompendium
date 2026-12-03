@@ -4124,8 +4124,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Fortryd gendanner også $count tidligere sletninger.',
-      one: 'Fortryd gendanner også 1 tidligere sletning.',
+      other: 'Fortryd tilbagefører også $count tidligere ændringer.',
+      one: 'Fortryd tilbagefører også 1 tidligere ændring.',
     );
     return '$_temp0';
   }

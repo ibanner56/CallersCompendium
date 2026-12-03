@@ -480,7 +480,7 @@ void main() {
       await act(tester, a, 'delete');
       await act(tester, b, 'delete');
       expect((await repos.dances.getById('one'))!.tagIds, isEmpty);
-      expect(find.text('Undo also restores 1 earlier delete.'), findsOneWidget);
+      expect(find.text('Undo also reverses 1 earlier change.'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('tag-manager-undo')));
       await tester.pumpAndSettle();

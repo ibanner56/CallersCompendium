@@ -4091,8 +4091,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Undo also restores $count earlier deletes.',
-      one: 'Undo also restores 1 earlier delete.',
+      other: 'Undo also reverses $count earlier changes.',
+      one: 'Undo also reverses 1 earlier change.',
     );
     return '$_temp0';
   }

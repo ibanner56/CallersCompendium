@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:clock/clock.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:flutter/foundation.dart';
@@ -66,6 +68,10 @@ void presentCalendarStartupOutcome({
 /// Either way the message waits behind a snackbar already showing rather
 /// than replace it: the run ends at no moment the caller chose, and an Undo
 /// prompt it replaced would lose its Undo (pre-release audit finding E1-09).
+/// For the same reason it waits while [performing] is true (a Perform route
+/// is open, under whatever covers it: `PerformRouteObserver`), and is shown
+/// once Perform has closed. If [messenger] goes first (the app closes), it is
+/// never shown; the drafts were added all the same.
 ///
 /// Either way, upstream changes and cancellations (#2354) are only counted
 /// ("1 change needs you") with **Review**; the startup run never applies
@@ -80,6 +86,30 @@ void showCalendarStartupMessage({
   required void Function(String programId) openProgram,
   ValueListenable<bool>? performing,
 }) {
+  if (performing != null && performing.value) {
+    void retry() {
+      if (performing.value) return;
+      performing.removeListener(retry);
+      // Not from inside the navigator's own update, which may be part of a
+      // build; and Perform may have opened again by then.
+      scheduleMicrotask(() {
+        if (!messenger.mounted) return;
+        showCalendarStartupMessage(
+          messenger: messenger,
+          l10n: l10n,
+          outcome: outcome,
+          accessibleNavigation: accessibleNavigation,
+          repositories: repositories,
+          openReview: openReview,
+          openProgram: openProgram,
+          performing: performing,
+        );
+      });
+    }
+
+    performing.addListener(retry);
+    return;
+  }
   final added = outcome.addedIds;
   final parts = [
     if (added.isNotEmpty)

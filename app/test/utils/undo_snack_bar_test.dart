@@ -121,25 +121,24 @@ void main() {
       expect(find.text('Undo'), findsNothing);
     });
 
-    testWidgets(
-      'clears the current prompt so successive prompts do not stack',
-      (tester) async {
-        await tester.pumpWidget(
-          _harness(
-            accessibleNavigation: false,
-            onUndo: () {},
-            duration: const Duration(seconds: 3),
-          ),
-        );
-        await _showAndAwaitEntrance(tester);
-        // Fire a second undoable action while the first prompt is still on screen.
-        await tester.tap(find.byKey(const ValueKey('show')));
-        await tester.pumpAndSettle();
+    testWidgets('clears the current prompt so successive prompts do not stack', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _harness(
+          accessibleNavigation: false,
+          onUndo: () {},
+          duration: const Duration(seconds: 3),
+        ),
+      );
+      await _showAndAwaitEntrance(tester);
+      // Fire a second undoable action while the first prompt is still on screen.
+      await tester.tap(find.byKey(const ValueKey('show')));
+      await tester.pumpAndSettle();
 
-        expect(find.byType(SnackBar), findsOneWidget);
-        expect(find.text('Undo'), findsOneWidget);
-      },
-    );
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(find.text('Undo'), findsOneWidget);
+    });
 
     testWidgets('an Undo that throws asynchronously says it failed', (
       tester,
@@ -913,7 +912,7 @@ void main() {
       expect(find.byType(SnackBar), findsOneWidget);
       expect(find.text('C deleted.'), findsOneWidget);
       expect(
-        find.text('Undo also restores 2 earlier deletes.'),
+        find.text('Undo also reverses 2 earlier changes.'),
         findsOneWidget,
       );
       await tester.tap(find.byKey(const ValueKey('undo-C')));
@@ -1056,7 +1055,7 @@ void main() {
       // figure-bars notice is withdrawn by the next edit).
       final b = show(messenger, 'B', onUndo: () => ran.add('B'));
       await tester.pumpAndSettle();
-      expect(find.text('Undo also restores 1 earlier delete.'), findsOneWidget);
+      expect(find.text('Undo also reverses 1 earlier change.'), findsOneWidget);
       b.close();
       await tester.pumpAndSettle();
       expect(find.text('A deleted.'), findsOneWidget);
@@ -1113,7 +1112,7 @@ void main() {
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
       expect(find.text('B deleted.'), findsOneWidget);
-      expect(find.text('Undo also restores 1 earlier delete.'), findsOneWidget);
+      expect(find.text('Undo also reverses 1 earlier change.'), findsOneWidget);
 
       await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));
       await tester.pumpAndSettle();
@@ -1163,8 +1162,8 @@ void main() {
       expect(gone, 0);
     });
 
-    testWidgets('goes with a messenger that is taken away', (tester) async {
-      // As a split view's pane messenger is when the window narrows.
+    testWidgets('goes with a messenger that is taken away with no messenger '
+        'above it', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
           home: AppScaffoldMessenger(
@@ -1182,7 +1181,8 @@ void main() {
         onGone: () => gone++,
       );
       await tester.pumpAndSettle();
-      await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+      // The whole app goes, the messengers above it with it.
+      await tester.pumpWidget(const SizedBox());
       await tester.pumpAndSettle();
       expect(gone, 1);
     });

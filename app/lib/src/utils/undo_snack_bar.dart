@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -25,14 +26,18 @@ import '../theme/app_spacing.dart';
 ///   replace rather than stack. A replaced prompt marked [onlyWayBack] whose
 ///   Undo has not run is **carried** into the new one, whose Undo then undoes
 ///   it too (newest first), and which says so on a line of its own ("Undo
-///   also restores 1 earlier delete."): a delete nothing else in the app can
-///   bring back keeps its Undo however many prompts follow it (pre-release
-///   audit finding F-04). A carried delete is carried on again by the next
-///   prompt, until the user lets one time out, closes it, or presses Undo. A
-///   prompt holding one that the app closes instead (its owner withdrawing
-///   it, or a plain message clearing the queue, even while it waits there:
-///   [undoPromptsQueueCleared]) is followed by a prompt of its own for it,
-///   queued behind whatever shows then. A prompt not so
+///   also reverses 1 earlier change."): a delete, rename or merge nothing
+///   else in the app can reverse keeps its Undo however many prompts follow
+///   it (pre-release audit finding F-04). A carried undo is carried on again
+///   by the next prompt, until the user lets one time out, closes it, or
+///   presses Undo. A prompt holding one that the app closes instead (its
+///   owner withdrawing it, or a plain message clearing the queue, even while
+///   it waits there: [undoPromptsQueueCleared]) is followed by a prompt of
+///   its own for it, queued behind whatever shows then; until that prompt has
+///   come in, a message shown after it goes first
+///   ([undoPromptsSnackBarShown]). So is a prompt in a messenger that is
+///   taken away (a split view's pane when the window narrows to one), in the
+///   nearest messenger above it ([undoPromptsMessengerGone]). A prompt not so
 ///   marked is replaced as before: what it undid has another way back.
 /// - with [replace] false, the prompt waits behind any snackbar already
 ///   showing instead of clearing it, for a message nobody asked for at that
@@ -92,13 +97,15 @@ import '../theme/app_spacing.dart';
 /// more about its own failure reports it itself and does not throw.
 ///
 /// [onlyWayBack]: this prompt is the only way back for what it undid (a
-/// delete of something with no entry in Recently deleted), so a later prompt
-/// carries it rather than replacing it.
+/// delete of something with no entry in Recently deleted, or a library
+/// rename or merge), so a later prompt carries it rather than replacing it.
 ///
-/// [onGone] runs once if this prompt's undo can no longer run, never having
-/// run: the user let the last prompt that held it (this one, or a later one
-/// that carried it or offered it again) time out, or closed it. For a caller
-/// that watches something only for as long as its Undo can still run.
+/// [onGone] runs once if this prompt's undo can no longer run anywhere,
+/// never having run: the user let the last prompt that held it (this one, or
+/// a later one that carried it or offered it again) time out, or closed it;
+/// or the messenger holding it went with no messenger above it to offer it
+/// in. For a caller that watches something only for as long as its Undo can
+/// still run.
 ///
 /// [key] is forwarded to the [SnackBar] and [actionKey] to its
 /// [SnackBarAction], so existing widget-test keys are kept. [onVisible] is
@@ -203,10 +210,19 @@ class _UndoPrompt {
     this.actionKey,
     this.extraActions = const [],
     this.onVisible,
+    this.revived = false,
   });
 
   final ScaffoldMessengerState messenger;
   final _ShownUndoPrompts shown;
+
+  /// Offered again after the app closed the prompt that held its undos, or
+  /// took away the messenger it was in. Until it has come in, it gives way
+  /// to a message shown after it ([undoPromptsSnackBarShown]).
+  final bool revived;
+
+  /// The messenger's controller for this prompt, once shown.
+  ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? controller;
   final List<_PendingUndo> pending;
   final Key? key;
   final Key? actionKey;
@@ -232,6 +248,7 @@ class _UndoPrompt {
     actionKey: actionKey,
     extraActions: extraActions,
     onVisible: onVisible,
+    revived: revived,
   );
 
   /// The undos not yet run, newest first, marked as run.
@@ -299,6 +316,7 @@ class _UndoPrompt {
         ),
       ),
     );
+    this.controller = controller;
     unawaited(
       controller.closed.then((reason) {
         if (closed) return;
@@ -344,7 +362,7 @@ class _UndoPrompt {
       if (again.isNotEmpty) {
         (whole
                 ? copyWith(again)
-                : _UndoPrompt(messenger, shown, pending: again))
+                : _UndoPrompt(messenger, shown, pending: again, revived: true))
             .show(replace: false);
         orphans.removeWhere(again.contains);
       }
@@ -384,21 +402,90 @@ void undoPromptsQueueCleared(ScaffoldMessengerState messenger) {
 
 /// For [AppScaffoldMessengerState.dispose]: [messenger] is going with its
 /// snackbars, which never report closing (a split view's pane messenger when
-/// the window narrows). Their undos can no longer run, so each one not held
-/// by a prompt elsewhere has gone ([showUndoSnackBar]'s `onGone`).
-void undoPromptsMessengerGone(ScaffoldMessengerState messenger) {
+/// the window narrows to one pane).
+///
+/// An undo that is the only way back ([showUndoSnackBar]'s `onlyWayBack`)
+/// and has not run is offered again in [outer], the nearest messenger above
+/// this one, queued behind whatever shows there, once the frame that took
+/// this one away has ended. Every other undo can no longer run, and has
+/// gone: its `onGone` runs now. So does an only-way-back undo's, if there is
+/// no [outer] or it has gone too by then.
+void undoPromptsMessengerGone(
+  ScaffoldMessengerState messenger, {
+  ScaffoldMessengerState? outer,
+}) {
   final shown = _ShownUndoPrompts._byMessenger[messenger];
   if (shown == null) return;
   final prompts = [...shown._prompts];
   for (final prompt in prompts) {
     prompt._end();
   }
+  final again = <_PendingUndo>[];
   for (final prompt in prompts) {
     for (final undo in prompt.pending) {
-      if (undo.taken) continue;
-      undo.taken = true;
-      undo.onGone?.call();
+      if (undo.taken || again.contains(undo)) continue;
+      if (undo.onlyWayBack && outer != null) {
+        again.add(undo);
+      } else {
+        undo.taken = true;
+        undo.onGone?.call();
+      }
     }
+  }
+  if (again.isEmpty || outer == null) return;
+  // The tree is locked while it is being taken down: no snackbar can be
+  // shown on [outer] until the frame has ended.
+  SchedulerBinding.instance
+    ..addPostFrameCallback((_) {
+      final live = [
+        for (final undo in again)
+          if (!undo.taken) undo,
+      ];
+      if (live.isEmpty) return;
+      if (!outer.mounted) {
+        for (final undo in live) {
+          undo.taken = true;
+          undo.onGone?.call();
+        }
+        return;
+      }
+      _UndoPrompt(
+        outer,
+        _ShownUndoPrompts.of(outer),
+        pending: live,
+        revived: true,
+      ).show(replace: false);
+    })
+    ..ensureVisualUpdate();
+}
+
+/// For [AppScaffoldMessengerState.showSnackBar], once [snackBar] has joined
+/// [messenger]'s queue behind [current], the snackbar showing or coming in.
+///
+/// If [current] is an Undo prompt offered again (after the app closed the
+/// prompt that held its undos) that has not come in yet, it gives way: it is
+/// taken out, and offered again behind [snackBar]. A screen that replaces a
+/// prompt and shows a message about it on the next frame (the program
+/// screens' failed-undo message) would otherwise find its message queued
+/// behind the prompt the replacing brought back, which under a screen reader
+/// never times out. A prompt that has come in stays: it is on screen.
+void undoPromptsSnackBarShown(
+  ScaffoldMessengerState messenger,
+  SnackBar snackBar, {
+  required ScaffoldFeatureController<SnackBar, SnackBarClosedReason> current,
+}) {
+  if (snackBar.content is _UndoPromptContent) return;
+  final shown = _ShownUndoPrompts._byMessenger[messenger];
+  if (shown == null) return;
+  final yields = shown._prompts.any(
+    (prompt) =>
+        identical(prompt.controller, current) &&
+        prompt.revived &&
+        !prompt.cameIn &&
+        !prompt.closed,
+  );
+  if (yields) {
+    messenger.removeCurrentSnackBar(reason: SnackBarClosedReason.remove);
   }
 }
 
@@ -637,7 +724,8 @@ class _UndoPromptContent extends StatefulWidget {
 
   final String message;
 
-  /// How many earlier deletes this prompt's Undo also restores.
+  /// How many earlier undos, carried from prompts it replaced, this prompt's
+  /// Undo also runs.
   final int carried;
 
   /// Runs when a copy is first built: only the head of the queue is.

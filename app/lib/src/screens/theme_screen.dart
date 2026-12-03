@@ -185,7 +185,7 @@ class _ThemeScreenState extends State<ThemeScreen> {
     // selected changes nothing, so it does not count.) The listener goes when
     // Undo runs or can no longer run (`onGone`): a later prompt that carries
     // this Undo, or offers it again, keeps it until the user lets that prompt
-    // go too, or its messenger goes with it.
+    // go too, or its messenger goes with no messenger above it to offer it.
     final selection = AppThemeScope.notifierOf(context);
     var chosenSince = false;
     void onChosen() => chosenSince = true;

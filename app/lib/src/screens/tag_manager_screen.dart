@@ -276,7 +276,6 @@ class _TagManagerScreenState extends State<TagManagerScreen> {
       _offerUndo(
         edit,
         l10n.tagManagerDeletedSnack(entry.name, edit.liveDanceCount),
-        delete: true,
       );
     } catch (e, stackTrace) {
       logCaughtError(e, stackTrace, source: 'tag_manager_screen._delete');
@@ -284,7 +283,7 @@ class _TagManagerScreenState extends State<TagManagerScreen> {
     }
   }
 
-  void _offerUndo(TagEdit edit, String message, {bool delete = false}) {
+  void _offerUndo(TagEdit edit, String message) {
     if (!mounted) return;
     final repos = _repos;
     showLibraryUndoSnackBar(
@@ -292,7 +291,6 @@ class _TagManagerScreenState extends State<TagManagerScreen> {
       keyPrefix: 'tag-manager',
       message: message,
       onUndo: () => undoTagEdit(repos, edit),
-      delete: delete,
     );
   }
 

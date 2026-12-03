@@ -28,6 +28,13 @@ import 'undo_snack_bar.dart';
 /// after the first has gone is shown again. A repeat while the first is still
 /// on screen does not restart its time: the scaffold's timer is private.
 ///
+/// It also tells the Undo prompts ([showUndoSnackBar]) what the stock one
+/// does without saying: snackbars it drops from its queue when it is cleared
+/// ([undoPromptsQueueCleared]), a snackbar shown behind an Undo prompt that
+/// may give way to it ([undoPromptsSnackBarShown]), and its going away, with
+/// the messenger above it, where an Undo prompt that is the only way back is
+/// offered again ([undoPromptsMessengerGone]).
+///
 /// Every `ScaffoldMessenger` in `lib/` is one of these
 /// (`test/utils/app_scaffold_messenger_test.dart` checks), so the rule holds for
 /// every call site without each having to remember it.
@@ -66,6 +73,15 @@ class AppScaffoldMessengerState extends ScaffoldMessengerState {
     final shown = _Shown(text, controller);
     _shown.add(shown);
     controller.closed.whenComplete(() => _shown.remove(shown));
+    // An Undo prompt offered again that has not come in yet gives way to a
+    // message shown after it.
+    if (_shown.length > 1) {
+      undoPromptsSnackBarShown(
+        this,
+        snackBar,
+        current: _shown.first.controller,
+      );
+    }
     return controller;
   }
 
@@ -88,9 +104,21 @@ class AppScaffoldMessengerState extends ScaffoldMessengerState {
     super.removeCurrentSnackBar(reason: reason);
   }
 
+  /// The nearest messenger above this one, if any: where an Undo prompt of
+  /// this one is offered again if this one is taken away (a split view's
+  /// pane messenger when the window narrows to one pane).
+  ScaffoldMessengerState? _outer;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // From this state's own context, the scope found is the one above it.
+    _outer = ScaffoldMessenger.maybeOf(context);
+  }
+
   @override
   void dispose() {
-    undoPromptsMessengerGone(this);
+    undoPromptsMessengerGone(this, outer: _outer);
     super.dispose();
   }
 

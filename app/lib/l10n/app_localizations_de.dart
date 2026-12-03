@@ -4163,8 +4163,8 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Rückgängig stellt auch $count frühere Löschungen wieder her.',
-      one: 'Rückgängig stellt auch 1 frühere Löschung wieder her.',
+      other: 'Rückgängig macht auch $count frühere Änderungen rückgängig.',
+      one: 'Rückgängig macht auch 1 frühere Änderung rückgängig.',
     );
     return '$_temp0';
   }
