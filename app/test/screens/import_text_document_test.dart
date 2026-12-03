@@ -1,12 +1,16 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:compendium_app/l10n/app_localizations.dart';
 import 'package:compendium_app/src/data/active_dialect_scope.dart';
 import 'package:compendium_app/src/data/import_io.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
+import 'package:compendium_app/src/export/export_labels_l10n.dart';
 import 'package:compendium_app/src/screens/import_review_screen.dart';
+import 'package:compendium_app/src/search/facet_labels.dart';
 import 'package:compendium_app/src/widgets/app_dropdown_field.dart';
 import 'package:compendium_core/compendium_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -39,33 +43,41 @@ Formation: Improper
 void main() {
   Future<CompendiumRepositories> pump(
     WidgetTester tester,
-    Uint8List bytes,
-  ) async {
+    Uint8List bytes, {
+    ValueListenable<Locale>? locale,
+  }) async {
     await tester.binding.setSurfaceSize(const Size(1000, 2400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final repos = openTestRepositories();
     final dialect = ValueNotifier<Dialect>(Dialect.larksRobins);
     addTearDown(dialect.dispose);
-    await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: testLocalizationsDelegates,
-        supportedLocales: testSupportedLocales,
-        builder: (context, child) => RepositoriesScope(
-          repositories: repos,
-          child: ActiveDialectScope(notifier: dialect, child: child!),
-        ),
-        home: ImportReviewScreen(
-          sources: [
-            ImportSource(
-              kind: ImportSourceKind.textDocument,
-              adapterFactory: CsvAdapter.new,
-              bytePicker: () async => bytes,
-            ),
-          ],
-          picker: () async => '',
-          bytePicker: () async => bytes,
-        ),
+    Widget app(Locale? appLocale) => MaterialApp(
+      locale: appLocale,
+      localizationsDelegates: testLocalizationsDelegates,
+      supportedLocales: testSupportedLocales,
+      builder: (context, child) => RepositoriesScope(
+        repositories: repos,
+        child: ActiveDialectScope(notifier: dialect, child: child!),
       ),
+      home: ImportReviewScreen(
+        sources: [
+          ImportSource(
+            kind: ImportSourceKind.textDocument,
+            adapterFactory: CsvAdapter.new,
+            bytePicker: () async => bytes,
+          ),
+        ],
+        picker: () async => '',
+        bytePicker: () async => bytes,
+      ),
+    );
+    await tester.pumpWidget(
+      locale == null
+          ? app(null)
+          : ValueListenableBuilder<Locale>(
+              valueListenable: locale,
+              builder: (context, value, _) => app(value),
+            ),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('import-choose-usr-file')));
@@ -306,6 +318,92 @@ void main() {
       ImportSourceKind.textDocument,
     );
     expect(importSourceKindForFileName('notes.docx'), isNull);
+  });
+
+  // The text card's Type line read back by the notes import (#2602), in each
+  // language the app is in: the card is written in the UI language, and the
+  // import reads that language's labels and type names. A triple minor and a
+  // square are formations two types share, so only the Type line can say
+  // which; a type the import did not read would ask for one.
+  for (final locale in AppLocalizations.supportedLocales) {
+    for (final (form, formation) in const [
+      (DanceForm.ecd, Formation(FormationShape.tripleMinor)),
+      (DanceForm.square, Formation(FormationShape.square)),
+      (DanceForm.contra, Formation(FormationShape.tripleMinor)),
+    ]) {
+      testWidgets("a ${form.name} dance's text card in $locale comes back as "
+          'that type, asking nothing', (tester) async {
+        final l10n = lookupAppLocalizations(locale);
+        final dance = Dance(
+          id: 'd',
+          title: 'Rory',
+          form: form,
+          formation: formation,
+          createdAt: DateTime.utc(2026),
+          updatedAt: DateTime.utc(2026),
+        );
+        final text = danceToPlainText(
+          dance,
+          dialect: Dialect.larksRobins,
+          authorNames: const [],
+          formationLabel: formationLabel(l10n, formation),
+          levelLabel: '',
+          statusLabel: danceStatusLabel(l10n, dance.status),
+          labels: danceExportLabels(l10n),
+        );
+        expect(
+          text,
+          contains(danceFormLabel(l10n, form)),
+          reason: 'the card names the type: $text',
+        );
+        final repos = await pump(
+          tester,
+          Uint8List.fromList(utf8.encode(text)),
+          locale: ValueNotifier(locale),
+        );
+        expect(
+          find.byKey(const ValueKey('csv-default-form')),
+          findsNothing,
+          reason: 'the Type line is read, so no type is asked for: $text',
+        );
+        await tester.tap(find.byKey(const ValueKey('csv-continue')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('import-commit-button')));
+        await tester.pumpAndSettle();
+        final back = (await tester.runAsync(repos.dances.listAll))!.single;
+        expect(back.title, 'Rory');
+        expect(back.form, form);
+        expect(back.formation.shape, formation.shape);
+      });
+    }
+  }
+
+  testWidgets('a type read in one language is asked for again when the app '
+      'changes to one that does not read it', (tester) async {
+    final locale = ValueNotifier(const Locale('da'));
+    addTearDown(locale.dispose);
+    await pump(
+      tester,
+      Uint8List.fromList(
+        utf8.encode('# Rory\n\nType: Engelsk (ECD)\n\n- (8) Swing\n'),
+      ),
+      locale: locale,
+    );
+    expect(find.byKey(const ValueKey('csv-default-form')), findsNothing);
+    // French reads its own labels and English, not Danish.
+    locale.value = const Locale('fr');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('csv-default-form')), findsOneWidget);
+    expect(
+      tester
+          .widget<ButtonStyleButton>(find.byKey(const ValueKey('csv-continue')))
+          .onPressed,
+      isNull,
+    );
+    // And back: Danish reads it again.
+    locale.value = const Locale('da');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('csv-default-form')), findsNothing);
   });
 }
 
