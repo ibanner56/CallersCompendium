@@ -10,6 +10,14 @@ import 'app_shortcuts.dart';
 /// ([AppDropdownField.filterable]), for a field whose list length varies.
 const int appDropdownFilterFrom = 12;
 
+/// Whether the app runs on a phone or tablet here, where a tap on a
+/// filterable field raises the on-screen keyboard. A field whose value is
+/// picked, never typed (a figure's parameters), is filterable only where this
+/// is false: on a computer, typing narrows the list without a keyboard
+/// covering the screen.
+bool appDropdownOnTouch(BuildContext context) =>
+    !_AppDropdownFieldState._fieldTakesFocus(context);
+
 /// One choice in an [AppDropdownField].
 @immutable
 class AppDropdownEntry<T> {
@@ -725,6 +733,17 @@ class _AppDropdownFieldState<T> extends FormFieldState<T> {
         child: field,
       );
     }
+    // The open menu is drawn in the overlay, but its scroll notifications
+    // still bubble up through this field to the page around it. On a phone or
+    // tablet the app's scroll views drop the focus on a drag, to put the
+    // keyboard away (`keyboard_dismiss.dart`), and they do so for a drag
+    // reported from any scroll view inside them; the field closes its menu
+    // when it loses focus, so scrolling the menu's list would shut it. A
+    // scroll inside the field is the field's own: it goes no further.
+    field = NotificationListener<ScrollNotification>(
+      onNotification: (_) => true,
+      child: field,
+    );
     return Focus(
       focusNode: _ownFocus,
       onFocusChange: _onFocusChange,

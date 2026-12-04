@@ -142,11 +142,21 @@ const _sites = <String, List<(String, String)>>{
   ],
   'lib/src/widgets/collection_search_controls.dart': [('fieldKey', 'false')],
   'lib/src/widgets/figure_param_editors.dart': [
-    ('ValueKey(_key)', 'selectable.length >= appDropdownFilterFrom'),
+    // A figure's parameters and a figure of your own's arguments are picked,
+    // never typed, on a phone or tablet, however long the list.
+    (
+      'ValueKey(_key)',
+      '!appDropdownOnTouch(context) && '
+          'selectable.length >= appDropdownFilterFrom',
+    ),
   ],
   'lib/src/widgets/user_figure_argument_editor.dart': [
-    ('ValueKey(_key)', 'true'),
-    ('ValueKey(_key)', 'values.length + 1 >= appDropdownFilterFrom'),
+    ('ValueKey(_key)', '!appDropdownOnTouch(context)'),
+    (
+      'ValueKey(_key)',
+      '!appDropdownOnTouch(context) && '
+          'values.length + 1 >= appDropdownFilterFrom',
+    ),
   ],
 };
 

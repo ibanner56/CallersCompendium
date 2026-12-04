@@ -1,3 +1,4 @@
+import 'package:compendium_app/src/widgets/app_dropdown_field.dart';
 import 'package:compendium_app/src/widgets/figure_param_editors.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:flutter/material.dart';
@@ -393,6 +394,58 @@ void main() {
     await _selectFromDropdown(tester, 'p-who', 'neighbors');
     expect(read(), 'neighbors');
   });
+
+  testWidgets('a long dropdown is picked, never typed: a tap on its text '
+      'opens the menu and not the keyboard', (tester) async {
+    await _pumpEditor(
+      tester,
+      paramKey: 'who',
+      spec: const ParamSpec(ParamKind.dancerPair, defaultValue: 'neighbors'),
+      value: 'neighbors',
+    );
+    // On the value's text, not the arrow.
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('p-who')),
+        matching: find.byType(EditableText),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final entries = find.byType(MenuItemButton).evaluate().length;
+    expect(
+      entries,
+      greaterThanOrEqualTo(appDropdownFilterFrom),
+      reason: 'a list long enough that it once took typing',
+    );
+    final field = tester.widget<EditableText>(
+      find.descendant(
+        of: find.byKey(const ValueKey('p-who')),
+        matching: find.byType(EditableText),
+      ),
+    );
+    expect(field.focusNode.hasFocus, isFalse);
+    expect(field.readOnly, isTrue);
+    expect(tester.testTextInput.isVisible, isFalse);
+  }, variant: TargetPlatformVariant.mobile());
+
+  testWidgets('on a computer, a long dropdown can still be typed to narrow', (
+    tester,
+  ) async {
+    await _pumpEditor(
+      tester,
+      paramKey: 'who',
+      spec: const ParamSpec(ParamKind.dancerPair, defaultValue: 'neighbors'),
+      value: 'neighbors',
+    );
+    final text = find.descendant(
+      of: find.byKey(const ValueKey('p-who')),
+      matching: find.byType(EditableText),
+    );
+    await tester.tap(text);
+    await tester.pumpAndSettle();
+    expect(tester.widget<EditableText>(text).readOnly, isFalse);
+    expect(tester.widget<EditableText>(text).focusNode.hasFocus, isTrue);
+  }, variant: TargetPlatformVariant.desktop());
 
   testWidgets('dancerPair dropdown round-trips a value', (tester) async {
     final read = await _pumpEditor(

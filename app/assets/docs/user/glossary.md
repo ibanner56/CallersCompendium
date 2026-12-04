@@ -4,10 +4,9 @@ Plain-language definitions of the words used across these guides and in the app.
 The other guides link here the first time they use a term, so you can always
 check a meaning without losing your place. Terms are listed alphabetically.
 
-Looking for a dance figure instead? The app's **Glossary** describes the figures
-built into the app, in your own dialect, and also holds your own figures and
-terms — you can even copy a built-in figure as your own. Turn it on under **Settings ▸
-Experimental** (see [Settings](./settings.md#glossary-and-custom-figures)).
+Looking for a dance figure instead? The app's own [Glossary](#glossary)
+describes the figures that come with the app, in your own dialect. See
+[Glossary and Custom Figures](./custom-figures.md).
 
 ## Alt
 
@@ -34,9 +33,10 @@ devices.
 
 ## Beats
 
-The unit a contra dance is counted in. Each [figure](#figure) takes a number of
-beats, and the app adds them up as you build a dance so you can see the total
-against what the dance's [phrase structure](#phrase-structure) expects.
+The unit a contra or square dance is counted in. Each [figure](#figure) takes
+a number of beats, and the app adds them up as you build a dance so you can see
+the total against what the dance's [phrase structure](#phrase-structure)
+expects. An English dance is counted in bars instead.
 
 ## Bundle
 
@@ -65,9 +65,18 @@ as Glossary terms. See
 
 ## Caller's Compendium
 
-The full name of the app — a free, open-source organizer for contra-dance
-callers that keeps your library on your own device. "The app" is a fine
+The full name of the app — a free, open-source organizer for callers of
+contra, English country and square dances that keeps your [library](#library)
+on your own device. "The app" is a fine
 shorthand once you know what it means.
+
+## Calling card
+
+*Experimental.* One [dance](#dance) printed on a small card, such as a 3 × 5
+index card, to hold while you call: the title, the figures phrase by phrase,
+and your calling notes. You choose the card's size and what goes on it. Turn
+calling cards on in **Settings ▸ Experimental ▸ Calling cards**. See
+[Print calling cards](./sharing.md#print-calling-cards).
 
 ## Calling history
 
@@ -92,7 +101,15 @@ without switching — see
 
 Your [dances](#dance) — everything you've typed in or brought in from elsewhere,
 all in one place to browse, search, and organize. Together with your programs and
-settings, your collection is part of your library.
+settings, your collection is part of your [library](#library).
+
+## Combined view
+
+*Experimental.* One view over several [programs](#program) at once, such as
+the dances of a weekend or a season at one hall. Its **Matrix** tab shows one
+[matrix](#matrix) across all of them, and its **Repeats** tab lists every dance
+in two or more of them. Turn it on in **Settings ▸ Experimental ▸ Weekends and
+series**. See [Check a weekend or series](./programs.md#check-a-weekend-or-series).
 
 ## ContraDB
 
@@ -114,22 +131,38 @@ import dances from one (see
 An extra piece of information you define yourself and attach to dances — beyond
 the built-in fields — so you can record and search on whatever matters to you.
 Each custom field has an **Include in sharing** setting that decides whether its
-values go along when you share a dance with someone else.
+values go along when you share a dance with someone else. See
+[Make your own fields](./collection.md#make-your-own-fields).
+
+## Custom Figures
+
+*Experimental.* Figures of your own, made in the [Glossary](#glossary) and used
+in your dances like the figures that come with the app. A **combination** is a
+run of the app's figures under one name of your own; a **new figure** is one
+figure written in your own wording. Turn it on in **Settings ▸ Experimental ▸
+Glossary and Custom Figures**. See
+[Make your own figure](./custom-figures.md#make-your-own-figure).
 
 ## Dance
 
 A single dance transcription in your [collection](#collection): its title,
 [figures](#figure), notes, and the other details that let you call it.
 
+## Dance code
+
+A dance shown as a QR code on your screen, made with **Show code** in a dance's
+**Export** menu. Another caller reads it with their phone's camera, or with
+**Scan a dance code** in the app, and the dance opens in their import review.
+See [Show a dance as a code](./sharing.md#show-a-dance-as-a-code).
+
 ## Device Sync
 
-An optional, experimental feature that keeps your library in step across your
-own devices. It is off until you turn it on in
-[Settings ▸ Experimental](./settings.md#device-sync), and while it is off the app
-sends nothing anywhere. Your devices connect using a sync phrase: it's the
-address of your shared library, so anyone who has it can open that library, and
-once someone else has it, it can't be taken back. Sync is not a backup — keep
-making [backups](#backup-and-restore) too.
+*Experimental.* An optional feature that keeps your [library](#library) in step
+across your own devices. It is off until you turn it on in **Settings ▸
+Experimental ▸ Device Sync**, and while it is off the app sends nothing
+anywhere. Your devices meet at a [store](#store), which they find with a
+[sync phrase](#sync-phrase). Sync is not a backup — keep making
+[backups](#backup-and-restore) too. See [Device Sync](./device-sync.md).
 
 ## Dialect
 
@@ -154,6 +187,13 @@ program, either side of the first break, or any two neighboring dances). The
 builder warns when a program breaks one; it never stops you. See [Check your
 program against your rules](./programs.md#check-your-program-against-your-rules).
 
+## Experimental
+
+Features that are still being shaped. Each one sits in its own section of
+**Settings ▸ Experimental**, is off until you turn it on, and can change before
+it becomes a regular feature. The guides mark these features *Experimental*,
+and each guide says how to turn its feature on.
+
 ## Figure
 
 A single action within a [dance](#dance), such as "neighbors balance and swing."
@@ -164,6 +204,16 @@ action is a [move](#move).
 
 How the dancers are arranged — for example duple improper or Becket. It's a plain
 contra term, used here the way callers already use it.
+
+## Glossary
+
+*Experimental.* A reference to the figures that come with the app, written in
+your [dialect](#dialect), with room for your own notes on each one and terms of
+your own. With [Custom Figures](#custom-figures) on, it also holds your own
+figures. Turn it on with **Show glossary** in **Settings ▸ Experimental ▸
+Glossary and Custom Figures**; it then appears in the navigation. Not to be
+confused with this page, which explains the app's own words. See
+[Look up a figure in the Glossary](./custom-figures.md#look-up-a-figure-in-the-glossary).
 
 ## Import
 
@@ -179,6 +229,12 @@ A plain-text file format that almost any device can open. Caller's Compendium
 uses it for backups and offers it as an alternative to a `.ccshare` file when
 you share a dance or program — handy for someone who hasn't installed the app
 yet. See [Share, print & export](./sharing.md).
+
+## Library
+
+Everything the app keeps for you: your [collection](#collection), your
+[programs](#program) and your settings. A [backup](#backup-and-restore) and
+[Device Sync](#device-sync) copy the whole library.
 
 ## Matrix
 
@@ -232,8 +288,8 @@ an [alt](#alt).
 
 A named starting shape for a new [program](#program): an ordered list of
 dances, notes and breaks for one kind of evening. **New program** asks which
-template to start from when you have two or more. Set them up in Settings ▸
-Defaults ▸ Program defaults.
+template to start from when you have two or more. Set them up in **Settings ▸
+Defaults ▸ Program defaults ▸ Program templates**.
 
 ## Progression
 
@@ -247,6 +303,13 @@ is gone right away: open **Recently deleted** to restore an item, or remove it
 for good. Items are cleared automatically after the time you choose under
 **Settings ▸ General ▸ Recently deleted**, or kept until you remove them if you
 choose **Never**.
+
+## Saved search
+
+A search of your [collection](#collection) that you name and keep, with its
+words, filters, figure rows and sort, so you can run it again in one step. Your
+[event rules](#event-rule) use them too. See
+[Save a search and use it again](./collection.md#save-a-search-and-use-it-again).
 
 ## Sequence
 
@@ -298,6 +361,26 @@ You can filter your [collection](#collection) by source, and rename or merge
 sources in **Settings ▸ Collection ▸ Dances ▸ Sources**. See
 [Write & edit dances](./authoring.md#author-and-source-details-are-shared).
 
+## Store
+
+*Experimental.* With [Device Sync](#device-sync), the shared copy of your
+[library](#library) on the sync server that your devices exchange changes
+through. Your devices connect to it with its [sync phrase](#sync-phrase). A
+store that goes unused for 30 days is removed. See [Device Sync](./device-sync.md).
+
+## Suggestions
+
+*Experimental.* While you build a [program](#program), the app can order the
+dances you might add next by how well they fit the place you are filling. See
+[Let the app suggest the next dance](./programs.md#let-the-app-suggest-the-next-dance).
+
+## Sync phrase
+
+The phrase that connects a device to your Device Sync [store](#store). It is
+the store's address, so anyone who has it can open that library, and once
+someone else has it, it can't be taken back. Enter it only on devices you own.
+See [Device Sync](./device-sync.md).
+
 ## Tag
 
 A label of your own that you give a [dance](#dance) — often its "vibe" or
@@ -322,8 +405,8 @@ it as it is. You can always rewrite any of them by hand. Not to be confused with
 
 Where a [program](#program) is held. A venue can be a simple free-text label, or
 a reusable **venue record** that many programs can share and you edit in one
-place. A venue record holds a name, address, contacts, schedule, sponsor,
-website, price, and notes. Turn on **Use reusable venue records** in
+place. A venue record holds a name, an event name, an address, contact people,
+a time and schedule, a price, a sponsor, a website, and notes. Turn on **Use reusable venue records** in
 [Settings](./settings.md#venues) to link programs to saved venues; switching
 this on or off never discards your free-text label or a linked record. When you
 share a program, a venue's address is left out (a calendar file asks whether to
@@ -342,4 +425,5 @@ or pre-fill from your saved [snippets](#snippet), and show as an overlay in
 - [Getting started](./getting-started.md) — a first tour of the app.
 - [Collection & search](./collection.md) — build and find dances.
 - [Programs & matrix](./programs.md) — plan an evening and check its variety.
+- [Glossary and Custom Figures](./custom-figures.md) — look up a figure, or make your own.
 - [Documentation home](./README.md) — the full list of guides.

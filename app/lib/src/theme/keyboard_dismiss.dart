@@ -20,7 +20,14 @@ import 'package:flutter/material.dart';
 /// unfocuses the field, and a finger drag on a Windows tablet does not put its
 /// touch keyboard away. Telling the devices apart per drag needs a listener
 /// that also honours each scroll view's own `keyboardDismissBehavior`, which
-/// the autocomplete overlay relies on to keep its field focused.
+/// the autocomplete overlay sets so its own list keeps its field focused
+/// (though a scroll view around that field still hears the list's drags; see
+/// below).
+///
+/// A scroll view drops the focus on a drag in any scroll view inside it, and
+/// that includes one drawn in the overlay by a widget inside it: a dropdown's
+/// open menu would close on its own scroll. `AppDropdownField` keeps its
+/// menu's scroll notifications to itself for that reason.
 ///
 /// [AppScrollBehavior] applies it to every scrollable by default, so an explicit
 /// use is only needed to be unambiguous.

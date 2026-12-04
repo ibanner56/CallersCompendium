@@ -237,7 +237,8 @@ class CallersBoxOnline implements OnlineSearchService {
   /// calling history, cross-reference linking) are empty. A synthetic Caller's
   /// Box [Provenance] is attached so the detail's provenance line shows the
   /// "via The Caller's Box" attribution (the pipeline only attaches provenance
-  /// at commit, so the parsed dance carries none yet).
+  /// at commit, so the parsed dance carries none yet). The draft's interpreter
+  /// names are shown as given: they resolve to people only at commit.
   DanceDetailData _detailFor(StructuredDraft draft, {required DateTime now}) {
     final raw = draft.raw;
     final dance = draft.dance.copyWith(
@@ -252,6 +253,7 @@ class CallersBoxOnline implements OnlineSearchService {
     return DanceDetailData(
       dance: dance,
       authorNames: const [],
+      interpreterNames: draft.interpreterNames,
       tagNames: const [],
       customFields: const [],
       relatedDanceTitles: const {},

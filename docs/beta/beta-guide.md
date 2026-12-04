@@ -42,7 +42,7 @@ Every part of the app is ready for you to rely on, including:
   back (see [Your data is safe](#your-data-is-safe) below).
 - **Device Sync** *(experimental)* — keep your library in step across your own
   devices. It is off until you turn it on, under **Settings › Experimental**; see
-  the [Device Sync section](../user/settings.md#device-sync) of the Settings guide.
+  the [Device Sync guide](../user/device-sync.md).
 
 ## What to expect
 

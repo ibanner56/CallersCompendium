@@ -17,29 +17,32 @@ import '../figures_support.dart';
 
 /// A minimal Caller's Box per-dance JSON payload (trimmed to the fields
 /// [CallersBoxAdapter] reads), used by the load/import policy tests.
-String _danceJson({String id = '10600', String name = 'Money Musk'}) =>
-    jsonEncode({
-      'ID': id,
-      'Name': name,
-      'Authors': <String>['Traditional'],
-      'InterpretedBy': <String>[],
-      'Permission': 'full',
-      'FormationBase': 'Triple Minor - Proper',
-      'FormationDetail': '',
-      'Progression': 'Single',
-      'PhraseStructure': '',
-      'CallingNotes': <String>[],
-      'OtherNames': <String>[],
-      'Music': <String>[],
-      'Tunes': <String>[],
-      'Appearances': <Map<String, Object?>>[],
-      'phrases': <Map<String, Object?>>[
-        {
-          'name': 'A1',
-          'figures': <String>['Actives balance and swing'],
-        },
-      ],
-    });
+String _danceJson({
+  String id = '10600',
+  String name = 'Money Musk',
+  List<String> interpretedBy = const [],
+}) => jsonEncode({
+  'ID': id,
+  'Name': name,
+  'Authors': <String>['Traditional'],
+  'InterpretedBy': interpretedBy,
+  'Permission': 'full',
+  'FormationBase': 'Triple Minor - Proper',
+  'FormationDetail': '',
+  'Progression': 'Single',
+  'PhraseStructure': '',
+  'CallingNotes': <String>[],
+  'OtherNames': <String>[],
+  'Music': <String>[],
+  'Tunes': <String>[],
+  'Appearances': <Map<String, Object?>>[],
+  'phrases': <Map<String, Object?>>[
+    {
+      'name': 'A1',
+      'figures': <String>['Actives balance and swing'],
+    },
+  ],
+});
 
 /// A trimmed Caller's Box results page with a single result row, modelled on
 /// the live HTML structure (bare table, leading icon cells, a `dance.php?id=N`
@@ -997,6 +1000,18 @@ void main() {
         expect(preview.alreadyInCollection, isFalse);
       },
     );
+
+    test('the preview shows the dance\'s interpreters', () async {
+      final repos = openTestRepositories();
+      final online = onlineWithJson(
+        _danceJson(interpretedBy: ['Kate Van Winkle Keller and George Fogg']),
+      );
+      final preview = await online.loadPreview(repos, result());
+      expect(preview.detail.interpreterNames, [
+        'Kate Van Winkle Keller',
+        'George Fogg',
+      ]);
+    });
 
     test('import creates a brand-new dance', () async {
       final repos = openTestRepositories();
