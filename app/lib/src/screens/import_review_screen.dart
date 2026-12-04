@@ -554,6 +554,11 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   /// User-presentable message from the last failed URL fetch, or `null`.
   String? _fetchError;
 
+  /// User-presentable refusal of the text in the paste field (a full backup
+  /// pasted there), shown under the field until the text is edited or
+  /// replaced, or `null`.
+  String? _pasteError;
+
   /// Whether the text payload came from a file (a pick, or a file shared into
   /// the app) rather than a paste or a URL fetch. Set by [_chooseFile] and the
   /// share-target seed; cleared by a successful fetch and by any hand edit of
@@ -796,6 +801,11 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     super.dispose();
   }
 
+  /// The refusal for a full backup brought to this screen: the message an
+  /// opened backup gets from the operating-system intake (PLAT-2).
+  static String _backupMessage(AppLocalizations l10n) =>
+      archiveIntakeRejectionMessage(l10n, ArchiveIntakeRejectionReason.backup);
+
   Future<void> _chooseFile() async {
     final textPicker = widget.picker;
     final filePicker = widget.filePicker ?? pickImportAnyFile;
@@ -836,12 +846,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
         messenger.showSnackBar(
           SnackBar(
             key: const ValueKey('import-file-is-backup'),
-            content: Text(
-              archiveIntakeRejectionMessage(
-                l10n,
-                ArchiveIntakeRejectionReason.backup,
-              ),
-            ),
+            content: Text(_backupMessage(l10n)),
           ),
         );
         return;
@@ -861,6 +866,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
         return;
       }
       _pasteController.text = text;
+      _pasteError = null;
       // A freshly picked file replaces any URL-sourced payload; drop stale
       // provenance so this import is recorded as file/paste (uri == null).
       // The shared-bundle decision is made once, later, by _plan.
@@ -913,6 +919,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       _publishedArchiveBytes = null;
       _selected = source;
       _fetchError = null;
+      _pasteError = null;
       _sourceUri = null;
       _payloadBytes = null;
       _usrArchive = null;
@@ -1028,6 +1035,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       _cachedPickedBundle = null;
       _bundleMemoText = null;
       _pasteController.text = seeded.json;
+      _pasteError = null;
       _urlController.clear();
       _sourceUri = null;
       _payloadFromFile = true;
@@ -1139,8 +1147,15 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     try {
       final body = await fetcher(target);
       if (!mounted) return;
+      // A fetched backup is refused as a chosen one is: said under the URL,
+      // with the text field left as it was, so there is nothing to review.
+      if (isBackupContainerJson(body)) {
+        setState(() => _fetchError = _backupMessage(l10n));
+        return;
+      }
       setState(() {
         _pasteController.text = body;
+        _pasteError = null;
         // Provenance is the URL actually fetched (the resolved endpoint), not
         // the human URL/id the user typed.
         _sourceUri = target;
@@ -1206,6 +1221,24 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     } else if (payload.trim().isEmpty) {
       return;
     }
+    // A full backup pasted into the text field is Restore's to read (PLAT-2),
+    // as one chosen with Choose file… is: said under the field it was pasted
+    // in, and nothing is planned. [isBackupContainerJson] scans the text once
+    // and parses it only if it names the backup envelope, so an ordinary
+    // paste is not decoded an extra time on this thread.
+    if (!_isByteSource &&
+        publishedBytes == null &&
+        isBackupContainerJson(payload)) {
+      final message = _backupMessage(AppLocalizations.of(context));
+      setState(() {
+        if (_isPastedTextSource) {
+          _titleListError = message;
+        } else {
+          _pasteError = message;
+        }
+      });
+      return;
+    }
     // A dance link pasted into the text field (issue #2335) is read here, with
     // no network, before any source sees it: the title-list source would
     // otherwise look it up online as a title.
@@ -1245,6 +1278,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       _phase = _Phase.planning;
       _planError = null;
       _planProgress = null;
+      _pasteError = null;
     });
     try {
       final pipeline = ImportPipeline(
@@ -3526,8 +3560,10 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
                       _payloadBytes = null;
                       _usrArchive = null;
                       // A cap refusal belongs to the title-list source; it must
-                      // not linger over a different source's input.
+                      // not linger over a different source's input, nor a
+                      // paste refusal over another source's.
                       _titleListError = null;
+                      _pasteError = null;
                     });
                   },
             entries: [
@@ -3802,13 +3838,41 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
               // import is recorded as a paste (uri == null).
               _sourceUri = null;
               _payloadFromFile = false;
-              setState(() {});
+              setState(() => _pasteError = null);
             },
             decoration: InputDecoration(
               border: const OutlineInputBorder(),
               labelText: l10n.importReviewPasteJson,
             ),
           ),
+          if (_pasteError != null)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.xs),
+              child: Semantics(
+                container: true,
+                liveRegion: true,
+                child: Row(
+                  key: const ValueKey('import-paste-error'),
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.error_outline,
+                      size: 16,
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        _pasteError!,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
         ],
         if (!_showPublishedCatalog) ...[
           const SizedBox(height: 16),

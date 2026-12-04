@@ -1423,8 +1423,9 @@ are in **Settings ▸ General ▸ Backup & restore**:
   shows when you last backed up.
 
 A backup file opened like a share file isn't imported: the app says it is a
-backup and points you to **Restore from a backup**. For the full steps, see
-[Backup & portability](./backup-portability.md).
+backup and points you to **Restore from a backup**. The same goes for a backup
+pasted into **Import dances** or fetched there from a URL. For the full steps,
+see [Backup & portability](./backup-portability.md).
 
 ## Where to go next
 
