@@ -2978,8 +2978,9 @@ class CallersBoxAdapter implements SourceAdapter {
   /// One TCB `Appearances` entry as text, or null when it names no source:
   /// the source, its volume and number (`American Dance Circle 1999 Mar`), the
   /// page, the date, the names the dance appeared under there, and TCB's own
-  /// notes on the entry (`Garbled`, `With pictures`). Each part is read only
-  /// when it is a string, or a list of strings for `altnames` and `notes`.
+  /// notes on the entry (`Garbled`, `With pictures`). Each part is read when
+  /// it is a string, number or boolean (or a list of them, for `altnames` and
+  /// `notes`); any other value is skipped.
   static String? _formatAppearance(Map<Object?, Object?> item) {
     final source = _asString(item['source'])?.trim();
     if (source == null || source.isEmpty) return null;
@@ -3083,14 +3084,16 @@ class CallersBoxAdapter implements SourceAdapter {
   /// the label prefix that says what the video shows: the dance as written,
   /// danced virtually (TCB's `Virtual?` adaptations for dancing apart), a
   /// variant, or a variant danced virtually.
-  static final RegExp _httpScheme = RegExp('^https?://', caseSensitive: false);
-
   static const List<(String, String?)> _videoLists = [
     ('Videos', null),
     ('VirtualVideos', 'Virtual'),
     ('VariantVideos', 'Variant'),
     ('VariantVirtualVideos', 'Virtual variant'),
   ];
+
+  /// The scheme stripped from a URL's de-duplication key in [_buildLinks], so
+  /// `http` and `https` count as one URL.
+  static final RegExp _httpScheme = RegExp('^https?://', caseSensitive: false);
 
   /// One TCB video entry, `URL [{variant}] [<note> text] [<r> mark]`, read
   /// as the link's URL and label. The URL is the first word, kept only when
