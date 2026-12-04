@@ -19480,10 +19480,10 @@ abstract class AppLocalizations {
   /// **'Several cards to a page'**
   String get settingsCallingCardsSheetsTitle;
 
-  /// Subtitle of the several-cards-to-a-page switch.
+  /// Subtitle of the several-cards-to-a-page switch. The switch decides how one dance's card prints, and which choice the print prompt starts on when several dances print (a program, or dances selected in the Collection).
   ///
   /// In en, this message translates to:
-  /// **'Print on ordinary paper, as many cards to a page as fit, with marks to cut along. The paper is the one you choose when you print.'**
+  /// **'Print on ordinary paper, as many cards to a page as fit, with marks to cut along. The paper is the one you choose when you print. A single dance prints this way; for a program or selected dances you choose each time, starting from this.'**
   String get settingsCallingCardsSheetsSubtitle;
 
   /// Snack bar after printing calling cards several to a page when the card size does not fit on the chosen paper.
@@ -19491,6 +19491,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'These cards are bigger than the paper, so each was printed smaller, one to a page.'**
   String get exportCallingCardsBiggerThanPaper;
+
+  /// Title of the dialog shown before printing several calling cards (a program's dances, or dances selected in the Collection): it asks how to lay the cards out on paper.
+  ///
+  /// In en, this message translates to:
+  /// **'Print calling cards'**
+  String get callingCardsPrintPromptTitle;
+
+  /// Choice in the print-calling-cards dialog: tile as many cards as fit onto each page of ordinary paper.
+  ///
+  /// In en, this message translates to:
+  /// **'Several cards to a page'**
+  String get callingCardsPrintPromptSheets;
+
+  /// Second line under the several-cards-to-a-page choice in the print-calling-cards dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'On ordinary paper, with marks to cut along'**
+  String get callingCardsPrintPromptSheetsDetail;
+
+  /// Choice in the print-calling-cards dialog: print each card on its own page, the card's own size.
+  ///
+  /// In en, this message translates to:
+  /// **'One card per page'**
+  String get callingCardsPrintPromptOnePerPage;
+
+  /// Second line under the one-card-per-page choice in the print-calling-cards dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Each page is the card\'s own size, for card stock'**
+  String get callingCardsPrintPromptOnePerPageDetail;
+
+  /// Confirm button of the print-calling-cards dialog: opens the system print dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Print'**
+  String get callingCardsPrintPromptConfirm;
+
+  /// Collection selection-mode overflow menu item, above Export as CSV: prints one calling card for each selected dance. Shown only while Settings > Experimental > Calling cards is on.
+  ///
+  /// In en, this message translates to:
+  /// **'Print calling cards'**
+  String get collectionPrintCallingCards;
+
+  /// Name of the print job, and of the PDF if the user saves one, when calling cards for several dances selected in the Collection print. A noun, not a command.
+  ///
+  /// In en, this message translates to:
+  /// **'Calling cards'**
+  String get callingCardsPrintJobName;
+
+  /// Snack bar after Print calling cards in Collection selection mode when every selected dance was deleted (for example on another device) before the cards printed.
+  ///
+  /// In en, this message translates to:
+  /// **'None of these dances is in your collection any more, so there\'s nothing to print.'**
+  String get collectionPrintCallingCardsNoneLeft;
+
+  /// Snack bar shown when printing calling cards for the dances selected in the Collection fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t print these calling cards. Your dances are unchanged. Try again.'**
+  String get collectionPrintCallingCardsError;
 
   /// Settings ▸ Defaults ▸ Program defaults row and manager screen title for the list of program templates.
   ///

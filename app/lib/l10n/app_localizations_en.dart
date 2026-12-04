@@ -13327,11 +13327,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsCallingCardsSheetsSubtitle =>
-      'Print on ordinary paper, as many cards to a page as fit, with marks to cut along. The paper is the one you choose when you print.';
+      'Print on ordinary paper, as many cards to a page as fit, with marks to cut along. The paper is the one you choose when you print. A single dance prints this way; for a program or selected dances you choose each time, starting from this.';
 
   @override
   String get exportCallingCardsBiggerThanPaper =>
       'These cards are bigger than the paper, so each was printed smaller, one to a page.';
+
+  @override
+  String get callingCardsPrintPromptTitle => 'Print calling cards';
+
+  @override
+  String get callingCardsPrintPromptSheets => 'Several cards to a page';
+
+  @override
+  String get callingCardsPrintPromptSheetsDetail =>
+      'On ordinary paper, with marks to cut along';
+
+  @override
+  String get callingCardsPrintPromptOnePerPage => 'One card per page';
+
+  @override
+  String get callingCardsPrintPromptOnePerPageDetail =>
+      'Each page is the card\'s own size, for card stock';
+
+  @override
+  String get callingCardsPrintPromptConfirm => 'Print';
+
+  @override
+  String get collectionPrintCallingCards => 'Print calling cards';
+
+  @override
+  String get callingCardsPrintJobName => 'Calling cards';
+
+  @override
+  String get collectionPrintCallingCardsNoneLeft =>
+      'None of these dances is in your collection any more, so there\'s nothing to print.';
+
+  @override
+  String get collectionPrintCallingCardsError =>
+      'Couldn\'t print these calling cards. Your dances are unchanged. Try again.';
 
   @override
   String get settingsProgramTemplatesTitle => 'Program templates';

@@ -12830,13 +12830,53 @@
   "@settingsCallingCardsSheetsTitle": {
     "x-sourceSha256": "007bda11261b6308f8db8297b032d3c34ef5de13a70b016bbd3035eece0765a6"
   },
-  "settingsCallingCardsSheetsSubtitle": "普通紙に、入るだけの枚数を並べて、切り取り用の目印を付けて印刷します。用紙は印刷時に選んだものを使います。",
+  "settingsCallingCardsSheetsSubtitle": "普通紙に、入るだけの枚数を並べて、切り取り用の目印を付けて印刷します。用紙は印刷時に選んだものを使います。1つのダンスはこの設定で印刷されます。プログラムや選択したダンスを印刷するときは、この設定を初期値として毎回選べます。",
   "@settingsCallingCardsSheetsSubtitle": {
-    "x-sourceSha256": "c8643e6ca58f504b9366e91a1f70cd69ffec7c376b4a588ae25dab4787a0f8c4"
+    "x-sourceSha256": "5bef22dadd7486bcd8b6545d20b741185116f459e7e948e5d71c1f5d537ae0e1"
   },
   "exportCallingCardsBiggerThanPaper": "カードが用紙より大きいため、1ページに1枚ずつ縮小して印刷しました。",
   "@exportCallingCardsBiggerThanPaper": {
     "x-sourceSha256": "b72cf3ae14970e26d9ca98cdea00c2c9a23b004b7d9084777486e2730750cbd6"
+  },
+  "callingCardsPrintPromptTitle": "コーリングカードを印刷",
+  "@callingCardsPrintPromptTitle": {
+    "x-sourceSha256": "755d6b903e0cbd21ae1058987b652ce42fc638222a9b378256db5f43aadf95f7"
+  },
+  "callingCardsPrintPromptSheets": "1ページに複数枚",
+  "@callingCardsPrintPromptSheets": {
+    "x-sourceSha256": "007bda11261b6308f8db8297b032d3c34ef5de13a70b016bbd3035eece0765a6"
+  },
+  "callingCardsPrintPromptSheetsDetail": "普通紙に、切り取り用の目印付きで",
+  "@callingCardsPrintPromptSheetsDetail": {
+    "x-sourceSha256": "d20f8aca76dbb09a702d619e0ac5e3a408a15e80a6825e70daaf68da98873868"
+  },
+  "callingCardsPrintPromptOnePerPage": "1ページに1枚",
+  "@callingCardsPrintPromptOnePerPage": {
+    "x-sourceSha256": "f25bd58ae22a1abaa39eb464d77c7fd481ce713bd5edd8d7717afddb9b14dff2"
+  },
+  "callingCardsPrintPromptOnePerPageDetail": "各ページがカードと同じサイズ。カード用紙向け",
+  "@callingCardsPrintPromptOnePerPageDetail": {
+    "x-sourceSha256": "568d2f7e0614dc35f2579a9ed048d41cc1eaf19c8de4bd3a37040c08b8eaab3d"
+  },
+  "callingCardsPrintPromptConfirm": "印刷",
+  "@callingCardsPrintPromptConfirm": {
+    "x-sourceSha256": "df0fe79898ef413ea686b3c25368cff678815b14862c796aa366ca40bdb547c7"
+  },
+  "collectionPrintCallingCards": "コーリングカードをまとめて印刷",
+  "@collectionPrintCallingCards": {
+    "x-sourceSha256": "755d6b903e0cbd21ae1058987b652ce42fc638222a9b378256db5f43aadf95f7"
+  },
+  "callingCardsPrintJobName": "コーリングカード",
+  "@callingCardsPrintJobName": {
+    "x-sourceSha256": "4389f7e10c996f06485184f6693fc44368c344b1fecd4943096e833d3637fa01"
+  },
+  "collectionPrintCallingCardsNoneLeft": "選択したダンスはどれもコレクションに残っていないため、印刷するものがありません。",
+  "@collectionPrintCallingCardsNoneLeft": {
+    "x-sourceSha256": "cd614abb7038d3bbbf498ca2cf413ee1e3c1562d3fa69063d2e87bbdadc3fa4c"
+  },
+  "collectionPrintCallingCardsError": "コーリングカードを印刷できませんでした。ダンスは変更されていません。もう一度お試しください。",
+  "@collectionPrintCallingCardsError": {
+    "x-sourceSha256": "4f2d565e23511d9eb1881fade2c9d748519a11e3a24db350874df5356b8a9eeb"
   },
   "settingsProgramTemplatesTitle": "プログラムのテンプレート",
   "@settingsProgramTemplatesTitle": {

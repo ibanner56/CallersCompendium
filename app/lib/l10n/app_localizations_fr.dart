@@ -13538,11 +13538,45 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsCallingCardsSheetsSubtitle =>
-      'Imprimer sur du papier ordinaire, autant de fiches par page qu’il en tient, avec des repères de coupe. Le papier est celui que vous choisissez à l’impression.';
+      'Imprimer sur du papier ordinaire, autant de fiches par page qu’il en tient, avec des repères de coupe. Le papier est celui que vous choisissez à l’impression. Une seule danse s’imprime ainsi ; pour un programme ou des danses sélectionnées, vous choisissez à chaque fois, en partant de ce réglage.';
 
   @override
   String get exportCallingCardsBiggerThanPaper =>
       'Ces fiches sont plus grandes que le papier : chacune a donc été imprimée en plus petit, une par page.';
+
+  @override
+  String get callingCardsPrintPromptTitle => 'Imprimer les fiches d’appel';
+
+  @override
+  String get callingCardsPrintPromptSheets => 'Plusieurs fiches par page';
+
+  @override
+  String get callingCardsPrintPromptSheetsDetail =>
+      'Sur du papier ordinaire, avec des repères de coupe';
+
+  @override
+  String get callingCardsPrintPromptOnePerPage => 'Une fiche par page';
+
+  @override
+  String get callingCardsPrintPromptOnePerPageDetail =>
+      'Chaque page a la taille de la fiche, pour du bristol';
+
+  @override
+  String get callingCardsPrintPromptConfirm => 'Imprimer';
+
+  @override
+  String get collectionPrintCallingCards => 'Imprimer les fiches d’appel';
+
+  @override
+  String get callingCardsPrintJobName => 'Fiches d’appel';
+
+  @override
+  String get collectionPrintCallingCardsNoneLeft =>
+      'Aucune de ces danses n’est plus dans votre collection : il n’y a rien à imprimer.';
+
+  @override
+  String get collectionPrintCallingCardsError =>
+      'Impossible d’imprimer ces fiches d’appel. Vos danses sont inchangées. Réessayez.';
 
   @override
   String get settingsProgramTemplatesTitle => 'Modèles de programme';
