@@ -411,7 +411,7 @@ void main() {
     test('the role\'s wave trades rows to seat the role in the centre', () {
       // From the side lines a right-hand centre puts the Larks there; both
       // sides trading rows seats the Robins, as the Gravitational Wave
-      // Detector does for `form_short_waves` (agent's call, from review).
+      // Detector does for `form_short_waves` (user-ruled 2026-12-04, from review).
       final after = ok(const RoryOMore(who: WhoSet.role2s), start());
       expect(
         after.dancers.keys
