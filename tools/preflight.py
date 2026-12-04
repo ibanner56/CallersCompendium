@@ -199,10 +199,11 @@ STOP_ONCE_SECONDS = 1.0
 # with what they started.
 STOP_HOLD_SECONDS = 30.0
 
-# How many times `_held_back` tries to put the signals back. A round is cut
-# short only by a handler raising at a signal that came in the microseconds
-# of it, so two or three is the most a run will see; this is for a failure
-# that comes every time, which would otherwise be tried for good.
+# How many times `_held_back` tries to put the signals back. In a run, a
+# round is cut short by a handler raising at a signal that came in the
+# microseconds of it. The limit is for a failure that would come every time
+# (setting a handler outside the main thread, which `_held_back` does not
+# do), so that a mistake there fails instead of trying for good.
 PUT_BACK_ROUNDS = 10
 
 # Where Linux lists its processes.
@@ -1506,6 +1507,11 @@ def _held_back() -> Iterator[None]:
     reaches it within `STOP_ONCE_SECONDS` of a stop, and acts on one that
     reaches it later.
 
+    Putting the handlers back is tried `PUT_BACK_ROUNDS` times. Where that
+    runs out, what stands in for a handler that was not put back hands each
+    signal to that handler from then on, so the signal is not lost for the
+    rest of the run.
+
     Only a handler set from Python is put off: only that can raise here. A
     signal that is ignored stays ignored, which a command started in the
     block has to inherit: a handler is not carried into a new program, so a
@@ -1517,24 +1523,37 @@ def _held_back() -> Iterator[None]:
         yield
         return
     came: list[int] = []
+    left: list[bool] = []
     held = {
         signum: handler
         for signum in (signal.SIGINT, *STOP_SIGNALS)
         if callable(handler := signal.getsignal(signum))
     }
+
+    def stand_in(signum: int, frame: object) -> None:
+        # Once the block has been left, a stand-in still in place is one
+        # that could not be put back: the signal goes to the handler.
+        if left:
+            held[signum](signum, frame)
+        else:
+            came.append(signum)
+
     try:
         # Inside the `try`: a signal not yet put off can raise here, and
         # those already put off have to be put back.
         for signum in held:
-            signal.signal(signum, lambda signum, _frame: came.append(signum))
+            signal.signal(signum, stand_in)
         yield
     finally:
+        left.append(True)
         # Put back until a whole round of it is done, for `PUT_BACK_ROUNDS`
         # rounds at most. One that has been put back can raise, at a signal
         # that comes just then, before the rest have been; left as they
         # were, the rest would be given to nothing for as long as the run
-        # went on. The first such raise goes on once they all have been (or
-        # the rounds have run out), and in place of what came in the block.
+        # went on. A signal to a stand-in not yet put back goes to its
+        # handler now, and can raise the same way. The first such raise goes
+        # on once they all have been (or the rounds have run out), and in
+        # place of what came in the block.
         broke: BaseException | None = None
         for _round in range(PUT_BACK_ROUNDS):
             try:

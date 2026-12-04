@@ -2306,27 +2306,25 @@ def test_a_signal_as_signals_are_being_put_back_leaves_none_of_them_put_off() ->
 def test_signals_that_cannot_be_put_back_are_tried_a_few_times_only() -> None:
     """Putting the signals back is tried again when a round of it is cut
     short, but a failure that comes every time (as setting a handler
-    anywhere but the main thread does) is tried a few times only, and then
-    goes on its way, instead of being tried for as long as the run lasts.
-    The failing setter gives up failing after a thousand calls, so that a
-    loop without end fails this test rather than hanging it."""
+    anywhere but the main thread does) is tried `PUT_BACK_ROUNDS` times, and
+    then the first such failure goes on its way, instead of being tried for
+    as long as the run lasts. The failing setter gives up failing after a
+    thousand calls, so that a loop without end fails this test rather than
+    hanging it. The test sets its own handlers: a process started with an
+    interrupt ignored (a background job of a script) has none to put off."""
     if os.name != "posix":
         return
+    signals = (signal.SIGINT, *preflight.STOP_SIGNALS)
     real = signal.signal
     calls: list[int] = []
-    held = sum(
-        callable(signal.getsignal(signum))
-        for signum in (signal.SIGINT, *preflight.STOP_SIGNALS)
-    )
-    assert held, "the default interrupt handler is set from Python"
 
     def swap(signum: int, handler):
         calls.append(signum)
-        if held < len(calls) <= 1000:
-            raise ValueError("cannot be set")
+        if len(signals) < len(calls) <= 1000:
+            raise ValueError(len(calls))
         return real(signum, handler)
 
-    before = {signum: signal.getsignal(signum) for signum in (signal.SIGINT, *preflight.STOP_SIGNALS)}
+    before = {signum: real(signum, signal.default_int_handler) for signum in signals}
     try:
         preflight.signal.signal = swap
         try:
@@ -2341,8 +2339,48 @@ def test_signals_that_cannot_be_put_back_are_tried_a_few_times_only() -> None:
     finally:
         for signum, was in before.items():
             real(signum, was)
-    assert isinstance(outcome, ValueError), outcome
-    assert len(calls) < 1000, len(calls)
+    assert isinstance(outcome, ValueError) and outcome.args == (len(signals) + 1,), outcome
+    rounds = len(calls) - len(signals)
+    assert rounds == preflight.PUT_BACK_ROUNDS <= 10, (rounds, preflight.PUT_BACK_ROUNDS)
+
+
+def test_a_signal_that_could_not_be_put_back_still_reaches_its_handler() -> None:
+    """Where the rounds of putting back run out, what stands in for a
+    handler is left where it was. Once the block has been left it hands the
+    signal to the handler it stood in for, rather than keeping it for a
+    block that is over, so the signal is not given to nothing for the rest
+    of the run."""
+    if os.name != "posix":
+        return
+    signals = (signal.SIGINT, *preflight.STOP_SIGNALS)
+    stuck = signals[-1]
+    real = signal.signal
+    given: list[int] = []
+    setting_off = [True]
+
+    def swap(signum: int, handler):
+        if not setting_off[0] and signum == stuck:
+            raise ValueError(signum)
+        return real(signum, handler)
+
+    def handler(signum: int, _frame: object) -> None:
+        given.append(signum)
+
+    before = {signum: real(signum, handler) for signum in signals}
+    try:
+        preflight.signal.signal = swap
+        try:
+            with preflight._held_back():
+                setting_off[0] = False
+        except ValueError:
+            pass
+        finally:
+            preflight.signal.signal = real
+        signal.raise_signal(stuck)
+    finally:
+        for signum, was in before.items():
+            real(signum, was)
+    assert given == [stuck], given
 
 
 def test_a_signal_stops_a_run_once() -> None:
