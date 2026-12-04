@@ -118,12 +118,12 @@ class IncomingFileStagerTest {
     }
 
     @Test
-    fun `the default cap is 25 MiB`() {
-        assertEquals(25L * 1024 * 1024, IncomingFileStager.MAX_INCOMING_BYTES)
+    fun `the default cap is 50 MiB`() {
+        assertEquals(50L * 1024 * 1024, IncomingFileStager.MAX_INCOMING_BYTES)
     }
 
     @Test
-    fun `the default stager stages a file at 25 MiB and refuses one byte more`() {
+    fun `the default stager stages a file at 50 MiB and refuses one byte more`() {
         val atCap = IncomingFileStager.MAX_INCOMING_BYTES
         fun sized(n: Long) = object : InputStream() {
             var left = n

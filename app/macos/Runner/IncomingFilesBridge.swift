@@ -136,10 +136,12 @@ final class IncomingFilesBridge {
 /// `internal` (not `private`) so the `RunnerTests` target can exercise it via
 /// `@testable import Caller_s_Compendium`.
 enum IncomingFileStager {
-  /// Must equal `kMaxIncomingArchiveBytes` in
-  /// `lib/src/data/archive_intake_service.dart` (25 MiB); a Dart test
+  /// Must equal `kMaxBackupFileBytes` in `lib/src/data/backup_io.dart`
+  /// (50 MiB), not the 25 MiB share-file cap: Dart reads a file over that cap
+  /// only far enough to tell a full backup, which it names one, from anything
+  /// else, which it refuses as too large. A Dart test
   /// (`incoming_native_limits_test.dart`) fails if they drift.
-  static let maxBytes: Int64 = 26_214_400
+  static let maxBytes: Int64 = 52_428_800
 
   enum Outcome: Equatable {
     case copied(String)

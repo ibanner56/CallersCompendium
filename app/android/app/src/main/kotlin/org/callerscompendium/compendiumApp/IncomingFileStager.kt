@@ -71,10 +71,13 @@ internal class IncomingFileStager(
     }
 
     companion object {
-        /** Must equal `kMaxIncomingArchiveBytes` in
-         * `lib/src/data/archive_intake_service.dart` (25 MiB); a Dart test
-         * (`incoming_native_limits_test.dart`) fails if they drift. */
-        const val MAX_INCOMING_BYTES = 26214400L
+        /** Must equal `kMaxBackupFileBytes` in
+         * `lib/src/data/backup_io.dart` (50 MiB), not the 25 MiB share-file
+         * cap: Dart reads a file over that cap only far enough to tell a full
+         * backup, which it names one, from anything else, which it refuses as
+         * too large. A Dart test (`incoming_native_limits_test.dart`) fails if
+         * they drift. */
+        const val MAX_INCOMING_BYTES = 52428800L
         const val COPY_BUFFER_BYTES = 8192
     }
 }

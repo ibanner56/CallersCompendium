@@ -9,6 +9,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:http/http.dart' as http;
 
+import 'backup_io.dart' show kMaxBackupFileBytes;
 import 'file_dialog_labels.dart';
 import 'picker_copy.dart';
 import 'picker_extensions.dart';
@@ -80,8 +81,9 @@ class ImportFileTooLargeException implements Exception {
 }
 
 /// Raised instead of [ImportFileTooLargeException] when a file over its import
-/// cap begins with a full backup's envelope and is no larger than a backup may
-/// be, so the user is sent to Restore rather than told the file is too large.
+/// cap begins with a full backup's envelope ([startsWithBackupEnvelope]) and is
+/// no larger than a backup may be, so the user is sent to Restore rather than
+/// told the file is too large.
 ///
 /// Carries only the typed [length] read — no user prose.
 class ImportFileIsBackupException implements Exception {
@@ -92,6 +94,59 @@ class ImportFileIsBackupException implements Exception {
 
   @override
   String toString() => 'ImportFileIsBackupException(length: $length)';
+}
+
+/// How many leading bytes [startsWithBackupEnvelope] looks at.
+const int kBackupEnvelopeSniffBytes = 1024;
+
+const List<int> _backupEnvelopeKey = [
+  0x22, 0x62, 0x61, 0x63, 0x6B, 0x75, 0x70, 0x43, 0x6F, 0x6E, 0x74, 0x61, //
+  0x69, 0x6E, 0x65, 0x72, 0x22, // "backupContainer"
+];
+
+/// Whether [head], the first bytes of a file or response, opens a full
+/// backup's envelope: optional JSON whitespace, `{`, then `"backupContainer"`
+/// as the first key, followed by `:`. Only the first
+/// [kBackupEnvelopeSniffBytes] bytes are looked at.
+///
+/// This is the cheap check for a file too large to read as an import, so it
+/// is never parsed: `encodeBackup` writes the envelope's version first, and a
+/// file that opens this way but is damaged is Restore's to refuse. A file
+/// within the import cap is judged by `isBackupContainerJson` instead, which
+/// accepts the key anywhere in the root object.
+bool startsWithBackupEnvelope(List<int> head) {
+  final end = math.min(head.length, kBackupEnvelopeSniffBytes);
+  var i = 0;
+  int skipSpace(int i) {
+    while (i < end) {
+      final b = head[i];
+      if (b != 0x20 && b != 0x09 && b != 0x0A && b != 0x0D) break;
+      i++;
+    }
+    return i;
+  }
+
+  i = skipSpace(i);
+  if (i >= end || head[i] != 0x7B) return false; // {
+  i = skipSpace(i + 1);
+  if (i + _backupEnvelopeKey.length > end) return false;
+  for (final b in _backupEnvelopeKey) {
+    if (head[i++] != b) return false;
+  }
+  i = skipSpace(i);
+  return i < end && head[i] == 0x3A; // :
+}
+
+/// The first [kBackupEnvelopeSniffBytes] of [buffered] bytes followed by
+/// [next].
+List<int> _envelopeHead(List<int> buffered, List<int> next) {
+  if (buffered.length >= kBackupEnvelopeSniffBytes) {
+    return buffered.sublist(0, kBackupEnvelopeSniffBytes);
+  }
+  return [
+    ...buffered,
+    ...next.take(kBackupEnvelopeSniffBytes - buffered.length),
+  ];
 }
 
 /// Reads [stream] fully into memory, but **fails closed** the instant more than
@@ -112,6 +167,15 @@ class ImportFileIsBackupException implements Exception {
 /// the stream outruns it, the cap is still enforced from what actually arrives,
 /// and an overshooting hint is trimmed away.
 ///
+/// With [backupMaxBytes] (above [maxBytes]), a stream that crosses [maxBytes]
+/// but opens a full backup's envelope ([startsWithBackupEnvelope]) is not
+/// refused as too large there: what was buffered is dropped and the rest is
+/// counted, not kept, until the stream ends — then it throws
+/// [ImportFileIsBackupException] — or until it crosses [backupMaxBytes], when
+/// it throws [ImportFileTooLargeException] after all. So no more than
+/// [maxBytes] is ever held, and no more than [backupMaxBytes] (plus one chunk)
+/// is ever read.
+///
 /// Stream-typed (rather than [XFile]-typed) so the fail-closed behaviour is
 /// unit-testable against a synthetic multi-chunk stream that keeps producing
 /// data, with no real file or picker plugin.
@@ -124,9 +188,32 @@ Future<Uint8List> readCappedBytes(
   var capacity = (sizeHint ?? 0).clamp(0, maxBytes);
   var buffer = Uint8List(capacity);
   var length = 0;
+  // Set once the stream is known to be a backup over [maxBytes]: the bytes
+  // counted so far, none of them kept.
+  int? backupLength;
   await for (final chunk in stream) {
+    if (backupLength != null) {
+      backupLength += chunk.length;
+      if (backupLength > backupMaxBytes!) {
+        throw ImportFileTooLargeException(backupLength, maxBytes: maxBytes);
+      }
+      continue;
+    }
     final total = length + chunk.length;
     if (total > maxBytes) {
+      if (backupMaxBytes != null &&
+          backupMaxBytes > maxBytes &&
+          startsWithBackupEnvelope(
+            _envelopeHead(Uint8List.sublistView(buffer, 0, length), chunk),
+          )) {
+        buffer = Uint8List(0);
+        length = 0;
+        backupLength = total;
+        if (total > backupMaxBytes) {
+          throw ImportFileTooLargeException(total, maxBytes: maxBytes);
+        }
+        continue;
+      }
       // `await for` cancels the subscription when we throw, so we never read
       // (or buffer) the rest of the file — allocation stays bounded even if the
       // underlying file keeps growing.
@@ -141,6 +228,7 @@ Future<Uint8List> readCappedBytes(
     buffer.setRange(length, total, chunk);
     length = total;
   }
+  if (backupLength != null) throw ImportFileIsBackupException(backupLength);
   if (length == capacity) return buffer;
   final used = Uint8List.sublistView(buffer, 0, length);
   // A view pins the whole buffer; only worth keeping when little is wasted.
@@ -155,10 +243,12 @@ Future<Uint8List> readCappedBytes(
 /// the buffer up front (see [readCappedBytes]'s `sizeHint`), never to decide
 /// whether the file is acceptable. Split out from [pickImportUsrFile] so the cap
 /// is unit-testable without the native picker (tests inject an [XFile] + a small
-/// [maxBytes], mirroring `ArchiveIntakeService`).
+/// [maxBytes], mirroring `ArchiveIntakeService`). [backupMaxBytes] is passed
+/// on to [readCappedBytes].
 Future<Uint8List> readImportBytesCapped(
   XFile file, {
   int maxBytes = kMaxImportFileBytes,
+  int? backupMaxBytes,
 }) async {
   int? hint;
   try {
@@ -168,7 +258,12 @@ Future<Uint8List> readImportBytesCapped(
     // read is merely less frugal, and nothing about the file is lost or hidden.
     hint = null;
   }
-  return readCappedBytes(file.openRead(), maxBytes: maxBytes, sizeHint: hint);
+  return readCappedBytes(
+    file.openRead(),
+    maxBytes: maxBytes,
+    sizeHint: hint,
+    backupMaxBytes: backupMaxBytes,
+  );
 }
 
 /// Reads a picked `.USR` [file]'s bytes under [kMaxImportUsrBytes] — the
@@ -286,21 +381,26 @@ Future<PickedImportFile?> pickImportAnyFile() async {
 
 /// Reads a file chosen with [pickImportAnyFile] under the cap its extension
 /// names: [kMaxImportUsrBytes] for a `.usr`, [kMaxCsvImportBytes] for a
-/// `.csv`, `.txt` or `.md`, [kMaxImportFileBytes] otherwise. Split out so
-/// the caps are testable without the native picker.
+/// `.csv`, `.txt` or `.md`, [kMaxImportFileBytes] otherwise. In that last case
+/// a full backup over the cap but within [kMaxBackupFileBytes] throws
+/// [ImportFileIsBackupException] rather than [ImportFileTooLargeException], so
+/// it is sent to Restore. Split out so the caps are testable without the
+/// native picker.
 @visibleForTesting
-Future<Uint8List> readImportAnyFileBytes(XFile file) {
-  final kind = importSourceKindForFileName(file.name);
-  return readImportBytesCapped(
-    file,
-    maxBytes: switch (kind) {
-      ImportSourceKind.callersCompanionUsr => kMaxImportUsrBytes,
-      ImportSourceKind.csv ||
-      ImportSourceKind.textDocument => kMaxCsvImportBytes,
-      _ => kMaxImportFileBytes,
-    },
-  );
-}
+Future<Uint8List> readImportAnyFileBytes(XFile file) =>
+    switch (importSourceKindForFileName(file.name)) {
+      ImportSourceKind.callersCompanionUsr => readImportBytesCapped(
+        file,
+        maxBytes: kMaxImportUsrBytes,
+      ),
+      ImportSourceKind.csv || ImportSourceKind.textDocument =>
+        readImportBytesCapped(file, maxBytes: kMaxCsvImportBytes),
+      _ => readImportBytesCapped(
+        file,
+        maxBytes: kMaxImportFileBytes,
+        backupMaxBytes: kMaxBackupFileBytes,
+      ),
+    };
 
 /// Prompts the user to choose a **binary** source file for an import and returns
 /// its raw bytes, or `null` if they cancelled. See [pickImportUsrFile] for the
@@ -569,7 +669,10 @@ const Duration importFetchTimeout = Duration(seconds: 30);
 /// user-supplied URL must not be able to exhaust memory with a hostile or
 /// accidentally huge response. 8 MiB comfortably exceeds any real dance /
 /// program payload while bounding the blast radius; [_sendGuarded] aborts with
-/// a generic [UrlFetchException] once this many bytes have been read.
+/// a generic [UrlFetchException] once this many bytes have been read — unless
+/// [fetchImportUrl]'s response opens a full backup's envelope, which it counts
+/// on to [kMaxBackupFileBytes] without keeping it, to tell the user it is a
+/// backup ([UrlFetchFailureReason.backupFile]).
 const int importMaxResponseBytes = 8 * 1024 * 1024;
 
 /// Maximum number of HTTP redirects [_sendGuarded] will follow before giving up.
@@ -793,6 +896,13 @@ bool Function(Uri)? _redirectAllowlistFor(Uri origin) {
 /// response body is read with a running [importMaxResponseBytes] cap. Returns a
 /// buffered [http.Response] so callers decode charset/body exactly as before.
 ///
+/// With [backupMaxBytes], a body that crosses the cap but opens a full
+/// backup's envelope ([startsWithBackupEnvelope]) is counted on, not kept,
+/// and refused as [UrlFetchFailureReason.backupFile] if it ends within
+/// [backupMaxBytes], or as [UrlFetchFailureReason.responseTooLarge] once it
+/// crosses it — never more than [importMaxResponseBytes] held, or
+/// [backupMaxBytes] (plus one chunk) read.
+///
 /// When [url] belongs to a known online source, [_redirectAllowlistFor] pins
 /// the fetch to that source's host allowlist and **every hop is re-checked
 /// against it**, so an allowlisted archive cannot redirect the fetch off its
@@ -804,7 +914,11 @@ bool Function(Uri)? _redirectAllowlistFor(Uri origin) {
 /// canonical-domain redirect `www.contradb.com` → `contradb.com` is live today
 /// (measured 2026-08-02) and is cross-host but entirely within the ContraDB
 /// allowlist, so a same-host rule would refuse a redirect real users hit.
-Future<http.Response> _sendGuarded(String url, http.Client client) async {
+Future<http.Response> _sendGuarded(
+  String url,
+  http.Client client, {
+  int? backupMaxBytes,
+}) async {
   final parsed = Uri.tryParse(url.trim());
   if (parsed == null || !parsed.hasScheme) {
     throw const UrlFetchException(UrlFetchFailureReason.invalidUrl);
@@ -844,11 +958,43 @@ Future<http.Response> _sendGuarded(String url, http.Client client) async {
     // Buffer with a running byte total checked before each add, so a single
     // oversized chunk can't push the allocation past the cap.
     final builder = BytesBuilder(copy: false);
+    // The body's first bytes, for the backup check (kept apart because the
+    // builder cannot be read back without copying it whole).
+    final head = <int>[];
+    // Set once the body is known to be a backup over the cap: the bytes
+    // counted so far, none of them kept.
+    int? backupLength;
     await for (final chunk in streamed.stream) {
-      if (builder.length + chunk.length > importMaxResponseBytes) {
+      if (backupLength != null) {
+        backupLength += chunk.length;
+        if (backupLength > backupMaxBytes!) {
+          throw const UrlFetchException(UrlFetchFailureReason.responseTooLarge);
+        }
+        continue;
+      }
+      final total = builder.length + chunk.length;
+      if (total > importMaxResponseBytes) {
+        if (backupMaxBytes != null &&
+            backupMaxBytes > importMaxResponseBytes &&
+            startsWithBackupEnvelope(_envelopeHead(head, chunk))) {
+          builder.clear();
+          backupLength = total;
+          if (total > backupMaxBytes) {
+            throw const UrlFetchException(
+              UrlFetchFailureReason.responseTooLarge,
+            );
+          }
+          continue;
+        }
         throw const UrlFetchException(UrlFetchFailureReason.responseTooLarge);
       }
+      if (head.length < kBackupEnvelopeSniffBytes) {
+        head.addAll(chunk.take(kBackupEnvelopeSniffBytes - head.length));
+      }
       builder.add(chunk);
+    }
+    if (backupLength != null) {
+      throw const UrlFetchException(UrlFetchFailureReason.backupFile);
     }
     return http.Response.bytes(
       builder.takeBytes(),
@@ -863,7 +1009,10 @@ Future<http.Response> _sendGuarded(String url, http.Client client) async {
 /// Default [UrlFetcher]: validates the URL, performs an HTTP GET (with a
 /// [importFetchTimeout]), and returns the response body. Throws a
 /// [UrlFetchException] with a clear, user-presentable message for an invalid or
-/// empty URL, a network failure, a timeout, a non-2xx status, or an empty body.
+/// empty URL, a network failure, a timeout, a non-2xx status, an empty body,
+/// or a body over [importMaxResponseBytes] — named
+/// [UrlFetchFailureReason.backupFile] instead when it is a full backup no
+/// larger than [kMaxBackupFileBytes] (see [_sendGuarded]).
 ///
 /// [client] is an injection point for tests (e.g. `package:http`'s
 /// `MockClient`); production callers omit it and a one-shot client is used.
@@ -880,6 +1029,7 @@ Future<String> fetchImportUrl(String url, {http.Client? client}) async {
     response = await _sendGuarded(
       trimmed,
       effectiveClient,
+      backupMaxBytes: kMaxBackupFileBytes,
     ).timeout(importFetchTimeout);
   } on UrlFetchException {
     // diagnostics: silent — converts to UrlFetchException and rethrows; logged at the UI boundary

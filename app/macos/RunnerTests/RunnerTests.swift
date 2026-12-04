@@ -110,9 +110,9 @@ final class IncomingFileStagerTests: XCTestCase {
     XCTAssertEqual(outcome, .failed)
   }
 
-  /// The cap in the stager is the same 25 MiB Dart enforces.
-  func testDefaultCapIs25MiB() {
-    XCTAssertEqual(IncomingFileStager.maxBytes, 25 * 1024 * 1024)
+  /// The cap in the stager is Dart's 50 MiB backup cap.
+  func testDefaultCapIs50MiB() {
+    XCTAssertEqual(IncomingFileStager.maxBytes, 50 * 1024 * 1024)
   }
 }
 
