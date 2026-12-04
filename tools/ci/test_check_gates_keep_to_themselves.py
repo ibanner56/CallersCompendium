@@ -267,6 +267,41 @@ def test_a_gate_that_fails_gives_no_verdict() -> None:
         raise AssertionError("a failed run was given a verdict")
 
 
+def _fails_on(run: int, code: int) -> str:
+    """A stand-in that exits with `code` on its `run`th time (0 is the first,
+    unwatched, run) and passes on the others, counting in a file beside the
+    repository, where nothing is watched."""
+    return (
+        "count = Path('..', 'count')\n"
+        "n = int(count.read_text()) if count.exists() else 0\n"
+        "count.write_text(str(n + 1))\n"
+        f"sys.exit({code} if n == {run} else 0)\n"
+    )
+
+
+def test_a_first_run_that_fails_gives_no_verdict() -> None:
+    if not LINUX:
+        return
+    try:
+        _check(_fails_on(0, 6))
+    except guard.CannotWatch as error:
+        assert "first" in str(error) and "exit 6" in str(error), error
+    else:
+        raise AssertionError("a failed first run was given a verdict")
+
+
+def test_a_watched_run_that_fails_gives_no_verdict() -> None:
+    if not LINUX:
+        return
+    for run in (1, 2):
+        try:
+            _check(_fails_on(run, 5))
+        except guard.CannotWatch as error:
+            assert f"run {run} of the gates failed (exit 5)" in str(error), error
+        else:
+            raise AssertionError(f"a failed watched run {run} was given a verdict")
+
+
 def test_the_findings_are_read_from_both_runs() -> None:
     """A write that breaks the rule is reported whichever run made it; a
     name is the same name only when both runs wrote it."""
