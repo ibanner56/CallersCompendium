@@ -292,6 +292,21 @@ def test_a_watch_that_sees_nothing_gives_no_verdict() -> None:
         guard.Watch.drain = drain
 
 
+def test_a_directory_gone_before_it_could_be_watched_is_not_a_failure_to_watch() -> None:
+    """A directory made and removed again at once is reported as made by the
+    watch on its parent; that the watch then finds nothing there to follow is
+    not a watch that failed. Whether a run gets there first is a race, so
+    this asks it directly."""
+    if not LINUX:
+        return
+    with tempfile.TemporaryDirectory(prefix="gates-test-") as name:
+        watch = guard.Watch()
+        try:
+            assert watch._add(Path(name, "gone")) == -1
+        finally:
+            watch.close()
+
+
 def test_lost_events_give_no_verdict() -> None:
     overflow = guard._HEADER.pack(-1, guard.IN_Q_OVERFLOW, 0, 0)
     try:
