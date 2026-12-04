@@ -92,8 +92,8 @@ Four destinations are always one step away in the navigation (a bottom bar on a
 phone held upright, a left rail on most phones turned on their side, a tablet or
 a desktop): **Collection**, **Programs**,
 **Settings**, and **Guide**. A fifth, **Glossary**, appears between **Programs**
-and **Settings** if you turn it on in **Settings ▸ Experimental** (see
-[Settings](settings.md#glossary-and-custom-figures)).
+and **Settings** if you turn it on in **Settings ▸ Glossary & custom figures** (see
+[Settings](settings.md#glossary--custom-figures)).
 
 **Perform** is not a destination but a *mode* — you step into it from a dance or a
 program when it is time to call, and step back out when you are done.
@@ -198,6 +198,8 @@ sections:
   authors and sources, and your
   [saved searches](./collection.md#save-a-search-and-use-it-again).
 - **Program** — your saved venues and how programs and Perform mode behave.
+- **Glossary & custom figures** — whether the Glossary shows in the
+  navigation, and your own figures.
 - **Appearance** — themes, including light, dark, and high-contrast, plus your
   own custom themes.
 - **[Dialect](./glossary.md#dialect)** — your role names and wording (more on

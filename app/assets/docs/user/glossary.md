@@ -7,7 +7,7 @@ check a meaning without losing your place. Terms are listed alphabetically.
 Looking for a dance figure instead? The app's **Glossary** describes the figures
 built into the app, in your own dialect, and also holds your own figures and
 terms — you can even copy a built-in figure as your own. Turn it on under **Settings ▸
-Experimental** (see [Settings](./settings.md#glossary-and-custom-figures)).
+Glossary & custom figures** (see [Settings](./settings.md#glossary--custom-figures)).
 
 ## Alt
 

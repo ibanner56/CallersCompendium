@@ -982,7 +982,7 @@ together. The plain partner swing and neighbor swing columns are always shown,
 even when empty, so an evening without one stands out; other columns appear only
 when some dance uses that move. Free-text figures share one **Custom** column,
 except that, while **Custom Figures** is on, each of
-[your own new figures](./settings.md#glossary-and-custom-figures) that a dance uses gets a
+[your own new figures](./settings.md#glossary--custom-figures) that a dance uses gets a
 column of its own, headed by its name. With **Custom Figures** off, they join the
 **Custom** column, as does a use that shows its stored line instead of your
 figure's wording: one changed on another device, one whose figure is gone or

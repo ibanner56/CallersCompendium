@@ -145,7 +145,8 @@ implementation notes and deviations against each item — is in
   reference of caller terminology, dialect-aware. **Tracked in #695** (closed as
   completed 2026-10-14).
   - **Delivered:** a read-only **Glossary** navigation destination, off by
-    default behind **Settings ▸ Experimental ▸ Show glossary**, listing the
+    default behind **Settings ▸ Show glossary** (first under Experimental, now in
+    its own **Glossary & custom figures** section), listing the
     taxonomy's built-in figures in the active dialect. Its built-in entries
     are derived from the taxonomy at runtime, so they are never stored or
     synced.

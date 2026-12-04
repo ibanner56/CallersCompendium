@@ -109,7 +109,7 @@ A backup holds **everything** you've built, including:
   [calendar address](./settings.md#calendar), which can contain a secret. Enter
   it again after a restore.
 - Your own figures from the Glossary and your notes on built-in figures (see
-  [Glossary and Custom Figures](./settings.md#glossary-and-custom-figures)).
+  [Glossary & custom figures](./settings.md#glossary--custom-figures)).
   Restoring a backup replaces them, but a backup made while you had none
   leaves the ones on this device as they are. Your Glossary has a size limit
   for what you add yourself; a backup made before the limit existed restores

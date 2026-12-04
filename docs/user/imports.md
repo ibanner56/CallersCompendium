@@ -679,7 +679,7 @@ overwritten (see
 
 A shared file also carries any of the sender's
 [own new figures](./authoring.md#your-own-figures) its dances use. With
-[Custom Figures](./settings.md#glossary-and-custom-figures) on, once you have
+[Custom Figures](./settings.md#glossary--custom-figures) on, once you have
 imported the dances the app shows **Figures in this file**, so you can choose
 what to add to your Glossary:
 
@@ -943,7 +943,7 @@ also tells you when figures, programs, glossary terms or related-dance links in
 the file could not be read.
 
 Your own **glossary terms** can come across too, if the
-[Glossary](settings.md#glossary-and-custom-figures) is shown. See
+[Glossary](settings.md#glossary--custom-figures) is shown. See
 [Bring your glossary terms across](#bring-your-glossary-terms-across).
 
 ### Dances tagged "ECD"
@@ -1043,7 +1043,7 @@ One you have already changed in the meantime is left as you made it.
 ### Bring your glossary terms across
 
 If your Caller's Companion file has **terms** of your own, and the
-[Glossary](./settings.md#glossary-and-custom-figures) is shown, the import then
+[Glossary](./settings.md#glossary--custom-figures) is shown, the import then
 offers them on **Terms in this file**, after the shorthands. Each comes across as
 a term in your Glossary: a word with its explanation, and no figure. Its
 **Source**, where Caller's Companion has one (such as a book and its author),

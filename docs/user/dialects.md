@@ -288,7 +288,7 @@ long wave, **Ordinary** for a promenade).
 ### Your own figures
 
 While **Custom Figures** is on, both sections also offer your own
-[new figures](./settings.md#glossary-and-custom-figures) for the dialect's
+[new figures](./settings.md#glossary--custom-figures) for the dialect's
 dance form, listed by name after the moves that come with the app: an English
 dialect offers your English figures, and a contra one your contra figures. Give one a name of its own under **Move
 substitutions**, or reword it under **Move wording templates**: a new template
@@ -338,7 +338,7 @@ turn off **Auto-convert all discouraged terms** in **Settings ▸ Dialect ▸ Da
 details & shorthands**. Either way, it only changes what you see: your saved
 dances, notes, search, shared files, and backups are never altered.
 
-Text you write in the [Glossary](settings.md#glossary-and-custom-figures) — your
+Text you write in the [Glossary](settings.md#glossary--custom-figures) — your
 own figures and your notes on built-in figures — is the exception: those older
 terms are saved in today's wording as you save it, so "ladies chain" is kept as
 your dialect's role, and a later dialect change shows it in the new one. A word

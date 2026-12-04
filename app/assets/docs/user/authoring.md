@@ -534,7 +534,7 @@ typed them. "Leads chain" and "the lead on the left" still use the role. Text sa
 
 With **Custom Figures** on (see [Settings](./settings.md)), the figures you
 built for the dance's form, in the [Glossary](./glossary.md) or from
-**Settings ▸ Experimental ▸ Custom Figures**, are offered when
+**Settings ▸ Glossary & custom figures ▸ Custom Figures**, are offered when
 you choose a figure's move, listed first and marked with a person icon
 (announced as **Custom** by screen readers). They are found by their name or by
 any of their other names. A figure you built has one of two kinds, and each
@@ -542,7 +542,7 @@ works differently in a dance. (The Glossary can also hold **Term** entries,
 which are never offered in a dance.) You can start a figure of your own from one
 that comes with the app, and rename it or switch to the app's version if a later
 release adds a figure with the same name; see
-[Glossary and custom figures](./settings.md#glossary-and-custom-figures).
+[Glossary & custom figures](./settings.md#glossary--custom-figures).
 
 #### A combination
 
