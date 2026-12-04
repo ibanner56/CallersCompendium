@@ -255,9 +255,9 @@ lets you type: start typing and the
 list narrows to the entries that match. Only choosing an entry changes the
 field; text you typed without choosing is put back when you move on. On a phone
 or tablet those fields bring up the on-screen keyboard when you tap them; the
-others just open their list. The exception is a figure's drop-downs (such as
+others open their list. The exception is a figure's drop-downs (such as
 who swings, or which hand), wherever you set them: the dance editor, defaults
-in **Settings**, the glossary. On a phone or tablet they never bring up the
+in **Settings**, and the **Glossary**. On a phone or tablet they never bring up the
 keyboard, however long the list; you scroll it and choose. On a computer you
 can still type to narrow them.
 
