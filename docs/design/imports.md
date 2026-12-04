@@ -2146,6 +2146,13 @@ has to be judged in its own context.
   shares these decoders; ContraDB's own structured `_rotationStrings` table is
   separate and unchanged. A rounded total outside the param's domain (past
   2½ turns, past 10 places) still declines.
+- **A single-file circle's bare whole number counts times around**
+  (maintainer ruling, 2026-12-04, Frannie's Alarm Clock: "the 1 here means
+  once around, not one place"). `Single file promenade counterclockwise 1`
+  is four places, as `Circle left 1` is, and a mixed number joined by `&`,
+  `and`, `-` or a space (`1 & 1/4`, `1 1/4`) is five, a non-quarter part
+  rounding as above; a number followed by `places` (`3 places`) is still a
+  count of places. Past 10 places declines.
 - **First-cut coverage (in):** swing (+balance/meltdown prefix), balance,
   balance the ring, do si do / see saw, shoulder round (+gypsy), box the gnat /
   swat the flea, allemande, circle, star, chain, long lines, right left

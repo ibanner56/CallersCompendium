@@ -352,6 +352,17 @@
 > 1 Indecent) now progress on their "Petronella turn; face next" instead of
 > the earlier chain or swing.
 >
+> **A single-file circle's bare number is times around (2026-12-04)**: the
+> Caller's Box import reads `Single file promenade counterclockwise 1` as
+> once around, four places, as `Circle left 1` already was (`1 & 1/4` is
+> five); `3 places` is still three. User-ruled (Hudson's note on Frannie's
+> Alarm Clock: "the 1 here means once around, not one place"); an importer
+> change in `compendium_core`, ported to `main` in its own PR. Against
+> `rubric` at `f51c68cf`: 4,926 to 4,932 compiled in scope (of 5,816), 6
+> gained (Frannie's Alarm Clock in the core set, Before the Alarm and its
+> alternate, Uffda, The Devil's Becket, The A&E Contradance), none lost, no
+> progression placement moved.
+>
 > **A shadow roll away keeps the shadows' grouping (2026-12-04)**: a
 > `roll_away` with the shadows, danced one band phase over because that is
 > where they stand, leaves the set in that phase, so the next figures are

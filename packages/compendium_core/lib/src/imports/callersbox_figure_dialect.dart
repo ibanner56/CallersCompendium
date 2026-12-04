@@ -2681,7 +2681,12 @@ final RegExp _counterRotationRe = RegExp(
 ///
 /// An optional fractional count or whole-number `N places` after the direction
 /// word is recognised as `places` (tolerant-decode). Supported forms:
-/// - Whole numbers: `4 places`, `3 places`, bare `4`
+/// - Whole numbers of places: `4 places`, `3 places`
+/// - A bare whole number counts times around, as `Circle left 1` does: `1` →
+///   4 (Hudson's failure-sheet note on Frannie's Alarm Clock, #12216,
+///   2026-12-04: "the 1 here means once around, not one place"), and a whole
+///   number and a fraction more, however joined: `1 & 1/4`, `1 and 1/4`,
+///   `1-1/4`, `1 1/4` → 5, `1 & ½` → 6 (a non-quarter part rounds, below)
 /// - Slash fractions (N/4 or N/2 notation): `3/4` → 3, `1/2` → 2, `1/4` → 1
 /// - Glyph fractions: `¾` → 3, `½` → 2, `¼` → 1
 /// - Mixed-number glyphs: `1½` → 6, `1¼` → 5, `1¾` → 7
@@ -2691,7 +2696,8 @@ final RegExp _counterRotationRe = RegExp(
 ///   so the figure never silently claims ¾ where the source said ⅝.
 /// Anything else the decoder can't resolve is left in the note as source text.
 /// An amount that matches [_placesRe] but is not a decodable fraction at all
-/// (`5/3`, `1/32`) declines to custom rather than landing in the note — see
+/// (`5/3`, `1/32`), or that comes to more than 10 places (`3` times around,
+/// `2 & 3/4`), declines to custom rather than landing in the note — see
 /// [_declineSingleFileCircle].
 /// The regex places slash/glyph alternatives before the bare-integer
 /// alternative so that `3/4` is never mis-parsed as `3` with `/4` orphaned.
@@ -2717,11 +2723,13 @@ final RegExp _counterRotationRe = RegExp(
 /// [_declineStarPromenade] in `contradb_figure_dialect.dart`.
 ///
 /// Only fires when `_placesRe` matches a token that `_parsePlaces` cannot
-/// decode — i.e. a slash amount that is neither a quarter nor a proper
-/// fraction [roundFractionToQuarters] accepts (`5/3`, `1/32`). Quarter
-/// fractions (¼ ½ ¾ 1¼ 1½ 1¾, 1/4 3/4 etc.), non-quarter fractions (⅓ ⅔ ⅛ ⅜
-/// ⅝ ⅞, 1/3, 5/8 — rounded to the nearest quarter, with the source amount
-/// kept in the note) and plain integers pass through and are structured.
+/// decode — a slash amount that is neither a quarter nor a proper fraction
+/// [roundFractionToQuarters] accepts (`5/3`, `1/32`), or an amount past 10
+/// places (a bare `3` or more times around, `2 & 3/4`). Quarter fractions
+/// (¼ ½ ¾ 1¼ 1½ 1¾, 1/4 3/4 etc.), non-quarter fractions (⅓ ⅔ ⅛ ⅜ ⅝ ⅞, 1/3,
+/// 5/8, `1 & 1/3` — rounded to the nearest quarter, with the source amount
+/// kept in the note), `N places` and smaller whole numbers pass through and
+/// are structured.
 bool _declineSingleFileCircle(String scrubbed) {
   final lower = scrubbed.toLowerCase().trim();
   const prefix = 'single file promenade ';
@@ -2811,17 +2819,19 @@ FigureMatch? _singleFileCircleRecognizer(String scrubbed) {
   );
 }
 
-// Matches a slash fraction (N/4 notation), a fraction glyph, a mixed-number
-// glyph (e.g. 1½), or a whole-number `N places` at the START of a string.
-// Slash fractions and glyph fractions are placed BEFORE the bare-integer
-// alternative so that `3/4` matches as a unit rather than alt-1 claiming `3`
-// and leaving `/4` as an orphan in the note.
+// Matches a mixed number joined by `&`, `and`, `-` or a space (`1 & 1/4`,
+// `1 1/4`, `1 & ½`), a slash fraction (N/4 notation), a fraction glyph, a
+// mixed-number glyph (e.g. 1½), or a whole number, bare (times around) or as
+// `N places`, at the START of a string. The mixed, slash and glyph
+// alternatives are placed BEFORE the bare-integer alternative so that `3/4`
+// or `1 & 1/4` matches as a unit rather than an integer arm claiming `3` or
+// `1` and leaving the rest as an orphan in the note.
 // The slash arm is general (`N/M`) so any denominator matches as a unit;
 // _parsePlaces decides which fractions it knows (quarters exactly, other
 // proper fractions rounded to the nearest quarter).
 // Used by both _declineSingleFileCircle and _singleFileCircleRecognizer.
 final RegExp _placesRe = RegExp(
-  r'^(?:[0-9]+\s*/\s*[0-9]+|[½¾¼⅓⅔⅛⅜⅝⅞]|[0-9]+\s*[½¾¼⅓⅔⅛⅜⅝⅞]|[0-9]+)\s*(?:places?)?',
+  r'^(?:[0-9]+(?:\s*(?:&|and|-)\s*|\s+)(?:[0-9]+\s*/\s*[0-9]+|[½¾¼⅓⅔⅛⅜⅝⅞])|[0-9]+\s*/\s*[0-9]+|[½¾¼⅓⅔⅛⅜⅝⅞]|[0-9]+\s*[½¾¼⅓⅔⅛⅜⅝⅞]|[0-9]+)\s*(?:places?)?',
   caseSensitive: false,
 );
 
@@ -2834,6 +2844,31 @@ final RegExp _placesRe = RegExp(
       .replaceAll(_placesTailRe, '')
       .replaceAll(_wsRe, '')
       .trim();
+  // A whole number of times around and a fraction more, however it is
+  // joined (`1 & 1/4`, `1 and 1/4`, `1-1/4`, `1 1/4`, `1 & ½`): the whole
+  // number is times around, as a bare one is below, and a non-quarter
+  // fraction rounds to the nearest quarter, as everywhere else.
+  final mixed = _mixedPlacesRe.firstMatch(
+    raw.replaceAll(_placesTailRe, '').trim(),
+  );
+  if (mixed != null) {
+    final fraction = mixed[2]!.replaceAll(_wsRe, '');
+    final parts = fraction.split('/');
+    final (int, int)? glyph =
+        _quarterGlyphFractions[fraction] ?? _nonQuarterGlyphs[fraction];
+    final num = glyph?.$1 ?? int.tryParse(parts.first);
+    final den = glyph?.$2 ?? int.tryParse(parts.last);
+    final whole = int.tryParse(mixed[1]!);
+    if (num == null || den == null || whole == null || whole > 10) {
+      return null;
+    }
+    final exact = num >= 1 && num < den && (num * 4) % den == 0;
+    final quarters = exact ? num * 4 ~/ den : roundFractionToQuarters(num, den);
+    if (quarters == null) return null;
+    final places = whole * 4 + quarters;
+    if (places > 10) return null;
+    return (places: places, rounded: !exact);
+  }
   // Slash fractions: N/4 and N/2 exactly (quarter-place resolution).
   const slashMap = {'1/4': 1, '2/4': 2, '3/4': 3, '4/4': 4, '1/2': 2};
   final slash = slashMap[trimmed];
@@ -2841,8 +2876,20 @@ final RegExp _placesRe = RegExp(
   // Whole integer only. Decimals are not present in the TCB corpus (verified
   // across 396 "Single file promenade" lines) so the decimal alternative was
   // dropped from _placesRe; double.tryParse is therefore unreachable here.
+  // A whole number is a count of places when the source says `places`
+  // (`3 places`) and otherwise a count of times around (`1` is once around,
+  // four places), as `Circle left 1` is (Hudson's failure-sheet note on
+  // Frannie's Alarm Clock, #12216, 2026-12-04: "the 1 here means once
+  // around, not one place").
   final n = int.tryParse(trimmed);
-  if (n != null) return (places: n, rounded: false);
+  if (n != null) {
+    final saysPlaces = _placesTailRe.hasMatch(raw);
+    final places = saysPlaces ? n : n * 4;
+    // Times around past the param's domain (past 10 places) declines, as a
+    // rounded amount does.
+    if (!saysPlaces && places > 10) return null;
+    return (places: places, rounded: false);
+  }
   // Quarter glyphs and mixed-number quarter glyphs decode exactly.
   final quarterGlyph = const {
     '½': 2,
@@ -2874,6 +2921,20 @@ final RegExp _placesRe = RegExp(
 /// The whitespace-stripped non-quarter shapes [_placesRe] admits: an optional
 /// whole number then a non-quarter glyph (`⅝`, `1⅔`), or a bare slash
 /// fraction (`5/8`).
+/// A whole number, a joiner (`&`, `and`, `-` or a space) and a fraction,
+/// slash or glyph: the mixed numbers [_parsePlaces] reads as times around
+/// and a part more.
+final RegExp _mixedPlacesRe = RegExp(
+  r'^([0-9]+)(?:\s*(?:&|and|-)\s*|\s+)([0-9]+\s*/\s*[0-9]+|[½¾¼⅓⅔⅛⅜⅝⅞])$',
+  caseSensitive: false,
+);
+
+const Map<String, (int, int)> _quarterGlyphFractions = {
+  '¼': (1, 4),
+  '½': (1, 2),
+  '¾': (3, 4),
+};
+
 final RegExp _nonQuarterPlacesRe = RegExp(
   r'^(?:([0-9]*)([⅓⅔⅛⅜⅝⅞])|([0-9]{1,2})/([0-9]{1,2}))$',
 );
