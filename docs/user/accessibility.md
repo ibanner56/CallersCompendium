@@ -52,14 +52,22 @@ announce whether they're on.
 For the full walkthrough of calling from the app — including these controls in
 context — see the [Perform mode guide](./perform.md#set-the-stage).
 
+**Settings at large text sizes.** With text more than twice the default size, a
+Settings row's drop-down moves onto its own line under the row's label (on a
+narrow screen it does so sooner, so the label keeps room to read). With
+very large text, Settings opens each section as its own page instead of showing
+the list of sections beside it.
+
 ## Themes, contrast, and the dark stage
 
 Open **Settings ▸ Appearance ▸ Theme** to choose how the app looks. You'll find:
 
-- **System** — follows your device's light or dark setting automatically, and
-  switches when your device does.
+- **System** (the theme the app starts with) — follows your device's light or
+  dark setting automatically, and switches when your device does.
 - **Light** — a bright theme for well-lit rooms and daytime prep.
 - **Dark** — an easy-on-the-eyes theme that suits calling on a dark stage.
+- **Soft dark** — **Dark** on a lighter, softer background, for when the deep
+  dark background feels too stark in a lit room.
 - **High contrast** — a dedicated theme tuned for strong legibility, with bold
   separation between text and background. Cards, dialogs, popup menus, bottom
   sheets, suggestion lists, the date and time pickers and buttons (icon buttons
@@ -67,8 +75,8 @@ Open **Settings ▸ Appearance ▸ Theme** to choose how the app looks. You'll f
   relying on shading. So do the lists that open from every drop-down, the
   small ones at the end of a row in **Settings** included.
 
-There are additional palettes and custom themes to explore as well, but those four
-are the ones most people reach for first — see
+There are additional palettes and custom themes to explore as well, but those
+five are the ones most people reach for first — see
 [Settings ▸ Appearance ▸ Theme](./settings.md#theme).
 
 For calling on a dim stage, **Dark** and **High contrast** are the natural choices
@@ -119,7 +127,7 @@ work, the app announces changes you'd otherwise have to see:
   are only decoration and are not read.
 
 **Verbose figure text.** Turn on **Settings ▸ General ▸ Always show verbose figure
-text** to display the full spoken-style wording of each figure on screen in the
+text** (off by default) to display the full spoken-style wording of each figure on screen in the
 dance view — not only through a screen reader. This helps screen-reader users
 confirm what's shown, and it's just as useful for anyone who prefers plain, spoken
 wording over terse notation.
@@ -143,8 +151,9 @@ search box over whatever you're doing. Start typing to filter your dances and
 programs, use the **up** and **down arrow keys** to move through results, press
 **Enter** to open the highlighted item, and press **Esc** to close.
 
-**Shortcuts on a computer (Windows, macOS and Linux).** Use **Ctrl** on Windows
-and Linux and **Cmd** on a Mac:
+**Shortcuts.** These work on a computer, and on a phone or tablet with a
+keyboard attached. Use **Ctrl** on Linux, Windows and Android, and **Cmd** on a
+Mac, iPhone or iPad:
 
 - **Ctrl-S** (**Cmd-S**) saves the dance or program you're editing, as its
   **Save** button does. In the program builder that's on the **Build** tab,
@@ -160,9 +169,10 @@ and Linux and **Cmd** on a Mac:
 - **Ctrl-,** (**Cmd-,**) opens **Settings**.
 - **Ctrl-Z** (**Cmd-Z**), while an **Undo** message is showing, presses its
   **Undo**, wherever the keyboard focus is. In a text field it undoes your
-  typing instead, and in the dance editor it undoes your last edit, as it
-  always has. It does nothing while a dialog covers the message, or once
-  you've moved to another tab.
+  typing instead, and in the dance editor it undoes your last edit (see
+  [Undo and redo](./authoring.md#undo-and-redo) for the editor's redo keys).
+  It does nothing while a dialog covers the message, or once you've moved to
+  another tab.
 - **Esc**, or **Ctrl-W** (**Cmd-W**), goes back. If a menu, a list of
   suggestions, or a dialog you could close by clicking outside it is open, it
   closes that first (a dialog holding text you have typed stays open, so that
@@ -175,15 +185,19 @@ editor with unsaved changes, it asks about them first; answer, then press the
 keys again. They do nothing while a dialog is open. While performing, Ctrl-N, Ctrl-F
 and Ctrl-, do nothing, and Esc closes an open walkthrough when you are calling
 a program and otherwise only leaves full screen (see below); Ctrl-W and a
-mouse's Back button ask whether to stop performing, as the back button does.
+mouse's Back button leave Perform as the back button does, asking first while
+**Confirm before leaving Perform mode** is on
+([Settings ▸ Program ▸ Perform mode](./settings.md#perform-mode)).
 
 **Right-click.** On a computer, right-click a dance in the **Collection**, or a
 program in **Programs**, to open its **⋮** menu.
 
-**The menu bar on a Mac.** The **Caller's Compendium** menu has **Settings…**.
-**File** has **New Dance**, **Import Dances…** and **Close** (which goes back,
-like Cmd-W). **View** has the system's full-screen item, **Window** has
-Minimize and Zoom, and **Help** has **User Guide**. There is no **Edit** menu.
+**The menu bar on a Mac.** The **Caller's Compendium** menu has **Settings…**
+(Cmd-,) beside the system's About, Services, Hide and Quit items. **File** has
+**New Dance** (Cmd-N), **Import Dances…** and **Close** (Cmd-W, which goes
+back). **View** has the system's full-screen item, **Window** has Minimize,
+Zoom and Bring All to Front, and **Help** has **User Guide**. **Import
+Dances…** and **User Guide** have no shortcut key. There is no **Edit** menu.
 Cmd-C, Cmd-X, Cmd-V, Cmd-Z and Cmd-A still work in text, and right-clicking
 text offers **Copy**. The system's own items (About, Hide, Quit, full screen,
 Minimize and the like) are named by macOS, so the app's language setting

@@ -41,10 +41,8 @@ choose another. The sections are always in this order:
 10. [Experimental](#experimental)
 11. [About](#about)
 
-Settings that belong to one device, such as the app language, stay on that
-device. Most others travel to your other devices with
-[Device Sync](./device-sync.md). A backup file keeps both kinds; see
-[Backup & portability](./backup-portability.md).
+With [Device Sync](./device-sync.md) on, most settings travel to your other
+devices. An entry below says when a setting belongs to this device only.
 
 ## General
 
@@ -90,7 +88,8 @@ Backup & restore.
   long, then are removed for good the next time the app starts. With Device
   Sync on, the setting applies on all your devices: when a shared item's time
   is up, its content is erased everywhere and only a small deletion record is
-  kept. See [Restore a deleted dance](./collection.md).
+  kept. **Permanently delete** on one item in Recently deleted removes just
+  that item. See [Collection & search](./collection.md).
 
 ### Import
 
@@ -139,7 +138,7 @@ Settings for your dances and your saved searches.
 - **Capitalize figures** (off) — starts each figure with a capital letter in
   the dance view, [Perform mode](./perform.md) and the figure editor. Off,
   figures show as written (built-in figures start in lower case). Exports,
-  search and screen-reader wording are unchanged.
+  search, sync comparisons and screen-reader wording are unchanged.
 - **Tags** — opens the Tags manager: rename, merge, color and delete your
   tags. **Show dances** in a tag's menu closes Settings and adds that tag to
   your collection's filter. See
@@ -156,7 +155,8 @@ Settings for your dances and your saved searches.
     different values, the kept entry's value stays, and the app lists what it
     will drop and asks first. An author marked deceased on either copy stays
     marked. For a source, a dance that cited both keeps one citation, with the
-    page and number of the source you merged into.
+    page and number of the source you merged into; an empty one is filled
+    from the other citation.
   - **Edit details…** opens the same details you edit from the dance editor.
   - **Delete** appears only for an entry no dance uses. An entry still in use
     can only be merged, so no dance loses its author or source.
@@ -178,7 +178,10 @@ Every search you saved from the Collection is listed here by name. See
 - **Delete** (the bin) deletes it and offers **Undo**. A saved search that a
   template's [slot rule](#program-defaults) or one of your
   [event rules](#event-rules) uses can't be deleted: the message names what uses
-  it, and for rules offers **Manage rules** so you can change them first.
+  it, so you can change or remove that first (a rule you deleted doesn't
+  count). For rules it offers **Manage rules**, even while **Check programs
+  against your rules** is off, and then also says to turn that switch back on
+  under Settings ▸ Experimental ▸ Event rules.
 - A saved search this version of the app can't read (saved by a newer version,
   or damaged) is listed last under **Needs attention** and never used. Select it
   to read why, or to delete it.
@@ -195,14 +198,16 @@ Settings that shape how you build, share, perform and track your
   schedule, that many programs can share. Off, the venue is a free-text field.
   Switching keeps both your typed text and any linked record. When you turn it
   on, or add a venue record, the app offers to **link earlier programs** whose
-  typed venue matches the record's name, so calling history counts them as one
-  hall; **Not now** skips it until next time. A program linked to a saved venue
+  typed venue matches the record's name (ignoring capitals and extra spaces),
+  so calling history counts them as one hall instead of two. Linking keeps the
+  typed text, and a program in Recently deleted is not linked. **Not now**
+  skips it until next time. A program linked to a saved venue
   always shows and exports that venue's details. See
   [Event details](./programs.md#event-details) and
   [What stays private](./sharing.md#what-stays-private).
 - **Manage venues** — browse, edit and delete your venue records. A venue can't
   be deleted while a program is linked to it (a program in Recently deleted
-  doesn't count). A deleted venue doesn't go to Recently deleted: once its
+  doesn't count, and restoring it brings the venue back). A deleted venue doesn't go to Recently deleted: once its
   **Undo** has gone, it can't be restored.
 
 ### Programs
@@ -219,7 +224,10 @@ Settings that shape how you build, share, perform and track your
   program editor and the pay line on the program's summary. Off, both are
   hidden, and so is pay in the
   [programs spreadsheet](./sharing.md#export-programs-as-a-spreadsheet-csv).
-  Hiding never clears pay you entered: it shows again when you turn this on.
+  Hiding never clears pay you entered: saving a program while pay is hidden
+  keeps its amount and currency, and they show again when you turn this on. An
+  amount that isn't a valid number stays visible so you can fix it. A sync
+  conflict still compares pay.
 - **Matrix columns** — opens an editor for the matrix's columns. Changes apply
   to every program, on screen and in the printed PDF (the eye icon in a
   matrix's header hides a column for that session only). In the editor you can:
@@ -229,7 +237,9 @@ Settings that shape how you build, share, perform and track your
   - remove a column, or restore one you removed: removed columns stay listed,
     struck through;
   - arrange your own figures as columns before any program uses them, while
-    [Custom Figures](#glossary-and-custom-figures) is on;
+    [Custom Figures](#glossary-and-custom-figures) is on (a new one is listed
+    after the built-in moves and before **Custom**, and columns you placed
+    keep their place while Custom Figures is off);
   - choose **Restore removed columns** to bring back every removed column and
     the built-in order, keeping your renames and custom columns, or **Restore
     all defaults** (it asks first) to clear every change.
@@ -270,8 +280,11 @@ which always carries everything.
   [swap a dance](./perform.md#swap-a-dance): **Same formation**, **This level or
   easier**, **Same type** (offered only in a program that mixes types) and
   **Not already in tonight's program**. All four start on; figures to keep
-  always start off. If a newer version of the app saved these choices, this
-  version uses all four and can't change them until you update.
+  always start off. It syncs once every device in the store has a version of
+  the app that knows it. If a newer version of the app saved these choices,
+  this version uses all four and can't change them until you update (your
+  saved choices are kept). If the choices can't be read at all, it says so and
+  changes nothing.
 
 ### Calling history
 
@@ -292,7 +305,8 @@ what already counts. See
   Off, it only marks the dances.
 - **Require an event date for calling history** (off) — a program with no event
   date counts nowhere calling history is read until you give it a date.
-  Duplicated programs and programs someone sends you arrive without one.
+  Duplicated programs and programs someone sends you arrive without one. It
+  applies on top of the other calling-history settings: all must pass.
 - **Track calling history for all callers** (off) — while this is off and you
   have a [Default caller](#program-defaults), calling history and "called ×N"
   count only programs led by that caller, plus programs with no caller (treated
@@ -664,6 +678,9 @@ downloaded or installed until you choose.
   releases only. While Caller's Compendium is in beta, every release is a beta,
   so turn this on to hear about new versions.
 - **Check automatically** (off) — checks quietly each time the app starts.
+
+**Beta channel** and **Check automatically** belong to this device: they don't
+sync, but a backup keeps them.
 
 When an update is found, a banner lets you read what's new before you decide.
 
