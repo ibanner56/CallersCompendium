@@ -660,29 +660,70 @@ gates' commands going, and both had ended by themselves six seconds later.
 commands in one run and four in another, gone within six seconds both times.
 
 What a stopped run left behind was taken up next. The maintainer was asked
-whether to file an issue for it and answered "Fix all three now" (the pull
-request that added this paragraph quotes the exchange);
-taking that as "do it" and not "file it", and how it was done, are the
-authoring session's. A stop now kills, with each command, the processes that
-command had started, wherever they can be listed, which is on Linux, from
-`/proc`. Each is stopped before any is killed, so that none starts another on
-its way out. And a SIGTERM or a SIGHUP sent to the preflight process is now a
-stop like an interrupt, where it used to end the run where it stood: the run
-kills its commands and then ends by the signal. Measured on `3547f99` with
-this change applied, every Python gate four at a time, the signal sent to the
-preflight process alone a second after it had three commands going, twice
-each: after an interrupt the run had exited 0.16 seconds later both times,
-after a SIGTERM 0.06 and 0.11, after a SIGHUP 0.11 both times, and of the six
-to nine processes then under it none was left. `timeout --foreground` left
-none either, twice. The count can come out otherwise: on `3547f99` as it was,
-the same SIGTERM left eight processes, four gates' commands and four that
-those had started, for six seconds, and `timeout --foreground` left five.
-SIGKILL sent to the one process still leaves them all, eight here for seven
-seconds, since nothing can act on it. What a stop does not reach: a process
-whose parent had ended before the stop, which nothing lists under the
-command (one of preflight's own tests hands a command's output to such a
-process, to show that a stop does not wait for it); and anything a command
-started on a host where they cannot be listed. macOS and Windows are such
-hosts, the command alone is killed there as before, and neither was run.
+three things at the end of that change's report: whether to file an issue for
+killing what a stopped command had started, whether to file one for a check
+that a gate keeps to itself, and whether to fix two design notes that still
+gave an older rule for re-taking a measurement. The answer was "Fix all three
+now" (the pull request that added this paragraph quotes the exchange); taking
+that as "do it" and not "file it", and how it was done, are the authoring
+session's. A stop now kills, with each command, the processes that command had
+started, wherever they can be listed, which is on Linux, from `/proc`. Each is
+stopped, and seen to have stopped, before any is killed, so that none starts
+another on its way out. And a SIGTERM or a SIGHUP sent to the preflight
+process is now a stop like an interrupt, where it used to end the run where it
+stood: the run kills its commands and then ends by the signal. Measured on
+`c46f783` with this change applied, every Python gate four at a time, the
+signal sent to the preflight process alone a second after it had three
+commands going, ten times each: after an interrupt the run had exited 0.11 to
+0.17 seconds later, after a SIGTERM 0.11 to 0.12, after a SIGHUP 0.11 to 0.16,
+and of the five to nine processes then under it none was left.
+`timeout --foreground` left none either, twice. The count can come out
+otherwise: on `3547f99` as it was, the same SIGTERM left eight processes, four
+gates' commands and four that those had started, for six seconds, and
+`timeout --foreground` left five. SIGKILL sent to the one process still leaves
+them all, seven here for eight seconds, since nothing can act on it. A real
+suite was stopped as well: the app's tests, sent a SIGTERM 80 seconds in with
+eleven processes under the run, four of them test processes, had the run exit
+0.06 seconds later with all eleven dead. Ten ended processes of that run
+stayed listed for a few seconds more, until the container's first process
+collected them.
+
+A run also stops once now. Python raises a signal's exception wherever the
+main thread has got to, and a second signal on the heels of the first was
+raised in the middle of what the first had begun. A review of this change
+before it merged sent such pairs and found processes left running, and others
+left stopped; an interrupt and a SIGTERM handled one straight after the other
+ended a run with "RuntimeError: release unlocked lock", out of the lock Python
+was giving back as the first passed through it. So the first of an interrupt,
+a SIGTERM and a SIGHUP is raised, and another within a second is dropped, as
+is any that comes while commands are being killed. Sent in pairs after that
+(an interrupt and a SIGTERM in either order, a SIGHUP and then an interrupt,
+two interrupts), the second from no gap to 100 ms behind the first, to a run
+of four gates and to a run of one toolchain step, 200 runs left nothing
+running and nothing stopped, and each ended by one of its two signals.
+
+The same review found two ways the search for a command's processes went
+wrong, and each has a guard of its own in `tools/test_preflight.py`. A process
+its parent was in the middle of starting as the stop came appeared after the
+listing that was believed: of 160 stops timed to land there, 19 left that
+process running, and with a wait for every process to be seen stopped before
+that listing, none of 160 did. And `/proc` was taken to be this process's
+own: started as the first process of a new PID namespace that still showed
+the outer `/proc`, a stop killed seven of eight unrelated processes whose
+numbers it had read there. `/proc/self` is now asked first, and the same
+start sent nothing to any of the eight. The wait has a price where a process
+cannot be seen to stop. One waiting in `vfork` for a child that was stopped
+before it had started its program is such a process (a program written to
+hold that state showed the parent in an uninterruptible wait, the stop still
+pending), and the stop goes on without it after half a second. One
+interrupted run of 108 took 1.02 seconds to exit where the others took 0.11
+to 0.17; why was not found, and it was not seen again.
+
+What a stop does not reach: a process whose parent had ended before the stop,
+which nothing lists under the command (one of preflight's own tests hands a
+command's output to such a process, to show that a stop does not wait for
+it); and anything a command started where its processes cannot be listed. That
+is macOS and Windows, neither of which was run, and a container shown
+another's `/proc`: the command alone is killed there, as before.
 
 Rule: [verification.md](verification.md#what-a-default-run-selects).

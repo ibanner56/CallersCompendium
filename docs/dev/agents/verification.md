@@ -250,11 +250,14 @@ flight. So does a SIGTERM sent to the preflight process, which is what `kill`
 and `timeout --foreground` send, and a SIGHUP, which is what a closing
 terminal sends; the run then ends as that signal ends any process. (A run
 started with one of the two ignored, under `nohup` for one, leaves it
-ignored.) On Linux a killed command takes with it the processes it had
-started. They are found by their parents, so one whose parent had already
-ended is not found, and runs on to its own end. On macOS and Windows the
-command alone is killed and what it started is left, as it was everywhere
-before.
+ignored.) The run stops once: another of those signals within a second of the
+one it stopped on is dropped, and so is any that comes while commands are
+being killed, so that nothing breaks into the killing. On Linux a killed
+command takes with it the processes it had started. They are found by their
+parents, so one whose parent had already ended is not found, and runs on to
+its own end. On macOS and Windows, and in a container that is shown another's
+`/proc`, the command alone is killed and what it started is left, as it was
+everywhere before.
 
 A run ended by SIGKILL stops nothing: nothing can act on that signal. The
 commands in flight run on to their own end unless it reached them too, as it
