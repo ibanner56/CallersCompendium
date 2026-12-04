@@ -9,6 +9,13 @@ but a caller that ignored the status would read the old file).
 Usage:
     run_app_tests_with_coverage.py [-j JOBS]
 
+Runs the suite with ``TZ`` set to [APP_TEST_TZ], a zone behind UTC. A
+local-date rule (a backup's file name, a gig's day) and a UTC one agree in a
+UTC+0 zone, which is where CI runners sit, so a test there cannot tell a
+regression to UTC from the fix (#2700). Hawaii has no daylight saving, so the
+offset is the same whatever the date. Dart reads ``TZ`` on Linux and macOS;
+Windows takes its zone from the system and ignores it.
+
 Needs ``flutter`` on PATH (``fvm exec`` supplies the pinned one locally; the CI
 job's flutter-action supplies it there). Exits with ``flutter test``'s status.
 """
@@ -16,6 +23,7 @@ job's flutter-action supplies it there). Exits with ``flutter test``'s status.
 from __future__ import annotations
 
 import argparse
+import os
 import shutil
 import subprocess
 import sys
@@ -24,6 +32,8 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 APP_DIR = REPO_ROOT / "app"
 DEFAULT_JOBS = 4
+# A zone behind UTC with no daylight saving: see the module docstring.
+APP_TEST_TZ = "Pacific/Honolulu"
 
 
 def run(app_dir: Path = APP_DIR, jobs: int = DEFAULT_JOBS, runner=subprocess.run) -> int:
@@ -33,7 +43,8 @@ def run(app_dir: Path = APP_DIR, jobs: int = DEFAULT_JOBS, runner=subprocess.run
     # which() applies PATHEXT, so Windows resolves the flutter.bat shim.
     flutter = shutil.which("flutter") or "flutter"
     command = [flutter, "test", f"--concurrency={jobs}", "--coverage"]
-    return runner(command, cwd=app_dir, check=False).returncode
+    env = {**os.environ, "TZ": APP_TEST_TZ}
+    return runner(command, cwd=app_dir, check=False, env=env).returncode
 
 
 def main(argv: list[str] | None = None) -> int:

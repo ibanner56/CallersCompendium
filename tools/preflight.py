@@ -255,6 +255,11 @@ CORE_PREFIX = b"packages/compendium_core/"
 # suites one path selects. It is no path of this repository, and selects none.
 NOT_MARKDOWN = b"<a change that is not Markdown>"
 DEFAULT_BASE = "origin/main"
+# The zone the app suite runs in: `APP_TEST_TZ` in
+# `tools/ci/run_app_tests_with_coverage.py`, which says why. Copied rather than
+# imported, so that wrapper is not one of SCOPING_TOOLS; `tools/test_preflight.py`
+# holds the two equal.
+APP_TEST_TZ = "Pacific/Honolulu"
 # What decides which steps and test files a default run leaves out. A run
 # scoped by a changed one of these is no evidence for what it left out, so a
 # change to any of them runs every step, whole. The maintainer's rule is
@@ -341,6 +346,9 @@ class Step:
     # Set on a step that reads what the named suite step leaves behind when it
     # runs whole (its coverage report), and so means nothing after part of one.
     whole: str | None = None
+    # Variables set for every command the step runs, whole or in part, on top
+    # of preflight's own environment.
+    env: tuple[tuple[str, str], ...] = ()
 
 
 def _jobs(environ: Mapping[str, str], name: str, cap: int, cpu_count: int | None) -> int:
@@ -917,6 +925,9 @@ STEPS: tuple[Step, ...] = (
         fast=False,
         scope=APP,
         needs_binary="fvm",
+        # The coverage wrapper sets it too, for CI; a run of part of the
+        # suite calls `flutter test` directly, so the step carries it as well.
+        env=(("TZ", APP_TEST_TZ),),
         suite=Suite(
             "app",
             fvm("flutter", "test", f"--concurrency={TEST_JOBS}"),
@@ -1739,9 +1750,14 @@ def _output(process: subprocess.Popen[str]) -> concurrent.futures.Future[str]:
 
 
 def run_command(
-    command: Sequence[str], cwd: Path, stopped: threading.Event
+    command: Sequence[str],
+    cwd: Path,
+    stopped: threading.Event,
+    env: Mapping[str, str] | None = None,
 ) -> tuple[int, str]:
     """Exit code and output of `command`, stderr merged in write order.
+
+    `env`, when given, is laid over this process's environment for the command.
 
     Raises RunStopped once `stopped` is set: at once for a command not yet
     started, and for one that is running after killing it.
@@ -1763,6 +1779,7 @@ def run_command(
             process = subprocess.Popen(
                 command,
                 cwd=cwd,
+                env={**os.environ, **env} if env else None,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
                 encoding="utf-8",
@@ -1819,7 +1836,7 @@ def run_step(step: Step, stopped: threading.Event | None = None) -> tuple[str, s
     stopped = stopped or threading.Event()
     started = time.monotonic()
     for command in step.commands:
-        returncode, output = run_command(command, step.cwd, stopped)
+        returncode, output = run_command(command, step.cwd, stopped, dict(step.env))
         if returncode != 0:
             detail = _failure_excerpt(step, output)
             return "FAIL", f"{_spelled(command)}\n{detail}"
