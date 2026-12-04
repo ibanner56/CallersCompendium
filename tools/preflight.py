@@ -1461,8 +1461,16 @@ def _held_back() -> Iterator[None]:
 
     Python runs its signal handlers in the main thread, wherever the signal
     arrived, and one that raises does so wherever that thread has got to.
-    There are four places it must not:
+    There are five places it must not:
 
+    - In a turn of one of this thread's waits: for the gates (`_finished`),
+      and for a command's output and its end (`run_command`). Python's own
+      waiting takes locks and gives them back in several steps, and a
+      handler that raised between two of them left a lock given back twice,
+      which ended a run with "RuntimeError: release unlocked lock", or held
+      for good, which left a gate thread waiting on it and the run waiting
+      on the thread. Put off for the turn, a signal is acted on between
+      turns, a tenth of a second later at most.
     - While `main` hands the gates to their threads. Each thread is started
       there, and until that returns the run has no record of the thread or
       of its gate. Raised there, the run would end without a wait for a
@@ -1502,9 +1510,11 @@ def _held_back() -> Iterator[None]:
         for signum in (signal.SIGINT, *STOP_SIGNALS)
         if callable(handler := signal.getsignal(signum))
     }
-    for signum in held:
-        signal.signal(signum, lambda signum, _frame: came.append(signum))
     try:
+        # Inside the `try`: a signal not yet put off can raise here, and
+        # those already put off have to be put back.
+        for signum in held:
+            signal.signal(signum, lambda signum, _frame: came.append(signum))
         yield
     finally:
         for signum, handler in held.items():
@@ -1691,7 +1701,8 @@ def run_command(
     process = None
     try:
         # A stop raised while the command is being started is put off until
-        # it has been: see `_held_back`.
+        # it has been, and the thread that reads its output with it: see
+        # `_held_back`.
         with _held_back():
             process = subprocess.Popen(
                 command,
@@ -1701,21 +1712,27 @@ def run_command(
                 encoding="utf-8",
                 errors="replace",
             )
-        # Both waits are in turns, not once: a turn's end is where a stop is
-        # noticed. `Popen.communicate(timeout=...)` in turns would do for
-        # that, but on POSIX each turn that times out joins up everything
-        # read so far, ten times a second for as long as a command that has
-        # written a lot runs on. So the output is read once, by `_output`, as
-        # `subprocess.run` read it.
-        output = _output(process)
-        while not concurrent.futures.wait([output], timeout=STOP_POLL_SECONDS).done:
+            # Both waits are in turns, not once: a turn's end is where a stop
+            # is noticed, and where a signal that came during the turn is
+            # acted on. `Popen.communicate(timeout=...)` in turns would do
+            # for that, but on POSIX each turn that times out joins up
+            # everything read so far, ten times a second for as long as a
+            # command that has written a lot runs on. So the output is read
+            # once, by `_output`, as `subprocess.run` read it.
+            output = _output(process)
+        while True:
+            with _held_back():
+                read = concurrent.futures.wait([output], timeout=STOP_POLL_SECONDS).done
+            if read:
+                break
             if stopped.is_set():
                 raise RunStopped
         text = output.result()
         # A command can close its output and go on running.
         while True:
             try:
-                return process.wait(timeout=STOP_POLL_SECONDS), text
+                with _held_back():
+                    return process.wait(timeout=STOP_POLL_SECONDS), text
             except subprocess.TimeoutExpired:
                 if stopped.is_set():
                     raise RunStopped from None
@@ -1756,12 +1773,16 @@ def run_step(step: Step, stopped: threading.Event | None = None) -> tuple[str, s
 def _finished(futures: Iterable[concurrent.futures.Future[tuple[str, str]]]) -> None:
     """Wait until every one of `futures` is done.
 
-    In turns: the wait is on a lock, and an interrupt is acted on only between
-    turns wherever one does not break into a wait on a lock.
+    In turns, and a signal is acted on between turns. Where a signal does not
+    break into a wait on a lock, that is the only place it can be. Where it
+    does, a handler that raised part of the way through the wait left one of
+    the locks it works with given back twice, or held for good: so each turn
+    has signals put off until it is over (`_held_back`).
     """
     pending = set(futures)
     while pending:
-        pending = concurrent.futures.wait(pending, timeout=STOP_POLL_SECONDS).not_done
+        with _held_back():
+            pending = concurrent.futures.wait(pending, timeout=STOP_POLL_SECONDS).not_done
 
 
 def main(argv: Sequence[str] | None = None) -> int:

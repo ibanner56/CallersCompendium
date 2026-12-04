@@ -2070,6 +2070,123 @@ def test_a_second_signal_does_not_break_into_the_killing() -> None:
             assert outcome is None, outcome
 
 
+def test_a_signal_is_acted_on_between_the_turns_of_a_wait_and_not_in_one() -> None:
+    """The main thread waits in turns: for the gates, and for the output and
+    the end of a command it runs itself. Python's own waiting takes locks
+    and gives them back in several steps, and a handler that raised between
+    two of them ended a run with "RuntimeError: release unlocked lock", or
+    left a lock held that a gate thread then waited on for good. So signals
+    are put off for each turn, and for the start of the thread that reads a
+    command's output. The signal here, whose handler raises, comes in the
+    middle of each of those in turn: it has to raise only once that is
+    over."""
+    if os.name != "posix":
+        return
+    order: list[str] = []
+
+    def breaks(signum: int, _frame: object) -> None:
+        order.append("the signal was acted on")
+        raise _Broke(signum)
+
+    def signalled(what):
+        """`what`, sent the signal as its first call begins."""
+
+        def during(*arguments, **named):
+            if not order:
+                signal.raise_signal(signal.SIGTERM)
+                order.append("what it came in went on")
+            return what(*arguments, **named)
+
+        return during
+
+    class Waited(subprocess.Popen):
+        """A command sent the signal in its first turn of a wait for it to end."""
+
+        def wait(self, timeout=None):
+            return (super().wait if timeout is None else signalled(super().wait))(timeout)
+
+    sleeps = (sys.executable, "-c", "import time; time.sleep(120)")
+    closes = (sys.executable, "-c", "import os, time; os.close(1); os.close(2); time.sleep(120)")
+
+    def gates_wait() -> None:
+        preflight._finished([preflight.concurrent.futures.Future()])
+
+    def command(argv):
+        return lambda: preflight.run_command(argv, ROOT, threading.Event())
+
+    real_wait, real_output = preflight.concurrent.futures.wait, preflight._output
+    seen = {}
+    for where, patched, run in (
+        ("a turn of the wait for the gates", ("wait", signalled(real_wait)), gates_wait),
+        ("a turn of the wait for a command's output", ("wait", signalled(real_wait)), command(sleeps)),
+        ("a turn of the wait for a command to end", ("Popen", Waited), command(closes)),
+        ("the start of the thread that reads a command's output", ("_output", signalled(real_output)), command(sleeps)),
+    ):
+        del order[:]
+        # preflight.concurrent and preflight.subprocess are the process-wide
+        # modules: restore them.
+        owner = {"wait": preflight.concurrent.futures, "Popen": preflight.subprocess, "_output": preflight}[patched[0]]
+        real = getattr(owner, patched[0])
+        setattr(owner, patched[0], patched[1])
+        try:
+            with signals_as(breaks):
+                try:
+                    run()
+                except _Broke as raised:
+                    outcome = raised.args
+                else:
+                    outcome = None
+        finally:
+            setattr(owner, patched[0], real)
+        seen[where] = (list(order), outcome)
+    expected = (["what it came in went on", "the signal was acted on"], (signal.SIGTERM,))
+    assert seen == dict.fromkeys(seen, expected), seen
+
+
+def test_a_signal_as_signals_are_being_put_off_leaves_none_of_them_put_off() -> None:
+    """Signals are put off one after another, and one that has not been yet
+    can come, and raise, when another already has. The handlers are the
+    run's again then, as they are whenever the block is left: one left put
+    off would be given to nothing for as long as the run went on."""
+    if os.name != "posix":
+        return
+    signals = (signal.SIGINT, *preflight.STOP_SIGNALS)
+
+    def breaks(signum: int, _frame: object) -> None:
+        raise _Broke(signum)
+
+    real = signal.signal
+    swapped: list[int] = []
+
+    def swap(signum: int, handler):
+        was = real(signum, handler)
+        swapped.append(signum)
+        if len(swapped) == 1:
+            # The next one to be put off, which is not yet.
+            signal.raise_signal(signals[1])
+        return was
+
+    previous = {signum: real(signum, breaks) for signum in signals}
+    try:
+        # preflight.signal is the process-wide module: restore it.
+        preflight.signal.signal = swap
+        try:
+            with preflight._held_back():
+                entered = True
+        except _Broke as raised:
+            entered, outcome = False, raised.args
+        else:
+            outcome = None
+        finally:
+            preflight.signal.signal = real
+        after = [signal.getsignal(signum) for signum in signals]
+    finally:
+        for signum, was in previous.items():
+            real(signum, was)
+    assert (entered, outcome) == (False, (signals[1],)), (entered, outcome)
+    assert after == [breaks] * len(signals), after
+
+
 @contextlib.contextmanager
 def signals_as(handler):
     """The test's own process with each stop signal handled as given, then as
