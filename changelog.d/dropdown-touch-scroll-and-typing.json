@@ -1,0 +1,12 @@
+{
+  "id": "dropdown-touch-scroll-and-typing",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "On a phone or tablet, scrolling the list of an open drop-down field no longer closes it."
+    ],
+    "changed": [
+      "On a phone or tablet, a figure's drop-downs (such as who swings, in the dance editor) are picked from their list and never typed in, however long the list: tapping the field's text opens the list instead of the keyboard. On a computer you can still type to narrow them."
+    ]
+  }
+}
