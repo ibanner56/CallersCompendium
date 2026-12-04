@@ -1507,10 +1507,10 @@ def _held_back() -> Iterator[None]:
     reaches it within `STOP_ONCE_SECONDS` of a stop, and acts on one that
     reaches it later.
 
-    Putting the handlers back is tried `PUT_BACK_ROUNDS` times. Where that
-    runs out, what stands in for a handler that was not put back hands each
-    signal to that handler from then on, so the signal is not lost for the
-    rest of the run.
+    Putting the handlers back is tried `PUT_BACK_ROUNDS` times at most.
+    Where that runs out, what stands in for a handler that was not put back
+    hands each signal to that handler from then on, so the signal is not
+    lost for the rest of the run.
 
     Only a handler set from Python is put off: only that can raise here. A
     signal that is ignored stays ignored, which a command started in the
@@ -1531,8 +1531,8 @@ def _held_back() -> Iterator[None]:
     }
 
     def stand_in(signum: int, frame: object) -> None:
-        # Once the block has been left, a stand-in still in place is one
-        # that could not be put back: the signal goes to the handler.
+        # Once the handlers have been put back, a stand-in still in place is
+        # one that could not be: the signal goes to the handler.
         if left:
             held[signum](signum, frame)
         else:
@@ -1545,15 +1545,14 @@ def _held_back() -> Iterator[None]:
             signal.signal(signum, stand_in)
         yield
     finally:
-        left.append(True)
         # Put back until a whole round of it is done, for `PUT_BACK_ROUNDS`
         # rounds at most. One that has been put back can raise, at a signal
         # that comes just then, before the rest have been; left as they
         # were, the rest would be given to nothing for as long as the run
-        # went on. A signal to a stand-in not yet put back goes to its
-        # handler now, and can raise the same way. The first such raise goes
-        # on once they all have been (or the rounds have run out), and in
-        # place of what came in the block.
+        # went on. A signal to a stand-in not yet put back is one that came
+        # in the block, and waits its turn with the rest. The first such
+        # raise goes on once they all have been (or the rounds have run
+        # out), and in place of what came in the block.
         broke: BaseException | None = None
         for _round in range(PUT_BACK_ROUNDS):
             try:
@@ -1562,6 +1561,9 @@ def _held_back() -> Iterator[None]:
                 break
             except BaseException as error:  # noqa: BLE001 - raised below
                 broke = broke or error
+        # From here a stand-in still in place is one the rounds could not
+        # put back, for a block that is over: it hands the signal on.
+        left.append(True)
         if broke is not None:
             raise broke
         for signum in dict.fromkeys(came):

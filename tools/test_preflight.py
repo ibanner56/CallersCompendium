@@ -2388,6 +2388,50 @@ def test_a_signal_that_could_not_be_put_back_still_reaches_its_handler() -> None
     assert given == [stuck], given
 
 
+def test_a_signal_as_handlers_are_being_put_back_waits_its_turn() -> None:
+    """A signal that comes to a stand-in that has not yet been put back is
+    one that came in the block: it is given after the putting back, in the
+    order it was taken in and once for its kind, like the rest. Given there
+    and then, it would go ahead of a signal that came before it, and twice
+    where it had come in the block already."""
+    if os.name != "posix":
+        return
+    signals = (signal.SIGINT, *preflight.STOP_SIGNALS)
+    first, late = signals[1], signals[-1]
+    real = signal.signal
+    given: list[int] = []
+    putting_back = [False]
+    put_back: list[int] = []
+
+    def swap(signum: int, handler):
+        was = real(signum, handler)
+        if putting_back[0]:
+            put_back.append(signum)
+            # The first handler is back; the late signal's stand-in is not.
+            if len(put_back) == 1:
+                signal.raise_signal(late)
+        return was
+
+    def handler(signum: int, _frame: object) -> None:
+        given.append(signum)
+
+    before = {signum: real(signum, handler) for signum in signals}
+    try:
+        preflight.signal.signal = swap
+        try:
+            with preflight._held_back():
+                signal.raise_signal(first)
+                signal.raise_signal(late)
+                putting_back[0] = True
+        finally:
+            preflight.signal.signal = real
+    finally:
+        for signum, was in before.items():
+            real(signum, was)
+    assert put_back[0] != late, put_back
+    assert given == [first, late], given
+
+
 def test_a_signal_stops_a_run_once() -> None:
     """The first signal that asks a run to stop is raised where the run is,
     for the run to stop on. Another on its heels would be raised wherever the

@@ -821,12 +821,14 @@ millisecond or so. They are now put back until a whole round of it is done,
 and only then does what was raised go on its way, with nothing that came in
 the block given after it. A fifth review, of those fixes, found the first
 version of that putting back cut short by a second raise, and giving what had
-come in the block after the raise: both are guarded now. The fix for the cut-short
-putting back tried rounds without end, and a mutant that let a gate thread swap
-handlers, which fails every time outside the main thread, hung the tests instead
-of failing them. The rounds are now ten at most, and a sixth review found that
-where they ran out, a stand-in left in place kept every later signal of its
-kind for a block that was over; it now hands the signal to its handler.
+come in the block after the raise: both are guarded now. The fix for the
+cut-short putting back tried rounds without end, and a mutant that let a gate
+thread swap handlers, which fails every time outside the main thread, hung the
+tests instead of failing them. The rounds are now ten at most. A sixth review
+found that where they ran out, a stand-in left in place kept every later signal
+of its kind for a block that was over; it now hands the signal to its handler,
+once the putting back is over. A seventh found that handing it on any sooner
+let a signal go ahead of one that came before it, or come twice.
 
 What a stop does not reach: a process whose parent had ended before the stop,
 which nothing lists under the command (one of preflight's own tests hands a
