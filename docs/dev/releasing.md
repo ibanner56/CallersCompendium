@@ -1632,9 +1632,9 @@ debugging).
 > Store Connect stops accepting in April 2027, ITMS-90725;
 > `tools/ci/check_ios_sdk_floor.py` fails the leg below the iOS 27 SDK, and
 > `tools/ci/check_ios_build_runner.py` keeps `ci.yml`'s iOS leg on the same
-> image), when
-> its App Store Connect API key, Apple Distribution certificate, and both
-> provisioning-profile secret sets are present, builds an unsigned archive and
+> image), when its App Store Connect API key, Apple Distribution certificate,
+> and both provisioning-profile secret sets are present, builds an unsigned
+> archive and
 > exports a manually signed App Store `.ipa`. The protected `publish_mobile` job,
 > which requires `release-publication` environment approval, then uploads that
 > artifact to TestFlight with `xcrun altool --upload-app`. An `always()` step
