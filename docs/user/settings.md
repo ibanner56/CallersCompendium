@@ -105,8 +105,7 @@ Backup & restore.
   recognize them. You preview and confirm first. See
   [Fix figures an import could not read](./authoring.md#fix-figures-an-import-could-not-read).
 - **Convert English dances** — **Convert…** turns the contra moves of English
-  country dances stored before the app knew English figures into English
-  figures. You pick the dances and confirm first. See
+  country dances that still use contra moves into English figures. You pick the dances and confirm first. See
   [Convert English dances to English figures](./imports.md#convert-english-dances-to-english-figures).
 
 The **Convert ECD dances?** question the app may ask when it opens is not a
@@ -348,8 +347,8 @@ Settings for [importing gigs from your online calendar](./programs.md#import-pro
 as draft programs.
 
 - **Calendar address** (**Not set**) — your calendar's iCal address
-  (`https://…` or `webcal://…`), one per device. The row shows only **Set** or
-  **Not set**, because a private calendar's address holds a secret. It is never
+  (`https://…` or `webcal://…`), one per device. The row shows only whether an
+  address is set, because a private calendar's address holds a secret. It is never
   synced, never put in a backup file (enter it again after a restore), and kept
   out of [diagnostics](#diagnostics). Your device's own backup can still copy
   it; see
@@ -680,9 +679,10 @@ these per dance; [Write & edit dances](./authoring.md) covers them in context.
 - **Starting figures** — the figures a new dance begins with: eight stand stills
   of eight beats, or none while **Free-text entry** is on. Clear it for a blank
   dance.
-- **Meanwhile defaults** and **Modifier defaults** (empty) — the figures used
-  when you choose **Add meanwhile** or **Add modifier** while writing a dance.
-  Empty starts with two blank figures; you can set up to six. One set figure
+- **Meanwhile defaults** and **Modifier defaults** (two stand stills of 8
+  beats) — the figures used when you choose **Add meanwhile** or **Add
+  modifier** while writing a dance. Clear the list to start with two blank
+  figures instead; you can set up to six. One set figure
   gets a blank companion. Saved defaults the app can't use become two stand
   stills.
 - While [Custom Figures](#glossary-and-custom-figures) is on, these three lists
@@ -743,8 +743,10 @@ place.
   later.
 - **Windows:** the verified installer runs and replaces the installed app.
 - **Linux:** the verified download is shown in your file manager for you to run.
-  It stays in your temporary folder, and the app deletes update downloads there
-  that are a week old, so move an AppImage you want to keep somewhere permanent.
+  It stays in your temporary folder; move an AppImage you want to keep somewhere
+  permanent.
+- On **Windows** and **Linux**, the app deletes update downloads in your
+  temporary folder once they are a week old.
 - **Android** (APK): the banner links to the release to download.
 
 If a download fails, the message says why (your connection, the update server,
@@ -819,7 +821,7 @@ Anything here can change before it becomes a regular setting.
 - **Custom Figures** (off) — lets you add and edit your own figures and offers
   them in the dance editor. It doesn't need the Glossary. Turning it off hides
   your figures; it doesn't delete them.
-- **Custom Figures** (the row below the switch, shown while it is on) — opens
+- **Custom Figures** (the row below the switch, grayed out while it is off) — opens
   your figures to add, edit and delete.
 
 See [Glossary & Custom Figures](./custom-figures.md).
@@ -856,8 +858,8 @@ See [Let the app suggest the next dance](./programs.md#let-the-app-suggest-the-n
 - **Check Perform's Swap this dance** (on) — shown while rules are on. The swap
   sheet marks each dance that would break one of the program's rules and lists
   it last.
-- **Manage rules** — view, add, edit, reorder and delete your rules.
-- **Rule order** (**My order**) — **My order** lists rules in a program's rule
+- **Manage rules** — shown while rules are on. View, add, edit, reorder and delete your rules.
+- **Rule order** (**My order**) — shown while rules are on. **My order** lists rules in a program's rule
   picker in the order you gave them; **Most used** lists first the rules your
   programs use most.
 

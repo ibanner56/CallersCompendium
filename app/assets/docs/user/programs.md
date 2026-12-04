@@ -666,7 +666,7 @@ Each is **Off**, **A little** or **A lot**; there are no numbers to tune.
   **Build up, then ease off** (easy at the start, building to your hardest
   dances about two-thirds of the way through, then easing back), **Even**
   (dances near the program's usual level), or **Off**. It uses each dance's
-  **Difficulty**; a dance with none set is not moved by it. Default: **A
+  **Level**; a dance with none set is not moved by it. Default: **A
   little**, with **Build up, then ease off**.
 - **Recent calls at this venue** keeps away from dances called at the program's
   venue **Within** 1, 3 or 6 months, and favors ones not called there for a

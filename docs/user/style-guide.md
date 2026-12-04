@@ -32,7 +32,9 @@ to use it, and what to expect when they do. The maintainer set this voice on
   choose **Replace**").
 - **Describe what the app does today.** Never describe history ("now",
   "used to", "since version…"), plans, or how a feature was decided. Release
-  notes say what changed; the guides say what is.
+  notes say what changed; the guides say what is. The one exception is a
+  compatibility fact a reader needs to act on, such as which versions can open
+  a backup: name the version plainly.
 - **Non-technical.** Avoid jargon from the codebase (repositories, ASTs, FTS,
   SQLite, drift, enums, schemas, canonical vocabulary as an implementation
   detail). If a technical idea genuinely helps, translate it into everyday
@@ -67,9 +69,10 @@ in-app. Keep it working hard:
   app does today; anything unfinished is not documented yet.
 - **Document a feature where the reader uses it, not where it is switched on.**
   A feature that sits behind a switch in **Settings ▸ Experimental** gets its
-  how-to in the task guide it belongs to (Device Sync has a guide of its own;
-  Suggestions and Event rules live in Programs; Calling cards in Share, print
-  and export). That how-to starts by saying how to turn the feature on. The
+  how-to in the task guide it belongs to (Device Sync, and Glossary and Custom Figures, have
+  guides of their own; Suggestions, Event rules, and Weekends and series live
+  in Programs; Repertoire in Collection; Calling cards in Share, print and
+  export). That how-to starts by saying how to turn the feature on. The
   [Settings](./settings.md) guide is a reference: one short entry per setting,
   saying what it does and its default, linking to the how-to.
 

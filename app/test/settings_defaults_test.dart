@@ -2926,10 +2926,9 @@ void main() {
     (tester) async {
       // Regression guard for #942: two feature PRs (#705, #567) each inserted
       // a new tile near the top of this subsection instead of at its
-      // documented position (docs/user/settings.md, "Dance-authoring
-      // defaults"), splitting Free-text entry from Figure shorthands. This
-      // asserts the whole
-      // subsection's rendered vertical order, not just that one adjacency.
+      // documented position. This asserts the rendered vertical order of the
+      // Dance-authoring defaults tiles, the order docs/user/settings.md
+      // ("Dance-authoring defaults") documents, not just one adjacency.
       final repos = openTestRepositories();
       await _pumpDefaults(tester, repos);
       // Tall enough for every tile plus the two embedded editors to lay out
