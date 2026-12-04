@@ -675,13 +675,13 @@ interrupt, where it used to end the run where it stood: the run kills its
 commands and then ends by the signal. Measured on `7e19094` with this change
 applied, every Python gate four at a time, the signal sent to the preflight
 process alone a second after it had three commands going, ten times each:
-after an interrupt the run had exited 0.11 to 0.17 seconds later, after a
-SIGTERM 0.11 to 0.16, after a SIGHUP 0.11 to 0.16, and of the five to nine
+after an interrupt the run had exited 0.17 to 0.27 seconds later, after a
+SIGTERM 0.11 to 0.22, after a SIGHUP 0.11 to 0.27, and of the six to ten
 processes then under it none was left. `timeout --foreground` left none
 either, twice. The count can come out otherwise: on `3547f99` as it was, the
 same SIGTERM left eight processes, four gates' commands and four that those
 had started, for six seconds, and `timeout --foreground` left five. SIGKILL
-sent to the one process still leaves them all, seven here for nine seconds,
+sent to the one process still leaves them all, eight here for eleven seconds,
 since nothing can act on it. A real suite was stopped as well: the app's
 tests, sent a SIGTERM 80 seconds in with nine processes under the run, three
 of them test processes, had the run exit 0.02 seconds later with all nine
@@ -702,7 +702,7 @@ over; if it is, the run ends by that signal and not the first. Once the run
 is on its way out, a signal does what it does to any process. Sent in pairs
 after that (an interrupt and a SIGTERM in either order, a SIGHUP and then an
 interrupt, two interrupts), the second from no gap to 100 ms behind the
-first, to a run of four gates and to a run of one toolchain step, @@PAIRS runs
+first, to a run of four gates and to a run of one toolchain step, 200 runs
 left nothing running and nothing stopped, and each ended by one of its two
 signals.
 
@@ -748,7 +748,7 @@ raised, by injection, where Python had just taken the lock that thread
 needed) the run was still going 46 seconds and thirty interrupts later. A
 process is now waited for once, and signals are kept off that wait for thirty
 seconds at most: the same injection, sent an interrupt every second and a
-half, ended @@ACQ seconds on.
+half, ended 33 seconds on.
 
 What a stop does not reach: a process whose parent had ended before the stop,
 which nothing lists under the command (one of preflight's own tests hands a
@@ -761,7 +761,7 @@ be stopped. One that started another every 3 ms was caught in three stops of
 five; the other two gave up after a hundred listings, in under a second, with
 about sixty of its processes left running. And a SIGKILL that comes while a
 run is stopping can find processes stopped and not yet killed: sent to a run
-of four gates from 0 to 120 ms after a SIGTERM, it left two to four of 28
-processes stopped in four runs of seven.
+of four gates from 0 to 120 ms after a SIGTERM, it left one to four of 28
+processes stopped in three runs of seven.
 
 Rule: [verification.md](verification.md#what-a-default-run-selects).
