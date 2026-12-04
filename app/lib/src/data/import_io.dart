@@ -79,6 +79,21 @@ class ImportFileTooLargeException implements Exception {
   String toString() => 'ImportFileTooLargeException(length: $length)';
 }
 
+/// Raised instead of [ImportFileTooLargeException] when a file over its import
+/// cap begins with a full backup's envelope and is no larger than a backup may
+/// be, so the user is sent to Restore rather than told the file is too large.
+///
+/// Carries only the typed [length] read — no user prose.
+class ImportFileIsBackupException implements Exception {
+  const ImportFileIsBackupException(this.length);
+
+  /// The number of bytes read (kept for diagnostics/tests — never shown).
+  final int length;
+
+  @override
+  String toString() => 'ImportFileIsBackupException(length: $length)';
+}
+
 /// Reads [stream] fully into memory, but **fails closed** the instant more than
 /// [maxBytes] bytes have been consumed — throwing [ImportFileTooLargeException]
 /// and abandoning the stream *without* buffering the remainder. Enforcing the
@@ -264,20 +279,26 @@ Future<PickedImportFile?> pickImportAnyFile() async {
     ],
   );
   if (file == null) return null;
-  final kind = importSourceKindForFileName(file.name);
-  final bytes = await readPickedFile(
-    file,
-    (file) => readImportBytesCapped(
-      file,
-      maxBytes: switch (kind) {
-        ImportSourceKind.callersCompanionUsr => kMaxImportUsrBytes,
-        ImportSourceKind.csv ||
-        ImportSourceKind.textDocument => kMaxCsvImportBytes,
-        _ => kMaxImportFileBytes,
-      },
-    ),
-  );
+  final bytes = await readPickedFile(file, readImportAnyFileBytes);
   return PickedImportFile(name: file.name, bytes: bytes);
+}
+
+/// Reads a file chosen with [pickImportAnyFile] under the cap its extension
+/// names: [kMaxImportUsrBytes] for a `.usr`, [kMaxCsvImportBytes] for a
+/// `.csv`, `.txt` or `.md`, [kMaxImportFileBytes] otherwise. Split out so
+/// the caps are testable without the native picker.
+@visibleForTesting
+Future<Uint8List> readImportAnyFileBytes(XFile file) {
+  final kind = importSourceKindForFileName(file.name);
+  return readImportBytesCapped(
+    file,
+    maxBytes: switch (kind) {
+      ImportSourceKind.callersCompanionUsr => kMaxImportUsrBytes,
+      ImportSourceKind.csv ||
+      ImportSourceKind.textDocument => kMaxCsvImportBytes,
+      _ => kMaxImportFileBytes,
+    },
+  );
 }
 
 /// Prompts the user to choose a **binary** source file for an import and returns
@@ -432,6 +453,10 @@ enum UrlFetchFailureReason {
   blockedHost,
   tooManyRedirects,
   responseTooLarge,
+
+  /// The response is a full backup (its envelope starts the body) too large
+  /// for an import but small enough to restore, so the user is sent to Restore.
+  backupFile,
   timeout,
   unreachable,
   httpStatus,
