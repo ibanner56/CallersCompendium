@@ -1,0 +1,9 @@
+{
+  "id": "dense-dropdown-touch-height",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "On a phone or tablet, Search in is now the same height as the search box beside it."
+    ]
+  }
+}

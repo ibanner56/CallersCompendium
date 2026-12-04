@@ -340,6 +340,52 @@ void main() {
       );
     });
 
+    testWidgets('a dense field is as tall as a dense text field with an '
+        'icon, so Search in lines up with the search box beside it', (
+      tester,
+    ) async {
+      const textKey = ValueKey('text');
+      await tester.pumpWidget(
+        MaterialApp(
+          // Touch density, as on a phone, whatever platform runs the test.
+          theme: AppTheme.light.copyWith(visualDensity: VisualDensity.standard),
+          home: Scaffold(
+            body: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Expanded(
+                  child: TextField(
+                    key: textKey,
+                    decoration: InputDecoration(
+                      labelText: 'Search',
+                      isDense: true,
+                      prefixIcon: Icon(Icons.search),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: AppDropdownField<String?>(
+                    key: _fieldKey,
+                    value: 'a',
+                    entries: _entries,
+                    decoration: const InputDecoration(
+                      labelText: 'Search in',
+                      isDense: true,
+                    ),
+                    onChanged: (_) {},
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      expect(
+        tester.getSize(find.byKey(_fieldKey)).height,
+        tester.getSize(find.byKey(textKey)).height,
+      );
+    });
+
     testWidgets('with a hardware keyboard, Esc and go back on its arrow '
         'reach the page', (tester) async {
       final pageEsc = await _pumpWithPageEsc(tester);
