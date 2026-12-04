@@ -828,7 +828,10 @@ tests instead of failing them. The rounds are now ten at most. A sixth review
 found that where they ran out, a stand-in left in place kept every later signal
 of its kind for a block that was over; it now hands the signal to its handler,
 once the putting back is over. A seventh found that handing it on any sooner
-let a signal go ahead of one that came before it, or come twice.
+let a signal go ahead of one that came before it, or come twice. An eighth
+found two places, of one instruction each, where a raise or a signal forced in
+with an opcode trace still leaves a stand-in keeping its signal; they are left,
+and stated in `_held_back`, as part of what a stop flag would remove.
 
 What a stop does not reach: a process whose parent had ended before the stop,
 which nothing lists under the command (one of preflight's own tests hands a
