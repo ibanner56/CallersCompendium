@@ -369,16 +369,23 @@ as draft programs.
     there are, with **Review** to open the import review.
   - **Add them as drafts** adds a draft program for each new event and says
     so, with **Undo** and **Show**. **Undo** moves the drafts you haven't
-    touched to Recently deleted, so the next start doesn't add them again.
+    touched to Recently deleted, and the next start skips their events until
+    those programs leave Recently deleted for good. A draft you have started
+    filling in is kept.
 
   Either way, a changed or canceled event is only counted ("1 change needs
   you") for you to review, and no program you have is changed. The message
   waits while another message is showing, and while you are in
-  [Perform mode](./perform.md).
+  [Perform mode](./perform.md). If the app closes while you are still
+  performing, the message isn't shown, but **Add them as drafts** has added the
+  drafts all the same.
 - After a run, a line here says what it did ("Checked at startup 22 Nov: 2 new
   events", or that it couldn't reach the calendar). If the app can't reach the
   calendar at startup it says nothing at the time; after 3 failures in a row a
-  notice appears here, with a hint to check the address or your connection.
+  notice appears here, with a hint to check the address or your connection. A
+  successful run, or changing the address, clears it. A run that reached the
+  calendar but couldn't read it, such as a Wi-Fi sign-in page, says so on that
+  line, and neither counts toward the notice nor clears it.
 - **Pull now** — opens the calendar import.
 
 **Which events** and the title filter travel to your other devices. The startup
@@ -393,8 +400,9 @@ How the app looks.
 The **Theme** row shows the theme you're using (**System** to start); select it
 to open the **Theme** screen. Built-in themes are grouped under **System**
 (follows your device), **Default** (Light, Dark, Soft dark, High contrast),
-**Light** and **Dark**, with your own themes under **Custom themes**. Selecting
-a theme applies it at once. See
+**Light** and **Dark**, with your own themes under **Custom themes**. On a phone
+the cards sit in two columns (one at larger text sizes). Selecting a theme
+applies it at once. See
 [Themes, contrast, and the dark stage](./accessibility.md#themes-contrast-and-the-dark-stage)
 for which themes help most on stage.
 
@@ -406,9 +414,11 @@ is ready to type in when the screen opens.
 ### Custom themes
 
 - **+ Custom theme** (the floating button on the Theme screen) opens an editor
-  that starts from your current theme. Saving makes the new theme yours.
+  that starts from your current theme. Saving makes the new theme yours and
+  scrolls to its card.
 - A custom theme's card can be selected, edited, duplicated or deleted.
-  Deleting offers **Undo**. Custom themes sync to your other devices, and
+  Deleting offers **Undo**, which also makes it your theme again if it was.
+  Custom themes sync to your other devices, and
   deleting one deletes it there too.
 
 ### Easter eggs
@@ -423,7 +433,8 @@ is ready to type in when the screen opens.
   summary and builder by its [formation](./glossary.md#formation) family:
   contras, triplets, mixers, circles and squares. A dance marked as a
   [mixer](./glossary.md#mixer) always gets the mixer accent. The formation is
-  always written on the row too, so nothing depends on color. Off, rows show no
+  always written on the row too, so nothing depends on color, and the tints
+  are brighter on dark themes and High contrast. Off, rows show no
   color at all, your own formation colors included.
 
 ### Formation colors
@@ -459,7 +470,8 @@ customizing them.
   another type of dance, with its name and words.
 - A preset dialect (marked **Preset**) is read-only: **Duplicate to customize**
   makes your own copy. Your own dialects can be edited (**Edit terms**),
-  renamed or deleted; deleting offers **Undo**.
+  renamed or deleted; deleting offers **Undo**, which also makes it active
+  again if it was.
 
 ### Dance details & shorthands
 
@@ -502,7 +514,8 @@ The app's language, and how dates are shown.
   the app stamps itself (such as when Device Sync last ran). **System default**
   always shows the year, in all-number form, in the order of your device's
   region rather than the app language: a phone in Denmark shows `15.7.2026` in
-  any language. The time of day after a date uses the 24-hour clock when your
+  any language. A few multilingual regions, such as Belgium, have no single
+  order and use your device language's. The time of day after a date uses the 24-hour clock when your
   device does.
 
   A **Custom…** pattern is built from these tokens:
@@ -532,10 +545,12 @@ dances begin with. You can still change each item on its own later.
 - **Collection sort order** and **Programs sort order** — how the Collection
   and the Programs list are sorted when you open them: a fixed order, or **Last
   used** to open with the sort and direction you last used. The program dance
-  picker opens in the Collection sort order.
+  picker opens in the Collection sort order; a sort you choose in the picker
+  isn't remembered as the last used.
 - **Ascending** / **Descending** — shown under a fixed sort order, to set which
   way the list opens. Each sort starts in its natural direction (Title and
-  Event date ascending, Recently updated descending).
+  Event date ascending, Recently updated descending), and choosing another sort
+  order puts the direction back to that sort's natural one.
 
 ### Collection card fields
 
@@ -558,7 +573,9 @@ Which filters appear in the **Filters** panel of the Collection and of the
 program dance picker, including one for each searchable custom field. All are
 shown. Hiding a filter removes it from the panel only: Advanced search can
 still use it, and nothing is deleted. Hiding a filter that is narrowing the
-list clears its selection. A custom field's own **Searchable** setting is
+list clears its selection; a hidden filter that narrows the list because you
+opened a tag from a dance's detail page shows until you clear it. A custom
+field's own **Searchable** setting is
 different; see [Make your own fields](./collection.md#make-your-own-fields).
 
 ### Program defaults
@@ -589,16 +606,23 @@ Select **Program defaults** to open this group.
     row and **Edit** say so; the rule keeps it until you choose another, and
     its placeholder still offers **Fill**. While your saved searches can't be
     read at all, the rule shows just **Slot rule**.
+  - If the saved search you chose is deleted before you save the rule, the
+    template says so and undoes just that rule: a new rule is removed, and an
+    edited one goes back to how it was.
   - **Duplicate** won't copy a template whose slot rule uses a deleted saved
     search; the message names the rule.
 - **Rules** — shown on a template while [Event rules](#event-rules) is on. It
   lists the [rules](./programs.md#check-your-program-against-your-rules) each
   program made from the template starts with; select it to tick or untick
   rules, or **New rule…**. Changing them doesn't change programs already made.
-  A rule marked **Needs attention** isn't checked. A rule you deleted stays on
-  the template marked **Removed** and isn't added to new programs. A rule this
-  device doesn't have shows as **A rule that isn't on this device**, and
-  **Remove** takes those off. A template holds up to 64 rules.
+  A rule whose saved search was deleted or can't be read, or that a newer
+  version of the app made, is marked **Needs attention** and isn't checked
+  (while your saved searches can't be read at all, none is marked for its
+  search). A rule you deleted stays on the template marked **Removed** and
+  isn't added to new programs; **Undo** of the delete brings it back. A rule
+  this device doesn't have shows as **A rule that isn't on this device**, and
+  **Remove** takes those off. A template holds up to 64 rules; once it is full,
+  only rules you deleted make room for another.
 - **Default template** — what a new program starts from when you aren't asked:
   a template, or **Blank program**. The first template you add becomes the
   default unless you chose Blank program. With two or more templates, **New
@@ -608,7 +632,8 @@ Select **Program defaults** to open this group.
 
 Each template syncs to your other devices as its own setting, so edits to two
 different templates on two devices are both kept. Templates wait to sync until
-every device in the store has a version of the app that knows them.
+every device in the store has a version of the app that knows them, and a
+template that carries rules waits until every device knows event rules too.
 
 ### Import defaults
 
@@ -620,7 +645,8 @@ Select **Import defaults** to open this group.
   can choose up to 50.
   - Dances an import updates in place, dances created for a program's slots
     while importing a program, and dances you create in the editor are not
-    tagged.
+    tagged. A program in a Caller's Companion file, a shared file or a
+    published collection is still imported, but only its dances get the tags.
   - The choice is kept by tag name, so it survives a sync or a restore.
     Renaming or merging a tag in the [Tags manager](#dances) updates it, and
     deleting one there removes it. A tag deleted some other way is skipped.
@@ -636,14 +662,18 @@ these per dance; [Write & edit dances](./authoring.md) covers them in context.
   actions. Add, rename or reorder them (drag, or **Move up** and **Move down**);
   renaming keeps dances attached. A level can't be removed while a dance uses
   it (a dance in Recently deleted doesn't count, and restoring it brings the
-  level back). Removing a level doesn't ask first, and offers **Undo**.
+  level back; until then that dance is backed up without a level, and shared
+  without one unless the level ships with the app). Once no dance uses it, any
+  level can be removed, built-in ones included. Removing a level doesn't ask
+  first, and offers **Undo**.
 - **Type** (**Contra**), **Formation** and **Progression** — what a new dance
   starts as. **Type** can also be **Last used**: the type of the last new dance
   you saved.
 - **Default phrase structure** (blank) — blank means the standard 4×16
   (A1 A2 B1 B2). Set your own as rows of phrases, bars and beats, or type it in
   the field below them. English phrase names (`A:2*8*2 + B:1*8*2`) go in the
-  field.
+  field; the rows are hidden for a default that has them, and dimmed while you
+  type them.
 - **Starting figures** — the figures a new dance begins with: eight stand stills
   of eight beats, or none while **Free-text entry** is on. Clear it for a blank
   dance.
@@ -673,11 +703,14 @@ downloaded or installed until you choose.
 
 - **Check for updates** — checks now. The row shows your version (with its beta
   suffix, if any) and the result. If it can't check, for example offline, it
-  says so on the same line.
+  says so on the same line, never in an error dialog. If the update service has
+  a release in a form this version can't read, the line says a newer version is
+  available from the Releases page.
 - **Beta channel** (off) — offers beta versions. Off, you're offered stable
   releases only. While Caller's Compendium is in beta, every release is a beta,
   so turn this on to hear about new versions.
-- **Check automatically** (off) — checks quietly each time the app starts.
+- **Check automatically** (off) — checks quietly each time the app starts, and
+  stays quiet if it can't.
 
 **Beta channel** and **Check automatically** belong to this device: they don't
 sync, but a backup keeps them.
@@ -699,7 +732,9 @@ What Updates offers depends on how you installed the app:
 hasn't been changed, and hands it to your system. It never replaces itself in
 place.
 
-- **macOS:** you choose where to save the disk image. Then **Update now** opens
+- **macOS:** you choose where to save the disk image. Choosing an existing file
+  and confirming **Replace** overwrites it; if a folder or a symbolic link has
+  that name, the app asks for another name or folder. Then **Update now** opens
   it and closes the app so you can replace the app in **Applications**; **Not
   now** keeps working, and **Update and restart** in the banner or here does it
   later.
@@ -710,7 +745,8 @@ place.
 - **Android** (APK): the banner links to the release to download.
 
 If a download fails, the message says why (your connection, the update server,
-a full disk, or a folder the app can't write to), and **View release** is
+a full disk, or a folder the app can't write to). Free some space (on macOS
+you can also choose another location) and try again; **View release** is
 always there. A failure is also recorded in [Diagnostics](#diagnostics),
 without file paths.
 
@@ -749,8 +785,10 @@ or clear it.
   app can't make a safe scrubbed copy, it saves nothing and says so.
 
 If Device Sync is on or has done anything since the app opened, the export ends
-with a short **Device Sync** part: how the last sync went, how full the store
-is, and which kinds of notice are showing. It never includes your sync phrase,
+with a short **Device Sync** part: how the last sync went (the short code
+**Copy details** gives, with the step and HTTP status), how full the store is
+if the app knows, and which kinds of notice are showing, how many of each and
+for which kinds of record. It never includes your sync phrase,
 the server's address, titles, or anything that identifies a device or a record.
 The export is always in English. With nothing to report, the app says **No
 diagnostics to export**.
