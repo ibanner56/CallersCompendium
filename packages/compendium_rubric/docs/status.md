@@ -335,7 +335,7 @@
 > where they stand, leaves the set in that phase, so the next figures are
 > danced with the couples it made (`taxonomy.md` `roll_away`). From Hudson's
 > note on Roadkill; limiting it to the roll away is the agent's call.
-> Against `rubric` at `c6fc5415`: 4,885 to 4,898 compiled in scope (of
+> Against `rubric` at `dd068262`: 4,885 to 4,898 compiled in scope (of
 > 5,816), 13 gained (Roadkill and its alternate, Where Will I Be and its 2010
 > alternate, six Dar Trek Voyager versions, Whitewater, Whitewater Roll,
 > Janet's Journey A), none lost, 2 in the core set.
