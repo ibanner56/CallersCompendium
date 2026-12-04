@@ -718,3 +718,132 @@ your own address book — it is for you, not for sharing.
 
 Not sure what a word means? [App terms](./glossary.md) has plain definitions
 for every term used across these guides.
+
+<!-- EXTRACTED VERBATIM from settings.md ▸ Experimental: integrate into this guide, then delete this marker. -->
+
+## Moved from Settings
+
+### Calling cards
+
+A calling card is one dance on a small card — a 3 × 5 index card unless you
+choose otherwise — to hold while you call: the title, with the formation
+beside it and the authors under it, then the figures phrase by phrase (A1, A2, B1, B2) with
+their beats (bars for an English dance, each counted from where its figure
+starts, unless one of its figures is not a whole number of half bars, when the
+whole card stays in beats), then your calling
+notes. The design comes from
+[Contra Card](https://github.com/Yona-Appletree/contra-card), a tool by
+caller Yona Appletree.
+
+**Print calling cards** is **off by default**, and the section starts closed
+while it is off: select **Calling cards** to open it. Turn it on and a dance's
+**Export** menu gains **Print calling card**, a program's gains **Print
+calling cards**, and so does the Collection's selection menu — see
+[Print calling cards](./sharing.md#print-calling-cards).
+
+- **Card size** — an index card (3 × 5, 4 × 6 or 5 × 8 inches), A6 or A7, or
+  **Custom size**, where you type a width and height in inches or millimeters.
+  Each side can be from 1 to 14 inches (26 to 355 mm); a size outside that
+  isn't kept, and the field says so.
+- **Several cards to a page** (off by default) — print on ordinary paper
+  instead of card stock: as many cards as fit on each page of the paper you
+  choose in the print dialog, side by side, with short marks to cut along.
+  Cards are turned a quarter turn on the page when that fits more of them
+  (3 × 5 cards fit four to a Letter page that way, not three), and sizes made
+  to divide a sheet fill it — four A6 or eight A7 to an A4 page. There the
+  paper's own edges are the outer cuts, and the marks for the cuts between
+  cards run a little way in from the edge your printer can reach, along the
+  line between two cards. Cards bigger than the paper print one to a page,
+  shrunk to fit (turned, if that prints them larger), and printing says so.
+  A single dance prints as this says. A program or dances selected in the
+  Collection ask each time whether to print several to a page or one per
+  page, starting on this setting; the answer doesn't change it.
+- **Landscape** (on by default) — print with the long side across the top.
+  Turn it off for a card that stands upright.
+- **Card layout** — opens the layout editor, described below.
+
+#### The layout editor
+
+The layout is a few lines of text: each line is one row of the card, from top to
+bottom. A line starts with the name of a **block** — the thing it prints — and
+can add **options** after it. Put `|` between blocks to place them side by side,
+and start a line with `#` for a note to yourself. The layout every card starts
+with is:
+
+```text
+title size=16 bold width=3 | formation size=8 right width=2
+authors size=8 | level size=8 right
+music size=8
+rule color=#b64545 thickness=1.5
+figures size=10 highlight
+space 4
+notes size=8 lines=4
+```
+
+That reads: the title, large and bold, with the formation to its right; the
+authors, with the level to their right; the tune's meter, key and Barnes
+reference, for a dance that has them; a red line; the figures, with the
+move in bold dark red, the dancers in bold and amounts such as ½ or 3 places in
+blue-gray; a small gap; then up to four lines of calling notes.
+
+Beside the text, the editor shows:
+
+- **Preview** — a sample dance laid out on a card of your size, redrawn a moment
+  after you stop typing. Under it, the editor says when the text had to shrink
+  to fit, and when a card is cut off (see below).
+- **Lines that couldn't be read** — each line with a mistake, by number, and
+  what's wrong, such as `Line 2: "titel" isn't a block.` Only the mistake is
+  left out — a block that isn't one, or an option a block can't use, which then
+  keeps its usual setting — and the rest prints. A quotation mark that is never
+  closed skips its whole line.
+- **How to write a layout** — every block and option, with what it does. Tap a
+  block's name to add it on a line of its own where your cursor is, or an
+  option's name to add it after your cursor. Under **Examples** are four
+  ready-made layouts — **Classic** (the one above), **Big print**, **Program
+  night** and **Teaching card** — and **Use this layout** puts one in place of
+  yours, with **Undo** if you change your mind.
+
+Changes are saved as you type. **Reset to default** (after asking) puts the
+layout above back.
+
+The blocks are `title`, `authors` (with the year the dance was composed, and
+who interpreted it and when), `formation`, `level`, `meta` (formation, level,
+mixer, status and phrase on one line), `music` (the meter and key, and the
+Barnes reference, on one line), `figures`, `notes` (calling
+notes), `walkthrough`, `hook`, `tunes`, `sources`, `program` and `number` (a
+program's title, and the dance's number in its set list, or **Alternate**), `text`
+(your own words in quotes, like `text "Called by me"`), `rule` (a line across),
+and `space 8` (a gap of 8 points; there are 72 points to an inch). A `card
+margin=18` line on its own sets the space around the card's edge.
+
+The options are `size=12` (text size in points), `bold`, `italic`, `left`,
+`center`, `right`, `color=#b64545`, `lines=3` (at most three lines of a long
+block), `label="Notes: "` (words in front; `label=""` for none) and `width=2`
+(in a row, twice the room of a `width=1` block). `figures` also takes
+`beats=off`, `notes=off` (the figures' own notes), `phrases=off`,
+`dividers=off` (the lines between phrases) and `highlight` (the move, the
+dancers and the amounts set apart as above, in your dialect's words), and
+`rule` takes `thickness=2`. With `highlight`, the move is marked wherever a
+figure's line names it — a few moves, such as zig zag, are worded without
+their name — and its red and the amounts' blue-gray take the place of a
+`color=` on that line. A figure whose line holds your own words prints plain:
+one written as free text (your own figures among them), one whose wording
+you have changed, and a combination with either inside it, or with a note on
+one of its parts. A layout you have written yourself keeps its figures
+as they were until you add `highlight`.
+
+A block prints only what the dance has, and only the fields turned on under
+**Defaults** ▸ [**Shared dance fields**](./sharing.md#choose-which-dance-fields-appear)
+— turning a field off there keeps it off your cards too. A row with nothing to
+print takes no space, so a dance with no level simply has no level.
+
+**When a card is too full**, everything on it shrinks evenly until it fits, down
+to half size. A dance that still doesn't fit is cut off at the bottom, and a
+small grey triangle at the bottom-right corner of the printed area (inside the
+margin) marks it. The preview says
+so, and printing tells you how many cards were cut off. Add `lines=` to a long
+block, take a block out, or choose a bigger card.
+
+Block and option names are always written in English, whatever language the
+app is set to; the help, the preview and the cards themselves follow your
+language and your [dialect](./dialects.md).

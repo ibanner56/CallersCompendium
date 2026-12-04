@@ -1237,3 +1237,183 @@ so is that history.
 
 Not sure what a word means? [App terms](./glossary.md) has plain
 definitions for every term used across these guides.
+
+<!-- EXTRACTED VERBATIM from settings.md ▸ Experimental: integrate into this guide, then delete this marker. -->
+
+## Moved from Settings
+
+### Suggestions
+
+**Suggest the next dance** adds **Suggested** to the **Sort** menu of the
+collection picker in the program builder. It is **off by default**, and the
+section starts closed while it is off. Suggested orders the dances for where
+the new one will go in the program you are building (the end, a place you are
+adding before or after a slot, or the slot you are replacing), and each dance
+says why it is where it is.
+See [Let the app suggest the next dance](./programs.md#let-the-app-suggest-the-next-dance).
+Turning it off takes Suggested out of the menu, and a picker that is open goes
+back to its plain order.
+
+**Use in Perform's Swap this dance** shows under it while Suggest the next
+dance is on. It is **off by default**, so turning on suggestions for the
+builder doesn't change Perform. With both on, Perform's
+[swap sheet](./perform.md#swap-a-dance) lists its dances after **Your
+alternates** in the Suggested order for the place of the dance you are
+swapping, with a reason under each. Nothing is left out: the same dances are
+listed, only in another order. With either off, the swap sheet keeps its usual
+order.
+
+**What suggestions look for** opens a screen with one row for each thing
+suggestions weigh up. Each has **Off**, **A little** or **A lot**: Off leaves it
+out entirely. There are no numbers to tune.
+
+- **Variety on the matrix** — favors dances with moves the program hasn't
+  used yet, and keeps away from a move on the same beats as the dance before
+  or after (or in the same phrase, if
+  [Flag exact beat overlap only](#programs) is off, and the reason says
+  which), the same thing the
+  [programming matrix](./programs.md#check-your-evening-with-the-matrix) flags.
+  A break between two dances means they are not next to each other.
+- **Formation balance** — keeps away from the formation of the dance before
+  or after, and from formations the program already has many of.
+- **Difficulty curve** — fits the difficulty of the evening to a **Shape**:
+  **Build up, then ease off** (easy at the start, building to your hardest
+  dances about two-thirds of the way through a dozen-dance evening, then easing
+  back to the middle), **Even** (dances near the program's usual level), or
+  **Off**. It uses each dance's **Difficulty**; a dance with none set
+  is not moved by it.
+- **Recent calls at this venue** — keeps away from dances called recently at
+  the program's venue, **Within** 1, 3 or 6 months, and favors ones not called
+  there for a while. A call counts the same way as in the Collection's
+  [calling history filter](./collection.md#filter-by-calling-history), with your
+  [Recency and history order](#recency-and-history-order) settings, and the
+  program you are building never counts as its own history. A program with no
+  venue skips this, and says so.
+
+The shipped defaults are: Variety on the matrix **A lot**, Formation balance
+**A little**, Difficulty curve **A little** with **Build up, then ease off**, and
+Recent calls at this venue **A lot** within **3 months**. **Reset to defaults**
+puts every choice back to these at once, with **Undo** to bring your choices
+back (unless they have changed since: on this device, by sync from another,
+or by restoring a backup), and is grayed out while they are already the
+defaults.
+
+All three settings are in your [backup](#backup--restore), and sync with
+[Device Sync](#device-sync) once every device connected to your store has a
+version of the app that knows them (see
+[New kinds of data wait for every device](#new-kinds-of-data-wait-for-every-device)).
+If a newer version of the app saved these choices in a way this version can't
+read, the screen shows the defaults with a note, and can't be changed until you
+update, so nothing this version doesn't understand is overwritten. Suggestions
+use the defaults meanwhile.
+
+With [Event rules](#event-rules) on too, Suggested also marks the dances that
+would break one of the program's rules where the dance will go and lists them
+last in the program builder's picker (see [With your event rules](./programs.md#let-the-app-suggest-the-next-dance)).
+There is no separate setting for this.
+
+### Event rules
+
+**Check programs against your rules** is **off by default**, and the section
+starts closed while it is off. An event rule is a sentence about a program,
+such as *At most 1 dance matching "Becket" in any two neighboring dances*,
+and the program builder warns you when a program you added it to breaks it.
+See [Check your program against your rules](./programs.md#check-your-program-against-your-rules).
+
+Turning it on shows **Check Perform's Swap this dance**, which is **on by
+default**: when you swap a dance in Perform, the swap sheet marks each dance
+that would break one of the program's rules if it took that dance's place,
+and lists it last. Nothing is left out, and you can still swap a marked dance
+in. Turn it off and the swap sheet lists its dances as usual, without
+checking them. See [Swap a dance](./perform.md#swap-a-dance).
+
+It also shows **Manage rules**, which lists your rules as sentences, or by
+their nicknames with the sentence under each. Use **New rule…** to add one,
+select a rule to edit it, and the bin to delete it, with **Undo** in the
+message at the bottom of the screen. To change the order of your rules, drag a
+rule by its handle, or use the **Move up** and **Move down** buttons beside it.
+A rule has:
+
+- **Which dances** — one of your
+  [saved searches](./collection.md#save-a-search-and-use-it-again). Save a
+  search in the Collection first. If you choose a search and it is deleted
+  before you save (in the Collection, or on another device), **Save** says so
+  and doesn't save the rule, and you choose another. If a rule's own saved
+  search is gone or can't be read, the editor marks it **Needs attention**
+  and keeps that search until you choose another, so you can still rename the
+  rule, or change **How many** or **Where**, and save it. If your saved
+  searches can't be read at all, the editor says so and offers none to
+  choose.
+- **How many** — **At most** or **At least** a number of dances from 1 to 99,
+  or **None**. For **Any two neighboring dances**, which holds two dances,
+  it is **At most** 1 or **At least** 1 or 2: a larger number could never
+  break, or would always break. Changing to that scope lowers a larger
+  number to the most it allows. A rule saved with a larger number before
+  keeps it until you change its number, **How many** or **Where**: you can
+  still rename it and save it as it is.
+- **Where** — **The whole program**, **Before the first break**, **After the
+  first break**, or **Any two neighboring dances**, which checks each pair of
+  dances next to each other.
+- **Nickname (optional)** — a short name of your own, such as *family* or
+  *one petronella*, shown in place of the sentence with the sentence under
+  it, here, in a template's [Rules](#program-defaults) row and in a program's
+  rule picker, where you can
+  [search for it](./programs.md#check-your-program-against-your-rules). Clear
+  it to show the sentence alone again.
+
+If you close the rule editor with changes you haven't saved, it asks
+**Discard changes?** first. If a rule can't be saved, the editor says why and
+stays open: this device already holds 500 rules, the most it can, or the save
+failed, and you can try again.
+
+Also shown while it is on, **Rule order** chooses how a program's rule picker
+lists your rules:
+
+- **My order** (the default) — the order in **Manage rules**.
+- **Most used** — the rules your programs use most come first, with rules
+  used equally often in alphabetical order. A rule's use is the number of
+  programs it is added to, counted when you open the picker; an archived
+  program counts, and one in **Recently deleted** doesn't.
+
+While it is on, [Settings ▸ Program ▸ Programs](#programs) has a **Manage
+rules** link to the same list, and each [program template](#program-defaults)
+has a **Rules** row whose rules are added to the programs made from it. With
+[Suggestions](#suggestions) on too, the builder's picker, in its **Suggested**
+order, marks the dances that would break a rule the program uses and lists
+them last. Turning it off hides the builder's **Rules** button, its warnings
+and its markers, the swap sheet's markers, and the templates' **Rules** rows,
+nothing is checked, and new programs get no rules from a template; your rules,
+the rules each program uses and the rules each template carries are kept for
+when you turn it on again.
+
+Your rules are in your [backup](#backup--restore), with the rules each program
+uses and **Check Perform's Swap this dance**, and sync with [Device Sync](#device-sync) once every device connected to
+your store has a version of the app that knows them (see
+[New kinds of data wait for every device](#new-kinds-of-data-wait-for-every-device)).
+They are never in a program you share, print or export. Restoring a backup
+made while you had no rules, or by a version without event rules, keeps your
+rules, except those whose saved search was on this device and isn't in the
+backup: restoring removes those searches, so it deletes those rules too, and
+says how many (see
+[What's inside a backup](./backup-portability.md#whats-inside-a-backup)). A
+rule made by a newer version of the app, or whose saved search is gone, is
+marked **Needs attention**, in Manage rules, a template's **Rules** row and
+a program's rule picker, and is never checked. A rule from a newer version
+can't be edited here, but you can delete it.
+
+### Weekends and series
+
+**Check several programs together** is **off by default**, and the section
+starts closed while it is off. Turning it on adds **Select programs** to the
+**Programs** list's **More actions** (⋮) menu, so you can select two or more
+programs, such as a weekend's dances, and open their **Combined view**: one
+matrix across them and the dances they repeat. See
+[Check a weekend or series](./programs.md#check-a-weekend-or-series).
+
+Nothing new is saved: the programs you select and the combined view are
+forgotten when you leave them. The switch itself is in your
+[backup](#backup--restore), and syncs with [Device Sync](#device-sync) once
+every device connected to your store has a version of the app that knows it
+(see
+[New kinds of data wait for every device](#new-kinds-of-data-wait-for-every-device)).
+Turning it off ends a selection in progress.
