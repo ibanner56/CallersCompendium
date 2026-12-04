@@ -2357,9 +2357,13 @@ def test_a_signal_that_could_not_be_put_back_still_reaches_its_handler() -> None
     real = signal.signal
     given: list[int] = []
     setting_off = [True]
+    failed: list[int] = []
 
     def swap(signum: int, handler):
-        if not setting_off[0] and signum == stuck:
+        # Fails no more than a thousand times, so that a loop without end
+        # fails this test rather than hanging it.
+        if not setting_off[0] and signum == stuck and len(failed) < 1000:
+            failed.append(signum)
             raise ValueError(signum)
         return real(signum, handler)
 
@@ -2380,6 +2384,7 @@ def test_a_signal_that_could_not_be_put_back_still_reaches_its_handler() -> None
     finally:
         for signum, was in before.items():
             real(signum, was)
+    assert len(failed) < 1000, len(failed)
     assert given == [stuck], given
 
 
