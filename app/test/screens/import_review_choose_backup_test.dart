@@ -102,7 +102,13 @@ void main() {
   // The backup check reads the chosen text as JSON; text that is not JSON (a
   // title list, or a file cut off part way) must still reach the input as
   // before, not be reported as unreadable.
-  for (final text in ['Chorus Jig\nPetronella', '{"dances": [']) {
+  // The last is a backup cut off part way: it names the envelope, so it is
+  // parsed, and the parse fails.
+  for (final text in [
+    'Chorus Jig\nPetronella',
+    '{"dances": [',
+    '{"backupContainer": 1, "payload": "',
+  ]) {
     testWidgets('choosing a file that is not JSON still fills the input '
         '(${text.split('\n').first})', (tester) async {
       await _pump(
