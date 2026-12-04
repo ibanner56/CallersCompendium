@@ -2,11 +2,12 @@
 """CI ratchet: Markdown docs must not cite a ``file.dart:N`` or ``doc.md:N`` line.
 
 A line citation (`` `appearance_section.dart:137` ``, `` `settings.md:42` ``)
-goes stale whenever lines are added above it, and nothing moves it. It used to be counted only when it
-slid onto a blank line, a comment or past the end of the file, so one that slid
-onto a *different* line of code passed, and that is the ordinary way they drift
-(audit H-05: at least eight of the 31 the audit counted were wrong, and the
-gate read 0; 30 remained when they were converted). A line number
+goes stale whenever lines are added above it, and nothing moves it. It used to
+be counted only when it slid onto a blank line, a comment or past the end of
+the file, so one that slid onto a *different* line of code passed, and that is
+the ordinary way they drift (audit H-05: at least eight of the 31 the audit
+counted were wrong, and the gate read 0; 30 remained when they were
+converted). A line number
 cannot be checked for meaning, so every one now counts: cite a symbol
 (`` `_tagsForMany` in `dance_repository.dart` ``), a section heading
 (`` `settings.md`, "Venues" ``) or the file instead. Markdown citations were
@@ -19,11 +20,14 @@ a cleanup that did not lower the ceiling and so left slack for the next one.
 Scope. ``docs/**/*.md`` except ``docs/dev/audits/`` (dated historical records).
 
 A citation is a backticked ``path.dart:N``, ``path.md:N`` or the same with a
-``-M`` range. Each one is a finding. Its reason says what a reader following it
-would hit: the path is resolved as a repo-relative path first, otherwise as a
+``-M`` range. A bare `` `:N` `` after a file named earlier in the sentence is
+not counted: nothing in the span says which file it means. Each counted
+citation is a finding. Its reason says what a reader following it would hit:
+the path is resolved as a repo-relative path first, otherwise as a
 basename or partial path (``model/x.dart``) that is a path suffix of exactly
-one of the tracked ``.dart`` and ``.md`` files (``git ls-files``; a directory
-walk when the root is not a git checkout), and the reason names a missing or
+one of the tracked ``.dart`` and ``.md`` files, or of several byte-identical
+ones (``git ls-files``; a directory walk when the root is not a git checkout),
+and the reason names a missing or
 ambiguous path, a line past the end of the file, a blank line, a comment-only
 Dart line, or otherwise that the number will drift.
 
@@ -101,12 +105,16 @@ def cited_files(root: Path) -> list[str]:
     )
 
 
-def resolve(path: str, files: set[str], by_name: dict[str, list[str]]) -> tuple[str | None, str]:
+def resolve(
+    path: str, files: set[str], by_name: dict[str, list[str]], root: Path | None = None
+) -> tuple[str | None, str]:
     """Return (resolved repo path, "") or (None, reason).
 
     An exact repo path wins. Otherwise [path] (a bare basename or a partial
     path such as ``model/x.dart``) must be a path suffix of exactly one tracked
-    file.
+    file -- or of several byte-identical ones, such as a ``docs/`` guide and
+    the generated mirror ``tools/ci/sync_user_docs.py`` writes into
+    ``app/assets/docs/``. Those resolve to the copy under ``docs/``, if any.
     """
     if path in files:
         return path, ""
@@ -114,6 +122,10 @@ def resolve(path: str, files: set[str], by_name: dict[str, list[str]]) -> tuple[
     matches = [f for f in by_name.get(base, []) if f == path or f.endswith("/" + path)]
     if len(matches) == 1:
         return matches[0], ""
+    if len(matches) > 1 and root is not None:
+        if len({(root / m).read_bytes() for m in matches}) == 1:
+            in_docs = [m for m in matches if m.startswith(DOCS_DIR + "/")]
+            return (in_docs or matches)[0], ""
     if len(matches) > 1:
         return None, f"ambiguous path, {len(matches)} files"
     return None, "file not found"
@@ -156,7 +168,7 @@ def scan(root: Path) -> tuple[list[Finding], int, int]:
                 seen += 1
                 path, start = m.group(1), int(m.group(2))
                 shown = m.group(0).strip("`")
-                resolved, reason = resolve(path, file_set, by_name)
+                resolved, reason = resolve(path, file_set, by_name, root)
                 if resolved is not None:
                     reason = check_line(root, resolved, start, cache)
                 findings.append(Finding(rel_doc, n, shown, reason))
