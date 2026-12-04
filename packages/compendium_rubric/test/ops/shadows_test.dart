@@ -585,6 +585,16 @@ void main() {
       applyOk(const TurnAlone(who: WhoSet.shadows), strandedOtherWayRound());
     });
 
+    test('a square through only looks at its shadow pairs, so it is not '
+        'refused for them', () {
+      // It reads where its `who` pairs stand to choose its first axis, and
+      // dances nobody by them.
+      applyOk(
+        const SquareThrough(who: WhoSet.shadows, places: 3),
+        strandedOtherWayRound(),
+      );
+    });
+
     test('a figure that also names a distance set is refused too', () {
       // After one progression the next neighbours are the ones standing
       // there, so the figure is danced in place; the shadows it pairs by

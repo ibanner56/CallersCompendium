@@ -199,6 +199,62 @@ void main() {
     test('four places returns everyone home', () {
       expectLands(const SquareThrough(), identity);
     });
+
+    // User-ruled 2026-12-04 (The Zen of Dance, "Square through 3
+    // (NL;PR;NL)"): the first pull-by is with `who`, so with neighbours
+    // first the chain goes along, across, along.
+    test('neighbours first start along the set', () {
+      expectLands(
+        const SquareThrough(
+          who: WhoSet.neighbors,
+          who2: WhoSet.partners,
+          places: 1,
+        ),
+        rowSwap,
+      );
+      expectLands(
+        const SquareThrough(
+          who: WhoSet.neighbors,
+          who2: WhoSet.partners,
+          places: 2,
+        ),
+        diagonalSwap,
+      );
+      expectLands(
+        const SquareThrough(
+          who: WhoSet.neighbors,
+          who2: WhoSet.partners,
+          places: 3,
+        ),
+        columnSwap,
+      );
+    });
+
+    test('the first axis is where `who` stand, not what they are called', () {
+      // Partners beside each other on a side: the first pull-by goes along.
+      final becket = di(const ['R1-A . . . L2-B', 'L1-A . . . R2-B']);
+      expect(
+        applyOk(const SquareThrough(places: 3), becket).toRolesNotation(),
+        ['L2-B . . . R1-A', 'R2-B . . . L1-A'],
+      );
+    });
+
+    test('a diagonal `who` pair keeps the across start', () {
+      // Larks stand on the diagonal of the base ring.
+      expectLands(const SquareThrough(who: WhoSet.role1s, places: 3), rowSwap);
+    });
+
+    test('a `who` that pairs nobody keeps the across start', () {
+      // Both couples are ones, so nobody here is anybody's neighbour.
+      final ones = di(const ['R1-A . . . L1-A', 'L1-B . . . R1-B']);
+      expect(
+        applyOk(
+          const SquareThrough(who: WhoSet.neighbors, places: 3),
+          ones,
+        ).toRolesNotation(),
+        ['L1-B . . . R1-B', 'R1-A . . . L1-A'],
+      );
+    });
   });
 
   group('the trade family — swap the named pair', () {
