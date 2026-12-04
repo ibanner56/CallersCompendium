@@ -21,7 +21,7 @@ const _sites = <String, List<(String, String)>>{
     ("const ValueKey('cf-type')", 'false'),
   ],
   'lib/src/screens/dance_editor/custom_field_editor.dart': [
-    (r"ValueKey('custom-${def.id}-choice')", 'true'),
+    (r"ValueKey('custom-${def.id}-choice')", '!appDropdownOnTouch(context)'),
   ],
   'lib/src/screens/dance_editor/dance_editor_form.dart': [
     ("const ValueKey('form-field')", 'false'),
@@ -32,9 +32,11 @@ const _sites = <String, List<(String, String)>>{
   ],
   'lib/src/screens/dance_editor/editor_fields.dart': [
     (r"ValueKey('$fieldKey-field')", 'false'),
-    ("const ValueKey('level-field')", 'true'),
-    (r"ValueKey('${widget.fieldKey}-month')", 'true'),
-    (r"ValueKey('${widget.fieldKey}-day')", 'true'),
+    // The dance editor's drop-downs are picked, never typed, on a phone or
+    // tablet; on a computer the long or growing ones filter.
+    ("const ValueKey('level-field')", '!appDropdownOnTouch(context)'),
+    (r"ValueKey('${widget.fieldKey}-month')", '!appDropdownOnTouch(context)'),
+    (r"ValueKey('${widget.fieldKey}-day')", '!appDropdownOnTouch(context)'),
   ],
   'lib/src/screens/dance_editor/links_editor.dart': [
     (r"ValueKey('link-kind-${draft.id}')", 'false'),

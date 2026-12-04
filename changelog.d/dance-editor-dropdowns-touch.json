@@ -1,0 +1,13 @@
+{
+  "id": "dance-editor-dropdowns-touch",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "On a tablet, scrolling the suggestions under a field you are typing in (a move, a venue, a source, a link's name, a choreographer or tune in Filters) no longer closes them on a page that scrolls."
+    ],
+    "changed": [
+      "On a phone or tablet, the dance editor's level, date month and day, and custom-field options drop-downs are picked from their list: tapping the field's text opens the list instead of the keyboard. On a computer you can still type to narrow them.",
+      "On a phone or tablet, an English figure's Who list no longer has a search box, so opening it never brings up the keyboard; you scroll and check. On a computer the search box is still there."
+    ]
+  }
+}
