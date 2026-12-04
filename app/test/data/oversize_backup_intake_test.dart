@@ -167,6 +167,17 @@ void main() {
       expect(produced, lessThanOrEqualTo(kMaxBackupFileBytes + _chunk));
     });
 
+    test('a backup read in chunks past the backup cap is too large', () async {
+      await expectLater(
+        readCappedBytes(
+          _chunked(_padded(_backupJson(), _overBackupSize)),
+          maxBytes: kMaxImportFileBytes,
+          backupMaxBytes: kMaxBackupFileBytes,
+        ),
+        throwsA(isA<ImportFileTooLargeException>()),
+      );
+    });
+
     test('a file just over the cap that is not a backup stops at the cap, '
         'without reading on', () async {
       var produced = 0;
