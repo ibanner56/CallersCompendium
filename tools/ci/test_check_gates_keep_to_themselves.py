@@ -420,6 +420,25 @@ def test_a_gate_that_empties_an_ignored_directory_it_did_not_make_fails() -> Non
     ], found
 
 
+def test_an_ignored_directory_only_a_first_run_leaves_is_there_for_the_last_two() -> None:
+    """A gate that makes `build/` only the first time, and empties it every
+    time, empties another run's: the last two runs start with what either of
+    the first two left, not only the second."""
+    if not LINUX:
+        return
+    found, _ = _check(
+        "count = Path('..', 'count')\n"
+        "n = int(count.read_text()) if count.exists() else 0\n"
+        "count.write_text(str(n + 1))\n"
+        "if n == 0:\n    Path('build').mkdir()\n"
+        "if Path('build').exists():\n"
+        "    for p in Path('build').iterdir():\n        p.unlink()\n"
+    )
+    assert found == [
+        f"a write to a file another run left: build/{guard.LEFT_BY_ANOTHER_RUN} (removed)"
+    ], found
+
+
 def test_a_gate_that_empties_the_temporary_directory_fails() -> None:
     if not LINUX:
         return

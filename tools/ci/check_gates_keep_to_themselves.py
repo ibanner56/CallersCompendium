@@ -12,10 +12,10 @@ This runs every Python gate four times, in a clone of the checkout made for
 the purpose, each run under an inotify watch on every directory of the clone
 and on the run's own temporary directory, kept up until nothing the run
 started is left. The first two start from a clean clone, as a first run in a
-new checkout would. The last two start with the ignored directories the first
-two left there, each holding only a file that stands for another run's (a
-bytecode cache holds nothing), so that each of those directories is watched
-from before the run, and a name made and removed again inside one is seen. It
+new checkout would. The last two start with the ignored directories either
+of the first two left there, each holding only a file that stands for
+another run's (a bytecode cache holds nothing), so that each of those
+directories is watched from before the run, and a name made and removed again inside one is seen. It
 fails on:
 
 - a write, in any of the four, to a path git tracks, or to one git would list
@@ -493,9 +493,12 @@ def check(tree: Path, work: Path, command: Sequence[str]) -> tuple[list[str], li
     tracked = tracked_paths(tree)
     runs: list[Seen] = []
     keep: list[str] = []
+    # What the first two runs leave, so that a directory only a first run
+    # makes is there for the last two as well.
+    left_by_first_two: set[str] = set()
     for number in range(4):
         if number == 2:
-            keep = ignored_directories(tree)
+            keep = sorted(left_by_first_two)
         reset(tree, keep)
         tmpdir = work / f"tmp-{number}"
         tmpdir.mkdir()
@@ -524,7 +527,10 @@ def check(tree: Path, work: Path, command: Sequence[str]) -> tuple[list[str], li
         # is there after the run, and that the run only made, is not a name
         # the runs share. One it removed, or moved, took another run's files
         # with it.
-        left = set(ignored_directories(tree)) & seen.only_made
+        there = set(ignored_directories(tree))
+        if number < 2:
+            left_by_first_two |= there
+        left = there & seen.only_made
         runs.append(replace(seen, ignored=seen.ignored - left))
     return findings(runs), runs
 

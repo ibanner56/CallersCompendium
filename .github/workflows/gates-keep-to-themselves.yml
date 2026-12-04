@@ -36,8 +36,8 @@ jobs:
   gates-keep-to-themselves:
     name: Gates keep to themselves
     runs-on: ubuntu-latest
-    # Four runs of every gate took three to five minutes on a 4-CPU host; a
-    # gate that hangs would otherwise hold the job for six hours.
+    # Four runs of every gate take a few minutes (see the header); a gate
+    # that hangs would otherwise hold the job for six hours.
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

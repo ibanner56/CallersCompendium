@@ -247,8 +247,8 @@ ignored directory itself it may make, and then leave, but neither remove nor
 empty: that takes another run's files with it.) On Linux,
 `tools/ci/check_gates_keep_to_themselves.py` checks it: in a clone of the
 checkout it runs every gate four times under an inotify watch, twice from a
-clean clone and twice with the ignored directories there, until
-nothing a run started is left. It fails on a write to a tracked or untracked
+clean clone and twice with the ignored directories either of those left
+there, until nothing a run started is left. It fails on a write to a tracked or untracked
 path or in `.git`, and on a name both runs of a pair wrote in an ignored
 directory or at the top of the temporary directory, an ignored directory a
 run removed and made again among them, and on a write to a file put in those
