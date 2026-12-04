@@ -255,11 +255,11 @@ CORE_PREFIX = b"packages/compendium_core/"
 # suites one path selects. It is no path of this repository, and selects none.
 NOT_MARKDOWN = b"<a change that is not Markdown>"
 DEFAULT_BASE = "origin/main"
-# The zone the app suite runs in: `APP_TEST_TZ` in
-# `tools/ci/run_app_tests_with_coverage.py`, which says why. Copied rather than
-# imported, so that wrapper is not one of SCOPING_TOOLS; `tools/test_preflight.py`
-# holds the two equal.
-APP_TEST_TZ = "Pacific/Honolulu"
+# The zone the app and core suites run in: `APP_TEST_TZ` in
+# `tools/ci/run_app_tests_with_coverage.py` says why. Copied rather than
+# imported, so neither coverage wrapper is one of SCOPING_TOOLS;
+# `tools/test_preflight.py` holds the three equal.
+TEST_TZ = "Pacific/Honolulu"
 # What decides which steps and test files a default run leaves out. A run
 # scoped by a changed one of these is no evidence for what it left out, so a
 # change to any of them runs every step, whole. The maintainer's rule is
@@ -909,6 +909,8 @@ STEPS: tuple[Step, ...] = (
         fast=False,
         scope=CORE,
         needs_binary="fvm",
+        # As for app-tests below.
+        env=(("TZ", TEST_TZ),),
         suite=Suite(
             "packages/compendium_core",
             fvm("dart", "test", "-j", str(TEST_JOBS)),
@@ -942,7 +944,7 @@ STEPS: tuple[Step, ...] = (
         needs_binary="fvm",
         # The coverage wrapper sets it too, for CI; a run of part of the
         # suite calls `flutter test` directly, so the step carries it as well.
-        env=(("TZ", APP_TEST_TZ),),
+        env=(("TZ", TEST_TZ),),
         suite=Suite(
             "app",
             fvm("flutter", "test", f"--concurrency={TEST_JOBS}"),

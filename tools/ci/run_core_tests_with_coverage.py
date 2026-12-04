@@ -1,9 +1,18 @@
 #!/usr/bin/env python3
-"""Run compendium_core tests and produce CI-equivalent LCOV output when tests exist."""
+"""Run compendium_core tests and produce CI-equivalent LCOV output when tests exist.
+
+Runs the suite with ``TZ`` set to ``CORE_TEST_TZ``, the zone the app suite
+runs in (``APP_TEST_TZ`` in ``run_app_tests_with_coverage.py`` says why, and
+``tools/test_preflight.py`` holds the two equal). Core has local-date defaults
+of its own, such as the calendar feed's ``toLocal``, which a UTC+0 runner
+cannot tell from UTC. ``test/test_zone_test.dart`` fails if the zone did not
+take effect.
+"""
 
 from __future__ import annotations
 
 import argparse
+import os
 import shutil
 import subprocess
 import sys
@@ -12,6 +21,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 CORE_DIR = REPO_ROOT / "packages" / "compendium_core"
 DEFAULT_JOBS = 4
+CORE_TEST_TZ = "Pacific/Honolulu"
 
 
 def run(core_dir: Path = CORE_DIR, jobs: int = DEFAULT_JOBS) -> int:
@@ -28,7 +38,8 @@ def run(core_dir: Path = CORE_DIR, jobs: int = DEFAULT_JOBS) -> int:
     # One pass: `dart test` writes the LCOV itself, so there is no separate
     # (and unpinned) `coverage` package to activate and format with.
     command = [dart, "test", "-j", str(jobs), "--coverage-path=coverage/lcov.info"]
-    return subprocess.run(command, cwd=core_dir, check=False).returncode
+    env = {**os.environ, "TZ": CORE_TEST_TZ}
+    return subprocess.run(command, cwd=core_dir, check=False, env=env).returncode
 
 
 def main(argv: list[str] | None = None) -> int:
