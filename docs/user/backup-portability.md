@@ -317,7 +317,7 @@ and it is not the same as a backup file you export here.
 
 That copy is the app's stored data, so it includes what an
 exported backup leaves out: your [calendar address](./settings.md#calendar),
-everything about [Device Sync](./settings.md#device-sync), half-finished edits
+everything about [Device Sync](./device-sync.md), half-finished edits
 you hadn't saved, and the [diagnostics log](./settings.md#diagnostics). A phone
 set up from it already has your calendar address. When the app can tell the
 copy was restored, it forgets the old device's identity the first time it opens

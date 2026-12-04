@@ -1,12 +1,12 @@
 # Backup & portability
 
-Caller's Compendium keeps everything on your own device — there's no
-cloud account, and nothing leaves your device unless you send it, or your
-device's [own backup](#your-devices-own-backup) copies it. That's
-good for privacy and for working offline at a hall with spotty signal, but
-it also means you keep your own safety copy. A backup is a single file that
-holds your whole library, ready to bring back if a device is lost,
-replaced, or wiped.
+Caller's Compendium keeps everything on your own device. There's no cloud
+account, and nothing leaves your device unless you send it, turn on
+[Device Sync](./device-sync.md), or your device's
+[own backup](#your-devices-own-backup) copies it. That's good for privacy and
+for working offline at a hall with spotty signal, but it also means you keep
+your own safety copy. A backup is a single file that holds your whole library,
+ready to bring back if a device is lost, replaced, or wiped.
 
 > **Finding your way around these words.** On-screen buttons and screens
 > are written in **bold** — like **Settings**, **Export**, and
@@ -109,14 +109,15 @@ A backup holds **everything** you've built, including:
   [calendar address](./settings.md#calendar), which can contain a secret. Enter
   it again after a restore.
 - Your own figures from the Glossary and your notes on built-in figures (see
-  [Glossary and Custom Figures](./settings.md#glossary-and-custom-figures)).
+  [Glossary & Custom Figures](./custom-figures.md)).
   Restoring a backup replaces them, but a backup made while you had none
   leaves the ones on this device as they are. Your Glossary has a size limit
-  for what you add yourself; a backup made before the limit existed restores
-  whole even if it is over the limit, and you can then shorten or delete
-  figures and notes, but not add more until it is under.
+  for what you add yourself. A backup that holds more than the limit still
+  restores whole, and you can then shorten or delete figures and notes, but
+  not add more until it is under.
 - Your [saved searches](./collection.md#save-a-search-and-use-it-again), and
-  your [event rules](./settings.md#event-rules) (*Experimental*) with the
+  your [event rules](./programs.md#check-your-program-against-your-rules)
+  (*Experimental*) with the
   rules each program uses. Restoring a backup replaces your saved searches. A
   backup made while you had no rules, or by a version without event rules,
   leaves the rules on this device as they are, except a rule whose saved
@@ -127,9 +128,11 @@ A backup holds **everything** you've built, including:
 
 A few device-specific things are left out on purpose, so a restored device
 doesn't inherit the old one's quirks: window size and position, any
-half-finished edits you hadn't saved yet, your last-backup date, and everything about
-[Device Sync](./settings.md#device-sync) — so restoring a backup never turns
-sync on or connects a device to a store. All your real content comes
+half-finished edits you hadn't saved yet, your last-backup date, your
+[calendar address](./settings.md#calendar), and everything about
+[Device Sync](./device-sync.md): whether it's on, your sync phrase and server,
+and its other settings. So restoring a backup never turns sync on or connects a
+device to a store. All your real content comes
 along, and so does your reminder cadence (off / weekly / monthly) — but the
 last-backup date does not travel, so restoring leaves this device's own
 last-backup date as it was.
@@ -188,7 +191,7 @@ backup is refused the same way, with its size and the limit.
 
 ### Restoring while Device Sync is connected
 
-If this device is connected to [Device Sync](./settings.md#device-sync), the
+If this device is connected to [Device Sync](./device-sync.md), the
 restore dialog says so. A restore puts this device back the way it was when the
 backup was made, but it doesn't turn back the clock on your other devices:
 
@@ -228,11 +231,10 @@ to your records, so the next sync doesn't remove them from your other devices.
 > Nothing is imported and your current library is left exactly as it was.
 > Export a fresh backup and restore from that instead.
 
-> **Have an older `.ccbackup` file?** Some early versions offered an
-> optional passphrase-encrypted backup saved as `.ccbackup`. That option
-> has been retired, and the app can no longer open those files. If you
-> still have data only in a `.ccbackup`, restore it with the older version
-> first, then export a fresh `.json` backup.
+> **Have a `.ccbackup` file?** Some early versions of the app could save a
+> passphrase-protected backup as `.ccbackup`. This version can't open those
+> files. If you still have data only in a `.ccbackup`, restore it with the
+> version that made it, then export a fresh `.json` backup.
 
 > **Restoring replaces everything.** A restore swaps out *all* of your
 > current dances, programs, settings, and customizations for the
@@ -260,7 +262,11 @@ round trip — what you save is what you get back:
 3. On your **new** device, restore from that backup.
 
 Your collection, programs, dialects, themes, and settings all arrive
-intact.
+intact. Enter your calendar address again if you use one, and turn on Device
+Sync on the new device if you want it: a backup carries neither.
+
+If you'll keep using both devices, [Device Sync](./device-sync.md) can keep
+them in step instead, so you don't have to move a file each time.
 
 If you set up the new phone or tablet by copying everything across from the
 old one, your device may already have brought the app's data with it, calendar
@@ -311,16 +317,16 @@ and it is not the same as a backup file you export here.
 
 That copy is the app's stored data, so it includes what an
 exported backup leaves out: your [calendar address](./settings.md#calendar),
-everything about [Device Sync](./settings.md#device-sync), half-finished edits
+everything about [Device Sync](./device-sync.md), half-finished edits
 you hadn't saved, and the [diagnostics log](./settings.md#diagnostics). A phone
 set up from it already has your calendar address. When the app can tell the
 copy was restored, it forgets the old device's identity the first time it opens
 there and, if Device Sync was on, turns it off with a message; when you turn it
 back on, the phone connects as a device of its own (see
-[Device Sync](./settings.md#device-sync)). It can't tell for a backup made
-before the app had been opened on a version later than 0.10.0: from one of
-those, Device Sync stays as it was in the copy, under the old device's identity.
-Device Sync isn't built for two devices sharing one identity.
+[Device backups and restores](./device-sync.md#device-backups-and-restores)).
+It can tell only for a backup made with version 0.11.0 or later. From an
+earlier backup, Device Sync stays as it was in the copy, under the old device's
+identity. Device Sync isn't built for two devices sharing one identity.
 
 Whether your device makes these copies is set in your device's own backup
 settings; the app has no setting for it. Uninstalling the app doesn't delete a
@@ -329,7 +335,7 @@ copy already made. We never receive these copies; see the
 
 ## Backups vs. sharing vs. importing
 
-Four related features are easy to mix up:
+Five related features are easy to mix up:
 
 - **Backup & restore** (this guide) works with your *entire* library at
   once — one file in, one file out.
@@ -343,6 +349,10 @@ Four related features are easy to mix up:
   substitute for a backup. See
   [Export dances as a spreadsheet](./sharing.md#export-dances-as-a-spreadsheet-csv)
   and [Export programs as a spreadsheet](./sharing.md#export-programs-as-a-spreadsheet-csv).
+- **Device Sync** keeps your library in step across your own devices while
+  they are connected. It is not a backup: a change or deletion reaches every
+  device, and a store unused for 30 days is removed. See
+  [Device Sync](./device-sync.md).
 - **Importing** brings dances in from other apps and sources — such as
   The Caller's Box, ContraDB, or another Caller's Compendium file — and
   *merges* them alongside what you already have. See
@@ -359,5 +369,7 @@ Four related features are easy to mix up:
   program.
 - [Imports & migration](./imports.md) — merge in dances from other apps
   and sources.
+- [Device Sync](./device-sync.md) — keep your library in step across your
+  own devices.
 - [FAQ & troubleshooting](./faq.md) — quick
   answers to common questions.

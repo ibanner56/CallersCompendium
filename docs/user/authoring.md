@@ -897,8 +897,8 @@ each line break was. To add several lines at once, one figure each, use
 #### Change a figure by typing over it
 
 The same reading works on a figure already in the dance. Open it, type a line
-into its **Move** box over what is there, and press Enter. If the line isn't
-simply the name of a move, it is read the same way and the figure is replaced
+into its **Move** box over what is there, and press Enter. If the line is
+more than the name of a move, it is read the same way and the figure is replaced
 by what you typed, in its place. A line that reads as several figures replaces
 the one figure with all of them.
 
