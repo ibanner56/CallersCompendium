@@ -2831,8 +2831,9 @@ void main() {
       String formation,
       String detail,
       String progression,
-      List<List<String>> phrases,
-    ) => jsonEncode({
+      List<List<String>> phrases, {
+      String? direction,
+    }) => jsonEncode({
       'ID': id,
       'Name': 'Caller\'s Box #$id',
       'Authors': ['Test'],
@@ -2840,7 +2841,7 @@ void main() {
       'FormationBase': formation,
       'FormationDetail': detail,
       'Progression': progression,
-      'Direction': formation.contains('Becket') ? 'CCW' : '',
+      'Direction': direction ?? (formation.contains('Becket') ? 'CCW' : ''),
       'Mixer?': '',
       'phrases': [
         for (final (i, lines) in phrases.indexed)
@@ -2910,7 +2911,7 @@ void main() {
       });
     });
 
-    group('"face next" figures of a multiple progression', () {
+    group('"face next" figures', () {
       test('are its progressions when there is one per progression', () {
         expect(
           faceNextProgressionIndexes(
@@ -2925,10 +2926,24 @@ void main() {
         );
       });
 
+      test("are a single progression's one progression (Spare Parts)", () {
+        expect(
+          faceNextProgressionIndexes(
+            dance([
+              figure('chain'),
+              noted('petronella', 'with N2, shadow'),
+              noted('petronella', 'face next'),
+              figure('swing', {'who': 'partners'}),
+            ], progression: core.Progression.single),
+          ),
+          [2],
+        );
+      });
+
       for (final (label, figures, progression) in [
         (
-          'a single progression',
-          [noted('petronella', 'face next'), figure('swing')],
+          'a single progression with two',
+          [noted('petronella', 'face next'), noted('petronella', 'face next')],
           core.Progression.single,
         ),
         (
@@ -3070,6 +3085,48 @@ void main() {
       final runs = await runCallersBoxPayload(
         pigtown(faceNext: ''),
         label: '10654',
+      );
+      expect(runs.single.outcome, isNot(DanceOutcome.compiled));
+    });
+
+    /// Spare Parts (Caller's Box #12030, permission `full`), Single.
+    String spareParts({String faceNext = '; face next'}) =>
+        payload('12030', 'Duple Minor - Becket', '', 'Single', [
+          ['(6) Circle left 3/4', '(10) Neighbor swing'],
+          [
+            '(8) On right diagonal, ladies chain to shadow',
+            '(8) Modified right and left through with shadow:',
+            '     (4) Pass through across (N2R)',
+            '     (4) Shadow California twirl',
+          ],
+          [
+            '(4) Balance ring [with N2, shadow]',
+            '(4) Petronella turn',
+            '(4) Balance ring [with N2, shadow]',
+            '(4) Petronella turn$faceNext',
+          ],
+          ['(4) Partner balance', '(12) Partner swing'],
+        ], direction: 'CW');
+
+    test('Spare Parts, a single progression, progresses on its "face next" '
+        'petronella', () async {
+      // Hudson's failure-sheet note (2026-12-04): "The progression is
+      // after figure 7 - the petronella turn with the 'face next'
+      // annotation."
+      final runs = await runCallersBoxPayload(spareParts(), label: '12030');
+      expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+      expect(
+        runs.single.warnings
+            .where((w) => w.kind == WarningKind.assumedProgression)
+            .map((w) => w.opIndex),
+        [6],
+      );
+    });
+
+    test('without its "face next" note Spare Parts does not compile', () async {
+      final runs = await runCallersBoxPayload(
+        spareParts(faceNext: ''),
+        label: '12030',
       );
       expect(runs.single.outcome, isNot(DanceOutcome.compiled));
     });

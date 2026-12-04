@@ -844,16 +844,21 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 > lose none; the same-figure reading adds Hey Man {alternating version},
 > whose first N2 mention is in the second time through.
 >
-> **"Face next" figures of a multiple progression** *(agent's call, ratified
-> by Hudson 2026-12-03, from
-> Hudson's answer on Pigtown Petronella, #10654: "After this petronella is
-> the first progression. Dancers turn away from the first ring and face the
-> next")*. When a Double (or longer) dance has exactly as many top-level
-> figures whose note has the clause `face next` as it progresses, those
-> figures are its progressions (`faceNextProgressionIndexes`). This reading
-> is tried before every other and kept if it compiles. A clause about some
-> dancers only ("ones face next") does not count, and a single progression
-> keeps the Becket ruling above (the obvious move, not a later petronella).
+> **"Face next" figures** *(multiple progressions: agent's call, ratified
+> by Hudson 2026-12-03, from Hudson's answer on Pigtown Petronella, #10654:
+> "After this petronella is the first progression. Dancers turn away from
+> the first ring and face the next"; a single progression: user-ruled,
+> Hudson's failure-sheet note on Spare Parts, #12030, 2026-12-04: "The
+> progression is after figure 7 - the petronella turn with the 'face next'
+> annotation")*. When a dance has exactly as many top-level figures whose
+> note has the clause `face next` as it progresses, those figures are its
+> progressions (`faceNextProgressionIndexes`). This reading is tried before
+> every other and kept if it compiles. A clause about some dancers only
+> ("ones face next") does not count, and a single-file promenade around the
+> major set still keeps the progression. Where a dance writes "face next",
+> that outranks the positional rule in any formation (the last figure, or the
+> Becket ruling above: the obvious move, not a later petronella), which still
+> holds when it writes none.
 > It needs the Becket end pairs of `fundamentals.md` §10.2.3 to compile.
 >
 > **A third reading: the hey marked "~"** *(user-ruled 2026-11-24: a "~" on a

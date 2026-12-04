@@ -459,10 +459,11 @@ DanceRun runCoreDance(core.StructuredDraft draft, {String label = '<draft>'}) {
   // One compile with the positional assumption. If the assumption is the only
   // thing in the way, try the alternative the record itself names: the N2
   // reading *(user-ruled)*, then the hey marked "~", then a role allemande
-  // with the next neighbours (below). A multiple progression may try a
-  // reading first: its "face next" figures, an alternating dance's same
-  // figure each time through, or the N2 reading when that places every
-  // progression (below). The retries are deliberately not a search: each
+  // with the next neighbours (below). A dance may try a reading first: its
+  // "face next" figures, one per progression; a multiple progression may
+  // also try an alternating dance's same figure each time through, or the
+  // N2 reading when that places every progression (below). The retries are
+  // deliberately not a search: each
   // reading is tried once, six placements in all (each compiled twice at
   // most, without and then with the whole-dance retries, below, and the N2
   // one up to twice more when it is tried first), each chosen
@@ -499,10 +500,11 @@ DanceRun runCoreDance(core.StructuredDraft draft, {String label = '<draft>'}) {
   // O'Most, both Double, both compiling positionally with the flag on the
   // last figure where he placed the first progression by the N2 mention).
   _Attempt readings() {
-    // A multiple progression's "face next" figures, one per progression, are
-    // its progressions (agent's call, ratified by Hudson 2026-12-03, from his answer on
-    // Pigtown Petronella): tried before every other reading, kept if it
-    // compiles.
+    // The "face next" figures, one per progression, are the dance's
+    // progressions (Hudson's Spare Parts note, 2026-12-04, for a single
+    // progression; for a multiple one the agent's call, ratified by Hudson
+    // 2026-12-03, from his answer on Pigtown Petronella): tried before every
+    // other reading, kept if it compiles.
     if (faceNextProgressionIndexes(dance) != null) {
       final first = _attempt(bridgeCoreDance(dance, useFaceNextReading: true));
       if (!triesAnotherReading(first.outcome, first.warnings) ||
@@ -734,24 +736,28 @@ class BridgedDance {
   final List<int> laterProgressionsAt;
 }
 
-/// The figures a multiple-progression [dance] progresses on by its "face
-/// next" notes: every top-level figure whose note has the clause `face next`
-/// alone, when there are exactly as many as the dance progresses; otherwise
-/// `null`, as for a single progression, a dance with a flagged figure, or a
-/// "face next" spoken of only some dancers ("ones face next").
+/// The figures a [dance] progresses on by its "face next" notes: every
+/// top-level figure whose note has the clause `face next` alone, when there
+/// are exactly as many as the dance progresses; otherwise `null`, as for a
+/// dance with a flagged figure, or a "face next" spoken of only some dancers
+/// ("ones face next").
 ///
 /// From Hudson's positioning-sheet answers on Pigtown Petronella (Caller's
 /// Box #10654, Double, 2026-12-03): after each "Petronella turn; face next"
 /// the dancers "turn away from the first ring and face the next", so each
 /// is a progression. Reading every multiple-progression dance's "face next"
 /// figures the same way, when their count matches, was the agent's call,
-/// ratified by Hudson 2026-12-03. A
-/// single progression keeps its earlier ruling: a Becket dance progresses on
-/// the obvious move, not a later petronella (user-ruled 2026-11-23).
+/// ratified by Hudson 2026-12-03. A single progression reads its one "face
+/// next" figure the same way, from Hudson's failure-sheet note on Spare
+/// Parts (#12030, Becket, 2026-12-04): "The progression is after figure 7 -
+/// the petronella turn with the 'face next' annotation". Where the source
+/// writes "face next", that outranks the positional rule, in any formation:
+/// the last figure, or in a Becket dance the obvious move (not a later
+/// petronella, user-ruled 2026-11-23), which still holds where it writes
+/// none.
 @visibleForTesting
 List<int>? faceNextProgressionIndexes(core.Dance dance) {
   final rounds = _progressionRounds(dance);
-  if (rounds < 2) return null;
   final figures = _requireDecoded(dance);
   if (figures.any((figure) => figure.progression)) return null;
   final at = [
@@ -857,8 +863,8 @@ bool retryPlacesDifferently(BridgedDance attempt, BridgedDance fallback) =>
 /// [roleAllemandeProgressionIndex], the fourth and last. Neither places later
 /// progressions.
 ///
-/// Set [useFaceNextReading] to place a multiple progression on its "face
-/// next" figures ([faceNextProgressionIndexes]), which [runCoreDance] tries
+/// Set [useFaceNextReading] to place the progressions on the "face next"
+/// figures ([faceNextProgressionIndexes]), which [runCoreDance] tries
 /// before every other reading.
 ///
 /// Set [useAlternatingReading] to place an alternating dance's two
