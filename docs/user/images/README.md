@@ -42,8 +42,9 @@ So a retake matches the rest of the set:
   a possible match.
 - The dance editor shot is "Harvest Moon Reel" with **Add figure ▸ Add
   figure** chosen and `do s` typed in the new row's **Move** box. Adding the
-  row scrolls the editor to its end, which leaves a figure row half under the
-  app bar, so scroll back to the top before taking the shot.
+  row scrolls it toward the top of the view (for this dance, to the end of the
+  form), which leaves a figure row half under the app bar, so scroll back to
+  the top before taking the shot.
 - Each PNG is reduced to a 256-color palette (Pillow's fast-octree
   quantizer, which keeps accent colors such as the mixer stripe accurate).
 
