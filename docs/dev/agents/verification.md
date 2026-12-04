@@ -250,16 +250,23 @@ flight. So does a SIGTERM sent to the preflight process, which is what `kill`
 and `timeout --foreground` send, and a SIGHUP, which is what a closing
 terminal sends; the run then ends as that signal ends any process. (A run
 started with one of the two ignored, under `nohup` for one, leaves it
-ignored.) The run stops once: another of those signals within a second of the
-one it stopped on is dropped, and so is any that comes while commands are
-being killed, so that nothing breaks into the killing. On Linux a killed
-command takes with it the processes it had started. They are found by their
-parents, so one whose parent had already ended is not found, and runs on to
-its own end. On macOS and Windows, and in a container that is shown another's
-`/proc`, the command alone is killed and what it started is left, as it was
-everywhere before.
+ignored, and so do its commands.) The run stops once. While it is stopping,
+another of those signals within a second of the one it stopped on is dropped,
+and one that comes while commands are being killed is put off until they have
+been, so that nothing breaks into the killing; it is put off for thirty
+seconds at most, and after that a signal is acted on as it comes. Once the
+commands have been killed a signal does what it does to any process. On Linux
+a killed command takes with it the processes it had started. They are found
+by their parents, so one whose parent had already ended is not found, and
+runs on to its own end; and a command that starts processes faster than they
+can be stopped is given up on after a hundred listings, with what was found
+killed and the rest left. On macOS and Windows, and in a container that is
+shown another's `/proc`, the command alone is killed and what it started is
+left, as it was everywhere before.
 
 A run ended by SIGKILL stops nothing: nothing can act on that signal. The
 commands in flight run on to their own end unless it reached them too, as it
 does when GNU `timeout -s KILL`, without `--foreground`, sends it to the
-whole process group.
+whole process group. Sent to a run that is already stopping, it can find a
+command's processes stopped and not yet killed, and those stay stopped until
+something sends them SIGCONT or kills them.

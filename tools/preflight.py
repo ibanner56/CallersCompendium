@@ -186,8 +186,21 @@ STOP_SIGNALS = tuple(
 # that lost the first, and is raised in its turn.
 STOP_ONCE_SECONDS = 1.0
 
+# How long `main` keeps signals off its wait for the gate threads to kill
+# their commands. A kill is over in a moment, and in seconds where a command
+# starts processes as fast as they are stopped. This is for a wait that would
+# not end: a thread waiting on a lock that an interrupt, raised where Python
+# was taking it, left held. After it a signal is heard again, as it was
+# throughout before commands were killed with what they started.
+STOP_HOLD_SECONDS = 30.0
+
 # Where Linux lists its processes.
 PROC = Path("/proc")
+
+# The states a thread is listed in when it can start nothing: stopped (T, and
+# t by a debugger), and ended (Z, and X as it goes).
+ENDED = (b"Z", b"X")
+AT_REST = (b"T", b"t", *ENDED)
 
 # How many times a stopped command's processes are listed before the ones
 # found so far are killed as they stand. Each listing stops what the one
@@ -1309,14 +1322,19 @@ def _listed_here() -> bool:
     the one for the process numbers this process is given. Where a process
     sees another's `/proc`, as it can in a container handed its host's, the
     numbers listed are other processes' numbers here, and a signal sent on
-    the strength of them would go to the wrong ones. Where they cannot be
-    listed, a stop kills the command it is on and nothing that command
-    started, which is what every stop did before.
+    the strength of them would go to the wrong ones. So `self`, in it, has
+    to name this process, and give it the parent it has: one number can be
+    the same in two tables by chance, and two are not likely to be. Where
+    the processes cannot be listed, a stop kills the command it is on and
+    nothing that command started, which is what every stop did before.
     """
     try:
-        return os.readlink(PROC / "self") == str(os.getpid())
+        if os.readlink(PROC / "self") != str(os.getpid()):
+            return False
+        fields = _status((PROC / "self" / "stat").read_bytes())
     except OSError:
         return False
+    return len(fields) > 1 and fields[1] == str(os.getppid()).encode()
 
 
 def _status(stat: bytes) -> list[bytes]:
@@ -1340,10 +1358,39 @@ def _parents() -> dict[int, int]:
             fields = _status((PROC / entry / "stat").read_bytes())
         except OSError:
             continue  # It ended between the listing and the read.
-        # A zombie has ended: it starts nothing, and there is nothing to kill.
-        if len(fields) > 1 and fields[0] != b"Z":
+        if len(fields) > 1 and (fields[0] != b"Z" or _runs_on(int(entry))):
             parents[int(entry)] = int(fields[1])
     return parents
+
+
+def _thread_states(pid: int) -> list[bytes]:
+    """The state of each thread of `pid` that is there to be read: of none,
+    if the process has gone."""
+    threads = PROC / str(pid) / "task"
+    try:
+        names = os.listdir(threads)
+    except OSError:
+        return []
+    states = []
+    for name in names:
+        try:
+            fields = _status((threads / name / "stat").read_bytes())
+        except OSError:
+            continue  # That thread has ended.
+        if fields:
+            states.append(fields[0])
+    return states
+
+
+def _runs_on(pid: int) -> bool:
+    """Whether `pid`, listed as ended, has a thread that has not.
+
+    A process is listed in the state of its first thread. A process all of
+    whose threads have ended starts nothing, and there is nothing of it to
+    kill. But the first thread can end and leave the others running, and
+    that process is as live as any, with everything it started under it.
+    """
+    return any(state not in ENDED for state in _thread_states(pid))
 
 
 def _at_rest(pid: int) -> bool:
@@ -1352,20 +1399,7 @@ def _at_rest(pid: int) -> bool:
     Stopped in every thread, since any of them can be the one that is in the
     middle of starting a process.
     """
-    threads = PROC / str(pid) / "task"
-    try:
-        names = os.listdir(threads)
-    except OSError:
-        return True
-    for name in names:
-        try:
-            fields = _status((threads / name / "stat").read_bytes())
-        except OSError:
-            continue  # That thread has ended.
-        # T is stopped, and t stopped by a debugger. Z and X have ended.
-        if fields and fields[0] not in (b"T", b"t", b"Z", b"X"):
-            return False
-    return True
+    return all(state in AT_REST for state in _thread_states(pid))
 
 
 def _rest(pids: Iterable[int]) -> bool:
@@ -1382,18 +1416,23 @@ def _rest(pids: Iterable[int]) -> bool:
         time.sleep(0.001)
 
 
-def _started_by(root: int, parents: Mapping[int, int]) -> set[int]:
-    """The processes in `parents` that `root` started, however indirectly."""
+def _started_by(root: int, parents: Mapping[int, int]) -> list[int]:
+    """The processes in `parents` that `root` started, however indirectly,
+    each after the one that started it."""
     children: dict[int, list[int]] = {}
     for pid, parent in parents.items():
         children.setdefault(parent, []).append(pid)
-    found: set[int] = set()
-    queue = [root]
-    while queue:
-        for child in children.get(queue.pop(), ()):
-            if child not in found:
-                found.add(child)
-                queue.append(child)
+    found: list[int] = []
+    seen = {root}
+    started = [root]
+    while started:
+        starting, started = started, []
+        for parent in starting:
+            for child in children.get(parent, ()):
+                if child not in seen:
+                    seen.add(child)
+                    found.append(child)
+                    started.append(child)
     return found
 
 
@@ -1406,16 +1445,16 @@ def _signal(pid: int, signum: int) -> None:
 
 
 @contextlib.contextmanager
-def _held_back(then_raised: bool = False) -> Iterator[None]:
-    """Keep an interrupt and a stop signal out of the block, in the main thread.
+def _held_back() -> Iterator[None]:
+    """Put off an interrupt and a stop signal until the block is left, in the
+    main thread.
 
     Python runs its signal handlers in the main thread, wherever the signal
     arrived, and one that raises does so wherever that thread has got to.
     There are three places it must not:
 
     - While a command is being started. Raised there, the command would be
-      running with nothing to say that it had been started. The signal is
-      put off (`then_raised`) until the block is left, and raised then.
+      running with nothing to say that it had been started.
     - Half-way through `_kill_tree`, where it would cut the listing short,
       and another, raised while what had been stopped was being killed or
       let go, would leave it stopped for good.
@@ -1423,8 +1462,18 @@ def _held_back(then_raised: bool = False) -> Iterator[None]:
       there it would end this process with those threads half-way, and the
       processes they had stopped would stay stopped.
 
-    In the last two the run is already ending, so another request to end it
-    has nothing to add, and is dropped.
+    The first signal that comes in the block is given to its handler as the
+    block is left, whatever the block raised of its own: a stop is not lost
+    to a command that could not be started. What the handler does with it
+    then is the handler's business. The run's own (`stopped_by_signals`)
+    drops one that follows on a stop.
+
+    Only a handler set from Python is put off: only that can raise here. A
+    signal that is ignored stays ignored, which a command started in the
+    block has to inherit: a handler is not carried into a new program, so a
+    command started while one stood in for "ignore" would start with the
+    signal doing what it does by default, and a run under `nohup` would lose
+    its commands to the hangup it was started to outlive.
     """
     if threading.current_thread() is not threading.main_thread():
         yield
@@ -1433,9 +1482,7 @@ def _held_back(then_raised: bool = False) -> Iterator[None]:
     held = {
         signum: handler
         for signum in (signal.SIGINT, *STOP_SIGNALS)
-        # None is a handler that was not set from Python. It raises nothing
-        # here, and could not be put back: left as it is.
-        if (handler := signal.getsignal(signum)) is not None
+        if callable(handler := signal.getsignal(signum))
     }
     for signum in held:
         signal.signal(signum, lambda signum, _frame: came.append(signum))
@@ -1444,11 +1491,7 @@ def _held_back(then_raised: bool = False) -> Iterator[None]:
     finally:
         for signum, handler in held.items():
             signal.signal(signum, handler)
-        if then_raised and came:
-            # The first of them, to the handler that was there before: it
-            # does now what it would have done then. Whatever the block
-            # raised of its own: a stop is not lost to a command that could
-            # not be started.
+        if came:
             signal.raise_signal(came[0])
 
 
@@ -1465,10 +1508,10 @@ def _kill_tree(process: subprocess.Popen[str]) -> None:
     that one would have no parent left to be found by. A process does not
     stop the moment it is sent the signal, though, and one it was in the
     middle of starting appears a moment later still. So each round of stops
-    is followed by a wait for everything known to have stopped (`_rest`),
-    and the search ends with a listing, taken after such a wait, that shows
-    nothing new. A process that cannot be stopped is waited for no longer
-    than `REST_SECONDS`, and the search goes on without that assurance.
+    is followed by a wait for those to have stopped (`_rest`), and the
+    search ends with a listing, taken after such a wait, that shows nothing
+    new. A process that cannot be stopped is waited for no longer than
+    `REST_SECONDS`, once, and the search goes on without that assurance.
 
     A listing taken after a process was stopped also shows that its number
     is still its own. A number can pass to an unrelated process in the
@@ -1482,6 +1525,7 @@ def _kill_tree(process: subprocess.Popen[str]) -> None:
             return
         stopped: set[int] = set()  # Each stopped, then listed under the command.
         unsure: set[int] = set()  # Stopped since the last listing.
+        order: list[int] = []  # That listing, each after the one that started it.
         try:
             # Stopped first, so that it starts nothing while it is listed.
             process.send_signal(signal.SIGSTOP)
@@ -1490,24 +1534,34 @@ def _kill_tree(process: subprocess.Popen[str]) -> None:
             # unrelated process to be given: nothing is looked for under it.
             listings = TREE_LISTINGS if process.returncode is None else 0
             for listing in range(listings):
-                below = _started_by(process.pid, _parents())
+                listed = _started_by(process.pid, _parents())
+                below = set(listed)
                 for pid in (stopped | unsure) - below:
                     _signal(pid, signal.SIGCONT)
-                stopped = (stopped | unsure) & below
-                unsure = below - stopped
+                confirmed = (stopped | unsure) & below
+                stopped, unsure, order = confirmed, below - confirmed, listed
                 # Nothing new, in a listing taken after a wait.
                 if listing and not unsure:
                     break
                 for pid in unsure:
                     _signal(pid, signal.SIGSTOP)
-                _rest((process.pid, *below))
+                # For those just sent the signal, and the first time for the
+                # command. One seen to have stopped stays stopped, and one
+                # that was not seen to is not waited for twice.
+                _rest(unsure if listing else (process.pid, *unsure))
         finally:
             # Empty unless the listing was cut short: not known to be the
             # command's, so let go.
             for pid in unsure:
                 _signal(pid, signal.SIGCONT)
-            for pid in stopped:
-                _signal(pid, signal.SIGKILL)
+            # Each before the one that started it. A process that ends can
+            # leave a process group with no parent outside it in its session,
+            # and the kernel sets going whatever is stopped in such a group
+            # (SIGHUP, then SIGCONT). One already killed is past being set
+            # going by the end of the one that started it.
+            for pid in reversed(order):
+                if pid in stopped:
+                    _signal(pid, signal.SIGKILL)
             process.kill()
 
 
@@ -1530,8 +1584,8 @@ def stopped_by_signals() -> Iterator[None]:
     was raised is dropped, whichever the two are. Not for longer: Python
     drops an exception raised where it has nowhere to go, in a destructor for
     one, and a run that lost the first that way has to be stopped by asking
-    again. (By then a run that did not lose it is past this: see
-    `_held_back`.)
+    again. (A run that did not lose it is by then killing its commands, or
+    has: see `_held_back`.)
 
     Only in the main thread, which is where Python runs a handler, and only
     for a signal that still does what it does by default, which for an
@@ -1612,7 +1666,7 @@ def run_command(
     try:
         # A stop raised while the command is being started is put off until
         # it has been: see `_held_back`.
-        with _held_back(then_raised=True):
+        with _held_back():
             process = subprocess.Popen(
                 command,
                 cwd=cwd,
@@ -1769,20 +1823,20 @@ def main(argv: Sequence[str] | None = None) -> int:
     gate_threads = concurrent.futures.ThreadPoolExecutor(
         max_workers=GATE_JOBS, thread_name_prefix="preflight-gate"
     )
+    gates: dict[str, concurrent.futures.Future[tuple[str, str]]] = {}
     with contextlib.ExitStack() as lock, stopped_by_signals(), gate_threads as pool:
         try:
             # The Python gates start now, GATE_JOBS at a time, each in a
             # thread that does nothing but wait for its commands. The loop
             # below still goes through the steps in order, so the lines come
             # out in the order they always have, each as soon as the steps
-            # before it are done.
-            gates = {
-                step.name: pool.submit(
-                    run_step, scoped.narrowed.get(step.name, step), stopped
-                )
-                for step in steps
-                if step.fast and step.name not in omitted
-            }
+            # before it are done. (Each is kept as it is handed over, so
+            # that a stop half-way through knows of those there are.)
+            for step in steps:
+                if step.fast and step.name not in omitted:
+                    gates[step.name] = pool.submit(
+                        run_step, scoped.narrowed.get(step.name, step), stopped
+                    )
             held = args.no_lock
             for step in steps:
                 if step.name in omitted:
@@ -1831,15 +1885,18 @@ def main(argv: Sequence[str] | None = None) -> int:
             # An interrupt, a stop signal, or an error of this run's own.
             # The gate threads are left nothing to wait for: each kills the
             # command it is on, and starts no other. They are waited for
-            # here, and not on the way out of the `with`, so that nothing
-            # breaks into the wait: see `_held_back`. (A run ended by
-            # SIGKILL, which nothing can act on, never gets here, and its
-            # commands run on to their own end unless the signal reached
-            # them too. GNU `timeout` without `--foreground` signals the
-            # whole process group, whichever signal it sends.)
+            # here, and not only on the way out of the `with`, so that no
+            # signal breaks into the wait while a command is being killed:
+            # see `_held_back`, and `STOP_HOLD_SECONDS` for how long. (A run
+            # ended by SIGKILL, which nothing can act on, never gets here.
+            # Its commands run on to their own end unless the signal reached
+            # them too, as it does where GNU `timeout`, without
+            # `--foreground`, signals the whole process group. If it came
+            # while an earlier stop had a command's processes stopped and
+            # not yet killed, those stay stopped.)
             with _held_back():
                 stopped.set()
-                gate_threads.shutdown(wait=True)
+                concurrent.futures.wait(gates.values(), timeout=STOP_HOLD_SECONDS)
             raise
 
     ran = len(steps) - skipped - len(omitted) - len(failures)
@@ -1868,7 +1925,9 @@ def script() -> None:
         sys.exit(main())
     except Terminated as ended:
         # Nothing is left to write out first: every line of a run is written
-        # as it is printed.
+        # as it is printed. The signal is put back to what it does by
+        # default, which leaving `main` has done already unless a handler
+        # was set since.
         signal.signal(ended.signum, signal.SIG_DFL)
         os.kill(os.getpid(), ended.signum)
         # Reached only where the signal is held up, or does nothing to this
