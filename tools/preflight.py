@@ -323,7 +323,10 @@ class Step:
     # ignored one such as `build/`) goes under a name made for that run, as
     # `tempfile` and `mktemp` make them. The ignored directory itself a gate
     # may make, and then leaves. Python's own bytecode caches need no care.
-    # Nothing checks this: it is asked of whoever adds a gate.
+    # `tools/ci/check_gates_keep_to_themselves.py` checks this on Linux, in
+    # CI for a change under `tools/`, by running every gate twice under a
+    # watch; its docstring says what it cannot see.
+    # Not a step here: it runs the gates, this among them.
     fast: bool = True
     # Executable that must be on PATH, or an import that must resolve, for this
     # step to mean anything. A missing one is reported as SKIP with the reason,
@@ -498,6 +501,12 @@ STEPS: tuple[Step, ...] = (
         "pr-gates",
         "the merge-readiness gate script itself still works",
         (py("tools/ci/test_check_pr_review_gates.py"),),
+    ),
+    Step(
+        "gate-isolation",
+        "the check that each Python gate keeps to itself still catches one that "
+        "does not (the check itself runs every gate twice, in CI, not here)",
+        (py("tools/ci/test_check_gates_keep_to_themselves.py"),),
     ),
     Step(
         "comment-weight",

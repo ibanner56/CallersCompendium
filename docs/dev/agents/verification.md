@@ -243,7 +243,14 @@ the same checkout, so it has to keep to itself: it writes nothing that git
 tracks or would list as untracked and nothing in `.git`, and whatever else it
 writes, in the temporary directory or an ignored one such as `build/`, goes
 under a name made for that run, as `tempfile` and `mktemp` make them. (The
-ignored directory itself it may make, and then leaves.) Nothing checks this.
+ignored directory itself it may make, and then leaves.) On Linux,
+`tools/ci/check_gates_keep_to_themselves.py` checks it: it runs every gate
+twice in a clone of the checkout, watching each directory with inotify, and
+fails on a write to a tracked or untracked path or in `.git`, and on a name
+both runs wrote in an ignored directory or at the top of the temporary
+directory. CI runs it for a change under `tools/`. It does not see a path
+spelled out under `/tmp` rather than taken from `TMPDIR`, nor what a gate does
+only on some other host or only when it fails.
 
 An interrupt stops the run: it starts no more commands and kills each one in
 flight. So does a SIGTERM sent to the preflight process, which is what `kill`
