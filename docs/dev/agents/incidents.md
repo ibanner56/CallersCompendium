@@ -673,21 +673,23 @@ before the one that started it, so that none starts another on its way out.
 And a SIGTERM or a SIGHUP sent to the preflight process is now a stop like an
 interrupt, where it used to end the run where it stood: the run kills its
 commands and then ends by the signal. Measured on `7e19094` with this change
-applied, every Python gate four at a time, the signal sent to the preflight
-process alone a second after it had three commands going, ten times each:
-after an interrupt the run had exited 0.17 to 0.27 seconds later, after a
-SIGTERM 0.11 to 0.22, after a SIGHUP 0.11 to 0.27, and of the six to ten
-processes then under it none was left. `timeout --foreground` left none
-either, twice. The count can come out otherwise: on `3547f99` as it was, the
-same SIGTERM left eight processes, four gates' commands and four that those
-had started, for six seconds, and `timeout --foreground` left five. SIGKILL
-sent to the one process still leaves them all, eight here for eleven seconds,
-since nothing can act on it. A real suite was stopped as well: the app's
-tests, sent a SIGTERM 80 seconds in with eleven processes under the run, four
-of them test processes, had the run exit 0.07 seconds later. Three of the
-eleven, killed by then, took 0.08 seconds more to go. In an earlier take of
-the same stop, eight ended processes of that run stayed listed for a second
-or more, until the container's first process collected them.
+applied (and again after the merge of later changes to `main` that touch
+nothing here), every Python gate four at a time, the signal sent to the
+preflight process alone a second after it had three commands going, ten times
+each: after an interrupt the run had exited 0.11 to 0.31 seconds later in nine
+runs and 1.27 seconds later in one, after a SIGTERM 0.16 to 0.22, after a
+SIGHUP 0.16 to 0.26, and of the four to ten processes then under it none was
+left. `timeout --foreground` left none either, twice. The count can come out
+otherwise: on `3547f99` as it was, the same SIGTERM left eight processes, four
+gates' commands and four that those had started, for six seconds, and `timeout
+--foreground` left five. SIGKILL sent to the one process still leaves them
+all, eight here for eleven seconds, since nothing can act on it. A real suite
+was stopped as well: the app's tests, sent a SIGTERM 80 seconds in with nine
+processes under the run, three of them test processes, had the run exit 0.07
+seconds later. Two of the nine, killed by then, took 0.01 seconds more to go.
+In an earlier take of the same stop, eight ended processes of that run stayed
+listed for a second or more, until the container's first process collected
+them.
 
 A run also stops once now. Python raises a signal's exception wherever the
 main thread has got to, and a second signal on the heels of the first was
@@ -697,34 +699,34 @@ left stopped; an interrupt and a SIGTERM handled one straight after the other
 ended a run with "RuntimeError: release unlocked lock", out of the lock Python
 was giving back as the first passed through it. So the first of an interrupt,
 a SIGTERM and a SIGHUP is raised, and another that reaches the run within a
-second of it is dropped. One that comes while commands are being killed is
-put off until they have been, and is dropped then if that second is not yet
-over; if it is, the run ends by that signal and not the first. Once the run
-is on its way out, a signal does what it does to any process. Sent in pairs
-after that (an interrupt and a SIGTERM in either order, a SIGHUP and then an
-interrupt, two interrupts), the second from no gap to 100 ms behind the
-first, to a run of four gates and to a run of one toolchain step, 200 runs
-left nothing running and nothing stopped, and each ended by one of its two
-signals.
+second of it is dropped. One that comes while commands are being killed is put
+off until they have been, and is dropped then if that second is not yet over;
+if it is, the run ends by that signal and not the first. Once the run is on
+its way out, a signal does what it does to any process. Sent in pairs after
+that (an interrupt and a SIGTERM in either order, a SIGHUP and then an
+interrupt, two interrupts), the second from no gap to 100 ms behind the first,
+to a run of four gates and to a run of one toolchain step, 200 runs left
+nothing running and nothing stopped, and each ended by one of its two signals.
 
 The same review found two ways the search for a command's processes went
 wrong, and each has a guard of its own in `tools/test_preflight.py`. A process
 its parent was in the middle of starting as the stop came appeared after the
 listing that was believed: of 160 stops timed to land there, 19 left that
 process running, and with a wait for each process to be seen stopped before
-that listing, none of 160 did. And `/proc` was taken to be this process's
-own: started as the first process of a new PID namespace that still showed
-the outer `/proc`, a stop killed seven of eight unrelated processes whose
-numbers it had read there. `/proc/self` is now asked first, for this
-process's number and its parent's, and the same start sent nothing to any of
-the eight. The wait has a price where a process cannot be seen to stop. One
-waiting in `vfork` for a child that was stopped before it had started its
-program is such a process (a program written to hold that state showed the
-parent in an uninterruptible wait, the stop still pending), and the stop goes
-on without it after half a second. One interrupted run of 108 took 1.02
-seconds to exit where the others took 0.11 to 0.17, and it was not seen
-again. That is what two listings beside such a process would have cost while
-each listing waited for it afresh, but it was not shown to be the cause.
+that listing, none of 160 did. And `/proc` was taken to be this process's own:
+started as the first process of a new PID namespace that still showed the
+outer `/proc`, a stop killed seven of eight unrelated processes whose numbers
+it had read there. `/proc/self` is now asked first, for this process's number
+and its parent's, and the same start sent nothing to any of the eight. The
+wait has a price where a process cannot be seen to stop. One waiting in
+`vfork` for a child that was stopped before it had started its program is such
+a process (a program written to hold that state showed the parent in an
+uninterruptible wait, the stop still pending), and the stop goes on without it
+after half a second. One interrupted run of 108 took 1.02 seconds to exit
+where the others took 0.11 to 0.17, and one of ten taken later 1.27 seconds.
+Thirty more interrupts, with every wait for processes to stop timed, took 0.27
+seconds at most, and no such wait went past 0.15 seconds, so the cause of
+those two was not found.
 
 A second review, of the change as the first had left it, found four more ways
 a stop went wrong, none of them on the path a run usually takes, and each has
@@ -795,9 +797,9 @@ does not stop. A chain of processes each held in `vfork`, starting another
 every 20 ms, was stopped in 0.6 seconds on a quiet machine. With 3,000 idle
 processes beside it, which made a listing take 43 ms and more, the stop took
 59.7 seconds and a hundred listings. The search is now given up after ten
-seconds as well, and the same stop took 10.3 seconds, with 70 of the chain's
-processes left where the longer search had left 42. A test holds the limits to
-one another.
+seconds as well, and the same stop took 10.2 and 10.3 seconds in two takes,
+with 70 and 78 of the chain's processes left where the longer search had left
+42. A test holds the limits to one another.
 
 A fourth review, of those fixes, found the stop itself sound in 4,770 timed
 runs of its own, and four things beside it. Two of the new tests needed two
@@ -824,14 +826,16 @@ and anything a command started where its processes cannot be listed. That is
 macOS and Windows, neither of which was run, and a container shown another's
 `/proc`: the command alone is killed there, as before. Nor does it reach
 everything under a command that starts processes faster than they can be
-stopped. One that started another every 3 ms was caught in eight stops of ten,
-in 0.11 to 0.70 seconds; the other two gave up after a hundred listings, a
-second on, with 56 and 60 of its processes left running. Beside a process held
-in `vfork`, seven of ten were caught, in 0.63 to 1.50 seconds, and three given
-up on after 1.4 seconds with 54 to 56 left. And a SIGKILL that comes while a
-run is stopping can find processes stopped and not yet killed: sent to a run
-of four gates from 0 to 120 ms after a SIGTERM, it left one to four of 28
-processes stopped in three runs of seven.
+stopped. How often is a matter of timing. One that started another every 3 ms
+was caught in eight stops of ten in one take and six in another, in 0.11 to
+0.91 seconds; the rest gave up after a hundred listings, about a second on,
+with 56 to 60 of its processes left running. Beside a process held in `vfork`,
+seven of ten were caught in one take and three in another, in 0.63 to 1.50
+seconds, and the rest given up on after 1.4 to 1.5 seconds with 53 to 57 left.
+And a SIGKILL that comes while a run is stopping can find processes stopped
+and not yet killed: sent to a run of four gates from 0 to 120 ms after a
+SIGTERM, it left one to seven of 28 processes stopped in three runs of seven
+in each of two takes.
 
 A signal can still be lost, or made to wait, in two places. One interrupt of
 the 453 sent in the sweeps above, 1.6 ms into its run, was raised by Python
