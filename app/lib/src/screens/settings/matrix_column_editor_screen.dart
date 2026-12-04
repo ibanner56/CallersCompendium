@@ -55,9 +55,8 @@ class MatrixColumnEditorScreen extends StatelessWidget {
           dialect: ActiveDialectScope.contraOf(context),
           onConfigChanged: (config) => _persist(appContext, config),
           currentConfig: () =>
-              ProgramMatrixColumnConfigScope.maybeNotifierOf(
-                appContext,
-              )?.value ??
+              ProgramMatrixColumnConfigScope.maybeNotifierOf(appContext)
+                  ?.value ??
               MatrixColumnConfig.empty,
           userFigures: UserFiguresScope.shownCatalogOf(context),
         ),

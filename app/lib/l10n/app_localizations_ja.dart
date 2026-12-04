@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -631,7 +632,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get glossaryAlsoKnownAs => '別名';
 
   @override
-  String get settingsExperimentalGlossaryHeader => '用語集とカスタムフィギュア';
+  String get settingsGlossaryTitle => '用語集とカスタムフィギュア';
 
   @override
   String get settingsExperimentalShowGlossaryTitle => '用語集を表示';

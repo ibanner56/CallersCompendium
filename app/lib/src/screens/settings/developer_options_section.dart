@@ -38,9 +38,8 @@ class _DeveloperOptionsSectionState extends State<DeveloperOptionsSection> {
 
     final messenger = ScaffoldMessenger.maybeOf(context);
     final controller = SyncScope.maybeOf(context);
-    final reset = SyncWriterLifecycleScope.maybeOf(
-      context,
-    )?.resetToCleanInstall;
+    final reset = SyncWriterLifecycleScope.maybeOf(context)
+        ?.resetToCleanInstall;
     if (reset == null) return;
 
     setState(() => _resetting = true);

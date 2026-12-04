@@ -612,9 +612,9 @@
   "@glossaryAlsoKnownAs": {
     "x-sourceSha256": "4f8c470505d11f7da49d382956a128ebf4c524ac56893030dc0839da7fcad4f0"
   },
-  "settingsExperimentalGlossaryHeader": "Ordliste og egne figurer",
-  "@settingsExperimentalGlossaryHeader": {
-    "x-sourceSha256": "c9b0e297712544f1874fb91612cb2731138f56d1a4d0d9fa314869247b8abd00"
+  "settingsGlossaryTitle": "Ordliste & egne figurer",
+  "@settingsGlossaryTitle": {
+    "x-sourceSha256": "3e29d16c752202d44fd6906033da3f64b891c32236a1c3755b7ba9ce6f050762"
   },
   "settingsExperimentalShowGlossaryTitle": "Vis ordliste",
   "@settingsExperimentalShowGlossaryTitle": {
@@ -11760,7 +11760,7 @@
   },
   "settingsExperimentalCustomFiguresManageTitle": "Egne figurer",
   "@settingsExperimentalCustomFiguresManageTitle": {
-    "description": "Title of the row in the Experimental settings that opens the Custom Figures screen, where the user's own figures are added and edited.",
+    "description": "Title of the row in the Glossary & custom figures settings that opens the Custom Figures screen, where the user's own figures are added and edited.",
     "x-sourceSha256": "5678ffb9929561067862bd046b5b3a21f57923e2403c78826dece4b932e87462"
   },
   "settingsExperimentalCustomFiguresManageSubtitle": "Tilføj, rediger og slet dine egne figurer.",

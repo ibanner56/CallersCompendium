@@ -146,9 +146,8 @@ class _LibraryManagerListState extends State<LibraryManagerList> {
           entry,
     ];
     int byName(LibraryManagerEntry a, LibraryManagerEntry b) {
-      final folded = naturalKeyMatchKey(
-        a.name,
-      ).compareTo(naturalKeyMatchKey(b.name));
+      final folded = naturalKeyMatchKey(a.name)
+          .compareTo(naturalKeyMatchKey(b.name));
       return folded != 0 ? folded : a.id.compareTo(b.id);
     }
 
@@ -763,9 +762,8 @@ class _EntrySubtitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final count = AppLocalizations.of(
-      context,
-    ).libraryManagerDanceCount(entry.liveDanceCount);
+    final count = AppLocalizations.of(context)
+        .libraryManagerDanceCount(entry.liveDanceCount);
     final detail = entry.detail;
     if (detail == null) return Text(count);
     return Column(
