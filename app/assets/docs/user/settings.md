@@ -1481,8 +1481,9 @@ caller Yona Appletree.
 
 **Print calling cards** is **off by default**, and the section starts closed
 while it is off: select **Calling cards** to open it. Turn it on and a dance's
-**Export** menu gains **Print calling card**, and a program's gains **Print
-calling cards** — see [Print calling cards](./sharing.md#print-calling-cards).
+**Export** menu gains **Print calling card**, a program's gains **Print
+calling cards**, and so does the Collection's selection menu — see
+[Print calling cards](./sharing.md#print-calling-cards).
 
 - **Card size** — an index card (3 × 5, 4 × 6 or 5 × 8 inches), A6 or A7, or
   **Custom size**, where you type a width and height in inches or millimeters.
@@ -1498,6 +1499,9 @@ calling cards** — see [Print calling cards](./sharing.md#print-calling-cards).
   cards run a little way in from the edge your printer can reach, along the
   line between two cards. Cards bigger than the paper print one to a page,
   shrunk to fit (turned, if that prints them larger), and printing says so.
+  A single dance prints as this says. A program or dances selected in the
+  Collection ask each time whether to print several to a page or one per
+  page, starting on this setting; the answer doesn't change it.
 - **Landscape** (on by default) — print with the long side across the top.
   Turn it off for a card that stands upright.
 - **Card layout** — opens the layout editor, described below.
