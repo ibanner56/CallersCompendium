@@ -515,8 +515,9 @@ symlink you can point your editor/PATH at — see the FVM docs.)
    the commands above set the same `TZ`. Without it, a test of a local date
    passes on a UTC+0 machine whether or not the code uses the UTC date. On
    Windows, Dart ignores `TZ` and takes the system's zone, so preflight there
-   runs in the machine's own zone; each suite's `test/test_zone_test.dart`
-   checks the zone took effect wherever `TZ` names it.
+   runs in the machine's own zone. Elsewhere, each suite's
+   `test/test_zone_test.dart` checks the zone took effect wherever `TZ` names
+   it; on Windows it is skipped.
 
    The native Swift tests (`app/ios/RunnerTests`, `app/macos/RunnerTests`)
    need a macOS host with Xcode and are not part of `preflight.py`. CI's
