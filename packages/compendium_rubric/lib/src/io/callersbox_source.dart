@@ -13,6 +13,8 @@
 /// library is the only placement that lets both import it as a package.
 library;
 
+import 'dart:convert';
+
 import 'package:compendium_core/compendium_core.dart' as core;
 import 'package:meta/meta.dart';
 
@@ -287,10 +289,53 @@ DanceRun _adapterFailure(String label, Object error, {String? sourceId}) =>
       detail: '$error',
     );
 
+/// [draft]'s dance as the compiler reads it: the import's, except that an
+/// alternating dance Caller's Box records as `Single` progresses twice.
+///
+/// An alternating dance goes through the tune twice, the ones active the
+/// first time and the twos the second, and progresses each time: Alternating
+/// Corners progresses at the ones swing in B2 and again at the twos swing in
+/// 2B2 *(user-ruled 2026-12-04: "Alternating dances are marked as single
+/// progressions, but there are actually two")*. Caller's Box names the
+/// second time through's phrases `2A1`, `2A2`, `2B1`, `2B2`; the import keeps
+/// only the figures, so the names are read from the raw record. Reading a
+/// dance as alternating by those names is the agent's call (2026-12-04): by
+/// the 128-beat phrase structure instead, which some once-through dances
+/// also have, gained 21 and lost 2 where the names gained 22 and lost none.
+/// A dance already recorded as `Double` or more is left as it is, since
+/// Caller's Box counts it over both times through (Summer Haze).
+core.Dance danceAsDanced(core.StructuredDraft draft) {
+  final dance = draft.dance;
+  if (dance.progression != core.Progression.single) return dance;
+  if (!_hasSecondTimeThrough(draft.raw.payload)) return dance;
+  return dance.copyWith(progression: core.Progression.double);
+}
+
+/// Whether a Caller's Box [payload] names a phrase of a second time through
+/// the tune (`2A1`, `2B2`, ...).
+bool _hasSecondTimeThrough(String payload) {
+  final Object? decoded;
+  try {
+    decoded = jsonDecode(payload.replaceFirst('\uFEFF', ''));
+  } on FormatException {
+    return false;
+  }
+  if (decoded is! Map) return false;
+  final phrases = decoded['phrases'];
+  if (phrases is! List) return false;
+  return phrases.any(
+    (phrase) =>
+        phrase is Map && _secondTimePhrase.hasMatch('${phrase['name'] ?? ''}'),
+  );
+}
+
+/// A phrase name of the second time through: `2A1`, `2B2`.
+final _secondTimePhrase = RegExp(r'^2[A-Z]\d*$');
+
 /// Translates one [core.StructuredDraft] into a record, compiles it, and
 /// reports the verdict.
 DanceRun runCoreDance(core.StructuredDraft draft, {String label = '<draft>'}) {
-  final dance = draft.dance;
+  final dance = danceAsDanced(draft);
   final sourceId = draft.raw.externalId;
   final figures = dancedFigures(dance);
   final moves = {

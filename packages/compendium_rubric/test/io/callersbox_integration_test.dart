@@ -3324,4 +3324,97 @@ void main() {
       expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
     });
   });
+
+  group('alternating dances progress each time through (2026-12-04)', () {
+    /// A Caller's Box record from its phrases, each a name and its lines.
+    String record(
+      String id,
+      String progression,
+      List<(String, List<String>)> phrases,
+    ) => jsonEncode({
+      'ID': id,
+      'Name': 'Caller\'s Box #$id',
+      'Authors': ['Test'],
+      'Permission': 'full',
+      'FormationBase': 'Duple Minor - Improper',
+      'FormationDetail': '',
+      'Progression': progression,
+      'PhraseStructure': '8*8*2',
+      'Direction': '',
+      'Mixer?': '',
+      'phrases': [
+        for (final (name, lines) in phrases) {'name': name, 'figures': lines},
+      ],
+      'CallingNotes': <Object?>[],
+    });
+
+    /// Alternating Corners (Caller's Box #10261, permission `full`),
+    /// verbatim but for Authors and the fields the import ignores.
+    const alternatingCorners = [
+      ('A1', ['(8) Circle left 1', '(8) Neighbor swing']),
+      (
+        'A2',
+        [
+          '(8) In long lines, go forward and back',
+          '(8) Ones figure eight 1/2 up',
+        ],
+      ),
+      ('B1', ['(16) Ones turn contra corners']),
+      ('B2', ['(4) Ones balance', '(12) Ones swing']),
+      ('2A1', ['(8) Circle left 1 [with N2]', '(8) N2 neighbor swing']),
+      (
+        '2A2',
+        [
+          '(8) In long lines, go forward and back',
+          '(8) Twos figure eight 1/2 down',
+        ],
+      ),
+      ('2B1', ['(16) Twos turn contra corners']),
+      ('2B2', ['(4) Twos balance', '(12) Twos swing']),
+    ];
+
+    Future<core.StructuredDraft> draftOf(String payload) async {
+      final adapter = core.CallersBoxAdapter();
+      final found = await adapter.discover(
+        core.ImportRequest(payload: payload),
+      );
+      return adapter.parse(await adapter.fetch(found.single));
+    }
+
+    test('Alternating Corners compiles, progressing at the ones swing and '
+        'again at the twos swing', () async {
+      final runs = await runCallersBoxPayload(
+        record('10261', 'Single', alternatingCorners),
+        label: '10261',
+      );
+      expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+    });
+
+    test(
+      'a Single record with a second time through is read as Double',
+      () async {
+        final draft = await draftOf(
+          record('10261', 'Single', alternatingCorners),
+        );
+        expect(draft.dance.progression, core.Progression.single);
+        expect(danceAsDanced(draft).progression, core.Progression.double);
+      },
+    );
+
+    test(
+      'a record without a second time through keeps its progression',
+      () async {
+        final draft = await draftOf(
+          record('1', 'Single', alternatingCorners.take(4).toList()),
+        );
+        expect(danceAsDanced(draft).progression, core.Progression.single);
+      },
+    );
+
+    test('a Double record with a second time through stays Double, since '
+        'Caller\'s Box counts it over both', () async {
+      final draft = await draftOf(record('2299', 'Double', alternatingCorners));
+      expect(danceAsDanced(draft).progression, core.Progression.double);
+    });
+  });
 }

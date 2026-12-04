@@ -277,7 +277,7 @@ FailureDiagnosis diagnoseFailure(
   DanceRun run, {
   BridgedDance? bridged,
 }) {
-  final dance = draft.dance;
+  final dance = danceAsDanced(draft);
   final phrases = sourcePhrases(draft.raw.payload);
   var signature = failureSignature(run);
 

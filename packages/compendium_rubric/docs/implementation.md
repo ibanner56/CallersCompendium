@@ -796,7 +796,7 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 > matches the positional one.
 >
 > **The last progression no farther neighbour marks** *(agent's call,
-> 2026-12-03, from Hudson's positioning-sheet answers on A Dance for Rose 2,
+> ratified by Hudson 2026-12-03, from Hudson's positioning-sheet answers on A Dance for Rose 2,
 > #12615, and Rory O'Most, #17848, both Double)*. When N2 and the farther
 > neighbours place every progression but the last, the N2 reading takes the
 > last one from the hey marked "~" if it comes after the previous one, or
@@ -808,14 +808,30 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 > **A multiple progression tries the N2 reading first** when that reading
 > places every one of its progressions (`placesEveryProgression`), and keeps
 > it if it compiles; otherwise the order below is unchanged *(agent's call,
-> 2026-12-03)*. Both dances above compiled positionally with one flag on the
+> 2026-12-03, ratified by Hudson the same day)*. Both dances above compiled positionally with one flag on the
 > last figure, where Hudson put the first progression on the figure before
 > the first N2 mention ("The next figure is annotated as [With N2],
 > indicating that this figure was the progression"). Measured against
 > `rubric` at `8866d1ee`: 7 dances gained, none lost, and the placements of
 > 206 compiling Double and Quadruple dances moved or gained a second flag.
 >
-> **"Face next" figures of a multiple progression** *(agent's call, from
+> **An alternating dance progresses each time through** *(user-ruled
+> 2026-12-04: "Alternating dances are marked as single progressions, but
+> there are actually two")*. An alternating dance goes through the tune twice,
+> the ones active the first time and the twos the second; Alternating Corners
+> progresses at the ones swing in B2 and again at the twos swing in 2B2.
+> Caller's Box records it as `Single` and names the second time through's
+> phrases `2A1` to `2B2`. `danceAsDanced` reads a `Single` record with such a
+> phrase as `Double`, before every reading below; the import keeps only the
+> figures, so the names come from the raw record. A record already `Double`
+> or more is left alone, since Caller's Box counts it over both times through
+> (Summer Haze). Detecting alternating dances by those phrase names is the
+> agent's call: by the 128-beat phrase structure instead, which some dances
+> danced once through also have, gained 21 and lost 2 where the names gain 22
+> and lose none.
+>
+> **"Face next" figures of a multiple progression** *(agent's call, ratified
+> by Hudson 2026-12-03, from
 > Hudson's answer on Pigtown Petronella, #10654: "After this petronella is
 > the first progression. Dancers turn away from the first ring and face the
 > next")*. When a Double (or longer) dance has exactly as many top-level
