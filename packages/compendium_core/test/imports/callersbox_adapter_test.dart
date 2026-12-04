@@ -920,10 +920,81 @@ void main() {
             ),
           ),
         );
-        expect(draft.dance.callingNotes, contains('Nice Combo'));
+        expect(draft.dance.alternateTitles, ['Nice Combo']);
         expect(draft.dance.callingNotes, contains('reels'));
         expect(draft.dance.callingNotes, contains('Dizzy Dances (p. 6)'));
         expect(tunesOf(draft.dance), ['Tune A', 'Tune B']);
+      });
+
+      test('OtherNames become other titles, not notes', () async {
+        final draft = await _importOne(
+          jsonEncode(
+            _dance(
+              name: 'Test Dance',
+              otherNames: [
+                'Früh am Abend',
+                'test  dance',
+                'The Test-Dance',
+                'Second\u202E Name',
+                'Früh am Abend',
+              ],
+            ),
+          ),
+        );
+        // The title's own repeat is left out; the Dance drops the other.
+        expect(draft.dance.alternateTitles, ['Früh am Abend', 'Second Name']);
+        expect(draft.dance.callingNotes, isNot(contains('Other names')));
+        expect(draft.dance.callingNotes, isNot(contains('Früh am Abend')));
+      });
+
+      test('InterpretedBy becomes interpreter names, split like authors, '
+          'not notes', () async {
+        final draft = await _importOne(
+          jsonEncode(
+            _dance(
+              authors: ['Traditional'],
+              interpretedBy: ['Kate Van Winkle Keller and George Fogg'],
+            ),
+          ),
+        );
+        expect(draft.interpreterNames, [
+          'Kate Van Winkle Keller',
+          'George Fogg',
+        ]);
+        expect(draft.dance.callingNotes, isNot(contains('Interpreted by')));
+        expect(draft.dance.callingNotes, isNot(contains('Fogg')));
+      });
+
+      test('interpreters and other titles survive the pipeline', () async {
+        final db = openTestDatabase();
+        addTearDown(db.close);
+        final dances = DanceRepository(db, contraTaxonomy);
+        final choreographers = ChoreographerRepository(db);
+        final pipeline = ImportPipeline(dances, choreographers);
+        final batch = await pipeline.plan(
+          CallersBoxAdapter(),
+          ImportRequest(
+            payload: jsonEncode(
+              _dance(
+                interpretedBy: ['Ralph Sweet'],
+                otherNames: ['Nice Combo'],
+              ),
+            ),
+          ),
+        );
+        var n = 0;
+        final session = await pipeline.commit(
+          batch,
+          now: DateTime.utc(2026, 12, 4),
+          newId: () => 'id-${++n}',
+        );
+        final stored = await dances.getById(session.insertedDanceIds.single);
+        expect(stored!.alternateTitles, ['Nice Combo']);
+        final names = [
+          for (final id in stored.interpreterIds)
+            (await choreographers.getById(id))!.name,
+        ];
+        expect(names, ['Ralph Sweet']);
       });
 
       test('BasedOn and the rest of each appearance reach the notes', () async {
