@@ -679,7 +679,13 @@ preflight process alone a second after it had three commands going, ten times
 each: after an interrupt the run had exited 0.11 to 0.31 seconds later in nine
 runs and 1.27 seconds later in one, after a SIGTERM 0.16 to 0.22, after a
 SIGHUP 0.16 to 0.26, and of the four to ten processes then under it none was
-left. `timeout --foreground` left none either, twice. The count can come out
+left. `timeout --foreground` left none either, twice. A last take, after the
+final round of fixes below, gave 0.16 to 0.62 seconds for ten interrupts and
+0.16 to 0.32 for 130 more, 0.11 to 0.27 for sixty SIGTERMs and 0.11 to 0.22
+for ten SIGHUPs. In one of those 210 runs, an interrupt, one process was still
+listed under the run as it exited. It was gone within 200 seconds; the harness
+did not record which it was or when it went, and none of the other 209 runs
+left one. The count can come out
 otherwise: on `3547f99` as it was, the same SIGTERM left eight processes, four
 gates' commands and four that those had started, for six seconds, and `timeout
 --foreground` left five. SIGKILL sent to the one process still leaves them
@@ -846,10 +852,13 @@ was caught in eight stops of ten in one take and six in another, in 0.11 to
 with 56 to 60 of its processes left running. Beside a process held in `vfork`,
 seven of ten were caught in one take and three in another, in 0.63 to 1.50
 seconds, and the rest given up on after 1.4 to 1.5 seconds with 53 to 57 left.
+A third take of three stops each caught the first all three times, in 0.75 to
+0.98 seconds, and the second none of three, given up on after 1.7 to 3.3
+seconds with 34 to 50 left.
 And a SIGKILL that comes while a run is stopping can find processes stopped
 and not yet killed: sent to a run of four gates from 0 to 120 ms after a
 SIGTERM, it left one to seven of 28 processes stopped in three runs of seven
-in each of two takes.
+in each of two takes, and two to four in five runs of seven in a third.
 
 A signal can still be lost, or made to wait, in two places. One interrupt of
 the 453 sent in the sweeps above, 1.6 ms into its run, was raised by Python
