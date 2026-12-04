@@ -26,7 +26,7 @@ dependencies:
   # verification genuinely needs it — a mismatch is a hard security gate, not a
   # no-op. Pinned to the version already in the root lock, so the resolve is a
   # `--enforce-lockfile` no-op.
-  crypto: ^3.0.7
+  crypto: ^3.0.8
   # Sole remaining use: Ed25519 detached-signature verification for the update
   # manifest trust anchor (issue #431, ADR-002 §6). See
   # src/update/update_signature.dart. Pure-Dart (works on every target and in
@@ -40,11 +40,11 @@ dependencies:
   # transitively (flutter_test); promoted to direct because app/lib imports it.
   # Pinned to the version already in the root lock.
   clock: ^1.1.3
-  drift: ^2.35.2
+  drift: ^2.35.4
   drift_flutter: ^0.3.1
   path: ^1.9.1
   path_provider: ^2.1.6
-  sqlite3: ^3.7.0
+  sqlite3: ^3.9.2
   pdf: ^3.13.1
   # QR encoder for "Show code" (#2334): `lib/src/export/dance_code.dart` draws a
   # dance's share link as a QR code through `Barcode.qrCode`. Already resolved
@@ -53,13 +53,17 @@ dependencies:
   # floor is the version already in the root lock.
   barcode: ^2.2.9
   printing: ^5.15.1
+  # window_manager 0.6+ and screen_retriever 0.3+ are rewrites on the
+  # nativeapi C++ core (compiled into every build, mobile included unless
+  # skipped). Held on the per-platform plugins until that move is made as its
+  # own change: lib/src/data/window_service.dart would need a rewrite.
   screen_retriever: ^0.2.2
   share_plus: ^13.3.1
   url_launcher: ^6.3.3
-  wakelock_plus: ^1.8.1
+  wakelock_plus: ^1.8.2
   window_manager: ^0.5.2
   file_selector: ^1.1.0
-  flutter_file_dialog: ^3.3.3
+  flutter_file_dialog: ^3.3.6
   http: ^1.6.0
   # In-app User Guide: render the bundled Markdown guides (headings, lists,
   # tables, fenced code, links). `flutter_markdown_plus` is the maintained
@@ -75,13 +79,15 @@ dependencies:
   # to reveal a Delete button (tapping it is the confirmation), replacing the
   # old swipe-to-dismiss. Flutter's Dismissible deletes on drag and can't reveal
   # a persistent action, so we use flutter_slidable's Slidable/SlidableAction.
+  # 5.x reads its theme from package:material_ui, so it waits for the app's
+  # move off package:flutter/material.dart, which Flutter 3.50 deprecates.
   flutter_slidable: ^4.0.3
   # Brand mark / app icon (issue: new "dancers rising from a book" illustration).
   # The in-app mark (nav rail, empty states, About) renders the committed brand
   # SVGs in app/assets/brand/ so it stays pixel-identical to the launcher icons.
   # The illustration is multi-path vector art, so — unlike the previous
   # geometry-only mark — it needs an SVG runtime rather than a bespoke painter.
-  flutter_svg: ^2.3.0
+  flutter_svg: ^2.5.1
   connectivity_plus: ^7.3.2
   # Take a photo (#2328): opens the system camera for one still photo, read on
   # the device and deleted (app/lib/src/data/photo_capture.dart, shared with
