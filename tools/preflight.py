@@ -490,6 +490,14 @@ STEPS: tuple[Step, ...] = (
         ),
     ),
     Step(
+        "conflict-markers",
+        "no tracked text file holds a leftover merge-conflict marker",
+        (
+            py("tools/ci/test_check_conflict_markers.py"),
+            py("tools/ci/check_conflict_markers.py"),
+        ),
+    ),
+    Step(
         "branch-citations",
         "docs and code comments cite no git branch but main, and a decision-sheet "
         "citation in either common wording names a question recorded on main",

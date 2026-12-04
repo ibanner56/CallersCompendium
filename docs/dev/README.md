@@ -106,6 +106,12 @@ name the session branches its work was built on and must stay byte-for-byte,
 and, for the decision-sheet check only, the November decisions record itself
 (`maintainer-decisions.md`).
 
+`python3 tools/ci/check_conflict_markers.py` fails on a leftover merge-conflict
+marker (seven `<`, `>` or `|` at the start of a line) in any tracked text file.
+It runs on every pull request in its own workflow, Markdown-only ones included,
+since a conflict resolved in a hurry most often leaves its markers in a doc
+that no compiler reads. Its docstring lists what it knowingly misses.
+
 ## Generated files: read the source, not the rendering
 
 Generated Markdown carries a `<!-- generated-by: ... -->` marker on its first
