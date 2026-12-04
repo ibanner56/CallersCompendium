@@ -420,7 +420,9 @@ grand right and left the third neighbours stand *one* grouping apart, not two.
 
 `shadows` has no distance: `Operation.apply` routes a figure naming it through
 `_applyWithShadows`, which dances it in whichever band phase has a shadow pair
-standing together in every hands four, and hands the original phase back.
+standing together in every hands four, and hands the original phase back,
+except after a `roll_away` with the shadows (`Operation.keepsShadowPhase`),
+which leaves the set grouped with the couples it made.
 Neither phase is `whoMismatch`; both is `unresolvableDancerSet`, unless the
 dancers' remembered shadows (`DancerState.shadow`, set by the first figure
 routed through `_applyWithShadows` that each dancer dances, or by a diagonal

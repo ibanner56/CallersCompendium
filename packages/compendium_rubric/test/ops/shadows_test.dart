@@ -287,6 +287,66 @@ void main() {
       }
     });
 
+    test('a roll away with the shadows one phase over keeps that phase, '
+        'so the next figure is danced with the couples it made', () {
+      // Roadkill (10002), after the user's note: once the shadows have
+      // rolled away, rows 1 and 2 are a hands four with row 0 out, and the
+      // right and left through after it is danced there.
+      final input = duple([
+        'L1-A . . . R1-A',
+        'L2-B . . . R2-B',
+        'R2-D . . . L2-D',
+        'R1-C . . . L1-C',
+        'L1-E . . . R1-E',
+        'L2-F . . . R2-F',
+      ]);
+
+      final rolled = applyOk(
+        const RollAway(who: WhoSet.role2s, whom: WhoSet.shadows),
+        input,
+      );
+
+      expect(bandRows(rolled), [
+        [1, 2],
+        [3, 4],
+      ]);
+      expect(waitingOutRows(rolled), [0, 5]);
+      for (final (a, b) in [(lark('B'), robin('D')), (robin('B'), lark('D'))]) {
+        expect(at(rolled, a), at(input, b), reason: '$a takes $b\'s place');
+      }
+
+      // The right and left through trades within rows 1 and 2, so B's lark
+      // courtesy-turns with D's robin, beside whom the roll away left him.
+      final traded = applyOk(const RightLeftThrough(), rolled);
+      expect(at(traded, lark('B')), at(rolled, lark('D')));
+      expect(at(traded, robin('D')), at(rolled, robin('B')));
+      for (final id in [lark('A'), robin('A'), lark('F'), robin('F')]) {
+        expect(at(traded, id), at(input, id), reason: '$id stays out');
+      }
+    });
+
+    test('a roll away whose actors are the shadows trades partners and hands '
+        'the phase back', () {
+      // `who` is only actor context: the partners trade, the shadows do
+      // not stand as a new couple, and nothing keeps the other phase.
+      final input = duple([
+        'L1-A . . . R1-A',
+        'L2-B . . . R2-B',
+        'R2-D . . . L2-D',
+        'R1-C . . . L1-C',
+        'L1-E . . . R1-E',
+        'L2-F . . . R2-F',
+      ]);
+
+      final rolled = applyOk(
+        const RollAway(who: WhoSet.shadows, whom: WhoSet.partners),
+        input,
+      );
+
+      expect(bandRows(rolled), bandRows(input));
+      expect(waitingOutRows(rolled), isEmpty);
+    });
+
     test('refused when no phase has shadows standing together', () {
       // An allemande has no who check of its own that could refuse first.
       // Three hands four, because in two every band is at an end, where the
