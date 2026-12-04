@@ -239,9 +239,21 @@ void main() {
       );
     });
 
-    test('a `who` pairing nobody along keeps the across start', () {
+    test('a diagonal `who` pair keeps the across start', () {
       // Larks stand on the diagonal of the base ring.
       expectLands(const SquareThrough(who: WhoSet.role1s, places: 3), rowSwap);
+    });
+
+    test('a `who` that pairs nobody keeps the across start', () {
+      // Both couples are ones, so nobody here is anybody's neighbour.
+      final ones = di(const ['R1-A . . . L1-A', 'L1-B . . . R1-B']);
+      expect(
+        applyOk(
+          const SquareThrough(who: WhoSet.neighbors, places: 3),
+          ones,
+        ).toRolesNotation(),
+        ['L1-B . . . R1-B', 'R1-A . . . L1-A'],
+      );
     });
   });
 

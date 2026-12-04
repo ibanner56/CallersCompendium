@@ -565,8 +565,7 @@ figure succeeds, and pairing everyone would break the pair up. Neither: the figu
   preconditions and its transform, whichever of its slots names shadows, and whether its phase
   came from the shadows rule or from a distance set). A figure that only reads positions, like
   `turn_alone`, `balance` or `square_through` (which looks at its `who` pairs only to choose its
-  first axis), pairs nobody and is not. `swing` and `promenade`
-  pair by side column instead, and in the case ruled on the partners' column is not a shadow pair,
+  first axis), pairs nobody and is not. `swing` and `promenade` pair by side column instead, and in the case ruled on the partners' column is not a shadow pair,
   so they refuse it themselves.)*
 
 *(Further agent's calls on remembered pairs, not ratified:*
@@ -2415,8 +2414,10 @@ To be defined later with worked examples.
   (NL;PR;NL)": the first pull-by is with neighbours, so it goes along, across, along.)* *(Agent's
   calls: the axis is read from where the `who` pairs stand, as `circular_hey` does, not from
   `who`'s name; it is read once for the whole set, and is along only when every `who` pair in a
-  hands four stands in one column, otherwise across, as before, including when `who` pairs nobody
-  (a role set, on the diagonal) or the bands disagree. Corpus at `rubric` `932a7697`: +17/−0
+  hands four stands in one column, otherwise across, as before: when `who` pairs nobody, when a
+  pair stands diagonally (a role set in DI), or when the bands disagree. An unstated `who` is
+  partners and is read the same way, since omitting a default must dance as stating it. The pairs are only
+  looked at, so a shadows pairing that would strand dancers does not refuse the figure. Corpus at `rubric` `932a7697`: +17/−0
   compiling, 3 of them core; 14256 moves from a refusal to a mismatch and 17750 to a deferred hey
   length.)* Net by `p = places mod 4` (verified by hand‑trace), with the `who` pairs across:
   - `p==1` → **column swap** `(r,c0) ↔ (r,c4)`.
