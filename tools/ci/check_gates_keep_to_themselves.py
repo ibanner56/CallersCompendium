@@ -8,9 +8,14 @@ written that git tracks or would list as untracked, nothing in `.git`, and
 whatever else it writes, in the temporary directory or an ignored one such as
 `build/`, under a name made for that run.
 
-This runs every Python gate twice, in a clone of the checkout made for the
-purpose, with an inotify watch on every directory of the clone and on each
-run's temporary directory. It fails on:
+This runs every Python gate three times, in a clone of the checkout made for
+the purpose. The first run is not watched: it is there to make the ignored
+directories the gates make. Before each of the other two, everything inside
+those directories is removed and the directories themselves kept, so each run
+starts where a first run would and writes everything it writes, and every
+directory a run writes in is watched from before it starts. Those two runs are
+watched with inotify, on every directory of the clone and on the run's own
+temporary directory, until no process of the run is left. It fails on:
 
 - a write to a path git tracks, or to one git would list as untracked;
 - a write in `.git`;
@@ -25,14 +30,14 @@ What it cannot see:
 
 - a write outside the clone and outside the directory `TMPDIR` names, such as
   a path spelled out under `/tmp`;
+- a write that reaches a file by a path outside what is watched, through a
+  hard link for one, and a write through a memory map, neither of which
+  inotify reports against the path watched here;
+- a name made inside a directory that was itself made during the run, in the
+  moment before that directory is watched, where the directory is removed
+  again before it can be listed (its making is seen; what was in it is not);
 - what a gate does only on some other host, or only when it fails;
 - anything at all off Linux, where there is no inotify: it says so and exits 2.
-
-A watch sees a write however its path was spelled, and sees what is made and
-removed again within a run, which a comparison of the checkout before and
-after would not. A directory made during a run is watched from a moment after
-it is made, so the first writes inside it can be missed; the making of it
-cannot, and that is what the rules above turn on.
 
 Usage:
     python3 tools/ci/check_gates_keep_to_themselves.py
@@ -45,13 +50,16 @@ from __future__ import annotations
 
 import ctypes
 import ctypes.util
+import errno
 import os
 import select
 import shutil
+import signal
 import struct
 import subprocess
 import sys
 import tempfile
+import time
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -59,8 +67,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 
 # The runs watched: every Python gate, and a gate that cannot run here is a
-# failure, not a gate left unwatched.
+# failure, not a gate left unwatched. (`-B` keeps preflight's own bytecode
+# out; the gates' is set apart below.)
 GATES = (sys.executable, "-B", "tools/preflight.py", "--fast", "--all", "--require-available")
+
+# How long what a run started may go on after the run has ended, writing what
+# the watch still has to see, before the check gives up on a verdict.
+OUTLIVED_SECONDS = 60.0
 
 IN_MODIFY = 0x002
 IN_ATTRIB = 0x004
@@ -95,6 +108,29 @@ class Write:
     is_dir: bool
 
 
+def events(data: bytes, directories: dict[int, Path]) -> list[tuple[Write, int]]:
+    """The writes in a buffer read from an inotify descriptor, each with the
+    watch it came from. Raises CannotWatch where the queue overflowed."""
+    found: list[tuple[Write, int]] = []
+    offset = 0
+    while offset < len(data):
+        descriptor, mask, _cookie, length = _HEADER.unpack_from(data, offset)
+        offset += _HEADER.size
+        name = data[offset : offset + length].split(b"\0", 1)[0]
+        offset += length
+        if mask & IN_Q_OVERFLOW:
+            raise CannotWatch("events came faster than they were read, and some are lost")
+        directory = directories.get(descriptor)
+        if directory is None or not name:
+            continue
+        path = directory / os.fsdecode(name)
+        is_dir = bool(mask & IN_ISDIR)
+        for bit, kind in KINDS.items():
+            if mask & bit:
+                found.append((Write(path, kind, is_dir), descriptor))
+    return found
+
+
 class Watch:
     """An inotify watch on directories, and on those made under them."""
 
@@ -113,11 +149,15 @@ class Watch:
         descriptor = self._libc.inotify_add_watch(self._fd, os.fsencode(directory), WRITES)
         if descriptor < 0:
             error = ctypes.get_errno()
+            if error in (errno.ENOENT, errno.ENOTDIR) and not directory.is_dir():
+                # Gone again before it could be watched: its making has been
+                # recorded, and there is nothing left in it to watch.
+                return -1
             raise CannotWatch(
                 f"cannot watch {directory}: {os.strerror(error)}"
                 + (
                     " (fs.inotify.max_user_watches is too low for this checkout)"
-                    if error == 28
+                    if error == errno.ENOSPC
                     else ""
                 )
             )
@@ -142,46 +182,27 @@ class Watch:
                 data = os.read(self._fd, 1 << 16)
             except BlockingIOError:
                 break
-            offset = 0
-            while offset < len(data):
-                descriptor, mask, _cookie, length = _HEADER.unpack_from(data, offset)
-                offset += _HEADER.size
-                name = data[offset : offset + length].split(b"\0", 1)[0]
-                offset += length
-                if mask & IN_Q_OVERFLOW:
-                    raise CannotWatch("events came faster than they were read, and some are lost")
-                directory = self._directories.get(descriptor)
-                if directory is None or not name:
-                    continue
-                path = directory / os.fsdecode(name)
-                is_dir = bool(mask & IN_ISDIR)
-                for bit, kind in KINDS.items():
-                    if mask & bit:
-                        writes.append(Write(path, kind, is_dir))
-                arrived = mask & (IN_CREATE | IN_MOVED_TO)
-                if is_dir and arrived and descriptor not in self._shallow:
-                    writes.extend(self._follow(path))
+            for write, descriptor in events(data, self._directories):
+                writes.append(write)
+                arrived = write.kind in ("made", "moved into place")
+                if write.is_dir and arrived and descriptor not in self._shallow:
+                    writes.extend(self._follow(write.path))
         return writes
 
     def _follow(self, made: Path) -> list[Write]:
         """Watch a directory made under a watched one, and what is in it by now."""
         found: list[Write] = []
-        try:
-            for directory, names, files in os.walk(made):
-                self._add(Path(directory))
-                found.extend(Write(Path(directory, name), "made", True) for name in names)
-                found.extend(Write(Path(directory, name), "made", False) for name in files)
-        except CannotWatch:
-            # Made and removed again before it could be watched: the making
-            # of it has been recorded, and there is nothing left to watch.
-            if made.exists():
-                raise
+        for directory, names, files in os.walk(made):
+            self._add(Path(directory))
+            found.extend(Write(Path(directory, name), "made", True) for name in names)
+            found.extend(Write(Path(directory, name), "made", False) for name in files)
         return found
 
 
 def proven(watch: Watch, directory: Path) -> None:
     """Show that the watch reports a write made in `directory` by another
-    process, so that a run it reports nothing for did write nothing."""
+    process, so that a run it reports nothing for did write nothing. Reads
+    every event the watch has, so call it before a run, not during one."""
     watch.drain()
     probe = directory / f"watch-control-{os.getpid()}"
     subprocess.run(
@@ -194,21 +215,62 @@ def proven(watch: Watch, directory: Path) -> None:
         raise CannotWatch(f"a file made and removed in {directory} was not reported (saw {sorted(seen)})")
 
 
-def watched_run(watch: Watch, command: Sequence[str], cwd: Path, tmpdir: Path) -> tuple[int, str, list[Write]]:
+def in_session(session: int) -> list[int]:
+    """The processes still running in `session`."""
+    found: list[int] = []
+    for entry in os.listdir("/proc"):
+        if not entry.isdigit():
+            continue
+        try:
+            fields = Path("/proc", entry, "stat").read_bytes().rpartition(b")")[2].split()
+        except OSError:
+            continue
+        if int(fields[3]) == session and fields[0] not in (b"Z", b"X"):
+            found.append(int(entry))
+    return found
+
+
+def watched_run(
+    watch: Watch | None, command: Sequence[str], cwd: Path, tmpdir: Path
+) -> tuple[int, str, list[Write]]:
     """Run `command` with `tmpdir` as its temporary directory; what it said and
-    every write seen while it ran."""
+    every write seen while it, and anything it started, ran. Unwatched where
+    `watch` is None."""
     environment = {**os.environ, "TMPDIR": str(tmpdir)}
     writes: list[Write] = []
+
+    def drain(wait: float) -> None:
+        if watch is not None:
+            writes.extend(watch.drain(wait=wait))
+        else:
+            time.sleep(wait)
+
     with tempfile.TemporaryFile(mode="w+", encoding="utf-8", errors="replace") as said:
-        process = subprocess.Popen(command, cwd=cwd, env=environment, stdout=said, stderr=subprocess.STDOUT)
+        # A session of its own, so that what it leaves running can be found.
+        process = subprocess.Popen(
+            command, cwd=cwd, env=environment, stdout=said, stderr=subprocess.STDOUT, start_new_session=True
+        )
         try:
             while process.poll() is None:
-                writes.extend(watch.drain(wait=0.05))
-        except BaseException:
-            process.kill()
-            process.wait()
-            raise
-        writes.extend(watch.drain(wait=0.2))
+                drain(0.05)
+            deadline = time.monotonic() + OUTLIVED_SECONDS
+            while (left := in_session(process.pid)) and time.monotonic() < deadline:
+                drain(0.05)
+            if left:
+                raise CannotWatch(
+                    f"{len(left)} process(es) the run started still running "
+                    f"{OUTLIVED_SECONDS:.0f} s after it ended"
+                )
+            drain(0.2)
+        finally:
+            for pid in in_session(process.pid) if process.poll() is not None else ():
+                try:
+                    os.kill(pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+            if process.poll() is None:
+                os.killpg(process.pid, signal.SIGKILL)
+                process.wait()
         said.seek(0)
         return process.returncode, said.read(), writes
 
@@ -233,6 +295,26 @@ def ignored_paths(tree: Path, paths: Iterable[str]) -> set[str]:
     # Exit 1 is "none of them is ignored".
     out = _git(tree, "check-ignore", "-z", "--stdin", stdin=stdin, ok=(0, 1))
     return {os.fsdecode(path) for path in out.split(b"\0") if path}
+
+
+def emptied(tree: Path) -> list[str]:
+    """Remove everything inside the ignored directories of `tree`, and every
+    ignored file outside one, keeping each outermost ignored directory itself;
+    the directories kept."""
+    listed = _git(tree, "ls-files", "--others", "--ignored", "--exclude-standard", "--directory", "-z")
+    kept: list[str] = []
+    for entry in (os.fsdecode(name) for name in listed.split(b"\0") if name):
+        path = tree / entry
+        if entry.endswith("/") and path.is_dir() and not path.is_symlink():
+            for inside in path.iterdir():
+                if inside.is_dir() and not inside.is_symlink():
+                    shutil.rmtree(inside)
+                else:
+                    inside.unlink()
+            kept.append(entry)
+        elif path.exists() or path.is_symlink():
+            path.unlink()
+    return kept
 
 
 @dataclass(frozen=True)
@@ -304,46 +386,50 @@ def findings(first: Seen, second: Seen) -> list[str]:
 
 
 def check(tree: Path, work: Path, command: Sequence[str]) -> tuple[list[str], list[Seen]]:
-    """Run `command` twice in `tree` under a watch; the findings, and what
-    each run was seen to write. Raises CannotWatch where there is no verdict,
-    a failed run included."""
+    """Run `command` three times in `tree`, the last two under a watch; the
+    findings, and what each watched run was seen to write. Raises CannotWatch
+    where there is no verdict, a failed run included."""
     tracked = tracked_paths(tree)
-    watch = Watch()
-    try:
-        watch.add_tree(tree)
-        proven(watch, tree)
-        runs: list[Seen] = []
-        for number in (1, 2):
-            tmpdir = work / f"tmp-{number}"
-            tmpdir.mkdir()
+    warm = work / "tmp-0"
+    warm.mkdir()
+    code, said, _ = watched_run(None, command, tree, warm)
+    if code != 0:
+        raise CannotWatch(f"the first, unwatched, run of the gates failed (exit {code}):\n{said}")
+    runs: list[Seen] = []
+    for number in (1, 2):
+        emptied(tree)
+        tmpdir = work / f"tmp-{number}"
+        tmpdir.mkdir()
+        watch = Watch()
+        try:
+            watch.add_tree(tree)
             watch.add_top(tmpdir)
+            proven(watch, tree)
             proven(watch, tmpdir)
             code, said, writes = watched_run(watch, command, tree, tmpdir)
-            if code != 0:
-                raise CannotWatch(f"run {number} of the gates failed (exit {code}):\n{said}")
-            # The control's own file is not the run's.
-            writes = [write for write in writes if not write.path.name.startswith("watch-control-")]
-            runs.append(sort_writes(writes, tree, tmpdir, tracked))
-    finally:
-        watch.close()
+        finally:
+            watch.close()
+        if code != 0:
+            raise CannotWatch(f"run {number} of the gates failed (exit {code}):\n{said}")
+        runs.append(sort_writes(writes, tree, tmpdir, tracked))
     return findings(*runs), runs
 
 
-def main() -> int:
+def main(root: Path = ROOT, command: Sequence[str] = GATES) -> int:
     if not sys.platform.startswith("linux"):
         print("NOT CHECKED: this needs Linux's inotify, and this is " + sys.platform)
         return 2
     work = Path(tempfile.mkdtemp(prefix="gates-watched-"))
     try:
         tree = work / "tree"
-        head = _git(ROOT, "rev-parse", "HEAD").decode().strip()
-        dirty = [line for line in _git(ROOT, "status", "--porcelain").decode().splitlines() if line]
-        subprocess.run(("git", "clone", "--quiet", "--no-checkout", str(ROOT), str(tree)), check=True)
-        subprocess.run(("git", "-C", str(tree), "checkout", "--quiet", "--detach", head), check=True)
-        if dirty:
-            print(f"note: {len(dirty)} uncommitted path(s) are not in the clone; this checks {head[:12]}")
         try:
-            found, runs = check(tree, work, GATES)
+            head = _git(root, "rev-parse", "HEAD").decode().strip()
+            dirty = [line for line in _git(root, "status", "--porcelain").decode().splitlines() if line]
+            _git(root, "clone", "--quiet", "--no-checkout", str(root), str(tree))
+            _git(tree, "checkout", "--quiet", "--detach", head)
+            if dirty:
+                print(f"note: {len(dirty)} uncommitted path(s) are not in the clone; this checks {head[:12]}")
+            found, runs = check(tree, work, command)
         except CannotWatch as error:
             print(f"NOT CHECKED: {error}")
             return 1
@@ -359,7 +445,7 @@ def main() -> int:
         for line in found:
             print(f"  {line}")
         return 1
-    print("OK: every Python gate ran twice under a watch, and kept to itself")
+    print("OK: every Python gate ran under a watch, twice from the same start, and kept to itself")
     return 0
 
 

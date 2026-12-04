@@ -41,6 +41,7 @@ def _repository(work: Path) -> Path:
         ("git", "init", "--quiet"),
         ("git", "config", "user.email", "test@example.invalid"),
         ("git", "config", "user.name", "test"),
+        ("git", "config", "commit.gpgsign", "false"),
     ):
         subprocess.run(command, cwd=tree, check=True)
     (tree / "tracked.txt").write_text("tracked\n", encoding="utf-8")
@@ -61,6 +62,18 @@ def _check(body: str):
         work = Path(name)
         tree = _repository(work)
         return guard.check(tree, work, _gate(body))
+
+
+def _main(body: str, dirty: bool = False) -> tuple[int, str]:
+    """`main` on a repository of its own, with a stand-in for the gates."""
+    with tempfile.TemporaryDirectory(prefix="gates-test-") as name:
+        root = _repository(Path(name))
+        if dirty:
+            (root / "tracked.txt").write_text("uncommitted\n", encoding="utf-8")
+        said = io.StringIO()
+        with redirect_stdout(said):
+            code = guard.main(root, _gate(body))
+        return code, said.getvalue()
 
 
 def test_a_gate_that_keeps_to_itself_passes_and_its_writes_are_seen() -> None:
@@ -122,6 +135,110 @@ def test_the_same_name_in_an_ignored_directory_in_both_runs_fails() -> None:
     assert found == [
         "the same name written in both runs, in an ignored directory: build/out.txt"
     ], found
+
+
+def test_a_fixed_name_made_and_removed_inside_an_ignored_directory_fails() -> None:
+    """What the `user-docs` tests did before they were fixed: a directory of
+    a fixed name, made under `build/` and removed again. Where `build/` was
+    itself new to the first run, the directory inside it came and went before
+    the watch reached it, and the rule, which wants a name in both runs, saw
+    it in one; each watched run now starts with `build/` there and empty."""
+    if not LINUX:
+        return
+    for _ in range(3):
+        found, _runs = _check(
+            "import shutil\n"
+            "os.makedirs('build/fixed', exist_ok=True)\n"
+            "Path('build/fixed/out').write_text('x')\n"
+            "shutil.rmtree('build/fixed')\n"
+        )
+        assert "the same name written in both runs, in an ignored directory: build/fixed/" in found, found
+
+
+def test_a_file_made_only_where_it_is_missing_fails() -> None:
+    """Two runs at once can both find it missing and both write it, though
+    one after another the second finds the first's and writes nothing."""
+    if not LINUX:
+        return
+    found, _ = _check(
+        "Path('build').mkdir(exist_ok=True)\n"
+        "p = Path('build', 'cache.json')\n"
+        "if not p.exists():\n    p.write_text('{}')\n"
+    )
+    assert found == [
+        "the same name written in both runs, in an ignored directory: build/cache.json"
+    ], found
+
+
+def test_a_write_by_what_a_run_left_running_is_seen() -> None:
+    """A process the gates started can write after they have ended. The
+    watch goes on until nothing the run started is left."""
+    if not LINUX:
+        return
+    found, _ = _check(
+        "import subprocess\n"
+        "subprocess.Popen([sys.executable, '-c', "
+        "'import time, pathlib; time.sleep(1); pathlib.Path(\"tracked.txt\").write_text(\"late\\\\n\")'])\n"
+    )
+    assert any("a path git tracks: tracked.txt" in line for line in found), found
+
+
+def test_what_a_run_leaves_running_for_good_gives_no_verdict() -> None:
+    if not LINUX:
+        return
+    was = guard.OUTLIVED_SECONDS
+    guard.OUTLIVED_SECONDS = 1.0
+    try:
+        _check(
+            "import subprocess\n"
+            "subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(600)'])\n"
+        )
+    except guard.CannotWatch as error:
+        assert "still running" in str(error), error
+    else:
+        raise AssertionError("a run that left a process running was given a verdict")
+    finally:
+        guard.OUTLIVED_SECONDS = was
+
+
+def test_a_watch_that_sees_nothing_gives_no_verdict() -> None:
+    """A watch that reported nothing would pass every gate: the control
+    write it must see first stops the check."""
+    if not LINUX:
+        return
+    drain = guard.Watch.drain
+    guard.Watch.drain = lambda self, wait=0.0: []
+    try:
+        _check("pass\n")
+    except guard.CannotWatch as error:
+        assert "was not reported" in str(error), error
+    else:
+        raise AssertionError("a watch that saw nothing was given a verdict")
+    finally:
+        guard.Watch.drain = drain
+
+
+def test_lost_events_give_no_verdict() -> None:
+    overflow = guard._HEADER.pack(-1, guard.IN_Q_OVERFLOW, 0, 0)
+    try:
+        guard.events(overflow, {})
+    except guard.CannotWatch as error:
+        assert "lost" in str(error), error
+    else:
+        raise AssertionError("an overflowed queue was read as complete")
+
+
+def test_main_passes_fails_and_gives_no_verdict_as_the_gates_do() -> None:
+    if not LINUX:
+        return
+    code, said = _main("fd, _ = tempfile.mkstemp(); os.close(fd)\n")
+    assert code == 0 and said.splitlines()[-1].startswith("OK"), (code, said)
+    code, said = _main("Path('tracked.txt').write_text('changed\\n')\n")
+    assert code == 1 and "FAIL: " in said and "tracked.txt" in said, (code, said)
+    code, said = _main("sys.exit(4)\n")
+    assert code == 1 and said.startswith("NOT CHECKED") and "exit 4" in said, (code, said)
+    code, said = _main("pass\n", dirty=True)
+    assert code == 0 and said.startswith("note: 1 uncommitted path(s)"), (code, said)
 
 
 def test_bytecode_caches_are_not_held_against_a_gate() -> None:
