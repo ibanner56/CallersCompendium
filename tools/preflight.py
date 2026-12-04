@@ -183,15 +183,18 @@ STOP_SIGNALS = tuple(
 # How long after a signal has stopped a run another one is dropped. A second
 # raised on the heels of the first lands in whatever the first is unwinding;
 # one that comes later than this, to a run that is still going, finds a run
-# that lost the first, and is raised in its turn.
+# that lost the first, and is raised in its turn. (So is one that came sooner
+# and was put off for longer than this, while commands were being killed:
+# it is what the run then ends by.)
 STOP_ONCE_SECONDS = 1.0
 
 # How long `main` keeps signals off its wait for the gate threads to kill
-# their commands. A kill is over in a moment, and in seconds where a command
-# starts processes as fast as they are stopped. This is for a wait that would
-# not end: a thread waiting on a lock that an interrupt, raised where Python
-# was taking it, left held. After it a signal is heard again, as it was
-# throughout before commands were killed with what they started.
+# their commands. A kill is over in a moment as a rule and is given up after
+# `TREE_SECONDS` where it is not, so this outlasts every kill, with room to
+# spare. It is for a wait that would not end: a thread waiting on a lock that
+# an interrupt, raised where Python was taking it, left held. After it a
+# signal is heard again, as it was throughout before commands were killed
+# with what they started.
 STOP_HOLD_SECONDS = 30.0
 
 # Where Linux lists its processes.
@@ -207,6 +210,13 @@ AT_REST = (b"T", b"t", *ENDED)
 # before it missed, so two or three is the rule; this is for a command that
 # starts processes faster than they can be stopped.
 TREE_LISTINGS = 100
+
+# And for how long they are listed. A hundred listings are over in a second
+# or so, unless each one waits `REST_SECONDS` for a process that does not
+# stop, or the machine has processes enough to make a listing slow. Well under
+# `STOP_HOLD_SECONDS`, which is how long signals are kept off a kill that a
+# gate thread is in the middle of.
+TREE_SECONDS = 10.0
 
 # How long a round of stopped processes is waited for to have stopped before
 # they are listed again. A process stops a moment after it is sent the signal;
@@ -1451,8 +1461,13 @@ def _held_back() -> Iterator[None]:
 
     Python runs its signal handlers in the main thread, wherever the signal
     arrived, and one that raises does so wherever that thread has got to.
-    There are three places it must not:
+    There are four places it must not:
 
+    - While `main` hands the gates to their threads. Each thread is started
+      there, and until that returns the run has no record of the thread or
+      of its gate. Raised there, the run would end without a wait for a
+      thread that had a command to kill; and raised inside the thread pool's
+      own code, it can leave one of the pool's locks held.
     - While a command is being started. Raised there, the command would be
       running with nothing to say that it had been started.
     - Half-way through `_kill_tree`, where it would cut the listing short,
@@ -1464,9 +1479,12 @@ def _held_back() -> Iterator[None]:
 
     The first signal that comes in the block is given to its handler as the
     block is left, whatever the block raised of its own: a stop is not lost
-    to a command that could not be started. What the handler does with it
-    then is the handler's business. The run's own (`stopped_by_signals`)
-    drops one that follows on a stop.
+    to a command that could not be started. Only the first: two given one
+    straight after the other, to a handler that raises, would have the
+    second raise in whatever the first was unwinding. What the handler does
+    with it then is the handler's business. The run's own
+    (`stopped_by_signals`) drops one that reaches it within
+    `STOP_ONCE_SECONDS` of a stop, and acts on one that reaches it later.
 
     Only a handler set from Python is put off: only that can raise here. A
     signal that is ignored stays ignored, which a command started in the
@@ -1512,6 +1530,9 @@ def _kill_tree(process: subprocess.Popen[str]) -> None:
     search ends with a listing, taken after such a wait, that shows nothing
     new. A process that cannot be stopped is waited for no longer than
     `REST_SECONDS`, once, and the search goes on without that assurance.
+    The search is given up after `TREE_LISTINGS` listings or `TREE_SECONDS`,
+    whichever comes first: what has been seen stopped under the command is
+    killed with it, and the rest is left.
 
     A listing taken after a process was stopped also shows that its number
     is still its own. A number can pass to an unrelated process in the
@@ -1533,6 +1554,7 @@ def _kill_tree(process: subprocess.Popen[str]) -> None:
             # that has leaves nothing under it, and its number is free for an
             # unrelated process to be given: nothing is looked for under it.
             listings = TREE_LISTINGS if process.returncode is None else 0
+            given_up = time.monotonic() + TREE_SECONDS
             for listing in range(listings):
                 listed = _started_by(process.pid, _parents())
                 below = set(listed)
@@ -1540,8 +1562,9 @@ def _kill_tree(process: subprocess.Popen[str]) -> None:
                     _signal(pid, signal.SIGCONT)
                 confirmed = (stopped | unsure) & below
                 stopped, unsure, order = confirmed, below - confirmed, listed
-                # Nothing new, in a listing taken after a wait.
-                if listing and not unsure:
+                # Nothing new, in a listing taken after a wait; or no time
+                # left for another, and what is new is left as it is.
+                if (listing and not unsure) or time.monotonic() > given_up:
                     break
                 for pid in unsure:
                     _signal(pid, signal.SIGSTOP)
@@ -1550,8 +1573,8 @@ def _kill_tree(process: subprocess.Popen[str]) -> None:
                 # that was not seen to is not waited for twice.
                 _rest(unsure if listing else (process.pid, *unsure))
         finally:
-            # Empty unless the listing was cut short: not known to be the
-            # command's, so let go.
+            # Empty unless the search was cut short or given up: not known
+            # to be the command's, so let go.
             for pid in unsure:
                 _signal(pid, signal.SIGCONT)
             # Each before the one that started it. A process that ends can
@@ -1580,12 +1603,15 @@ def stopped_by_signals() -> Iterator[None]:
     "RuntimeError: release unlocked lock", out of the lock Python was giving
     back as the first passed through it, and one raised a line into the
     clause that kills a command left that clause before it had killed
-    anything. So a signal that comes within `STOP_ONCE_SECONDS` of one that
-    was raised is dropped, whichever the two are. Not for longer: Python
-    drops an exception raised where it has nowhere to go, in a destructor for
-    one, and a run that lost the first that way has to be stopped by asking
-    again. (A run that did not lose it is by then killing its commands, or
-    has: see `_held_back`.)
+    anything. So a signal that reaches this within `STOP_ONCE_SECONDS` of
+    one that was raised is dropped, whichever the two are. Not for longer:
+    Python drops an exception raised where it has nowhere to go, in a
+    destructor for one, and a run that lost the first that way has to be
+    stopped by asking again. (A run that did not lose it is by then killing
+    its commands, or has, and a signal that comes while it is reaches this
+    when they have been killed: see `_held_back`. One that reaches it more
+    than `STOP_ONCE_SECONDS` after the stop is raised then, and is what the
+    run ends by.)
 
     Only in the main thread, which is where Python runs a handler, and only
     for a signal that still does what it does by default, which for an
@@ -1831,12 +1857,16 @@ def main(argv: Sequence[str] | None = None) -> int:
             # below still goes through the steps in order, so the lines come
             # out in the order they always have, each as soon as the steps
             # before it are done. (Each is kept as it is handed over, so
-            # that a stop half-way through knows of those there are.)
-            for step in steps:
-                if step.fast and step.name not in omitted:
-                    gates[step.name] = pool.submit(
-                        run_step, scoped.narrowed.get(step.name, step), stopped
-                    )
+            # that a stop half-way through knows of those there are; and
+            # signals are put off until all have been, since one that raised
+            # as a thread was being started would find that thread known
+            # neither here nor to the pool: see `_held_back`.)
+            with _held_back():
+                for step in steps:
+                    if step.fast and step.name not in omitted:
+                        gates[step.name] = pool.submit(
+                            run_step, scoped.narrowed.get(step.name, step), stopped
+                        )
             held = args.no_lock
             for step in steps:
                 if step.name in omitted:
