@@ -318,9 +318,8 @@ void main() {
       // The right and left through trades within rows 1 and 2, so B's lark
       // courtesy-turns with D's robin, beside whom the roll away left him.
       final traded = applyOk(const RightLeftThrough(), rolled);
-      expect(at(traded, lark('B')).row, inInclusiveRange(1, 2));
-      expect(at(traded, robin('D')).row, inInclusiveRange(1, 2));
-      expect(at(traded, lark('B')).col, at(traded, robin('D')).col);
+      expect(at(traded, lark('B')), at(rolled, lark('D')));
+      expect(at(traded, robin('D')), at(rolled, robin('B')));
       for (final id in [lark('A'), robin('A'), lark('F'), robin('F')]) {
         expect(at(traded, id), at(input, id), reason: '$id stays out');
       }

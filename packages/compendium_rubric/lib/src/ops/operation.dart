@@ -601,7 +601,8 @@ sealed class Operation {
   /// How that is carried out is the agent's call (`docs/taxonomy.md`,
   /// "Shadows"): the choices are the two **band phases**, the figure is danced
   /// in the one in which **every** hands four holds a shadow pair, and the
-  /// phase it was given is handed back, as [_applyReaching] does. Neither
+  /// phase it was given is handed back, as [_applyReaching] does, unless the
+  /// figure [keepsShadowPhase] (a roll away with the shadows). Neither
   /// phase is `whoMismatch`; both is `unresolvableDancerSet`, unless the
   /// shadows the dance has already named pick one ([_identityPicksCurrent]).
   /// The pairs danced are remembered on each dancer that has no shadow yet.
