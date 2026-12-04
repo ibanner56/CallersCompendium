@@ -249,7 +249,8 @@ checkout it runs every gate four times under an inotify watch, twice from a
 clean clone and twice with the ignored directories there and empty, until
 nothing a run started is left. It fails on a write to a tracked or untracked
 path or in `.git`, and on a name both runs of a pair wrote in an ignored
-directory or at the top of the temporary directory. CI runs it for a change
+directory or at the top of the temporary directory, an ignored directory a
+run removed and made again among them. CI runs it for a change
 under `tools/` or to a `.gitignore`. It does not see a path spelled out under
 `/tmp` rather than taken from `TMPDIR`, a write through a hard link from
 outside the clone or through a memory map, a name that collides only some of

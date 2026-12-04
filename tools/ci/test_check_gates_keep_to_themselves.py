@@ -330,6 +330,35 @@ def test_bytecode_caches_are_not_held_against_a_gate() -> None:
     assert any(seen.bytecode for seen in runs), runs
 
 
+def test_a_fixed_name_that_is_not_bytecode_in_a_bytecode_cache_fails() -> None:
+    if not LINUX:
+        return
+    found, _ = _check(
+        "os.makedirs('build/__pycache__', exist_ok=True)\n"
+        "Path('build/__pycache__/state.json').write_text('x')\n"
+    )
+    assert found == [
+        "the same name written in both runs of a pair, in an ignored directory: build/__pycache__/state.json"
+    ], found
+
+
+def test_a_gate_that_empties_an_ignored_directory_fails_though_it_makes_it_again() -> None:
+    """Removing `build/` takes another run's files with it, whatever their
+    names; that the directory is there again after the run does not excuse
+    it, though a gate that only makes it, and leaves it, is excused."""
+    if not LINUX:
+        return
+    found, _ = _check(
+        "import shutil\n"
+        "shutil.rmtree('build', ignore_errors=True)\n"
+        "os.makedirs('build')\n"
+        "fd, _ = tempfile.mkstemp(dir='build'); os.close(fd)\n"
+    )
+    assert found == [
+        "the same name written in both runs of a pair, in an ignored directory: build/"
+    ], found
+
+
 def test_a_gate_that_fails_gives_no_verdict() -> None:
     if not LINUX:
         return

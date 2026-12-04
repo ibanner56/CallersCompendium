@@ -322,7 +322,8 @@ class Step:
     # in `.git`; whatever else it writes (in the temporary directory, or an
     # ignored one such as `build/`) goes under a name made for that run, as
     # `tempfile` and `mktemp` make them. The ignored directory itself a gate
-    # may make, and then leaves. Python's own bytecode caches need no care.
+    # may make, and then leave, but not remove: that takes another run's
+    # files with it. Python's own bytecode caches need no care.
     # `tools/ci/check_gates_keep_to_themselves.py` checks this on Linux, in
     # CI for a change under `tools/` or to a `.gitignore`, by running every
     # gate under a watch; its docstring says what it cannot see.

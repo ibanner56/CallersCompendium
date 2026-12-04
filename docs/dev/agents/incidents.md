@@ -643,8 +643,8 @@ by no other gate. (`build/` itself those tests make where it is missing, and
 leave.) Those two had fixed names, which two runs in one checkout
 would have shared; each now gets a name of its own. In the temporary
 directory two runs each made 1,436 names at the top, and none was in both.
-The comment on `Step.fast` asks it of whoever adds a gate, and since
-`tools/ci/check_gates_keep_to_themselves.py` checks it, in CI, for a change
+The comment on `Step.fast` asks it of whoever adds a gate, and
+`tools/ci/check_gates_keep_to_themselves.py` now checks it, in CI, for a change
 under `tools/` or to a `.gitignore`. Its first version ran the gates twice
 from one start, and a review showed it passing the very `build/` directories
 above: the first run made `build/` itself, and they came and went inside it
@@ -653,7 +653,9 @@ then twice with the ignored directories made beforehand, and a second review
 showed it passing whatever a gate writes only where it is missing, which only
 a first run does. It now runs them four times under the watch: twice from a
 clean clone, as a first run would, and twice with the ignored directories
-there and empty.
+there and empty. A third review showed it excusing a gate that removed
+`build/` and made it again, which takes another run's files with it, and any
+file under a `__pycache__` directory as bytecode; neither is excused now.
 
 An interrupted run then killed the gates it had in flight and started no
 more: on the same tree, sent an interrupt a second into a run of four at a

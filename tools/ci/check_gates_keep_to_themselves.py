@@ -22,12 +22,14 @@ fails on:
 - a write, in any of the four, in `.git`;
 - a name written in both runs of a pair, in an ignored directory or at the
   top of the temporary directory: a name both runs use is not one made for
-  the run. (The outermost ignored directory itself, where it is there after
-  the run, is not such a name: a gate may make it, and leave it.)
+  the run. (The outermost ignored directory itself, where the run only made it
+  and it is there after, is not such a name: a gate may make it, and leave
+  it. One a run removed or moved took another run's files with it.)
 
-Python's bytecode caches are left out of the last. Their names are the same
-every time, and each file is written whole under a temporary name and renamed
-into place.
+Python's bytecode caches, the `.pyc` files in a `__pycache__` directory and
+the directory itself, are left out of the last. Their names are the same every
+time, and each file is written whole under a temporary name and renamed into
+place.
 
 What it cannot see:
 
@@ -60,6 +62,7 @@ import ctypes
 import ctypes.util
 import errno
 import os
+import re
 import select
 import shutil
 import signal
@@ -239,7 +242,11 @@ def proven(watch: Watch, directory: Path) -> None:
 
 def descendants() -> list[int]:
     """The processes under this one that are still running, having first
-    collected any that have ended and been left to it."""
+    collected any that have ended and been left to it.
+
+    It collects every ended child, a `Popen` of this process's own among them,
+    whose `wait` would then report 0 whatever it exited with: call it only
+    once each `Popen` started here has been waited for."""
     while True:
         try:
             if os.waitpid(-1, os.WNOHANG)[0] == 0:
@@ -358,6 +365,9 @@ class Seen:
     ignored: frozenset[str]
     bytecode: frozenset[str]
     temporary: frozenset[str]
+    # Names in the clone, outside .git and what git tracks, that the run only
+    # made: never wrote, removed, moved or touched.
+    only_made: frozenset[str] = frozenset()
 
 
 def sort_writes(writes: Iterable[Write], tree: Path, tmpdir: Path, tracked: set[str]) -> Seen:
@@ -370,6 +380,7 @@ def sort_writes(writes: Iterable[Write], tree: Path, tmpdir: Path, tracked: set[
     in_git: set[str] = set()
     hit: set[str] = set()
     others: dict[str, str] = {}
+    kinds: dict[str, set[str]] = {}
     temporary: set[str] = set()
     tracked_directories = {parent.as_posix() for name in tracked for parent in Path(name).parents}
     for write in writes:
@@ -386,10 +397,12 @@ def sort_writes(writes: Iterable[Write], tree: Path, tmpdir: Path, tracked: set[
         elif name in tracked or (write.is_dir and name in tracked_directories):
             hit.add(described)
         else:
-            others.setdefault(name + ("/" if write.is_dir else ""), described)
+            key = name + ("/" if write.is_dir else "")
+            others.setdefault(key, described)
+            kinds.setdefault(key, set()).add(write.kind)
     ignored = ignored_paths(tree, others)
     untracked = {described for name, described in others.items() if name not in ignored}
-    cached = {name for name in ignored if "__pycache__" in Path(name).parts}
+    cached = {name for name in ignored if is_bytecode(name)}
     return Seen(
         frozenset(in_git),
         frozenset(hit),
@@ -397,7 +410,21 @@ def sort_writes(writes: Iterable[Write], tree: Path, tmpdir: Path, tracked: set[
         frozenset(ignored - cached),
         frozenset(cached),
         frozenset(temporary),
+        frozenset(name for name, seen in kinds.items() if seen == {"made"}),
     )
+
+
+# CPython writes `<module>.<tag>.pyc` in `__pycache__`, by way of a temporary
+# `<module>.<tag>.pyc.<number>` renamed into place.
+_BYTECODE = re.compile(r".+\.pyc(\.[0-9]+)?")
+
+
+def is_bytecode(name: str) -> bool:
+    """A bytecode cache directory, or a bytecode file in one."""
+    parts = Path(name).parts
+    if parts[-1] == "__pycache__":
+        return name.endswith("/")
+    return len(parts) > 1 and parts[-2] == "__pycache__" and _BYTECODE.fullmatch(parts[-1]) is not None
 
 
 # The runs compared for the same name: the two from a clean clone, and the two
@@ -454,8 +481,10 @@ def check(tree: Path, work: Path, command: Sequence[str]) -> tuple[list[str], li
             raise CannotWatch(f"run {number + 1} of the gates failed (exit {code}):\n{said}")
         seen = sort_writes(writes, tree, tmpdir, tracked)
         # The ignored directory itself a gate may make, and leave: one that
-        # is there after the run is not a name the runs share.
-        left = set(ignored_directories(tree))
+        # is there after the run, and that the run only made, is not a name
+        # the runs share. One it removed, or moved, took another run's files
+        # with it.
+        left = set(ignored_directories(tree)) & seen.only_made
         runs.append(replace(seen, ignored=seen.ignored - left))
     return findings(runs), runs
 
