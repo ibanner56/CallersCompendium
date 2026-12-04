@@ -2152,7 +2152,7 @@ has to be judged in its own context.
   is four places, as `Circle left 1` is, and a mixed number joined by `&`,
   `and`, `-` or a space (`1 & 1/4`, `1 1/4`) is five, a non-quarter part
   rounding as above; a number followed by `places` (`3 places`) is still a
-  count of places. Past 10 places declines.
+  count of places. A bare or mixed number past 10 places declines.
 - **First-cut coverage (in):** swing (+balance/meltdown prefix), balance,
   balance the ring, do si do / see saw, shoulder round (+gypsy), box the gnat /
   swat the flea, allemande, circle, star, chain, long lines, right left

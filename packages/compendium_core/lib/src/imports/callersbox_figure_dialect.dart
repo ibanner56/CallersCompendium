@@ -2696,8 +2696,8 @@ final RegExp _counterRotationRe = RegExp(
 ///   so the figure never silently claims ¾ where the source said ⅝.
 /// Anything else the decoder can't resolve is left in the note as source text.
 /// An amount that matches [_placesRe] but is not a decodable fraction at all
-/// (`5/3`, `1/32`), or that comes to more than 10 places (`3` times around,
-/// `2 & 3/4`), declines to custom rather than landing in the note — see
+/// (`5/3`, `1/32`), or a bare or mixed number that comes to more than 10
+/// places (`3` times around, `2 & 3/4`; `N places` is not bounded), declines to custom rather than landing in the note — see
 /// [_declineSingleFileCircle].
 /// The regex places slash/glyph alternatives before the bare-integer
 /// alternative so that `3/4` is never mis-parsed as `3` with `/4` orphaned.
@@ -2918,9 +2918,6 @@ final RegExp _placesRe = RegExp(
   return (places: places, rounded: true);
 }
 
-/// The whitespace-stripped non-quarter shapes [_placesRe] admits: an optional
-/// whole number then a non-quarter glyph (`⅝`, `1⅔`), or a bare slash
-/// fraction (`5/8`).
 /// A whole number, a joiner (`&`, `and`, `-` or a space) and a fraction,
 /// slash or glyph: the mixed numbers [_parsePlaces] reads as times around
 /// and a part more.
@@ -2929,12 +2926,16 @@ final RegExp _mixedPlacesRe = RegExp(
   caseSensitive: false,
 );
 
+/// The quarter glyphs as fractions, for a mixed number's part.
 const Map<String, (int, int)> _quarterGlyphFractions = {
   '¼': (1, 4),
   '½': (1, 2),
   '¾': (3, 4),
 };
 
+/// The whitespace-stripped non-quarter shapes [_placesRe] admits: an optional
+/// whole number then a non-quarter glyph (`⅝`, `1⅔`), or a bare slash
+/// fraction (`5/8`).
 final RegExp _nonQuarterPlacesRe = RegExp(
   r'^(?:([0-9]*)([⅓⅔⅛⅜⅝⅞])|([0-9]{1,2})/([0-9]{1,2}))$',
 );
