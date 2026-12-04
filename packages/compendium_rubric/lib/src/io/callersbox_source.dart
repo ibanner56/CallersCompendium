@@ -351,20 +351,25 @@ final _numberedPhrase = RegExp(r'^(\d+)[A-Z]\d*$');
 /// first mention of the next neighbours puts it, when that falls in the first
 /// time through, else on the last figure of the first time through; the
 /// second on the figure as far into the second time through. `null` when the
-/// dance's figures do not split into two equal halves.
+/// dance's figures do not split into two halves that dance the same moves in
+/// the same order, so a time through that imports as more figures than the
+/// other never pairs figures across the boundary.
 ///
 /// From Hudson (2026-12-04): such a dance "should be assumed to carry two
 /// progressions and they are likely on the same effective figure each time
 /// through (both B2 swings in Alternating Corners, for example)". Reading
-/// "the same figure" as the same position in two halves of equal length is
-/// the agent's call; [runCoreDance] tries this reading first and keeps it
-/// only if it compiles.
+/// "the same figure" as the same position in two halves that dance the same
+/// moves is the agent's call; [runCoreDance] tries this reading right after
+/// the "face next" one and keeps it only if it compiles.
 @visibleForTesting
 List<int>? alternatingProgressionIndexes(core.Dance dance) {
   final figures = _requireDecoded(dance);
   if (figures.any((figure) => figure.progression)) return null;
   if (figures.length.isOdd || figures.isEmpty) return null;
   final half = figures.length ~/ 2;
+  for (var i = 0; i < half; i++) {
+    if (figures[i].move != figures[i + half].move) return null;
+  }
   final n2 = nextNeighborsProgressionIndex(dance);
   final first = n2 != null && n2 < half ? n2 : half - 1;
   return [first, first + half];
@@ -442,9 +447,10 @@ DanceRun runCoreDance(core.StructuredDraft draft, {String label = '<draft>'}) {
   // thing in the way, try the alternative the record itself names: the N2
   // reading *(user-ruled)*, then the hey marked "~", then a role allemande
   // with the next neighbours (below). A multiple progression may try a
-  // reading first: its "face next" figures, or the N2 reading when that
-  // places every progression (below). The retries are deliberately not a
-  // search: at most five placements are ever tried (each compiled twice at
+  // reading first: its "face next" figures, an alternating dance's same
+  // figure each time through, or the N2 reading when that places every
+  // progression (below). The retries are deliberately not a search: at most
+  // one placement per reading is tried, six in all (each compiled twice at
   // most, without and then with the whole-dance retries, below, and the N2
   // one up to twice more when it is tried first), each chosen
   // by reading the figures rather than the formation, and a failed retry is
@@ -841,6 +847,10 @@ bool retryPlacesDifferently(BridgedDance attempt, BridgedDance fallback) =>
 /// Set [useFaceNextReading] to place a multiple progression on its "face
 /// next" figures ([faceNextProgressionIndexes]), which [runCoreDance] tries
 /// before every other reading.
+///
+/// Set [useAlternatingReading] to place an alternating dance's two
+/// progressions on the same figure each time through
+/// ([alternatingProgressionIndexes]), which [runCoreDance] tries next.
 BridgedDance bridgeCoreDance(
   core.Dance dance, {
   bool useNextNeighborsFallback = false,

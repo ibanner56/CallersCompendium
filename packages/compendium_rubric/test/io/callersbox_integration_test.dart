@@ -3452,12 +3452,30 @@ void main() {
     });
 
     test(
-      'the same figure each time through is the first reading tried',
+      'the same-figure reading places Alternating Corners on figures 6 and 12',
       () async {
         final draft = await draftOf(
           record('10261', 'Single', alternatingCorners),
         );
         expect(alternatingProgressionIndexes(danceAsDanced(draft)), [5, 11]);
+      },
+    );
+
+    test(
+      'halves that dance different moves give no same-figure reading',
+      () async {
+        // The second time through dances its first two figures the other way
+        // round, so figure 7 is no longer the first figure's twin.
+        final draft = await draftOf(
+          record('10261', 'Single', [
+            ...alternatingCorners.take(4),
+            ('2A1', ['(8) N2 neighbor swing', '(8) Circle left 1 [with N2]']),
+            ...alternatingCorners.skip(5),
+          ]),
+        );
+        final dance = danceAsDanced(draft);
+        expect(dancedFigures(dance), hasLength(12));
+        expect(alternatingProgressionIndexes(dance), isNull);
       },
     );
 

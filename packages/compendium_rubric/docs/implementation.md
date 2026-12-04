@@ -832,8 +832,10 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 > figure each time through: the first where the first N2 mention puts it,
 > when that falls in the first time through, else on the first time
 > through's last figure. *(Agent's calls: "the same figure" is the same
-> position in two halves of equal length, and a dance with an odd number of
-> figures does not get this reading; a record already `Double` or more is
+> position in two halves of equal length that dance the same moves in the
+> same order, and a dance whose halves differ (an odd number of figures, or
+> one time through imported as more figures than the other) does not get
+> this reading; a record already `Double` or more is
 > left alone, since Caller's Box counts it over both times through (Summer
 > Haze); a dance going through three times (`3A1`) is not read as
 > alternating, as none in the corpus is structured.)* Measured against the
