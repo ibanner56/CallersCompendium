@@ -168,8 +168,10 @@ TEST_JOBS_ENV = "PREFLIGHT_TEST_JOBS"
 MAX_GATE_JOBS = 8
 GATE_JOBS_ENV = "PREFLIGHT_GATE_JOBS"
 
-# How long a wait for a gate, or for a command's output, goes on before it
-# looks again at whether the run is being stopped.
+# How long a wait for a gate, or for a command's output or its end, goes on
+# before it looks again at whether the run is being stopped. In the main
+# thread it is also how long a signal can wait to be acted on: signals are
+# put off for each such turn (`_held_back`).
 STOP_POLL_SECONDS = 0.1
 
 # The signals, besides an interrupt, that stop a run: what `kill` sends unless
@@ -1485,14 +1487,17 @@ def _held_back() -> Iterator[None]:
       there it would end this process with those threads half-way, and the
       processes they had stopped would stay stopped.
 
-    The first signal that comes in the block is given to its handler as the
+    The signals that came in the block are given to their handlers as the
     block is left, whatever the block raised of its own: a stop is not lost
-    to a command that could not be started. Only the first: two given one
-    straight after the other, to a handler that raises, would have the
-    second raise in whatever the first was unwinding. What the handler does
-    with it then is the handler's business. The run's own
-    (`stopped_by_signals`) drops one that reaches it within
-    `STOP_ONCE_SECONDS` of a stop, and acts on one that reaches it later.
+    to a command that could not be started. Each kind once, as the system
+    itself gives a signal that came twice while it was held, and in the
+    order they came, so that a stop is not lost behind a signal that someone
+    else's handler took and did nothing about. Until one of them raises: the
+    rest are dropped then, since a second raise would land in whatever the
+    first was unwinding. What a handler does with its signal is the
+    handler's business. The run's own (`stopped_by_signals`) drops one that
+    reaches it within `STOP_ONCE_SECONDS` of a stop, and acts on one that
+    reaches it later.
 
     Only a handler set from Python is put off: only that can raise here. A
     signal that is ignored stays ignored, which a command started in the
@@ -1517,10 +1522,21 @@ def _held_back() -> Iterator[None]:
             signal.signal(signum, lambda signum, _frame: came.append(signum))
         yield
     finally:
-        for signum, handler in held.items():
-            signal.signal(signum, handler)
-        if came:
-            signal.raise_signal(came[0])
+        try:
+            try:
+                for signum, handler in held.items():
+                    signal.signal(signum, handler)
+            except BaseException:
+                # One that had been put back raised, at a signal that came
+                # just then, before the rest had been. Left as they were, the
+                # rest would be given to nothing for as long as the run went
+                # on. All of them, again.
+                for signum, handler in held.items():
+                    signal.signal(signum, handler)
+                raise
+        finally:
+            for signum in dict.fromkeys(came):
+                signal.raise_signal(signum)
 
 
 def _kill_tree(process: subprocess.Popen[str]) -> None:

@@ -755,50 +755,67 @@ A third review, of the change as the second had left it, found that a stop
 could still go wrong in the first milliseconds of a run, and that its limits
 did not fit together. `main` hands the gates to their threads one at a time,
 and a thread has its command running before the run has any record of the
-thread. A SIGTERM timed to land there (1.2 to 4.5 ms into a run of four
-gates with three processes each) ended the run by the signal with one
-command's processes behind it, running or stopped for good, in 26 runs of
-301, and a SIGHUP in 22 of 151. Signals are now put off until every gate has
-been handed over. That alone was not enough. Of 2,076 runs of the same sweep
-on it none left a process, but three ended wrong: one with "RuntimeError:
-release unlocked lock", one still going 45 seconds later, and one that lost
-its interrupt before the run had begun (below). The first was a single
-signal raised inside Python's own wait for a gate, which is enough for what
-the first review had seen two do. Where the second was waiting was not seen;
-a lock left held, which a raise in that wait can also do, keeps a gate
-thread from finishing. So a signal is no longer raised inside the main
-thread's waits at all. Each wait is taken a tenth of a second at a time,
-signals are put off for each such turn, and one that came is acted on
-between two turns, which is why a run takes up to a tenth of a second longer
-to stop than it did (the times given above for the three signals are with
-this in). The sweep could
-not have shown that this works, at two such endings in two thousand runs. A
-count aimed at the wait itself does: a signal whose handler raises, sent
-20,000 times from another process as the main thread went into its wait for
-the gates, left that wait's lock held four times and given back twice once
-with signals put off for the hand-over only, and nine times and once with
-the turns cut to 2 ms so that more of them were tried. With each turn held,
-none of 20,000 did at 2 ms, and none of 6,000 at a tenth of a second. The
-sweep itself, 1,506 runs with each of the three signals on Python 3.12 and
-3.13, then ended every run by its signal with nothing left. Not done: a
-handler that only records the signal, for the main thread to raise where it
-looks. That would leave no list of places to keep, and would put a stop off
-for as long as the main thread went without looking; choosing between the
-two was the authoring session's call.
+thread. A SIGTERM timed to land there (1.2 to 4.5 ms into a run of four gates
+with three processes each) ended the run by the signal with one command's
+processes behind it, running or stopped for good, in 26 runs of 301, and a
+SIGHUP in 22 of 151. Signals are now put off until every gate has been handed
+over. That alone was not enough. Of 2,076 runs of the same sweep on it none
+left a process, but three ended wrong: one with "RuntimeError: release
+unlocked lock", one still going 45 seconds later, and one that lost its
+interrupt before the run had begun (below). The first was a single signal
+raised inside Python's own wait for a gate, which is enough for what the first
+review had seen two do. Where the second was waiting was not seen; a lock left
+held, which a raise in that wait can also do, keeps a gate thread from
+finishing. So a signal is no longer raised inside the waits the main thread
+takes in turns, which are those for the gates and for a command's output and
+its end. Each is taken a tenth of a second at a time, signals are put off for
+each such turn, and one that came is acted on between two turns, which is why
+a run takes up to a tenth of a second longer to stop than it did (the times
+given above for the three signals are with this in). The sweep could not have
+shown that this works, at two such endings in two thousand runs. A count aimed
+at the wait itself does: a signal whose handler raises, sent 20,000 times from
+another process as the main thread went into its wait for the gates, left that
+wait's lock held four times and given back twice once with signals put off for
+the hand-over only, and nine times and once with the turns cut to 2 ms so that
+more of them were tried. With each turn held, none of 20,000 did at 2 ms, and
+none of 6,000 at a tenth of a second. The sweep itself, 1,506 runs in all with
+each of the three signals on Python 3.12 and on 3.13, then ended every run by
+its signal with nothing left. Not done: a handler that only records the
+signal, for the main thread to raise where it looks. That would leave no list
+of places to keep, and would put a stop off for as long as the main thread
+went without looking; choosing between the two was the authoring session's
+call.
 
-The same review showed that the thirty seconds for which signals are kept
-off the gate threads' kills could be shorter than a kill, and that a signal
-acted on while a kill is still going leaves that command's processes stopped
-for good: 14 of 14 in a run it had slowed to show it. A hundred listings are
-over in about a second unless each one waits its half second for a process
-that does not stop. A chain of processes each held in `vfork`, starting
-another every 20 ms, was stopped in 0.6 seconds on a quiet machine. With
-3,000 idle processes beside it, which made a listing take 43 ms and more,
-the stop took 59.7 seconds and a hundred listings. The search is now given
-up after ten seconds as well, and the same stop took 10.3 seconds, with 70
-of the chain's processes left where the longer search had left 42. A test
-holds the limits to one another, and the figures the guide gives to the
-constants.
+The same review showed that the thirty seconds for which signals are kept off
+the gate threads' kills could be shorter than a kill, and that a signal acted
+on while a kill is still going leaves that command's processes stopped for
+good: 14 of 14 in a run it had slowed to show it. A hundred listings are over
+in about a second unless each one waits its half second for a process that
+does not stop. A chain of processes each held in `vfork`, starting another
+every 20 ms, was stopped in 0.6 seconds on a quiet machine. With 3,000 idle
+processes beside it, which made a listing take 43 ms and more, the stop took
+59.7 seconds and a hundred listings. The search is now given up after ten
+seconds as well, and the same stop took 10.3 seconds, with 70 of the chain's
+processes left where the longer search had left 42. A test holds the limits to
+one another.
+
+A fourth review, of those fixes, found the stop itself sound in 4,770 timed
+runs of its own, and four things beside it. Two of the new tests needed two
+gates at a time and did not ask for them, so they failed wherever the host or
+`PREFLIGHT_GATE_JOBS` gave one. A test held the figures the guide gives to the
+constants by reading the guide, and CI does not run that test for a change
+that is only Markdown: a reworded guide would have merged green and failed the
+next pull request. It now holds the constants to figures of its own, and names
+the guide when one of them changes. Only the first signal that came while
+signals were put off was given to its handler. That was enough while they were
+put off only for a kill. With every turn of a wait held, a SIGTERM 5 ms behind
+a SIGHUP that the calling program handled itself was lost, and the run went on
+to its end, four times in four; each kind that came is now given, in the order
+they came, until one's handler raises. And handlers were put back one at a
+time: a signal that raised as its own was put back left the others put off
+until the run ended, in 3,208 of 24,224 raises in the review's count, with
+signals sent every millisecond or so. They are all put back now before what
+was raised goes on its way.
 
 What a stop does not reach: a process whose parent had ended before the stop,
 which nothing lists under the command (one of preflight's own tests hands a

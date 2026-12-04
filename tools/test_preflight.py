@@ -1290,7 +1290,9 @@ def _another_request_to_stop_waits_for_the_gates(how: str) -> None:
         # preflight.concurrent is the process-wide module: restore it.
         preflight.concurrent.futures.ThreadPoolExecutor = Watched
         try:
-            with steps_for_test(*steps[: 1 if how == "one gate" else 2]), signals_as(breaks):
+            # Two at a time, whatever this host or its environment would give.
+            running = steps[: 1 if how == "one gate" else 2]
+            with steps_for_test(*running), gate_jobs_for_test(2), signals_as(breaks):
                 interrupter.start()
                 try:
                     invoke()
@@ -1401,7 +1403,8 @@ def test_a_signal_as_the_gates_are_handed_over_is_put_off_until_all_have_been() 
         # preflight.concurrent is the process-wide module: restore it.
         preflight.concurrent.futures.ThreadPoolExecutor = Signalled
         try:
-            with steps_for_test(*steps), signals_as(breaks):
+            # Two at a time, whatever this host or its environment would give.
+            with steps_for_test(*steps), gate_jobs_for_test(2), signals_as(breaks):
                 try:
                     invoke()
                 except BaseException as raised:  # noqa: BLE001 - kept for the assertion
@@ -1965,21 +1968,37 @@ def test_listing_a_command_s_processes_gives_up_in_time_too() -> None:
     ], events
 
 
-def test_the_limits_on_a_stop_are_the_ones_the_guide_gives() -> None:
+def test_the_limits_on_a_stop_change_with_the_guide_and_fit_together() -> None:
     """`docs/dev/agents/verification.md` tells whoever stops a run what a
-    stop gives up on and when, in numbers, and those are constants here: one
-    changed without the other leaves the guide saying what is no longer so.
+    stop gives up on and when, in numbers, and those are constants here. One
+    changed alone leaves the guide saying what is no longer so, so a change
+    to one fails here until the figures below are changed with it, and the
+    failure names the guide. (The guide itself is not read. A test that read
+    it would fail on a change to the guide alone, and CI does not run this
+    file for a change that is only Markdown.)
+
     And signals are kept off a kill for as long as it lasts only while the
     time they are kept off for is longer, with room for several kills going
     at once on a busy machine, than the time a kill is given."""
-    guide = " ".join((ROOT / "docs/dev/agents/verification.md").read_text(encoding="utf-8").split())
-    for said in (
-        f"up to {preflight.STOP_POLL_SECONDS:g} seconds after it comes",
-        f"within {preflight.STOP_ONCE_SECONDS:g} second of the one it stopped on",
-        f"after {preflight.TREE_LISTINGS} listings or {preflight.TREE_SECONDS:g} seconds",
-        f"for {preflight.STOP_HOLD_SECONDS:g} seconds at most",
-    ):
-        assert said in guide, said
+    limits = {
+        name: getattr(preflight, name)
+        for name in (
+            "STOP_POLL_SECONDS",
+            "STOP_ONCE_SECONDS",
+            "STOP_HOLD_SECONDS",
+            "TREE_LISTINGS",
+            "TREE_SECONDS",
+            "REST_SECONDS",
+        )
+    }
+    assert limits == {
+        "STOP_POLL_SECONDS": 0.1,
+        "STOP_ONCE_SECONDS": 1.0,
+        "STOP_HOLD_SECONDS": 30.0,
+        "TREE_LISTINGS": 100,
+        "TREE_SECONDS": 10.0,
+        "REST_SECONDS": 0.5,
+    }, f"docs/dev/agents/verification.md gives these figures, and changes with them: {limits}"
     a_kill = preflight.TREE_SECONDS + 2 * preflight.REST_SECONDS
     assert 2 * a_kill < preflight.STOP_HOLD_SECONDS, (a_kill, preflight.STOP_HOLD_SECONDS)
 
@@ -2026,19 +2045,22 @@ def test_a_second_signal_does_not_break_into_the_killing() -> None:
     killed, for good; so would a stop signal. One of each comes wherever the
     processes are looked at here, from the first look on, and every process
     is killed all the same. The handlers are the run's again afterwards, and
-    the first signal that came is given to its own then: put off, not lost.
-    Only the first, and once, whether its handler raises or not: the rest
-    would raise in whatever the first was unwinding."""
+    the signals that came are given to their own then: put off, not lost.
+    Each kind once, however often it came, and in the order they came, so
+    that one a handler takes and does nothing about does not cost the run
+    the stop that came behind it. And none after one whose handler raised:
+    that one would raise in whatever the first was unwinding."""
     if not hasattr(signal, "SIGSTOP"):
         return
     kill = signal.SIGKILL
     signals = (signal.SIGINT, *preflight.STOP_SIGNALS)
-    for raises in (True, False):
+    # Which of the signals the handler raises at: each, none, the second only.
+    for raises in (signals, (), signals[1:2]):
         given: list[int] = []
 
         def handler(signum: int, _frame: object) -> None:
             given.append(signum)
-            if raises:
+            if signum in raises:
                 raise _Broke(signum)
 
         events: list = []
@@ -2064,9 +2086,11 @@ def test_a_second_signal_does_not_break_into_the_killing() -> None:
         assert between_listings(sent)[-1] == {(kill, 11), (kill, 12), ("kill", COMMAND)}, sent
         assert sent.count("listed") == 3, sent
         assert after == [handler] * len(signals), after
-        assert given == [signals[0]], (raises, given)
+        # Up to the first it raises at, and all of them where it raises at none.
+        expected = list(signals[: 1 + min(map(signals.index, raises), default=len(signals))])
+        assert given == expected, (raises, given)
         if raises:
-            assert type(outcome) is _Broke and outcome.args == (signals[0],), outcome
+            assert type(outcome) is _Broke and outcome.args == (expected[-1],), (raises, outcome)
         else:
             assert outcome is None, outcome
 
@@ -2106,11 +2130,20 @@ def test_a_signal_is_acted_on_between_the_turns_of_a_wait_and_not_in_one() -> No
         def wait(self, timeout=None):
             return (super().wait if timeout is None else signalled(super().wait))(timeout)
 
-    sleeps = (sys.executable, "-c", "import time; time.sleep(120)")
-    closes = (sys.executable, "-c", "import os, time; os.close(1); os.close(2); time.sleep(120)")
+    # Each wait ends by itself after this long, so that a signal which is
+    # never acted on fails this test and does not hang it.
+    limit = 30
+    sleeps = (sys.executable, "-c", f"import time; time.sleep({limit})")
+    closes = (sys.executable, "-c", f"import os, time; os.close(1); os.close(2); time.sleep({limit})")
 
     def gates_wait() -> None:
-        preflight._finished([preflight.concurrent.futures.Future()])
+        gate = preflight.concurrent.futures.Future()
+        gives_up = threading.Timer(limit, gate.set_result, [("", "")])
+        gives_up.start()
+        try:
+            preflight._finished([gate])
+        finally:
+            gives_up.cancel()
 
     def command(argv):
         return lambda: preflight.run_command(argv, ROOT, threading.Event())
@@ -2214,6 +2247,51 @@ def clock_for_test(now: list[float], sleep=None):
         yield
     finally:
         preflight.time = real
+
+
+def test_a_signal_as_signals_are_being_put_back_leaves_none_of_them_put_off() -> None:
+    """Signals are put back one after another as well, and one that has been
+    put back can come, and raise, before the rest have been. Left as they
+    were then, the rest were given to nothing for as long as the run went
+    on, a stop signal among them. So they are all put back before what was
+    raised goes on its way."""
+    if os.name != "posix":
+        return
+    signals = (signal.SIGINT, *preflight.STOP_SIGNALS)
+
+    def breaks(signum: int, _frame: object) -> None:
+        raise _Broke(signum)
+
+    real = signal.signal
+    swapped: list[int] = []
+
+    def swap(signum: int, handler):
+        was = real(signum, handler)
+        swapped.append(signum)
+        if len(swapped) == len(signals) + 1:
+            # The first to be put back, which comes again just then.
+            signal.raise_signal(signum)
+        return was
+
+    previous = {signum: real(signum, breaks) for signum in signals}
+    try:
+        # preflight.signal is the process-wide module: restore it.
+        preflight.signal.signal = swap
+        try:
+            with preflight._held_back():
+                pass
+        except _Broke as raised:
+            outcome = raised.args
+        else:
+            outcome = None
+        finally:
+            preflight.signal.signal = real
+        after = [signal.getsignal(signum) for signum in signals]
+    finally:
+        for signum, was in previous.items():
+            real(signum, was)
+    assert outcome == (signals[0],), outcome
+    assert after == [breaks] * len(signals), after
 
 
 def test_a_signal_stops_a_run_once() -> None:

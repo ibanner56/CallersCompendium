@@ -249,27 +249,28 @@ An interrupt stops the run: it starts no more commands and kills each one in
 flight. So does a SIGTERM sent to the preflight process, which is what `kill`
 and `timeout --foreground` send, and a SIGHUP, which is what a closing
 terminal sends; the run then ends as that signal ends any process. (A run
-started with one of the two ignored, under `nohup` for one, leaves it
-ignored, and so do its commands.) A signal is acted on between the turns of
-the run's waits, so up to 0.1 seconds after it comes, and not while
-the gates are being handed to their threads or a command is being started or
-killed: it is put off until that is done, so that nothing breaks into it.
-The run stops once. While it is stopping, another of those signals that
-reaches it within 1 second of the one it stopped on is dropped; one that is
-put off for longer than that, or comes later, is acted on, and is the signal
-the run ends by. Signals are kept off the gates' kills for 30 seconds at
-most, which is longer than a kill is given. That limit is for a wait that
-would not end: after the 30 seconds a signal is acted on as it comes, and
-were a kill still going then, that command's processes would be left
-stopped. Once the commands have been killed a signal does what it does to
-any process. On Linux a killed command takes with it the processes it had
-started. They are found by their parents, so one whose parent had already
-ended is not found, and runs on to its own end; and a command that starts
-processes faster than they can be stopped, or whose processes do not stop,
-is given up on after 100 listings or 10 seconds, with what was found killed
-and the rest left. On macOS and Windows, and in a container that is shown
-another's `/proc`, the command alone is killed and what it started is left,
-as it was everywhere before.
+started with one of the two ignored, under `nohup` for one, leaves it ignored,
+and so do its commands.) A signal is acted on between the turns of the run's
+waits, so up to 0.1 seconds after it comes, and not while the gates are being
+handed to their threads or a command is being started or killed: it is put off
+until that is done, so that nothing breaks into it. The run stops once. While
+it is stopping, another of those signals that reaches it within 1 second of
+the one it stopped on is dropped; one that is put off for longer than that, or
+comes later, is acted on, and is the signal the run ends by (the first of
+them, where several were put off together). Signals are kept off the gates'
+kills for 30 seconds at most, which is longer than a kill is given. That limit
+is for a wait that would not end: after the 30 seconds a signal is acted on as
+it comes, and were a kill still going then, that command's processes would be
+left stopped. Once the run has killed its commands and put the signals back
+as it found them, on its way out, a signal does what it does to any process.
+On Linux a killed command takes with it the processes it had started. They are
+found by their parents, so one whose parent had already ended is not found,
+and runs on to its own end; and a command that starts processes faster than
+they can be stopped, or whose processes do not stop, is given up on after 100
+listings or 10 seconds: what had been stopped, and was then seen again under
+the command, is killed, and the rest is left running. On macOS and Windows,
+and in a container that is shown another's `/proc`, the command alone is
+killed and what it started is left, as it was everywhere before.
 
 A run ended by SIGKILL stops nothing: nothing can act on that signal. The
 commands in flight run on to their own end unless it reached them too, as it
