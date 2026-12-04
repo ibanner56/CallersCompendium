@@ -1212,27 +1212,16 @@ def test_the_wait_for_processes_to_stop_ends_when_they_have_or_gives_up() -> Non
         preflight._at_rest = real
 
 
-def test_another_request_to_stop_waits_for_the_gates_to_be_killed() -> None:
-    """A run that is stopping waits for its gate threads, and each of those
-    has, for a moment, processes it has stopped and not yet killed. A signal
-    that raised in the main thread during that wait would end the run with
-    them still stopped, for good. The run here is interrupted. Its gate
-    thread, as it comes to kill its command, sends the run a signal whose
-    handler raises, and gives the main thread time to leave the run on it,
-    which it must not do before the command has been killed. It sends it
-    more than once: a run waits for its threads again on its way out, and a
-    signal that raises breaks into one wait. The first of them is given to
-    its handler once the command has been killed, and that is what the run
-    ends on.
-
-    The time given is a time in which a run that does not wait would have
-    left. A machine too busy for that hides such a run; it cannot make one
-    that waits look as if it had not."""
+def _another_request_to_stop_waits_for_the_gates(as_handed_over: bool) -> None:
+    """The run of the two tests below: interrupted once its gate's command
+    has started, or (`as_handed_over`) as the gate after that one is being
+    handed to its thread."""
     if os.name != "posix":
         return
     left, killed = threading.Event(), threading.Event()
     order: list[str] = []
     real = preflight._kill_tree
+    real_threads = preflight.concurrent.futures.ThreadPoolExecutor
 
     def kill_tree(process) -> None:
         for _ in range(3):
@@ -1249,17 +1238,36 @@ def test_another_request_to_stop_waits_for_the_gates_to_be_killed() -> None:
 
     with tempfile.TemporaryDirectory() as directory:
         started, never = Path(directory) / "started", Path(directory) / "never"
-        step = python_step("hangs", HANG, started, never, PATIENCE)
+        steps = (
+            python_step("hangs", HANG, started, never, PATIENCE),
+            python_step("next", HANG, Path(directory) / "next", never, PATIENCE),
+        )
+
+        class Interrupted(real_threads):
+            """Its second gate is not handed over: an interrupt is raised
+            there instead, once the first gate's command has started."""
+
+            handed = 0
+
+            def submit(self, *args, **kwargs):
+                self.handed += 1
+                if self.handed > 1:
+                    assert wait_for(started), "the first gate's command never started"
+                    raise KeyboardInterrupt
+                return super().submit(*args, **kwargs)
 
         def interrupt() -> None:
-            if wait_for(started):
+            if not as_handed_over and wait_for(started):
                 _thread.interrupt_main()
 
         previous = signal.signal(signal.SIGINT, signal.default_int_handler)
         interrupter = threading.Thread(target=interrupt)
         preflight._kill_tree = kill_tree
+        if as_handed_over:
+            # preflight.concurrent is the process-wide module: restore it.
+            preflight.concurrent.futures.ThreadPoolExecutor = Interrupted
         try:
-            with steps_for_test(step), signals_as(breaks):
+            with steps_for_test(*steps[: 2 if as_handed_over else 1]), signals_as(breaks):
                 interrupter.start()
                 try:
                     invoke()
@@ -1272,6 +1280,7 @@ def test_another_request_to_stop_waits_for_the_gates_to_be_killed() -> None:
                     assert killed.wait(180), "the gate's command was never killed"
         finally:
             interrupter.join()
+            preflight.concurrent.futures.ThreadPoolExecutor = real_threads
             preflight._kill_tree = real
             signal.signal(signal.SIGINT, previous)
     assert order == ["the command was killed"], order
@@ -1279,6 +1288,34 @@ def test_another_request_to_stop_waits_for_the_gates_to_be_killed() -> None:
     # interrupt the run was stopping for.
     assert type(outcome) is _Broke and outcome.args == (signal.SIGTERM,), outcome
     assert type(outcome.__context__) is KeyboardInterrupt, outcome.__context__
+
+
+def test_another_request_to_stop_waits_for_the_gates_to_be_killed() -> None:
+    """A run that is stopping waits for its gate threads, and each of those
+    has, for a moment, processes it has stopped and not yet killed. A signal
+    that raised in the main thread during that wait would end the run with
+    them still stopped, for good. The run here is interrupted. Its gate
+    thread, as it comes to kill its command, sends the run a signal whose
+    handler raises, and gives the main thread time to leave the run on it,
+    which it must not do before the command has been killed. It sends it
+    more than once: a run waits for its threads again on its way out, and a
+    signal that raises breaks into one wait. The first of them is given to
+    its handler once the command has been killed, and that is what the run
+    ends on.
+
+    The time given is a time in which a run that does not wait would have
+    left. A machine too busy for that hides such a run; it cannot make one
+    that waits look as if it had not."""
+    _another_request_to_stop_waits_for_the_gates(as_handed_over=False)
+
+
+def test_a_stop_as_the_gates_are_handed_over_waits_for_those_that_were() -> None:
+    """The gates are handed to their threads one by one, and an interrupt can
+    come part of the way through. The gates already handed over are running
+    commands, and the wait for them to be killed is the same wait, with
+    signals kept off it in the same way: a run that knew of its gates only
+    once all were handed over waited for none of them here."""
+    _another_request_to_stop_waits_for_the_gates(as_handed_over=True)
 
 
 def test_the_wait_for_the_gates_to_be_killed_keeps_signals_off_only_so_long() -> None:
@@ -1721,19 +1758,27 @@ def test_a_number_that_went_to_another_process_is_let_go() -> None:
     the listing that showed it and the signal sent on the strength of that.
     So only a process that is still under the command in a listing taken
     after it was stopped is killed. Here 12 is not: it was stopped, is let go
-    on, and is sent nothing else."""
+    on, and is sent nothing else, in that round or the one after, which 13
+    is there to bring about."""
     if not hasattr(signal, "SIGSTOP"):
         return
     stop, go_on, kill = signal.SIGSTOP, signal.SIGCONT, signal.SIGKILL
     events: list = []
     with listed_processes(
-        events, {COMMAND: 1, 11: COMMAND, 12: COMMAND}, {COMMAND: 1, 11: COMMAND, 12: 1}
+        events,
+        {COMMAND: 1, 11: COMMAND, 12: COMMAND},
+        {COMMAND: 1, 11: COMMAND, 12: 1, 13: 11},
     ):
         preflight._kill_tree(_FakeCommand(events))
     assert between_listings(events) == [
         {(stop, COMMAND)},
         {(stop, 11), (stop, 12)},
-        {(go_on, 12), (kill, 11), ("kill", COMMAND)},
+        {(go_on, 12), (stop, 13)},
+        {(kill, 11), (kill, 13), ("kill", COMMAND)},
+    ], events
+    assert [event for event in events if isinstance(event, tuple) and event[1] == 12] == [
+        (stop, 12),
+        (go_on, 12),
     ], events
 
 
