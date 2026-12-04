@@ -832,7 +832,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       // ArchiveIntakeService; chosen here it would otherwise reach the review
       // and read "No dances found". Nothing is put up for review, and the
       // source and input are left as they were.
-      if (usrBytes == null && isBackupContainerJson(text)) {
+      if (isBackupContainerJson(text)) {
         messenger.showSnackBar(
           SnackBar(
             key: const ValueKey('import-file-is-backup'),

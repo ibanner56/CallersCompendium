@@ -23,14 +23,17 @@ const int kMaxIncomingArchiveBytes = 25 * 1024 * 1024;
 /// Whether [json]'s root is a full backup's envelope (`backupContainer`,
 /// written by `encodeBackup`), which Restore reads, not an import (PLAT-2).
 ///
-/// The one test of "is this a backup?" for every way a file comes in: a file
-/// opened from the operating system ([ArchiveIntakeService]) and a file chosen
-/// with Import ▸ Choose file… (`ImportReviewScreen`). Text that is not JSON is
-/// not a backup; this never throws.
+/// Shared by both ways a file is opened: from the operating system
+/// ([ArchiveIntakeService]) and with Import ▸ Choose file…
+/// (`ImportReviewScreen`). Text that is not JSON is not a backup; this never
+/// throws.
 bool isBackupContainerJson(String json) {
-  // A container is a JSON object; skip the parse for anything else, such as a
-  // pasted title list.
-  if (!json.trimLeft().startsWith('{')) return false;
+  // A container is a JSON object that names its envelope; skip the parse for
+  // anything else, so an ordinary share file of many megabytes is not decoded
+  // an extra time when it is chosen.
+  if (!json.trimLeft().startsWith('{') || !json.contains('backupContainer')) {
+    return false;
+  }
   try {
     final root = jsonDecode(json);
     return root is Map && root.containsKey('backupContainer');

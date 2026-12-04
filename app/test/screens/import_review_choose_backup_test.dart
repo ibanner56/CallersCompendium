@@ -5,6 +5,7 @@ import 'package:compendium_app/src/data/backup_document.dart';
 import 'package:compendium_app/src/data/import_io.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/screens/import_review_screen.dart';
+import 'package:compendium_app/src/widgets/app_dropdown_field.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -58,6 +59,11 @@ Future<CompendiumRepositories> _pump(
   return repos;
 }
 
+AppDropdownField<ImportSource> _dropdown(WidgetTester tester) =>
+    tester.widget<AppDropdownField<ImportSource>>(
+      find.byKey(const ValueKey('import-source-select')),
+    );
+
 TextField _pasteField(WidgetTester tester) =>
     tester.widget<TextField>(find.byKey(const ValueKey('import-paste-field')));
 
@@ -87,12 +93,8 @@ void main() {
       // The backup is not put up for review: the input stays empty, so there
       // is nothing for Review to read.
       expect(_pasteField(tester).controller!.text, isEmpty);
-      await tester.tap(
-        find.byKey(const ValueKey('import-continue')),
-        warnIfMissed: false,
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('No dances found'), findsNothing);
+      // Nor does a .ccshare name switch the source: the file is not taken.
+      expect(_dropdown(tester).initialValue!.kind, ImportSourceKind.callersBox);
       expect(await repos.dances.listAll(), isEmpty);
     });
   }
