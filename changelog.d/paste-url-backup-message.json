@@ -3,7 +3,7 @@
   "user_visible": true,
   "app": {
     "fixed": [
-      "A backup pasted into the Import dances screen, or fetched there from a URL, is now named a backup and points you to Settings ▸ General ▸ Restore from a backup, instead of saying no dances were found or that it could not be read."
+      "A backup pasted into the Import dances screen, or fetched there from a URL, is now named a backup and points you to Settings ▸ General ▸ Restore from a backup, instead of an unrelated error such as \"No dances found\"."
     ]
   }
 }

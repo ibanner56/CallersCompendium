@@ -541,8 +541,9 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   /// partial work.
   bool _titleListCancelled = false;
 
-  /// User-presentable message from the last refused paste (a hard cap tripped),
-  /// or `null`.
+  /// User-presentable message from the last refused paste into the title-list
+  /// field (a hard cap tripped, a dance link that could not be read, or a full
+  /// backup), or `null`.
   String? _titleListError;
 
   /// The source URL the current payload was fetched from, stashed on
@@ -1227,7 +1228,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     // and parses it only if it names the backup envelope, so an ordinary
     // paste is not decoded an extra time on this thread.
     if (!_isByteSource &&
-        publishedBytes == null &&
+        !_isPublishedImport &&
         isBackupContainerJson(payload)) {
       final message = _backupMessage(AppLocalizations.of(context));
       setState(() {
@@ -3805,25 +3806,32 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
           if (_fetchError != null)
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.xs),
-              child: Row(
-                key: const ValueKey('import-url-error'),
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    Icons.error_outline,
-                    size: 16,
-                    color: Theme.of(context).colorScheme.error,
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      _fetchError!,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
+              // Announced as it appears, as the paste and title-list errors
+              // are: a refused fetch otherwise changes nothing a screen
+              // reader would read out.
+              child: Semantics(
+                container: true,
+                liveRegion: true,
+                child: Row(
+                  key: const ValueKey('import-url-error'),
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.error_outline,
+                      size: 16,
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        _fetchError!,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           const SizedBox(height: 12),

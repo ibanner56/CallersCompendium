@@ -150,6 +150,30 @@ void main() {
     expect(await repos.dances.listAll(), isEmpty);
   });
 
+  testWidgets('a fetched backup leaves text already in the box as it was', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      sources: _shareFileSource(),
+      fetcher: (url) async => _backupJson(),
+    );
+    final share = _shareJson();
+    await tester.enterText(
+      find.byKey(const ValueKey('import-paste-field')),
+      share,
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('import-url-field')),
+      'https://example.com/library.json',
+    );
+    await tester.tap(find.byKey(const ValueKey('import-fetch-url')));
+    await tester.pumpAndSettle();
+
+    expect(find.text(_backupMessage), findsOneWidget);
+    expect(_pasteField(tester).controller!.text, share);
+  });
+
   testWidgets('a backup pasted as a title list is named a backup', (
     tester,
   ) async {
