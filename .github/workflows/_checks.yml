@@ -429,6 +429,10 @@ jobs:
         run: python3 tools/ci/test_check_flutter_version.py
       - name: Test the iOS SDK floor guard (version parsing, exit codes)
         run: python3 tools/ci/test_check_ios_sdk_floor.py
+      # ci.yml's iOS leg must build on the runner image release.yml ships the
+      # .ipa from, or CI proves a toolchain the release does not use.
+      - name: Guard the iOS build runner (CI and release on one image)
+        run: python3 tools/ci/test_check_ios_build_runner.py
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           # Single source of truth for the Flutter version (see .fvmrc).

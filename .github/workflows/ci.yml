@@ -191,8 +191,9 @@ jobs:
           # iOS builds on GitHub's Xcode 27 image, not macos-latest: from
           # April 2027 App Store Connect rejects uploads built with an iOS SDK
           # older than 27 (ITMS-90725), and macos-latest's default Xcode ships
-          # the iOS 26 SDK. Keep this label in step with release.yml's iOS leg;
-          # tools/ci/check_ios_sdk_floor.py fails the build below the floor.
+          # the iOS 26 SDK. tools/ci/check_ios_build_runner.py requires this label
+          # to match release.yml's iOS leg; tools/ci/check_ios_sdk_floor.py
+          # fails the build below the floor.
           - target: ios
             os: xcode-27
             build_args: ios --release --no-codesign

@@ -1630,7 +1630,9 @@ debugging).
 > **Status.** On a `v*` tag the `build` matrix's iOS leg (GitHub's `xcode-27`
 > image, not `macos-latest`, whose default Xcode ships the iOS 26 SDK that App
 > Store Connect stops accepting in April 2027, ITMS-90725;
-> `tools/ci/check_ios_sdk_floor.py` fails the leg below the iOS 27 SDK), when
+> `tools/ci/check_ios_sdk_floor.py` fails the leg below the iOS 27 SDK, and
+> `tools/ci/check_ios_build_runner.py` keeps `ci.yml`'s iOS leg on the same
+> image), when
 > its App Store Connect API key, Apple Distribution certificate, and both
 > provisioning-profile secret sets are present, builds an unsigned archive and
 > exports a manually signed App Store `.ipa`. The protected `publish_mobile` job,
