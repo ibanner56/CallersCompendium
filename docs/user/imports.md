@@ -176,15 +176,20 @@ it (a search, a link or ID, or a list of titles):
   labeled **Variant** with what the variant changes.
 - **Status.** A dance the Box marks as deprecated or broken comes in with the
   status **Deprecated** or **Broken**.
-- **Calling notes.** The Box's calling notes come first, then the dance's other
-  names, its music, the dances it is based on (under "Based on:"), and every
-  place it appeared (under "Appears in:"), each with its volume, issue, page,
-  date and the title the dance appeared under there. The Box keeps most book
+- **Other titles.** The dance's other names become its other titles.
+- **Interpreters.** The people who interpreted the dance are credited as its
+  interpreters, and added to your list of authors when they are not in it
+  already.
+- **Calling notes.** The Box's calling notes come first, then its music, the
+  dances it is based on (under "Based on:"), and every place it appeared (under
+  "Appears in:"), each with its volume, issue, page, date and the title the
+  dance appeared under there. The Box keeps most book
   and PDF addresses to itself, so many of those places are listed only here.
   The notes end with "Imported from The Caller's Box."
 
-A dance already in your collection keeps its own links, status and notes when
-you [re-import it](#re-import-an-archive-dance-to-pick-up-a-correction), which
+A dance already in your collection keeps its own links, status, notes, other
+titles and interpreters when you
+[re-import it](#re-import-an-archive-dance-to-pick-up-a-correction), which
 brings in only its figures, formation and progression.
 
 ### What the app will and won't fetch

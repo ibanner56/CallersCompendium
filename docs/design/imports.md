@@ -11,8 +11,8 @@
 
 - [Pipeline](#pipeline) — 21 lines
 - [Author resolution (resolve-or-create seam)](#author-resolution-resolve-or-create-seam) — 139 lines
-- [Sources](#sources) — 1154 lines
-  - [1. CallersBox — by link (primary)](#1-callersbox--by-link-primary) — 151 lines
+- [Sources](#sources) — 1167 lines
+  - [1. CallersBox — by link (primary)](#1-callersbox--by-link-primary) — 164 lines
   - [2. Caller's Companion migration (6.5)](#2-callers-companion-migration-65) — 97 lines
   - [3. ContraDB (6.4)](#3-contradb-64) — 33 lines
   - [Compound-shorthand fan-out: grand right and left (#295)](#compound-shorthand-fan-out-grand-right-and-left-295) — 186 lines
@@ -340,7 +340,7 @@ same dance) still replaces the dance's content wholesale, with these
 exceptions: it keeps the dance's **rating** whenever the incoming record
 carries none (*B19 follow-up*, maintainer decision of 2026-10-30, "Keep my
 rating"), and likewise its interpreters, interpretation date, other titles and
-Barnes reference (implementer's call, extending the rating rule to fields most
+Barnes reference (implementer's call, extending the rating rule to fields many
 sources never carry; the maintainer kept it on 23 November 2026), and its meter
 and key (an agent's call in the pre-release audit, finding A1-04, like the
 re-import, which keeps them too, though a re-import keeps a value the dance has
@@ -513,6 +513,19 @@ is.
   (each `BasedOn` entry, verbatim) and `Appears in:`, each appearance written
   `source [vol no] (p. page; date; as "altname"; note)`, keeping every part the
   entry has, linked or not.
+- **Other titles and interpreters.** `OtherNames` become `Dance.alternateTitles`
+  (sanitized; one that only repeats the title as `normalizeTitle` compares
+  titles is left out), and `InterpretedBy` becomes `StructuredDraft.interpreterNames`, split by
+  `splitAuthorNames` as `Authors` is (an element can join two people with
+  "and") and resolved at commit to `Dance.interpreterIds`, match-or-create.
+  Neither goes into the calling notes any longer. Before this, both were notes
+  lines, `Other names:` and `Interpreted by:`. Both fields are written on a new
+  import and on a link, where the record's replaces the dance's own when it
+  carries any (`_rebuildWithIdentity`), never on a re-import, even with
+  **Also update title and credit**: a dance imported before keeps those notes
+  lines and gains neither field. The maintainer decided the move on
+  2026-12-04, answering a question that said an interpreter not already in
+  the collection would be created as a choreographer.
 - **Mixer inference (issue #732).** `Dance.mixer` is set `true` when **either**
   the source `Mixer?` field reads `"Yes"` (trimmed, case-insensitive — the corpus
   contains only `""` and `"Yes"`, so the vocabulary is not widened to `"1"`/
