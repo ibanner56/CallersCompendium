@@ -1049,7 +1049,9 @@ def test_another_request_to_stop_waits_for_the_gates_to_be_killed() -> None:
     them still stopped, for good. The run here is interrupted. Its gate
     thread, as it comes to kill its command, sends the run a signal whose
     handler raises, and gives the main thread time to leave the run on it,
-    which it must not do before the command has been killed."""
+    which it must not do before the command has been killed. It sends it
+    more than once: a run waits for its threads again on its way out, and a
+    signal that raises breaks into one wait."""
     if os.name != "posix":
         return
     left, killed = threading.Event(), threading.Event()
@@ -1057,9 +1059,11 @@ def test_another_request_to_stop_waits_for_the_gates_to_be_killed() -> None:
     real = preflight._kill_tree
 
     def kill_tree(process) -> None:
-        os.kill(os.getpid(), signal.SIGTERM)
-        if left.wait(0.5):
-            order.append("the run ended")
+        for _ in range(3):
+            os.kill(os.getpid(), signal.SIGTERM)
+            if left.wait(0.2):
+                order.append("the run ended")
+                break
         real(process)
         order.append("the command was killed")
         killed.set()
@@ -1385,6 +1389,17 @@ def test_a_process_started_as_its_parent_was_stopping_is_found() -> None:
         ("rested", frozenset({COMMAND, 11, 12})),
         "listed",
     ], order
+    # The command can be the one: with nothing under it yet in a first
+    # listing, which is then no reason to stop looking.
+    events = []
+    with listed_processes(events, {COMMAND: 1}, born_at_rest={11: COMMAND}.items()):
+        preflight._kill_tree(_FakeCommand(events))
+    assert between_listings(events) == [
+        {(stop, COMMAND)},
+        set(),
+        {(stop, 11)},
+        {(kill, 11), ("kill", COMMAND)},
+    ], events
 
 
 def test_a_number_that_went_to_another_process_is_let_go() -> None:
