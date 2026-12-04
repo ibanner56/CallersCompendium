@@ -13568,6 +13568,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get collectionPrintCallingCards => 'Imprimer les fiches d’appel';
 
   @override
+  String get callingCardsPrintJobName => 'Fiches d’appel';
+
+  @override
+  String get collectionPrintCallingCardsNoneLeft =>
+      'Aucune de ces danses n’est plus dans votre collection : il n’y a rien à imprimer.';
+
+  @override
   String get collectionPrintCallingCardsError =>
       'Impossible d’imprimer ces fiches d’appel. Vos danses sont inchangées. Réessayez.';
 

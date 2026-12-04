@@ -12870,7 +12870,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get callingCardsPrintPromptConfirm => '印刷';
 
   @override
-  String get collectionPrintCallingCards => 'コーリングカードを印刷';
+  String get collectionPrintCallingCards => 'コーリングカードをまとめて印刷';
+
+  @override
+  String get callingCardsPrintJobName => 'コーリングカード';
+
+  @override
+  String get collectionPrintCallingCardsNoneLeft =>
+      '選択したダンスはどれもコレクションに残っていないため、印刷するものがありません。';
 
   @override
   String get collectionPrintCallingCardsError =>

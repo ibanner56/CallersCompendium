@@ -529,11 +529,13 @@ Calling cards first; that is also where you choose the card size and lay out wha
   number, and a slot that is only a note (a waltz, the break) prints no card.
   A program that hides its alternates prints no cards for them. The action is unavailable until the
   program has a dance in it.
-- **Dances you pick in the Collection:** select them, then choose **Print
-  calling cards** from the selection bar's ⋮ menu, just above **Export as
-  CSV** — see [Change many dances at once](./collection.md#change-many-dances-at-once).
+- **Dances you pick in the Collection:** select them, then choose **More
+  batch actions** ▸ **Print calling cards**, just above **Export as CSV** —
+  see [Change many dances at once](./collection.md#change-many-dances-at-once).
   You get one card per selected dance, including any your search hides, in
-  title order and with no number. Selection mode stays open.
+  title order and with no number. Selection mode stays open. If every dance
+  you selected has been deleted meanwhile, nothing prints and the app says
+  so.
 
 A program or a selection first asks how to print: **Several cards to a page**
 or **One card per page**. The choice starts on the **Several cards to a page**

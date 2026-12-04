@@ -12862,9 +12862,17 @@
   "@callingCardsPrintPromptConfirm": {
     "x-sourceSha256": "df0fe79898ef413ea686b3c25368cff678815b14862c796aa366ca40bdb547c7"
   },
-  "collectionPrintCallingCards": "コーリングカードを印刷",
+  "collectionPrintCallingCards": "コーリングカードをまとめて印刷",
   "@collectionPrintCallingCards": {
     "x-sourceSha256": "755d6b903e0cbd21ae1058987b652ce42fc638222a9b378256db5f43aadf95f7"
+  },
+  "callingCardsPrintJobName": "コーリングカード",
+  "@callingCardsPrintJobName": {
+    "x-sourceSha256": "4389f7e10c996f06485184f6693fc44368c344b1fecd4943096e833d3637fa01"
+  },
+  "collectionPrintCallingCardsNoneLeft": "選択したダンスはどれもコレクションに残っていないため、印刷するものがありません。",
+  "@collectionPrintCallingCardsNoneLeft": {
+    "x-sourceSha256": "cd614abb7038d3bbbf498ca2cf413ee1e3c1562d3fa69063d2e87bbdadc3fa4c"
   },
   "collectionPrintCallingCardsError": "コーリングカードを印刷できませんでした。ダンスは変更されていません。もう一度お試しください。",
   "@collectionPrintCallingCardsError": {

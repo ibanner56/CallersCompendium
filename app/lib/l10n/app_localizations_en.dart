@@ -13357,6 +13357,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get collectionPrintCallingCards => 'Print calling cards';
 
   @override
+  String get callingCardsPrintJobName => 'Calling cards';
+
+  @override
+  String get collectionPrintCallingCardsNoneLeft =>
+      'None of these dances is in your collection any more, so there\'s nothing to print.';
+
+  @override
   String get collectionPrintCallingCardsError =>
       'Couldn\'t print these calling cards. Your dances are unchanged. Try again.';
 

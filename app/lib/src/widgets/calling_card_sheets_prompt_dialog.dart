@@ -51,6 +51,9 @@ class _CallingCardSheetsPromptDialogState
     final l10n = AppLocalizations.of(context);
     return AlertDialog(
       key: const ValueKey('calling-card-sheets-prompt'),
+      // Two choices with a second line each outgrow a phone in landscape or
+      // at large text sizes.
+      scrollable: true,
       title: Text(l10n.callingCardsPrintPromptTitle),
       content: RadioGroup<bool>(
         groupValue: _onSheets,

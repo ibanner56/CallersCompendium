@@ -19534,6 +19534,18 @@ abstract class AppLocalizations {
   /// **'Print calling cards'**
   String get collectionPrintCallingCards;
 
+  /// Name of the print job, and of the PDF if the user saves one, when calling cards for several dances selected in the Collection print. A noun, not a command.
+  ///
+  /// In en, this message translates to:
+  /// **'Calling cards'**
+  String get callingCardsPrintJobName;
+
+  /// Snack bar after Print calling cards in Collection selection mode when every selected dance was deleted (for example on another device) before the cards printed.
+  ///
+  /// In en, this message translates to:
+  /// **'None of these dances is in your collection any more, so there\'s nothing to print.'**
+  String get collectionPrintCallingCardsNoneLeft;
+
   /// Snack bar shown when printing calling cards for the dances selected in the Collection fails.
   ///
   /// In en, this message translates to:

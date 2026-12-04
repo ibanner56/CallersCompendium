@@ -478,10 +478,10 @@ menu becomes a grouped menu, with dividers between:
 1. *Details*: Set rating, Status.
 2. *Other*: Add tunes, Clear tunes, Edit custom field, Add source.
 3. *Programs*: Add to program.
-4. *Export*: Print calling cards (only while the experimental calling-cards
-   setting is on; placed above Export as CSV at the maintainer's request),
-   then Export as CSV (#2332, which named the menu; its own group before
-   Delete is the implementer's call, since it changes no dance).
+4. *Export*: Export as CSV (#2332, which named the menu; the group's place
+   before Delete is the implementer's call, since it changes no dance).
+   Print calling cards sits above Export as CSV in this group, offered only
+   while the experimental calling-cards setting is on.
 5. *Delete* (error colour).
 
 If *Select all* does not fit it moves to the top of the ⋮ menu. The width test

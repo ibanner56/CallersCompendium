@@ -12866,6 +12866,14 @@
   "@collectionPrintCallingCards": {
     "x-sourceSha256": "755d6b903e0cbd21ae1058987b652ce42fc638222a9b378256db5f43aadf95f7"
   },
+  "callingCardsPrintJobName": "Calling-Karten",
+  "@callingCardsPrintJobName": {
+    "x-sourceSha256": "4389f7e10c996f06485184f6693fc44368c344b1fecd4943096e833d3637fa01"
+  },
+  "collectionPrintCallingCardsNoneLeft": "Keiner dieser Tänze ist mehr in deiner Sammlung, daher gibt es nichts zu drucken.",
+  "@collectionPrintCallingCardsNoneLeft": {
+    "x-sourceSha256": "cd614abb7038d3bbbf498ca2cf413ee1e3c1562d3fa69063d2e87bbdadc3fa4c"
+  },
   "collectionPrintCallingCardsError": "Diese Calling-Karten konnten nicht gedruckt werden. Deine Tänze sind unverändert. Versuche es erneut.",
   "@collectionPrintCallingCardsError": {
     "x-sourceSha256": "4f2d565e23511d9eb1881fade2c9d748519a11e3a24db350874df5356b8a9eeb"

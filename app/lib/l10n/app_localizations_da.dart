@@ -13411,6 +13411,13 @@ class AppLocalizationsDa extends AppLocalizations {
   String get collectionPrintCallingCards => 'Udskriv kaldekort';
 
   @override
+  String get callingCardsPrintJobName => 'Kaldekort';
+
+  @override
+  String get collectionPrintCallingCardsNoneLeft =>
+      'Ingen af disse danse er i din samling længere, så der er intet at udskrive.';
+
+  @override
   String get collectionPrintCallingCardsError =>
       'Kunne ikke udskrive disse kaldekort. Dine danse er uændrede. Prøv igen.';
 

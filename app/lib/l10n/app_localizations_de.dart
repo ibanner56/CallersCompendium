@@ -13520,6 +13520,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get collectionPrintCallingCards => 'Calling-Karten drucken';
 
   @override
+  String get callingCardsPrintJobName => 'Calling-Karten';
+
+  @override
+  String get collectionPrintCallingCardsNoneLeft =>
+      'Keiner dieser Tänze ist mehr in deiner Sammlung, daher gibt es nichts zu drucken.';
+
+  @override
   String get collectionPrintCallingCardsError =>
       'Diese Calling-Karten konnten nicht gedruckt werden. Deine Tänze sind unverändert. Versuche es erneut.';
 

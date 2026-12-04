@@ -13487,6 +13487,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String get collectionPrintCallingCards => 'Callkaarten afdrukken';
 
   @override
+  String get callingCardsPrintJobName => 'Callkaarten';
+
+  @override
+  String get collectionPrintCallingCardsNoneLeft =>
+      'Geen van deze dansen staat nog in je collectie, dus er valt niets af te drukken.';
+
+  @override
   String get collectionPrintCallingCardsError =>
       'Deze callkaarten konden niet worden afgedrukt. Je dansen zijn ongewijzigd. Probeer het opnieuw.';
 

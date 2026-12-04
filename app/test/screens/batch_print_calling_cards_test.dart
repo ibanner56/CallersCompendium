@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:compendium_app/l10n/app_localizations.dart';
 import 'package:compendium_app/src/export/calling_card_layout.dart';
 import 'package:compendium_app/src/export/calling_card_pdf.dart';
+import 'package:compendium_app/src/widgets/calling_card_sheets_prompt_dialog.dart';
 import 'package:compendium_app/src/widgets/dances_calling_cards_print_action.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:flutter/material.dart';
@@ -142,8 +143,8 @@ void main() {
     expect(csv.top - print.bottom, lessThan(1), reason: 'nothing between');
   });
 
-  testWidgets('prints exactly the selected dances, including one the search '
-      'hides, in title order, and keeps selection mode open', (tester) async {
+  testWidgets('prints a card for each selected dance, including one the '
+      'search hides, and keeps selection mode open', (tester) async {
     final repos = openTestRepositories();
     await repos.dances.create(_dance('d1', 'Charlie'));
     await repos.dances.create(_dance('d2', 'Bravo'));
@@ -176,8 +177,9 @@ void main() {
     await _confirm(tester);
 
     final pdf = await capture.letter(tester);
-    expect(pdfPageCount(pdf), 2);
+    expect(pdfPageCount(pdf), 2, reason: 'two of the three dances');
     expect(pdfMediaBox(pdf), (360, 216), reason: 'one card per page');
+    expect(capture.name, 'Calling_cards', reason: 'a noun, not a command');
     expect(find.text('2 selected'), findsOneWidget);
   });
 
@@ -246,5 +248,103 @@ void main() {
     await _confirm(tester);
     expect(capture.name, 'Alpha');
     expect(pdfPageCount(await capture.letter(tester)), 1);
+  });
+
+  testWidgets('says so, and prints nothing, when every selected dance was '
+      'deleted meanwhile', (tester) async {
+    final repos = openTestRepositories();
+    await repos.dances.create(_dance('d1', 'Alpha'));
+    final capture = _Capture();
+    await pumpBatchScreen(
+      tester,
+      repos,
+      callingCards: _on,
+      callingCardsPdfLayouter: capture.call,
+    );
+    await tester.longPress(find.text('Alpha'));
+    await tester.pumpAndSettle();
+    await _printSelected(tester);
+    // Deleted while the prompt is open, as a sync from another device might.
+    await tester.runAsync(() => repos.dances.softDeleteMany(['d1'], at: _now));
+    await _confirm(tester);
+    expect(capture.onLayout, isNull);
+    expect(
+      find.text(
+        "None of these dances is in your collection any more, so there's "
+        'nothing to print.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a second run does nothing while the print dialog is open', (
+    tester,
+  ) async {
+    final repos = openTestRepositories();
+    await repos.dances.create(_dance('d1', 'Alpha'));
+    final capture = _Capture();
+    await pumpBatchScreen(
+      tester,
+      repos,
+      callingCards: _on,
+      callingCardsPdfLayouter: capture.call,
+    );
+    await tester.longPress(find.text('Alpha'));
+    await tester.pumpAndSettle();
+    await _printSelected(tester);
+    await _confirm(tester);
+    expect(capture.onLayout, isNotNull, reason: 'the dialog is open');
+
+    await _printSelected(tester);
+    expect(
+      find.byKey(const ValueKey('calling-card-sheets-prompt')),
+      findsNothing,
+    );
+
+    // Once the dialog closes, printing works again.
+    await capture.letter(tester);
+    await _printSelected(tester);
+    expect(
+      find.byKey(const ValueKey('calling-card-sheets-prompt')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the prompt fits a small phone at large text', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(640, 360));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: MediaQuery(
+          data: const MediaQueryData(
+            size: Size(640, 360),
+            textScaler: TextScaler.linear(2),
+          ),
+          child: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () => CallingCardSheetsPromptDialog.show(
+                  context,
+                  initialOnSheets: false,
+                ),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull, reason: 'no overflow');
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('calling-card-sheets-prompt-one-per-page')),
+    );
+    expect(
+      find.byKey(const ValueKey('calling-card-sheets-prompt-confirm')),
+      findsOneWidget,
+    );
   });
 }

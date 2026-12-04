@@ -18084,6 +18084,14 @@
   "@collectionPrintCallingCards": {
     "description": "Collection selection-mode overflow menu item, above Export as CSV: prints one calling card for each selected dance. Shown only while Settings > Experimental > Calling cards is on."
   },
+  "callingCardsPrintJobName": "Calling cards",
+  "@callingCardsPrintJobName": {
+    "description": "Name of the print job, and of the PDF if the user saves one, when calling cards for several dances selected in the Collection print. A noun, not a command."
+  },
+  "collectionPrintCallingCardsNoneLeft": "None of these dances is in your collection any more, so there's nothing to print.",
+  "@collectionPrintCallingCardsNoneLeft": {
+    "description": "Snack bar after Print calling cards in Collection selection mode when every selected dance was deleted (for example on another device) before the cards printed."
+  },
   "collectionPrintCallingCardsError": "Couldn't print these calling cards. Your dances are unchanged. Try again.",
   "@collectionPrintCallingCardsError": {
     "description": "Snack bar shown when printing calling cards for the dances selected in the Collection fails."

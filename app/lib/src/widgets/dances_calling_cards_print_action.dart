@@ -23,7 +23,9 @@ import 'export_guard.dart';
 /// page ([CallingCardSheetsPromptDialog]); cancelling prints nothing. The
 /// cards are in title order, as **Export as CSV** sorts its rows, and carry no
 /// number: a selection has no set-list order. A dance deleted since it was
-/// selected is left out, and with none left nothing prints.
+/// selected is left out; with none left nothing prints, and a snack bar says
+/// so. While one run is under way, from the prompt until the print dialog
+/// closes, another call returns at once.
 ///
 /// Author and interpreter names are those of the people in the collection; a
 /// person in Recently deleted is left out, as the dance's own screen and the
@@ -39,7 +41,32 @@ Future<void> printDancesCallingCards(
   PdfLayouter? pdfLayouter,
 }) async {
   final ids = danceIds.toList();
-  if (ids.isEmpty) return;
+  if (ids.isEmpty || _printInFlight) return;
+  _printInFlight = true;
+  try {
+    await _printDancesCallingCards(
+      context,
+      ids: ids,
+      source: source,
+      pdfLayouter: pdfLayouter,
+    );
+  } finally {
+    _printInFlight = false;
+  }
+}
+
+/// Whether a selection's calling cards are being printed, from the prompt
+/// until the print dialog closes. One runs at a time: the selection menu
+/// stays usable meanwhile, and a second run would load every dance again and
+/// open a second print dialog.
+bool _printInFlight = false;
+
+Future<void> _printDancesCallingCards(
+  BuildContext context, {
+  required List<String> ids,
+  required String source,
+  PdfLayouter? pdfLayouter,
+}) async {
   final onSheets = await CallingCardSheetsPromptDialog.show(
     context,
     initialOnSheets: CallingCardSettingsScope.of(context).onSheets,
@@ -61,7 +88,14 @@ Future<void> printDancesCallingCards(
 
   await guardExport(messenger, failure, () async {
     final dances = await repos.dances.getByIds(ids);
-    if (dances.isEmpty) return;
+    if (dances.isEmpty) {
+      // Every selected dance was deleted since it was selected (here, or on
+      // another device and synced in).
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.collectionPrintCallingCardsNoneLeft)),
+      );
+      return;
+    }
     final people = {
       for (final c in await repos.choreographers.listAll()) c.id: c.name,
     };
@@ -87,7 +121,7 @@ Future<void> printDancesCallingCards(
       jobName: entries.length == 1
           ? sanitizeExportName(entries.single.dance.title, fallback: 'dance')
           : sanitizeExportName(
-              l10n.callingCardsPrintPromptTitle,
+              l10n.callingCardsPrintJobName,
               fallback: 'calling-cards',
             ),
       entries: entries,

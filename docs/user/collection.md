@@ -743,7 +743,8 @@ or long-press
 a row on a touchscreen. Tick as many dances as you like, then apply one change
 across all of them. Tags and level are on the toolbar; the rest are under
 **More batch actions**, grouped as details (rating, status), other (tunes,
-custom field) and export (**Export as CSV**), with **Delete** on its own at the
+custom field) and export (**Print calling cards**, when calling cards are on,
+and **Export as CSV**), with **Delete** on its own at the
 bottom.
 
 The bar at the top counts how many dances you have selected. **Select all**
