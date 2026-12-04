@@ -330,6 +330,17 @@
 > and White Castles, Salutation {alternate}, Elevenses), which are on the
 > positioning sheet for Hudson's positions.
 >
+> **Short waves: the Gravitational Wave Detector, and a pass through out of
+> short waves (2026-12-04)**: `form_short_waves` whose stated centre the set
+> does not give re-checks each hands four with one side of the set, or both,
+> trading rows, every dancer keeping their side and moving one row; and a
+> `pass_through` along the set from short waves keeps the wave's columns, so
+> it lands in short waves with the couple beyond, the compiler retrying the
+> side-line reading when that fails (`fundamentals.md` §8.5.10, §8.5.11).
+> Both user-ruled (Hudson on Summer of '94 and Serendipity); the details are
+> the agent's calls. Against `rubric` at `932a7697`: 4,826 to 4,867 compiled
+> in scope (of 5,821; 5,817 after), 41 gained, none lost, 7 in the core set.
+>
 > **Same-role swings in the centre, and the Spin Orbit Decoupler
 > (2026-12-03)**: a `role1s` or `role2s` swing is danced in the centre of the
 > set, from one side, across or diagonally, each dancer returning to their

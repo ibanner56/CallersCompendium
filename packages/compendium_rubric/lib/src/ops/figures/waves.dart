@@ -314,14 +314,70 @@ final class FormShortWaves extends Operation {
 
     final hand = _outerHand(formation);
     for (final entry in bands) {
-      final corners = entry.corners;
-      final facingPairs = <DancerPair>[
+      final seated = _seat(formation, entry.corners, hand);
+      if (seated.error case final error?) return error;
+    }
+    return null;
+  }
+
+  /// The corners of one band as the wave seats them: as they stand when
+  /// [sides] and [center] fit, and otherwise with the dancers on one or both
+  /// sides of the set trading rows, when that and nothing less makes both fit
+  /// *(the "Gravitational Wave Detector", Hudson's note on Summer of '94,
+  /// 2026-12-04: after the robins' allemande 1½ the robins keep right hands
+  /// in the centre, and the larks shift up or down a row to take their left
+  /// hands on the ends)*. Every dancer stays on their own side of the set
+  /// and moves at most one row. The agent's calls: the fewest sides trading
+  /// wins, two equally few that both fit are refused as ambiguous, and the
+  /// refusal reported when none fits is the one the set as it stands gives.
+  ({_Corners? corners, OpError? error}) _seat(
+    Formation formation,
+    _Corners corners,
+    Hand hand,
+  ) {
+    final asStands = _mismatch(formation, corners, hand);
+    if (asStands == null) return (corners: corners, error: null);
+    final westTraded = (
+      topWest: corners.bottomWest,
+      bottomWest: corners.topWest,
+      topEast: corners.topEast,
+      bottomEast: corners.bottomEast,
+    );
+    final eastTraded = (
+      topWest: corners.topWest,
+      bottomWest: corners.bottomWest,
+      topEast: corners.bottomEast,
+      bottomEast: corners.topEast,
+    );
+    final bothTraded = (
+      topWest: corners.bottomWest,
+      bottomWest: corners.topWest,
+      topEast: corners.bottomEast,
+      bottomEast: corners.topEast,
+    );
+    for (final candidates in [
+      [westTraded, eastTraded],
+      [bothTraded],
+    ]) {
+      final fits = [
+        for (final candidate in candidates)
+          if (_mismatch(formation, candidate, hand) == null) candidate,
+      ];
+      if (fits.length == 1) return (corners: fits.single, error: null);
+      if (fits.length > 1) break;
+    }
+    return (corners: null, error: asStands);
+  }
+
+  /// The refusal [corners] give with the facing pairs joining [hand], or
+  /// `null` when the stated [sides] and [center] both fit.
+  OpError? _mismatch(Formation formation, _Corners corners, Hand hand) {
+    final sides = this.sides;
+    if (sides != null) {
+      for (final pair in <DancerPair>[
         (a: corners.topWest, b: corners.bottomWest),
         (a: corners.topEast, b: corners.bottomEast),
-      ];
-      final sides = this.sides;
-      for (final pair in facingPairs) {
-        if (sides == null) break;
+      ]) {
         if (whoMatches(formation, pair.a, pair.b, sides)) continue;
         return OpError(
           ErrorKind.whoMismatch,
@@ -330,19 +386,18 @@ final class FormShortWaves extends Operation {
           'hands on the ends are not the ones the figure names',
         );
       }
-      final centre = _centrePair(corners, hand);
-      final center = this.center;
-      if (center == null) continue;
-      if (whoMatches(formation, centre.a, centre.b, center)) continue;
-      return OpError(
-        ErrorKind.whoMismatch,
-        'form_short_waves names center:${center.key} with the ends giving '
-        '${hand.key} hands, but that offset puts ${centre.a} and ${centre.b} '
-        'in the middle; the hand and the centre pair the figure names '
-        'disagree',
-      );
     }
-    return null;
+    final center = this.center;
+    if (center == null) return null;
+    final centre = _centrePair(corners, hand);
+    if (whoMatches(formation, centre.a, centre.b, center)) return null;
+    return OpError(
+      ErrorKind.whoMismatch,
+      'form_short_waves names center:${center.key} with the ends giving '
+      '${hand.key} hands, but that offset puts ${centre.a} and ${centre.b} '
+      'in the middle; the hand and the centre pair the figure names '
+      'disagree',
+    );
   }
 
   @override
@@ -350,7 +405,9 @@ final class FormShortWaves extends Operation {
     final hand = _outerHand(formation);
     final changes = <DancerId, DancerState>{};
     for (final entry in _corneredBands(formation)) {
-      _placements(entry.band, entry.corners, hand).forEach((id, placement) {
+      final corners = _seat(formation, entry.corners, hand).corners;
+      if (corners == null) continue;
+      _placements(entry.band, corners, hand).forEach((id, placement) {
         changes[id] = formation
             .stateOf(id)
             .copyWith(position: placement.position, facing: placement.facing);

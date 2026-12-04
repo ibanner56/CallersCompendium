@@ -173,6 +173,14 @@ sealed class Operation {
   /// what keeps two in a row from compounding their offsets.
   bool get preservesWaveOffsets => false;
 
+  /// Whether [apply] keeps [formation]'s wave offsets for this figure rather
+  /// than settling them first. [preservesWaveOffsets] for every figure but
+  /// one whose premise depends on the set it is handed: a `pass_through`
+  /// along the set from short waves walks forward out of them and keeps its
+  /// columns, so it lands in short waves with the next couple (see
+  /// [PassThrough]).
+  bool keepsWaveOffsetsIn(Formation formation) => preservesWaveOffsets;
+
   /// The dancer sets this figure names, for the cross-hands-four resolution.
   ///
   /// Every figure carrying a `who` / `whom` / `who2` / `pair` parameter lists
@@ -279,7 +287,7 @@ sealed class Operation {
     Formation formation, {
     required int progressions,
   }) {
-    final settled = preservesWaveOffsets
+    final settled = keepsWaveOffsetsIn(formation)
         ? formation
         : normalizeWaveOffsets(formation);
     final reaching = _reachingSets();

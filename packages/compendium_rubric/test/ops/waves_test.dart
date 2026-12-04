@@ -1,5 +1,7 @@
 import 'package:compendium_rubric/compendium_rubric.dart';
 import 'package:test/test.dart';
+import 'package:compendium_rubric/src/ops/transforms.dart'
+    show standsInShortWaves;
 
 Formation di(List<String> rows) =>
     parseRolesNotation(rows, type: FormationType.dupleImproper);
@@ -90,6 +92,46 @@ void main() {
     });
   });
 
+  group('pass_through from short waves keeps the wave\'s columns (Hudson\'s '
+      'note on Serendipity, 2026-12-04)', () {
+    test('each dancer walks straight forward out of the wave', () {
+      final wave = applyOk(rightHandWave, start);
+      expect(standsInShortWaves(wave), isTrue);
+
+      final after = applyOk(const PassThrough(), wave);
+
+      expect(after.toRolesNotation(), [
+        'L2-B . . R2-B .',
+        '. R1-A . . L1-A',
+        'L2-D . . R2-D .',
+        '. R1-C . . L1-C',
+      ]);
+      // Back to back with the wave they left, facing on along the set.
+      expect(
+        after.stateOf(after.dancerAt(const Position(1, 1))!).facing,
+        Facing.down,
+      );
+    });
+
+    test('a pass across the set, or from the side lines, settles first', () {
+      final wave = applyOk(rightHandWave, start);
+      expect(standsInShortWaves(start), isFalse);
+      expect(
+        applyOk(const PassThrough(), start).toRolesNotation().first,
+        'L2-B . . . R2-B',
+      );
+      expect(
+        const PassThrough(dir: Direction.across).keepsWaveOffsetsIn(wave),
+        isFalse,
+      );
+    });
+
+    test('a line of four is not a short wave', () {
+      final line = di(const ['R1-A L1-A . L2-B R2-B', '. . . . .']);
+      expect(standsInShortWaves(line), isFalse);
+    });
+  });
+
   group('form_short_waves: the one bit of geometry', () {
     test('an absent centerHand is derived from the centre pair named', () {
       // No hand stated, and Robins named in the middle: only the right-hand
@@ -100,16 +142,65 @@ void main() {
     });
 
     test('a stated centerHand governs, and center is checked against it', () {
-      // This is the baseline's own default pair, and it is geometrically
-      // impossible from a raw duple-improper start: a right-hand centre join
-      // means a left-hand outer join, which sends the Larks in, not the Robins.
+      // Neighbours stand on one side of the set, and a wave's centre pair is
+      // one dancer from each side, so no wave puts them in the middle.
       final error = applyErr(
-        const FormShortWaves(centerHand: Hand.right, center: WhoSet.role2s),
+        const FormShortWaves(centerHand: Hand.right, center: WhoSet.neighbors),
         start,
       );
 
       expect(error.kind, ErrorKind.whoMismatch);
       expect(error.message, contains('disagree'));
+    });
+
+    group('the Gravitational Wave Detector (Hudson\'s note on Summer of '
+        '\'94, 2026-12-04)', () {
+      test('a centre pair the hand cannot reach is reached by the sides '
+          'trading rows', () {
+        // A right-hand centre join from a raw duple-improper start sends the
+        // Larks in, not the Robins. Both sides trading rows puts the Robins
+        // in the middle holding right hands, the Larks a row over on the
+        // ends: every dancer keeps their side and moves one row.
+        final after = applyOk(
+          const FormShortWaves(centerHand: Hand.right, center: WhoSet.role2s),
+          start,
+        );
+
+        expect(after.toRolesNotation(), [
+          'L2-B . . R2-B .',
+          '. R1-A . . L1-A',
+          'L2-D . . R2-D .',
+          '. R1-C . . L1-C',
+        ]);
+        final top = after.stateOf(after.dancerAt(const Position(0, 0))!);
+        expect(top.facing, Facing.down);
+      });
+
+      test('two equally few trades that both fit are refused', () {
+        // Partners in the middle with the facing pairs giving right hands:
+        // the west side trading puts couple B there, the east side couple A,
+        // and nothing says which.
+        final error = applyErr(
+          const FormShortWaves(centerHand: Hand.left, center: WhoSet.partners),
+          start,
+        );
+
+        expect(error.kind, ErrorKind.whoMismatch);
+      });
+
+      test('a stated sides pairing is never traded into place', () {
+        final error = applyErr(
+          const FormShortWaves(
+            centerHand: Hand.right,
+            center: WhoSet.role2s,
+            sides: WhoSet.partners,
+          ),
+          start,
+        );
+
+        expect(error.kind, ErrorKind.whoMismatch);
+        expect(error.message, contains('sides:partners'));
+      });
     });
 
     test('sides is checked against the pairs actually facing off', () {

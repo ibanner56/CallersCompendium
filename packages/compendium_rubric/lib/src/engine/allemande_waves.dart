@@ -192,3 +192,24 @@ Formation? _heyWaveReading(HeyForFour hey, Formation handed, Formation state) {
   if (ending == null) return null;
   return _centreReading(ending.state, ending.centres);
 }
+
+/// The set a `pass_through` along the set from short waves left
+/// ([PassThrough.keepsWaveOffsetsIn]), read with every dancer settled on
+/// the side lines instead, as a pass through from any other set leaves it;
+/// `null` for any other figure or set. Walking forward out of a wave leaves
+/// each dancer on a diagonal with the couple beyond, which reads as either a
+/// short wave with them or facing them from the side lines *(agent's call,
+/// 2026-12-04: the short waves are tried first, as Hudson's note on
+/// Serendipity reads them; the side lines answer an allemande ¾ that sends
+/// the larks into the centre, as in Singing Fishes)*.
+Formation? settledReadingAfter(
+  Operation operation,
+  Formation handed,
+  Formation state,
+) {
+  if (operation is! PassThrough || !operation.keepsWaveOffsetsIn(handed)) {
+    return null;
+  }
+  final settled = normalizeWaveOffsets(state, alsoOutsideBands: true);
+  return settled == state ? null : settled;
+}

@@ -230,11 +230,11 @@ void main() {
     });
 
     test('a figure that settles first would see the columns instead', () {
-      // The proof the flag is load-bearing: `pass_through` is handed the
+      // The proof the flag is load-bearing: `long_lines` is handed the
       // settled set, so the wave it was given is gone before it runs.
-      expect(ok(const PassThrough(), shortWave()).toRolesNotation(), const [
-        'L2-B . . . R2-B',
+      expect(ok(const LongLines(), shortWave()).toRolesNotation(), const [
         'R1-A . . . L1-A',
+        'L2-B . . . R2-B',
       ]);
     });
   });

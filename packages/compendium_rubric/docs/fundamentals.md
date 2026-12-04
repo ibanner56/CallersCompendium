@@ -409,7 +409,9 @@ needs no code at all, because returning a centre dancer to the line they left *i
 The figures that opt out are the ones **danceable while standing in a wave** — `balance`, whose
 canonical use is balancing the wave itself, `rory_o_more`, whose whole subject is the wave it
 slides (normalizing first would delete it), `stand_still`, and an `allemande` of a quarter or
-three-quarter amount, which turns a pair from the wave it is holding (§8.5.7). The test is
+three-quarter amount, which turns a pair from the wave it is holding (§8.5.7). A
+`pass_through` along the set keeps the offsets only when the set stands in short waves, as it
+walks forward out of them (§8.5.11). The test is
 the figure's premise, not its effect: moving nobody is not enough. `balance_the_ring` needs a ring of four with hands
 joined all the way round and `long_lines` is danced in the two side lines; neither shape is a
 wave, so the dancers must come out of one before either can begin, and both settle like any
@@ -779,6 +781,71 @@ Matriarchal Contra, Galway Swing, Catch them on the Fly). No dance that compiled
 its output or warnings.
 
 ---
+
+### 8.5.10 The Gravitational Wave Detector — the ends shift a row to the wave named
+
+> **Status:** user-ruled (2026-12-04). Hudson, on Summer of '94 (Caller's Box 10781): "If the
+> role2s retain right hands in the center, they can offer left hands on the outside, with the
+> larks shifting up or down by one row to accommodate. This is inline with other changes we've
+> made to have center allemandes end in short wave positioning, but with the extra nudge to
+> dancers on the outside. This re-check allowing slight fuzzy positioning for the short wave if
+> the ends need to adjust at most one row from their current positions we'll call the
+> 'Gravitational Wave Detector'."
+
+`form_short_waves` checks the stated `sides` and `center` against the hand it is given (§8.5.1).
+When the set as it stands disagrees, the figure re-checks each hands four with the dancers on
+one side of the set trading rows, then on the other, then on both; each trade keeps every dancer
+on their own side and moves them one row. The first that makes both the stated `sides` and
+`center` fit is the wave formed, every dancer then facing as the row they land in faces
+(§8.5.3). After Summer of '94's "Women allemande right 1 & 1/2" the robins stand diagonally
+across the hands four, which with the stated right-hand centre puts the larks in the middle;
+both sides trading puts the robins there holding right hands, and their partners a row over on
+the ends holding left.
+
+A trade never changes which pairs face each other along a side line, so a stated `sides` that
+does not hold is still refused, and so is a `center` no trade reaches (a pair on one side of the
+set). The agent's calls: the trades are tried on every `form_short_waves`, not only after an
+allemande, as Caller's Box writes the same wave after a chain, a pass by, a shoulder round or a
+"form wave of four" note too (of the 36 dances it gains, 11 follow an allemande); the fewest
+sides trading wins; and two single trades that both fit (partners named in the centre from a
+plain duple-improper start, where either couple could be the centre pair) are refused as
+ambiguous. The refusal reported when no trade fits is the set's own.
+
+*Measured 2026-12-04 with §8.5.11, against `rubric` at `932a7697` (Caller's Box mirror snapshot): 4,826 to 4,867 of 5,821 compiled in scope (82.9% to 83.7%; the in-scope count is now 5,817, as 4 dances get further and meet a deferred figure), 41 gained, none lost, 7 of them in the core set. This rule alone gained 36 (Summer of '94,
+Danish Delights, The Fabulous Couple and The Black Lake Inlet of Dr. Joe Rush in the core set)
+and lost none. Renewal (#10679) now reaches its B2 wave this way, so the whole-turn allemande
+step of §8.5.8's retry is reached by no Caller's Box dance.*
+
+### 8.5.11 A pass through out of short waves lands in short waves
+
+> **Status:** user-ruled (2026-12-04). Hudson, on Serendipity (Caller's Box 10725): "A pass
+> through from short waves should land in short waves with the next, which would allow the
+> allemande ¼ to place dancers in the correct positions with their next neighbors."
+
+A `pass_through` along the set from a set standing in short waves (every complete hands four
+two to a row in a wave's offset columns, top row facing down and bottom row up,
+`standsInShortWaves`) keeps the columns: each dancer walks straight forward out of the wave,
+trading rows within the hands four and facing on, so they stand in short waves with the couple
+beyond, joined by the outer hand they held (`PassThrough.keepsWaveOffsetsIn`). Serendipity's
+"Walk forward to N2" then "N2 neighbor allemande right 1/4; form long wave" turns each pair from
+that wave into a long wave (§8.5.7). A pass across the set, or from any other set, settles first
+(§8.5.4).
+
+Walking forward out of a wave leaves each dancer on a diagonal with the next couple, which reads
+as either a short wave with them or facing them from the side lines. So the compiler keeps the
+side-line reading as a retry, the way it keeps §8.5.8's short waves: when the figure after the
+pass refuses, or the dance lands elsewhere, it re-folds from the pass with the offsets settled
+(`settledReadingAfter`), sharing §8.5.8's budget, and the warning is `passThroughSettledRetry`.
+Singing Fishes (#14333) needs it: from the wave, its "N2 neighbor allemande right 3/4" makes long
+waves (§8.5.7), while from the side lines it sends the men into the centre for "Men allemande
+left 1/2". The retry, its warning and trying the wave first are the agent's calls.
+
+*Measured 2026-12-04 with §8.5.10, as above. The pass through alone gained 5 (Serendipity,
+Furthermore and Pebbles in my Boots in the core set, Serendipity 2, Helene's Storm Surge) and
+lost Singing Fishes, which the retry recovers. Of the dances that compiled before, 49 lost a
+`facingPrecondition` warning at a wave formed after walking forward, which now meets dancers
+already facing the way the wave needs; 3 no longer need §8.5.8's retry before a `rory_o_more`;
+one (Singing Fishes) compiles through the retry above. None changed outcome.*
 
 ## 9. Starting Formations
 

@@ -2745,17 +2745,16 @@ void main() {
     ]);
 
     test('Renewal compiles: the women pass in A2, the men in B2', () async {
-      // B2 is danced from the short waves the hey leaves, carried through
-      // the partner allemande left 2, which turns whole times.
+      // B2's wave puts the men in the centre after the partner allemande
+      // left 2: the Gravitational Wave Detector trades both sides' rows
+      // (Hudson's note on Summer of '94, 2026-12-04). Before it, the wave
+      // was reached by reading the hey before the allemande as leaving
+      // short waves, a retry no figure now needs.
       final runs = await runCallersBoxPayload(renewal(), label: '10679');
       expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
       expect(
-        runs.single.warnings.where(
-          (w) =>
-              w.kind == WarningKind.allemandeWaveRetry &&
-              w.detail!.contains('whole-turn allemande'),
-        ),
-        hasLength(1),
+        runs.single.warnings.map((w) => w.kind),
+        isNot(contains(WarningKind.allemandeWaveRetry)),
       );
     });
 
@@ -3213,5 +3212,116 @@ void main() {
           ? 'set RUBRIC_TCB_CORPUS to sweep a local mirror'
           : null,
     );
+  });
+
+  group('Hudson\'s 2026-12-04 short-wave notes', () {
+    /// A Caller's Box payload from its figure lines.
+    String payload(
+      String id,
+      String formation,
+      String direction,
+      List<List<String>> phrases,
+    ) => jsonEncode({
+      'ID': id,
+      'Name': 'Caller\'s Box #$id',
+      'Authors': ['Test'],
+      'Permission': 'full',
+      'FormationBase': formation,
+      'FormationDetail': '',
+      'Progression': 'Single',
+      'Direction': direction,
+      'Mixer?': '',
+      'phrases': [
+        for (final (i, lines) in phrases.indexed)
+          {
+            'name': ['A1', 'A2', 'B1', 'B2'][i],
+            'figures': lines,
+          },
+      ],
+      'CallingNotes': <Object?>[],
+    });
+
+    Iterable<WarningKind> kinds(DanceRun run) =>
+        run.warnings.map((w) => w.kind);
+
+    /// Serendipity (Caller's Box #10725, permission `full`), verbatim.
+    test('Serendipity: walking forward out of the wave lands in short waves '
+        'with N2, so the allemande 1/4 forms the long wave', () async {
+      final runs = await runCallersBoxPayload(
+        payload('10725', 'Duple Minor - Becket', 'CCW', [
+          ['(8) Women allemande right 1 & 1/2', '(8) Neighbor swing'],
+          ['(8) Circle left 3/4', '(8) Partner allemande right 1 & 1/2'],
+          [
+            '(4) Balance long wave (PR, men face in)',
+            '(3) Circulate: Men cross, women loop right',
+            '(1) Neighbor allemande right 1/4; form wave of four',
+            '(4) Balance wave of four (NR,WL)',
+            '(3) Walk forward to N2',
+            '(1) N2 neighbor allemande right 1/4; form long wave',
+          ],
+          [
+            '(4) Balance long wave (N2R, men face in)',
+            '(4) Circulate: Men cross, women loop right [with N2]',
+            '(8) Partner swing',
+          ],
+        ]),
+        label: '10725',
+      );
+      expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+      expect(
+        kinds(runs.single),
+        isNot(contains(WarningKind.passThroughSettledRetry)),
+      );
+    });
+
+    /// Singing Fishes (Caller's Box #14333, permission `full`), verbatim.
+    test('Singing Fishes: the same walk read on the side lines sends the men '
+        'into the centre for their allemande', () async {
+      final runs = await runCallersBoxPayload(
+        payload('14333', 'Duple Minor - Becket', 'CCW', [
+          ['(4) Partner balance', '(12) Partner swing'],
+          ['(16) Hey (WR;NL;MR;PL;WR;NL;MR;PL)'],
+          ['(2) Hey 1/8 (WR)', '(14) Neighbor swing'],
+          [
+            '(4) Pass the ocean',
+            '(4) Balance wave of four (NR,WL)',
+            '(2) Walk forward to N2',
+            '(4) N2 neighbor allemande right 3/4',
+            '(2) Men allemande left 1/2',
+          ],
+        ]),
+        label: '14333',
+      );
+      expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+      expect(
+        kinds(
+          runs.single,
+        ).where((kind) => kind == WarningKind.passThroughSettledRetry),
+        hasLength(1),
+      );
+    });
+
+    /// Summer of '94 (Caller's Box #10781, permission `full`), verbatim.
+    test('Summer of \'94: the robins keep right hands in the centre and the '
+        'larks shift a row to the ends', () async {
+      final runs = await runCallersBoxPayload(
+        payload('10781', 'Duple Minor - Improper', '', [
+          [
+            '(8) In long lines, go forward and back',
+            '(8) Women allemande right 1 & 1/2',
+          ],
+          [
+            '(4) Balance wave of four (PL,WR)',
+            '(4) Walk forward; form wave of four with shadow',
+            '(4) Balance wave of four (SL,WR)',
+            '(4) Shadow allemande left 3/4',
+          ],
+          ['(4) Partner balance', '(12) Partner swing'],
+          ['(6) Circle left 3/4', '(10) Neighbor swing'],
+        ]),
+        label: '10781',
+      );
+      expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+    });
   });
 }

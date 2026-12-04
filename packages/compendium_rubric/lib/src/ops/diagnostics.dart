@@ -323,6 +323,19 @@ enum WarningKind {
         'followed it refused or the dance landed elsewhere',
   ),
 
+  /// A `pass_through` along the set from short waves, which keeps the wave's
+  /// columns, was re-read with the dancers settled on the side lines facing
+  /// the next couple instead, after the figure that followed it refused or
+  /// the dance landed elsewhere. Raised by the engine at the figure after the
+  /// pass through.
+  passThroughSettledRetry(
+    'passThroughSettledRetry',
+    'the dance was danced on from a pass through out of short waves with the '
+        'dancers settled on the side lines rather than in short waves with '
+        'the next couple, after the figure that followed it refused or the '
+        'dance landed elsewhere',
+  ),
+
   /// The dance ended with every dancer in the row the oracle expects, with the
   /// expected number and in the row's expected order, but some up to one
   /// column to the side of it, so it compiled without matching

@@ -68,7 +68,7 @@ lib/
       success_criterion.dart    the oracle
       end_normalization.dart    §10.2 progression end behaviour
       end_effects.dart          §10.7 which waiting pair a refused figure retries with, traded in place; §10.7.1 the circle ½ mirror
-      allemande_waves.dart      §8.5.8 the short waves an allemande, shoulder round or hey can leave, for the retry
+      allemande_waves.dart      §8.5.8 the short waves an allemande, shoulder round or hey can leave, and §8.5.11 a pass through out of short waves read on the side lines, for the retries
       spin_orbit.dart           §8.5.9 the Spin Orbit Decoupler: a centre same-role swing ended with each pair in the other's place, for the retry
       figure_fold.dart          FigureFold — threads figures, holds progressions with nobody at an end, mirrors a circle ½
       compile_result.dart       sealed Compiled / Mismatch / CompileError
@@ -179,12 +179,14 @@ behind §3.5's equality rule.
                                    else, for each reading of the figure before (the
                                    short waves of waveReadingAfter: allemande, shoulder
                                    round, hey; then a centre same-role swing ended with
-                                   each pair in the other's place, spinOrbitReadingAfter),
+                                   each pair in the other's place, spinOrbitReadingAfter;
+                                   then a pass through out of short waves settled on the
+                                   side lines, settledReadingAfter),
                                    if this figure
                                    has not been retried on this path, re-fold from
                                    here with the set in that reading; keep the first that
-                                   Compiles, with an allemandeWaveRetry or spinOrbitRetry
-                                   warning (§8.5.8, §8.5.9)
+                                   Compiles, with an allemandeWaveRetry, spinOrbitRetry or
+                                   passThroughSettledRetry warning (§8.5.8, §8.5.9, §8.5.11)
                                    else return CompileError(opIndex, opName, error, warnings)
                         d. Ok   -> state = value; if the figure has a short-wave or
                                    spin-orbit reading, remember it and the fold so far
@@ -197,8 +199,9 @@ behind §3.5's equality rule.
                           : Mismatch(actual: state, expected: expected)
                       on anything but Compiled, re-fold from the figure after each
                       remembered figure, from each of its readings, and return the
-                      first that Compiles, with an allemandeWaveRetry or spinOrbitRetry
-                      warning (fundamentals §8.5.8, §8.5.9; not inside a fold that is
+                      first that Compiles, with an allemandeWaveRetry, spinOrbitRetry or
+                      passThroughSettledRetry warning (fundamentals §8.5.8, §8.5.9,
+                      §8.5.11; not inside a fold that is
                       itself such a retry)
 7. end crossing    <- on anything but Compiled, if a figure names N2, N3 or N4: steps 4-6
                       again inside withEndCrossing, kept only if it Compiles; no
@@ -247,11 +250,13 @@ diagonal slice is two progressions.)* Tools that trace a dance step by step
 (`tool/probe_dance.dart`, the golden test's failure report) fold through
 `FigureFold` too, so a trace cannot disagree with `compile`, with one
 exception: `FigureFold` does not run the end-effect retry (`fundamentals.md`
-§10.7), the short-wave retry (§8.5.8), the Spin Orbit Decoupler (§8.5.9), end crossing (§10.8) or
+§10.7), the short-wave retry (§8.5.8), the Spin Orbit Decoupler (§8.5.9), the pass through's
+side-line retry (§8.5.11), end crossing (§10.8) or
 the Ring of Power (§10.9), so a
 dance that compiled only after a waiting pair traded places (an `endEffectSwap` warning), from
 an allemande's, shoulder round's or hey's short waves (an `allemandeWaveRetry` warning), from a
-centre swing ended with each pair in the other's place (a `spinOrbitRetry` warning), or with end crossing or the Ring of
+centre swing ended with each pair in the other's place (a `spinOrbitRetry` warning), from a pass
+through out of short waves settled on the side lines (a `passThroughSettledRetry` warning), or with end crossing or the Ring of
 Power (which raise no warning), traces as refusing or
 mismatching where `compile` retried.
 
@@ -483,6 +488,7 @@ index.
 | `heldProgressionUnfinished` | engine (`FigureFold`) | a held progression's change-over never ran |
 | `endEffectSwap` | engine (`compile`) | a pair waiting at an end traded places so a refused figure could be danced, and the dance then compiled |
 | `allemandeWaveRetry` | engine (`compile`) | the dance was danced on from the short waves an allemande can leave, after the next figure refused or the dance landed elsewhere, and then compiled *(user-ruled 2026-11-24)* |
+| `passThroughSettledRetry` | engine (`compile`) | the dance was danced on from a pass through out of short waves read on the side lines instead of in short waves with the couple beyond, after the next figure refused or the dance landed elsewhere, and then compiled *(the pass through landing in short waves user-ruled 2026-12-04; this retry and its warning are the agent's calls)* |
 | `spinOrbitRetry` | engine (`compile`) | the dance was danced on with a centre same-role swing ended with each pair in the other's place (the Spin Orbit Decoupler), after the next figure refused or the dance landed elsewhere, and then compiled *(retry user-ruled 2026-12-03; the warning, and the retry on a dance that lands elsewhere, are the agent's calls)* |
 | `endedColumnOffset` | engine (comparison) | the dance compiled with every dancer in the expected row but some one column off *(user-ruled 2026-11-24)* |
 
