@@ -66,6 +66,7 @@ const _settingsSections = [
   'general',
   'collection',
   'program',
+  'glossary',
   'appearance',
   'dialect',
   'regional',
@@ -357,6 +358,10 @@ Future<List<String>> _scrollThrough(
 }
 
 Future<void> _tapKey(WidgetTester tester, String key) async {
+  // Settings' twelve rows run past a phone's screen, so scroll the row in
+  // first.
+  await tester.ensureVisible(find.byKey(ValueKey(key)));
+  await tester.pumpAndSettle();
   await tester.tap(find.byKey(ValueKey(key)));
   await tester.pumpAndSettle();
 }
