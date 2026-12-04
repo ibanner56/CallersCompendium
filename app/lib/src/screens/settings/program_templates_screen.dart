@@ -1050,8 +1050,9 @@ class _ProgramTemplateEditorScreenState
       SnackBar(
         key: const ValueKey('program-template-slot-rule-search-gone'),
         content: Text(
-          AppLocalizations.of(context)
-              .programTemplateSlotRuleNotSavedSearchGone,
+          AppLocalizations.of(
+            context,
+          ).programTemplateSlotRuleNotSavedSearchGone,
         ),
       ),
     );
@@ -1115,8 +1116,9 @@ class _ProgramTemplateEditorScreenState
           children: [
             ListTile(
               title: Text(
-                AppLocalizations.of(context)
-                    .settingsDefaultsStartingProgramPickerTitle,
+                AppLocalizations.of(
+                  context,
+                ).settingsDefaultsStartingProgramPickerTitle,
               ),
               trailing: IconButton(
                 tooltip: AppLocalizations.of(context).commonClose,
@@ -1597,8 +1599,9 @@ class _SlotRuleDialogState extends State<_SlotRuleDialog> {
     final searches = widget.savedSearches.entries.toList()
       ..sort((a, b) {
         // Accents folded, as the Collection sorts, so École files with E.
-        final byName = foldForTitleMatch(a.value)
-            .compareTo(foldForTitleMatch(b.value));
+        final byName = foldForTitleMatch(
+          a.value,
+        ).compareTo(foldForTitleMatch(b.value));
         return byName != 0 ? byName : a.key.compareTo(b.key);
       });
     // Adding needs a saved search to choose; editing still lets the label

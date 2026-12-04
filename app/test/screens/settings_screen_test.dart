@@ -29,9 +29,7 @@ import 'package:compendium_app/src/data/dialect_library_scope.dart';
 import 'package:compendium_app/src/data/display_defaults.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/data/require_performed_for_history_scope.dart';
-
 import '../support/tracking_settings.dart';
-
 import 'package:compendium_app/src/data/shorthand_mappings_controller.dart';
 import 'package:compendium_app/src/data/shorthand_mappings_scope.dart';
 import 'package:compendium_app/src/data/show_custom_figures_scope.dart';
@@ -45,6 +43,7 @@ import 'package:compendium_app/src/diagnostics/crash_reporter.dart';
 import 'package:compendium_app/src/diagnostics/error_log.dart';
 import 'package:compendium_app/src/screens/glossary/custom_figures_screen.dart';
 import 'package:compendium_app/src/screens/settings_screen.dart';
+import 'package:compendium_app/src/screens/settings/experimental_section.dart';
 import 'package:compendium_app/src/screens/settings/sync_notice_labels.dart'
     show kSyncNoticeNamedLimit;
 import 'package:compendium_app/src/screens/settings/sync_devices_screen.dart'
@@ -65,7 +64,6 @@ import '../support/noop_sync_transport.dart';
 import '../support/fail_once_interceptor.dart';
 import '../support/test_repositories.dart';
 import '../support/l10n_harness.dart';
-
 import 'package:compendium_app/src/screens/theme_editor_screen.dart';
 import 'package:compendium_app/src/theme/app_breakpoints.dart';
 import 'package:compendium_app/src/widgets/hardware_keyboard_presence.dart';
@@ -275,8 +273,9 @@ _pumpSettings(
           final child = textScale == 1
               ? scoped
               : MediaQuery(
-                  data: MediaQuery.of(context)
-                      .copyWith(textScaler: TextScaler.linear(textScale)),
+                  data: MediaQuery.of(
+                    context,
+                  ).copyWith(textScaler: TextScaler.linear(textScale)),
                   child: scoped!,
                 );
           return RepositoriesScope(
@@ -1508,9 +1507,9 @@ void main() {
       () {
         // Gallery sections (Light/Dark) list alphabetically by label.
         for (final group in [AppThemeGroup.light, AppThemeGroup.dark]) {
-          final labels = AppThemeSelection.inGroup(group)
-              .map((s) => s.label)
-              .toList();
+          final labels = AppThemeSelection.inGroup(
+            group,
+          ).map((s) => s.label).toList();
           final sorted = [...labels]
             ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
           expect(
@@ -1522,8 +1521,9 @@ void main() {
         // The Default group uses a curated order (Light, Dark, Soft dark, High
         // contrast) rather than alphabetical.
         expect(
-          AppThemeSelection.inGroup(AppThemeGroup.defaultHearth)
-              .map((s) => s.label),
+          AppThemeSelection.inGroup(
+            AppThemeGroup.defaultHearth,
+          ).map((s) => s.label),
           equals(['Light', 'Dark', 'Soft dark', 'High contrast']),
         );
       },
@@ -1620,8 +1620,9 @@ void main() {
         editor.initial.roles,
         CustomTheme.rolesFromScheme(AppThemeSelection.dracula.scheme!),
       );
-      Navigator.of(tester.element(find.byType(ThemeEditorScreen)))
-          .pop(editor.initial);
+      Navigator.of(
+        tester.element(find.byType(ThemeEditorScreen)),
+      ).pop(editor.initial);
       await tester.pumpAndSettle();
 
       expect(ctx.customThemes.themes, hasLength(1));
@@ -1645,8 +1646,9 @@ void main() {
       final editor = tester.widget<ThemeEditorScreen>(
         find.byType(ThemeEditorScreen),
       );
-      Navigator.of(tester.element(find.byType(ThemeEditorScreen)))
-          .pop(editor.initial);
+      Navigator.of(
+        tester.element(find.byType(ThemeEditorScreen)),
+      ).pop(editor.initial);
       await tester.pumpAndSettle();
 
       final id = ctx.customThemes.themes.single.id;
@@ -2275,6 +2277,24 @@ void main() {
         ),
         findsOneWidget,
       );
+      // In the side-by-side sidebar, selected, it is the filled stack, still
+      // flipped.
+      await tester.binding.setSurfaceSize(const Size(1000, 1400));
+      await tester.pumpAndSettle();
+      await tester.tap(collection);
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.descendant(
+            of: collection,
+            matching: find.byWidgetPredicate(
+              (w) => w is Transform && w.transform.storage[5] == -1,
+            ),
+          ),
+          matching: find.byIcon(Icons.style),
+        ),
+        findsOneWidget,
+      );
       // No other row is flipped.
       expect(
         find.byWidgetPredicate(
@@ -2474,9 +2494,11 @@ void main() {
 
     testWidgets('every sidebar label fits on one line', (tester) async {
       // The test font draws every glyph as wide as the font size, so text is
-      // scaled down until "Language & region" fits within the sidebar's cap;
-      // a fixed 180 px sidebar still wraps it.
-      tester.platformDispatcher.textScaleFactorTestValue = 0.5;
+      // scaled down until the longest label, "Glossary & custom figures",
+      // fits within the sidebar's cap (at 0.5 its 25 glyphs plus the tile's
+      // chrome land exactly on the 280 px cap and wrap); a fixed 180 px
+      // sidebar still wraps it.
+      tester.platformDispatcher.textScaleFactorTestValue = 0.45;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await _pumpSettings(tester);
 
@@ -2492,6 +2514,7 @@ void main() {
       for (final section in [
         'collection',
         'program',
+        'glossary',
         'appearance',
         'dialect',
         'regional',
@@ -7134,7 +7157,9 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('Show glossary is off by default', (tester) async {
+    testWidgets('the Show glossary switch shows the setting off', (
+      tester,
+    ) async {
       final show = ValueNotifier<bool>(false);
       addTearDown(show.dispose);
       await _pumpSettings(tester, showGlossary: show);
@@ -7183,14 +7208,22 @@ void main() {
 
       await tester.tap(find.byKey(const ValueKey('settings-nav-experimental')));
       await tester.pumpAndSettle();
-      expect(
-        find.byKey(const ValueKey('glossary-show-glossary')),
-        findsNothing,
-      );
-      expect(
-        find.byKey(const ValueKey('glossary-show-custom-figures')),
-        findsNothing,
-      );
+      // Scoped to the Experimental pane's own text, so a leftover group there
+      // is caught whatever its keys, open or collapsed (a collapsed group
+      // still shows its heading).
+      final pane = find.byType(ExperimentalSection);
+      expect(pane, findsOneWidget);
+      for (final text in [
+        'Show glossary',
+        'Glossary & custom figures',
+        'Glossary and Custom Figures',
+      ]) {
+        expect(
+          find.descendant(of: pane, matching: find.text(text)),
+          findsNothing,
+          reason: text,
+        );
+      }
     });
 
     testWidgets('Custom Figures is independent of Show glossary: switchable '

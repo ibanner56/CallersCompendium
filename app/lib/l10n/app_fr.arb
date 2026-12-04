@@ -612,7 +612,7 @@
   "@glossaryAlsoKnownAs": {
     "x-sourceSha256": "4f8c470505d11f7da49d382956a128ebf4c524ac56893030dc0839da7fcad4f0"
   },
-  "settingsGlossaryTitle": "Glossaire & figures personnalisées",
+  "settingsGlossaryTitle": "Glossaire et figures personnalisées",
   "@settingsGlossaryTitle": {
     "x-sourceSha256": "3e29d16c752202d44fd6906033da3f64b891c32236a1c3755b7ba9ce6f050762"
   },

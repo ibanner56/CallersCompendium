@@ -202,8 +202,9 @@ class _EventRuleOrderTileState extends State<_EventRuleOrderTile> {
   Future<void> _load() async {
     if (!mounted) return;
     try {
-      final stored = await RepositoriesScope.of(context).settings
-          .get(kEventRuleOrderKey);
+      final stored = await RepositoriesScope.of(
+        context,
+      ).settings.get(kEventRuleOrderKey);
       if (!mounted) return;
       final order = EventRuleOrder.fromStored(stored);
       if (order != _order) setState(() => _order = order);

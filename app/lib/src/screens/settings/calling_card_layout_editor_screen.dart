@@ -32,10 +32,8 @@ import '../../theme/app_breakpoints.dart';
 /// Turns a one-page PDF into a PNG of its first page at [dpi]. Defaults to
 /// [rasterizeCallingCard]; tests replace it, since the platform rasterizer is
 /// not available under `flutter test`.
-typedef CallingCardRasterizer = Future<Uint8List> Function(
-  Uint8List pdf,
-  double dpi,
-);
+typedef CallingCardRasterizer =
+    Future<Uint8List> Function(Uint8List pdf, double dpi);
 
 /// The platform rasterizer: the `printing` plugin's pdfium (desktop), pdf.js
 /// (web) or the OS renderer (mobile).

@@ -21,8 +21,9 @@ import 'sync_failure_labels.dart';
 /// network request on open, and the settings pane must stay silent while the
 /// user is only looking at it.
 Future<void> showSyncDevicesScreen(BuildContext context) {
-  return Navigator.of(context)
-      .push(MaterialPageRoute<void>(builder: (_) => const SyncDevicesScreen()));
+  return Navigator.of(
+    context,
+  ).push(MaterialPageRoute<void>(builder: (_) => const SyncDevicesScreen()));
 }
 
 /// Confirms a wipe and, if the user goes ahead, performs it.

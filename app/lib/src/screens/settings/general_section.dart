@@ -208,7 +208,9 @@ class _GeneralSectionState extends State<GeneralSection> {
           if (!mounted) return;
           setState(() => _lastBackupAt = lastBackupAtFromStored(stored));
         })
-        .catchError((_) {}); // diagnostics: silent — last-backup timestamp read failed; leaves _lastBackupAt null (no user surface).
+        .catchError(
+          (_) {},
+        ); // diagnostics: silent — last-backup timestamp read failed; leaves _lastBackupAt null (no user surface).
   }
 
   Future<void> _onBackupCadenceChanged(BackupReminderCadence cadence) async {
@@ -524,9 +526,9 @@ class _GeneralSectionState extends State<GeneralSection> {
       // restore is (sync-spec §6.11).
       final outcome = await _runRestoreLifecycle(
         runWrite: runWrite,
-        operation: () =>
-            BackupService(repos)
-                .retryApplySettingsFrom(read, mode: RestoreMode.replace),
+        operation: () => BackupService(
+          repos,
+        ).retryApplySettingsFrom(read, mode: RestoreMode.replace),
       );
       removed += outcome.removedEventRules;
       // Only refresh when something was actually applied.
