@@ -199,6 +199,12 @@ STOP_ONCE_SECONDS = 1.0
 # with what they started.
 STOP_HOLD_SECONDS = 30.0
 
+# How many times `_held_back` tries to put the signals back. A round is cut
+# short only by a handler raising at a signal that came in the microseconds
+# of it, so two or three is the most a run will see; this is for a failure
+# that comes every time, which would otherwise be tried for good.
+PUT_BACK_ROUNDS = 10
+
 # Where Linux lists its processes.
 PROC = Path("/proc")
 
@@ -1523,13 +1529,14 @@ def _held_back() -> Iterator[None]:
             signal.signal(signum, lambda signum, _frame: came.append(signum))
         yield
     finally:
-        # Put back until a whole round of it is done. One that has been put
-        # back can raise, at a signal that comes just then, before the rest
-        # have been; left as they were, the rest would be given to nothing
-        # for as long as the run went on. The first such raise goes on once
-        # they all have been, and in place of what came in the block.
+        # Put back until a whole round of it is done, for `PUT_BACK_ROUNDS`
+        # rounds at most. One that has been put back can raise, at a signal
+        # that comes just then, before the rest have been; left as they
+        # were, the rest would be given to nothing for as long as the run
+        # went on. The first such raise goes on once they all have been (or
+        # the rounds have run out), and in place of what came in the block.
         broke: BaseException | None = None
-        while True:
+        for _round in range(PUT_BACK_ROUNDS):
             try:
                 for signum, handler in held.items():
                     signal.signal(signum, handler)

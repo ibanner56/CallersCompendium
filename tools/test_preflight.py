@@ -2303,6 +2303,48 @@ def test_a_signal_as_signals_are_being_put_back_leaves_none_of_them_put_off() ->
     assert after == [breaks] * len(signals), after
 
 
+def test_signals_that_cannot_be_put_back_are_tried_a_few_times_only() -> None:
+    """Putting the signals back is tried again when a round of it is cut
+    short, but a failure that comes every time (as setting a handler
+    anywhere but the main thread does) is tried a few times only, and then
+    goes on its way, instead of being tried for as long as the run lasts.
+    The failing setter gives up failing after a thousand calls, so that a
+    loop without end fails this test rather than hanging it."""
+    if os.name != "posix":
+        return
+    real = signal.signal
+    calls: list[int] = []
+    held = sum(
+        callable(signal.getsignal(signum))
+        for signum in (signal.SIGINT, *preflight.STOP_SIGNALS)
+    )
+    assert held, "the default interrupt handler is set from Python"
+
+    def swap(signum: int, handler):
+        calls.append(signum)
+        if held < len(calls) <= 1000:
+            raise ValueError("cannot be set")
+        return real(signum, handler)
+
+    before = {signum: signal.getsignal(signum) for signum in (signal.SIGINT, *preflight.STOP_SIGNALS)}
+    try:
+        preflight.signal.signal = swap
+        try:
+            with preflight._held_back():
+                pass
+        except ValueError as raised:
+            outcome: BaseException | None = raised
+        else:
+            outcome = None
+        finally:
+            preflight.signal.signal = real
+    finally:
+        for signum, was in before.items():
+            real(signum, was)
+    assert isinstance(outcome, ValueError), outcome
+    assert len(calls) < 1000, len(calls)
+
+
 def test_a_signal_stops_a_run_once() -> None:
     """The first signal that asks a run to stop is raised where the run is,
     for the run to stop on. Another on its heels would be raised wherever the
