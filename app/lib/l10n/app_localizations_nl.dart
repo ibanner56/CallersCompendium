@@ -664,8 +664,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get glossaryAlsoKnownAs => 'Ook bekend als';
 
   @override
-  String get settingsExperimentalGlossaryHeader =>
-      'Woordenlijst en eigen figuren';
+  String get settingsGlossaryTitle => 'Woordenlijst en eigen figuren';
 
   @override
   String get settingsExperimentalShowGlossaryTitle => 'Woordenlijst tonen';

@@ -1,0 +1,9 @@
+{
+  "id": "2700-pairing-backup-local-date",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "The backup offered while you connect Device Sync is named by your local date, like every other backup, instead of sometimes carrying tomorrow's or yesterday's date."
+    ]
+  }
+}

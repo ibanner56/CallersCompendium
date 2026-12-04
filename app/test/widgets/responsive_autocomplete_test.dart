@@ -136,7 +136,20 @@ Future<void> _pump(
   bool refocusAfterSelect = false,
   ScrollBehavior? scrollBehavior,
   ThemeData? theme,
+  bool inScrollingPage = false,
 }) async {
+  final picker = _TestPicker(
+    options: options,
+    onSelected: onSelected,
+    onCustomSubmitted: onCustomSubmitted,
+    compactWidthBreakpoint: compactWidthBreakpoint,
+    compactHeightBreakpoint: compactHeightBreakpoint,
+    autofocus: autofocus,
+    initialText: initialText,
+    initialValue: initialValue,
+    focusNode: focusNode,
+    refocusAfterSelect: refocusAfterSelect,
+  );
   await tester.pumpWidget(
     Directionality(
       textDirection: textDirection,
@@ -144,18 +157,12 @@ Future<void> _pump(
         scrollBehavior: scrollBehavior,
         theme: theme,
         home: Scaffold(
-          body: _TestPicker(
-            options: options,
-            onSelected: onSelected,
-            onCustomSubmitted: onCustomSubmitted,
-            compactWidthBreakpoint: compactWidthBreakpoint,
-            compactHeightBreakpoint: compactHeightBreakpoint,
-            autofocus: autofocus,
-            initialText: initialText,
-            initialValue: initialValue,
-            focusNode: focusNode,
-            refocusAfterSelect: refocusAfterSelect,
-          ),
+          body: inScrollingPage
+              ? ListView(
+                  key: const ValueKey('page'),
+                  children: [picker, const SizedBox(height: 2000)],
+                )
+              : picker,
         ),
       ),
     ),
@@ -241,6 +248,60 @@ void main() {
 
       expect(find.byKey(const ValueKey('test-option-opt1')), findsOneWidget);
     });
+
+    testWidgets(
+      'scrolling the overlay keeps the options open on a page that '
+      'scrolls too',
+      (tester) async {
+        // The page's own scroll view hears the overlay list's drags (the
+        // overlay is drawn under the field in the element tree) and, under the
+        // app-wide default, dropped the field's focus, which closed the list.
+        await _pump(
+          tester,
+          options: [for (var i = 0; i < 40; i++) 'opt$i'],
+          onSelected: (_) {},
+          scrollBehavior: const AppScrollBehavior(),
+          inScrollingPage: true,
+        );
+
+        await tester.enterText(find.byKey(const ValueKey('test-input')), 'opt');
+        await tester.pumpAndSettle();
+        final list = tester
+            .state<ScrollableState>(
+              find
+                  .ancestor(
+                    of: find.byKey(const ValueKey('test-option-opt0')),
+                    matching: find.byType(Scrollable),
+                  )
+                  .first,
+            )
+            .position;
+        final page = tester
+            .state<ScrollableState>(
+              find
+                  .descendant(
+                    of: find.byKey(const ValueKey('page')),
+                    matching: find.byType(Scrollable),
+                  )
+                  .first,
+            )
+            .position;
+
+        await tester.drag(
+          find.byKey(const ValueKey('test-option-opt0')),
+          const Offset(0, -80),
+        );
+        await tester.pumpAndSettle();
+
+        expect(list.pixels, greaterThan(0), reason: 'the list scrolled');
+        expect(page.pixels, 0, reason: 'the page did not');
+        expect(find.byKey(const ValueKey('test-option-opt5')), findsOneWidget);
+      },
+      variant: TargetPlatformVariant({
+        TargetPlatform.android,
+        TargetPlatform.iOS,
+      }),
+    );
 
     testWidgets('free-text fallback fires when nothing matches', (
       tester,

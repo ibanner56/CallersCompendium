@@ -15,6 +15,7 @@ import 'settings/diagnostics_section.dart';
 import 'settings/dialect_section.dart';
 import 'settings/experimental_section.dart';
 import 'settings/general_section.dart';
+import 'settings/glossary_section.dart';
 import 'settings/program_section.dart';
 import 'settings/regional_section.dart';
 import 'settings/updates_section.dart';
@@ -118,6 +119,7 @@ enum _SettingsSection {
   general(Icons.tune_outlined, Icons.tune),
   collection(Icons.style_outlined, Icons.style),
   program(Icons.event_note_outlined, Icons.event_note),
+  glossary(Icons.menu_book_outlined, Icons.menu_book),
   appearance(Icons.palette_outlined, Icons.palette),
   dialect(Icons.groups_outlined, Icons.groups),
   regional(Icons.translate_outlined, Icons.translate),
@@ -131,6 +133,16 @@ enum _SettingsSection {
 
   final IconData icon;
   final IconData selectedIcon;
+
+  /// The sidebar/list icon. The icons match the app's navigation, including
+  /// Collection's card stack flipped vertically as `AppShell` draws it, so it
+  /// reads differently from the Glossary's book at a glance.
+  Widget iconWidget({bool selected = false}) {
+    final widget = Icon(selected ? selectedIcon : icon);
+    return this == collection
+        ? Transform.flip(flipY: true, child: widget)
+        : widget;
+  }
 }
 
 /// The localized sidebar/app-bar label for [section].
@@ -143,6 +155,7 @@ String _sectionLabel(BuildContext context, _SettingsSection section) {
     _SettingsSection.general => l10n.settingsGeneralTitle,
     _SettingsSection.collection => l10n.settingsCollectionTitle,
     _SettingsSection.program => l10n.settingsProgramTitle,
+    _SettingsSection.glossary => l10n.settingsGlossaryTitle,
     _SettingsSection.appearance => l10n.settingsAppearanceTitle,
     _SettingsSection.dialect => l10n.settingsDialectTitle,
     _SettingsSection.regional => l10n.settingsLanguageRegionTitle,
@@ -184,6 +197,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
         return const DefaultsSection();
       case _SettingsSection.program:
         return const ProgramSection();
+      case _SettingsSection.glossary:
+        return const GlossarySection();
       case _SettingsSection.updates:
         return const UpdatesSection();
       case _SettingsSection.diagnostics:
@@ -302,7 +317,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               for (final s in _SettingsSection.values)
                 ListTile(
                   key: ValueKey('settings-nav-${s.name}'),
-                  leading: Icon(s.icon),
+                  leading: s.iconWidget(),
                   title: Text(_sectionLabel(context, s)),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => _openSection(s),
@@ -331,7 +346,7 @@ class _SettingsSidebar extends StatelessWidget {
         for (final s in _SettingsSection.values)
           ListTile(
             key: ValueKey('settings-nav-${s.name}'),
-            leading: Icon(s == selected ? s.selectedIcon : s.icon),
+            leading: s.iconWidget(selected: s == selected),
             title: Text(_sectionLabel(context, s)),
             selected: s == selected,
             onTap: () => onSelect(s),

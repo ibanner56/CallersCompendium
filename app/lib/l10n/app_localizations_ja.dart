@@ -631,7 +631,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get glossaryAlsoKnownAs => '別名';
 
   @override
-  String get settingsExperimentalGlossaryHeader => '用語集とカスタムフィギュア';
+  String get settingsGlossaryTitle => '用語集とカスタムフィギュア';
 
   @override
   String get settingsExperimentalShowGlossaryTitle => '用語集を表示';

@@ -113,7 +113,8 @@ Select a figure to open it. What you can change depends on the move:
   Common ones show straight away; choose **More options** to see the rest, and
   **Fewer options** to fold them back.
 - **Who** — on an English figure, the dancers it names, any number of them:
-  tap the field to open the list, check each group (type to narrow the list),
+  tap the field to open the list, check each group (on a computer, type to
+  narrow the list),
   and the field reads them in the order you checked them, as in "twos,
   threes". **Everyone** stands alone, so checking it clears the others.
   Unchecking them all leaves it *not stated*.
