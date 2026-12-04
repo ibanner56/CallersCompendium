@@ -136,8 +136,8 @@ class AppDropdownField<T> extends FormField<T> {
 const double _arrowPadding = 4;
 
 /// A dense select-only field's arrow at a touch density: with
-/// [_arrowPadding] on each side, the field is 48 dp tall, as a dense text field
-/// with an icon is, so the two line up in a row.
+/// [_arrowPadding] on each side, the field is 48 dp tall at 1x text, as a
+/// dense text field with an icon is, so the two line up in a row.
 const double _touchDenseArrow = 40;
 
 /// A compact field's arrow, as wide as a plain dropdown's.
@@ -629,9 +629,9 @@ class _AppDropdownFieldState<T> extends FormFieldState<T> {
         : null;
     final dense = widget.decoration.isDense ?? false;
     final denseArrow = dense && theme.visualDensity.vertical < 0;
-    // On touch a select-only field opens from a tap anywhere on it, so its
-    // arrow is no tap target of its own and need not be a full-size button.
-    // A filterable field's arrow is a button of its own, and keeps its size.
+    // On touch a select-only field opens from a tap anywhere on it, the arrow
+    // included, so the arrow need not be a full-size target of its own. A
+    // filterable field's arrow is a button of its own, and keeps its size.
     final touchDenseArrow = dense && !denseArrow && !filterable && !compact;
     Widget field = DropdownMenu<int>(
       controller: _text,
@@ -706,19 +706,21 @@ class _AppDropdownFieldState<T> extends FormFieldState<T> {
       );
     } else if (denseArrow || touchDenseArrow) {
       // A dense field stays dense: the menu's arrow button would otherwise
-      // hold it at a full-size button's height (56 dp with its padding, where
-      // a dense text field with an icon is 48). At a compact (pointer)
-      // density the arrow shrinks to 32; at a touch density a select-only
-      // field's arrow shrinks only to 40, so the field stays 48 dp tall, the
-      // whole of it a touch target. A filterable field's arrow, a button of
-      // its own, keeps its full-size target at a touch density.
+      // hold it at a full-size button's height plus its padding, taller than
+      // a dense text field beside it (at a touch density, 56 dp against 48).
+      // At a compact (pointer) density the arrow shrinks to 32; at a touch
+      // density a select-only field's arrow shrinks only to 40, so the field
+      // is 48 dp tall, the whole of it a touch target. A filterable field's
+      // arrow, a button of its own, keeps its full-size target at a touch
+      // density. Only the size changes: the theme's shape and High contrast
+      // outline are kept.
       field = IconButtonTheme(
         data: IconButtonThemeData(
           style: IconButton.styleFrom(
             padding: EdgeInsets.zero,
             minimumSize: Size.square(denseArrow ? 32 : _touchDenseArrow),
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          ),
+          ).merge(theme.iconButtonTheme.style),
         ),
         child: field,
       );
