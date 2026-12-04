@@ -88,7 +88,8 @@ Backup & restore.
   long, then are removed for good the next time the app starts. With Device
   Sync on, the setting applies on all your devices: when a shared item's time
   is up, its content is erased everywhere and only a small deletion record is
-  kept. **Permanently delete** on one item in Recently deleted removes just
+  kept (with a dance's title, while a program or another dance still includes
+  it). **Permanently delete** on one item in Recently deleted removes just
   that item. See [Collection & search](./collection.md).
 
 ### Import
@@ -310,8 +311,10 @@ what already counts. See
 - **Track calling history for all callers** (off) — while this is off and you
   have a [Default caller](#program-defaults), calling history and "called ×N"
   count only programs led by that caller, plus programs with no caller (treated
-  as yours). Matching ignores spaces at either end and letter case. Turn it on,
-  or leave the default caller empty, to count every program.
+  as yours). Matching ignores spaces at either end and letter case, and applies
+  on top of **Require "mark performed" for calling history**. Turn it on, or
+  leave the default caller empty, to count every program. The Collection's
+  counts and **Last called** sort follow a change of default caller at once.
 - **Repeated venues in calling history** (**3 venues**) — how many of the venues
   where a dance was called more than once its history shows, up to 10, or
   **Don't show**.
