@@ -1,33 +1,30 @@
 # Caller's Compendium — User Guide
 
-Welcome! This is the home for **Caller's Compendium** user documentation — the
-guides that help you *use* the app, whether you are cataloging dances, building a
-program for Saturday's gig, or calling from the stage.
+Welcome. These guides explain how to use **Caller's Compendium**, whether you
+are building up your collection of dances, planning a program for Saturday's
+dance, or calling from the stage.
 
-**Caller's Compendium** is a free, open-source dance organizer for contra-dance
-callers, built for desktop, tablet, and phone. It keeps your collection of dances,
-helps you assemble programs (set lists) for events, and gives you a large-print,
-high-contrast **Perform mode** for calling live. It is **local-first**: your data
-lives on your own device, the app works fully offline, and there is no account to
-create and nothing to sign in to. You bring dances in from community sources or
-your own files, put everything in *your own words* with a **dialect**, and take it
-all with you with a single backup file.
+Caller's Compendium is a free, open-source organizer for callers of contra,
+English country and square dances. It runs on computers, tablets and phones. It
+keeps your collection of dances, helps you plan programs (set lists) for your
+events, and gives you a large-print **Perform mode** to call from. It is
+**local-first**: your data lives on your own device, the app works fully
+offline, and there is no account to create.
 
-These pages are written for **callers and dancers**. If you are a developer or
-you want the design rationale behind a feature, head to the
-[design docs](../design/) instead — see [Looking deeper](#looking-deeper) at the
-bottom of this page.
+These guides are written for callers and dancers. If you want the technical
+design behind a feature, see [Looking deeper](#looking-deeper) at the end of
+this page.
 
-## New here? Read these three
+## New here? Start with these three
 
-You can be calling from the app in an evening. In order:
+You can be calling from the app in an evening. Read these in order:
 
-1. **[Installation](installation.md)** — get the app onto your computer, tablet,
+1. **[Installation](installation.md)** — get the app onto your computer, tablet
    or phone.
-2. **[Getting started](getting-started.md)** — a guided first hour: fill your
-   collection, build a program, call a dance.
-3. **[Dialect](dialects.md)** — put the app into the words you already use, so
-   everything you read afterwards reads the way you speak.
+2. **[Getting started](getting-started.md)** — a tour of the app, and your first
+   dances.
+3. **[Dialect](dialects.md)** — set the app to the role names and wording you
+   already use, so everything you read afterwards sounds like you.
 
 Everything else can wait until you need it.
 
@@ -35,28 +32,39 @@ Everything else can wait until you need it.
 
 | I want to… | Go to |
 |---|---|
+| **Get set up** | |
 | Install or update the app | [Installation](installation.md) |
 | Fill an empty collection quickly | [Imports & migration](imports.md) |
-| Import a signed published collection | [Imports & migration — Import a published collection](imports.md#import-a-published-collection) |
+| Bring my library across from Caller's Companion | [Imports & migration — Caller's Companion](imports.md#bring-your-library-across-from-callers-companion) |
+| Import a published collection | [Imports & migration — Import a published collection](imports.md#import-a-published-collection) |
+| **Work with my dances** | |
 | Find one dance in a big collection | [Collection & search — Search across your dances](collection.md#search-across-your-dances) |
-| Narrow a list by level, formation, or tag | [Collection & search — Narrow things down with filters](collection.md#narrow-things-down-with-filters) |
-| Tag, rate, or delete many dances at once | [Collection & search — Change many dances at once](collection.md#change-many-dances-at-once) |
-| Rename or merge tags, authors, or sources | [Settings — Dances](settings.md#dances) |
+| Narrow a list by level, formation or tag | [Collection & search — Narrow things down with filters](collection.md#narrow-things-down-with-filters) |
+| Find dances that contain a particular figure | [Collection & search — Search by the moves a dance contains](collection.md#search-by-the-moves-a-dance-contains) |
+| Tag, rate or delete many dances at once | [Collection & search — Change many dances at once](collection.md#change-many-dances-at-once) |
+| Rename or merge tags, authors or sources | [Settings — Dances](settings.md#dances) |
 | Write a new dance, or fix one that came in wrong | [Write & edit dances](authoring.md) |
-| Record how a dance is taught | [Write & edit dances — Walkthrough](authoring.md#walkthrough) |
+| Record how I teach a dance | [Write & edit dances — Walkthrough](authoring.md#walkthrough) |
+| Define a figure or term of my own | [Glossary & Custom Figures](custom-figures.md) |
+| **Plan and call an event** | |
 | Build a set list for an event | [Programs & matrix](programs.md) |
+| Get suggestions for the next dance | [Programs & matrix — Let the app suggest the next dance](programs.md#let-the-app-suggest-the-next-dance) |
 | Check a program for variety and repeats | [Programs & matrix — Check your evening with the matrix](programs.md#check-your-evening-with-the-matrix) |
+| Set rules for an event and check a program against them | [Programs & matrix — Check your program against your rules](programs.md#check-your-program-against-your-rules) |
 | Call from the app on stage | [Perform mode](perform.md) |
-| Change a dance mid-evening | [Perform mode — Adjust on the fly](perform.md#adjust-on-the-fly) |
-| Email, print, or hand off a set list | [Share, print & export](sharing.md) |
+| Change a dance mid-evening | [Perform mode — Swap a dance](perform.md#swap-a-dance) |
+| **Share and keep my work safe** | |
+| Email, print or hand off a set list | [Share, print & export](sharing.md) |
 | Send a program to another caller | [Share, print & export — Share a program with its dances](sharing.md#share-a-program-with-its-dances) |
 | Print dances on index cards to call from | [Share, print & export — Print calling cards](sharing.md#print-calling-cards) |
-| Move everything to a new device | [Backup & portability](backup-portability.md) |
-| Keep my library in step across my own devices | [Settings — Device Sync](settings.md#device-sync) |
+| Move everything to a new device | [Backup & portability — Move to a new device](backup-portability.md#move-to-a-new-device) |
+| Keep my library in step across my own devices | [Device Sync](device-sync.md) |
+| **Make the app mine** | |
 | Call it "larks and robins" (or anything else) | [Dialect](dialects.md) |
-| Use a screen reader, big text, or the keyboard only | [Accessibility](accessibility.md) |
+| Use a screen reader, large text or only the keyboard | [Accessibility](accessibility.md) |
 | Change how the app looks or behaves | [Settings](settings.md) |
-| Send a crash report to the developers | [Settings — Diagnostics](settings.md#diagnostics) |
+| **Get help** | |
+| Send an error report to the developers | [Settings — Diagnostics](settings.md#diagnostics) |
 | Work out why something isn't behaving | [FAQ & troubleshooting](faq.md) |
 | Look up a word I don't recognize | [App terms](glossary.md) |
 
@@ -66,80 +74,85 @@ Everything else can wait until you need it.
 
 | Guide | What it covers |
 |---|---|
-| [Installation](installation.md) | Downloading and installing on each platform |
-| [Getting started](getting-started.md) | Open the app, find your way around, call your first dance |
+| [Installation](installation.md) | Downloading, installing and updating on each platform |
+| [Getting started](getting-started.md) | A tour of the app, and your first dances |
 
 ### Build your collection
 
 | Guide | What it covers |
 |---|---|
-| [Collection & search](collection.md) | Browse your library and find dances fast |
-| [Write & edit dances](authoring.md) | Enter figures, notes, and credits — and fix what imports got wrong |
-| [Imports & migration](imports.md) | Bring dances in from other sources and apps |
+| [Collection & search](collection.md) | Browse, search and filter your dances, and keep them tidy |
+| [Write & edit dances](authoring.md) | Enter figures, details, notes and credits, and fix what an import got wrong |
+| [Imports & migration](imports.md) | Bring in dances from online archives, files and other apps |
+| [Glossary & Custom Figures](custom-figures.md) | Look up figures, and define figures and terms of your own |
 
 ### Plan and call an event
 
 | Guide | What it covers |
 |---|---|
-| [Programs & matrix](programs.md) | Build set lists and check variety at a glance |
-| [Perform mode](perform.md) | Call live with a stage-ready, large-print view |
+| [Programs & matrix](programs.md) | Build set lists, get suggestions, and check variety and rules |
+| [Perform mode](perform.md) | Call live from a large-print stage view, and adjust on the fly |
 
 ### Share and safeguard your work
 
 | Guide | What it covers |
 |---|---|
-| [Share, print & export](sharing.md) | Text, PDF, and hand-offs to other callers — and what stays private |
-| [Backup & portability](backup-portability.md) | Save everything to one file and move it anywhere |
+| [Share, print & export](sharing.md) | Share dances and programs, print calling cards, export spreadsheets, and what stays private |
+| [Backup & portability](backup-portability.md) | Save everything to one file, restore it, and move to a new device |
+| [Device Sync](device-sync.md) | Keep your library in step across your own devices |
+| [Break-glass access record](breakglass-access-record.md) | Every time an operator has accessed the hosted sync service, and why |
 
 ### Make it yours
 
 | Guide | What it covers |
 |---|---|
-| [Dialect](dialects.md) | Put the app in your own words — role names and phrasing |
-| [Settings](settings.md) | Every setting, section by section |
-| [Accessibility](accessibility.md) | Screen readers, large text, high contrast, keyboard use |
+| [Dialect](dialects.md) | Put the app in your own words: role names and phrasing |
+| [Settings](settings.md) | Every setting and its default, section by section |
+| [Accessibility](accessibility.md) | Screen readers, large text, high contrast and keyboard use |
 
 ### Look something up
 
 | Guide | What it covers |
 |---|---|
-| [FAQ & troubleshooting](faq.md) | Common questions and fixes for common snags |
+| [FAQ & troubleshooting](faq.md) | Common questions, and fixes for common problems |
 | [App terms](glossary.md) | Plain definitions of the terms used throughout |
 
-## Reading these guides inside the app
+## Read these guides inside the app
 
 Every guide on this page also ships **inside** Caller's Compendium, so you have
-it on stage with no signal. Open **Guide** — it sits beside Collection,
-Programs, and Settings in the app's main navigation, and also has a link at
-**Settings ▸ About ▸ User guide**.
+it on stage with no signal. Choose **Guide** in the app's main navigation, or
+go to **Settings ▸ About ▸ User guide**.
 
-The in-app copy is the same text you are reading now, with two differences:
+The in-app copy is the same text you are reading now:
 
-- Screenshots are bundled with the app and appear in the guide offline. Each
-  has a text description that screen readers announce; if a picture ever fails
-  to load, that description is shown in italics instead.
-- Links between guides open in the panel, and **Back** returns you to where you
-  were. Links out to the web open in your browser — nothing is fetched unless
-  you choose to open it.
+- Screenshots are included and work offline. Each has a text description that
+  screen readers announce, and if a picture can't be shown, the description
+  appears in its place.
+- Links between guides open in the guide panel, and **Back** returns you to
+  where you were. Links to the web open in your browser, and only when you
+  choose them.
 
-The app has no search inside the guide, so this page — and the
-[I want to…](#i-want-to) table above — is the fastest way in. The
-app's own search box (and the **Ctrl-K** / **Cmd-K** shortcut) searches your
-dances and programs, not the guide.
+The guide has no search of its own, so this page and its
+[I want to…](#i-want-to) table are the quickest way in. The app's search box
+(and the **Ctrl-K** / **Cmd-K** shortcut) searches your dances and programs,
+not the guide.
 
 ## Looking deeper
 
-- **Project home:** the [repository README](../../README.md) — what the project is,
-  how to contribute, and how to support it.
-- **Design & decisions:** the [design docs](../design/) go behind the scenes on the
-  [dialect system](../design/dialect.md), [imports](../design/imports.md),
-  [search](../design/search.md), the [figure taxonomy](../design/figure-taxonomy.md),
-  [storage](../design/storage.md), and the overall [UX](../design/ux.md).
+- **Project home:** the [repository README](../../README.md) explains what the
+  project is, how to contribute, and how to support it.
+- **Design and decisions:** the [design docs](../design/) go behind the scenes
+  on the [dialect system](../design/dialect.md), [imports](../design/imports.md),
+  [search](../design/search.md), the [figure catalog](../design/figure-taxonomy.md),
+  [storage](../design/storage.md), [Device Sync](../design/sync.md) and the
+  overall [user experience](../design/ux.md).
 - **Accessibility commitments:** the
-  [accessibility baseline](../research/accessibility-baseline.md) spells out the
+  [accessibility baseline](../research/accessibility-baseline.md) sets out the
   standards the app holds itself to.
+- **Transparency:** the [break-glass access record](breakglass-access-record.md)
+  lists every time an operator has accessed the hosted Device Sync service.
 
 ---
 
-*Contributing to these docs? Please read the [style guide](style-guide.md) first —
-it covers voice, terminology, and our alt-text policy for images.*
+*Contributing to these guides? Read the [style guide](style-guide.md) first. It
+covers voice, terminology, and the alt-text policy for images.*

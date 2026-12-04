@@ -75,7 +75,7 @@ stay up to date.
   as a QR code for another caller to scan.
 - **Device Sync** *(experimental, opt-in)* — Keep your library in step across
   your own devices, with no account and no sign-in. It is off until you turn it
-  on; see [Device Sync](docs/user/settings.md#device-sync) in the Settings guide.
+  on; see the [Device Sync guide](docs/user/device-sync.md).
 - **Backup & portability** — Export your whole collection, programs, and
   settings to a single dated file, and restore it on any supported device. An
   optional reminder prompts you to take a fresh copy. See the

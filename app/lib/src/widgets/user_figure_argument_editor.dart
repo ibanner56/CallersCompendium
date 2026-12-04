@@ -100,8 +100,10 @@ class UserFigureArgumentEditor extends StatelessWidget {
           key: ValueKey(_key),
           // A choice since removed shows as nothing chosen, not as another.
           value: ids.contains(value) ? value as String? : null,
-          // Choices the user wrote: a list that grows.
-          filterable: true,
+          // Choices the user wrote: a list that grows, so it can be typed on
+          // a computer. On a phone or tablet an argument is picked, never
+          // typed: a tap opens the menu and never the keyboard.
+          filterable: !appDropdownOnTouch(context),
           decoration: InputDecoration(
             labelText: fieldLabel,
             border: const OutlineInputBorder(),
@@ -141,8 +143,11 @@ class UserFigureArgumentEditor extends StatelessWidget {
         return AppDropdownField<Object?>(
           key: ValueKey(_key),
           value: values.contains(value) ? value : null,
-          // Numbers and beats run to dozens of entries: typing one is quicker.
-          filterable: values.length + 1 >= appDropdownFilterFrom,
+          // Numbers and beats run to dozens of entries: typing one is quicker
+          // on a computer. On a phone or tablet it is picked from the menu.
+          filterable:
+              !appDropdownOnTouch(context) &&
+              values.length + 1 >= appDropdownFilterFrom,
           decoration: InputDecoration(
             labelText: fieldLabel,
             border: const OutlineInputBorder(),

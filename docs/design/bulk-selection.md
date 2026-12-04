@@ -641,7 +641,9 @@ list; for S3, a failure mid-batch must leave every dance live.
   hydrated dances (`data.dancesById`), so priors could come from there. Nobody
   has timed either path, and the S1 and S3 PRs must measure a 5,000-dance
   *Select all* then Add tags and Delete on the lowest-end target, and quote the
-  figures in the PR body after the final rebase.
+  figures in the PR body: taken on the final head, or naming the tree they
+  were taken on and still holding
+  ([the rule](../dev/agents/incidents.md#729-a-measurement-that-went-stale-before-merge)).
   S4 measured *Set status* on a 5,000-dance *Select all* in the widget-test harness
   (in-memory database, no device claim): the handler took about 5.6–6.1 s with a
   `getById` per dance and about 3.2–3.5 s with one `getByIds`; `setStatusForMany`

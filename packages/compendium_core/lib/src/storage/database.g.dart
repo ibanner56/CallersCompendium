@@ -18686,10 +18686,11 @@ class $$DifficultyLevelsTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (dancesRefs)
-                    await $_getPrefetchedData<
+                    await $_getPrefetchedDataByColumns<
                       DifficultyLevelRow,
                       $DifficultyLevelsTable,
-                      DanceRow
+                      DanceRow,
+                      $DancesTable
                     >(
                       currentTable: table,
                       referencedTable: $$DifficultyLevelsTableReferences
@@ -18700,8 +18701,8 @@ class $$DifficultyLevelsTableTableManager
                             table,
                             p0,
                           ).dancesRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.levelId == item.id),
+                      currentColumn: 'id',
+                      referencedColumn: 'level_id',
                       typedResults: items,
                     ),
                 ];
@@ -20390,10 +20391,11 @@ class $$DancesTableTableManager
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (danceAuthorsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           DanceRow,
                           $DancesTable,
-                          DanceAuthorRow
+                          DanceAuthorRow,
+                          $DanceAuthorsTable
                         >(
                           currentTable: table,
                           referencedTable: $$DancesTableReferences
@@ -20404,17 +20406,16 @@ class $$DancesTableTableManager
                                 table,
                                 p0,
                               ).danceAuthorsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.danceId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'dance_id',
                           typedResults: items,
                         ),
                       if (danceInterpretersRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           DanceRow,
                           $DancesTable,
-                          DanceInterpreterRow
+                          DanceInterpreterRow,
+                          $DanceInterpretersTable
                         >(
                           currentTable: table,
                           referencedTable: $$DancesTableReferences
@@ -20425,17 +20426,16 @@ class $$DancesTableTableManager
                                 table,
                                 p0,
                               ).danceInterpretersRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.danceId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'dance_id',
                           typedResults: items,
                         ),
                       if (danceFiguresRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           DanceRow,
                           $DancesTable,
-                          DanceFigureRow
+                          DanceFigureRow,
+                          $DanceFiguresTable
                         >(
                           currentTable: table,
                           referencedTable: $$DancesTableReferences
@@ -20446,17 +20446,16 @@ class $$DancesTableTableManager
                                 table,
                                 p0,
                               ).danceFiguresRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.danceId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'dance_id',
                           typedResults: items,
                         ),
                       if (programSlotsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           DanceRow,
                           $DancesTable,
-                          ProgramSlotRow
+                          ProgramSlotRow,
+                          $ProgramSlotsTable
                         >(
                           currentTable: table,
                           referencedTable: $$DancesTableReferences
@@ -20467,17 +20466,16 @@ class $$DancesTableTableManager
                                 table,
                                 p0,
                               ).programSlotsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.danceId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'dance_id',
                           typedResults: items,
                         ),
                       if (customFieldValuesRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           DanceRow,
                           $DancesTable,
-                          CustomFieldValueRow
+                          CustomFieldValueRow,
+                          $CustomFieldValuesTable
                         >(
                           currentTable: table,
                           referencedTable: $$DancesTableReferences
@@ -20488,17 +20486,16 @@ class $$DancesTableTableManager
                                 table,
                                 p0,
                               ).customFieldValuesRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.danceId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'dance_id',
                           typedResults: items,
                         ),
                       if (danceTagsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           DanceRow,
                           $DancesTable,
-                          DanceTagRow
+                          DanceTagRow,
+                          $DanceTagsTable
                         >(
                           currentTable: table,
                           referencedTable: $$DancesTableReferences
@@ -20509,17 +20506,16 @@ class $$DancesTableTableManager
                                 table,
                                 p0,
                               ).danceTagsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.danceId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'dance_id',
                           typedResults: items,
                         ),
                       if (danceLinksRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           DanceRow,
                           $DancesTable,
-                          DanceLinkRow
+                          DanceLinkRow,
+                          $DanceLinksTable
                         >(
                           currentTable: table,
                           referencedTable: $$DancesTableReferences
@@ -20530,17 +20526,16 @@ class $$DancesTableTableManager
                                 table,
                                 p0,
                               ).danceLinksRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.danceId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'dance_id',
                           typedResults: items,
                         ),
                       if (relatedDanceLinks)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           DanceRow,
                           $DancesTable,
-                          DanceLinkRow
+                          DanceLinkRow,
+                          $DanceLinksTable
                         >(
                           currentTable: table,
                           referencedTable: $$DancesTableReferences
@@ -20551,17 +20546,16 @@ class $$DancesTableTableManager
                                 table,
                                 p0,
                               ).relatedDanceLinks,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.targetDanceId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'target_dance_id',
                           typedResults: items,
                         ),
                       if (provenanceRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           DanceRow,
                           $DancesTable,
-                          ProvenanceRow
+                          ProvenanceRow,
+                          $ProvenanceTable
                         >(
                           currentTable: table,
                           referencedTable: $$DancesTableReferences
@@ -20572,17 +20566,16 @@ class $$DancesTableTableManager
                                 table,
                                 p0,
                               ).provenanceRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.danceId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'dance_id',
                           typedResults: items,
                         ),
                       if (danceSourcesRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           DanceRow,
                           $DancesTable,
-                          DanceSourceRow
+                          DanceSourceRow,
+                          $DanceSourcesTable
                         >(
                           currentTable: table,
                           referencedTable: $$DancesTableReferences
@@ -20593,10 +20586,8 @@ class $$DancesTableTableManager
                                 table,
                                 p0,
                               ).danceSourcesRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.danceId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'dance_id',
                           typedResults: items,
                         ),
                     ];
@@ -21085,10 +21076,11 @@ class $$ChoreographersTableTableManager
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (danceAuthorsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           ChoreographerRow,
                           $ChoreographersTable,
-                          DanceAuthorRow
+                          DanceAuthorRow,
+                          $DanceAuthorsTable
                         >(
                           currentTable: table,
                           referencedTable: $$ChoreographersTableReferences
@@ -21099,17 +21091,16 @@ class $$ChoreographersTableTableManager
                                 table,
                                 p0,
                               ).danceAuthorsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.choreographerId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'choreographer_id',
                           typedResults: items,
                         ),
                       if (danceInterpretersRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           ChoreographerRow,
                           $ChoreographersTable,
-                          DanceInterpreterRow
+                          DanceInterpreterRow,
+                          $DanceInterpretersTable
                         >(
                           currentTable: table,
                           referencedTable: $$ChoreographersTableReferences
@@ -21120,10 +21111,8 @@ class $$ChoreographersTableTableManager
                                 table,
                                 p0,
                               ).danceInterpretersRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.choreographerId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'choreographer_id',
                           typedResults: items,
                         ),
                     ];
@@ -23151,10 +23140,11 @@ class $$ProgramsTableTableManager
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (programSlotsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           ProgramRow,
                           $ProgramsTable,
-                          ProgramSlotRow
+                          ProgramSlotRow,
+                          $ProgramSlotsTable
                         >(
                           currentTable: table,
                           referencedTable: $$ProgramsTableReferences
@@ -23165,17 +23155,16 @@ class $$ProgramsTableTableManager
                                 table,
                                 p0,
                               ).programSlotsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.programId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'program_id',
                           typedResults: items,
                         ),
                       if (programProvenanceRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           ProgramRow,
                           $ProgramsTable,
-                          ProgramProvenanceRow
+                          ProgramProvenanceRow,
+                          $ProgramProvenanceTable
                         >(
                           currentTable: table,
                           referencedTable: $$ProgramsTableReferences
@@ -23186,10 +23175,8 @@ class $$ProgramsTableTableManager
                                 table,
                                 p0,
                               ).programProvenanceRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.programId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'program_id',
                           typedResults: items,
                         ),
                     ];
@@ -24173,10 +24160,11 @@ class $$CustomFieldDefsTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (customFieldValuesRefs)
-                    await $_getPrefetchedData<
+                    await $_getPrefetchedDataByColumns<
                       CustomFieldDefRow,
                       $CustomFieldDefsTable,
-                      CustomFieldValueRow
+                      CustomFieldValueRow,
+                      $CustomFieldValuesTable
                     >(
                       currentTable: table,
                       referencedTable: $$CustomFieldDefsTableReferences
@@ -24187,8 +24175,8 @@ class $$CustomFieldDefsTableTableManager
                             table,
                             p0,
                           ).customFieldValuesRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.fieldId == item.id),
+                      currentColumn: 'id',
+                      referencedColumn: 'field_id',
                       typedResults: items,
                     ),
                 ];
@@ -24900,14 +24888,19 @@ class $$TagsTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (danceTagsRefs)
-                    await $_getPrefetchedData<TagRow, $TagsTable, DanceTagRow>(
+                    await $_getPrefetchedDataByColumns<
+                      TagRow,
+                      $TagsTable,
+                      DanceTagRow,
+                      $DanceTagsTable
+                    >(
                       currentTable: table,
                       referencedTable: $$TagsTableReferences
                           ._danceTagsRefsTable(db),
                       managerFromTypedResult: (p0) =>
                           $$TagsTableReferences(db, table, p0).danceTagsRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.tagId == item.id),
+                      currentColumn: 'id',
+                      referencedColumn: 'tag_id',
                       typedResults: items,
                     ),
                 ];
@@ -26441,10 +26434,11 @@ class $$PublishedSourcesTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (danceSourcesRefs)
-                    await $_getPrefetchedData<
+                    await $_getPrefetchedDataByColumns<
                       PublishedSourceRow,
                       $PublishedSourcesTable,
-                      DanceSourceRow
+                      DanceSourceRow,
+                      $DanceSourcesTable
                     >(
                       currentTable: table,
                       referencedTable: $$PublishedSourcesTableReferences
@@ -26455,8 +26449,8 @@ class $$PublishedSourcesTableTableManager
                             table,
                             p0,
                           ).danceSourcesRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.sourceId == item.id),
+                      currentColumn: 'id',
+                      referencedColumn: 'source_id',
                       typedResults: items,
                     ),
                 ];
@@ -28149,10 +28143,11 @@ class $$VenuesTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (venueProvenanceRefs)
-                    await $_getPrefetchedData<
+                    await $_getPrefetchedDataByColumns<
                       VenueRow,
                       $VenuesTable,
-                      VenueProvenanceRow
+                      VenueProvenanceRow,
+                      $VenueProvenanceTable
                     >(
                       currentTable: table,
                       referencedTable: $$VenuesTableReferences
@@ -28162,8 +28157,8 @@ class $$VenuesTableTableManager
                         table,
                         p0,
                       ).venueProvenanceRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.venueId == item.id),
+                      currentColumn: 'id',
+                      referencedColumn: 'venue_id',
                       typedResults: items,
                     ),
                 ];

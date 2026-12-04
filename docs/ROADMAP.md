@@ -67,9 +67,9 @@ implementation notes and deviations against each item — is in
     - Android release signing **complete**: Gradle `release` `signingConfig` from `key.properties` in `app/android/app/build.gradle.kts` — with **no** debug fallback (a release build without `key.properties` fails loudly rather than silently debug-signing, #450) (#244) + a `release.yml` build+sign+stage universal-APK leg (#251). The upload keystore and all four `ANDROID_*` CI secrets are now configured, and a release run built + signed `CallersCompendium-<ver>-android-universal.apk` end-to-end (the JDK-21 fix in #265 keeps release lint enabled). Users can sideload the signed APK from GitHub Releases — no Play Store required.
     - iOS release signing + TestFlight leg **wired** (gated on the App Store
       Connect API-key, Apple Distribution certificate, and provisioning-profile
-      secrets): a `release.yml` iOS leg (`macos-latest`) archives unsigned, then
-      manually exports a signed App Store `.ipa`, which the approval-gated
-      `publish_mobile` job uploads to **TestFlight** via
+      secrets): a `release.yml` iOS leg (the `xcode-27` runner image) archives
+      unsigned, then manually exports a signed App Store `.ipa`, which the
+      approval-gated `publish_mobile` job uploads to **TestFlight** via
       `xcrun altool --upload-app`. Its `CFBundleVersion` is the bounded
       SemVer-derived code for the tag, shared with Android's `versionCode`; the
       visible `pubspec.yaml` version remains `X.Y.Z`. Upload is gated to **real
