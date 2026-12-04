@@ -695,14 +695,16 @@ before it merged sent such pairs and found processes left running, and others
 left stopped; an interrupt and a SIGTERM handled one straight after the other
 ended a run with "RuntimeError: release unlocked lock", out of the lock Python
 was giving back as the first passed through it. So the first of an interrupt,
-a SIGTERM and a SIGHUP is raised, and another within a second is dropped; one
-that comes while commands are being killed is put off until they have been.
-Once they have been the run is on its way out, and a signal does then what it
-does to any process. Sent in pairs after that
-(an interrupt and a SIGTERM in either order, a SIGHUP and then an interrupt,
-two interrupts), the second from no gap to 100 ms behind the first, to a run
-of four gates and to a run of one toolchain step, 200 runs left nothing
-running and nothing stopped, and each ended by one of its two signals.
+a SIGTERM and a SIGHUP is raised, and another that reaches the run within a
+second of it is dropped. One that comes while commands are being killed is
+put off until they have been, and is dropped then if that second is not yet
+over; if it is, the run ends by that signal and not the first. Once the run
+is on its way out, a signal does what it does to any process. Sent in pairs
+after that (an interrupt and a SIGTERM in either order, a SIGHUP and then an
+interrupt, two interrupts), the second from no gap to 100 ms behind the
+first, to a run of four gates and to a run of one toolchain step, @@PAIRS runs
+left nothing running and nothing stopped, and each ended by one of its two
+signals.
 
 The same review found two ways the search for a command's processes went
 wrong, and each has a guard of its own in `tools/test_preflight.py`. A process
@@ -744,9 +746,9 @@ waited out again, a command that went on starting processes took 41 and 43
 seconds to stop; and with a gate thread that could not finish (an interrupt
 raised, by injection, where Python had just taken the lock that thread
 needed) the run was still going 46 seconds and thirty interrupts later. A
-process is now waited for once, which took the first to a second and a half,
-and signals are kept off that wait for thirty seconds at most: the same
-injection, sent an interrupt every second and a half, ended 33 seconds on.
+process is now waited for once, and signals are kept off that wait for thirty
+seconds at most: the same injection, sent an interrupt every second and a
+half, ended @@ACQ seconds on.
 
 What a stop does not reach: a process whose parent had ended before the stop,
 which nothing lists under the command (one of preflight's own tests hands a
