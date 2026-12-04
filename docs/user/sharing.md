@@ -529,13 +529,24 @@ Calling cards first; that is also where you choose the card size and lay out wha
   number, and a slot that is only a note (a waltz, the break) prints no card.
   A program that hides its alternates prints no cards for them. The action is unavailable until the
   program has a dance in it.
+- **Dances you pick in the Collection:** select them, then choose **Print
+  calling cards** from the selection bar's ⋮ menu, just above **Export as
+  CSV** — see [Change many dances at once](./collection.md#change-many-dances-at-once).
+  You get one card per selected dance, including any your search hides, in
+  title order and with no number. Selection mode stays open.
 
-Your system's print dialog opens on the card's own paper size, and each page
-of what it prints is one card — the cards don't change if you pick other paper
-in the dialog, so load your printer with cards of that size, or save the PDF.
-With **Several cards to a page** on, it's the other way round: pick the paper
-you have in the dialog, and the cards are laid out on it as many to a page as
-fit, with marks to cut along (see [Calling cards](./settings.md#calling-cards)).
+A program or a selection first asks how to print: **Several cards to a page**
+or **One card per page**. The choice starts on the **Several cards to a page**
+setting, and answering doesn't change it; **Cancel** prints nothing. A single
+dance always prints as the setting says.
+
+With one card per page, your system's print dialog opens on the card's own
+paper size, and each page of what it prints is one card — the cards don't
+change if you pick other paper in the dialog, so load your printer with cards
+of that size, or save the PDF. With several cards to a page it's the other way
+round: pick the paper you have in the dialog, and the cards are laid out on it
+as many to a page as fit, with marks to cut along (see
+[Calling cards](./settings.md#calling-cards)).
 A card that doesn't fit even at half size is cut off at the bottom and marked
 with a small grey triangle at the bottom-right corner of its printed area, and
 after printing the app says how many were cut off.

@@ -18048,13 +18048,45 @@
   "@settingsCallingCardsSheetsTitle": {
     "description": "Switch title: print calling cards on ordinary paper, several to a page, instead of one per card-sized page."
   },
-  "settingsCallingCardsSheetsSubtitle": "Print on ordinary paper, as many cards to a page as fit, with marks to cut along. The paper is the one you choose when you print.",
+  "settingsCallingCardsSheetsSubtitle": "Print on ordinary paper, as many cards to a page as fit, with marks to cut along. The paper is the one you choose when you print. A single dance prints this way; for a program or selected dances you choose each time, starting from this.",
   "@settingsCallingCardsSheetsSubtitle": {
-    "description": "Subtitle of the several-cards-to-a-page switch."
+    "description": "Subtitle of the several-cards-to-a-page switch. The switch decides how one dance's card prints, and which choice the print prompt starts on when several dances print (a program, or dances selected in the Collection)."
   },
   "exportCallingCardsBiggerThanPaper": "These cards are bigger than the paper, so each was printed smaller, one to a page.",
   "@exportCallingCardsBiggerThanPaper": {
     "description": "Snack bar after printing calling cards several to a page when the card size does not fit on the chosen paper."
+  },
+  "callingCardsPrintPromptTitle": "Print calling cards",
+  "@callingCardsPrintPromptTitle": {
+    "description": "Title of the dialog shown before printing several calling cards (a program's dances, or dances selected in the Collection): it asks how to lay the cards out on paper."
+  },
+  "callingCardsPrintPromptSheets": "Several cards to a page",
+  "@callingCardsPrintPromptSheets": {
+    "description": "Choice in the print-calling-cards dialog: tile as many cards as fit onto each page of ordinary paper."
+  },
+  "callingCardsPrintPromptSheetsDetail": "On ordinary paper, with marks to cut along",
+  "@callingCardsPrintPromptSheetsDetail": {
+    "description": "Second line under the several-cards-to-a-page choice in the print-calling-cards dialog."
+  },
+  "callingCardsPrintPromptOnePerPage": "One card per page",
+  "@callingCardsPrintPromptOnePerPage": {
+    "description": "Choice in the print-calling-cards dialog: print each card on its own page, the card's own size."
+  },
+  "callingCardsPrintPromptOnePerPageDetail": "Each page is the card's own size, for card stock",
+  "@callingCardsPrintPromptOnePerPageDetail": {
+    "description": "Second line under the one-card-per-page choice in the print-calling-cards dialog."
+  },
+  "callingCardsPrintPromptConfirm": "Print",
+  "@callingCardsPrintPromptConfirm": {
+    "description": "Confirm button of the print-calling-cards dialog: opens the system print dialog."
+  },
+  "collectionPrintCallingCards": "Print calling cards",
+  "@collectionPrintCallingCards": {
+    "description": "Collection selection-mode overflow menu item, above Export as CSV: prints one calling card for each selected dance. Shown only while Settings > Experimental > Calling cards is on."
+  },
+  "collectionPrintCallingCardsError": "Couldn't print these calling cards. Your dances are unchanged. Try again.",
+  "@collectionPrintCallingCardsError": {
+    "description": "Snack bar shown when printing calling cards for the dances selected in the Collection fails."
   },
   "settingsProgramTemplatesTitle": "Program templates",
   "@settingsProgramTemplatesTitle": {

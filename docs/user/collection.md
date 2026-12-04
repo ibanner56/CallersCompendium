@@ -780,6 +780,12 @@ The changes:
 - **Edit custom field** — set one of your fields to a value, or choose **Clear
   this field**. For a choice field, the **+** button beside the list adds a new
   option on the spot, just as it does when editing a single dance.
+- **Print calling cards** — prints one calling card for each selected dance,
+  shown or not, in title order, after asking whether to print several cards to
+  a page or one per page. It is there only while **Print calling cards** is on
+  in Settings ▸ Experimental ▸ Calling cards, and it changes nothing, so
+  selection mode stays open. See
+  [Print calling cards](./sharing.md#print-calling-cards).
 - **Export as CSV** — saves or shares the selected dances, shown or not, as a
   spreadsheet. It changes nothing, so selection mode stays open. See
   [Export dances as a spreadsheet](./sharing.md#export-dances-as-a-spreadsheet-csv).

@@ -13381,11 +13381,38 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsCallingCardsSheetsSubtitle =>
-      'Udskriv på almindeligt papir, så mange kort pr. side som der er plads til, med mærker at skære efter. Papiret er det, du vælger, når du udskriver.';
+      'Udskriv på almindeligt papir, så mange kort pr. side som der er plads til, med mærker at skære efter. Papiret er det, du vælger, når du udskriver. En enkelt dans udskrives sådan; for et program eller valgte danse vælger du hver gang, med dette som udgangspunkt.';
 
   @override
   String get exportCallingCardsBiggerThanPaper =>
       'Disse kort er større end papiret, så hvert kort blev udskrevet mindre, ét pr. side.';
+
+  @override
+  String get callingCardsPrintPromptTitle => 'Udskriv kaldekort';
+
+  @override
+  String get callingCardsPrintPromptSheets => 'Flere kort pr. side';
+
+  @override
+  String get callingCardsPrintPromptSheetsDetail =>
+      'På almindeligt papir, med mærker at skære efter';
+
+  @override
+  String get callingCardsPrintPromptOnePerPage => 'Ét kort pr. side';
+
+  @override
+  String get callingCardsPrintPromptOnePerPageDetail =>
+      'Hver side har kortets egen størrelse, til karton';
+
+  @override
+  String get callingCardsPrintPromptConfirm => 'Udskriv';
+
+  @override
+  String get collectionPrintCallingCards => 'Udskriv kaldekort';
+
+  @override
+  String get collectionPrintCallingCardsError =>
+      'Kunne ikke udskrive disse kaldekort. Dine danse er uændrede. Prøv igen.';
 
   @override
   String get settingsProgramTemplatesTitle => 'Programskabeloner';

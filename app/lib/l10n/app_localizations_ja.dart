@@ -12844,11 +12844,37 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsCallingCardsSheetsSubtitle =>
-      '普通紙に、入るだけの枚数を並べて、切り取り用の目印を付けて印刷します。用紙は印刷時に選んだものを使います。';
+      '普通紙に、入るだけの枚数を並べて、切り取り用の目印を付けて印刷します。用紙は印刷時に選んだものを使います。1つのダンスはこの設定で印刷されます。プログラムや選択したダンスを印刷するときは、この設定を初期値として毎回選べます。';
 
   @override
   String get exportCallingCardsBiggerThanPaper =>
       'カードが用紙より大きいため、1ページに1枚ずつ縮小して印刷しました。';
+
+  @override
+  String get callingCardsPrintPromptTitle => 'コーリングカードを印刷';
+
+  @override
+  String get callingCardsPrintPromptSheets => '1ページに複数枚';
+
+  @override
+  String get callingCardsPrintPromptSheetsDetail => '普通紙に、切り取り用の目印付きで';
+
+  @override
+  String get callingCardsPrintPromptOnePerPage => '1ページに1枚';
+
+  @override
+  String get callingCardsPrintPromptOnePerPageDetail =>
+      '各ページがカードと同じサイズ。カード用紙向け';
+
+  @override
+  String get callingCardsPrintPromptConfirm => '印刷';
+
+  @override
+  String get collectionPrintCallingCards => 'コーリングカードを印刷';
+
+  @override
+  String get collectionPrintCallingCardsError =>
+      'コーリングカードを印刷できませんでした。ダンスは変更されていません。もう一度お試しください。';
 
   @override
   String get settingsProgramTemplatesTitle => 'プログラムのテンプレート';

@@ -13490,11 +13490,38 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsCallingCardsSheetsSubtitle =>
-      'Auf normales Papier drucken, so viele Karten pro Seite wie passen, mit Markierungen zum Zuschneiden. Das Papier wählst du beim Drucken.';
+      'Auf normales Papier drucken, so viele Karten pro Seite wie passen, mit Markierungen zum Zuschneiden. Das Papier wählst du beim Drucken. Ein einzelner Tanz wird so gedruckt; bei einem Programm oder ausgewählten Tänzen wählst du jedes Mal neu, ausgehend von dieser Einstellung.';
 
   @override
   String get exportCallingCardsBiggerThanPaper =>
       'Diese Karten sind größer als das Papier, daher wurde jede verkleinert und einzeln auf eine Seite gedruckt.';
+
+  @override
+  String get callingCardsPrintPromptTitle => 'Calling-Karten drucken';
+
+  @override
+  String get callingCardsPrintPromptSheets => 'Mehrere Karten pro Seite';
+
+  @override
+  String get callingCardsPrintPromptSheetsDetail =>
+      'Auf normalem Papier, mit Markierungen zum Zuschneiden';
+
+  @override
+  String get callingCardsPrintPromptOnePerPage => 'Eine Karte pro Seite';
+
+  @override
+  String get callingCardsPrintPromptOnePerPageDetail =>
+      'Jede Seite hat die Größe der Karte, für Karteikarten';
+
+  @override
+  String get callingCardsPrintPromptConfirm => 'Drucken';
+
+  @override
+  String get collectionPrintCallingCards => 'Calling-Karten drucken';
+
+  @override
+  String get collectionPrintCallingCardsError =>
+      'Diese Calling-Karten konnten nicht gedruckt werden. Deine Tänze sind unverändert. Versuche es erneut.';
 
   @override
   String get settingsProgramTemplatesTitle => 'Programmvorlagen';
