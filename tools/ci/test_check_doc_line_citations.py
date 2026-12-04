@@ -6,7 +6,8 @@ Run directly::
 
     python3 tools/ci/test_check_doc_line_citations.py
 
-Each test builds a throwaway (non-git) tree, so the directory-walk path is used.
+Each test builds a throwaway tree. All but ``test_git_listing_includes_markdown``
+are non-git trees, so they use the directory-walk path.
 """
 
 from __future__ import annotations
