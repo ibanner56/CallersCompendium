@@ -11,8 +11,8 @@
 
 - [Pipeline](#pipeline) — 21 lines
 - [Author resolution (resolve-or-create seam)](#author-resolution-resolve-or-create-seam) — 139 lines
-- [Sources](#sources) — 1119 lines
-  - [1. CallersBox — by link (primary)](#1-callersbox--by-link-primary) — 116 lines
+- [Sources](#sources) — 1154 lines
+  - [1. CallersBox — by link (primary)](#1-callersbox--by-link-primary) — 151 lines
   - [2. Caller's Companion migration (6.5)](#2-callers-companion-migration-65) — 97 lines
   - [3. ContraDB (6.4)](#3-contradb-64) — 33 lines
   - [Compound-shorthand fan-out: grand right and left (#295)](#compound-shorthand-fan-out-grand-right-and-left-295) — 186 lines
@@ -332,7 +332,8 @@ formation and progression, like the detail-page version") and then extended it
 to archives (*R2-intake7-native*, 2026-10-30: "Every source, archives included.
 Your own ratings, tags and notes are never overwritten by a re-import"). Before
 this, a re-import rebuilt the dance wholesale from the draft, and sources that
-carry no rating, tags or links (Caller's Box, ContraDB) erased them.
+carry no rating or tags (Caller's Box, ContraDB) erased them, as they did a
+dance's links, which neither source carried then.
 
 A **link** (`CommitAction.link`, a fuzzy match the caller chose to treat as the
 same dance) still replaces the dance's content wholesale, with these
@@ -474,6 +475,44 @@ is.
   "Simultaneous-action fan-out (`meanwhile`)" below).
 - `Permission: search` stubs import as metadata-only with a link to TCB.
 - Attribution: TCB id + appearances retained; UI shows "via The Caller's Box".
+- **Links.** Every dance with a numeric `ID` gets a source link to its TCB
+  page, labelled "The Caller's Box" (the same link a `.USR` record's
+  `CallersBox_id` gives). Then, in this order: `Videos`, `VirtualVideos`,
+  `VariantVideos` and `VariantVirtualVideos`, as video links; then each
+  `Appearances` entry with an address the export carries, as a source link
+  labelled with the appearance as the notes write it. A video entry is
+  `URL [{variant}] [<note> text] [<r> mark]`: the label is the list's prefix
+  (none, "Virtual", "Variant", "Virtual variant"), the `{…}` text after a colon
+  and the `<note>` text, in parentheses when there is a prefix; any other tag
+  (`<r>`, whose `+`/`s`/`-` TCB's own page does not show) is dropped with its
+  text. Only a clean `http`/`https` URL (`ccLinkUrl`) is linked, and a URL is
+  linked once, at its first occurrence, `http` and `https` counting as the
+  same (TCB #16691 cites its own video as an `http` appearance and lists it
+  as an `https` video; the videos come first, so it stays a video).
+  An appearance's address is its `link`, or a `lo` that is a whole URL, or
+  `https://contradb.com/dances/<lo>` when the source is `website contradb.com`
+  and `lo` is a number. Any other `lo` (`#page=37`, `dance/acd_267.html`,
+  `message/13498`) is relative to an address TCB keeps on its server for the
+  source and does not export, so it gives no link. Of 273 appearances in a
+  172-dance sample of the live site (December 2026: every 97th id from 7,
+  plus ids 1, 8206 and 19001), 130 had a relative `lo` (30 of them ContraDB
+  ids, which are linked), 42 a bare fragment, 101 none, and none a whole URL;
+  6 entries carried a `link`. So 36 appearances were linked. Resolving the rest would mean fetching and
+  reading TCB's HTML page as well, which the by-link import does not do (the
+  implementer's call; a hand-kept table of TCB's source addresses was the
+  alternative, rejected as one more thing to drift from TCB).
+  The links are written on a new import and on a link (which replaces a
+  dance's links with the record's, as for every source), never on a re-import,
+  status likewise: a dance imported before this change gains neither by being
+  re-imported (INTAKE-7 above).
+  The label prefixes are English, as the calling-notes headings are.
+- **Status.** `Status` `deprecated` and `broken` (any case; the export writes
+  lower case) set `DanceStatus.deprecated` / `.broken`; blank is `active`. Any
+  other non-blank value is `active` with `Status: <value>` in the calling notes.
+- **Notes.** After the music and any phrase-structure note come `Based on:`
+  (each `BasedOn` entry, verbatim) and `Appears in:`, each appearance written
+  `source [vol no] (p. page; date; as "altname"; note)`, keeping every part the
+  entry has, linked or not.
 - **Mixer inference (issue #732).** `Dance.mixer` is set `true` when **either**
   the source `Mixer?` field reads `"Yes"` (trimmed, case-insensitive — the corpus
   contains only `""` and `"Yes"`, so the vocabulary is not widened to `"1"`/
