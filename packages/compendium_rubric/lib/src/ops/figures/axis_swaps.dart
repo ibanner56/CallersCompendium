@@ -430,12 +430,31 @@ final class CrossTrails extends Operation {
   String toString() => 'cross_trails(${who.key}, ${dir.key}, ${who2.key})';
 }
 
-/// `square_through` — a chain of pull-bys alternating across and along, turning
-/// to face a new dancer after each.
+/// `square_through` — a chain of pull-bys alternating between the two axes of
+/// the hands four, turning to face a new dancer after each.
 ///
 /// The net effect depends only on `places mod 4`, because the two reflections
-/// generate a group of order four: one pull-by is a column swap, two compose to
-/// the diagonal, three to a row swap, and four return everyone home.
+/// generate a group of order four: one pull-by is a swap on the first axis,
+/// two compose to the diagonal, three to a swap on the other axis, and four
+/// return everyone home.
+///
+/// **The first pull-by is with [who], wherever they stand.** In the improper
+/// default that is partners, across the set, so one pull-by is a column swap
+/// and three a row swap. Where [who] stand along the set instead, the chain
+/// starts along it and the odd counts trade axes *(user-ruled 2026-12-04, on
+/// The Zen of Dance: "Square through 3 (NL;PR;NL)" goes along, across, along,
+/// because the first pull-by is with neighbours)*.
+///
+/// *(Agent's calls:)* the axis is read from where [who] stand, rather than
+/// from [who]'s name, as `circular_hey` does. It is read once for the whole
+/// set, from every [who] pair in a hands four, and is along only when every
+/// such pair stands in one column. Otherwise it is across, as before: when
+/// [who] pairs nobody, when a pair stands diagonally (a role set in the
+/// improper ring), and when the bands disagree. An unstated [who] is the
+/// taxonomy's default, partners, and is read like a stated one, since
+/// omitting a default must dance the same as stating it
+/// (`core_taxonomy_alignment_test.dart`). Only odd counts depend on the axis:
+/// two and four pull-bys land the same either way.
 final class SquareThrough extends Operation {
   const SquareThrough({
     this.who = WhoSet.partners,
@@ -445,10 +464,11 @@ final class SquareThrough extends Operation {
     this.places = 4,
   });
 
-  /// The odd (across) pull-by relationship. Descriptive.
+  /// The first and odd pull-bys' relationship; its pairs choose the first
+  /// axis (see the class comment).
   final WhoSet who;
 
-  /// The even (along) pull-by relationship. Descriptive.
+  /// The even pull-bys' relationship. Descriptive.
   final WhoSet who2;
 
   /// A balance lead-in; styling and beats only.
@@ -472,13 +492,43 @@ final class SquareThrough extends Operation {
   @override
   Result<Formation, OpError> perform(Formation formation) {
     final net = places % 4;
+    final firstAlong = _whoStandsAlong(formation);
+    final first = net == 1 || net == 2;
+    final second = net == 2 || net == 3;
     return Ok(
       reflectBands(
         formation,
-        columns: net == 1 || net == 2,
-        rows: net == 2 || net == 3,
+        columns: firstAlong ? second : first,
+        rows: firstAlong ? first : second,
       ),
     );
+  }
+
+  /// Whether every [who] pair in a hands four stands in one column, so the
+  /// first pull-by goes along the set (see the class comment).
+  ///
+  /// The pairs are only looked at, never danced, so a shadows pairing that
+  /// would strand dancers is not reported ([unwatchedShadowStrands]): the
+  /// figure is refused for that no more than it was before it read them.
+  bool _whoStandsAlong(Formation formation) {
+    var paired = false;
+    for (final band in handsFourBands(formation)) {
+      final pairs = unwatchedShadowStrands(
+        () => resolveWhoPairs(
+          formation,
+          who,
+          topRow: band.topRow,
+          bottomRow: band.bottomRow,
+        ),
+      );
+      for (final pair in pairs) {
+        final a = formation.stateOf(pair.a);
+        final b = formation.stateOf(pair.b);
+        if (a.col != b.col || a.row == b.row) return false;
+        paired = true;
+      }
+    }
+    return paired;
   }
 
   @override
