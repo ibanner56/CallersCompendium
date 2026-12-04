@@ -892,7 +892,7 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 > This stays inside rule 5 because the landmark comes from the *record*: it reads
 > figure parameters and notes, exactly as the positional rule reads formation and
 > move names. Nothing looks at where the dancers ended up. It is also not a search —
-> five placements at most are ever tried (each compiled at most twice, without and with
+> six placements at most are ever tried (each compiled at most twice, without and with
 > the whole-dance retries, and the N2 one up to twice more when a multiple progression
 > tries it first), each chosen by a named rule — which matters, because 155 of the
 > 416 dances a perfect oracle would rescue admit **more than one** working

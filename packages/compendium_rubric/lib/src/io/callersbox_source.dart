@@ -343,6 +343,19 @@ int _timesThrough(String payload) {
   return times;
 }
 
+/// Whether [a] and [b] dance the same move, a container (`meanwhile`,
+/// `modifier`) also holding the same moves in the same order.
+bool _sameMoves(core.Figure a, core.Figure b) {
+  if (a.move != b.move) return false;
+  if (!a.isContainer) return true;
+  final ac = a.subFigures, bc = b.subFigures;
+  if (ac.length != bc.length) return false;
+  for (var i = 0; i < ac.length; i++) {
+    if (!_sameMoves(ac[i], bc[i])) return false;
+  }
+  return true;
+}
+
 /// A phrase name of a later time through the tune: `2A1`, `3B2`.
 final _numberedPhrase = RegExp(r'^(\d+)[A-Z]\d*$');
 
@@ -368,7 +381,7 @@ List<int>? alternatingProgressionIndexes(core.Dance dance) {
   if (figures.length.isOdd || figures.isEmpty) return null;
   final half = figures.length ~/ 2;
   for (var i = 0; i < half; i++) {
-    if (figures[i].move != figures[i + half].move) return null;
+    if (!_sameMoves(figures[i], figures[i + half])) return null;
   }
   final n2 = nextNeighborsProgressionIndex(dance);
   final first = n2 != null && n2 < half ? n2 : half - 1;
@@ -449,8 +462,8 @@ DanceRun runCoreDance(core.StructuredDraft draft, {String label = '<draft>'}) {
   // with the next neighbours (below). A multiple progression may try a
   // reading first: its "face next" figures, an alternating dance's same
   // figure each time through, or the N2 reading when that places every
-  // progression (below). The retries are deliberately not a search: at most
-  // one placement per reading is tried, six in all (each compiled twice at
+  // progression (below). The retries are deliberately not a search: each
+  // reading is tried once, six placements in all (each compiled twice at
   // most, without and then with the whole-dance retries, below, and the N2
   // one up to twice more when it is tried first), each chosen
   // by reading the figures rather than the formation, and a failed retry is

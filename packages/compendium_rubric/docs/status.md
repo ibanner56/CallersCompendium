@@ -332,11 +332,11 @@
 >
 > **Alternating dances progress twice (2026-12-04)**: a Caller's Box record
 > marked `Single` whose phrases go through the tune twice (`2A1` to `2B2`)
-> is read as `Double`, and tries first a reading with one progression on the
-> same figure each time through (`implementation.md` §10.1). User-ruled
-> (Hudson on Alternating Corners); reading "the same figure" as the same
-> position in two halves that dance the same moves is the agent's call. Against `rubric` at
-> `6d514530`: 4,898 to 4,921 compiled in scope (of 5,816), 23 gained, none
+> is read as `Double`, and tries, right after any "face next" reading, one
+> with a progression on the same figure each time through
+> (`implementation.md` §10.1). User-ruled (Hudson on Alternating Corners);
+> reading "the same figure" as the same position in two halves that dance
+> the same moves is the agent's call. Against `rubric` at `6d514530`: 4,898 to 4,921 compiled in scope (of 5,816), 23 gained, none
 > lost, 6 in the core set (Alternating Corners, Labor of Love, Turning in
 > Turn, The Digital Divide, Across the Pond, Hey Man {alternating version}).
 >
