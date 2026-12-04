@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:compendium_app/src/theme/app_theme.dart';
+import 'package:compendium_app/src/theme/keyboard_dismiss.dart';
 import 'package:compendium_app/src/widgets/app_dropdown_field.dart';
 import 'package:compendium_app/src/widgets/app_shortcuts.dart';
 import 'package:flutter/gestures.dart';
@@ -273,6 +274,80 @@ void main() {
     );
     handle.dispose();
   });
+
+  for (final filterable in [false, true]) {
+    testWidgets(
+      'on touch, dragging the open menu scrolls it and leaves it '
+      'open (filterable: $filterable)',
+      (tester) async {
+        // The app's scroll behavior: on a phone, a drag in a scroll view drops
+        // the focus to put the keyboard away, and the page's list heard the
+        // menu's drags too, so the menu closed on its own scroll.
+        await setScreenSize(tester, const Size(400, 600));
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light,
+            scrollBehavior: const AppScrollBehavior(),
+            home: Scaffold(
+              body: ListView(
+                key: const ValueKey('page'),
+                padding: const EdgeInsets.all(16),
+                children: [
+                  AppDropdownField<int>(
+                    key: _fieldKey,
+                    value: 0,
+                    filterable: filterable,
+                    entries: [
+                      for (var i = 0; i < 40; i++)
+                        AppDropdownEntry<int>(value: i, label: 'Entry $i'),
+                    ],
+                    decoration: const InputDecoration(labelText: 'Pick'),
+                    onChanged: (_) {},
+                  ),
+                  const SizedBox(height: 900),
+                ],
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.byKey(_fieldKey));
+        await tester.pumpAndSettle();
+        expect(dropdownEntry('Entry 5'), findsOneWidget);
+        final page = tester
+            .state<ScrollableState>(
+              find
+                  .descendant(
+                    of: find.byKey(const ValueKey('page')),
+                    matching: find.byType(Scrollable),
+                  )
+                  .first,
+            )
+            .position;
+        final menu = tester
+            .state<ScrollableState>(
+              find
+                  .ancestor(
+                    of: dropdownEntry('Entry 5'),
+                    matching: find.byType(Scrollable),
+                  )
+                  .first,
+            )
+            .position;
+
+        await tester.drag(dropdownEntry('Entry 5'), const Offset(0, -150));
+        await tester.pumpAndSettle();
+
+        expect(menu.pixels, greaterThan(0), reason: 'the menu scrolled');
+        expect(page.pixels, 0, reason: 'the page did not');
+        expect(find.byType(MenuItemButton), findsWidgets, reason: 'still open');
+        // Android and iOS: the platforms where a drag puts the keyboard away.
+      },
+      variant: TargetPlatformVariant({
+        TargetPlatform.android,
+        TargetPlatform.iOS,
+      }),
+    );
+  }
 
   group('to assistive technology', () {
     bool menuOpen() => find.byType(MenuItemButton).evaluate().isNotEmpty;

@@ -377,8 +377,12 @@ class FigureParamEditor extends StatelessWidget {
       // width whether a value is picked or cleared.
       widthFits: [?hintIfEmpty],
       value: current,
-      // A long vocabulary (an unnarrowed set of dancers) can be typed.
-      filterable: selectable.length >= appDropdownFilterFrom,
+      // A long vocabulary (an unnarrowed set of dancers) can be typed on a
+      // computer. On a phone or tablet a parameter is picked, never typed:
+      // a tap opens the menu, which scrolls, and never the keyboard.
+      filterable:
+          !appDropdownOnTouch(context) &&
+          selectable.length >= appDropdownFilterFrom,
       decoration: InputDecoration(
         labelText: figureParamKeyLabel(l10n, paramKey, moveId: moveId),
         isDense: denseControls(context),
