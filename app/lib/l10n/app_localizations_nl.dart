@@ -13457,11 +13457,45 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settingsCallingCardsSheetsSubtitle =>
-      'Afdrukken op gewoon papier, zoveel kaarten per pagina als er passen, met snijtekens. Het papier is het papier dat je kiest bij het afdrukken.';
+      'Afdrukken op gewoon papier, zoveel kaarten per pagina als er passen, met snijtekens. Het papier is het papier dat je kiest bij het afdrukken. Eén dans wordt zo afgedrukt; voor een programma of geselecteerde dansen kies je elke keer opnieuw, met dit als uitgangspunt.';
 
   @override
   String get exportCallingCardsBiggerThanPaper =>
       'Deze kaarten zijn groter dan het papier, dus elke kaart is kleiner afgedrukt, één per pagina.';
+
+  @override
+  String get callingCardsPrintPromptTitle => 'Callkaarten afdrukken';
+
+  @override
+  String get callingCardsPrintPromptSheets => 'Meerdere kaarten per pagina';
+
+  @override
+  String get callingCardsPrintPromptSheetsDetail =>
+      'Op gewoon papier, met snijtekens';
+
+  @override
+  String get callingCardsPrintPromptOnePerPage => 'Eén kaart per pagina';
+
+  @override
+  String get callingCardsPrintPromptOnePerPageDetail =>
+      'Elke pagina heeft het formaat van de kaart, voor karton';
+
+  @override
+  String get callingCardsPrintPromptConfirm => 'Afdrukken';
+
+  @override
+  String get collectionPrintCallingCards => 'Callkaarten afdrukken';
+
+  @override
+  String get callingCardsPrintJobName => 'Callkaarten';
+
+  @override
+  String get collectionPrintCallingCardsNoneLeft =>
+      'Geen van deze dansen staat nog in je collectie, dus er valt niets af te drukken.';
+
+  @override
+  String get collectionPrintCallingCardsError =>
+      'Deze callkaarten konden niet worden afgedrukt. Je dansen zijn ongewijzigd. Probeer het opnieuw.';
 
   @override
   String get settingsProgramTemplatesTitle => 'Programmasjablonen';

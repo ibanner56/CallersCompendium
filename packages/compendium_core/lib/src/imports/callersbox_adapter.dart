@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../model/dance.dart';
+import '../model/dance_link.dart';
 import '../model/enums.dart';
 import '../model/figure.dart';
 import '../model/formation.dart';
@@ -9,6 +10,7 @@ import '../taxonomy/cast_vocabulary.dart';
 import '../util/text_sanitizer.dart';
 import 'author_tokenizer.dart';
 import 'beat_implied_balance.dart';
+import 'callers_companion_mapping.dart' show callersBoxDanceUrl, ccLinkUrl;
 import 'callersbox_figure_dialect.dart';
 import 'figure_parser.dart';
 import 'figure_text_scrub.dart';
@@ -74,7 +76,17 @@ import '../taxonomy/param_types.dart' show ParamVocab, roryTwoPlacesParam;
 /// into [Formation.detail], while unclassified source text remains there.
 /// `Progression` maps best-effort; `PhraseStructure` empty means the default,
 /// and a formula followed by a parenthesised note (`4*4*3 (slip jig)`) imports
-/// as the formula, the note going into [Dance.callingNotes].
+/// as the formula, the note going into [Dance.callingNotes]. `Status`
+/// `deprecated`/`broken` set [Dance.status]; `BasedOn` and every
+/// `Appearances` entry, with its volume, page, date and other titles, go into
+/// the calling notes.
+///
+/// ## Links
+/// [Dance.links] holds the dance's TCB page, each appearance whose address the
+/// export carries (a `link`, a whole-URL `lo`, or a ContraDB id), and each
+/// entry of the four video lists, labelled with its variant and note
+/// ([_buildLinks]). The links do not depend on the permission tier: a
+/// metadata-only dance carries them too.
 ///
 /// ## Contract
 /// - [discover] decodes the payload once and accepts a single TCB dance object,
@@ -266,8 +278,10 @@ class CallersBoxAdapter implements SourceAdapter {
         progression: progression,
         phraseStructure: phraseStructure,
         figures: figures,
+        status: _parseStatus(dance['Status']),
         callingNotes: _buildNotes(dance, phraseNote: phraseParse.note),
         tunes: _sanitizeLineList(_asStringList(dance['Tunes'])),
+        links: _buildLinks(dance),
         // The pipeline attaches provenance at commit, derived from `raw`.
         createdAt: _epoch,
         updatedAt: _epoch,
@@ -2928,6 +2942,16 @@ class CallersBoxAdapter implements SourceAdapter {
       parts.add('Phrase structure note: $phraseNote');
     }
 
+    final basedOn = _asStringList(dance['BasedOn']);
+    if (basedOn.isNotEmpty) {
+      parts.add('Based on: ${basedOn.join('; ')}');
+    }
+
+    final status = _unmappedStatus(dance['Status']);
+    if (status != null) {
+      parts.add('Status: $status');
+    }
+
     final appearances = _formatAppearances(dance['Appearances']);
     if (appearances.isNotEmpty) {
       parts.add('Appears in: $appearances');
@@ -2940,20 +2964,205 @@ class CallersBoxAdapter implements SourceAdapter {
     return sanitizeImportedText(parts.join('\n\n')).trim();
   }
 
+  /// Every appearance in [raw], formatted by [_formatAppearance] and joined
+  /// for the calling notes. The notes list them all, linked or not: most
+  /// carry no address the JSON export resolves ([_appearanceUrl]).
   String _formatAppearances(Object? raw) {
     if (raw is! List) return '';
-    final entries = <String>[];
-    for (final item in raw) {
-      if (item is! Map) continue;
-      final source = _asString(item['source'])?.trim();
-      if (source == null || source.isEmpty) continue;
-      final page = _asString(item['p'])?.trim();
-      entries.add(
-        page != null && page.isNotEmpty ? '$source (p. $page)' : source,
+    return [
+      for (final item in raw)
+        if (item is Map) ?_formatAppearance(item),
+    ].join('; ');
+  }
+
+  /// One TCB `Appearances` entry as text, or null when it names no source:
+  /// the source, its volume and number (`American Dance Circle 1999 Mar`), the
+  /// page, the date, the names the dance appeared under there, and TCB's own
+  /// notes on the entry (`Garbled`, `With pictures`). Each part is read when
+  /// it is a string, number or boolean (or a list of them, for `altnames` and
+  /// `notes`); any other value is skipped.
+  static String? _formatAppearance(Map<Object?, Object?> item) {
+    final source = _asString(item['source'])?.trim();
+    if (source == null || source.isEmpty) return null;
+    String? part(String key) {
+      final value = _asString(item[key])?.trim();
+      return value == null || value.isEmpty ? null : value;
+    }
+
+    final issue = [?part('vol'), ?part('no')].join(' ');
+    final page = part('p');
+    final date = part('date');
+    final altNames = _asStringList(item['altnames']);
+    final notes = _asStringList(item['notes']);
+    final details = [
+      if (page != null) 'p. $page',
+      ?date,
+      if (altNames.isNotEmpty) 'as ${altNames.map((n) => '"$n"').join(', ')}',
+      ...notes,
+    ];
+    return [
+      source,
+      if (issue.isNotEmpty) ' $issue',
+      if (details.isNotEmpty) ' (${details.join('; ')})',
+    ].join();
+  }
+
+  // --- Status ----------------------------------------------------------------
+
+  /// TCB `Status` as a [DanceStatus]: `Deprecated` (the author disavows the
+  /// dance) and `Broken` (it does not work as written) are the two values
+  /// [DanceStatus] mirrors; blank, and any other value, is
+  /// [DanceStatus.active]. Matched case-insensitively: the export writes them
+  /// in lower case.
+  static DanceStatus _parseStatus(Object? raw) =>
+      switch (_asString(raw)?.trim().toLowerCase()) {
+        'deprecated' => DanceStatus.deprecated,
+        'broken' => DanceStatus.broken,
+        _ => DanceStatus.active,
+      };
+
+  /// A non-blank TCB `Status` that [_parseStatus] does not map, kept for the
+  /// calling notes so it is not lost; null otherwise.
+  static String? _unmappedStatus(Object? raw) {
+    final text = _asString(raw)?.trim();
+    if (text == null || text.isEmpty) return null;
+    if (_parseStatus(text) != DanceStatus.active) return null;
+    return text;
+  }
+
+  // --- Links -----------------------------------------------------------------
+
+  /// The dance's links: its page on The Caller's Box, each video in the four
+  /// video lists, and each appearance whose address the JSON carries
+  /// ([_appearanceUrl]), in that order. Only an `http`/`https` URL passing
+  /// [ccLinkUrl] is kept, and a URL is linked once, at its first occurrence,
+  /// its scheme ignored: so a video an appearance also cites stays a video. Link ids are
+  /// placeholders: the import pipeline gives every link a fresh id at commit.
+  List<DanceLink> _buildLinks(Map<String, Object?> dance) {
+    final linked = <String>{};
+    final links = <DanceLink>[];
+    void add(LinkKind kind, String? url, String? label) {
+      // `http://` and `https://` name the same page here: TCB lists one video
+      // both ways (an `http` appearance, an `https` video, TCB #16691).
+      if (url == null || !linked.add(url.replaceFirst(_httpScheme, ''))) {
+        return;
+      }
+      final cleanLabel = _sanitizeLine(label);
+      links.add(
+        DanceLink(
+          id: 'callersbox-link-${links.length}',
+          kind: kind,
+          url: url,
+          label: cleanLabel,
+        ),
       );
     }
-    return entries.join('; ');
+
+    add(
+      LinkKind.source,
+      callersBoxDanceUrl(_asString(dance['ID'])),
+      "The Caller's Box",
+    );
+    for (final (key, prefix) in _videoLists) {
+      for (final entry in _asStringList(dance[key])) {
+        final video = _parseVideoEntry(entry, prefix: prefix);
+        if (video == null) continue;
+        add(LinkKind.video, video.url, video.label);
+      }
+    }
+    final appearances = dance['Appearances'];
+    if (appearances is List) {
+      for (final item in appearances) {
+        if (item is! Map) continue;
+        add(LinkKind.source, _appearanceUrl(item), _formatAppearance(item));
+      }
+    }
+    return links;
   }
+
+  /// The four TCB video lists, in the order their links are added, each with
+  /// the label prefix that says what the video shows: the dance as written,
+  /// danced virtually (TCB's `Virtual?` adaptations for dancing apart), a
+  /// variant, or a variant danced virtually.
+  static const List<(String, String?)> _videoLists = [
+    ('Videos', null),
+    ('VirtualVideos', 'Virtual'),
+    ('VariantVideos', 'Variant'),
+    ('VariantVirtualVideos', 'Virtual variant'),
+  ];
+
+  /// The scheme stripped from a URL's de-duplication key in [_buildLinks], so
+  /// `http` and `https` count as one URL.
+  static final RegExp _httpScheme = RegExp('^https?://', caseSensitive: false);
+
+  /// One TCB video entry, `URL [{variant}] [<note> text] [<r> mark]`, read
+  /// as the link's URL and label. The URL is the first word, kept only when
+  /// [ccLinkUrl] accepts it. `{…}` describes how a variant differs, and
+  /// `<note>` is TCB's note on the video (`with walkthrough`); both go into
+  /// the label after [prefix]. Any other `<tag>` (TCB's undocumented `<r>`
+  /// mark, `+`/`s`/`-`, which its own page does not show) is dropped with
+  /// its text.
+  static ({String url, String? label})? _parseVideoEntry(
+    String entry, {
+    String? prefix,
+  }) {
+    final trimmed = entry.trim();
+    final space = trimmed.indexOf(_whitespaceRun);
+    final url = ccLinkUrl(space < 0 ? trimmed : trimmed.substring(0, space));
+    if (url == null) return null;
+    var rest = space < 0 ? '' : trimmed.substring(space);
+    final variantMatch = _videoVariant.firstMatch(rest);
+    final variant = variantMatch?.group(1)?.trim();
+    if (variantMatch != null) {
+      rest = rest.replaceRange(variantMatch.start, variantMatch.end, ' ');
+    }
+    final notes = <String>[];
+    // Text before the first tag reads as a note; each `<note>` adds its own.
+    var tag = 'note';
+    var start = 0;
+    for (final m in _videoTag.allMatches(rest)) {
+      if (tag == 'note') notes.add(rest.substring(start, m.start).trim());
+      tag = m.group(1)!.toLowerCase();
+      start = m.end;
+    }
+    if (tag == 'note') notes.add(rest.substring(start).trim());
+    final note = notes.where((n) => n.isNotEmpty).join('; ');
+    final head = [
+      ?prefix,
+      if (variant != null && variant.isNotEmpty) variant,
+    ].join(': ');
+    final label = head.isEmpty
+        ? note
+        : note.isEmpty
+        ? head
+        : '$head ($note)';
+    return (url: url, label: label.isEmpty ? null : label);
+  }
+
+  static final RegExp _videoVariant = RegExp(r'\{([^{}]*)\}');
+  static final RegExp _videoTag = RegExp(r'<([A-Za-z]+)>');
+
+  /// The address of a TCB appearance, when the JSON export carries one: its
+  /// `link`, or a `lo` that is a whole URL. A ContraDB appearance's `lo` is
+  /// the dance's ContraDB id, so it becomes that dance's ContraDB page. Any
+  /// other `lo` is relative to an address TCB keeps for the source on its
+  /// server and does not export (a PDF's `#page=37`, a file name), so it
+  /// gives no link; the appearance stays in the calling notes.
+  static String? _appearanceUrl(Map<Object?, Object?> item) {
+    final link = ccLinkUrl(_asString(item['link']));
+    if (link != null) return link;
+    final lo = _asString(item['lo'])?.trim();
+    if (lo == null || lo.isEmpty) return null;
+    final absolute = ccLinkUrl(lo);
+    if (absolute != null) return absolute;
+    final source = _asString(item['source'])?.trim().toLowerCase();
+    if (source == 'website contradb.com' && _contraDbId.hasMatch(lo)) {
+      return 'https://contradb.com/dances/$lo';
+    }
+    return null;
+  }
+
+  static final RegExp _contraDbId = RegExp(r'^[0-9]{1,9}$');
 
   // --- Top-level shape helpers ----------------------------------------------
 

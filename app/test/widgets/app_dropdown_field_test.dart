@@ -340,6 +340,111 @@ void main() {
       );
     });
 
+    testWidgets('a dense field is as tall as a dense text field with an '
+        'icon, so Search in lines up with the search box beside it', (
+      tester,
+    ) async {
+      const textKey = ValueKey('text');
+      await tester.pumpWidget(
+        MaterialApp(
+          // Touch density, as on a phone, whatever platform runs the test.
+          theme: AppTheme.light.copyWith(visualDensity: VisualDensity.standard),
+          home: Scaffold(
+            body: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Expanded(
+                  child: TextField(
+                    key: textKey,
+                    decoration: InputDecoration(
+                      labelText: 'Search',
+                      isDense: true,
+                      prefixIcon: Icon(Icons.search),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: AppDropdownField<String?>(
+                    key: _fieldKey,
+                    value: 'a',
+                    entries: _entries,
+                    decoration: const InputDecoration(
+                      labelText: 'Search in',
+                      isDense: true,
+                    ),
+                    onChanged: (_) {},
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      expect(
+        tester.getSize(find.byKey(_fieldKey)).height,
+        tester.getSize(find.byKey(textKey)).height,
+      );
+    });
+
+    testWidgets('a dense field\'s smaller arrow keeps the theme\'s shape and '
+        'High contrast outline', (tester) async {
+      final theme = AppTheme.highContrast.copyWith(
+        visualDensity: VisualDensity.standard,
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: theme,
+          home: Scaffold(
+            body: AppDropdownField<String?>(
+              key: _fieldKey,
+              value: 'a',
+              entries: _entries,
+              decoration: const InputDecoration(isDense: true),
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      );
+      final arrow = find.descendant(
+        of: find.byKey(_fieldKey),
+        matching: find.byType(IconButton),
+      );
+      final style = IconButtonTheme.of(tester.element(arrow)).style!;
+      final themed = theme.iconButtonTheme.style!;
+      expect(themed.side?.resolve({}), isNotNull);
+      expect(style.side?.resolve({}), themed.side?.resolve({}));
+      expect(style.shape?.resolve({}), themed.shape?.resolve({}));
+      // Still the smaller arrow.
+      expect(tester.getSize(arrow), const Size.square(40));
+    });
+
+    testWidgets('a dense filterable field keeps its arrow a full-size '
+        'button, a target of its own', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light.copyWith(visualDensity: VisualDensity.standard),
+          home: Scaffold(
+            body: AppDropdownField<String?>(
+              key: _fieldKey,
+              value: 'a',
+              entries: _entries,
+              filterable: true,
+              decoration: const InputDecoration(isDense: true),
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      );
+      final arrow = find.descendant(
+        of: find.byKey(_fieldKey),
+        matching: find.byType(IconButton),
+      );
+      expect(
+        tester.getSize(arrow).height,
+        greaterThanOrEqualTo(kMinInteractiveDimension),
+      );
+    });
+
     testWidgets('with a hardware keyboard, Esc and go back on its arrow '
         'reach the page', (tester) async {
       final pageEsc = await _pumpWithPageEsc(tester);

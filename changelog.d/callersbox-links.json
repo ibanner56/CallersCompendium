@@ -1,0 +1,21 @@
+{
+  "id": "callersbox-links",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "A dance you import from The Caller's Box now links to its page there, to every video the Box lists for it, and to each published source the Box gives a web address for, such as its ContraDB entry. A video of a variant is labelled with what the variant changes. Re-importing a dance you already have does not add them."
+    ],
+    "changed": [
+      "A dance The Caller's Box marks as deprecated or broken now imports with that status instead of as active.",
+      "A dance imported from The Caller's Box now notes the dances it is based on, and lists each place it appeared with its volume, issue, date and the title it appeared under."
+    ]
+  },
+  "core": {
+    "added": [
+      "CallersBoxAdapter fills Dance.links from the dance's TCB page, its Videos, VirtualVideos, VariantVideos and VariantVirtualVideos, and Appearances that carry an absolute address or a ContraDB id."
+    ],
+    "changed": [
+      "CallersBoxAdapter maps Status to DanceStatus, and adds BasedOn and each appearance's vol, no, date, altnames and notes to the calling notes."
+    ]
+  }
+}

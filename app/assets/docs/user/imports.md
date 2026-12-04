@@ -142,6 +142,17 @@ A few honest notes about these online imports:
   online search leaves those out.
 - Figures come in as recognized moves where the app can read them and as
   plain-text figures otherwise, the same as every other import.
+- A Caller's Box dance also brings its **links**: its page on The Caller's
+  Box, every video the Box lists for it, and each place it was published that
+  the Box gives a web address for, such as its ContraDB entry or a mailing-list
+  post. A video of a variant is labelled with what the variant changes, and a
+  video of the dance danced apart is labelled "Virtual". The Box keeps most
+  book and PDF addresses to itself, so those sources are listed in the notes
+  instead, under "Appears in:", with their volume, page and the title the dance
+  appeared under. The dances it is based on are noted under "Based on:", and a
+  dance the Box marks as deprecated or broken keeps that status. A dance
+  already in your collection keeps its own links and status when you
+  re-import it, which brings in only its figures, formation and progression.
 - To have every dance you import on its own tagged automatically — a "no card"
   tag, say — choose the tags under **Settings ▸ Defaults ▸ Import defaults**.
   See [Settings](./settings.md#import-defaults).

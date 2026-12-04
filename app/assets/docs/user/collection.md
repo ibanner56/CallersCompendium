@@ -743,7 +743,8 @@ or long-press
 a row on a touchscreen. Tick as many dances as you like, then apply one change
 across all of them. Tags and level are on the toolbar; the rest are under
 **More batch actions**, grouped as details (rating, status), other (tunes,
-custom field) and export (**Export as CSV**), with **Delete** on its own at the
+custom field) and export (**Print calling cards**, when calling cards are on,
+and **Export as CSV**), with **Delete** on its own at the
 bottom.
 
 The bar at the top counts how many dances you have selected. **Select all**
@@ -780,6 +781,12 @@ The changes:
 - **Edit custom field** — set one of your fields to a value, or choose **Clear
   this field**. For a choice field, the **+** button beside the list adds a new
   option on the spot, just as it does when editing a single dance.
+- **Print calling cards** — prints one calling card for each selected dance,
+  shown or not, in title order, after asking whether to print several cards to
+  a page or one per page. It is there only while **Print calling cards** is on
+  in Settings ▸ Experimental ▸ Calling cards, and it changes nothing, so
+  selection mode stays open. See
+  [Print calling cards](./sharing.md#print-calling-cards).
 - **Export as CSV** — saves or shares the selected dances, shown or not, as a
   spreadsheet. It changes nothing, so selection mode stays open. See
   [Export dances as a spreadsheet](./sharing.md#export-dances-as-a-spreadsheet-csv).

@@ -22,6 +22,7 @@ import '../data/related_dance_links.dart';
 import '../data/online_paging.dart';
 import '../data/online_search.dart';
 import '../data/require_event_date_for_history_scope.dart';
+import '../data/calling_card_settings_scope.dart';
 import '../data/calling_history_tracking_scope.dart';
 import '../data/require_performed_for_history_scope.dart';
 import '../data/repositories_scope.dart';
@@ -85,7 +86,9 @@ import 'dance_reimport_flow.dart';
 import 'published_collection_navigation.dart';
 import '../export/csv_export.dart';
 import '../widgets/adaptive_fab.dart';
+import '../widgets/dances_calling_cards_print_action.dart';
 import '../widgets/dances_csv_export_action.dart';
+import '../widgets/dance_export_actions.dart' show PdfLayouter;
 
 /// Collection screen: browse and search the dance library
 /// (`docs/design/ux.md` §1). A unified full-text search bar, a one-tap facet
@@ -131,6 +134,7 @@ class DanceListScreen extends StatefulWidget {
     this.callersBoxOnline,
     this.contraDbOnline,
     this.csvExportDelivery = const CsvExportDelivery(),
+    this.callingCardsPdfLayouter,
     this.clock = const SearchClock(),
     this.isActive = true,
   });
@@ -178,6 +182,10 @@ class DanceListScreen extends StatefulWidget {
 
   /// Delivers the selection's **Export as CSV** file (#2332); a test seam.
   final CsvExportDelivery csvExportDelivery;
+
+  /// Stands in for the print dialog when the selection's **Print calling
+  /// cards** runs; a test seam. Null opens the system print dialog.
+  final PdfLayouter? callingCardsPdfLayouter;
 
   /// Where "today" comes from, for a calling-history window ("Within 3
   /// months") and for saving one as a distance: the caller's own calendar day,
@@ -241,6 +249,7 @@ enum _BatchMoreAction {
   addTunes,
   clearTunes,
   editCustomField,
+  printCallingCards,
   exportCsv,
   delete,
 }
@@ -2221,6 +2230,20 @@ class _DanceListScreenState extends State<DanceListScreen>
     );
   }
 
+  /// Prints a calling card for each selected dance, shown or not, after
+  /// asking whether to tile them several to a page
+  /// ([printDancesCallingCards]). Selection mode stays open, since nothing
+  /// changed.
+  Future<void> _batchPrintCallingCards() {
+    if (_selection.isEmpty) return Future.value();
+    return printDancesCallingCards(
+      context,
+      danceIds: _selection.snapshot(),
+      source: 'dance_list_screen._batchPrintCallingCards',
+      pdfLayouter: widget.callingCardsPdfLayouter,
+    );
+  }
+
   /// Sets the star rating on the selected dances via the batched,
   /// single-transaction [DanceRepository.setRatingForMany] (parallel to
   /// [_batchSetLevel]). Captures prior per-dance ratings for Undo.
@@ -3041,6 +3064,7 @@ class _DanceListScreenState extends State<DanceListScreen>
         ? l10n.collectionDeselectAllTooltip(_results.length)
         : l10n.collectionSelectAllTooltip(_results.length);
     final selectAllEnabled = _canSelectAll;
+    final callingCards = CallingCardSettingsScope.of(context).enabled;
     return AppBar(
       leading: IconButton(
         key: const ValueKey('batch-exit'),
@@ -3099,6 +3123,8 @@ class _DanceListScreenState extends State<DanceListScreen>
                 _batchClearTunes();
               case _BatchMoreAction.editCustomField:
                 _batchCustomField();
+              case _BatchMoreAction.printCallingCards:
+                _batchPrintCallingCards();
               case _BatchMoreAction.exportCsv:
                 _batchExportCsv();
               case _BatchMoreAction.delete:
@@ -3149,8 +3175,17 @@ class _DanceListScreenState extends State<DanceListScreen>
               child: Text(l10n.collectionEditCustomField),
             ),
             // Export changes nothing, so it has its own group after the
-            // edits (`bulk-selection.md`, "Selection bar layout").
+            // edits (`bulk-selection.md`, "Selection bar layout"). Calling
+            // cards are offered only while their experimental setting is on,
+            // as in the Export menus.
             const PopupMenuDivider(),
+            if (callingCards)
+              PopupMenuItem(
+                key: const ValueKey('batch-print-calling-cards'),
+                value: _BatchMoreAction.printCallingCards,
+                enabled: canAct,
+                child: Text(l10n.collectionPrintCallingCards),
+              ),
             PopupMenuItem(
               key: const ValueKey('batch-export-csv'),
               value: _BatchMoreAction.exportCsv,

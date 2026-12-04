@@ -12830,13 +12830,53 @@
   "@settingsCallingCardsSheetsTitle": {
     "x-sourceSha256": "007bda11261b6308f8db8297b032d3c34ef5de13a70b016bbd3035eece0765a6"
   },
-  "settingsCallingCardsSheetsSubtitle": "Imprimer sur du papier ordinaire, autant de fiches par page qu’il en tient, avec des repères de coupe. Le papier est celui que vous choisissez à l’impression.",
+  "settingsCallingCardsSheetsSubtitle": "Imprimer sur du papier ordinaire, autant de fiches par page qu’il en tient, avec des repères de coupe. Le papier est celui que vous choisissez à l’impression. Une seule danse s’imprime ainsi ; pour un programme ou des danses sélectionnées, vous choisissez à chaque fois, en partant de ce réglage.",
   "@settingsCallingCardsSheetsSubtitle": {
-    "x-sourceSha256": "c8643e6ca58f504b9366e91a1f70cd69ffec7c376b4a588ae25dab4787a0f8c4"
+    "x-sourceSha256": "5bef22dadd7486bcd8b6545d20b741185116f459e7e948e5d71c1f5d537ae0e1"
   },
   "exportCallingCardsBiggerThanPaper": "Ces fiches sont plus grandes que le papier : chacune a donc été imprimée en plus petit, une par page.",
   "@exportCallingCardsBiggerThanPaper": {
     "x-sourceSha256": "b72cf3ae14970e26d9ca98cdea00c2c9a23b004b7d9084777486e2730750cbd6"
+  },
+  "callingCardsPrintPromptTitle": "Imprimer les fiches d’appel",
+  "@callingCardsPrintPromptTitle": {
+    "x-sourceSha256": "755d6b903e0cbd21ae1058987b652ce42fc638222a9b378256db5f43aadf95f7"
+  },
+  "callingCardsPrintPromptSheets": "Plusieurs fiches par page",
+  "@callingCardsPrintPromptSheets": {
+    "x-sourceSha256": "007bda11261b6308f8db8297b032d3c34ef5de13a70b016bbd3035eece0765a6"
+  },
+  "callingCardsPrintPromptSheetsDetail": "Sur du papier ordinaire, avec des repères de coupe",
+  "@callingCardsPrintPromptSheetsDetail": {
+    "x-sourceSha256": "d20f8aca76dbb09a702d619e0ac5e3a408a15e80a6825e70daaf68da98873868"
+  },
+  "callingCardsPrintPromptOnePerPage": "Une fiche par page",
+  "@callingCardsPrintPromptOnePerPage": {
+    "x-sourceSha256": "f25bd58ae22a1abaa39eb464d77c7fd481ce713bd5edd8d7717afddb9b14dff2"
+  },
+  "callingCardsPrintPromptOnePerPageDetail": "Chaque page a la taille de la fiche, pour du bristol",
+  "@callingCardsPrintPromptOnePerPageDetail": {
+    "x-sourceSha256": "568d2f7e0614dc35f2579a9ed048d41cc1eaf19c8de4bd3a37040c08b8eaab3d"
+  },
+  "callingCardsPrintPromptConfirm": "Imprimer",
+  "@callingCardsPrintPromptConfirm": {
+    "x-sourceSha256": "df0fe79898ef413ea686b3c25368cff678815b14862c796aa366ca40bdb547c7"
+  },
+  "collectionPrintCallingCards": "Imprimer les fiches d’appel",
+  "@collectionPrintCallingCards": {
+    "x-sourceSha256": "755d6b903e0cbd21ae1058987b652ce42fc638222a9b378256db5f43aadf95f7"
+  },
+  "callingCardsPrintJobName": "Fiches d’appel",
+  "@callingCardsPrintJobName": {
+    "x-sourceSha256": "4389f7e10c996f06485184f6693fc44368c344b1fecd4943096e833d3637fa01"
+  },
+  "collectionPrintCallingCardsNoneLeft": "Aucune de ces danses n’est plus dans votre collection : il n’y a rien à imprimer.",
+  "@collectionPrintCallingCardsNoneLeft": {
+    "x-sourceSha256": "cd614abb7038d3bbbf498ca2cf413ee1e3c1562d3fa69063d2e87bbdadc3fa4c"
+  },
+  "collectionPrintCallingCardsError": "Impossible d’imprimer ces fiches d’appel. Vos danses sont inchangées. Réessayez.",
+  "@collectionPrintCallingCardsError": {
+    "x-sourceSha256": "4f2d565e23511d9eb1881fade2c9d748519a11e3a24db350874df5356b8a9eeb"
   },
   "settingsProgramTemplatesTitle": "Modèles de programme",
   "@settingsProgramTemplatesTitle": {
