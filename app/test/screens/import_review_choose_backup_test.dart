@@ -98,23 +98,24 @@ void main() {
   }
 
   // The backup check reads the chosen text as JSON; text that is not JSON (a
-  // title list, a hand-written file) must still reach the input as before,
-  // not be reported as unreadable.
-  testWidgets('choosing a file that is not JSON still fills the input', (
-    tester,
-  ) async {
-    await _pump(
-      tester,
-      filePicker: () async => PickedImportFile(
-        name: 'titles.json',
-        bytes: Uint8List.fromList(utf8.encode('Chorus Jig\nPetronella')),
-      ),
-    );
+  // title list, or a file cut off part way) must still reach the input as
+  // before, not be reported as unreadable.
+  for (final text in ['Chorus Jig\nPetronella', '{"dances": [']) {
+    testWidgets('choosing a file that is not JSON still fills the input '
+        '(${text.split('\n').first})', (tester) async {
+      await _pump(
+        tester,
+        filePicker: () async => PickedImportFile(
+          name: 'titles.json',
+          bytes: Uint8List.fromList(utf8.encode(text)),
+        ),
+      );
 
-    await tester.tap(find.byKey(const ValueKey('import-choose-file')));
-    await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('import-choose-file')));
+      await tester.pumpAndSettle();
 
-    expect(find.byType(SnackBar), findsNothing);
-    expect(_pasteField(tester).controller!.text, 'Chorus Jig\nPetronella');
-  });
+      expect(find.byType(SnackBar), findsNothing);
+      expect(_pasteField(tester).controller!.text, text);
+    });
+  }
 }
