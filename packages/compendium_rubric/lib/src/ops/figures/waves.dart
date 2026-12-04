@@ -1294,6 +1294,9 @@ final class RoryOMore extends Operation {
       center: who,
       centerHand: slide,
       sides: WhoSet.everyone,
+      // The role's own wave may trade rows to seat the role in the centre,
+      // as `form_short_waves` does (the Gravitational Wave Detector, agent's
+      // call from review: Renewal's B2 and Laura's Contra need it).
     ).apply(updates.isEmpty ? formation : formation.withUpdates(updates));
     return switch (formed) {
       Ok(:final value) => value,

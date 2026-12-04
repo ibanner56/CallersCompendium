@@ -3360,7 +3360,9 @@ To be defined later with worked examples.
     where they would slide apart, is refused (`unresolvableDancerSet`), rather than stepped one
     cell each *(agent's call)*.
     From the side lines the figure first forms **that role's** wave: the role in the centre,
-    joining the hand it slides toward, the sides as they stand. A dancer facing across the set
+    joining the hand it slides toward, the sides as they stand, or with one side or both trading
+    rows when only that seats the role there (the Gravitational Wave Detector, `fundamentals.md`
+    §8.5.10; agent's call, 2026-12-04, as Renewal and Laura's Contra need it). A dancer facing across the set
     or with no settled facing is turned to face along it as a wave stands (§8.5.1); one facing
     the wrong way along the set is not, and the ordinary reading below is tried instead
     *(agent's calls)*. A `who` naming a number (`ones`, `twos`) still slides step by step.

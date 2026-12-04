@@ -812,11 +812,13 @@ single trades that both fit (partners named in the centre from a plain duple-imp
 where either couple could be the centre pair) are refused as ambiguous; the refusal reported
 when no trade fits is the set's own; and `pass_the_ocean`, whose wave is the same figure, does
 not trade, since its rows never change and Hudson's note is on the formed wave (no Caller's
-Box dance changes either way). The figure's `facingPrecondition` check reads the settled set
+Box dance changes either way). The wave a one-role `rory_o_more` forms for itself from the side
+lines does trade, to seat that role in the centre: Renewal's B2 and Laura's Contra (#4384) compile
+only that way (from review). The figure's `facingPrecondition` check reads the settled set
 with the dancers where the trade seats them, and skips a dancer whose facing is still open
 (`flexible`), as every figure's facing check does *(both from review, 2026-12-04)*.
 
-*Measured 2026-12-04 with §8.5.11, against `rubric` at `932a7697` (Caller's Box mirror snapshot): 4,826 to 4,867 of 5,821 compiled in scope (82.9% to 83.7%; the in-scope count is now 5,817, as 4 dances get further and meet a deferred figure), 41 gained, none lost, 7 of them in the core set. This rule alone gained 36 (Summer of '94,
+*Measured 2026-12-04 with §8.5.11 (Caller's Box mirror snapshot), on `7f6e3804` against `rubric` at `ac36ed41`: 4,843 to 4,885 of 5,820 compiled in scope (83.2% to 84.0%; 5,816 in scope after, as 4 dances get further and meet a deferred figure), 42 gained, none lost, 7 of them in the core set. The breakdown that follows was taken first, against `rubric` at `932a7697` (4,826 to 4,867, 41 gained; Footloose is the one more since). This rule alone gained 36 (Summer of '94,
 Danish Delights, The Fabulous Couple and The Black Lake Inlet of Dr. Joe Rush in the core set)
 and lost none. Renewal (#10679) now reaches its B2 wave this way, so the whole-turn allemande
 step of §8.5.8's retry is reached by no Caller's Box dance.*
@@ -846,7 +848,7 @@ Singing Fishes (#14333) needs it: from the wave, its "N2 neighbor allemande righ
 waves (§8.5.7), while from the side lines it sends the men into the centre for "Men allemande
 left 1/2". The retry, its warning and trying the wave first are the agent's calls.
 
-*Measured 2026-12-04 with §8.5.10, as above. The pass through alone gained 5 (Serendipity,
+*Measured 2026-12-04 with §8.5.10, as above; the breakdown is against `932a7697`. The pass through alone gained 5 (Serendipity,
 Furthermore and Pebbles in my Boots in the core set, Serendipity 2, Helene's Storm Surge) and
 lost Singing Fishes, which the retry recovers. No dance that compiled before stopped
 compiling. 180 of them changed warnings: with the facing check reading the settled set and

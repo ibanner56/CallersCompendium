@@ -202,9 +202,10 @@ typedef _Reading = ({
 
 /// The readings of the set [operation], danced from [handed], left as
 /// [state], in the order the retries try them: the short waves an
-/// allemande, shoulder round or hey can leave ([waveReadingAfter]), and a
+/// allemande, shoulder round or hey can leave ([waveReadingAfter]), a
 /// centre same-role swing ended with each pair in the other's place
-/// ([spinOrbitReadingAfter]).
+/// ([spinOrbitReadingAfter]), and a `pass_through` out of short waves read
+/// on the side lines ([settledReadingAfter]).
 List<_Reading> _readingsAfter(
   Operation operation,
   Formation handed,
