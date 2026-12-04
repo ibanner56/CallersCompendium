@@ -683,10 +683,11 @@ same SIGTERM left eight processes, four gates' commands and four that those
 had started, for six seconds, and `timeout --foreground` left five. SIGKILL
 sent to the one process still leaves them all, eight here for eleven seconds,
 since nothing can act on it. A real suite was stopped as well: the app's
-tests, sent a SIGTERM 80 seconds in with nine processes under the run, three
-of them test processes, had the run exit 0.02 seconds later with all nine
-dead. Eight ended processes of that run stayed listed for a second or more,
-until the container's first process collected them.
+tests, sent a SIGTERM 80 seconds in with eleven processes under the run, four
+of them test processes, had the run exit 0.07 seconds later. Three of the
+eleven, killed by then, took 0.08 seconds more to go. In an earlier take of
+the same stop, eight ended processes of that run stayed listed for a second
+or more, until the container's first process collected them.
 
 A run also stops once now. Python raises a signal's exception wherever the
 main thread has got to, and a second signal on the heels of the first was
@@ -750,18 +751,80 @@ process is now waited for once, and signals are kept off that wait for thirty
 seconds at most: the same injection, sent an interrupt every second and a
 half, ended 33 seconds on.
 
+A third review, of the change as the second had left it, found that a stop
+could still go wrong in the first milliseconds of a run, and that its limits
+did not fit together. `main` hands the gates to their threads one at a time,
+and a thread has its command running before the run has any record of the
+thread. A SIGTERM timed to land there (1.2 to 4.5 ms into a run of four
+gates with three processes each) ended the run by the signal with one
+command's processes behind it, running or stopped for good, in 26 runs of
+301, and a SIGHUP in 22 of 151. Signals are now put off until every gate has
+been handed over. That alone was not enough. Of 2,076 runs of the same sweep
+on it none left a process, but three ended wrong: one with "RuntimeError:
+release unlocked lock", one still going 45 seconds later, and one that lost
+its interrupt before the run had begun (below). The first was a single
+signal raised inside Python's own wait for a gate, which is enough for what
+the first review had seen two do. Where the second was waiting was not seen;
+a lock left held, which a raise in that wait can also do, keeps a gate
+thread from finishing. So a signal is no longer raised inside the main
+thread's waits at all. Each wait is taken a tenth of a second at a time,
+signals are put off for each such turn, and one that came is acted on
+between two turns, which is why a run takes up to a tenth of a second longer
+to stop than it did (the times given above for the three signals are with
+this in). The sweep could
+not have shown that this works, at two such endings in two thousand runs. A
+count aimed at the wait itself does: a signal whose handler raises, sent
+20,000 times from another process as the main thread went into its wait for
+the gates, left that wait's lock held four times and given back twice once
+with signals put off for the hand-over only, and nine times and once with
+the turns cut to 2 ms so that more of them were tried. With each turn held,
+none of 20,000 did at 2 ms, and none of 6,000 at a tenth of a second. The
+sweep itself, 1,506 runs with each of the three signals on Python 3.12 and
+3.13, then ended every run by its signal with nothing left. Not done: a
+handler that only records the signal, for the main thread to raise where it
+looks. That would leave no list of places to keep, and would put a stop off
+for as long as the main thread went without looking; choosing between the
+two was the authoring session's call.
+
+The same review showed that the thirty seconds for which signals are kept
+off the gate threads' kills could be shorter than a kill, and that a signal
+acted on while a kill is still going leaves that command's processes stopped
+for good: 14 of 14 in a run it had slowed to show it. A hundred listings are
+over in about a second unless each one waits its half second for a process
+that does not stop. A chain of processes each held in `vfork`, starting
+another every 20 ms, was stopped in 0.6 seconds on a quiet machine. With
+3,000 idle processes beside it, which made a listing take 43 ms and more,
+the stop took 59.7 seconds and a hundred listings. The search is now given
+up after ten seconds as well, and the same stop took 10.3 seconds, with 70
+of the chain's processes left where the longer search had left 42. A test
+holds the limits to one another, and the figures the guide gives to the
+constants.
+
 What a stop does not reach: a process whose parent had ended before the stop,
 which nothing lists under the command (one of preflight's own tests hands a
-command's output to such a process, to show that a stop does not wait for
-it); and anything a command started where its processes cannot be listed. That
-is macOS and Windows, neither of which was run, and a container shown
-another's `/proc`: the command alone is killed there, as before. Nor does it
-reach everything under a command that starts processes faster than they can
-be stopped. One that started another every 3 ms was caught in three stops of
-five; the other two gave up after a hundred listings, in under a second, with
-about sixty of its processes left running. And a SIGKILL that comes while a
+command's output to such a process, to show that a stop does not wait for it);
+and anything a command started where its processes cannot be listed. That is
+macOS and Windows, neither of which was run, and a container shown another's
+`/proc`: the command alone is killed there, as before. Nor does it reach
+everything under a command that starts processes faster than they can be
+stopped. One that started another every 3 ms was caught in eight stops of ten,
+in 0.11 to 0.70 seconds; the other two gave up after a hundred listings, a
+second on, with 56 and 60 of its processes left running. Beside a process held
+in `vfork`, seven of ten were caught, in 0.63 to 1.50 seconds, and three given
+up on after 1.4 seconds with 54 to 56 left. And a SIGKILL that comes while a
 run is stopping can find processes stopped and not yet killed: sent to a run
 of four gates from 0 to 120 ms after a SIGTERM, it left one to four of 28
 processes stopped in three runs of seven.
+
+A signal can still be lost, or made to wait, in two places. One interrupt of
+the 453 sent in the sweeps above, 1.6 ms into its run, was raised by Python
+inside its own import of a module, where an exception has nowhere to go and is
+dropped, and that run went on to its end: the run's guard was not yet in
+place, and it is as it was before this change. And once the
+thirty seconds are over the run is in Python's own wait for its threads to
+end. A signal sent in the millisecond that wait began was not acted on while
+the wait went on: one of preflight's own tests sent its signal there, and
+failed at its thirty-second limit in three runs of four of the Python gates,
+until it was made to send the signal until the run is seen to end.
 
 Rule: [verification.md](verification.md#what-a-default-run-selects).
