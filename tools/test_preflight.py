@@ -1974,6 +1974,7 @@ def test_the_limits_on_a_stop_are_the_ones_the_guide_gives() -> None:
     at once on a busy machine, than the time a kill is given."""
     guide = " ".join((ROOT / "docs/dev/agents/verification.md").read_text(encoding="utf-8").split())
     for said in (
+        f"up to {preflight.STOP_POLL_SECONDS:g} seconds after it comes",
         f"within {preflight.STOP_ONCE_SECONDS:g} second of the one it stopped on",
         f"after {preflight.TREE_LISTINGS} listings or {preflight.TREE_SECONDS:g} seconds",
         f"for {preflight.STOP_HOLD_SECONDS:g} seconds at most",

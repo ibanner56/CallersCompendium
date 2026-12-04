@@ -250,19 +250,19 @@ flight. So does a SIGTERM sent to the preflight process, which is what `kill`
 and `timeout --foreground` send, and a SIGHUP, which is what a closing
 terminal sends; the run then ends as that signal ends any process. (A run
 started with one of the two ignored, under `nohup` for one, leaves it
-ignored, and so do its commands.) The run stops once. While it is stopping,
-another of those signals that reaches it within 1 second of the one it
-stopped on is dropped. One that comes while commands are being killed, or
-while the gates are being handed to their threads, is put off until that is
-done, so that nothing breaks into it; if that is still within the second it
-is dropped, and if not it is acted on, and is the signal the run ends by.
-Signals are kept off the gates' kills for 30 seconds at most, which is longer
-than a kill is given. A wait that long is one that would not end, for a
-thread stuck on a lock that an interrupt left held, and the next signal ends
-such a run: after the 30 seconds a signal is acted on as it comes, and were
-a kill still going then, that command's processes would be left stopped.
-Once the commands have been killed a signal does what it does to any
-process. On Linux a killed command takes with it the processes it had
+ignored, and so do its commands.) A signal is acted on between the turns of
+the run's waits, so up to 0.1 seconds after it comes, and not while
+the gates are being handed to their threads or a command is being started or
+killed: it is put off until that is done, so that nothing breaks into it.
+The run stops once. While it is stopping, another of those signals that
+reaches it within 1 second of the one it stopped on is dropped; one that is
+put off for longer than that, or comes later, is acted on, and is the signal
+the run ends by. Signals are kept off the gates' kills for 30 seconds at
+most, which is longer than a kill is given. That limit is for a wait that
+would not end: after the 30 seconds a signal is acted on as it comes, and
+were a kill still going then, that command's processes would be left
+stopped. Once the commands have been killed a signal does what it does to
+any process. On Linux a killed command takes with it the processes it had
 started. They are found by their parents, so one whose parent had already
 ended is not found, and runs on to its own end; and a command that starts
 processes faster than they can be stopped, or whose processes do not stop,
