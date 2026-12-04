@@ -513,6 +513,10 @@ rather than from your neighbor. Two further rules come with it:
 is refused if there is no choice or more than one. It does not reach a fixed distance. (This is
 how `swing` already treats every set.)
 
+**After the figure.** The phase the figure was handed is handed back, as a reach hands it back,
+except after a `roll_away` with the shadows, which leaves the set grouped with the couples it
+made (see `roll_away`; Hudson's note on Roadkill, the scope the agent's call).
+
 **Your shadow is the same dancer all dance.** *(User-ruled 2026-11-23: once a dance names a
 shadow, it is the same dancer for the whole dance, every time through and across progressions;
 pair by that identity, and don't refuse when both band phases fit.)* The first figure naming
@@ -1828,6 +1832,15 @@ To be defined later with worked examples.
 - **normalization:** none.
 - **facing (output):** **preserved** (a roll is a full 360° turn — dancers keep their direction).
 - **interaction scope:** within the hands four.
+- **with the shadows:** the shadows trade places and stand side by side as the couples the next
+  figures dance with, so when the roll away is danced one band phase over (see "Shadows") the set
+  **stays** in that phase instead of being handed back. *(Hudson's note on Roadkill, 2026-11-23:
+  "after the roll-away, dancers are already standing with their shadows", rows 1 and 2 are a
+  hands four with row 0 waiting out, and the right and left through after it is danced there; the
+  hands fours follow the dancers, user-ruled 2026-11-24. Agent's call, 2026-12-04: only a roll
+  away whose `whom` is `shadows`. Keeping the phase after every shadows figure gained the same 13
+  dances and 5 more but lost 39; after any shadows figure that leaves each side line one lark and
+  one robin only in its own phase, +17/-6.)*
 - **h4 contribution** (D7): 0.
 - **progression-eligible:** no (baseline not progression-capable).
 - **note — the `who`/`whom` trap:** because `who` is inert here, naming the trading relationship in

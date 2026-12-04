@@ -181,6 +181,21 @@ sealed class Operation {
   /// [PassThrough]).
   bool keepsWaveOffsetsIn(Formation formation) => preservesWaveOffsets;
 
+  /// Whether the set stays grouped as this figure found the shadows, when it
+  /// is danced with them one band phase over, rather than being handed back
+  /// the phase it was given (see [_applyWithShadows]).
+  ///
+  /// Only [RollAway] does: the shadows trade places and stand side by side as
+  /// the couples the next figures are danced with, so the hands fours follow
+  /// them *(user's note on Roadkill, 2026-11-23: "after the roll-away,
+  /// dancers are already standing with their shadows", rows 1 and 2 are a
+  /// hands four with row 0 waiting out; the hands fours follow the dancers,
+  /// user-ruled 2026-11-24)*. *(Agent's call, 2026-12-04: limited to the roll
+  /// away. Keeping the phase after every shadows figure gained the same 13
+  /// dances and 5 more but lost 39; after any shadows figure that leaves the
+  /// side lines one lark and one robin only in its own phase, +17/-6.)*
+  bool get keepsShadowPhase => false;
+
   /// The dancer sets this figure names, for the cross-hands-four resolution.
   ///
   /// Every figure carrying a `who` / `whom` / `who2` / `pair` parameter lists
@@ -631,7 +646,10 @@ sealed class Operation {
     final danced = _tryGuardingShadowMemory(
       phase,
     ).map((next) => _remember(next, pairs));
-    return handBack ? danced.map(toggleBandPhase) : danced;
+    // A roll away with the shadows leaves them standing as the new couples
+    // across the set from each other, so the set stays grouped with them
+    // (see [keepsShadowPhase]).
+    return handBack && !keepsShadowPhase ? danced.map(toggleBandPhase) : danced;
   }
 
   /// Which band phase holds the shadows the dance has already named, when

@@ -1131,7 +1131,7 @@ be evaluated against any state, which the rule it replaced could not.
 #### 10.3.0 The two phases, and what moves between them
 
 The two band arrangements above are the grid's only two **phases** — *aligned* (`(0,1),(2,3),…`,
-nobody out) and *shifted* (`(1,2),(3,4),…`, the end rows stranded). Five things move the set
+nobody out) and *shifted* (`(1,2),(3,4),…`, the end rows stranded). Six things move the set
 between them, and they are worth keeping distinct:
 
 | What | Advances by | Why |
@@ -1139,6 +1139,7 @@ between them, and they are worth keeping distinct:
 | The **progression** (§10.2's end-normalization) | one phase | the change-over: the couples who have served re-enter, and a fresh whole couple at each end takes its end number and stands out |
 | `slide_along_set` | one phase | the slide carries everyone one row along, so the boundaries fall between different rows. It **is** the progression, so a progression flag on it adds nothing. A `slice` dances one slide (two for a diagonal return) and is the same; a flagged diagonal slice is two flagged slides, so two progressions (user-ruled 2026-11-23) |
 | A figure naming a **distance** set (`nextNeighbors` and friends) | *nothing*, unless it also carries the progression flag — in which case, one phase | reaching is **transient**: the figure is danced *d* phases from the one it was handed and hands that phase back. A progression flag on top names movement the reach did not make, so a flagged reaching figure advances once. Under the Ring of Power retry (§10.9) it is not transient: an odd reach leaves the set one phase over, and every `pass_through` along the set advances it one phase |
+| A `roll_away` with the **shadows**, danced one phase over because that is where they stand | one phase | the shadows trade places and stand as the couples the next figures are danced with, so the hands fours follow them (Hudson's note on Roadkill; limited to the roll away, the agent's call). Every other shadows figure hands the phase back. See `docs/taxonomy.md`, `roll_away` |
 | A figure naming **only `partners`** that is refused with `whoMismatch` in the current phase | one phase, if it succeeds in the other | the hands fours follow the dancers (user-ruled 2026-11-24): the partners are found where they stand, nobody moves, and the set stays grouped with them. See `docs/taxonomy.md`, "The hands fours follow the dancers" |
 | An unflagged **`across` chain** or **hey** straight after a figure reaching an odd distance (N2, N4), or after a chain or hey that followed one | *nothing* | it is danced in that figure's phase and hands it back, so the robins chain, and the hey weaves, with the couple they have just turned with (user-ruled 2026-11-24, Heather's Hop Redux; the hey is the agent's call). See `docs/taxonomy.md`, "A chain after an N2 figure chains with N2" and "A hey after an N2 figure follows it too" |
 
