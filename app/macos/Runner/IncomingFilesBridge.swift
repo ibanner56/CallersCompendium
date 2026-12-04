@@ -129,9 +129,11 @@ final class IncomingFilesBridge {
 /// Stages an incoming file into a private temp directory, refusing anything over
 /// `maxBytes`. Incoming size limits used to be enforced only in Dart, after the
 /// whole payload had already been copied. The source's size attribute is checked
-/// first as a cheap early refusal, then the copy itself is chunked and counted, so
-/// it stops once `maxBytes` is crossed even if the attribute is missing or the
-/// source grows mid-copy. An oversize or failed copy is deleted. A file whose
+/// first as a cheap early refusal of anything over `backupMaxBytes` (the larger
+/// cap: a file between the caps is judged by its first bytes, in the copy),
+/// then the copy itself is chunked and counted, so it stops once `maxBytes` is
+/// crossed even if the attribute is missing or the source grows mid-copy. An
+/// oversize or failed copy is deleted. A file whose
 /// first bytes open a full backup's envelope (`startsWithBackupEnvelope`) is
 /// staged up to `backupMaxBytes` instead, so Dart can name it a backup and send
 /// the user to Restore rather than call it too large.
@@ -228,7 +230,9 @@ enum IncomingFileStager {
   /// bytes open a backup's envelope. Returns false (leaving a partial
   /// destination for the caller to delete) when the limit is crossed. This bounds
   /// the work even when the size attribute is missing or the source grows mid-copy.
-  private static func copyBounded(
+  /// `internal` so `RunnerTests` can test the counted copy past the size
+  /// pre-check.
+  static func copyBounded(
     from source: URL, to destination: URL, maxBytes: Int64, backupMaxBytes: Int64
   ) throws -> Bool {
     let input = try FileHandle(forReadingFrom: source)

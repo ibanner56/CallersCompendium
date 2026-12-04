@@ -1164,7 +1164,15 @@ void main() {
         },
       );
 
-      test('a huge hint allocates no more than the cap', () async {
+      test('a huge or negative hint is ignored', () async {
+        expect(
+          await readCappedBytes(
+            chunked(<int>[1, 2, 3], 2),
+            maxBytes: 100,
+            sizeHint: -1,
+          ),
+          [1, 2, 3],
+        );
         final out = await readCappedBytes(
           chunked(<int>[1, 2, 3], 2),
           maxBytes: 100,

@@ -149,6 +149,27 @@ final class IncomingFileStagerTests: XCTestCase {
     XCTAssertTrue(stagedFiles().isEmpty)
   }
 
+  /// The counted copy, past the size pre-check: a source whose size attribute
+  /// is missing or wrong is still bounded at the backup cap. Over 64 KiB, so
+  /// the copy crosses chunks.
+  func testCountedCopyStopsAtTheBackupCap() throws {
+    try FileManager.default.createDirectory(
+      at: stagingDirectory, withIntermediateDirectories: true)
+    let destination = stagingDirectory.appendingPathComponent("copy.json")
+    let backup = try makeSource(text: "{\"backupContainer\":1}", size: 200_001)
+    XCTAssertFalse(
+      try IncomingFileStager.copyBounded(
+        from: backup, to: destination, maxBytes: 100_000, backupMaxBytes: 200_000))
+    let within = try makeSource(text: "{\"backupContainer\":1}", size: 200_000)
+    XCTAssertTrue(
+      try IncomingFileStager.copyBounded(
+        from: within, to: destination, maxBytes: 100_000, backupMaxBytes: 200_000))
+    let other = try makeSource(text: "{\"dances\":[]}", size: 100_001)
+    XCTAssertFalse(
+      try IncomingFileStager.copyBounded(
+        from: other, to: destination, maxBytes: 100_000, backupMaxBytes: 200_000))
+  }
+
   func testFileThatOnlyMentionsTheEnvelopeIsRefusedAtTheCap() throws {
     let source = try makeSource(
       text: "{\"note\": \"backupContainer\", \"backupContainer\": 1}", size: 150)

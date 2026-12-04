@@ -24,11 +24,13 @@ import 'import_io.dart'
 /// A full backup over this cap but within [kMaxBackupFileBytes] is named a
 /// backup ([ArchiveIntakeRejectionReason.backup]) rather than too large, so the
 /// user is sent to Restore, which accepts it. So the Android, iOS and macOS
-/// staging code, and the Windows and Linux open check (`desktop_open_path.dart`),
-/// stop at [kMaxBackupFileBytes], not at this cap, reporting a larger file as
-/// [ArchiveIntakeRejectionReason.tooLarge]; this service applies this cap.
-/// `test/incoming_native_limits_test.dart` pins the native literals to
-/// [kMaxBackupFileBytes].
+/// staging code stops at this cap unless a file's first bytes open a backup's
+/// envelope, and then at [kMaxBackupFileBytes]; the Windows and Linux open
+/// check (`desktop_open_path.dart`) stops at [kMaxBackupFileBytes]. A file
+/// either refuses is [ArchiveIntakeRejectionReason.tooLarge], and this service
+/// applies this cap itself. `test/incoming_native_limits_test.dart` pins the
+/// native literals to this cap, [kMaxBackupFileBytes] and
+/// `kBackupEnvelopeSniffBytes`.
 const int kMaxIncomingArchiveBytes = 25 * 1024 * 1024;
 
 /// Whether [json]'s root is a full backup's envelope (`backupContainer`,

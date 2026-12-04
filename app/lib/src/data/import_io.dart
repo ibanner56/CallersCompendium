@@ -187,7 +187,8 @@ Future<Uint8List> readCappedBytes(
 }) async {
   // A hint over the cap is not used: such a file is refused, or, as a backup,
   // counted rather than kept, so filling a buffer of the whole cap is waste.
-  var capacity = (sizeHint ?? 0) > maxBytes ? 0 : (sizeHint ?? 0);
+  final hint = math.max(0, sizeHint ?? 0);
+  var capacity = hint > maxBytes ? 0 : hint;
   var buffer = Uint8List(capacity);
   var length = 0;
   // Set once the stream is known to be a backup over [maxBytes]: the bytes
