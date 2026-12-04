@@ -1,4 +1,4 @@
-# Write and edit dances
+# Write & edit dances
 
 Sooner or later you will want to put a dance in yourself: a dance you wrote, one
 a friend taught you at a festival, or one that came in from an

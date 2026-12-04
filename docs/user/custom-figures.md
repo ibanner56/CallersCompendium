@@ -1,4 +1,4 @@
-# Glossary and Custom Figures
+# Glossary & Custom Figures
 
 The **Glossary** is a reference to the figures that come with the app, in your
 own words. **Custom Figures** lets you make figures of your own and use them in
