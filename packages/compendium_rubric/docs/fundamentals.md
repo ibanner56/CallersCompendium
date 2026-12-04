@@ -804,9 +804,10 @@ the ends holding left.
 
 A trade never changes which pairs face each other along a side line, so a stated `sides` that
 does not hold is still refused, and so is a `center` no trade reaches (a pair on one side of the
-set). The agent's calls: the trades are tried on every `form_short_waves`, not only after an
-allemande, as Caller's Box writes the same wave after a chain, a pass by, a shoulder round or a
-"form wave of four" note too (of the 36 dances it gains, 11 follow an allemande); one trade for
+set). The trades are tried on every `form_short_waves`, not only after an allemande, as Caller's
+Box writes the same wave after a chain, a pass by, a shoulder round or a "form wave of four" note
+too (of the 36 dances it gains, 11 follow an allemande) *(user-ruled 2026-12-04, Hudson
+confirming the agent's proposal)*. The agent's calls: one trade for
 the whole set, as one figure is danced everywhere at once; the fewest sides trading wins; two
 single trades that both fit (partners named in the centre from a plain duple-improper start,
 where either couple could be the centre pair) are refused as ambiguous; the refusal reported
@@ -814,7 +815,7 @@ when no trade fits is the set's own; and `pass_the_ocean`, whose wave is the sam
 not trade, since its rows never change and Hudson's note is on the formed wave (no Caller's
 Box dance changes either way). The wave a one-role `rory_o_more` forms for itself from the side
 lines does trade, to seat that role in the centre: Renewal's B2 and Laura's Contra (#4384) compile
-only that way (from review). The figure's `facingPrecondition` check reads the settled set
+only that way *(user-ruled 2026-12-04, Hudson confirming the agent's proposal from review)*. The figure's `facingPrecondition` check reads the settled set
 with the dancers where the trade seats them, and skips a dancer whose facing is still open
 (`flexible`), as every figure's facing check does *(both from review, 2026-12-04)*.
 

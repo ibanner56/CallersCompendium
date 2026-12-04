@@ -3196,7 +3196,8 @@ To be defined later with worked examples.
   - A **stated** `center` not matching the pair the chosen hand puts in the middle → `whoMismatch`,
     unless one side of the set trading rows, or else both, makes the stated `center` and `sides`
     fit, when the wave forms that way (the **Gravitational Wave Detector**, `fundamentals.md`
-    §8.5.10, user-ruled 2026-12-04, Hudson on Summer of '94). One trade serves the whole set,
+    §8.5.10, user-ruled 2026-12-04, Hudson on Summer of '94, including that it applies to every
+    wave, not only after an allemande). One trade serves the whole set,
     and two single trades that both fit are refused as ambiguous *(agent's calls)*.
     `pass_the_ocean` does not trade.
   - An **unstated** `sides` or `center` is not the source's word, so it is not refused: the wave
@@ -3386,7 +3387,7 @@ To be defined later with worked examples.
     From the side lines the figure first forms **that role's** wave: the role in the centre,
     joining the hand it slides toward, the sides as they stand, or with one side or both trading
     rows when only that seats the role there (the Gravitational Wave Detector, `fundamentals.md`
-    §8.5.10; agent's call, 2026-12-04, as Renewal and Laura's Contra need it). A dancer facing across the set
+    §8.5.10; user-ruled 2026-12-04, as Renewal and Laura's Contra need it). A dancer facing across the set
     or with no settled facing is turned to face along it as a wave stands (§8.5.1); one facing
     the wrong way along the set is not, and the ordinary reading below is tried instead
     *(agent's calls)*. A `who` naming a number (`ones`, `twos`) still slides step by step.

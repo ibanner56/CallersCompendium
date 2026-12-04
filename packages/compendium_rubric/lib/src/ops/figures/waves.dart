@@ -369,7 +369,8 @@ final class FormShortWaves extends Operation {
   /// robins' allemande 1½ the robins keep right hands in the centre, and the
   /// larks shift up or down a row to take their left hands on the ends)*.
   /// Every dancer stays on their own side of the set and moves at most one
-  /// row. The agent's calls: one trade for the whole set, as this is one
+  /// row. Tried for every wave, not only after an allemande (user-ruled
+  /// 2026-12-04). The agent's calls: one trade for the whole set, as this is one
   /// figure danced everywhere at once (see [_outerHand]); the fewest sides
   /// trading wins; two single trades that both fit are refused as
   /// ambiguous; and the refusal reported when none fits is the one the set
@@ -1295,8 +1296,8 @@ final class RoryOMore extends Operation {
       centerHand: slide,
       sides: WhoSet.everyone,
       // The role's own wave may trade rows to seat the role in the centre,
-      // as `form_short_waves` does (the Gravitational Wave Detector, agent's
-      // call from review: Renewal's B2 and Laura's Contra need it).
+      // as `form_short_waves` does (the Gravitational Wave Detector,
+      // user-ruled 2026-12-04: Renewal's B2 and Laura's Contra need it).
     ).apply(updates.isEmpty ? formation : formation.withUpdates(updates));
     return switch (formed) {
       Ok(:final value) => value,
