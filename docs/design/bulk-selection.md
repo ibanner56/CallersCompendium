@@ -8,8 +8,8 @@ quoted under [Decisions](#decisions). One answer differs from the
 recommendation: N4-5 builds the batch actions together rather than deferring
 two, and its note drops two of them ("but not mixer or mixed level"). The text
 below follows the answers. Everything still marked as a recommendation is this
-note's, not the maintainer's, and says what it rejected. Line numbers are against `origin/main` at
-`acacb05`. The audit files cited by bare name (`reports/FIND.md`,
+note's, not the maintainer's, and says what it rejected. Bare line numbers are against `origin/main` at
+`acacb05`; a document is cited by its section heading. The audit files cited by bare name (`reports/FIND.md`,
 `decided-work-plan.md`, `design-work-plan.md` and the maintainer-decision
 files) are in `docs/dev/audits/2026-10-behavior/`. Conforms to
 [ux.md](ux.md) §1 and its cross-cutting rules.*
@@ -92,11 +92,11 @@ the row's ⋮ menu (`:3108-3115`, gated by `confirmDeleteIfEnabled`
 mode turns the swipe off (`:3161-3165`). The function has no `try`/`catch`, and
 its Undo calls the full `_boot()` reload (`:2461`).
 
-**Line drift in the work plan.** `decided-work-plan.md` cites the undo rule as
-`ux.md:186-187`; on `acacb05` it is `ux.md:192-193`, and this note uses that.
+**Line drift in the work plan.** `decided-work-plan.md` cites the undo rule by a
+`ux.md` line number that had drifted. This note cites it by heading: `ux.md`, "Cross-cutting UX rules".
 
 **Clear tunes confirms even though Undo exists** (`_batchClearTunes`, `:1818-1840`).
-That is the one batch precedent that contradicts `ux.md:192-193`
+That is the one batch precedent that contradicts `ux.md`, "Cross-cutting UX rules"
 ("destructive confirms only where undo is impossible"). Question 4 returns to it.
 
 ## Q1. Select all, or select visible?
@@ -270,7 +270,7 @@ already carries `status` and `sourceCitations`
 **What it must do.** Soft-delete every selected dance in one transaction, so a
 failure leaves the collection untouched, and restore them in one transaction on
 Undo (F14's pattern: `_undoBatchLevel`, `:1627`). The trash holds them for the
-retention window (30 days by default; `docs/user/collection.md:377-382`).
+retention window (30 days by default; `docs/user/collection.md`, "Keep your collection tidy").
 
 **Why a core method, not a loop in the screen.** `restore` also rebuilds the
 dance's derived rows and clears a pending sync deletion (`restore`). B9 is
@@ -294,13 +294,13 @@ without a second change.
   [Decisions](#decisions), item 5 (no warning: the planner's reading,
   accepted by the maintainer 2026-10-30; `design-work-plan.md` ambiguity 6).
 
-**Confirmation.** `ux.md:192-193` says to confirm only where Undo is impossible,
+**Confirmation.** `ux.md`, "Cross-cutting UX rules" says to confirm only where Undo is impossible,
 and bulk delete has Undo and a trash. Options:
 
 | | Rule | Gains | Loses |
 | --- | --- | --- | --- |
 | **A. Follow the setting** | `confirmDeleteIfEnabled`, as the row menu does (`:3108`) | One rule for delete everywhere; `ux.md` stays true | A 200-dance delete with the setting off is one tap; the Undo snackbar is timed |
-| **B. Always confirm** | A count-bearing dialog every time | No accidental mass delete | Breaks `ux.md:192-193`; contradicts the *Confirm before delete* setting, which then means nothing for this path |
+| **B. Always confirm** | A count-bearing dialog every time | No accidental mass delete | Breaks `ux.md`, "Cross-cutting UX rules"; contradicts the *Confirm before delete* setting, which then means nothing for this path |
 | **C. Confirm above a size or when hidden dances are included** | Dialog only for large or partly hidden selections | Protects the case the audit worried about (a bad 200-dance import clean-up goes wrong) | A threshold nobody chose; two rules to document |
 
 **Decided: A** (N4-4 = (a), 2026-10-30, as recommended), **with the count and
@@ -311,7 +311,7 @@ at Recently deleted so the recovery path outlasts the snackbar. The
 variant for N dances. We recommend A because the app already built the trash for
 exactly this and the cost of a mistake is one trip to Recently deleted.
 N4-4 does not mention `_batchClearTunes`'s unconditional confirm (`:1818`),
-which already bends `ux.md:192-193`. *My reading:* it stays as it is, and bulk
+which already bends `ux.md`, "Cross-cutting UX rules". *My reading:* it stays as it is, and bulk
 delete does not copy it.
 
 **Other requirements.**
@@ -525,11 +525,11 @@ them.
 
 **`ux.md`.**
 - *Undo/soft-delete everywhere, confirm only where Undo is impossible*
-  (`ux.md:192-193`): every action here has Undo. Delete's confirmation
+  (`ux.md`, "Cross-cutting UX rules"): every action here has Undo. Delete's confirmation
   follows *Confirm before delete* (N4-4).
 - *Phone first*: Question 4's layout section is the check. The note's tests
   include a 320 dp width and 2× text scale.
-- `ux.md:58-60` lists Collection's actions ("new dance, import, duplicate, batch
+- `ux.md`, "1. Collection (browse + search)", lists Collection's actions ("new dance, import, duplicate, batch
   tag") and must change in the implementing PRs.
 
 **F14 (merged, #1993).** Batch writes stay single-transaction with transactional
@@ -550,10 +550,10 @@ the selection bar's count, whose wording and position this note leaves as they
 are.
 
 **Docs the implementing PRs must update in the same PR (`AGENTS.md`).**
-- `docs/user/collection.md:388-410` ("Change many dances at once") lists the
+- `docs/user/collection.md`, "Change many dances at once", lists the
   actions and says what happens to hidden rows.
-- `docs/user/collection.md:377-382` (Delete) gains the bulk path.
-- `docs/design/ux.md:58-60`.
+- `docs/user/collection.md`, "Keep your collection tidy" (its Delete bullet), gains the bulk path.
+- `docs/design/ux.md`, "1. Collection (browse + search)".
 - ARB keys in all six locales, each beside related keys, and a
   `changelog.d/<id>.json` fragment per user-visible PR.
 
@@ -607,7 +607,7 @@ guard tests, docs and waves.
 
 | # | Branch | Items | Main files | Size | Model | Depends on |
 | --- | --- | --- | --- | --- | --- | --- |
-| S1 | `feat/collection-select-all` | Select all; "N not shown" and *Deselect those not shown*; drop ids that no longer exist; end selection when online search turns on; `CollectionSelection` class | `search/collection_selection.dart` (new), `screens/dance_list_screen.dart` (`:374`, `:645`, `:814`, `:944`, `:2330`, `:2854`), ARBs, `docs/user/collection.md`, `docs/design/ux.md:58-60`, tests | M (~300) | Sonnet | B14 and B15 (same file) |
+| S1 | `feat/collection-select-all` | Select all; "N not shown" and *Deselect those not shown*; drop ids that no longer exist; end selection when online search turns on; `CollectionSelection` class | `search/collection_selection.dart` (new), `screens/dance_list_screen.dart` (`:374`, `:645`, `:814`, `:944`, `:2330`, `:2854`), ARBs, `docs/user/collection.md`, `docs/design/ux.md` ("1. Collection (browse + search)"), tests | M (~300) | Sonnet | B14 and B15 (same file) |
 | S2 | `feat/selection-keeps-groups` | Keep grouping while selecting; section checkbox with semantics | `screens/dance_list_screen.dart` (`:2994`, `:3055`), ARBs, tests | S–M (~200) | Sonnet | S1 |
 | S3 | `feat/batch-delete` | `softDeleteMany`, `restoreMany`, Delete in the menu, confirmation through *Confirm before delete*, snackbar, failure path | `dance_repository.dart` (`:1882`, `:1914`), `dance_list_screen.dart`, `utils/confirm_delete.dart`, ARBs, core and widget tests | M (~350) | Opus (transaction, sync tombstones, shares the restore path with B9) | S1, B9 |
 | S4 | `feat/batch-status` | Status: one core method, one dialog; the grouped ⋮ menu | `dance_repository.dart` (beside `:2482`), a new batch dialog, `dance_list_screen.dart` (`:159`, `:2330`), ARBs, tests | M (~220) | Sonnet | S1 |

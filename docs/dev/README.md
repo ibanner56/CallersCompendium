@@ -67,12 +67,10 @@ whose only record is on a branch loses its provenance with it. So:
   `python3 tools/ci/check_doc_line_citations.py` counts every backticked
   `file.dart:N` and `doc.md:N` citation against
   `tools/ci/doc_line_citations_ceiling.json` (`docs/dev/audits/` is excluded:
-  dated records). Backticked `file.dart:N` citations are down to 0; the
-  ceiling holds the `doc.md:N` backlog in a few design docs. A bare `` `:N` ``
-  that follows a file named once is not counted, and such citations remain
-  (`bulk-selection.md` has dozens). The ceiling is
-  exact: a new line citation fails, and so would a cleanup that did not lower
-  the ceiling in the same PR. It runs in
+  dated records). Backticked `file.dart:N` and `doc.md:N` citations are both
+  down to 0, so the ceiling is 0 and the first new one fails the check. A bare
+  `` `:N` `` that follows a file named once is not counted, and such citations
+  remain (`bulk-selection.md` has dozens). It runs in
   `_checks.yml` and in its own `.github/workflows/doc-line-citations.yml`
   (`ci.yml` skips `_checks.yml` for a Markdown-only PR); the latter is not a
   required check. Since every citation counts, only a Markdown change can move

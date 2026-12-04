@@ -61,7 +61,7 @@ match the screen (`DanceExportActions._plainText`).
 - **Perform: excluded.** The edge zones turn pages on tap
   (the `perform-edge-prev` and `perform-edge-next` zones in
   `perform_program_screen.dart`), the screen is entered on a
-  deliberate gesture and exits on a deliberate one (`ux.md:167-179`), and a
+  deliberate gesture and exits on a deliberate one (`ux.md`, "5. Performance mode"), and a
   stray drag mid-set must never change what is on stage. A caller who wants the
   text copies it from the detail or the summary. Decided: N5-5 = (a).
 - **Editors and sheets: out of scope.** Their text fields already select.
@@ -89,7 +89,7 @@ a label between lines. Wrap both in `SelectionContainer.disabled` so a copied
 figure is its text and its note. And the app owns no selection colours today,
 so the first implementation PR checks contrast of the default selection
 highlight on the dance-colour tint (`ColourDanceTheme`) and on the high-contrast
-theme, per the "no colour-only meaning" rule (`ux.md:196-199`).
+theme, per the "no colour-only meaning" rule (`ux.md`, "Cross-cutting UX rules").
 
 ### 3. What does a copy contain?
 
@@ -203,7 +203,7 @@ visible Copy. That is one more reason rule 1 should hold.
   automatic egress.
 - **Sync.** No new record kind and no merge, so sync-spec §6.6 and §6.15 do not
   apply.
-- **Undo.** Selection mutates nothing. `ux.md:192-193` (Undo everywhere,
+- **Undo.** Selection mutates nothing. `ux.md`, "Cross-cutting UX rules" (Undo everywhere,
   confirm only where Undo is impossible) is satisfied by having no destructive
   step.
 - **Phone-first layouts.** Option A in question 4 leaves phone layouts
@@ -232,7 +232,7 @@ islands with `SelectionContainer.disabled`.
   the child unchanged. Each guard must be shown to fail against a build that
   omits its `SelectionContainer.disabled` (`AGENTS.md` "Tests must be shown to
   fail").
-- **Docs.** `ux.md:62-72` (Dance detail) gets one sentence; `accessibility.md`
+- **Docs.** `ux.md`, "2. Dance detail / card", gets one sentence; `accessibility.md`
   "Using the keyboard" (`:119`) gets Cmd/Ctrl-C and Cmd/Ctrl-A for selected
   text, and the screen-reader limit on figures; the user docs name the canonical
   toggle's effect on a copy. The implementation PR adds its own
