@@ -1,0 +1,34 @@
+# No tracked text file holds a leftover merge-conflict marker.
+#
+# A conflict resolved in a hurry can commit git's markers with the resolution.
+# In code a compiler usually catches them; in Markdown nothing does, and
+# ci.yml skips _checks.yml for a Markdown-only change. So this gate lives in
+# its own workflow, like branch-citations.yml, but with no path filter, and
+# runs on every pull request whatever its base. See tools/ci/check_conflict_markers.py
+# for what counts as a marker.
+#
+# It is intentionally cheap (plain python3, no toolchain setup) and is not
+# marked a required status, so it never leaves a required check pending.
+name: Conflict markers
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Least privilege: this check only reads the checked-out code.
+permissions:
+  contents: read
+
+jobs:
+  conflict-markers:
+    name: No merge-conflict markers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The gate's own suite runs first, so a gate that has only ever been
+      # seen green is not mistaken for one that works.
+      - name: Test the conflict-marker gate
+        run: python3 tools/ci/test_check_conflict_markers.py
+      - name: Guard against leftover merge-conflict markers
+        run: python3 tools/ci/check_conflict_markers.py

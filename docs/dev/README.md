@@ -67,12 +67,10 @@ whose only record is on a branch loses its provenance with it. So:
   `python3 tools/ci/check_doc_line_citations.py` counts every backticked
   `file.dart:N` and `doc.md:N` citation against
   `tools/ci/doc_line_citations_ceiling.json` (`docs/dev/audits/` is excluded:
-  dated records). Backticked `file.dart:N` citations are down to 0; the
-  ceiling holds the `doc.md:N` backlog in a few design docs. A bare `` `:N` ``
-  that follows a file named once is not counted, and such citations remain
-  (`bulk-selection.md` has dozens). The ceiling is
-  exact: a new line citation fails, and so would a cleanup that did not lower
-  the ceiling in the same PR. It runs in
+  dated records). Backticked `file.dart:N` and `doc.md:N` citations are both
+  down to 0, so the ceiling is 0 and the first new one fails the check. A bare
+  `` `:N` `` that follows a file named once is not counted, and such citations
+  remain (`bulk-selection.md` has dozens). It runs in
   `_checks.yml` and in its own `.github/workflows/doc-line-citations.yml`
   (`ci.yml` skips `_checks.yml` for a Markdown-only PR); the latter is not a
   required check. Since every citation counts, only a Markdown change can move
@@ -105,6 +103,12 @@ knowingly misses, and the exempt paths: the October audit record, whose logs
 name the session branches its work was built on and must stay byte-for-byte,
 and, for the decision-sheet check only, the November decisions record itself
 (`maintainer-decisions.md`).
+
+`python3 tools/ci/check_conflict_markers.py` fails on a leftover merge-conflict
+marker (seven `<`, `>` or `|` at the start of a line) in any tracked text file.
+It runs on every pull request in its own workflow, Markdown-only ones included,
+since a conflict resolved in a hurry most often leaves its markers in a doc
+that no compiler reads. Its docstring lists what it knowingly misses.
 
 ## Generated files: read the source, not the rendering
 
