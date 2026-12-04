@@ -34,8 +34,12 @@ So a retake matches the rest of the set:
   dance 64 beats with every figure recognized, plus the app's own sample
   dance. One performed program, "Friday Contra Dance", holds eight of them
   with a break after the fourth. Never use a real person's collection.
-- The import review is the same collection opened from a `.ccshare` file it
-  was exported to, so every dance is a possible match.
+- The dance detail shot has **Settings ▸ Dialect ▸ Canonical figure text**
+  turned on, so its **Canonical** switch shows; the Settings shot shows that
+  section at its defaults.
+- The import review is the program saved with **Save program file…** and
+  opened again from **Settings ▸ General ▸ Import…**, so each of its dances is
+  a possible match.
 - Each PNG is reduced to a 256-color palette (Pillow's fast-octree
   quantizer, which keeps accent colors such as the mixer stripe accurate).
 
