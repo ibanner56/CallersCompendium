@@ -116,6 +116,59 @@ def test_ceiling_is_exact() -> None:
     assert code == 1 and "below" in out, out
 
 
+# Line 1 heading, 2 blank, 3 prose.
+MD = "# Title\n\nSome prose.\n"
+
+
+def test_a_markdown_line_citation_counts() -> None:
+    """A ``doc.md:N`` citation drifts the same way a Dart one does: when lines
+    are added above it. It counts whether the cited doc is under ``docs/`` or
+    elsewhere in the tree."""
+    extra = {"docs/design/b.md": MD, "README.md": MD}
+    assert stale("See `b.md:3`, `docs/design/b.md:1-3` and `README.md:3`.\n", extra) == [
+        "b.md:3", "docs/design/b.md:1-3", "README.md:3"
+    ]
+
+
+def test_markdown_reason_names_the_fix() -> None:
+    files = {"app/lib/a.dart": DART, "docs/b.md": MD, "docs/x.md": "`b.md:3` `b.md:2` `b.md:9`\n"}
+    reasons = [f.reason for f in checker.scan(make_tree(files))[0]]
+    assert len(reasons) == 3, reasons
+    assert "cite" in reasons[0] and "heading" in reasons[0], reasons[0]
+    assert "blank" in reasons[1], reasons[1]
+    assert "past the end" in reasons[2], reasons[2]
+
+
+def test_a_markdown_heading_line_is_not_a_comment() -> None:
+    """``#`` opens a heading in Markdown, not a comment, and ``*`` a list item:
+    the Dart comment rule must not describe a Markdown line."""
+    files = {"app/lib/a.dart": DART, "docs/b.md": "* item\n", "docs/x.md": "`b.md:1`\n"}
+    findings = checker.scan(make_tree(files))[0]
+    assert len(findings) == 1, findings
+    assert "comment" not in findings[0].reason, findings[0].reason
+
+
+def test_markdown_section_and_file_citations_are_clean() -> None:
+    extra = {"docs/b.md": MD}
+    assert stale('See `b.md`, "Title", and `docs/b.md`.\n', extra) == []
+
+
+def test_missing_markdown_file_is_counted() -> None:
+    files = {"app/lib/a.dart": DART, "docs/x.md": "`nope.md:4`\n"}
+    findings = checker.scan(make_tree(files))[0]
+    assert [f.citation for f in findings] == ["nope.md:4"], findings
+    assert "not found" in findings[0].reason, findings[0]
+
+
+def test_markdown_citations_in_audits_are_excluded() -> None:
+    extra = {"docs/b.md": MD, "docs/dev/audits/old.md": "`b.md:3`\n"}
+    assert stale("clean\n", extra) == []
+
+
+def test_other_extensions_are_still_ignored() -> None:
+    assert stale("`a.mdx:3` `a.markdown:3` `notes.txt:3`\n") == []
+
+
 def test_no_markdown_is_bad_input() -> None:
     root = make_tree({"app/lib/a.dart": DART})
     assert run_main(root, "--ceiling", "0")[0] == 2
