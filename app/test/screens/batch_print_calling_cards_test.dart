@@ -310,7 +310,9 @@ void main() {
     );
   });
 
-  testWidgets('the prompt fits a small phone at the largest text', (tester) async {
+  testWidgets('the prompt fits a small phone at the largest text', (
+    tester,
+  ) async {
     await tester.binding.setSurfaceSize(const Size(320, 568));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     // On the platform, not a MediaQuery around `home`: the dialog's route
