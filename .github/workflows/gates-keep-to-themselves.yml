@@ -1,0 +1,54 @@
+# Each of preflight's Python gates keeps to itself: it writes nothing git
+# tracks or would list as untracked, nothing in .git, and everything else under
+# a name made for the run. Preflight runs the gates several at a time, and two
+# runs can share a checkout, so a gate that does not can break another's run.
+#
+# See tools/ci/check_gates_keep_to_themselves.py for how it watches and what it
+# cannot see. It runs every gate four times (a few minutes), so it lives
+# in a workflow of its own rather than as a preflight step, where it would be
+# one of the gates it runs. It runs for a change under tools/, where the gates
+# and preflight's list of them live, and to a .gitignore, which decides what
+# counts as an ignored directory. A change to what a gate reads (docs/, app/)
+# does not run it: a gate's writes are its code's, not its input's, as a rule.
+#
+# It is not marked a required status, so it never leaves a required check
+# pending on a pull request that does not run it.
+name: Gates keep to themselves
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/**'
+      - '**/.gitignore'
+      - '.github/workflows/gates-keep-to-themselves.yml'
+  pull_request:
+    paths:
+      - 'tools/**'
+      - '**/.gitignore'
+      - '.github/workflows/gates-keep-to-themselves.yml'
+
+# Least privilege: this check only reads the checked-out code.
+permissions:
+  contents: read
+
+jobs:
+  gates-keep-to-themselves:
+    name: Gates keep to themselves
+    runs-on: ubuntu-latest
+    # Four runs of every gate take a few minutes (see the header); a gate
+    # that hangs would otherwise hold the job for six hours.
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The check's own suite runs first, so a check that has only ever been
+      # seen green is not mistaken for one that works.
+      - name: Test the gate isolation check
+        run: python3 tools/ci/test_check_gates_keep_to_themselves.py
+      # The release-tooling gate needs it, and the check runs every gate with
+      # --require-available, so a gate that cannot run is a failure here, not
+      # a gate left unwatched. The same pin as _checks.yml.
+      - name: Install Ed25519 verification dependency (for the release-tooling gate)
+        run: python3 -m pip install --quiet cryptography==50.0.0
+      - name: Run every Python gate four times under a watch
+        run: python3 tools/ci/check_gates_keep_to_themselves.py

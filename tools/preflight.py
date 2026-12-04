@@ -153,10 +153,10 @@ TEST_JOBS_ENV = "PREFLIGHT_TEST_JOBS"
 # `tools/`, each renamed into place whole, and files and directories under
 # names made for that run, in the temporary directory and in the ignored
 # `build/`. What the gates share is the CPUs, so each gets one.
-# On a 4-CPU host the 48 of them took 121-122s one at a time, 60-64s at 2,
-# 41-44s at 3 and 35-37s at 4; at 8, which is twice its CPUs, 35-40s
-# (incidents.md, "A full preflight took 47 minutes", has both and the
-# timings).
+# When there were 48 of them, on a 4-CPU host they took 121-122s one at a
+# time, 60-64s at 2, 41-44s at 3 and 35-37s at 4; at 8, which is twice its
+# CPUs, 35-40s (incidents.md, "A full preflight took 47 minutes", has both
+# and the timings).
 #
 # The cap is where more could no longer pay, by arithmetic and not by
 # measurement: the longest gate, `sync-invariants`, took 20-24s of the runs
@@ -255,6 +255,11 @@ CORE_PREFIX = b"packages/compendium_core/"
 # suites one path selects. It is no path of this repository, and selects none.
 NOT_MARKDOWN = b"<a change that is not Markdown>"
 DEFAULT_BASE = "origin/main"
+# The zone the app suite runs in: `APP_TEST_TZ` in
+# `tools/ci/run_app_tests_with_coverage.py`, which says why. Copied rather than
+# imported, so that wrapper is not one of SCOPING_TOOLS; `tools/test_preflight.py`
+# holds the two equal.
+APP_TEST_TZ = "Pacific/Honolulu"
 # What decides which steps and test files a default run leaves out. A run
 # scoped by a changed one of these is no evidence for what it left out, so a
 # change to any of them runs every step, whole. The maintainer's rule is
@@ -322,8 +327,12 @@ class Step:
     # in `.git`; whatever else it writes (in the temporary directory, or an
     # ignored one such as `build/`) goes under a name made for that run, as
     # `tempfile` and `mktemp` make them. The ignored directory itself a gate
-    # may make, and then leaves. Python's own bytecode caches need no care.
-    # Nothing checks this: it is asked of whoever adds a gate.
+    # may make, and then leave, but neither remove nor empty: that takes
+    # another run's files with it. Python's own bytecode caches need no care.
+    # `tools/ci/check_gates_keep_to_themselves.py` checks this on Linux, in
+    # CI for a change under `tools/` or to a `.gitignore`, by running every
+    # gate under a watch; its docstring says what it cannot see.
+    # Not a step here: it runs the gates, this among them.
     fast: bool = True
     # Executable that must be on PATH, or an import that must resolve, for this
     # step to mean anything. A missing one is reported as SKIP with the reason,
@@ -341,6 +350,9 @@ class Step:
     # Set on a step that reads what the named suite step leaves behind when it
     # runs whole (its coverage report), and so means nothing after part of one.
     whole: str | None = None
+    # Variables set for every command the step runs, whole or in part, on top
+    # of preflight's own environment.
+    env: tuple[tuple[str, str], ...] = ()
 
 
 def _jobs(environ: Mapping[str, str], name: str, cap: int, cpu_count: int | None) -> int:
@@ -498,6 +510,12 @@ STEPS: tuple[Step, ...] = (
         "pr-gates",
         "the merge-readiness gate script itself still works",
         (py("tools/ci/test_check_pr_review_gates.py"),),
+    ),
+    Step(
+        "gate-isolation",
+        "the check that each Python gate keeps to itself still catches one that "
+        "does not (the check itself runs every gate four times, in CI, not here)",
+        (py("tools/ci/test_check_gates_keep_to_themselves.py"),),
     ),
     Step(
         "comment-weight",
@@ -922,6 +940,9 @@ STEPS: tuple[Step, ...] = (
         fast=False,
         scope=APP,
         needs_binary="fvm",
+        # The coverage wrapper sets it too, for CI; a run of part of the
+        # suite calls `flutter test` directly, so the step carries it as well.
+        env=(("TZ", APP_TEST_TZ),),
         suite=Suite(
             "app",
             fvm("flutter", "test", f"--concurrency={TEST_JOBS}"),
@@ -1744,9 +1765,14 @@ def _output(process: subprocess.Popen[str]) -> concurrent.futures.Future[str]:
 
 
 def run_command(
-    command: Sequence[str], cwd: Path, stopped: threading.Event
+    command: Sequence[str],
+    cwd: Path,
+    stopped: threading.Event,
+    env: Mapping[str, str] | None = None,
 ) -> tuple[int, str]:
     """Exit code and output of `command`, stderr merged in write order.
+
+    `env`, when given, is laid over this process's environment for the command.
 
     Raises RunStopped once `stopped` is set: at once for a command not yet
     started, and for one that is running after killing it.
@@ -1768,6 +1794,7 @@ def run_command(
             process = subprocess.Popen(
                 command,
                 cwd=cwd,
+                env={**os.environ, **env} if env else None,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
                 encoding="utf-8",
@@ -1824,7 +1851,7 @@ def run_step(step: Step, stopped: threading.Event | None = None) -> tuple[str, s
     stopped = stopped or threading.Event()
     started = time.monotonic()
     for command in step.commands:
-        returncode, output = run_command(command, step.cwd, stopped)
+        returncode, output = run_command(command, step.cwd, stopped, dict(step.env))
         if returncode != 0:
             detail = _failure_excerpt(step, output)
             return "FAIL", f"{_spelled(command)}\n{detail}"

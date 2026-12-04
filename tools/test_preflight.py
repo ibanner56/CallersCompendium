@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import collections
 import contextlib
+import dataclasses
 import errno
 import importlib.abc
 import importlib.machinery
@@ -270,6 +271,39 @@ def test_app_tests_cap_flutter_test_concurrency() -> None:
     # the cap. Not `TEST_JOBS <= MAX_TEST_JOBS`: `PREFLIGHT_TEST_JOBS` may ask
     # for more, and that is the choice of whoever set it, not a failure here.
     assert preflight.TEST_JOBS == preflight.test_jobs(os.environ, os.cpu_count())
+
+
+def test_app_tests_run_behind_utc() -> None:
+    """A UTC+0 runner cannot tell a local-date rule from a UTC one (#2700)."""
+    (step,) = [step for step in preflight.STEPS if step.name == "app-tests"]
+    sys.path.insert(0, str(ROOT / "tools" / "ci"))
+    import run_app_tests_with_coverage as wrapper
+
+    assert preflight.APP_TEST_TZ == wrapper.APP_TEST_TZ, wrapper.APP_TEST_TZ
+    assert dict(step.env).get("TZ") == wrapper.APP_TEST_TZ, step.env
+    seen: list[object] = []
+    real = preflight.run_command
+    preflight.run_command = lambda command, cwd, stopped, env=None: seen.append(env) or (0, "")
+    try:
+        status, _ = preflight.run_step(
+            dataclasses.replace(step, needs_binary=None, commands=(("noop",),))
+        )
+    finally:
+        preflight.run_command = real
+    assert status == "ok", status
+    assert seen == [{"TZ": wrapper.APP_TEST_TZ}], seen
+
+
+def test_a_command_s_env_is_laid_over_preflight_s_own() -> None:
+    command = (
+        sys.executable,
+        "-c",
+        "import os; print(os.environ['PREFLIGHT_TEST_VALUE'], 'PATH' in os.environ)",
+    )
+    code, output = preflight.run_command(
+        command, ROOT, threading.Event(), {"PREFLIGHT_TEST_VALUE": "seen"}
+    )
+    assert (code, output) == (0, "seen True\n"), (code, output)
 
 
 def test_default_gate_jobs_are_one_per_cpu_capped_at_eight() -> None:

@@ -15,6 +15,7 @@ not copy.
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 import tempfile
@@ -191,16 +192,20 @@ def main() -> int:
         (app_dir / "coverage" / "lcov.info").write_text("stale\n", encoding="utf-8")
         seen: dict[str, object] = {}
 
-        def fake(command, cwd, check):
+        def fake(command, cwd, check, env):
             seen["stale_present"] = (cwd / "coverage" / "lcov.info").exists()
             seen["command"] = command
             seen["cwd"] = cwd
+            seen["tz"] = env.get("TZ")
+            seen["path_kept"] = env.get("PATH") == os.environ.get("PATH")
             return subprocess.CompletedProcess(command, 7)
 
         code = runner.run(app_dir, jobs=3, runner=fake)
         check("the stale report is gone before flutter runs", seen.get("stale_present") is False, str(seen))
         check("passes --coverage and the job count", "--coverage" in seen["command"] and "--concurrency=3" in seen["command"], str(seen))
         check("runs in the app directory", seen["cwd"] == app_dir, str(seen))
+        check("runs in a zone behind UTC (#2700)", seen["tz"] == "Pacific/Honolulu", str(seen))
+        check("keeps the rest of the environment", seen["path_kept"] is True, str(seen))
         check("returns flutter's status", code == 7, str(code))
 
         forwarded: list[int] = []
