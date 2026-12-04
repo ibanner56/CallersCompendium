@@ -662,7 +662,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get glossaryAlsoKnownAs => 'Også kendt som';
 
   @override
-  String get settingsExperimentalGlossaryHeader => 'Ordliste og egne figurer';
+  String get settingsGlossaryTitle => 'Ordliste og egne figurer';
 
   @override
   String get settingsExperimentalShowGlossaryTitle => 'Vis ordliste';

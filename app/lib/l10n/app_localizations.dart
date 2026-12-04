@@ -172,7 +172,7 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get navSettings;
 
-  /// Bottom/rail navigation label for the Glossary destination (shown only when Settings > Experimental > Show glossary is on).
+  /// Bottom/rail navigation label for the Glossary destination (shown only when Settings > Glossary & custom figures > Show glossary is on).
   ///
   /// In en, this message translates to:
   /// **'Glossary'**
@@ -1028,11 +1028,11 @@ abstract class AppLocalizations {
   /// **'Also known as'**
   String get glossaryAlsoKnownAs;
 
-  /// Header of the Glossary group in the Experimental settings section.
+  /// Label of the Settings section that holds the Show glossary and Custom Figures switches, and its page header.
   ///
   /// In en, this message translates to:
-  /// **'Glossary and Custom Figures'**
-  String get settingsExperimentalGlossaryHeader;
+  /// **'Glossary & custom figures'**
+  String get settingsGlossaryTitle;
 
   /// Title of the switch that adds the Glossary destination to the app's navigation.
   ///
@@ -1040,7 +1040,7 @@ abstract class AppLocalizations {
   /// **'Show glossary'**
   String get settingsExperimentalShowGlossaryTitle;
 
-  /// Subtitle of the Show glossary switch in the Experimental settings section.
+  /// Subtitle of the Show glossary switch in the Glossary & custom figures settings section.
   ///
   /// In en, this message translates to:
   /// **'Adds a Glossary of the built-in figures to the navigation, between Programs and Settings.'**
@@ -17837,7 +17837,7 @@ abstract class AppLocalizations {
   /// **'Lets you add and edit your own figures, and offers them when you edit a dance. It doesn\'t need the Glossary. Turning this off hides them; it doesn\'t delete them.'**
   String get settingsExperimentalShowCustomFiguresSubtitle;
 
-  /// Title of the row in the Experimental settings that opens the Custom Figures screen, where the user's own figures are added and edited.
+  /// Title of the row in the Glossary & custom figures settings that opens the Custom Figures screen, where the user's own figures are added and edited.
   ///
   /// In en, this message translates to:
   /// **'Custom Figures'**

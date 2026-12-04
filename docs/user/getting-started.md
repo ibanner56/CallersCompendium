@@ -178,13 +178,14 @@ making changes during an event.
 | **General** | Accessibility preferences, Recently deleted, imports, and backup and restore. |
 | **Collection** | How titles sort and figures are written; your tags, authors and sources; saved searches. |
 | **Program** | Venues, and how programs, sharing, Perform mode, calling history and your calendar behave. |
+| **Glossary & custom figures** | Whether the Glossary shows in the navigation, and your own figures. |
 | **Appearance** | Themes (including high contrast and your own), and colors for formations and tags. |
 | **Dialect** | Your role names and wording. |
 | **Language & region** | The app's language, and date and time formats. |
 | **Defaults** | Starting values for new dances, programs and imports, and which fields the app shows. |
 | **Updates** | Checking for and installing new versions. |
 | **Diagnostics** | The app's local error log, and how to send it with a bug report. |
-| **Experimental** | Features that are switched off until you turn them on, such as Device Sync, the Glossary and calling cards. |
+| **Experimental** | Features that are switched off until you turn them on, such as Device Sync and calling cards. |
 | **About** | The version you are running, licenses, and a link to these guides. |
 
 The [Settings guide](./settings.md) describes every setting and its default.

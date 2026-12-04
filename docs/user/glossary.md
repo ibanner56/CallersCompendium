@@ -136,11 +136,11 @@ values go along when you share a dance with someone else. See
 
 ## Custom Figures
 
-*Experimental.* Figures of your own, made in the [Glossary](#glossary) and used
+Figures of your own, made in the [Glossary](#glossary) and used
 in your dances like the figures that come with the app. A **combination** is a
 run of the app's figures under one name of your own; a **new figure** is one
-figure written in your own wording. Turn it on in **Settings ▸ Experimental ▸
-Glossary and Custom Figures**. See
+figure written in your own wording. Turn it on in **Settings ▸ Glossary &
+custom figures**. See
 [Make your own figure](./custom-figures.md#make-your-own-figure).
 
 ## Dance
@@ -207,11 +207,11 @@ contra term, used here the way callers already use it.
 
 ## Glossary
 
-*Experimental.* A reference to the figures that come with the app, written in
+A reference to the figures that come with the app, written in
 your [dialect](#dialect), with room for your own notes on each one and terms of
 your own. With [Custom Figures](#custom-figures) on, it also holds your own
-figures. Turn it on with **Show glossary** in **Settings ▸ Experimental ▸
-Glossary and Custom Figures**; it then appears in the navigation. Not to be
+figures. Turn it on with **Show glossary** in **Settings ▸ Glossary & custom
+figures**; it then appears in the navigation. Not to be
 confused with this page, which explains the app's own words. See
 [Look up a figure in the Glossary](./custom-figures.md#look-up-a-figure-in-the-glossary).
 

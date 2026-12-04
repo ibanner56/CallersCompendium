@@ -17,8 +17,8 @@ import '../../widgets/adaptive_fab.dart';
 
 final FigureRenderer _renderer = FigureRenderer(shippedTaxonomies.anyForm);
 
-/// The user's own figures on a screen of their own, opened from the
-/// Experimental settings like the figure shorthands are from the dialect
+/// The user's own figures on a screen of their own, opened from the Glossary &
+/// custom figures settings like the figure shorthands are from the dialect
 /// settings, so they can be added, edited and deleted whether or not the
 /// Glossary is shown.
 ///

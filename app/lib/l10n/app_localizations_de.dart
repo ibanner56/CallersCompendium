@@ -664,7 +664,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get glossaryAlsoKnownAs => 'Auch bekannt als';
 
   @override
-  String get settingsExperimentalGlossaryHeader => 'Glossar und eigene Figuren';
+  String get settingsGlossaryTitle => 'Glossar & eigene Figuren';
 
   @override
   String get settingsExperimentalShowGlossaryTitle => 'Glossar anzeigen';
