@@ -188,8 +188,13 @@ jobs:
           - target: macos
             os: macos-latest
             build_args: macos --release
+          # iOS builds on GitHub's Xcode 27 image, not macos-latest: from
+          # April 2027 App Store Connect rejects uploads built with an iOS SDK
+          # older than 27 (ITMS-90725), and macos-latest's default Xcode ships
+          # the iOS 26 SDK. Keep this label in step with release.yml's iOS leg;
+          # tools/ci/check_ios_sdk_floor.py fails the build below the floor.
           - target: ios
-            os: macos-latest
+            os: xcode-27
             build_args: ios --release --no-codesign
           - target: windows
             os: windows-latest
@@ -300,6 +305,11 @@ jobs:
       # the NDK, a Gradle plugin); other failures stop it at once (the script
       # lists the exceptions). bash on every leg, Windows included (Git Bash),
       # because the wrapper is a bash script.
+      - name: Guard the iOS SDK floor (App Store Connect, ITMS-90725)
+        if: matrix.target == 'ios'
+        run: |
+          xcodebuild -version
+          python3 tools/ci/check_ios_sdk_floor.py
       - name: Build
         id: build
         working-directory: app
