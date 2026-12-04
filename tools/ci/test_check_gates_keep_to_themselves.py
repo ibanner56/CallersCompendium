@@ -153,6 +153,22 @@ def test_a_fixed_name_made_and_removed_inside_an_ignored_directory_fails() -> No
     assert "the same name written in both runs of a pair, in an ignored directory: build/fixed/" in found, found
 
 
+def test_a_fixed_name_written_only_where_the_directory_was_there_fails() -> None:
+    """The other half of the first-run case: a gate that writes a fixed name
+    only into a directory that was there when it started, as a cache does.
+    Only the runs that start with the ignored directories made see it."""
+    if not LINUX:
+        return
+    found, _ = _check(
+        "existed = Path('build').exists()\n"
+        "Path('build').mkdir(exist_ok=True)\n"
+        "if existed:\n    Path('build', 'fixed').write_text('x')\n"
+    )
+    assert found == [
+        "the same name written in both runs of a pair, in an ignored directory: build/fixed"
+    ], found
+
+
 def test_a_file_made_only_where_it_is_missing_fails() -> None:
     """Two runs at once can both find it missing and both write it, though
     one after another the second finds the first's and writes nothing."""
