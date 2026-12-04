@@ -357,7 +357,7 @@ def test_a_fixed_name_that_is_not_bytecode_in_a_bytecode_cache_fails() -> None:
     ], found
 
 
-def test_a_gate_that_empties_an_ignored_directory_fails_though_it_makes_it_again() -> None:
+def test_a_gate_that_removes_an_ignored_directory_fails_though_it_makes_it_again() -> None:
     """Removing `build/` takes another run's files with it, whatever their
     names; that the directory is there again after the run does not excuse
     it, though a gate that only makes it, and leaves it, is excused."""
@@ -369,8 +369,33 @@ def test_a_gate_that_empties_an_ignored_directory_fails_though_it_makes_it_again
         "os.makedirs('build')\n"
         "fd, _ = tempfile.mkstemp(dir='build'); os.close(fd)\n"
     )
+    assert "the same name written in both runs of a pair, in an ignored directory: build/" in found, found
+
+
+def test_a_gate_that_empties_an_ignored_directory_it_did_not_make_fails() -> None:
+    """Emptying `build/` without removing it takes another run's files with
+    it too: two of the runs find a file of another run's there."""
+    if not LINUX:
+        return
+    found, _ = _check(
+        "Path('build').mkdir(exist_ok=True)\n"
+        "fd, _ = tempfile.mkstemp(dir='build'); os.close(fd)\n"
+        "for p in Path('build').iterdir():\n    p.unlink()\n"
+    )
     assert found == [
-        "the same name written in both runs of a pair, in an ignored directory: build/"
+        f"a write to a file another run left: build/{guard.LEFT_BY_ANOTHER_RUN} (removed)"
+    ], found
+
+
+def test_a_gate_that_empties_the_temporary_directory_fails() -> None:
+    if not LINUX:
+        return
+    found, _ = _check(
+        "top = Path(tempfile.gettempdir())\n"
+        "for p in top.iterdir():\n    p.unlink()\n"
+    )
+    assert found == [
+        f"a write to a file another run left: {guard.LEFT_BY_ANOTHER_RUN} (removed), at the top of the temporary directory"
     ], found
 
 

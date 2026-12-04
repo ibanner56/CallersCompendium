@@ -243,17 +243,21 @@ the same checkout, so it has to keep to itself: it writes nothing that git
 tracks or would list as untracked and nothing in `.git`, and whatever else it
 writes, in the temporary directory or an ignored one such as `build/`, goes
 under a name made for that run, as `tempfile` and `mktemp` make them. (The
-ignored directory itself it may make, and then leaves.) On Linux,
+ignored directory itself it may make, and then leave, but neither remove nor
+empty: that takes another run's files with it.) On Linux,
 `tools/ci/check_gates_keep_to_themselves.py` checks it: in a clone of the
 checkout it runs every gate four times under an inotify watch, twice from a
 clean clone and twice with the ignored directories there and empty, until
 nothing a run started is left. It fails on a write to a tracked or untracked
 path or in `.git`, and on a name both runs of a pair wrote in an ignored
 directory or at the top of the temporary directory, an ignored directory a
-run removed and made again among them. CI runs it for a change
+run removed and made again among them, and on a write to a file put in those
+ignored directories, and at the top of the temporary directory, to stand for
+another run's. CI runs it for a change
 under `tools/` or to a `.gitignore`. It does not see a path spelled out under
 `/tmp` rather than taken from `TMPDIR`, a write through a hard link from
-outside the clone or through a memory map, a name that collides only some of
+outside the clone or through a memory map, the removing or emptying of an
+ignored directory no gate leaves behind, a name that collides only some of
 the time (one made from the time or a process number), nor what a gate does
 only on some other host or only when it fails.
 

@@ -20,6 +20,10 @@ fails on:
 - a write, in any of the four, to a path git tracks, or to one git would list
   as untracked;
 - a write, in any of the four, in `.git`;
+- a write, in the last two, to a file put in each of those ignored
+  directories and at the top of the temporary directory to stand for another
+  run's: a gate that removes or empties one of them takes another run's files
+  with it;
 - a name written in both runs of a pair, in an ignored directory or at the
   top of the temporary directory: a name both runs use is not one made for
   the run. (The outermost ignored directory itself, where the run only made it
@@ -38,6 +42,9 @@ What it cannot see:
 - a write that reaches a file by a path outside what is watched, through a
   hard link for one, and a write through a memory map, neither of which
   inotify reports against the path watched here;
+- removing or emptying an ignored directory that no gate leaves behind, such
+  as `coverage/`: the last two runs make only the ones the first two left;
+- removing a bytecode cache, which is left out as above;
 - a name that collides only some of the time: a name made from the time, or
   from a process number, is different in each run here;
 - what a gate does only on some other host, or only when it fails;
@@ -368,6 +375,8 @@ class Seen:
     # Names in the clone, outside .git and what git tracks, that the run only
     # made: never wrote, removed, moved or touched.
     only_made: frozenset[str] = frozenset()
+    # Writes to the file put there to stand for another run's.
+    disturbed: frozenset[str] = frozenset()
 
 
 def sort_writes(writes: Iterable[Write], tree: Path, tmpdir: Path, tracked: set[str]) -> Seen:
@@ -382,8 +391,15 @@ def sort_writes(writes: Iterable[Write], tree: Path, tmpdir: Path, tracked: set[
     others: dict[str, str] = {}
     kinds: dict[str, set[str]] = {}
     temporary: set[str] = set()
+    disturbed: set[str] = set()
     tracked_directories = {parent.as_posix() for name in tracked for parent in Path(name).parents}
     for write in writes:
+        if write.path.name == LEFT_BY_ANOTHER_RUN:
+            if tmpdir in write.path.parents:
+                disturbed.add(f"{write.path.relative_to(tmpdir).as_posix()} ({write.kind}), at the top of the temporary directory")
+            elif tree in write.path.parents:
+                disturbed.add(f"{write.path.relative_to(tree).as_posix()} ({write.kind})")
+            continue
         if tmpdir in write.path.parents:
             temporary.add(write.path.relative_to(tmpdir).parts[0])
             continue
@@ -411,6 +427,7 @@ def sort_writes(writes: Iterable[Write], tree: Path, tmpdir: Path, tracked: set[
         frozenset(cached),
         frozenset(temporary),
         frozenset(name for name, seen in kinds.items() if seen == {"made"}),
+        frozenset(disturbed),
     )
 
 
@@ -431,11 +448,17 @@ def is_bytecode(name: str) -> bool:
 # with the ignored directories made beforehand.
 PAIRS = ((0, 1), (2, 3))
 
+# A file of this name stands in, in two of the runs, for another run's: one is
+# put in each ignored directory made beforehand, and at the top of the
+# temporary directory. Any write to it is a write to another run's file.
+LEFT_BY_ANOTHER_RUN = "left-by-another-run"
+
 
 def findings(runs: Sequence[Seen]) -> list[str]:
     """What the runs' writes break of the rule, one line each."""
     found: list[str] = []
     for label, pick in (
+        ("to a file another run left", lambda seen: seen.disturbed),
         ("in .git", lambda seen: seen.in_git),
         ("to a path git tracks", lambda seen: seen.tracked),
         ("to a path git would list as untracked", lambda seen: seen.untracked),
@@ -467,6 +490,8 @@ def check(tree: Path, work: Path, command: Sequence[str]) -> tuple[list[str], li
         reset(tree, keep)
         tmpdir = work / f"tmp-{number}"
         tmpdir.mkdir()
+        for directory in [tree / name for name in keep] + ([tmpdir] if number >= 2 else []):
+            (directory / LEFT_BY_ANOTHER_RUN).write_text("another run's\n", encoding="utf-8")
         watch = Watch()
         try:
             watch.become_reaper()

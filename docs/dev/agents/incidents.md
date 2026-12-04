@@ -655,7 +655,11 @@ a first run does. It now runs them four times under the watch: twice from a
 clean clone, as a first run would, and twice with the ignored directories
 there and empty. A third review showed it excusing a gate that removed
 `build/` and made it again, which takes another run's files with it, and any
-file under a `__pycache__` directory as bytecode; neither is excused now.
+file under a `__pycache__` directory as bytecode; neither is excused now. A
+fourth showed it passing a gate that emptied `build/` without removing it,
+so the runs that start with the ignored directories there now also find a
+file in each, and at the top of the temporary directory, that stands for
+another run's, and any write to it fails.
 
 An interrupted run then killed the gates it had in flight and started no
 more: on the same tree, sent an interrupt a second into a run of four at a
