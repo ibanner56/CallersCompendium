@@ -3325,6 +3325,229 @@ void main() {
     });
   });
 
+  group('alternating dances progress each time through (2026-12-04)', () {
+    /// A Caller's Box record from its phrases, each a name and its lines.
+    String record(
+      String id,
+      String progression,
+      List<(String, List<String>)> phrases, {
+      String formation = 'Duple Minor - Improper',
+      String direction = '',
+    }) => jsonEncode({
+      'ID': id,
+      'Name': 'Caller\'s Box #$id',
+      'Authors': ['Test'],
+      'Permission': 'full',
+      'FormationBase': formation,
+      'FormationDetail': '',
+      'Progression': progression,
+      'PhraseStructure': '8*8*2',
+      'Direction': direction,
+      'Mixer?': '',
+      'phrases': [
+        for (final (name, lines) in phrases) {'name': name, 'figures': lines},
+      ],
+      'CallingNotes': <Object?>[],
+    });
+
+    /// Alternating Corners (Caller's Box #10261, permission `full`),
+    /// verbatim but for Authors and the fields the import ignores.
+    const alternatingCorners = [
+      ('A1', ['(8) Circle left 1', '(8) Neighbor swing']),
+      (
+        'A2',
+        [
+          '(8) In long lines, go forward and back',
+          '(8) Ones figure eight 1/2 up',
+        ],
+      ),
+      ('B1', ['(16) Ones turn contra corners']),
+      ('B2', ['(4) Ones balance', '(12) Ones swing']),
+      ('2A1', ['(8) Circle left 1 [with N2]', '(8) N2 neighbor swing']),
+      (
+        '2A2',
+        [
+          '(8) In long lines, go forward and back',
+          '(8) Twos figure eight 1/2 down',
+        ],
+      ),
+      ('2B1', ['(16) Twos turn contra corners']),
+      ('2B2', ['(4) Twos balance', '(12) Twos swing']),
+    ];
+
+    Future<core.StructuredDraft> draftOf(String payload) async {
+      final adapter = core.CallersBoxAdapter();
+      final found = await adapter.discover(
+        core.ImportRequest(payload: payload),
+      );
+      return adapter.parse(await adapter.fetch(found.single));
+    }
+
+    test('Alternating Corners compiles, progressing at the ones swing and '
+        'again at the twos swing', () async {
+      final runs = await runCallersBoxPayload(
+        record('10261', 'Single', alternatingCorners),
+        label: '10261',
+      );
+      expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+      // Figures 6 and 12 (from 1): the B2 and 2B2 swings, the same figure
+      // each time through (Hudson, 2026-12-04).
+      expect(
+        [
+          for (final w in runs.single.warnings)
+            if (w.kind == WarningKind.assumedProgression) w.opIndex,
+        ],
+        [5, 11],
+      );
+    });
+
+    /// Hey Man {alternating version} (Caller's Box #12333, permission
+    /// `full`), verbatim but for Authors. Its first N2 mention is in the
+    /// second time through, so only the same-figure reading finds its first
+    /// progression: the B2 slice.
+    test('Hey Man {alternating version} compiles, progressing on both '
+        'slices', () async {
+      final runs = await runCallersBoxPayload(
+        record(
+          '12333',
+          'Single',
+          [
+            (
+              'A1',
+              [
+                '(8) Men do-si-do',
+                '(4) Men balance (RH)',
+                '(4) Men allemande right 1',
+              ],
+            ),
+            ('A2', ['(16) Hey (PL;WR;NL;MR;PL;WR;NL;MR)']),
+            ('B1', ['(4) Partner balance', '(12) Partner swing']),
+            ('B2', ['(8) Circle left 1', '(8) Slice left']),
+            (
+              '2A1',
+              [
+                '(8) Women do-si-do',
+                '(4) Women balance (RH)',
+                '(4) Women allemande right 1',
+              ],
+            ),
+            ('2A2', ['(16) Hey (PL;MR;N2L;WR;PL;MR;N2L;WR)']),
+            ('2B1', ['(4) Partner balance', '(12) Partner swing']),
+            ('2B2', ['(8) Circle left 1 [with N2]', '(8) Slice left']),
+          ],
+          formation: 'Duple Minor - Becket',
+          direction: 'CW',
+        ),
+        label: '12333',
+      );
+      expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+      // Figures 7 and 14 (from 1): the two slices, seven figures apart.
+      expect(
+        [
+          for (final w in runs.single.warnings)
+            if (w.kind == WarningKind.assumedProgression) w.opIndex,
+        ],
+        [6, 13],
+      );
+    });
+
+    test(
+      'the same-figure reading places Alternating Corners on figures 6 and 12',
+      () async {
+        final draft = await draftOf(
+          record('10261', 'Single', alternatingCorners),
+        );
+        expect(alternatingProgressionIndexes(danceAsDanced(draft)), [5, 11]);
+      },
+    );
+
+    test(
+      'halves that dance different moves give no same-figure reading',
+      () async {
+        // The second time through dances its first two figures the other way
+        // round, so figure 7 is no longer the first figure's twin.
+        final draft = await draftOf(
+          record('10261', 'Single', [
+            ...alternatingCorners.take(4),
+            ('2A1', ['(8) N2 neighbor swing', '(8) Circle left 1 [with N2]']),
+            ...alternatingCorners.skip(5),
+          ]),
+        );
+        final dance = danceAsDanced(draft);
+        expect(dancedFigures(dance), hasLength(12));
+        expect(alternatingProgressionIndexes(dance), isNull);
+      },
+    );
+
+    test(
+      'a dance going through the tune three times is not alternating',
+      () async {
+        final draft = await draftOf(
+          record('3585', 'Single', [
+            ...alternatingCorners,
+            for (final (name, lines) in alternatingCorners.take(4))
+              ('3$name', lines),
+          ]),
+        );
+        expect(isAlternating(draft), isFalse);
+        expect(danceAsDanced(draft).progression, core.Progression.single);
+      },
+    );
+
+    test(
+      'a failure is diagnosed as the run read it, progressing twice',
+      () async {
+        // Nothing here progresses, so it lands elsewhere either way; what the
+        // diagnosis expects depends on how many progressions it reads.
+        const still = [
+          ('A1', ['(8) Circle left 1', '(8) Circle right 1']),
+          ('A2', ['(8) Circle left 1', '(8) Circle right 1']),
+          ('B1', ['(8) Circle left 1', '(8) Circle right 1']),
+          ('B2', ['(8) Circle left 1', '(8) Circle right 1']),
+          ('2A1', ['(8) Circle left 1', '(8) Circle right 1']),
+          ('2A2', ['(8) Circle left 1', '(8) Circle right 1']),
+          ('2B1', ['(8) Circle left 1', '(8) Circle right 1']),
+          ('2B2', ['(8) Circle left 1', '(8) Circle right 1']),
+        ];
+        Future<FailureDiagnosis?> diagnose(String progression) async =>
+            (await diagnoseCallersBoxPayload(
+              record('1', progression, still),
+            )).single.$2;
+        final single = await diagnose('Single');
+        final double = await diagnose('Double');
+        expect(single?.expected, isNotNull, reason: '${single?.run}');
+        expect(single?.expected, double?.expected);
+      },
+    );
+
+    test(
+      'a Single record with a second time through is read as Double',
+      () async {
+        final draft = await draftOf(
+          record('10261', 'Single', alternatingCorners),
+        );
+        expect(draft.dance.progression, core.Progression.single);
+        expect(danceAsDanced(draft).progression, core.Progression.double);
+      },
+    );
+
+    test(
+      'a record without a second time through keeps its progression',
+      () async {
+        final draft = await draftOf(
+          record('1', 'Single', alternatingCorners.take(4).toList()),
+        );
+        expect(danceAsDanced(draft).progression, core.Progression.single);
+      },
+    );
+
+    test('a Double record with a second time through stays Double, since '
+        'Caller\'s Box counts it over both', () async {
+      final draft = await draftOf(record('2299', 'Double', alternatingCorners));
+      expect(danceAsDanced(draft).progression, core.Progression.double);
+    });
+  });
+
   group('Hudson\'s queued failure notes (2026-12-04)', () {
     /// Roadkill {alternate} (Caller's Box #10002, permission `full`),
     /// verbatim. Hudson's note: after the shadow roll away the dancers stand

@@ -330,6 +330,16 @@
 > and White Castles, Salutation {alternate}, Elevenses), which are on the
 > positioning sheet for Hudson's positions.
 >
+> **Alternating dances progress twice (2026-12-04)**: a Caller's Box record
+> marked `Single` whose phrases go through the tune twice (`2A1` to `2B2`)
+> is read as `Double`, and tries, right after any "face next" reading, one
+> with a progression on the same figure each time through
+> (`implementation.md` §10.1). User-ruled (Hudson on Alternating Corners);
+> reading "the same figure" as the same position in two halves that dance
+> the same moves is the agent's call. Against `rubric` at `6d514530`: 4,898 to 4,921 compiled in scope (of 5,816), 23 gained, none
+> lost, 6 in the core set (Alternating Corners, Labor of Love, Turning in
+> Turn, The Digital Divide, Across the Pond, Hey Man {alternating version}).
+>
 > **A shadow roll away keeps the shadows' grouping (2026-12-04)**: a
 > `roll_away` with the shadows, danced one band phase over because that is
 > where they stand, leaves the set in that phase, so the next figures are
@@ -424,8 +434,8 @@
 > progression with one "face next" figure per progression progresses on
 > those figures; and a flagged Becket `petronella` sends an end pair of two
 > couples' dancers out where it stands, to come back traded beside their
-> partners (`fundamentals.md` §10.2.3). All four are the agent's calls
-> generalising Hudson's positions for A Dance for Rose 2, Rory O'Most and
+> partners (`fundamentals.md` §10.2.3). All four were the agent's calls
+> (ratified by Hudson 2026-12-03) generalising Hudson's positions for A Dance for Rose 2, Rory O'Most and
 > Pigtown Petronella (`implementation.md` §10.1). Against `rubric` at
 > `8866d1ee`: 4,784 to 4,793 compiled in scope (of 5,820), the core set
 > from 595 to 597 (`diagnostics/core-ids.txt`), 9 gained (Pigtown Petronella

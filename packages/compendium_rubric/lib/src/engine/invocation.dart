@@ -171,7 +171,7 @@ class OperationInvocation {
   /// (`applyEndNormalization`, `docs/fundamentals.md` §10.2.3): only a
   /// flagged `petronella`, whose dancers turn away from one ring to face the
   /// next *(Hudson, 2026-12-03, Pigtown Petronella; limiting it to the
-  /// petronella is the agent's call: allowing it for every Becket figure
+  /// petronella was the agent's call, ratified by Hudson that day: allowing it for every Becket figure
   /// dropped 126 dances that hold their diagonal-chain progression)*.
   bool get _endPairs => operation is Petronella;
 

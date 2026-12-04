@@ -1065,7 +1065,7 @@ behind an explicit progression flag (§10.1), so a start state is never passed t
 #### 10.2.3 Becket end pairs after a flagged petronella
 
 *(Hudson's positioning-sheet answers on Pigtown Petronella, Caller's Box #10654, 2026-12-03;
-the limits below are the agent's calls.)* In Becket the two dancers at an end row are seldom
+the limits below are the agent's calls, ratified by Hudson that day.)* In Becket the two dancers at an end row are seldom
 partners. When a flagged `petronella` leaves an end row holding a lark and a robin of two
 different couples, neither of which has just served a round, its change-over marks that pair
 **waiting out where it stands**, numbers unchanged, at each end independently, and the hands

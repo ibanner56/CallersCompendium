@@ -798,7 +798,7 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 > matches the positional one.
 >
 > **The last progression no farther neighbour marks** *(agent's call,
-> 2026-12-03, from Hudson's positioning-sheet answers on A Dance for Rose 2,
+> ratified by Hudson 2026-12-03, from Hudson's positioning-sheet answers on A Dance for Rose 2,
 > #12615, and Rory O'Most, #17848, both Double)*. When N2 and the farther
 > neighbours place every progression but the last, the N2 reading takes the
 > last one from the hey marked "~" if it comes after the previous one, or
@@ -810,14 +810,42 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 > **A multiple progression tries the N2 reading first** when that reading
 > places every one of its progressions (`placesEveryProgression`), and keeps
 > it if it compiles; otherwise the order below is unchanged *(agent's call,
-> 2026-12-03)*. Both dances above compiled positionally with one flag on the
+> 2026-12-03, ratified by Hudson the same day)*. Both dances above compiled positionally with one flag on the
 > last figure, where Hudson put the first progression on the figure before
 > the first N2 mention ("The next figure is annotated as [With N2],
 > indicating that this figure was the progression"). Measured against
 > `rubric` at `8866d1ee`: 7 dances gained, none lost, and the placements of
 > 206 compiling Double and Quadruple dances moved or gained a second flag.
 >
-> **"Face next" figures of a multiple progression** *(agent's call, from
+> **An alternating dance progresses each time through** *(user-ruled
+> 2026-12-04: "any dance marked as a single progression with twice as many
+> phrases (2A1-2B2) should be assumed to carry two progressions and they are
+> likely on the same effective figure each time through (both B2 swings in
+> Alternating Corners, for example)")*. An alternating dance goes through the
+> tune twice, the ones active the first time and the twos the second.
+> Caller's Box records it as `Single` and names the second time through's
+> phrases `2A1` to `2B2`; the import keeps only the figures, so
+> `isAlternating` reads the names from the raw record, and `danceAsDanced`
+> reads the dance as `Double` before every reading below. Its own reading,
+> tried right after the "face next" one and kept if it compiles
+> (`alternatingProgressionIndexes`), puts the two progressions on the same
+> figure each time through: the first where the first N2 mention puts it,
+> when that falls in the first time through, else on the first time
+> through's last figure. *(Agent's calls: "the same figure" is the same
+> position in two halves of equal length that dance the same moves in the
+> same order, and a dance whose halves differ (an odd number of figures, or
+> one time through imported as more figures than the other) does not get
+> this reading; a record already `Double` or more is
+> left alone, since Caller's Box counts it over both times through (Summer
+> Haze); a dance going through three times (`3A1`) is not read as
+> alternating, as none in the corpus is structured.)* Measured against the
+> 128-beat phrase structure as the test instead, which some once-through
+> dances also have: 21 gained and 2 lost, where the phrase names gain 22 and
+> lose none; the same-figure reading adds Hey Man {alternating version},
+> whose first N2 mention is in the second time through.
+>
+> **"Face next" figures of a multiple progression** *(agent's call, ratified
+> by Hudson 2026-12-03, from
 > Hudson's answer on Pigtown Petronella, #10654: "After this petronella is
 > the first progression. Dancers turn away from the first ring and face the
 > next")*. When a Double (or longer) dance has exactly as many top-level
@@ -864,7 +892,7 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 > This stays inside rule 5 because the landmark comes from the *record*: it reads
 > figure parameters and notes, exactly as the positional rule reads formation and
 > move names. Nothing looks at where the dancers ended up. It is also not a search —
-> five placements at most are ever tried (each compiled at most twice, without and with
+> six placements at most are ever tried (each compiled at most twice, without and with
 > the whole-dance retries, and the N2 one up to twice more when a multiple progression
 > tries it first), each chosen by a named rule — which matters, because 155 of the
 > 416 dances a perfect oracle would rescue admit **more than one** working
