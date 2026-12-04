@@ -202,9 +202,10 @@ typedef _Reading = ({
 
 /// The readings of the set [operation], danced from [handed], left as
 /// [state], in the order the retries try them: the short waves an
-/// allemande, shoulder round or hey can leave ([waveReadingAfter]), and a
+/// allemande, shoulder round or hey can leave ([waveReadingAfter]), a
 /// centre same-role swing ended with each pair in the other's place
-/// ([spinOrbitReadingAfter]).
+/// ([spinOrbitReadingAfter]), and a `pass_through` out of short waves read
+/// on the side lines ([settledReadingAfter]).
 List<_Reading> _readingsAfter(
   Operation operation,
   Formation handed,
@@ -212,6 +213,7 @@ List<_Reading> _readingsAfter(
 ) {
   final waves = waveReadingAfter(operation, handed, state);
   final flipped = spinOrbitReadingAfter(operation, handed, state);
+  final settled = settledReadingAfter(operation, handed, state);
   return [
     if (waves != null)
       (
@@ -224,6 +226,12 @@ List<_Reading> _readingsAfter(
         state: flipped,
         kind: WarningKind.spinOrbitRetry,
         what: (figure) => '$figure ended with each pair in the other\'s place',
+      ),
+    if (settled != null)
+      (
+        state: settled,
+        kind: WarningKind.passThroughSettledRetry,
+        what: (figure) => 'the side lines $figure can leave',
       ),
   ];
 }

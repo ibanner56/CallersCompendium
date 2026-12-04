@@ -575,6 +575,55 @@ Facing _facingOf(({int x, int y}) v) => switch (v) {
   _ => Facing.acrossWest,
 };
 
+/// [formation] with the wave offsets settled in the rows no hands four
+/// covers, and every hands four left as it stands.
+Formation settleOutsideBands(Formation formation) {
+  final covered = {
+    for (final band in handsFourBands(formation)) ...[
+      band.topRow,
+      band.bottomRow,
+    ],
+  };
+  final settled = normalizeWaveOffsets(formation, alsoOutsideBands: true);
+  return formation.withUpdates({
+    for (final id in formation.dancers.keys)
+      if (!covered.contains(formation.stateOf(id).row)) id: settled.stateOf(id),
+  });
+}
+
+/// Whether [formation] has a complete hands four and every one stands in a
+/// short wave across the set (§8.5.1): two dancers in each of its rows, each row one
+/// side column and the offset column on the far side (`c0` and `c3`, or `c1`
+/// and `c4`), the two rows offset opposite ways, the top row facing down and
+/// the bottom row up. `false` when the set has no complete hands four.
+bool standsInShortWaves(Formation formation) {
+  const east = kColumnCount - 1;
+  var any = false;
+  for (final band in handsFourBands(formation)) {
+    final top = formation.dancersInRow(band.topRow);
+    final bottom = formation.dancersInRow(band.bottomRow);
+    if (top.length != 2 || bottom.length != 2) return false;
+    Set<int> cols(List<DancerId> ids) => {
+      for (final id in ids) formation.stateOf(id).col,
+    };
+    bool faces(List<DancerId> ids, Facing facing) =>
+        ids.every((id) => formation.stateOf(id).facing == facing);
+    final topCols = cols(top);
+    final bottomCols = cols(bottom);
+    const westOffset = {0, east - 1};
+    const eastOffset = {1, east};
+    final offset =
+        (topCols.containsAll(westOffset) &&
+            bottomCols.containsAll(eastOffset)) ||
+        (topCols.containsAll(eastOffset) && bottomCols.containsAll(westOffset));
+    if (!offset || !faces(top, Facing.down) || !faces(bottom, Facing.up)) {
+      return false;
+    }
+    any = true;
+  }
+  return any;
+}
+
 /// Returns [formation] with every dancer standing in a wave offset moved back
 /// to their side column (`docs/fundamentals.md` §8.5.4).
 ///

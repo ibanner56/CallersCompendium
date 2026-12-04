@@ -196,7 +196,8 @@ allemande's short waves (`allemandeWaveRetry`, `fundamentals.md` §8.5.8) is not
 passes *(user-ruled 2026-11-25)*, and so does one that compiled from a shoulder round's or a
 hey's *(agent's call, 2026-12-02, carrying the ruling over)*, or with a centre swing ended with the
 two of each pair in each other's place (`spinOrbitRetry`, §8.5.9; agent's call, 2026-12-03,
-likewise).
+likewise), or from a pass through out of short waves read on the side lines
+(`passThroughSettledRetry`, §8.5.11; agent's call, 2026-12-04, likewise).
 
 The projection is **how the two are compared, not a claim about where the dancers stand**: both
 `Compiled` and `Mismatch` still carry the **raw** final formation, so the reported end state is

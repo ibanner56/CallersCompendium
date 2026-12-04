@@ -230,11 +230,11 @@ void main() {
     });
 
     test('a figure that settles first would see the columns instead', () {
-      // The proof the flag is load-bearing: `pass_through` is handed the
+      // The proof the flag is load-bearing: `long_lines` is handed the
       // settled set, so the wave it was given is gone before it runs.
-      expect(ok(const PassThrough(), shortWave()).toRolesNotation(), const [
-        'L2-B . . . R2-B',
+      expect(ok(const LongLines(), shortWave()).toRolesNotation(), const [
         'R1-A . . . L1-A',
+        'L2-B . . . R2-B',
       ]);
     });
   });
@@ -406,6 +406,19 @@ void main() {
         shortWave(),
       );
       expect(after, traded(shortWave(), Role.robin));
+    });
+
+    test('the role\'s wave trades rows to seat the role in the centre', () {
+      // From the side lines a right-hand centre puts the Larks there; both
+      // sides trading rows seats the Robins, as the Gravitational Wave
+      // Detector does for `form_short_waves` (agent's call, from review).
+      final after = ok(const RoryOMore(who: WhoSet.role2s), start());
+      expect(
+        after.dancers.keys
+            .where((id) => id.role == Role.robin)
+            .map((id) => after.stateOf(id).col),
+        everyElement(anyOf(1, kColumnCount - 2)),
+      );
     });
 
     test('a role sliding away from the hand it holds is refused', () {

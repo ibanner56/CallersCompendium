@@ -105,6 +105,16 @@ final class PassThrough extends Operation {
     };
   }
 
+  /// A pass along the set from short waves keeps the wave's columns: each
+  /// dancer walks straight forward out of the wave they stand in, so the set
+  /// lands in short waves with the couple beyond, joined by the outer hand
+  /// they already held *(Hudson's note on Serendipity, 2026-12-04: "a pass
+  /// through from short waves should land in short waves with the next")*.
+  /// Any other set is settled first, as every figure's is.
+  @override
+  bool keepsWaveOffsetsIn(Formation formation) =>
+      dir == Direction.along && standsInShortWaves(formation);
+
   @override
   OpError? checkPreconditions(Formation formation) =>
       _requireTravelAxis(dir, name);

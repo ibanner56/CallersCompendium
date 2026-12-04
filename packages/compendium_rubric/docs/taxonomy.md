@@ -196,6 +196,7 @@ Precondition/error kinds accumulated as figures are defined:
 | `heldProgressionUnfinished` | a progression was held because no couple stood whole at an end when its figure finished, and its change-over never ran: no later unflagged figure brought a couple to an end, or a later flagged figure overtook it (`fundamentals.md` §10.2.1). Raised by the engine after the last figure. *(User-ruled hold, 2026-11-23, in every formation; the warning is the agent's call.)* |
 | `endEffectSwap` | two dancers standing alone at an end, who did not move in the figure before, traded places so that a figure which refused them could be danced, and the whole dance then compiled (`fundamentals.md` §10.7). The source never states the trade; the warning says the engine read one in. Raised by the engine at the figure the trade was made before. *(User-ruled retry, 2026-11-24; the warning is the agent's call.)* |
 | `allemandeWaveRetry` | the dance was danced on from the short waves an allemande, a shoulder round or a hey can leave, rather than from the side lines it settles to, and then compiled: either the figure straight after it (or after a whole-turn allemande after it) refused, or the whole dance landed elsewhere than its expected end (`fundamentals.md` §8.5.8). The source never states the wave; the warning says the engine read one in. Raised by the engine at the figure after the one read (two after it, past a whole-turn allemande). The name is kept from when only an allemande was read. *(User-ruled retry, 2026-11-24, on refusals and on a dance that lands elsewhere; the warning is the agent's call.)* |
+| `passThroughSettledRetry` | the dance was danced on from a `pass_through` along the set out of short waves read with every dancer settled on the side lines, rather than in short waves with the couple beyond, and then compiled: either the figure straight after it refused, or the whole dance landed elsewhere than its expected end (`fundamentals.md` §8.5.11). Raised by the engine at the figure after the pass through. *(The pass through landing in short waves is user-ruled, 2026-12-04; this retry and its warning are the agent's calls.)* |
 | `spinOrbitRetry` | the dance was danced on with a centre `role1s` or `role2s` swing ended with the two of each pair in each other's place, rather than each dancer back in their own, and then compiled: either the figure straight after the swing refused, or the whole dance landed elsewhere than its expected end (the Spin Orbit Decoupler, `fundamentals.md` §8.5.9). Raised by the engine at the figure after the swing. *(User-ruled retry, 2026-12-03; the warning, and trying it on a dance that lands elsewhere as the short-wave retry does, are the agent's calls.)* |
 | `endedColumnOffset` | the dance ended with every dancer in the row the oracle expects, with the expected number and in the row's expected order, but some up to one column to the side, for instance in a wave rather than on the side lines; it compiles, and this says it was a near miss rather than an exact match. Raised by the engine on the final comparison (`architecture.md` §3.5). *(User-ruled 2026-11-24, from Hudson's note on Chuck the Budgie; the warning is the agent's call.)* |
 
@@ -1792,7 +1793,10 @@ To be defined later with worked examples.
   - `dir:along` → **row swap** within each side column: `(r0,c) ↔ (r1,c)` for all dancers.
   - Role/number/couple-identity travel with each dancer.
 - **normalization:** **none** — dancers pass through to a back-to-back / passed arrangement; they
-  are not re-normalized.
+  are not re-normalized. From **short waves**, a pass along the set keeps the wave's columns, so
+  the set lands in short waves with the couple beyond (`fundamentals.md` §8.5.11, user-ruled
+  2026-12-04, Hudson on Serendipity); the compiler retries the side-line reading when that
+  fails (`passThroughSettledRetry`). From any other set the offsets settle first (§8.5.4).
 - **facing (output):** **preserved** (cardinal direction unchanged — each dancer keeps walking the
   way they went, so lands facing "out" from the new position).
 - **interaction scope:** within the hands four. **Progression is not baked in** — unlike the prior
@@ -3165,7 +3169,12 @@ To be defined later with worked examples.
   - `axis` other than `across` → `unsupportedParam`.
   - No complete hands four → `unresolvableDancerSet`.
   - A **stated** `sides` not matching the pairs actually standing face to face → `whoMismatch`.
-  - A **stated** `center` not matching the pair the chosen hand puts in the middle → `whoMismatch`.
+  - A **stated** `center` not matching the pair the chosen hand puts in the middle → `whoMismatch`,
+    unless one side of the set trading rows, or else both, makes the stated `center` and `sides`
+    fit, when the wave forms that way (the **Gravitational Wave Detector**, `fundamentals.md`
+    §8.5.10, user-ruled 2026-12-04, Hudson on Summer of '94). One trade serves the whole set,
+    and two single trades that both fit are refused as ambiguous *(agent's calls)*.
+    `pass_the_ocean` does not trade.
   - An **unstated** `sides` or `center` is not the source's word, so it is not refused: the wave
     forms with whoever is in position, and if the default (`neighbors` / `role2s`) does not hold
     the **`unstatedPairing` warning** says so *(user-ruled 2026-11-23, from the maintainer's own
@@ -3175,6 +3184,8 @@ To be defined later with worked examples.
     pairing on the wave it lands in.
   - Facing does **not** refuse (it never does): a band not already looking at itself across the
     set raises the **`facingPrecondition` warning** and the figure runs as though they turned.
+    It is read on the settled set, where the wave seats the dancers, and a **Flexible** facing
+    is skipped *(from review, 2026-12-04)*.
   - The **declared formation does not gate the figure**. Everything above is read off where the
     dancers actually stand. `formation.type` is fixed when the dance is loaded and never tracks
     where earlier figures have left people, so a Becket dance that has manoeuvred into an
@@ -3182,7 +3193,7 @@ To be defined later with worked examples.
     is covered by the facing warning above. *(User-ruled: an earlier Becket refusal keyed on
     `formation.type` was dropped as testing the wrong thing.)*
 - **effect:** each of the four corner dancers steps to `waveOffsetColumn` for their facing and
-  the outer hand — **rows never change**, and the dancer whose step would leave the matrix holds
+  the outer hand — **rows never change** (except by §8.5.10's trade), and the dancer whose step would leave the matrix holds
   while their opposite absorbs the whole offset (§8.5.1).
 - **which role lands in the middle is an output, not an input.** The offset is derived from
   facing throughout, so the same hand puts different roles in the centre from different
@@ -3349,7 +3360,9 @@ To be defined later with worked examples.
     where they would slide apart, is refused (`unresolvableDancerSet`), rather than stepped one
     cell each *(agent's call)*.
     From the side lines the figure first forms **that role's** wave: the role in the centre,
-    joining the hand it slides toward, the sides as they stand. A dancer facing across the set
+    joining the hand it slides toward, the sides as they stand, or with one side or both trading
+    rows when only that seats the role there (the Gravitational Wave Detector, `fundamentals.md`
+    §8.5.10; agent's call, 2026-12-04, as Renewal and Laura's Contra need it). A dancer facing across the set
     or with no settled facing is turned to face along it as a wave stands (§8.5.1); one facing
     the wrong way along the set is not, and the ordinary reading below is tried instead
     *(agent's calls)*. A `who` naming a number (`ones`, `twos`) still slides step by step.

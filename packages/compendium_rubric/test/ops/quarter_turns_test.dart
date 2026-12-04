@@ -403,7 +403,8 @@ void _fromAWave() {
       );
       expect(back.toRolesNotation(), ['. L2-B . . R2-B', 'R1-A . . L1-A .']);
       // The balance the dances call next names the Larks in the centre, and
-      // the shape agrees; it would refuse the Robins.
+      // the shape agrees; the Robins are reached only by both sides trading
+      // rows (the Gravitational Wave Detector), so the wave moves.
       expect(
         applyOk(
           const FormShortWaves(center: WhoSet.role1s, centerHand: Hand.left),
@@ -412,11 +413,11 @@ void _fromAWave() {
         back.toRolesNotation(),
       );
       expect(
-        applyErr(
+        applyOk(
           const FormShortWaves(center: WhoSet.role2s, centerHand: Hand.left),
           back,
-        ).kind,
-        ErrorKind.whoMismatch,
+        ).toRolesNotation(),
+        isNot(back.toRolesNotation()),
       );
     });
 
