@@ -94,32 +94,39 @@ void main() {
   // #2721 made Choose file… name a backup a backup. Pasted into the text box,
   // or fetched by URL, the same backup still reached the review and read
   // "No dances found".
-  testWidgets('a pasted backup says it is a backup and imports nothing', (
-    tester,
-  ) async {
-    final repos = await _pump(tester);
-    final backup = _backupJson();
-    await tester.enterText(
-      find.byKey(const ValueKey('import-paste-field')),
-      backup,
-    );
-    await _review(tester);
+  // The share-file source read "No dances found"; the Caller's Box source,
+  // selected by default, read "This isn't a Caller's Box dance".
+  for (final (label, sources) in [
+    ('share file', _shareFileSource()),
+    ('default sources', null),
+  ]) {
+    testWidgets('a pasted backup ($label) says it is a backup and imports '
+        'nothing', (tester) async {
+      final repos = await _pump(tester, sources: sources);
+      final backup = _backupJson();
+      await tester.enterText(
+        find.byKey(const ValueKey('import-paste-field')),
+        backup,
+      );
+      await _review(tester);
 
-    expect(find.text(_noDancesTitle), findsNothing);
-    expect(find.byKey(const ValueKey('import-paste-error')), findsOneWidget);
-    expect(find.text(_backupMessage), findsOneWidget);
-    // Still on the input step, with the text left for the person to replace.
-    expect(_pasteField(tester).controller!.text, backup);
-    expect(await repos.dances.listAll(), isEmpty);
+      expect(find.text(_noDancesTitle), findsNothing);
+      expect(find.text("Couldn't read the import"), findsNothing);
+      expect(find.byKey(const ValueKey('import-paste-error')), findsOneWidget);
+      expect(find.text(_backupMessage), findsOneWidget);
+      // Still on the input step, with the text left for the person to replace.
+      expect(_pasteField(tester).controller!.text, backup);
+      expect(await repos.dances.listAll(), isEmpty);
 
-    // Editing the text drops the message, as editing drops other refusals.
-    await tester.enterText(
-      find.byKey(const ValueKey('import-paste-field')),
-      'something else',
-    );
-    await tester.pump();
-    expect(find.byKey(const ValueKey('import-paste-error')), findsNothing);
-  });
+      // Editing the text drops the message, as editing drops other refusals.
+      await tester.enterText(
+        find.byKey(const ValueKey('import-paste-field')),
+        'something else',
+      );
+      await tester.pump();
+      expect(find.byKey(const ValueKey('import-paste-error')), findsNothing);
+    });
+  }
 
   testWidgets('a fetched backup says it is a backup and imports nothing', (
     tester,
