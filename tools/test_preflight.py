@@ -273,25 +273,33 @@ def test_app_tests_cap_flutter_test_concurrency() -> None:
     assert preflight.TEST_JOBS == preflight.test_jobs(os.environ, os.cpu_count())
 
 
-def test_app_tests_run_behind_utc() -> None:
+def test_app_and_core_tests_run_behind_utc() -> None:
     """A UTC+0 runner cannot tell a local-date rule from a UTC one (#2700)."""
-    (step,) = [step for step in preflight.STEPS if step.name == "app-tests"]
     sys.path.insert(0, str(ROOT / "tools" / "ci"))
     import run_app_tests_with_coverage as wrapper
 
-    assert preflight.APP_TEST_TZ == wrapper.APP_TEST_TZ, wrapper.APP_TEST_TZ
-    assert dict(step.env).get("TZ") == wrapper.APP_TEST_TZ, step.env
-    seen: list[object] = []
-    real = preflight.run_command
-    preflight.run_command = lambda command, cwd, stopped, env=None: seen.append(env) or (0, "")
-    try:
-        status, _ = preflight.run_step(
-            dataclasses.replace(step, needs_binary=None, commands=(("noop",),))
+    core = _core_coverage_driver()
+    assert preflight.TEST_TZ == wrapper.APP_TEST_TZ == core.CORE_TEST_TZ, (
+        preflight.TEST_TZ,
+        wrapper.APP_TEST_TZ,
+        core.CORE_TEST_TZ,
+    )
+    for name in ("app-tests", "core-tests"):
+        (step,) = [step for step in preflight.STEPS if step.name == name]
+        assert dict(step.env).get("TZ") == preflight.TEST_TZ, (name, step.env)
+        seen: list[object] = []
+        real = preflight.run_command
+        preflight.run_command = (
+            lambda command, cwd, stopped, env=None: seen.append(env) or (0, "")
         )
-    finally:
-        preflight.run_command = real
-    assert status == "ok", status
-    assert seen == [{"TZ": wrapper.APP_TEST_TZ}], seen
+        try:
+            status, _ = preflight.run_step(
+                dataclasses.replace(step, needs_binary=None, commands=(("noop",),))
+            )
+        finally:
+            preflight.run_command = real
+        assert status == "ok", (name, status)
+        assert seen == [{"TZ": preflight.TEST_TZ}], (name, seen)
 
 
 def test_a_command_s_env_is_laid_over_preflight_s_own() -> None:
@@ -4225,8 +4233,11 @@ def test_core_coverage_driver_forwards_jobs_to_dart_test() -> None:
     class _Done:
         returncode = 0
 
-    def fake_run(command, **_kwargs):
+    envs: list[dict[str, str]] = []
+
+    def fake_run(command, **kwargs):
         commands.append(list(command))
+        envs.append(kwargs.get("env") or {})
         return _Done()
 
     # driver.subprocess is the process-wide module: restore it, or every later
@@ -4245,6 +4256,9 @@ def test_core_coverage_driver_forwards_jobs_to_dart_test() -> None:
     (command,) = commands
     jobs_at = command.index("-j")
     assert command[jobs_at + 1] == "3", command
+    (env,) = envs
+    assert env.get("TZ") == driver.CORE_TEST_TZ, env.get("TZ")
+    assert env.get("PATH") == os.environ.get("PATH"), "the rest of the environment is kept"
 
     seen: list[int] = []
     driver.run = lambda core_dir=None, jobs=None: seen.append(jobs) or 0
