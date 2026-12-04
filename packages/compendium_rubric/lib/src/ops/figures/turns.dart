@@ -119,6 +119,35 @@ final class Allemande extends Operation {
   @override
   bool get preservesWaveOffsets => rotationAmountOf(turn).landsInWave;
 
+  /// A half turn by the centre pair of a two-faced line is danced where they
+  /// stand, so the line keeps its shape (`docs/fundamentals.md` §8.5.12).
+  @override
+  bool keepsWaveOffsetsIn(Formation formation) =>
+      preservesWaveOffsets ||
+      (rotationAmountOf(turn) == RotationAmount.half &&
+          _twoFacedCentres(formation));
+
+  /// Whether every pair this allemande names is the centre pair of a
+  /// two-faced line, and there is at least one.
+  bool _twoFacedCentres(Formation formation) {
+    final centres = <Position>{};
+    for (final band in handsFourBands(formation)) {
+      final halves = twoFacedHalves(formation, band);
+      if (halves == null) continue;
+      for (final (row, centre, _) in halves) {
+        centres.add(Position(row, centre));
+      }
+    }
+    if (centres.isEmpty) return false;
+    final pairs = whoPairsInSet(formation, who);
+    return pairs.isNotEmpty &&
+        pairs.every(
+          (pair) =>
+              centres.contains(formation.stateOf(pair.a).position) &&
+              centres.contains(formation.stateOf(pair.b).position),
+        );
+  }
+
   @override
   OpError? checkPreconditions(Formation formation) {
     if (!rotationAmountOf(turn).landsInWave) return null;

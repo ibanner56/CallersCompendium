@@ -363,6 +363,16 @@
 > alternate, Uffda, The Devil's Becket, The A&E Contradance), none lost, no
 > progression placement moved.
 >
+> **A weave into a two-faced line (2026-12-04)**: "Weave the line ...;
+> form two-faced line" is `zig_zag` with `ender: allemande`, which now stops
+> the couples side by side in a two-faced line; the centres can turn a half
+> there, and any other figure settles the line into a couple on each side
+> (`fundamentals.md` §8.5.12). User-ruled (Hudson's positions for Boys from
+> Brooklyn); applying it to every such weave, and reading the clause in the
+> bridge, are the agent's calls. Against `rubric` at `ff5fbf47`: 4,932 to
+> 4,942 compiled in scope (of 5,816), 10 gained, none lost, 3 in the core
+> set (Boys from Brooklyn, Birds from Urbana, The Boys From Urbana).
+>
 > **A shadow roll away keeps the shadows' grouping (2026-12-04)**: a
 > `roll_away` with the shadows, danced one band phase over because that is
 > where they stand, leaves the set in that phase, so the next figures are

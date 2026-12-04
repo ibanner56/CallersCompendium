@@ -3660,4 +3660,78 @@ void main() {
       expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
     });
   });
+
+  group('a weave into a two-faced line (user-ruled 2026-12-04)', () {
+    /// Boys from Brooklyn (Caller's Box #13694, permission `full`), Becket CW.
+    String brooklyn({bool twoFaced = true}) => jsonEncode({
+      'ID': '13694',
+      'Name': 'Boys from Brooklyn',
+      'Authors': ['Donna Hunt'],
+      'Permission': 'full',
+      'FormationBase': 'Duple Minor - Becket',
+      'FormationDetail': '',
+      'Progression': 'Single',
+      'Direction': 'CW',
+      'Mixer?': '',
+      'phrases': [
+        {
+          'name': 'A1',
+          'figures': [
+            '(8) Circle left 3/4',
+            '(6) Weave the line with partner (L;R to N2; R)'
+                '${twoFaced ? '; form two-faced line' : ''}',
+            '(2) N2 men allemande left 1/2',
+          ],
+        },
+        {
+          'name': 'A2',
+          'figures': ['(4) N2 neighbor balance', '(12) N2 neighbor swing'],
+        },
+        {
+          'name': 'B1',
+          'figures': [
+            '(4) Balance ring [with N2]',
+            '(4) Petronella turn',
+            '(4) Partner allemande left 3/4',
+            '(4) Women allemande right 1',
+          ],
+        },
+        {
+          'name': 'B2',
+          'figures': ['(4) Partner balance', '(12) Partner swing'],
+        },
+      ],
+      'CallingNotes': <Object?>[],
+    });
+
+    test('Boys from Brooklyn compiles, progressing on the weave', () async {
+      final runs = await runCallersBoxPayload(brooklyn(), label: '13694');
+      expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+      expect(runs.single.assumedProgressionAt, 1);
+    });
+
+    /// The weave's params as the bridge hands them to the parser.
+    Future<Map<String, Object?>> weaveParams(String payload) async {
+      final adapter = core.CallersBoxAdapter();
+      final found = await adapter.discover(
+        core.ImportRequest(payload: payload),
+      );
+      final draft = adapter.parse(await adapter.fetch(found.single));
+      final figures =
+          bridgeCoreDance(draft.dance).record['figures']! as List<Object?>;
+      final weave = figures.cast<Map<String, Object?>>().singleWhere(
+        (figure) => figure['move'] == 'zig_zag',
+      );
+      return weave['params']! as Map<String, Object?>;
+    }
+
+    test('the bridge reads "form two-faced line" as an allemande ender, and '
+        'nothing else as one', () async {
+      expect((await weaveParams(brooklyn()))['ender'], 'allemande');
+      expect(
+        (await weaveParams(brooklyn(twoFaced: false))).containsKey('ender'),
+        isFalse,
+      );
+    });
+  });
 }

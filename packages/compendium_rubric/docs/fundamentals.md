@@ -411,7 +411,8 @@ canonical use is balancing the wave itself, `rory_o_more`, whose whole subject i
 slides (normalizing first would delete it), `stand_still`, and an `allemande` of a quarter or
 three-quarter amount, which turns a pair from the wave it is holding (§8.5.7). A
 `pass_through` along the set keeps the offsets only when the set stands in short waves, as it
-walks forward out of them (§8.5.11). The test is
+walks forward out of them (§8.5.11). An `allemande` half by the two centre dancers of a two-faced line keeps the line
+(§8.5.12), which also settles differently from a wave. The test is
 the figure's premise, not its effect: moving nobody is not enough. `balance_the_ring` needs a ring of four with hands
 joined all the way round and `long_lines` is danced in the two side lines; neither shape is a
 wave, so the dancers must come out of one before either can begin, and both settle like any
@@ -858,6 +859,46 @@ skipping open facings (§8.5.10), 164 `facingPrecondition` warnings went (144 of
 dances no longer need §8.5.8's retry before a `rory_o_more`; Singing Fishes compiles through
 the retry above; and Another Equal Turn (#12776) now compiles with its progression on the last
 figure instead of where its first N2 puts it.*
+
+### 8.5.12 A weave into a two-faced line
+
+> **Status:** user-ruled (2026-12-04) for Boys from Brooklyn (Caller's Box 13694). Hudson:
+> "Weave the line ... ; form two-faced line" is `zig_zag` with `ender: allemande`, and his
+> positions for every figure of that dance give the landing and the two figures after it.
+> Applying it to every weave the bridge reads that way is the agent's call.
+
+A `zig_zag` with `ender: allemande` passes along the set as any weave does, then stops each
+couple side by side on the half of the set the slide carries it to, the far dancer stepping into
+the centre beside the near one (`twoFacedLines`). Rows are taken in the bands in force when the
+weave is danced: for `slide: left`, the couple in a band's bottom row ends on the west half
+(`c0`, `c1`) and the top row's couple on the east half (`c3`, `c4`); for `slide: right`, the
+reverse. Two adjacent rows, one on each half, make a **two-faced line**. When the weave is the
+progression, as in Boys from Brooklyn, the line is made with the new neighbours: the couple that
+came down the set and the one that came up to meet it, in the hands fours of the next figure.
+Boys from Brooklyn after "Weave the line ... (L;R to N2); form two-faced line":
+`[[R1-A,L1-A,0,0,0],[0,0,0,L2-D,R2-D]]`. The Caller's Box bridge reads the note clause
+"form two-faced line" on a weave as `ender: allemande` (agent's call: in the bridge rather than
+the core importer, so the imported record is unchanged).
+
+The two dancers in the centre can then turn a half by the hand there without the line
+settling first (`Allemande.keepsWaveOffsetsIn`): they trade places in the centre and the line
+keeps its shape. Any other figure settles a two-faced line the way the dancers would (a band whose two rows hold
+one half each, with no row's two dancers facing opposite ways along the set; a pair facing
+opposite ways is a wave's, as a shift beside a wave leaves it, and settles as a wave): each half's
+centre dancer steps into the other row on that half's side column, so the hands four stands
+as a couple on each side of the set (`normalizeWaveOffsets`, `twoFacedHalves`). In Boys from
+Brooklyn the N2 swing that follows the men's allemande ½ is danced from there, and lands in
+Hudson's columns.
+
+*Measured 2026-12-05 against `rubric` at `ff5fbf47`: 4,932 to 4,942 of 5,816 compiled in scope,
+10 gained (Boys from Brooklyn, Birds from Urbana and The Boys From Urbana in the core set, The Girls
+from Urbana, Trip to Urbana, Butter Her Up, Knits and Purls, Picking Blueberries, Zag and Snag, The
+Trolley Barn Weave), none lost, and no other dance's outcome changed except three more weaves
+(Sling Shot, Cows are Watching Variation, The Cow-pokes are Watching), which now dance through and
+land elsewhere instead of being refused. No other dance meets a two-faced line along the way. Of
+the 22 Caller's Box dances in the mirror that weave the line into a two-faced line (and two
+generated records), 14 have structured figures; 10 compile, and those three and Ebb
+and Flow fail for other reasons.*
 
 ## 9. Starting Formations
 

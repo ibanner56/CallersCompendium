@@ -1002,6 +1002,9 @@ BridgedDance bridgeCoreDance(
                 ? _aroundTheSetParams(figures[index])
                 : {
                     ..._recordParams(figures[index].params),
+                    if (figures[index].move == 'zig_zag' &&
+                        _noteSays(figures[index], _twoFacedLine))
+                      'ender': 'allemande',
                     if (_hallBackwards(figures[index])) 'facing': 'backward',
                     'endFacing': ?_swingNoteFacing(figures[index]),
                     if (_heyStopsAtNextNeighbours(figures[index])) ...{
@@ -1481,6 +1484,11 @@ bool _namesNeighbors(core.Figure figure) =>
 final _withNextNeighbors = RegExp(
   r'\bwith\s+(?:\w+\s*(?:,|\band\b)\s*)*(N2|nextNeighbors?)\b',
 );
+
+/// A note clause saying a weave ends in a two-faced line ("Weave the line
+/// ...; form two-faced line"), which lands as `ender: allemande` does
+/// (`docs/fundamentals.md` §8.5.12).
+final _twoFacedLine = RegExp(r'\bform two-faced line\b');
 
 /// A note clause that ends facing the next neighbours: "face N2".
 final _faceNextNeighbors = RegExp(r'\bface\s+(N2|nextNeighbors?)\b');
