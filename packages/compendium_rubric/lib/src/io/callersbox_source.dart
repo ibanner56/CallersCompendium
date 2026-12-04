@@ -295,47 +295,86 @@ DanceRun _adapterFailure(String label, Object error, {String? sourceId}) =>
 /// An alternating dance goes through the tune twice, the ones active the
 /// first time and the twos the second, and progresses each time: Alternating
 /// Corners progresses at the ones swing in B2 and again at the twos swing in
-/// 2B2 *(user-ruled 2026-12-04: "Alternating dances are marked as single
-/// progressions, but there are actually two")*. Caller's Box names the
-/// second time through's phrases `2A1`, `2A2`, `2B1`, `2B2`; the import keeps
-/// only the figures, so the names are read from the raw record. Reading a
-/// dance as alternating by those names is the agent's call (2026-12-04): by
-/// the 128-beat phrase structure instead, which some once-through dances
-/// also have, gained 21 and lost 2 where the names gained 22 and lost none.
-/// A dance already recorded as `Double` or more is left as it is, since
-/// Caller's Box counts it over both times through (Summer Haze).
+/// 2B2. *(User-ruled 2026-12-04: "any dance marked as a single progression
+/// with twice as many phrases (2A1-2B2) should be assumed to carry two
+/// progressions".)* Caller's Box names the second time through's phrases
+/// `2A1` to `2B2`; the import keeps only the figures, so the names are read
+/// from the raw record ([isAlternating]). A record already `Double` or more is
+/// left as it is, since Caller's Box counts it over both times through (Summer
+/// Haze) *(agent's call)*. Measured on the 128-beat phrase structure instead,
+/// which some once-through dances also have, the rule gained 21 and lost 2
+/// where the phrase names gain 22 and lose none.
 core.Dance danceAsDanced(core.StructuredDraft draft) {
   final dance = draft.dance;
-  if (dance.progression != core.Progression.single) return dance;
-  if (!_hasSecondTimeThrough(draft.raw.payload)) return dance;
+  if (!isAlternating(draft)) return dance;
   return dance.copyWith(progression: core.Progression.double);
 }
 
-/// Whether a Caller's Box [payload] names a phrase of a second time through
-/// the tune (`2A1`, `2B2`, ...).
-bool _hasSecondTimeThrough(String payload) {
+/// Whether [draft] is an alternating dance Caller's Box records as `Single`:
+/// one whose phrases go through the tune exactly twice ([danceAsDanced]).
+@visibleForTesting
+bool isAlternating(core.StructuredDraft draft) =>
+    draft.dance.progression == core.Progression.single &&
+    _timesThrough(draft.raw.payload) == 2;
+
+/// How many times through the tune a Caller's Box [payload]'s phrase names
+/// go: the highest `N` of a phrase named `NA1`, `NB2`, ..., or 1 when no
+/// phrase is numbered. A dance going through three times (Swedish Dance,
+/// `3A1` to `3B2`) is not read as alternating (agent's call; no structured
+/// dance in the corpus does it).
+int _timesThrough(String payload) {
   final Object? decoded;
   try {
-    decoded = jsonDecode(payload.replaceFirst('\uFEFF', ''));
+    decoded = jsonDecode(payload);
   } on FormatException {
-    return false;
+    return 1;
   }
-  if (decoded is! Map) return false;
+  if (decoded is! Map) return 1;
   final phrases = decoded['phrases'];
-  if (phrases is! List) return false;
-  return phrases.any(
-    (phrase) =>
-        phrase is Map && _secondTimePhrase.hasMatch('${phrase['name'] ?? ''}'),
-  );
+  if (phrases is! List) return 1;
+  var times = 1;
+  for (final phrase in phrases) {
+    if (phrase is! Map) continue;
+    final match = _numberedPhrase.firstMatch('${phrase['name'] ?? ''}');
+    if (match == null) continue;
+    final n = int.parse(match.group(1)!);
+    if (n > times) times = n;
+  }
+  return times;
 }
 
-/// A phrase name of the second time through: `2A1`, `2B2`.
-final _secondTimePhrase = RegExp(r'^2[A-Z]\d*$');
+/// A phrase name of a later time through the tune: `2A1`, `3B2`.
+final _numberedPhrase = RegExp(r'^(\d+)[A-Z]\d*$');
+
+/// Where an alternating dance ([isAlternating]) progresses, read as one
+/// progression on the same figure each time through: the first where the
+/// first mention of the next neighbours puts it, when that falls in the first
+/// time through, else on the last figure of the first time through; the
+/// second on the figure as far into the second time through. `null` when the
+/// dance's figures do not split into two equal halves.
+///
+/// From Hudson (2026-12-04): such a dance "should be assumed to carry two
+/// progressions and they are likely on the same effective figure each time
+/// through (both B2 swings in Alternating Corners, for example)". Reading
+/// "the same figure" as the same position in two halves of equal length is
+/// the agent's call; [runCoreDance] tries this reading first and keeps it
+/// only if it compiles.
+@visibleForTesting
+List<int>? alternatingProgressionIndexes(core.Dance dance) {
+  final figures = _requireDecoded(dance);
+  if (figures.any((figure) => figure.progression)) return null;
+  if (figures.length.isOdd || figures.isEmpty) return null;
+  final half = figures.length ~/ 2;
+  final n2 = nextNeighborsProgressionIndex(dance);
+  final first = n2 != null && n2 < half ? n2 : half - 1;
+  return [first, first + half];
+}
 
 /// Translates one [core.StructuredDraft] into a record, compiles it, and
 /// reports the verdict.
 DanceRun runCoreDance(core.StructuredDraft draft, {String label = '<draft>'}) {
   final dance = danceAsDanced(draft);
+  final alternating = isAlternating(draft);
   final sourceId = draft.raw.externalId;
   final figures = dancedFigures(dance);
   final moves = {
@@ -435,17 +474,30 @@ DanceRun runCoreDance(core.StructuredDraft draft, {String label = '<draft>'}) {
   //
   // A multiple progression is the exception: the positional rule places only
   // one of its progressions, so when the N2 reading places every one of them
-  // it is tried first, and kept if it compiles (agent's call, from Hudson's
+  // it is tried first, and kept if it compiles (agent's call, ratified by
+  // Hudson 2026-12-03, from Hudson's
   // positioning-sheet answers of 2026-12-03 on A Dance for Rose 2 and Rory
   // O'Most, both Double, both compiling positionally with the flag on the
   // last figure where he placed the first progression by the N2 mention).
   _Attempt readings() {
     // A multiple progression's "face next" figures, one per progression, are
-    // its progressions (agent's call, from Hudson's 2026-12-03 answer on
+    // its progressions (agent's call, ratified by Hudson 2026-12-03, from his answer on
     // Pigtown Petronella): tried before every other reading, kept if it
     // compiles.
     if (faceNextProgressionIndexes(dance) != null) {
       final first = _attempt(bridgeCoreDance(dance, useFaceNextReading: true));
+      if (!triesAnotherReading(first.outcome, first.warnings) ||
+          first.outcome == DanceOutcome.crashed) {
+        return first;
+      }
+    }
+    // An alternating dance's progressions on the same figure each time
+    // through (Hudson, 2026-12-04), tried before every other reading below
+    // and kept if it compiles ([alternatingProgressionIndexes]).
+    if (alternating && alternatingProgressionIndexes(dance) != null) {
+      final first = _attempt(
+        bridgeCoreDance(dance, useAlternatingReading: true),
+      );
       if (!triesAnotherReading(first.outcome, first.warnings) ||
           first.outcome == DanceOutcome.crashed) {
         return first;
@@ -673,7 +725,8 @@ class BridgedDance {
 /// Box #10654, Double, 2026-12-03): after each "Petronella turn; face next"
 /// the dancers "turn away from the first ring and face the next", so each
 /// is a progression. Reading every multiple-progression dance's "face next"
-/// figures the same way, when their count matches, is the agent's call. A
+/// figures the same way, when their count matches, was the agent's call,
+/// ratified by Hudson 2026-12-03. A
 /// single progression keeps its earlier ruling: a Becket dance progresses on
 /// the obvious move, not a later petronella (user-ruled 2026-11-23).
 @visibleForTesting
@@ -794,6 +847,7 @@ BridgedDance bridgeCoreDance(
   bool usePartialPassFallback = false,
   bool useRoleAllemandeFallback = false,
   bool useFaceNextReading = false,
+  bool useAlternatingReading = false,
 }) {
   assert(
     [
@@ -801,6 +855,7 @@ BridgedDance bridgeCoreDance(
           usePartialPassFallback,
           useRoleAllemandeFallback,
           useFaceNextReading,
+          useAlternatingReading,
         ].where((on) => on).length <=
         1,
     'the retries are separate readings',
@@ -813,9 +868,13 @@ BridgedDance bridgeCoreDance(
   final faceNextAt = useFaceNextReading && !flagged && aroundAt == null
       ? faceNextProgressionIndexes(dance)
       : null;
+  final alternatingAt = useAlternatingReading && !flagged && aroundAt == null
+      ? alternatingProgressionIndexes(dance)
+      : null;
   final assumedAt = flagged
       ? null
       : faceNextAt?.first ??
+            alternatingAt?.first ??
             aroundAt ??
             (useRoleAllemandeFallback
                 ? roleAllemandeProgressionIndex(dance)
@@ -827,13 +886,16 @@ BridgedDance bridgeCoreDance(
   // A double progression places its second progression by the first N3
   // mention, and a triple its third by N4, on the same retry (user-ruled
   // 2026-11-23); the last one no mention places is the "~" hey or the last
-  // figure ([lastProgressionIndex], agent's call).
+  // figure ([lastProgressionIndex], agent's call ratified 2026-12-03).
   final rounds = _progressionRounds(dance);
-  final laterAt = <int>[...?faceNextAt?.skip(1)];
+  final laterAt = <int>[...?faceNextAt?.skip(1), ...?alternatingAt?.skip(1)];
   final laterWhy = <String>[
     for (final _ in laterAt)
-      'the source ends this figure "face next" too, as it ends one for each '
-          'progression',
+      alternatingAt != null
+          ? 'the dance goes through the tune twice and progresses on the '
+                'same figure each time through'
+          : 'the source ends this figure "face next" too, as it ends one for '
+                'each progression',
   ];
   if (useNextNeighborsFallback && assumedAt != null) {
     var previous = assumedAt;
@@ -874,6 +936,8 @@ BridgedDance bridgeCoreDance(
                       'next neighbours (nextNeighbors, N2) puts it' : ''}'
             '${faceNextAt != null ? ', because the source ends it "face next", and ends one '
                       'figure so for each progression the dance makes' : ''}'
+            '${alternatingAt != null ? ', because the dance goes through the tune twice and '
+                      'progresses once each time, on the same figure' : ''}'
             '${usePartialPassFallback && aroundAt == null ? ', because the earlier placements '
                       'did not compile and this is the last hey whose final '
                       'pass the source marks partial ("~")' : ''}',
@@ -1544,8 +1608,8 @@ int? laterNeighborsProgressionIndex(
 /// (Caller's Box #12615), "The dance is marked as a double progression, so
 /// these are the correct end positions", on its last figure, and Rory
 /// O'Most (#17848), "The half hey is the second progression", on its hey
-/// marked "~". Making that the rule for every such dance is the agent's
-/// call.
+/// marked "~". Making that the rule for every such dance was the agent's
+/// call, ratified by Hudson 2026-12-03.
 ({int at, String why})? lastProgressionIndex(
   core.Dance dance, {
   required int after,

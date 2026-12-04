@@ -818,19 +818,29 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 > 206 compiling Double and Quadruple dances moved or gained a second flag.
 >
 > **An alternating dance progresses each time through** *(user-ruled
-> 2026-12-04: "Alternating dances are marked as single progressions, but
-> there are actually two")*. An alternating dance goes through the tune twice,
-> the ones active the first time and the twos the second; Alternating Corners
-> progresses at the ones swing in B2 and again at the twos swing in 2B2.
+> 2026-12-04: "any dance marked as a single progression with twice as many
+> phrases (2A1-2B2) should be assumed to carry two progressions and they are
+> likely on the same effective figure each time through (both B2 swings in
+> Alternating Corners, for example)")*. An alternating dance goes through the
+> tune twice, the ones active the first time and the twos the second.
 > Caller's Box records it as `Single` and names the second time through's
-> phrases `2A1` to `2B2`. `danceAsDanced` reads a `Single` record with such a
-> phrase as `Double`, before every reading below; the import keeps only the
-> figures, so the names come from the raw record. A record already `Double`
-> or more is left alone, since Caller's Box counts it over both times through
-> (Summer Haze). Detecting alternating dances by those phrase names is the
-> agent's call: by the 128-beat phrase structure instead, which some dances
-> danced once through also have, gained 21 and lost 2 where the names gain 22
-> and lose none.
+> phrases `2A1` to `2B2`; the import keeps only the figures, so
+> `isAlternating` reads the names from the raw record, and `danceAsDanced`
+> reads the dance as `Double` before every reading below. Its own reading,
+> tried right after the "face next" one and kept if it compiles
+> (`alternatingProgressionIndexes`), puts the two progressions on the same
+> figure each time through: the first where the first N2 mention puts it,
+> when that falls in the first time through, else on the first time
+> through's last figure. *(Agent's calls: "the same figure" is the same
+> position in two halves of equal length, and a dance with an odd number of
+> figures does not get this reading; a record already `Double` or more is
+> left alone, since Caller's Box counts it over both times through (Summer
+> Haze); a dance going through three times (`3A1`) is not read as
+> alternating, as none in the corpus is structured.)* Measured against the
+> 128-beat phrase structure as the test instead, which some once-through
+> dances also have: 21 gained and 2 lost, where the phrase names gain 22 and
+> lose none; the same-figure reading adds Hey Man {alternating version},
+> whose first N2 mention is in the second time through.
 >
 > **"Face next" figures of a multiple progression** *(agent's call, ratified
 > by Hudson 2026-12-03, from
