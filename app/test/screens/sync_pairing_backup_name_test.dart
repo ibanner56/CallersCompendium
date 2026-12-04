@@ -1,6 +1,9 @@
-import 'dart:async';
-
 import 'package:clock/clock.dart';
+import 'package:compendium_app/src/data/backup_document.dart'
+    show
+        defaultBackupCodecRunner,
+        runBackupCodecInline,
+        runBackupCodecOnIsolate;
 import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/screens/settings/sync_pairing_screen.dart';
 import 'package:compendium_app/src/sync/sync_controller.dart';
@@ -27,6 +30,10 @@ final class _Network implements SyncNetworkClassifier {
 /// them apart; `backupFileName`'s own tests have the same limit.
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+  // testWidgets' fake async never delivers a worker isolate's reply, so the
+  // backup codec runs inline here (production runs it on an isolate).
+  setUp(() => defaultBackupCodecRunner = runBackupCodecInline);
+  tearDown(() => defaultBackupCodecRunner = runBackupCodecOnIsolate);
 
   testWidgets('Back up now suggests a file named by the local date', (
     tester,
@@ -70,13 +77,6 @@ void main() {
     final lateEvening = Clock.fixed(DateTime(2026, 7, 15, 23, 30));
     final accept = find.byKey(const ValueKey('sync-pairing-backup-accept'));
     await withClock(lateEvening, () => tester.tap(accept));
-    // The export reads the database, which needs real async to complete.
-    await tester.runAsync(() async {
-      final deadline = DateTime.now().add(const Duration(seconds: 10));
-      while (names.isEmpty && DateTime.now().isBefore(deadline)) {
-        await Future<void>.delayed(const Duration(milliseconds: 10));
-      }
-    });
     await tester.pumpAndSettle();
 
     expect(names, ['callers-compendium-backup-2026-07-15.json']);
