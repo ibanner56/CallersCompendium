@@ -12,6 +12,7 @@ import 'author_tokenizer.dart';
 import 'beat_implied_balance.dart';
 import 'callers_companion_mapping.dart' show callersBoxDanceUrl, ccLinkUrl;
 import 'callersbox_figure_dialect.dart';
+import 'dedupe.dart' show normalizeTitle;
 import 'figure_parser.dart';
 import 'figure_text_scrub.dart';
 import 'formation_set_names.dart';
@@ -77,7 +78,11 @@ import '../taxonomy/param_types.dart' show ParamVocab, roryTwoPlacesParam;
 /// `Progression` maps best-effort; `PhraseStructure` empty means the default,
 /// and a formula followed by a parenthesised note (`4*4*3 (slip jig)`) imports
 /// as the formula, the note going into [Dance.callingNotes]. `Status`
-/// `deprecated`/`broken` set [Dance.status]; `BasedOn` and every
+/// `deprecated`/`broken` set [Dance.status]. `OtherNames` become
+/// [Dance.alternateTitles], and `InterpretedBy` names are carried on the
+/// draft's `interpreterNames`, which the pipeline resolves to
+/// [Dance.interpreterIds] on a new import or a link (not on a re-import, which
+/// takes neither field). `BasedOn` and every
 /// `Appearances` entry, with its volume, page, date and other titles, go into
 /// the calling notes.
 ///
@@ -278,6 +283,7 @@ class CallersBoxAdapter implements SourceAdapter {
         progression: progression,
         phraseStructure: phraseStructure,
         figures: figures,
+        alternateTitles: _otherTitles(dance, effectiveTitle),
         status: _parseStatus(dance['Status']),
         callingNotes: _buildNotes(dance, phraseNote: phraseParse.note),
         tunes: _sanitizeLineList(_asStringList(dance['Tunes'])),
@@ -294,6 +300,12 @@ class CallersBoxAdapter implements SourceAdapter {
       // just sanitizing it verbatim.
       authorNames: splitAuthorNames(
         _asStringList(dance['Authors']),
+        issues: issues,
+      ),
+      // `InterpretedBy` joins several people in one element the same way
+      // ("Kate Van Winkle Keller and George Fogg"), so it is split alike.
+      interpreterNames: splitAuthorNames(
+        _asStringList(dance['InterpretedBy']),
         issues: issues,
       ),
     );
@@ -2915,22 +2927,14 @@ class CallersBoxAdapter implements SourceAdapter {
   String _buildNotes(Map<String, Object?> dance, {String? phraseNote}) {
     final parts = <String>[];
 
-    // Author names are resolved to Choreographer associations by the import
-    // pipeline (Dance.authorIds); they are carried on the draft's authorNames
-    // and deliberately NOT folded into the notes here.
-    final interpretedBy = _asStringList(dance['InterpretedBy']);
-    if (interpretedBy.isNotEmpty) {
-      parts.add('Interpreted by: ${interpretedBy.join(', ')}');
-    }
-
+    // Author and interpreter names are resolved to Choreographer associations
+    // by the import pipeline (Dance.authorIds, Dance.interpreterIds); they are
+    // carried on the draft's authorNames and interpreterNames and
+    // deliberately NOT folded into the notes here. OtherNames likewise go to
+    // Dance.alternateTitles ([_otherTitles]).
     final callingNotes = _asStringList(dance['CallingNotes']);
     if (callingNotes.isNotEmpty) {
       parts.add(callingNotes.join('\n'));
-    }
-
-    final otherNames = _asStringList(dance['OtherNames']);
-    if (otherNames.isNotEmpty) {
-      parts.add('Other names: ${otherNames.join(', ')}');
     }
 
     final music = _asStringList(dance['Music']);
@@ -3005,6 +3009,21 @@ class CallersBoxAdapter implements SourceAdapter {
       if (issue.isNotEmpty) ' $issue',
       if (details.isNotEmpty) ' (${details.join('; ')})',
     ].join();
+  }
+
+  // --- Other titles ----------------------------------------------------------
+
+  /// TCB `OtherNames`, sanitized, as [Dance.alternateTitles], leaving out any
+  /// that only repeat [title] as [normalizeTitle] compares titles (case,
+  /// spacing, punctuation, diacritics and a leading article aside). The [Dance]
+  /// constructor then drops repeats and applies the length and count bounds
+  /// ([normalizeAlternateTitles]).
+  static List<String> _otherTitles(Map<String, Object?> dance, String title) {
+    final own = normalizeTitle(title);
+    return [
+      for (final name in _sanitizeLineList(_asStringList(dance['OtherNames'])))
+        if (normalizeTitle(name) != own) name,
+    ];
   }
 
   // --- Status ----------------------------------------------------------------

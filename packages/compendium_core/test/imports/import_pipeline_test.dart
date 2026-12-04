@@ -777,9 +777,9 @@ void main() {
       },
     );
 
-    // A source that names no interpreter (every adapter but the native
-    // archive) leaves the linked-over dance's interpreters and their date as
-    // they were, as it does a rating (ADR-006 §9.2).
+    // A source that names no interpreter leaves the linked-over dance's
+    // interpreters and their date as they were, as it does a rating
+    // (ADR-006 §9.2).
     test('resolution link keeps the existing interpreters when the incoming '
         'record names none', () async {
       final existingId = await seedExisting();

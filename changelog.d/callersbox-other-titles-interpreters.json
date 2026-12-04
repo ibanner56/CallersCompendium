@@ -1,0 +1,14 @@
+{
+  "id": "callersbox-other-titles-interpreters",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "A dance imported from The Caller's Box now gets the Box's other names as its other titles, and credits the people who interpreted it as its interpreters, instead of listing both in its calling notes."
+    ]
+  },
+  "core": {
+    "changed": [
+      "CallersBoxAdapter maps OtherNames to Dance.alternateTitles and InterpretedBy to StructuredDraft.interpreterNames instead of writing them into the calling notes."
+    ]
+  }
+}

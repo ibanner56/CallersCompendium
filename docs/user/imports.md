@@ -150,9 +150,12 @@ A few honest notes about these online imports:
   book and PDF addresses to itself, so those sources are listed in the notes
   instead, under "Appears in:", with their volume, page and the title the dance
   appeared under. The dances it is based on are noted under "Based on:", and a
-  dance the Box marks as deprecated or broken keeps that status. A dance
-  already in your collection keeps its own links and status when you
-  re-import it, which brings in only its figures, formation and progression.
+  dance the Box marks as deprecated or broken keeps that status. The dance's
+  other names become its other titles, and the people who interpreted it are
+  credited as its interpreters, added to your list of authors when they are not
+  in it already. A dance already in your collection keeps its own links,
+  status, other titles and interpreters when you re-import it, which brings in
+  only its figures, formation and progression.
 - To have every dance you import on its own tagged automatically — a "no card"
   tag, say — choose the tags under **Settings ▸ Defaults ▸ Import defaults**.
   See [Settings](./settings.md#import-defaults).
