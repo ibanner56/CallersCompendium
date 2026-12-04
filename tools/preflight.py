@@ -197,8 +197,10 @@ TREE_LISTINGS = 100
 
 # How long a round of stopped processes is waited for to have stopped before
 # they are listed again. A process stops a moment after it is sent the signal;
-# this is for one that does not, being another user's or in a call it cannot
-# be stopped in.
+# this is for one that does not. Another user's is one. So is one waiting in
+# `vfork` for a child that was itself stopped before it had started its
+# program: it stops only when that child is let go, which here is when both
+# are killed.
 REST_SECONDS = 0.5
 
 # What a step answers for, and so which changes select it in a default run.
