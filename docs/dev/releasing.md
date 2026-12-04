@@ -1627,7 +1627,10 @@ and never appears in `SHA256SUMS` / the channel manifest / the SLSA subject glob
 it is uploaded only to App Store Connect (plus a `ios-ipa` workflow artifact for
 debugging).
 
-> **Status.** On a `v*` tag the `build` matrix's iOS leg (`macos-latest`), when
+> **Status.** On a `v*` tag the `build` matrix's iOS leg (GitHub's `xcode-27`
+> image, not `macos-latest`, whose default Xcode ships the iOS 26 SDK that App
+> Store Connect stops accepting in April 2027, ITMS-90725;
+> `tools/ci/check_ios_sdk_floor.py` fails the leg below the iOS 27 SDK), when
 > its App Store Connect API key, Apple Distribution certificate, and both
 > provisioning-profile secret sets are present, builds an unsigned archive and
 > exports a manually signed App Store `.ipa`. The protected `publish_mobile` job,

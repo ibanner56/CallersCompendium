@@ -11,11 +11,11 @@ dependencies:
   args: ^2.7.0
   compendium_core:
     path: ../packages/compendium_core
-  crypto: ^3.0.7
-  ffi: ^2.1.0
+  crypto: ^3.0.8
+  ffi: ^2.2.0
   path: ^1.9.1
-  shelf: ^1.4.2
-  sqlite3: ^3.7.0
+  shelf: ^1.4.3
+  sqlite3: ^3.9.2
 
 dev_dependencies:
   lints: ^6.1.0

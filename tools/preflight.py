@@ -827,6 +827,11 @@ STEPS: tuple[Step, ...] = (
         (py("tools/ci/test_check_flutter_version.py"),),
     ),
     Step(
+        "ios-sdk-floor-tests",
+        "the App Store iOS SDK floor guard's version parsing and verdict",
+        (py("tools/ci/test_check_ios_sdk_floor.py"),),
+    ),
+    Step(
         "format",
         "dart format (resolves packages first, as CI does)",
         (
