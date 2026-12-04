@@ -119,6 +119,7 @@ Future<Uint8List> readCappedBytes(
   Stream<List<int>> stream, {
   int maxBytes = kMaxImportFileBytes,
   int? sizeHint,
+  int? backupMaxBytes,
 }) async {
   var capacity = (sizeHint ?? 0).clamp(0, maxBytes);
   var buffer = Uint8List(capacity);
