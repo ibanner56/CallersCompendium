@@ -26,8 +26,9 @@ final class _Network implements SyncNetworkClassifier {
 ///
 /// The clock reads 11:30 pm local on 15 July. In any zone west of UTC that
 /// instant is already 16 July in UTC, so a UTC-dated name fails this test
-/// there. In a zone at UTC+0 the two dates coincide and the test cannot tell
-/// them apart; `backupFileName`'s own tests have the same limit.
+/// there, and CI and preflight run the suite at UTC-10 (`test_zone_test.dart`).
+/// In a zone at UTC+0, as in a by-hand run without `TZ`, the two dates
+/// coincide and the test cannot tell them apart.
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   // testWidgets' fake async never delivers a worker isolate's reply, so the

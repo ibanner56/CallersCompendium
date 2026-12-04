@@ -9,12 +9,14 @@ but a caller that ignored the status would read the old file).
 Usage:
     run_app_tests_with_coverage.py [-j JOBS]
 
-Runs the suite with ``TZ`` set to [APP_TEST_TZ], a zone behind UTC. A
+Runs the suite with ``TZ`` set to ``APP_TEST_TZ``, a zone behind UTC. A
 local-date rule (a backup's file name, a gig's day) and a UTC one agree in a
 UTC+0 zone, which is where CI runners sit, so a test there cannot tell a
 regression to UTC from the fix (#2700). Hawaii has no daylight saving, so the
 offset is the same whatever the date. Dart reads ``TZ`` on Linux and macOS;
-Windows takes its zone from the system and ignores it.
+Windows takes its zone from the system and ignores it. An unknown zone, or a
+host with no time-zone database, silently means UTC;
+``app/test/test_zone_test.dart`` fails then.
 
 Needs ``flutter`` on PATH (``fvm exec`` supplies the pinned one locally; the CI
 job's flutter-action supplies it there). Exits with ``flutter test``'s status.
