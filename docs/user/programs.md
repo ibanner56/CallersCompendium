@@ -24,15 +24,16 @@ If you have set up program templates, the new program starts from one of them
 You can also bring a program in from somewhere else. The **Import program**
 button (the import icon in the **Programs** toolbar) offers three sources:
 
-- **Import from title list**: paste a set list you already have. See
+- **From title list**: paste a set list you already have. See
   [Build from a list of titles](#build-from-a-list-of-titles).
-- **Import from ContraDB**: pull an event from the online archive. See
+- **From ContraDB**: pull an event from the online archive. See
   [Import a program from ContraDB](#import-a-program-from-contradb).
-- **Import from calendar**: turn the gigs in your online calendar into draft
+- **From calendar**: turn the gigs in your online calendar into draft
   programs. See [Import programs from your calendar](#import-programs-from-your-calendar).
 
 On a narrow screen, the same three choices are in the **More actions** (⋮)
-menu.
+menu, as **Import from title list**, **Import from ContraDB** and **Import from
+calendar**.
 
 To add a dance you are looking at to a program, choose **Add to program** on
 the dance's page. **Create a new program with this dance** is always the first
@@ -107,10 +108,9 @@ change them per program.
 ### Build from a list of titles
 
 Already have your set list written out somewhere, in a text file, an email or a
-note on your phone? **Import from title list** turns it into a program in one
-go.
+note on your phone? You can paste it in and turn it into a program in one go.
 
-1. Choose **Import program** ▸ **Import from title list**.
+1. Choose **Import program** ▸ **From title list**.
 2. Give the program a title.
 3. Paste your dance titles, **one per line**. A live preview shows what each
    line becomes before anything is saved.
@@ -161,7 +161,7 @@ search your collection to link the right dance, or use the note's **…** menu �
 ### Import a program from ContraDB
 
 You can build a program from an event on [ContraDB](./glossary.md#contradb).
-Choose **Import program** ▸ **Import from ContraDB**. There are two ways to find
+Choose **Import program** ▸ **From ContraDB**. There are two ways to find
 the event:
 
 - **Paste URL**: paste a `contradb.com/programs/N` link (or only its number) and
@@ -205,7 +205,7 @@ ever written back to your calendar.
    sharing ▸ Integrate calendar**: the public address in iCal format, or the
    secret address for a private calendar. The calendar's ordinary link is a web
    page, not a calendar, and the app tells you so.
-2. Choose **Import program** ▸ **Import from calendar**, or **Pull now** in
+2. Choose **Import program** ▸ **From calendar**, or **Pull now** in
    [Settings ▸ Program ▸ Calendar](./settings.md#calendar).
 3. Paste the address and choose **Fetch events**. The app remembers the address
    on this device.
@@ -330,8 +330,8 @@ the row). The same actions are on the program's summary and in the builder.
   so does a duplicate of an archived program.
 - **Delete** moves the program to **Recently deleted** (in the **More actions**
   menu), with **Undo**. You can restore it from there later, as with
-  [dances](./collection.md#keep-your-collection-tidy). On a touch screen you can
-  also swipe a row to the left and choose the **Delete** button it reveals.
+  [dances](./collection.md#keep-your-collection-tidy). You can also swipe a
+  row to the left and choose the **Delete** button it reveals.
   Deleting from the builder saves your unsaved edits first, so the program you
   get back is the one you were editing. A program deleted while archived comes
   back from Recently deleted unarchived; **Undo** puts it back exactly as it

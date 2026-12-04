@@ -258,7 +258,7 @@ Two notices are marked **Needs you**, and each has **Copy details** beside it.
   names the device by its tag and says how many changes it isn't taking. Your
   changes are safe here. Usually the other device needs an app update, or this
   device's date and time are wrong. Choose **See other devices** to find it. A
-  device that simply hasn't been opened doesn't raise this notice; it shows
+  device that hasn't been opened doesn't raise this notice; it shows
   changes waiting for it under **Other devices** instead.
 
 ### New kinds of data wait for every device
@@ -353,7 +353,7 @@ first device and neither asks again. This doesn't happen if you kept that
 device's own set.
 
 **Changing your mind.** After you save, a message offers **Undo** for a few
-seconds. It reopens the items you just decided, and nothing changes until you
+seconds. It reopens the items you decided, and nothing changes until you
 choose again and save. If something newer has arrived from another device in the
 meantime, Undo says so and leaves things as they are.
 
@@ -582,9 +582,12 @@ three-couple longways set or a square), or one whose phrases are named, reaches 
 device on an older version as a record it can't use. That device skips the
 dance, and any program or related-dance link that names it, until you update it.
 If it already held an older copy of the dance, editing that copy there, even
-just its notes or rating, replaces the newer version on all your devices, and the
+only its notes or rating, replaces the newer version on all your devices, and the
 details the newer version added are gone. Update every device before you convert
-or edit English or square dances.
+or edit English or square dances, and don't edit a program that names such a
+dance on the older device either. A dance's meter, key or improper mark on its
+own doesn't hold it back: an older device keeps those and passes them on
+unchanged.
 
 ### The settings couldn't be read
 

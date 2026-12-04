@@ -326,8 +326,7 @@ back on, the phone connects as a device of its own (see
 [Device backups and restores](./device-sync.md#device-backups-and-restores)).
 It can tell only for a backup made with version 0.11.0 or later. From an
 earlier backup, Device Sync stays as it was in the copy, under the old device's
-identity, and Device Sync isn't built for two devices sharing one identity:
-turn it off there, choose **Disconnect this device**, and connect again.
+identity. Device Sync isn't built for two devices sharing one identity.
 
 Whether your device makes these copies is set in your device's own backup
 settings; the app has no setting for it. Uninstalling the app doesn't delete a
