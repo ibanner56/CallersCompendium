@@ -743,9 +743,10 @@ class _TextParamFieldState extends State<_TextParamField> {
 
 /// The editor of a [ParamKind.dancerList] (ECD's `who`, ADR-006 §5.2): a
 /// field that reads the dancers picked, in the order picked, and opens a list
-/// with a checkbox per selector and a search box that narrows it. `everyone`
-/// stands alone, so checking it clears the others and checking another clears
-/// it; clearing the last leaves the list as "not stated" (`["unspecified"]`).
+/// with a checkbox per selector and, on a computer, a search box that narrows
+/// it. `everyone` stands alone, so checking it clears the others and checking
+/// another clears it; clearing the last leaves the list as "not stated"
+/// (`["unspecified"]`).
 class _DancerListDropdown extends StatelessWidget {
   const _DancerListDropdown({
     required this.fieldKey,
@@ -804,7 +805,8 @@ class _DancerListDropdown extends StatelessWidget {
 }
 
 /// The open list of a [_DancerListDropdown]: a search box, when the list is
-/// long, and a checkbox row per selector, in the vocabulary's order.
+/// long and the app runs on a computer, and a checkbox row per selector, in
+/// the vocabulary's order.
 class _DancerListPanel extends StatefulWidget {
   const _DancerListPanel({
     required this.fieldKey,
@@ -866,7 +868,12 @@ class _DancerListPanelState extends State<_DancerListPanel> {
     widget.onChanged(next.isEmpty ? const [ParamVocab.unspecified] : next);
   }
 
-  bool get _searchable => widget.domain.length >= appDropdownFilterFrom;
+  /// A search box for a long list, on a computer only: on a phone or tablet
+  /// a figure's choices are picked, never typed, and a box would bring up the
+  /// keyboard (at once, where the list drops down under the field).
+  bool get _searchable =>
+      !appDropdownOnTouch(context) &&
+      widget.domain.length >= appDropdownFilterFrom;
 
   @override
   void initState() {

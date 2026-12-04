@@ -122,7 +122,6 @@ is simpler: see
 
 Under **Settings ▸ Experimental**. Each one is off until you turn it on there:
 
-- **Glossary and Custom Figures**: see [Glossary & Custom Figures](./custom-figures.md).
 - **Repertoire**: see
   [See your repertoire at a glance](./collection.md#see-your-repertoire-at-a-glance).
 - **Suggestions**: see

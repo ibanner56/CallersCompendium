@@ -32,14 +32,15 @@ choose another. The sections are always in this order:
 1. [General](#general)
 2. [Collection](#collection)
 3. [Program](#program)
-4. [Appearance](#appearance)
-5. [Dialect](#dialect)
-6. [Language & region](#language--region)
-7. [Defaults](#defaults)
-8. [Updates](#updates)
-9. [Diagnostics](#diagnostics)
-10. [Experimental](#experimental)
-11. [About](#about)
+4. [Glossary & custom figures](#glossary--custom-figures)
+5. [Appearance](#appearance)
+6. [Dialect](#dialect)
+7. [Language & region](#language--region)
+8. [Defaults](#defaults)
+9. [Updates](#updates)
+10. [Diagnostics](#diagnostics)
+11. [Experimental](#experimental)
+12. [About](#about)
 
 With [Device Sync](./device-sync.md) on, most settings travel to your other
 devices. An entry below says when a setting belongs to this device only.
@@ -237,7 +238,7 @@ Settings that shape how you build, share, perform and track your
   - remove a column, or restore one you removed: removed columns stay listed,
     struck through;
   - arrange your own figures as columns before any program uses them, while
-    [Custom Figures](#glossary-and-custom-figures) is on (a new one is listed
+    [Custom Figures](#glossary--custom-figures) is on (a new one is listed
     after the built-in moves and before **Custom**, and columns you placed
     keep their place while Custom Figures is off);
   - choose **Restore removed columns** to bring back every removed column and
@@ -392,6 +393,20 @@ as draft programs.
 
 **Which events** and the title filter travel to your other devices. The startup
 switch and **At startup** stay on this device, but a backup keeps them.
+
+## Glossary & custom figures
+
+Marked with the same book icon as the Glossary in the navigation.
+
+- **Show glossary** (off) — adds **Glossary**, a reference of the built-in
+  figures, to the navigation between Programs and Settings.
+- **Custom Figures** (off) — lets you add and edit your own figures and offers
+  them in the dance editor. It doesn't need the Glossary. Turning it off hides
+  your figures; it doesn't delete them.
+- **Custom Figures** (the row below the switch, grayed out while it is off) — opens
+  your figures to add, edit and delete.
+
+See [Glossary & Custom Figures](./custom-figures.md).
 
 ## Appearance
 
@@ -685,7 +700,7 @@ these per dance; [Write & edit dances](./authoring.md) covers them in context.
   figures instead; you can set up to six. One set figure
   gets a blank companion. Saved defaults the app can't use become two stand
   stills.
-- While [Custom Figures](#glossary-and-custom-figures) is on, these three lists
+- While [Custom Figures](#glossary--custom-figures) is on, these three lists
   also offer your own figures for the **Type** above.
 - **Move defaults** — preferred values for a [move](./glossary.md#move)'s
   parameters, used when you insert it, whether you pick it or type it. They
@@ -813,18 +828,6 @@ most useful thing you can send.
 Features still in development, each in its own section: select a section's
 heading to open or close it. A section starts open while its feature is on.
 Anything here can change before it becomes a regular setting.
-
-### Glossary and Custom Figures
-
-- **Show glossary** (off) — adds **Glossary**, a reference of the built-in
-  figures, to the navigation between Programs and Settings.
-- **Custom Figures** (off) — lets you add and edit your own figures and offers
-  them in the dance editor. It doesn't need the Glossary. Turning it off hides
-  your figures; it doesn't delete them.
-- **Custom Figures** (the row below the switch, grayed out while it is off) — opens
-  your figures to add, edit and delete.
-
-See [Glossary & Custom Figures](./custom-figures.md).
 
 ### Repertoire
 

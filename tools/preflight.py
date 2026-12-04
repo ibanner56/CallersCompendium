@@ -830,6 +830,11 @@ STEPS: tuple[Step, ...] = (
         (py("tools/ci/test_check_ios_sdk_floor.py"),),
     ),
     Step(
+        "ios-build-runner",
+        "ci.yml and release.yml build iOS on the same runner image, and both run the SDK floor check",
+        (py("tools/ci/test_check_ios_build_runner.py"),),
+    ),
+    Step(
         "format",
         "dart format (resolves packages first, as CI does)",
         (

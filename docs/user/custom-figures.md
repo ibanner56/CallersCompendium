@@ -5,18 +5,16 @@ own words. **Custom Figures** lets you make figures of your own and use them in
 your dances. This guide shows you how to turn each one on, look things up, add
 your own terms and figures, and use them when you write a dance.
 
-Both are experimental features, and both are off until you turn them on. They
+Both are off until you turn them on. They
 work separately: you can use the Glossary without Custom Figures, and Custom
 Figures without the Glossary.
 
 ## Turn on the Glossary and Custom Figures
 
-1. Open **Settings ▸ Experimental**.
-2. Open the **Glossary and Custom Figures** section. It starts closed while both
-   switches are off.
-3. Turn on **Show glossary** to add a **Glossary** destination to the
+1. Open **Settings ▸ Glossary & custom figures**.
+2. Turn on **Show glossary** to add a **Glossary** destination to the
    navigation, between **Programs** and **Settings**.
-4. Turn on **Custom Figures** to make and use figures of your own.
+3. Turn on **Custom Figures** to make and use figures of your own.
 
 Both switches are **off by default**. While Custom Figures is on, the
 **Custom Figures** row under the switches opens a list of your figures, so you
@@ -98,7 +96,7 @@ Custom Figures lets you add the figures your dances use that the app doesn't
 have, or a run of figures you call by one name. Turn on **Custom Figures**
 first (see [Turn on the Glossary and Custom Figures](#turn-on-the-glossary-and-custom-figures)).
 
-1. Choose **Add your figure**: in **Settings ▸ Experimental ▸ Custom Figures**,
+1. Choose **Add your figure**: in **Settings ▸ Glossary & custom figures ▸ Custom Figures**,
    or with **+** in the Glossary.
 2. Give it a **Name** and a **Definition** (both required). The definition is
    one sentence, shown in the Glossary list. **More details**, **Other names**

@@ -409,22 +409,29 @@ class _ResponsiveAutocompleteState<T extends Object>
               clipBehavior: Clip.antiAlias,
               child: ConstrainedBox(
                 constraints: widget.overlayConstraints,
-                child: ListView(
-                  // Scrolling the suggestions must not take focus from the
-                  // field: losing focus closes the options. The app-wide
-                  // drag-to-dismiss default would do exactly that on touch.
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.manual,
-                  padding: EdgeInsets.zero,
-                  shrinkWrap: true,
-                  children: [
-                    for (final option in options)
-                      widget.optionTileBuilder(
-                        context,
-                        option,
-                        () => onSelected(option),
-                      ),
-                  ],
+                // Scrolling the suggestions must not take focus from the
+                // field: losing focus closes the options. The app-wide
+                // drag-to-dismiss default would do exactly that on touch,
+                // twice over: in this list, and in any scroll view around the
+                // field, which hears this list's scroll notifications though
+                // it is drawn in the overlay. The list opts out of the
+                // default, and its notifications go no further than here.
+                child: NotificationListener<ScrollNotification>(
+                  onNotification: (_) => true,
+                  child: ListView(
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.manual,
+                    padding: EdgeInsets.zero,
+                    shrinkWrap: true,
+                    children: [
+                      for (final option in options)
+                        widget.optionTileBuilder(
+                          context,
+                          option,
+                          () => onSelected(option),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),

@@ -308,7 +308,23 @@ void main() {
             .text,
         isEmpty,
       );
-    });
+    }, variant: TargetPlatformVariant.desktop());
+
+    testWidgets('on a phone or tablet the list has no search box: a figure\'s '
+        'choices are picked, never typed', (tester) async {
+      await _pumpLiveEditor(
+        tester,
+        paramKey: 'who',
+        spec: spec,
+        value: const ['ones'],
+      );
+      await openWho(tester);
+      // The list is open. It is the same list that offers a box on a computer
+      // (the test above), so it is long enough for one.
+      expect(find.byKey(const ValueKey('p-who-options')), findsOneWidget);
+      expect(find.byKey(const ValueKey('p-who-input')), findsNothing);
+      expect(tester.testTextInput.isVisible, isFalse);
+    }, variant: TargetPlatformVariant.mobile());
   });
 
   testWidgets('text field syncs when the parent reseeds the value', (

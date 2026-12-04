@@ -69,8 +69,8 @@ in-app. Keep it working hard:
   app does today; anything unfinished is not documented yet.
 - **Document a feature where the reader uses it, not where it is switched on.**
   A feature that sits behind a switch in **Settings ▸ Experimental** gets its
-  how-to in the task guide it belongs to (Device Sync, and Glossary and Custom Figures, have
-  guides of their own; Suggestions, Event rules, and Weekends and series live
+  how-to in the task guide it belongs to (Device Sync has a guide of its own;
+  Suggestions, Event rules, and Weekends and series live
   in Programs; Repertoire in Collection; Calling cards in Share, print and
   export). That how-to starts by saying how to turn the feature on. The
   [Settings](./settings.md) guide is a reference: one short entry per setting,

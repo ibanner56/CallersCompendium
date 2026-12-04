@@ -315,7 +315,8 @@ jobs:
             # GitHub's Xcode 27 image, not macos-latest: from April 2027 App
             # Store Connect rejects uploads built with an iOS SDK older than 27
             # (ITMS-90725), and macos-latest's default Xcode ships the iOS 26
-            # SDK. Keep in step with ci.yml's iOS build leg.
+            # SDK. tools/ci/check_ios_build_runner.py requires ci.yml's iOS
+            # build leg to use the same label.
             os: xcode-27
           # Windows signs with Azure Trusted Signing over GitHub OIDC (see the
           # release-signing environment and `id-token: write` below).

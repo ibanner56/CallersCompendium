@@ -46,7 +46,7 @@
   },
   "navGlossary": "Glossary",
   "@navGlossary": {
-    "description": "Bottom/rail navigation label for the Glossary destination (shown only when Settings > Experimental > Show glossary is on)."
+    "description": "Bottom/rail navigation label for the Glossary destination (shown only when Settings > Glossary & custom figures > Show glossary is on)."
   },
   "navGuide": "Guide",
   "@navGuide": {
@@ -861,9 +861,9 @@
   "@glossaryAlsoKnownAs": {
     "description": "Heading above other names for a figure, on a Glossary figure's detail."
   },
-  "settingsExperimentalGlossaryHeader": "Glossary and Custom Figures",
-  "@settingsExperimentalGlossaryHeader": {
-    "description": "Header of the Glossary group in the Experimental settings section."
+  "settingsGlossaryTitle": "Glossary & custom figures",
+  "@settingsGlossaryTitle": {
+    "description": "Label of the Settings section that holds the Show glossary and Custom Figures switches, and its page header."
   },
   "settingsExperimentalShowGlossaryTitle": "Show glossary",
   "@settingsExperimentalShowGlossaryTitle": {
@@ -871,7 +871,7 @@
   },
   "settingsExperimentalShowGlossarySubtitle": "Adds a Glossary of the built-in figures to the navigation, between Programs and Settings.",
   "@settingsExperimentalShowGlossarySubtitle": {
-    "description": "Subtitle of the Show glossary switch in the Experimental settings section."
+    "description": "Subtitle of the Show glossary switch in the Glossary & custom figures settings section."
   },
   "settingsSyncHeader": "Device Sync",
   "@settingsSyncHeader": {
@@ -16218,7 +16218,7 @@
   },
   "settingsExperimentalCustomFiguresManageTitle": "Custom Figures",
   "@settingsExperimentalCustomFiguresManageTitle": {
-    "description": "Title of the row in the Experimental settings that opens the Custom Figures screen, where the user's own figures are added and edited."
+    "description": "Title of the row in the Glossary & custom figures settings that opens the Custom Figures screen, where the user's own figures are added and edited."
   },
   "settingsExperimentalCustomFiguresManageSubtitle": "Add, edit and delete your own figures.",
   "@settingsExperimentalCustomFiguresManageSubtitle": {

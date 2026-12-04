@@ -33,7 +33,7 @@ import '../theme/app_breakpoints.dart';
 /// Top-level navigation between Collection, Programs, the Glossary, Settings,
 /// and the User Guide (`docs/design/ux.md` information architecture).
 ///
-/// The Glossary destination (issue #695) appears only while the Experimental
+/// The Glossary destination (issue #695) appears only while the
 /// "Show glossary" setting is on ([ShowGlossaryScope]).
 ///
 /// - **Narrow (below [AppBreakpoints.rail], 720 px):** bottom [NavigationBar].
