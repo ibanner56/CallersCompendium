@@ -3417,4 +3417,60 @@ void main() {
       expect(danceAsDanced(draft).progression, core.Progression.double);
     });
   });
+
+  group('Hudson\'s queued failure notes (2026-12-04)', () {
+    /// Roadkill {alternate} (Caller's Box #10002, permission `full`),
+    /// verbatim. Hudson's note: after the shadow roll away the dancers stand
+    /// with their shadows, rows 1 and 2 are a hands four with row 0 out, and
+    /// the right and left through is danced there.
+    test('Roadkill {alternate}: the right and left through after a shadow '
+        'roll away is danced with the couples the roll away made', () async {
+      final runs = await runCallersBoxPayload(
+        jsonEncode({
+          'ID': '10002',
+          'Name': 'Roadkill {alternate}',
+          'Authors': ['Test'],
+          'Permission': 'full',
+          'FormationBase': 'Duple Minor - Becket',
+          'FormationDetail': '',
+          'Progression': 'Single',
+          'Direction': 'CW',
+          'Mixer?': '',
+          'phrases': [
+            {
+              'name': 'A1',
+              'figures': [
+                '(8) In long lines, go forward and back while shadow roll '
+                    'away (M roll L, W side-step R)',
+                '(8) Right and left through with shadow',
+              ],
+            },
+            {
+              'name': 'A2',
+              'figures': [
+                '(4) Balance ring [with shadow]',
+                '(4) Petronella turn; face next',
+                '(8) N2 neighbor swing',
+              ],
+            },
+            {
+              'name': 'B1',
+              'figures': [
+                '(8) Right and left through with neighbor N2',
+                '(4) Balance ring [with N2, shadow]',
+                '(4) Petronella turn; face next',
+              ],
+            },
+            {
+              'name': 'B2',
+              'figures': ['(16) Partner swing'],
+            },
+          ],
+          'CallingNotes': <Object?>[],
+        }),
+        label: '10002',
+      );
+      expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+    });
+  });
 }

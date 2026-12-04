@@ -330,6 +330,7 @@
 > and White Castles, Salutation {alternate}, Elevenses), which are on the
 > positioning sheet for Hudson's positions.
 >
+<<<<<<< HEAD
 > **Alternating dances progress twice (2026-12-04)**: a Caller's Box record
 > marked `Single` whose phrases include a second time through (`2A1` to
 > `2B2`) is read as `Double`, one progression each time through
@@ -338,6 +339,17 @@
 > `dd068262`: 4,885 to 4,907 compiled in scope (of 5,816), 22 gained, none
 > lost, 5 in the core set (Alternating Corners, Labor of Love, Turning in
 > Turn, The Digital Divide, Across the Pond).
+=======
+> **A shadow roll away keeps the shadows' grouping (2026-12-04)**: a
+> `roll_away` with the shadows, danced one band phase over because that is
+> where they stand, leaves the set in that phase, so the next figures are
+> danced with the couples it made (`taxonomy.md` `roll_away`). From Hudson's
+> note on Roadkill; limiting it to the roll away is the agent's call.
+> Against `rubric` at `dd068262`: 4,885 to 4,898 compiled in scope (of
+> 5,816), 13 gained (Roadkill and its alternate, Where Will I Be and its 2010
+> alternate, six Dar Trek Voyager versions, Whitewater, Whitewater Roll,
+> Janet's Journey A), none lost, 2 in the core set.
+>>>>>>> origin/rubric
 >
 > **Short waves: the Gravitational Wave Detector, and a pass through out of
 > short waves (2026-12-04)**: `form_short_waves` whose stated centre the set

@@ -347,8 +347,10 @@ figure that names partners and another set is not retried, since the other set w
 in a grouping nobody chose for it. `neighbors` is not retried: it is read from couple numbers,
 so one phase over it would accept the next neighbours in their place, and allowing it gained no
 dance on the Caller's Box corpus. Shadows and the distance sets keep their own rules below and
-hand their phase back; this narrows the ruling, and keeping a shadow figure's phase whenever
-the shadows finish side by side was measured and lost five dances. When shadows stand together
+hand their phase back, except a `roll_away` with the shadows (see `roll_away`); this narrows the
+ruling, and keeping a shadow figure's phase whenever the shadows finish side by side was
+measured and lost five dances (re-measured 2026-12-04 in two other forms, both with losses;
+see `roll_away`). When shadows stand together
 in both phases the figure is still refused (the 2026-11-22 ruling), although preferring the
 current phase would compile two more dances. Inside a `meanwhile`, each part is retried on its
 own, so parts can finish in different phases; how often that happens has not been measured.
@@ -513,6 +515,10 @@ rather than from your neighbor. Two further rules come with it:
 is refused if there is no choice or more than one. It does not reach a fixed distance. (This is
 how `swing` already treats every set.)
 
+**After the figure.** The phase the figure was handed is handed back, as a reach hands it back,
+except after a `roll_away` with the shadows, which leaves the set grouped with the couples it
+made (see `roll_away`; Hudson's note on Roadkill, the scope the agent's call).
+
 **Your shadow is the same dancer all dance.** *(User-ruled 2026-11-23: once a dance names a
 shadow, it is the same dancer for the whole dance, every time through and across progressions;
 pair by that identity, and don't refuse when both band phases fit.)* The first figure naming
@@ -608,13 +614,16 @@ L2-F . . . R2-F
 
 - **What "a choice" is.** The choices are the two band phases: the one the figure was handed and
   the other one. The figure is danced in the phase where **every** hands four holds a shadow pair,
-  and the phase it was handed is given back afterwards, as a distance set's reach is. Neither
+  and the phase it was handed is given back afterwards, as a distance set's reach is, except
+  after a `roll_away` with the shadows, which keeps it (see `roll_away`). Neither
   phase is `whoMismatch`; both is `unresolvableDancerSet`, unless the remembered shadows pick
   one (above).
 - **Waiting-out couples.** When the set is handed in the shifted phase and the shadows stand
   together in the other one, the couples waiting out at the ends are brought in and dance, and
   the hand-back marks whoever then stands at the ends as out. This is the same mechanics as a
-  distance set's reach.
+  distance set's reach. A `roll_away` with the shadows keeps the phase instead: danced from the
+  shifted phase into the aligned one, the couples who were out come in and stay in, and nobody
+  is marked; danced the other way, the end rows are marked out and stay out.
 - **Limitation: a half hands four at an end does not wrap.** The wrap is read in the band phase
   the figure is danced in. When that is the shifted phase, the end rows are outside every band
   and sit the figure out, even where nobody is really out and the ruling would wrap them to
@@ -628,7 +637,13 @@ L2-F . . . R2-F
   the next neighbors is. In two, every hands four is at an end, where shadows wrap to the
   neighbors, so the two sets could never be told apart.
 - **The progression flag.** A flagged figure that reached along the set advances it a second
-  time; a flagged shadows figure does not, even when it was danced one phase over.
+  time; a flagged shadows figure does not, even when it was danced one phase over. That holds
+  for a flagged `roll_away` with the shadows too: the change-over reads who has served from the
+  set before the figure and re-marks the ends itself, so keeping the phase changes nothing there.
+- **Limitation: a shadow roll away inside a `meanwhile`.** A `meanwhile` merges its parts dancer
+  by dancer, so the phase a shadow roll away keeps (the ends' waiting-out marks) can be
+  overwritten or half applied by a later part. No Caller's Box dance puts a shadow roll away in a
+  `meanwhile`; it is left unmodelled, as the partners retry's phase inside one is (above).
 - **How far apart.** `shadows` checks only the relationship (opposite role, different couple, same
   number), not how many hands fours apart the pair started. The user noted that shadows can lie
   beyond the neighbouring hands four; those are named by their own sets (`secondShadows` and
@@ -1828,6 +1843,15 @@ To be defined later with worked examples.
 - **normalization:** none.
 - **facing (output):** **preserved** (a roll is a full 360° turn — dancers keep their direction).
 - **interaction scope:** within the hands four.
+- **with the shadows:** the shadows trade places and stand side by side as the couples the next
+  figures dance with, so when the roll away is danced one band phase over (see "Shadows") the set
+  **stays** in that phase instead of being handed back. *(Hudson's note on Roadkill, 2026-11-23:
+  "after the roll-away, dancers are already standing with their shadows", rows 1 and 2 are a
+  hands four with row 0 waiting out, and the right and left through after it is danced there; the
+  hands fours follow the dancers, user-ruled 2026-11-24. Agent's call, 2026-12-04: only a roll
+  away whose `whom` is `shadows`. Keeping the phase after every shadows figure gained the same 13
+  dances and 5 more but lost 39; after any shadows figure that leaves each side line one lark and
+  one robin only in its own phase, +17/-6.)*
 - **h4 contribution** (D7): 0.
 - **progression-eligible:** no (baseline not progression-capable).
 - **note — the `who`/`whom` trap:** because `who` is inert here, naming the trading relationship in

@@ -37,6 +37,12 @@ final class RollAway extends Operation {
   @override
   Iterable<WhoSet?> get dancerSets => [who, whom];
 
+  /// A roll away with the shadows leaves them as the couples the set is
+  /// grouped by afterwards (see [Operation.keepsShadowPhase]). `who` is only
+  /// actor context, so it is the shadows trading that counts.
+  @override
+  bool get keepsShadowPhase => whom == WhoSet.shadows;
+
   @override
   Result<Formation, OpError> perform(Formation formation) =>
       Ok(swapPairs(formation, whoPairsInSet(formation, whom)));
