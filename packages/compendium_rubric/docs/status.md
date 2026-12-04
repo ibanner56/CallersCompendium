@@ -340,6 +340,18 @@
 > lost, 6 in the core set (Alternating Corners, Labor of Love, Turning in
 > Turn, The Digital Divide, Across the Pond, Hey Man {alternating version}).
 >
+> **A single progression's "face next" figure (2026-12-04)**: a dance that
+> progresses once and ends exactly one figure "face next" progresses on that
+> figure, tried before every other reading, as a multiple progression already
+> did with one per progression (`implementation.md` §10.1). User-ruled
+> (Hudson's note on Spare Parts); it outranks the positional rule in any
+> formation, in a Becket dance the obvious-move rule. Against `rubric` at `7712cfd6`: 4,921 to 4,926 compiled
+> in scope (of 5,816), 5 gained (Spare Parts and Vallimont's Steamboat in the
+> core set, Dancing with a Pirate, Dragon's Blood, Lark and Found), none
+> lost. 21 dances that already compiled (17 Becket, 3 progressed improper,
+> 1 Indecent) now progress on their "Petronella turn; face next" instead of
+> the earlier chain or swing.
+>
 > **A shadow roll away keeps the shadows' grouping (2026-12-04)**: a
 > `roll_away` with the shadows, danced one band phase over because that is
 > where they stand, leaves the set in that phase, so the next figures are
