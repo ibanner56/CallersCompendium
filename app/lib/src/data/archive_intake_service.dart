@@ -20,6 +20,29 @@ import 'import_io.dart' show ImportFileTooLargeException, readCappedBytes;
 /// `test/incoming_native_limits_test.dart` pins the native literals to this one.
 const int kMaxIncomingArchiveBytes = 25 * 1024 * 1024;
 
+/// Whether [json]'s root is a full backup's envelope (`backupContainer`,
+/// written by `encodeBackup`), which Restore reads, not an import (PLAT-2).
+///
+/// Shared by both ways a file is opened: from the operating system
+/// ([ArchiveIntakeService]) and with Import ▸ Choose file…
+/// (`ImportReviewScreen`). Text that is not JSON is not a backup; this never
+/// throws.
+bool isBackupContainerJson(String json) {
+  // A container is a JSON object that names its envelope; skip the parse for
+  // anything else, so an ordinary share file of many megabytes is not decoded
+  // an extra time when it is chosen.
+  if (!json.trimLeft().startsWith('{') || !json.contains('backupContainer')) {
+    return false;
+  }
+  try {
+    final root = jsonDecode(json);
+    return root is Map && root.containsKey('backupContainer');
+  } on FormatException {
+    // diagnostics: silent — not JSON, so not a backup; the caller reads it as it would any other text
+    return false;
+  }
+}
+
 /// Reads the bytes of a file at [path]. The default reads from disk (enforcing
 /// the size cap); tests inject bytes directly, so no real file or platform
 /// channel is touched.
@@ -243,7 +266,7 @@ class ArchiveIntakeService {
 
     if (archive.dances.isEmpty && archive.programs.isEmpty) {
       return ArchiveIntakeValidation.rejected(
-        _isBackupContainer(json)
+        isBackupContainerJson(json)
             ? ArchiveIntakeRejectionReason.backup
             : ArchiveIntakeRejectionReason.noContent,
       );
@@ -254,14 +277,6 @@ class ArchiveIntakeService {
       archive: archive,
       entityCount: compendiumArchiveEntityCount(archive),
     );
-  }
-
-  /// Whether [json]'s root is a backup's envelope (`backupContainer`, written
-  /// by `encodeBackup`). Decoded again only on this rejection path, and
-  /// [decodeArchive] has already parsed it, so it cannot throw here.
-  static bool _isBackupContainer(String json) {
-    final root = jsonDecode(json);
-    return root is Map && root.containsKey('backupContainer');
   }
 
   /// Reads [path], stopping once more than [maxBytes] have arrived

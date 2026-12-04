@@ -6,13 +6,15 @@ Run directly::
 
     python3 tools/ci/test_check_doc_line_citations.py
 
-Each test builds a throwaway (non-git) tree, so the directory-walk path is used.
+Each test builds a throwaway tree. All but ``test_git_listing_includes_markdown``
+are non-git trees, so they use the directory-walk path.
 """
 
 from __future__ import annotations
 
 import contextlib
 import io
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -82,7 +84,7 @@ def test_a_range_counts_once() -> None:
     assert stale("`a.dart:3-99`\n") == ["a.dart:3-99"]
 
 
-def test_unbackticked_and_non_dart_citations_are_ignored() -> None:
+def test_unbackticked_and_other_extension_citations_are_ignored() -> None:
     assert stale("a.dart:99 and `a.txt:99`\n") == []
 
 
@@ -101,7 +103,9 @@ def test_unresolvable_path_says_why() -> None:
         files = {"app/lib/a.dart": DART, "docs/x.md": doc, **extra}
         return [f.reason for f in checker.scan(make_tree(files))[0]]
 
-    (ambiguous,) = reasons("`lib/a.dart:3`\n", {"packages/x/lib/a.dart": DART})
+    # A second file with the same name but different text: identical copies
+    # resolve to one (see test_identical_copies_resolve_to_the_docs_original).
+    (ambiguous,) = reasons("`lib/a.dart:3`\n", {"packages/x/lib/a.dart": DART + "void c() {}\n"})
     assert "ambiguous" in ambiguous, ambiguous
     (missing,) = reasons("`b/a.dart:3`\n", {})
     assert "not found" in missing, missing
@@ -119,6 +123,96 @@ def test_ceiling_is_exact() -> None:
     assert code == 1 and "exceeds" in out, out
     code, out = run_main(root, "--ceiling", "3")
     assert code == 1 and "below" in out, out
+
+
+# Line 1 heading, 2 blank, 3 prose.
+MD = "# Title\n\nSome prose.\n"
+
+
+def test_a_markdown_line_citation_counts() -> None:
+    """A ``doc.md:N`` citation drifts the same way a Dart one does: when lines
+    are added above it. It counts whether the cited doc is under ``docs/`` or
+    elsewhere in the tree."""
+    extra = {"docs/design/b.md": MD, "README.md": MD}
+    assert stale("See `b.md:3`, `docs/design/b.md:1-3` and `README.md:3`.\n", extra) == [
+        "b.md:3", "docs/design/b.md:1-3", "README.md:3"
+    ]
+
+
+def test_markdown_reason_names_the_fix() -> None:
+    files = {"app/lib/a.dart": DART, "docs/b.md": MD, "docs/x.md": "`b.md:3` `b.md:2` `b.md:9`\n"}
+    reasons = [f.reason for f in checker.scan(make_tree(files))[0]]
+    assert len(reasons) == 3, reasons
+    assert "cite" in reasons[0] and "heading" in reasons[0], reasons[0]
+    assert "blank" in reasons[1], reasons[1]
+    assert "past the end" in reasons[2], reasons[2]
+
+
+def test_a_markdown_list_item_is_not_a_comment() -> None:
+    """``*`` opens a list item in Markdown, not a Dart block comment: the Dart
+    comment rule must not describe a Markdown line."""
+    files = {"app/lib/a.dart": DART, "docs/b.md": "* item\n", "docs/x.md": "`b.md:1`\n"}
+    findings = checker.scan(make_tree(files))[0]
+    assert len(findings) == 1, findings
+    assert "comment" not in findings[0].reason, findings[0].reason
+
+
+def test_markdown_section_and_file_citations_are_clean() -> None:
+    extra = {"docs/b.md": MD}
+    assert stale('See `b.md`, "Title", and `docs/b.md`.\n', extra) == []
+
+
+def test_missing_markdown_file_is_counted() -> None:
+    files = {"app/lib/a.dart": DART, "docs/x.md": "`nope.md:4`\n"}
+    findings = checker.scan(make_tree(files))[0]
+    assert [f.citation for f in findings] == ["nope.md:4"], findings
+    assert "not found" in findings[0].reason, findings[0]
+
+
+def test_markdown_citations_in_audits_are_excluded() -> None:
+    extra = {"docs/b.md": MD, "docs/dev/audits/old.md": "`b.md:3`\n"}
+    assert stale("clean\n", extra) == []
+
+
+def test_other_extensions_are_still_ignored() -> None:
+    assert stale("`a.mdx:3` `a.md5:3` `notes.txt:3`\n") == []
+
+
+def test_identical_copies_resolve_to_the_docs_original() -> None:
+    """A generated mirror (``app/assets/docs/user/``) is byte-identical to its
+    ``docs/`` source, so a citation of the shared basename is not ambiguous:
+    it resolves to the source, and the reason says what the line hits."""
+    files = {
+        "app/lib/a.dart": DART,
+        "docs/user/b.md": MD,
+        "app/assets/docs/user/b.md": MD,
+        "docs/x.md": "`b.md:9`\n",
+    }
+    findings = checker.scan(make_tree(files))[0]
+    assert len(findings) == 1, findings
+    assert "past the end of docs/user/b.md" in findings[0].reason, findings[0].reason
+
+
+def test_different_files_with_one_name_stay_ambiguous() -> None:
+    files = {
+        "app/lib/a.dart": DART,
+        "docs/user/b.md": MD,
+        "docs/design/b.md": MD + "More.\n",
+        "docs/x.md": "`b.md:3`\n",
+    }
+    findings = checker.scan(make_tree(files))[0]
+    assert len(findings) == 1, findings
+    assert "ambiguous" in findings[0].reason, findings[0].reason
+
+
+def test_git_listing_includes_markdown() -> None:
+    """In a git checkout the cited files come from ``git ls-files``, not the
+    directory walk the other tests use."""
+    root = make_tree({"app/lib/a.dart": DART, "docs/b.md": MD})
+    for cmd in (["init", "-q"], ["add", "-A"]):
+        subprocess.run(["git", "-C", str(root), *cmd], check=True, capture_output=True)
+    (root / "docs/untracked.md").write_text(MD, encoding="utf-8")
+    assert checker.cited_files(root) == ["app/lib/a.dart", "docs/b.md"], checker.cited_files(root)
 
 
 def test_no_markdown_is_bad_input() -> None:

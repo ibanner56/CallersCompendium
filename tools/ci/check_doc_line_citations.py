@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""CI ratchet: Markdown docs must not cite Dart code by ``file.dart:N`` line number.
+"""CI ratchet: Markdown docs must not cite a ``file.dart:N`` or ``doc.md:N`` line.
 
-A line citation (`` `appearance_section.dart:137` ``) goes stale whenever lines
-are added above it, and nothing moves it. It used to be counted only when it
-slid onto a blank line, a comment or past the end of the file, so one that slid
-onto a *different* line of code passed, and that is the ordinary way they drift
-(audit H-05: at least eight of the 31 the audit counted were wrong, and the
-gate read 0; 30 remained when they were converted). A line number
+A line citation (`` `appearance_section.dart:137` ``, `` `settings.md:42` ``)
+goes stale whenever lines are added above it, and nothing moves it. It used to
+be counted only when it slid onto a blank line, a comment or past the end of
+the file, so one that slid onto a *different* line of code passed, and that is
+the ordinary way they drift (audit H-05: at least eight of the 31 the audit
+counted were wrong, and the gate read 0; 30 remained when they were
+converted). A line number
 cannot be checked for meaning, so every one now counts: cite a symbol
-(`` `_tagsForMany` in `dance_repository.dart` ``) or the file instead.
+(`` `_tagsForMany` in `dance_repository.dart` ``), a section heading
+(`` `settings.md`, "Venues" ``) or the file instead. Markdown citations were
+added later, when a guide rewrite moved the lines a design doc cited.
 
 This is a **count ceiling**: it fails when the number of line citations differs
 from ``doc_line_citations_ceiling.json`` -- above it, a new citation; below it,
@@ -16,13 +19,17 @@ a cleanup that did not lower the ceiling and so left slack for the next one.
 
 Scope. ``docs/**/*.md`` except ``docs/dev/audits/`` (dated historical records).
 
-A citation is a backticked ``path.dart:N`` or ``path.dart:N-M``. Each one is a
-finding. Its reason says what a reader following it would hit: the path is
-resolved as a repo-relative path first, otherwise as a basename or partial path
-(``model/x.dart``) that is a path suffix of exactly one of the tracked ``.dart``
-files (``git ls-files``; a directory walk when the root is not a git checkout),
-and the reason names a missing or ambiguous path, a line past the end of the
-file, a blank or comment-only line, or otherwise that the number will drift.
+A citation is a backticked ``path.dart:N``, ``path.md:N`` or the same with a
+``-M`` range. A bare `` `:N` `` after a file named earlier in the sentence is
+not counted: nothing in the span says which file it means. Each counted
+citation is a finding. Its reason says what a reader following it would hit:
+the path is resolved as a repo-relative path first, otherwise as a
+basename or partial path (``model/x.dart``) that is a path suffix of exactly
+one of the tracked ``.dart`` and ``.md`` files, or of several byte-identical
+ones (``git ls-files``; a directory walk when the root is not a git checkout),
+and the reason names a missing or
+ambiguous path, a line past the end of the file, a blank line, a comment-only
+Dart line, or otherwise that the number will drift.
 
 ``count`` = the number of (doc, line, citation) occurrences.
 ``--ceiling N`` overrides the checked-in ceiling
@@ -46,9 +53,13 @@ CEILING_PATH = Path(__file__).resolve().parent / "doc_line_citations_ceiling.jso
 DOCS_DIR = "docs"
 EXCLUDED_PREFIXES = ("docs/dev/audits/",)
 
-_CITATION_RE = re.compile(r"`([A-Za-z0-9_./\-]+\.dart):(\d+)(?:[-–](\d+))?`")
+CITED_EXTENSIONS = (".dart", ".md")
+_CITATION_RE = re.compile(r"`([A-Za-z0-9_./\-]+\.(?:dart|md)):(\d+)(?:[-–](\d+))?`")
 _COMMENT_PREFIXES = ("//", "/*", "*")
-DRIFTS = "a line number drifts when lines are added above it; cite a symbol or the file"
+DRIFTS = (
+    "a line number drifts when lines are added above it; cite a symbol, "
+    "a heading or the file"
+)
 
 
 @dataclass(frozen=True)
@@ -73,11 +84,11 @@ def markdown_files(root: Path) -> list[Path]:
     ]
 
 
-def dart_files(root: Path) -> list[str]:
-    """Repo-relative posix paths of tracked ``.dart`` files."""
+def cited_files(root: Path) -> list[str]:
+    """Repo-relative posix paths of tracked ``.dart`` and ``.md`` files."""
     try:
         out = subprocess.run(
-            ["git", "-C", str(root), "ls-files", "-z", "--", "*.dart"],
+            ["git", "-C", str(root), "ls-files", "-z", "--", "*.dart", "*.md"],
             capture_output=True,
             text=True,
             check=True,
@@ -87,15 +98,23 @@ def dart_files(root: Path) -> list[str]:
             return sorted(files)
     except (OSError, subprocess.CalledProcessError):
         pass
-    return sorted(p.relative_to(root).as_posix() for p in root.rglob("*.dart"))
+    return sorted(
+        p.relative_to(root).as_posix()
+        for ext in CITED_EXTENSIONS
+        for p in root.rglob("*" + ext)
+    )
 
 
-def resolve(path: str, files: set[str], by_name: dict[str, list[str]]) -> tuple[str | None, str]:
+def resolve(
+    path: str, files: set[str], by_name: dict[str, list[str]], root: Path | None = None
+) -> tuple[str | None, str]:
     """Return (resolved repo path, "") or (None, reason).
 
     An exact repo path wins. Otherwise [path] (a bare basename or a partial
     path such as ``model/x.dart``) must be a path suffix of exactly one tracked
-    file.
+    file -- or of several byte-identical ones, such as a ``docs/`` guide and
+    the generated mirror ``tools/ci/sync_user_docs.py`` writes into
+    ``app/assets/docs/``. Those resolve to the copy under ``docs/``, if any.
     """
     if path in files:
         return path, ""
@@ -103,6 +122,10 @@ def resolve(path: str, files: set[str], by_name: dict[str, list[str]]) -> tuple[
     matches = [f for f in by_name.get(base, []) if f == path or f.endswith("/" + path)]
     if len(matches) == 1:
         return matches[0], ""
+    if len(matches) > 1 and root is not None:
+        if len({(root / m).read_bytes() for m in matches}) == 1:
+            in_docs = [m for m in matches if m.startswith(DOCS_DIR + "/")]
+            return (in_docs or matches)[0], ""
     if len(matches) > 1:
         return None, f"ambiguous path, {len(matches)} files"
     return None, "file not found"
@@ -120,7 +143,7 @@ def check_line(root: Path, rel: str, line: int, cache: dict[str, list[str]]) -> 
     stripped = lines[line - 1].strip()
     if not stripped:
         return f"line {line} of {rel} is blank"
-    if stripped.startswith(_COMMENT_PREFIXES):
+    if rel.endswith(".dart") and stripped.startswith(_COMMENT_PREFIXES):
         return f"line {line} of {rel} is only a comment"
     return DRIFTS
 
@@ -129,7 +152,7 @@ def scan(root: Path) -> tuple[list[Finding], int, int]:
     """Return (findings, markdown files scanned, citations seen).
 
     Every citation is a finding, so ``seen`` equals ``len(findings)``."""
-    files = dart_files(root)
+    files = cited_files(root)
     file_set = set(files)
     by_name: dict[str, list[str]] = {}
     for f in files:
@@ -145,7 +168,7 @@ def scan(root: Path) -> tuple[list[Finding], int, int]:
                 seen += 1
                 path, start = m.group(1), int(m.group(2))
                 shown = m.group(0).strip("`")
-                resolved, reason = resolve(path, file_set, by_name)
+                resolved, reason = resolve(path, file_set, by_name, root)
                 if resolved is not None:
                     reason = check_line(root, resolved, start, cache)
                 findings.append(Finding(rel_doc, n, shown, reason))
@@ -180,8 +203,8 @@ def run(root: Path, ceiling: int | None, quiet: bool = False) -> int:
     if count > ceiling:
         print(
             f"::error::{count} doc line citation(s) exceeds the ceiling of "
-            f"{ceiling}. Cite a symbol or the file instead of a line number; do "
-            "not raise the ceiling."
+            f"{ceiling}. Cite a symbol, a heading or the file instead of a line "
+            "number; do not raise the ceiling."
         )
         return 1
     if count < ceiling:

@@ -16,6 +16,9 @@ import '../glossary/user_figure_import.dart';
 import '../theme/app_spacing.dart';
 import 'import_cc_terms_screen.dart';
 import 'import_user_figures_screen.dart';
+import '../data/archive_intake_labels.dart';
+import '../data/archive_intake_service.dart'
+    show ArchiveIntakeRejectionReason, isBackupContainerJson;
 import '../data/callersbox_online.dart';
 import '../data/dance_code_scanner.dart';
 import '../data/dance_link_intake.dart';
@@ -823,6 +826,25 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
         } else {
           text = utf8.decode(picked.bytes);
         }
+      }
+      // A full backup is Restore's to read, not an import's (PLAT-2). Opened
+      // from the operating system it is refused with this message by
+      // ArchiveIntakeService; chosen here it would otherwise reach the review
+      // and read "No dances found". Nothing is put up for review, and the
+      // source and input are left as they were.
+      if (isBackupContainerJson(text)) {
+        messenger.showSnackBar(
+          SnackBar(
+            key: const ValueKey('import-file-is-backup'),
+            content: Text(
+              archiveIntakeRejectionMessage(
+                l10n,
+                ArchiveIntakeRejectionReason.backup,
+              ),
+            ),
+          ),
+        );
+        return;
       }
       if (detected != null && detected != _selected) {
         _switchSourceForPickedFile(detected);

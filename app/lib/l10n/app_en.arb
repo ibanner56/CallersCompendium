@@ -10766,7 +10766,7 @@
   },
   "archiveIntakeRejectedBackup": "That file is a backup, not a share file. To bring it into this device, go to Settings ▸ General and choose Restore from a backup.",
   "@archiveIntakeRejectedBackup": {
-    "description": "Snackbar shown when a full backup file is opened with the app (Open with, AirDrop, or a tap in Files) instead of being restored. Names the Settings path to Restore from a backup."
+    "description": "Snackbar shown when a full backup file is opened with the app (Open with, AirDrop, or a tap in Files), or chosen with Choose file… on the Import dances screen, instead of being restored. Names the Settings path to Restore from a backup."
   },
   "importErrorInsecureScheme": "Imports must use a secure https:// URL.",
   "@importErrorInsecureScheme": {

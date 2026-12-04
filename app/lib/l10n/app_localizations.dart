@@ -12148,7 +12148,7 @@ abstract class AppLocalizations {
   /// **'That file didn\'t contain any dances or programs.'**
   String get archiveIntakeRejectedNoContent;
 
-  /// Snackbar shown when a full backup file is opened with the app (Open with, AirDrop, or a tap in Files) instead of being restored. Names the Settings path to Restore from a backup.
+  /// Snackbar shown when a full backup file is opened with the app (Open with, AirDrop, or a tap in Files), or chosen with Choose file… on the Import dances screen, instead of being restored. Names the Settings path to Restore from a backup.
   ///
   /// In en, this message translates to:
   /// **'That file is a backup, not a share file. To bring it into this device, go to Settings ▸ General and choose Restore from a backup.'**

@@ -1,13 +1,13 @@
-# `file.dart:N` line citations in docs/**/*.md still land on code (count ceiling).
+# `file.dart:N` and `doc.md:N` line citations in docs/**/*.md (count ceiling).
 #
-# See tools/ci/check_doc_line_citations.py for what counts as stale.
+# See tools/ci/check_doc_line_citations.py for what counts.
 #
 # This lives in its own workflow, like doc-gate-references.yml and for the same
 # reason: ci.yml skips _checks.yml for a Markdown-only change, and the citations
 # this gate reads are in Markdown. Without it a docs-only PR could add or fix a
 # stale citation, merge green, and leave the next unrelated code PR to fail the
-# exact-count ceiling. The _checks.yml steps stay, because a code PR can move
-# the cited lines without touching any Markdown.
+# exact-count ceiling. The _checks.yml steps stay as a cheap second run; since
+# every citation counts, only a Markdown change can move the count.
 #
 # It is intentionally cheap (plain python3, no toolchain setup) and is not
 # marked a required status (maintainer decision, #2313), so it never leaves a

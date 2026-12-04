@@ -626,7 +626,7 @@ STEPS: tuple[Step, ...] = (
     ),
     Step(
         "doc-line-citations",
-        "docs cite Dart code by symbol or file, not `file.dart:N` line (count ceiling)",
+        "docs cite by symbol, heading or file, not `file.dart:N` or `doc.md:N` line (count ceiling)",
         (
             py("tools/ci/test_check_doc_line_citations.py"),
             py("tools/ci/check_doc_line_citations.py"),
