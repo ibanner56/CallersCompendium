@@ -131,17 +131,49 @@ final class IncomingFilesBridge {
 /// whole payload had already been copied. The source's size attribute is checked
 /// first as a cheap early refusal, then the copy itself is chunked and counted, so
 /// it stops once `maxBytes` is crossed even if the attribute is missing or the
-/// source grows mid-copy. An oversize or failed copy is deleted.
+/// source grows mid-copy. An oversize or failed copy is deleted. A file whose
+/// first bytes open a full backup's envelope (`startsWithBackupEnvelope`) is
+/// staged up to `backupMaxBytes` instead, so Dart can name it a backup and send
+/// the user to Restore rather than call it too large.
 ///
 /// `internal` (not `private`) so the `RunnerTests` target can exercise it via
 /// `@testable import Caller_s_Compendium`.
 enum IncomingFileStager {
-  /// Must equal `kMaxBackupFileBytes` in `lib/src/data/backup_io.dart`
-  /// (50 MiB), not the 25 MiB share-file cap: Dart reads a file over that cap
-  /// only far enough to tell a full backup, which it names one, from anything
-  /// else, which it refuses as too large. A Dart test
+  /// Must equal `kMaxIncomingArchiveBytes` in
+  /// `lib/src/data/archive_intake_service.dart` (25 MiB); a Dart test
   /// (`incoming_native_limits_test.dart`) fails if they drift.
-  static let maxBytes: Int64 = 52_428_800
+  static let maxBytes: Int64 = 26_214_400
+
+  /// Must equal `kMaxBackupFileBytes` in `lib/src/data/backup_io.dart`
+  /// (50 MiB): how far a full backup is staged, so Dart can name it a backup;
+  /// pinned by the same Dart test.
+  static let backupMaxBytes: Int64 = 52_428_800
+
+  /// Must equal `kBackupEnvelopeSniffBytes` in `lib/src/data/import_io.dart`;
+  /// pinned by the same Dart test.
+  static let backupSniffBytes = 1024
+
+  /// Whether `head` opens a full backup's envelope: optional JSON whitespace,
+  /// `{`, `"backupContainer"` as the first key, then `:`. The same rule as
+  /// `startsWithBackupEnvelope` in `lib/src/data/import_io.dart`, which decides
+  /// what the user is told; this copy only decides how far a file is staged.
+  static func startsWithBackupEnvelope(_ head: [UInt8]) -> Bool {
+    let end = min(head.count, backupSniffBytes)
+    func skipSpace(_ from: Int) -> Int {
+      var i = from
+      while i < end, [0x20, 0x09, 0x0A, 0x0D].contains(head[i]) { i += 1 }
+      return i
+    }
+    var i = skipSpace(0)
+    guard i < end, head[i] == 0x7B else { return false }  // {
+    i = skipSpace(i + 1)
+    let key = Array("\"backupContainer\"".utf8)
+    guard i + key.count <= end, Array(head[i..<(i + key.count)]) == key else {
+      return false
+    }
+    i = skipSpace(i + key.count)
+    return i < end && head[i] == 0x3A  // :
+  }
 
   enum Outcome: Equatable {
     case copied(String)
@@ -152,7 +184,8 @@ enum IncomingFileStager {
   static func stage(
     _ url: URL,
     into directory: URL,
-    maxBytes: Int64 = IncomingFileStager.maxBytes
+    maxBytes: Int64 = IncomingFileStager.maxBytes,
+    backupMaxBytes: Int64 = IncomingFileStager.backupMaxBytes
   ) -> Outcome {
     guard url.isFileURL else { return .failed }
     let scoped = url.startAccessingSecurityScopedResource()
@@ -163,7 +196,7 @@ enum IncomingFileStager {
     var destination: URL?
     do {
       if let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize,
-        Int64(size) > maxBytes
+        Int64(size) > max(maxBytes, backupMaxBytes)
       {
         return .tooLarge
       }
@@ -174,7 +207,10 @@ enum IncomingFileStager {
       if fileManager.fileExists(atPath: dest.path) {
         try fileManager.removeItem(at: dest)
       }
-      guard try copyBounded(from: url, to: dest, maxBytes: maxBytes) else {
+      guard
+        try copyBounded(
+          from: url, to: dest, maxBytes: maxBytes, backupMaxBytes: backupMaxBytes)
+      else {
         try? fileManager.removeItem(at: dest)
         return .tooLarge
       }
@@ -188,11 +224,12 @@ enum IncomingFileStager {
   }
 
   /// Copies `source` to `destination` in fixed-size chunks, stopping as soon as
-  /// more than `maxBytes` have been read. Returns false (leaving a partial
+  /// more than `maxBytes` have been read — or `backupMaxBytes`, when the first
+  /// bytes open a backup's envelope. Returns false (leaving a partial
   /// destination for the caller to delete) when the limit is crossed. This bounds
   /// the work even when the size attribute is missing or the source grows mid-copy.
   private static func copyBounded(
-    from source: URL, to destination: URL, maxBytes: Int64
+    from source: URL, to destination: URL, maxBytes: Int64, backupMaxBytes: Int64
   ) throws -> Bool {
     let input = try FileHandle(forReadingFrom: source)
     defer { try? input.close() }
@@ -203,18 +240,26 @@ enum IncomingFileStager {
     defer { try? output.close() }
     let chunkSize = 64 * 1024
     var total: Int64 = 0
+    var head: [UInt8] = []
+    var limit = maxBytes
     while true {
       let done: Bool = try autoreleasepool {
         guard let chunk = try input.read(upToCount: chunkSize), !chunk.isEmpty else {
           return true
         }
+        if head.count < backupSniffBytes {
+          head.append(contentsOf: chunk.prefix(backupSniffBytes - head.count))
+        }
         total += Int64(chunk.count)
-        if total > maxBytes { return true }
+        if total > maxBytes && limit == maxBytes && startsWithBackupEnvelope(head) {
+          limit = max(maxBytes, backupMaxBytes)
+        }
+        if total > limit { return true }
         try output.write(contentsOf: chunk)
         return false
       }
       if done { break }
     }
-    return total <= maxBytes
+    return total <= limit
   }
 }

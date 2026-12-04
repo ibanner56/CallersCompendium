@@ -875,9 +875,9 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       _payloadFromFile = true;
     } on ImportFileIsBackupException {
       // diagnostics: silent — a backup too large for an import, refused with the backup message above
-      // A backup too large to read as an import ([readImportAnyFileBytes]),
-      // but one Restore accepts: refused as one within the cap is, not as too
-      // large.
+      // A backup too large to read as an import ([readImportAnyFileBytes])
+      // but small enough for Restore: given the backup message, as a smaller
+      // backup is above, rather than called too large.
       messenger.showSnackBar(
         SnackBar(
           key: const ValueKey('import-file-is-backup'),

@@ -118,12 +118,13 @@ class IncomingFileStagerTest {
     }
 
     @Test
-    fun `the default cap is 50 MiB`() {
-        assertEquals(50L * 1024 * 1024, IncomingFileStager.MAX_INCOMING_BYTES)
+    fun `the default caps are 25 MiB, and 50 MiB for a backup`() {
+        assertEquals(25L * 1024 * 1024, IncomingFileStager.MAX_INCOMING_BYTES)
+        assertEquals(50L * 1024 * 1024, IncomingFileStager.MAX_BACKUP_BYTES)
     }
 
     @Test
-    fun `the default stager stages a file at 50 MiB and refuses one byte more`() {
+    fun `the default stager stages a file at 25 MiB and refuses one byte more`() {
         val atCap = IncomingFileStager.MAX_INCOMING_BYTES
         fun sized(n: Long) = object : InputStream() {
             var left = n
@@ -143,6 +144,43 @@ class IncomingFileStagerTest {
 
         val overResult = IncomingFileStager().stage(dir(), "b.json") { sized(atCap + 1) }
         assertSame(StagedCopy.TooLarge, overResult)
+        assertEquals(emptyList<String>(), leftovers())
+    }
+
+    /** [text] as bytes, grown with trailing spaces to [size]. */
+    private fun padded(text: String, size: Int): ByteArray {
+        val head = text.toByteArray(Charsets.UTF_8)
+        return ByteArray(size) { if (it < head.size) head[it] else ' '.code.toByte() }
+    }
+
+    private fun backupStager() = IncomingFileStager(
+        maxBytes = 32, backupMaxBytes = 64, bufferBytes = 4, nanoTime = { 42L },
+    )
+
+    @Test
+    fun `a backup over the cap is staged up to the backup cap`() {
+        val content = padded(" {\"backupContainer\": 1, \"payload\": \"\"}", 64)
+        val result = backupStager().stage(dir(), "backup.json") { ByteArrayInputStream(content) }
+
+        assertTrue("expected Copied, got $result", result is StagedCopy.Copied)
+        assertArrayEquals(content, File((result as StagedCopy.Copied).path).readBytes())
+    }
+
+    @Test
+    fun `a backup over the backup cap is refused`() {
+        val content = padded("{\"backupContainer\":1}", 65)
+        val result = backupStager().stage(dir(), "backup.json") { ByteArrayInputStream(content) }
+
+        assertSame(StagedCopy.TooLarge, result)
+        assertEquals(emptyList<String>(), leftovers())
+    }
+
+    @Test
+    fun `a file over the cap that only mentions the envelope is refused at the cap`() {
+        val content = padded("{\"note\": \"backupContainer\", \"backupContainer\": 1}", 40)
+        val result = backupStager().stage(dir(), "share.json") { ByteArrayInputStream(content) }
+
+        assertSame(StagedCopy.TooLarge, result)
         assertEquals(emptyList<String>(), leftovers())
     }
 

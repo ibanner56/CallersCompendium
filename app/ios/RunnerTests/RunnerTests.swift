@@ -282,9 +282,54 @@ final class IncomingFileStagerTests: XCTestCase {
     XCTAssertEqual(outcome, .failed)
   }
 
-  /// The cap in the stager is Dart's 50 MiB backup cap.
-  func testDefaultCapIs50MiB() {
-    XCTAssertEqual(IncomingFileStager.maxBytes, 50 * 1024 * 1024)
+  /// The caps in the stager are the 25 MiB Dart enforces, and its 50 MiB
+  /// backup cap.
+  func testDefaultCapIs25MiB() {
+    XCTAssertEqual(IncomingFileStager.maxBytes, 25 * 1024 * 1024)
+    XCTAssertEqual(IncomingFileStager.backupMaxBytes, 50 * 1024 * 1024)
+  }
+
+  /// `text` grown with trailing spaces to `size` bytes.
+  private func makeSource(text: String, size: Int) throws -> URL {
+    let url = workDirectory.appendingPathComponent("source-\(UUID().uuidString).json")
+    var data = Data(text.utf8)
+    data.append(Data(repeating: 0x20, count: size - data.count))
+    try data.write(to: url)
+    return url
+  }
+
+  func testBackupOverTheCapIsStagedUpToTheBackupCap() throws {
+    let source = try makeSource(
+      text: " {\"backupContainer\": 1, \"payload\": \"\"}", size: 200)
+
+    let outcome = IncomingFileStager.stage(
+      source, into: stagingDirectory, maxBytes: 100, backupMaxBytes: 200)
+
+    guard case .copied(let path) = outcome else {
+      return XCTFail("expected .copied, got \(outcome)")
+    }
+    XCTAssertEqual(try Data(contentsOf: URL(fileURLWithPath: path)).count, 200)
+  }
+
+  func testBackupOverTheBackupCapIsRefused() throws {
+    let source = try makeSource(text: "{\"backupContainer\":1}", size: 201)
+
+    let outcome = IncomingFileStager.stage(
+      source, into: stagingDirectory, maxBytes: 100, backupMaxBytes: 200)
+
+    XCTAssertEqual(outcome, .tooLarge)
+    XCTAssertTrue(stagedFiles().isEmpty)
+  }
+
+  func testFileThatOnlyMentionsTheEnvelopeIsRefusedAtTheCap() throws {
+    let source = try makeSource(
+      text: "{\"note\": \"backupContainer\", \"backupContainer\": 1}", size: 150)
+
+    let outcome = IncomingFileStager.stage(
+      source, into: stagingDirectory, maxBytes: 100, backupMaxBytes: 200)
+
+    XCTAssertEqual(outcome, .tooLarge)
+    XCTAssertTrue(stagedFiles().isEmpty)
   }
 }
 

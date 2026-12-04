@@ -159,7 +159,7 @@ List<int> _envelopeHead(List<int> buffered, List<int> next) {
 /// boundary is inclusive), mirroring the archive intake cap.
 ///
 /// [sizeHint], when given, is **only an allocation hint**: the buffer starts at
-/// that size (clamped to [maxBytes]) so a large file is filled in place instead
+/// that size (ignored when over [maxBytes]) so a large file is filled in place instead
 /// of being collected as chunks and then joined into a second buffer, which held
 /// about twice the file in memory at once (measured: 613 MB peak for a 249 MB
 /// file, against 378 MB preallocated). A wrong hint — a file that grew, shrank
@@ -185,7 +185,9 @@ Future<Uint8List> readCappedBytes(
   int? sizeHint,
   int? backupMaxBytes,
 }) async {
-  var capacity = (sizeHint ?? 0).clamp(0, maxBytes);
+  // A hint over the cap is not used: such a file is refused, or, as a backup,
+  // counted rather than kept, so filling a buffer of the whole cap is waste.
+  var capacity = (sizeHint ?? 0) > maxBytes ? 0 : (sizeHint ?? 0);
   var buffer = Uint8List(capacity);
   var length = 0;
   // Set once the stream is known to be a backup over [maxBytes]: the bytes
@@ -897,11 +899,15 @@ bool Function(Uri)? _redirectAllowlistFor(Uri origin) {
 /// buffered [http.Response] so callers decode charset/body exactly as before.
 ///
 /// With [backupMaxBytes], a body that crosses the cap but opens a full
-/// backup's envelope ([startsWithBackupEnvelope]) is counted on, not kept,
-/// and refused as [UrlFetchFailureReason.backupFile] if it ends within
-/// [backupMaxBytes], or as [UrlFetchFailureReason.responseTooLarge] once it
-/// crosses it — never more than [importMaxResponseBytes] held, or
-/// [backupMaxBytes] (plus one chunk) read.
+/// backup's envelope ([startsWithBackupEnvelope]) is refused as
+/// [UrlFetchFailureReason.backupFile] if it is no larger than
+/// [backupMaxBytes], and as [UrlFetchFailureReason.responseTooLarge] if it is.
+/// A response that declares its length (`Content-Length`) is judged by it at
+/// once, with nothing more downloaded; one that does not is counted on, not
+/// kept, to its end or to [backupMaxBytes] — never more than
+/// [importMaxResponseBytes] held, or [backupMaxBytes] (plus one chunk) read.
+/// That count runs inside the caller's timeout, so on a slow connection such a
+/// backup can time out instead.
 ///
 /// When [url] belongs to a known online source, [_redirectAllowlistFor] pins
 /// the fetch to that source's host allowlist and **every hop is re-checked
@@ -977,6 +983,15 @@ Future<http.Response> _sendGuarded(
         if (backupMaxBytes != null &&
             backupMaxBytes > importMaxResponseBytes &&
             startsWithBackupEnvelope(_envelopeHead(head, chunk))) {
+          // A declared length settles it here, with nothing more downloaded.
+          final declared = streamed.contentLength;
+          if (declared != null && declared >= total) {
+            throw UrlFetchException(
+              declared > backupMaxBytes
+                  ? UrlFetchFailureReason.responseTooLarge
+                  : UrlFetchFailureReason.backupFile,
+            );
+          }
           builder.clear();
           backupLength = total;
           if (total > backupMaxBytes) {

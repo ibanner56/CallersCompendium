@@ -304,23 +304,31 @@ void main() {
 
   group('Fetched by URL (fetchImportUrl)', () {
     var produced = 0;
-    http.Client serving(Uint8List bytes) => MockClient.streaming((_, _) async {
-      produced = 0;
-      Stream<List<int>> counted() async* {
-        await for (final c in _chunked(bytes)) {
-          produced += c.length;
-          yield c;
-        }
-      }
+    http.Client serving(Uint8List bytes, {bool declareLength = false}) =>
+        MockClient.streaming((_, _) async {
+          produced = 0;
+          Stream<List<int>> counted() async* {
+            await for (final c in _chunked(bytes)) {
+              produced += c.length;
+              yield c;
+            }
+          }
 
-      return http.StreamedResponse(counted(), 200);
-    });
+          return http.StreamedResponse(
+            counted(),
+            200,
+            contentLength: declareLength ? bytes.length : null,
+          );
+        });
 
-    Future<UrlFetchException> failure(Uint8List bytes) async {
+    Future<UrlFetchException> failure(
+      Uint8List bytes, {
+      bool declareLength = false,
+    }) async {
       try {
         await fetchImportUrl(
           'https://example.com/library.json',
-          client: serving(bytes),
+          client: serving(bytes, declareLength: declareLength),
         );
       } on UrlFetchException catch (e) {
         return e;
@@ -334,6 +342,31 @@ void main() {
         expect(importErrorMessage(_l10n, e), _l10n.archiveIntakeRejectedBackup);
       });
     }
+
+    // With a declared length, nothing past the fetch cap is downloaded.
+    test(
+      'a declared $_midSize-byte backup is named a backup at the cap',
+      () async {
+        final e = await failure(
+          _padded(_backupJson(), _midSize),
+          declareLength: true,
+        );
+        expect(e.reason, UrlFetchFailureReason.backupFile);
+        expect(produced, lessThanOrEqualTo(importMaxResponseBytes + _chunk));
+      },
+    );
+
+    test(
+      'a declared backup over the backup cap is too large at the cap',
+      () async {
+        final e = await failure(
+          _padded(_backupJson(), _overBackupSize),
+          declareLength: true,
+        );
+        expect(e.reason, UrlFetchFailureReason.responseTooLarge);
+        expect(produced, lessThanOrEqualTo(importMaxResponseBytes + _chunk));
+      },
+    );
 
     test('a share file over the cap is still too large, and the rest of '
         'it is not read', () async {

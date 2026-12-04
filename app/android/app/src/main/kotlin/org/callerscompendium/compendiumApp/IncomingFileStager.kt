@@ -17,7 +17,10 @@ internal sealed class StagedCopy {
 }
 
 /**
- * Copies an incoming file into [dir], refusing to write more than [maxBytes].
+ * Copies an incoming file into [dir], refusing to write more than [maxBytes] —
+ * or, for a file whose first bytes open a full backup's envelope
+ * ([startsWithBackupEnvelope]), more than [backupMaxBytes], so Dart can name it
+ * a backup and send the user to Restore rather than call it too large.
  *
  * The copy is counted as it streams, so a source that under-reports (or does
  * not report) its length is still bounded, and the partial file is deleted on
@@ -26,6 +29,7 @@ internal sealed class StagedCopy {
  */
 internal class IncomingFileStager(
     private val maxBytes: Long = MAX_INCOMING_BYTES,
+    private val backupMaxBytes: Long = MAX_BACKUP_BYTES,
     private val bufferBytes: Int = COPY_BUFFER_BYTES,
     private val nanoTime: () -> Long = System::nanoTime,
 ) {
@@ -45,12 +49,26 @@ internal class IncomingFileStager(
             input.use {
                 FileOutputStream(dest).use { output ->
                     val buffer = ByteArray(bufferBytes)
+                    val head = ByteArray(BACKUP_SNIFF_BYTES)
+                    var headLength = 0
                     var total = 0L
                     while (true) {
                         val read = input.read(buffer)
                         if (read < 0) break
+                        if (headLength < head.size) {
+                            val take = minOf(read, head.size - headLength)
+                            System.arraycopy(buffer, 0, head, headLength, take)
+                            headLength += take
+                        }
                         total += read
-                        if (total > maxBytes) {
+                        val limit = if (total > maxBytes &&
+                            startsWithBackupEnvelope(head, headLength)
+                        ) {
+                            backupMaxBytes
+                        } else {
+                            maxBytes
+                        }
+                        if (total > limit) {
                             tooLarge = true
                             break
                         }
@@ -71,15 +89,52 @@ internal class IncomingFileStager(
     }
 
     companion object {
-        /** Must equal `kMaxBackupFileBytes` in
-         * `lib/src/data/backup_io.dart` (50 MiB), not the 25 MiB share-file
-         * cap: Dart reads a file over that cap only far enough to tell a full
-         * backup, which it names one, from anything else, which it refuses as
-         * too large. A Dart test (`incoming_native_limits_test.dart`) fails if
-         * they drift. */
-        const val MAX_INCOMING_BYTES = 52428800L
+        /** Must equal `kMaxIncomingArchiveBytes` in
+         * `lib/src/data/archive_intake_service.dart` (25 MiB); a Dart test
+         * (`incoming_native_limits_test.dart`) fails if they drift. */
+        const val MAX_INCOMING_BYTES = 26214400L
+
+        /** Must equal `kMaxBackupFileBytes` in `lib/src/data/backup_io.dart`
+         * (50 MiB): how far a full backup is staged, so Dart can name it a
+         * backup; pinned by the same Dart test. */
+        const val MAX_BACKUP_BYTES = 52428800L
+
+        /** Must equal `kBackupEnvelopeSniffBytes` in
+         * `lib/src/data/import_io.dart`; pinned by the same Dart test. */
+        const val BACKUP_SNIFF_BYTES = 1024
         const val COPY_BUFFER_BYTES = 8192
     }
+}
+
+private val BACKUP_ENVELOPE_KEY = "\"backupContainer\"".toByteArray(Charsets.US_ASCII)
+
+/**
+ * Whether the first [length] bytes of [head] open a full backup's envelope:
+ * optional JSON whitespace, `{`, `"backupContainer"` as the first key, then
+ * `:`. The same rule as `startsWithBackupEnvelope` in
+ * `lib/src/data/import_io.dart`, which decides what the user is told; this
+ * copy only decides how far a file is staged.
+ */
+internal fun startsWithBackupEnvelope(head: ByteArray, length: Int): Boolean {
+    val end = minOf(length, head.size)
+    fun skipSpace(from: Int): Int {
+        var i = from
+        while (i < end) {
+            val b = head[i].toInt()
+            if (b != 0x20 && b != 0x09 && b != 0x0A && b != 0x0D) break
+            i++
+        }
+        return i
+    }
+    var i = skipSpace(0)
+    if (i >= end || head[i] != '{'.code.toByte()) return false
+    i = skipSpace(i + 1)
+    if (i + BACKUP_ENVELOPE_KEY.size > end) return false
+    for (b in BACKUP_ENVELOPE_KEY) {
+        if (head[i++] != b) return false
+    }
+    i = skipSpace(i)
+    return i < end && head[i] == ':'.code.toByte()
 }
 
 /** Deletes a staged copy, swallowing any error: a failed cleanup must not
