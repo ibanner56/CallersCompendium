@@ -313,24 +313,22 @@ void main() {
   testWidgets('the prompt fits a small phone at large text', (tester) async {
     await tester.binding.setSurfaceSize(const Size(640, 360));
     addTearDown(() => tester.binding.setSurfaceSize(null));
+    // On the platform, not a MediaQuery around `home`: the dialog's route
+    // builds above `home` and would not see one there.
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: MediaQuery(
-          data: const MediaQueryData(
-            size: Size(640, 360),
-            textScaler: TextScaler.linear(2),
-          ),
-          child: Builder(
-            builder: (context) => Scaffold(
-              body: TextButton(
-                onPressed: () => CallingCardSheetsPromptDialog.show(
-                  context,
-                  initialOnSheets: false,
-                ),
-                child: const Text('open'),
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => CallingCardSheetsPromptDialog.show(
+                context,
+                initialOnSheets: false,
               ),
+              child: const Text('open'),
             ),
           ),
         ),
@@ -338,6 +336,12 @@ void main() {
     );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
+    final dialog = find.byKey(const ValueKey('calling-card-sheets-prompt'));
+    expect(
+      MediaQuery.textScalerOf(tester.element(dialog)).scale(10),
+      20,
+      reason: 'the dialog itself is at 2× text',
+    );
     expect(tester.takeException(), isNull, reason: 'no overflow');
     await tester.ensureVisible(
       find.byKey(const ValueKey('calling-card-sheets-prompt-one-per-page')),
