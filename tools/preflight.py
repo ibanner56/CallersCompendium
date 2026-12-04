@@ -1509,8 +1509,12 @@ def _held_back() -> Iterator[None]:
 
     Putting the handlers back is tried `PUT_BACK_ROUNDS` times at most.
     Where that runs out, what stands in for a handler that was not put back
-    hands each signal to that handler from then on, so the signal is not
-    lost for the rest of the run.
+    hands each later signal to that handler, so the signal is not lost for
+    the rest of the run. A raise between two steps of all this, as anywhere
+    in Python, can still go: a second raise between two rounds leaves the
+    stand-ins in place without handing on, and a signal to one in the
+    instant after the last round is kept and dropped. Both take a handler
+    raising, or a signal coming, at one instruction after another has.
 
     Only a handler set from Python is put off: only that can raise here. A
     signal that is ignored stays ignored, which a command started in the
