@@ -8,19 +8,22 @@ written that git tracks or would list as untracked, nothing in `.git`, and
 whatever else it writes, in the temporary directory or an ignored one such as
 `build/`, under a name made for that run.
 
-This runs every Python gate three times, in a clone of the checkout made for
-the purpose. The first run is not watched: it is there to make the ignored
-directories the gates make. Before each of the other two, everything inside
-those directories is removed and the directories themselves kept, so each run
-starts where a first run would and writes everything it writes, and every
-directory a run writes in is watched from before it starts. Those two runs are
-watched with inotify, on every directory of the clone and on the run's own
-temporary directory, until no process of the run is left. It fails on:
+This runs every Python gate four times, in a clone of the checkout made for
+the purpose, each run under an inotify watch on every directory of the clone
+and on the run's own temporary directory, kept up until nothing the run
+started is left. The first two start from a clean clone, as a first run in a
+new checkout would. The last two start with the ignored directories the first
+two left there and empty, so that each of those directories is watched from
+before the run, and a name made and removed again inside one is seen. It
+fails on:
 
-- a write to a path git tracks, or to one git would list as untracked;
-- a write in `.git`;
-- a name written in both runs, in an ignored directory or at the top of the
-  temporary directory: a name both runs use is not one made for the run.
+- a write, in any of the four, to a path git tracks, or to one git would list
+  as untracked;
+- a write, in any of the four, in `.git`;
+- a name written in both runs of a pair, in an ignored directory or at the
+  top of the temporary directory: a name both runs use is not one made for
+  the run. (The outermost ignored directory itself, where it is there after
+  the run, is not such a name: a gate may make it, and leave it.)
 
 Python's bytecode caches are left out of the last. Their names are the same
 every time, and each file is written whole under a temporary name and renamed
@@ -33,11 +36,16 @@ What it cannot see:
 - a write that reaches a file by a path outside what is watched, through a
   hard link for one, and a write through a memory map, neither of which
   inotify reports against the path watched here;
-- a name made inside a directory that was itself made during the run, in the
-  moment before that directory is watched, where the directory is removed
-  again before it can be listed (its making is seen; what was in it is not);
+- a name that collides only some of the time: a name made from the time, or
+  from a process number, is different in each run here;
 - what a gate does only on some other host, or only when it fails;
 - anything at all off Linux, where there is no inotify: it says so and exits 2.
+
+What is inside a directory made during a run is seen from a moment after the
+directory is: what is made in it and removed again in that moment is not. That
+costs only detail, not a verdict. A directory made during a run is itself a
+write: one git would list as untracked, or a name in an ignored directory made
+again by each run of a pair; and what git ignores, it ignores inside.
 
 Usage:
     python3 tools/ci/check_gates_keep_to_themselves.py
@@ -61,7 +69,7 @@ import sys
 import tempfile
 import time
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -74,6 +82,10 @@ GATES = (sys.executable, "-B", "tools/preflight.py", "--fast", "--all", "--requi
 # How long what a run started may go on after the run has ended, writing what
 # the watch still has to see, before the check gives up on a verdict.
 OUTLIVED_SECONDS = 60.0
+
+# prctl: orphans of this process's descendants become its children rather
+# than the system's, so that one that left its session is still found.
+PR_SET_CHILD_SUBREAPER = 36
 
 IN_MODIFY = 0x002
 IN_ATTRIB = 0x004
@@ -166,8 +178,17 @@ class Watch:
 
     def add_tree(self, root: Path) -> None:
         """Watch `root` and every directory under it, and those made later."""
-        for directory, _names, _files in os.walk(root):
+
+        def unreadable(error: OSError) -> None:
+            raise CannotWatch(f"cannot list {error.filename}: {error.strerror}")
+
+        for directory, _names, _files in os.walk(root, onerror=unreadable):
             self._add(Path(directory))
+
+    def become_reaper(self) -> None:
+        """Make what this process's descendants leave behind its own children."""
+        if self._libc.prctl(PR_SET_CHILD_SUBREAPER, 1, 0, 0, 0) != 0:
+            raise CannotWatch(f"prctl(PR_SET_CHILD_SUBREAPER): {os.strerror(ctypes.get_errno())}")
 
     def add_top(self, directory: Path) -> None:
         """Watch the entries of `directory` itself and nothing under them."""
@@ -210,14 +231,22 @@ def proven(watch: Watch, directory: Path) -> None:
         check=True,
     )
     seen = {write.kind for write in watch.drain(wait=5.0) if write.path == probe}
-    seen |= {write.kind for write in watch.drain(wait=0.2) if write.path == probe}
+    if not {"made", "removed"} <= seen:
+        seen |= {write.kind for write in watch.drain(wait=0.5) if write.path == probe}
     if not {"made", "removed"} <= seen:
         raise CannotWatch(f"a file made and removed in {directory} was not reported (saw {sorted(seen)})")
 
 
-def in_session(session: int) -> list[int]:
-    """The processes still running in `session`."""
-    found: list[int] = []
+def descendants() -> list[int]:
+    """The processes under this one that are still running, having first
+    collected any that have ended and been left to it."""
+    while True:
+        try:
+            if os.waitpid(-1, os.WNOHANG)[0] == 0:
+                break
+        except ChildProcessError:
+            break
+    parent_of: dict[int, int] = {}
     for entry in os.listdir("/proc"):
         if not entry.isdigit():
             continue
@@ -225,58 +254,65 @@ def in_session(session: int) -> list[int]:
             fields = Path("/proc", entry, "stat").read_bytes().rpartition(b")")[2].split()
         except OSError:
             continue
-        if int(fields[3]) == session and fields[0] not in (b"Z", b"X"):
-            found.append(int(entry))
+        if fields[0] not in (b"Z", b"X"):
+            parent_of[int(entry)] = int(fields[1])
+    found: list[int] = []
+    frontier = [os.getpid()]
+    while frontier:
+        parent = frontier.pop()
+        children = [pid for pid, ppid in parent_of.items() if ppid == parent]
+        found.extend(children)
+        frontier.extend(children)
     return found
 
 
-def watched_run(
-    watch: Watch | None, command: Sequence[str], cwd: Path, tmpdir: Path
-) -> tuple[int, str, list[Write]]:
+def watched_run(watch: Watch, command: Sequence[str], cwd: Path, tmpdir: Path) -> tuple[int, str, list[Write]]:
     """Run `command` with `tmpdir` as its temporary directory; what it said and
-    every write seen while it, and anything it started, ran. Unwatched where
-    `watch` is None."""
+    every write seen while it, and anything it started, ran."""
     environment = {**os.environ, "TMPDIR": str(tmpdir)}
     writes: list[Write] = []
-
-    def drain(wait: float) -> None:
-        if watch is not None:
-            writes.extend(watch.drain(wait=wait))
-        else:
-            time.sleep(wait)
-
     with tempfile.TemporaryFile(mode="w+", encoding="utf-8", errors="replace") as said:
-        # A session of its own, so that what it leaves running can be found.
-        process = subprocess.Popen(
-            command, cwd=cwd, env=environment, stdout=said, stderr=subprocess.STDOUT, start_new_session=True
-        )
+        process = subprocess.Popen(command, cwd=cwd, env=environment, stdout=said, stderr=subprocess.STDOUT)
         try:
             while process.poll() is None:
-                drain(0.05)
+                writes.extend(watch.drain(wait=0.05))
+            # Only now: collecting what has ended must not take the run's own
+            # exit status from it.
             deadline = time.monotonic() + OUTLIVED_SECONDS
-            while (left := in_session(process.pid)) and time.monotonic() < deadline:
-                drain(0.05)
+            while (left := descendants()) and time.monotonic() < deadline:
+                writes.extend(watch.drain(wait=0.05))
             if left:
                 raise CannotWatch(
                     f"{len(left)} process(es) the run started still running "
                     f"{OUTLIVED_SECONDS:.0f} s after it ended"
                 )
-            drain(0.2)
+            # Every write by now is in the queue: what made them has ended.
+            writes.extend(watch.drain())
         finally:
-            for pid in in_session(process.pid) if process.poll() is not None else ():
-                try:
-                    os.kill(pid, signal.SIGKILL)
-                except ProcessLookupError:
-                    pass
             if process.poll() is None:
-                os.killpg(process.pid, signal.SIGKILL)
+                process.kill()
                 process.wait()
+            for _ in range(50):
+                if not (left := descendants()):
+                    break
+                for pid in left:
+                    try:
+                        os.kill(pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                time.sleep(0.02)
         said.seek(0)
         return process.returncode, said.read(), writes
 
 
 def _git(tree: Path, *arguments: str, stdin: bytes | None = None, ok: Iterable[int] = (0,)) -> bytes:
-    done = subprocess.run(("git", "-C", str(tree), *arguments), input=stdin, capture_output=True)
+    # Not the user's own excludes file: what is ignored is what the
+    # repository says, as in CI.
+    done = subprocess.run(
+        ("git", "-c", f"core.excludesFile={os.devnull}", "-C", str(tree), *arguments),
+        input=stdin,
+        capture_output=True,
+    )
     if done.returncode not in ok:
         raise CannotWatch(f"git {' '.join(arguments)}: {done.stderr.decode(errors='replace').strip()}")
     return done.stdout
@@ -297,24 +333,19 @@ def ignored_paths(tree: Path, paths: Iterable[str]) -> set[str]:
     return {os.fsdecode(path) for path in out.split(b"\0") if path}
 
 
-def emptied(tree: Path) -> list[str]:
-    """Remove everything inside the ignored directories of `tree`, and every
-    ignored file outside one, keeping each outermost ignored directory itself;
-    the directories kept."""
+def ignored_directories(tree: Path) -> list[str]:
+    """The outermost ignored directories in `tree`, each with a slash."""
     listed = _git(tree, "ls-files", "--others", "--ignored", "--exclude-standard", "--directory", "-z")
-    kept: list[str] = []
-    for entry in (os.fsdecode(name) for name in listed.split(b"\0") if name):
-        path = tree / entry
-        if entry.endswith("/") and path.is_dir() and not path.is_symlink():
-            for inside in path.iterdir():
-                if inside.is_dir() and not inside.is_symlink():
-                    shutil.rmtree(inside)
-                else:
-                    inside.unlink()
-            kept.append(entry)
-        elif path.exists() or path.is_symlink():
-            path.unlink()
-    return kept
+    return [name for name in (os.fsdecode(entry) for entry in listed.split(b"\0") if entry) if name.endswith("/")]
+
+
+def reset(tree: Path, keep: Sequence[str] = ()) -> None:
+    """Make `tree` a clean checkout again, then make each of `keep` there,
+    empty."""
+    _git(tree, "reset", "--quiet", "--hard")
+    _git(tree, "clean", "--quiet", "-ffdx")
+    for name in keep:
+        (tree / name).mkdir(parents=True, exist_ok=True)
 
 
 @dataclass(frozen=True)
@@ -340,6 +371,7 @@ def sort_writes(writes: Iterable[Write], tree: Path, tmpdir: Path, tracked: set[
     hit: set[str] = set()
     others: dict[str, str] = {}
     temporary: set[str] = set()
+    tracked_directories = {parent.as_posix() for name in tracked for parent in Path(name).parents}
     for write in writes:
         if tmpdir in write.path.parents:
             temporary.add(write.path.relative_to(tmpdir).parts[0])
@@ -351,7 +383,7 @@ def sort_writes(writes: Iterable[Write], tree: Path, tmpdir: Path, tracked: set[
         described = f"{name}{'/' if write.is_dir else ''} ({write.kind})"
         if relative.parts[0] == ".git":
             in_git.add(described)
-        elif name in tracked:
+        elif name in tracked or (write.is_dir and name in tracked_directories):
             hit.add(described)
         else:
             others.setdefault(name + ("/" if write.is_dir else ""), described)
@@ -368,40 +400,49 @@ def sort_writes(writes: Iterable[Write], tree: Path, tmpdir: Path, tracked: set[
     )
 
 
-def findings(first: Seen, second: Seen) -> list[str]:
-    """What two runs' writes break of the rule, one line each."""
+# The runs compared for the same name: the two from a clean clone, and the two
+# with the ignored directories made beforehand.
+PAIRS = ((0, 1), (2, 3))
+
+
+def findings(runs: Sequence[Seen]) -> list[str]:
+    """What the runs' writes break of the rule, one line each."""
     found: list[str] = []
     for label, pick in (
         ("in .git", lambda seen: seen.in_git),
         ("to a path git tracks", lambda seen: seen.tracked),
         ("to a path git would list as untracked", lambda seen: seen.untracked),
     ):
-        for path in sorted(pick(first) | pick(second)):
+        for path in sorted(set().union(*(pick(seen) for seen in runs))):
             found.append(f"a write {label}: {path}")
-    for path in sorted(first.ignored & second.ignored):
-        found.append(f"the same name written in both runs, in an ignored directory: {path}")
-    for name in sorted(first.temporary & second.temporary):
-        found.append(f"the same name written in both runs, at the top of the temporary directory: {name}")
+    ignored: set[str] = set()
+    temporary: set[str] = set()
+    for first, second in PAIRS:
+        ignored |= runs[first].ignored & runs[second].ignored
+        temporary |= runs[first].temporary & runs[second].temporary
+    for path in sorted(ignored):
+        found.append(f"the same name written in both runs of a pair, in an ignored directory: {path}")
+    for name in sorted(temporary):
+        found.append(f"the same name written in both runs of a pair, at the top of the temporary directory: {name}")
     return found
 
 
 def check(tree: Path, work: Path, command: Sequence[str]) -> tuple[list[str], list[Seen]]:
-    """Run `command` three times in `tree`, the last two under a watch; the
-    findings, and what each watched run was seen to write. Raises CannotWatch
-    where there is no verdict, a failed run included."""
+    """Run `command` four times in `tree` under a watch; the findings, and
+    what each run was seen to write. Raises CannotWatch where there is no
+    verdict, a failed run included."""
     tracked = tracked_paths(tree)
-    warm = work / "tmp-0"
-    warm.mkdir()
-    code, said, _ = watched_run(None, command, tree, warm)
-    if code != 0:
-        raise CannotWatch(f"the first, unwatched, run of the gates failed (exit {code}):\n{said}")
     runs: list[Seen] = []
-    for number in (1, 2):
-        emptied(tree)
+    keep: list[str] = []
+    for number in range(4):
+        if number == 2:
+            keep = ignored_directories(tree)
+        reset(tree, keep)
         tmpdir = work / f"tmp-{number}"
         tmpdir.mkdir()
         watch = Watch()
         try:
+            watch.become_reaper()
             watch.add_tree(tree)
             watch.add_top(tmpdir)
             proven(watch, tree)
@@ -410,9 +451,13 @@ def check(tree: Path, work: Path, command: Sequence[str]) -> tuple[list[str], li
         finally:
             watch.close()
         if code != 0:
-            raise CannotWatch(f"run {number} of the gates failed (exit {code}):\n{said}")
-        runs.append(sort_writes(writes, tree, tmpdir, tracked))
-    return findings(*runs), runs
+            raise CannotWatch(f"run {number + 1} of the gates failed (exit {code}):\n{said}")
+        seen = sort_writes(writes, tree, tmpdir, tracked)
+        # The ignored directory itself a gate may make, and leave: one that
+        # is there after the run is not a name the runs share.
+        left = set(ignored_directories(tree))
+        runs.append(replace(seen, ignored=seen.ignored - left))
+    return findings(runs), runs
 
 
 def main(root: Path = ROOT, command: Sequence[str] = GATES) -> int:
@@ -445,7 +490,7 @@ def main(root: Path = ROOT, command: Sequence[str] = GATES) -> int:
         for line in found:
             print(f"  {line}")
         return 1
-    print("OK: every Python gate ran under a watch, twice from the same start, and kept to itself")
+    print("OK: every Python gate ran four times under a watch, and kept to itself")
     return 0
 
 

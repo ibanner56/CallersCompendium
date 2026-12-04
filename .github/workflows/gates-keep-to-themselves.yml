@@ -4,7 +4,7 @@
 # runs can share a checkout, so a gate that does not can break another's run.
 #
 # See tools/ci/check_gates_keep_to_themselves.py for how it watches and what it
-# cannot see. It runs every gate three times (two to three minutes), so it lives
+# cannot see. It runs every gate four times (about four minutes), so it lives
 # in a workflow of its own rather than as a preflight step, where it would be
 # one of the gates it runs. It runs for a change under tools/, where the gates
 # and preflight's list of them live, and to a .gitignore, which decides what
@@ -36,6 +36,9 @@ jobs:
   gates-keep-to-themselves:
     name: Gates keep to themselves
     runs-on: ubuntu-latest
+    # Four runs of every gate take about five minutes on a busy 4-CPU host; a
+    # gate that hangs would otherwise hold the job for six hours.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # The check's own suite runs first, so a check that has only ever been
@@ -47,5 +50,5 @@ jobs:
       # a gate left unwatched. The same pin as _checks.yml.
       - name: Install Ed25519 verification dependency (for the release-tooling gate)
         run: python3 -m pip install --quiet cryptography==50.0.0
-      - name: Run every Python gate twice under a watch
+      - name: Run every Python gate four times under a watch
         run: python3 tools/ci/check_gates_keep_to_themselves.py

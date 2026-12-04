@@ -505,7 +505,7 @@ STEPS: tuple[Step, ...] = (
     Step(
         "gate-isolation",
         "the check that each Python gate keeps to itself still catches one that "
-        "does not (the check itself runs every gate twice, in CI, not here)",
+        "does not (the check itself runs every gate four times, in CI, not here)",
         (py("tools/ci/test_check_gates_keep_to_themselves.py"),),
     ),
     Step(

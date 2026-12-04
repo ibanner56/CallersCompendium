@@ -645,10 +645,14 @@ would have shared; each now gets a name of its own. In the temporary
 directory two runs each made 1,436 names at the top, and none was in both.
 The comment on `Step.fast` asks it of whoever adds a gate, and since
 `tools/ci/check_gates_keep_to_themselves.py` checks it, in CI, for a change
-under `tools/`. Its first version shared one start between its two watched
-runs, and a review showed it passing the very `build/` directories above: the
-first run made `build/` itself, and they came and went inside it before the
-watch reached them. Each watched run now starts with the ignored directories
+under `tools/` or to a `.gitignore`. Its first version ran the gates twice
+from one start, and a review showed it passing the very `build/` directories
+above: the first run made `build/` itself, and they came and went inside it
+before the watch reached them. A second version ran them once unwatched and
+then twice with the ignored directories made beforehand, and a second review
+showed it passing whatever a gate writes only where it is missing, which only
+a first run does. It now runs them four times under the watch: twice from a
+clean clone, as a first run would, and twice with the ignored directories
 there and empty.
 
 An interrupted run then killed the gates it had in flight and started no
