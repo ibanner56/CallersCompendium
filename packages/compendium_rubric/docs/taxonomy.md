@@ -564,7 +564,8 @@ figure succeeds, and pairing everyone would break the pair up. Neither: the figu
 - *Only a figure that asks for shadow pairs is refused (`watchShadowStrands`, around its
   preconditions and its transform, whichever of its slots names shadows, and whether its phase
   came from the shadows rule or from a distance set). A figure that only reads positions, like
-  `turn_alone`, `balance` or `square_through`, pairs nobody and is not. `swing` and `promenade`
+  `turn_alone`, `balance` or `square_through` (which looks at its `who` pairs only to choose its
+  first axis), pairs nobody and is not. `swing` and `promenade`
   pair by side column instead, and in the case ruled on the partners' column is not a shadow pair,
   so they refuse it themselves.)*
 
@@ -2395,25 +2396,34 @@ To be defined later with worked examples.
 
 ### `square_through`
 
-- **summary:** A chain of pull‑bys, alternating between the `who` pair (across) and the `who2` pair
-  (along), turning to face a new dancer after each pull. `places` = number of pull‑bys.
+- **summary:** A chain of pull‑bys, alternating between the `who` pair and the `who2` pair, turning
+  to face a new dancer after each pull. `places` = number of pull‑bys.
 - **params** (meets CallersCompendium baseline `{who, who2, balance, hand, places, beats}`):
-  - `who` — dancer set, default `partners`. The **first / odd** pull‑by relationship (DI: partners
-    are **across** → column swap).
-  - `who2` — dancer set, default `neighbors`. The **even** pull‑by relationship (DI: neighbors are
-    **along** → row swap).
+  - `who` — dancer set, default `partners`. The **first / odd** pull‑by relationship, and it
+    chooses the first axis: the axis its pairs stand on (DI: partners are **across** → column swap;
+    neighbors are **along** → row swap).
+  - `who2` — dancer set, default `neighbors`. The **even** pull‑by relationship. Descriptive.
   - `balance` — flag, default true. Optional balance lead‑in; **styling / beats only**.
   - `hand` — handedness, default right. Which hand pulls; **no position effect** (styling).
   - `places` — int [1–10] (typically 2–4), default 2 (4 until taxonomy v38). Number of pull‑bys; effective net =
     `places mod 4`.
   - `beats` — int, default 8 (taxonomy v38; 16 before; good=[8, 16]).
-- **preconditions:** a completed h4 with dancers facing to begin the first pull‑by (DI: partners
-  facing across).
-- **effect:** alternate pull‑bys starting with the `who` axis (across / column swap), then the
-  `who2` axis (along / row swap), repeating. Net by `p = places mod 4` (verified by hand‑trace):
+- **preconditions:** a completed h4 with dancers facing to begin the first pull‑by (DI, partners
+  first: facing across).
+- **effect:** alternate pull‑bys starting on the axis the `who` pairs stand on, then the other
+  axis, repeating. *(User-ruled 2026-12-04, on The Zen of Dance 10820, "Square through 3
+  (NL;PR;NL)": the first pull-by is with neighbours, so it goes along, across, along.)* *(Agent's
+  calls: the axis is read from where the `who` pairs stand, as `circular_hey` does, not from
+  `who`'s name; it is read once for the whole set, and is along only when every `who` pair in a
+  hands four stands in one column, otherwise across, as before, including when `who` pairs nobody
+  (a role set, on the diagonal) or the bands disagree. Corpus at `rubric` `932a7697`: +17/−0
+  compiling, 3 of them core; 14256 moves from a refusal to a mismatch and 17750 to a deferred hey
+  length.)* Net by `p = places mod 4` (verified by hand‑trace), with the `who` pairs across:
   - `p==1` → **column swap** `(r,c0) ↔ (r,c4)`.
   - `p==2` → **diagonal swap** (column swap + row swap): each dancer to the opposite corner.
   - `p==3` → **row swap** `(r0,c) ↔ (r1,c)`.
+  - With the `who` pairs along, `p==1` and `p==3` trade: one pull‑by is the row swap, three the
+    column swap. `p==2` and `p==0` land the same either way.
   - `p==0` (e.g. `places=4`) → **no‑op** (dancers return home).
   - Role/number/couple-identity travel with each dancer. All outcomes are corner‑preserving.
 - **normalization:** none.
