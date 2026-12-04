@@ -16,8 +16,9 @@ So this walks each workflow's build matrix to its iOS entry and fails unless:
   default Xcode is not chosen for its iOS SDK;
 - the job holding each entry has ``runs-on: ${{ matrix.os }}`` at job level (a
   fixed value there would make the matrix entry decorative);
-- that job runs ``tools/ci/check_ios_sdk_floor.py``, which reads the SDK the
-  runner actually selected and fails below the floor.
+- that job has a step that runs ``tools/ci/check_ios_sdk_floor.py``, which
+  reads the SDK the runner actually selected and fails below the floor. (This
+  reads the job's text; it does not evaluate the step's ``if:``.)
 
 Change the image in both workflows together.
 
@@ -41,14 +42,13 @@ LEGS = (
 LEG = "ios"
 SDK_CHECK = "python3 tools/ci/check_ios_sdk_floor.py"
 MATRIX_RUNS_ON = "${{ matrix.os }}"
-# GitHub moves this label between images on its own schedule, and its default
-# Xcode is the newest the image's macOS supports, not the SDK App Store
-# Connect requires.
+# GitHub moves this label between images on its own schedule, so the Xcode it
+# selects is not chosen for the iOS SDK App Store Connect requires.
 FLOATING_LABEL = "macos-latest"
 
 _ENTRY_RE = re.compile(r"^(?P<indent>\s*)-\s+(?P<key>[\w-]+):\s*(?P<value>\S+)\s*$")
 _JOB_RE = re.compile(r"^  (?P<job>[\w-]+):\s*(?:#.*)?$")
-_OS_RE = re.compile(r"^\s*os:\s*(?P<value>\S+)\s*(?:#.*)?$")
+_OS_RE = re.compile(r"^(?P<indent>\s*)os:\s*(?P<value>\S+)\s*(?:#.*)?$")
 _RUNS_ON_RE = re.compile(r"^    runs-on:\s*(?P<value>.+?)\s*$")
 
 
@@ -78,7 +78,9 @@ def ios_leg_os(text: str, key: str) -> list[str]:
             if len(follow) - len(follow.lstrip()) <= dash_indent:
                 break
             match = _OS_RE.match(follow)
-            if match:
+            # Only the entry's own key, two deeper than its dash: an os: in a
+            # nested map inside the entry is not the leg's runner.
+            if match and len(match.group("indent")) == dash_indent + 2:
                 found = match.group("value").strip("'\"")
                 break
         values.append(found)
@@ -138,7 +140,8 @@ def check(root: Path = REPO_ROOT) -> list[str]:
         oses = ios_leg_os(text, key)
         if len(oses) != 1:
             errors.append(
-                f"{rel}: expected one build matrix entry '- {key}: {LEG}', found {len(oses)}."
+                f"{rel}: expected one matrix entry '- {key}: {LEG}' in the file "
+                f"(written as the entry's first key), found {len(oses)}."
             )
         for runner in oses:
             if not runner:
