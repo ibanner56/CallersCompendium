@@ -256,14 +256,14 @@ handed to their threads or a command is being started or killed: it is put off
 until that is done, so that nothing breaks into it. The run stops once. While
 it is stopping, another of those signals that reaches it within 1 second of
 the one it stopped on is dropped; one that is put off for longer than that, or
-comes later, is acted on, and is the signal the run ends by (the first of
-them, where several were put off together). Signals are kept off the gates'
+comes later, is acted on, and is the signal the run ends by (the first taken
+in, where several were put off together). Signals are kept off the gates'
 kills for 30 seconds at most, which is longer than a kill is given. That limit
 is for a wait that would not end: after the 30 seconds a signal is acted on as
 it comes, and were a kill still going then, that command's processes would be
-left stopped. Once the run has killed its commands and put the signals back
-as it found them, on its way out, a signal does what it does to any process.
-On Linux a killed command takes with it the processes it had started. They are
+left stopped. Once the run has killed its commands and put the signals back as
+it found them, on its way out, a signal does what it does to any process. On
+Linux a killed command takes with it the processes it had started. They are
 found by their parents, so one whose parent had already ended is not found,
 and runs on to its own end; and a command that starts processes faster than
 they can be stopped, or whose processes do not stop, is given up on after 100

@@ -1491,11 +1491,12 @@ def _held_back() -> Iterator[None]:
     block is left, whatever the block raised of its own: a stop is not lost
     to a command that could not be started. Each kind once, as the system
     itself gives a signal that came twice while it was held, and in the
-    order they came, so that a stop is not lost behind a signal that someone
-    else's handler took and did nothing about. Until one of them raises: the
-    rest are dropped then, since a second raise would land in whatever the
-    first was unwinding. What a handler does with its signal is the
-    handler's business. The run's own (`stopped_by_signals`) drops one that
+    order they were taken in (which for signals that arrive together is by
+    number), so that a stop is not lost behind a signal that someone else's
+    handler took and did nothing about. Until one of them raises: the rest
+    are dropped then, since a second raise would land in whatever the first
+    was unwinding. So are all of them if a handler raised as it was put
+    back. What a handler does with its signal is the handler's business. The run's own (`stopped_by_signals`) drops one that
     reaches it within `STOP_ONCE_SECONDS` of a stop, and acts on one that
     reaches it later.
 
@@ -1522,21 +1523,23 @@ def _held_back() -> Iterator[None]:
             signal.signal(signum, lambda signum, _frame: came.append(signum))
         yield
     finally:
-        try:
+        # Put back until a whole round of it is done. One that has been put
+        # back can raise, at a signal that comes just then, before the rest
+        # have been; left as they were, the rest would be given to nothing
+        # for as long as the run went on. The first such raise goes on once
+        # they all have been, and in place of what came in the block.
+        broke: BaseException | None = None
+        while True:
             try:
                 for signum, handler in held.items():
                     signal.signal(signum, handler)
-            except BaseException:
-                # One that had been put back raised, at a signal that came
-                # just then, before the rest had been. Left as they were, the
-                # rest would be given to nothing for as long as the run went
-                # on. All of them, again.
-                for signum, handler in held.items():
-                    signal.signal(signum, handler)
-                raise
-        finally:
-            for signum in dict.fromkeys(came):
-                signal.raise_signal(signum)
+                break
+            except BaseException as error:  # noqa: BLE001 - raised below
+                broke = broke or error
+        if broke is not None:
+            raise broke
+        for signum in dict.fromkeys(came):
+            signal.raise_signal(signum)
 
 
 def _kill_tree(process: subprocess.Popen[str]) -> None:

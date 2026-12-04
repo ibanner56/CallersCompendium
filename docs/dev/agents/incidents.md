@@ -797,9 +797,9 @@ does not stop. A chain of processes each held in `vfork`, starting another
 every 20 ms, was stopped in 0.6 seconds on a quiet machine. With 3,000 idle
 processes beside it, which made a listing take 43 ms and more, the stop took
 59.7 seconds and a hundred listings. The search is now given up after ten
-seconds as well, and the same stop took 10.2 and 10.3 seconds in two takes,
-with 70 and 78 of the chain's processes left where the longer search had left
-42. A test holds the limits to one another.
+seconds as well, and the same stop took 10.3 seconds with 70 of the chain's
+processes left, and in a later take 10.2 seconds with 78, where the longer
+search had left 42. A test holds the limits to one another.
 
 A fourth review, of those fixes, found the stop itself sound in 4,770 timed
 runs of its own, and four things beside it. Two of the new tests needed two
@@ -813,11 +813,15 @@ signals were put off was given to its handler. That was enough while they were
 put off only for a kill. With every turn of a wait held, a SIGTERM 5 ms behind
 a SIGHUP that the calling program handled itself was lost, and the run went on
 to its end, four times in four; each kind that came is now given, in the order
-they came, until one's handler raises. And handlers were put back one at a
-time: a signal that raised as its own was put back left the others put off
-until the run ended, in 3,208 of 24,224 raises in the review's count, with
-signals sent every millisecond or so. They are all put back now before what
-was raised goes on its way.
+the handlers took them in (by number, for signals that arrive together), until
+one's handler raises. And handlers were put back one at a time: a signal that
+raised as its own was put back left the others put off until the run ended, in
+3,208 of 24,224 raises in the review's count, with signals sent every
+millisecond or so. They are now put back until a whole round of it is done,
+and only then does what was raised go on its way, with nothing that came in
+the block given after it. A fifth review, of those fixes, found the first
+version of that putting back cut short by a second raise, and giving what had
+come in the block after the raise: both are guarded now.
 
 What a stop does not reach: a process whose parent had ended before the stop,
 which nothing lists under the command (one of preflight's own tests hands a

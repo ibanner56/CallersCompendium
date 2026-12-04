@@ -1988,7 +1988,6 @@ def test_the_limits_on_a_stop_change_with_the_guide_and_fit_together() -> None:
             "STOP_HOLD_SECONDS",
             "TREE_LISTINGS",
             "TREE_SECONDS",
-            "REST_SECONDS",
         )
     }
     assert limits == {
@@ -1997,7 +1996,6 @@ def test_the_limits_on_a_stop_change_with_the_guide_and_fit_together() -> None:
         "STOP_HOLD_SECONDS": 30.0,
         "TREE_LISTINGS": 100,
         "TREE_SECONDS": 10.0,
-        "REST_SECONDS": 0.5,
     }, f"docs/dev/agents/verification.md gives these figures, and changes with them: {limits}"
     a_kill = preflight.TREE_SECONDS + 2 * preflight.REST_SECONDS
     assert 2 * a_kill < preflight.STOP_HOLD_SECONDS, (a_kill, preflight.STOP_HOLD_SECONDS)
@@ -2046,14 +2044,18 @@ def test_a_second_signal_does_not_break_into_the_killing() -> None:
     processes are looked at here, from the first look on, and every process
     is killed all the same. The handlers are the run's again afterwards, and
     the signals that came are given to their own then: put off, not lost.
-    Each kind once, however often it came, and in the order they came, so
-    that one a handler takes and does nothing about does not cost the run
-    the stop that came behind it. And none after one whose handler raised:
-    that one would raise in whatever the first was unwinding."""
+    Each kind once, however often it came, and in the order they came (one
+    after another here, and not in the order they are put off in), so that
+    one a handler takes and does
+    nothing about does not cost the run the stop that came behind it. And
+    none after one whose handler raised: that one would raise in whatever
+    the first was unwinding."""
     if not hasattr(signal, "SIGSTOP"):
         return
     kill = signal.SIGKILL
     signals = (signal.SIGINT, *preflight.STOP_SIGNALS)
+    # The order they come in: the last one put off first.
+    signals = (*signals[-1:], *signals[:-1])
     # Which of the signals the handler raises at: each, none, the second only.
     for raises in (signals, (), signals[1:2]):
         given: list[int] = []
@@ -2251,15 +2253,19 @@ def clock_for_test(now: list[float], sleep=None):
 
 def test_a_signal_as_signals_are_being_put_back_leaves_none_of_them_put_off() -> None:
     """Signals are put back one after another as well, and one that has been
-    put back can come, and raise, before the rest have been. Left as they
+    put back can come, and raise, before the rest have been; here it does so
+    twice, the second time as they are being put back again. Left as they
     were then, the rest were given to nothing for as long as the run went
     on, a stop signal among them. So they are all put back before what was
-    raised goes on its way."""
+    raised goes on its way. And what came in the block is not given then:
+    it would raise in whatever the first was unwinding."""
     if os.name != "posix":
         return
     signals = (signal.SIGINT, *preflight.STOP_SIGNALS)
+    given: list[int] = []
 
     def breaks(signum: int, _frame: object) -> None:
+        given.append(signum)
         raise _Broke(signum)
 
     real = signal.signal
@@ -2268,8 +2274,9 @@ def test_a_signal_as_signals_are_being_put_back_leaves_none_of_them_put_off() ->
     def swap(signum: int, handler):
         was = real(signum, handler)
         swapped.append(signum)
-        if len(swapped) == len(signals) + 1:
-            # The first to be put back, which comes again just then.
+        # The first to be put back comes again just then, in the first round
+        # of putting back (which it ends) and in the second.
+        if len(swapped) in (len(signals) + 1, len(signals) + 2):
             signal.raise_signal(signum)
         return was
 
@@ -2279,9 +2286,9 @@ def test_a_signal_as_signals_are_being_put_back_leaves_none_of_them_put_off() ->
         preflight.signal.signal = swap
         try:
             with preflight._held_back():
-                pass
+                signal.raise_signal(signals[-1])
         except _Broke as raised:
-            outcome = raised.args
+            outcome = raised
         else:
             outcome = None
         finally:
@@ -2290,7 +2297,9 @@ def test_a_signal_as_signals_are_being_put_back_leaves_none_of_them_put_off() ->
     finally:
         for signum, was in previous.items():
             real(signum, was)
-    assert outcome == (signals[0],), outcome
+    assert type(outcome) is _Broke and outcome.args == (signals[0],), outcome
+    assert not isinstance(outcome.__context__, _Broke), outcome.__context__
+    assert given == [signals[0], signals[0]], given
     assert after == [breaks] * len(signals), after
 
 
