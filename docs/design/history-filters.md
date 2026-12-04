@@ -551,7 +551,8 @@ Each implementation branch updates these in the same PR:
 - *(Done by B1, #2032: `docs/design/search.md`, "Combinators & sort", already
   says the Last-called sort orders by the history date.)*
 - *(Done by H2, #2070: `docs/user/collection.md`, "Filter by calling history",
-  describes **At venue** and **Within**.)*
+  describes **At venue** and **Within**, and "Browse and sort your dances"
+  describes the **Last called** sort.)*
 - `docs/user/programs.md`, "Build a program" (the collection picker): the here marker, the Not called
   here chip, and what the picker's "called ×N" counts.
 - `docs/user/settings.md`, "Collection card fields": add **Last called** (H3's
