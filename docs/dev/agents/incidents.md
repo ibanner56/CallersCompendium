@@ -658,7 +658,7 @@ there and empty. A third review showed it excusing a gate that removed
 file under a `__pycache__` directory as bytecode; neither is excused now. A
 fourth showed it passing a gate that emptied `build/` without removing it,
 so the runs that start with the ignored directories there now also find a
-file in each, and at the top of the temporary directory, that stands for
+file in each but a bytecode cache, and at the top of the temporary directory, that stands for
 another run's, and any write to it fails.
 
 An interrupted run then killed the gates it had in flight and started no

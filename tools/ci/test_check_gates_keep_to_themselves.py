@@ -34,7 +34,8 @@ LINUX = sys.platform.startswith("linux")
 
 
 def _repository(work: Path) -> Path:
-    """A repository with one tracked file, and `build/` and `*.lock` ignored."""
+    """A repository with one tracked file, and `build/`, `*.lock` and
+    `__pycache__/` ignored."""
     tree = work / "tree"
     tree.mkdir()
     for command in (
@@ -45,7 +46,7 @@ def _repository(work: Path) -> Path:
     ):
         subprocess.run(command, cwd=tree, check=True)
     (tree / "tracked.txt").write_text("tracked\n", encoding="utf-8")
-    (tree / ".gitignore").write_text("build/\n*.lock\n", encoding="utf-8")
+    (tree / ".gitignore").write_text("build/\n*.lock\n__pycache__/\n", encoding="utf-8")
     subprocess.run(("git", "add", "."), cwd=tree, check=True)
     subprocess.run(("git", "commit", "--quiet", "-m", "start"), cwd=tree, check=True)
     return tree
@@ -141,7 +142,7 @@ def test_a_fixed_name_made_and_removed_inside_an_ignored_directory_fails() -> No
     """What the `user-docs` tests did before they were fixed: a directory of
     a fixed name, made under `build/` and removed again. Where `build/` was
     itself new to a run, the directory inside it can come and go before the
-    watch reaches it; two of the runs start with `build/` there and empty."""
+    watch reaches it; two of the runs start with `build/` already there."""
     if not LINUX:
         return
     found, _runs = _check(
@@ -369,7 +370,39 @@ def test_a_gate_that_removes_an_ignored_directory_fails_though_it_makes_it_again
         "os.makedirs('build')\n"
         "fd, _ = tempfile.mkstemp(dir='build'); os.close(fd)\n"
     )
-    assert "the same name written in both runs of a pair, in an ignored directory: build/" in found, found
+    assert found == [
+        f"a write to a file another run left: build/{guard.LEFT_BY_ANOTHER_RUN} (removed)",
+        "the same name written in both runs of a pair, in an ignored directory: build/",
+    ], found
+
+
+def test_a_gate_that_reads_what_another_run_left_passes() -> None:
+    """The control for the file that stands for another run's: listing and
+    reading it is no write, and a file of the same name of the gate's own,
+    under a directory made for the run, is not it."""
+    if not LINUX:
+        return
+    found, runs = _check(
+        "Path('build').mkdir(exist_ok=True)\n"
+        "for top in (Path('build'), Path(tempfile.gettempdir())):\n"
+        "    for p in top.iterdir():\n"
+        "        if p.is_file():\n            p.read_bytes()\n"
+        "Path(tempfile.mkdtemp(dir='build'), 'left-by-another-run').write_text('x')\n"
+    )
+    assert found == [], found
+    assert all(not seen.disturbed for seen in runs), runs
+
+
+def test_a_gate_that_empties_a_bytecode_cache_passes() -> None:
+    """Bytecode caches need no care: what is in one is made again."""
+    if not LINUX:
+        return
+    found, _ = _check(
+        "p = Path('__pycache__')\np.mkdir(exist_ok=True)\n"
+        "for q in p.iterdir():\n    q.unlink()\n"
+        "(p / 'mod.cpython-313.pyc').write_bytes(b'')\n"
+    )
+    assert found == [], found
 
 
 def test_a_gate_that_empties_an_ignored_directory_it_did_not_make_fails() -> None:
