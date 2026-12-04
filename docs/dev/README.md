@@ -69,8 +69,9 @@ whose only record is on a branch loses its provenance with it. So:
   `python3 tools/ci/check_doc_line_citations.py` counts every backticked
   `file.dart:N`, `doc.md:N` and bare `` `:N` `` citation against
   `tools/ci/doc_line_citations_ceiling.json` (`docs/dev/audits/` is excluded:
-  dated records). `` `:80` `` and `` `:443` `` are read as web ports and not
-  counted. Backticked `file.dart:N` and `doc.md:N` citations are down to 0;
+  dated records). `` `:80` `` and `` `:443` `` with no backticked `.dart` or
+  `.md` path before them on the line are read as web ports and not counted;
+  after a path they count. Backticked `file.dart:N` and `doc.md:N` citations are down to 0;
   the bare ones remain (`bulk-selection.md` has dozens), so the ceiling holds
   that backlog and any new citation fails the check. It runs in
   `_checks.yml` and in its own `.github/workflows/doc-line-citations.yml`
