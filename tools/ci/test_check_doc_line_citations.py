@@ -210,6 +210,75 @@ def test_git_listing_includes_markdown() -> None:
     assert checker.cited_files(root) == ["app/lib/a.dart", "docs/b.md"], checker.cited_files(root)
 
 
+def reasons_of(doc: str, extra: dict[str, str] | None = None) -> list[tuple[str, str]]:
+    files = {"app/lib/a.dart": DART, "docs/x.md": doc, **(extra or {})}
+    return [(f.citation, f.reason) for f in checker.scan(make_tree(files))[0]]
+
+
+def test_a_bare_citation_counts() -> None:
+    """A `:N` after a file named earlier drifts like `a.dart:N` does. Catches a
+    checker that counts only citations whose span names the file."""
+    assert stale("`a` in `a.dart` (`:3`, `:2-6`, `:2–6`)\n") == [":3", ":2-6", ":2–6"]
+
+
+def test_a_bare_citation_counts_whether_or_not_its_file_resolves() -> None:
+    """The count must not depend on finding the file. Catches a checker that
+    drops a bare citation it cannot resolve, or one with no file on its line."""
+    found = reasons_of("`nope.dart` (`:3`)\nSee `:3`.\n")
+    assert [c for c, _ in found] == [":3", ":3"], found
+    assert "nope.dart: file not found" in found[0][1], found[0]
+    assert found[1][1].startswith("file not named on this line"), found[1]
+
+
+def test_a_bare_citation_is_read_against_the_nearest_path_before_it() -> None:
+    """Catches reading it against the first path on the line, a path after it,
+    or a path on an earlier line."""
+    extra = {"docs/b.md": MD}
+    found = reasons_of("`b.md` and `a.dart` (`:2`); `:9` of `b.md`\n", extra)
+    assert len(found) == 2, found
+    assert found[0] == (":2", "read as app/lib/a.dart: line 2 of app/lib/a.dart is blank"), found
+    assert found[1][1] == (
+        "read as app/lib/a.dart: line 9 is past the end of app/lib/a.dart (6 lines)"
+    ), found
+    later = reasons_of("`a.dart` is cited below.\n\nIts header (`:1`).\n")
+    assert len(later) == 1 and later[0][1].startswith("file not named on this line"), later
+
+
+def test_a_full_citation_names_the_file_for_a_bare_one_after_it() -> None:
+    """Catches a path pattern that skips a span carrying its own line number."""
+    found = reasons_of("`a.dart:3` and `:4`\n")
+    assert [c for c, _ in found] == ["a.dart:3", ":4"], found
+    assert found[1][1] == "read as app/lib/a.dart: line 4 of app/lib/a.dart is only a comment", found
+
+
+def test_times_ports_named_arguments_and_prose_are_not_bare_citations() -> None:
+    """Only a span that is a colon and digits counts. Catches a pattern that
+    drops the opening backtick (a time, a host and port, a Dart named
+    argument), allows space after the colon (`: 3`), or drops the backticks
+    altogether (prose `:3`)."""
+    doc = (
+        "At `12:30` on `localhost:8080`, `label: 3`, `f(x: 3)` and `: 3`"
+        " hit line :3 of `a.dart` (`:5`).\n"
+    )
+    assert stale(doc) == [":5"]
+
+
+def test_web_ports_are_not_bare_citations_but_other_numbers_are() -> None:
+    """`:80` and `:443` with no path before them are the ports a proxy listens
+    on. Catches losing that exception; widening it to ranges or other numbers;
+    and applying it after a path, where `:80` is a line of that file."""
+    assert stale("Apache owns `:80` and `:443`; see `a.dart` (`:5`).\n") == [":5"]
+    assert stale("`a.dart` (`:81`, `:80-90`, `:4430`)\n") == [":81", ":80-90", ":4430"]
+    assert stale("`a.dart` (`:80`, `:443`)\n") == [":80", ":443"]
+
+
+def test_bare_citations_in_audits_are_excluded() -> None:
+    """Catches dropping the audits exclusion (``EXCLUDED_PREFIXES``) for a doc
+    whose only citations are bare."""
+    audit = {"docs/dev/audits/old.md": "`a.dart` (`:4`)\n"}
+    assert stale("`a.dart` (`:3`)\n", audit) == [":3"]
+
+
 def test_no_markdown_is_bad_input() -> None:
     root = make_tree({"app/lib/a.dart": DART})
     assert run_main(root, "--ceiling", "0")[0] == 2
@@ -231,7 +300,7 @@ def main() -> int:
             try:
                 fn()
                 print(f"  ok   {name}")
-            except AssertionError as e:
+            except Exception as e:  # an IndexError is a failure too, not a crash
                 failures += 1
                 print(f"  FAIL {name}: {e!r}")
     return 1 if failures else 0

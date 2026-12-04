@@ -64,13 +64,15 @@ whose only record is on a branch loses its provenance with it. So:
   which nothing can tell from the right one. Cite a symbol (`` `_tagsForMany`
   in `dance_repository.dart` ``), a section heading (`` `settings.md`,
   "Venues" ``) or the file instead.
+  A bare `` `:N` `` or `` `:N-M` `` that leans on a file named earlier drifts
+  the same way.
   `python3 tools/ci/check_doc_line_citations.py` counts every backticked
-  `file.dart:N` and `doc.md:N` citation against
+  `file.dart:N`, `doc.md:N` and bare `` `:N` `` citation against
   `tools/ci/doc_line_citations_ceiling.json` (`docs/dev/audits/` is excluded:
-  dated records). Backticked `file.dart:N` and `doc.md:N` citations are both
-  down to 0, so the ceiling is 0 and the first new one fails the check. A bare
-  `` `:N` `` that follows a file named once is not counted, and such citations
-  remain (`bulk-selection.md` has dozens). It runs in
+  dated records). `` `:80` `` and `` `:443` `` are read as web ports and not
+  counted. Backticked `file.dart:N` and `doc.md:N` citations are down to 0;
+  the bare ones remain (`bulk-selection.md` has dozens), so the ceiling holds
+  that backlog and any new citation fails the check. It runs in
   `_checks.yml` and in its own `.github/workflows/doc-line-citations.yml`
   (`ci.yml` skips `_checks.yml` for a Markdown-only PR); the latter is not a
   required check. Since every citation counts, only a Markdown change can move

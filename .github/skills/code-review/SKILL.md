@@ -279,7 +279,9 @@ mechanical; a diff that violates one is a hard fail, not an opinion:
   until the ceiling is lowered in the same change).
 - **doc-line-citations** — `docs/**/*.md` (not `docs/dev/audits/`) cites Dart
   code by symbol or file, and other docs by section heading or file, not by a
-  backticked `file.dart:N` or `doc.md:N` line; the count of line citations must
+  backticked `file.dart:N` or `doc.md:N` line, nor by a bare `` `:N` `` after a
+  file named earlier (`` `:80` `` and `` `:443` `` are ports, not lines); the
+  count of line citations must
   equal `tools/ci/doc_line_citations_ceiling.json` (above it fails; below it
   fails until the ceiling is lowered in the same change).
 - **caught-errors** — every caught user-facing error must reach the diagnostic

@@ -1,4 +1,5 @@
-# `file.dart:N` and `doc.md:N` line citations in docs/**/*.md (count ceiling).
+# `file.dart:N`, `doc.md:N` and bare `:N` line citations in docs/**/*.md
+# (count ceiling).
 #
 # See tools/ci/check_doc_line_citations.py for what counts.
 #

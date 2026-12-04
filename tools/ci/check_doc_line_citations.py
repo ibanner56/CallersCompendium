@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CI ratchet: Markdown docs must not cite a ``file.dart:N`` or ``doc.md:N`` line.
+"""CI ratchet: Markdown docs must not cite a line: ``file.dart:N``, ``doc.md:N`` or a bare ``:N``.
 
 A line citation (`` `appearance_section.dart:137` ``, `` `settings.md:42` ``)
 goes stale whenever lines are added above it, and nothing moves it. It used to
@@ -20,16 +20,28 @@ a cleanup that did not lower the ceiling and so left slack for the next one.
 Scope. ``docs/**/*.md`` except ``docs/dev/audits/`` (dated historical records).
 
 A citation is a backticked ``path.dart:N``, ``path.md:N`` or the same with a
-``-M`` range. A bare `` `:N` `` after a file named earlier in the sentence is
-not counted: nothing in the span says which file it means. Each counted
-citation is a finding. Its reason says what a reader following it would hit:
-the path is resolved as a repo-relative path first, otherwise as a
-basename or partial path (``model/x.dart``) that is a path suffix of exactly
-one of the tracked ``.dart`` and ``.md`` files, or of several byte-identical
-ones (``git ls-files``; a directory walk when the root is not a git checkout),
-and the reason names a missing or
-ambiguous path, a line past the end of the file, a blank line, a comment-only
-Dart line, or otherwise that the number will drift.
+``-M`` range, or a *bare* one: a span that is only `` `:N` `` or `` `:N-M` ``,
+which leans on a file named earlier in the sentence, the table row or a
+previous line, and drifts the same way. Every bare match counts, whether or
+not the file it means can be found, and each span counts once, so
+`` `:467`–`:491` `` is two citations where `` `:467-491` `` is one. The one
+exception is `` `:80` `` and `` `:443` `` with no backticked ``.dart`` or ``.md``
+path before them on the line: in these docs those are the web ports a proxy
+listens on, not lines. After a path they count, and a range is never a port.
+A time (`` `12:30` ``), a host and port
+(`` `localhost:8080` ``) or a Dart named argument (`` `label: x` ``) is not a
+citation, because the span does not start with the colon.
+
+Each counted citation is a finding. Its reason says what a reader following it
+would hit. A bare citation is read against the nearest backticked ``.dart`` or
+``.md`` path before it on the same line; with none, its reason says the file is
+not named on this line. A path is resolved as a repo-relative path first,
+otherwise as a basename or partial path (``model/x.dart``) that is a path
+suffix of exactly one of the tracked ``.dart`` and ``.md`` files, or of several
+byte-identical ones (``git ls-files``; a directory walk when the root is not a
+git checkout), and the reason names a missing or ambiguous path, a line past
+the end of the file, a blank line, a comment-only Dart line, or otherwise that
+the number will drift.
 
 ``count`` = the number of (doc, line, citation) occurrences.
 ``--ceiling N`` overrides the checked-in ceiling
@@ -55,6 +67,13 @@ EXCLUDED_PREFIXES = ("docs/dev/audits/",)
 
 CITED_EXTENSIONS = (".dart", ".md")
 _CITATION_RE = re.compile(r"`([A-Za-z0-9_./\-]+\.(?:dart|md)):(\d+)(?:[-–](\d+))?`")
+# A span that is only `:N` or `:N-M`; the file it means is named elsewhere.
+_BARE_RE = re.compile(r"`:(\d+)(?:[-–](\d+))?`")
+# A backticked path, with or without a line, that a bare citation is read against.
+_PATH_RE = re.compile(r"`([A-Za-z0-9_./\-]+\.(?:dart|md))(?::\d+(?:[-–]\d+)?)?`")
+# Web ports a proxy listens on (`:80`, `:443`); not read as lines unless a path precedes them.
+PORTS = frozenset({80, 443})
+NOT_NAMED = "file not named on this line"
 _COMMENT_PREFIXES = ("//", "/*", "*")
 DRIFTS = (
     "a line number drifts when lines are added above it; cite a symbol, "
@@ -164,15 +183,44 @@ def scan(root: Path) -> tuple[list[Finding], int, int]:
     for doc in docs:
         rel_doc = doc.relative_to(root).as_posix()
         for n, text in enumerate(doc.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
-            for m in _CITATION_RE.finditer(text):
+            for m in citations(text):
                 seen += 1
-                path, start = m.group(1), int(m.group(2))
                 shown = m.group(0).strip("`")
+                if m.re is _CITATION_RE:
+                    path, start, named = m.group(1), int(m.group(2)), ""
+                else:
+                    start = int(m.group(1))
+                    path = named = nearest_path(text, m.start())
+                    if path is None:
+                        findings.append(Finding(rel_doc, n, shown, f"{NOT_NAMED}; {DRIFTS}"))
+                        continue
                 resolved, reason = resolve(path, file_set, by_name, root)
                 if resolved is not None:
                     reason = check_line(root, resolved, start, cache)
+                if named:
+                    reason = f"read as {resolved or path}: {reason}"
                 findings.append(Finding(rel_doc, n, shown, reason))
     return findings, len(docs), seen
+
+
+def is_port(m: re.Match[str]) -> bool:
+    return m.group(2) is None and int(m.group(1)) in PORTS
+
+
+def citations(text: str) -> list[re.Match[str]]:
+    """Every full and bare line citation on [text], in the order they appear."""
+    full = list(_CITATION_RE.finditer(text))
+    bare = [
+        m for m in _BARE_RE.finditer(text)
+        if not (is_port(m) and nearest_path(text, m.start()) is None)
+    ]
+    return sorted(full + bare, key=lambda m: m.start())
+
+
+def nearest_path(text: str, end: int) -> str | None:
+    """The last backticked ``.dart`` or ``.md`` path in ``text[:end]``, if any."""
+    paths = list(_PATH_RE.finditer(text, 0, end))
+    return paths[-1].group(1) if paths else None
 
 
 def read_ceiling(path: Path = CEILING_PATH) -> int:
