@@ -545,14 +545,13 @@ These hold on every surface.
 
 Each implementation branch updates these in the same PR:
 
-- `docs/design/search.md`, the `CalledFilter` rows under "The filter AST" and
-  "SQL compilation" ▸ "Metadata leaves". They already
-  omit `requireEventDate` and the alternate rule. H1 adds those and the new
-  scopes.
+- *(Done by H1, #2059: the `CalledFilter` rows in `docs/design/search.md`,
+  under "The filter AST" and "SQL compilation" ▸ "Metadata leaves", carry
+  `requireEventDate`, the alternate rule and the scopes.)*
 - *(Done by B1, #2032: `docs/design/search.md`, "Combinators & sort", already
   says the Last-called sort orders by the history date.)*
-- `docs/user/collection.md`, "Filter by calling history", and the **Last
-  called** sort under "Browse and sort your dances".
+- *(Done by H2, #2070: `docs/user/collection.md`, "Filter by calling history",
+  describes **At venue** and **Within**.)*
 - `docs/user/programs.md`, "Build a program" (the collection picker): the here marker, the Not called
   here chip, and what the picker's "called ×N" counts.
 - `docs/user/settings.md`, "Collection card fields": add **Last called** (H3's
