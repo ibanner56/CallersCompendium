@@ -173,7 +173,7 @@ typed "Grange" does not match the record "Grange".
 | Option | For | Against |
 | --- | --- | --- |
 | **Venue key, as the summary does** (recommended; decided, N1-1) | The filter and the repeated-venues summary always agree. Follows GIG-7 (b). Works with venue records off. | Until B3 links old programs, a record and a typed name stay split. Duplicate "Grange" records from two devices stay split too (constraint 5). |
-| Record id only | Simplest SQL. | Useless with venue records off, which is the default (`docs/user/settings.md:122-127`). Typed history is invisible. |
+| Record id only | Simplest SQL. | Useless with venue records off, which is the default (`docs/user/settings.md`, "Venues"). Typed history is invisible. |
 | Typed text only | Works in both modes. | Ignores the record a program links. A renamed record would split from its programs' typed text. |
 | Displayed name (record name, else typed text) | Joins a typed name to its record, and joins duplicate records. | This is GIG-7's option (a), which the maintainer rejected. The summary would disagree unless it changed too. |
 
@@ -553,7 +553,8 @@ Each implementation branch updates these in the same PR:
   called).
 - `docs/user/programs.md:160-163` (the picker): the here marker, the Not called
   here chip, and what the picker's "called ×N" counts.
-- `docs/user/settings.md:382-386` (card fields): Last called.
+- `docs/user/settings.md`, "Collection card fields" (the Times called chip)
+  and "Recency and history order" (the Last called sort).
 
 ## Decisions
 
