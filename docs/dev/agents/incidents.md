@@ -630,8 +630,9 @@ different order to compare).
 Running them together is safe only while no gate depends on what another
 writes, so their writes were observed in a fresh clone of the same tree, two
 ways: an inotify watch on every directory of the clone, which sees a write
-however its path was spelled, and a `strace` of the file-system calls, which
-shows how each was made. A comparison of the checkout before and after a run
+however its path in the clone was spelled (not one through a hard link from
+outside it, nor through a memory map), and a `strace` of the file-system
+calls, which shows how each was made. A comparison of the checkout before and after a run
 would not do: it cannot see what is made and removed within the run, and sees
 no bytecode written when the caches are warm. Nothing git tracks or would
 list as untracked was written, and nothing in `.git`. Inside the checkout the
@@ -642,8 +643,13 @@ by no other gate. (`build/` itself those tests make where it is missing, and
 leave.) Those two had fixed names, which two runs in one checkout
 would have shared; each now gets a name of its own. In the temporary
 directory two runs each made 1,436 names at the top, and none was in both.
-Nothing checks any of this for a gate added later; the comment on `Step.fast`
-asks it of whoever adds one.
+The comment on `Step.fast` asks it of whoever adds a gate, and since
+`tools/ci/check_gates_keep_to_themselves.py` checks it, in CI, for a change
+under `tools/`. Its first version shared one start between its two watched
+runs, and a review showed it passing the very `build/` directories above: the
+first run made `build/` itself, and they came and went inside it before the
+watch reached them. Each watched run now starts with the ignored directories
+there and empty.
 
 An interrupted run then killed the gates it had in flight and started no
 more: on the same tree, sent an interrupt a second into a run of four at a

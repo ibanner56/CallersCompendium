@@ -4,10 +4,12 @@
 # runs can share a checkout, so a gate that does not can break another's run.
 #
 # See tools/ci/check_gates_keep_to_themselves.py for how it watches and what it
-# cannot see. It runs every gate twice (about a minute and a half), so it lives
-# in a workflow of its own, for a change under tools/ (where the gates and
-# preflight's list of them live), rather than as a preflight step: it would be
-# one of the gates it runs.
+# cannot see. It runs every gate three times (two to three minutes), so it lives
+# in a workflow of its own rather than as a preflight step, where it would be
+# one of the gates it runs. It runs for a change under tools/, where the gates
+# and preflight's list of them live, and to a .gitignore, which decides what
+# counts as an ignored directory. A change to what a gate reads (docs/, app/)
+# does not run it: a gate's writes are its code's, not its input's, as a rule.
 #
 # It is not marked a required status, so it never leaves a required check
 # pending on a pull request that does not run it.
@@ -18,10 +20,12 @@ on:
     branches: [main]
     paths:
       - 'tools/**'
+      - '**/.gitignore'
       - '.github/workflows/gates-keep-to-themselves.yml'
   pull_request:
     paths:
       - 'tools/**'
+      - '**/.gitignore'
       - '.github/workflows/gates-keep-to-themselves.yml'
 
 # Least privilege: this check only reads the checked-out code.

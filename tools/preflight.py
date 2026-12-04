@@ -153,10 +153,10 @@ TEST_JOBS_ENV = "PREFLIGHT_TEST_JOBS"
 # `tools/`, each renamed into place whole, and files and directories under
 # names made for that run, in the temporary directory and in the ignored
 # `build/`. What the gates share is the CPUs, so each gets one.
-# On a 4-CPU host the 48 of them took 121-122s one at a time, 60-64s at 2,
-# 41-44s at 3 and 35-37s at 4; at 8, which is twice its CPUs, 35-40s
-# (incidents.md, "A full preflight took 47 minutes", has both and the
-# timings).
+# When there were 48 of them, on a 4-CPU host they took 121-122s one at a
+# time, 60-64s at 2, 41-44s at 3 and 35-37s at 4; at 8, which is twice its
+# CPUs, 35-40s (incidents.md, "A full preflight took 47 minutes", has both
+# and the timings).
 #
 # The cap is where more could no longer pay, by arithmetic and not by
 # measurement: the longest gate, `sync-invariants`, took 20-24s of the runs
@@ -324,8 +324,8 @@ class Step:
     # `tempfile` and `mktemp` make them. The ignored directory itself a gate
     # may make, and then leaves. Python's own bytecode caches need no care.
     # `tools/ci/check_gates_keep_to_themselves.py` checks this on Linux, in
-    # CI for a change under `tools/`, by running every gate twice under a
-    # watch; its docstring says what it cannot see.
+    # CI for a change under `tools/` or to a `.gitignore`, by running every
+    # gate under a watch; its docstring says what it cannot see.
     # Not a step here: it runs the gates, this among them.
     fast: bool = True
     # Executable that must be on PATH, or an import that must resolve, for this

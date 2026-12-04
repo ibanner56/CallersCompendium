@@ -235,8 +235,8 @@ The Python gates run several at a time: one per CPU the host reports, capped
 at 8, with `PREFLIGHT_GATE_JOBS` to override it (`1` runs them one after
 another). All of them finish before the first Dart/Flutter step starts, and
 the lines come out in the order `--list` gives, so a gate's line can wait for
-a slower gate listed before it. Four at a time took the 48 gates from about
-two minutes to 35 to 37 seconds on a 4-CPU host
+a slower gate listed before it. Four at a time took the 48 gates there were
+then from about two minutes to 35 to 37 seconds on a 4-CPU host
 ([incidents.md](incidents.md#a-full-preflight-took-47-minutes)). A gate added
 to `tools/preflight.py` runs beside the others, and beside another run's in
 the same checkout, so it has to keep to itself: it writes nothing that git
@@ -244,13 +244,15 @@ tracks or would list as untracked and nothing in `.git`, and whatever else it
 writes, in the temporary directory or an ignored one such as `build/`, goes
 under a name made for that run, as `tempfile` and `mktemp` make them. (The
 ignored directory itself it may make, and then leaves.) On Linux,
-`tools/ci/check_gates_keep_to_themselves.py` checks it: it runs every gate
-twice in a clone of the checkout, watching each directory with inotify, and
-fails on a write to a tracked or untracked path or in `.git`, and on a name
-both runs wrote in an ignored directory or at the top of the temporary
-directory. CI runs it for a change under `tools/`. It does not see a path
-spelled out under `/tmp` rather than taken from `TMPDIR`, nor what a gate does
-only on some other host or only when it fails.
+`tools/ci/check_gates_keep_to_themselves.py` checks it: in a clone of the
+checkout it runs every gate once, then twice more under an inotify watch, each
+of those starting with the ignored directories there and empty, and fails on a
+write to a tracked or untracked path or in `.git`, and on a name both watched
+runs wrote in an ignored directory or at the top of the temporary directory.
+CI runs it for a change under `tools/` or to a `.gitignore`. It does not see a
+path spelled out under `/tmp` rather than taken from `TMPDIR`, a write through
+a hard link from outside the clone or through a memory map, nor what a gate
+does only on some other host or only when it fails.
 
 An interrupt stops the run: it starts no more commands and kills each one in
 flight. So does a SIGTERM sent to the preflight process, which is what `kill`
