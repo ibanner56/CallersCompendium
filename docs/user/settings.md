@@ -1,14 +1,13 @@
 # Settings
 
-**Settings** is where you tune Caller's Compendium to fit the way you work — how
-your library sorts, how [dances](./glossary.md#dance) look on stage, which
-[dialect](./glossary.md#dialect) names appear, and how the app protects your data.
-Most of what you'll find here has a dedicated guide of its own, so think of this
-page as a tour: it shows you where each control lives and points you to the
-details.
+**Settings** is where you tune Caller's Compendium to the way you work. This
+page is a reference: it follows the Settings screen from top to bottom, with one
+short entry for each setting. Each entry says what the setting does, what it
+starts as, and where to read more. The task guides explain how to use each
+feature; this page tells you where its switch is.
 
 > **Finding your way around these words.** On-screen buttons and screens are
-> written in **bold** — like **Settings**, **Appearance**, and **Defaults**. The
+> written in **bold**, like **Settings**, **Appearance** and **Defaults**. The
 > first time a dance term appears it links to [App terms](./glossary.md), so
 > you can get a plain-language definition without losing your place.
 
@@ -18,674 +17,481 @@ section.*
 
 ## Finding Settings
 
-**Settings** is a top-level destination, marked with a gear icon and labeled
-**Settings**. On a phone held upright it's a tab in the bottom navigation; on most
-phones turned on their side, a tablet or a desktop it's in the side navigation
-rail. On a computer you can also press **Ctrl-,** (**Cmd-,** on a Mac), or
-choose **Settings…** in the **Caller's Compendium** menu on a Mac (see
+**Settings** is one of the app's main destinations, marked with a gear icon and
+labeled **Settings**. On a phone held upright it is a tab in the bottom
+navigation; on a wider screen it is in the side navigation rail. With a
+keyboard you can also press **Ctrl-,** (**Cmd-,** on a Mac), or choose
+**Settings…** in the **Caller's Compendium** menu on a Mac (see
 [Using the keyboard](./accessibility.md#using-the-keyboard)).
 
-Inside, on a wide screen (a desktop, or a tablet in landscape), a list of
-sections sits beside the controls for the section you've chosen, starting with
-**General**. On a narrower screen (a phone, or a tablet in portrait) you pick a
-section and it opens as its own page, then you step back to switch sections. There are eleven sections, always in this order:
+On a wide screen, the list of sections sits beside the controls of the section
+you choose, and Settings opens on **General**. On a narrower screen, or with
+very large text, you choose a section and it opens as its own page; go back to
+choose another. The sections are always in this order:
 
-1. **General**
-2. **Collection**
-3. **Program**
-4. **Appearance**
-5. **Dialect**
-6. **Language & region**
-7. **Defaults**
-8. **Updates**
-9. **Diagnostics**
-10. **Experimental**
-11. **About**
+1. [General](#general)
+2. [Collection](#collection)
+3. [Program](#program)
+4. [Appearance](#appearance)
+5. [Dialect](#dialect)
+6. [Language & region](#language--region)
+7. [Defaults](#defaults)
+8. [Updates](#updates)
+9. [Diagnostics](#diagnostics)
+10. [Experimental](#experimental)
+11. [About](#about)
+
+Settings that belong to one device, such as the app language, stay on that
+device. Most others travel to your other devices with
+[Device Sync](./device-sync.md). A backup file keeps both kinds; see
+[Backup & portability](./backup-portability.md).
 
 ## General
 
-The **General** section gathers everyday behavior into small groups.
+Everyday behavior, in four groups: Accessibility, Recently deleted, Import, and
+Backup & restore.
 
 ### Accessibility
 
-- **Reduce motion** — trims animations and movement. Follows your device's system
-  *Reduce Motion* setting by default; turn this switch on to
-  switch off the app's animations and the fade between themes even when your
-  device allows motion — screens, dialogs, date pickers and bottom sheets
-  appear at once, and expanding sections open without animating. Turning it
-  off stops the app removing its own animations, but cannot restore animations
-  your device's setting has already shortened. This setting belongs to this
-  device: it is not synced to your other devices, but a backup includes it.
-- **Always show verbose figure text** — shows the full spoken-style
-  [figure](./glossary.md#figure) wording on screen in the dance view, not only to
-  screen readers. Turn it off for the terse notation. This affects the dance view;
-  [Perform mode](./perform.md) has its own text-size controls.
-- **Show turns as decimals** — shows turn and rotation amounts as decimals (0.75)
-  instead of fractions (¾). Screen-reader wording is unaffected, and so are
-  printed and exported cards: PDFs, shared text and set-list cards always write
-  turns as fractions.
-- **Confirm before delete** — adds a prompt before these deletes you can undo: a
-  dance or program from its **⋮** menu, from the dance or program screen, or
-  from Collection's selection mode, and a venue, custom field, tag, author,
-  source, shorthand, dialect, custom theme, walkthrough snippet, matrix
-  column, program template or saved search, and an event rule when Event
-  rules is on under **Settings ▸ Experimental**. Two undoable deletes never
-  ask: swiping a row in the Collection or Programs list reveals a **Delete**
-  button, and tapping it deletes with no prompt, because the swipe plus the tap
-  is already a deliberate two-step action; and removing a
-  difficulty level (see [Dance-authoring defaults](#dance-authoring-defaults))
-  asks nothing first. These deletes offer **Undo** either way. When you delete a program,
-  the prompt also says how many dances lose it from their calling history. A
-  dance already permanently deleted is not counted. A delete that can't be
-  undone always asks first, whether this is on or off.
-- **Undo prompt** — how long the **Undo** message stays on screen after you
-  delete or change something: **2**, **5**, **10** or **15 seconds**, or
-  **Until I close it** (default **10 seconds**). It also stays while you point
-  at it or move to it with the keyboard, and its time starts again when you
-  move away. While it shows, **Ctrl-Z** (**Cmd-Z** on a Mac) presses its
-  **Undo**, wherever the keyboard focus is, except in a text field or the
-  dance editor, where it undoes your typing or your last edit; it does
-  nothing while a dialog covers the message. With a screen reader running the
-  message always stays until you act on it or close it. Deleting a venue,
-  custom field, tag, author, source, difficulty level, shorthand, dialect,
-  custom theme, walkthrough snippet, matrix column, program template, event
-  rule or saved search can't be undone any other way, and nor can renaming or
-  merging a tag, author or source. So if another **Undo**
-  message comes up while its message still shows, the new message says so
-  ("Undo also reverses 1 earlier change.") and its **Undo** reverses that
-  change too. If the app takes such a message away itself, rather than you
-  closing it or letting it time out, its **Undo** comes back after whatever
-  message shows then. On a wide screen showing two panes, that includes a
-  message in a pane when the window narrows to one: its **Undo** comes back
-  once the window shows one pane.
-
-These are the highlights; the [Accessibility guide](./accessibility.md) gives you
-the full picture.
+- **Reduce motion** (follows your device) — turns off the app's own animations
+  and the fade between themes. Until you set it, the app follows your device's
+  own reduce-motion setting. It belongs to this device. See
+  [Motion, deleting, and other comforts](./accessibility.md#motion-deleting-and-other-comforts).
+- **Always show verbose figure text** (off) — shows the full spoken-style
+  [figure](./glossary.md#figure) wording on screen in the dance view, not only
+  to screen readers. See [Using a screen reader](./accessibility.md#using-a-screen-reader).
+- **Show turns as decimals** (off) — shows turn and rotation amounts as
+  decimals (0.75) instead of fractions (¾) on screen. Screen-reader wording,
+  PDFs, shared text and set-list cards always use fractions.
+- **Confirm before delete** (off) — asks before a delete you can undo: a dance
+  or program from its **⋮** menu, its own screen or Collection's selection
+  mode, and a venue, custom field, tag, author, source, shorthand, dialect,
+  custom theme, walkthrough snippet, matrix column, program template, saved
+  search or event rule. Swiping a row to **Delete**, and removing a difficulty
+  level, never ask. A delete that can't be undone always asks, whatever this
+  says. When you delete a program, the question also says how many dances lose
+  it from their calling history. See
+  [Motion, deleting, and other comforts](./accessibility.md#motion-deleting-and-other-comforts).
+- **Undo prompt** (**10 seconds**) — how long the **Undo** message stays on
+  screen after you delete or change something: **2**, **5**, **10** or **15
+  seconds**, or **Until I close it**. It also stays while you point at it or
+  move to it with the keyboard, and with a screen reader running it stays until
+  you act on it. While it shows, **Ctrl-Z** (**Cmd-Z** on a Mac) presses its
+  **Undo**. A change nothing else can reverse (deleting a venue or tag, or
+  renaming or merging a tag, author or source, for example) keeps its **Undo**
+  when a new message replaces its own: the new message says "Undo also reverses
+  1 earlier change." See
+  [Motion, deleting, and other comforts](./accessibility.md#motion-deleting-and-other-comforts).
 
 ### Recently deleted
 
-- **Keep recently deleted items for** — choose **30 days**, **90 days**, or **Never**
-  (default is **30 days**). Deleted dances and deleted programs are held for
-  this long and then purged. If you use [Device Sync](#device-sync), the
-  setting syncs and applies on all your devices: when a shared item's time is
-  up, its content is erased everywhere, as if you had deleted it permanently,
-  and only a small deletion record is kept (with the dance's title, while a
-  program or another dance still includes it). Choosing
-  **Permanently delete** on one item in **Recently deleted** removes only that
-  item. For how soft-delete and restore
-  work, see [Collection & search](./collection.md).
+- **Keep recently deleted items for** (**30 days**) — **30 days**, **90 days**
+  or **Never**. Deleted dances and programs wait in **Recently deleted** this
+  long, then are removed for good the next time the app starts. With Device
+  Sync on, the setting applies on all your devices: when a shared item's time
+  is up, its content is erased everywhere and only a small deletion record is
+  kept. See [Restore a deleted dance](./collection.md).
 
 ### Import
 
-- **Import dances** — the entry point for bringing dances in from other sources.
-  See [Imports & migration](./imports.md).
-- **Published collections** — browse signed collections from the trusted catalog
-  and send one through the review flow. See
-  [Imports & migration](./imports.md#import-a-published-collection).
-- **Convert ECD dances?** is a question the app asks when it opens, not a
-  setting here. Choosing **Don't show this again** in it stops the question;
-  answering **Not now** without it asks again next time. A conversion can be
-  undone straight after. See
-  [Imports & migration](./imports.md#dances-tagged-ecd).
-- **Re-check unrecognized figures** — re-reads imported dances whose figures were kept
-  as plain text only because the app couldn't recognize them at the time.
-  You preview and confirm before anything changes, and your tags, ratings, and
-  notes are preserved. See
-  [Write & edit dances](./authoring.md#fix-figures-an-import-could-not-read).
-- **Convert English dances** — turns the contra moves, unrecognized imported
-  lines and contra formation of English country dances stored before the app
-  knew English figures into their English counterparts. You pick the dances and
-  confirm first. See
-  [Imports & migration](./imports.md#convert-english-dances-to-english-figures).
+- **Import dances** — **Import…** brings in dances from a Caller's Compendium
+  file; you review every dance before anything is added. See
+  [Imports & migration](./imports.md).
+- **Published collections** — browse and import signed dance collections from
+  the trusted catalog. See
+  [Import a published collection](./imports.md#import-a-published-collection).
+- **Re-check unrecognized figures** — **Re-check…** reads again the imported
+  dances whose figures were kept as plain text because the app couldn't
+  recognize them. You preview and confirm first. See
+  [Fix figures an import could not read](./authoring.md#fix-figures-an-import-could-not-read).
+- **Convert English dances** — **Convert…** turns the contra moves of English
+  country dances stored before the app knew English figures into English
+  figures. You pick the dances and confirm first. See
+  [Convert English dances to English figures](./imports.md#convert-english-dances-to-english-figures).
+
+The **Convert ECD dances?** question the app may ask when it opens is not a
+setting here; see [Dances tagged ECD](./imports.md#dances-tagged-ecd).
 
 ### Backup & restore
 
-- **Export a backup** and **Restore from a backup** — save a copy of everything or
-  bring a copy back.
-- **Backup reminder** — set to **Off**, **Weekly**, or **Monthly**, with a "last
-  backup" date so you know where you stand.
+- **Export a backup** — **Export** saves your whole library to one file.
+- **Restore from a backup** — **Restore** replaces everything in the app with a
+  backup's contents. It asks first, and it can't be undone.
+- **Backup reminder** (**Off**) — **Off**, **Weekly** or **Monthly**. The row
+  shows the date of your last backup, and a hint appears when one is overdue.
 - **Export dances as a spreadsheet** — every dance in your collection as a CSV
-  file for Excel, Numbers or Google Sheets. It follows the sharing rules, plus
-  your star ratings, and it is not a backup: the app can't restore from it. See
+  file for Excel, Numbers or Google Sheets. It is not a backup: the app can't
+  restore from it. See
   [Export dances as a spreadsheet](./sharing.md#export-dances-as-a-spreadsheet-csv).
 
-For the whole workflow, see [Backup & portability](./backup-portability.md).
+See [Backup & portability](./backup-portability.md) for the whole workflow.
 
 ## Collection
 
-The **Collection** section holds the settings for your dances and your saved
-searches.
+Settings for your dances and your saved searches.
 
 ### Dances
 
-- **Ignore leading articles when sorting** (on by default) — alphabetizes titles
-  by their first meaningful word. With this on, "The Nice Combination" files under
-  **N**, not **T**. It applies to the Collection, the program dance picker, the
-  Programs list, and the order of [quick search](./collection.md#jump-straight-to-a-dance-or-program)
-  results.
-- **Capitalize figures** (off by default) — starts each
-  [figure](./glossary.md#figure) in the dance view, [Perform mode](./perform.md) and
-  the figure editor with a capital letter. Off, figures are shown as written
-  (built-in figures start in lower case, as in ContraDB). Only the look in those
-  places changes; exports, search, sync comparisons and screen-reader wording are
-  unaffected.
-- **Tags** — opens the Tags manager, where you rename, merge, color and delete
-  your tags. **Show dances** in a tag's menu closes Settings and adds that tag to
-  your collection's filter; your search text, other filters and any tags
-  already chosen stay (with two or more tags, the collection shows dances that
-  have all of them unless you pick **Any tag**). See [Group by category](./collection.md#group-by-category-a-dances-vibe)
-  for what each action does.
-- **Authors** and **Sources** — open the Authors and Sources managers. They
-  work like the Tags manager: search, a **Not used** filter, sort by name or by
-  number of dances, and a ⋮ on each row (or tap the row) for its actions.
-  Each row shows how many dances use it; a dance in
-  [Recently deleted](#recently-deleted) doesn't count. A source's row also shows
-  its author and year, so two sources with the same title can be told apart.
+- **Ignore leading articles when sorting** (on) — sorts titles by their first
+  meaningful word, so "The Nice Combination" files under **N**. It applies to
+  the Collection, the program dance picker, the Programs list and
+  [Quick search](./collection.md#jump-straight-to-a-dance-or-program) results.
+- **Capitalize figures** (off) — starts each figure with a capital letter in
+  the dance view, [Perform mode](./perform.md) and the figure editor. Off,
+  figures show as written (built-in figures start in lower case). Exports,
+  search and screen-reader wording are unchanged.
+- **Tags** — opens the Tags manager: rename, merge, color and delete your
+  tags. **Show dances** in a tag's menu closes Settings and adds that tag to
+  your collection's filter. See
+  [Group by category](./collection.md#group-by-category-a-dances-vibe).
+- **Authors** and **Sources** — open the Authors and Sources managers. Each
+  works like the Tags manager, with search, a **Not used** filter, sorting by
+  name or by number of dances, and a **⋮** menu on each row. A row shows how
+  many dances use it (a dance in Recently deleted doesn't count); a source's
+  row also shows its author and year.
   - **Rename** changes the name everywhere it is credited. Renaming an author
-    to a name another author already has offers to **merge** the two instead.
-  - **Merge into…** combines two entries into the one you pick: every dance that
-    credited either now credits that one. Any detail the kept entry leaves
-    empty is filled from the other — an email, say, typed only on a misspelled
-    copy. Where both hold different values, the kept entry's value stays and the
-    other is dropped; the app lists what it will drop and asks before it merges.
-    An author marked deceased on either copy stays marked. For a source, a dance
-    that cited both keeps one citation, with the page and number it had for the
-    source you merged into; an empty one is filled from the other citation. A
-    page or number the two citations disagree on isn't listed: the one for the
-    source you merged into is kept.
+    to a name another author has offers to merge the two instead.
+  - **Merge into…** combines two entries into the one you pick. Details the
+    kept entry leaves empty are filled from the other; where both hold
+    different values, the kept entry's value stays, and the app lists what it
+    will drop and asks first. An author marked deceased on either copy stays
+    marked. For a source, a dance that cited both keeps one citation, with the
+    page and number of the source you merged into.
   - **Edit details…** opens the same details you edit from the dance editor.
-  - **Delete** appears only for an entry no dance uses. One still in use can
-    only be merged, so no dance loses its author or source.
+  - **Delete** appears only for an entry no dance uses. An entry still in use
+    can only be merged, so no dance loses its author or source.
 
-  Rename, merge and delete happen at once (a delete asks first only when
-  **Confirm before delete** is on) and show an **Undo** in the message at
-  the bottom of the screen; once that message goes, the change stays. A merge's
-  dropped details come back with Undo, and are gone after it.
-
-  Merging two authors loses something on your other devices, as merging two
-  authors in [Sync decisions](#sync-decisions) does: an email address,
-  location, and deceased marker are kept only on your own device and are never
-  sent to your other devices, so the ones another device holds for the author
-  that is not kept cannot be recovered there.
+  Rename, merge and delete happen at once and offer **Undo**; once the message
+  has gone, the change stays. An author's email, location and deceased marker
+  stay on the device you typed them on and are never synced, so merging two
+  authors can't recover the ones another device holds for the author you
+  merged away.
 
 ### Saved searches
 
-Every search you have saved from the Collection (see [Save a search and use it
-again](./collection.md#save-a-search-and-use-it-again)) is listed here by name.
+Every search you saved from the Collection is listed here by name. See
+[Save a search and use it again](./collection.md#save-a-search-and-use-it-again).
 
-- **Rename** (the pencil) changes a saved search's name. What it searches for
-  stays as it was saved; to change that, load it in the Collection, change the
-  search and choose **Update** in the ⋮ menu.
-- **Delete** (the bin) deletes it at once (it asks first only when **Confirm
-  before delete** is on) and shows an **Undo** in the message at the bottom of
-  the screen. A saved search that a [program template's slot
-  rule](#program-defaults) uses can't be deleted; the message names the rule
-  and its template, so you can change or remove the rule first.
-- A saved search that this version of the app can't read (saved by a newer
-  version, or damaged) is listed last, under **Needs attention**. It is never
-  used. Tap it to read what that means and to delete it; you can undo that.
-- A saved search that one of your [event rules](#event-rules) uses can't be
-  deleted. The app says **Can't delete "…"** and lists the rules that use it;
-  change those rules to another search, or delete them, and then delete the
-  saved search. A rule you deleted doesn't count. **Manage rules** in the
-  message opens your rules there and then, so you can change them now. It is
-  there even while **Check programs against your rules** (under
-  [Event rules](#event-rules)) is off, when Settings doesn't show Manage
-  rules; the message then also says that to check programs against your
-  rules again, you turn that switch on under Settings ▸ Experimental ▸
-  Event rules.
+- **Rename** (the pencil) changes its name. To change what it searches for,
+  load it in the Collection, change the search, and choose **Update** in the ⋮
+  menu.
+- **Delete** (the bin) deletes it and offers **Undo**. A saved search that a
+  template's [slot rule](#program-defaults) or one of your
+  [event rules](#event-rules) uses can't be deleted: the message names what uses
+  it, and for rules offers **Manage rules** so you can change them first.
+- A saved search this version of the app can't read (saved by a newer version,
+  or damaged) is listed last under **Needs attention** and never used. Select it
+  to read why, or to delete it.
 
 ## Program
 
-The **Program** section gathers the settings that shape how you build, check, and
-perform your [programs](./glossary.md#program) — venues, the programming matrix,
-sharing, Perform mode, calling history, and your calendar.
+Settings that shape how you build, share, perform and track your
+[programs](./glossary.md#program), and how the app reads your calendar.
 
 ### Venues
 
-- **Use reusable venue records** (off by default) — turns a program's
-  [venue](./glossary.md#venue) into a reusable record with address, contacts, and
-  schedule that many programs can share and you edit in one place. When off, a
-  program's venue is a simple free-text field. Switching is **lossless and
-  reversible**: your typed venue text and any linked record are both kept, so
-  flipping the toggle never discards either. When you turn it on, and whenever
-  you add a venue record, the app also offers to **link earlier programs**: any
-  program whose typed venue matches a record's name (ignoring capitals and extra
-  spaces) can be linked to it in one step. Until a program is linked, calling
-  history counts a typed "Grange" and a saved "Grange" as two venues. Linking
-  keeps the typed text, only programs in your list are linked (a program in
-  **Recently deleted** keeps its typed venue), and choosing **Not now** just
-  skips it; the offer comes back the next time you turn the setting on or add
-  a matching venue.
-- **Manage venues** — browse, edit, and delete your saved venue records. You can
-  also add a venue on the fly while editing a program (when reusable venue records
-  are on). Deleting a venue offers **Undo**; it doesn't go to Recently deleted,
-  so once no message offers its **Undo** any more (a later **Undo** message
-  carries it, see **Undo prompt**) you can't restore it on its own. To keep you
-  from stranding a program, a venue can't be deleted while any program is still linked to it; change or remove the venue on
-  those programs first, then delete it. A program in **Recently deleted**
-  doesn't count, so it won't stop you deleting the venue, and restoring that
-  program brings the venue back.
-
-Whether the toggle is on or off, a program that's linked to a saved venue always
-shows and exports that venue's full details (the linked record wins over free
-text). See [Programs](./programs.md) for how the venue field behaves in each mode,
-and [Share, print & export](./sharing.md#what-stays-private) for how venue contact
-details are handled when you export.
+- **Use reusable venue records** (off) — makes a program's
+  [venue](./glossary.md#venue) a saved record, with address, contacts and
+  schedule, that many programs can share. Off, the venue is a free-text field.
+  Switching keeps both your typed text and any linked record. When you turn it
+  on, or add a venue record, the app offers to **link earlier programs** whose
+  typed venue matches the record's name, so calling history counts them as one
+  hall; **Not now** skips it until next time. A program linked to a saved venue
+  always shows and exports that venue's details. See
+  [Event details](./programs.md#event-details) and
+  [What stays private](./sharing.md#what-stays-private).
+- **Manage venues** — browse, edit and delete your venue records. A venue can't
+  be deleted while a program is linked to it (a program in Recently deleted
+  doesn't count). A deleted venue doesn't go to Recently deleted: once its
+  **Undo** has gone, it can't be restored.
 
 ### Programs
 
-- **Flag exact beat overlap only** (on by default) — controls how the
-  [programming matrix](./programs.md#check-your-evening-with-the-matrix)'s alert
-  marker decides that a move repeating in two back-to-back dances is worth a
-  second look. On (the default), only a move whose beats actually **overlap**
-  between the two dances is flagged. Off, any move that merely lands in the same
-  **named phrase** (A1, A2, B1, B2…) is flagged, even if its beats don't overlap
-  at all. The screen legend and the printed PDF legend always agree with
-  whichever mode is on.
+- **Flag exact beat overlap only** (on) — how the
+  [programming matrix](./programs.md#check-your-evening-with-the-matrix)
+  decides a move repeated in two back-to-back dances needs a second look. On,
+  only a move whose beats overlap is flagged. Off, any move in the same named
+  phrase (A1, A2, B1, B2…) is flagged. The matrix legend and the printed legend
+  always match.
+- **Auto-save program changes** (off) — saves valid changes as you work, so
+  leaving the program editor never asks whether to discard them.
+- **Show pay** (on) — shows the [Pay](./programs.md#event-details) field in the
+  program editor and the pay line on the program's summary. Off, both are
+  hidden, and so is pay in the
+  [programs spreadsheet](./sharing.md#export-programs-as-a-spreadsheet-csv).
+  Hiding never clears pay you entered: it shows again when you turn this on.
+- **Matrix columns** — opens an editor for the matrix's columns. Changes apply
+  to every program, on screen and in the printed PDF (the eye icon in a
+  matrix's header hides a column for that session only). In the editor you can:
+  - reorder columns by dragging the handle, or with **Move up** and **Move
+    down**;
+  - rename a column (leave it empty to use the built-in name);
+  - remove a column, or restore one you removed: removed columns stay listed,
+    struck through;
+  - arrange your own figures as columns before any program uses them, while
+    [Custom Figures](#glossary-and-custom-figures) is on;
+  - choose **Restore removed columns** to bring back every removed column and
+    the built-in order, keeping your renames and custom columns, or **Restore
+    all defaults** (it asks first) to clear every change.
 
-- **Auto-save program changes** (off by default) — when on, valid changes are
-  saved as you work, so leaving the program editor never asks whether to
-  discard them. Leave it off to save programs yourself.
-
-- **Show pay** (on by default) — shows each program's
-  [Pay](./programs.md#event-details) field under **More details** in the
-  program editor, and its pay line on the program's summary. Turn it off if you
-  don't track pay, and both are hidden. Hiding never clears anything: pay
-  already entered is kept, saving a program while pay is hidden keeps its amount
-  and currency as they are, and turning **Show pay** back on shows them again.
-  If you had changed a pay amount just before hiding it, that change is still
-  saved; an amount that isn't a valid number stays visible so you can fix it.
-  A sync conflict still compares pay, so two versions that differ only in pay
-  don't look the same. While pay is hidden, the
-  [programs spreadsheet](./sharing.md#export-programs-as-a-spreadsheet-csv) leaves
-  pay out too, and its export dialog says so.
-
-- **Matrix columns** — opens a dedicated editor for the columns of the
-  [programming matrix](./programs.md#check-your-evening-with-the-matrix). These
-  changes are saved and apply to **every** program, both on screen and in the
-  printed PDF — distinct from the per-session eye icon in a matrix's own header,
-  which only hides a column until you reopen that program. In the editor you can:
-  - **Reorder** columns by dragging the handle on the left of each row, or with
-    the **Move up** and **Move down** buttons under its name.
-  - **Rename** a column with a name that suits your callers; leave the field
-    empty to fall back to the built-in name (shown as a hint).
-  - **Remove** a column you never use, or **restore** one you removed earlier —
-    removed columns stay listed here (struck through) so you can always bring
-    them back.
-  - While [Custom Figures](#glossary-and-custom-figures) is on, each of your
-    new figures is listed as a column, so you can arrange it before any program
-    uses it. A new one is listed after the built-in moves and before **Custom**,
-    or, once you have moved columns, after the ones you placed. Columns you
-    placed keep their place while Custom Figures is off.
-  - **Restore removed columns** brings back everything you removed and returns the
-    built-in columns to their original order, while keeping your renames and any
-    custom columns.
-  - **Restore all defaults** clears every customization and returns the matrix to
-    how it ships. Because it discards your renames and custom columns, it asks
-    you to confirm first.
-
-- **Manage rules** — shown only while [Event rules](#event-rules) is on in
-  Experimental. It opens the same rule manager as the link there. The switch
-  that turns event rules on and off is only in Experimental.
+  See [Parameterized columns](./programs.md#parameterized-columns) and
+  [Compound columns](./programs.md#compound-columns).
+- **Manage rules** — shown only while [Event rules](#event-rules) is on. It opens
+  the same rule manager as Settings ▸ Experimental ▸ Event rules.
 
 ### Sharing
 
-These three switches choose what the set list you **share** or **copy** as text
-includes. All three are on, so the set list carries everything unless you turn
-one off.
+Three switches choose what a set list you share or copy as text includes. All
+three are on. They don't change a program shared as a `.ccshare` or JSON file,
+which always carries everything.
 
-- **Include program title when sharing a set list** (on) — the program's title,
-  which is also the subject line of the share.
+- **Include program title when sharing a set list** (on) — the title, which is
+  also the share's subject line.
 - **Include caller and band when sharing a set list** (on) — the **Band** and
   **Caller** lines.
-- **Include date, times and venue when sharing a set list** (on) — the line
-  with the date, the dance's start and end times and the venue, and the
-  beginner lesson's time. **Arrive by** is never in a shared set list.
-
-They don't change what is shared when you share the whole program as a
-`.ccshare` or JSON file: that file always carries the full program.
+- **Include date, times and venue when sharing a set list** (on) — the date,
+  start and end times, venue and beginner lesson time. **Arrive by** is never
+  shared.
 
 ### Perform mode
 
-- **Auto-size Perform cards** (on) — scales each card so it fits the screen in
-  [Perform mode](./glossary.md#perform-mode), but never below your usual text
-  size; a card too long for that scrolls. Turn it off when you'd rather size
-  the text yourself using the **A−** and **A+** buttons while performing. See
-  [Perform mode](./perform.md) for more. Like the stage theme and the text size
-  you pick in Perform, this setting belongs to this device: it is not synced to
-  your other devices, but a backup includes it.
-- **Show timer when performing one dance** (on) — shows an elapsed timer and
-  pause/resume control while performing a single dance. Turn it off when you
-  want Perform mode for a single dance to stay timer-free.
-- **Show caller notes when performing a program** (on) — shows each non-empty
-  per-slot caller note above the dance title while performing a program. Turn it
-  off when you want the program card to show only the dance's own details.
-- **Confirm before leaving Perform mode** (on) — makes the close button and Back ask
-  *Exit Perform?* before taking you out of Perform mode, so a stray tap can't drop
-  you out mid-dance. Turn it off to leave in one tap; a program's place and
-  clock are kept either way. See [Leaving Perform](./perform.md#leaving-perform).
-- **Swap a dance** — which **Keep** choices are on when you
-  [swap a dance](./perform.md#swap-a-dance) in Perform: **Same formation**,
-  **This level or easier**, **Same type** (offered only in a program that mixes
-  types) and **Not already in tonight's program**. All four start on. Figures to
-  keep always start off. A backup includes this setting, and it syncs to your
-  other devices once every device in the store has a version of the app that
-  knows it. If a newer version of the app saved these choices, this screen can't
-  read them: it shows the choices the app starts with, all on, and can't change
-  them until you update (your saved choices are kept). If the choices can't be
-  read at all, it says so and changes nothing.
+- **Auto-size Perform cards** (on) — scales each card to fit the screen in
+  [Perform mode](./glossary.md#perform-mode), never below your usual text size.
+  Off, you size the text yourself with **A−** and **A+**. It belongs to this
+  device. See [Set the stage](./perform.md#set-the-stage).
+- **Show timer when performing one dance** (on) — shows an elapsed timer, which
+  you can pause, while you perform a single dance.
+- **Show caller notes when performing a program** (on) — shows each slot's
+  caller note above the dance title.
+- **Confirm before leaving Perform mode** (on) — the close button and Back ask
+  **Exit Perform?** first. Off, you leave in one tap; a program keeps your place
+  either way. See [Leaving Perform](./perform.md#leaving-perform).
+- **Swap a dance** — which **Keep** choices start on when you
+  [swap a dance](./perform.md#swap-a-dance): **Same formation**, **This level or
+  easier**, **Same type** (offered only in a program that mixes types) and
+  **Not already in tonight's program**. All four start on; figures to keep
+  always start off. If a newer version of the app saved these choices, this
+  version uses all four and can't change them until you update.
 
 ### Calling history
 
-Two settings below decide **what counts** as called. They override the four
-under [Recency and history order](#recency-and-history-order), which only date
-and order what already counts.
+The first two settings here decide what counts as called; the four under
+[Recency and history order](#recency-and-history-order) only date and order
+what already counts. See
+[Track what you have called](./programs.md#track-what-you-have-called).
 
-- **Require "mark performed" for calling history** (off) — when on, a dance's
-  calling history lists only the [programs](./glossary.md#program) whose
-  [slot](./glossary.md#slot) was actually marked performed, rather than every
-  program the dance appears in. Either way, an
-  [alternate](./glossary.md#alt) counts only once you mark that slot performed;
-  **Mark all performed** and the **Performed** status skip alternates, so mark
-  the ones you used yourself.
-- **Show mark-performed toggles** (on) — adds a circle to the end of each dance
-  row on a saved program's summary, alternates included, so you can mark that
-  dance performed (or clear the mark) without opening the editor. Marking or
-  clearing offers an **Undo**. Turn it off and rows only show a check on dances
-  already marked performed. The change applies straight away.
-- **Mark all performed sets the status** (on) — **Mark all performed**, in the
-  program editor or on a program's summary, also sets the program's status to
-  **Performed**, and its **Undo** puts the marks and the status back together.
-  Turn it off to keep the status separate: Mark all performed then only marks
-  the dances. Either way, saving a change to **Performed** yourself marks every
-  unmarked dance except alternates, and changing the status back keeps the
-  marks.
-- **Require an event date for calling history** (off) — when on, a program with
-  no event date counts nowhere calling history is read (the "called ×N" count,
-  the **Calling history** filter, a dance's history list, the **Last called** sort, and
-  the repeated-venues and half summaries) until you give it a date. Duplicated
-  programs and programs another caller sends you arrive without a date. When
-  off, a program counts whether or not it has a date. It applies on top of the
-  other calling-history settings (all must pass).
+- **Require "mark performed" for calling history** (off) — counts only the
+  [slots](./glossary.md#slot) you marked performed, rather than every program
+  the dance is in. An [alternate](./glossary.md#alt) counts only once marked
+  either way.
+- **Show mark-performed toggles** (on) — adds a circle to each dance row on a
+  saved program's summary, so you can mark it performed without opening the
+  editor. Off, rows only show a check on dances already marked.
+- **Mark all performed sets the status** (on) — **Mark all performed** also
+  sets the program's status to **Performed**, and its **Undo** puts both back.
+  Off, it only marks the dances.
+- **Require an event date for calling history** (off) — a program with no event
+  date counts nowhere calling history is read until you give it a date.
+  Duplicated programs and programs someone sends you arrive without one.
+- **Track calling history for all callers** (off) — while this is off and you
+  have a [Default caller](#program-defaults), calling history and "called ×N"
+  count only programs led by that caller, plus programs with no caller (treated
+  as yours). Matching ignores spaces at either end and letter case. Turn it on,
+  or leave the default caller empty, to count every program.
+- **Repeated venues in calling history** (**3 venues**) — how many of the venues
+  where a dance was called more than once its history shows, up to 10, or
+  **Don't show**.
 
-- **Track calling history for all callers** (off) — when off *and* you've set a
-  [default caller for new programs](#program-defaults), a dance's calling history
-  and "called ×N" counts include only programs led by that caller (plus any
-  programs with no caller recorded, which are treated as your own). Turn it on —
-  or leave the default caller blank — to track every program that contains the
-  dance. Matching ignores surrounding spaces and letter case, and applies on top
-  of the *Require "mark performed"* setting (both must pass). Collection's
-  counts and **Last called** sort follow a change to the default caller straight
-  away.
-- **Repeated venues in calling history** (3) — shows the top venues where a
-  dance was called more than once. Choose **Don't show** to hide the summary, or
-  choose up to 10 venues.
-
-#### Recency and history order
+### Recency and history order
 
 These four settings never change what counts as called, so they never change
-"called ×N", whether the **Called** filter matches a dance, or the venue and half
-summaries. The two settings above decide that, and a slot they leave out is left
-out here too. These only change how calls are dated and ordered.
+"called ×N" or whether the **Called** filter matches a dance. They only change
+how calls are dated and ordered.
 
 - **Recency only counts dated programs** (on) — the **Called** filter's
-  **Within** windows (and so "not called within 3 months") skip a program with no
-  event date. Its dances still count as called, they just fall in no window. Turn
-  it off and an undated program is dated by when you marked the slot performed,
-  or else by when the program was last changed, so it shows up as recent after an
-  edit, even if you never marked it. Before this setting existed, a slot marked
-  performed in an undated program was dated by that mark, and one never marked
-  was in no window; no combination of these settings brings back exactly that.
+  **Within** windows skip a program with no event date; its dances still count
+  as called. Off, an undated program is dated by when you marked the slot
+  performed, or else by when the program was last changed.
 - **Recency only counts slots marked performed** (follows *Require "mark
   performed"*) — the **Within** windows skip a slot you have not marked
-  performed. Until you set it yourself it follows the *Require "mark performed"*
-  setting; once you switch it either way, your choice stays. With both recency
-  settings on, a slot must pass both.
-- **History order and Last called ignore undated programs** (off) — in a dance's
-  history list and the **Last called** sort, a program with no event date gets no
-  date. It is listed after the dated ones and gives no *last called* date, so a
-  dance whose only calls are undated sorts with the dances you have never called.
-  It still shows "called ×N". Off, such a program is ordered by when its slot was
-  marked performed, else by when it was last changed.
-- **History order and Last called ignore slots not marked performed** (off) — the
-  same for a slot you have not marked performed. With both on, only a dated slot
-  you marked performed gives a date.
+  performed. Until you set it, it matches **Require "mark performed" for
+  calling history**; once you set it, your choice stays.
+- **History order and Last called ignore undated programs** (off) — in a
+  dance's history and the **Last called** sort, a program with no event date
+  gives no date: it is listed after the dated ones, and a dance called only in
+  undated programs sorts with the dances you have never called. Off, such a
+  program is dated by when its slot was marked performed, or else by its last
+  change.
+- **History order and Last called ignore slots not marked performed** (off) —
+  the same, for a slot you have not marked performed.
 
 ### Calendar
 
-For [importing gigs from your online calendar](./programs.md#import-programs-from-your-calendar)
+Settings for [importing gigs from your online calendar](./programs.md#import-programs-from-your-calendar)
 as draft programs.
 
-- **Calendar address** — your calendar's iCal address (`https://…` or
-  `webcal://…`). One address per device. The setting shows only **Set** or
-  **Not set**, because a private calendar's address contains a secret; the
-  address itself appears when you edit the setting, and in the address box at
-  the top of the calendar import screen each time it opens. It is never synced
-  to your other devices, never put in a [backup file](./backup-portability.md)
-  (enter it again after a restore), and removed from
-  [diagnostics](#diagnostics). Your device's own backup is different: it can
-  copy the app's data, address included. See
+- **Calendar address** (**Not set**) — your calendar's iCal address
+  (`https://…` or `webcal://…`), one per device. The row shows only **Set** or
+  **Not set**, because a private calendar's address holds a secret. It is never
+  synced, never put in a backup file (enter it again after a restore), and kept
+  out of [diagnostics](#diagnostics). Your device's own backup can still copy
+  it; see
   [Your device's own backup](./backup-portability.md#your-devices-own-backup).
-- **Which events** — how far ahead to look: 3, 6 (the default) or 12 months.
-  Repeating events are read only 30 days ahead, whatever you choose.
-- **Only events whose title contains** — for a calendar that also holds things
-  other than gigs. Leave it empty for every event. It ignores capitals. This
-  dialog and the address dialog stay open once you have changed their text,
-  so a stray tap outside, **Esc** or **Back** doesn't lose a pasted address;
-  use **Cancel** to close one on purpose.
+- **Which events** (**6 months**) — how far ahead to look: **3 months**, **6
+  months** or **12 months**. Repeating events are read only 30 days ahead.
+- **Only events whose title contains** (**Every event**) — offers only events
+  whose title contains this text, ignoring capitals. This dialog and the
+  address dialog stay open once you change their text, so use **Cancel** to
+  close one on purpose.
 - **Import calendar when the app starts** (off) — reads your calendar once each
-  time the app starts, and never at any other time: not in the background, not
-  on a timer, not when you come back to the app. Like the automatic
-  [update check](#updates), it is off until you turn it on. With
-  [Device Sync](#device-sync) on, it first waits up to 30 seconds for the sync
-  the app runs when it starts, so events another of your devices has already
-  imported and synced aren't added again here. Both can still add a draft for
-  the same event if that device hasn't synced them yet, or if this one can't
-  sync when it starts (offline, or on mobile data with **Sync only on Wi-Fi**)
-  or takes longer than that.
-- **At startup** — what that run does with events not imported before:
-  - **Report new events** (the default) — adds nothing. If there are new events,
-    a message says how many, with **Review**, which opens the import review with
-    what was found; nothing is added until you choose **Import** there.
-  - **Add them as drafts** — adds a draft program for each new event, with the
-    same rules as an import you start, and says so, with **Undo** and **Show**.
-    **Undo** moves the drafts you haven't touched to Recently deleted, so the
-    next start doesn't add them again: the import skips events whose
-    programs are there, until they leave it for good (after the time set in
-    [Recently deleted](#recently-deleted), 30 days unless you change it). A
-    draft you have started filling in is kept.
+  time the app starts, and never at any other time. With
+  [Device Sync](./device-sync.md) on, it first waits up to 30 seconds for the sync
+  the app runs when it starts, so events another device has already imported
+  and synced aren't added again. A device that hasn't synced yet, or can't sync
+  at startup (offline, or on mobile data with **Sync only on Wi-Fi**), can
+  still add a draft for the same event.
+- **At startup** (**Report new events**) — shown while the switch above is on.
+  - **Report new events** adds nothing. A message says how many new events
+    there are, with **Review** to open the import review.
+  - **Add them as drafts** adds a draft program for each new event and says
+    so, with **Undo** and **Show**. **Undo** moves the drafts you haven't
+    touched to Recently deleted, so the next start doesn't add them again.
 
-  Either way, if another message is showing when the run finishes (the
-  **Undo** of something you just deleted, say), this one waits until it has
-  gone. It also waits while you are in [Perform mode](./perform.md), and
-  shows once you leave it. If the app closes while you are still performing,
-  the message is not shown, but in **Add them as drafts** mode the drafts
-  have been added all the same.
-
-  Either way it never changes a program you already have. If an event you
-  imported has changed or been canceled, the message only counts it ("1 change
-  needs you") and **Review** shows it.
-- If the run can't reach the calendar, nothing tells you at the time. A line
-  here says what the last run did ("Checked at startup 22 Nov: 2 new events",
-  or that it couldn't reach the calendar), and after it has failed 3 times in a
-  row, a notice here says so, with a hint to check the address. A successful
-  run, or changing the address, clears it. A run that reached the calendar but
-  couldn't read it, such as a Wi-Fi sign-in page, says so on that line, and
-  neither counts toward the notice nor clears it.
+  Either way, a changed or canceled event is only counted ("1 change needs
+  you") for you to review, and no program you have is changed. The message
+  waits while another message is showing, and while you are in
+  [Perform mode](./perform.md).
+- After a run, a line here says what it did ("Checked at startup 22 Nov: 2 new
+  events", or that it couldn't reach the calendar). If the app can't reach the
+  calendar at startup it says nothing at the time; after 3 failures in a row a
+  notice appears here, with a hint to check the address or your connection.
 - **Pull now** — opens the calendar import.
 
-**Which events** and the title filter travel with your other preferences; the
-address does not. The startup switch and **At startup** stay on this device,
-like the update check's, but a backup keeps them.
+**Which events** and the title filter travel to your other devices. The startup
+switch and **At startup** stay on this device, but a backup keeps them.
 
 ## Appearance
 
-The **Appearance** section controls how the app looks.
+How the app looks.
 
 ### Theme
 
-The **Theme** row shows the theme you're using under its title; tap it to open
-the **Theme** screen. There the built-in themes are grouped under **System** (follows your
-device), **Default** (Light, Dark, Soft dark, then High contrast), **Light** and
-**Dark** — named color palettes, including editor-inspired schemes — with your
-saved custom themes under **Custom themes** after them. On a phone the built-in
-theme cards sit in two columns (one at larger text sizes). Selecting a theme
-previews and applies it right away.
-There's a **High contrast** theme for maximum legibility — see the
-[Accessibility guide](./accessibility.md) for when it helps.
+The **Theme** row shows the theme you're using (**System** to start); select it
+to open the **Theme** screen. Built-in themes are grouped under **System**
+(follows your device), **Default** (Light, Dark, Soft dark, High contrast),
+**Light** and **Dark**, with your own themes under **Custom themes**. Selecting
+a theme applies it at once. See
+[Themes, contrast, and the dark stage](./accessibility.md#themes-contrast-and-the-dark-stage)
+for which themes help most on stage.
 
-Type in **Search themes…** to find a theme by its name, or by a color or
-character word such as *purple*, *green*, *warm*, *pastel*, *muted* or *retro*.
-On a computer the box is ready to type in as soon as the screen opens; on a
-phone, tap it first. The headings give way to just the matching themes, with a
-count of them above, which a screen reader reads out as you type. Every word you
-type has to match, so *dark purple* finds the dark themes that are purple, and
-accents are optional: *frappe* finds *Catppuccin Frappé*.
+**Search themes…** finds a theme by its name, or by a color or character word
+such as *purple*, *warm*, *pastel* or *retro*. Every word has to match, and
+accents are optional: *frappe* finds *Catppuccin Frappé*. On a computer the box
+is ready to type in when the screen opens.
 
 ### Custom themes
 
-- **+ Custom theme** — the floating button on the Theme screen opens an editor
-  seeded from your current theme, so you start from something familiar. You can
-  tune any color in it. When you save, the new theme becomes your theme and the
-  screen scrolls to its card.
-- Saved custom themes are listed under **Custom themes** on the Theme screen,
-  and can be selected, edited, duplicated, or deleted at any time.
-  Deleting one offers **Undo**, which also makes it your theme again if it was.
-  They sync to your other devices along with your other settings when sync is on, and deleting a theme deletes it on those devices too.
+- **+ Custom theme** (the floating button on the Theme screen) opens an editor
+  that starts from your current theme. Saving makes the new theme yours.
+- A custom theme's card can be selected, edited, duplicated or deleted.
+  Deleting offers **Undo**. Custom themes sync to your other devices, and
+  deleting one deletes it there too.
 
 ### Easter eggs
 
-- **Color-named dances tint the theme** (off by default) — a playful surprise:
-  open a dance whose title names a color, like *Baby Rose* or *Blue Boy*, and its
-  view is tinted that color. It steps aside when a high-contrast theme is active,
-  so readability always wins.
+- **Color-named dances tint the theme** (off) — opening a dance whose title
+  names a color, like *Baby Rose* or *Blue Boy*, tints its view that color. It
+  steps aside in High contrast.
 
 ### Set lists
 
-- **Color-code set-list rows** — tints each dance row in a program's set list
-  (both the read-only summary and the builder) by its
-  [formation](./glossary.md#formation) family — contras, triplets, mixers,
-  circles, and squares each get their own accent, so you can read the *shape* of a program at a
-  glance. Dances marked as [mixers](./glossary.md#mixer) always get the mixer
-  accent regardless of their formation, so a mixer-flagged Improper reads as
-  a mixer rather than a contra, even if you have given that formation its own
-  color (see [Formation colors](#formation-colors) below). The formation (and "Mixer" when applicable) is
-  always shown as text on the row too, so rows stay fully readable without relying
-  on color, and the family tints switch to a brighter set on dark themes and
-  High contrast. On by default;
-  turn it off to hide the tints (your own formation colors are hidden with them).
+- **Color-code set-list rows** (on) — tints each dance row in a program's
+  summary and builder by its [formation](./glossary.md#formation) family:
+  contras, triplets, mixers, circles and squares. A dance marked as a
+  [mixer](./glossary.md#mixer) always gets the mixer accent. The formation is
+  always written on the row too, so nothing depends on color. Off, rows show no
+  color at all, your own formation colors included.
 
 ### Formation colors
 
-- **Formation label colors** — highlight individual formations in your own
-  colors (for example Becket clockwise in yellow and Becket counter-clockwise in
-  pink). Your choices show on dance cards, in dance detail, in the Perform
-  header, and on set-list rows in a program's summary and builder. On a set-list
-  row your color replaces the built-in tint for that formation's family; a
-  formation you haven't colored keeps its family tint, and a dance marked as a
-  mixer keeps the mixer accent. Your color is used as you chose it in every
-  theme, High contrast included, because on a row it only paints the edge of the
-  row, never text. With **Color-code set-list rows** off, set-list rows show no
-  color at all.
+- **Formation label colors** — give a formation a color of your own, such as
+  Becket clockwise in yellow. It shows on dance cards, in dance detail, in the
+  Perform header and on set-list rows, where it replaces the family tint (a
+  mixer keeps the mixer accent). Your color is used as you chose it in every
+  theme, because on a row it paints only the row's edge, never text.
 
 ### Tag colors
 
-- **Tag colors** — give a tag its own color so it stands out wherever it
-  appears, on dance cards and in dance detail. Only the tags you color change;
-  every other tag looks exactly as it does now. The tag's name is always shown
-  beside the color, so tags stay readable without relying on color, and the
-  app picks a black or white label automatically so your color stays legible in
-  every theme. This opens the Tags manager (also under **Collection ▸ Dances ▸
-  Tags**): choose **Color…** in a tag's menu to pick one, or **Remove color**.
+- **Tag colors** — opens the Tags manager, where **Color…** in a tag's menu
+  gives the tag a color on dance cards and in dance detail, and **Remove
+  color** takes it away. The tag's name always shows, on a black or white label
+  the app picks to stay readable.
 
 ## Dialect
 
-The **Dialect** section is your library of [dialects](./glossary.md#dialect) — the
-role names and wording the app uses when it describes dances.
+Your library of [dialects](./glossary.md#dialect): the role names and wording
+the app uses for dances. See [Dialect](./dialects.md) for choosing and
+customizing them.
 
-- Each type of dance (**Contra**, **English (ECD)**, **Square**) has its own
-  dialects. Choose the type at the top of the section; the list below shows that
-  type's dialects, and each dance reads in the active dialect of its own type.
-- **New dialect** starts a dialect of your own, and **Duplicate from…** copies
-  an existing one as a starting point.
-- Preset dialects are read-only, but you can **Duplicate to customize** to make
-  your own version.
-- Custom dialects can be edited (**Edit terms**), renamed, or deleted. Deleting
-  one offers **Undo**, which also makes it active again if it was.
-- One dialect is active at a time for each type; select a dialect in the list
-  to make it active for that type.
-- **Duplicate from another type…** copies one of your own dialects from another
-  type of dance into this one, keeping its name and words. English and square
-  dances start in Larks/Robins until you choose or copy a dialect for them.
+### Dialects
+
+- Choose the type of dance at the top: **Contra**, **English (ECD)** or
+  **Square**. Each type has its own dialects and its own active dialect, and
+  each dance reads in the active dialect of its type. English and square dances
+  start in Larks/Robins.
+- Select a dialect to make it active for that type.
+- **New dialect** starts one of your own; **Duplicate from…** copies an
+  existing one; **Duplicate from another type…** copies one of your own from
+  another type of dance, with its name and words.
+- A preset dialect (marked **Preset**) is read-only: **Duplicate to customize**
+  makes your own copy. Your own dialects can be edited (**Edit terms**),
+  renamed or deleted; deleting offers **Undo**.
 
 ### Dance details & shorthands
 
-- **Canonical figure text** (off by default) — allow dance details to show
-  canonical role and move names. When it is off, dance details open in your
-  active dialect and do not show the in-detail **Canonical** switch.
-- **Auto-convert all discouraged terms** (on by default) — show supported
-  discouraged terms in canonical wording across read-only dance details,
-  shorthands, notes, Perform mode, and exports. Saved text and entry fields are
-  unchanged, and a dance's title, other titles and Barnes reference always show
-  as you typed them.
-- **Open dance details in canonical terms** — when this and **Canonical figure
-  text** are both on, dance details open in canonical wording. While
-  **Canonical figure text** is off, this preference is kept but has no effect.
-- **Free-text entry** (off by default) — when on, adding a figure lets you type
-  a whole line (for example "neighbor balance & swing") instead of building it
-  field by field. A figure already in the dance still opens in the full editor,
-  but a line typed into its move and entered replaces it with what the line
-  reads as, and a new dance starts with no figures unless you have saved
-  starting figures. See [Free-text entry](./authoring.md#free-text-entry).
-- **Figure shorthands** — map short tokens to one or more figures you can insert
-  during free-text entry. This row is grayed out until **Free-text entry** is on. See
+- **Canonical figure text** (off) — lets dance details show canonical role and
+  move names, and offers the **Canonical** switch on a dance's details.
+- **Auto-convert all discouraged terms** (on) — shows supported discouraged
+  terms in canonical wording in read-only dance details, shorthands, notes,
+  Perform mode and exports. Saved text and entry fields are unchanged, and so
+  are a dance's titles and Barnes reference.
+- **Open dance details in canonical terms** (off) — while **Canonical figure
+  text** is on, dance details open in canonical wording. Grayed out while
+  **Canonical figure text** is off.
+- **Free-text entry** (off) — adding a figure lets you type a whole line, such
+  as "neighbor balance & swing", instead of building it field by field. See
+  [Free-text entry](./authoring.md#free-text-entry).
+- **Figure shorthands** — short tokens that insert one or more figures during
+  free-text entry. Grayed out until **Free-text entry** is on. See
   [Figure shorthands](./authoring.md#figure-shorthands).
-- **Walkthrough snippets** — manage your personal, per-figure walkthrough
-  wording. These settings are independent of canonical figure text. Deleting a
-  snippet offers **Undo**.
-
-This is the entry point — see [Dialect](./dialects.md) for the full story on
-choosing and customizing wording.
+- **Walkthrough snippets** — your saved per-figure walkthrough wording.
+  Deleting a snippet offers **Undo**.
 
 ## Language & region
 
-The **Language & region** section sets the app's language, then how dates
-are shown.
+The app's language, and how dates are shown.
 
 ### Language
 
-- **App language** — choose **System default** or one of the bundled languages
-  (currently English, German, French, Japanese, Danish, and Dutch). Changing it
-  re-renders the app immediately and is remembered next time you open the app.
-  With **System default**, the app follows your device's language when it is one
-  of those bundled languages and otherwise uses English. The language belongs to
-  this device: it is not synced to your other devices, so each one can use its
-  own, but a backup includes it.
-  Your dance content — figure and call wording — is governed by your chosen
-  [dialect](./dialects.md), independent of the interface language.
+- **App language** (**System default**) — **System default** or one of the
+  bundled languages: English, German, French, Japanese, Danish and Dutch. With
+  **System default**, the app uses your device's language if it is one of
+  those, and English otherwise. It belongs to this device. Figure and call
+  wording follow your [dialect](./dialects.md), not the app language.
 
 ### Formats
 
-- **Date format** — choose **System default**, **Year-month-day**,
-  **Day/month/year**, **Month/day/year**, or **Custom…**. A live example shows the
-  result, and your choice controls how program event dates appear: in the
-  Programs list and editor, in a dance's calling history, and in printed and
-  emailed set lists and PDFs. **System default** always includes the year and
-  follows your **device's region** (not the app language): on a phone in
-  Denmark, an English-language app shows `15.7.2026`, whether the phone itself
-  is set to Danish or English. It uses all-numbers dates, so a date never mixes
-  two languages' month names. A few multilingual regions (Belgium, say) have no
-  single order and use your device language's default. Pick a fixed format or
-  **Custom…** if you want one layout everywhere.
+- **Date format** (**System default**) — **System default**, **Year-month-day**,
+  **Day/month/year**, **Month/day/year** or **Custom…**, with an example of the
+  result. It sets how program event dates look in the Programs list and editor,
+  in a dance's calling history, in printed and emailed set lists, and in dates
+  the app stamps itself (such as when Device Sync last ran). **System default**
+  always shows the year, in all-number form, in the order of your device's
+  region rather than the app language: a phone in Denmark shows `15.7.2026` in
+  any language. The time of day after a date uses the 24-hour clock when your
+  device does.
 
-  The same choice formats the dates the app stamps itself, such as when an
-  unsaved draft was saved, when Device Sync last ran and when a version on a
-  sync conflict was changed. The time of day after the date stays in the app
-  language, in the 24-hour clock (15:04) when your device is set to it,
-  otherwise your language's usual form (3:04 PM in English).
-
-  A custom pattern is built from these tokens:
+  A **Custom…** pattern is built from these tokens:
 
   | Token | Meaning |
   |---|---|
@@ -695,466 +501,412 @@ are shown.
   | `MMMM` | Month as a full name |
   | `d` or `dd` | Day |
 
-  Separate them with a hyphen, slash, dot, comma, or space. If a pattern isn't
-  recognized the app says so and falls back to the system default until you
-  correct it.
-
-- **First day of week** — choose **System default**, **Sunday**, **Monday**, or
-  **Saturday**. This sets which day starts the week in the date views the app
-  draws for itself — today that is the "this week" strip at the top of the
-  Programs list, which reorders the moment you change the setting. Date *entry*
-  still uses the system picker, which follows the app's active language.
+  Separate them with a hyphen, slash, dot, comma or space. If the app doesn't
+  recognize a pattern, it says so and uses the system default until you fix it.
+- **First day of week** (**System default**) — **System default**, **Sunday**,
+  **Monday** or **Saturday**. It sets which day starts the week in the date
+  views the app draws itself, such as the this-week strip at the top of the
+  Programs list. Date pickers follow the app language.
 
 ## Defaults
 
-The **Defaults** section sets starting points: how lists open, what dance rows
-show, and what new programs and dances begin with. Every default here can still
-be changed on each item later — they save you repetitive setup.
+Starting points: how lists open, what dance rows show, and what new programs and
+dances begin with. You can still change each item on its own later.
 
 ### Display defaults
 
-- **Collection sort order** and **Programs sort order** — the order your
-  library and your Programs list use when you open them. Choose a fixed order,
-  or **Last used** to open with the sort and direction you last used while
-  browsing. You can still change the sort while browsing. The program dance
-  picker also opens in the Collection sort order; a sort you choose in the
-  picker is not remembered as the last used.
-- **Ascending / Descending** — shown under a fixed sort order. It sets which
-  way that list opens, so you can have Programs always open newest event first.
-  Each order starts in its natural direction (Title and Event date ascending,
-  Recently updated descending), and choosing a different sort order puts the
-  direction back to that sort's natural one. It is hidden under **Last used**,
-  which remembers the direction itself.
+- **Collection sort order** and **Programs sort order** — how the Collection
+  and the Programs list are sorted when you open them: a fixed order, or **Last
+  used** to open with the sort and direction you last used. The program dance
+  picker opens in the Collection sort order.
+- **Ascending** / **Descending** — shown under a fixed sort order, to set which
+  way the list opens. Each sort starts in its natural direction (Title and
+  Event date ascending, Recently updated descending).
 
 ### Collection card fields
 
-Choose which details appear on each dance row in your collection and in the
-program dance picker: **Authors**, **Times called**, **Formation**, **Status**,
-**Level**, **Rating**, **Tags**, and **Custom fields**. All of them are shown by
-default.
+Which details show on each dance row in the Collection and the program dance
+picker: **Authors**, **Times called**, **Formation**, **Status**, **Level**,
+**Rating**, **Tags** and **Custom fields**. All are on.
 
 ### Shared dance fields
 
-Choose which details appear when you share, copy, or export a program or dance:
+Which details appear when you share, copy or export a program or dance:
 **Authors**, **Formation**, **Level**, **Mixer**, **Status**, **Phrase**,
-**Calling notes**, **Walkthrough**, **Tunes**, **Hook**, **Sources**, and
-**Meter, key and Barnes**. Everything except tunes, the hook and sources is
-shown by default; those three are hidden until you turn them on. If you had
-changed this list before **Meter, key and Barnes** was added, it starts off.
-See
+**Calling notes**, **Walkthrough**, **Tunes**, **Hook**, **Sources** and
+**Meter, key and Barnes**. All are on except **Tunes**, **Hook** and
+**Sources**. See
 [Choose which dance fields appear](./sharing.md#choose-which-dance-fields-appear).
 
 ### Collection filters
 
-Choose which filters appear in the **Filters** panel on the Collection screen and
-when you pick dances for a program. Every filter is shown until you untick it,
-and each of your searchable custom fields has its own checkbox. Hiding a filter
-only removes it from the panel: it does not delete anything, and the Advanced
-search can still use the same properties. This differs from a custom field's own
-**Searchable** setting, which also keeps the field's values out of the search
-bar (see [Make your own fields](./collection.md#make-your-own-fields)). If you hide a filter that is currently
-narrowing the list, its selection is cleared. A filter that is narrowing the
-list when you open a dance's tag from its detail page stays visible until you
-clear it.
+Which filters appear in the **Filters** panel of the Collection and of the
+program dance picker, including one for each searchable custom field. All are
+shown. Hiding a filter removes it from the panel only: Advanced search can
+still use it, and nothing is deleted. Hiding a filter that is narrowing the
+list clears its selection. A custom field's own **Searchable** setting is
+different; see [Make your own fields](./collection.md#make-your-own-fields).
 
 ### Program defaults
 
 Select **Program defaults** to open this group.
 
-- **Default caller** and **Default band** — prefilled into each new program, and
-  editable per program.
-- **Program templates** — opens the list of your templates. A template is a
-  named, ordered list of dances, caller notes, breaks and free-text entries
-  that a new program starts with: one for a family dance, one for a regular
-  Saturday contra, and so on. Use **New template** to add one, select a
-  template to edit its name and slots, and use its ⋮ menu to **Rename**,
-  **Duplicate** or **Delete** it (Delete offers Undo). Drag a template, or use
-  its move up and move down buttons, to change the order **New program** lists
-  them in. Dances that are no longer in your collection are skipped when a
-  program is made from a template. The template name dialog, and the slot
-  rule dialog below, stay open once you have typed in them, so a stray tap
-  outside, **Esc** or **Back** doesn't lose the name or label; use **Cancel**
-  to close one on purpose.
-- **Slot rules** (optional) — in a template, **Add slot rule** adds a slot
-  that names a kind of dance instead of one dance: a label, such as "Easy
-  family opener", and one of your [saved
-  searches](./collection.md#save-a-search-and-use-it-again), such as "Family
-  dances". Below its label, the rule shows the saved search it uses. A program
-  made from the template gets a **placeholder** in that slot, showing the label,
-  and you choose the dance later with **Fill** (see [Build a
-  program](./programs.md#fill-a-placeholder)). A template without a slot rule
-  makes exactly the slots it always did. A rule's **Edit** button (the pencil)
-  changes its label or saved search; its label can't be "Break", which marks a
-  break. A rule whose saved search is gone, or can't be opened, says so in
-  **Edit** too, and keeps that search until you choose another, so you can
-  still change its label and save it. While a template has a rule that uses a saved search, that search
-  can't be deleted; the message names the template and the rule. If the
-  saved search you choose for a rule is deleted before the rule is saved, the
-  template says so and undoes just that rule: a new rule is removed, and an
-  edited one goes back to how it was. If the saved search is gone anyway
-  (deleted on another device, say), or can't be opened, the rule's row says
-  so, and the placeholder still offers Fill. If your saved searches can't be
-  read at all, a rule whose search the app hasn't seen shows just **Slot
-  rule**, rather than guess that its search is gone; reopen the template once
-  they can be read. **Duplicate** won't copy a
-  template while one of its slot rules uses a saved search that has been
-  deleted; the message names the rule, so you can edit or remove it first.
-- **Rules** (optional, *Experimental*) — while [Event rules](#event-rules) is
-  on, a template has a **Rules** row under its name, listing the template's
-  rules: each by its nickname with its sentence beneath, or by its sentence if
-  it has no nickname. A rule whose saved search was deleted or can't be read,
-  or that a newer version of the app made, is marked **Needs attention**, as
-  in Manage rules, and a program doesn't check it; while your saved searches
-  can't be read, no rule is marked for its search. Select it to open the same
-  rule picker a program has, with **New rule…** at the top: tick the rules a
-  program made from this template should start with, and untick one to take it
-  off. They are added to each new program made from the template (see [Rules
-  that come with a
-  template](./programs.md#check-your-program-against-your-rules)); changing
-  them later changes no program already made. A rule you delete stays on the
-  template, shown as **Removed**, and isn't added to new programs; **Undo** of
-  the delete brings it back on the template too. A rule this device doesn't
-  have, still on its way from another device or gone for good, is shown as
-  **A rule that isn't on this device**; the picker says how many there are,
-  and **Remove** there takes them off the template. A template can carry up to 64
-  rules; once it does, only the rules you deleted are let go to make room for
-  another.
-- **Default template** — the template a new program starts from when you are
-  not asked to choose, or **Blank program**. The first template you add
-  becomes the default unless you have chosen Blank program. With two or more
-  templates,
-  **New program** asks which to start from, listing the default first; with
-  one template or none it uses the default without asking. The Default
-  template also fills the drafts a
-  [calendar import](./programs.md#import-programs-from-your-calendar) creates.
-  Otherwise templates apply only to programs you start with **New program**:
-  other imports, duplicates, programs someone shared with you, and **Create a
-  new program with this dance** keep their own slots.
+- **Default caller** and **Default band** (empty) — filled in on each new
+  program; you can change them per program.
+- **Program templates** — your templates, each a named list of dances, caller
+  notes, breaks and free-text entries that a new program starts with. Use **New
+  template** to add one, select one to edit its name and **Slots**, and use its
+  ⋮ menu to **Rename**, **Duplicate** or **Delete** it (with **Undo**). Drag a
+  template, or use its move buttons, to set the order **New program** lists
+  them in. A dance no longer in your collection is skipped when a program is
+  made. The template name and slot rule dialogs stay open once you type in
+  them, so use **Cancel** to close one on purpose. See
+  [Create and manage programs](./programs.md#create-and-manage-programs).
+- **Slot rules** — in a template, **Add slot rule** adds a slot that names a
+  kind of dance instead of one dance: a **Label**, such as "Easy family
+  opener", and one of your [saved
+  searches](./collection.md#save-a-search-and-use-it-again). A program made from
+  the template gets a placeholder there, which you fill later (see [Fill a
+  placeholder](./programs.md#fill-a-placeholder)). A label can't be "Break",
+  which marks a break.
+  - The pencil edits a rule's label or saved search.
+  - While a rule uses a saved search, that search can't be deleted.
+  - If the saved search is deleted elsewhere, or can't be opened, the rule's
+    row and **Edit** say so; the rule keeps it until you choose another, and
+    its placeholder still offers **Fill**. While your saved searches can't be
+    read at all, the rule shows just **Slot rule**.
+  - **Duplicate** won't copy a template whose slot rule uses a deleted saved
+    search; the message names the rule.
+- **Rules** — shown on a template while [Event rules](#event-rules) is on. It
+  lists the [rules](./programs.md#check-your-program-against-your-rules) each
+  program made from the template starts with; select it to tick or untick
+  rules, or **New rule…**. Changing them doesn't change programs already made.
+  A rule marked **Needs attention** isn't checked. A rule you deleted stays on
+  the template marked **Removed** and isn't added to new programs. A rule this
+  device doesn't have shows as **A rule that isn't on this device**, and
+  **Remove** takes those off. A template holds up to 64 rules.
+- **Default template** — what a new program starts from when you aren't asked:
+  a template, or **Blank program**. The first template you add becomes the
+  default unless you chose Blank program. With two or more templates, **New
+  program** asks which to use. The default template also fills the drafts a
+  [calendar import](./programs.md#import-programs-from-your-calendar) creates;
+  other imports, duplicates and shared programs keep their own slots.
 
-If you had set up a **Starting program** before templates arrived, it became
-your first template, named "Starting program", and your Default template, so
-**New program** works as it did. Each template syncs to your other devices as
-its own setting, so editing two different templates on two devices keeps both
-edits; templates wait to sync until every device in the store has a version
-of the app that knows them, and a template that carries rules waits until
-every device knows event rules too.
+Each template syncs to your other devices as its own setting, so edits to two
+different templates on two devices are both kept. Templates wait to sync until
+every device in the store has a version of the app that knows them.
 
 ### Import defaults
 
 Select **Import defaults** to open this group.
 
-- **Tags for imported dances** — tick the tags you want added to each new dance
-  you import on its own: from the import screen (including a pasted list of
-  titles), from an online search (including the one in the program editor's
-  dance picker), or from a shared dance link. It applies only
-  to dances the import creates, including those from a file someone shared with
-  you, alongside the tags the sender gave them. A dance an import updates in
-  place, and a dance created for a program slot while importing a program (from
-  a file, from a title list, or from ContraDB), keep whatever tags they already
-  have. A program in a Caller's Companion file, a shared file, or a published
-  collection is still imported, but only its dances receive the tags. You can choose up to 50 tags. The choice is remembered by tag name, so it
-  survives a sync or a merge restore. Renaming or merging a tag in the
-  [Tags manager](#dances) updates the choice to the new name, and deleting one
-  there removes it from the choice, on every device you sync. A tag deleted
-  some other way, such as on a device running an older version of the app,
-  stays in the choice until you change it, and imports simply skip it. Dances you create in the editor are not tagged either.
-  Choosing tags here does not change dances already in your collection, and
-  **Undo** on an import removes the dances it created along with their tags
-  (the tags themselves stay).
+- **Tags for imported dances** (none) — tags added to each new dance an import
+  creates: from the import screen (including a pasted list of titles), an
+  online search, a shared dance link, or a file someone shared with you. You
+  can choose up to 50.
+  - Dances an import updates in place, dances created for a program's slots
+    while importing a program, and dances you create in the editor are not
+    tagged.
+  - The choice is kept by tag name, so it survives a sync or a restore.
+    Renaming or merging a tag in the [Tags manager](#dances) updates it, and
+    deleting one there removes it. A tag deleted some other way is skipped.
+  - Choosing tags doesn't change dances you already have. **Undo** on an
+    import removes the dances it created; the tags themselves stay.
 
 ### Dance-authoring defaults
 
-These help if you write your own dances. Select **Dance-authoring defaults** to
-open this group. You can override any of them per dance, and
-[Write & edit dances](./authoring.md) covers them in context.
+Select **Dance-authoring defaults** to open this group. You can change any of
+these per dance; [Write & edit dances](./authoring.md) covers them in context.
 
-- **Level** — open this to manage the difficulty levels used by dance editors,
-  collection filters, and batch actions. Add a level, rename it, or move it to
-  a different position by dragging it or with its **Move up** and **Move down**
-  buttons; renaming keeps existing dances attached to that level.
-  A level can't be removed while any dance uses it. A dance in **Recently
-  deleted** doesn't count, so it won't stop you removing a level, and restoring
-  that dance brings the level back. Until then, that dance is backed up without
-  a level, and shared without one unless the level was one that ships with the
-  app. Once no dance
-  uses it, you can remove any level, including the ones that ship with the app. Removing a level asks nothing first and shows
-  **Undo** for a few seconds, which puts the level back in its place.
-- **Type**, **Formation**, and **Progression** — the starting choices for a new
-  dance. **Type** can also be **Last used**, so a new dance starts as the type of
-  the last new dance you saved. Until you save one, it starts as contra.
-- **Default phrase structure** — leave blank for the standard 4×16 A1 A2 B1 B2, or
-  set your own, as rows of phrases, bars per phrase and beats per bar or by
-  writing it in the field under them. English phrase names
-  (`A:2*8*2 + B:1*8*2`) go in the field; the rows don't show for a default
-  that has them, and are dimmed if you type them.
-- **Starting figures** — the figures a new dance begins with; defaults to eight
-  stand stills of eight beats each, or to none while **Free-text entry** is on.
-  Clear it for a blank new dance.
-- **Meanwhile defaults** — the ordinary side figures used when you choose **Add
-  meanwhile** while authoring a dance. Leave this list empty to start with two
-  blank sides, or configure up to six ordinary sides. If only one side is
-  configured, the app adds a blank second side so the container can be completed.
-  Invalid or unavailable saved defaults use two stand-still sides.
-- **Modifier defaults** — the core and modifier figures used when you choose
-  **Add modifier** while authoring a dance. Leave this list empty to start with
-  two blank figures, or configure up to six figures. If only one figure is
-  configured, the app adds a blank second one. Invalid or unavailable saved
-  defaults use two stand-still figures.
-- While [Custom Figures](#glossary-and-custom-figures) is on, each of these three
-  lists also offers your own new figures for the **Type** set above, as the
-  dance editor offers them for a dance's form. A list keeps a figure it
-  already holds when you change the form.
-- **Move defaults** — preferred parameter values applied automatically when you
-  insert a [move](./glossary.md#move) while writing, whether you pick it or type
-  it with **Free-text entry**. These override that move's built-in defaults, but
-  not a value you type in the line (`half hey`), and you can still change any
-  parameter afterwards. While
-  Custom Figures is on, **Custom Figures defaults** lists each of your
-  figures that can be used (not one marked **Needs repair**): a figure keeps its own defaults, the values it starts with and its
-  beats, so choosing one opens it to change them.
-- **Aggressively recompute figure beats** (off by default) — when on, changing a
-  figure's move or a parameter that affects timing recalculates its beat count
-  immediately, even overwriting a beat count you typed in by hand. When off, a
-  beat count you've edited is only changed automatically when you switch a
-  balance option on or off, which adds or removes 4 beats.
+- **Level** — the difficulty levels used by the dance editor, filters and batch
+  actions. Add, rename or reorder them (drag, or **Move up** and **Move down**);
+  renaming keeps dances attached. A level can't be removed while a dance uses
+  it (a dance in Recently deleted doesn't count, and restoring it brings the
+  level back). Removing a level doesn't ask first, and offers **Undo**.
+- **Type** (**Contra**), **Formation** and **Progression** — what a new dance
+  starts as. **Type** can also be **Last used**: the type of the last new dance
+  you saved.
+- **Default phrase structure** (blank) — blank means the standard 4×16
+  (A1 A2 B1 B2). Set your own as rows of phrases, bars and beats, or type it in
+  the field below them. English phrase names (`A:2*8*2 + B:1*8*2`) go in the
+  field.
+- **Starting figures** — the figures a new dance begins with: eight stand stills
+  of eight beats, or none while **Free-text entry** is on. Clear it for a blank
+  dance.
+- **Meanwhile defaults** and **Modifier defaults** (empty) — the figures used
+  when you choose **Add meanwhile** or **Add modifier** while writing a dance.
+  Empty starts with two blank figures; you can set up to six. One set figure
+  gets a blank companion. Saved defaults the app can't use become two stand
+  stills.
+- While [Custom Figures](#glossary-and-custom-figures) is on, these three lists
+  also offer your own figures for the **Type** above.
+- **Move defaults** — preferred values for a [move](./glossary.md#move)'s
+  parameters, used when you insert it, whether you pick it or type it. They
+  override the move's built-in defaults, but not a value you type in the line.
+  While Custom Figures is on, **Custom Figures defaults** lists your own
+  figures: each keeps its own starting values and beats, and you choose one to
+  change them.
+- **Aggressively recompute figure beats** (off) — changing a figure's move, or
+  a parameter that affects timing, recalculates its beats at once, even over a
+  beat count you typed. Off, a typed beat count changes only when you switch a
+  balance on or off.
 
 ## Updates
 
-The **Updates** section lets the app tell you when a newer version is out — and,
-on desktop, help you install it. Nothing here happens behind your back: the app
-never updates itself automatically, and no update is ever downloaded or installed
-without you choosing to.
+The **Updates** section tells you when a newer version is out and, on a
+computer, helps you install it. The app never updates itself, and nothing is
+downloaded or installed until you choose.
 
-- **Check for updates** — check right now, any time. It shows the version you're
-  on (including a beta suffix, if yours has one) and whether a newer one is available. If it can't check, for example because
-  you're offline, it says so in the same line rather than reporting that nothing
-  was found; it never interrupts you with an error dialog. If the update service
-  has a release in a form this version can't read, the line says a newer version
-  is available from the Releases page.
-- **Beta channel** (off by default) — turn this on to be offered pre-release beta
-  versions. Left off, you're only offered stable releases. While Caller's
-  Compendium is in beta, every release is a beta release, so turn this on if you
-  want the app to tell you about new versions.
-- **Check automatically** (off by default) — when on, the app quietly checks for a
-  newer version as it starts up. If that check can't complete, it stays quiet.
-  Left off, checking only happens when you ask.
+- **Check for updates** — checks now. The row shows your version (with its beta
+  suffix, if any) and the result. If it can't check, for example offline, it
+  says so on the same line.
+- **Beta channel** (off) — offers beta versions. Off, you're offered stable
+  releases only. While Caller's Compendium is in beta, every release is a beta,
+  so turn this on to hear about new versions.
+- **Check automatically** (off) — checks quietly each time the app starts.
 
-When an update is available, a dismissible banner points you to the release so you
-can read what's new before deciding.
+When an update is found, a banner lets you read what's new before you decide.
 
-How you installed the app decides what Updates offers:
+What Updates offers depends on how you installed the app:
 
-- **Installed from an app store** (iOS, or Android through Google Play): the
-  store updates the app. Updates shows a note saying so, with no **Check for
-  updates** button or **Beta channel** switch, and the app never offers an
-  update. With **Check automatically** on, it still looks for an end-of-support date; the notice
-  appears here and as a banner, and **Get update** opens the store (TestFlight on
-  iOS, Google Play on Android).
-- **Portable copy** (the Windows .zip or the Linux .tar.gz): the app checks as
-  usual, but instead of **Download & install update** it tells you to download
-  the new archive from the release. Choose the row (or **View release** on the
-  banner) to open the release page. Replace this copy with the new archive
-  yourself; the app doesn't unpack it for you.
+- **From an app store** (iOS, or Android through Google Play): the store
+  updates the app. Updates says so and has no **Check for updates** or **Beta
+  channel**. **Check automatically** still looks for an end-of-support date,
+  and **Get update** opens the store.
+- **A portable copy** (the Windows .zip or the Linux .tar.gz): the app tells you
+  to download the new archive from the release and unpack it yourself.
 - **Everything else** (the Windows installer, the Linux AppImage, macOS, and the
-  Android APK from the Releases page) works as described below.
+  Android APK from the Releases page) works as below.
 
-Occasionally a version of the app reaches the end of its support, for example
-when a later release changes something older versions can't keep up with. If an
-update check finds that your version has an end-of-support date, a banner tells
-you the date you need to update by. On that date and afterward it says that
-support has ended. **Get update** opens the newer release. **Dismiss** hides the banner until you
-next open the app. It comes back after that, because you can't skip an end of
-support the way you can skip one update. The notice is also shown at the top of
-the **Updates** section. The app remembers it, so it still appears when you're
-offline. Once you've updated, the notice goes away. Versions up to and including
-0.6.0-beta were released before these notices existed and can't show them.
+**Download & install update** (on a computer) downloads the update, checks it
+hasn't been changed, and hands it to your system. It never replaces itself in
+place.
 
-On **desktop** (a portable copy excepted), once an update is found you can **Download & install update**: the
-app downloads it, verifies it hasn't been tampered with, then hands it to your
-system's installer to finish — it never replaces itself in place. On **macOS**,
-you first choose where to save the disk image. If you pick an existing file and
-confirm **Replace**, the new download replaces it; if a folder or a symbolic link
-already has that name, the app asks you to choose another name or folder. After
-it is verified, choose **Update now** to open the image and close the app; you
-can then replace the app in **Applications**. Choose **Not now** to keep working and use **Update and
-restart** from the banner or Updates section later. On **Windows**, clicking
-**Download & install update** authorizes the verified installer to run; it handles
-closing and replacing the existing installation. On **Linux**, the verified
-download is shown in your file manager for you to run yourself; the app never
-runs it for you. On Windows and Linux, the downloaded file stays in your
-system's temporary folder after a successful download, and the next time the
-app starts it deletes update downloads there that are a week old. It never
-deletes the folder of the copy you are running, but on Linux, if you want to
-keep the AppImage, move it out of the temporary folder to somewhere permanent
-(your home folder, say) before then. On phones and tablets, the
-banner's link takes you to the release to download it the usual way for your
-platform.
+- **macOS:** you choose where to save the disk image. Then **Update now** opens
+  it and closes the app so you can replace the app in **Applications**; **Not
+  now** keeps working, and **Update and restart** in the banner or here does it
+  later.
+- **Windows:** the verified installer runs and replaces the installed app.
+- **Linux:** the verified download is shown in your file manager for you to run.
+  It stays in your temporary folder, and the app deletes update downloads there
+  that are a week old, so move an AppImage you want to keep somewhere permanent.
+- **Android** (APK): the banner links to the release to download.
 
-If the download fails, the message says why: your connection, an error from the
-update server, a full disk, or a folder the app cannot write to. Free some space
-(on macOS, you can also choose another location), then try again. **View release** is always there as
-a manual fallback. A failure during the transfer or while saving the file is also recorded in
-**Settings** ▸ **Diagnostics**, without file paths.
+If a download fails, the message says why (your connection, the update server,
+a full disk, or a folder the app can't write to), and **View release** is
+always there. A failure is also recorded in [Diagnostics](#diagnostics),
+without file paths.
 
-Your privacy is built in: an update check downloads a small version file over a
-secure connection and nothing else. No information about you, your device, or how
-you use the app is ever sent.
+**End of support.** If an update check finds an end-of-support date for your
+version, a banner says when to update by, and later that support has ended.
+**Get update** opens the newer release; **Dismiss** hides the banner until you
+next open the app. The notice also shows at the top of Updates, even offline,
+and goes away once you update.
+
+An update check downloads a small version file over a secure connection and
+nothing else. Nothing about you, your device or how you use the app is sent.
 
 ## Diagnostics
 
-When something goes wrong, the app writes a short technical note to a log on your
-own device — not just outright crashes, but also errors you see reported on
-screen (like a failed import). **The app never sends it anywhere — there is no
-telemetry.** Your device's own backup can copy it along with the rest of the
-app's data; see
+When something goes wrong, the app writes a short technical note to a log on
+this device, for crashes and for errors it shows you, such as a failed import.
+**The app never sends it anywhere: there is no telemetry.** Your device's own
+backup can copy it; see
 [Your device's own backup](./backup-portability.md#your-devices-own-backup).
-The **Diagnostics** section is where you read that log, hand a
-copy to a bug report, or wipe it.
 
 ### Recent entries
 
-A list of the most recent entries, newest first, so you can see whether anything
-was captured around the time the trouble happened. If nothing has ever gone wrong
-you'll see **No errors recorded**. If the log can't be read, the app says so and
-still lets you try to export or clear it.
+The latest entries, newest first. **No errors recorded** means nothing has been
+captured. If the log can't be read, the app says so and still lets you export
+or clear it.
 
 ### Export
 
-- **Include full detail (may contain your content)** — **off by default**. Left
-  off, the export removes the text of error messages, your content, file paths,
-  email addresses, and phone numbers. The one exception is the short, fixed
-  description the app itself writes for a failed update download, online import
-  or published-collection download (such as a timeout or an HTTP status
-  code), which has no content or path in it and stays, so a report can tell a
-  timeout from a 404. Turn it on only when you mean to share the full,
-  unredacted log.
-- **Export / share log** — hands the log to your system's share or save dialog.
-  The row tells you which kind you're about to send: a scrubbed copy safe to
-  attach to a bug report, or the full unredacted log. If the app can't prepare a
-  safe scrubbed copy it saves nothing and tells you, rather than sending more than
-  you asked for.
+- **Include full detail (may contain your content)** (off) — off, the export
+  removes error text, your content, file paths, email addresses and phone
+  numbers. It keeps the short fixed description the app writes for a failed
+  download (such as a timeout or an HTTP status code), which holds none of
+  those. Turn it on only to share the full log on purpose.
+- **Export / share log** — opens your system's share or save dialog. The row
+  says whether you are about to send a scrubbed copy or the full log. If the
+  app can't make a safe scrubbed copy, it saves nothing and says so.
 
-If Device Sync is on or has done anything since the app opened, the export
-ends with a short **Device Sync** part: how the last sync went (the same short
-code **Copy details** gives, plus the step and HTTP status), how full the store
-is if the app knows, and which kinds of notice are showing with how many of
-each and for which kinds of record. It never includes your sync phrase, the
-server's address, titles, or anything that identifies a device or a record, so
-it's in the scrubbed copy too. This part is always in English, like the rest
-of the export.
-
-If there is nothing in the log and Device Sync has nothing to report, the app
-says **No diagnostics to export** instead of producing an empty file.
+If Device Sync is on or has done anything since the app opened, the export ends
+with a short **Device Sync** part: how the last sync went, how full the store
+is, and which kinds of notice are showing. It never includes your sync phrase,
+the server's address, titles, or anything that identifies a device or a record.
+The export is always in English. With nothing to report, the app says **No
+diagnostics to export**.
 
 ### Clear log
 
-- **Clear log** — deletes the local crash log from this device. The app asks first
-  and is blunt about it: this cannot be undone. If the log can't be cleared (for
-  example, another program has the file open), the app says so and the entries
-  stay listed.
+- **Clear log** — deletes the log from this device. It asks first, and it
+  can't be undone. If the log can't be cleared, the app says so and the entries
+  stay.
 
 Filing a bug? A scrubbed log attached to a
-[GitHub issue](https://github.com/ibanner56/CallersCompendium/issues) is the most
-useful thing you can send.
+[GitHub issue](https://github.com/ibanner56/CallersCompendium/issues) is the
+most useful thing you can send.
 
 ## Experimental
 
-The **Experimental** section holds features that are still in development —
-today, that's the **Glossary**, **Repertoire**, **Suggestions**, **Event rules**, **Weekends and series**, **Calling cards**, **Device Sync** and **Developer options**. Anything here can change
-before it becomes a regular setting. Each feature sits in its own section: select its heading to
-open or close it.
+Features still in development, each in its own section: select a section's
+heading to open or close it. A section starts open while its feature is on.
+Anything here can change before it becomes a regular setting.
 
 ### Glossary and Custom Figures
+
+- **Show glossary** (off) — adds **Glossary**, a reference of the built-in
+  figures, to the navigation between Programs and Settings.
+- **Custom Figures** (off) — lets you add and edit your own figures and offers
+  them in the dance editor. It doesn't need the Glossary. Turning it off hides
+  your figures; it doesn't delete them.
+- **Custom Figures** (the row below the switch, shown while it is on) — opens
+  your figures to add, edit and delete.
 
 See [Glossary & Custom Figures](./custom-figures.md).
 
 ### Repertoire
 
-**Repertoire** adds a **Repertoire** item to the **More actions** (⋮) menu in
-the Collection toolbar. It is **off by default**. It opens a read-only page of
-your most and least called dances, what you have never called, figure
-frequency, the authors you call, your formation mix, and dances
-repeated at a venue; see
-[See your repertoire at a glance](./collection.md#see-your-repertoire-at-a-glance).
-It adds nothing to the navigation, and it stores nothing: the numbers are
-worked out each time you open the page, under the
-[Calling history](#calling-history) settings.
+- **Repertoire** (off) — adds **Repertoire** to the Collection's **More
+  actions** (⋮) menu: a read-only page of your most and least called dances,
+  what you've never called, figure frequency, the authors you call, your
+  formation mix and dances repeated at a venue. It stores nothing; it counts
+  under your [Calling history](#calling-history) settings. See
+  [See your repertoire at a glance](./collection.md#see-your-repertoire-at-a-glance).
 
 ### Suggestions
+
+- **Suggest the next dance** (off) — adds **Suggested** to the **Sort** menu of
+  the program builder's dance lists, ordering dances by how well each fits
+  where the new one will go, with reasons.
+- **Use in Perform's Swap this dance** (off) — shown while suggestions are on.
+  Perform's swap sheet lists dances below **Your alternates** in the order
+  that best fits the place being swapped.
+- **What suggestions look for** — how much each thing counts (**Off**, **A
+  little** or **A lot**): variety on the matrix, formation balance, the
+  difficulty curve and its **Shape**, and recent calls at the venue. **Reset to
+  defaults** puts them back, with **Undo**.
 
 See [Let the app suggest the next dance](./programs.md#let-the-app-suggest-the-next-dance).
 
 ### Event rules
 
+- **Check programs against your rules** (off) — lets you add rules to a
+  program, such as no two Becket dances in a row, and the builder warns you when
+  the program breaks one. Warnings never stop you saving or calling.
+- **Check Perform's Swap this dance** (on) — shown while rules are on. The swap
+  sheet marks each dance that would break one of the program's rules and lists
+  it last.
+- **Manage rules** — view, add, edit, reorder and delete your rules.
+- **Rule order** (**My order**) — **My order** lists rules in a program's rule
+  picker in the order you gave them; **Most used** lists first the rules your
+  programs use most.
+
 See [Check your program against your rules](./programs.md#check-your-program-against-your-rules).
 
 ### Weekends and series
+
+- **Check several programs together** (off) — adds **Select programs** to the
+  Programs list's **More actions** menu: select two or more programs and see one
+  matrix across them, and the dances they repeat.
 
 See [Check a weekend or series](./programs.md#check-a-weekend-or-series).
 
 ### Calling cards
 
+- **Print calling cards** (off) — adds **Print calling card** to a dance's
+  **Export** menu and **Print calling cards** to a program's: one small card per
+  dance.
+- **Card size** (3 × 5 inches) — a preset card size, or **Custom size** in
+  **Inches** or **Millimeters** (each side from 1 to 14 inches, 26 to 355 mm).
+- **Several cards to a page** (off) — prints on ordinary paper, as many cards to
+  a page as fit, with marks to cut along.
+- **Landscape** (on for the 3 × 5 card) — prints with the long side across the
+  top.
+- **Card layout** — choose what goes on each card, and where.
+
 See [Print calling cards](./sharing.md#print-calling-cards).
 
 ### Device Sync
 
-See the [Device Sync](./device-sync.md) guide.
+- **Turn on Device Sync** (off) — keeps your library in step across your own
+  devices. Nothing is sent until you connect a store.
+- **Sync only on Wi-Fi** (on) — on a mobile-data connection, sync waits for
+  Wi-Fi.
+- **Skip unused imported dances** (off) — uploads less from a large imported
+  collection; a dance used in a program, or linked from another dance, is
+  always included.
+- **Status** — when this device last synced, and any notice that needs you,
+  with **Sync now** and **Copy details**.
+- **Your sync phrase** — hidden until you choose **Show sync phrase**. Anyone
+  who has it can open your shared library, so enter it only on your own
+  devices.
+- **Sync decisions** — how conflicts sync can't settle on its own are
+  resolved. See [Sync decisions](./device-sync.md#sync-decisions).
+- **Other devices** — what else is connected to the store, and removing a
+  device you no longer use.
+- **Disconnect this device** — stops syncing here; your library stays as it is,
+  here and on your other devices.
+- **Disconnect all devices and delete the store** — removes everything the
+  store holds, for every device. This can't be undone.
+
+Sync is not a backup: a store unused for 30 days is removed. See the
+[Device Sync](./device-sync.md) guide for setting up, connecting a device and
+[choosing which version to keep](./device-sync.md#choosing-which-version-to-keep).
 
 ### Developer options
 
-This section is closed until you open it. Today it holds one action.
+This section starts closed. It holds one action.
 
-**Reset database**, marked with a warning icon, deletes everything on this
-device and restarts the app as if
-it had just been installed: every dance, program, collection, note and setting
-is gone. It cannot be undone. Take a [backup](#backup--restore) first if you
-want to keep anything.
+- **Reset database** — deletes everything on this device and restarts the app as
+  if newly installed: every dance, program, setting and note. It can't be
+  undone, so take a [backup](#backup--restore) first if you want to keep
+  anything. The dialog's **Reset database** button stays disabled until you
+  tick the box saying you understand.
 
-Choosing it opens a confirmation. **Reset database** in the dialog stays
-disabled until you tick the box saying you understand this can't be undone and
-that you've already taken a backup if you wanted one.
-
-If this device is [connected to a Device Sync store](#device-sync), it first
-removes itself from the store, so it isn't left behind as a device that never
-comes back. This removal is not the careful one **Disconnect this device** does,
-which only goes ahead when your other devices already have everything: anything
-this device had not yet synced is lost. If the store can't be reached (for
-example, you're offline), nothing is reset and the device stays connected;
-connect and try again. If the store is gone for good, choose **Disconnect this
-device** first, then reset. If the removal succeeds but the wipe itself then
-fails, your data is unchanged but the device has already left the store. Your other devices and the store itself are not touched.
+If this device is connected to a Device Sync store, it first removes itself
+from the store. Unlike **Disconnect this device**, this doesn't wait until your
+other devices have everything: anything this device had not yet synced is lost.
+If the store can't be reached, nothing is reset; connect and try again, or, if
+the store is gone for good, choose **Disconnect this device** first. If leaving
+the store works but the reset then fails, your data is unchanged but the device
+has left the store. Your other devices and the store are not touched.
 
 ## About
 
-The **About** section tells you what you're running and where it comes from.
+What you're running, and where it comes from.
 
-- App name, **Version** (shown once, including a beta suffix when you have a beta build), and the app's tagline, "Your caller's box, in the palm of your hand".
-- A **User guide** link that opens the built-in offline guides — the same pages
-  you're reading now. The guide is written in English only; when the app is set
-  to another language, each guide page starts with a one-line notice saying so.
-- License info: the app is free software under **AGPL-3.0-only**, with **View source on
-  GitHub**.
-- Bundled-font credits — Fraunces, Atkinson Hyperlegible, and Roboto, under the
-  SIL Open Font License.
-- Theme-palette and dance-data attributions, including The Caller's Box
-  (CC BY-NC).
-- **View licenses** — the full license texts, including the bundled fonts,
-  `fmptools` (MIT), the project the Caller's Companion importer is ported from,
-  the EFF long wordlist (CC BY 3.0 US) that generated sync IDs are drawn from,
-  ContraDB (AGPL-3.0), whose figure wording the dance-text renderer follows,
-  CALLERLAB's notice for the square-call timing the default beats follow, and,
-  on Linux and Windows, PDFium (BSD-3-Clause, with the notices of the libraries
-  built into it), which the app uses there to print and preview PDFs.
+- The app's name, its version and release name (such as *Version 0.11.0,
+  "Name"*, with a beta suffix on a beta build), and its tagline, "Your caller's
+  box, in the palm of your hand".
+- **User guide** — opens these guides, built in and readable offline. They are
+  in English only; in another app language, each page starts with a notice
+  saying so.
+- **License** — the app is free software under **AGPL-3.0-only**, with **View
+  source on GitHub**.
+- **Fonts** — Fraunces, Atkinson Hyperlegible and Roboto, under the SIL Open
+  Font License 1.1.
+- **Themes** and **Dance data** — credits for the editor-inspired theme palettes
+  and for The Caller's Box (CC BY-NC).
+- **View licenses** — the full license texts: the bundled fonts, `fmptools`
+  (MIT), which the Caller's Companion importer is ported from, the EFF long
+  wordlist (CC BY 3.0 US) that sync phrases are drawn from, ContraDB
+  (AGPL-3.0), whose figure wording the app follows, CALLERLAB's notice for the
+  square-dance timing the default beats follow, and, on Linux and Windows,
+  PDFium (BSD-3-Clause), which prints and previews PDFs there.
 
 ## Where to go next
 
-- [Dialect](./dialects.md) — customize the role names and wording your dances use.
-- [Backup & portability](./backup-portability.md) — export, restore, and set
-  backup reminders.
-- [Imports & migration](./imports.md) — bring dances in from other sources.
 - [Accessibility](./accessibility.md) — reduce motion, verbose figure text,
-  high-contrast themes, and more.
-- [Write & edit dances](./authoring.md) — authoring defaults, shorthands, and
-  walkthrough snippets in context.
-- [Collection & search](./collection.md) — custom fields and restoring deleted
-  dances.
+  high-contrast themes and the keyboard.
+- [Programs & matrix](./programs.md) — templates, calling history, the calendar
+  import, suggestions and event rules in context.
+- [Dialect](./dialects.md) — customize the role names and wording your dances
+  use.
+- [Write & edit dances](./authoring.md) — authoring defaults, free-text entry
+  and shorthands in context.
+- [Backup & portability](./backup-portability.md) — export, restore and backup
+  reminders.
+- [Device Sync](./device-sync.md) — keep your library in step across your
+  devices.

@@ -1,558 +1,601 @@
 # Device Sync
 
-<!-- EXTRACTED VERBATIM from settings.md; to be rewritten. -->
+[Device Sync](./glossary.md#device-sync) keeps your library in step across your
+own devices, so the program you build on your laptop is waiting on your phone at
+the hall. This guide explains what it sends and where, how to connect your
+devices, and what to do when two devices disagree.
 
-## Device Sync
+Device Sync is an *experimental* feature. It is off until you turn it on, and
+while it is off the app sends nothing anywhere.
 
-**Device Sync** keeps your library in step across your own devices. It is **off
-until you turn it on** with **Turn on Device Sync**, and while it is off the app
-sends nothing anywhere. Turning it on does not send anything by itself; nothing
-is exchanged until you connect a store. The section starts closed while Device
-Sync is off and open while it is on.
+## What Device Sync does and doesn't do
 
-**A phone or tablet set up from a device backup.** If you set up a phone or
-tablet from your device's own backup of another one (Android's backup or its
-phone-to-phone transfer, an iCloud or computer backup, or moving to a new
-iPhone or iPad), the app notices the first time it opens there. If Device
-Sync was on, it turns it off, with a message saying why. Either way it forgets
-the old device's identity, so when you turn Device Sync on, this device
-connects to the same store as a device of its own, and the old one is listed
-under **Other devices**. The same happens if Android puts the app's data back
-when you reinstall it, or you restore a phone from its own backup: there the
-old entry under **Other devices** is no longer in use, and you can remove it.
-This works only for a backup made after the app had been opened on a version
-later than 0.10.0; the app can't tell an earlier backup was restored, and
-Device Sync stays as it was in the copy.
+When Device Sync is on and connected, each of your devices shares its changes
+through a *store* on a sync server, and picks up the changes your other devices
+shared. Your [collection](./glossary.md#collection),
+[programs](./glossary.md#program) and most of your settings stay the same
+everywhere, without you moving files around.
 
-- **Sync only on Wi-Fi** is on by default. On a mobile-data connection automatic
-  sync waits, and pressing **Sync now** tells you why. In this section it points
-  at this setting; from the sync icon on **Collection** or **Programs** it tells
-  you to turn the setting off here in Settings.
-  A pass that was skipped runs the next time sync is triggered — when you
-  change something, open the app, or come back to it — and you do not need
-  to do anything.
-- **Closing the app during a sync.** The app says **Closing…**, saves any
-  open editor's draft first, and then gives a sync that is still running up to
-  ten seconds to finish before it closes anyway. Your changes are already saved
-  on this device; a sync cut short this way runs again the next time you open
-  the app.
-- **Skip unused imported dances** is off by default. If you have a large
-  imported collection, turning it on cuts what this device uploads — but a
-  dance that's actually used in one of your programs, or linked from another
-  dance, is always included, so nothing that's still in use loses anything.
-  Turning it on removes nothing already on your other devices; this device
-  stops advertising the rest. Turning it back off republishes them.
-- **Status** opens with **Your sync phrase** — the phrase this device is
-  connected with — so you can add another device later even if you didn't write
-  it down when you first connected. It stays hidden behind bullets until you
-  choose the eye button, and **Copy** puts it on the clipboard without showing it,
-  which is all you need to type or paste it into the other device. Keep it to
-  yourself: the phrase is where your shared library lives, so anyone who has it
-  can open that library — read everything you sync, change or delete any of it
-  on every connected device, and delete the whole store from the server.
-  Changing the phrase means moving every device to a new one.
-- **Status** names the server this device is syncing with, written out in full
-  as an address. That's the Caller's Compendium server unless you set your own
-  when you connected; a server that isn't the default one is flagged, because
-  whoever runs it can read and change everything you sync.
-- **Status** also tells you when a first connection merged duplicate dances —
-  "Found and merged 3 duplicate dances", say. Connecting a device that already
-  holds some of the same dances joins them up silently, and this is what tells
-  you it happened. It shows after any first connection to a store: when you
-  pair, when you reconnect a store that went missing, and when this device
-  rejoins a store that was replaced. It stays put for the rest of the time the
-  app is open, rather than flashing past while you're not looking, but it is
-  **not** kept once you close the app — so if the number matters to you, write
-  it down. The dances are already merged either way; the count is a report, not
-  something waiting to be dealt with.
-- **Status** also shows when this device last synced. **Sync is not a backup:**
-  a store that goes unused for 30 days is removed, so keep making file backups.
-  From three weeks of disuse the status also warns that the store is close to
-  expiring.
-- **When a sync can't finish for a reason that sorts itself out** — the sync
-  server couldn't be reached or took too long, the server had a problem of its
-  own, or it asked this device to slow down — the status calmly says **Waiting
-  to sync. Your changes are saved here.** Nothing is wrong with your library,
-  and you don't need to do anything: the app tries again by itself, waiting a
-  little longer each time (from a minute up to half an hour, and never sooner
-  than the server asked), and also tries when you come back to the app. The
-  server limits how quickly one device can send and fetch. The app fetches
-  records from your other devices and sends its own in batches, so connecting
-  a device to a large library usually finishes in one try, or a few for a very
-  large one. With a self-hosted server that hasn't been updated for batches,
-  fetching or sending goes one record at a time and can take several of these
-  tries: roughly a minute for every few hundred records, or for every sixty
-  against an older server still. Each try keeps what it got through, so while it is
-  still getting further the app tries again every minute rather than waiting
-  longer, and nothing it hasn't fetched yet is reported as skipped. If the
-  server has a problem sending another device's latest list, changes to
-  records your devices already share wait until it can, so the status says
-  **Waiting to sync** even though anything new still arrived. A small
-  **Details** line still names the step that stopped and the HTTP status, if
-  you're curious. If this goes on for weeks, the expiry warning below is what
-  tells you.
-- **When a sync fails for a reason you need to deal with**, the status shows a
-  warning and says why: the sync server can't store more right now (for
-  example, your store is over the space it allows), something was too large to
-  upload, the server refused what was sent or didn't accept the sync phrase, it
-  sent a reply the app couldn't use, another device's latest list was missing
-  or unreadable during a first connection (a problem on the server's side
-  while fetching it is the calm kind above), or something went wrong inside
-  the app. Each
-  comes with what you can do about it, and — where it's known — a **Details**
-  line naming the step that stopped and the HTTP status the server answered
-  with. If the server refused what was sent, the advice depends on the server:
-  on the Caller's Compendium server it means this version of the app is newer
-  than the server, your changes are saved here, and they'll sync once the
-  server is updated; on a server you run yourself, it asks you to update that
-  server. These are not retried by themselves: waiting alone usually won't
-  fix them, and when the sync server is full it is up to you to try again
-  later. The **Sync now** button on the Collection, Programs and Glossary pages reports a
-  failed sync the same way — calmly or with the reason — so you don't need to
-  come here to find out.
-- **Copy details** sits beside every warning. It puts a short code on the
-  clipboard — something like `SYNC-STORE-FULL upload 507` — that you can paste
-  into a message to whoever helps you. The code names the problem and nothing
-  else: no phrase, no titles, nothing about your devices. Nothing is sent
-  anywhere; you choose where to paste it.
-- **When your store is almost full** — 80% or more of the space or the number
-  of items the server allows — the status warns **Your sync store is almost
-  full.** If **Skip unused imported dances** is still off, the warning offers
-  a **Skip unused imported dances** button that turns it on, since imported
-  dances are usually most of what a store holds.
-- **Notices** appear under that last-synced line when a sync had something to
-  report. A sync can finish successfully and still leave one of these standing,
-  which is the point of them: the conditions they name are ones the app will
-  not guess its way out of. You'll see a notice when the same record was
-  changed on two devices in the same moment and isn't something you can pick
-  a version of here (if it's listed under **Sync decisions**, choose there;
-  otherwise edit either one to settle it); when something created here was kept rather
-  than removed by a device that had never seen it; when something on *this*
-  device has a date the app can't trust, so it isn't being sent anywhere
-  (check this device's clock); when some dances here have saved figures or
-  tunes the app can't read, so they aren't being sent (nothing is deleted —
-  enter those figures or tunes again to send them); when another device is
-  using a newer version of the app, so this device can't read some of what it
-  shared — in a newer format, with details this version can't keep, such as
-  new details inside a dance's figures (those dances are marked as having
-  figures only a newer version can read), or as a kind of data this version
-  doesn't have yet, in which case everything else from that device still
-  arrives. That one is a warning, says
-  how many of each kind of record are waiting when it can tell (for example "2
-  programs, 1 setting"), lists only those records, and is fixed by updating the
-  app on this device. Until you do, avoid editing those records here: this
-  device still has its older copy, and an edit makes that the newer one, so for
-  most records it replaces the other device's changes everywhere. The notice
-  says so too. There is also a notice when records here carry other details a
-  newer version of the app added, which this version keeps and shares back unchanged so they
-  aren't lost when you edit the record here — that one is information only, the
-  records still sync, and updating the app shows the details; when records from
-  another device couldn't be used and were skipped; when another device's clock
-  looks far off; when an
-  update arrived while you were editing the same record, so it waits for the
-  next sync; when another device is syncing but isn't taking changes from
-  this one; and when this device is holding back a new kind of data because
-  another device runs a version of the app that couldn't read it yet. That one
-  names the device by its tag from **Other devices**, is information only —
-  the data is safe here — and goes away once that device is updated or removed
-  from **Other devices**, when the data starts syncing. Choose **See other devices**
-  on it to open that list. Each notice lists the records it is
-  about, the first few individually and the rest as a count, so you know
-  which ones to look at. Dances, programs, authors, tags and venues are
-  named by the title or name this device has for them, and one this device
-  doesn't have is listed as not on this device; other kinds of record —
-  settings, custom fields, difficulty levels, published sources, your own
-  figures and your notes on figures — are listed by kind only. A notice about records
-  from other devices also says how many devices they came from. A notice is
-  only ever a message — it
-  never blocks an edit, never holds up a sync, and there is nothing to dismiss.
-  It stays until a sync no longer finds the condition, then goes away on its
-  own. One kind is deliberately stickier: a record refused from another device
-  is only mentioned once per run of the app, so its notice stays for the rest
-  of that run rather than disappearing at the next sync and leaving you with
-  nothing. Notices are not kept when you close the app; anything still true is
-  reported again by the next sync.
-- **"Needs you"** marks the notices that ask you to do something, and each
-  has **Copy details** beside it. One is the newer-version notice above, which
-  you fix by updating the app on this device. The other is a device that is
-  syncing — it has shared its own changes at least twice since this device
-  shared some — but still hasn't taken them. It names that device
-  by its tag from **Other devices**, says how many changes it isn't taking,
-  and has a button to open that list. Your changes are safe on this device
-  either way. The usual causes are that the other device needs an app update,
-  or that this device's date and time are wrong, so the other device refuses
-  its changes as coming from the future. A device that simply hasn't been
-  opened since doesn't raise this notice: it just shows changes waiting for it
-  under **Other devices**. Like every notice, it never blocks anything and goes
-  away on its own once the other device catches up.
+Three things are worth knowing before you start:
 
-  This notice can also point the wrong way for a while after an update. A
-  device still on an older version of the app may say an *updated* device
-  isn't taking some of its changes, and that the updated device may need an
-  app update. This happens when the older device has set **App language**,
-  **Reduce motion**, **Auto-size Perform cards** or Perform's stage theme. Those
-  settings now stay on each device, so the updated device leaves them alone. To
-  clear the notice, update the app on the older device.
+- **Sync is not a backup.** A store that goes unused for 30 days is removed
+  from the server. A change or a deletion on one device reaches all of them.
+  Keep making [backup files](./backup-portability.md#export-a-backup).
+- **Sharing a phrase is not working together.** Your devices connect with a
+  *sync phrase*. Someone else can use the same phrase, but if you both edit the
+  same dance or program at the same time, one edit replaces the other. There is
+  no merge and no warning.
+- **The phrase is the library's address, not a password.** Anyone who has the
+  phrase can read everything you sync, change or delete any of it on every
+  connected device, and delete the whole store from the server. There is
+  nothing to sign in to, and a phrase you have told someone can't be taken back.
 
-  A dance in one of the new English country dance or square formations (such
-  as duple minor, a three-couple longways set or a square), or one whose phrases
-  are named, reaches a device on an older version as a record that couldn't be
-  used, not as one waiting for an update. That device skips the dance, and any
-  program or related-dance link that names it, until you update it there. If
-  it already held an older copy of that dance, it keeps that copy, and editing
-  it there, even just its notes or rating, replaces the newer version on all
-  your devices: the formation, named phrases, meter, key, English or square
-  figures and the other details the newer version added are gone. So update
-  every device before you convert or edit English or square dances, and don't
-  edit a program that names such a dance on the older device either. A dance's
-  meter, key or improper mark alone doesn't hold it back: an older device
-  keeps those and passes them on unchanged.
-- These settings belong to this device. They are not synced to your other
-  devices, and they are not included in a backup file, so restoring a backup
-  file never turns sync on. A device set up from your
-  [device's own backup](./backup-portability.md#your-devices-own-backup) is
-  different: the copy carries them. On a phone or tablet the app turns Device
-  Sync off when it can tell the copy was restored, as **A phone or tablet set
-  up from a device backup** above describes; on a Windows, macOS or Linux
-  computer, and from a backup it can't tell was restored, sync stays as it was
-  in the copy.
-- A few other settings depend on the screen they are used on, so they stay on
-  each device too: **App language**, **Reduce motion**, **Auto-size Perform
-  cards**, and Perform's stage theme and text size. Unlike the sync settings
-  above, a backup includes them. Your theme and custom themes do sync. A
-  device still on an older version of the app keeps syncing the language,
-  **Reduce motion**, **Auto-size Perform cards** and stage theme settings with
-  other older devices (text size never synced), but this device ignores what it
-  sends. Until you update it,
-  that older device may wrongly say this one isn't taking its changes; see
-  **"Needs you"** above. A choice that was waiting under **Choose which
-  version to keep** for one of those four settings from before you updated is
-  dropped, since there is nothing left to choose.
+## What travels, and what stays on each device
 
-**Connecting.** Once Device Sync is on, choose **Connect**, then either:
+### What syncs
 
-- **Create a new store** — you get a phrase to read aloud or share with your
-  other device. You can replace it with one of your own: four words separated
-  by hyphens. If you type your own, the screen asks you to keep personal
-  information out of it — no names, addresses or birthdays — because the phrase
-  goes to the server with every request and gets read out or typed on each
-  device you connect. If your phrase also looks easy to guess, the screen says
-  so. Neither warning stops you using it.
-- **Connect to an existing store** — enter the phrase shown on the device you
-  already set up.
+- Your dances: figures, notes, tunes, links, tags, authors, sources, star
+  ratings, custom field values and where each dance was imported from.
+- Your programs: slots, alternates, event details and times, pay, Perform
+  dialect, which dances you've marked as performed, and which programs are
+  archived.
+- Deleting a dance or program, and restoring it from **Recently deleted**.
+- Authors' names, notes and websites; tags; published sources; custom fields;
+  and difficulty levels.
+- Part of each [venue](./glossary.md#venue): its name, event name, website,
+  schedule, sponsor, price and notes.
+- Your own figures and terms, and your notes on built-in figures
+  ([Glossary & Custom Figures](./custom-figures.md)).
+- Your saved searches, event rules and program templates.
+- Most of your settings, including your dialects, your theme and custom themes,
+  your shorthands and walkthrough snippets.
 
-The screen tells you which you're doing; it never guesses.
+### What stays on each device
 
-If you press **Back** after typing a phrase to connect with, changing the phrase
-you were offered, or changing the server address, the screen asks **Discard
-changes?** first. Pressing **Back** while the screen is connecting leaves
-without asking.
+- An author's email address, location and deceased marker.
+- A venue's street address and both contact blocks. While Device Sync is on,
+  the venue editor says so on a venue whose address and contact fields are all
+  blank, which is how they look on a device that didn't enter them. The venue's
+  **Notes** field does sync, so anything you type there travels.
+- Settings that depend on the screen: **App language**, **Reduce motion**,
+  **Auto-size Perform cards**, and Perform's stage theme and text size.
+- Your [calendar address](./settings.md#calendar) and whether the calendar is
+  read when the app starts.
+- Your update settings, such as **Check automatically** and **Beta channel**.
+- Device Sync's own settings, your sync phrase and the server address.
+- Unsaved edits, the window's size and position, and the
+  [diagnostics log](./settings.md#diagnostics).
 
-The **Server** field is pre-filled with the Caller's Compendium sync server,
-`https://athenaeum.callerscompendium.com/`; leave it alone unless you run your
-own. If you change it, the screen warns you that whoever runs that server can
-read, change, and delete everything you sync. Whichever server you end up on,
-the status shows its address once you're connected. The address must start with
-`https://` (plain `http://` is accepted only for `localhost` or `127.0.0.1`,
-for testing a server on the same machine).
+### Who can see what you sync
 
-Along the way the screen explains three things worth knowing before you commit
-to sharing a phrase. A second device using the same phrase can edit the same
-records, and if both of you touch the same dance or program at once, one
-edit silently wins — there is no merge and no warning. The phrase is where your
-shared library lives rather than a password in front of it — there's nothing to
-sign in to — so anyone you give it to, and anyone who simply comes by it, can
-open that library: read everything you sync, change or delete any of it on
-every device you've connected, and delete the whole store off the server. There
-is no version of a phrase that does less. And nothing anywhere else records it:
-lose it and the library stays where it is with no way back to it, and telling
-someone the phrase can't be untold. Moving every device to a new phrase just
-starts a second library elsewhere; the first one is still there for anyone who
-kept the old phrase — see **Deleting the store** below.
+What you sync travels over a secure connection to the server and is stored
+there as it is: it is not locked with your phrase. Whoever runs the server can
+read it. The phrase goes to the server with every request, so keep personal
+details out of it.
 
-Before connecting, you're offered an optional one-time backup of your library — accepting or
-skipping it doesn't change what connecting does.
+By default your devices use the Caller's Compendium sync server,
+`https://athenaeum.callerscompendium.com/`. You can use a server you run
+yourself instead; the app warns you that whoever runs a server can read,
+change and delete everything you sync. See the
+[privacy policy](https://ibanner56.github.io/CallersCompendium/privacy/) for
+what the project's server keeps.
 
-When connecting finishes, the app says so and tells you what actually happened
-to the first sync: that it has finished, that it didn't finish and will try
-again (with the reason, as on the status), or that it's waiting — for Wi-Fi if **Sync only on Wi-Fi** is on and
-you're on mobile data, or for a connection if you're offline. It never claims a
-sync is running while you read it. It repeats there that sync is not a backup,
-and reports any duplicate dances the first connection merged.
+## Turn on Device Sync
 
-**Disconnecting.** To stop syncing on this device without turning Device Sync
-off, choose **Disconnect this device** and confirm. The device forgets its phrase
-and the server it was using, and stops syncing: your library here stays as it
-is, and your other devices carry on syncing with everything they have.
-Disconnecting removes this device from the sync store if your other devices
-already have everything from it. If they don't, it stays listed under **Other
-devices** until you remove it there. That removal is one quick try made just
-after the phrase is forgotten, and only on a connection that **Sync only on
-Wi-Fi** would allow; it never holds up disconnecting, and if it can't be made it
-isn't tried again. To reconnect — to the
-same store or a different one — choose **Connect** again; you'll need the phrase,
-so keep it somewhere safe, along with the server address if you changed it.
-Each time this device connects, it makes up a new identifier for itself
-rather than reusing the one from its last connection, so if an entry from an
-earlier connection was left under **Other devices**, it stays there until you
-remove it.
-Disconnecting really does forget the phrase, so copy it from **Your sync phrase**
-first if it isn't written down anywhere else. Turning **Device Sync** off and on again, by contrast, keeps this device
-connected.
+1. Open **Settings**, then choose **Experimental**.
+2. Find the **Device Sync** section.
+3. Turn on **Turn on Device Sync**.
 
-**Your other devices.** **Other devices** lists everything else connected to
-this store, and lets you remove one you no longer use — a phone you've replaced,
-or one that's been lost. Removing a device frees the place it was taking up
-straight away; a store holds 32 devices, so a run of replaced phones can
-eventually leave no room for a new one. The store also drops that device's list
-of what it shared, though the shared items themselves are cleared up later, in
-the server's own time, so the space they use doesn't come back immediately.
-Nothing is deleted from the removed device, and nothing is deleted from yours.
+The rest of the section appears. Turning Device Sync on sends nothing by
+itself: nothing is exchanged until you connect a store. While Device Sync is off,
+the section starts closed.
 
-Removing is for a device that's genuinely gone. It doesn't disconnect anything
-and it isn't a ban: a device that's still running will publish its list again
-the next time it syncs and reappear in this list, and any device can connect to
-this store again with the phrase. To stop a device syncing you have to
-disconnect it on that device.
+Two settings appear under the switch. Both belong to this device only.
 
-Each device makes up its own random identifier, and a new one every time it
-connects, so the list shows each device as a short tag from that identifier —
-"Device 7c02Lm", say — never a name. This device isn't in the list, but its own
-tag is shown above it ("This device: k7mQ2x"), so you can look it up in the list
-on your other devices. Under each device you'll see when it last shared changes
-— today, a number of days ago, or roughly how many weeks — rounded to the day,
-never a time; and, if some changes from this device haven't reached it yet, how
-many are waiting for it. Those lines come from this device's last sync, so a
-device that sync couldn't see, or one that connected since, shows its tag only
-until the next one.
+- **Sync only on Wi-Fi** is on by default. On a mobile-data connection,
+  automatic sync waits until you are on Wi-Fi.
+- **Skip unused imported dances** is off by default. See
+  [Keep a large imported collection small](#keep-a-large-imported-collection-small).
 
-A device that disconnected and connected again can appear twice: once for its
-earlier connection, which no longer changes and so never shares anything new,
-and once for its current one. If you can't tell which is which, it's safe to
-leave them, but an extra entry isn't free. It takes one of the 32 places, and
-the store keeps the items it shared until it's removed. Because it still has
-everything this device had shared before it disconnected, its "waiting" line
-counts only what changed since. Removing an entry you know is an old connection
-avoids all of that.
+## Connect your first device
 
-**Deleting the store.** **Disconnect all devices and delete the store** removes
-everything the store holds from the server, for every device at once, and it
-can't be undone. Your library stays on this device and on each of your other
-devices, but anything that had only ever reached another device through syncing
-won't arrive here. This device disconnects and forgets its phrase; your other
-devices find the store gone the next time they sync and ask what to do next,
-the same question as any store that's no longer there (see below).
+The first device you connect creates the store that your other devices join.
 
-If the store is deleted but this device can't disconnect from it, a message says
-so: the store is gone and can't be brought back, and this device still holds its
-phrase. Choose **Disconnect this device** to finish.
+1. In **Device Sync**, choose **Connect**. The **Connect Device Sync** screen
+   asks **Is this the first device, or are you adding another?**
+2. Choose **Create a new store**.
+3. The app offers a sync phrase of four words separated by hyphens. Keep it, or
+   choose **Generate a different phrase** for another one. You can also type
+   your own four words. If you do, keep names, addresses, birthdays and anything
+   else about you out of it. If your phrase looks easy to guess, the screen says
+   so; you can still use it.
+4. Leave **Server** as it is unless you run your own sync server. A server
+   address must start with `https://` (plain `http://` works only for
+   `localhost` or `127.0.0.1`).
+5. Read the notes on the screen. They explain that every device needs an
+   up-to-date app, that sharing is not collaboration, and that anyone with the
+   phrase can open your library.
+6. Answer **Back up your library first?** Choose **Back up now** to save a
+   backup file, or **Not now** to skip it. Either way, connecting works the same.
+7. Choose **Continue**.
 
-This is what to use when you want to stop using this store's address. The
-phrase is that address, and it can't be changed or taken back, so there are two
-steps, and neither does the whole job on its own. Deleting the store is the only thing that removes what
-the store holds straight away — moving your devices to a new phrase on its own
-leaves the old store where it is, for anyone with the old phrase. And to keep
-syncing, set up a new phrase on each device — reconnecting with the old phrase
-puts a new store back at the same address. Deleting is not the answer to
-running out of room, though: remove a device you don't use instead.
+Write the phrase down somewhere safe, along with the server address if you
+changed it. Nothing else anywhere records the phrase: if you lose it, no one can
+reach that library again. You can see it later on any connected device, under
+**Your sync phrase**.
 
-If a store this device used to sync with is no longer there, the app asks what
-to do: it may have gone unused past its 30-day limit, or it may have been
-removed — the app can't tell which. You have three choices:
+If you choose **Back** after typing a phrase, changing the offered phrase or
+changing the server address, the screen asks **Discard changes?** first.
 
-- **Set up with a new phrase** — this device disconnects from the old phrase
-  and opens **Connect**, where you create a new store or connect to one you've
-  already set up on another device. This is the way to stop using the old
-  store's address: do it on each of your devices. If you back out of
-  **Connect**, this device stays disconnected, as after **Disconnect this
-  device**.
-- **Reconnect** — creates a new store at the same address, with the same
-  phrase, and sends your whole library to it. If another device that has the
-  phrase got there first, this device joins that store instead.
-- **Not now** — see below.
+## Add another device
 
-Reconnecting re-sends your whole library, so it follows **Sync only on Wi-Fi**
-like everything else: on mobile data with that setting on, nothing is sent and
-the app points you at the setting, with the question still waiting once you're
-back on Wi-Fi. If a reconnection doesn't go through, the question comes back
-and says so, and you can try again or leave it. Declining makes no network
-request and leaves the choice for later. Sync then **pauses**: the status says
-so and keeps saying so, and automatic syncs stop running rather
-than asking again every time. Nothing is lost while it is paused. When you
-want to decide, choose **Sync now** in this section — that reopens the same
-question, and the paused line goes once a sync completes.
+Update the app on every device before you connect it. Some things the app syncs
+can't be read by earlier versions, and a device on an earlier version may not be
+able to connect.
 
-**Venues sync partially.** A venue's name, website, schedule, and notes sync
-like everything else, but its address and both contact blocks stay on each
-device — there's no channel for them to travel through. While Device Sync is
-on, the [venue](./glossary.md#venue) editor shows a note on a venue whose
-address and contact fields are blank, naming exactly those fields. (Notes
-does sync — if you've put contact information there, it travels with the
-note.)
+1. On a device that is already connected, find **Your sync phrase** under
+   **Status** in **Device Sync**. Choose **Show sync phrase** (the eye button)
+   to see it, or **Copy sync phrase** to copy it without showing it.
+2. On the new device, turn on Device Sync and choose **Connect**.
+3. Choose **Connect to an existing store**.
+4. Enter the phrase in **Sync phrase**. If the first device uses a server of
+   your own, enter its address in **Server** too.
+5. Answer the backup offer, then choose **Continue**.
+
+If no store has that phrase, the screen says **No store has that phrase** so
+you can check it against the other device.
+
+If the new device already holds some of the same dances, connecting joins them
+up. The app tells you how many it merged, for example **Found and merged 3
+duplicate dances.** Two dances with the same title but different figures are
+not merged: you choose what to do with them under
+[Sync decisions](#sync-decisions).
+
+## What you see when you connect
+
+When connecting finishes, a **Connected** message says what happened to the
+first sync:
+
+- it finished;
+- it didn't finish and will try again on its own, with the reason;
+- it is waiting for Wi-Fi, because **Sync only on Wi-Fi** is on and you are on
+  mobile data; or
+- it will run once you're back online.
+
+The message also reminds you that sync is not a backup, and reports any
+duplicate dances the first connection merged.
+
+## When your devices sync
+
+Once a device is connected, it syncs on its own:
+
+- about 30 seconds after you change something;
+- when the app opens; and
+- when you come back to the app, at most once every five minutes.
+
+To sync straight away, choose the **Sync now** button. It is the sync icon at
+the top of **Collection**, **Programs** and the **Glossary**, and the **Sync
+now** row in **Device Sync**. If you are on mobile data with **Sync only on
+Wi-Fi** on, **Sync now** tells you so and points you to that setting. A sync
+that waited for Wi-Fi or a connection runs the next time sync is triggered, so
+you don't need to do anything.
+
+If you close the app while a sync is running, the app shows **Closing…**,
+saves any open editor's draft, and gives the sync up to ten seconds to finish.
+Your changes are already saved on this device. A sync cut short this way runs
+again the next time you open the app.
+
+### Keep a large imported collection small
+
+**Skip unused imported dances** cuts what this device uploads when you have a
+large imported collection. It is off by default. With it on, this device leaves
+out imported dances that no program uses and no other dance links to. A dance
+that is in use is always included.
+
+Turning it on removes nothing from your other devices; this device stops
+offering the rest. Turning it off uploads the skipped dances again.
+
+## Check how sync is going
+
+The **Status** part of **Device Sync** shows:
+
+- **Your sync phrase**, hidden until you choose **Show sync phrase** (the eye
+  button). **Copy sync phrase** copies it without showing it.
+- When this device last synced, or **Syncing…** while a sync runs.
+- The server this device syncs with, as **Syncing with** and its address. A
+  server that isn't the default one is marked as a custom server.
+- How many duplicate dances a first connection merged, if any. The count stays
+  until you close the app, then goes; write it down if you need it. The dances
+  are merged either way.
+- A reminder that sync is not a backup. After three weeks without a sync, a
+  warning says the store will be removed after 30 days without use. Open the
+  app on any connected device and sync to keep it.
+
+### Notices
+
+A sync can finish and still leave a notice under the status. A notice names
+something the app won't guess its way out of. Each one lists the records it is
+about: the first few by title or name, the rest as a count. Settings and some
+other kinds of record are listed by kind only.
+
+You might see a notice when:
+
+- the same item was changed on two devices at the same moment and the two
+  versions still differ;
+- something created here was kept, because another device that had never seen it
+  would have removed it;
+- something on this device has a date the app can't trust, so it isn't being
+  sent (check this device's date and time, then edit the item);
+- some dances here have figures or tunes the app can't read, so they aren't being
+  sent (open one and enter its figures or tunes again; nothing is deleted);
+- another device uses a newer version of the app, and this device can't read
+  some of what it shared;
+- records here carry details a newer version of the app added, which this
+  version keeps and shares back unchanged;
+- records from another device couldn't be used and were skipped;
+- another device's clock looks far off;
+- an update arrived while you were editing the same record, so it waits for the
+  next sync;
+- another device is syncing but isn't taking changes from this one; or
+- this device is holding back a new kind of data until another device is updated
+  (see [New kinds of data wait for every device](#new-kinds-of-data-wait-for-every-device)).
+
+A notice is only a message. It never blocks an edit or holds up a sync, and
+there is nothing to dismiss. It goes away on its own once a sync no longer finds
+the problem. Notices are not kept when you close the app; anything still true
+comes back with the next sync. A notice about records refused from another
+device stays until you close the app.
+
+### Notices that need you
+
+Two notices are marked **Needs you**, and each has **Copy details** beside it.
+
+- **Another device is using a newer version of the app.** Update the app on
+  this device. Until you do, avoid editing the records the notice lists: this
+  device still has its older copy, and an edit here can replace the other
+  device's changes everywhere.
+- **Device … is syncing but isn't taking changes from this device.** The notice
+  names the device by its tag and says how many changes it isn't taking. Your
+  changes are safe here. Usually the other device needs an app update, or this
+  device's date and time are wrong. Choose **See other devices** to find it. A
+  device that simply hasn't been opened doesn't raise this notice; it shows
+  changes waiting for it under **Other devices** instead.
 
 ### New kinds of data wait for every device
 
-Some things this version syncs can't be read by earlier versions of the app:
-your [own figures and terms, and your notes on built-in
-figures](#glossary-and-custom-figures), the Custom Figures setting, your
-shorthands for your own figures, and your [saved
-searches](./collection.md#save-a-search-and-use-it-again), your [event
-rules](#event-rules), your [program templates](#program-defaults), the
-[Suggestions](#suggestions) settings, your [Swap a dance](#perform-mode)
-choices, and the [Weekends and series](#weekends-and-series) switch. They start
-syncing only once every device
-connected to your store has an up-to-date app. Until then changes to them
-aren't sent to your other devices, and nothing already on a device is removed;
-you can keep using and editing them on each device.
+Some things the app syncs can't be read by earlier versions of the app: your own
+figures and terms and your notes on built-in figures
+([Glossary & Custom Figures](./custom-figures.md)), the Custom Figures setting,
+your shorthands for your own figures, your
+[saved searches](./collection.md#save-a-search-and-use-it-again), your
+[event rules](./programs.md#check-your-program-against-your-rules), your
+[program templates](./settings.md#program-defaults), the
+[Suggestions](./programs.md#let-the-app-suggest-the-next-dance) settings, your
+[Swap a dance](./perform.md#swap-a-dance) choices, and the
+[Weekends and series](./programs.md#check-a-weekend-or-series) switch.
 
-While something is held back, Device Sync shows a note naming the device that
-is holding it back, by its tag in **Other devices**. Update the app on that
-device, or remove it from **Other devices** if you no longer use it, and they
-sync on the next pass. Nothing is lost or deleted while they wait. Holding
-data back never stops this device receiving what other devices send.
+These start syncing only once every device connected to your store has an
+up-to-date app. Until then, changes to them stay on the device where you made
+them. Nothing already on a device is removed, and you can keep using and editing
+them on each device.
 
-Because of this, the screen for connecting a device says **Every device needs
-an up-to-date app**: update each device before you connect it, since one on an
-earlier version may not be able to connect.
+While something is held back, **Device Sync** shows a notice naming the device
+that is holding it back, by its tag under **Other devices**. Update the app on
+that device, or remove it from **Other devices** if you no longer use it, and
+they sync on the next pass. Holding data back never stops this device receiving
+what other devices send.
+
+## When the same thing changes on two devices
+
+For dances, programs, venues and almost everything else, the newer change wins
+when the same item changed on two devices before they synced. The whole item
+takes the newer version on every device, without asking, and the other device's
+change to it is gone.
+
+The app asks you to choose in a few cases where it can't tell which change you
+meant to keep. You'll find those in two places.
 
 ### Choosing which version to keep
 
-When the same item is changed on two of your devices before they've synced,
-the newer change wins: the whole item, on every device, without asking — the
-other device's change to it is gone. That's the rule for dances, programs,
-venues and almost everything else, and it's why sharing a phrase isn't the same
-as working together on a library.
+The app asks you to choose between two versions when:
 
-The app asks you instead in two cases, where it can't tell which change you
-meant to keep:
-
-- **Both changes have the same time** — the same setting changed in the same
-  second on two devices, say. Neither is newer, so both versions stay as they
-  are until you choose.
-- **A whole set kept in one setting** — your dialects, custom themes,
-  walkthrough snippets, or one of your sets of shorthands, changed on both a
-  laptop and a phone. Taking the newer
-  one would throw away the other device's whole set, so the app asks however
-  far apart the two changes were (see below).
+- **both changes have the same time**, such as the same setting changed in the
+  same second on two devices; or
+- **a whole set kept in one setting** changed on both devices: your dialects,
+  custom themes, walkthrough snippets, or one of your sets of shorthands. Taking
+  the newer one would throw away the other device's whole set, so the app asks
+  however far apart the two changes were.
 
 It only asks when the versions differ in something you can see. When they look
-exactly the same — the same author added on two devices before they
-synced, say — the app keeps one of them for you, the same one on every device,
-and doesn't ask.
+the same, the app keeps one of them, the same one on every device.
 
-- On the **Collection**, **Programs** and **Glossary** pages, the **Sync now**
-  button shows a number badge while anything is waiting for your choice. When a
-  sync you started finds something new to choose, the choice opens straight
-  away.
-- In **Device Sync**, **Choose which version to keep** lists everything that's
-  waiting.
+When something is waiting for your choice:
 
-For each item you see **This device** and **Another device**, with a short
-description of each version and, when they were changed at different times,
-when each was last changed. Under them, a line sums up what differs — for
-example "1 only on this device · 1 only on the other device" for a list such
-as your shorthands, or "Differs in: Figures, Calling notes" for a dance.
+- the **Sync now** button on **Collection**, **Programs** and the **Glossary**
+  shows a number badge, and when a sync you started finds something new to
+  choose, the choice opens straight away;
+- **Device Sync** shows **Choose which version to keep**, with how many items
+  need your choice.
 
-To see exactly what's different, look at the comparison. With one item it's
-shown straight away; with several, choose **Show differences** on an item. The
-comparison shows:
+To choose:
 
-- for a list such as dialects, themes, shorthands or walkthrough snippets: what
-  is only on this device, what is only on the other device, and what both have
-  but differently — with the two versions side by side. For a dialect, that
-  means the terms that differ in each section; for a theme, whether it's light
-  or dark and each color that differs;
-- for a dance: each detail that differs, with both versions. Figures are
-  compared line by line under the part of the dance they start in (A1, A2, B1,
-  B2), and figures that match aren't repeated; when a figure reads the same in
-  both, its note, its own walkthrough or wording, or its beats show what
-  differs. Links show where they go, what kind they are and whether they join
-  the related-dance group; published sources show their page and number; and
-  **Origin** shows where the dance came from and its license;
-- for a program: each detail that differs, then the dances only one version
-  has (a dance is matched by which dance it is, not its title, and repeats are
-  counted), whether the dances they share are in a different order, and
-  whether their timings, alternates or other details differ;
-- for a tag, venue or author: each detail that differs, such as a tag's
-  color or a venue's sponsor, schedule or price.
+1. Open **Choose which version to keep**. Each item shows **This device** and
+   **Another device**, with a short description of each version, when each was
+   changed, and a line that sums up what differs, such as "Differs in: Figures,
+   Calling notes".
+2. To see the details, look at the comparison. With one item it shows straight
+   away; with several, choose **Show differences** on an item. For a dance,
+   figures are compared line by line under the part of the dance they start in
+   (A1, A2, B1, B2). For a program, you see the dances only one version has and
+   whether the order, timings or alternates differ. For a set such as your
+   dialects, you see what is only on this device, only on the other device, and
+   different on each.
+3. Pick the version you want for each item. With several items, **Keep all from
+   this device** or **Keep all from the other device** fills in every choice at
+   once.
+4. Choose **Keep selected**. **Cancel** closes the list and changes nothing.
 
-Nothing is selected for you. Pick the version you want for each item, then
-choose **Keep selected**; with several items, **Keep all
-from this device** or **Keep all from the other device** fills in every choice
-at once, and you still confirm. **Cancel** closes the list and changes
-nothing.
+Nothing is selected for you. The version you keep becomes the newest edit, so
+your other devices take it at their next sync and stop asking. If you choose on
+two devices before either has synced, the later choice wins; if you made
+different choices in the same second, you're asked again.
 
-The version you keep becomes the newest edit, so your other devices take it
-the next time they sync and stop asking — with one exception for the sets
-described next. If you choose on two devices before
-either has synced, the later choice wins — unless you made different choices
-in the same second, in which case you're asked again.
+**Combining two sets.** For your dialects, custom themes, shorthands and
+walkthrough snippets, you can also choose **Combine both** to keep everything
+from both devices. If both devices changed the same entry differently, such as
+the same dialect, the app asks which version of that entry to keep. **Combine
+both** isn't offered when the result would be longer than the app keeps: 128
+dialects, 500 in any one set of shorthands, or 2,000 snippets.
 
-Your dialects, custom themes, figure shorthands and walkthrough snippets are
-each one whole set. Your shorthands for combinations are one more, with its own
-limit. If both devices changed one, you can keep either device's set, or choose
-**Combine both** to keep everything from both. If both devices have the same
-item — the same dialect, say — but changed it differently, the app asks you
-which version of that item to keep before it saves. **Combine both** isn't
-offered when the combined list would be longer than the app keeps (128
-dialects, 500 in any one shorthand set, or 2,000 snippets); it says so instead.
+The other device may ask about that set once more at its next sync, because it
+can't tell your choice from an ordinary change. Keep the version you chose on the
+first device and neither asks again. This doesn't happen if you kept that
+device's own set.
 
-Once you choose for one of these sets, the device where you chose stops asking
-about it, even if the other device hasn't synced yet. The other device, if it
-also changed that set, asks you once more the next time it syncs, because it
-can't tell your choice apart from an ordinary change. That doesn't happen if you
-kept that device's set. When it asks:
-
-- keep the version you chose on the first device, and neither device asks
-  again;
-- keep that device's own set, and it saves that set as a new version, which
-  your first device hasn't chosen against, so the first device asks you again.
-
-**Changing your mind.** After you save your choices, a message offers **Undo**
-for a few seconds. It reopens the items you just decided with the versions you
-chose between, and nothing changes until you choose again and save — closing it
-leaves your earlier choice in place. If something newer has arrived from
-another device in the meantime, Undo tells you so and leaves things as they
-are.
+**Changing your mind.** After you save, a message offers **Undo** for a few
+seconds. It reopens the items you just decided, and nothing changes until you
+choose again and save. If something newer has arrived from another device in the
+meantime, Undo says so and leaves things as they are.
 
 ### Sync decisions
 
-- **Sync decisions**, under **Device Sync** while a store is connected — review
-  conflicts that Device Sync couldn't settle on its own, and choose how each one is resolved. Three kinds of
-  conflict offer a decision:
-  - **A device deleted something another device still has.** One of your
-    devices deleted an author, tag, custom field, or difficulty level
-    that this device had already created on its own under the same name,
-    before either device had seen the other's copy. **Merge** accepts the
-    deletion, so this device's copy goes too. **Keep both** gives this
-    device's record a new, distinct name so it survives alongside the
-    deletion. Dances never enter this decision; they use the dance one below.
-  - **Another device renamed a record onto a name this device already uses.**
-    Both records already exist here — they may well be two different people or
-    two different tags — so nothing is merged behind your back. **Merge** keeps
-    one record and points everything that referred to the other at it.
-    **Keep both** asks you for a new name for the record that currently holds
-    the name, and then applies the other device's rename. Until you choose, the
-    other device's change is not applied.
+**Sync decisions** lists changes from another device that can't be applied until
+you decide. Open it from **Device Sync** while this device is connected. Each
+item offers **Merge** or **Keep both**:
 
-    You aren't asked when the tag or author holding the name has been
-    deleted: a deleted one gives the name up, and the rename goes ahead. Nor
-    are you asked while the record holding the name is already on its way to
-    another name; the rename waits until it has moved, then applies. If the
-    clash goes away before you choose, for example because you renamed one of
-    the two yourself or the other device renamed its record again, the
-    decision leaves the list after the next sync.
+- **A device deleted something another device still has.** One device deleted
+  an author, tag, custom field or difficulty level that this device had created
+  on its own under the same name. **Merge** accepts the deletion, so this
+  device's copy goes too. **Keep both** gives this device's copy a new name, so it
+  stays.
+- **Another device renamed a record onto a name this device already uses.** The
+  two may be different people or different tags, so nothing is merged without
+  you. **Merge** keeps one record and points everything that used the other one
+  at it. **Keep both** asks for a new name for the record that holds the name
+  here, then applies the other device's rename. Until you choose, the rename is
+  not applied. If the clash goes away first, for example because you renamed one
+  of them, the item leaves the list after the next sync.
+- **Two devices created dances with the same title but different
+  choreography.** This turns up when a device first connects to a store that
+  already has dances. **Merge** combines the two dances into one. **Keep both**
+  renames one of them so both are kept.
 
-    Merging two authors is the one case that loses something: an email
-    address, location, and deceased marker are kept only on your own device and
-    are never sent to your other devices, so the ones on the record that is not
-    kept cannot be recovered. The app asks you to confirm before this happens.
-  - **Two devices independently created dances with the same title but
-    different choreography.** This turns up when a device first connects to a
-    store that already has dances in it. **Merge** combines the two dances into
-    one. **Keep both** renames one of the dances so both are kept separately.
-  Any other kind of conflict is listed and kept as it is, with no action to
-  choose. When the same item was simply changed differently on two devices,
-  you choose between the versions instead — see
-  [Choosing which version to keep](#choosing-which-version-to-keep).
+Merging two authors loses something: an author's email address, location and
+deceased marker stay on each device and never sync, so the ones on the record you
+don't keep can't be recovered. The app asks you to confirm first.
 
+Any other kind of conflict is listed with no action to take. It stays until a
+later sync or app update can handle it.
+
+## Manage your devices
+
+### See your other devices
+
+**Other devices**, in **Device Sync**, lists everything else connected to this
+store. Each device makes up its own random identifier, and a new one every time
+it connects, so the list shows a short tag such as "Device 7c02Lm" instead of a
+name. This device's own tag is shown above the list ("This device: k7mQ2x"), so
+you can find it on your other devices.
+
+Under each device you see when it last shared changes, rounded to the day, and
+how many changes from this device are waiting for it. These lines come from this
+device's last sync.
+
+A device that disconnected and connected again can appear twice: once for its
+earlier connection, which never shares anything new, and once for its current
+one.
+
+### Remove a device you no longer use
+
+Remove a phone you've replaced or lost, so it stops taking up room. A store holds
+32 devices.
+
+1. In **Other devices**, choose **Remove this device** beside it.
+2. Confirm with **Remove**.
+
+The store drops that device's list of what it shared and frees its place. The
+items it shared are cleared up later, in the server's own time. Nothing is
+deleted from that device or from yours.
+
+Removing isn't a way to stop a device that is still in use. A device that is
+still running publishes its list again the next time it syncs. To stop a device
+syncing, disconnect it on that device.
+
+### Disconnect this device
+
+Disconnecting stops this device syncing without turning Device Sync off.
+
+1. If the phrase isn't written down anywhere else, copy it from **Your sync
+   phrase** first.
+2. Choose **Disconnect this device**, then **Disconnect**.
+
+The device forgets its phrase and server and stops syncing. Your library here
+stays as it is, and your other devices carry on with everything they have. If
+your other devices already have everything from this one, disconnecting removes
+it from the store. If they don't, it stays under **Other devices** until you
+remove it there.
+
+To reconnect, to the same store or another one, choose **Connect** again. The
+device connects with a new identifier, so an entry from its earlier connection
+stays under **Other devices** until you remove it.
+
+Turning **Turn on Device Sync** off and on again doesn't disconnect: the device
+stays connected to its store.
+
+### Delete the store
+
+**Disconnect all devices and delete the store** removes everything the store
+holds from the server, for every device at once. This can't be undone.
+
+1. Choose **Disconnect all devices and delete the store**.
+2. Confirm with **Delete the store**.
+
+Your library stays on this device and on each of your other devices, but
+anything that had only ever reached another device through syncing won't arrive
+here. This device disconnects and forgets its phrase. Your other devices find the
+store gone at their next sync and offer to set up a new phrase.
+
+Use this when you want to stop using a phrase, for example because someone you
+didn't mean to have it does. Deleting the store is the only thing that removes
+what it holds straight away. Then set up a new phrase on each device you want to
+keep syncing: reconnecting with the old phrase puts a new store back at the same
+address. Deleting the store doesn't help when it is full; remove a device you
+don't use instead.
+
+If the store is deleted but this device can't disconnect, a message says so.
+Choose **Disconnect this device** to finish.
+
+## When the store is no longer there
+
+If the store this device syncs with has gone, the app tells you **This store is
+no longer there**. It may have gone unused for 30 days, or it may have been
+deleted; the app can't tell which. You have three choices:
+
+- **Set up with a new phrase** disconnects this device and opens **Connect**,
+  where you create a new store or connect to one you set up on another device. Do
+  this on each of your devices to stop using the old address. If you back out of
+  **Connect**, this device stays disconnected.
+- **Reconnect** creates a new store at the same address, with the same phrase,
+  and sends your whole library to it. If another device with the phrase got
+  there first, this device joins that store. On mobile data with **Sync only on
+  Wi-Fi** on, nothing is sent and the question waits until you're on Wi-Fi.
+- **Not now** sends nothing and leaves the choice for later. Sync pauses, and the
+  status says so. Choose **Sync now** in **Device Sync** when you're ready to
+  decide.
+
+## Device backups and restores
+
+**Restoring a backup file.** A backup file holds nothing about Device Sync, so
+restoring one never turns sync on or connects a device. Restoring on a connected
+device has a few effects of its own; see
+[Restoring while Device Sync is connected](./backup-portability.md#restoring-while-device-sync-is-connected).
+
+**A phone or tablet set up from your device's own backup.** If you set up a
+phone or tablet from your device's own backup of another one (Android's backup
+or phone-to-phone transfer, an iCloud or computer backup, or moving to a new
+iPhone or iPad), the app notices the first time it opens there. If Device Sync
+was on, it turns it off, with a message saying why. It also forgets the old
+device's identity, so when you turn Device Sync back on, this device connects to
+the same store as a device of its own. The old device stays under **Other
+devices**.
+
+The same happens when Android puts the app's data back after you reinstall it,
+or you restore a phone from its own backup. There, the old entry under **Other
+devices** is no longer in use, and you can remove it.
+
+The app can tell only for a backup made with version 0.11.0 or later. From an
+earlier backup, and on a Windows, macOS or Linux computer, Device Sync stays as
+it was in the copy. See
+[Your device's own backup](./backup-portability.md#your-devices-own-backup).
+
+## Troubleshooting
+
+### Waiting to sync
+
+**Waiting to sync. Your changes are saved here.** means a sync couldn't finish
+for a reason that usually sorts itself out: the server couldn't be reached, took
+too long, had a problem of its own, or asked this device to slow down. You don't
+need to do anything. The app tries again by itself, waiting a little longer each
+time (from a minute up to half an hour), and also when you come back to the app.
+
+Connecting to a large library can take a few tries, because the server limits how
+quickly one device can send and fetch. Each try keeps what it got through, and
+while it keeps getting further the app tries again every minute. A small
+**Details** line names the step that stopped, if you're curious.
+
+### A sync failed and needs you
+
+When a sync fails for a reason that won't fix itself, the status shows a warning,
+says why and what to do, and isn't retried on its own. **Sync now** reports the
+same problem. The reasons are:
+
+- **The sync server can't store more right now.** Turning on **Skip unused
+  imported dances** can cut what this device uploads.
+- **Something this device tried to upload is larger than the sync server
+  accepts.** **Skip unused imported dances** may help here too.
+- **The sync server refused what this device sent.** On the Caller's Compendium
+  server, this version of the app is newer than the server; your changes are
+  saved here and sync once the server is updated. On your own server, update the
+  server.
+- **The sync server didn't accept this device's sync phrase.** Check the phrase
+  and the server address against your other device.
+- **The sync server sent a reply this app couldn't use.** If you run your own
+  server, check its address and version; otherwise update the app and try later.
+- **Couldn't read what one of your other devices last shared.** Open the app on
+  your other devices and let them sync, then try again. If a device is gone for
+  good, remove it under **Other devices**.
+- **Syncing stopped because of a problem inside the app.** Try again. If it keeps
+  happening, export the log from
+  [Settings ▸ Diagnostics](./settings.md#diagnostics) and include it when you
+  report the problem.
+
+**Copy details** beside a warning copies a short code, such as
+`SYNC-STORE-FULL upload 507`, to paste into a message to whoever helps you. The
+code names the problem and nothing else: no phrase, no titles, nothing about your
+devices.
+
+### Your sync store is almost full
+
+When the store reaches 80% of the space or the number of items the server
+allows, **Device Sync** warns **Your sync store is almost full.** If **Skip
+unused imported dances** is off, the warning has a button that turns it on, since
+imported dances are usually most of what a store holds. Removing a device you no
+longer use frees its place at once, and the space its items took in time.
+
+### Devices on different versions of the app
+
+Keep every device up to date. If you run your own sync server, update it before
+you update any device: an older server refuses things a newer app sends.
+
+While one device is on an older version:
+
+- it can't read some of what newer devices share, and a **Needs you** notice
+  says so;
+- new kinds of data wait on the newer devices (see
+  [New kinds of data wait for every device](#new-kinds-of-data-wait-for-every-device));
+- it may say a newer device isn't taking its changes if it has set **App
+  language**, **Reduce motion**, **Auto-size Perform cards** or the stage theme,
+  because those stay on each device. Update the older device to clear it.
+
+A dance in an English country dance or square formation (such as duple minor, a
+three-couple longways set or a square), or one whose phrases are named, reaches a
+device on an older version as a record it can't use. That device skips the
+dance, and any program or related-dance link that names it, until you update it.
+If it already held an older copy of the dance, editing that copy there, even
+just its notes or rating, replaces the newer version on all your devices, and the
+details the newer version added are gone. Update every device before you convert
+or edit English or square dances.
+
+### The settings couldn't be read
+
+If **Device Sync** says its settings couldn't be read, the settings shown may be
+out of date, and Device Sync may be off even if you turned it on. Restart the
+app to try again.
+
+## Where to go next
+
+- [Backup & portability](./backup-portability.md): keep your own safety copies,
+  and restore them.
+- [Settings](./settings.md#device-sync): every setting, section by section.
+- [FAQ & troubleshooting](./faq.md): quick answers to common questions.
+- [App terms](./glossary.md): plain definitions of the terms used here.
