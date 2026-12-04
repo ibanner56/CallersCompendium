@@ -14,7 +14,7 @@ The web DB is extracted from Chris's personal desktop database, which is not pub
 > section.
 
 - [Key findings](#key-findings) — 13 lines
-- [Record format (JSON)](#record-format-json) — 30 lines
+- [Record format (JSON)](#record-format-json) — 44 lines
 - [Notation conventions (documented in Brief-glossary.htm / Glossary.htm)](#notation-conventions-documented-in-brief-glossaryhtm--glossaryhtm) — 300 lines
   - [Compound figures — `(beats) Name:` with indented children](#compound-figures--beats-name-with-indented-children) — 26 lines
   - [Grand right and left & flutterwheel — compound shorthands (2026-07-31, issue #295)](#grand-right-and-left--flutterwheel--compound-shorthands-2026-07-31-issue-295) — 174 lines
@@ -54,6 +54,22 @@ Appearances[{source,p,lo,vol,no,altnames}], OtherNames[], Videos[],
 VirtualVideos[], VariantVideos[], VariantVirtualVideos[]`.
 
 - `Status` may be `Deprecated`/`Broken` (author disavows / dance doesn't work).
+  The export writes them in lower case (`deprecated` 8, `broken` 1, blank 163
+  in a 172-dance sample taken 2026-12-04: every 97th id from 7, plus ids 1,
+  8206 and 19001). The adapter
+  maps them to `DanceStatus` (design/imports.md §1).
+- `Videos[]` and the other three video lists hold `URL` optionally followed by
+  `{variant description}` (variant lists), `<note> text` (`with walkthrough`)
+  and `<r> +`/`<r> s`/`<r> -`. TCB's own page shows the URLs only, numbered,
+  so the meaning of `<r>` is not published.
+- `Appearances[]` entries also carry `date`, `notes[]` and `link` (an absolute
+  URL), beyond the keys listed above. `lo` is a location *relative to* an
+  address TCB holds per source and does not export: the HTML page for id
+  19001 renders `{"source": "website contradb.com", "lo": "2443"}` as
+  `http://contradb.com/dances/2443` and `"lo": "#page=37"` as a PDF URL ending
+  `#page=37`. In the sample, 130 of 273 appearances had a relative `lo` (30
+  of them ContraDB dance ids, which the adapter does link), 42 a bare
+  fragment, 101 none, and none an absolute one; 6 had a `link`.
 - `Mixer?` is `"Yes"` or `""` (the only two values in the mirror: 830 `"Yes"`,
   19,686 `""`). It **is** read on import (issue #732): it sets `Dance.mixer`, with
   a formation-based fallback for Circle/Scatter Mixer records whose `Mixer?` is
