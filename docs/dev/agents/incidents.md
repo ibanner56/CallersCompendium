@@ -658,8 +658,17 @@ there and empty. A third review showed it excusing a gate that removed
 file under a `__pycache__` directory as bytecode; neither is excused now. A
 fourth showed it passing a gate that emptied `build/` without removing it,
 so the runs that start with the ignored directories there now also find a
-file in each but a bytecode cache, and at the top of the temporary directory, that stands for
-another run's, and any write to it fails.
+file in each but a bytecode cache, and at the top of the temporary
+directory, that stands for another run's, and any write to it fails.
+
+What the gates made in the temporary directory, three of their tests left
+there: each preflight run added 46 entries to it for good, and one session's
+runs had left 4,645. The trees `test_check_doc_line_citations.py` and
+`test_check_stale_comment_refs.py` made with `mkdtemp`, and the build context
+the stub `docker` in `test_deploy_athenaeum.py` made with `mktemp -d`, were
+never removed. They now go under directories the tests remove, and the check
+fails on anything a run leaves at the top of its temporary directory: before
+the fix it reported 184, the 46 in each of its four runs.
 
 An interrupted run then killed the gates it had in flight and started no
 more: on the same tree, sent an interrupt a second into a run of four at a

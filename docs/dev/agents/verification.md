@@ -244,7 +244,8 @@ tracks or would list as untracked and nothing in `.git`, and whatever else it
 writes, in the temporary directory or an ignored one such as `build/`, goes
 under a name made for that run, as `tempfile` and `mktemp` make them. (The
 ignored directory itself it may make, and then leave, but neither remove nor
-empty: that takes another run's files with it.) On Linux,
+empty: that takes another run's files with it.) What it makes in the temporary
+directory it removes again, since every run shares that one for good. On Linux,
 `tools/ci/check_gates_keep_to_themselves.py` checks it: in a clone of the
 checkout it runs every gate four times under an inotify watch, twice from a
 clean clone and twice with the ignored directories either of those left
@@ -253,14 +254,16 @@ path or in `.git`, and on a name both runs of a pair wrote in an ignored
 directory or at the top of the temporary directory, an ignored directory a
 run removed and made again among them, and on a write to a file put in those
 ignored directories (other than a bytecode cache), and at the top of the
-temporary directory, to stand for another run's. CI runs it for a change
+temporary directory, to stand for another run's, and on anything a run leaves
+at the top of the temporary directory. CI runs it for a change
 under `tools/` or to a `.gitignore`. It does not see a path spelled out under
 `/tmp` rather than taken from `TMPDIR`, a write through a hard link from
 outside the clone or through a memory map, the removing or emptying of an
 ignored directory no gate leaves behind, a removal of only some of what is in
 one that spares that file, a name that collides only some of
 the time (one made from the time or a process number), nor what a gate does
-only on some other host or only when it fails.
+only on some other host, only when it fails, or only when it is stopped
+or killed.
 
 An interrupt stops the run: it starts no more commands and kills each one in
 flight. So does a SIGTERM sent to the preflight process, which is what `kill`

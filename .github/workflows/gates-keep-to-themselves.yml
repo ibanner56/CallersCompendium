@@ -1,6 +1,7 @@
 # Each of preflight's Python gates keeps to itself: it writes nothing git
 # tracks or would list as untracked, nothing in .git, and everything else under
-# a name made for the run. Preflight runs the gates several at a time, and two
+# a name made for the run, and it leaves nothing in the temporary directory.
+# Preflight runs the gates several at a time, and two
 # runs can share a checkout, so a gate that does not can break another's run.
 #
 # See tools/ci/check_gates_keep_to_themselves.py for how it watches and what it

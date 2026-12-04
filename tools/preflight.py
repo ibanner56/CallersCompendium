@@ -328,7 +328,9 @@ class Step:
     # ignored one such as `build/`) goes under a name made for that run, as
     # `tempfile` and `mktemp` make them. The ignored directory itself a gate
     # may make, and then leave, but neither remove nor empty: that takes
-    # another run's files with it. Python's own bytecode caches need no care.
+    # another run's files with it. What a gate makes in the temporary
+    # directory it removes again: every run shares that one, for good.
+    # Python's own bytecode caches need no care.
     # `tools/ci/check_gates_keep_to_themselves.py` checks this on Linux, in
     # CI for a change under `tools/` or to a `.gitignore`, by running every
     # gate under a watch; its docstring says what it cannot see.
