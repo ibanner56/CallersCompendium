@@ -56,7 +56,8 @@ app cannot express either today:
   (`app/lib/src/widgets/collection_picker.dart`,
   `DanceListTile`'s `called-count-` chip in `app/lib/src/widgets/dance_list_tile.dart`).
 - Venue repeats appear only on the dance detail page, after the caller has
-  already picked a candidate (`docs/user/collection.md:284-285`).
+  already picked a candidate (`docs/user/collection.md`, "Read a dance in detail",
+  the Calling history item).
 
 **Already covered elsewhere.** B14 (`feat/picker-parity`, FIND-7 = full parity)
 gives the picker Collection's sort control, which includes **Last called**. That
@@ -135,9 +136,9 @@ this note cites by bare name are in the same directory.
    and from the program editor's add-a-venue path. A declined offer is not
    remembered.
 5. **Venues have no natural key in sync.** `venues` inserts without
-   reconciliation (`docs/design/sync-spec.md:3449-3450`), so two devices can each
+   reconciliation (`docs/design/sync-spec.md` §6.6), so two devices can each
    create a "Grange" record. A dangling `programs.venue_id` is kept verbatim
-   (`sync-spec.md:3682-3684`). The label then falls back to the typed text
+   (`sync-spec.md` §6.7). The label then falls back to the typed text
    (`resolveVenueLabelParts` in `app/lib/src/data/venue_label.dart`).
 6. **Dates.** `programs.event_date` holds UTC midnight of the calendar day the
    caller picked (the event-date picker in `app/lib/src/screens/program_editor_screen.dart`).
@@ -146,12 +147,12 @@ this note cites by bare name are in the same directory.
    (`callingHistoryDisplayDate` in `calling_history_section.dart`).
 7. **`ux.md`'s rules:**
    - undo everywhere, and confirm only where Undo is impossible
-     (`docs/design/ux.md:201-202`);
-   - no meaning carried by colour alone (`:209`);
-   - single-pane phone layouts (`:26`).
+     (`docs/design/ux.md`, "Cross-cutting UX rules");
+   - no meaning carried by colour alone (the same section);
+   - single-pane phone layouts ("Information architecture").
 
    The Filters panel and the picker share one panel, `FacetPanel`, and one list
-   of hidden sections (`:51`).
+   of hidden sections ("1. Collection (browse + search)").
 8. **Privacy.** Filter state is session-only unless this note argues otherwise.
    A persisted key or column needs a registry entry on all three axes in the same
    PR (`AGENTS.md`, "Every persisted field must be classified").
@@ -410,13 +411,13 @@ marker** (N1-7 = (a), 2026-10-30, as recommended).
   time as a call. It is a new `CollectionTileField.lastCalled`, so the card-fields
   setting can hide it.
 - **The here marker** is an icon and the word "here", never colour alone
-  (`ux.md:209`). It is picker-only. Its data comes from one search,
+  (`ux.md`, "Cross-cutting UX rules"). It is picker-only. Its data comes from one search,
   `CalledFilter(called: true, venue: <this program's key>, currentProgramId:
   …)`, which returns a set of dance ids. The search reruns when the program's
   venue or slots change.
 - **No venue name on the row.** A name costs a line on a 360px row, and it would
   repeat on every row. The detail page already lists venues
-  (`collection.md:284-285`).
+  (`collection.md`, "Read a dance in detail").
 
 **"Called ×N" in the picker.** Today the picker's count includes the program
 being edited, and "in program ×N" shows that program separately.
@@ -502,7 +503,7 @@ These hold on every surface.
 
 **When the section shows:**
 - The whole section stays hidden when nothing has been called
-  (`FacetPanel.hasCallingHistory`, `docs/design/search.md:164-166`). Every
+  (`FacetPanel.hasCallingHistory` in `app/lib/src/widgets/facet_panel.dart`). Every
   dance is then uncalled, so a scope cannot change the result. It shows anyway
   while it holds a selection (a Called / Not called choice or a scope), so a
   filter that came in with a panel state can be seen and removed (#2325).
@@ -544,17 +545,18 @@ These hold on every surface.
 
 Each implementation branch updates these in the same PR:
 
-- `docs/design/search.md:69` and `:160-161`, the `CalledFilter` rows. They already
+- `docs/design/search.md`, the `CalledFilter` rows under "The filter AST" and
+  "SQL compilation" ▸ "Metadata leaves". They already
   omit `requireEventDate` and the alternate rule. H1 adds those and the new
   scopes.
-- *(Done by B1, #2032: `docs/design/search.md:355-358` already says the
-  Last-called sort orders by the history date.)*
-- `docs/user/collection.md:157` (Filters: Calling history) and `:52-58` (Last
-  called).
-- `docs/user/programs.md:160-163` (the picker): the here marker, the Not called
+- *(Done by B1, #2032: `docs/design/search.md`, "Combinators & sort", already
+  says the Last-called sort orders by the history date.)*
+- `docs/user/collection.md`, "Filter by calling history", and the **Last
+  called** sort under "Browse and sort your dances".
+- `docs/user/programs.md`, "Build a program" (the collection picker): the here marker, the Not called
   here chip, and what the picker's "called ×N" counts.
-- `docs/user/settings.md`, "Collection card fields" (the Times called chip)
-  and "Recency and history order" (the Last called sort).
+- `docs/user/settings.md`, "Collection card fields": add **Last called** (H3's
+  `CollectionTileField.lastCalled`).
 
 ## Decisions
 
