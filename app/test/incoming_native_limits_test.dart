@@ -1,6 +1,7 @@
 import 'dart:io';
 
-import 'package:compendium_app/src/data/archive_intake_service.dart';
+import 'package:compendium_app/src/data/backup_io.dart'
+    show kMaxBackupFileBytes;
 import 'package:compendium_app/src/data/import_io.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -20,23 +21,26 @@ void main() {
     return int.parse(match!.group(1)!.replaceAll('_', ''));
   }
 
-  group('incoming archive byte cap', () {
-    test('Android IncomingFileStager matches kMaxIncomingArchiveBytes', () {
+  // Native staging stops at the backup cap, not the share-file cap: a backup
+  // between the two must reach Dart, which names it a backup. Anything else
+  // over the share-file cap is refused there as too large.
+  group('incoming file staging byte cap', () {
+    test('Android IncomingFileStager matches kMaxBackupFileBytes', () {
       final source = read(
         'android/app/src/main/kotlin/org/callerscompendium/compendiumApp/'
         'IncomingFileStager.kt',
       );
-      expect(literal(source, 'MAX_INCOMING_BYTES'), kMaxIncomingArchiveBytes);
+      expect(literal(source, 'MAX_INCOMING_BYTES'), kMaxBackupFileBytes);
     });
 
-    test('iOS IncomingFileStager matches kMaxIncomingArchiveBytes', () {
+    test('iOS IncomingFileStager matches kMaxBackupFileBytes', () {
       final source = read('ios/Runner/IncomingFilesPlugin.swift');
-      expect(literal(source, 'static let maxBytes'), kMaxIncomingArchiveBytes);
+      expect(literal(source, 'static let maxBytes'), kMaxBackupFileBytes);
     });
 
-    test('macOS IncomingFileStager matches kMaxIncomingArchiveBytes', () {
+    test('macOS IncomingFileStager matches kMaxBackupFileBytes', () {
       final source = read('macos/Runner/IncomingFilesBridge.swift');
-      expect(literal(source, 'static let maxBytes'), kMaxIncomingArchiveBytes);
+      expect(literal(source, 'static let maxBytes'), kMaxBackupFileBytes);
     });
   });
 
