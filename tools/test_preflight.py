@@ -1327,11 +1327,19 @@ def test_the_wait_for_the_gates_to_be_killed_keeps_signals_off_only_so_long() ->
     thread here does not come to kill its command until the run has ended.
     Once the run has gone on to wait for its threads on its way out, which
     it does not do while it keeps signals off, the thread sends it a signal
-    whose handler raises: the run has to end on it."""
+    whose handler raises: the run has to end on it.
+
+    The signal is sent until the run is seen to have ended, and its handler
+    raises once. Python runs a handler when its main thread next runs, and a
+    signal that comes in the moment that thread is going to sleep does not
+    wake it. That is the moment this one is sent in, and on a busy machine
+    one signal was not acted on until the wait it should have broken into
+    was over."""
     if os.name != "posix":
         return
     joining, left, killed = threading.Event(), threading.Event(), threading.Event()
     order: list[str] = []
+    broke: list[int] = []
     real_kill, seconds = preflight._kill_tree, preflight.STOP_HOLD_SECONDS
     real_threads = preflight.concurrent.futures.ThreadPoolExecutor
 
@@ -1345,15 +1353,22 @@ def test_the_wait_for_the_gates_to_be_killed_keeps_signals_off_only_so_long() ->
         # Long enough that only a run that never stops keeping signals off
         # fails to get here in it.
         if joining.wait(30):
-            os.kill(os.getpid(), signal.SIGTERM)
-            if left.wait(30):
-                order.append("the run ended")
+            # For as long again, and no longer.
+            for _ in range(600):
+                os.kill(os.getpid(), signal.SIGTERM)
+                if left.wait(0.05):
+                    order.append("the run ended")
+                    break
         real_kill(process)
         order.append("the command was killed")
         killed.set()
 
     def breaks(signum: int, _frame: object) -> None:
-        raise _Broke(signum)
+        # Once: one sent again as the run is already leaving on the first is
+        # not to raise into whatever that is unwinding.
+        if not broke:
+            broke.append(signum)
+            raise _Broke(signum)
 
     with tempfile.TemporaryDirectory() as directory:
         started, never = Path(directory) / "started", Path(directory) / "never"
