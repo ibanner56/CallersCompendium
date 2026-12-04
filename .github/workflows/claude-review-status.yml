@@ -19,15 +19,29 @@
 # the labels,
 # docs and this file belong in one reviewable change.
 #
-# Safety: no checkout and no PR code runs. The review body is untrusted text; it
-# reaches the shell only through an env var, is accepted only from `claude[bot]`,
-# and is reduced to one of three fixed verdict words before anything uses it.
+# Safety: no checkout. Under `pull_request` the workflow file itself is read from
+# the PR's merge ref, so a PR's edit to this file runs on that PR; that is safe
+# only because the job runs for same-repository PRs alone (their authors can
+# push to the repository anyway), while a fork's run gets a read-only token and
+# is skipped. The review body is untrusted text; it reaches the shell only
+# through an env var, is accepted only from `claude[bot]`, and is reduced to one
+# of three fixed verdict words before anything uses it.
 # A review of an older commit than the PR's current head is ignored, so a late
 # review never relabels a head it did not look at.
+#
+# PR events come through `pull_request`, not `pull_request_target`: since
+# 2026-12-02 GitHub refuses to start `pull_request_target` workflows on a
+# public repository unless an Actions policy allows the trigger, and every such
+# run of this workflow ended in `startup_failure`. The job below runs only for
+# same-repository PRs, whose `pull_request` token is write-capable. GitHub
+# starts no `pull_request` workflow on a PR that conflicts with its base, so a
+# push, label change, ready-for-review or reopen on a conflicted PR leaves its
+# label as it was, an earlier verdict included, until the push that resolves
+# the conflict (docs/dev/agents/code-review.md).
 name: Claude review status
 
 on:
-  pull_request_target:
+  pull_request:
     types: [labeled, unlabeled, synchronize, ready_for_review, reopened]
   pull_request_review:
     types: [submitted]
@@ -48,7 +62,7 @@ concurrency:
     claude-review-status-${{ github.event.pull_request.number }}${{
     ((github.event_name == 'pull_request_review' &&
       github.event.review.user.login != 'claude[bot]') ||
-     (github.event_name == 'pull_request_target' &&
+     (github.event_name == 'pull_request' &&
       github.event.label.name != null &&
       github.event.label.name != 'review: claude')) &&
     format('-other-{0}', github.run_id) || '' }}
@@ -62,7 +76,7 @@ jobs:
     if: >-
       github.repository == 'ibanner56/CallersCompendium' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
-      (github.event_name != 'pull_request_target' ||
+      (github.event_name != 'pull_request' ||
        github.event.label.name == null ||
        github.event.label.name == 'review: claude') &&
       (github.event_name != 'pull_request_review' ||
@@ -151,7 +165,7 @@ jobs:
             exit 0
           fi
 
-          # pull_request_target
+          # pull_request
           if ! wants_review; then
             clear_status       # label removed, or never there
             exit 0
