@@ -6303,7 +6303,8 @@ void main() {
 
       // The choice is recorded only on device A, so device B — whose own
       // change the choice went against — cannot tell it from a concurrent
-      // edit, and asks (sync-spec §6.6, docs/user/settings.md).
+      // edit, and asks (sync-spec §6.6; docs/user/device-sync.md, "Choosing
+      // which version to keep").
       await pass(b, deviceId: 'device-b', peers: {'device-a': decided});
       final asked = await choices(b);
       expect(asked, hasLength(1));

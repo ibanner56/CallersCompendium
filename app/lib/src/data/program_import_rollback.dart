@@ -1,8 +1,9 @@
 import 'package:compendium_core/compendium_core.dart';
 
 /// The dances a program import brought into the collection while it resolved
-/// its slots, kept so they can be taken back out (docs/user/programs.md:
-/// "the same **Undo** safety net as every other import").
+/// its slots, kept so they can be taken back out (docs/user/programs.md,
+/// "Build from a list of titles" and "Import a program from ContraDB": Undo
+/// removes the program and the dances it imported).
 ///
 /// Both program imports — from a title list and from ContraDB — commit dances
 /// *before* the program exists: each confident online hit is imported as it is
