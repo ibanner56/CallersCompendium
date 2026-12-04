@@ -28,8 +28,8 @@ the dance's **More actions** menu.) There are six actions:
 | **Export dance as JSON** | Builds the same file as **Share dance file**, named `.json` instead, then offers **Save**, **Copy raw JSON**, **Share**, or **Cancel** |
 | **Export / print PDF** | Builds a PDF and opens your system's print dialog |
 
-With **Print calling cards** turned on in Settings ▸ Experimental ▸ Calling
-cards, there is a seventh: **Print calling card**, which prints the dance on a small card — see
+With calling cards turned on in **Settings ▸ Experimental ▸ Calling cards**,
+there is a seventh: **Print calling card**, which prints the dance on a small card — see
 [Print calling cards](#print-calling-cards).
 
 **Copying a selection instead.** On Windows, macOS and Linux you can also drag
@@ -171,8 +171,8 @@ with a date:
 | **Export / print PDF** | Builds a PDF set list and opens your system's print dialog |
 | **Add to calendar (.ics)** | Only when the program has an event date and, in the builder, once it is saved. Writes a calendar file for your calendar app — see [Put programs in your calendar](#put-programs-in-your-calendar) |
 
-With **Print calling cards** turned on in Settings ▸ Experimental ▸ Calling
-cards, there is one more: **Print calling cards**, one small card for each of the program's dances — see
+With calling cards turned on in **Settings ▸ Experimental ▸ Calling cards**,
+there is one more: **Print calling cards**, one small card for each of the program's dances — see
 [Print calling cards](#print-calling-cards).
 
 The set list — text and PDF alike — is titles, event details, and slot notes by
@@ -233,12 +233,11 @@ If something goes wrong the app says so plainly — "Couldn't share this set lis
 
 ### Choose which dance fields appear
 
-Settings ▸ Defaults has a checklist for every non-figures dance field a dance
-card can show: author, formation, level, mixer, status, phrase, calling
+**Settings ▸ Defaults ▸ Shared dance fields** is a checklist of every dance
+field, other than the figures, that a dance card can show: author, formation, level, mixer, status, phrase, calling
 notes, walkthrough, suggested tunes, hook, published sources, and meter, key
 and Barnes. Everything except suggested tunes, the hook and published sources
-is on by default; those three are off by default, since no export showed them
-before. In a dance shared or copied as text, and the dance cards of a set
+is on by default; those three are off by default. In a dance shared or copied as text, and the dance cards of a set
 list shared with figures, **Formation** also brings the dance's type
 (`Type: English (ECD)`) on the line before it, so text you import again comes
 back as the same type of dance. A PDF or calling card shows the formation
@@ -249,8 +248,8 @@ such as *Pat Shaw (1951)*, and who interpreted it and when on a line of its
 own, such as *Interpreted by Cecil Sharp (1916)*. **Meter, key and Barnes**
 prints the tune's meter and key on one line, such as *Meter: 6/8 · Key: G
 minor*, and the Barnes reference on the next, such as *Barnes: BIII p. 92*.
-It is on for a new install. If you had already changed this checklist before
-it was added, it starts off: tick it to print them.
+It is on by default. If your checklist was saved by a version of the app that
+didn't offer it, it is off: tick it to print them.
 
 A published source prints as one line per citation, such as *Give-and-Take —
 A. Author, 1990 (p. 12, no. 3)*: its title, author and year, then the page and
@@ -291,7 +290,7 @@ evening to another caller. It builds a single self-contained file — a
 The file leaves out what is private to you: the program's **Pay**, its
 **Perform dialect**, whether you [archived](./programs.md#create-and-manage-programs)
 it, and the star **rating** on each dance. Those stay on your own devices and in
-your [backup](./backup-portability.md), and still move with Device Sync. A
+your [backup](./backup-portability.md), and still move with [Device Sync](./device-sync.md). A
 program you archived arrives unarchived, so it shows in the other caller's list. Pay is never part of the shared set-list text or PDF either; apart from your backup, the only export that carries it is the [programs spreadsheet](#export-programs-as-a-spreadsheet-csv).
 
 On Linux the system has no file share sheet, so this action is labeled **Save
@@ -334,10 +333,10 @@ different callers are the same place. In those cases you get a separate,
 name-only venue record. Nothing is lost or overwritten, and you can tidy the
 extras in [**Settings ▸ Program ▸ Venues ▸ Manage venues**](./settings.md#venues).
 
-### The same thing, as a plain `.json` file
+### The same thing, as a plain JSON file
 
-**Export as JSON file** builds exactly the same content as **Share (program +
-dances)** — same program, same dances with their full figures, same
+**Export as JSON file** builds exactly the same content as **Share program
+and dances** — same program, same dances with their full figures, same
 authors, same venue, same privacy rules. You then choose **Save**,
 **Copy raw JSON**, **Share**, or **Cancel**. The only difference in the file
 itself is the name: `.json` instead of `.ccshare`. A
@@ -515,49 +514,224 @@ to; delete it there yourself.
 
 ## Print calling cards
 
-A calling card is one dance on a small card, such as a 3 × 5 index card, to hold
-while you call. Turn on **Print calling cards** in Settings ▸ Experimental ▸
-Calling cards first; that is also where you choose the card size and lay out what goes on it (see
-[Calling cards](./settings.md#calling-cards)).
+*Experimental.* A [calling card](./glossary.md#calling-card) is one dance on a small card, such as a 3 × 5
+index card, to hold while you call. It shows the title, with the formation
+beside it and the authors under it, then the figures phrase by phrase (A1, A2,
+B1, B2) with their counts, then your calling notes. You choose the card's size,
+and you can change what goes on it and where. The design comes from
+[Contra Card](https://github.com/Yona-Appletree/contra-card), a tool by caller
+Yona Appletree.
 
-- **One dance:** open it and choose **Export** ▸ **Print calling card**.
-- **A whole program:** open it and choose **Export** ▸ **Print calling cards**.
-  You get one card per dance, in program order, each alternate after the dance
-  it stands in for. For a layout that prints the `number`, each card carries
-  the number the dance has in the set list, and an alternate is marked
-  **Alternate**. A dance that appears twice prints once, under its first
-  number, and a slot that is only a note (a waltz, the break) prints no card.
-  A program that hides its alternates prints no cards for them. The action is unavailable until the
-  program has a dance in it.
-- **Dances you pick in the Collection:** select them, then choose **More
-  batch actions** ▸ **Print calling cards**, just above **Export as CSV** —
-  see [Change many dances at once](./collection.md#change-many-dances-at-once).
-  You get one card per selected dance, including any your search hides, in
-  title order and with no number. Selection mode stays open. If every dance
-  you selected has been deleted meanwhile, nothing prints and the app says
-  so.
+The counts are beats, or bars for an English dance, each counted from where its
+figure starts. If one of an English dance's figures is not a whole number of
+half bars, the whole card stays in beats.
 
-A program or a selection first asks how to print: **Several cards to a page**
-or **One card per page**. The choice starts on the **Several cards to a page**
-setting, and answering doesn't change it; **Cancel** prints nothing. A single
-dance always prints as the setting says.
+### Turn on calling cards
 
-With one card per page, your system's print dialog opens on the card's own
-paper size, and each page of what it prints is one card — the cards don't
-change if you pick other paper in the dialog, so load your printer with cards
-of that size, or save the PDF. With several cards to a page it's the other way
-round: pick the paper you have in the dialog, and the cards are laid out on it
-as many to a page as fit, with marks to cut along (see
-[Calling cards](./settings.md#calling-cards)).
-A card that doesn't fit even at half size is cut off at the bottom and marked
-with a small grey triangle at the bottom-right corner of its printed area, and
-after printing the app says how many were cut off.
+Calling cards are off by default. To turn them on:
 
-Calling cards follow your **active dialect**, like every other export, and the
-same [shared dance fields](#choose-which-dance-fields-appear): a field you
-turned off there never appears on a card. They never include anything listed
-under [What stays private](#what-stays-private), and the program's venue isn't
-on them at all, so printing never asks about venue contacts.
+1. Open **Settings ▸ Experimental**.
+2. Select **Calling cards** to open the section. It starts closed while calling
+   cards are off.
+3. Turn on **Print calling cards**.
+
+A dance's **Export** menu then has **Print calling card**, a program's
+**Export** menu has **Print calling cards**, and so does the Collection's
+selection menu.
+
+The same section holds the settings for every card you print:
+
+- **Card size** — an index card (3 × 5, 4 × 6 or 5 × 8 inches), A6 or A7, or
+  **Custom size**, where you type a **Width** and **Height** in **Inches** or
+  **Millimeters**. Each side can be from 1 to 14 inches (26 to 355 mm); a size
+  outside that isn't kept, and the field says so. The starting size is a
+  3 × 5 index card.
+- **Several cards to a page** (off by default) — print on ordinary paper
+  instead of card stock. See
+  [Several cards to a page, or one per page](#several-cards-to-a-page-or-one-per-page).
+- **Landscape** (on by default) — print with the long side across the top.
+  Turn it off for a card that stands upright.
+- **Card layout** — opens the layout editor; see
+  [Lay out your cards](#lay-out-your-cards).
+
+### Print one dance's card
+
+Open the dance and choose **Export** ▸ **Print calling card**. Your system's
+print dialog opens. A single dance prints as the **Several cards to a page**
+setting says, without asking.
+
+### Print cards for a program
+
+Open the program and choose **Export** ▸ **Print calling cards**. The action is
+unavailable until the program has a dance in it.
+
+- You get one card per dance, in program order, each alternate after the dance
+  it stands in for.
+- A layout with the `number` block prints the number the dance has in the set
+  list, and **Alternate** on an alternate's card. The
+  [ready-made layout](#lay-out-your-cards) **Program night** shows it.
+- A dance that appears twice prints once, under its first number.
+- A slot that is only a note (a waltz, the break) prints no card.
+- A program that hides its alternates prints no cards for them.
+
+### Print cards for dances you pick
+
+To print cards for dances that are not in a program, select them in the
+Collection (see
+[Change many dances at once](./collection.md#change-many-dances-at-once)),
+then open **More batch actions** and choose **Print calling cards**, just above
+**Export as CSV**.
+
+You get one card per selected dance, including any your search hides. The
+cards are in title order and carry no number. Printing changes nothing, so
+selection mode stays open afterwards. If every dance you selected has been
+deleted in the meantime, nothing prints and the app says so.
+
+### Several cards to a page, or one per page
+
+When you print a program or a selection, the app first asks how to print:
+
+- **Several cards to a page** — on ordinary paper, with marks to cut along.
+- **One card per page** — each page is the card's own size, for card stock.
+
+The choice starts on your **Several cards to a page** setting, and answering
+doesn't change that setting. Choose **Print** to go on, or **Cancel** to print
+nothing.
+
+**One card per page.** Your system's print dialog opens on the card's own paper
+size, and each page it prints is one card. The cards stay the same if you pick
+other paper in the dialog, so load your printer with cards of that size, or
+save the PDF.
+
+**Several cards to a page.** Pick the paper you have in the print dialog. The
+cards are laid out on it side by side, as many to a page as fit, with short
+marks to cut along:
+
+- Cards are turned a quarter turn on the page when that fits more of them, so
+  3 × 5 cards fit four to a Letter page, not three.
+- Sizes made to divide a sheet fill it: four A6 or eight A7 cards to an A4 page.
+  There the paper's own edges are the outer cuts.
+- The marks for the cuts between cards run a little way in from the edge your
+  printer can reach, along the line between two cards.
+- Cards bigger than the paper print one to a page, shrunk to fit (turned, if
+  that prints them larger), and the app tells you so after printing.
+
+### Lay out your cards
+
+To change what goes on a card, open **Settings ▸ Experimental ▸ Calling cards
+▸ Card layout**. The **Calling card layout** page has a text box where you
+write the layout, and beside it:
+
+- **Preview** — a sample dance laid out on a card of your size, redrawn a
+  moment after you stop typing. Under it, the editor says when the text had to
+  shrink to fit, and when a card is cut off (see
+  [When a card is too full](#when-a-card-is-too-full)).
+- **Lines that couldn't be read** — each line with a mistake, by number, and
+  what's wrong, such as `Line 2: "titel" isn't a block.` Only the mistake is
+  left out, and the rest prints. A block name that isn't one is skipped. An
+  option a block can't use is skipped too, and the block keeps its usual
+  setting. A quotation mark that is never closed skips its whole line.
+- **How to write a layout** — every block and option, with what it does. Tap a
+  block's name to add it on a line of its own where your cursor is, or an
+  option's name to add it after your cursor. Under **Examples** are four
+  ready-made layouts: **Classic** (the default), **Big print**, **Program
+  night** and **Teaching card**. **Use this layout** puts one in place of
+  yours, with **Undo** if you change your mind.
+
+Changes are saved as you type. **Reset to default** (after asking) puts the
+default layout back.
+
+#### How a layout is written
+
+Each line of the layout is one row of the card, from top to bottom. A line
+starts with the name of a **block**, the thing it prints, and can add
+**options** after it. Put `|` between blocks to place them side by side. Start
+a line with `#` for a note to yourself; it isn't printed. The default layout
+is:
+
+```text
+# Each line is one row of the card, from top to bottom.
+# Put | between blocks to place them side by side.
+title size=16 bold width=3 | formation size=8 right width=2
+authors size=8 | level size=8 right
+music size=8
+rule color=#b64545 thickness=1.5
+figures size=10 highlight
+space 4
+notes size=8 lines=4
+```
+
+That reads: the title, large and bold, with the formation to its right; the
+authors, with the level to their right; the tune's meter, key and Barnes
+reference, for a dance that has them; a red line; the figures, with the move in
+bold dark red, the dancers in bold and amounts such as ½ or 3 places in
+blue-gray; a small gap; then up to four lines of calling notes.
+
+The blocks:
+
+- `title`, `formation` and `level`.
+- `authors` — with the year the dance was composed, and who interpreted it and
+  when.
+- `meta` — formation, level, mixer, status and phrase on one line.
+- `music` — the meter and key, and the Barnes reference, on one line.
+- `figures`, `notes` (calling notes), `walkthrough`, `hook`, `tunes` and
+  `sources`.
+- `program` and `number` — the program's title, and the dance's number in its
+  set list (or **Alternate**), when you print a program.
+- `text` — your own words in quotes, like `text "Called by me"`.
+- `rule` — a line across the card.
+- `space 8` — a gap of 8 points. There are 72 points to an inch.
+- `card margin=18` — on a line of its own, sets the space around the card's
+  edge.
+
+The options:
+
+- `size=12` — text size in points.
+- `bold`, `italic`.
+- `left`, `center`, `right` — where the text sits in its space.
+- `color=#b64545` — text or line color, as a hex code.
+- `lines=3` — at most three lines of a long block.
+- `label="Notes: "` — words in front of the text; `label=""` for none.
+- `width=2` — in a row, twice the room of a `width=1` block.
+- For `figures` only: `beats=off`, `notes=off` (the figures' own notes),
+  `phrases=off`, `dividers=off` (the lines between phrases) and `highlight`.
+- For `rule` only: `thickness=2`.
+
+With `highlight`, the move, the dancers and the amounts are set apart as in the
+default layout, in your dialect's words. The move is marked wherever a figure's
+line names it; a few moves, such as zig zag, are worded without their name. The
+highlight colors take the place of a `color=` on that line. A figure whose line
+holds your own words prints plain: one written as free text (your own figures
+among them), one whose wording you have changed, and a combination with either
+inside it, or with a note on one of its parts. A layout you have written
+yourself prints its figures plain until you add `highlight`.
+
+Block and option names are always written in English, whatever language the
+app is set to. The help, the preview and the cards themselves follow your
+language and your [dialect](./dialects.md).
+
+### When a card is too full
+
+When a card is too full, everything on it shrinks evenly until it fits, down to
+half size. A dance that still doesn't fit is cut off at the bottom, and a small
+gray triangle at the bottom-right corner of the printed area (inside the
+margin) marks it. The preview says so, and after printing the app tells you how
+many cards were cut off.
+
+To make a dance fit, add `lines=` to a long block, take a block out, or choose a
+bigger card.
+
+### What a card shows
+
+Calling cards are written in your **active dialect**, like every other export.
+A block prints only what the dance has, and only the fields turned on under
+[Shared dance fields](#choose-which-dance-fields-appear): a field you turned
+off there never appears on a card. A row with nothing to print takes no space,
+so a dance with no level has no level line.
+
+Cards never include anything listed under
+[What stays private](#what-stays-private). A program's venue isn't on them at
+all, so printing cards never asks about venue contacts.
 
 ## Print the programming matrix
 
@@ -629,7 +803,8 @@ thing asks you first.
   does travel is the venue's **name**, so a recipient still knows which hall you
   mean; the `.ccshare` and JSON files also carry its website, time, schedule,
   price, sponsor, event name, and notes, and the PDF prints all of those except
-  the notes.
+  the notes (and the venue's time, when the program has a start or end time of
+  its own).
 
   Your own copy is untouched — the address is still there in the venue record,
   and a [backup](./backup-portability.md) still contains it. This is only about
@@ -639,7 +814,7 @@ thing asks you first.
 
 ### Included only if you say so
 
-If you export a program as a **PDF**, JSON, or share it as **program + dances**,
+If you export a program as a PDF or a JSON file, or share it with **Share program and dances**,
 and that program is linked to a venue that has contact people recorded, the app
 stops and asks before any delivery choice:
 
@@ -718,132 +893,3 @@ your own address book — it is for you, not for sharing.
 
 Not sure what a word means? [App terms](./glossary.md) has plain definitions
 for every term used across these guides.
-
-<!-- EXTRACTED VERBATIM from settings.md ▸ Experimental: integrate into this guide, then delete this marker. -->
-
-## Moved from Settings
-
-### Calling cards
-
-A calling card is one dance on a small card — a 3 × 5 index card unless you
-choose otherwise — to hold while you call: the title, with the formation
-beside it and the authors under it, then the figures phrase by phrase (A1, A2, B1, B2) with
-their beats (bars for an English dance, each counted from where its figure
-starts, unless one of its figures is not a whole number of half bars, when the
-whole card stays in beats), then your calling
-notes. The design comes from
-[Contra Card](https://github.com/Yona-Appletree/contra-card), a tool by
-caller Yona Appletree.
-
-**Print calling cards** is **off by default**, and the section starts closed
-while it is off: select **Calling cards** to open it. Turn it on and a dance's
-**Export** menu gains **Print calling card**, a program's gains **Print
-calling cards**, and so does the Collection's selection menu — see
-[Print calling cards](./sharing.md#print-calling-cards).
-
-- **Card size** — an index card (3 × 5, 4 × 6 or 5 × 8 inches), A6 or A7, or
-  **Custom size**, where you type a width and height in inches or millimeters.
-  Each side can be from 1 to 14 inches (26 to 355 mm); a size outside that
-  isn't kept, and the field says so.
-- **Several cards to a page** (off by default) — print on ordinary paper
-  instead of card stock: as many cards as fit on each page of the paper you
-  choose in the print dialog, side by side, with short marks to cut along.
-  Cards are turned a quarter turn on the page when that fits more of them
-  (3 × 5 cards fit four to a Letter page that way, not three), and sizes made
-  to divide a sheet fill it — four A6 or eight A7 to an A4 page. There the
-  paper's own edges are the outer cuts, and the marks for the cuts between
-  cards run a little way in from the edge your printer can reach, along the
-  line between two cards. Cards bigger than the paper print one to a page,
-  shrunk to fit (turned, if that prints them larger), and printing says so.
-  A single dance prints as this says. A program or dances selected in the
-  Collection ask each time whether to print several to a page or one per
-  page, starting on this setting; the answer doesn't change it.
-- **Landscape** (on by default) — print with the long side across the top.
-  Turn it off for a card that stands upright.
-- **Card layout** — opens the layout editor, described below.
-
-#### The layout editor
-
-The layout is a few lines of text: each line is one row of the card, from top to
-bottom. A line starts with the name of a **block** — the thing it prints — and
-can add **options** after it. Put `|` between blocks to place them side by side,
-and start a line with `#` for a note to yourself. The layout every card starts
-with is:
-
-```text
-title size=16 bold width=3 | formation size=8 right width=2
-authors size=8 | level size=8 right
-music size=8
-rule color=#b64545 thickness=1.5
-figures size=10 highlight
-space 4
-notes size=8 lines=4
-```
-
-That reads: the title, large and bold, with the formation to its right; the
-authors, with the level to their right; the tune's meter, key and Barnes
-reference, for a dance that has them; a red line; the figures, with the
-move in bold dark red, the dancers in bold and amounts such as ½ or 3 places in
-blue-gray; a small gap; then up to four lines of calling notes.
-
-Beside the text, the editor shows:
-
-- **Preview** — a sample dance laid out on a card of your size, redrawn a moment
-  after you stop typing. Under it, the editor says when the text had to shrink
-  to fit, and when a card is cut off (see below).
-- **Lines that couldn't be read** — each line with a mistake, by number, and
-  what's wrong, such as `Line 2: "titel" isn't a block.` Only the mistake is
-  left out — a block that isn't one, or an option a block can't use, which then
-  keeps its usual setting — and the rest prints. A quotation mark that is never
-  closed skips its whole line.
-- **How to write a layout** — every block and option, with what it does. Tap a
-  block's name to add it on a line of its own where your cursor is, or an
-  option's name to add it after your cursor. Under **Examples** are four
-  ready-made layouts — **Classic** (the one above), **Big print**, **Program
-  night** and **Teaching card** — and **Use this layout** puts one in place of
-  yours, with **Undo** if you change your mind.
-
-Changes are saved as you type. **Reset to default** (after asking) puts the
-layout above back.
-
-The blocks are `title`, `authors` (with the year the dance was composed, and
-who interpreted it and when), `formation`, `level`, `meta` (formation, level,
-mixer, status and phrase on one line), `music` (the meter and key, and the
-Barnes reference, on one line), `figures`, `notes` (calling
-notes), `walkthrough`, `hook`, `tunes`, `sources`, `program` and `number` (a
-program's title, and the dance's number in its set list, or **Alternate**), `text`
-(your own words in quotes, like `text "Called by me"`), `rule` (a line across),
-and `space 8` (a gap of 8 points; there are 72 points to an inch). A `card
-margin=18` line on its own sets the space around the card's edge.
-
-The options are `size=12` (text size in points), `bold`, `italic`, `left`,
-`center`, `right`, `color=#b64545`, `lines=3` (at most three lines of a long
-block), `label="Notes: "` (words in front; `label=""` for none) and `width=2`
-(in a row, twice the room of a `width=1` block). `figures` also takes
-`beats=off`, `notes=off` (the figures' own notes), `phrases=off`,
-`dividers=off` (the lines between phrases) and `highlight` (the move, the
-dancers and the amounts set apart as above, in your dialect's words), and
-`rule` takes `thickness=2`. With `highlight`, the move is marked wherever a
-figure's line names it — a few moves, such as zig zag, are worded without
-their name — and its red and the amounts' blue-gray take the place of a
-`color=` on that line. A figure whose line holds your own words prints plain:
-one written as free text (your own figures among them), one whose wording
-you have changed, and a combination with either inside it, or with a note on
-one of its parts. A layout you have written yourself keeps its figures
-as they were until you add `highlight`.
-
-A block prints only what the dance has, and only the fields turned on under
-**Defaults** ▸ [**Shared dance fields**](./sharing.md#choose-which-dance-fields-appear)
-— turning a field off there keeps it off your cards too. A row with nothing to
-print takes no space, so a dance with no level simply has no level.
-
-**When a card is too full**, everything on it shrinks evenly until it fits, down
-to half size. A dance that still doesn't fit is cut off at the bottom, and a
-small grey triangle at the bottom-right corner of the printed area (inside the
-margin) marks it. The preview says
-so, and printing tells you how many cards were cut off. Add `lines=` to a long
-block, take a block out, or choose a bigger card.
-
-Block and option names are always written in English, whatever language the
-app is set to; the help, the preview and the cards themselves follow your
-language and your [dialect](./dialects.md).
