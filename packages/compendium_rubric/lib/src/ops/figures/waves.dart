@@ -60,6 +60,37 @@ List<_CorneredBand> _corneredBands(Formation formation) => [
       (band: band, corners: corners),
 ];
 
+/// Which side lines of a band trade rows when a wave is seated
+/// ([FormShortWaves.tradeRows]).
+enum _RowTrade {
+  none,
+  west,
+  east,
+  both;
+
+  _Corners apply(_Corners c) => switch (this) {
+    none => c,
+    west => (
+      topWest: c.bottomWest,
+      bottomWest: c.topWest,
+      topEast: c.topEast,
+      bottomEast: c.bottomEast,
+    ),
+    east => (
+      topWest: c.topWest,
+      bottomWest: c.bottomWest,
+      topEast: c.bottomEast,
+      bottomEast: c.topEast,
+    ),
+    both => (
+      topWest: c.bottomWest,
+      bottomWest: c.topWest,
+      topEast: c.bottomEast,
+      bottomEast: c.topEast,
+    ),
+  };
+}
+
 /// `form_short_waves` — each hands four steps into a wave of four across the
 /// set (`docs/taxonomy.md`, `docs/fundamentals.md` §8.5.1).
 ///
@@ -87,7 +118,15 @@ final class FormShortWaves extends Operation {
     this.center = WhoSet.role2s,
     this.centerHand,
     this.sides = WhoSet.neighbors,
+    this.tradeRows = true,
   });
+
+  /// Whether a stated [center] the set does not give may be reached by the
+  /// dancers on one side of the set, or both, trading rows (the
+  /// Gravitational Wave Detector, `docs/fundamentals.md` §8.5.10). Off for
+  /// the wave `pass_the_ocean` lands in, whose rows never change (agent's
+  /// call: Hudson's ruling is on `form_short_waves`).
+  final bool tradeRows;
 
   /// Which way the wave runs. Only `across` is implemented.
   final Direction dir;
@@ -270,15 +309,22 @@ final class FormShortWaves extends Operation {
     return const [];
   }
 
-  Iterable<Warning> _facingLint(Formation formation) {
+  /// Read on the settled set, as [Operation.apply] settles it before the
+  /// figure runs, and with the dancers where the wave seats them.
+  Iterable<Warning> _facingLint(Formation handed) {
+    final formation = normalizeWaveOffsets(handed);
+    final hand = _outerHand(formation);
+    final trade = _seating(formation, hand).trade;
     for (final entry in _corneredBands(formation)) {
       for (final dancer in _placements(
         entry.band,
-        entry.corners,
-        _outerHand(formation),
+        trade.apply(entry.corners),
+        hand,
       ).entries) {
         final actual = formation.stateOf(dancer.key).facing;
-        if (actual == dancer.value.facing) continue;
+        // An undetermined facing is resolved by this figure, as every
+        // figure's facing check skips it (from review).
+        if (actual == dancer.value.facing || !actual.isConcrete) continue;
         return [
           Warning(
             WarningKind.facingPrecondition,
@@ -312,61 +358,59 @@ final class FormShortWaves extends Operation {
       );
     }
 
-    final hand = _outerHand(formation);
-    for (final entry in bands) {
-      final seated = _seat(formation, entry.corners, hand);
-      if (seated.error case final error?) return error;
-    }
-    return null;
+    return _seating(formation, _outerHand(formation)).error;
   }
 
-  /// The corners of one band as the wave seats them: as they stand when
-  /// [sides] and [center] fit, and otherwise with the dancers on one or both
-  /// sides of the set trading rows, when that and nothing less makes both fit
-  /// *(the "Gravitational Wave Detector", Hudson's note on Summer of '94,
-  /// 2026-12-04: after the robins' allemande 1½ the robins keep right hands
-  /// in the centre, and the larks shift up or down a row to take their left
-  /// hands on the ends)*. Every dancer stays on their own side of the set
-  /// and moves at most one row. The agent's calls: the fewest sides trading
-  /// wins, two equally few that both fit are refused as ambiguous, and the
-  /// refusal reported when none fits is the one the set as it stands gives.
-  ({_Corners? corners, OpError? error}) _seat(
-    Formation formation,
-    _Corners corners,
-    Hand hand,
-  ) {
-    final asStands = _mismatch(formation, corners, hand);
-    if (asStands == null) return (corners: corners, error: null);
-    final westTraded = (
-      topWest: corners.bottomWest,
-      bottomWest: corners.topWest,
-      topEast: corners.topEast,
-      bottomEast: corners.bottomEast,
-    );
-    final eastTraded = (
-      topWest: corners.topWest,
-      bottomWest: corners.bottomWest,
-      topEast: corners.bottomEast,
-      bottomEast: corners.topEast,
-    );
-    final bothTraded = (
-      topWest: corners.bottomWest,
-      bottomWest: corners.topWest,
-      topEast: corners.bottomEast,
-      bottomEast: corners.topEast,
-    );
-    for (final candidates in [
-      [westTraded, eastTraded],
-      [bothTraded],
+  /// How the wave seats every hands four: as they stand when [sides] and
+  /// [center] fit, and otherwise, when [tradeRows] allows, with the dancers
+  /// on one side of the set, or both, trading rows, when that and nothing
+  /// less makes both fit in every hands four *(the "Gravitational Wave
+  /// Detector", Hudson's note on Summer of '94, 2026-12-04: after the
+  /// robins' allemande 1½ the robins keep right hands in the centre, and the
+  /// larks shift up or down a row to take their left hands on the ends)*.
+  /// Every dancer stays on their own side of the set and moves at most one
+  /// row. The agent's calls: one trade for the whole set, as this is one
+  /// figure danced everywhere at once (see [_outerHand]); the fewest sides
+  /// trading wins; two single trades that both fit are refused as
+  /// ambiguous; and the refusal reported when none fits is the one the set
+  /// as it stands gives.
+  ({_RowTrade trade, OpError? error}) _seating(Formation formation, Hand hand) {
+    final bands = _corneredBands(formation);
+    OpError? fitsWith(_RowTrade trade) {
+      for (final entry in bands) {
+        final error = _mismatch(formation, trade.apply(entry.corners), hand);
+        if (error != null) return error;
+      }
+      return null;
+    }
+
+    final asStands = fitsWith(_RowTrade.none);
+    if (asStands == null || !tradeRows) {
+      return (trade: _RowTrade.none, error: asStands);
+    }
+    for (final level in [
+      [_RowTrade.west, _RowTrade.east],
+      [_RowTrade.both],
     ]) {
       final fits = [
-        for (final candidate in candidates)
-          if (_mismatch(formation, candidate, hand) == null) candidate,
+        for (final trade in level)
+          if (fitsWith(trade) == null) trade,
       ];
-      if (fits.length == 1) return (corners: fits.single, error: null);
-      if (fits.length > 1) break;
+      if (fits.length == 1) return (trade: fits.single, error: null);
+      if (fits.length > 1) {
+        final center = this.center!;
+        return (
+          trade: _RowTrade.none,
+          error: OpError(
+            ErrorKind.whoMismatch,
+            'form_short_waves names center:${center.key}, which the set gives '
+            'only with one side trading rows, and either side would do; '
+            'which pair is the centre is ambiguous',
+          ),
+        );
+      }
     }
-    return (corners: null, error: asStands);
+    return (trade: _RowTrade.none, error: asStands);
   }
 
   /// The refusal [corners] give with the facing pairs joining [hand], or
@@ -403,11 +447,13 @@ final class FormShortWaves extends Operation {
   @override
   Result<Formation, OpError> perform(Formation formation) {
     final hand = _outerHand(formation);
+    final trade = _seating(formation, hand).trade;
     final changes = <DancerId, DancerState>{};
     for (final entry in _corneredBands(formation)) {
-      final corners = _seat(formation, entry.corners, hand).corners;
-      if (corners == null) continue;
-      _placements(entry.band, corners, hand).forEach((id, placement) {
+      _placements(entry.band, trade.apply(entry.corners), hand).forEach((
+        id,
+        placement,
+      ) {
         changes[id] = formation
             .stateOf(id)
             .copyWith(position: placement.position, facing: placement.facing);
@@ -423,11 +469,12 @@ final class FormShortWaves extends Operation {
       other.balance == balance &&
       other.center == center &&
       other.centerHand == centerHand &&
-      other.sides == sides;
+      other.sides == sides &&
+      other.tradeRows == tradeRows;
 
   @override
   int get hashCode =>
-      Object.hash(name, dir, balance, center, centerHand, sides);
+      Object.hash(name, dir, balance, center, centerHand, sides, tradeRows);
 
   @override
   String toString() =>
@@ -846,6 +893,7 @@ final class PassTheOcean extends Operation {
     center: center,
     centerHand: centerHand,
     sides: sides,
+    tradeRows: false,
   );
 
   @override

@@ -332,7 +332,15 @@ sealed class Operation {
     // Elevenses: after "Pass through along" with the neighbours, the ends
     // are out and the next circle is with N2).
     if (here is Ok<Formation, OpError>) {
-      return _ringOfPower && _walksOn ? here.map(toggleBandPhase) : here;
+      if (!(_ringOfPower && _walksOn)) return here;
+      // A pass that kept a wave's columns leaves the couples it walked out
+      // to an end of the set in its offsets; outside every hands four in the
+      // new phase, they settle back to the side lines (from review).
+      return here.map(
+        (walked) => keepsWaveOffsetsIn(formation)
+            ? settleOutsideBands(toggleBandPhase(walked))
+            : toggleBandPhase(walked),
+      );
     }
     if (!_namesPartners || !_isPairingRefusal(here)) return here;
     final otherPhase = toggleBandPhase(settled);

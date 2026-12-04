@@ -331,7 +331,7 @@ edge, only one of each facing pair can actually move:
 > **The dancer whose step would leave the matrix HOLDS; their opposite absorbs the whole
 > offset.**
 
-Rows never change. **c2 is never occupied** — it stays the true centre line of the set,
+Rows never change (except where §8.5.10 trades a side's rows to seat the wave named). **c2 is never occupied** — it stays the true centre line of the set,
 which is precisely what §4 reserved the middle columns for.
 
 **Worked example — a short wave from the standard duple-improper start** (2 h4, 4 couples).
@@ -793,10 +793,10 @@ its output or warnings.
 > 'Gravitational Wave Detector'."
 
 `form_short_waves` checks the stated `sides` and `center` against the hand it is given (§8.5.1).
-When the set as it stands disagrees, the figure re-checks each hands four with the dancers on
-one side of the set trading rows, then on the other, then on both; each trade keeps every dancer
-on their own side and moves them one row. The first that makes both the stated `sides` and
-`center` fit is the wave formed, every dancer then facing as the row they land in faces
+When the set as it stands disagrees, the figure re-checks the set with the dancers on one side
+of the set trading rows in every hands four, then the other side, then both; each trade keeps
+every dancer on their own side and moves them one row. The first that makes both the stated
+`sides` and `center` fit in every hands four is the wave formed, every dancer then facing as the row they land in faces
 (§8.5.3). After Summer of '94's "Women allemande right 1 & 1/2" the robins stand diagonally
 across the hands four, which with the stated right-hand centre puts the larks in the middle;
 both sides trading puts the robins there holding right hands, and their partners a row over on
@@ -806,10 +806,15 @@ A trade never changes which pairs face each other along a side line, so a stated
 does not hold is still refused, and so is a `center` no trade reaches (a pair on one side of the
 set). The agent's calls: the trades are tried on every `form_short_waves`, not only after an
 allemande, as Caller's Box writes the same wave after a chain, a pass by, a shoulder round or a
-"form wave of four" note too (of the 36 dances it gains, 11 follow an allemande); the fewest
-sides trading wins; and two single trades that both fit (partners named in the centre from a
-plain duple-improper start, where either couple could be the centre pair) are refused as
-ambiguous. The refusal reported when no trade fits is the set's own.
+"form wave of four" note too (of the 36 dances it gains, 11 follow an allemande); one trade for
+the whole set, as one figure is danced everywhere at once; the fewest sides trading wins; two
+single trades that both fit (partners named in the centre from a plain duple-improper start,
+where either couple could be the centre pair) are refused as ambiguous; the refusal reported
+when no trade fits is the set's own; and `pass_the_ocean`, whose wave is the same figure, does
+not trade, since its rows never change and Hudson's note is on the formed wave (no Caller's
+Box dance changes either way). The figure's `facingPrecondition` check reads the settled set
+with the dancers where the trade seats them, and skips a dancer whose facing is still open
+(`flexible`), as every figure's facing check does *(both from review, 2026-12-04)*.
 
 *Measured 2026-12-04 with §8.5.11, against `rubric` at `932a7697` (Caller's Box mirror snapshot): 4,826 to 4,867 of 5,821 compiled in scope (82.9% to 83.7%; the in-scope count is now 5,817, as 4 dances get further and meet a deferred figure), 41 gained, none lost, 7 of them in the core set. This rule alone gained 36 (Summer of '94,
 Danish Delights, The Fabulous Couple and The Black Lake Inlet of Dr. Joe Rush in the core set)
@@ -829,7 +834,8 @@ trading rows within the hands four and facing on, so they stand in short waves w
 beyond, joined by the outer hand they held (`PassThrough.keepsWaveOffsetsIn`). Serendipity's
 "Walk forward to N2" then "N2 neighbor allemande right 1/4; form long wave" turns each pair from
 that wave into a long wave (§8.5.7). A pass across the set, or from any other set, settles first
-(§8.5.4).
+(§8.5.4). Under the Ring of Power (§10.9), where the pass walks the set into the other phase,
+dancers it leaves in an end row outside every hands four settle back to the side lines there.
 
 Walking forward out of a wave leaves each dancer on a diagonal with the next couple, which reads
 as either a short wave with them or facing them from the side lines. So the compiler keeps the
@@ -842,10 +848,13 @@ left 1/2". The retry, its warning and trying the wave first are the agent's call
 
 *Measured 2026-12-04 with §8.5.10, as above. The pass through alone gained 5 (Serendipity,
 Furthermore and Pebbles in my Boots in the core set, Serendipity 2, Helene's Storm Surge) and
-lost Singing Fishes, which the retry recovers. Of the dances that compiled before, 49 lost a
-`facingPrecondition` warning at a wave formed after walking forward, which now meets dancers
-already facing the way the wave needs; 3 no longer need §8.5.8's retry before a `rory_o_more`;
-one (Singing Fishes) compiles through the retry above. None changed outcome.*
+lost Singing Fishes, which the retry recovers. No dance that compiled before stopped
+compiling. 180 of them changed warnings: with the facing check reading the settled set and
+skipping open facings (§8.5.10), 164 `facingPrecondition` warnings went (144 of them on a
+`flexible` dancer) and 30 appeared where the check used to miss a wave's offset columns; 3
+dances no longer need §8.5.8's retry before a `rory_o_more`; Singing Fishes compiles through
+the retry above; and Another Equal Turn (#12776) now compiles with its progression on the last
+figure instead of where its first N2 puts it.*
 
 ## 9. Starting Formations
 

@@ -517,4 +517,27 @@ void main() {
       isNotNull,
     );
   });
+
+  test('a pass through out of short waves settles the end rows it leaves '
+      '(fundamentals §8.5.11)', () {
+    final wave = const FormShortWaves(centerHand: Hand.left)
+        .apply(
+          parseRolesNotation(const [
+            'R1-A . . . L1-A',
+            'L2-B . . . R2-B',
+            'R1-C . . . L1-C',
+            'L2-D . . . R2-D',
+          ], type: FormationType.dupleImproper),
+        )
+        .valueOrNull!;
+    final walked = withRingOfPower(
+      () => const PassThrough().apply(wave).valueOrNull!,
+    );
+    // Rows 0 and 3 are outside every hands four in the phase the pass walked
+    // into, so they stand on the side lines; rows 1 and 2 keep the wave.
+    final rows = walked.toRolesNotation();
+    expect(rows.first, matches(RegExp(r'^\S+ \. \. \. \S+$')));
+    expect(rows.last, matches(RegExp(r'^\S+ \. \. \. \S+$')));
+    expect(rows[1], isNot(matches(RegExp(r'^\S+ \. \. \. \S+$'))));
+  });
 }

@@ -3161,8 +3161,9 @@ To be defined later with worked examples.
   - A **stated** `center` not matching the pair the chosen hand puts in the middle → `whoMismatch`,
     unless one side of the set trading rows, or else both, makes the stated `center` and `sides`
     fit, when the wave forms that way (the **Gravitational Wave Detector**, `fundamentals.md`
-    §8.5.10, user-ruled 2026-12-04, Hudson on Summer of '94). Two single trades that both fit are
-    refused as ambiguous *(agent's call)*.
+    §8.5.10, user-ruled 2026-12-04, Hudson on Summer of '94). One trade serves the whole set,
+    and two single trades that both fit are refused as ambiguous *(agent's calls)*.
+    `pass_the_ocean` does not trade.
   - An **unstated** `sides` or `center` is not the source's word, so it is not refused: the wave
     forms with whoever is in position, and if the default (`neighbors` / `role2s`) does not hold
     the **`unstatedPairing` warning** says so *(user-ruled 2026-11-23, from the maintainer's own
@@ -3172,6 +3173,8 @@ To be defined later with worked examples.
     pairing on the wave it lands in.
   - Facing does **not** refuse (it never does): a band not already looking at itself across the
     set raises the **`facingPrecondition` warning** and the figure runs as though they turned.
+    It is read on the settled set, where the wave seats the dancers, and a **Flexible** facing
+    is skipped *(from review, 2026-12-04)*.
   - The **declared formation does not gate the figure**. Everything above is read off where the
     dancers actually stand. `formation.type` is fixed when the dance is loaded and never tracks
     where earlier figures have left people, so a Becket dance that has manoeuvred into an

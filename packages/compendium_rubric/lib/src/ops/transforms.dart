@@ -575,8 +575,24 @@ Facing _facingOf(({int x, int y}) v) => switch (v) {
   _ => Facing.acrossWest,
 };
 
-/// Whether every complete hands four of [formation] stands in a short wave
-/// across the set (§8.5.1): two dancers in each of its rows, each row one
+/// [formation] with the wave offsets settled in the rows no hands four
+/// covers, and every hands four left as it stands.
+Formation settleOutsideBands(Formation formation) {
+  final covered = {
+    for (final band in handsFourBands(formation)) ...[
+      band.topRow,
+      band.bottomRow,
+    ],
+  };
+  final settled = normalizeWaveOffsets(formation, alsoOutsideBands: true);
+  return formation.withUpdates({
+    for (final id in formation.dancers.keys)
+      if (!covered.contains(formation.stateOf(id).row)) id: settled.stateOf(id),
+  });
+}
+
+/// Whether [formation] has a complete hands four and every one stands in a
+/// short wave across the set (§8.5.1): two dancers in each of its rows, each row one
 /// side column and the offset column on the far side (`c0` and `c3`, or `c1`
 /// and `c4`), the two rows offset opposite ways, the top row facing down and
 /// the bottom row up. `false` when the set has no complete hands four.

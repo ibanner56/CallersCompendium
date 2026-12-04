@@ -188,6 +188,15 @@ void main() {
         expect(error.kind, ErrorKind.whoMismatch);
       });
 
+      test('pass_the_ocean does not trade rows', () {
+        final error = applyErr(
+          const PassTheOcean(centerHand: Hand.left, center: WhoSet.role2s),
+          start,
+        );
+
+        expect(error.kind, ErrorKind.whoMismatch);
+      });
+
       test('a stated sides pairing is never traded into place', () {
         final error = applyErr(
           const FormShortWaves(
