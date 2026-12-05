@@ -1183,11 +1183,16 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       });
     } on UrlFetchException catch (e, stackTrace) {
       if (!mounted) return;
-      logCaughtError(
-        e,
-        stackTrace,
-        source: 'import_review_screen._fetchFromUrl.fetch',
-      );
+      // A backup refused as a backup is an expected outcome, not an error: it
+      // is said under the URL field and is not logged. Every other fetch
+      // failure is logged, as before.
+      if (e.reason != UrlFetchFailureReason.backupFile) {
+        logCaughtError(
+          e,
+          stackTrace,
+          source: 'import_review_screen._fetchFromUrl.fetch',
+        );
+      }
       setState(
         () => _fetchError = importErrorMessage(
           l10n,
