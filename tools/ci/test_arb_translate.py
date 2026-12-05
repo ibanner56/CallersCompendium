@@ -546,6 +546,48 @@ def _validate_cases() -> None:
         assert code == 1 and "template" in out
 
 
+def _singular_branch_cases() -> None:
+    p = a.singular_branch_problems
+    spelled = "{count, plural, =1{1 danse} other{{count} danses}}"
+    shown = "{count, plural, =1{{count} danse} other{{count} danses}}"
+    # French uses `one` (=1) for 0 too, so a spelled-out 1 prints "1" for 0.
+    assert len(p(spelled, "fr")) == 1, p(spelled, "fr")
+    assert p(shown, "fr") == []
+    # The `one` keyword is checked the same way as =1.
+    assert len(p("{n, plural, one{une} other{{n}}}", "fr")) == 1
+    # An =0 branch is enough where `one` adds only 0 ...
+    zero = "{count, plural, =0{aucune} =1{une danse} other{{count} danses}}"
+    assert p(zero, "fr") == [] and p(zero, "pt_BR") == []
+    # ... but not where it adds more (Russian `one` is also 21), nor in a
+    # locale whose rule has not been read yet.
+    assert len(p(zero, "ru")) == 1 and len(p(zero, "xx")) == 1
+    # Locales whose `one` is exactly 1 may spell it out.
+    for locale in ("en", "de", "nl", "da", "ja"):
+        assert p(spelled, locale) == [], locale
+    # Nested plurals and a second plural argument are each checked.
+    nested = "{a, plural, =1{{b, plural, =1{1 x} other{{b} x}}} other{{a} y}}"
+    problems = p(nested, "fr")
+    assert len(problems) == 2 and "{a}" in problems[0] + problems[1], problems
+    # selectordinal is not a count: its `one` is "1st", "21st".
+    assert p("{n, selectordinal, one{1er} other{{n}e}}", "fr") == []
+
+    # Wired into validate.
+    with tempfile.TemporaryDirectory() as d:
+        arb = Path(d)
+        _write(arb / "app_en.arb", _template())
+        src = "{count, plural, =1{1 dance} other{{count} dances}}"
+        _write(
+            arb / "app_fr.arb",
+            {
+                "@@locale": "fr",
+                "danceCount": "{count, plural, =1{1 danse} other{{count} danses}}",
+                "@danceCount": {a.SOURCE_HASH_FIELD: a.source_hash(src)},
+            },
+        )
+        code, out = _run(["--arb-dir", str(arb), "validate", "--locale", "fr"])
+        assert code == 1 and "'danceCount'" in out and "{count}" in out, out
+
+
 # ---------------------------------------------------------------------------
 # The real repository ARB must always be self-consistent.
 # ---------------------------------------------------------------------------
@@ -574,6 +616,7 @@ def main() -> int:
     _apply_cases()
     _glossary_cases()
     _validate_cases()
+    _singular_branch_cases()
     _real_template_cases()
     print("OK: all arb_translate tests passed")
     return 0

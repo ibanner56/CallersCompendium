@@ -350,7 +350,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other:
           '$count danses seront supprimées. Vous pouvez annuler cette action.',
-      one: '1 danse sera supprimée. Vous pouvez annuler cette action.',
+      one: '$count danse sera supprimée. Vous pouvez annuler cette action.',
     );
     return '$_temp0';
   }
@@ -363,7 +363,7 @@ class AppLocalizationsFr extends AppLocalizations {
       other:
           '$count danses seront supprimées, dont $notShown masquées par votre recherche. Vous pouvez annuler cette action.',
       one:
-          '1 danse sera supprimée. Votre recherche la masque. Vous pouvez annuler cette action.',
+          '$count danse sera supprimée. Votre recherche la masque. Vous pouvez annuler cette action.',
     );
     return '$_temp0';
   }
@@ -374,7 +374,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count danses perdront ce programme de leur historique d’appel.',
-      one: '1 danse perdra ce programme de son historique d’appel.',
+      one: '$count danse perdra ce programme de son historique d’appel.',
     );
     return '« $itemLabel » sera supprimé. $_temp0 Vous pouvez annuler cette action.';
   }
@@ -540,7 +540,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count termes ajoutés à votre glossaire.',
-      one: '1 terme ajouté à votre glossaire.',
+      one: '$count terme ajouté à votre glossaire.',
     );
     return '$_temp0';
   }
@@ -553,7 +553,7 @@ class AppLocalizationsFr extends AppLocalizations {
       other:
           '$count termes n’ont pas pu être ajoutés : ils sont trop longs, ou votre glossaire est plein.',
       one:
-          '1 terme n’a pas pu être ajouté : il est trop long, ou votre glossaire est plein.',
+          '$count terme n’a pas pu être ajouté : il est trop long, ou votre glossaire est plein.',
     );
     return '$_temp0';
   }
@@ -644,6 +644,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: 'Ses $count abréviations inséreront $name.',
       one: 'Son abréviation insérera $name.',
+      zero: 'Ses $count abréviations inséreront $name.',
     );
     return '$_temp0';
   }
@@ -871,7 +872,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count danses',
-      one: '1 danse',
+      one: '$count danse',
     );
     return '$_temp0';
   }
@@ -882,7 +883,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count programmes',
-      one: '1 programme',
+      one: '$count programme',
     );
     return '$_temp0';
   }
@@ -893,7 +894,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count auteurs',
-      one: '1 auteur',
+      one: '$count auteur',
     );
     return '$_temp0';
   }
@@ -904,7 +905,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count tags',
-      one: '1 tag',
+      one: '$count tag',
     );
     return '$_temp0';
   }
@@ -915,7 +916,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count champs personnalisés',
-      one: '1 champ personnalisé',
+      one: '$count champ personnalisé',
     );
     return '$_temp0';
   }
@@ -926,7 +927,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count niveaux de difficulté',
-      one: '1 niveau de difficulté',
+      one: '$count niveau de difficulté',
     );
     return '$_temp0';
   }
@@ -937,7 +938,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count sources publiées',
-      one: '1 source publiée',
+      one: '$count source publiée',
     );
     return '$_temp0';
   }
@@ -948,7 +949,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count lieux',
-      one: '1 lieu',
+      one: '$count lieu',
     );
     return '$_temp0';
   }
@@ -959,7 +960,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count paramètres',
-      one: '1 paramètre',
+      one: '$count paramètre',
     );
     return '$_temp0';
   }
@@ -970,7 +971,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count de vos propres figures',
-      one: '1 de vos propres figures',
+      one: '$count de vos propres figures',
     );
     return '$_temp0';
   }
@@ -981,7 +982,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'vos notes sur $count figures',
-      one: 'vos notes sur 1 figure',
+      one: 'vos notes sur $count figure',
     );
     return '$_temp0';
   }
@@ -1119,6 +1120,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: 'Provenant de $count autres appareils.',
       one: 'Provenant d’un autre appareil.',
+      zero: 'Provenant de $count autres appareils.',
     );
     return '$_temp0';
   }
@@ -1207,7 +1209,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count autres sont identiques sur les deux',
-      one: '1 autre est identique sur les deux',
+      one: '$count autre est identique sur les deux',
     );
     return '$_temp0';
   }
@@ -1218,7 +1220,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count uniquement sur cet appareil',
-      one: '1 uniquement sur cet appareil',
+      one: '$count uniquement sur cet appareil',
     );
     return '$_temp0';
   }
@@ -1229,7 +1231,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count uniquement sur l’autre appareil',
-      one: '1 uniquement sur l’autre appareil',
+      one: '$count uniquement sur l’autre appareil',
     );
     return '$_temp0';
   }
@@ -1240,7 +1242,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count différents',
-      one: '1 différent',
+      one: '$count différent',
     );
     return '$_temp0';
   }
@@ -1297,6 +1299,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: 'Conserve les $count éléments des deux appareils',
       one: 'Conserve l’élément des deux appareils',
+      zero: 'Conserve les $count éléments des deux appareils',
     );
     return '$_temp0';
   }
@@ -1436,7 +1439,8 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other:
           '$count éléments ont été modifiés sur deux appareils et attendent votre choix.',
-      one: '1 élément a été modifié sur deux appareils et attend votre choix.',
+      one:
+          '$count élément a été modifié sur deux appareils et attend votre choix.',
     );
     return '$_temp0';
   }
@@ -1451,7 +1455,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Synchroniser maintenant ($count éléments attendent votre choix)',
-      one: 'Synchroniser maintenant (1 élément attend votre choix)',
+      one: 'Synchroniser maintenant ($count élément attend votre choix)',
     );
     return '$_temp0';
   }
@@ -1488,7 +1492,7 @@ class AppLocalizationsFr extends AppLocalizations {
       other:
           'L’appareil $tag se synchronise mais n’accepte pas $count modifications de cet appareil. Elles sont en sécurité ici. L’autre appareil a peut-être besoin d’une mise à jour de l’application, ou la date et l’heure de cet appareil-ci sont peut-être fausses.',
       one:
-          'L’appareil $tag se synchronise mais n’accepte pas 1 modification de cet appareil. Elle est en sécurité ici. L’autre appareil a peut-être besoin d’une mise à jour de l’application, ou la date et l’heure de cet appareil-ci sont peut-être fausses.',
+          'L’appareil $tag se synchronise mais n’accepte pas $count modification de cet appareil. Elle est en sécurité ici. L’autre appareil a peut-être besoin d’une mise à jour de l’application, ou la date et l’heure de cet appareil-ci sont peut-être fausses.',
     );
     return '$_temp0';
   }
@@ -1571,6 +1575,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: 'Dernières modifications partagées il y a $count jours',
       one: 'Dernières modifications partagées hier',
+      zero: 'Dernières modifications partagées il y a $count jours',
     );
     return '$_temp0';
   }
@@ -1582,6 +1587,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: 'Dernières modifications partagées il y a environ $count semaines',
       one: 'Dernières modifications partagées il y a environ une semaine',
+      zero: 'Dernières modifications partagées il y a environ $count semaines',
     );
     return '$_temp0';
   }
@@ -1592,7 +1598,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count modifications de cet appareil l’attendent encore.',
-      one: '1 modification de cet appareil l’attend encore.',
+      one: '$count modification de cet appareil l’attend encore.',
     );
     return '$_temp0';
   }
@@ -2266,7 +2272,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count thèmes',
-      one: '1 thème',
+      one: '$count thème',
     );
     return '$_temp0';
   }
@@ -2735,7 +2741,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count danses utilisent $label. Modifiez-les d’abord.',
-      one: '1 danse utilise $label. Modifiez-la d’abord.',
+      one: '$count danse utilise $label. Modifiez-la d’abord.',
     );
     return '$_temp0';
   }
@@ -2922,7 +2928,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count abréviations définies.',
-      one: '1 abréviation définie.',
+      one: '$count abréviation définie.',
     );
     return '$_temp0';
   }
@@ -3660,7 +3666,7 @@ class AppLocalizationsFr extends AppLocalizations {
       seconds,
       locale: localeName,
       other: '$seconds secondes',
-      one: '1 seconde',
+      one: '$seconds seconde',
     );
     return '$_temp0';
   }
@@ -3907,7 +3913,7 @@ class AppLocalizationsFr extends AppLocalizations {
       other:
           '$count règles de soirée ont été supprimées, car la sauvegarde ne contient pas leurs recherches enregistrées.',
       one:
-          '1 règle de soirée a été supprimée, car la sauvegarde ne contient pas sa recherche enregistrée.',
+          '$count règle de soirée a été supprimée, car la sauvegarde ne contient pas sa recherche enregistrée.',
     );
     return '$_temp0';
   }
@@ -4186,7 +4192,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Annuler annule aussi $count modifications précédentes.',
-      one: 'Annuler annule aussi 1 modification précédente.',
+      one: 'Annuler annule aussi $count modification précédente.',
     );
     return '$_temp0';
   }
@@ -4533,7 +4539,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count danses',
-      one: '1 danse',
+      one: '$count danse',
     );
     return '$label, $_temp0';
   }
@@ -4548,7 +4554,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count danses',
-      one: '1 danse',
+      one: '$count danse',
     );
     return '$label, $_temp0, $selected sélectionnée(s)';
   }
@@ -4674,7 +4680,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count danses',
-      one: '1 danse',
+      one: '$count danse',
     );
     return '$_temp0';
   }
@@ -4696,7 +4702,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count danses étiquetées',
-      one: '1 danse étiquetée',
+      one: '$count danse étiquetée',
     );
     return '$_temp0';
   }
@@ -4707,7 +4713,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Tags supprimés de $count danses',
-      one: 'Tags supprimés de 1 danse',
+      one: 'Tags supprimés de $count danse',
     );
     return '$_temp0';
   }
@@ -4718,7 +4724,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Niveau défini sur $count danses',
-      one: 'Niveau défini sur 1 danse',
+      one: 'Niveau défini sur $count danse',
     );
     return '$_temp0';
   }
@@ -4729,7 +4735,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Niveau effacé sur $count danses',
-      one: 'Niveau effacé sur 1 danse',
+      one: 'Niveau effacé sur $count danse',
     );
     return '$_temp0';
   }
@@ -4758,7 +4764,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Note définie sur $count danses',
-      one: 'Note définie sur 1 danse',
+      one: 'Note définie sur $count danse',
     );
     return '$_temp0';
   }
@@ -4769,7 +4775,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Note effacée sur $count danses',
-      one: 'Note effacée sur 1 danse',
+      one: 'Note effacée sur $count danse',
     );
     return '$_temp0';
   }
@@ -4780,7 +4786,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Statut défini sur $count danses',
-      one: 'Statut défini sur 1 danse',
+      one: 'Statut défini sur $count danse',
     );
     return '$_temp0';
   }
@@ -4791,7 +4797,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Airs ajoutés à $count danses',
-      one: 'Airs ajoutés à 1 danse',
+      one: 'Airs ajoutés à $count danse',
     );
     return '$_temp0';
   }
@@ -4802,7 +4808,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Airs effacés de $count danses',
-      one: 'Airs effacés de 1 danse',
+      one: 'Airs effacés de $count danse',
     );
     return '$_temp0';
   }
@@ -4813,7 +4819,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Champ mis à jour sur $count danses',
-      one: 'Champ mis à jour sur 1 danse',
+      one: 'Champ mis à jour sur $count danse',
     );
     return '$_temp0';
   }
@@ -4824,7 +4830,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Champ effacé sur $count danses',
-      one: 'Champ effacé sur 1 danse',
+      one: 'Champ effacé sur $count danse',
     );
     return '$_temp0';
   }
@@ -4835,7 +4841,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count danses supprimées',
-      one: '1 danse supprimée',
+      one: '$count danse supprimée',
     );
     return '$_temp0';
   }
@@ -4847,7 +4853,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other:
           '$count danses supprimées. Restaurez-les depuis Récemment supprimées.',
-      one: '1 danse supprimée. Restaurez-la depuis Récemment supprimées.',
+      one: '$count danse supprimée. Restaurez-la depuis Récemment supprimées.',
     );
     return '$_temp0';
   }
@@ -4868,7 +4874,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'appelée $count fois',
-      one: 'appelée 1 fois',
+      one: 'appelée $count fois',
     );
     return '$_temp0';
   }
@@ -4933,7 +4939,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count programmes',
-      one: '1 programme',
+      one: '$count programme',
     );
     return '$_temp0';
   }
@@ -4956,7 +4962,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count mois',
-      one: '1 mois',
+      one: '$count mois',
     );
     return '$_temp0';
   }
@@ -4967,7 +4973,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count mois, enregistrés',
-      one: '1 mois, enregistré',
+      one: '$count mois, enregistré',
     );
     return '$_temp0';
   }
@@ -5295,7 +5301,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count étoiles',
-      one: '1 étoile',
+      one: '$count étoile',
     );
     return '$_temp0';
   }
@@ -5362,7 +5368,7 @@ class AppLocalizationsFr extends AppLocalizations {
       beats,
       locale: localeName,
       other: '$beats temps',
-      one: '1 temps',
+      one: '$beats temps',
     );
     return '$_temp0';
   }
@@ -5378,7 +5384,7 @@ class AppLocalizationsFr extends AppLocalizations {
       phrases,
       locale: localeName,
       other: '$phrases phrases',
-      one: '1 phrase',
+      one: '$phrases phrase',
     );
     return '$_temp0 de $bars';
   }
@@ -5389,7 +5395,7 @@ class AppLocalizationsFr extends AppLocalizations {
       beats,
       locale: localeName,
       other: '$beats temps',
-      one: '1 temps',
+      one: '$beats temps',
     );
     return '$bars à $_temp0';
   }
@@ -5407,14 +5413,23 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: '$bars mesures',
       one: '$bars mesure',
+      zero: '$bars mesures',
     );
     String _temp1 = intl.Intl.pluralLogic(
+      wholeBars,
+      locale: localeName,
+      other: '$bars mesures',
+      one: '$bars mesure',
+      zero: '$bars mesures',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
       halfBars,
       locale: localeName,
       other: '$_temp0',
       one: '$bars mesure',
+      zero: '$_temp1',
     );
-    return '$_temp1';
+    return '$_temp2';
   }
 
   @override
@@ -5444,7 +5459,7 @@ class AppLocalizationsFr extends AppLocalizations {
       beatsPerBar,
       locale: localeName,
       other: '$beatsPerBar temps',
-      one: '1 temps',
+      one: '$beatsPerBar temps',
     );
     return 'Les temps des figures ont été modifiés pour que chacune garde ses mesures, désormais de $_temp0.';
   }
@@ -5455,7 +5470,7 @@ class AppLocalizationsFr extends AppLocalizations {
       beatsPerBar,
       locale: localeName,
       other: '$beatsPerBar temps',
-      one: '1 temps',
+      one: '$beatsPerBar temps',
     );
     return 'Temps des figures inchangés : toutes les figures ne pouvaient pas garder exactement leurs mesures, elles se lisent donc en mesures de $_temp0. Vérifiez-les.';
   }
@@ -5621,7 +5636,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Appelée $count fois à $venue',
-      one: 'Appelée 1 fois à $venue',
+      one: 'Appelée $count fois à $venue',
     );
     return '$_temp0';
   }
@@ -5672,7 +5687,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Appelée $count fois en première partie',
-      one: 'Appelée 1 fois en première partie',
+      one: 'Appelée $count fois en première partie',
     );
     return '$_temp0';
   }
@@ -5683,7 +5698,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count fois en deuxième partie',
-      one: '1 fois en deuxième partie',
+      one: '$count fois en deuxième partie',
     );
     return '$_temp0';
   }
@@ -5694,7 +5709,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'a ouvert la première partie $count fois',
-      one: 'a ouvert la première partie 1 fois',
+      one: 'a ouvert la première partie $count fois',
     );
     return '$_temp0';
   }
@@ -5706,7 +5721,8 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other:
           'a clôturé la soirée (dernière danse de la deuxième partie) $count fois',
-      one: 'a clôturé la soirée (dernière danse de la deuxième partie) 1 fois',
+      one:
+          'a clôturé la soirée (dernière danse de la deuxième partie) $count fois',
     );
     return '$_temp0';
   }
@@ -5791,6 +5807,8 @@ class AppLocalizationsFr extends AppLocalizations {
           '« $danceTitle » est déjà $count fois dans « $programTitle ». L’ajouter à nouveau ?',
       one:
           '« $danceTitle » est déjà dans « $programTitle ». L’ajouter à nouveau ?',
+      zero:
+          '« $danceTitle » est déjà $count fois dans « $programTitle ». L’ajouter à nouveau ?',
     );
     return '$_temp0';
   }
@@ -6220,7 +6238,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count avertissements',
-      one: '1 avertissement',
+      one: '$count avertissement',
     );
     return '$_temp0';
   }
@@ -6274,7 +6292,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count programmes',
-      one: '1 programme',
+      one: '$count programme',
     );
     return '$_temp0';
   }
@@ -6319,7 +6337,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count danses',
-      one: '1 danse',
+      one: '$count danse',
     );
     return 'Liste de sets ($_temp0)';
   }
@@ -6363,7 +6381,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count danses',
-      one: '1 danse',
+      one: '$count danse',
     );
     return '$_temp0';
   }
@@ -6598,7 +6616,7 @@ class AppLocalizationsFr extends AppLocalizations {
       moveCount,
       locale: localeName,
       other: '$moveCount mouvements',
-      one: '1 mouvement',
+      one: '$moveCount mouvement',
     );
     return 'Matrice de programmation : $danceCount danses par $_temp0';
   }
@@ -6609,7 +6627,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count créneaux texte libre',
-      one: '1 créneau texte libre',
+      one: '$count créneau texte libre',
     );
     return '$_temp0 (pauses, notes) omis — la matrice affiche uniquement les danses.';
   }
@@ -6917,7 +6935,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count alternatives',
-      one: '1 alternative',
+      one: '$count alternative',
     );
     return '$_temp0';
   }
@@ -7006,7 +7024,7 @@ class AppLocalizationsFr extends AppLocalizations {
       planned,
       locale: localeName,
       other: '$planned minutes',
-      one: '1 minute',
+      one: '$planned minute',
     );
     String _temp1 = intl.Intl.selectLogic(hasPlanned, {
       'yes':
@@ -7368,7 +7386,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count temps',
-      one: '1 temps',
+      one: '$count temps',
     );
     return '$_temp0';
   }
@@ -7477,7 +7495,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count créneaux texte libre',
-      one: '1 créneau texte libre',
+      one: '$count créneau texte libre',
     );
     return '$_temp0 (pauses, notes) omis — la matrice affiche uniquement les danses.';
   }
@@ -7530,7 +7548,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count résultats en ligne',
-      one: '1 résultat en ligne',
+      one: '$count résultat en ligne',
     );
     return '$_temp0';
   }
@@ -7717,13 +7735,13 @@ class AppLocalizationsFr extends AppLocalizations {
       slots,
       locale: localeName,
       other: '$slots créneaux',
-      one: '1 créneau',
+      one: '$slots créneau',
     );
     String _temp1 = intl.Intl.pluralLogic(
       notes,
       locale: localeName,
       other: '$notes notes',
-      one: '1 note',
+      one: '$notes note',
     );
     return '« $title » importé — $_temp0 ($linked liés, $_temp1).';
   }
@@ -7826,19 +7844,19 @@ class AppLocalizationsFr extends AppLocalizations {
       activities,
       locale: localeName,
       other: '$activities activités',
-      one: '1 activité',
+      one: '$activities activité',
     );
     String _temp1 = intl.Intl.pluralLogic(
       dances,
       locale: localeName,
       other: '$dances danses',
-      one: '1 danse',
+      one: '$dances danse',
     );
     String _temp2 = intl.Intl.pluralLogic(
       notes,
       locale: localeName,
       other: '$notes notes',
-      one: '1 note',
+      one: '$notes note',
     );
     return '$_temp0 ($_temp1, $_temp2)';
   }
@@ -7910,7 +7928,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count créneaux',
-      one: '1 créneau',
+      one: '$count créneau',
     );
     return '$_temp0';
   }
@@ -8054,7 +8072,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count titres répétés ignorés',
-      one: '1 titre répété ignoré',
+      one: '$count titre répété ignoré',
     );
     return '$_temp0';
   }
@@ -8084,7 +8102,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count titres collés',
-      one: '1 titre collé',
+      one: '$count titre collé',
     );
     return '$_temp0';
   }
@@ -8120,7 +8138,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count à importer',
-      one: '1 à importer',
+      one: '$count à importer',
     );
     return '$_temp0';
   }
@@ -8131,7 +8149,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count nécessitent un choix',
-      one: '1 nécessite un choix',
+      one: '$count nécessite un choix',
     );
     return '$_temp0';
   }
@@ -8142,7 +8160,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count déjà dans votre collection',
-      one: '1 déjà dans votre collection',
+      one: '$count déjà dans votre collection',
     );
     return '$_temp0';
   }
@@ -8153,7 +8171,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count introuvables',
-      one: '1 introuvable',
+      one: '$count introuvable',
     );
     return '$_temp0';
   }
@@ -8779,7 +8797,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count programmes',
-      one: '1 programme',
+      one: '$count programme',
     );
     return 'Comprend également $_temp0.';
   }
@@ -8877,7 +8895,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count danses existantes seront écrasées',
-      one: '1 danse existante sera écrasée',
+      one: '$count danse existante sera écrasée',
     );
     return '$_temp0';
   }
@@ -8891,6 +8909,8 @@ class AppLocalizationsFr extends AppLocalizations {
           'La ré-importation remplace les figures, la formation et la progression de $count danses existantes, et peut changer leur forme de danse. Leurs notes, tags et remarques restent.',
       one:
           'La ré-importation remplace les figures, la formation et la progression d’une danse existante, et peut changer sa forme de danse. Sa note, ses tags et ses notes restent.',
+      zero:
+          'La ré-importation remplace les figures, la formation et la progression de $count danses existantes, et peut changer leur forme de danse. Leurs notes, tags et remarques restent.',
     );
     return '$_temp0';
   }
@@ -8903,6 +8923,8 @@ class AppLocalizationsFr extends AppLocalizations {
       other:
           '$count d’entre elles reprennent aussi le titre et l’auteur du fichier.',
       one: 'L’une d’elles reprend aussi le titre et l’auteur du fichier.',
+      zero:
+          '$count d’entre elles reprennent aussi le titre et l’auteur du fichier.',
     );
     return '$_temp0';
   }
@@ -8916,6 +8938,8 @@ class AppLocalizationsFr extends AppLocalizations {
           '$count d’entre elles changent de forme de danse et perdent leur référence Barnes ou leur marque « Commence improper », comme l’indiquent leurs lignes.',
       one:
           'L’une d’elles change de forme de danse et perd sa référence Barnes ou sa marque « Commence improper », comme l’indique sa ligne.',
+      zero:
+          '$count d’entre elles changent de forme de danse et perdent leur référence Barnes ou leur marque « Commence improper », comme l’indiquent leurs lignes.',
     );
     return '$_temp0';
   }
@@ -8936,7 +8960,7 @@ class AppLocalizationsFr extends AppLocalizations {
       other:
           'Cet import contient $count éléments — plus que prévu pour un partage normal.',
       one:
-          'Cet import contient 1 élément — plus que prévu pour un partage normal.',
+          'Cet import contient $count élément — plus que prévu pour un partage normal.',
     );
     return '$_temp0';
   }
@@ -8947,7 +8971,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Ce partage contient $count programmes et aucune danse.',
-      one: 'Ce partage contient 1 programme et aucune danse.',
+      one: 'Ce partage contient $count programme et aucune danse.',
     );
     return '$_temp0';
   }
@@ -9014,7 +9038,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count remarques :',
-      one: '1 remarque :',
+      one: '$count remarque :',
     );
     return '$_temp0';
   }
@@ -9145,7 +9169,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count différences supplémentaires non affichées',
-      one: '1 différence supplémentaire non affichée',
+      one: '$count différence supplémentaire non affichée',
     );
     return '$_temp0';
   }
@@ -9278,7 +9302,7 @@ class AppLocalizationsFr extends AppLocalizations {
       beats,
       locale: localeName,
       other: '$beats temps',
-      one: '1 temps',
+      one: '$beats temps',
     );
     return '$labels · $_temp0';
   }
@@ -9421,7 +9445,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count extraits',
-      one: '1 extrait',
+      one: '$count extrait',
     );
     return '$_temp0';
   }
@@ -9764,7 +9788,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count figures viennent',
-      one: '1 figure vient',
+      one: '$count figure vient',
     );
     return 'Cette danse est de type $danceForm, mais $_temp0 de $figureForm. Elles restent telles quelles, mais le sélecteur de figures ne propose que des figures $pickerForm.';
   }
@@ -10079,7 +10103,7 @@ class AppLocalizationsFr extends AppLocalizations {
       other:
           '$count figures ajoutées. Saisissez-en une autre ou appuyez sur Échap pour terminer.',
       one:
-          '1 figure ajoutée. Saisissez-en une autre ou appuyez sur Échap pour terminer.',
+          '$count figure ajoutée. Saisissez-en une autre ou appuyez sur Échap pour terminer.',
     );
     return '$_temp0';
   }
@@ -10092,7 +10116,7 @@ class AppLocalizationsFr extends AppLocalizations {
       other:
           '$count figures ajoutées. Saisissez-en une autre ou choisissez « Terminer l’ajout » quand vous avez fini.',
       one:
-          '1 figure ajoutée. Saisissez-en une autre ou choisissez « Terminer l’ajout » quand vous avez fini.',
+          '$count figure ajoutée. Saisissez-en une autre ou choisissez « Terminer l’ajout » quand vous avez fini.',
     );
     return '$_temp0';
   }
@@ -10106,7 +10130,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count figures ajoutées.',
-      one: '1 figure ajoutée.',
+      one: '$count figure ajoutée.',
     );
     return '$_temp0';
   }
@@ -10118,6 +10142,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: 'Figure remplacée par $count figures.',
       one: 'Figure remplacée.',
+      zero: 'Figure remplacée par $count figures.',
     );
     return '$_temp0';
   }
@@ -10207,7 +10232,7 @@ class AppLocalizationsFr extends AppLocalizations {
       other:
           '$countString lignes ne sont pas reconnues. Elles seront ajoutées comme figures non reconnues avec leur texte, pour que vous les corrigiez.',
       one:
-          '1 ligne n’est pas reconnue. Elle sera ajoutée comme figure non reconnue avec son texte, pour que vous la corrigiez.',
+          '$countString ligne n’est pas reconnue. Elle sera ajoutée comme figure non reconnue avec son texte, pour que vous la corrigiez.',
     );
     return '$_temp0';
   }
@@ -10359,7 +10384,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count figures',
-      one: '1 figure',
+      one: '$count figure',
     );
     return 'Devient $_temp0 ($timing) à l’enregistrement de la danse.';
   }
@@ -10499,7 +10524,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count figures',
-      one: '1 figure',
+      one: '$count figure',
     );
     return 'Groupe de séquence, $_temp0 dans l’ordre, $timing au total.';
   }
@@ -10510,7 +10535,7 @@ class AppLocalizationsFr extends AppLocalizations {
       beats,
       locale: localeName,
       other: '$beats temps au total',
-      one: '1 temps au total',
+      one: '$beats temps au total',
     );
     return '$_temp0';
   }
@@ -10562,7 +10587,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count figures',
-      one: '1 figure',
+      one: '$count figure',
     );
     return 'Groupe de modificateurs, $_temp0, $timing.';
   }
@@ -10608,7 +10633,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count figures simultanées',
-      one: '1 figure simultanée',
+      one: '$count figure simultanée',
     );
     return 'Groupe simultané, $_temp0, partageant $timing.';
   }
@@ -10675,7 +10700,7 @@ class AppLocalizationsFr extends AppLocalizations {
       total,
       locale: localeName,
       other: 'Total : $total temps',
-      one: 'Total : 1 temps',
+      one: 'Total : $total temps',
     );
     return '$_temp0';
   }
@@ -10707,14 +10732,23 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: 'mesures',
       one: 'mesure',
+      zero: 'mesures',
     );
     String _temp1 = intl.Intl.pluralLogic(
+      expectedWholeBars,
+      locale: localeName,
+      other: 'mesures',
+      one: 'mesure',
+      zero: 'mesures',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
       expectedHalfBars,
       locale: localeName,
       other: '$_temp0',
       one: 'mesure',
+      zero: '$_temp1',
     );
-    return 'Total : $total / $expected $_temp1';
+    return 'Total : $total / $expected $_temp2';
   }
 
   @override
@@ -10757,6 +10791,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: '$formatted tours',
       one: '$formatted tour',
+      zero: '$formatted tours',
     );
     return '$_temp0';
   }
@@ -10890,7 +10925,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count danses converties en Anglaise (ECD).',
-      one: '1 danse convertie en Anglaise (ECD).',
+      one: '$count danse convertie en Anglaise (ECD).',
     );
     return '$_temp0';
   }
@@ -11006,7 +11041,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count résultats',
-      one: '1 résultat',
+      one: '$count résultat',
     );
     return '$_temp0';
   }
@@ -11311,7 +11346,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Impossible d’enregistrer $count figures dans votre glossaire.',
-      one: 'Impossible d’enregistrer 1 figure dans votre glossaire.',
+      one: 'Impossible d’enregistrer $count figure dans votre glossaire.',
     );
     return '$_temp0';
   }
@@ -11322,7 +11357,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count abréviations créées',
-      one: '1 abréviation créée',
+      one: '$count abréviation créée',
     );
     return '$_temp0';
   }
@@ -11335,7 +11370,7 @@ class AppLocalizationsFr extends AppLocalizations {
       other:
           '$count boutons d’appel ont été ignorés, car leur texte n’est pas lisible comme des figures.',
       one:
-          '1 bouton d’appel a été ignoré, car son texte n’est pas lisible comme des figures.',
+          '$count bouton d’appel a été ignoré, car son texte n’est pas lisible comme des figures.',
     );
     return '$_temp0';
   }
@@ -11363,7 +11398,7 @@ class AppLocalizationsFr extends AppLocalizations {
       other:
           '$skipped abréviations n’ont pas été ajoutées car la liste est pleine (limite $max). Supprimez-en une pour en ajouter une autre.',
       one:
-          '1 abréviation n’a pas été ajoutée car la liste est pleine (limite $max). Supprimez-en une pour en ajouter une autre.',
+          '$skipped abréviation n’a pas été ajoutée car la liste est pleine (limite $max). Supprimez-en une pour en ajouter une autre.',
     );
     return '$_temp0';
   }
@@ -11386,7 +11421,7 @@ class AppLocalizationsFr extends AppLocalizations {
       other:
           '$count paires de contraste inférieures au WCAG AA. Vous pouvez quand même enregistrer, mais certains textes pourraient être difficiles à lire.',
       one:
-          '1 paire de contraste inférieure au WCAG AA. Vous pouvez quand même enregistrer, mais certains textes pourraient être difficiles à lire.',
+          '$count paire de contraste inférieure au WCAG AA. Vous pouvez quand même enregistrer, mais certains textes pourraient être difficiles à lire.',
     );
     return '$_temp0';
   }
@@ -11429,13 +11464,13 @@ class AppLocalizationsFr extends AppLocalizations {
       figureCount,
       locale: localeName,
       other: '$figureCount figures',
-      one: '1 figure',
+      one: '$figureCount figure',
     );
     String _temp1 = intl.Intl.pluralLogic(
       danceCount,
       locale: localeName,
       other: '$danceCount danses',
-      one: '1 danse',
+      one: '$danceCount danse',
     );
     return 'Cette action va revérifier $_temp0 dans $_temp1. Vos tags, notes, évaluations et tout le reste sur chaque danse sont conservés exactement tels quels. Seules les figures reconnaissant désormais un mouvement connu sont remplacées.';
   }
@@ -11456,7 +11491,7 @@ class AppLocalizationsFr extends AppLocalizations {
       danceCount,
       locale: localeName,
       other: '$danceCount danses',
-      one: '1 danse',
+      one: '$danceCount danse',
     );
     return 'Figures non reconnues mises à niveau dans $_temp0.';
   }
@@ -11470,13 +11505,13 @@ class AppLocalizationsFr extends AppLocalizations {
       figureCount,
       locale: localeName,
       other: '$figureCount figures',
-      one: '1 figure',
+      one: '$figureCount figure',
     );
     String _temp1 = intl.Intl.pluralLogic(
       danceCount,
       locale: localeName,
       other: '$danceCount danses',
-      one: '1 danse',
+      one: '$danceCount danse',
     );
     return 'La reconnaissance améliorée des figures peut mettre à niveau $_temp0 dans $_temp1. Passez en revue ci-dessous, puis confirmez — rien ne change tant que vous ne le faites pas, et tous vos tags, évaluations et notes sont préservés.';
   }
@@ -11487,7 +11522,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count figures',
-      one: '1 figure',
+      one: '$count figure',
     );
     return '$_temp0 à mettre à niveau';
   }
@@ -11498,7 +11533,7 @@ class AppLocalizationsFr extends AppLocalizations {
       danceCount,
       locale: localeName,
       other: '$danceCount danses',
-      one: '1 danse',
+      one: '$danceCount danse',
     );
     return 'Mettre à niveau $_temp0';
   }
@@ -11526,7 +11561,7 @@ class AppLocalizationsFr extends AppLocalizations {
       danceCount,
       locale: localeName,
       other: '$danceCount danses anglaises utilisent',
-      one: '1 danse anglaise utilise',
+      one: '$danceCount danse anglaise utilise',
     );
     return '$_temp0 encore des mouvements de contra, des figures non reconnues ou une formation de contra. Choisissez les danses à convertir, puis confirmez. Un mouvement sans équivalent anglais clair reste tel quel.';
   }
@@ -11537,7 +11572,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count mouvements à convertir',
-      one: '1 mouvement à convertir',
+      one: '$count mouvement à convertir',
     );
     return '$_temp0';
   }
@@ -11548,7 +11583,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count figures non reconnues désormais lues',
-      one: '1 figure non reconnue désormais lue',
+      one: '$count figure non reconnue désormais lue',
     );
     return '$_temp0';
   }
@@ -11562,7 +11597,7 @@ class AppLocalizationsFr extends AppLocalizations {
       danceCount,
       locale: localeName,
       other: '$danceCount danses',
-      one: '1 danse',
+      one: '$danceCount danse',
     );
     return 'Convertir $_temp0';
   }
@@ -11576,7 +11611,7 @@ class AppLocalizationsFr extends AppLocalizations {
       danceCount,
       locale: localeName,
       other: '$danceCount danses',
-      one: '1 danse',
+      one: '$danceCount danse',
     );
     return 'Cela modifie les figures et la formation de $_temp0. Les tags, notes, évaluations et tout le reste sont conservés. Cette action est irréversible : faites peut-être une sauvegarde d’abord.';
   }
@@ -11590,7 +11625,7 @@ class AppLocalizationsFr extends AppLocalizations {
       danceCount,
       locale: localeName,
       other: '$danceCount danses converties.',
-      one: '1 danse convertie.',
+      one: '$danceCount danse convertie.',
     );
     return '$_temp0';
   }
@@ -11619,7 +11654,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count danses',
-      one: '1 danse',
+      one: '$count danse',
     );
     return 'Impossible de supprimer « $label » : encore utilisé par $_temp0. Supprimez d’abord la valeur de toutes les danses.';
   }
@@ -11917,7 +11952,7 @@ class AppLocalizationsFr extends AppLocalizations {
       days,
       locale: localeName,
       other: '$days jours',
-      one: '1 jour',
+      one: '$days jour',
     );
     return 'Suppression automatique dans $_temp0';
   }
@@ -12004,7 +12039,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count programmes',
-      one: '1 programme',
+      one: '$count programme',
     );
     return '« $name » : $_temp0';
   }
@@ -12021,7 +12056,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count programmes liés.',
-      one: '1 programme lié.',
+      one: '$count programme lié.',
     );
     return '$_temp0';
   }
@@ -12684,13 +12719,14 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count figures viennent',
-      one: '1 figure vient',
+      one: '$count figure vient',
     );
     String _temp1 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: 'retirez-les',
       one: 'retirez-la',
+      zero: 'retirez-les',
     );
     return '$_temp0 de $figureForm, pas de $entryForm. Rétablissez le type de danse, ou $_temp1.';
   }
@@ -12849,7 +12885,7 @@ class AppLocalizationsFr extends AppLocalizations {
       other:
           '$count danses dans « Récemment supprimées » l’utilisent et gardent les lignes qu’elles ont enregistrées en dernier.',
       one:
-          '1 danse dans « Récemment supprimées » l’utilise et garde la ligne qu’elle a enregistrée en dernier.',
+          '$count danse dans « Récemment supprimées » l’utilise et garde la ligne qu’elle a enregistrée en dernier.',
     );
     return '$_temp0';
   }
@@ -12867,6 +12903,8 @@ class AppLocalizationsFr extends AppLocalizations {
           'Vos $count abréviations pour celle-ci sont conservées, et les saisir donnera des lignes ordinaires.',
       one:
           'Votre abréviation pour celle-ci est conservée, et la saisir donnera une ligne ordinaire.',
+      zero:
+          'Vos $count abréviations pour celle-ci sont conservées, et les saisir donnera des lignes ordinaires.',
     );
     return '$_temp0';
   }
@@ -13551,7 +13589,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count fiches ne tenaient pas et sont coupées en bas.',
-      one: '1 fiche ne tenait pas et est coupée en bas.',
+      one: '$count fiche ne tenait pas et est coupée en bas.',
     );
     return '$_temp0';
   }
@@ -13805,6 +13843,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: '$count nouvelles figures ce soir',
       one: 'Une nouvelle figure ce soir',
+      zero: '$count nouvelles figures ce soir',
     );
     return '$_temp0';
   }
@@ -13958,6 +13997,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: 'Enfreindrait $count règles : $rules',
       one: 'Enfreindrait : $rules',
+      zero: 'Enfreindrait $count règles : $rules',
     );
     return '$_temp0';
   }
@@ -13969,6 +14009,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: 'Enfreindrait $count règles de soirée : $rules',
       one: 'Enfreindrait la règle de soirée : $rules',
+      zero: 'Enfreindrait $count règles de soirée : $rules',
     );
     return '$_temp0';
   }
@@ -14070,7 +14111,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count programmes brouillons ajoutés depuis votre calendrier.',
-      one: '1 programme brouillon ajouté depuis votre calendrier.',
+      one: '$count programme brouillon ajouté depuis votre calendrier.',
     );
     return '$_temp0';
   }
@@ -14121,7 +14162,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count événements n’ont pas d’identifiant et ont été ignorés.',
-      one: '1 événement n’a pas d’identifiant et a été ignoré.',
+      one: '$count événement n’a pas d’identifiant et a été ignoré.',
     );
     return '$_temp0';
   }
@@ -14167,7 +14208,7 @@ class AppLocalizationsFr extends AppLocalizations {
       months,
       locale: localeName,
       other: '$months mois',
-      one: '1 mois',
+      one: '$months mois',
     );
     return '$_temp0';
   }
@@ -14483,6 +14524,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: 'Les $count derniers mois',
       one: 'Le dernier mois',
+      zero: 'Les $count derniers mois',
     );
     return '$_temp0';
   }
@@ -14527,6 +14569,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: 'appelée $count fois',
       one: 'appelée une fois',
+      zero: 'appelée $count fois',
     );
     return '$_temp0';
   }
@@ -14538,6 +14581,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: 'appelée $count fois',
       one: 'appelée une fois',
+      zero: 'appelée $count fois',
     );
     return '$title : $_temp0';
   }
@@ -14585,7 +14629,7 @@ class AppLocalizationsFr extends AppLocalizations {
       calls,
       locale: localeName,
       other: '$calls appels',
-      one: '1 appel',
+      one: '$calls appel',
     );
     return 'dans $dances danses sur $total ($percent %) · $_temp0';
   }
@@ -14602,7 +14646,7 @@ class AppLocalizationsFr extends AppLocalizations {
       calls,
       locale: localeName,
       other: '$calls appels',
-      one: '1 appel',
+      one: '$calls appel',
     );
     return '$move : dans $dances danses sur $total, $percent pour cent ; $_temp0 sur cette période';
   }
@@ -14636,7 +14680,7 @@ class AppLocalizationsFr extends AppLocalizations {
       calls,
       locale: localeName,
       other: '$calls appels',
-      one: '1 appel',
+      one: '$calls appel',
     );
     return '$_temp0 ($percent %)';
   }
@@ -14647,7 +14691,7 @@ class AppLocalizationsFr extends AppLocalizations {
       calls,
       locale: localeName,
       other: '$calls appels',
-      one: '1 appel',
+      one: '$calls appel',
     );
     return '$label : $_temp0, $percent pour cent des appels sur cette période';
   }
@@ -14671,7 +14715,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count danses répétées',
-      one: '1 danse répétée',
+      one: '$count danse répétée',
     );
     return '$_temp0';
   }
@@ -14682,7 +14726,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count danses appelées plus d’une fois',
-      one: '1 danse appelée plus d’une fois',
+      one: '$count danse appelée plus d’une fois',
     );
     return '$venue : $_temp0';
   }
@@ -14887,7 +14931,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count programmes mis à jour depuis votre calendrier.',
-      one: '1 programme mis à jour depuis votre calendrier.',
+      one: '$count programme mis à jour depuis votre calendrier.',
     );
     return '$_temp0';
   }
@@ -14989,7 +15033,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count brouillons ajoutés',
-      one: '1 brouillon ajouté',
+      one: '$count brouillon ajouté',
     );
     return 'Vérifié au démarrage le $when : $_temp0';
   }
@@ -15027,7 +15071,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count nouveaux événements dans votre calendrier.',
-      one: '1 nouvel événement dans votre calendrier.',
+      one: '$count nouvel événement dans votre calendrier.',
     );
     return '$_temp0';
   }
@@ -15038,7 +15082,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count modifications vous attendent.',
-      one: '1 modification vous attend.',
+      one: '$count modification vous attend.',
     );
     return '$_temp0';
   }
@@ -15104,6 +15148,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: 'Pas appelée au cours des $count derniers mois',
       one: 'Pas appelée au cours du dernier mois',
+      zero: 'Pas appelée au cours des $count derniers mois',
     );
     return '$_temp0';
   }
@@ -15115,6 +15160,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: 'Appelée au cours des $count derniers mois',
       one: 'Appelée au cours du dernier mois',
+      zero: 'Appelée au cours des $count derniers mois',
     );
     return '$_temp0';
   }
@@ -15126,6 +15172,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: 'Période d’historique conservée : les $count derniers mois',
       one: 'Période d’historique conservée : le dernier mois',
+      zero: 'Période d’historique conservée : les $count derniers mois',
     );
     return '$_temp0';
   }
@@ -15148,7 +15195,7 @@ class AppLocalizationsFr extends AppLocalizations {
       other:
           'Vous pouvez garder jusqu’à $count recherches enregistrées. Supprimez-en une pour en enregistrer une autre.',
       one:
-          'Vous pouvez garder 1 recherche enregistrée. Supprimez-la pour en enregistrer une autre.',
+          'Vous pouvez garder $count recherche enregistrée. Supprimez-la pour en enregistrer une autre.',
     );
     return '$_temp0';
   }
@@ -15473,7 +15520,8 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other:
           'Au plus $count danses correspondant à « $search » dans tout le programme',
-      one: 'Au plus 1 danse correspondant à « $search » dans tout le programme',
+      one:
+          'Au plus $count danse correspondant à « $search » dans tout le programme',
     );
     return '$_temp0';
   }
@@ -15486,7 +15534,7 @@ class AppLocalizationsFr extends AppLocalizations {
       other:
           'Au plus $count danses correspondant à « $search » avant la première pause',
       one:
-          'Au plus 1 danse correspondant à « $search » avant la première pause',
+          'Au plus $count danse correspondant à « $search » avant la première pause',
     );
     return '$_temp0';
   }
@@ -15499,7 +15547,7 @@ class AppLocalizationsFr extends AppLocalizations {
       other:
           'Au plus $count danses correspondant à « $search » après la première pause',
       one:
-          'Au plus 1 danse correspondant à « $search » après la première pause',
+          'Au plus $count danse correspondant à « $search » après la première pause',
     );
     return '$_temp0';
   }
@@ -15512,7 +15560,7 @@ class AppLocalizationsFr extends AppLocalizations {
       other:
           'Au plus $count danses correspondant à « $search » parmi deux danses voisines quelconques',
       one:
-          'Au plus 1 danse correspondant à « $search » parmi deux danses voisines quelconques',
+          'Au plus $count danse correspondant à « $search » parmi deux danses voisines quelconques',
     );
     return '$_temp0';
   }
@@ -15525,7 +15573,7 @@ class AppLocalizationsFr extends AppLocalizations {
       other:
           'Au moins $count danses correspondant à « $search » dans tout le programme',
       one:
-          'Au moins 1 danse correspondant à « $search » dans tout le programme',
+          'Au moins $count danse correspondant à « $search » dans tout le programme',
     );
     return '$_temp0';
   }
@@ -15538,7 +15586,7 @@ class AppLocalizationsFr extends AppLocalizations {
       other:
           'Au moins $count danses correspondant à « $search » avant la première pause',
       one:
-          'Au moins 1 danse correspondant à « $search » avant la première pause',
+          'Au moins $count danse correspondant à « $search » avant la première pause',
     );
     return '$_temp0';
   }
@@ -15551,7 +15599,7 @@ class AppLocalizationsFr extends AppLocalizations {
       other:
           'Au moins $count danses correspondant à « $search » après la première pause',
       one:
-          'Au moins 1 danse correspondant à « $search » après la première pause',
+          'Au moins $count danse correspondant à « $search » après la première pause',
     );
     return '$_temp0';
   }
@@ -15564,7 +15612,7 @@ class AppLocalizationsFr extends AppLocalizations {
       other:
           'Au moins $count danses correspondant à « $search » parmi deux danses voisines quelconques',
       one:
-          'Au moins 1 danse correspondant à « $search » parmi deux danses voisines quelconques',
+          'Au moins $count danse correspondant à « $search » parmi deux danses voisines quelconques',
     );
     return '$_temp0';
   }
@@ -15650,7 +15698,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count règles non respectées',
-      one: '1 règle non respectée',
+      one: '$count règle non respectée',
     );
     return '$_temp0';
   }
@@ -15661,7 +15709,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count règles à vérifier',
-      one: '1 règle à vérifier',
+      one: '$count règle à vérifier',
     );
     return '$_temp0';
   }
@@ -15684,7 +15732,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count paires de danses voisines',
-      one: '1 paire de danses voisines',
+      one: '$count paire de danses voisines',
     );
     return '$_temp0';
   }
@@ -15713,6 +15761,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: 'Enfreint $count règles : $rules',
       one: 'Enfreint la règle : $rules',
+      zero: 'Enfreint $count règles : $rules',
     );
     return '$_temp0';
   }
@@ -15724,6 +15773,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: 'Enfreint $count règles si elle est appelée : $rules',
       one: 'Enfreint la règle si elle est appelée : $rules',
+      zero: 'Enfreint $count règles si elle est appelée : $rules',
     );
     return '$_temp0';
   }
@@ -15779,7 +15829,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count règles absentes de cet appareil',
-      one: '1 règle absente de cet appareil',
+      one: '$count règle absente de cet appareil',
     );
     return '$_temp0';
   }
@@ -15810,7 +15860,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count règles de soirée',
-      one: '1 règle de soirée',
+      one: '$count règle de soirée',
     );
     return '$_temp0';
   }
@@ -15995,7 +16045,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count danses apparaissent dans plus d’un programme',
-      one: '1 danse apparaît dans plus d’un programme',
+      one: '$count danse apparaît dans plus d’un programme',
     );
     return '$_temp0';
   }
@@ -16006,7 +16056,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Dans $count programmes',
-      one: 'Dans 1 programme',
+      one: 'Dans $count programme',
     );
     return '$_temp0';
   }
