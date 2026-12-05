@@ -383,7 +383,8 @@ to two hands four where a nominal reading would demand three and then refuse.
 
 Which way "on down the set" points for one dancer. **Duple Improper** (and
 Progressed Improper, Duple Proper and Indecent): by
-number, 1s `+1` (down), 2s `-1`. **Becket:** by line and Becket sense — under CW
+number, 1s `+1` (down), 2s `-1`. **Reverse Progression Improper** reverses
+that: 1s `-1` (up), 2s `+1`. **Becket:** by line and Becket sense — under CW
 the c4 line shifts down, CCW mirrors. The line is read from the dancer's
 **number** (c4 = 1s line, c0 = 2s line, `fundamentals.md` §10.2.2), never from
 their current column: mid-dance a couple can stand across the set.

@@ -965,6 +965,7 @@ waves.*
 | **Becket CW** / **Becket CCW** (two separate formations) | DI circled **left one place** — **partners share a column**, both lines facing **across (in)**. c4 = 1s line, c0 = 2s line. Direction sets progression sense (§10.6). Tracked as two formations for now (only two directions exist); easy to unify later. | **Active** |
 | **Indecent** | Duple Improper with every couple on the other side: the **1s proper**, the **2s improper** *(Hudson's note on Circular Logic, 2026-11-25)*: `[[L1-A,0,0,0,R1-A],[R2-B,0,0,0,L2-B]]`. Each couple keeps its DI facing (1s face down, 2s face up) and so stands **crossed**, Lark on the right; a swing that normalizes a couple leaves it as in Duple Improper. The facings are the *agent's call*. A couple changing over at **either** end stands crossed as that number's start does (§10.2). Same hands fours, numbering and travel as Duple Improper. Caller's Box "Duple Minor - Indecent". | **Active** |
 | **Progressed Improper** | Duple Improper with the **1s below the 2s** in each hands four *(user-ruled 2026-11-24)*: `[[L2-B,0,0,0,R2-B],[R1-A,0,0,0,L1-A]]`. Each couple keeps its DI side and facing (2s face up, 1s face down), which the normalization rule gives for that matrix *(agent's call; on the Caller's Box corpus, facing every couple the other way changes no outcome)*. Same hands fours, numbering and travel as Duple Improper. | **Active** |
+| **Reverse Progression Improper** | The Duple Improper matrix with the progression sense reversed: the **1s travel up** and the **2s down**, so couple B and the next hands four's couple C are **next neighbours** *(Hudson's note on Galena, 2026-12-05: "This is marked as reverse progression improper - that means B and C are next neighbors")*. A couple changing over at either end stands **crossed**, Lark on the right, as in Indecent ("Couples wait out on the ends Indecent, with the lark on the right and the robin on the left"), and takes **#2 at the top and #1 at the bottom**, since the couple that runs off the top is a 1 and comes back down. The oracle's second round is §10.3.2's note. Same hands fours as Duple Improper. Caller's Box "Duple Minor - Reverse progression improper". | **Active** |
 
 ---
 
@@ -1365,6 +1366,17 @@ into a hands four — with D.
 > and, on the second round, had the couple waiting out at each end pass the arriving one (so
 > Progressed Improper after `n` rounds landed where Duple Improper does after `n + 1`); that rule
 > agreed with this one at odd counts only.
+
+> **The oracle in a Reverse Progression Improper set** *(agent's call)*. Its couples travel
+> away from their own hands four, so the progression trades them across the boundary between
+> hands fours, and a couple that waited out at an end comes back in by trading with the couple
+> arriving there rather than standing while the bands shift round it. The oracle therefore
+> moves the waiting couples too, and a round that brings them back clears them and marks nobody
+> new: the couple it leaves in the end row has the returning couple beside it as its
+> neighbour. On three hands four, A to F from the top, round 1 gives A C B E D F with A and F
+> waiting out, and round 2 gives C A E B F D with nobody waiting, where the Double dance
+> Retrograde Rotunda (Caller's Box #18706) finishes. The figures' own change-overs are
+> unchanged: a progression flagged while a couple still stands at its end finds it exempt.
 
 > **The marking rule is deliberately positional**, not "is this couple already in a complete
 > band?" In a settled Duple Improper set *every* row holds a whole couple, so an end row
