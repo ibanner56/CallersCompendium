@@ -143,10 +143,11 @@ class DanceListScreen extends StatefulWidget {
   /// control navigation. Null ⇒ use the standard [Navigator.push] route.
   final void Function(String danceId)? onSelectDance;
 
-  /// Called with the id of a newly created dance after a successful save in
-  /// split-pane mode, so the shell can select it. Null ⇒ the list pushes the
-  /// new dance's detail page itself, as a row tap does (narrow mode or
-  /// standalone use).
+  /// Called with the id of a newly created dance after a successful save, so
+  /// the owning shell can make it the active dance as its layout expects
+  /// (selected in the split pane, or its detail page pushed). Null ⇒ the list
+  /// pushes the new dance's detail page itself, as a row tap does (standalone
+  /// use).
   final void Function(String danceId)? onNewDance;
 
   /// Id of the currently selected dance for row highlighting in split-pane
@@ -3229,26 +3230,26 @@ class _DanceListScreenState extends State<DanceListScreen>
   }
 
   /// Opens the new-dance editor and, once the dance is saved, makes it the
-  /// active dance: the split-pane shell selects it through [onNewDance];
-  /// without one (the narrow layout, or standalone use) the list opens its
-  /// detail page, as tapping its row would. Cancelling the editor changes
-  /// nothing.
+  /// active dance: an owner's [onNewDance] decides how; without one
+  /// (standalone use) the list opens its detail page, as tapping its row
+  /// would. Cancelling the editor changes nothing.
   ///
-  /// [onNewDance] is read after the editor closes, not before it opens, so a
-  /// window resized across the split breakpoint while the editor was open
-  /// lands the dance the way the layout now showing expects.
+  /// [onNewDance] is taken before the editor opens and called even if this
+  /// list has gone meanwhile: a resize across the split breakpoint can unmount
+  /// it (the narrow layout keeps an embedded view in its place), and the saved
+  /// dance must still land.
   Future<void> _openNewDance() async {
+    final onNewDance = widget.onNewDance;
     // No explicit reload is needed here, and the reason is the stream rather
     // than the broadcast: a save writes `dances`, which this list watches, so
     // the row and the derived author filter arrive on their own.
     final id = await Navigator.of(context).push<String>(
       MaterialPageRoute(builder: (_) => const DanceEditorScreen()),
     );
-    if (!mounted || id == null) return;
-    final onNewDance = widget.onNewDance;
+    if (id == null) return;
     if (onNewDance != null) {
       onNewDance(id);
-    } else {
+    } else if (mounted) {
       await _pushDanceDetail(id);
     }
   }

@@ -616,6 +616,76 @@ void main() {
       expect(find.byKey(const ValueKey('custom-fields-close')), findsOneWidget);
     });
 
+    testWidgets('a new dance saved after resizing narrow opens its page', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+
+      await _pumpShell(tester, repos, size: const Size(1400, 900));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey('collection-empty-new-dance')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(DanceEditorScreen), findsOneWidget);
+
+      // The window crosses the split breakpoint while the editor is open.
+      tester.view.physicalSize = const Size(600, 900);
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('title-field')),
+        'Saved After Narrowing',
+      );
+      await tester.tap(find.byKey(const ValueKey('save-dance')));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DanceEditorScreen), findsNothing);
+      final saved = (await repos.dances.listAll()).single;
+      expect(
+        tester.widget<DanceDetailScreen>(find.byType(DanceDetailScreen)).danceId,
+        saved.id,
+      );
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.byType(DanceDetailScreen), findsNothing);
+      expect(find.byType(DanceListScreen), findsOneWidget);
+    });
+
+    testWidgets('a new dance saved after resizing wide is selected in the '
+        'pane', (tester) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(_dance(id: 'd1', title: 'Existing Dance'));
+
+      await _pumpShell(tester, repos, size: const Size(600, 900));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('new-dance')));
+      await tester.pumpAndSettle();
+      expect(find.byType(DanceEditorScreen), findsOneWidget);
+
+      tester.view.physicalSize = const Size(1400, 900);
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('title-field')),
+        'Saved After Widening',
+      );
+      await tester.tap(find.byKey(const ValueKey('save-dance')));
+      await tester.pumpAndSettle();
+
+      // Selected in the split view's pane, not pushed as a page over it.
+      expect(find.byType(DanceEditorScreen), findsNothing);
+      final saved = (await repos.dances.listAll()).singleWhere(
+        (d) => d.id != 'd1',
+      );
+      expect(
+        tester.widget<DanceDetailScreen>(find.byType(DanceDetailScreen)).danceId,
+        saved.id,
+      );
+      expect(
+        Navigator.of(tester.element(find.byType(CollectionShell))).canPop(),
+        isFalse,
+      );
+    });
+
     testWidgets('custom fields and dance trash survive narrow resize', (
       tester,
     ) async {

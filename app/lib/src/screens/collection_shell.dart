@@ -51,7 +51,8 @@ import '../utils/app_scaffold_messenger.dart';
 /// clearing the selection so the restored dance is visible again.
 /// Duplication (via [DanceDetailScreen.onNavigateTo]) refreshes the list and
 /// switches the selection to the new copy's id. Saving a new dance selects it
-/// in the detail pane; on the narrow layout its detail page is pushed instead.
+/// in the detail pane; on the narrow layout its detail page is pushed instead
+/// (see [_CollectionShellState._onNewDance]).
 class CollectionShell extends StatefulWidget {
   const CollectionShell({
     super.key,
@@ -177,31 +178,13 @@ class _CollectionShellState extends State<CollectionShell> {
 
   /// The narrow layout is showing an embedded view in place of the list, so
   /// the list cannot open the editor. Opens it here and lands the saved dance
-  /// as the list would: selected in the detail pane if the window is now wide,
-  /// otherwise on its own detail page over the embedded view.
+  /// as the list's own New dance does, through [_onNewDance].
   Future<void> _newDanceOverEmbeddedView() async {
-    final navigator = Navigator.of(context);
-    final id = await navigator.push<String>(
+    final id = await Navigator.of(context).push<String>(
       MaterialPageRoute(builder: (_) => const DanceEditorScreen()),
     );
     if (!mounted || id == null) return;
-    if (_wide) {
-      _onNewDance(id);
-      return;
-    }
-    await navigator.push<bool>(
-      MaterialPageRoute(
-        builder: (_) => DanceDetailScreen(
-          danceId: id,
-          onReimport: (target) => DanceReimportCoordinator(
-            repos: RepositoriesScope.of(context),
-            callersBox: _callersBox,
-            contraDb: _contraDb,
-            picker: widget.importPicker ?? pickImportFile,
-          ).open(context, target),
-        ),
-      ),
-    );
+    await _onNewDance(id);
   }
 
   bool _importDances() {
@@ -307,13 +290,40 @@ class _CollectionShellState extends State<CollectionShell> {
     });
   }
 
-  /// Called after a successful new-dance save. Selects the new dance so the
-  /// detail pane shows it immediately. Delegates to [_onSelectDance]: creating
-  /// a dance is a local selection and carries the same contract — exits import
-  /// mode, clears any online preview. It broadcasts nothing and reloads
-  /// nothing: both panes read the database directly, so the save reaches them
-  /// on its own.
-  void _onNewDance(String danceId) => _onSelectDance(danceId);
+  /// Called after a successful new-dance save, in either layout, to make the
+  /// new dance the active one. Wide, it selects the dance so the detail pane
+  /// shows it, through [_onSelectDance]: creating a dance is a local selection
+  /// and carries the same contract — exits import mode, clears any online
+  /// preview. Narrow, it pushes the dance's detail page, as a row tap and an
+  /// online import do. It broadcasts nothing and reloads nothing: the list and
+  /// the detail screen read the database directly, so the save reaches them on
+  /// its own.
+  ///
+  /// The layout is read only after a frame. The editor's result arrives as it
+  /// pops, while this shell, covered by the editor, has not been laid out since
+  /// it opened: a window resized across [AppBreakpoints.split] meanwhile would
+  /// otherwise land the dance the way the old layout expected.
+  Future<void> _onNewDance(String danceId) async {
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    if (_wide) {
+      _onSelectDance(danceId);
+      return;
+    }
+    await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => DanceDetailScreen(
+          danceId: danceId,
+          onReimport: (target) => DanceReimportCoordinator(
+            repos: RepositoriesScope.of(context),
+            callersBox: _callersBox,
+            contraDb: _contraDb,
+            picker: widget.importPicker ?? pickImportFile,
+          ).open(context, target),
+        ),
+      ),
+    );
+  }
 
   /// Wide layout: swap the detail pane over to the embedded import view.
   void _onImport() {
@@ -690,6 +700,7 @@ class _CollectionShellState extends State<CollectionShell> {
         return DanceListScreen(
           key: _listKey,
           isActive: widget.isActive,
+          onNewDance: _onNewDance,
           onImport: _pushImportRoute,
           callersBoxOnline: _callersBox,
           contraDbOnline: _contraDb,
