@@ -39,8 +39,8 @@ In ``` ``:3``:4`` ``` the span is ``:3``, and `:4` is outside it, so only `:3`
 counts.
 
 Each counted citation is a finding. Its reason says what a reader following it
-would hit. A citation with ``at `<sha>` `` after it on the same line is pinned to
-that commit, so its reason names the commit instead of saying the line drifts:
+would hit. A citation with ``at `<sha>` `` after it on the same line, and before the
+next citation, is pinned to that commit, so its reason names the commit instead of saying the line drifts:
 a reader on another commit cannot follow the line. A bare citation is read against the nearest backticked ``.dart`` or
 ``.md`` path before it on the same line; with none, its reason says the file is
 not named on this line. A path is resolved as a repo-relative path first,
