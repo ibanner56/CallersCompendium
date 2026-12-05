@@ -21,6 +21,7 @@ import 'package:compendium_app/src/published_collections/published_collection_se
 import 'package:compendium_app/src/published_collections/published_collection_config.dart';
 import 'package:compendium_app/src/widgets/brand_mark.dart';
 import 'package:compendium_app/src/widgets/collection_search_controls.dart';
+import 'package:compendium_app/src/widgets/dance_list_tile.dart';
 
 import 'support/dance_detail_actions.dart';
 import 'support/test_repositories.dart';
@@ -143,6 +144,16 @@ Future<void> _pumpShell(
     ),
   );
 }
+
+/// [danceId]'s row in the Collection list, whichever key its mode gives it.
+Finder _listRow(String danceId) => find.descendant(
+  of: find.byType(DanceListScreen),
+  matching: find.byWidgetPredicate(
+    (w) =>
+        w.key == ValueKey('slidable-$danceId') ||
+        w.key == ValueKey('row-$danceId'),
+  ),
+);
 
 /// Encodes a one-or-more-dance archive as the generic-JSON payload the
 /// [GenericJsonAdapter] consumes (used by injected import pickers).
@@ -878,6 +889,127 @@ void main() {
       );
       // Placeholder is gone — selection happened.
       expect(find.text('Select a dance'), findsNothing);
+    });
+
+    testWidgets('saving a new dance scrolls the list to its row', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      // Enough rows, sorted by title, that the new dance's row (last by
+      // title) starts far below the list pane's viewport.
+      for (var i = 1; i <= 40; i++) {
+        final n = i.toString().padLeft(2, '0');
+        await repos.dances.create(_dance(id: 'd$n', title: 'Aa Dance $n'));
+      }
+
+      await _pumpShell(tester, repos, size: const Size(1400, 700));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey('new-dance')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('title-field')),
+        'Zz Newest Dance',
+      );
+      await tester.tap(find.byKey(const ValueKey('save-dance')));
+      await tester.pumpAndSettle();
+
+      final saved = (await repos.dances.listAll()).singleWhere(
+        (d) => d.title == 'Zz Newest Dance',
+      );
+      expect(
+        _listRow(saved.id).hitTestable(),
+        findsOneWidget,
+        reason: 'the new row is scrolled into the list pane',
+      );
+      expect(
+        tester
+            .widget<DanceListTile>(
+              find.descendant(
+                of: _listRow(saved.id),
+                matching: find.byType(DanceListTile),
+              ),
+            )
+            .selected,
+        isTrue,
+      );
+    });
+
+    testWidgets('duplicating from the pane scrolls the list to the copy', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      for (var i = 1; i <= 40; i++) {
+        final n = i.toString().padLeft(2, '0');
+        await repos.dances.create(_dance(id: 'd$n', title: 'Aa Dance $n'));
+      }
+
+      await _pumpShell(tester, repos, size: const Size(1400, 700));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Aa Dance 01'));
+      await tester.pumpAndSettle();
+      // Scroll the list away from the original, whose copy sorts beside it.
+      await tester.drag(
+        find.byKey(const ValueKey('slidable-d05')),
+        const Offset(0, -3000),
+      );
+      await tester.pumpAndSettle();
+      expect(_listRow('d01').hitTestable(), findsNothing);
+
+      await tapDanceOverflowAction(tester, 'duplicate-dance');
+
+      final copy = (await repos.dances.listAll()).singleWhere(
+        (d) => d.id.length > 3,
+      );
+      expect(
+        tester
+            .widget<DanceDetailScreen>(find.byType(DanceDetailScreen))
+            .danceId,
+        copy.id,
+      );
+      expect(_listRow(copy.id).hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('a new dance the search leaves out is selected, not listed', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(_dance(id: 'd1', title: 'Matching Dance'));
+
+      await _pumpShell(tester, repos, size: const Size(1400, 900));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find
+            .descendant(
+              of: find.byType(DanceListScreen),
+              matching: find.byType(TextField),
+            )
+            .first,
+        'Matching',
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey('new-dance')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('title-field')),
+        'Unrelated Title',
+      );
+      await tester.tap(find.byKey(const ValueKey('save-dance')));
+      await tester.pumpAndSettle();
+
+      final saved = (await repos.dances.listAll()).singleWhere(
+        (d) => d.id != 'd1',
+      );
+      expect(
+        tester
+            .widget<DanceDetailScreen>(find.byType(DanceDetailScreen))
+            .danceId,
+        saved.id,
+      );
+      expect(_listRow(saved.id), findsNothing);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('saving an edit keeps the edited dance selected', (

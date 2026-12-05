@@ -304,6 +304,13 @@ abstract interface class DanceListCommands {
   /// (`docs/design/search.md`, "Using saved searches"); applying any other state
   /// forgets which saved search was on screen.
   void applyPanelState(CollectionPanelState state);
+
+  /// Scrolls [danceId]'s row into view once the list holds it, so a dance the
+  /// shell has just landed in the detail pane (a new dance, a duplicate, an
+  /// online import) is found in the list without a search. A dance the
+  /// current search or filters leave out is not shown and the request is
+  /// dropped; so is one superseded by a later request.
+  void revealDance(String danceId);
 }
 
 class _DanceListScreenState extends State<DanceListScreen>
@@ -977,6 +984,15 @@ class _DanceListScreenState extends State<DanceListScreen>
         ];
         _searching = false;
       });
+      // A dance to reveal that this search knew of and left out is filtered
+      // away: drop the request rather than scroll later to a stale target.
+      final reveal = _revealId;
+      if (reveal != null &&
+          data.dancesById.containsKey(reveal) &&
+          !ids.contains(reveal)) {
+        _revealId = null;
+      }
+      _scheduleRevealIfListed();
     } catch (error, stackTrace) {
       if (!mounted || seq != _searchSeq) return;
       logCaughtError(error, stackTrace, source: 'dance_list_screen._runSearch');
@@ -3215,6 +3231,97 @@ class _DanceListScreenState extends State<DanceListScreen>
 
   @override
   void openNewDance() => unawaited(_openNewDance());
+
+  /// The dance [revealDance] was asked to scroll to and has not reached yet.
+  String? _revealId;
+
+  /// Frames a reveal has spent scrolling toward a row not built yet; see
+  /// [_revealStep].
+  int _revealAttempts = 0;
+
+  /// The most frames [_revealStep] scrolls toward an unbuilt row before giving
+  /// up. Each frame re-estimates from the extent the list has built so far, so
+  /// a few are enough for any realistic Collection.
+  static const _maxRevealAttempts = 8;
+
+  @override
+  void revealDance(String danceId) {
+    _revealId = danceId;
+    _revealAttempts = 0;
+    _scheduleRevealIfListed();
+  }
+
+  /// Starts the scroll once [_results] holds the dance to reveal. Called on a
+  /// request and after every completed search, since a just-saved dance
+  /// reaches [_results] only when the search that follows the save completes.
+  void _scheduleRevealIfListed() {
+    final id = _revealId;
+    if (id == null || !_results.any((e) => e.dance.id == id)) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _revealStep(id));
+  }
+
+  /// Scrolls [id]'s row into view if it is built. If not (rows are built
+  /// lazily, only near the viewport), jumps to where the row should be, by
+  /// its place among the rows, and tries again next frame.
+  void _revealStep(String id) {
+    if (!mounted || _revealId != id) return;
+    final row = _builtRowFor(id);
+    if (row != null) {
+      _revealId = null;
+      unawaited(
+        Scrollable.ensureVisible(
+          row,
+          alignment: 0.5,
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 250),
+        ),
+      );
+      return;
+    }
+    final index = _results.indexWhere((e) => e.dance.id == id);
+    final anyRow = _anyBuiltRow();
+    if (index < 0 || anyRow == null || ++_revealAttempts > _maxRevealAttempts) {
+      _revealId = null;
+      return;
+    }
+    final position = Scrollable.of(anyRow).position;
+    final target =
+        position.minScrollExtent +
+        (position.maxScrollExtent - position.minScrollExtent) *
+            index /
+            _results.length;
+    position.jumpTo(
+      target.clamp(position.minScrollExtent, position.maxScrollExtent),
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) => _revealStep(id));
+  }
+
+  /// The element of [id]'s row, if the list has built it. Found by the keys
+  /// [_buildDanceRow] gives every row, so no row carries a key only for this.
+  BuildContext? _builtRowFor(String id) {
+    final keys = {ValueKey('slidable-$id'), ValueKey('row-$id')};
+    return _findElement((e) => keys.contains(e.widget.key));
+  }
+
+  /// Any built dance row, to reach the list's scroll position through.
+  BuildContext? _anyBuiltRow() =>
+      _findElement((e) => e.widget is DanceListTile);
+
+  BuildContext? _findElement(bool Function(Element) test) {
+    Element? found;
+    void visit(Element element) {
+      if (found != null) return;
+      if (test(element)) {
+        found = element;
+        return;
+      }
+      element.visitChildElements(visit);
+    }
+
+    (context as Element).visitChildElements(visit);
+    return found;
+  }
 
   @override
   bool focusSearch() {

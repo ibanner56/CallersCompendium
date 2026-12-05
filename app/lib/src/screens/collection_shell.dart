@@ -308,6 +308,7 @@ class _CollectionShellState extends State<CollectionShell> {
     if (!mounted) return;
     if (_wide) {
       _onSelectDance(danceId);
+      _list?.revealDance(danceId);
       return;
     }
     await Navigator.of(context).push<bool>(
@@ -612,6 +613,7 @@ class _CollectionShellState extends State<CollectionShell> {
           _detailMode = _DetailMode.none;
           _clearOnlinePreview();
         });
+        _list?.revealDance(danceId);
       }
       if (messenger != null) {
         showOnlineImportSnackBar(
@@ -668,13 +670,15 @@ class _CollectionShellState extends State<CollectionShell> {
   void _onDetailRestored() {}
 
   /// Called by the embedded [DanceDetailScreen] after duplication.
-  /// Selects the new id; the copy reaches the list through its own stream.
+  /// Selects the new id and scrolls the list to it once the copy reaches the
+  /// list through its own stream.
   void _onNavigateTo(String danceId) {
     setState(() {
       _selectedDanceId = danceId;
       _detailMode = _DetailMode.none;
       _clearOnlinePreview();
     });
+    _list?.revealDance(danceId);
   }
 
   @override
