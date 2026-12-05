@@ -416,6 +416,12 @@
 > with them written either N2 or N3; without its circle ¾ the N2 version
 > refuses as Warren's does, so its new placement is worth Hudson's look.
 >
+> **A dolphin hey is a no-op (2026-12-05)**: user-ruled (Hudson: "a full
+> dolphin hey is a no-op"); the taxonomy gives it no length, so every one is
+> read as full. His ruling for a half dolphin hey (it "swaps the two dancers
+> not specified as the who pair") is kept as a comment for a future
+> structured figure, at his request. No corpus dance reaches it.
+>
 > **Diagonal heys (2026-12-05)**: a half hey on a diagonal now dances as the
 > diagonal right and left through on that diagonal (landing, progression and
 > count), and a full one leaves everyone where they stood, both user-ruled
@@ -1107,10 +1113,11 @@
 > balance straight after a `form_a_long_wave`, even across a phrase boundary,
 > stays custom.
 
-The compiler implements 53 canonical figures. Twenty-seven have no deliberately
-deferred parameter values, 26 have an implemented core with explicit
-deferrals, and one of the figures this table has tracked since September
-remains entirely deferred (taxonomy v36 to v40 added five more, of which
+The compiler implements 54 canonical figures. Twenty-eight have no
+deliberately deferred parameter values, 26 have an implemented core with
+explicit deferrals, and none of the figures this table has tracked since
+September remains entirely deferred (`dolphin_hey`, the last, was built as a
+no-op 2026-12-05; taxonomy v36 to v40 added five more, of which
 `circular_hey` and `cast` are now built, and v40 also added `shift`, built
 2026-11-25; see `implementation.md` §15). The
 `meanwhile` and `modifier` structural containers are built too, but they are
@@ -1133,12 +1140,11 @@ the implementation may have a defect.
 
 | Status | Count | Figures |
 | --- | ---: | --- |
-| **Full parameter surface** | 27 | `arch_and_dive`, `balance`, `balance_the_ring`, `box_circulate`, `box_the_gnat`, `butterfly_whirl`, `california_twirl`, `circle`, `contra_corners`, `courtesy_turn`, `facing_star`, `form_a_long_wave`, `form_long_waves`, `give_and_take`*, `pass_the_ocean`, `petronella`, `revolving_door`, `roll_away`, `rory_o_more`, `slide_along_set`, `square_through`, `stand_still`, `star`, `star_through`, `turn_alone`, `turn_as_couples`, `zig_zag` |
+| **Full parameter surface** | 28 | `arch_and_dive`, `balance`, `balance_the_ring`, `box_circulate`, `box_the_gnat`, `butterfly_whirl`, `california_twirl`, `circle`, `contra_corners`, `courtesy_turn`, `dolphin_hey` (a no-op, user-ruled 2026-12-05), `facing_star`, `form_a_long_wave`, `form_long_waves`, `give_and_take`*, `pass_the_ocean`, `petronella`, `revolving_door`, `roll_away`, `rory_o_more`, `slide_along_set`, `square_through`, `stand_still`, `star`, `star_through`, `turn_alone`, `turn_as_couples`, `zig_zag` |
 | **Implemented with explicit deferrals** | 26 | `allemande`, `cast`, `chain`, `circular_hey`, `cross_trails`, `do_si_do`, `down_the_hall`, `figure_8`, `form_short_waves`, `gate`, `hey`, `long_lines`, `mad_robin`, `orbit`, `pass_through`, `poussette`, `promenade`, `pull_by`, `right_left_through`, `shift`, `shoulder_round`, `slice`, `star_promenade`, `swing`, `two_hand_turn`, `up_the_hall` |
-| **Entirely deferred canonical figures** | 1 | `dolphin_hey` |
 | **Structural containers** | 3 | `meanwhile` (simultaneous figures by different dancers), `modifier` (a main figure changed by ordered modifier figures) and a nested `sequence`; none is an ordinary taxonomy move. Built 2026-11-23 |
 
-The external vocabulary (`supportedMoves`) reports 64 supported names: the 53
+The external vocabulary (`supportedMoves`) reports 65 supported names: the 54
 canonical implementations, the three containers, and eight aliases that resolve
 onto the canonical figures:
 
@@ -1324,9 +1330,8 @@ runs.
 as unstructured. "First unsupported blocker" is the direct coverage
 opportunity.
 
-| Deferred surface | Dances mentioning it | First unsupported blocker |
-| --- | ---: | ---: |
-| `dolphin_hey` | 0 | 0 |
+The table is empty: `dolphin_hey`, its last row, left it when it was built
+as a no-op (2026-12-05; no corpus dance reaches it).
 
 `promenade` left this table when its `across` form was built, and
 `butterfly_whirl`, `slice`, `revolving_door`, `arch_and_dive` and

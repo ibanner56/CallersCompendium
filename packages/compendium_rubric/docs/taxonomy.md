@@ -747,7 +747,6 @@ To be defined later with worked examples.
 | `orbit` — couple `who` (**meanwhile**) | The move itself is **implemented** (see `orbit`); this row holds only the **couple-`who` (`ones`/`twos`) semantics**. A true 180° orbit carries a couple onto the *other* couple's cells, so it resolves only in combination with the centre figure — the **meanwhile** mechanism. *(Replaces the former `allemande_orbit` row: that fused move was **retired at Compendium v19** and its figures migrated to `meanwhile[allemande, orbit]`, so the name no longer exists in the taxonomy.)* The prior verifier also lists `^ones orbit` in its unsupported-patterns table. Revisit with the meanwhile conversation. (`meanwhile` itself is now built — see "Containers" above — but runs each part as it already runs, so this row still stands.) |
 | hall `ender` values — `cozy`, `cloverleaf`, `threadNeedle`, `rightHandHigh` | `down_the_hall` / `up_the_hall` are **implemented** (see their entries); this row holds only these four `ender` values, which raise `UnsupportedParam`. No verifier basis for any: there is **no handler at all** for `cozy`, `threadNeedle`, or `slidingDoors`; `TryCloverleaf` (FigureSimulator.cs:1224) is a **different, standalone** figure (an h4 ring rotation) and "cloverleaf turn single" sits in the unsupported-patterns list (:800); `TryRightHandHigh` (:4229) needs a named pivot dancer parsed from free text, and the structured ender carries no dancer param, so it is degenerate. Each needs a worked example. |
 | hall `moving` values — `center`, `outsides`, for the **whole hands four** | Held with the above. They move only part of the line, leaving a shape that is **not a line of four**, so §8.1 does not cover the result. Revisit with a worked example. A hall figure **led by part of the set** (`who: ones` and the like) takes these values and is built; see `down_the_hall`, "Led by part of the set". |
-| `dolphin_hey` | Hey variant (a couple travels as a unit — a "dolphin" — led by `whom`), so it needs a rule for how a *pair* occupies one place in the line of four that the base `hey` weaves along; `hey` itself is now **implemented** (see its entry) and no longer blocks this. Verifier has **no implementation** (in the unsupported-patterns list). Needs a worked example. |
 
 ---
 
@@ -2542,6 +2541,22 @@ To be defined later with worked examples.
 - **sources:** user ruling 2026-11-23 ("casters move N, passed couples step 1"; left/right,
   "back" and unnamed casts refuse for now); CallersCompendium taxonomy `cast` MoveDef and figure
   definition.
+
+### `dolphin_hey`
+
+- **Rubric:** a **no-op**: everyone ends where they started *(user-ruled 2026-12-05, Hudson: "a
+  full dolphin hey is a no-op")*. The taxonomy gives `dolphin_hey` no length, so every one is
+  read as full; `who`, `whom` and `shoulder` decide who weaves where, not where anyone ends, and
+  are not read (agent's call).
+- **A half dolphin hey**, should one ever be offered as a structured figure, "swaps the two
+  dancers not specified as the who pair" *(user-ruled 2026-12-05)*. Nothing is built for it,
+  at Hudson's request; the ruling is kept here and on `DolphinHey`.
+- **params:** `who`, `whom`, `shoulder` and `beats` are accepted and not read (above).
+- **preconditions:** none; it never refuses.
+- **effect / facing (output):** none; every dancer keeps cell and facing.
+- **h4 contribution** (D7): 0.
+- **progression-eligible:** no: a figure that moves nobody cannot carry a progression (agent's
+  call).
 
 ### `circular_hey`
 

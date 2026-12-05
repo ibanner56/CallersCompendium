@@ -752,3 +752,35 @@ final class HeyForFour extends Operation {
   @override
   String toString() => 'hey(${pass1.key} first, ${length.key}, ${dir.key})';
 }
+
+/// `dolphin_hey` — a hey in which a couple (the `who` pair) travels as one
+/// place in the line.
+///
+/// A full dolphin hey leaves everyone where they started *(user-ruled
+/// 2026-12-05, Hudson: "a full dolphin hey is a no-op")*, and the taxonomy's
+/// `dolphin_hey` has no length, so every one is read as full. Its `who`,
+/// `whom` and `shoulder` decide who weaves where, not where anyone ends, so
+/// they are not read *(agent's call: none moves anybody)*.
+///
+/// For a future half dolphin hey, should the taxonomy ever offer one as a
+/// structured figure: "A half dolphin hey swaps the two dancers not
+/// specified as the who pair" *(user-ruled 2026-12-05)*. Hudson asked for
+/// that half of the ruling to be kept here and nothing built for it.
+///
+/// Not progression-eligible, as a figure that moves nobody cannot carry a
+/// progression *(agent's call)*.
+final class DolphinHey extends Operation {
+  const DolphinHey();
+
+  @override
+  String get name => 'dolphin_hey';
+
+  @override
+  Result<Formation, OpError> perform(Formation formation) => Ok(formation);
+
+  @override
+  bool operator ==(Object other) => other is DolphinHey;
+
+  @override
+  int get hashCode => name.hashCode;
+}

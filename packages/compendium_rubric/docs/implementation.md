@@ -1151,7 +1151,7 @@ The Carousel's half-hey substitution now asserts a `Mismatch` like Last Hey's.)*
 - **1,804 tests green (one corpus sweep skipped without `RUBRIC_TCB_CORPUS`);
   `analyze` clean; `format` clean** — against `compendium_core` taxonomy v40,
   with `promenade` across and single file along the set, and `shift`, built.
-- **53 figures registered**, plus the three containers (`modifier`,
+- **54 figures registered**, plus the three containers (`modifier`,
   `meanwhile`, and `sequence` when nested in one; `docs/taxonomy.md`,
   "Containers"), plus 8 upstream aliases resolved to them
   (`hand_cast` → `gate`, `long_lines` → `forward_and_back`, `meltdown_swing`,
@@ -1205,7 +1205,7 @@ The Carousel's half-hey substitution now asserts a `Mismatch` like Last Hey's.)*
   deferrals in each figure's `docs/taxonomy.md` entry): `promenade`
   beyond `where: across` and single file along the set (whole-set promenades
   and stated destinations),
-  `slice` by a single dancer or with no return, `dolphin_hey`, and the moves
+  `slice` by a single dancer or with no return, and the moves
   taxonomy v36–v40
   added and not yet built (`trade_the_wave`, `starburst`, `hey_for_three`),
   `orbit` couple-`who` (still the swap rule; `meanwhile` is now built but

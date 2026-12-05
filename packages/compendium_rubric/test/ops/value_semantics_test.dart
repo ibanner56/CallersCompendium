@@ -182,6 +182,8 @@ void main() {
 
   checkValueSemantics(const BalanceTheRing(), const BalanceTheRing(), const {});
 
+  checkValueSemantics(const DolphinHey(), const DolphinHey(), const {});
+
   checkValueSemantics(const LongLines(), const LongLines(), {
     'goBack': const LongLines(goBack: false),
   });
