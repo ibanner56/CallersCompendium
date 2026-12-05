@@ -1,0 +1,14 @@
+{
+  "id": "cc-square-through-pass-count",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "A square through written with a comma pass list and no count, \"Square through (NR, PL, NR)\", imports as a square through three with the dancers and hands it lists, as the same line with semicolons already does."
+    ]
+  },
+  "core": {
+    "changed": [
+      "A square-through comma pass list with no count (`Square through (NR, PL, NR)`) takes its count from its passes, as a `;` list already does."
+    ]
+  }
+}

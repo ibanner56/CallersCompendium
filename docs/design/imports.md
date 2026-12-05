@@ -1241,12 +1241,15 @@ the `hey` pass-list decoder — same `tcbPassPeople` map) reads the codes:
 **Whole-line strictness / prefer-custom.** The text outside the pass list must be
 exactly `square through <n>` (modulo filler), or `square through <n> without
 hands` for the circular hey below, `n` in 2..10; the cell count must
-equal `n`. A bare `square through` before a `;` list takes its `n` from the
-cell count: `Square through (NR;PL;NR)` is a square through three
+equal `n`. A bare `square through` straight before a pass list takes its `n`
+from the cell count: `Square through (NR;PL;NR)` is a square through three
 (maintainer ruling, 2026-12-05, Out of Bounds: "neighbor pull by right, then
 partner pull by left, then neighbor pull by right"), not the default square
-through two with a balance. Without hands, or with a comma list, the count is
-still required (an agent's call); every cell must be `<people-code><R|L>` with the code in
+through two with a balance, and so is a Caller's Companion comma list
+`Square through (NR, PL, NR)` (maintainer, the same day), with no balance
+either. A comma list with no count that does not decode is kept as the note
+but not counted (an agent's call). Without hands the count is still required
+(an agent's call), wherever `without hands` stands; every cell must be `<people-code><R|L>` with the code in
 `tcbPassPeople`. A second parenthetical, an `interrupted`/`modified` qualifier, a
 trailing clause, an unmappable code (`C4`+, out-of-range neighbors, a bare
 `R`/`L`), an inconsistent dancer or a non-alternating hand all return `null`, so
@@ -2341,8 +2344,9 @@ has to be judged in its own context.
   split it at its commas, see *Caller's Companion comma lines* below). The
   Caller's Box front end reads this wording
   (`_handBalanceSquareThrough`), next to the pass-list decoder it shares. A
-  decoded comma list says nothing about the balance, so unlike a Caller's Box
-  `;` list it does not write `balance: false`. Square throughs already
+  decoded comma list after a count says nothing about the balance, so unlike a
+  Caller's Box `;` list it does not write `balance: false`; one with no count
+  stands in for the count and does. Square throughs already
   structured in a collection keep their balance; an import-gap custom that
   **Re-check unrecognized figures** reads again gets the new reading.
   ContraDB HTML's source-rendered `on the left`/`on the right` promenade tail

@@ -13,7 +13,8 @@ import 'callersbox_figure_dialect.dart' show hasTopLevelSeparator;
 ///   in 8 or 2 in 4 is not. A stated balance (`balance: true`) is kept, and so
 ///   is a line that says `without hands`, which passes with no
 ///   balance-and-pull (#1971). The Caller's Box pass-list decoder writes
-///   `balance: false` on a `;` list; this rule replaces it, as the maintainer
+///   `balance: false` on a `;` list, and on a comma list that stands in for
+///   the count; this rule replaces it, as the maintainer
 ///   decided the rule applies to The Caller's Box too.
 ///
 /// Applied only where the beats are settled and are the figure's own: a
