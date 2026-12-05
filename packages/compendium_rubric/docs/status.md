@@ -416,6 +416,23 @@
 > with them written either N2 or N3; without its circle ¾ the N2 version
 > refuses as Warren's does, so its new placement is worth Hudson's look.
 >
+> **A refusal further on is retried from an earlier short wave (2026-12-05)**:
+> when a figure refuses, the compiler now also dances on from the reading of
+> each earlier figure that has one (an allemande's or shoulder round's short
+> waves, a hey's, a centre swing's Spin Orbit flip, a pass through's side
+> lines), in order, as it already did when a dance lands elsewhere; before,
+> only the figure straight before the refusal was read. Hudson's note on
+> Missing Duck asked that its women's allemande ½ get the same short-wave
+> retry as 1 and 1½; that allemande's reading is needed two figures later, at
+> the slide, so reaching past the figure straight after is the agent's call.
+> Against `rubric` at `423a2d65`: 4,972 to 4,980 compiled in scope (of
+> 5,817), 8 gained (Missing Duck in the core set), none lost. Three compiling
+> dances now place their progression elsewhere, because a placement the
+> Caller's Box bridge tries earlier now compiles: Castle Novo (15054), from
+> the allemande to the do-si-do after it; Joel and Louise 30th Anniversary
+> (4343), from the hey to the slide, so it no longer needs the "~" reading;
+> and Sweet and Sour (6396), from one allemande to the next.
+>
 > **A comma pass list counts its passes too (2026-12-05)**: the Caller's
 > Companion form `Square through (NR, PL, NR)`, with no count, reads as the
 > `;` list does: a square through three with the listed dancers and hands and

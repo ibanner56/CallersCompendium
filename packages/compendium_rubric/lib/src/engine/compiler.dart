@@ -115,8 +115,8 @@ class Dance {
 /// refusal (§3.2, §3.3) unless a pair waiting at an end trading places lets
 /// the whole dance compile (`docs/fundamentals.md` §10.7) → compare the result
 /// against the criterion's independently computed expectation (§3.4, §3.5).
-/// Either a refusal straight after an allemande, shoulder round or hey, or a
-/// result that lands elsewhere, is first retried from that figure's short
+/// A refusal straight after an allemande, shoulder round or hey, a refusal
+/// further on, or a result that lands elsewhere, is first retried from that figure's short
 /// waves (`docs/fundamentals.md` §8.5.8), or, after a centre same-role
 /// swing, with each pair ending in the other's place (the Spin Orbit
 /// Decoupler, §8.5.9), kept only if the whole dance compiles.
@@ -309,9 +309,10 @@ List<_Reading> _readingsAfter(
 /// user-ruled 2026-11-24), **a shoulder round or a hey** (Hudson's notes,
 /// 2026-11-25). When the figure straight after one of them refuses (and no
 /// end-effect trade rescued it), the fold is re-run from that figure with the
-/// set in its short-wave reading ([waveReadingAfter]). When every figure runs
-/// but the dance lands elsewhere, it is re-run from the figure after each
-/// figure of this fold that has a reading, in order. A refusal straight after
+/// set in its short-wave reading ([waveReadingAfter]). When a figure further
+/// on refuses, or every figure runs but the dance lands elsewhere, it is
+/// re-run from the figure after each earlier figure of this fold that has a
+/// reading, in order. A refusal straight after
 /// a whole-turn allemande is also re-run from the allemande with the set in
 /// the short-wave reading of the figure before it (§8.5.8). Each is kept only
 /// if the whole dance compiles.
@@ -486,6 +487,50 @@ CompileResult _foldFrom(
               if (retry is Compiled) return retry;
             }
           }
+        }
+        // A refusal further on is also retried from each earlier figure's
+        // reading, in order, as a mismatched end is: Missing Duck's women's
+        // allemande 1/2 leaves the short wave its slides need two figures
+        // later (Hudson's note, 2026-12-05: the 1/2 gets the same retry as
+        // 1 and 1 1/2; reaching past the figure straight after is the agent's
+        // call). A fold that is itself a retry records no readings, so this
+        // runs once along one path.
+        final pastWholeTurn =
+            index >= 2 &&
+            !waveRetried.contains(index - 1) &&
+            dance.figures[index - 1].operation is Allemande &&
+            (dance.figures[index - 1].operation as Allemande).turn % 1 == 0;
+        for (final reading in readings) {
+          if (reading.index + 1 >= index) continue;
+          // The retry past a whole-turn allemande, above, has just re-folded
+          // from this reading with the same arguments (from review).
+          if (pastWholeTurn &&
+              reading.index == index - 2 &&
+              reading.reading.kind == WarningKind.allemandeWaveRetry) {
+            continue;
+          }
+          final retry = _foldFrom(
+            dance,
+            input: input,
+            state: reading.reading.state,
+            fold: reading.fold.copy(),
+            from: reading.index + 1,
+            previous: reading.handed,
+            inherited: [
+              ...reading.warnings,
+              Warning(
+                reading.reading.kind,
+                opIndex: reading.index + 1,
+                detail:
+                    '${figure.name} (figure ${index + 1}) refused, and the '
+                    'dance is danced on from '
+                    '${reading.reading.what('the ${dance.figures[reading.index].name} before')}',
+              ),
+            ],
+            spentRows: spentRows,
+            waveRetried: {...waveRetried, reading.index + 1},
+          );
+          if (retry is Compiled) return retry;
         }
         warnings.addAll(lints);
         // Short-circuit (§3.3): no expected/actual comparison is performed

@@ -299,8 +299,9 @@ enum WarningKind {
 
   /// The dance was danced on from the short waves an allemande, a shoulder
   /// round or a hey can leave, and then compiled: either the figure straight
-  /// after it (or after a whole-turn allemande after it) refused, or the whole
-  /// dance landed somewhere other than its expected end
+  /// after it (or after a whole-turn allemande after it) refused, a figure
+  /// further on refused, or the whole dance landed somewhere other than its
+  /// expected end
   /// (`docs/fundamentals.md` §8.5.8, user-ruled 2026-11-24 for the
   /// allemande). Raised by the engine at the figure after the one read (two
   /// after it, past a whole-turn allemande), never by a figure. The name is kept from when only an allemande was read.
@@ -308,32 +309,34 @@ enum WarningKind {
     'allemandeWaveRetry',
     'the dance was danced on from the short waves an allemande, shoulder '
         'round or hey can leave, after the figure that followed it (or '
-        'followed a whole-turn allemande after it) refused, or the dance '
-        'landed elsewhere',
+        'followed a whole-turn allemande after it) or one further on '
+        'refused, or the dance landed elsewhere',
   ),
 
   /// A same-role swing danced in the centre was re-read with the two of each
   /// pair ending in each other's place (the Spin Orbit Decoupler, `docs/fundamentals.md`
-  /// §8.5.9), after the figure that followed it refused or the dance landed
-  /// elsewhere. Raised by the engine at the figure after the swing.
+  /// §8.5.9), after the figure that followed it or one further on refused, or
+  /// the dance landed elsewhere. Raised by the engine at the figure after the
+  /// swing.
   spinOrbitRetry(
     'spinOrbitRetry',
     'the dance was danced on with a centre same-role swing ended with the '
         'two of each pair in each other\'s place, after the figure that '
-        'followed it refused or the dance landed elsewhere',
+        'followed it or one further on refused, or the dance landed '
+        'elsewhere',
   ),
 
   /// A `pass_through` along the set from short waves, which keeps the wave's
   /// columns, was re-read with the dancers settled on the side lines facing
-  /// the next couple instead, after the figure that followed it refused or
-  /// the dance landed elsewhere. Raised by the engine at the figure after the
+  /// the next couple instead, after the figure that followed it or one
+  /// further on refused, or the dance landed elsewhere. Raised by the engine at the figure after the
   /// pass through.
   passThroughSettledRetry(
     'passThroughSettledRetry',
     'the dance was danced on from a pass through out of short waves with the '
         'dancers settled on the side lines rather than in short waves with '
-        'the next couple, after the figure that followed it refused or the '
-        'dance landed elsewhere',
+        'the next couple, after the figure that followed it or one further on '
+        'refused, or the dance landed elsewhere',
   ),
 
   /// The dance ended with every dancer in the row the oracle expects, with the
