@@ -12179,7 +12179,7 @@ class AppLocalizationsNl extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count dansen',
-      one: '1 dans',
+      one: '$count dans',
     );
     return '$_temp0 · versie $version';
   }

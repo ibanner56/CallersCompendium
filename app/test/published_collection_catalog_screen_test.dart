@@ -476,6 +476,14 @@ void main() {
       '1 sur 1 danse dans votre bibliothèque',
     );
     expect(
+      fr.publishedCollectionSummary(0, '1.0.0'),
+      '0 danse · version 1.0.0',
+    );
+    expect(
+      fr.publishedCollectionSummary(1, '1.0.0'),
+      '1 danse · version 1.0.0',
+    );
+    expect(
       fr.publishedCollectionInLibrary(3, 50),
       '3 sur 50 danses dans votre bibliothèque',
     );

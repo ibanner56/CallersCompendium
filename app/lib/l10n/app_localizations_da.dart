@@ -12110,7 +12110,7 @@ class AppLocalizationsDa extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count danse',
-      one: '1 dans',
+      one: '$count dans',
     );
     return '$_temp0 · version $version';
   }

@@ -11616,7 +11616,7 @@
   },
   "publishedCollectionSummary": "{count, plural, other{ダンス {count}件}} · バージョン {version}",
   "@publishedCollectionSummary": {
-    "x-sourceSha256": "6dcd48a2ed61dd9fc023316c6d38a6a43664c6be261fa9ce794738edbbc6dfaf"
+    "x-sourceSha256": "cdba438eab4e6776ce36665994ec99060e208ab64cc2d8e620a2c7ec89692467"
   },
   "publishedCollectionRightsLine": "{label}: {value}",
   "@publishedCollectionRightsLine": {

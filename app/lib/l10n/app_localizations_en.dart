@@ -12062,7 +12062,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count dances',
-      one: '1 dance',
+      one: '$count dance',
     );
     return '$_temp0 · version $version';
   }

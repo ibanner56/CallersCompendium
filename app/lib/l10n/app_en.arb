@@ -15955,7 +15955,7 @@
   "@publishedCollectionNoCoveredFields": {
     "description": "Value shown when a published collection permission declaration has no covered fields."
   },
-  "publishedCollectionSummary": "{count, plural, =1{1 dance} other{{count} dances}} · version {version}",
+  "publishedCollectionSummary": "{count, plural, =1{{count} dance} other{{count} dances}} · version {version}",
   "@publishedCollectionSummary": {
     "description": "Line under a published collection's title giving its dance count and its version number.",
     "placeholders": {

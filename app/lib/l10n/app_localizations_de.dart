@@ -12222,7 +12222,7 @@ class AppLocalizationsDe extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count Tänze',
-      one: '1 Tanz',
+      one: '$count Tanz',
     );
     return '$_temp0 · Version $version';
   }
