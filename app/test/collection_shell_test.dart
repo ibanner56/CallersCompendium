@@ -642,7 +642,9 @@ void main() {
       expect(find.byType(DanceEditorScreen), findsNothing);
       final saved = (await repos.dances.listAll()).single;
       expect(
-        tester.widget<DanceDetailScreen>(find.byType(DanceDetailScreen)).danceId,
+        tester
+            .widget<DanceDetailScreen>(find.byType(DanceDetailScreen))
+            .danceId,
         saved.id,
       );
       await tester.pageBack();
@@ -677,7 +679,9 @@ void main() {
         (d) => d.id != 'd1',
       );
       expect(
-        tester.widget<DanceDetailScreen>(find.byType(DanceDetailScreen)).danceId,
+        tester
+            .widget<DanceDetailScreen>(find.byType(DanceDetailScreen))
+            .danceId,
         saved.id,
       );
       expect(
