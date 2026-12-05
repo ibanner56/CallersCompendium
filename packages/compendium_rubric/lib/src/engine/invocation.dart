@@ -198,6 +198,13 @@ class OperationInvocation {
   /// dropped 126 dances that hold their diagonal-chain progression)*.
   bool get _endPairs => operation is Petronella;
 
+  /// Whether this figure's own change-over, run by [applyHolding] after
+  /// [progressions] earlier ones, re-marks the couples passed as
+  /// `notServed`: not when it reached along the set, nor when it is danced
+  /// in several progression steps (`docs/fundamentals.md` §10.3.2).
+  bool reMarksNotServed(int progressions) =>
+      _steps == null && !_reached(progressions);
+
   /// Whether the figure names dancers a distance along the set, and so has
   /// already moved the set once before the flag asks for more.
   bool _reached(int progressions) =>

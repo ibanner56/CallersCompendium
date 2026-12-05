@@ -197,9 +197,12 @@ class FigureFold {
     // Whether this step ran a progression's change-over: the flagged figure
     // itself unless it was held, or a held one finishing here.
     var changedOver = false;
+    // Whether that change-over re-marked the couples in [notServed].
+    var reMarked = false;
     final danced = outcome.map((value) {
       var next = value.formation;
       changedOver = figure.progression && !value.held;
+      reMarked = changedOver && figure.reMarksNotServed(progressions);
       // A couple sent out mid-dance trades sides when a circle takes every
       // dancer in the set across it (§10.7.1). *(User-ruled 2026-12-02 for
       // Elevenses; limiting it to circles and to couples a figure other than
@@ -228,6 +231,7 @@ class FigureFold {
         );
         if (finished != null) {
           changedOver = true;
+          reMarked = true;
           next = finished;
           _held.removeAt(0);
         }
@@ -235,10 +239,15 @@ class FigureFold {
       _progressions += figure.progressionCount;
       _sentOut.removeWhere((id) => !next.stateOf(id).waitingOut);
       _reBandedOut.removeWhere((id) => !next.stateOf(id).waitingOut);
-      if (changedOver) {
+      if (reMarked) {
         // The change-over re-marked them where they stand (§10.3.2), so they
         // now wait out as couples it sent out.
         _sentOut.removeAll(_reBandedOut);
+        _reBandedOut.clear();
+      } else if (changedOver) {
+        // A change-over that kept them exempt (one that reached along the
+        // set, or danced in several steps) leaves them as they were before
+        // this rule: still counted as sent out where they still wait out.
         _reBandedOut.clear();
       }
       if (!figure.progression && !changedOver) {
