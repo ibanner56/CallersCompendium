@@ -1599,8 +1599,11 @@ so with each such pair **trading places**, so that each stands beside their part
 **nobody left waiting out**: the set then dances on in full hands fours *(Hudson's positions for
 The Law Firm of Rob and Sue (7214) and Song in the Night (2030), 2026-12-05: "End couples trade
 places so that they can be next to their partners")*. It is tried before each figure of the
-fold in order, first to last, and only when every end row that holds a waiting dancer is such a
-pair *(the agent's calls)*.
+fold in order, first to last, only when every end row that holds a waiting dancer is such a
+pair and nobody waits out elsewhere, and not in a Becket set, where a flagged petronella's
+change-over marks the same shape and a later change-over brings it back (§10.2.3) *(the agent's
+calls, as is clearing every waiting mark)*. It answers a dance that refuses, not one that runs
+and lands elsewhere.
 
 It is a last resort, like the earlier-figure trade above: made only under
 `withEarlierEndTrades`, once nothing else compiles the dance, kept only if the whole dance then

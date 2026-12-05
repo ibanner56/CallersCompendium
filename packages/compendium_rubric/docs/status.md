@@ -419,11 +419,12 @@
 > **Stranded partners rejoin at the ends (2026-12-05)**: when a figure that
 > mixes the couples leaves each end row holding two waiting dancers of
 > different couples, each with their partner straight along the column from
-> the other, a dance that otherwise fails is run again with those pairs
+> the other, a dance that otherwise refuses is run again with those pairs
 > trading places to stand beside their partners and nobody left waiting
 > out (`fundamentals.md` §10.7.2). User-ruled from Hudson's positions for
-> The Law Firm of Rob and Sue; trying it before every figure, as a last
-> resort, is the agent's call. Against `rubric` at `19f9f9f2`: 5,051 to
+> The Law Firm of Rob and Sue; trying it before every figure as a last
+> resort, only when every waiting end row is such a pair, clearing every
+> waiting mark, and leaving Becket sets out are the agent's calls. Against `rubric` at `19f9f9f2`: 5,051 to
 > 5,054 compiled in scope (of 5,862), 3 gained (The Law Firm of Rob and Sue,
 > in the core set, and its two alternates), none lost, no progression
 > placement moved.

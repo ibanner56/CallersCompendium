@@ -76,6 +76,20 @@ void main() {
       expect(partnersRejoinAtEnds(_stranded(bothWaiting: false)), isNull);
     });
 
+    test('leaves a Becket set, whose petronella end pairs come back later', () {
+      final becket = _stranded();
+      expect(
+        partnersRejoinAtEnds(
+          Formation(
+            type: FormationType.becketCw,
+            rowCount: becket.rowCount,
+            dancers: becket.dancers,
+          ),
+        ),
+        isNull,
+      );
+    });
+
     test('leaves a start with nobody waiting out', () {
       expect(
         partnersRejoinAtEnds(

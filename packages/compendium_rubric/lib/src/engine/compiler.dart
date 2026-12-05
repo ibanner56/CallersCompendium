@@ -630,7 +630,7 @@ CompileResult _foldFrom(
         // Partners rejoining at the ends, before this figure or an earlier
         // one: the last resort, too (§10.7.2).
         if (earlierEndTradesActive && spentRows.isEmpty) {
-          for (final cp in [...checkpoints]) {
+          for (final cp in checkpoints) {
             final rejoined = partnersRejoinAtEnds(cp.state);
             if (rejoined == null) continue;
             final retry = _foldFrom(

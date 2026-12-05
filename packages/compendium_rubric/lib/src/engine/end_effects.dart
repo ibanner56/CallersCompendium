@@ -156,7 +156,16 @@ Formation? mirrorWaitingOut(
 /// on in full hands fours *(Hudson's positions for Song in the Night and The
 /// Law Firm of Rob and Sue, 2026-12-05: "End couples trade places so that
 /// they can be next to their partners for the swing")*.
+///
+/// Not in a Becket set, where a flagged petronella's change-over marks just
+/// this shape waiting out and a later change-over brings it back
+/// (`docs/fundamentals.md` §10.2.3), nor when anyone waits out away from the
+/// ends (the agent's calls, from review).
 Formation? partnersRejoinAtEnds(Formation state) {
+  if (state.type.couplesShareColumn) return null;
+  if (waitingOutRows(state).any((row) => row != 0 && row != state.lastRow)) {
+    return null;
+  }
   final updates = <DancerId, DancerState>{};
   var traded = 0;
   for (final row in {0, state.lastRow}) {
