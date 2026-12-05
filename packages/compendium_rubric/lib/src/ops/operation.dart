@@ -85,6 +85,23 @@ final Object _noWholeDanceRetriesKey = Object();
 T withoutWholeDanceRetries<T>(T Function() body) =>
     runZoned(body, zoneValues: {_noWholeDanceRetriesKey: true});
 
+final Object _swinglineStaplerKey = Object();
+
+/// Runs [body] with the **Swingline Stapler** on (`docs/fundamentals.md`
+/// §10.10), set to the way the starting line of four faces: `compile` starts
+/// a dance whose last figure is a swing from where that swing, finishing
+/// facing [facing], leaves the dancers of its improper start, a line of four
+/// across the hall. The Caller's Box import tries a failed dance that starts
+/// in a line of four through this once more, keeping it only if it then
+/// compiles.
+T withSwinglineStapler<T>(FaceDirection facing, T Function() body) =>
+    runZoned(body, zoneValues: {_swinglineStaplerKey: facing});
+
+/// The way the starting line faces when this code runs under the Swingline
+/// Stapler (§10.10), or `null` when it does not.
+FaceDirection? get swinglineStaplerFacing =>
+    Zone.current[_swinglineStaplerKey] as FaceDirection?;
+
 /// Whether `compile` may make its whole-dance retries here.
 bool get wholeDanceRetriesAllowed =>
     Zone.current[_noWholeDanceRetriesKey] != true;

@@ -212,6 +212,9 @@ behind §3.5's equality rule.
                       (fundamentals §10.9)
    Steps 7 and 8 are skipped inside withoutWholeDanceRetries, which the
    Caller's Box import uses to try every reading without them first.
+   Inside withSwinglineStapler, step 3's start is first taken through the
+   dance's last swing, facing the starting line's way (Swing.staplerStart),
+   when the dance ends with a swing (fundamentals §10.10).
 ```
 
 Two subtleties worth internalizing:
@@ -872,6 +875,15 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 > rather than the first, are the agent's calls; the second follows Hudson's
 > description of Haven't We Met Before?, whose two hey halves are both marked
 > and whose second progresses. It places one progression and no later ones.
+>
+> **Last of all, the Swingline Stapler** *(user-ruled 2026-12-04, named by
+> Hudson)*. When no reading compiles, with or without the whole-dance
+> retries, and the record's formation detail states a line of four facing
+> up or down and the dance ends with a swing that states no other facing
+> (`stapleLineFacing`), `runCoreDance` runs every reading once more inside
+> `withSwinglineStapler`, where the bridge gives that last swing the line's
+> facing and `compile` starts from the line it leaves (`fundamentals.md`
+> §10.10). The result is kept only if it compiles.
 >
 > **A fourth and last reading: a role allemande with N2** *(user-ruled
 > 2026-12-01, Mary Cay's Reel: "The nextRole2s allemande is the progression",

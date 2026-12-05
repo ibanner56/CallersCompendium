@@ -188,6 +188,34 @@ void main() {
     });
   });
 
+  group('a swing danced from a line of four', () {
+    // The line Swing(face: down) leaves the base input in: each neighbour
+    // pair holds one half of the top row.
+    Formation line() => di(const ['R1-A L2-B . R2-B L1-A', '. . . . .']);
+
+    test('finishing across, each half swings back to its own side', () {
+      final after = applyOk(const Swing(who: WhoSet.neighbors), line());
+      expect(after.toRolesNotation(), ['L2-B . . . R2-B', 'R1-A . . . L1-A']);
+    });
+
+    test('finishing up or down the hall, the line stays as it is', () {
+      // The hall figures gather with Swing(everyone, face: up/down), which
+      // must leave a line they already formed alone.
+      final after = applyOk(
+        const Swing(who: WhoSet.everyone, face: FaceDirection.down),
+        line(),
+      );
+      expect(after.toRolesNotation(), ['R1-A L2-B . R2-B L1-A', '. . . . .']);
+    });
+
+    test('halves that are not who swings are refused', () {
+      expect(
+        const Swing(who: WhoSet.partners).apply(line()),
+        isA<Err<Formation, OpError>>(),
+      );
+    });
+  });
+
   group('"Ones swing" in their own row (user-ruled 2026-11-23)', () {
     // The ones stand across the set from each other in one row; they swing
     // there and finish facing down the hall, toward the twos.
@@ -256,12 +284,16 @@ void main() {
 
     test('ones at the ends of a line of four do not swing in that row', () {
       // The ones stand at c0 and c4 of a line, facing in. A ones-in-a-row
-      // swing would turn them down the hall; here nobody moves or turns.
+      // swing would turn them down the hall. Instead the swing reads the
+      // line's halves as its pairs, and a half is not the ones, so it is
+      // refused (it moved nobody before the line's halves were read).
       final line = di(const ['R1-A L2-B . R2-B L1-A', '. . . . .']);
-      final after = applyOk(const Swing(who: WhoSet.ones), line);
-      for (final id in line.dancers.keys) {
-        expect(after.stateOf(id), line.stateOf(id), reason: '$id');
-      }
+      expect(
+        (const Swing(who: WhoSet.ones).apply(line) as Err<Formation, OpError>)
+            .error
+            .kind,
+        ErrorKind.whoMismatch,
+      );
     });
 
     test(
@@ -339,10 +371,12 @@ void main() {
 
     test('twos at the ends of a line of four do not swing in that row', () {
       final line = di(const ['R2-B L1-A . R1-A L2-B', '. . . . .']);
-      final after = applyOk(const Swing(who: WhoSet.twos), line);
-      for (final id in line.dancers.keys) {
-        expect(after.stateOf(id), line.stateOf(id), reason: '$id');
-      }
+      expect(
+        (const Swing(who: WhoSet.twos).apply(line) as Err<Formation, OpError>)
+            .error
+            .kind,
+        ErrorKind.whoMismatch,
+      );
     });
 
     test('face: out for twos in their own row is deferred', () {

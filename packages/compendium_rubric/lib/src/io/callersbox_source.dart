@@ -22,7 +22,9 @@ import '../engine/compile_result.dart';
 import '../engine/compiler.dart';
 import '../engine/result.dart';
 import '../ops/diagnostics.dart';
-import '../ops/operation.dart' show withoutWholeDanceRetries;
+import '../ops/operation.dart'
+    show swinglineStaplerFacing, withSwinglineStapler, withoutWholeDanceRetries;
+import '../ops/params.dart' show FaceDirection;
 import 'dance_json.dart';
 
 /// What became of one dance, from payload to verdict.
@@ -600,12 +602,21 @@ DanceRun runCoreDance(core.StructuredDraft draft, {String label = '<draft>'}) {
     return attempt;
   }
 
-  final attempt = plainReadingsFirst(
-    readings,
-    settled: (attempt) =>
-        attempt.outcome == DanceOutcome.compiled ||
-        attempt.outcome == DanceOutcome.crashed,
-  );
+  bool settled(_Attempt attempt) =>
+      attempt.outcome == DanceOutcome.compiled ||
+      attempt.outcome == DanceOutcome.crashed;
+  var attempt = plainReadingsFirst(readings, settled: settled);
+  // The Swingline Stapler (fundamentals §10.10, user-ruled 2026-12-04): a
+  // dance that starts in a line of four and ends with a swing, read once
+  // more from where that swing leaves the line, kept only if it compiles.
+  final staple = settled(attempt) ? null : stapleLineFacing(dance);
+  if (staple != null) {
+    final stapled = withSwinglineStapler(
+      staple,
+      () => plainReadingsFirst(readings, settled: settled),
+    );
+    if (stapled.outcome == DanceOutcome.compiled) attempt = stapled;
+  }
   return finish(
     attempt.outcome,
     detail: attempt.detail,
@@ -1006,7 +1017,9 @@ BridgedDance bridgeCoreDance(
                         _noteSays(figures[index], _twoFacedLine))
                       'ender': 'allemande',
                     if (_hallBackwards(figures[index])) 'facing': 'backward',
-                    'endFacing': ?_swingNoteFacing(figures[index]),
+                    'endFacing':
+                        ?_swingNoteFacing(figures[index]) ??
+                        _staplerEndFacing(figures, index),
                     if (_heyStopsAtNextNeighbours(figures[index])) ...{
                       'length': 'lessThanHalf',
                       'meetTarget': 'nextNeighbors',
@@ -1867,6 +1880,49 @@ String? _swingNoteFacing(core.Figure figure) {
     }
   }
   return null;
+}
+
+/// The way the line of four a dance starts in faces, for the Swingline
+/// Stapler (`docs/fundamentals.md` §10.10), or `null` when the Stapler does
+/// not apply: the record's formation detail must state a line of four facing
+/// up or down, and the dance's last figure must be a swing that states no
+/// other finishing facing *(user-ruled 2026-12-04, Hudson on Ups and Downs:
+/// a dance that starts in lines of four and ends with a swing; agent's call
+/// to read the line's facing from the formation detail)*.
+@visibleForTesting
+FaceDirection? stapleLineFacing(core.Dance dance) {
+  final figures = dancedFigures(dance);
+  if (figures == null || figures.isEmpty) return null;
+  final last = figures.last;
+  if (last.move != 'swing') return null;
+  final match = RegExp(
+    r'\bline of four facing (up|down)\b',
+    caseSensitive: false,
+  ).firstMatch(dance.formation.detail ?? '');
+  if (match == null) return null;
+  final facing = match.group(1)!.toLowerCase() == 'up'
+      ? FaceDirection.up
+      : FaceDirection.down;
+  final stated =
+      last.params['endFacing'] ?? last.params['face'] ?? _swingNoteFacing(last);
+  if (stated != null && stated != facing.key) return null;
+  return facing;
+}
+
+/// The finishing facing the Swingline Stapler (§10.10) gives the dance's last
+/// figure when it is a swing stating none: the way the starting line faces,
+/// so that the swing leaves the set where the dance began. `null` outside the
+/// Stapler and for every other figure.
+String? _staplerEndFacing(List<core.Figure> figures, int index) {
+  final facing = swinglineStaplerFacing;
+  if (facing == null || index != figures.length - 1) return null;
+  final figure = figures[index];
+  if (figure.move != 'swing' ||
+      figure.params['endFacing'] != null ||
+      figure.params['face'] != null) {
+    return null;
+  }
+  return facing.key;
 }
 
 /// Runs [readings] without the compiler's whole-dance retries (end crossing

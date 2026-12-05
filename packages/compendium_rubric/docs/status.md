@@ -593,6 +593,25 @@
 > to this largest pairing rather than to first match, so it gives way in more
 > bands; the measurement above includes that.
 >
+> **Lines of four from a swing, and the Swingline Stapler (2026-12-04)**,
+> from Hudson's positioning-sheet answers on Kindred Spirits and Ups and
+> Downs. A swing finishing across, danced from a line of four, takes the
+> line's halves as its pairs and returns each to its own side
+> (`fundamentals.md` §8.1; agent's call generalised from Hudson's Kindred
+> Spirits grid). The Swingline Stapler, named by Hudson, starts a dance whose
+> Caller's Box record begins in a line of four facing up or down and which
+> ends with a swing from where that swing leaves the improper start, the
+> ones or twos in the centre when they swing; the import tries it as a last
+> retry and keeps it only if it compiles (§10.10). Measured against `rubric`
+> at `f51c68cf`: 4,926 to 4,937 of 5,816 compiled in scope, 11 gained and
+> none lost, core unchanged (47 in-scope failures). The swing out of a line
+> gained 7 (Kindred Spirits among them) and the Stapler 4 (The Uphill Train,
+> Footloose Contra, Pizza Shop, Lazy Sunday). Ups and Downs (19710, core)
+> still fails. On its N2 reading under the Stapler every hands four ends in
+> the stapled line, twos in the centre, but the expected end has the couples
+> in the bottom hands four standing on the side lines, waiting out: the
+> expected end does not yet place a line start at the ends of the set.
+>
 > **A couple sent out mirrors the circle ½ (2026-12-02)**: a couple waiting
 > out at an end because a figure other than a progression sent it out (a
 > pass through along under the Ring of Power) trades sides when a circle

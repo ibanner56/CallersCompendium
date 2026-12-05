@@ -143,7 +143,7 @@ CompileResult compile(Dance dance) {
     return CompileError(error: unperformed, warnings: warnings);
   }
 
-  final input = dance.instantiate();
+  final input = _stapled(dance, dance.instantiate());
   CompileResult run() => _foldFrom(
     dance,
     input: input,
@@ -175,6 +175,27 @@ CompileResult compile(Dance dance) {
   if (ring is Compiled || !forward) return ring is Compiled ? ring : first;
   final both = withRingOfPower(() => withEndCrossing(run));
   return both is Compiled ? both : first;
+}
+
+/// [start] as the Swingline Stapler (`docs/fundamentals.md` §10.10) leaves it
+/// when [swinglineStaplerFacing] is set and [dance] ends with a swing: the
+/// start as the dance's last swing, finishing facing that way, leaves it: a
+/// line of four in every hands four ([Swing.staplerStart]), which is where
+/// the dance begins each time through *(user-ruled 2026-12-04, Hudson's
+/// "Swingline Stapler" on Ups and Downs)*. Otherwise, or when that swing
+/// cannot leave [start] in a line, [start] unchanged.
+Formation _stapled(Dance dance, Formation start) {
+  final facing = swinglineStaplerFacing;
+  if (facing == null || !facing.isAlongHall) return start;
+  if (dance.figures.isEmpty || dance.figures.last.operation is! Swing) {
+    return start;
+  }
+  final last = dance.figures.last.operation as Swing;
+  final swing = Swing(who: last.who, where: last.where, face: facing);
+  return switch (swing.staplerStart(start)) {
+    Ok(:final value) => value,
+    _ => start,
+  };
 }
 
 /// Whether [dance] names a set any distance along the set, the only figures
