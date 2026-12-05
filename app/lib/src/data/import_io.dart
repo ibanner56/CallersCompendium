@@ -111,11 +111,12 @@ const List<int> _backupEnvelopeKey = [
 /// as the first key, followed by `:`. Only the first
 /// [kBackupEnvelopeSniffBytes] bytes are looked at.
 ///
-/// This is the cheap check for a file too large to read as an import, so it
-/// is never parsed: `encodeBackup` writes the envelope's version first, and a
-/// file that opens this way but is damaged is Restore's to refuse. A file
-/// within the import cap is judged by `isBackupContainerJson` instead, which
-/// accepts the key anywhere in the root object, unless the text is longer than
+/// This is the cheap check for a file too large to read as an import, and for
+/// a `.csv`, `.txt` or `.md` file at any size ([readImportCsvTextBytesCapped]),
+/// so it is never parsed: `encodeBackup` writes the envelope's version first,
+/// and a file that opens this way but is damaged is Restore's to refuse. Other
+/// files within the import cap are judged by `isBackupContainerJson` instead,
+/// which accepts the key anywhere in the root object, unless the text is longer than
 /// [importMaxResponseBytes] characters: then, like this sniff, it needs the key
 /// to open the object.
 bool startsWithBackupEnvelope(List<int> head) {
