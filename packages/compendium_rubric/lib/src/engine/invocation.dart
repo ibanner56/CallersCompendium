@@ -130,6 +130,9 @@ class OperationInvocation {
   Result<({Formation formation, bool held}), OpError> applyHolding(
     Formation formation, {
     int progressions = 0,
+    // Couples an unflagged figure re-banding the set sent out since the last
+    // change-over: they have not served a round (fundamentals §10.3.2).
+    Set<int> notServed = const {},
   }) {
     if (_steps case final steps?) {
       return _applySteps(
@@ -151,17 +154,30 @@ class OperationInvocation {
               ));
       return hold
           ? (formation: next, held: true)
-          : (formation: _finish(formation, next, progressions), held: false);
+          : (
+              formation: _finish(
+                formation,
+                next,
+                progressions,
+                notServed: notServed,
+              ),
+              held: false,
+            );
     });
   }
 
   /// The change-over that follows a flagged figure, given the state it
   /// started in ([before]) and the state its transform produced ([next]).
-  Formation _finish(Formation before, Formation next, int progressions) {
+  Formation _finish(
+    Formation before,
+    Formation next,
+    int progressions, {
+    Set<int> notServed = const {},
+  }) {
     if (!progression) return next;
     final normalized = applyEndNormalization(
       next,
-      servedRound: waitingCouples(before),
+      servedRound: waitingCouples(before).difference(notServed),
       endPairs: _endPairs,
     );
     return _reached(progressions) ? toggleBandPhase(normalized) : normalized;

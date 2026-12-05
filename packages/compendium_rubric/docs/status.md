@@ -383,6 +383,18 @@
 > scope (of 5,816), 1 gained (A Gift to the Grange, in the core set), none
 > lost.
 >
+> **Couples a slide sent out change over (2026-12-05)**: a couple an
+> unflagged slide, slice or single-file promenade along the set sent out at
+> an end has not served a round when the next progression comes, so the
+> change-over re-marks it where it stands and gives it the end's number
+> (`fundamentals.md` §10.3.2). User-ruled (Hudson on Indifferential
+> Equations); limiting it to figures that re-band the set is the agent's
+> call. Against `rubric` at `9c39dbac`: 4,954 to 4,962 compiled in scope (of
+> 5,816), 8 gained (Indifferential Equations and Riding with Sarah in the
+> core set), none lost. 21 dances that already compiled now take another
+> reading, most often the circle "with N2" after a slide instead of the
+> slide.
+>
 > **A shadow roll away keeps the shadows' grouping (2026-12-04)**: a
 > `roll_away` with the shadows, danced one band phase over because that is
 > where they stand, leaves the set in that phase, so the next figures are

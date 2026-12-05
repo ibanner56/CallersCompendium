@@ -1271,6 +1271,20 @@ one round.** So each progression, in order:
 2. **Mark** — the sole whole couple at each end (§10.2.1) is normalized and marked as waiting
    out, **unless it is one of the couples just cleared.**
 
+**A couple a slide sent out since the last progression has not served a round.** An unflagged
+figure that re-bands the set itself (a slide, a `slice`, a single-file promenade along the set:
+the figures that are their own progression) can send a couple out at an end partway through a
+round. At the next progression that couple has waited out only part of a round, so it is not
+cleared and exempted: it is re-marked where it stands and takes the number of the end it reached,
+as a couple the progression itself brought there would. *(User-ruled 2026-12-05,
+Hudson on Indifferential Equations, where the slice sends the end couples out before the
+progressing chain: "you're just failing on the fact that the couples waiting out on the ends
+haven't been flipped from 1s to 2s or vice versa. Whether you mark the progression at 6 or 7
+shouldn't matter here." Limiting it to the figures that re-band the set is the agent's call:
+applied to every couple a figure sent out, a reach's hand-back included (§10.7.1), it also let a
+progression danced in the wrong ring under the Ring of Power (§10.9) through, and Paper Lantern
+compiled that way.)*
+
 The exemption in step 2 is load-bearing: without it the same couple would be re-marked at every
 progression and wait out forever. Worked through on a four-row Duple Improper set:
 

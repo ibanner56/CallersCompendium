@@ -60,6 +60,7 @@ class FigureFold {
     .._followReach = _followReach
     .._reachHandedShifted = _reachHandedShifted
     .._sentOut.addAll(_sentOut)
+    .._reBandedOut.addAll(_reBandedOut)
     .._held.addAll(_held)
     .._abandoned.addAll(_abandoned);
 
@@ -83,6 +84,11 @@ class FigureFold {
   /// (§10.9), rather than a change-over. Only these mirror a circle
   /// (`mirrorWaitingOut`, §10.7.1).
   final Set<DancerId> _sentOut = {};
+
+  /// The dancers in [_sentOut] that a figure re-banding the set sent out:
+  /// they have not served a round when the next change-over comes
+  /// (`docs/fundamentals.md` §10.3.2).
+  final Set<DancerId> _reBandedOut = {};
 
   /// The figure indexes of progressions still held, oldest first.
   final List<int> _held = [];
@@ -169,16 +175,25 @@ class FigureFold {
     final follows = _follows(figure, state);
     if (steppedOut) _reachHandedShifted = isShiftedBandPhase(state);
     _followReach = steppedOut || follows;
+    final notServed = {for (final id in _reBandedOut) id.coupleIndex};
     final outcome = follows
         ? figure
-              .applyHolding(toggleBandPhase(state), progressions: progressions)
+              .applyHolding(
+                toggleBandPhase(state),
+                progressions: progressions,
+                notServed: notServed,
+              )
               .map(
                 (value) => (
                   formation: toggleBandPhase(value.formation),
                   held: value.held,
                 ),
               )
-        : figure.applyHolding(state, progressions: progressions);
+        : figure.applyHolding(
+            state,
+            progressions: progressions,
+            notServed: notServed,
+          );
     // Whether this step ran a progression's change-over: the flagged figure
     // itself unless it was held, or a held one finishing here.
     var changedOver = false;
@@ -209,7 +224,7 @@ class FigureFold {
         // that leaves a whole couple at an end.
         final finished = finishHeldProgression(
           next,
-          servedRound: waitingCouples(state),
+          servedRound: waitingCouples(state).difference(notServed),
         );
         if (finished != null) {
           changedOver = true;
@@ -219,17 +234,27 @@ class FigureFold {
       }
       _progressions += figure.progressionCount;
       _sentOut.removeWhere((id) => !next.stateOf(id).waitingOut);
+      _reBandedOut.removeWhere((id) => !next.stateOf(id).waitingOut);
+      if (changedOver) {
+        // The change-over re-marked them where they stand (§10.3.2), so they
+        // now wait out as couples it sent out.
+        _sentOut.removeAll(_reBandedOut);
+        _reBandedOut.clear();
+      }
       if (!figure.progression && !changedOver) {
-        _sentOut.addAll(
-          next.dancers.keys.where(
-            (id) =>
-                next.stateOf(id).waitingOut &&
-                !state.stateOf(id).waitingOut &&
-                // A swap (end crossing's swing with the couples a distance
-                // on) changes the couple over, as a progression does.
-                next.stateOf(id).number == state.stateOf(id).number,
-          ),
+        final sent = next.dancers.keys.where(
+          (id) =>
+              next.stateOf(id).waitingOut &&
+              !state.stateOf(id).waitingOut &&
+              // A swap (end crossing's swing with the couples a distance
+              // on) changes the couple over, as a progression does.
+              next.stateOf(id).number == state.stateOf(id).number,
         );
+        _sentOut.addAll(sent);
+        // A figure that re-bands the set (a slide, a slice, a single-file
+        // promenade along it) sends couples out partway through a round
+        // (§10.3.2).
+        if (figure.operation.isItsOwnProgression) _reBandedOut.addAll(sent);
       }
       return next;
     });
