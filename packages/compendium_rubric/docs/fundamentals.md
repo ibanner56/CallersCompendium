@@ -1590,7 +1590,8 @@ Under the Stapler (`withSwinglineStapler`, set to the line's facing):
   dances which start in a line of 4, the expected end positions are those progressed lines of
   four")*: the improper start progressed as usual, then taken into its lines the same way, in
   every hands four, the ones at the ends of the set included. A couple waiting out is in no
-  hands four and stays where the progression leaves it.
+  hands four and stays where the progression leaves it *(agent's call)*. Should the progressed set
+  not take its lines, the expected end is the progressed set as it stands *(agent's call)*.
 - **Who swings decides who stands in the centre** *(user-ruled 2026-12-04)*. The ones or the twos
   swinging end in the centre of the line whichever way it faces, the lark on the dancers' left;
   the other two stand on the ends, each on the side they started on *(agent's call)*. Any other
