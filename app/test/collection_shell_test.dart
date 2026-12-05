@@ -1023,6 +1023,36 @@ void main() {
       expect(_listRow(saved.id).hitTestable(), findsNothing);
     });
 
+    testWidgets('a reveal asked for before its dance arrives is dropped when '
+        'the search leaves the dance out', (tester) async {
+      final repos = openTestRepositories();
+      for (var i = 1; i <= 40; i++) {
+        final n = i.toString().padLeft(2, '0');
+        await repos.dances.create(_dance(id: 'd$n', title: 'Aa Dance $n'));
+      }
+
+      await _pumpShell(tester, repos, size: const Size(1400, 700));
+      await tester.pumpAndSettle();
+      final search = find.byKey(const ValueKey('collection-search-field'));
+      await tester.enterText(search, 'Dance 40');
+      await _pumpPastSearchDebounce(tester);
+      expect(_listRow('d01'), findsNothing);
+      expect(_listRow('d40'), findsOneWidget);
+
+      // The request comes first, as a duplicate's does: the copy reaches the
+      // list only when the database stream delivers it.
+      (tester.state(find.byType(DanceListScreen)) as DanceListCommands)
+          .revealDance('zz');
+      await repos.dances.create(_dance(id: 'zz', title: 'Zz Elsewhere'));
+      await tester.pumpAndSettle();
+      expect(_listRow('zz'), findsNothing);
+
+      await tester.enterText(search, '');
+      await _pumpPastSearchDebounce(tester);
+      expect(_listRow('d01').hitTestable(), findsOneWidget);
+      expect(_listRow('zz').hitTestable(), findsNothing);
+    });
+
     testWidgets('saving an edit keeps the edited dance selected', (
       tester,
     ) async {
