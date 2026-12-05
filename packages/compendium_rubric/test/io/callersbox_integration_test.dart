@@ -4198,8 +4198,8 @@ void main() {
         // Caller's Box #14938, permission `full`, verbatim. Hudson's
         // positioning-sheet answers (2026-12-05): the robin of the couple out
         // at each end joins the robins' wave in "N2 women allemande right 3/4
-        // || Men shift left", dances the N3 allemande with its end robin, and
-        // the lark shifting up or down takes her place (§10.2.4).
+        // || Men shift left" and dances the N3 allemande with the robin who
+        // stood at that end of it (§10.2.4).
         final runs = await runCallersBoxPayload(oneFish(), label: '14938');
         expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
         expect(runs.single.assumedProgressionAt, 4);

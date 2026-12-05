@@ -346,8 +346,8 @@ final class Allemande extends Operation {
   /// From Hudson's positioning-sheet answers on One Fish, Two Fish, Right and
   /// Left Through Fish (Caller's Box #14938, 2026-12-05): in "N2 women
   /// allemande right 3/4 || Men shift left" the robin of the couple out at
-  /// each end joins the robins' wave, so her N3 allemande is with its end
-  /// robin and the shifting lark takes her place, "like Mary Cay's Reel or
+  /// each end joins the robins' wave, so her N3 allemande is with the robin
+  /// who stood at that end of it, "like Mary Cay's Reel or
   /// Maid Marian's Fancy". Limiting it to the flagged figure is the agent's
   /// call: on every figure the out lark of Cut to the Jack (#19839) stepped
   /// into the men's 1¼ wave and never left it.

@@ -1199,7 +1199,7 @@ progression is the women's N2 allemande right ¾ with "Men shift left" (the N3 a
 it puts it there, `implementation.md` §10.1): the robin of the couple out at each end joins the robins' wave, and her N3
 allemande left ¾ is with the robin who stood at that end of the wave before she joined (R-D at
 the top). The cell she leaves at the side stays empty:
-a `shift` never steps a dancer into a row where a couple waits out (`taxonomy.md`, `shift`), so
+a `shift`, anywhere, never steps a dancer into a row where anyone waits out (`taxonomy.md`, `shift`), so
 the lark beside the wave stays in the set *(user-ruled 2026-12-05: "the waiting out couple is
 expected to join the long wave in the center, in order to participate in the second allemande",
 the larks left where the shift has always left them there)*. Hudson: *"This and the previous figure are like Mary Cay's Reel or
