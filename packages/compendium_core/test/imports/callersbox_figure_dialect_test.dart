@@ -338,6 +338,54 @@ void main() {
       },
     );
 
+    // Hudson's failure-sheet note on Frannie's Alarm Clock (#12216,
+    // 2026-12-04): "the 1 here means once around, not one place".
+    for (final (amount, places) in [
+      ('1', 4),
+      ('1 & 1/4', 5),
+      ('1 and 1/4', 5),
+      ('1-1/4', 5),
+      ('1 1/4', 5),
+      ('1 & ½', 6),
+      ('2', 8),
+      ('1 place', 1),
+      ('3 places', 3),
+    ]) {
+      test('Single file promenade counterclockwise $amount is $places places '
+          '(times around)', () {
+        final f = parseFigureLine(
+          'Single file promenade counterclockwise $amount; women turn around',
+          frontEnd: tcbFigureFrontEnd,
+        );
+        expect(f, isNotNull);
+        expect(f!.isCustom, isFalse);
+        expect(f.move, 'circle');
+        expect(f.params['places'], places);
+      });
+    }
+
+    test('a mixed number with a non-quarter part rounds and keeps the source '
+        'amount in the note', () {
+      final f = parseFigureLine(
+        'Single file promenade clockwise 1 & 1/3',
+        frontEnd: tcbFigureFrontEnd,
+      );
+      expect(f!.isCustom, isFalse);
+      expect(f.params['places'], 5);
+      expect(f.note, '1 & 1/3');
+    });
+
+    for (final amount in ['3', '2 & 3/4']) {
+      test('Single file promenade clockwise $amount (past 10 places) '
+          'declines to custom', () {
+        final f = parseFigureLine(
+          'Single file promenade clockwise $amount',
+          frontEnd: tcbFigureFrontEnd,
+        );
+        expect(f!.isCustom, isTrue);
+      });
+    }
+
     test('Single file promenade clockwise 3 places — places captured', () {
       final f = parseFigureLine(
         'Single file promenade clockwise 3 places',
