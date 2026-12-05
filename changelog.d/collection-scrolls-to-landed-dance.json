@@ -3,7 +3,7 @@
   "user_visible": true,
   "app": {
     "changed": [
-      "With the list and a dance side by side, the list scrolls to a new dance you save, or a copy you make with Duplicate on the dance itself, so you can see where it sits."
+      "With the list and a dance side by side, the list scrolls to a new dance you save, or a copy you make with Duplicate on the dance itself, so you can see where it sits, unless your search or filters leave it out."
     ]
   }
 }

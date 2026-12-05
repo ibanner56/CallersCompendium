@@ -695,7 +695,8 @@ undone.
   The copy is titled "(copy)" and is related to the same dances as the original
   (and joins its group of related dances, if it is in one), with those dances
   linking back to it. **Duplicate** on the dance itself opens the copy; where
-  the list sits beside it, the list also scrolls to the copy's row.
+  the list sits beside it, the list also scrolls to the copy's row, unless
+  your search or filters leave the copy out.
 - **Add tags** to a single dance from the actions menu on its row (the three
   vertical dots), without entering selection mode. You can pick existing
   tags or create new ones, and the change can be undone. The same menu also

@@ -3404,6 +3404,13 @@ class _DanceListScreenState extends State<DanceListScreen>
     return false;
   }
 
+  /// Wraps the list's scroll view in the listener for [_onUserScroll].
+  Widget _cancelRevealOnUserScroll(Widget scrollView) =>
+      NotificationListener<UserScrollNotification>(
+        onNotification: _onUserScroll,
+        child: scrollView,
+      );
+
   /// The ids of the dance rows in the order the list shows them: grouped into
   /// sections when a category tag groups the list, else [_results]' order.
   List<String> _displayedDanceIds() {
@@ -3717,9 +3724,8 @@ class _DanceListScreenState extends State<DanceListScreen>
             child: _buildSearchPanels(
               data,
               collectionEmpty,
-              layout: (toggles, panel) => NotificationListener<UserScrollNotification>(
-                onNotification: _onUserScroll,
-                child: CustomScrollView(
+              layout: (toggles, panel) => _cancelRevealOnUserScroll(
+                CustomScrollView(
                   keyboardDismissBehavior: textEntryKeyboardDismiss(),
                   slivers: [
                     // The row of search tools and the result count stay pinned
