@@ -33,6 +33,16 @@ Future<List<Figure>> _importedFigures(List<String> lines) async {
   return figuresOf(adapter.parse(raw).dance);
 }
 
+/// The figures a Caller's Companion text export imports for one body line.
+Future<List<Figure>> _ccFigures(String line) async {
+  final adapter = CallersCompanionTextAdapter();
+  final discovered = await adapter.discover(
+    ImportRequest(payload: 'Test Dance\nType: Contra\n\nA1   $line\n'),
+  );
+  final raw = await adapter.fetch(discovered.single);
+  return figuresOf(adapter.parse(raw).dance);
+}
+
 void main() {
   void expectCustomLine(String line) {
     final f = _parse(line, beats: 8).single;
@@ -223,6 +233,80 @@ void main() {
       expect(f.params['places'], 3);
       expect(f.params['balance'], false);
       expect(f.note, 'face out');
+      expect(f.beats, 8);
+    });
+
+    // Hudson, 2026-12-05: a Caller's Companion comma list is counted the same
+    // way.
+    test('Square through (NR, PL, NR) is three passes and no balance', () {
+      final f = _parse('Square through (NR, PL, NR)', beats: 8).single;
+      expect(f.move, 'square_through');
+      expect(f.params['places'], 3);
+      expect(f.params['who'], 'neighbors');
+      expect(f.params['who2'], 'partners');
+      expect(f.params['hand'], 'right');
+      expect(f.params['balance'], false);
+    });
+
+    test('a comma list that does not decode is kept, not counted', () {
+      final f = _parse('Square through (NR, PR, NR)', beats: 8).single;
+      expect(f.move, 'square_through');
+      expect(f.params['places'], isNull);
+      expect(f.params['who'], isNull);
+      expect(f.note, contains('NR, PR, NR'));
+    });
+
+    test('a comma list keeps the words after it as the note', () {
+      final f = _parse(
+        'Square through (NR, PL, NR) to new Neighbor',
+        beats: 8,
+      ).single;
+      expect(f.params['places'], 3);
+      expect(f.params['balance'], false);
+      expect(f.note, contains('new Neighbor'));
+    });
+
+    test('without hands after a comma list, the count is still needed', () {
+      expectCustomLine('Square through (NR, PL) without hands');
+      expectCustomLine('Square through (NR, PL, NR) without hands to new N');
+    });
+
+    test('a comma bracket that is not a pass list is not counted', () {
+      for (final line in [
+        'Square through (optional, slow)',
+        'Square through (W roll R, M side-step L)',
+      ]) {
+        final f = _parse(line, beats: 8).single;
+        expect(f.params['places'], isNull, reason: line);
+      }
+    });
+
+    test("through the Caller's Companion text import", () async {
+      final f = (await _ccFigures('(8) Square through (NR, PL, NR)')).single;
+      expect(f.move, 'square_through');
+      expect(f.params['places'], 3);
+      expect(f.params['who'], 'neighbors');
+      expect(f.params['who2'], 'partners');
+      expect(f.params['balance'], false);
+    });
+
+    test('the beat rule still gives a long one its balance', () async {
+      final f = (await _importedFigures([
+        '(16) Square through (NR, PL, NR)',
+      ])).single;
+      expect(f.params['places'], 3);
+      expect(f.params['balance'], true);
+    });
+
+    test('a comma list, end to end', () async {
+      final figures = await _importedFigures([
+        '(8) Square through (NL, PR, NL, PR)',
+      ]);
+      final f = figures.single;
+      expect(f.move, 'square_through');
+      expect(f.params['places'], 4);
+      expect(f.params['hand'], 'left');
+      expect(f.params['balance'], false);
       expect(f.beats, 8);
     });
   });

@@ -416,11 +416,22 @@
 > with them written either N2 or N3; without its circle ¾ the N2 version
 > refuses as Warren's does, so its new placement is worth Hudson's look.
 >
+> **A comma pass list counts its passes too (2026-12-05)**: the Caller's
+> Companion form `Square through (NR, PL, NR)`, with no count, reads as the
+> `;` list does: a square through three with the listed dancers and hands and
+> no balance. User-ruled (Hudson, answering the Out of Bounds follow-up); a
+> comma list with no count that does not decode is kept as the note but not
+> counted, and `without hands` still needs a count (agent's calls). An
+> importer change in `compendium_core`, ported to `main` in its own PR.
+> Against `rubric` at `7273833b`: 4,972 compiled in scope (of 5,817), none
+> gained, none lost, no progression placement moved; the corpus has no such
+> line, since Caller's Box writes its lists with `;`.
+>
 > **A square through's pass list counts its passes (2026-12-05)**: the
 > Caller's Box import reads `Square through (NR;PL;NR)`, which states no
 > count, as a square through three with the listed dancers and hands and no
 > balance, instead of the default square through two with a balance.
-> User-ruled (Hudson's note on Out of Bounds); only a `;` list with hands is
+> User-ruled (Hudson's note on Out of Bounds); only a list with hands is
 > read so (agent's call); an importer change in `compendium_core`, to be
 > ported to `main` in its own PR. Against `rubric` at `b1467648`: 4,971 to
 > 4,972 compiled in scope (of 5,817), 1 gained (Out of Bounds, in the core
