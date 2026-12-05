@@ -114,6 +114,7 @@ Future<void> _pumpShell(
   List<ImportSource>? importSources,
   PublishedCollectionService? publishedCollectionService,
   CallersBoxOnline? callersBoxOnline,
+  CollectionCommands? commands,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
@@ -137,6 +138,7 @@ Future<void> _pumpShell(
         importSources: importSources,
         publishedCollectionService: publishedCollectionService,
         callersBoxOnline: callersBoxOnline,
+        commands: commands,
       ),
     ),
   );
@@ -563,6 +565,55 @@ void main() {
         find.byKey(const ValueKey('recently-deleted-close')),
         findsOneWidget,
       );
+    });
+
+    testWidgets('keyboard New dance over a narrow embedded view opens the '
+        'saved dance', (tester) async {
+      final repos = openTestRepositories();
+      final commands = CollectionCommands();
+
+      await _pumpShell(
+        tester,
+        repos,
+        size: const Size(1400, 900),
+        commands: commands,
+      );
+      await tester.pumpAndSettle();
+
+      // Custom fields stays mounted in place of the list once narrow, so the
+      // list is not there to open the editor (the shell's fallback path).
+      await tester.tap(find.byKey(const ValueKey('collection-more-actions')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('manage-custom-fields')));
+      await tester.pumpAndSettle();
+      tester.view.physicalSize = const Size(800, 900);
+      await tester.pumpAndSettle();
+      expect(find.byType(DanceListScreen), findsNothing);
+
+      expect(commands.newDance(), isTrue);
+      await tester.pumpAndSettle();
+      expect(find.byType(DanceEditorScreen), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const ValueKey('title-field')),
+        'From The Keyboard',
+      );
+      await tester.tap(find.byKey(const ValueKey('save-dance')));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DanceEditorScreen), findsNothing);
+      final saved = (await repos.dances.listAll()).single;
+      expect(
+        tester
+            .widget<DanceDetailScreen>(find.byType(DanceDetailScreen))
+            .danceId,
+        saved.id,
+      );
+
+      // Back returns to the embedded view the editor opened over.
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.byType(DanceDetailScreen), findsNothing);
+      expect(find.byKey(const ValueKey('custom-fields-close')), findsOneWidget);
     });
 
     testWidgets('custom fields and dance trash survive narrow resize', (
