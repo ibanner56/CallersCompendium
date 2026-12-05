@@ -152,7 +152,8 @@ jobs:
         run: python3 tools/ci/check_stale_comment_refs.py
       # Ratchet: `file.dart:N`, `doc.md:N` and bare `:N` line citations in
       # docs/**/*.md (not docs/dev/audits/). Every one counts, since a line
-      # number drifts when lines are added above it. Count ceiling:
+      # number drifts when lines are added above it, except `:80` and `:443`
+      # with no file named before them on the line (web ports). Count ceiling:
       # tools/ci/doc_line_citations_ceiling.json holds the backlog, which may only
       # shrink -- and must be lowered in the same change that shrinks it.
       - name: Test the doc line citation ceiling
