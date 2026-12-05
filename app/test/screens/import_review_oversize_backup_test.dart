@@ -77,6 +77,7 @@ Future<void> _pump(
   WidgetTester tester, {
   ImportFilePicker? filePicker,
   UrlFetcher? fetcher,
+  List<ImportSource>? sources,
 }) async {
   await tester.binding.setSurfaceSize(const Size(1000, 1600));
   addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -87,12 +88,14 @@ Future<void> _pump(
       home: RepositoriesScope(
         repositories: openTestRepositories(),
         child: ImportReviewScreen(
-          sources: [
-            ImportSource(
-              kind: ImportSourceKind.genericJson,
-              adapterFactory: GenericJsonAdapter.new,
-            ),
-          ],
+          sources:
+              sources ??
+              [
+                ImportSource(
+                  kind: ImportSourceKind.genericJson,
+                  adapterFactory: GenericJsonAdapter.new,
+                ),
+              ],
           filePicker: filePicker,
           fetcher: fetcher,
         ),
@@ -208,6 +211,34 @@ void main() {
     expect(find.byKey(const ValueKey('import-file-too-large')), findsNothing);
     expect(find.byKey(const ValueKey('import-file-unreadable')), findsNothing);
   });
+
+  // Mutation caught: the spreadsheet and text routes reading a small backup as
+  // a file of its own kind, so the user gets a parse error, not the message.
+  for (final name in ['Compendium backup.txt', 'backup.csv']) {
+    testWidgets('choosing a small backup named $name says it is a backup', (
+      tester,
+    ) async {
+      // The app's own sources, so a .csv or .txt is detected and routed to its
+      // byte-picker source, as it is in the app.
+      await _pump(
+        tester,
+        sources: defaultImportSources(),
+        filePicker: _picking(
+          name,
+          Uint8List.fromList(utf8.encode(_backupJson())),
+        ),
+      );
+      await tester.tap(find.byKey(const ValueKey('import-choose-file')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey('import-file-is-backup')),
+        findsOneWidget,
+      );
+      expect(find.text(_backupMessage), findsOneWidget);
+      expect(_pasteField(tester).controller!.text, isEmpty);
+    });
+  }
 
   testWidgets('choosing a share file over the cap is still too large', (
     tester,
