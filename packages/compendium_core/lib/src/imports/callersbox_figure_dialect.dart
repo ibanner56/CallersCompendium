@@ -83,7 +83,7 @@ import 'while_container.dart';
 ///    it needs a `<who> <side>-hand balance` lead before the square through,
 ///    which neither of the others accepts: the pass-list decoder needs exactly
 ///    `square through <n>` outside the list (or a bare `square through`
-///    straight before a `;` list), and a `(RH)`-style cell is not
+///    straight before a pass list), and a `(RH)`-style cell is not
 ///    the `R-hand` word.
 ///
 /// **The final entries are order-dependent.** `_bracketAnnotation` runs before
@@ -4524,8 +4524,9 @@ const Map<String, int> _countWords = {'two': 2, 'three': 3, 'four': 4};
 ///     declines — extra structure we do not model);
 ///   * the text OUTSIDE the pass list is not exactly `square through <n>`
 ///     or `square through <n> without hands` (modulo filler), `n` in
-///     2..10, or a bare `square through` before a `;` list, whose `n` is its
-///     cell count (TCB 15115, user-ruled 2026-12-05) — so an `interrupted`/`modified` qualifier, a trailing `-`
+///     2..10, or a bare `square through` straight before a pass list, `;` or
+///     comma, whose `n` is its cell count (TCB 15115, user-ruled 2026-12-05) —
+///     so an `interrupted`/`modified` qualifier, a trailing `-`
 ///     clause, an inline `balance`, or any other prose stays out. The one
 ///     exception is Caller's Companion's comma-separated list (`(NR, PL, NR)`,
 ///     #1971): the words after it become the note (`… to new Neighbor`), and
@@ -4723,7 +4724,7 @@ FigureMatch? _decodeSquareThroughPassList(String scrubbed) {
 
   // Outside the pass list must be EXACTLY "square through <n>", optionally
   // followed by "without hands" (+ filler), or a bare "square through"
-  // straight before a TCB `;` list (`uncounted`, below).
+  // straight before a pass list (`uncounted`, below).
   final outWords = outside
       .split(_wsRe)
       .map(_stripEdgePunct)
@@ -4735,20 +4736,26 @@ FigureMatch? _decodeSquareThroughPassList(String scrubbed) {
       outWords[4] == 'hands';
   // A Caller's Box list with no count ("Square through (NR;PL;NR)") is
   // counted by its passes: three cells are a square through three (Hudson's
-  // failure-sheet note on Out of Bounds, TCB 15115, 2026-12-05). Only a TCB
-  // list with hands; a comma list or one without hands still needs its count
-  // (agent's call).
+  // failure-sheet note on Out of Bounds, TCB 15115, 2026-12-05). A Caller's
+  // Companion comma list is counted the same way (Hudson, 2026-12-05). Only a
+  // list with hands; one without hands still needs its count (agent's call).
   final uncounted =
-      !ccList &&
       outWords.length == 2 &&
       _squareThroughBefore.hasMatch(lower.substring(0, open));
   if (outWords.length != 3 && !withoutHands && !uncounted) return null;
   // Words after a comma list that open another clause (`, then balance`,
   // `and swing`) are a second figure, not a note, so the line stays custom.
   if (ccList && _nextClause.hasMatch(after)) return null;
+  // A comma list with no count and `without hands` after it is not read as a
+  // square through with hands (the count is still required without hands);
+  // the caller keeps the line custom.
+  if (ccList && uncounted && after.toLowerCase().contains('without hands')) {
+    return null;
+  }
   if (outWords[0] != 'square' || outWords[1] != 'through') return null;
   final places = uncounted
-      ? _boundedPassListCells(passText)?.length
+      ? (ccList ? _ccPassCells(passText) : _boundedPassListCells(passText))
+            ?.length
       : int.tryParse(outWords[2]);
   // A square through has at least 2 passes; the upper bound mirrors the shared
   // recognizer's 1..10 places domain.
@@ -4764,12 +4771,14 @@ FigureMatch? _decodeSquareThroughPassList(String scrubbed) {
     // hands, an undecoded list keeps the line custom (#1971). A comma bracket
     // that is not a pass list at all (`(W roll R, M side-step L)`, `(optional,
     // slow)`) is left to the per-role and prose readers after this one, which
-    // turn gendered shorthand into role tokens (#744).
+    // turn gendered shorthand into role tokens (#744). A comma list with no
+    // count that does not decode is kept as the note too, but its cells are
+    // not counted (agent's call).
     if (!ccList || withoutHands) return null;
     if (!_ccPassCells(passText).every(_passCell.hasMatch)) return null;
     return FigureMatch(
       'square_through',
-      params: {'places': places},
+      params: {if (!uncounted) 'places': places},
       note: combineFigureNotes(
         scrubbed.substring(open + 1, close).trim(),
         after.isEmpty ? null : after,
@@ -4799,8 +4808,10 @@ FigureMatch? _decodeSquareThroughPassList(String scrubbed) {
       'hand': handBase,
       // A Caller's Box line states no balance; the beat rule may give one (see
       // above). A Caller's Companion comma list says nothing either way, so it
-      // is left to the beat rule like a square through with no list.
-      if (!ccList) 'balance': false,
+      // is left to the beat rule like a square through with no list, unless
+      // the list stands in for the count: then its passes are the whole
+      // figure, as for a `;` list.
+      if (!ccList || uncounted) 'balance': false,
     },
     note: note,
   );
