@@ -151,28 +151,33 @@ class OperationInvocation {
         progressions,
       ).map((next) => (formation: next, held: false));
     }
-    return _danced(formation, progressions).map((next) {
-      final hold =
-          progression &&
-          !operation.isItsOwnProgression &&
-          !_reached(progressions) &&
-          !endHasWholeCouple(next) &&
-          !(_endPairs &&
-              changesOverBecketEndPair(
-                next,
-                exempt: waitingCouples(formation),
-              ));
-      return hold
-          ? (formation: next, held: true)
-          : (
-              formation: _finish(
-                formation,
-                next,
-                progressions,
-                notServed: notServed,
-              ),
-              held: false,
-            );
+    // Whether the transform is held. Read from the figure danced without
+    // its change-over in view: a held figure has none to follow it, so no
+    // end dancer may join a wave for one (§10.2.4).
+    bool holds(Formation next) =>
+        progression &&
+        !operation.isItsOwnProgression &&
+        !_reached(progressions) &&
+        !endHasWholeCouple(next) &&
+        !(_endPairs &&
+            changesOverBecketEndPair(next, exempt: waitingCouples(formation)));
+    return operation.apply(formation, progressions: progressions).flatMap((
+      plain,
+    ) {
+      if (holds(plain)) {
+        return Ok((formation: plain, held: true));
+      }
+      return _danced(formation, progressions).map(
+        (next) => (
+          formation: _finish(
+            formation,
+            next,
+            progressions,
+            notServed: notServed,
+          ),
+          held: false,
+        ),
+      );
     });
   }
 

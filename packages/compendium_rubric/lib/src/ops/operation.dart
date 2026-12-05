@@ -83,7 +83,8 @@ final Object _changingOverKey = Object();
 /// follows it: a couple waiting out at an end is about to come back in, so
 /// its dancer of the role a role allemande turns joins that allemande's
 /// centre wave (`docs/fundamentals.md` §10.2.4). `OperationInvocation` runs
-/// every flagged figure through this, held or not.
+/// a flagged figure through this unless its progression is held, when no
+/// change-over follows it.
 T asChangeOver<T>(T Function() body) =>
     runZoned(body, zoneValues: {_changingOverKey: true});
 

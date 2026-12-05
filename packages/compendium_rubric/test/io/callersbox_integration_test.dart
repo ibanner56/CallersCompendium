@@ -4191,17 +4191,26 @@ void main() {
       ['(4) Partner balance', '(12) Partner swing'],
     ]);
 
-    test('One Fish, Two Fish, Right and Left Through Fish compiles, its '
-        'second progression on the women\'s N2 allemande', () async {
-      // Caller's Box #14938, permission `full`, verbatim. Hudson's
-      // positioning-sheet answers (2026-12-05): the robin of the couple out
-      // at each end joins the robins' wave in "N2 women allemande right 3/4
-      // || Men shift left", dances the N3 allemande with its end robin, and
-      // the lark shifting up or down takes her place (§10.2.4).
-      final runs = await runCallersBoxPayload(oneFish(), label: '14938');
-      expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
-      expect(runs.single.assumedProgressionAt, 4);
-    });
+    test(
+      'One Fish, Two Fish, Right and Left Through Fish compiles, '
+      'progressing on the walk forward and the women\'s N2 allemande',
+      () async {
+        // Caller's Box #14938, permission `full`, verbatim. Hudson's
+        // positioning-sheet answers (2026-12-05): the robin of the couple out
+        // at each end joins the robins' wave in "N2 women allemande right 3/4
+        // || Men shift left", dances the N3 allemande with its end robin, and
+        // the lark shifting up or down takes her place (§10.2.4).
+        final runs = await runCallersBoxPayload(oneFish(), label: '14938');
+        expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+        expect(runs.single.assumedProgressionAt, 4);
+        expect(
+          runs.single.warnings.map((w) => w.detail),
+          contains(
+            contains('figure 8 (meanwhile) was assumed to be progression 2'),
+          ),
+        );
+      },
+    );
 
     test('the larks shift beside the wave, never into the end rows', () async {
       // Hudson's positions after "N2 women allemande right 3/4 || Men shift

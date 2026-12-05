@@ -1190,14 +1190,15 @@ Limits:
 *(Hudson's positioning-sheet answers on One Fish, Two Fish, Right and Left Through Fish, Caller's
 Box #14938, 2026-12-05; the limits below are the agent's calls.)* A role `allemande` that ends in a
 wave (¼, ¾, 1¼, …) and turns its pairs across the set into the centre column builds a centre wave of that role.
-When that allemande is the figure flagged as the progression, or a part of it (a `meanwhile`),
-a dancer **of the turning role waiting out at an end** steps into the centre of their own row,
+When that allemande is the figure flagged as the progression, or a part of one (a `meanwhile`,
+`modifier` or `sequence`), and the progression is not held (§10.2.1), a dancer **of the turning role waiting out at an end** steps into the centre of their own row,
 when that cell is free and the dancer beside it in the centre column has just turned into it.
 They face the other way from that dancer, as alternate dancers of a wave do, and are still
 waiting out; the change-over that follows brings them in there. In One Fish the second
 progression is the women's N2 allemande right ¾ with "Men shift left" (the N3 allemande after
 it puts it there, `implementation.md` §10.1): the robin of the couple out at each end joins the robins' wave, and her N3
-allemande left ¾ is with the end robin of the wave. The cell she leaves at the side stays empty:
+allemande left ¾ is with the robin who stood at that end of the wave before she joined (R-D at
+the top). The cell she leaves at the side stays empty:
 a `shift` never steps a dancer into a row where a couple waits out (`taxonomy.md`, `shift`), so
 the lark beside the wave stays in the set *(user-ruled 2026-12-05: "the waiting out couple is
 expected to join the long wave in the center, in order to participate in the second allemande",
@@ -1209,8 +1210,14 @@ Limits:
 - **Only at a change-over.** Letting every role allemande take in the end dancers lost Cut to
   the Jack (for Annie) (#19839), whose lark out at the top joined the men's 1¼ wave and, with
   no change-over to bring him in, never left the centre.
+- **Not when the progression is held.** A held figure has no change-over after it, so whether
+  it holds is read from the figure danced without the join.
 - A dancer whose centre cell is taken, or whose neighbouring centre cell holds anyone but a
-  dancer who has just turned into it, stays where they are.
+  dancer who has just turned across into it, stays where they are. A pair turning from a hold it
+  already had (§8.5.7) does not count, even when it lands in the centre column.
+- The join sees only the allemande's own result: another part of the same `meanwhile` that moves
+  someone into that centre cell, or moves the joining dancer, makes the `meanwhile` refuse, as
+  two parts moving one dancer always do. The corpus has no such dance.
 
 ### 10.3 Governing rule — where the hands four begin
 
