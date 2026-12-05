@@ -543,8 +543,8 @@
 > Left Through Fish: the end robins join, "like Mary Cay's Reel or Maid
 > Marian's Fancy", and the larks stay out of the end rows); limiting it to the flagged figure is the agent's call
 > (on every figure, Cut to the Jack's out lark joined the men's 1¼ wave and
-> never left it). Against `rubric` at `423a2d65`: 4,972 to 4,973 compiled
-> in scope (of 5,817), 1 gained (One Fish, Two Fish, in the core set), none
+> never left it). Against `rubric` at `e752b2c9`: 5,041 to 5,042 compiled
+> in scope (of 5,864), 1 gained (One Fish, Two Fish, in the core set), none
 > lost, no progression placement moved; the shift rule alone changes no
 > dance's outcome or placement.
 >
