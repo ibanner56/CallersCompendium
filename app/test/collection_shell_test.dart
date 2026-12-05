@@ -971,36 +971,36 @@ void main() {
       expect(_listRow(copy.id).hitTestable(), findsOneWidget);
     });
 
-    testWidgets('a new dance the search leaves out is selected, not listed', (
-      tester,
-    ) async {
+    testWidgets('a new dance the search leaves out is selected, and a later '
+        'search does not jump to it', (tester) async {
       final repos = openTestRepositories();
-      await repos.dances.create(_dance(id: 'd1', title: 'Matching Dance'));
+      for (var i = 1; i <= 40; i++) {
+        final n = i.toString().padLeft(2, '0');
+        await repos.dances.create(_dance(id: 'd$n', title: 'Aa Dance $n'));
+      }
 
-      await _pumpShell(tester, repos, size: const Size(1400, 900));
+      await _pumpShell(tester, repos, size: const Size(1400, 700));
       await tester.pumpAndSettle();
-      await tester.enterText(
-        find
-            .descendant(
-              of: find.byType(DanceListScreen),
-              matching: find.byType(TextField),
-            )
-            .first,
-        'Matching',
-      );
+      final search = find
+          .descendant(
+            of: find.byType(DanceListScreen),
+            matching: find.byType(TextField),
+          )
+          .first;
+      await tester.enterText(search, 'Aa Dance');
       await tester.pumpAndSettle();
 
       await tester.tap(find.byKey(const ValueKey('new-dance')));
       await tester.pumpAndSettle();
       await tester.enterText(
         find.byKey(const ValueKey('title-field')),
-        'Unrelated Title',
+        'Zz Unrelated Title',
       );
       await tester.tap(find.byKey(const ValueKey('save-dance')));
       await tester.pumpAndSettle();
 
       final saved = (await repos.dances.listAll()).singleWhere(
-        (d) => d.id != 'd1',
+        (d) => d.title == 'Zz Unrelated Title',
       );
       expect(
         tester
@@ -1009,7 +1009,13 @@ void main() {
         saved.id,
       );
       expect(_listRow(saved.id), findsNothing);
-      expect(tester.takeException(), isNull);
+
+      // Clearing the search lists the dance again, at the bottom; the request
+      // the search turned away must not scroll the list down to it now.
+      await tester.enterText(search, '');
+      await tester.pumpAndSettle();
+      expect(_listRow('d01').hitTestable(), findsOneWidget);
+      expect(_listRow(saved.id).hitTestable(), findsNothing);
     });
 
     testWidgets('saving an edit keeps the edited dance selected', (
