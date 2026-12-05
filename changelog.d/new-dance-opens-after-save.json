@@ -3,7 +3,7 @@
   "user_visible": true,
   "app": {
     "fixed": [
-      "On a phone, saving a new dance opens it, as importing one does, instead of leaving you at the list to search for it."
+      "On a phone or other narrow window, saving a new dance opens it, as importing one does, instead of leaving you at the list to search for it."
     ]
   }
 }
