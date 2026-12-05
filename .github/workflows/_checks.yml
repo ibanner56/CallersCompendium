@@ -616,6 +616,12 @@ jobs:
         if: steps.server-package.outputs.present == 'true'
       - name: Test server
         working-directory: server
+        # The zone the core and app suites run in (APP_TEST_TZ in
+        # tools/ci/run_app_tests_with_coverage.py says why); this suite has no
+        # wrapper script, so it is set here. tools/test_preflight.py holds it
+        # equal to preflight's TEST_TZ.
+        env:
+          TZ: Pacific/Honolulu
         run: bash ../tools/ci/retry_transient.sh dart test -j 4 test
         if: steps.server-package.outputs.present == 'true'
       # Save the prebuilt only on a miss, and only once the build hook has

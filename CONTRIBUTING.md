@@ -507,10 +507,10 @@ symlink you can point your editor/PATH at — see the FVM docs.)
    fvm flutter analyze --fatal-infos                   # lint (CI treats infos as errors)
    (cd packages/compendium_core && TZ=Pacific/Honolulu fvm dart test) # core unit tests
    (cd app && TZ=Pacific/Honolulu fvm flutter test)    # app / widget tests
-   fvm dart analyze server && fvm dart test server/test # Athenaeum server
+   fvm dart analyze server && TZ=Pacific/Honolulu fvm dart test server/test # Athenaeum server
    ```
 
-   CI and preflight run the core and app tests in a zone behind UTC
+   CI and preflight run the core, app and server tests in a zone behind UTC
    (`APP_TEST_TZ` in `tools/ci/run_app_tests_with_coverage.py` says why), so
    the commands above set the same `TZ`. Without it, a test of a local date
    passes on a UTC+0 machine whether or not the code uses the UTC date. On

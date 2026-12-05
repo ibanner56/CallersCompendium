@@ -273,7 +273,7 @@ def test_app_tests_cap_flutter_test_concurrency() -> None:
     assert preflight.TEST_JOBS == preflight.test_jobs(os.environ, os.cpu_count())
 
 
-def test_app_and_core_tests_run_behind_utc() -> None:
+def test_app_core_and_server_tests_run_behind_utc() -> None:
     """A UTC+0 runner cannot tell a local-date rule from a UTC one (#2700)."""
     sys.path.insert(0, str(ROOT / "tools" / "ci"))
     import run_app_tests_with_coverage as wrapper
@@ -284,7 +284,7 @@ def test_app_and_core_tests_run_behind_utc() -> None:
         wrapper.APP_TEST_TZ,
         core.CORE_TEST_TZ,
     )
-    for name in ("app-tests", "core-tests"):
+    for name in ("app-tests", "core-tests", "server-tests"):
         (step,) = [step for step in preflight.STEPS if step.name == name]
         assert dict(step.env).get("TZ") == preflight.TEST_TZ, (name, step.env)
         seen: list[object] = []
@@ -300,6 +300,19 @@ def test_app_and_core_tests_run_behind_utc() -> None:
             preflight.run_command = real
         assert status == "ok", (name, status)
         assert seen == [{"TZ": preflight.TEST_TZ}], (name, seen)
+
+
+def test_ci_runs_the_server_suite_behind_utc() -> None:
+    """The server suite has no wrapper script, so `_checks.yml` sets its `TZ`
+    on the step that runs it."""
+    job = workflow_jobs((WORKFLOWS / "_checks.yml").read_text(encoding="utf-8"))[
+        "server-tests"
+    ]
+    steps = re.split(r"\n      - ", job)
+    (step,) = [step for step in steps if "dart test" in step]
+    env = re.search(r"\n        env:\n((?:          .*\n?)+)", step)
+    assert env, step
+    assert f"          TZ: {preflight.TEST_TZ}" in env.group(1).splitlines(), env.group(1)
 
 
 def test_a_command_s_env_is_laid_over_preflight_s_own() -> None:

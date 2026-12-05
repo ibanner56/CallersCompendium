@@ -230,10 +230,11 @@ CORE_PREFIX = b"packages/compendium_core/"
 # suites one path selects. It is no path of this repository, and selects none.
 NOT_MARKDOWN = b"<a change that is not Markdown>"
 DEFAULT_BASE = "origin/main"
-# The zone the app and core suites run in: `APP_TEST_TZ` in
+# The zone the core, app and server suites run in: `APP_TEST_TZ` in
 # `tools/ci/run_app_tests_with_coverage.py` says why. Copied rather than
 # imported, so neither coverage wrapper is one of SCOPING_TOOLS;
-# `tools/test_preflight.py` holds the three equal.
+# `tools/test_preflight.py` holds it equal to theirs and to the `TZ` that
+# `_checks.yml` sets for the server suite.
 TEST_TZ = "Pacific/Honolulu"
 # What decides which steps and test files a default run leaves out. A run
 # scoped by a changed one of these is no evidence for what it left out, so a
@@ -961,6 +962,8 @@ STEPS: tuple[Step, ...] = (
         scope=SERVER,
         needs_binary="fvm",
         needs_path=ROOT / "server" / "pubspec.yaml",
+        # As for app-tests above.
+        env=(("TZ", TEST_TZ),),
         suite=Suite(
             "server",
             fvm("dart", "test"),
