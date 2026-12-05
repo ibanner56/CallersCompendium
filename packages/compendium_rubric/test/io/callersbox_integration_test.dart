@@ -2127,6 +2127,60 @@ void main() {
       expect(nextNeighborsProgressionIndex(dance), 2);
     });
 
+    test('a walk forward to N2 is the progression, as "face N2" is', () {
+      // Agent's call, 2026-12-05, from Hudson's note on Mountains in Sunny
+      // Windows: the import keeps "Walk forward to N2" as a pass through
+      // noted "to n2"; the walk ends facing the next neighbours.
+      for (final note in [
+        'to n2',
+        'role2s to n2',
+        'to neighbor n2',
+        'to n2; role2s going on slight right diagonal',
+      ]) {
+        final dance = _shapedLike(
+          shape: core.FormationShape.dupleImproper,
+          figures: [
+            figure('circle'),
+            core_test.testFigure(move: 'pass_through', note: note),
+            figure('swing', {'who': 'partners'}),
+          ],
+        );
+        expect(nextNeighborsProgressionIndex(dance), 1, reason: note);
+      }
+    });
+
+    test('a walk forward to N2 inside a container counts', () {
+      final dance = _shapedLike(
+        shape: core.FormationShape.dupleImproper,
+        figures: [
+          figure('circle'),
+          core.Figure.meanwhile(
+            beats: 4,
+            figures: [
+              core_test.testFigure(move: 'pass_through', note: 'role1s to n2'),
+              figure('stand_still'),
+            ],
+          ),
+          figure('swing', {'who': 'partners'}),
+        ],
+      );
+      expect(nextNeighborsProgressionIndex(dance), 1);
+    });
+
+    test('a walk forward to other neighbours is not a mention', () {
+      for (final note in ['to n1', 'to n3', 'to shadow']) {
+        final dance = _shapedLike(
+          shape: core.FormationShape.dupleImproper,
+          figures: [
+            figure('circle'),
+            core_test.testFigure(move: 'pass_through', note: note),
+            figure('swing', {'who': 'partners'}),
+          ],
+        );
+        expect(nextNeighborsProgressionIndex(dance), isNull, reason: note);
+      }
+    });
+
     test('a role among the previous neighbours is not a reach', () {
       final dance = _shapedLike(
         shape: core.FormationShape.dupleImproper,

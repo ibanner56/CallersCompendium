@@ -806,7 +806,10 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 > those mentions only as a note. A note dancing *with* the next neighbours
 > ("[with N2]", imported as `with nextNeighbors`) is a reach like a param. A note
 > ending *facing* them ("face N2") places the progression on that figure itself,
-> since it must be done by then. A note-only mention followed later by a figure
+> since it must be done by then, and so does a walk forward to them ("Walk
+> forward to N2", imported as a `pass_through` noted `to n2`, however the walkers or annotations are
+> written) *(agent's call,
+> 2026-12-05, from Hudson's note on Mountains in Sunny Windows)*. A note-only mention followed later by a figure
 > naming plain `neighbors` is an excursion out of the minor set and back, so it
 > is skipped and the scan goes on; a param mention is never skipped. A note
 > clause that speaks of only some dancers or of other neighbours too ("M1 with

@@ -416,6 +416,15 @@
 > with them written either N2 or N3; without its circle ¾ the N2 version
 > refuses as Warren's does, so its new placement is worth Hudson's look.
 >
+> **A walk forward to N2 places the progression (2026-12-05)**: in the N2
+> reading, "Walk forward to N2" (a `pass_through` the import notes `to n2`, inside a container too)
+> is read as "face N2" is: the walk ends facing the next neighbours, so it is
+> the progression. The agent's call, from Hudson's note on Mountains in Sunny
+> Windows (9935), whose swing after its pass through along is still with the
+> original neighbours. Measured on top of the end trade below: 4,993 to 4,994
+> compiled in scope (of 5,817), Mountains in Sunny Windows gained (core set),
+> none lost, no other placement moved.
+>
 > **An end pair trades before an earlier figure (2026-12-05)**: when a figure
 > refuses, the end-effect retry now also tries, from each earlier figure in
 > turn, trading a pair that stood out at an end there, whatever the error
