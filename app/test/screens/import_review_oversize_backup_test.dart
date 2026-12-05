@@ -212,8 +212,12 @@ void main() {
     expect(find.byKey(const ValueKey('import-file-unreadable')), findsNothing);
   });
 
-  // Mutation caught: the spreadsheet and text routes reading a small backup as
-  // a file of its own kind, so the user gets a parse error, not the message.
+  // Mutation caught: the sniff removed from the .csv/.txt/.md reader, so a
+  // small backup under the cap is read as the file it is named as. This goes
+  // through the reader the picker uses (readImportAnyFileBytes via _picking),
+  // with the app's own sources so the file is routed as the app routes it. It
+  // does not run the source's own pickImportCsvFile, which opens a native
+  // dialog; that picker calls the same reader.
   for (final name in ['Compendium backup.txt', 'backup.csv']) {
     testWidgets('choosing a small backup named $name says it is a backup', (
       tester,

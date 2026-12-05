@@ -80,10 +80,12 @@ class ImportFileTooLargeException implements Exception {
   String toString() => 'ImportFileTooLargeException(length: $length)';
 }
 
-/// Raised instead of [ImportFileTooLargeException] when a file over its import
-/// cap begins with a full backup's envelope ([startsWithBackupEnvelope]) and is
-/// no larger than a backup may be, so the user is sent to Restore rather than
-/// told the file is too large.
+/// Raised instead of [ImportFileTooLargeException] when a file begins with a
+/// full backup's envelope ([startsWithBackupEnvelope]) and is no larger than a
+/// backup may be, so the user is sent to Restore rather than told the file is
+/// too large. A `.csv`, `.txt` or `.md` file is judged this way at any size
+/// that is within a backup's, even under its import cap
+/// ([readImportCsvTextBytesCapped]).
 ///
 /// Carries only the typed [length] read — no user prose.
 class ImportFileIsBackupException implements Exception {
@@ -396,14 +398,20 @@ Future<PickedImportFile?> pickImportAnyFile() async {
 /// spreadsheet and text-document pickers, so they give the same cap and the
 /// same backup handling.
 Future<Uint8List> readImportCsvTextBytesCapped(XFile file) async {
-  final head = await _readOpeningBytes(file);
-  if (startsWithBackupEnvelope(head)) {
-    final length = await file.length();
-    // A backup over the backup cap is too large, as one under any other name
-    // is; it falls through to the reader, which says so.
-    if (length <= kMaxBackupFileBytes) {
-      throw ImportFileIsBackupException(length);
-    }
+  // A file over the backup cap is too large, as one under any other name is,
+  // so it is not sniffed; it falls through to the reader, which says so. The
+  // length is only read here, and a failure to read it leaves the sniff to
+  // the reader, as [readImportBytesCapped] does with its size hint.
+  int? length;
+  try {
+    length = await file.length();
+  } on Object {
+    // diagnostics: silent — the length is only a size hint here.
+    length = null;
+  }
+  if ((length == null || length <= kMaxBackupFileBytes) &&
+      startsWithBackupEnvelope(await _readOpeningBytes(file))) {
+    throw ImportFileIsBackupException(length ?? 0);
   }
   return readImportBytesCapped(
     file,
@@ -413,7 +421,8 @@ Future<Uint8List> readImportCsvTextBytesCapped(XFile file) async {
 }
 
 /// The first [kBackupEnvelopeSniffBytes] bytes of [file] (fewer if it is
-/// shorter); the rest of the file is not read.
+/// shorter). On a native file only those bytes are read; a web file is one
+/// chunk and is read whole by the platform, so the sniff is not cheaper there.
 Future<List<int>> _readOpeningBytes(XFile file) async {
   final head = <int>[];
   await for (final chunk in file.openRead()) {

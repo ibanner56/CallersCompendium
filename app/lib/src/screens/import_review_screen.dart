@@ -874,10 +874,11 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       _sourceUri = null;
       _payloadFromFile = true;
     } on ImportFileIsBackupException {
-      // diagnostics: silent — a backup too large for an import, refused with the backup message above
-      // A backup too large to read as an import ([readImportAnyFileBytes])
-      // but small enough for Restore: given the backup message, as a smaller
-      // backup is above, rather than called too large.
+      // diagnostics: silent — a backup refused as an import, with the backup message above; expected, not an error.
+      // A full backup the reader refuses ([readImportAnyFileBytes]): one
+      // saved with a .csv, .txt or .md name at any size, or one over the import
+      // cap but within a backup's: given the backup message, as a backup with
+      // any other name is, rather than read as a file or called too large.
       messenger.showSnackBar(
         SnackBar(
           key: const ValueKey('import-file-is-backup'),
