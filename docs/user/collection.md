@@ -631,10 +631,11 @@ in as free text — it is still recorded as a figure. With **Free-text entry** o
 you can type a whole line at once; see
 [Free-text entry](./authoring.md#free-text-entry).
 
-When you save, the dance is immediately selected in the detail pane so you can
-review it without having to find it in the list — on a tablet or desktop, where
-the list and detail pane are side by side. On a phone the editor closes and
-returns you to the list.
+When you save, the new dance opens so you can review it without having to find
+it in the list. On a tablet or desktop, where the list and detail pane are side
+by side, it is selected in the detail pane; on a phone it opens on its own page,
+and **Back** returns you to the list. Saving changes to a dance you opened with
+**Edit** returns you to that dance.
 
 **[Write & edit dances](./authoring.md)** is the full guide to the editor:
 figures, meanwhile groups, walkthroughs, credits, drafts, and undo. The

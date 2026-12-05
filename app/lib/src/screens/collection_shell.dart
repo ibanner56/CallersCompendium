@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:compendium_core/compendium_core.dart';
 import 'package:flutter/material.dart';
 
@@ -48,7 +50,8 @@ import '../utils/app_scaffold_messenger.dart';
 /// Undo-restore (via [DanceDetailScreen.onRestored]) refreshes the list without
 /// clearing the selection so the restored dance is visible again.
 /// Duplication (via [DanceDetailScreen.onNavigateTo]) refreshes the list and
-/// switches the selection to the new copy's id.
+/// switches the selection to the new copy's id. Saving a new dance selects it
+/// in the detail pane; on the narrow layout its detail page is pushed instead.
 class CollectionShell extends StatefulWidget {
   const CollectionShell({
     super.key,
@@ -167,12 +170,38 @@ class _CollectionShellState extends State<CollectionShell> {
     if (list != null) {
       list.openNewDance();
     } else {
-      // The narrow layout is showing an embedded view in place of the list.
-      Navigator.of(context).push<String>(
-        MaterialPageRoute(builder: (_) => const DanceEditorScreen()),
-      );
+      unawaited(_newDanceOverEmbeddedView());
     }
     return true;
+  }
+
+  /// The narrow layout is showing an embedded view in place of the list, so
+  /// the list cannot open the editor. Opens it here and lands the saved dance
+  /// as the list would: selected in the detail pane if the window is now wide,
+  /// otherwise on its own detail page over the embedded view.
+  Future<void> _newDanceOverEmbeddedView() async {
+    final navigator = Navigator.of(context);
+    final id = await navigator.push<String>(
+      MaterialPageRoute(builder: (_) => const DanceEditorScreen()),
+    );
+    if (!mounted || id == null) return;
+    if (_wide) {
+      _onNewDance(id);
+      return;
+    }
+    await navigator.push<bool>(
+      MaterialPageRoute(
+        builder: (_) => DanceDetailScreen(
+          danceId: id,
+          onReimport: (target) => DanceReimportCoordinator(
+            repos: RepositoriesScope.of(context),
+            callersBox: _callersBox,
+            contraDb: _contraDb,
+            picker: widget.importPicker ?? pickImportFile,
+          ).open(context, target),
+        ),
+      ),
+    );
   }
 
   bool _importDances() {
@@ -503,9 +532,8 @@ class _CollectionShellState extends State<CollectionShell> {
       _onlinePreviewLoading = true;
     });
     try {
-      final preview = await _serviceFor(
-        result.source,
-      ).loadPreview(repos, result);
+      final preview = await _serviceFor(result.source)
+          .loadPreview(repos, result);
       if (!mounted || seq != _onlineSeq) return;
       setState(() {
         _onlinePreview = preview;
