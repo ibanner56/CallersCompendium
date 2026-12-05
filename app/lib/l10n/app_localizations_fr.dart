@@ -12265,15 +12265,15 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String publishedCollectionRightsLabel(String label) {
-    return '$label :';
+  String publishedCollectionRightsLine(String label, String value) {
+    return '$label : $value';
   }
 
   @override
   String get publishedCollectionLicenseLabel => 'Licence';
 
   @override
-  String get publishedCollectionLicenseNone => 'Aucune';
+  String get publishedCollectionLicenseNone => 'Aucune licence';
 
   @override
   String get publishedCollectionGrantorLabel => 'Autorisation de';
@@ -12293,13 +12293,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String publishedCollectionInLibrary(int held, int total) {
-    String _temp0 = intl.Intl.pluralLogic(
-      held,
-      locale: localeName,
-      other: '$held danses sur $total dans votre bibliothèque',
-      one: '1 danse sur $total dans votre bibliothèque',
-    );
-    return '$_temp0';
+    return '$held sur $total danses dans votre bibliothèque';
   }
 
   @override

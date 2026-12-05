@@ -17621,11 +17621,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 dance} other{{count} dances}} · version {version}'**
   String publishedCollectionSummary(int count, String version);
 
-  /// Wraps a label in a published collection's rights lines (License, Permission from, Granted to, Basis, Covers) before its value; adjust the spacing before the colon as the language requires. {label} is one of the publishedCollection*Label strings.
+  /// One of a published collection's rights lines: {label} is one of the publishedCollection*Label strings (License, Permission from, Granted to, Basis, Covers) and {value} is the publisher's text for it. The label is shown in bold, so keep {label} whole and before {value}; adjust the punctuation and spacing between them as the language requires.
   ///
   /// In en, this message translates to:
-  /// **'{label}:'**
-  String publishedCollectionRightsLabel(String label);
+  /// **'{label}: {value}'**
+  String publishedCollectionRightsLine(String label, String value);
 
   /// Label for the licence a published collection is released under, such as CC0-1.0.
   ///
@@ -17633,10 +17633,10 @@ abstract class AppLocalizations {
   /// **'License'**
   String get publishedCollectionLicenseLabel;
 
-  /// Shown as a published collection's licence when the publisher declares no licence (the licence keyword NONE).
+  /// Shown as a published collection's licence when the publisher declares the SPDX keyword NONE, meaning no licence is granted. Must not read as 'no restrictions'.
   ///
   /// In en, this message translates to:
-  /// **'None'**
+  /// **'No license'**
   String get publishedCollectionLicenseNone;
 
   /// Label for who gave permission to publish a collection; the value is a name supplied by the publisher.
@@ -17672,7 +17672,7 @@ abstract class AppLocalizations {
   /// Status of an imported published collection: how many of its dances are in the user's library now.
   ///
   /// In en, this message translates to:
-  /// **'{held, plural, =1{1 of {total} dances in your library} other{{held} of {total} dances in your library}}'**
+  /// **'{held} of {total} dances in your library'**
   String publishedCollectionInLibrary(int held, int total);
 
   /// Status of a published collection when an older version of it was imported; {version} is that older version number.

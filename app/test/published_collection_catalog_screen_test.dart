@@ -313,12 +313,14 @@ void main() {
 
     Future<void> pump(
       WidgetTester tester, {
-      String source = '',
+      String? source,
       PublishedCollectionStatus? status,
+      Locale? locale,
     }) async {
-      final body = source.isEmpty ? manifest() : source;
+      final body = source ?? manifest();
       await tester.pumpWidget(
         MaterialApp(
+          locale: locale,
           localizationsDelegates: testLocalizationsDelegates,
           supportedLocales: testSupportedLocales,
           home: PublishedCollectionCatalogScreen(
@@ -353,15 +355,32 @@ void main() {
         find.text('Covers: Calling notes, Walkthrough, newField'),
         findsOneWidget,
       );
+      // The label, with its punctuation, is the bold part of the line.
+      final line = tester.widget<Text>(find.text('Basis: author'));
+      final spans = (line.textSpan! as TextSpan).children!.cast<TextSpan>();
+      expect(spans.map((s) => s.text), ['Basis: ', 'author']);
+      expect(spans.first.style?.fontWeight, FontWeight.w600);
+      expect(spans.last.style, isNull);
       // Internal identifiers are not shown.
       expect(find.textContaining('foda-1'), findsNothing);
       expect(find.textContaining('Supersedes'), findsNothing);
     });
 
-    testWidgets('a NONE licence reads as None', (tester) async {
-      await pump(tester, source: manifest(license: 'NONE', fields: []));
+    testWidgets('a list and a label use the language\'s punctuation', (
+      tester,
+    ) async {
+      await pump(tester, locale: const Locale('ja'));
 
-      expect(find.text('License: None'), findsOneWidget);
+      expect(find.text('対象: コーリングノート、ウォークスルー、newField'), findsOneWidget);
+    });
+
+    testWidgets('a NONE licence reads as No license', (tester) async {
+      await pump(
+        tester,
+        source: manifest(license: 'NONE', fields: []),
+      );
+
+      expect(find.text('License: No license'), findsOneWidget);
       expect(find.text('Covers: none'), findsOneWidget);
     });
 

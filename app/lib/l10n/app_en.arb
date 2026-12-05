@@ -15969,13 +15969,17 @@
       }
     }
   },
-  "publishedCollectionRightsLabel": "{label}:",
-  "@publishedCollectionRightsLabel": {
-    "description": "Wraps a label in a published collection's rights lines (License, Permission from, Granted to, Basis, Covers) before its value; adjust the spacing before the colon as the language requires. {label} is one of the publishedCollection*Label strings.",
+  "publishedCollectionRightsLine": "{label}: {value}",
+  "@publishedCollectionRightsLine": {
+    "description": "One of a published collection's rights lines: {label} is one of the publishedCollection*Label strings (License, Permission from, Granted to, Basis, Covers) and {value} is the publisher's text for it. The label is shown in bold, so keep {label} whole and before {value}; adjust the punctuation and spacing between them as the language requires.",
     "placeholders": {
       "label": {
         "type": "String",
         "example": "License"
+      },
+      "value": {
+        "type": "String",
+        "example": "CC0-1.0"
       }
     }
   },
@@ -15983,9 +15987,9 @@
   "@publishedCollectionLicenseLabel": {
     "description": "Label for the licence a published collection is released under, such as CC0-1.0."
   },
-  "publishedCollectionLicenseNone": "None",
+  "publishedCollectionLicenseNone": "No license",
   "@publishedCollectionLicenseNone": {
-    "description": "Shown as a published collection's licence when the publisher declares no licence (the licence keyword NONE)."
+    "description": "Shown as a published collection's licence when the publisher declares the SPDX keyword NONE, meaning no licence is granted. Must not read as 'no restrictions'."
   },
   "publishedCollectionGrantorLabel": "Permission from",
   "@publishedCollectionGrantorLabel": {
@@ -16007,7 +16011,7 @@
   "@publishedCollectionNotImported": {
     "description": "Status of a published collection none of whose dances have been imported."
   },
-  "publishedCollectionInLibrary": "{held, plural, =1{1 of {total} dances in your library} other{{held} of {total} dances in your library}}",
+  "publishedCollectionInLibrary": "{held} of {total} dances in your library",
   "@publishedCollectionInLibrary": {
     "description": "Status of an imported published collection: how many of its dances are in the user's library now.",
     "placeholders": {

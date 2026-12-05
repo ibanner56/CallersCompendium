@@ -11629,21 +11629,21 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String publishedCollectionRightsLabel(String label) {
-    return '$label:';
+  String publishedCollectionRightsLine(String label, String value) {
+    return '$label: $value';
   }
 
   @override
   String get publishedCollectionLicenseLabel => 'ライセンス';
 
   @override
-  String get publishedCollectionLicenseNone => 'なし';
+  String get publishedCollectionLicenseNone => 'ライセンスなし';
 
   @override
-  String get publishedCollectionGrantorLabel => '許可した人';
+  String get publishedCollectionGrantorLabel => '許可元';
 
   @override
-  String get publishedCollectionHolderLabel => '許可された人';
+  String get publishedCollectionHolderLabel => '許可先';
 
   @override
   String get publishedCollectionBasisLabel => '根拠';
@@ -11656,12 +11656,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String publishedCollectionInLibrary(int held, int total) {
-    String _temp0 = intl.Intl.pluralLogic(
-      held,
-      locale: localeName,
-      other: 'ライブラリに $total 件中 $held 件のダンス',
-    );
-    return '$_temp0';
+    return '$total 件中 $held 件のダンスがライブラリにあります';
   }
 
   @override

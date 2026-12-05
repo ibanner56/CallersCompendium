@@ -6,10 +6,11 @@ import '../published_collections/published_collection_manifest.dart';
 import '../published_collections/published_collection_service.dart';
 import '../theme/app_spacing.dart';
 
-typedef PublishedCollectionImportCallback = Future<void> Function(
-  PublishedCollectionEntry entry,
-  List<int> archiveBytes,
-);
+typedef PublishedCollectionImportCallback =
+    Future<void> Function(
+      PublishedCollectionEntry entry,
+      List<int> archiveBytes,
+    );
 
 class PublishedCollectionStatus {
   const PublishedCollectionStatus({
@@ -260,8 +261,9 @@ class _PublishedCollectionCatalogState
     final unsupported = !entry.isSupported;
     final archiveError = _archiveError != null && _archiveErrorEntry == entry;
     final statusFuture = _statusFutureFor(entry);
-    final metaStyle = Theme.of(context).textTheme.bodyMedium
-        ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
+    final metaStyle = Theme.of(context).textTheme.bodyMedium?.copyWith(
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+    );
     return Card(
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
       child: Padding(
@@ -287,8 +289,9 @@ class _PublishedCollectionCatalogState
                     padding: const EdgeInsets.only(top: AppSpacing.sm),
                     child: Text(
                       line,
-                      style: Theme.of(context).textTheme.bodyMedium
-                          ?.copyWith(fontWeight: FontWeight.w600),
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   );
                 },
@@ -354,7 +357,8 @@ class _PublishedCollectionCatalogState
 
   /// The signed licence and permission declaration, one labelled line each.
   /// The values are publisher text and shown as signed; only the licence
-  /// keyword `NONE` and known dance-field ids are localized. The recipient
+  /// keyword `NONE` (SPDX: no licence is granted) and known dance-field ids are
+  /// localized. The recipient
   /// line is left out when it repeats the grantor.
   List<Widget> _rightsRows(
     BuildContext context,
@@ -377,27 +381,48 @@ class _PublishedCollectionCatalogState
         l10n.publishedCollectionCoversLabel,
         permission.fields.isEmpty
             ? l10n.publishedCollectionNoCoveredFields
-            : permission.fields.map((f) => _fieldLabel(l10n, f)).join(', '),
+            : permission.fields
+                  .map((f) => _fieldLabel(l10n, f))
+                  .join(l10n.commonListSeparator),
       ),
     ];
     final style = Theme.of(context).textTheme.bodyMedium;
     return [
       for (final (label, value) in rows)
-        Text.rich(
-          TextSpan(
-            children: [
-              TextSpan(
-                text: l10n.publishedCollectionRightsLabel(label),
-                style: const TextStyle(fontWeight: FontWeight.w600),
-              ),
-              const TextSpan(text: ' '),
-              TextSpan(text: value),
-            ],
-          ),
-          style: style,
+        _labelledLine(
+          l10n.publishedCollectionRightsLine(label, value),
+          label,
+          style,
         ),
     ];
   }
+}
+
+/// [line] with its first occurrence of [label] in bold. The translation
+/// decides where the label sits and what separates it from the value; if it
+/// does not contain the label verbatim, the line is shown plain.
+Widget _labelledLine(String line, String label, TextStyle? style) {
+  final at = line.indexOf(label);
+  if (at < 0) return Text(line, style: style);
+  final end = at + label.length;
+  // Carry the label's own punctuation (": ", " :") into the bold run.
+  var boldEnd = end;
+  while (boldEnd < line.length && ' :：'.contains(line[boldEnd])) {
+    boldEnd++;
+  }
+  return Text.rich(
+    TextSpan(
+      children: [
+        if (at > 0) TextSpan(text: line.substring(0, at)),
+        TextSpan(
+          text: line.substring(at, boldEnd),
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+        TextSpan(text: line.substring(boldEnd)),
+      ],
+    ),
+    style: style,
+  );
 }
 
 /// A localized name for a dance field a permission declaration covers; an id
