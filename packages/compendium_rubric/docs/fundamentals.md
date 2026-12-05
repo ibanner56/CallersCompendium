@@ -965,7 +965,7 @@ waves.*
 | **Becket CW** / **Becket CCW** (two separate formations) | DI circled **left one place** — **partners share a column**, both lines facing **across (in)**. c4 = 1s line, c0 = 2s line. Direction sets progression sense (§10.6). Tracked as two formations for now (only two directions exist); easy to unify later. | **Active** |
 | **Indecent** | Duple Improper with every couple on the other side: the **1s proper**, the **2s improper** *(Hudson's note on Circular Logic, 2026-11-25)*: `[[L1-A,0,0,0,R1-A],[R2-B,0,0,0,L2-B]]`. Each couple keeps its DI facing (1s face down, 2s face up) and so stands **crossed**, Lark on the right; a swing that normalizes a couple leaves it as in Duple Improper. The facings are the *agent's call*. A couple changing over at **either** end stands crossed as that number's start does (§10.2). Same hands fours, numbering and travel as Duple Improper. Caller's Box "Duple Minor - Indecent". | **Active** |
 | **Progressed Improper** | Duple Improper with the **1s below the 2s** in each hands four *(user-ruled 2026-11-24)*: `[[L2-B,0,0,0,R2-B],[R1-A,0,0,0,L1-A]]`. Each couple keeps its DI side and facing (2s face up, 1s face down), which the normalization rule gives for that matrix *(agent's call; on the Caller's Box corpus, facing every couple the other way changes no outcome)*. Same hands fours, numbering and travel as Duple Improper. | **Active** |
-| **Reverse Progression Improper** | The Duple Improper matrix with the progression sense reversed: the **1s travel up** and the **2s down**, so couple B and the next hands four's couple C are **next neighbours** *(Hudson's note on Galena, 2026-12-05: "This is marked as reverse progression improper - that means B and C are next neighbors")*. A couple changing over at either end stands **crossed**, Lark on the right, as in Indecent ("Couples wait out on the ends Indecent, with the lark on the right and the robin on the left"), and takes **#2 at the top and #1 at the bottom**, since the couple that runs off the top is a 1 and comes back down. The oracle's second round is §10.3.2's note. Same hands fours as Duple Improper. Caller's Box "Duple Minor - Reverse progression improper". | **Active** |
+| **Reverse Progression Improper** | The Duple Improper matrix with the progression sense reversed: the **1s travel up** and the **2s down**, so couple B and the next hands four's couple C are **next neighbours** *(Hudson's note on Galena, 2026-12-05: "This is marked as reverse progression improper - that means B and C are next neighbors")*. A couple changing over at either end stands **crossed**, Lark on the right, as in Indecent ("Couples wait out on the ends Indecent, with the lark on the right and the robin on the left"), and takes **#2 at the top and #1 at the bottom**, since the couple that runs off the top is a 1 and comes back down. The Duple Improper start matrix, reading "next neighbours" as the 1s travelling up, and the end numbers are the *agent's calls* from that ruling. The oracle's second round is §10.3.2's note. Same hands fours as Duple Improper. Caller's Box "Duple Minor - Reverse progression improper". | **Active** |
 
 ---
 
@@ -1013,7 +1013,8 @@ When the flagged progression executes, the **couple** currently collected into t
    top of a **Duple Proper** set, where the couple turning down stands **crossed** (Lark→c0,
    Robin→c4), as the 1s start (§9, `FormationType.topEndCrossed`): nobody crosses the set at
    the top of a proper set *(agent's call, following the 2026-11-24 ruling in §9)*. In an
-   **Indecent** set the couple stands crossed at **both** ends, as both of its starts do
+   **Indecent** set the couple stands crossed at **both** ends, as both of its starts do, and so
+   it does in a **Reverse Progression Improper** set *(Hudson's note on Galena, 2026-12-05)*
    (`topEndCrossed`, `bottomEndCrossed`; agent's call, from Hudson's 2026-11-25 start).
 
 All **interior** rows are left **unchanged** by the progression step itself.
@@ -1124,6 +1125,7 @@ arriving dancers happened to hold:
 | **Duple Improper** | the 2s (they travel up) | as 1s | **#1** | #2 |
 | **Becket CW** | c0, the 2s line | c4, the 1s line | **#1** | #2 |
 | **Becket CCW** | c4, the 1s line | c0, the 2s line | **#2** | #1 |
+| **Reverse Progression Improper** | the 1s (they travel up) | as 2s | **#2** | #1 |
 
 **Becket CCW is the mirror, and this is easy to get wrong.** It is tempting to state the rule
 as "the couple waiting out at the top is a #1 couple" — true for Duple Improper and for
@@ -1377,6 +1379,10 @@ into a hands four — with D.
 > waiting out, and round 2 gives C A E B F D with nobody waiting, where the Double dance
 > Retrograde Rotunda (Caller's Box #18706) finishes. The figures' own change-overs are
 > unchanged: a progression flagged while a couple still stands at its end finds it exempt.
+> **Known limit:** a Double whose second flagged figure falls *after* the figures have traded
+> the waiting couple back in would find the newly arrived couple alone in the end row and mark
+> it, where the oracle marks nobody, so it would mismatch. No Caller's Box dance does this today
+> (Retrograde Rotunda flags its arch and dive before the trade).
 
 > **The marking rule is deliberately positional**, not "is this couple already in a complete
 > band?" In a settled Duple Improper set *every* row holds a whole couple, so an end row
@@ -1387,7 +1393,7 @@ into a hands four — with D.
 ### 10.4 End vs. middle — the mechanical difference
 
 - **Ends (row 0 & row N):** take that end's number (§10.2.2 — assigned, not flipped), turn to
-  face into the set, re-normalize (crossed at the top of a Duple Proper set and at either end of an Indecent one, §10.2), and (per §10.3) drop out of the active h4 for a round —
+  face into the set, re-normalize (crossed at the top of a Duple Proper set and at either end of an Indecent or Reverse Progression Improper one, §10.2), and (per §10.3) drop out of the active h4 for a round —
   waiting at the very top / bottom.
 - **Middle:** interior couples keep their number and facing, but because the end couples
   drop out, the interior couples **re-pair with the couple from the adjacent original h4** —

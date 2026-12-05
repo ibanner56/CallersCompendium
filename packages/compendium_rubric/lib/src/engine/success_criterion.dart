@@ -144,7 +144,11 @@ final class ProgressionCriterion extends SuccessCriterion {
   /// it, the one that came back. Worked on three hands four, A–F from the top:
   /// round 1 gives A C B E D F with A and F waiting, round 2 C A E B F D with
   /// nobody waiting, which is where a Double dance, Retrograde Rotunda
-  /// (Caller's Box #18706), finishes (agent's call).
+  /// (Caller's Box #18706), finishes (agent's call). The returning couples
+  /// keep the facing they waited with; end-state equality compares cells,
+  /// not facing. This bypasses [applyEndNormalization] for that one round,
+  /// so a figure-side change-over flagged after the waiting couple has
+  /// traded back in would disagree with it (`docs/fundamentals.md` §10.3.2).
   Formation _oneProgression(Formation formation) {
     final served = waitingCouples(formation);
     final shifted = _shift(formation);

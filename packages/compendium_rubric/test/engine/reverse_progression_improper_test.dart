@@ -155,6 +155,23 @@ void main() {
     });
   });
 
+  group('Reverse Progression Improper triple', () {
+    test('a third round sends C and D out through the usual change-over', () {
+      expect(_after(3, handsFour: 3), [
+        'L2-C . . . R2-C',
+        'R1-E . . . L1-E',
+        'L2-A . . . R2-A',
+        'R1-F . . . L1-F',
+        'L2-B . . . R2-B',
+        'R1-D . . . L1-D',
+      ]);
+      final end = const ProgressionCriterion(
+        count: 3,
+      ).expected(startingFormation(_type, handsFour: 3));
+      expect(waitingOutRows(end), [0, 5]);
+    });
+  });
+
   group('Caller\'s Box dances in Reverse Progression Improper', () {
     for (final (record, reason) in [
       (_galena, 'B and C swing as next neighbours'),

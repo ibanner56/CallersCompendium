@@ -421,14 +421,18 @@
 > read as Duple Improper. It starts in the Duple Improper matrix, but the 1s
 > travel up and the 2s down, so couple B and the next hands four's couple C
 > are next neighbours; a couple waits out at either end crossed, lark on the
-> right, as in Indecent, and takes #2 at the top and #1 at the bottom. All
-> user-ruled (Hudson's note on Galena: "B and C are next neighbors. Couples
-> wait out on the ends Indecent, with the lark on the right and the robin on
-> the left"). The agent's call is the progression oracle's second round:
+> right, as in Indecent, and takes #2 at the top and #1 at the bottom. B
+> and C as next neighbours and the crossed ends are user-ruled (Hudson's
+> note on Galena: "B and C are next neighbors. Couples wait out on the ends
+> Indecent, with the lark on the right and the robin on the left"); the
+> Duple Improper start, the 1s travelling up and the end numbers are the
+> agent's calls that follow from it, as is the progression oracle's second
+> round:
 > since couples travel away from their own hands four, a couple that waited
 > out comes back in by trading with the couple arriving at its end, so the
 > oracle moves the waiting couples too and a round that brings them back
-> marks nobody new (`fundamentals.md` §10.3.2). Against `rubric` at
+> marks nobody new (`fundamentals.md` §10.3.2, which notes the one shape
+> the figures could still disagree with it on). Against `rubric` at
 > `62d5bb17`: 5,042 to 5,051 compiled in scope (of 5,862), 10 gained
 > (Galena in the core set; Retrograde Rotunda is the one Double), 1 lost:
 > Balance and Pass Out (6414), which compiled only as Duple Improper: its

@@ -65,7 +65,8 @@ enum FormationType {
   ///
   /// Reverse Progression Improper is the other mirror: its 1s travel **up**
   /// ([reversesProgression]), so the couple that runs off the top is a 1,
-  /// and it re-enters travelling down, as a 2.
+  /// and it re-enters travelling down, as a 2 (agent's call, following from
+  /// Hudson's Galena note on [reversesProgression]).
   CoupleNumber get topEndNumber => this == becketCcw || reversesProgression
       ? CoupleNumber.two
       : CoupleNumber.one;
