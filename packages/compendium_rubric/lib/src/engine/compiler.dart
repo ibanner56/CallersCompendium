@@ -115,15 +115,18 @@ class Dance {
 /// refusal (§3.2, §3.3) unless a pair waiting at an end trading places lets
 /// the whole dance compile (`docs/fundamentals.md` §10.7) → compare the result
 /// against the criterion's independently computed expectation (§3.4, §3.5).
-/// Either a refusal straight after an allemande, shoulder round or hey, or a
-/// result that lands elsewhere, is first retried from that figure's short
+/// A refusal straight after an allemande, shoulder round or hey, a refusal
+/// further on, or a result that lands elsewhere, is first retried from that figure's short
 /// waves (`docs/fundamentals.md` §8.5.8), or, after a centre same-role
 /// swing, with each pair ending in the other's place (the Spin Orbit
 /// Decoupler, §8.5.9), kept only if the whole dance compiles.
 /// Then a dance naming the next, third or fourth neighbours that still does
 /// not compile is run once more with end crossing (§10.8), and last, a dance
 /// naming any distance along the set with the Ring of Power (§10.9), then
-/// with both; each is kept only if the whole dance then compiles. Under the
+/// with both; each is kept only if the whole dance then compiles. Last of all
+/// it is run with a pair that stood out at an end trading before an earlier
+/// figure than the one that refuses (`withEarlierEndTrades`, §10.7), kept
+/// only if the whole dance then compiles. Under the
 /// Swingline Stapler (`withSwinglineStapler`, §10.10) the fold starts from
 /// the line the dance's last swing leaves rather than the plain start.
 ///
@@ -156,6 +159,24 @@ CompileResult compile(Dance dance) {
     inherited: warnings,
     spentRows: const {},
   );
+  final result = _withWholeDanceRetries(dance, run);
+  if (result is Compiled || !wholeDanceRetriesAllowed) return result;
+  // Last of all (fundamentals §10.7, the agent's call from Hudson's note on
+  // The Baby Jo): the dance once more with a pair that stood out at an end
+  // trading before an earlier figure than the one that refuses, kept only if
+  // it then compiles. Last, so it never changes how a dance that compiles
+  // any other way gets there.
+  final traded = withEarlierEndTrades(run);
+  return traded is Compiled ? traded : result;
+}
+
+/// [run] (the plain fold), then, for a dance that reaches and where they are
+/// allowed, the whole-dance retries: end crossing, the Ring of Power, and
+/// both. The plain result when none compiles.
+CompileResult _withWholeDanceRetries(
+  Dance dance,
+  CompileResult Function() run,
+) {
   final first = run();
   if (first is Compiled || !_reaches(dance)) return first;
   if (!wholeDanceRetriesAllowed) return first;
@@ -299,7 +320,11 @@ List<_Reading> _readingsAfter(
 /// **End effects** (`docs/fundamentals.md` §10.7, user-ruled 2026-11-24).
 /// When a figure refuses and the error names a dancer waiting at an end, the
 /// fold is re-run from that figure with the two dancers standing alone in that
-/// end row traded in place ([endEffectCandidates], [tradeInPlace]). The
+/// end row traded in place ([endEffectCandidates], [tradeInPlace]). Whatever
+/// the error names, it is then re-run from each earlier figure of this fold,
+/// in order, with a pair that stood out at an end there traded before it
+/// (agent's call, 2026-12-05, from Hudson's note on The Baby Jo; only under
+/// [withEarlierEndTrades], which `compile` runs last of all). The
 /// retried fold is kept only if the **whole** dance then compiles; otherwise
 /// the original refusal is reported, so a retry never turns one failure into
 /// another or touches a dance that compiles without it. Each end trades at
@@ -309,9 +334,10 @@ List<_Reading> _readingsAfter(
 /// user-ruled 2026-11-24), **a shoulder round or a hey** (Hudson's notes,
 /// 2026-11-25). When the figure straight after one of them refuses (and no
 /// end-effect trade rescued it), the fold is re-run from that figure with the
-/// set in its short-wave reading ([waveReadingAfter]). When every figure runs
-/// but the dance lands elsewhere, it is re-run from the figure after each
-/// figure of this fold that has a reading, in order. A refusal straight after
+/// set in its short-wave reading ([waveReadingAfter]). When a figure further
+/// on refuses, or every figure runs but the dance lands elsewhere, it is
+/// re-run from the figure after each earlier figure of this fold that has a
+/// reading, in order. A refusal straight after
 /// a whole-turn allemande is also re-run from the allemande with the set in
 /// the short-wave reading of the figure before it (§8.5.8). Each is kept only
 /// if the whole dance compiles.
@@ -349,8 +375,27 @@ CompileResult _foldFrom(
           List<Warning> warnings,
         })
       >[];
+  // The set each figure of this fold was handed, for an end trade read in
+  // before an earlier figure than the one that refuses (§10.7).
+  final checkpoints =
+      <
+        ({
+          int index,
+          Formation state,
+          Formation? previous,
+          FigureFold fold,
+          List<Warning> warnings,
+        })
+      >[];
   for (var index = from; index < dance.figures.length; index++) {
     final figure = dance.figures[index];
+    checkpoints.add((
+      index: index,
+      state: state,
+      previous: previousState,
+      fold: fold.copy(),
+      warnings: [...warnings],
+    ));
     // Linted against the state the figure is handed, before it runs -- a
     // state-dependent observation is only meaningful about its own input.
     // A figure following a reach is danced one phase over, so that is its
@@ -482,6 +527,101 @@ CompileResult _foldFrom(
                 ],
                 spentRows: spentRows,
                 waveRetried: {...waveRetried, index - 1},
+              );
+              if (retry is Compiled) return retry;
+            }
+          }
+        }
+        // A refusal further on is also retried from each earlier figure's
+        // reading, in order, as a mismatched end is: Missing Duck's women's
+        // allemande 1/2 leaves the short wave its slides need two figures
+        // later (Hudson's note, 2026-12-05: the 1/2 gets the same retry as
+        // 1 and 1 1/2; reaching past the figure straight after is the agent's
+        // call). A fold that is itself a retry records no readings, so this
+        // runs once along one path.
+        final pastWholeTurn =
+            index >= 2 &&
+            !waveRetried.contains(index - 1) &&
+            dance.figures[index - 1].operation is Allemande &&
+            (dance.figures[index - 1].operation as Allemande).turn % 1 == 0;
+        for (final reading in readings) {
+          if (reading.index + 1 >= index) continue;
+          // The retry past a whole-turn allemande, above, has just re-folded
+          // from this reading with the same arguments (from review).
+          if (pastWholeTurn &&
+              reading.index == index - 2 &&
+              reading.reading.kind == WarningKind.allemandeWaveRetry) {
+            continue;
+          }
+          final retry = _foldFrom(
+            dance,
+            input: input,
+            state: reading.reading.state,
+            fold: reading.fold.copy(),
+            from: reading.index + 1,
+            previous: reading.handed,
+            inherited: [
+              ...reading.warnings,
+              Warning(
+                reading.reading.kind,
+                opIndex: reading.index + 1,
+                detail:
+                    '${figure.name} (figure ${index + 1}) refused, and the '
+                    'dance is danced on from '
+                    '${reading.reading.what('the ${dance.figures[reading.index].name} before')}',
+              ),
+            ],
+            spentRows: spentRows,
+            waveRetried: {...waveRetried, reading.index + 1},
+          );
+          if (retry is Compiled) return retry;
+        }
+        // Before an earlier figure: the last resort, made only under
+        // [withEarlierEndTrades], which `compile` runs after every other way
+        // to compile the dance has failed (§10.7).
+        if (spentRows.length < maxEndEffectSwaps && earlierEndTradesActive) {
+          // A pair that could still trade straight before the refusing
+          // figure is the same-figure retry's to answer, which asks the
+          // refusal to name them: trading it earlier would only relabel that
+          // trade.
+          final stillHere = {
+            for (final (_, pair) in endEffectCandidates(
+              state,
+              previous: previousState,
+              error: null,
+              spentRows: spentRows,
+            ))
+              pair,
+          };
+          for (final cp in checkpoints) {
+            if (cp.index >= index) continue;
+            for (final (row, pair) in endEffectCandidates(
+              cp.state,
+              previous: cp.previous,
+              error: null,
+              spentRows: spentRows,
+            )) {
+              if (stillHere.contains(pair)) continue;
+              final retry = _foldFrom(
+                dance,
+                input: input,
+                state: tradeInPlace(cp.state, pair),
+                fold: cp.fold.copy(),
+                from: cp.index,
+                previous: cp.previous,
+                inherited: [
+                  ...cp.warnings,
+                  Warning(
+                    WarningKind.endEffectSwap,
+                    opIndex: cp.index,
+                    detail:
+                        '${pair.$1} and ${pair.$2}, waiting at an end, trade '
+                        'places before ${dance.figures[cp.index].name} so the '
+                        'dance can go on',
+                  ),
+                ],
+                spentRows: {...spentRows, row},
+                waveRetried: waveRetried,
               );
               if (retry is Compiled) return retry;
             }

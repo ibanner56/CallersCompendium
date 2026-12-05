@@ -10,9 +10,10 @@ import '../ops/diagnostics.dart';
 const maxEndEffectSwaps = 2;
 
 /// The pairs of dancers an end-effect retry may trade in place before the
-/// figure that refused with [error] (`docs/fundamentals.md` §10.7).
+/// figure handed [state]: the one that refused with [error], or an earlier
+/// one (`docs/fundamentals.md` §10.7).
 ///
-/// A pair qualifies when, in [state] (the set the refusing figure was handed):
+/// A pair qualifies when, in [state] (the set that figure was handed):
 ///
 /// - they are the **only two dancers** in the top or bottom row, whoever they
 ///   are: partners, or a neighbour or shadow pair left there by a figure that
@@ -30,8 +31,11 @@ const maxEndEffectSwaps = 2;
 ///   the top, say). A figure for part of the set, which leaves some of the
 ///   middle standing too, says nothing about who is waiting, and a pair in a
 ///   live hands four is never offered for it;
-/// - [error] **names one of them**, so the retry only answers a refusal about
-///   the dancers at the end;
+/// - [error] **names one of them**, so the retry at the refusing figure only
+///   answers a refusal about the dancers at the end. A null [error] skips
+///   this check: the retry before an earlier figure than the one that
+///   refused passes none, since that refusal names whoever the later figure
+///   could not place;
 /// - their row is not in [spentRows]: each end trades at most once along one
 ///   fold.
 ///
@@ -40,7 +44,7 @@ const maxEndEffectSwaps = 2;
 List<(int, (DancerId, DancerId))> endEffectCandidates(
   Formation state, {
   required Formation? previous,
-  required OpError error,
+  required OpError? error,
   Set<int> spentRows = const {},
 }) {
   if (previous == null) return const [];
@@ -65,8 +69,10 @@ List<(int, (DancerId, DancerId))> endEffectCandidates(
       (id) => !ids.contains(id) && !stood(id),
     );
     if (!othersMoved) continue;
-    final message = error.message;
-    if (!ids.any((id) => message.contains('$id'))) continue;
+    final message = error?.message;
+    if (message != null && !ids.any((id) => message.contains('$id'))) {
+      continue;
+    }
     found.add((row, (ids[0], ids[1])));
   }
   return found;

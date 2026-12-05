@@ -90,10 +90,26 @@ T asChangeOver<T>(T Function() body) =>
 
 bool get _changingOver => Zone.current[_changingOverKey] == true;
 
+final Object _earlierEndTradesKey = Object();
+
+/// Runs [body] with end trades **before an earlier figure** on
+/// (`docs/fundamentals.md` §10.7): when a figure refuses, a pair that stood
+/// out at an end before an earlier figure may trade there, whatever the
+/// refusal names. `compile` runs a dance through this last of all, once every
+/// other way to compile it has failed, and keeps it only if the whole dance
+/// then compiles.
+T withEarlierEndTrades<T>(T Function() body) =>
+    runZoned(body, zoneValues: {_earlierEndTradesKey: true});
+
+/// Whether this code runs with end trades before an earlier figure (§10.7).
+bool get earlierEndTradesActive => Zone.current[_earlierEndTradesKey] == true;
+
 final Object _noWholeDanceRetriesKey = Object();
 
 /// Runs [body] with `compile` making neither of its whole-dance retries, end
-/// crossing (§10.8) and the Ring of Power (§10.9): the Caller's Box import
+/// crossing (§10.8) and the Ring of Power (§10.9), nor its last resort, an
+/// end trade before an earlier figure than the one that refused (§10.7):
+/// the Caller's Box import
 /// tries every reading of a dance without them first.
 T withoutWholeDanceRetries<T>(T Function() body) =>
     runZoned(body, zoneValues: {_noWholeDanceRetriesKey: true});

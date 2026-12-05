@@ -416,6 +416,100 @@
 > with them written either N2 or N3; without its circle ¾ the N2 version
 > refuses as Warren's does, so its new placement is worth Hudson's look.
 >
+> **A revolving door follows its own steps (2026-12-05)**: the Caller's Box
+> import now reads a `Revolving door:` from the steps written under it, the
+> centre allemande naming who leads and by which hand and the star promenade
+> whom they carry, instead of leaving it at the taxonomy's defaults (role2s
+> by the right, dropping off partners). User-ruled (Hudson's note on For All,
+> There Exists, Such That: role1s, partners, right); reading each step on its
+> own is the agent's call. An importer change in `compendium_core`, ported to
+> `main` in its own PR. Against `rubric` at `5231eb35`: 5,031 to 5,041
+> compiled in scope (of 5,864), 11 gained (For All, There Exists, Such That
+> in the core set), 1 lost: Five Threes Walk into a Bar (19802), whose
+> "N1 neighbor star promenade 1/2 (N1R)" then "Men allemande right 1/2" now
+> reads as the role1s carrying neighbours, and lands elsewhere; it compiled
+> only with the defaults; it is the one corpus door whose centre annotation
+> (N1R) does not name the role its allemande does, so it is for Hudson's
+> look. No progression placement moved.
+>
+> **A dolphin hey is a no-op (2026-12-05)**: user-ruled (Hudson: "a full
+> dolphin hey is a no-op"); the taxonomy gives it no length, so every one is
+> read as full. His ruling for a half dolphin hey (it "swaps the two dancers
+> not specified as the who pair") is kept as a comment for a future
+> structured figure, at his request. No corpus dance reaches it.
+>
+> **Diagonal heys (2026-12-05)**: a half hey on a diagonal now dances as the
+> diagonal right and left through on that diagonal (landing, progression and
+> count), and a full one leaves everyone where they stood, both user-ruled
+> (Hudson: "Diagonal half heys work like diagonal right and left throughs.
+> Diagonal full heys are (almost always) no-ops"). The Caller's Box
+> diagonal-trade reading counts a diagonal half hey as a couples trade on the
+> diagonal, carrying both progressions of a Double dance, as Hudson ruled for
+> Creme Fraiche. Reading every diagonal full hey as a no-op, and keeping a
+> ricochet or another length on a diagonal deferred, are the agent's calls.
+> Since its passes are not walked, a diagonal hey's pass list chooses no
+> band phase or reach, it leaves no short-wave reading, it does not follow an
+> N2 figure one phase over, and the Becket default counts a half one as the
+> obvious move (agent's calls). Measured on top of the walk forward below:
+> 4,994 of 5,817 to 5,031 of 5,864 compiled in scope (85.9% to 85.8%: 47
+> dances that stopped at a diagonal hey are now in scope), 37 gained (Weave
+> Me the Sunshine 2537 and Twirling at the Altar 3282 in the core set), none
+> lost, no progression placement moved among dances that compiled before.
+>
+> **A walk forward to N2 places the progression (2026-12-05)**: in the N2
+> reading, "Walk forward to N2" (a `pass_through` the import notes `to n2`, inside a container too)
+> is read as "face N2" is: the walk ends facing the next neighbours, so it is
+> the progression. The agent's call, from Hudson's note on Mountains in Sunny
+> Windows (9935), whose swing after its pass through along is still with the
+> original neighbours. Measured on top of the end trade below: 4,993 to 4,994
+> compiled in scope (of 5,817), Mountains in Sunny Windows gained (core set),
+> none lost, no other placement moved.
+>
+> **An end pair trades before an earlier figure (2026-12-05)**: when a figure
+> refuses, the end-effect retry now also tries, from each earlier figure in
+> turn, trading a pair that stood out at an end there, whatever the error
+> names (`fundamentals.md` §10.7). The agent's call, from Hudson's note on
+> The Baby Jo (18736), whose end pairs must cross before the shadow
+> promenade. Measured on top of the courtesy turn below: 4,986 to 4,993
+> compiled in scope (of 5,817), 7 gained (The Baby Jo in the core set;
+> Surfing on the Waves 15322, Molly On The Shore 16120, Arborland 19255,
+> Carousel 2657, December Joy 2666, Swing and Shift Left 3245), none lost,
+> no progression placement moved, and no dance that compiled before gained
+> a trade. It is the last resort, made only once every other retry has
+> failed: made with the others, it moved Wave Goodby to Winter (7280) and
+> Good Omens (8171) from their N2 placement to the last figure, and gave Do
+> Re Mi Re Do (18913) two trades it does not need.
+>
+> **A courtesy turn ends facing in, the lark on the left (2026-12-05)**: a
+> standalone `courtesy_turn` no longer always swaps the couple and reverses
+> their facing. Each couple keeps its two cells and ends facing in, the
+> turner (the lark, unless `whom` says otherwise) on the left, so it trades
+> only when the turner started on the right. User-ruled (Hudson's note on The
+> Quilting Frolic). The agent's calls: reading "in" as `star_through` does; a
+> same-role couple faces in too, trading only when it began facing out; the
+> rigid wheel stays for a couple with no "in"; a clockwise turn is the
+> mirror, its turner the robin, on the right, so the lark still ends on the
+> left by default. Measured on top of the retry below: 4,980 to 4,986 compiled in scope
+> (of 5,817), 6 gained (The Quilting Frolic in the core set), none lost, no
+> progression placement moved.
+>
+> **A refusal further on is retried from an earlier short wave (2026-12-05)**:
+> when a figure refuses, the compiler now also dances on from the reading of
+> each earlier figure that has one (an allemande's or shoulder round's short
+> waves, a hey's, a centre swing's Spin Orbit flip, a pass through's side
+> lines), in order, as it already did when a dance lands elsewhere; before,
+> only the figure straight before the refusal was read. Hudson's note on
+> Missing Duck asked that its women's allemande ½ get the same short-wave
+> retry as 1 and 1½; that allemande's reading is needed two figures later, at
+> the slide, so reaching past the figure straight after is the agent's call.
+> Against `rubric` at `423a2d65`: 4,972 to 4,980 compiled in scope (of
+> 5,817), 8 gained (Missing Duck in the core set), none lost. Three compiling
+> dances now place their progression elsewhere, because a placement the
+> Caller's Box bridge tries earlier now compiles: Castle Novo (15054), from
+> the allemande to the do-si-do after it; Joel and Louise 30th Anniversary
+> (4343), from the hey to the slide, so it no longer needs the "~" reading;
+> and Sweet and Sour (6396), from one allemande to the next.
+>
 > **A comma pass list counts its passes too (2026-12-05)**: the Caller's
 > Companion form `Square through (NR, PL, NR)`, with no count, reads as the
 > `;` list does: a square through three with the listed dancers and hands and
@@ -1050,10 +1144,11 @@
 > balance straight after a `form_a_long_wave`, even across a phrase boundary,
 > stays custom.
 
-The compiler implements 53 canonical figures. Twenty-seven have no deliberately
-deferred parameter values, 26 have an implemented core with explicit
-deferrals, and one of the figures this table has tracked since September
-remains entirely deferred (taxonomy v36 to v40 added five more, of which
+The compiler implements 54 canonical figures. Twenty-eight have no
+deliberately deferred parameter values, 26 have an implemented core with
+explicit deferrals, and none of the figures this table has tracked since
+September remains entirely deferred (`dolphin_hey`, the last, was built as a
+no-op 2026-12-05; taxonomy v36 to v40 added five more, of which
 `circular_hey` and `cast` are now built, and v40 also added `shift`, built
 2026-11-25; see `implementation.md` §15). The
 `meanwhile` and `modifier` structural containers are built too, but they are
@@ -1076,12 +1171,11 @@ the implementation may have a defect.
 
 | Status | Count | Figures |
 | --- | ---: | --- |
-| **Full parameter surface** | 27 | `arch_and_dive`, `balance`, `balance_the_ring`, `box_circulate`, `box_the_gnat`, `butterfly_whirl`, `california_twirl`, `circle`, `contra_corners`, `courtesy_turn`, `facing_star`, `form_a_long_wave`, `form_long_waves`, `give_and_take`*, `pass_the_ocean`, `petronella`, `revolving_door`, `roll_away`, `rory_o_more`, `slide_along_set`, `square_through`, `stand_still`, `star`, `star_through`, `turn_alone`, `turn_as_couples`, `zig_zag` |
+| **Full parameter surface** | 28 | `arch_and_dive`, `balance`, `balance_the_ring`, `box_circulate`, `box_the_gnat`, `butterfly_whirl`, `california_twirl`, `circle`, `contra_corners`, `courtesy_turn`, `dolphin_hey` (a no-op, user-ruled 2026-12-05), `facing_star`, `form_a_long_wave`, `form_long_waves`, `give_and_take`*, `pass_the_ocean`, `petronella`, `revolving_door`, `roll_away`, `rory_o_more`, `slide_along_set`, `square_through`, `stand_still`, `star`, `star_through`, `turn_alone`, `turn_as_couples`, `zig_zag` |
 | **Implemented with explicit deferrals** | 26 | `allemande`, `cast`, `chain`, `circular_hey`, `cross_trails`, `do_si_do`, `down_the_hall`, `figure_8`, `form_short_waves`, `gate`, `hey`, `long_lines`, `mad_robin`, `orbit`, `pass_through`, `poussette`, `promenade`, `pull_by`, `right_left_through`, `shift`, `shoulder_round`, `slice`, `star_promenade`, `swing`, `two_hand_turn`, `up_the_hall` |
-| **Entirely deferred canonical figures** | 1 | `dolphin_hey` |
 | **Structural containers** | 3 | `meanwhile` (simultaneous figures by different dancers), `modifier` (a main figure changed by ordered modifier figures) and a nested `sequence`; none is an ordinary taxonomy move. Built 2026-11-23 |
 
-The external vocabulary (`supportedMoves`) reports 64 supported names: the 53
+The external vocabulary (`supportedMoves`) reports 65 supported names: the 54
 canonical implementations, the three containers, and eight aliases that resolve
 onto the canonical figures:
 
@@ -1190,8 +1284,10 @@ from this table because the compiler never ran against them. **Pass rate** is
   stated destinations, every other `where`, and a `direction` stated
   `unspecified` are deferred. (A Caller's Box promenade that imports
   with no `where` is not a deferral: see "Entirely deferred impact".)
-- Diagonal `hey` is deferred; it must agree with diagonal
-  `right_left_through`, which is now built.
+- Diagonal `hey`: a half hey dances as the diagonal `right_left_through`
+  and a full one is a no-op (user-ruled 2026-12-05); a ricochet or another
+  length on a diagonal is deferred. Its pass list chooses no band phase or
+  reach, is not linted, and leaves no short-wave reading.
 
 ### Dancer sets
 
@@ -1265,9 +1361,8 @@ runs.
 as unstructured. "First unsupported blocker" is the direct coverage
 opportunity.
 
-| Deferred surface | Dances mentioning it | First unsupported blocker |
-| --- | ---: | ---: |
-| `dolphin_hey` | 0 | 0 |
+The table is empty: `dolphin_hey`, its last row, left it when it was built
+as a no-op (2026-12-05; no corpus dance reaches it).
 
 `promenade` left this table when its `across` form was built, and
 `butterfly_whirl`, `slice`, `revolving_door`, `arch_and_dive` and

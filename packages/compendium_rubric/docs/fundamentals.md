@@ -255,10 +255,11 @@ and the **c4** pair faces Across ← (Lark r1, Robin r0). Worked example: `swing
 > `face:down` / `face:up`.
 
 > **Caveat — normalization is not universal.** Several figures *preserve* handedness rather
-> than imposing it. The courtesy turns of `courtesy_turn` and `right_left_through` wheel the
-> couple rigidly, so **the turned dancer ends on the RIGHT and the turner on the LEFT**;
-> lark-left/robin-right is the common case there, not the rule. A couple arriving cleanly
-> inverted ends inverted. See the `courtesy_turn` entry for the full invariant. A `chain`
+> than imposing it. The courtesy turn of `right_left_through` wheels the couple rigidly, so
+> **the turned dancer ends on the RIGHT and the turner on the LEFT**; lark-left/robin-right is
+> the common case there, not the rule, and a couple arriving cleanly inverted ends inverted. A
+> standalone `courtesy_turn` does impose it: each couple ends facing in, the turner on the left
+> *(user-ruled 2026-12-05; see the `courtesy_turn` entry)*. A `chain`
 > instead places the turned dancer by its pull-by hand: on the right after a right-hand chain,
 > on the left after a left-hand one (`taxonomy.md`, `chain`).
 
@@ -669,11 +670,17 @@ may already have crossed the end couples. A quarter or three-quarter allemande a
 a wave and has no reading; neither does a set whose turning pairs are some across and some along,
 or a centre allemande whose turners are not on the side lines.
 
-The compiler uses the reading as a **retry**, in three places (`compile`):
+The compiler uses the reading as a **retry**, in four places (`compile`):
 
 - When the figure **straight after** an allemande refuses, the fold is run again from that figure
   with the set in the allemande's short-wave reading.
-- When every figure runs but the dance **lands elsewhere** than the expected end, the fold is run
+- When a figure **further on** refuses, the fold is run again from the figure after each earlier
+  allemande that has a reading, in order, until one compiles. Missing Duck (2754): the women's
+  allemande ½ in the centre must leave them as the centre of a short wave for the partners'
+  allemande ¾ and the slides after it *(Hudson's note, 2026-12-05: an allemande ½ gets the same
+  retry as 1 and 1½; trying it past the figure straight after is the agent's call)*.
+- When every figure runs but the dance **lands elsewhere** than the expected end, as when a figure
+  further on refuses (above), the fold is run
   again from the figure after each allemande that has a reading, in order, until one compiles.
 - When the figure straight after a whole-turn allemande refuses, the fold is run again from the
   allemande with the set in the reading of the figure before it (below).
@@ -703,8 +710,9 @@ The compiler uses the reading as a **retry**, in three places (`compile`):
   2026-12-02 that ricochet heys be looked at rather than given no reading, and it gained one
   dance, Coppertunity Knocks (18526).
 
-The retry after a refusal reads the figure **straight before** the one refusing, whatever it
-is; the retry after a dance lands elsewhere reads every figure of the fold that has a reading.
+The first retry after a refusal reads the figure **straight before** the one refusing, whatever it
+is; the retry after a dance lands elsewhere, and the last one after a refusal, read every earlier
+figure of the fold that has a reading.
 One more retry after a refusal looks **past a whole-turn allemande** (once, twice, …): such an
 allemande leaves the set where it found it, so the figure refusing after it is also retried from
 the reading of the figure before the allemande, the allemande danced again from there. Renewal
@@ -723,7 +731,9 @@ a mismatch, so a mismatch is retried from one figure's waves at most *(agent's c
 refusal inside such a fold may still be. Unlike the end-effect retry (§10.7), this one does run on a dance that lands elsewhere:
 there is at most one reading per allemande, shoulder round or hey, and only whole or half turns
 and heys ending on a centre pass or full centre-opening heys have one, so a mismatch starts at most one re-fold per such
-figure, none of which retries a mismatch again. On the Caller's Box corpus the harness took
+figure, none of which retries a mismatch again, and so does a refusal further on. On the Caller's
+Box corpus that last retry took the harness from 37.7 to 40.0 seconds (one run each, 2026-12-05).
+Before it, on the corpus the harness took
 27 to 31 seconds with the shoulder round and hey readings and 26 to 27 without them (two runs
 each, 2026-12-02).
 
@@ -769,7 +779,8 @@ calls).
 The **Spin Orbit Decoupler** (`spinOrbitReadingAfter`, `engine/spin_orbit.dart`) is the other
 reading: the same set, with the two of each pair trading the places they returned to. The
 compiler tries it as it tries §8.5.8's short-wave readings, and after them: when the figure
-straight after the swing refuses, and when every figure runs but the dance lands elsewhere. The
+straight after the swing refuses, when a figure further on refuses, and when every figure runs
+but the dance lands elsewhere. The
 retry is kept only if the whole dance compiles, and it shares §8.5.8's budget, so a figure is
 retried with one reading or the other at most once along one path. A swing the fold moved on
 from, such as a flagged swing whose change-over crossed the end couples, has no reading. Its
@@ -854,7 +865,7 @@ dancers it leaves in an end row outside every hands four settle back to the side
 Walking forward out of a wave leaves each dancer on a diagonal with the next couple, which reads
 as either a short wave with them or facing them from the side lines. So the compiler keeps the
 side-line reading as a retry, the way it keeps §8.5.8's short waves: when the figure after the
-pass refuses, or the dance lands elsewhere, it re-folds from the pass with the offsets settled
+pass or one further on refuses, or the dance lands elsewhere, it re-folds from the pass with the offsets settled
 (`settledReadingAfter`), sharing §8.5.8's budget, and the warning is `passThroughSettledRetry`.
 Singing Fishes (#14333) needs it: from the wave, its "N2 neighbor allemande right 3/4" makes long
 waves (§8.5.7), while from the side lines it sends the men into the centre for "Men allemande
@@ -1486,6 +1497,22 @@ The compiler reads it as a **retry**, not a rule applied to every figure (`compi
   hands four is never traded. *(Agent's call, 2026-11-24, from review; it costs no corpus dance.)*
 - The pair need not be partners: a figure that mixes the couples can leave a neighbour or shadow
   pair at the end, and they trade the same way. *(User-ruled, 2026-11-24.)*
+- When a figure **further on** refuses, whoever its error names, the fold is also run again
+  from **each earlier figure** of the fold, in order, with a pair that qualified there (alone at
+  an end, stood still in the figure before it while someone else moved, and out of that figure)
+  traded in place before it. A pair that stood out of a figure in the middle of the dance may
+  need to have crossed before a later figure moves them again, and by the time a figure
+  refuses, the error names whoever that figure could not place, not the pair. *(Agent's call,
+  2026-12-05, from Hudson's note on The Baby Jo (18736), whose ends he says should swap. It is
+  the last resort: `compile` makes it only once the plain fold and the whole-dance retries
+  (§10.8, §10.9) have all failed, and it is left out with them (`withoutWholeDanceRetries`), so
+  the Caller's Box import tries every placement of the progression without it first. Made with
+  the other retries, it moved two dances' progression from the walk to the next neighbours onto
+  the last figure, and gave Do Re Mi Re Do (18913), which compiles through end crossing and the
+  ring, two trades it does not need. A pair that could still trade straight before the refusing
+  figure is left to the retry there, which asks the refusal to name them. Measured on top of the
+  courtesy turn, it gained 7 dances, The Baby Jo among them, lost none, and moved no
+  placement.)*
 - The retried fold is kept **only if the whole dance compiles**. Otherwise the original refusal
   is reported, unchanged. So a retry can never cost a dance that compiles without it, and never
   turns one failure into a different one.
@@ -1497,8 +1524,9 @@ The compiler reads it as a **retry**, not a rule applied to every figure (`compi
   End crossing (§10.8), a different retry, does answer one.
 
 Nobody warps: the two dancers are the only ones who move, and they move to where each other
-stood. Trading just before the refusing figure stands for a trade made at any point since the
-last figure that moved them, since nothing moves them in between. A swing naming a distance set
+stood. Trading just before a figure stands for a trade made at any point since the
+last figure that moved them, since nothing moves them in between, so it is enough to try each figure the pair could next be
+moved by. A swing naming a distance set
 does turn them in place: when it swaps their sides, they have moved, and no trade is read back
 across it. When they already stood on the spots it gives them, only their facing changes, and the
 retry may still trade them after it (the agent's call: `endEffectCandidates` treats a dancer as
@@ -1659,8 +1687,8 @@ reaching pass throughs, the two retries together gained 43 dances and lost none 
 code with both switched off, The Hobbit and Elevenses among them.
 
 The Caller's Box import (`runCoreDance`) tries every reading of an unflagged progression without
-either whole-dance retry first, and only when none compiles tries them again with both
-(`withoutWholeDanceRetries`). A reading that compiles plainly, such as the N2 reading, is never
+either whole-dance retry first (nor the last resort, an end trade before an earlier figure,
+§10.7), and only when none compiles tries them again with them (`withoutWholeDanceRetries`). A reading that compiles plainly, such as the N2 reading, is never
 displaced by an earlier one that compiles only through end crossing or the ring *(agent's call,
 2026-12-02: letting each reading use them moved the progression of 190 compiling dances, nearly
 all from the N2 reading to the last figure, and 62 more through the ring)*.

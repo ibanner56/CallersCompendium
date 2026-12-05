@@ -407,8 +407,9 @@ List<int>? alternatingProgressionIndexes(core.Dance dance) {
 /// progression is just on the slice, but because it's a diagonal return
 /// that slice carries both progressions". Both figures already spend two
 /// progressions when flagged ([RightLeftThrough.progressionsSpent],
-/// [Slice.progressionSteps]); this places the flag. A half hey on the
-/// diagonal is deferred in the compiler, so it is not read here. Reading it
+/// [Slice.progressionSteps]), as does a half hey on the diagonal, which
+/// dances as the diagonal right and left through (user-ruled 2026-12-05);
+/// this places the flag. Reading it
 /// only in a Double dance, only when one figure qualifies, and trying it
 /// right after the alternating reading, kept only if it compiles, are the
 /// agent's calls.
@@ -433,6 +434,17 @@ bool _tradesCouplesOnTheDiagonal(core.Figure figure) => switch (figure.move) {
   'slice' =>
     figure.params['return'] == 'diagonal' &&
         (figure.params['by'] ?? 'couple') == 'couple',
+  // A diagonal half hey dances as the diagonal right and left through
+  // (user-ruled 2026-12-05, `HeyForFour`); a ricochet keeps it deferred.
+  'hey' =>
+    const {'leftDiagonal', 'rightDiagonal'}.contains(figure.params['where']) &&
+        (figure.params['length'] ?? 'half') == 'half' &&
+        ![
+          'rico1',
+          'rico2',
+          'rico3',
+          'rico4',
+        ].any((key) => figure.params[key] == true),
   _ => false,
 };
 
@@ -1464,7 +1476,9 @@ int? assumedProgressionIndex(core.Dance dance) {
 }
 
 /// Whether [figure] is a Becket progression move: a `chain` or
-/// `right_left_through` on either diagonal, or a `pass_through` along the set.
+/// `right_left_through` on either diagonal, a half `hey` on either diagonal
+/// without a ricochet (danced as that right and left through, user-ruled
+/// 2026-12-05), or a `pass_through` along the set.
 /// The direction is carried under `where` upstream; `pass_through` defaults to
 /// `along` (as the compiler's `PassThrough` does).
 bool _movesAlongTheSet(core.Figure figure) => switch (figure.move) {
@@ -1477,6 +1491,7 @@ bool _movesAlongTheSet(core.Figure figure) => switch (figure.move) {
     'leftDiagonal' || 'rightDiagonal' => true,
     _ => false,
   },
+  'hey' => _tradesCouplesOnTheDiagonal(figure),
   _ => false,
 };
 
@@ -1512,7 +1527,9 @@ int _slidesIn(core.Figure figure) =>
 /// - a note that dances *with* the next neighbours ("[with N2]", which the
 ///   import writes `with nextNeighbors`) reaches for them, as a param does;
 /// - a note that ends *facing* them ("face N2") says the progression is done by
-///   the end of that figure, so the figure itself is the placement.
+///   the end of that figure, so the figure itself is the placement; a walk
+///   forward to them ("Walk forward to N2", [_walksToNextNeighbours]) does
+///   the same.
 ///
 /// A dance that names the next neighbours and later names plain `neighbors`
 /// again has left its minor set and come back, so that N2 is not a
@@ -1537,7 +1554,7 @@ int? nextNeighborsProgressionIndex(core.Dance dance) {
     final figure = figures[index];
     if (_namesNextNeighbors(figure)) return index == 0 ? null : index - 1;
     final reaches = _noteReaches(figure);
-    final faces = _noteFaces(figure);
+    final faces = _noteFaces(figure) || _walksToNextNeighbours(figure);
     if (!reaches && !faces) continue;
     if (figures.skip(index + 1).any(_namesNeighbors)) continue;
     if (reaches) return index == 0 ? null : index - 1;
@@ -1644,6 +1661,29 @@ bool _namesNextNeighbourRole(core.Figure figure) =>
     figure.subFigures.any(_namesNextNeighbourRole);
 
 bool _noteFaces(core.Figure figure) => _noteSays(figure, _faceNextNeighbors);
+
+/// Whether [figure], or any figure inside it, is a walk forward to the next
+/// neighbours: "Walk forward to N2", which the import keeps as a
+/// `pass_through` noted `to n2`, with the subject who walks if one is stated
+/// (`role2s to n2`), any neighbour word the line used (`to neighbor n2`), and
+/// any annotation as later `;` clauses. The walk ends facing them, as "face
+/// N2" does, so it is read the same way, whichever dancers the line says walk
+/// *(agent's call, 2026-12-05, from Hudson's note on Mountains in Sunny
+/// Windows, whose neighbour swing after its pass through along is still with
+/// the original neighbours)*. Only the N2 reading reads walks; the N3 and N4
+/// readings do not (agent's call: no corpus dance depends on one).
+bool _walksToNextNeighbours(core.Figure figure) =>
+    (figure.move == 'pass_through' &&
+        (figure.note ?? '')
+            .split(';')
+            .any((clause) => _walkToNextNeighbours.hasMatch(clause.trim()))) ||
+    figure.subFigures.any(_walksToNextNeighbours);
+
+/// The note clause the import writes for "Walk forward to N2".
+final _walkToNextNeighbours = RegExp(
+  r'^(?:\w+\s+)?to\s+(?:(?:neighbou?rs?|n)\s+)?n2$',
+  caseSensitive: false,
+);
 
 /// The spellings of the farther neighbour sets that mark a later progression:
 /// N3 (`thirdNeighbors`) the second, N4 (`fourthNeighbors`) the third.
@@ -2028,8 +2068,9 @@ String? _staplerEndFacing(List<core.Figure> figures, int index) {
   return facing.key;
 }
 
-/// Runs [readings] without the compiler's whole-dance retries (end crossing
-/// and the Ring of Power, `withoutWholeDanceRetries`), and, unless that
+/// Runs [readings] without the compiler's whole-dance retries (end crossing,
+/// the Ring of Power and an end trade before an earlier figure,
+/// `withoutWholeDanceRetries`), and, unless that
 /// result is [settled], once more with them, keeping the second result only
 /// if it is [settled]. A compile or a crash settles a run in
 /// [runCoreDance], so a crash on the second pass is reported, not hidden.

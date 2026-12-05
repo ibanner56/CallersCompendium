@@ -3,22 +3,27 @@ part of '../operation.dart';
 /// The **rigid couple-wheel** family: `california_twirl`, `star_through`,
 /// `turn_as_couples` and `courtesy_turn`.
 ///
-/// `docs/taxonomy.md` names these as one family and specifies an
-/// identical mechanism for each — swap the two dancers of every participating
-/// couple, and reverse every participant's facing. They differ only in styling
-/// and in which descriptive parameters they carry, so they share an
-/// implementation here rather than copies that could drift apart.
+/// `docs/taxonomy.md` names these as one family and specifies, for all but
+/// two of them, an identical mechanism — swap the two dancers of every
+/// participating couple, and reverse every participant's facing. Apart from
+/// the two exceptions below they differ only in styling and in which
+/// descriptive parameters they carry, so they share an implementation here
+/// rather than copies that could drift apart.
 ///
-/// [StarThrough] is the one exception, and only in its finish: it takes the
+/// [StarThrough] is one exception, and only in its finish: it takes the
 /// same swap but ends the couple facing into the centre of the hands four
 /// rather than reversed. It sits here anyway, because sharing the swap and the
 /// couples-must-be-together refusal is what keeps that single difference
-/// legible.
+/// legible. [CourtesyTurn] is the other: it ends the couple facing in with the
+/// turner on the left (on the right when clockwise), so it swaps only a couple
+/// that started the other way round (user-ruled 2026-12-05), and keeps the
+/// wheel as its fallback.
 ///
 /// The wheel is **rigid**, which is why no normalization follows it: the
 /// couple's mutual left/right relationship is carried through the turn, so a
 /// couple that arrives inverted ends inverted. Lark-left/robin-right is the
-/// common result, not an imposed rule.
+/// common result, not an imposed rule, except after a courtesy turn, which
+/// does impose it.
 
 /// The shared mechanism: swap each couple, reverse each facing.
 Formation _wheelCouples(Formation formation, List<DancerPair> couples) =>
@@ -190,8 +195,9 @@ final class TurnAsCouples extends Operation {
   String toString() => 'turn_as_couples(${who.key})';
 }
 
-/// `courtesy_turn` — a couple wheels 180° as a rigid unit, one backing up as
-/// the pivot while the other walks forward around them.
+/// `courtesy_turn` — a couple wheels as a unit, one backing up as the pivot
+/// while the other walks forward around them, and ends facing in with the
+/// turner on the left (see [perform]).
 ///
 /// The sub-component that `chain` and `right_left_through` each end with, here
 /// as the standalone figure. It must **not** be paired with either of those:
@@ -213,8 +219,11 @@ final class CourtesyTurn extends Operation {
   final WhoSet? whom;
 
   /// The wheel's sense. The ordinary courtesy turn is counterclockwise
-  /// (taxonomy v37) and the mirrored one clockwise; a 180° wheel lands the
-  /// same either way, so this has no positional effect.
+  /// (taxonomy v37) and ends with the turner on the left; the mirrored one is
+  /// clockwise and ends with the turner on the right, as the larks' chain
+  /// does (`chain`, Summer Time Reel). Its turner is the role2 unless [whom]
+  /// says otherwise, so either way the lark ends on the left by default
+  /// *(agent's call, 2026-12-05)*.
   final SpinDirection direction;
 
   /// ⚠️ A **dancer relationship**, not a cardinal facing — despite the name it
@@ -236,9 +245,88 @@ final class CourtesyTurn extends Operation {
   OpError? checkPreconditions(Formation formation) =>
       _requireCouplesTogether(formation, whoPairsInSet(formation, who), name);
 
+  /// Each couple ends **facing in**, the turner on the left and the dancer
+  /// turned on their right (mirrored for a clockwise turn, see [direction]),
+  /// wherever that leaves them: a courtesy turn is not
+  /// always a swap *(Hudson's note on The Quilting Frolic, 2026-12-05: "the
+  /// lark is courtesy turning the robin, which means the lark should end on
+  /// the left, facing in")*. "In" is read as [StarThrough] reads it: a couple
+  /// on one side of the set faces across toward the centre, and a couple side
+  /// by side in a row of a hands four faces the band's other row. The turner
+  /// is the role1 of a counterclockwise turn and the role2 of a clockwise
+  /// one, unless [whom] names the ones turned *(agent's call)*. A couple of
+  /// one role ends facing in too, its two dancers trading places only when
+  /// they began facing out *(agent's call)*. A couple with no "in" to face
+  /// (in the centre column) wheels as the rest of the family does.
   @override
-  Result<Formation, OpError> perform(Formation formation) =>
-      Ok(_wheelCouples(formation, whoPairsInSet(formation, who)));
+  Result<Formation, OpError> perform(Formation formation) {
+    final clockwise = direction == SpinDirection.clockwise;
+    final turnedRole = switch (whom) {
+      WhoSet.role1s => Role.lark,
+      WhoSet.role2s => Role.robin,
+      _ => clockwise ? Role.lark : Role.robin,
+    };
+    final wheeled = <DancerPair>[];
+    final changes = <DancerId, DancerState>{};
+    for (final pair in whoPairsInSet(formation, who)) {
+      final a = formation.stateOf(pair.a);
+      final b = formation.stateOf(pair.b);
+      Facing? inward;
+      if (a.col == b.col) {
+        if (a.col != kColumnCount ~/ 2) {
+          inward = a.col < kColumnCount ~/ 2
+              ? Facing.acrossEast
+              : Facing.acrossWest;
+        }
+      } else if (a.row == b.row) {
+        // Defensive: the pairs come from a hands four's rows, so one holds
+        // this row.
+        final band = handsFourBandContaining(formation, a.row);
+        if (band != null) {
+          inward = a.row == band.topRow ? Facing.down : Facing.up;
+        }
+      }
+      if (inward == null) {
+        wheeled.add(pair);
+        continue;
+      }
+      if (pair.a.role == pair.b.role) {
+        final trade =
+            a.facing == inward.reversed && b.facing == inward.reversed;
+        changes[pair.a] = a.copyWith(
+          position: trade ? b.position : a.position,
+          facing: inward,
+        );
+        changes[pair.b] = b.copyWith(
+          position: trade ? a.position : b.position,
+          facing: inward,
+        );
+        continue;
+      }
+      final turner = pair.a.role == turnedRole ? pair.b : pair.a;
+      final turned = turner == pair.a ? pair.b : pair.a;
+      // The turner stands on the left of a counterclockwise turn and on the
+      // right of a clockwise one.
+      final onLeft = clockwise ? turned : turner;
+      final onRight = clockwise ? turner : turned;
+      // The cell further toward the left once facing in.
+      final left = switch (inward.turnedLeft) {
+        Facing.up => a.row <= b.row ? a.position : b.position,
+        Facing.down => a.row >= b.row ? a.position : b.position,
+        Facing.acrossEast => a.col >= b.col ? a.position : b.position,
+        Facing.acrossWest => a.col <= b.col ? a.position : b.position,
+        _ => a.position,
+      };
+      final right = left == a.position ? b.position : a.position;
+      changes[onLeft] = formation
+          .stateOf(onLeft)
+          .copyWith(position: left, facing: inward);
+      changes[onRight] = formation
+          .stateOf(onRight)
+          .copyWith(position: right, facing: inward);
+    }
+    return Ok(_wheelCouples(formation.withUpdates(changes), wheeled));
+  }
 
   @override
   bool operator ==(Object other) =>

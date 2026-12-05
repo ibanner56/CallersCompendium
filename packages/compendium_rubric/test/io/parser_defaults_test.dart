@@ -54,6 +54,7 @@ const Map<String, Operation> defaults = {
   'contra_corners': ContraCorners(),
   'courtesy_turn': CourtesyTurn(),
   'cross_trails': CrossTrails(),
+  'dolphin_hey': DolphinHey(),
   'do_si_do': DoSiDo(who: WhoSet.neighbors),
   'down_the_hall': DownTheHall(),
   'facing_star': FacingStar(),

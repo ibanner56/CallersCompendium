@@ -797,7 +797,7 @@ void main() {
       // the blame for a dance the import could not structure.
       final draft = await withPromenadeAt(4, {'who': 'partners'});
       final figures = [...decodedFigures(draft.dance)!];
-      figures[1] = core_test.testFigure(move: 'dolphin_hey');
+      figures[1] = core_test.testFigure(move: 'hey_for_three');
       final run = runCoreDance(
         core.StructuredDraft(
           dance: draft.dance.copyWith(figures: figures),
@@ -2125,6 +2125,60 @@ void main() {
       // The first is skipped (plain neighbours follow it); the second is
       // taken. Without the role reading neither counts, and this is null.
       expect(nextNeighborsProgressionIndex(dance), 2);
+    });
+
+    test('a walk forward to N2 is the progression, as "face N2" is', () {
+      // Agent's call, 2026-12-05, from Hudson's note on Mountains in Sunny
+      // Windows: the import keeps "Walk forward to N2" as a pass through
+      // noted "to n2"; the walk ends facing the next neighbours.
+      for (final note in [
+        'to n2',
+        'role2s to n2',
+        'to neighbor n2',
+        'to n2; role2s going on slight right diagonal',
+      ]) {
+        final dance = _shapedLike(
+          shape: core.FormationShape.dupleImproper,
+          figures: [
+            figure('circle'),
+            core_test.testFigure(move: 'pass_through', note: note),
+            figure('swing', {'who': 'partners'}),
+          ],
+        );
+        expect(nextNeighborsProgressionIndex(dance), 1, reason: note);
+      }
+    });
+
+    test('a walk forward to N2 inside a container counts', () {
+      final dance = _shapedLike(
+        shape: core.FormationShape.dupleImproper,
+        figures: [
+          figure('circle'),
+          core.Figure.meanwhile(
+            beats: 4,
+            figures: [
+              core_test.testFigure(move: 'pass_through', note: 'role1s to n2'),
+              figure('stand_still'),
+            ],
+          ),
+          figure('swing', {'who': 'partners'}),
+        ],
+      );
+      expect(nextNeighborsProgressionIndex(dance), 1);
+    });
+
+    test('a walk forward to other neighbours is not a mention', () {
+      for (final note in ['to n1', 'to n3', 'to shadow']) {
+        final dance = _shapedLike(
+          shape: core.FormationShape.dupleImproper,
+          figures: [
+            figure('circle'),
+            core_test.testFigure(move: 'pass_through', note: note),
+            figure('swing', {'who': 'partners'}),
+          ],
+        );
+        expect(nextNeighborsProgressionIndex(dance), isNull, reason: note);
+      }
     });
 
     test('a role among the previous neighbours is not a reach', () {
@@ -4265,5 +4319,289 @@ void main() {
       );
       expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
     });
+  });
+
+  group('a refusal further on is retried from an earlier short wave '
+      '(Hudson\'s note, 2026-12-05)', () {
+    /// Missing Duck (Caller's Box #2754, permission `full`).
+    String missingDuck() => jsonEncode({
+      'ID': '2754',
+      'Name': 'Missing Duck',
+      'Permission': 'full',
+      'FormationBase': 'Duple Minor - Becket',
+      'FormationDetail': '',
+      'Progression': 'Single',
+      'Direction': '',
+      'Mixer?': '',
+      'phrases': [
+        {
+          'name': 'A1',
+          'figures': [
+            '(6) Circle left 3/4',
+            '(3) Pass through along (NR)',
+            '(3) Women allemande left 1/2',
+            '(4) Partner allemande right 3/4',
+          ],
+        },
+        {
+          'name': 'A2',
+          'figures': [
+            '(4) Balance long wave (PR, women face in)',
+            '(4) Slide right (past P)',
+            '(4) Balance long wave (PL, women face in)',
+            '(4) Slide left (past P)',
+          ],
+        },
+        {
+          'name': 'B1',
+          'figures': ['(16) Hey (WL;N2R;ML;PR;WL;N2R;ML)'],
+        },
+        {
+          'name': 'B2',
+          'figures': ['(4) Partner balance', '(12) Partner swing'],
+        },
+      ],
+      'CallingNotes': <Object?>[],
+    });
+
+    test(
+      'Missing Duck compiles from the women\'s allemande 1/2 short wave',
+      () async {
+        // The women's allemande 1/2 must leave them as the centre of a short
+        // wave; settled to the side lines, the slide two figures later puts
+        // two dancers in one cell.
+        final runs = await runCallersBoxPayload(missingDuck(), label: '2754');
+        expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+        // Read from the women's allemande 1/2 (index 2), so warned at
+        // index 3.
+        expect(
+          [
+            for (final w in runs.single.warnings)
+              if (w.kind == WarningKind.allemandeWaveRetry) w.opIndex,
+          ],
+          [3],
+        );
+      },
+    );
+  });
+
+  group('a courtesy turn ends facing in, the lark on the left '
+      '(user-ruled 2026-12-05)', () {
+    /// The Quilting Frolic (Caller's Box #1546, permission `full`).
+    String quiltingFrolic() => jsonEncode({
+      'ID': '1546',
+      'Name': 'The Quilting Frolic',
+      'Permission': 'full',
+      'FormationBase': 'Duple Minor - Improper',
+      'FormationDetail': '',
+      'Progression': 'Single',
+      'Direction': '',
+      'Mixer?': '',
+      'phrases': [
+        {
+          'name': 'A1',
+          'figures': ['(8) Neighbor do-si-do', '(8) Neighbor swing'],
+        },
+        {
+          'name': 'A2',
+          'figures': ['(4) Women pass right', '(12) Partner swing'],
+        },
+        {
+          'name': 'B1',
+          'figures': [
+            '(8) Modified ladies chain to partner:',
+            '     (4) Women allemande right 1',
+            '     (4) Partner courtesy turn',
+            '(8) Partner promenade across',
+          ],
+        },
+        {
+          'name': 'B2',
+          'figures': ['(6) Circle right 3/4', '(10) Neighbor seesaw 1 & 1/2'],
+        },
+      ],
+      'CallingNotes': <Object?>[],
+    });
+
+    test('The Quilting Frolic compiles', () async {
+      final runs = await runCallersBoxPayload(quiltingFrolic(), label: '1546');
+      expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+    });
+  });
+
+  group('an end pair trades before an earlier figure where it stood out '
+      '(Hudson\'s note, 2026-12-05)', () {
+    /// The Baby Jo (Caller's Box #18736, permission `full`).
+    String babyJo() => jsonEncode({
+      'ID': '18736',
+      'Name': 'The Baby Jo',
+      'Permission': 'full',
+      'FormationBase': 'Duple Minor - Becket',
+      'FormationDetail': '',
+      'Progression': 'Single',
+      'Direction': 'CCW',
+      'Mixer?': '',
+      'phrases': [
+        {
+          'name': 'A1',
+          'figures': ['(8) Men allemande left 1 & 1/2', '(8) Neighbor swing'],
+        },
+        {
+          'name': 'A2',
+          'figures': [
+            '(8) Ladies chain to partner',
+            '(8) Shadow allemande right 1 & 1/2',
+          ],
+        },
+        {
+          'name': 'B1',
+          'figures': [
+            '(6) Shadow promenade across',
+            '(2) Shift right',
+            '(8) Circle right 1 [with N2, shadow]; turn alone',
+          ],
+        },
+        {
+          'name': 'B2',
+          'figures': ['(8) Partner right shoulder round', '(8) Partner swing'],
+        },
+      ],
+      'CallingNotes': <Object?>[],
+    });
+
+    /// Wave Goodby to Winter (Caller's Box #7280, permission `full`).
+    String waveGoodby() => jsonEncode({
+      'ID': '7280',
+      'Name': 'Wave Goodby to Winter',
+      'Permission': 'full',
+      'FormationBase': 'Duple Minor - Improper',
+      'FormationDetail': 'Wave of four (NR,WL)',
+      'Progression': 'Single',
+      'Direction': '',
+      'Mixer?': '',
+      'phrases': [
+        {
+          'name': 'A1',
+          'figures': [
+            '(4) Balance wave of four (NR,WL)',
+            '(4) Walk forward; form wave of four with N2',
+            '(4) Balance wave of four (N2R,WL)',
+            '(2) N2 neighbor allemande right 1/2',
+            '(2) Men allemande left 1/2',
+          ],
+        },
+        {
+          'name': 'A2',
+          'figures': ['(8) Partner right shoulder round', '(8) Partner swing'],
+        },
+        {
+          'name': 'B1',
+          'figures': [
+            '(8) Women allemande right 1 & 1/2',
+            '(8) N2 neighbor swing',
+          ],
+        },
+        {
+          'name': 'B2',
+          'figures': [
+            '(8) Circle left 1 [with N2]',
+            '(4) Balance ring [with N2]',
+            '(4) Pass the ocean',
+          ],
+        },
+      ],
+      'CallingNotes': <Object?>[],
+    });
+
+    test('the trade is the last resort: Wave Goodby to Winter keeps its '
+        'N2 placement, with no trade', () async {
+      // Made with the other retries, the trade let the last-figure
+      // placement compile first, ahead of the walk to the next neighbours.
+      final runs = await runCallersBoxPayload(waveGoodby(), label: '7280');
+      expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+      final warnings = runs.single.warnings;
+      expect(
+        [
+          for (final w in warnings)
+            if (w.kind == WarningKind.assumedProgression) w.opIndex,
+        ],
+        [1],
+      );
+      expect(
+        warnings.where((w) => w.kind == WarningKind.endEffectSwap),
+        isEmpty,
+      );
+    });
+
+    test('The Baby Jo compiles once the end pairs trade before the '
+        'shadow promenade', () async {
+      // The end pairs stand out of the shadow allemande 1 & 1/2; a later
+      // figure refuses without naming them, so only a trade read in before
+      // an earlier figure, where they stood out, gets the dance home.
+      final runs = await runCallersBoxPayload(babyJo(), label: '18736');
+      expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+      expect(
+        [
+          for (final w in runs.single.warnings)
+            if (w.kind == WarningKind.endEffectSwap) w.opIndex,
+        ],
+        [4, 4],
+      );
+    });
+  });
+
+  group('a diagonal half hey dances as the diagonal right and left through '
+      '(user-ruled 2026-12-05)', () {
+    /// Spring Romance (Caller's Box #2386, permission `full`).
+    String springRomance() => jsonEncode({
+      'ID': '2386',
+      'Name': 'Spring Romance',
+      'Permission': 'full',
+      'FormationBase': 'Duple Minor - Becket',
+      'FormationDetail': '',
+      'Progression': 'Double',
+      'Direction': 'CW',
+      'Mixer?': '',
+      'phrases': [
+        {
+          'name': 'A1',
+          'figures': ['(6) Circle left 3/4', '(10) Neighbor swing'],
+        },
+        {
+          'name': 'A2',
+          'figures': [
+            '(8) In long lines, go forward and back',
+            '(8) Ladies chain to partner',
+          ],
+        },
+        {
+          'name': 'B1',
+          'figures': [
+            '(8) On left diagonal, hey 1/2 (WR;N2L;MR;PL)',
+            '(8) Hey 1/2 (WR;N3L;MR)',
+          ],
+        },
+        {
+          'name': 'B2',
+          'figures': ['(8) Partner right shoulder round', '(8) Partner swing'],
+        },
+      ],
+      'CallingNotes': <Object?>[],
+    });
+
+    test(
+      'Spring Romance compiles, both progressions on the diagonal hey',
+      () async {
+        final runs = await runCallersBoxPayload(springRomance(), label: '2386');
+        expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+        expect(
+          [
+            for (final w in runs.single.warnings)
+              if (w.kind == WarningKind.assumedProgression) w.opIndex,
+          ],
+          [4],
+        );
+      },
+    );
   });
 }

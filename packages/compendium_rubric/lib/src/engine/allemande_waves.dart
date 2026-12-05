@@ -10,8 +10,8 @@ import 'result.dart';
 
 /// The set an allemande may have left in short waves, for the retries the
 /// compiler makes (see [waveReadingAfter], which also reads a shoulder round
-/// and a hey) when the figure straight after it refuses, or when the
-/// whole dance lands somewhere other than its expected end
+/// and a hey) when the figure straight after it or one further on refuses,
+/// or when the whole dance lands somewhere other than its expected end
 /// (`docs/fundamentals.md` §8.5.8, user-ruled 2026-11-24).
 ///
 /// [handed] is the set [allemande] was danced from and [state] the set it

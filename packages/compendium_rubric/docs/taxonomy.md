@@ -194,10 +194,10 @@ Precondition/error kinds accumulated as figures are defined:
 | `unrecognizedFormation` | a record declares a starting formation shape this compiler does not model (`"other"` is already in the corpus). Read as **Duple Improper** rather than refused: the shape vocabulary is owned upstream and grows, and the declared type does less work than its name suggests — it fixes the starting matrix and never tracks where the dancers stand (`architecture.md` §3.2), so a dance whose own opening figures establish its arrangement is fully determined regardless. **Raised at parse time**, not by any figure, and carried on the `Dance` so the compile it belongs to reports it — the first diagnostic that is not an observation about a formation at all. *(User-ruled.)* |
 | `assumedProgression` | an **import bridge** (the Caller's Box) assumed which figure progresses, because the source has nowhere to say. Raised whenever the assumption is made, including when the dance compiles. *(User-ruled.)* |
 | `heldProgressionUnfinished` | a progression was held because no couple stood whole at an end when its figure finished, and its change-over never ran: no later unflagged figure brought a couple to an end, or a later flagged figure overtook it (`fundamentals.md` §10.2.1). Raised by the engine after the last figure. *(User-ruled hold, 2026-11-23, in every formation; the warning is the agent's call.)* |
-| `endEffectSwap` | two dancers standing alone at an end, who did not move in the figure before, traded places so that a figure which refused them could be danced, and the whole dance then compiled (`fundamentals.md` §10.7). The source never states the trade; the warning says the engine read one in. Raised by the engine at the figure the trade was made before. *(User-ruled retry, 2026-11-24; the warning is the agent's call.)* |
-| `allemandeWaveRetry` | the dance was danced on from the short waves an allemande, a shoulder round or a hey can leave, rather than from the side lines it settles to, and then compiled: either the figure straight after it (or after a whole-turn allemande after it) refused, or the whole dance landed elsewhere than its expected end (`fundamentals.md` §8.5.8). The source never states the wave; the warning says the engine read one in. Raised by the engine at the figure after the one read (two after it, past a whole-turn allemande). The name is kept from when only an allemande was read. *(User-ruled retry, 2026-11-24, on refusals and on a dance that lands elsewhere; the warning is the agent's call.)* |
-| `passThroughSettledRetry` | the dance was danced on from a `pass_through` along the set out of short waves read with every dancer settled on the side lines, rather than in short waves with the couple beyond, and then compiled: either the figure straight after it refused, or the whole dance landed elsewhere than its expected end (`fundamentals.md` §8.5.11). Raised by the engine at the figure after the pass through. *(The pass through landing in short waves is user-ruled, 2026-12-04; this retry and its warning are the agent's calls.)* |
-| `spinOrbitRetry` | the dance was danced on with a centre `role1s` or `role2s` swing ended with the two of each pair in each other's place, rather than each dancer back in their own, and then compiled: either the figure straight after the swing refused, or the whole dance landed elsewhere than its expected end (the Spin Orbit Decoupler, `fundamentals.md` §8.5.9). Raised by the engine at the figure after the swing. *(User-ruled retry, 2026-12-03; the warning, and trying it on a dance that lands elsewhere as the short-wave retry does, are the agent's calls.)* |
+| `endEffectSwap` | two dancers standing alone at an end, who did not move in the figure before, traded places so that a figure which refused could be danced (the refusing figure, when it named one of them, or a later one), and the whole dance then compiled (`fundamentals.md` §10.7). The source never states the trade; the warning says the engine read one in. Raised by the engine at the figure the trade was made before. *(User-ruled retry, 2026-11-24; the warning is the agent's call.)* |
+| `allemandeWaveRetry` | the dance was danced on from the short waves an allemande, a shoulder round or a hey can leave, rather than from the side lines it settles to, and then compiled: either the figure straight after it (or after a whole-turn allemande after it) refused, a figure further on refused, or the whole dance landed elsewhere than its expected end (`fundamentals.md` §8.5.8). The source never states the wave; the warning says the engine read one in. Raised by the engine at the figure after the one read (two after it, past a whole-turn allemande), whichever figure refused. The name is kept from when only an allemande was read. *(User-ruled retry, 2026-11-24, on refusals and on a dance that lands elsewhere; the warning is the agent's call.)* |
+| `passThroughSettledRetry` | the dance was danced on from a `pass_through` along the set out of short waves read with every dancer settled on the side lines, rather than in short waves with the couple beyond, and then compiled: either the figure straight after it or one further on refused, or the whole dance landed elsewhere than its expected end (`fundamentals.md` §8.5.11). Raised by the engine at the figure after the pass through. *(The pass through landing in short waves is user-ruled, 2026-12-04; this retry and its warning are the agent's calls.)* |
+| `spinOrbitRetry` | the dance was danced on with a centre `role1s` or `role2s` swing ended with the two of each pair in each other's place, rather than each dancer back in their own, and then compiled: either the figure straight after the swing or one further on refused, or the whole dance landed elsewhere than its expected end (the Spin Orbit Decoupler, `fundamentals.md` §8.5.9). Raised by the engine at the figure after the swing. *(User-ruled retry, 2026-12-03; the warning, and trying it on a dance that lands elsewhere as the short-wave retry does, are the agent's calls.)* |
 | `endedColumnOffset` | the dance ended with every dancer in the row the oracle expects, with the expected number and in the row's expected order, but some up to one column to the side, for instance in a wave rather than on the side lines; it compiles, and this says it was a near miss rather than an exact match. Raised by the engine on the final comparison (`architecture.md` §3.5). *(User-ruled 2026-11-24, from Hudson's note on Chuck the Budgie; the warning is the agent's call.)* |
 
 ---
@@ -376,6 +376,7 @@ chain. The import does not carry a chain's "to partner" or "to neighbor N2", and
 satisfy "to partner" here, so it would not have decided it.
 
 **A hey after an N2 figure follows it too** *(agent's call, 2026-11-24)*. An unflagged `hey`
+across (a diagonal one dances as a trade and does not follow, agent's call, 2026-12-05)
 straight after a figure reaching an odd distance is danced in the grouping that figure reached,
 under the same limits as the chain, and a hey or `across` chain straight after that one follows
 as well. It follows only when its first pass names a role set or `partners` and its second
@@ -746,7 +747,6 @@ To be defined later with worked examples.
 | `orbit` — couple `who` (**meanwhile**) | The move itself is **implemented** (see `orbit`); this row holds only the **couple-`who` (`ones`/`twos`) semantics**. A true 180° orbit carries a couple onto the *other* couple's cells, so it resolves only in combination with the centre figure — the **meanwhile** mechanism. *(Replaces the former `allemande_orbit` row: that fused move was **retired at Compendium v19** and its figures migrated to `meanwhile[allemande, orbit]`, so the name no longer exists in the taxonomy.)* The prior verifier also lists `^ones orbit` in its unsupported-patterns table. Revisit with the meanwhile conversation. (`meanwhile` itself is now built — see "Containers" above — but runs each part as it already runs, so this row still stands.) |
 | hall `ender` values — `cozy`, `cloverleaf`, `threadNeedle`, `rightHandHigh` | `down_the_hall` / `up_the_hall` are **implemented** (see their entries); this row holds only these four `ender` values, which raise `UnsupportedParam`. No verifier basis for any: there is **no handler at all** for `cozy`, `threadNeedle`, or `slidingDoors`; `TryCloverleaf` (FigureSimulator.cs:1224) is a **different, standalone** figure (an h4 ring rotation) and "cloverleaf turn single" sits in the unsupported-patterns list (:800); `TryRightHandHigh` (:4229) needs a named pivot dancer parsed from free text, and the structured ender carries no dancer param, so it is degenerate. Each needs a worked example. |
 | hall `moving` values — `center`, `outsides`, for the **whole hands four** | Held with the above. They move only part of the line, leaving a shape that is **not a line of four**, so §8.1 does not cover the result. Revisit with a worked example. A hall figure **led by part of the set** (`who: ones` and the like) takes these values and is built; see `down_the_hall`, "Led by part of the set". |
-| `dolphin_hey` | Hey variant (a couple travels as a unit — a "dolphin" — led by `whom`), so it needs a rule for how a *pair* occupies one place in the line of four that the base `hey` weaves along; `hey` itself is now **implemented** (see its entry) and no longer blocks this. Verifier has **no implementation** (in the unsupported-patterns list). Needs a worked example. |
 
 ---
 
@@ -1279,7 +1279,8 @@ To be defined later with worked examples.
   - `where` — direction, default `across`. **`across` is modelled, and `along` with
     `singleFile`** (below); any other value is deferred (`unsupportedParam`).
   - `direction` — **spin direction**, default `counterclockwise`: the wheel's sense. **No
-    net-position effect** — a 180° wheel lands the same either way, as for `courtesy_turn`.
+    net-position effect** — a 180° wheel lands the same either way. (A standalone
+    `courtesy_turn` reads its `direction`: see that entry.)
   - `singleFile` — flag, default `false`. A single-file promenade **along** the set is modelled
     (below); one in any other `where` is **deferred**.
   - `destination` — dancer set, default `unspecified`. A stated destination names travel past the
@@ -1388,7 +1389,8 @@ To be defined later with worked examples.
   facing (consistent with the diagonal-swap result above) — but as the **common case, not an
   imposed rule**. The turn is a **rigid wheel** contributing an unconditional row swap within
   each column; it *preserves* handedness, so **the turned dancer ends on the RIGHT and the turner
-  on the LEFT** (§7). A couple arriving cleanly inverted ends inverted. See `courtesy_turn`.
+  on the LEFT** (§7). A couple arriving cleanly inverted ends inverted (fundamentals §7; a
+  standalone `courtesy_turn` imposes its ending instead).
   - **Do not pair with a separate `courtesy_turn` op** — the turn is internal to this figure.
 - **facing (output):** **into the set** (across) — dancers face back across after the courtesy
   turn.
@@ -2146,8 +2148,8 @@ To be defined later with worked examples.
   - `hand` — handedness, default `right`. Styling; no positional effect.
   - `whom` — dancer set, default `partners`. Whom the leaders carry. It does not change who
     trades places, but like any named set it picks the hands four: a `whom` reaching the next
-    neighbours or the shadows re-bands the set first. (The Caller's Box import does not
-    recover `whom` from its written-out lines, so it usually arrives as the default.)
+    neighbours or the shadows re-bands the set first. (The Caller's Box import reads `who`,
+    `hand` and `whom` from the steps written under a `Revolving door:`, 2026-12-05.)
   - `beats` — int, default 8.
 - **preconditions:** exactly one `who` pair in each hands four, with two other dancers to carry;
   anything else (no leaders, or a `who` such as `partners` that names two pairs) is refused
@@ -2540,6 +2542,22 @@ To be defined later with worked examples.
   "back" and unnamed casts refuse for now); CallersCompendium taxonomy `cast` MoveDef and figure
   definition.
 
+### `dolphin_hey`
+
+- **Rubric:** a **no-op**: everyone ends where they started *(user-ruled 2026-12-05, Hudson: "a
+  full dolphin hey is a no-op")*. The taxonomy gives `dolphin_hey` no length, so every one is
+  read as full; `who`, `whom` and `shoulder` decide who weaves where, not where anyone ends, and
+  are not read (agent's call).
+- **A half dolphin hey**, should one ever be offered as a structured figure, "swaps the two
+  dancers not specified as the who pair" *(user-ruled 2026-12-05)*. Nothing is built for it,
+  at Hudson's request; the ruling is kept here and on `DolphinHey`.
+- **params:** `who`, `whom`, `shoulder` and `beats` are accepted and not read (above).
+- **preconditions:** none; it never refuses.
+- **effect / facing (output):** none; every dancer keeps cell and facing.
+- **h4 contribution** (D7): 0.
+- **progression-eligible:** no: a figure that moves nobody cannot carry a progression (agent's
+  call).
+
 ### `circular_hey`
 
 - **summary:** A square through without hands (also "square hey"): the four dancers of a ring
@@ -2770,20 +2788,23 @@ To be defined later with worked examples.
 
 ### `courtesy_turn`
 
-- **summary:** A couple **wheels 180° as a rigid unit** — one dancer backs up as the pivot while
-  the other walks forward around them — ending facing back the way they came. The sub-component
+- **summary:** A couple **wheels as a unit** — one dancer backs up as the pivot while the other
+  walks forward around them — ending **facing in**, the turner on the left. The sub-component
   that `chain` and `right_left_through` each end with, here as TCB's standalone figure
   (CallersCompendium v23). `chain` places its turned dancers by the pull-by hand instead of
-  this rigid-wheel rule (see `chain`, **normalization**).
+  this rule (see `chain`, **normalization**).
 - **params** (meets CallersCompendium baseline `{who, whom, direction, endFacing, beats}`):
   - `who` — dancer set, default `partners`. **The pairing the turn is danced with** (TCB states it
-    on every line: partner ×53, neighbor ×39, N2 neighbor ×13). Selects the couples that wheel.
+    on every line: partner ×53, neighbor ×39, N2 neighbor ×13). Selects the couples that turn.
   - `whom` — dancer set, default **`unspecified`**. The dancer **being turned**, when a source
-    names a turner *and* a turnee. **No source does** — it exists for manual authoring only.
+    names a turner *and* a turnee. **No source does** — it exists for manual authoring only. With
+    `role1s` the robin is the turner, and with `role2s` the lark *(agent's call)*.
   - `direction` — spin direction, default `counterclockwise` (taxonomy v37). The ordinary courtesy
     turn wheels counterclockwise; a source states `clockwise` only for the mirrored turn, chiefly
-    after a role1s' chain (v37 withdrew v23's "clockwise by construction" reading). **No
-    net-position effect** (a 180° wheel lands the same either way).
+    after a role1s' chain (v37 withdrew v23's "clockwise by construction" reading). A clockwise
+    turn is the mirror: its turner is the robin unless `whom` says otherwise, and the turner ends
+    on the **right**, as the larks' chain places its turned dancer on the left (see `chain`). By
+    default the lark ends on the left either way *(agent's call, 2026-12-05)*.
   - `endFacing` — ⚠️ **a DANCER, not a cardinal.** Default `unspecified`. Do **not** read it as
     `swing.endFacing` or `gate.face` — the names match, the domains do not. It holds a dancer
     relationship (`nextNeighbors` / `thirdNeighbors` / `prevNeighbors`) answering *whom* you end up
@@ -2793,30 +2814,24 @@ To be defined later with worked examples.
   - `beats` — int, default 4.
 - **preconditions:** each `who` couple must be **adjacent** (sharing a column or a row) so the
   two-handed couple hold is available; otherwise `UnresolvableDancerSet`.
-- **effect:** **swap the two dancers of each participating couple** — the rigid wheel carries each
-  dancer to where the other stood. Column-mates (a couple facing across) → **row swap**
-  `(r0,c)↔(r1,c)`; row-mates (a couple facing along the hall) → **column swap** `(r,c0)↔(r,c4)`.
-  Role, number, and couple-identity travel with each dancer. **Unconditional** — not an
-  input-dependent normalization.
-- **normalization:** none required — and this is the important part. Because the wheel is **rigid**,
-  the couple's mutual left/right relationship is **preserved** through the turn. The invariant is:
-  **the dancer being turned ends on the RIGHT; the dancer doing the turning ends on the LEFT**,
-  relative to the ending facing (§7 geometry).
-  - Lark-left / robin-right is therefore the **common case, not an imposed rule** — it is simply
-    what you get because dancers normally arrive in that relationship (the Lark turns the Robin).
-  - **Arrive inverted, end inverted.** If a couple begins the figure cleanly inverted (Lark
-    unambiguously on the right, Robin on the left), they end that way.
-  - **Same-role case.** When one role turns the other's part in a standalone `courtesy_turn`,
-    the turned Lark ends on the **right** and the stationary Robin on the left. Corroborated
-    by the prior verifier's second routine, `ReverseCoupleFacing` (Robin-left/Lark-right),
-    commented *"used after cross-role chains where one role does the other's chain."* This is
-    not how `chain` places its dancers: a chain places them by its pull-by hand (see `chain`,
-    **normalization**), so an unstated larks' chain, read as left-hand, ends them on the left.
-- **facing (output):** **reversed 180°** — Up↔Down, Across→↔Across← (in↔out). The couple ends
-  facing back the way it came. A **Flexible** input stays Flexible.
+- **effect** *(user-ruled 2026-12-05, Hudson's note on The Quilting Frolic: "Courtesy turns
+  should end facing in, not out, and are not always a swap — the lark is courtesy turning the
+  robin, which means the lark should end on the left, facing in")*: each couple keeps the two
+  cells it stands in and ends **facing in**, read as `star_through` reads it: column-mates (a
+  couple on one side of the set) face across toward the centre, and row-mates in a hands four's
+  row face the band's other row. The **turner ends on the left and the dancer turned on their
+  right**, relative to that facing (§7 geometry), mirrored for a clockwise turn (see
+  `direction`), so the couple trades cells only when it started the other way round. The turner
+  is the Lark of a counterclockwise turn unless `whom` says otherwise. Role, number, and
+  couple-identity travel with each dancer.
+  - **Same-role couple** *(agent's call, 2026-12-05)*: it ends facing in as well, its two dancers
+    trading cells only when both began facing out (a 180° wheel), and otherwise keeping them.
+  - **Fallback: the rigid wheel.** A couple with no "in" to face (in the centre column) keeps the
+    old rule: swap the two dancers and reverse their facing *(agent's call)*.
+- **facing (output):** **in**, as above (the rigid-wheel fallback reverses it).
 - **interaction scope:** within the hands four.
 - **h4 contribution** (D7): 0.
-- **progression-eligible:** yes (per D5; the wheel carries the displacement).
+- **progression-eligible:** yes (per D5; a turn that trades the couple carries the displacement).
 - **not emitted by `chain`.** The Compendium is explicit: `courtesy_turn` is **never emitted by a
   chain**, and the 30 corpus lines writing both together (`Ladies chain … with half courtesy turn
   in center`, `… with double courtesy turn`) stay whole-`custom` — emitting both would double-count
@@ -2828,16 +2843,18 @@ To be defined later with worked examples.
   ContraDanceVerifier `TryCourtesyTurn` (FigureSimulator.cs:3759) reduces it to
   `NormalizeCoupleFacing()` (:4483) with no permutation — a facing-proxy shortcut forced by that
   model not tracking facing; its c0 = Lark-lower-row / c4 = Lark-higher-row ordering nonetheless
-  **exactly reproduces** our §7 across-facing geometry. User: the turned dancer ends right and the
-  turner ends left, so lark-left/robin-right is the common case rather than the rule; a cleanly
-  inverted couple stays inverted; two Larks doing a right-hand chain end on the right.
+  **exactly reproduces** our §7 across-facing geometry. User (earlier ruling, superseded for this
+  figure by the 2026-12-05 effect above): the turned dancer ends right and the turner ends left,
+  so lark-left/robin-right is the common case rather than the rule; a cleanly inverted couple
+  stays inverted; two Larks doing a right-hand chain end on the right.
 
 ### `turn_as_couples`
 
 - **summary:** Each `who` couple **turns 180° as a unit** to face the opposite direction, the two
-  dancers swapping sides in the process. The third member of the **rigid couple-wheel** family
-  (`california_twirl`, `courtesy_turn`, `turn_as_couples`) — mechanically identical to
-  `california_twirl`; the difference is **styling only** (a plain couple wheel rather than a twirl
+  dancers swapping sides in the process. A member of the **rigid couple-wheel** family
+  (`california_twirl`, `turn_as_couples`; `star_through` shares its swap but ends facing in, and a
+  standalone `courtesy_turn` ends facing in with the turner on the left, trading only when it
+  started the other way round) — mechanically identical to `california_twirl`; the difference is **styling only** (a plain couple wheel rather than a twirl
   under joined hands, and no courtesy hold or `direction` param as in `courtesy_turn`).
 - **params** (meets CallersCompendium baseline `{who, beats}`):
   - `who` — dancer set, default `partners`. **The couple(s) that turn.**
@@ -2852,8 +2869,8 @@ To be defined later with worked examples.
      and
   2. **facing reversal** — every turning dancer flips 180° (Up↔Down, Across→↔Across←).
   Role, number, and couple-identity travel with each dancer.
-- **normalization:** none — as with the rest of the wheel family, the couple's mutual left/right
-  relationship is **preserved** by the rigid turn (see `courtesy_turn`), so the swap plus the
+- **normalization:** none — as with the rest of the wheel family (the standalone `courtesy_turn`
+  aside), the couple's mutual left/right relationship is **preserved** by the rigid turn, so the swap plus the
   facing reversal already lands the couple consistent with its new direction.
 - **facing (output):** **reversed** (determinate: each dancer's prior facing flipped 180°).
 - **interaction scope:** within the hands four.
@@ -3660,9 +3677,17 @@ To be defined later with worked examples.
   that failed before and loses *Roll Reversal* (10697), which compiled only with the fourth pass;
   shipping it with that loss was Hudson's call (2026-11-24).
 - **preconditions:**
-  - `where != across` → `unsupportedParam`. The diagonals lay the line of four across more than one
-    hands four, and are **deferred**: they would have to agree with diagonal `right_left_through`,
-    which is now built (agent's call 2026-11-24, not yet ratified).
+  - `where: along` → `unsupportedParam` (deferred).
+  - On a **diagonal** (`leftDiagonal`, `rightDiagonal`), a **half** hey dances as the diagonal
+    `right_left_through` on the same diagonal, landing, progression flag and count included, and a
+    **full** hey leaves everyone where they stood *(user-ruled 2026-12-05, Hudson: "Diagonal half
+    heys work like diagonal right and left throughs. Diagonal full heys are (almost always)
+    no-ops.")*. Reading every diagonal full hey as a no-op, and keeping a ricochet or any other
+    length on a diagonal deferred (`unsupportedParam`), are the agent's calls. Its passes are not
+    walked, so on a diagonal `pass1` chooses no band phase or reach, `pass2` may name `shadows`
+    and is not checked as an anchor, the hey leaves no short-wave reading, it does not follow an
+    N2 figure one phase over, and Caller's Box Becket dances count a half one as the obvious
+    progression move (agent's calls, 2026-12-05).
   - `length` of `betweenHalfAndFull` → `unsupportedParam`. It stops the weave mid-pass, leaving
     dancers in the middle of the set rather than in the corners the matrix is defined over
     (fundamentals §8). "Valid but out of scope", not "malformed".
@@ -3684,12 +3709,13 @@ To be defined later with worked examples.
     `unresolvableDancerSet`.
 - **facing:** `flexible` for all four. A hey ends mid-flow, and what a dancer looks at depends on
   what is called next (fundamentals §6).
-- **after an N2 figure:** an unflagged hey whose first pass names a role set or `partners` (and
+- **after an N2 figure:** an unflagged hey across whose first pass names a role set or `partners` (and
   whose second pass names one of those or a distance set an odd distance away), straight after
   a figure reaching an odd distance, is danced in the grouping that figure reached; see "A hey after an N2 figure follows it too" *(agent's
   call, 2026-11-24)*.
-- **interaction scope:** one hands four.
-- **h4 contribution** (D7): 0.
+- **interaction scope:** one hands four across; two neighbouring hands fours for a diagonal half
+  hey, as for the diagonal `right_left_through`.
+- **h4 contribution** (D7): 0, or 1 for a diagonal half hey.
 - **progression-eligible:** **yes** (user-ruled).
 - **sources:** derived from first principles and confirmed against **user worked matrices** (the
   four centre-opening rows above) and user rulings on ricochet numbering, ending facing and

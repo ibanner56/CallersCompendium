@@ -187,6 +187,17 @@ behind §3.5's equality rule.
                                    here with the set in that reading; keep the first that
                                    Compiles, with an allemandeWaveRetry, spinOrbitRetry or
                                    passThroughSettledRetry warning (§8.5.8, §8.5.9, §8.5.11)
+                                   else, past a whole-turn allemande, re-fold from the
+                                   allemande with the short waves of the figure before it
+                                   else, for each remembered reading of an earlier figure
+                                   (step d), in order, re-fold from the figure after it
+                                   with the set in that reading; keep the first that Compiles
+                                   else, only inside withEarlierEndTrades (step 9), for each
+                                   earlier figure of this fold, in order: each pair
+                                   endEffectCandidates offers there (error not checked) that
+                                   it would not still offer here, traded in place before
+                                   that figure, re-folded from it; keep the first that
+                                   Compiles, with an endEffectSwap warning (§10.7)
                                    else return CompileError(opIndex, opName, error, warnings)
                         d. Ok   -> state = value; if the figure has a short-wave or
                                    spin-orbit reading, remember it and the fold so far
@@ -214,7 +225,11 @@ behind §3.5's equality rule.
                       4-6 inside withRingOfPower, then (if a figure names N2, N3 or N4)
                       inside both, kept only if it Compiles; no warning
                       (fundamentals §10.9)
-   Steps 7 and 8 are skipped inside withoutWholeDanceRetries, which the
+9. earlier trades <- on anything but Compiled: steps 4-6 once more inside
+                      withEarlierEndTrades, kept only if it Compiles; last of all,
+                      so it never changes how a dance that compiles otherwise
+                      gets there (fundamentals §10.7)
+   Steps 7, 8 and 9 are skipped inside withoutWholeDanceRetries, which the
    Caller's Box import uses to try every reading without them first.
    Inside withSwinglineStapler, step 3's start is first taken through the
    dance's last swing, facing the starting line's way (Swing.staplerStart),
@@ -509,9 +524,9 @@ index.
 | `assumedProgression` | **an import bridge** | the source flagged no progression, so one was assumed (§10.1) |
 | `heldProgressionUnfinished` | engine (`FigureFold`) | a held progression's change-over never ran |
 | `endEffectSwap` | engine (`compile`) | a pair waiting at an end traded places so a refused figure could be danced, and the dance then compiled |
-| `allemandeWaveRetry` | engine (`compile`) | the dance was danced on from the short waves an allemande can leave, after the next figure refused or the dance landed elsewhere, and then compiled *(user-ruled 2026-11-24)* |
-| `passThroughSettledRetry` | engine (`compile`) | the dance was danced on from a pass through out of short waves read on the side lines instead of in short waves with the couple beyond, after the next figure refused or the dance landed elsewhere, and then compiled *(the pass through landing in short waves user-ruled 2026-12-04; this retry and its warning are the agent's calls)* |
-| `spinOrbitRetry` | engine (`compile`) | the dance was danced on with a centre same-role swing ended with each pair in the other's place (the Spin Orbit Decoupler), after the next figure refused or the dance landed elsewhere, and then compiled *(retry user-ruled 2026-12-03; the warning, and the retry on a dance that lands elsewhere, are the agent's calls)* |
+| `allemandeWaveRetry` | engine (`compile`) | the dance was danced on from the short waves an allemande can leave, after the next figure or one further on refused, or the dance landed elsewhere, and then compiled *(user-ruled 2026-11-24)* |
+| `passThroughSettledRetry` | engine (`compile`) | the dance was danced on from a pass through out of short waves read on the side lines instead of in short waves with the couple beyond, after the next figure or one further on refused, or the dance landed elsewhere, and then compiled *(the pass through landing in short waves user-ruled 2026-12-04; this retry and its warning are the agent's calls)* |
+| `spinOrbitRetry` | engine (`compile`) | the dance was danced on with a centre same-role swing ended with each pair in the other's place (the Spin Orbit Decoupler), after the next figure or one further on refused, or the dance landed elsewhere, and then compiled *(retry user-ruled 2026-12-03; the warning, and the retry on a dance that lands elsewhere, are the agent's calls)* |
 | `endedColumnOffset` | engine (comparison) | the dance compiled with every dancer in the expected row but some one column off *(user-ruled 2026-11-24)* |
 
 Three rules about warnings:
@@ -796,7 +811,10 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 > those mentions only as a note. A note dancing *with* the next neighbours
 > ("[with N2]", imported as `with nextNeighbors`) is a reach like a param. A note
 > ending *facing* them ("face N2") places the progression on that figure itself,
-> since it must be done by then. A note-only mention followed later by a figure
+> since it must be done by then, and so does a walk forward to them ("Walk
+> forward to N2", imported as a `pass_through` noted `to n2`, however the walkers or annotations are
+> written) *(agent's call,
+> 2026-12-05, from Hudson's note on Mountains in Sunny Windows)*. A note-only mention followed later by a figure
 > naming plain `neighbors` is an excursion out of the minor set and back, so it
 > is skipped and the scan goes on; a param mention is never skipped. A note
 > clause that speaks of only some dancers or of other neighbours too ("M1 with
@@ -877,8 +895,9 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 > figures already spend two progressions when flagged; this reading only
 > places the flag. It is tried right after the alternating reading and kept
 > if it compiles. *(Agent's calls: only a `Double` dance, only when one figure
-> qualifies, and that order. A half hey on the diagonal is deferred in the
-> compiler, so it is not read; nor is a diagonal partner promenade across,
+> qualifies, and that order. A half hey on the diagonal, which dances as the
+> diagonal right and left through (user-ruled 2026-12-05), is read too; a
+> diagonal partner promenade across is not,
 > which the import does not yet structure. An alternating dance, read as
 > `Double`, can get this reading when the same-figure one does not compile;
 > a single-file promenade around the major set keeps the progression.)*
@@ -936,9 +955,9 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 > the first such allemande, and only an allemande, are the agent's calls too.
 >
 > **The whole-dance retries come last** *(agent's call, 2026-12-02)*. All four
-> readings are first compiled without end crossing or the Ring of Power
-> (`withoutWholeDanceRetries`, `fundamentals.md` §10.9); only when none
-> compiles are they compiled again, in the same order, with both, and a
+> readings are first compiled without end crossing, the Ring of Power, or an
+> end trade before an earlier figure (`withoutWholeDanceRetries`, `fundamentals.md` §10.9); only when none
+> compiles are they compiled again, in the same order, with all three, and a
 > compile or a crash on that second pass is kept. Letting each reading use
 > them moved the progression of 190 compiling dances, nearly all from the N2
 > reading to the last figure, and 62 more through the ring.
@@ -1137,7 +1156,7 @@ The Carousel's half-hey substitution now asserts a `Mismatch` like Last Hey's.)*
 - **1,804 tests green (one corpus sweep skipped without `RUBRIC_TCB_CORPUS`);
   `analyze` clean; `format` clean** — against `compendium_core` taxonomy v40,
   with `promenade` across and single file along the set, and `shift`, built.
-- **53 figures registered**, plus the three containers (`modifier`,
+- **54 figures registered**, plus the three containers (`modifier`,
   `meanwhile`, and `sequence` when nested in one; `docs/taxonomy.md`,
   "Containers"), plus 8 upstream aliases resolved to them
   (`hand_cast` → `gate`, `long_lines` → `forward_and_back`, `meltdown_swing`,
@@ -1191,7 +1210,7 @@ The Carousel's half-hey substitution now asserts a `Mismatch` like Last Hey's.)*
   deferrals in each figure's `docs/taxonomy.md` entry): `promenade`
   beyond `where: across` and single file along the set (whole-set promenades
   and stated destinations),
-  `slice` by a single dancer or with no return, `dolphin_hey`, and the moves
+  `slice` by a single dancer or with no return, and the moves
   taxonomy v36–v40
   added and not yet built (`trade_the_wave`, `starburst`, `hey_for_three`),
   `orbit` couple-`who` (still the swap rule; `meanwhile` is now built but
@@ -1212,10 +1231,9 @@ The Carousel's half-hey substitution now asserts a `Mismatch` like Last Hey's.)*
   refused earlier, at parse time, as a deferred `DanceParseError`: a
   `forward_and_back` outside long lines, a `figure_8` marked `double`, and a
   `circle` or `star` whose `places` is stated `unspecified`.
-- **`hey` diagonals are blocked on a decision:** the user asked for them to follow
-  diagonal `right_left_through`. That figure is now built (agent's call,
-  2026-11-24, not yet ratified); diagonal `hey` stays deferred until it is made
-  to agree with it.
+- **`hey` diagonals:** a half hey on a diagonal dances as the diagonal
+  `right_left_through` and a full one is a no-op (user-ruled 2026-12-05); a
+  ricochet or another length on a diagonal stays deferred.
 - `FormLongWaves.hand` **without** `whom` currently asserts nothing falsifiable.
   Deliberate and documented in its test; revisit if a record turns up that means
   something by it.
@@ -1324,7 +1342,7 @@ post-taxonomy-v35 snapshot.
   four that follows the ones' swing (the hall gather's walk-in, `taxonomy.md`,
   `down_the_hall`).)* Among deferred
   parameters, **diagonal `right_left_through` (78 dances) is the highest-value
-  unblock** — it also gates the hey diagonals.
+  unblock** — it also gated the hey diagonals, built since (2026-12-05).
 - **What the 1,724 deferred dances are blocked by**, first blocker only (the
   harness stops at the first, so each of these is a floor): unimplemented moves
   1,082, led by `promenade` 547, `butterfly_whirl` 175, `slice` 146,

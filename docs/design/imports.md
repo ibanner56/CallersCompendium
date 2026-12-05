@@ -515,7 +515,13 @@ such a unit and reads it in one of three ways, in order:
 - **Known parent** (the parent name structures to a single taxonomy move, e.g.
   `revolving_door`) → emit that **one** structured figure carrying the
   **parent's** beats; children are subsumed and their scrubbed decomposition is
-  preserved in `Figure.note`.
+  preserved in `Figure.note`. A `revolving_door` also takes its params from
+  the children that read: the centre `allemande` names `who` (role1s or
+  role2s) and `hand`, and the `star_promenade` names `whom`, so `Partner star
+  promenade 1/2 (MR)` + `Men allemande right 1/2` is role1s by the right,
+  dropping off partners (maintainer, 2026-12-05, For All, There Exists, Such
+  That); a child that does not read leaves its param as it was (an agent's
+  call).
 - **Unknown parent whose children ALL structure (#295)** → emit the
   **children**, each carrying its own source-stated beats. The parent is a
   shorthand the taxonomy deliberately does not model but TCB decomposes itself

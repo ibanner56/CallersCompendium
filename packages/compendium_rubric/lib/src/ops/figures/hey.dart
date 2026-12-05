@@ -166,7 +166,9 @@ final class HeyForFour extends Operation {
   /// Which shoulder passes. Styling; no positional effect, as for [PassBy].
   final Hand shoulder;
 
-  /// The axis the line of four lies along. Only `across` is implemented.
+  /// The axis the line of four lies along: `across`, or a diagonal for a
+  /// half or full hey without a ricochet ([_diagonalTrade], [_diagonalNoOp]).
+  /// `along` is deferred.
   final Direction dir;
 
   /// The pair who meet in the centre first ricochet at that meeting.
@@ -187,20 +189,62 @@ final class HeyForFour extends Operation {
   @override
   String get name => 'hey';
 
+  /// A diagonal hey names no dancers to choose the band phase by: it dances
+  /// as the diagonal right and left through or as a no-op, whoever passes
+  /// first, so its pass list must not move it to another phase or reach.
   @override
-  Iterable<WhoSet?> get dancerSets => [pass1];
+  Iterable<WhoSet?> get dancerSets => _isDiagonal ? const [] : [pass1];
 
   @override
   bool get progressionEligible => true;
 
+  /// Whether the line of four lies on a diagonal, across two hands fours.
+  bool get _isDiagonal =>
+      dir == Direction.leftDiagonal || dir == Direction.rightDiagonal;
+
+  bool get _ricochets => rico1 || rico2 || rico3 || rico4;
+
+  /// The diagonal right and left through a diagonal **half** hey dances as
+  /// *(user-ruled 2026-12-05, Hudson: "Diagonal half heys work like diagonal
+  /// right and left throughs")*: each couple ends where that trade puts it.
+  /// Null for any other hey. A ricochet on the diagonal stays deferred
+  /// (agent's call).
+  RightLeftThrough? get _diagonalTrade =>
+      _isDiagonal && length == HeyLength.half && !_ricochets
+      ? RightLeftThrough(dir: dir.key)
+      : null;
+
+  /// Whether this is a diagonal **full** hey, which leaves everyone where
+  /// they started *(user-ruled 2026-12-05: "Diagonal full heys are (almost
+  /// always) no-ops")*. Read as a no-op every time, without a ricochet: the
+  /// agent's call, since the exceptions are not described.
+  bool get _diagonalNoOp =>
+      _isDiagonal && length == HeyLength.full && !_ricochets;
+
+  /// A diagonal half hey reaches one hands four further, as the diagonal
+  /// right and left through it dances as does.
+  @override
+  int get hands4Contribution =>
+      _diagonalTrade?.hands4Contribution ?? super.hands4Contribution;
+
+  /// A diagonal half hey is a Becket progression, as a diagonal right and
+  /// left through is, and spends the same count when flagged.
+  @override
+  bool get isItsOwnProgression => _diagonalTrade != null;
+
+  @override
+  int get progressionsSpent => _diagonalTrade?.progressionsSpent ?? 1;
+
   @override
   OpError? checkPreconditions(Formation formation) {
+    final trade = _diagonalTrade;
+    if (trade != null) return trade.checkPreconditions(formation);
+    if (_diagonalNoOp) return null;
     if (dir != Direction.across) {
       return OpError(
         ErrorKind.unsupportedParam,
-        'hey supports dir:across only; ${dir.key} lays the line of four across '
-        'more than one hands four, and is deferred: it must agree with the '
-        'diagonal right_left_through',
+        'hey supports dir:across, and on a diagonal a half or full hey '
+        'without a ricochet; ${dir.key} ${length.key} is deferred',
       );
     }
     if (length == HeyLength.lessThanHalf &&
@@ -429,7 +473,8 @@ final class HeyForFour extends Operation {
   @override
   Iterable<Warning> lint(Formation formation) {
     final anchor = pass2;
-    if (anchor == null) return const [];
+    // A diagonal hey's passes are not walked, so there is no pass to check.
+    if (anchor == null || _isDiagonal) return const [];
     final lines = _lines(formation).valueOrNull;
     if (lines == null) return const [];
     for (final line in lines) {
@@ -555,6 +600,9 @@ final class HeyForFour extends Operation {
   ({Formation state, List<DancerPair> centres})? shortWaveEnding(
     Formation formation,
   ) {
+    // A diagonal hey is danced as a trade or a no-op, never walked across, so
+    // it leaves no short waves.
+    if (_isDiagonal) return null;
     if (checkPreconditions(formation) != null) return null;
     final lines = _lines(formation).valueOrNull;
     if (lines == null) return null;
@@ -639,7 +687,14 @@ final class HeyForFour extends Operation {
   }
 
   @override
-  Result<Formation, OpError> perform(Formation formation) =>
+  Result<Formation, OpError> perform(Formation formation) {
+    final trade = _diagonalTrade;
+    if (trade != null) return trade.perform(formation);
+    if (_diagonalNoOp) return Ok(formation);
+    return _performAcross(formation);
+  }
+
+  Result<Formation, OpError> _performAcross(Formation formation) =>
       _lines(formation).map((lines) {
         final changes = <DancerId, DancerState>{};
         if (length == HeyLength.lessThanHalf) {
@@ -696,4 +751,36 @@ final class HeyForFour extends Operation {
 
   @override
   String toString() => 'hey(${pass1.key} first, ${length.key}, ${dir.key})';
+}
+
+/// `dolphin_hey` — a hey in which a couple (the `who` pair) travels as one
+/// place in the line.
+///
+/// A full dolphin hey leaves everyone where they started *(user-ruled
+/// 2026-12-05, Hudson: "a full dolphin hey is a no-op")*, and the taxonomy's
+/// `dolphin_hey` has no length, so every one is read as full. Its `who`,
+/// `whom` and `shoulder` decide who weaves where, not where anyone ends, so
+/// they are not read *(agent's call: none moves anybody)*.
+///
+/// For a future half dolphin hey, should the taxonomy ever offer one as a
+/// structured figure: "A half dolphin hey swaps the two dancers not
+/// specified as the who pair" *(user-ruled 2026-12-05)*. Hudson asked for
+/// that half of the ruling to be kept here and nothing built for it.
+///
+/// Not progression-eligible, as a figure that moves nobody cannot carry a
+/// progression *(agent's call)*.
+final class DolphinHey extends Operation {
+  const DolphinHey();
+
+  @override
+  String get name => 'dolphin_hey';
+
+  @override
+  Result<Formation, OpError> perform(Formation formation) => Ok(formation);
+
+  @override
+  bool operator ==(Object other) => other is DolphinHey;
+
+  @override
+  int get hashCode => name.hashCode;
 }
