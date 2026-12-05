@@ -244,7 +244,8 @@ tracks or would list as untracked and nothing in `.git`, and whatever else it
 writes, in the temporary directory or an ignored one such as `build/`, goes
 under a name made for that run, as `tempfile` and `mktemp` make them. (The
 ignored directory itself it may make, and then leave, but neither remove nor
-empty: that takes another run's files with it.) On Linux,
+empty: that takes another run's files with it.) What it makes in the temporary
+directory it removes again, since every run shares that one for good. On Linux,
 `tools/ci/check_gates_keep_to_themselves.py` checks it: in a clone of the
 checkout it runs every gate four times under an inotify watch, twice from a
 clean clone and twice with the ignored directories either of those left
@@ -253,33 +254,41 @@ path or in `.git`, and on a name both runs of a pair wrote in an ignored
 directory or at the top of the temporary directory, an ignored directory a
 run removed and made again among them, and on a write to a file put in those
 ignored directories (other than a bytecode cache), and at the top of the
-temporary directory, to stand for another run's. CI runs it for a change
+temporary directory, to stand for another run's, and on anything a run leaves
+at the top of the temporary directory. CI runs it for a change
 under `tools/` or to a `.gitignore`. It does not see a path spelled out under
 `/tmp` rather than taken from `TMPDIR`, a write through a hard link from
 outside the clone or through a memory map, the removing or emptying of an
 ignored directory no gate leaves behind, a removal of only some of what is in
 one that spares that file, a name that collides only some of
 the time (one made from the time or a process number), nor what a gate does
-only on some other host or only when it fails.
+only on some other host, only when it fails, or only when it is stopped
+or killed.
 
 An interrupt stops the run: it starts no more commands and kills each one in
 flight. So does a SIGTERM sent to the preflight process, which is what `kill`
 and `timeout --foreground` send, and a SIGHUP, which is what a closing
 terminal sends; the run then ends as that signal ends any process. (A run
 started with one of the two ignored, under `nohup` for one, leaves it ignored,
-and so do its commands.) A signal is acted on between the turns of the run's
-waits, so up to 0.1 seconds after it comes, and not while the gates are being
-handed to their threads or a command is being started or killed: it is put off
-until that is done, so that nothing breaks into it. The run stops once. While
-it is stopping, another of those signals that reaches it within 1 second of
-the one it stopped on is dropped; one that is put off for longer than that, or
-comes later, is acted on, and is the signal the run ends by (the first taken
-in, where several were put off together). Signals are kept off the gates'
-kills for 30 seconds at most, which is longer than a kill is given. That limit
-is for a wait that would not end: after the 30 seconds a signal is acted on as
-it comes, and were a kill still going then, that command's processes would be
-left stopped. Once the run has killed its commands and put the signals back as
-it found them, on its way out, a signal does what it does to any process. On
+and so do its commands.) The signal is only noted where it comes; the run acts
+on it where it looks for it, between the turns of its waits (for its gates,
+for a command's output and end, and for the toolchain lock), before each
+command a Dart step starts, as each step ends, before its result is reported
+(a Ctrl-C reaches the step's command too, and is not reported as its
+failure), and between steps, so up to 0.1 seconds after it comes, and never
+in the middle of starting or killing a command. (A gate, in a thread of its
+own, can start one in that time; it is killed with the rest.) The run stops
+once, on the first such signal: one that
+comes while it is stopping is noted and nothing more, so a run that is killing
+its commands goes on until it has. For each, that is about 10 seconds at most
+of finding its processes, then a wait for the command to end, which a killed
+command does unless it is stuck in the kernel. A run held up there, or in
+writing a line to a pipe that nothing reads, is ended only by SIGKILL. A
+signal that comes after the run last looked, as it prints its last line or as
+it ends by an error of its own, is acted on as the run ends, so the run still
+ends by it, having first printed the error, if any, where it still can. Once the run has put the
+signals back as it found them, on its way out, a signal does what it does to
+any process. On
 Linux a killed command takes with it the processes it had started. They are
 found by their parents, so one whose parent had already ended is not found,
 and runs on to its own end; and a command that starts processes faster than

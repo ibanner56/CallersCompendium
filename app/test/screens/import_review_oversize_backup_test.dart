@@ -1,0 +1,172 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:compendium_app/src/data/backup_document.dart';
+import 'package:compendium_app/src/data/import_io.dart';
+import 'package:compendium_app/src/data/repositories_scope.dart';
+import 'package:compendium_app/src/screens/import_review_screen.dart';
+import 'package:compendium_core/compendium_core.dart';
+import 'package:file_selector/file_selector.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
+import '../support/l10n_harness.dart';
+import '../support/test_repositories.dart';
+
+/// On Import dances, a full backup larger than a share file may be, but no
+/// larger than Restore accepts, gets the backup message, not "too large". The
+/// bytes go through the real capped readers (the picker's and the fetcher's);
+/// only the native dialog and the network are stood in for.
+
+const _backupMessage =
+    'That file is a backup, not a share file. To bring it into this device, '
+    'go to Settings ▸ General and choose Restore from a backup.';
+
+/// A library of one dance, as Settings ▸ General ▸ Export a backup writes it.
+String _backupJson() => encodeBackup(
+  BackupDocument(
+    createdAt: DateTime.utc(2026, 7, 15),
+    core: CompendiumArchive(
+      exportedAt: DateTime.utc(2026, 7, 15),
+      dances: [
+        Dance(
+          id: 'd1',
+          title: 'My Whole Library',
+          createdAt: DateTime.utc(2026, 1, 1),
+          updatedAt: DateTime.utc(2026, 1, 1),
+        ),
+      ],
+    ),
+  ),
+);
+
+/// A share file of one dance, as Share ▸ Share file writes it.
+String _shareJson() => encodeArchive(
+  CompendiumArchive(
+    exportedAt: DateTime.utc(2026, 7, 15),
+    dances: [
+      Dance(
+        id: 's1',
+        title: 'Shared Reel',
+        createdAt: DateTime.utc(2026, 1, 1),
+        updatedAt: DateTime.utc(2026, 1, 1),
+      ),
+    ],
+  ),
+);
+
+/// [json] grown to exactly [size] bytes with whitespace before its closing
+/// brace, so it is still the same, valid JSON document.
+Uint8List _padded(String json, int size) {
+  final head = utf8.encode(json.substring(0, json.length - 1));
+  final out = Uint8List(size);
+  out.setRange(0, head.length, head);
+  out.fillRange(head.length, size - 1, 0x20);
+  out[size - 1] = 0x7d; // }
+  return out;
+}
+
+/// Between the share-file cap and the backup cap (50 MiB).
+const int _midSize = kMaxImportFileBytes + 5 * 1024 * 1024;
+
+Future<void> _pump(
+  WidgetTester tester, {
+  ImportFilePicker? filePicker,
+  UrlFetcher? fetcher,
+}) async {
+  await tester.binding.setSurfaceSize(const Size(1000, 1600));
+  addTearDown(() => tester.binding.setSurfaceSize(null));
+  await tester.pumpWidget(
+    MaterialApp(
+      localizationsDelegates: testLocalizationsDelegates,
+      supportedLocales: testSupportedLocales,
+      home: RepositoriesScope(
+        repositories: openTestRepositories(),
+        child: ImportReviewScreen(
+          sources: [
+            ImportSource(
+              kind: ImportSourceKind.genericJson,
+              adapterFactory: GenericJsonAdapter.new,
+            ),
+          ],
+          filePicker: filePicker,
+          fetcher: fetcher,
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+TextField _pasteField(WidgetTester tester) =>
+    tester.widget<TextField>(find.byKey(const ValueKey('import-paste-field')));
+
+/// The picker as production reads a chosen file, from memory.
+ImportFilePicker _picking(String name, Uint8List bytes) => () async {
+  final file = XFile.fromData(bytes, name: name);
+  return PickedImportFile(
+    name: name,
+    bytes: await readImportAnyFileBytes(file),
+  );
+};
+
+/// The fetcher as production reads a response, from a stand-in server.
+UrlFetcher _serving(Uint8List bytes) =>
+    (url) => fetchImportUrl(
+      url,
+      client: MockClient.streaming(
+        (_, _) async => http.StreamedResponse(Stream.value(bytes), 200),
+      ),
+    );
+
+void main() {
+  testWidgets('choosing a backup over the share-file cap says it is a '
+      'backup', (tester) async {
+    await _pump(
+      tester,
+      filePicker: _picking(
+        'Compendium backup.json',
+        _padded(_backupJson(), _midSize),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('import-choose-file')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('import-file-is-backup')), findsOneWidget);
+    expect(find.text(_backupMessage), findsOneWidget);
+    expect(find.byKey(const ValueKey('import-file-too-large')), findsNothing);
+    expect(_pasteField(tester).controller!.text, isEmpty);
+  });
+
+  testWidgets('choosing a share file over the cap is still too large', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      filePicker: _picking('library.ccshare', _padded(_shareJson(), _midSize)),
+    );
+    await tester.tap(find.byKey(const ValueKey('import-choose-file')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('import-file-too-large')), findsOneWidget);
+    expect(find.text(_backupMessage), findsNothing);
+  });
+
+  testWidgets('fetching a backup over the fetch cap says it is a backup', (
+    tester,
+  ) async {
+    await _pump(tester, fetcher: _serving(_padded(_backupJson(), _midSize)));
+    await tester.enterText(
+      find.byKey(const ValueKey('import-url-field')),
+      'https://example.com/library.json',
+    );
+    await tester.tap(find.byKey(const ValueKey('import-fetch-url')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('import-url-error')), findsOneWidget);
+    expect(find.text(_backupMessage), findsOneWidget);
+    expect(_pasteField(tester).controller!.text, isEmpty);
+  });
+}

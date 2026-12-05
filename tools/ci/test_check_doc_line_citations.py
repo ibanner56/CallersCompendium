@@ -28,8 +28,13 @@ import check_doc_line_citations as checker  # noqa: E402
 DART = "// header\n\nvoid a() {}\n/* c\n * d\nvoid b() {}\n"
 
 
+# Every tree the tests make goes under this one, which is removed when the
+# tests end, however they end short of the process being killed.
+SCRATCH = tempfile.TemporaryDirectory(prefix="doc_cites_")
+
+
 def make_tree(files: dict[str, str]) -> Path:
-    root = Path(tempfile.mkdtemp(prefix="doc_cites_"))
+    root = Path(tempfile.mkdtemp(dir=SCRATCH.name))
     for rel, text in files.items():
         path = root / rel
         path.parent.mkdir(parents=True, exist_ok=True)

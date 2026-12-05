@@ -4,7 +4,14 @@ import 'dart:typed_data';
 
 import 'package:compendium_core/compendium_core.dart';
 
-import 'import_io.dart' show ImportFileTooLargeException, readCappedBytes;
+import 'backup_io.dart' show kMaxBackupFileBytes;
+import 'import_io.dart'
+    show
+        ImportFileIsBackupException,
+        ImportFileTooLargeException,
+        kBackupEnvelopeSniffBytes,
+        readCappedBytes,
+        startsWithBackupEnvelope;
 
 /// Hard cap on the size of an incoming shared archive, in bytes.
 ///
@@ -14,19 +21,26 @@ import 'import_io.dart' show ImportFileTooLargeException, readCappedBytes;
 /// exhaust memory. 25 MiB is far above any realistic program+dances bundle
 /// (which is compact JSON) while still bounding the blast radius.
 ///
-/// The Android, iOS and macOS staging code enforces the same limit while copying
-/// the file (so an oversize file is never fully staged) and reports it as
-/// [ArchiveIntakeRejectionReason.tooLarge]; this Dart check remains the backstop.
-/// `test/incoming_native_limits_test.dart` pins the native literals to this one.
+/// A full backup over this cap but within [kMaxBackupFileBytes] is named a
+/// backup ([ArchiveIntakeRejectionReason.backup]) rather than too large, so the
+/// user is sent to Restore, which accepts it. So the Android, iOS and macOS
+/// staging code stops at this cap unless a file's first bytes open a backup's
+/// envelope, and then at [kMaxBackupFileBytes]; the Windows and Linux open
+/// check (`desktop_open_path.dart`) stops at [kMaxBackupFileBytes]. A file
+/// either refuses is [ArchiveIntakeRejectionReason.tooLarge], and this service
+/// applies this cap itself. `test/incoming_native_limits_test.dart` pins the
+/// native literals to this cap, [kMaxBackupFileBytes] and
+/// `kBackupEnvelopeSniffBytes`.
 const int kMaxIncomingArchiveBytes = 25 * 1024 * 1024;
 
 /// Whether [json]'s root is a full backup's envelope (`backupContainer`,
 /// written by `encodeBackup`), which Restore reads, not an import (PLAT-2).
 ///
-/// Shared by both ways a file is opened: from the operating system
-/// ([ArchiveIntakeService]) and with Import ▸ Choose file…
-/// (`ImportReviewScreen`). Text that is not JSON is not a backup; this never
-/// throws.
+/// Shared by every way a backup can reach an import: a file opened from the
+/// operating system ([ArchiveIntakeService]), and on Import dances
+/// (`ImportReviewScreen`) a file chosen with Choose file…, text pasted into
+/// the text box, or a body fetched by URL. Text that is not JSON is not a
+/// backup; this never throws.
 bool isBackupContainerJson(String json) {
   // A container is a JSON object that names its envelope; skip the parse for
   // anything else, so an ordinary share file of many megabytes is not decoded
@@ -162,6 +176,9 @@ class ArchiveIntakeValidation {
 ///
 /// Validation (OWASP — the file is untrusted):
 /// - **Size cap** enforced while the file is read, whatever length it reports.
+///   A full backup over it, up to [backupMaxBytes], is rejected as a backup
+///   rather than too large; only its first bytes are looked at, and no more
+///   than [maxBytes] is ever held.
 /// - **Read deadline** ([readTimeout]): a read that never finishes, such as a
 ///   named pipe with no writer or a hung network drive, is rejected as
 ///   unreadable, so intake always ends and the next file can follow.
@@ -177,14 +194,18 @@ class ArchiveIntakeService {
   ArchiveIntakeService({
     ArchiveByteReader? readBytes,
     this.maxBytes = kMaxIncomingArchiveBytes,
+    this.backupMaxBytes = kMaxBackupFileBytes,
     this.readTimeout = const Duration(seconds: 30),
   }) : _injectedReader = readBytes;
 
   final ArchiveByteReader? _injectedReader;
   final int maxBytes;
 
+  /// The largest full backup that is named a backup rather than too large.
+  final int backupMaxBytes;
+
   /// Longest a file read may take before it is rejected as unreadable. Far
-  /// above the time to read [maxBytes] from any local disk.
+  /// above the time to read [backupMaxBytes] from any local disk.
   final Duration readTimeout;
 
   /// Reads the file at [path], then validates it. Any read failure is rejected
@@ -199,6 +220,11 @@ class ArchiveIntakeService {
       // diagnostics: silent — surfaced via ArchiveIntakeValidation.rejected(tooLarge) to the intake screen
       return ArchiveIntakeValidation.rejected(
         ArchiveIntakeRejectionReason.tooLarge,
+      );
+    } on ImportFileIsBackupException {
+      // diagnostics: silent — surfaced via ArchiveIntakeValidation.rejected(backup) to the intake screen
+      return ArchiveIntakeValidation.rejected(
+        ArchiveIntakeRejectionReason.backup,
       );
     } catch (_) {
       // diagnostics: silent — surfaced via ArchiveIntakeValidation.rejected(unreadable) to the intake screen
@@ -217,7 +243,9 @@ class ArchiveIntakeService {
     // Defense in depth: re-check the cap even when bytes are supplied directly.
     if (bytes.length > maxBytes) {
       return ArchiveIntakeValidation.rejected(
-        ArchiveIntakeRejectionReason.tooLarge,
+        bytes.length <= backupMaxBytes && startsWithBackupEnvelope(bytes)
+            ? ArchiveIntakeRejectionReason.backup
+            : ArchiveIntakeRejectionReason.tooLarge,
       );
     }
     if (bytes.isEmpty) {
@@ -285,17 +313,32 @@ class ArchiveIntakeService {
   /// stream without end, and a file can grow after it was measured, so the
   /// read itself is what is capped. Length and read share one open handle, so
   /// both see the same file.
+  ///
+  /// A file that reports more than [maxBytes] is refused from its first
+  /// [kBackupEnvelopeSniffBytes] bytes unless they open a full backup's
+  /// envelope; one that reports more than [backupMaxBytes] is refused unread.
+  /// A backup is then read through to the end, held no further than
+  /// [maxBytes], and refused as one ([ImportFileIsBackupException]) if it
+  /// ends within [backupMaxBytes].
   Future<Uint8List> _readFileWithCap(String path) async {
     final file = await File(path).open();
     try {
       final length = await file.length();
-      if (length > maxBytes) {
+      if (length > backupMaxBytes) {
         throw OversizedArchiveException(length);
+      }
+      if (length > maxBytes) {
+        final head = await file.read(kBackupEnvelopeSniffBytes);
+        if (!startsWithBackupEnvelope(head)) {
+          throw OversizedArchiveException(length);
+        }
+        await file.setPosition(0);
       }
       return await readCappedBytes(
         _chunks(file),
         maxBytes: maxBytes,
         sizeHint: length,
+        backupMaxBytes: backupMaxBytes,
       );
     } on ImportFileTooLargeException catch (error) {
       // diagnostics: silent — rethrown as the intake's own oversize signal

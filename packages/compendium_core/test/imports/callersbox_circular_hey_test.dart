@@ -181,6 +181,52 @@ void main() {
     });
   });
 
+  group('a pass list with no count is counted by its passes', () {
+    // Hudson's failure-sheet note on Out of Bounds (TCB 15115, 2026-12-05):
+    // "Square through (NR;PL;NR)" is a square through three, "neighbor pull
+    // by right, then partner pull by left, then neighbor pull by right", not
+    // the default square through two with a balance.
+    test('Square through (NR;PL;NR) is three passes and no balance', () {
+      final f = _parse('Square through (NR;PL;NR)', beats: 8).single;
+      expect(f.move, 'square_through');
+      expect(f.params['places'], 3);
+      expect(f.params['who'], 'neighbors');
+      expect(f.params['who2'], 'partners');
+      expect(f.params['hand'], 'right');
+      expect(f.params['balance'], false);
+    });
+
+    test('a list that does not decode is not counted', () {
+      // Hands that do not alternate: the list is not read, so neither is its
+      // count (the line falls to the shared reader, as before).
+      final f = _parse('Square through (NR;PR;NR)', beats: 8).single;
+      expect(f.params['places'], isNot(3));
+      expect(f.params['who'], isNull);
+    });
+
+    test('the list must follow "square through" directly', () {
+      for (final line in [
+        'Square (NR;PL;NR) through',
+        '(NR;PL;NR) square through',
+      ]) {
+        final f = _parse(line, beats: 8).single;
+        expect(f.params['places'], isNot(3), reason: line);
+      }
+    });
+
+    test('end to end, with a face-out note (TCB 15115 A2)', () async {
+      final figures = await _importedFigures([
+        '(8) Square through (NR;PL;NR); face out',
+      ]);
+      final f = figures.single;
+      expect(f.move, 'square_through');
+      expect(f.params['places'], 3);
+      expect(f.params['balance'], false);
+      expect(f.note, 'face out');
+      expect(f.beats, 8);
+    });
+  });
+
   test('end to end through the TCB adapter (dance 20273 B2)', () async {
     final figures = await _importedFigures([
       '(8) Square through 3 without hands (NR;PL;NR)',

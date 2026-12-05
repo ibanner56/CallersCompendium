@@ -84,7 +84,7 @@ def test_a_gate_that_keeps_to_itself_passes_and_its_writes_are_seen() -> None:
     if not LINUX:
         return
     found, runs = _check(
-        "fd, _ = tempfile.mkstemp(); os.write(fd, b'x'); os.close(fd)\n"
+        "fd, name = tempfile.mkstemp(); os.write(fd, b'x'); os.close(fd); os.remove(name)\n"
         "Path('build').mkdir(exist_ok=True)\n"
         "fd, _ = tempfile.mkstemp(dir='build'); os.close(fd)\n"
     )
@@ -94,6 +94,17 @@ def test_a_gate_that_keeps_to_itself_passes_and_its_writes_are_seen() -> None:
         # its own, under a random name, to find a directory it can write to.
         assert any(name.startswith("tmp") for name in seen.temporary), seen
         assert any(name.startswith("build/tmp") for name in seen.ignored), seen
+
+
+def test_what_a_run_leaves_in_the_temporary_directory_fails() -> None:
+    """A name of the run's own, but not removed: each run of preflight adds
+    to the temporary directory for good."""
+    if not LINUX:
+        return
+    found, _ = _check("fd, _ = tempfile.mkstemp(prefix='left-'); os.close(fd)\n")
+    assert len(found) == 4 and all(
+        line.startswith("left in the temporary directory after run ") and ": left-" in line for line in found
+    ), found
 
 
 def test_a_write_to_a_tracked_path_fails() -> None:
@@ -120,7 +131,9 @@ def test_a_write_in_git_fails() -> None:
 def test_the_same_name_in_the_temporary_directory_in_both_runs_fails() -> None:
     if not LINUX:
         return
-    found, _ = _check("Path(tempfile.gettempdir(), 'fixed.json').write_text('{}')\n")
+    found, _ = _check(
+        "p = Path(tempfile.gettempdir(), 'fixed.json')\np.write_text('{}')\np.unlink()\n"
+    )
     assert found == [
         "the same name written in both runs of a pair, at the top of the temporary directory: fixed.json"
     ], found
@@ -321,7 +334,7 @@ def test_lost_events_give_no_verdict() -> None:
 def test_main_passes_fails_and_gives_no_verdict_as_the_gates_do() -> None:
     if not LINUX:
         return
-    code, said = _main("fd, _ = tempfile.mkstemp(); os.close(fd)\n")
+    code, said = _main("fd, name = tempfile.mkstemp(); os.close(fd); os.remove(name)\n")
     assert code == 0 and said.splitlines()[-1].startswith("OK"), (code, said)
     code, said = _main("Path('tracked.txt').write_text('changed\\n')\n")
     assert code == 1 and "FAIL: " in said and "tracked.txt" in said, (code, said)

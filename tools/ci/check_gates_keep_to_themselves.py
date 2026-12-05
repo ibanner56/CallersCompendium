@@ -6,7 +6,8 @@ can be going in the same checkout. That is safe only while no gate depends on
 what another writes, so the comment on `Step.fast` asks of every gate: nothing
 written that git tracks or would list as untracked, nothing in `.git`, and
 whatever else it writes, in the temporary directory or an ignored one such as
-`build/`, under a name made for that run.
+`build/`, under a name made for that run; and what it makes in the temporary
+directory, which every run shares for good, it removes again.
 
 This runs every Python gate four times, in a clone of the checkout made for
 the purpose, each run under an inotify watch on every directory of the clone
@@ -23,8 +24,10 @@ fails on:
 - a write, in any of the four, in `.git`;
 - a write, in the last two, to the file put in each of those ignored
   directories other than a bytecode cache, and at the top of the temporary
-  directory, to stand for another run's: a gate that removes or empties one of them takes another run's files
-  with it;
+  directory, to stand for another run's: a gate that removes or empties one
+  of them takes another run's files with it;
+- anything, in any of the four, left at the top of the temporary directory
+  once the run has ended, other than that file;
 - a name written in both runs of a pair, in an ignored directory or at the
   top of the temporary directory: a name both runs use is not one made for
   the run. (The outermost ignored directory itself, where the run only made it
@@ -52,7 +55,8 @@ What it cannot see:
   random;
 - a name that collides only some of the time: a name made from the time, or
   from a process number, is different in each run here;
-- what a gate does only on some other host, or only when it fails;
+- what a gate does only on some other host, only when it fails, or only
+  when it is stopped or killed;
 - anything at all off Linux, where there is no inotify: it says so and exits 2.
 
 What is inside a directory made during a run is seen from a moment after the
@@ -382,6 +386,9 @@ class Seen:
     only_made: frozenset[str] = frozenset()
     # Writes to the file put there to stand for another run's.
     disturbed: frozenset[str] = frozenset()
+    # What is at the top of the run's temporary directory once it has ended,
+    # other than the file standing for another run's.
+    left_in_tmp: frozenset[str] = frozenset()
 
 
 def sort_writes(
@@ -483,6 +490,9 @@ def findings(runs: Sequence[Seen]) -> list[str]:
         found.append(f"the same name written in both runs of a pair, in an ignored directory: {path}")
     for name in sorted(temporary):
         found.append(f"the same name written in both runs of a pair, at the top of the temporary directory: {name}")
+    for number, seen in enumerate(runs):
+        for name in sorted(seen.left_in_tmp):
+            found.append(f"left in the temporary directory after run {number + 1}: {name}")
     return found
 
 
@@ -531,7 +541,10 @@ def check(tree: Path, work: Path, command: Sequence[str]) -> tuple[list[str], li
         if number < 2:
             left_by_first_two |= there
         left = there & seen.only_made
-        runs.append(replace(seen, ignored=seen.ignored - left))
+        # Every run of preflight shares the one temporary directory, so what
+        # a gate leaves there piles up for good.
+        left_in_tmp = frozenset(entry.name for entry in tmpdir.iterdir() if entry not in placed)
+        runs.append(replace(seen, ignored=seen.ignored - left, left_in_tmp=left_in_tmp))
     return findings(runs), runs
 
 
@@ -561,7 +574,7 @@ def main(root: Path = ROOT, command: Sequence[str] = GATES) -> int:
             f"in ignored directories, {len(seen.temporary)} name(s) at the top of the temporary directory"
         )
     if found:
-        print(f"FAIL: {len(found)} write(s) a Python gate must not make (see the comment on Step.fast in tools/preflight.py):")
+        print(f"FAIL: {len(found)} thing(s) a Python gate must not do (see the comment on Step.fast in tools/preflight.py):")
         for line in found:
             print(f"  {line}")
         return 1

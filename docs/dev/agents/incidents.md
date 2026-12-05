@@ -658,8 +658,17 @@ there and empty. A third review showed it excusing a gate that removed
 file under a `__pycache__` directory as bytecode; neither is excused now. A
 fourth showed it passing a gate that emptied `build/` without removing it,
 so the runs that start with the ignored directories there now also find a
-file in each but a bytecode cache, and at the top of the temporary directory, that stands for
-another run's, and any write to it fails.
+file in each but a bytecode cache, and at the top of the temporary
+directory, that stands for another run's, and any write to it fails.
+
+What the gates made in the temporary directory, three of their tests left
+there: each preflight run added 46 entries to it for good, and one session's
+runs had left 4,645. The trees `test_check_doc_line_citations.py` and
+`test_check_stale_comment_refs.py` made with `mkdtemp`, and the build context
+the stub `docker` in `test_deploy_athenaeum.py` made with `mktemp -d`, were
+never removed. They now go under directories the tests remove, and the check
+fails on anything a run leaves at the top of its temporary directory: before
+the fix it reported 184, the 46 in each of its four runs.
 
 An interrupted run then killed the gates it had in flight and started no
 more: on the same tree, sent an interrupt a second into a run of four at a
@@ -852,8 +861,26 @@ of its kind for a block that was over; it now hands the signal to its handler,
 once the putting back is over. A seventh found that handing it on any sooner
 let a signal go ahead of one that came before it, or come twice. An eighth
 found two places, of one instruction each, where a raise or a signal forced in
-with an opcode trace still leaves a stand-in keeping its signal; they are left,
-and stated in `_held_back`, as part of what a stop flag would remove.
+with an opcode trace still leaves a stand-in keeping its signal; they were
+left, as part of what a stop flag would remove.
+
+The stop flag replaced all of it. Every one of those reviews had found a hole
+in the list of places a raising handler had to be kept out of, so the handler
+no longer raises: it notes the signal in a list, which takes no lock, and the
+main thread raises for the first one only where it already looks, between the
+turns of its waits (for its gates, for a command's output and end, and for the
+toolchain lock, whose two-second turns it now takes 0.1 seconds at a time),
+as each step ends, between steps, and before each command a Dart step starts. What the putting
+off was for, a raise inside Python's own waiting, inside the start of a
+command or a gate's thread, or half-way through a kill, can no longer happen,
+so `_held_back` and its rounds, the one-second window for dropping a second
+signal, and the thirty-second hold on the wait for the gates went with it. A
+signal that comes while a run is stopping is now noted and nothing more; one
+noted after the run last looked is raised as the run ends, ahead of any error
+the run is ending by. A stop that hangs (a command stuck in the kernel, a
+write to a pipe nobody reads) can no longer be broken into by a second signal;
+only SIGKILL ends it. A handler someone else set for one of these signals, as
+a program that calls `main` itself might, is no longer put off: it is theirs.
 
 What a stop does not reach: a process whose parent had ended before the stop,
 which nothing lists under the command (one of preflight's own tests hands a
@@ -876,15 +903,15 @@ and not yet killed: sent to a run of four gates from 0 to 120 ms after a
 SIGTERM, it left one to seven of 28 processes stopped in three runs of seven
 in each of two takes, and two to four in five runs of seven in a third.
 
-A signal can still be lost, or made to wait, in two places. One interrupt of
-the 453 sent in the sweeps above, 1.6 ms into its run, was raised by Python
-inside its own import of a module, where an exception has nowhere to go and is
-dropped, and that run went on to its end: the run's guard was not yet in
-place, and it is as it was before this change. And once the
-thirty seconds are over the run is in Python's own wait for its threads to
-end. A signal sent in the millisecond that wait began was not acted on while
-the wait went on: one of preflight's own tests sent its signal there, and
-failed at its thirty-second limit in three runs of four of the Python gates,
-until it was made to send the signal until the run is seen to end.
+A signal can still be lost in one place. One interrupt of the 453 sent in the
+sweeps above, 1.6 ms into its run, was raised by Python inside its own import
+of a module, where an exception has nowhere to go and is dropped, and that run
+went on to its end: the run's guard was not yet in place, and it is as it was
+before this change. A second place, Python's own wait for the gate threads
+once the thirty seconds of holding signals off were over, went with the stop
+flag: a signal that comes there now is noted. A run ending by a stop, its own
+or an interrupt raised by a handler someone else set, ends by that one; a run
+ending by an error of its own ends by the signal, raised once the wait is
+over.
 
 Rule: [verification.md](verification.md#what-a-default-run-selects).
