@@ -5344,7 +5344,7 @@
   "@exportLabelSeparator": {
     "x-sourceSha256": "45822f54a0d0e030f75698c9252f1345982e743c9466806048f542467b3ca4f9"
   },
-  "danceFigureBars": "{halfBars, plural, =0{{wholeBars, plural, =0{{bars} mesures} one{{bars} mesure} other{{bars} mesures}}} =1{{bars} mesure} other{{wholeBars, plural, =0{{bars} mesures} one{{bars} mesure} other{{bars} mesures}}}}",
+  "danceFigureBars": "{halfBars, plural, =1{{bars} mesure} other{{wholeBars, plural, one{{bars} mesure} other{{bars} mesures}}}}",
   "@danceFigureBars": {
     "x-sourceSha256": "032e08ee5ee7e58a2100ce26ef840a137682a824c2dcbe8f36fefbae76971c86"
   },
@@ -10182,7 +10182,7 @@
   "@danceEditorUnderByBeats": {
     "x-sourceSha256": "2931d84e5fea1cad70a43acbef80c3039fe87f2242a58ee8a43148bb688e44a7"
   },
-  "danceEditorBarTotal": "Total : {total} / {expected} {expectedHalfBars, plural, =0{{expectedWholeBars, plural, =0{mesures} one{mesure} other{mesures}}} =1{mesure} other{{expectedWholeBars, plural, =0{mesures} one{mesure} other{mesures}}}}",
+  "danceEditorBarTotal": "Total : {total} / {expected} {expectedHalfBars, plural, =1{mesure} other{{expectedWholeBars, plural, one{mesure} other{mesures}}}}",
   "@danceEditorBarTotal": {
     "x-sourceSha256": "8d3acf824d9b296450f12d34ea96a84e1994e2f2f5b9d80a0539969339cebc76"
   },
@@ -10222,7 +10222,7 @@
   "@danceEditorMoreTooltip": {
     "x-sourceSha256": "d47d7cb0e4f8fd2be5ee07826694c18917d83ca77d0a01698582d05f432db996"
   },
-  "danceEditorTurnCount": "{count, plural, =0{{formatted} tours} =1{{formatted} tour} other{{formatted} tours}}",
+  "danceEditorTurnCount": "{count, plural, =1{{formatted} tour} other{{formatted} tours}}",
   "@danceEditorTurnCount": {
     "x-sourceSha256": "bf3ef6c7d671b0b533737fd923373473cea65f73adcfbcbdd39cea05ef90ec81"
   },

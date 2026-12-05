@@ -30,8 +30,10 @@ Subcommands
               categories, and a placeholder the English ``@key`` declares
               though the English text does not use it), English-source
               freshness, metadata integrity, a sane
-              ``@@locale``, and a content-safety scan (control/bidi-override
-              chars, dangerous URI schemes). Exit non-zero on any error;
+              ``@@locale``, a plural singular branch that shows its count
+              wherever ``one`` is not exactly 1 (``singular_branch_problems``),
+              and a content-safety scan (control/bidi-override chars,
+              dangerous URI schemes). Exit non-zero on any error;
               ``::error::`` annotations.
 
 Usage::
@@ -644,16 +646,31 @@ def validate_locale(arb_dir: Path, template: dict, locale: str) -> tuple[list[st
 # `_da_rule`: da, where only fractions join 1), or there is no `one` at all
 # (`_default_rule`: ja). Their singular branch may spell out "1".
 ONE_MEANS_ONLY_ONE = frozenset({"en", "de", "nl", "da", "ja"})
-# ONE_ALSO_ZERO: `one` is 0 and 1 (`_fr_rule`: fr; `_pt_rule`: pt; `_ff_rule`:
-# hy). An `=0` branch (intl's `zero:`, taken for exactly 0 first) is enough.
-# Every other locale, until its rule has been read and it is added to a set,
-# must print the count in its singular branch: in Russian `one` is also 21.
+# ONE_ALSO_ZERO: `one` is 0 and 1 (`_fr_rule`: fr; `_pt_rule`: pt and pt_BR,
+# while pt_PT's `_ca_rule` makes it exactly 1, where the waiver is merely
+# unneeded; `_ff_rule`: hy). An `=0` branch (intl's `zero:`, taken for exactly
+# 0 first) is enough. Every other locale, until its rule has been read and it
+# is added to a set, must print the count in its singular branch: in Russian
+# `one` is also 21. The rules round a fraction to `i`, so a `num` count is
+# assumed whole here.
 ONE_ALSO_ZERO = frozenset({"fr", "pt", "hy"})
 
 
+def _printed(message: str) -> set[str]:
+    """The placeholders [message] prints, not those it only selects on."""
+    return {a for a, kind in parse_icu(message).items() if kind == "simple"}
+
+
 def singular_branch_problems(value: str, locale: str) -> list[str]:
-    """Problems with a plural's `one`/`=1` branch that would print a wrong
-    count, or a singular, for a number other than 1 in [locale]."""
+    """Problems with a plural's `one`/`=1` branch that would print "1" for a
+    number other than 1 in [locale].
+
+    The singular branch must show the count the way the `other` branch shows
+    it: the plural's own `{name}` if `other` prints that, else one of the
+    placeholders `other` prints (a formatted copy such as `{bars}` for the
+    `wholeBars` it selects on). An `other` branch that prints no placeholder
+    shows the count outside the plural, if at all, so nothing is required.
+    """
     language = locale.split("_")[0]
     if language in ONE_MEANS_ONLY_ONE:
         return []
@@ -661,20 +678,22 @@ def singular_branch_problems(value: str, locale: str) -> list[str]:
     for name, branches in plural_branches(value):
         if language in ONE_ALSO_ZERO and ("=0" in branches or "zero" in branches):
             continue
+        other_args = _printed(branches["other"])
+        shown = {name} if name in other_args else other_args - {name}
+        if not shown:
+            continue
         for key in ("=1", "one"):
             text = branches.get(key)
-            if text is not None and "{" + name + "}" not in text:
-                problems.append(
-                    f"plural {{{name}}}'s {key!r} branch does not show "
-                    f"{{{name}}}, and in {locale!r} that branch is also used "
-                    "for other numbers (French uses it for 0): write "
-                    f"{{{name}}} there instead of a spelled-out 1"
-                    + (
-                        ", or add an =0 branch"
-                        if language in ONE_ALSO_ZERO
-                        else ""
-                    )
-                )
+            if text is None or shown & _printed(text):
+                continue
+            wanted = " or ".join("{" + a + "}" for a in sorted(shown))
+            problems.append(
+                f"plural {{{name}}}'s {key!r} branch does not show {wanted} "
+                f"as its other branch does, and in {locale!r} that branch is "
+                "also used for other numbers (French uses it for 0): write "
+                f"{wanted} there instead of a spelled-out 1"
+                + (", or add an =0 branch" if language in ONE_ALSO_ZERO else "")
+            )
     return problems
 
 

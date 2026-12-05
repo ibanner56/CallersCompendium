@@ -5413,23 +5413,14 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: '$bars mesures',
       one: '$bars mesure',
-      zero: '$bars mesures',
     );
     String _temp1 = intl.Intl.pluralLogic(
-      wholeBars,
-      locale: localeName,
-      other: '$bars mesures',
-      one: '$bars mesure',
-      zero: '$bars mesures',
-    );
-    String _temp2 = intl.Intl.pluralLogic(
       halfBars,
       locale: localeName,
       other: '$_temp0',
       one: '$bars mesure',
-      zero: '$_temp1',
     );
-    return '$_temp2';
+    return '$_temp1';
   }
 
   @override
@@ -10732,23 +10723,14 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: 'mesures',
       one: 'mesure',
-      zero: 'mesures',
     );
     String _temp1 = intl.Intl.pluralLogic(
-      expectedWholeBars,
-      locale: localeName,
-      other: 'mesures',
-      one: 'mesure',
-      zero: 'mesures',
-    );
-    String _temp2 = intl.Intl.pluralLogic(
       expectedHalfBars,
       locale: localeName,
       other: '$_temp0',
       one: 'mesure',
-      zero: '$_temp1',
     );
-    return 'Total : $total / $expected $_temp2';
+    return 'Total : $total / $expected $_temp1';
   }
 
   @override
@@ -10791,7 +10773,6 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: '$formatted tours',
       one: '$formatted tour',
-      zero: '$formatted tours',
     );
     return '$_temp0';
   }

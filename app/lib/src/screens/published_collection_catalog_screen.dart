@@ -359,8 +359,8 @@ class _PublishedCollectionCatalogState
 
   /// The signed licence and permission declaration, one labelled line each.
   /// The values are publisher text and shown as signed; only the licence
-  /// keyword `NONE` ([licenseLabel]) and known dance-field ids are localized. The recipient line is left out when it repeats the
-  /// grantor.
+  /// keyword `NONE` ([licenseLabel]) and known dance-field ids are localized.
+  /// The recipient line is left out when it repeats the grantor.
   List<Widget> _rightsRows(
     BuildContext context,
     PublishedCollectionEntry entry,

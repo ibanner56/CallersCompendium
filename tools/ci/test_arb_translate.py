@@ -568,6 +568,19 @@ def _singular_branch_cases() -> None:
     nested = "{a, plural, =1{{b, plural, =1{1 x} other{{b} x}}} other{{a} y}}"
     problems = p(nested, "fr")
     assert len(problems) == 2 and "{a}" in problems[0] + problems[1], problems
+    # The `zero` keyword is an =0 branch too.
+    assert p("{n, plural, zero{aucune} one{une} other{{n}}}", "fr") == []
+    # A count printed through a sibling placeholder (French bars: selects on
+    # wholeBars, prints the formatted {bars}) is shown as `other` shows it.
+    sibling = "{whole, plural, one{{bars} mesure} other{{bars} mesures}}"
+    assert p(sibling, "fr") == []
+    assert len(p("{whole, plural, one{une mesure} other{{bars} mesures}}", "fr")) == 1
+    # An `other` that only selects on a nested plural prints nothing itself;
+    # the nested plural is checked in its own right.
+    outer = "{h, plural, =1{mesure} other{{w, plural, one{mesure} other{mesures}}}}"
+    assert p(outer, "fr") == []
+    # An `other` that prints no placeholder leaves the count outside the plural.
+    assert p("{n, plural, =1{mesure} other{mesures}}", "fr") == []
     # selectordinal is not a count: its `one` is "1st", "21st".
     assert p("{n, selectordinal, one{1er} other{{n}e}}", "fr") == []
 
