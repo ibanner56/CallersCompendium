@@ -1585,7 +1585,12 @@ dance ends with a swing and starts in lines of four, and reads the facing from t
 Under the Stapler (`withSwinglineStapler`, set to the line's facing):
 
 - `compile` starts the dance from where its last swing, finishing facing the line's way, leaves
-  the improper start (`Swing.staplerStart`), and the expected end is reckoned from that start.
+  the improper start (`Swing.staplerStart`).
+- The expected end is the **progressed lines of four** *(user-ruled 2026-12-04, Hudson: "for
+  dances which start in a line of 4, the expected end positions are those progressed lines of
+  four")*: the improper start progressed as usual, then taken into its lines the same way, in
+  every hands four, the ones at the ends of the set included. A couple waiting out is in no
+  hands four and stays where the progression leaves it.
 - **Who swings decides who stands in the centre** *(user-ruled 2026-12-04)*. The ones or the twos
   swinging end in the centre of the line whichever way it faces, the lark on the dancers' left;
   the other two stand on the ends, each on the side they started on *(agent's call)*. Any other
