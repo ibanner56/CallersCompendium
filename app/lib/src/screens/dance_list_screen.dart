@@ -3,7 +3,8 @@ import 'dart:async';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:flutter/foundation.dart' show listEquals, mapEquals;
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show RenderAbstractViewport;
+import 'package:flutter/rendering.dart'
+    show RenderAbstractViewport, ScrollDirection;
 import 'package:flutter/semantics.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 
@@ -308,11 +309,15 @@ abstract interface class DanceListCommands {
 
   /// Scrolls [danceId]'s row into view once the list holds it, so a dance the
   /// shell has just landed in the detail pane (a new dance, or a copy made
-  /// with the pane's Duplicate) is found in the list without a search. While
+  /// with the pane's Duplicate) is found in the list without a search. A row
+  /// already in full view is left where it is.
+  ///
+  /// The request waits for the dance to be listed, through at most three
+  /// completed searches, and is dropped instead of firing later when: the
+  /// current search or filters leave the dance out, a search fails, the user
+  /// taps a row or scrolls the list, or a later request replaces it. While
   /// the list shows online results there is no local row, and nothing
-  /// scrolls. A dance the
-  /// current search or filters leave out is not shown and the request is
-  /// dropped; so is one superseded by a later request.
+  /// scrolls.
   void revealDance(String danceId);
 }
 
@@ -3318,14 +3323,15 @@ class _DanceListScreenState extends State<DanceListScreen>
   /// in the list's order, jumps by that many rows of the built rows' average
   /// height, and tries again next frame. Each jump lands nearer, since it
   /// measures from where the list really is, whatever sits above the rows or
-  /// however the rows are grouped. Gives up, leaving the list where it is, if
-  /// the user scrolls meanwhile.
+  /// however the rows are grouped. A user scroll meanwhile cancels it (see
+  /// [_onUserScroll]).
   void _revealStep(String id, int gen) {
     if (!mounted || gen != _revealGen || _revealId != id) return;
     final rows = _builtRows();
     final row = rows[id];
     if (row != null) {
       _revealId = null;
+      if (_fullyInView(row)) return;
       unawaited(
         Scrollable.ensureVisible(
           row,
@@ -3344,10 +3350,6 @@ class _DanceListScreenState extends State<DanceListScreen>
       return;
     }
     final position = Scrollable.of(rows.values.first).position;
-    if (position.isScrollingNotifier.value) {
-      _cancelReveal();
-      return;
-    }
     // The built row nearest the target, by place in the list.
     ({int index, double top})? nearest;
     var heights = 0.0;
@@ -3376,6 +3378,30 @@ class _DanceListScreenState extends State<DanceListScreen>
       estimate.clamp(position.minScrollExtent, position.maxScrollExtent),
     );
     WidgetsBinding.instance.addPostFrameCallback((_) => _revealStep(id, gen));
+  }
+
+  /// Whether [row] is wholly inside the list's viewport, clear of its pinned
+  /// headers: then revealing it would only move the list for nothing.
+  bool _fullyInView(Element row) {
+    final box = row.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return false;
+    final viewport = RenderAbstractViewport.maybeOf(box);
+    if (viewport == null) return false;
+    final pixels = Scrollable.of(row).position.pixels;
+    // The offsets that would put the row's top at the top of the free area,
+    // and its bottom at the bottom: between them, all of it shows.
+    final topAligned = viewport.getOffsetToReveal(box, 0).offset;
+    final bottomAligned = viewport.getOffsetToReveal(box, 1).offset;
+    return bottomAligned <= pixels && pixels <= topAligned;
+  }
+
+  /// A drag or a wheel turn on the list is the user taking it over: a reveal
+  /// still pending or under way stops, rather than jump the list away from
+  /// where they are scrolling. The reveal's own jumps and animation are not
+  /// user scrolls and send no such notification.
+  bool _onUserScroll(UserScrollNotification notification) {
+    if (notification.direction != ScrollDirection.idle) _cancelReveal();
+    return false;
   }
 
   /// The ids of the dance rows in the order the list shows them: grouped into
@@ -3691,50 +3717,55 @@ class _DanceListScreenState extends State<DanceListScreen>
             child: _buildSearchPanels(
               data,
               collectionEmpty,
-              layout: (toggles, panel) => CustomScrollView(
-                keyboardDismissBehavior: textEntryKeyboardDismiss(),
-                slivers: [
-                  // The row of search tools and the result count stay pinned
-                  // while the list scrolls (each while there is room for it),
-                  // and the open tool's content scrolls between them. Which
-                  // tools appear in which mode is documented on
-                  // [_buildSearchPanels]. By-phrase maps onto TCB's own "search
-                  // by phrase" fields, so it's offered for the Caller's Box
-                  // source even with an empty local collection; for sources
-                  // without by-phrase support (ContraDB) it is greyed out, or
-                  // absent when the collection is empty.
-                  PinnedWhileRoomSliver(
-                    child: _pinnedBackground(_NotTheResultList(child: toggles)),
-                  ),
-                  SliverToBoxAdapter(child: _NotTheResultList(child: panel)),
-                  if (_onlineEnabled || !collectionEmpty)
+              layout: (toggles, panel) => NotificationListener<UserScrollNotification>(
+                onNotification: _onUserScroll,
+                child: CustomScrollView(
+                  keyboardDismissBehavior: textEntryKeyboardDismiss(),
+                  slivers: [
+                    // The row of search tools and the result count stay pinned
+                    // while the list scrolls (each while there is room for it),
+                    // and the open tool's content scrolls between them. Which
+                    // tools appear in which mode is documented on
+                    // [_buildSearchPanels]. By-phrase maps onto TCB's own "search
+                    // by phrase" fields, so it's offered for the Caller's Box
+                    // source even with an empty local collection; for sources
+                    // without by-phrase support (ContraDB) it is greyed out, or
+                    // absent when the collection is empty.
                     PinnedWhileRoomSliver(
                       child: _pinnedBackground(
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _buildResultCount(),
-                            const Divider(height: 1),
-                          ],
-                        ),
+                        _NotTheResultList(child: toggles),
                       ),
-                    )
-                  else
-                    const SliverToBoxAdapter(child: Divider(height: 1)),
-                  if (_onlineEnabled)
-                    _buildOnlineResultsSliver()
-                  else if (collectionEmpty)
-                    _buildEmptyCollectionSliver()
-                  else ...[
-                    if (_onlyTheSampleDance(data) && !_hasActiveQuery)
-                      _buildImportCardSliver(),
-                    _buildResultsSliver(),
+                    ),
+                    SliverToBoxAdapter(child: _NotTheResultList(child: panel)),
+                    if (_onlineEnabled || !collectionEmpty)
+                      PinnedWhileRoomSliver(
+                        child: _pinnedBackground(
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _buildResultCount(),
+                              const Divider(height: 1),
+                            ],
+                          ),
+                        ),
+                      )
+                    else
+                      const SliverToBoxAdapter(child: Divider(height: 1)),
+                    if (_onlineEnabled)
+                      _buildOnlineResultsSliver()
+                    else if (collectionEmpty)
+                      _buildEmptyCollectionSliver()
+                    else ...[
+                      if (_onlyTheSampleDance(data) && !_hasActiveQuery)
+                        _buildImportCardSliver(),
+                      _buildResultsSliver(),
+                    ],
+                    // Lets the last row scroll clear of the floating New dance.
+                    const SliverToBoxAdapter(
+                      child: SizedBox(height: AppSpacing.fabClearance),
+                    ),
                   ],
-                  // Lets the last row scroll clear of the floating New dance.
-                  const SliverToBoxAdapter(
-                    child: SizedBox(height: AppSpacing.fabClearance),
-                  ),
-                ],
+                ),
               ),
             ),
           ),

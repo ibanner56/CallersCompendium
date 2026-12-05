@@ -1113,6 +1113,65 @@ void main() {
       expect(_listRow('zz').hitTestable(), findsNothing);
     });
 
+    testWidgets('a pending reveal ends when the user taps a row or scrolls', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      for (var i = 1; i <= 40; i++) {
+        final n = i.toString().padLeft(2, '0');
+        await repos.dances.create(_dance(id: 'd$n', title: 'Aa Dance $n'));
+      }
+
+      await _pumpShell(tester, repos, size: const Size(1400, 700));
+      await tester.pumpAndSettle();
+      final list =
+          tester.state(find.byType(DanceListScreen)) as DanceListCommands;
+
+      // A tap on a row: the user has picked something else.
+      list.revealDance('y1');
+      await tester.tap(find.text('Aa Dance 02'));
+      await tester.pumpAndSettle();
+      await repos.dances.create(_dance(id: 'y1', title: 'Zz After A Tap'));
+      await tester.pumpAndSettle();
+      expect(_listRow('d01').hitTestable(), findsOneWidget);
+      expect(_listRow('y1').hitTestable(), findsNothing);
+
+      // A scroll: the user has taken the list over. Scrolled a little, not to
+      // the end, so a reveal of the last row would have to move it.
+      list.revealDance('y2');
+      await tester.drag(
+        find.byKey(const ValueKey('slidable-d05')),
+        const Offset(0, -120),
+      );
+      await tester.pumpAndSettle();
+      final scrolledTo = tester.getTopLeft(_listRow('d05'));
+      await repos.dances.create(_dance(id: 'y2', title: 'Zz After A Scroll'));
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(_listRow('d05')), scrolledTo);
+      expect(_listRow('y2').hitTestable(), findsNothing);
+    });
+
+    testWidgets('a reveal leaves a row already in full view where it is', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      for (var i = 1; i <= 40; i++) {
+        final n = i.toString().padLeft(2, '0');
+        await repos.dances.create(_dance(id: 'd$n', title: 'Aa Dance $n'));
+      }
+
+      await _pumpShell(tester, repos, size: const Size(1400, 700));
+      await tester.pumpAndSettle();
+      final before = tester.getTopLeft(_listRow('d03'));
+      expect(_listRow('d03').hitTestable(), findsOneWidget);
+
+      (tester.state(find.byType(DanceListScreen)) as DanceListCommands)
+          .revealDance('d03');
+      await tester.pumpAndSettle();
+
+      expect(tester.getTopLeft(_listRow('d03')), before);
+    });
+
     testWidgets('saving an edit keeps the edited dance selected', (
       tester,
     ) async {

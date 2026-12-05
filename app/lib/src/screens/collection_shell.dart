@@ -294,9 +294,10 @@ class _CollectionShellState extends State<CollectionShell> {
 
   /// Called after a successful new-dance save, in either layout, to make the
   /// new dance the active one. Wide, it selects the dance so the detail pane
-  /// shows it, and has the list scroll to its row, through [_onSelectDance]: creating a dance is a local selection
+  /// shows it, through [_onSelectDance]: creating a dance is a local selection
   /// and carries the same contract — exits import mode, clears any online
-  /// preview. Narrow, it pushes the dance's detail page, as a row tap and an
+  /// preview. If the selection took, it then has the list scroll to the
+  /// dance's row ([DanceListCommands.revealDance]). Narrow, it pushes the dance's detail page, as a row tap and an
   /// online import do. It broadcasts nothing and reloads nothing: the list and
   /// the detail screen read the database directly, so the save reaches them on
   /// its own.
