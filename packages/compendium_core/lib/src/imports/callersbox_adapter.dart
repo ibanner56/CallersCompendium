@@ -618,7 +618,8 @@ class CallersBoxAdapter implements SourceAdapter {
       if (parsed != null &&
           !parsed.isCustom &&
           !hasTopLevelSeparator(parentText, ';')) {
-        base = parsed; // known parent → structured taxonomy move (scrubbed)
+        // known parent → structured taxonomy move (scrubbed)
+        base = _revolvingDoorFromChildren(parsed, childTexts, childBeats);
       } else if (parsed != null && parsed.isCustom) {
         // Unknown parent: prefer TCB's OWN decomposition when every child
         // independently structures (#295) — the shorthand is expressible as moves
@@ -670,6 +671,64 @@ class CallersBoxAdapter implements SourceAdapter {
     ].join(' — ');
 
     return _Compound([base.copyWith(note: note)], i);
+  }
+
+  /// A `Revolving door:` parent read from the decomposition TCB writes under
+  /// it, rather than left at the taxonomy's defaults (role2s by the right,
+  /// dropping off partners): the centre `allemande` child names who leads and
+  /// by which hand, and the `star_promenade` child whom they carry. For All,
+  /// There Exists, Such That (TCB 15816) writes "Partner star promenade 1/2
+  /// (MR)" then "Men allemande right 1/2", a revolving door led by the role1s
+  /// by the right that drops off partners (Hudson's failure-sheet note,
+  /// 2026-12-05); Cup of Joe (9720) carries neighbours. A param the parent
+  /// line states itself (`Women revolving door:`) wins over the children, and
+  /// a child that does not read, a centre allemande not of one role, or a
+  /// star promenade naming the leaders themselves (the taxonomy's role2s when
+  /// nothing names them), leaves that param as it was. The centre turn's hand
+  /// is taken only when that turn is danced by the leaders. The first centre
+  /// allemande danced by one role is read *(all agent's calls)*.
+  static Figure _revolvingDoorFromChildren(
+    Figure parsed,
+    List<String> childTexts,
+    List<int> childBeats,
+  ) {
+    if (parsed.move != 'revolving_door') return parsed;
+    final stated = parsed.params;
+    String? who;
+    String? hand;
+    String? whom;
+    for (var k = 0; k < childTexts.length; k++) {
+      final child = parseFigureLine(
+        childTexts[k],
+        beats: childBeats[k],
+        frontEnd: tcbFigureFrontEnd,
+      );
+      if (child == null || child.isCustom) continue;
+      if (child.move == 'allemande' && who == null) {
+        final turner = child.params['who'];
+        if (turner == 'role1s' || turner == 'role2s') {
+          who = turner as String;
+          final turnHand = child.params['hand'];
+          if (turnHand is String) hand = turnHand;
+        }
+      } else if (child.move == 'star_promenade' && whom == null) {
+        final carried = child.params['who'];
+        if (carried is String) whom = carried;
+      }
+    }
+    final turner = who;
+    final leaders = (stated['who'] as String?) ?? who ?? 'role2s';
+    if (whom != null && whom == leaders) whom = null;
+    // A hand for a centre turn the parent line gives to other dancers says
+    // nothing about how the leaders turn.
+    if (turner != leaders) hand = null;
+    final params = {
+      ...parsed.params,
+      if (who != null && !stated.containsKey('who')) 'who': who,
+      if (hand != null && !stated.containsKey('hand')) 'hand': hand,
+      if (whom != null && !stated.containsKey('whom')) 'whom': whom,
+    };
+    return parsed.copyWith(params: params);
   }
 
   /// The CallersBox Double-slice records use this exact eight-beat,
