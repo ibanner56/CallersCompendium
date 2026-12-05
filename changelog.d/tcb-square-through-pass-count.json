@@ -1,0 +1,14 @@
+{
+  "id": "tcb-square-through-pass-count",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "Dances you import from The Caller's Box read \"Square through (NR;PL;NR)\", which gives no count, as a square through three with the dancers and hands it lists, instead of a square through two with a balance."
+    ]
+  },
+  "core": {
+    "changed": [
+      "The Caller's Box square-through pass list with no count (`Square through (NR;PL;NR)`) takes its count from its passes; without hands or as a comma list it still needs one."
+    ]
+  }
+}

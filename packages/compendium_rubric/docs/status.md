@@ -416,6 +416,18 @@
 > with them written either N2 or N3; without its circle ¾ the N2 version
 > refuses as Warren's does, so its new placement is worth Hudson's look.
 >
+> **A square through's pass list counts its passes (2026-12-05)**: the
+> Caller's Box import reads `Square through (NR;PL;NR)`, which states no
+> count, as a square through three with the listed dancers and hands and no
+> balance, instead of the default square through two with a balance.
+> User-ruled (Hudson's note on Out of Bounds); only a `;` list with hands is
+> read so (agent's call); an importer change in `compendium_core`, to be
+> ported to `main` in its own PR. Against `rubric` at `b1467648`: 4,971 to
+> 4,972 compiled in scope (of 5,817), 1 gained (Out of Bounds, in the core
+> set), none lost, no progression placement moved. Outside the Box, whose
+> `(6) Square through (N0L;PR;N0L)` now reads as three passes with the
+> previous neighbours and partner, compiled before and still does.
+>
 > **A shadow roll away keeps the shadows' grouping (2026-12-04)**: a
 > `roll_away` with the shadows, danced one band phase over because that is
 > where they stand, leaves the set in that phase, so the next figures are
