@@ -962,7 +962,8 @@ STEPS: tuple[Step, ...] = (
         scope=SERVER,
         needs_binary="fvm",
         needs_path=ROOT / "server" / "pubspec.yaml",
-        # As for app-tests above.
+        # The suite has no wrapper script (CI sets `TZ` on its step), so this
+        # is where a preflight run, whole or in part, gets it.
         env=(("TZ", TEST_TZ),),
         suite=Suite(
             "server",

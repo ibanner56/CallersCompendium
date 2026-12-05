@@ -2,8 +2,8 @@ import 'dart:io' show Platform;
 
 import 'package:test/test.dart';
 
-/// CI and preflight run this suite with `TZ=Pacific/Honolulu` (the server
-/// job's `env` in `.github/workflows/_checks.yml`; `APP_TEST_TZ` in
+/// CI and preflight run this suite with `TZ=Pacific/Honolulu` (the Test
+/// server step's `env` in `.github/workflows/_checks.yml`; `APP_TEST_TZ` in
 /// `tools/ci/run_app_tests_with_coverage.py` says why), so a test of a local
 /// date can tell it from the UTC date. An unknown zone, or a host with no
 /// time-zone database, falls back to UTC without a word, and every such test

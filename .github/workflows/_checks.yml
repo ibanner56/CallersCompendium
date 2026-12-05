@@ -1,8 +1,8 @@
 # Reusable PR-gate checks: single-source lint + test definition.
 #
-# This callable workflow separates validation from the core and app suites. The
-# PR caller selects only suites whose inputs changed; release callers retain the
-# safe default of running both. It deliberately does NOT contain the PR-only
+# This callable workflow separates validation from the core, app and server
+# suites. The PR caller selects only suites whose inputs changed; release callers
+# retain the safe default of running all three. It deliberately does NOT contain the PR-only
 # schema-guard (which needs the pull_request base ref) or the build matrix (the
 # release path builds/packages its own artifacts).
 #
