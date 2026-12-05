@@ -187,6 +187,11 @@ behind §3.5's equality rule.
                                    here with the set in that reading; keep the first that
                                    Compiles, with an allemandeWaveRetry, spinOrbitRetry or
                                    passThroughSettledRetry warning (§8.5.8, §8.5.9, §8.5.11)
+                                   else, past a whole-turn allemande, re-fold from the
+                                   allemande with the short waves of the figure before it
+                                   else, for each remembered reading of an earlier figure
+                                   (step d), in order, re-fold from the figure after it
+                                   with the set in that reading; keep the first that Compiles
                                    else return CompileError(opIndex, opName, error, warnings)
                         d. Ok   -> state = value; if the figure has a short-wave or
                                    spin-orbit reading, remember it and the fold so far
@@ -504,9 +509,9 @@ index.
 | `assumedProgression` | **an import bridge** | the source flagged no progression, so one was assumed (§10.1) |
 | `heldProgressionUnfinished` | engine (`FigureFold`) | a held progression's change-over never ran |
 | `endEffectSwap` | engine (`compile`) | a pair waiting at an end traded places so a refused figure could be danced, and the dance then compiled |
-| `allemandeWaveRetry` | engine (`compile`) | the dance was danced on from the short waves an allemande can leave, after the next figure refused or the dance landed elsewhere, and then compiled *(user-ruled 2026-11-24)* |
-| `passThroughSettledRetry` | engine (`compile`) | the dance was danced on from a pass through out of short waves read on the side lines instead of in short waves with the couple beyond, after the next figure refused or the dance landed elsewhere, and then compiled *(the pass through landing in short waves user-ruled 2026-12-04; this retry and its warning are the agent's calls)* |
-| `spinOrbitRetry` | engine (`compile`) | the dance was danced on with a centre same-role swing ended with each pair in the other's place (the Spin Orbit Decoupler), after the next figure refused or the dance landed elsewhere, and then compiled *(retry user-ruled 2026-12-03; the warning, and the retry on a dance that lands elsewhere, are the agent's calls)* |
+| `allemandeWaveRetry` | engine (`compile`) | the dance was danced on from the short waves an allemande can leave, after the next figure or one further on refused, or the dance landed elsewhere, and then compiled *(user-ruled 2026-11-24)* |
+| `passThroughSettledRetry` | engine (`compile`) | the dance was danced on from a pass through out of short waves read on the side lines instead of in short waves with the couple beyond, after the next figure or one further on refused, or the dance landed elsewhere, and then compiled *(the pass through landing in short waves user-ruled 2026-12-04; this retry and its warning are the agent's calls)* |
+| `spinOrbitRetry` | engine (`compile`) | the dance was danced on with a centre same-role swing ended with each pair in the other's place (the Spin Orbit Decoupler), after the next figure or one further on refused, or the dance landed elsewhere, and then compiled *(retry user-ruled 2026-12-03; the warning, and the retry on a dance that lands elsewhere, are the agent's calls)* |
 | `endedColumnOffset` | engine (comparison) | the dance compiled with every dancer in the expected row but some one column off *(user-ruled 2026-11-24)* |
 
 Three rules about warnings:

@@ -150,7 +150,7 @@ kept only if the whole dance then compiles (`fundamentals.md` §10.7). Otherwise
 error is the result. A refusal straight after a figure with another reading of where it left the
 set, the short waves of an allemande, shoulder round or hey (`fundamentals.md` §8.5.8) or a centre
 same-role swing ended with each pair in the other's place (§8.5.9), is retried from that reading
-the same way.
+the same way, and so is a refusal further on, from each earlier figure's reading in turn.
 
 ### 3.4 Reference state (`expected`)
 

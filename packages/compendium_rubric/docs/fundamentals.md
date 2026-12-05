@@ -669,11 +669,17 @@ may already have crossed the end couples. A quarter or three-quarter allemande a
 a wave and has no reading; neither does a set whose turning pairs are some across and some along,
 or a centre allemande whose turners are not on the side lines.
 
-The compiler uses the reading as a **retry**, in three places (`compile`):
+The compiler uses the reading as a **retry**, in four places (`compile`):
 
 - When the figure **straight after** an allemande refuses, the fold is run again from that figure
   with the set in the allemande's short-wave reading.
-- When every figure runs but the dance **lands elsewhere** than the expected end, the fold is run
+- When a figure **further on** refuses, the fold is run again from the figure after each earlier
+  allemande that has a reading, in order, until one compiles. Missing Duck (2754): the women's
+  allemande ½ in the centre must leave them as the centre of a short wave for the partners'
+  allemande ¾ and the slides after it *(Hudson's note, 2026-12-05: an allemande ½ gets the same
+  retry as 1 and 1½; trying it past the figure straight after is the agent's call)*.
+- When every figure runs but the dance **lands elsewhere** than the expected end, as when a figure
+  further on refuses (above), the fold is run
   again from the figure after each allemande that has a reading, in order, until one compiles.
 - When the figure straight after a whole-turn allemande refuses, the fold is run again from the
   allemande with the set in the reading of the figure before it (below).
@@ -703,8 +709,9 @@ The compiler uses the reading as a **retry**, in three places (`compile`):
   2026-12-02 that ricochet heys be looked at rather than given no reading, and it gained one
   dance, Coppertunity Knocks (18526).
 
-The retry after a refusal reads the figure **straight before** the one refusing, whatever it
-is; the retry after a dance lands elsewhere reads every figure of the fold that has a reading.
+The first retry after a refusal reads the figure **straight before** the one refusing, whatever it
+is; the retry after a dance lands elsewhere, and the last one after a refusal, read every earlier
+figure of the fold that has a reading.
 One more retry after a refusal looks **past a whole-turn allemande** (once, twice, …): such an
 allemande leaves the set where it found it, so the figure refusing after it is also retried from
 the reading of the figure before the allemande, the allemande danced again from there. Renewal
@@ -723,7 +730,9 @@ a mismatch, so a mismatch is retried from one figure's waves at most *(agent's c
 refusal inside such a fold may still be. Unlike the end-effect retry (§10.7), this one does run on a dance that lands elsewhere:
 there is at most one reading per allemande, shoulder round or hey, and only whole or half turns
 and heys ending on a centre pass or full centre-opening heys have one, so a mismatch starts at most one re-fold per such
-figure, none of which retries a mismatch again. On the Caller's Box corpus the harness took
+figure, none of which retries a mismatch again, and so does a refusal further on. On the Caller's
+Box corpus that last retry took the harness from 37.7 to 40.0 seconds (one run each, 2026-12-05).
+Before it, on the corpus the harness took
 27 to 31 seconds with the shoulder round and hey readings and 26 to 27 without them (two runs
 each, 2026-12-02).
 
@@ -769,7 +778,8 @@ calls).
 The **Spin Orbit Decoupler** (`spinOrbitReadingAfter`, `engine/spin_orbit.dart`) is the other
 reading: the same set, with the two of each pair trading the places they returned to. The
 compiler tries it as it tries §8.5.8's short-wave readings, and after them: when the figure
-straight after the swing refuses, and when every figure runs but the dance lands elsewhere. The
+straight after the swing refuses, when a figure further on refuses, and when every figure runs
+but the dance lands elsewhere. The
 retry is kept only if the whole dance compiles, and it shares §8.5.8's budget, so a figure is
 retried with one reading or the other at most once along one path. A swing the fold moved on
 from, such as a flagged swing whose change-over crossed the end couples, has no reading. Its
@@ -854,7 +864,7 @@ dancers it leaves in an end row outside every hands four settle back to the side
 Walking forward out of a wave leaves each dancer on a diagonal with the next couple, which reads
 as either a short wave with them or facing them from the side lines. So the compiler keeps the
 side-line reading as a retry, the way it keeps §8.5.8's short waves: when the figure after the
-pass refuses, or the dance lands elsewhere, it re-folds from the pass with the offsets settled
+pass or one further on refuses, or the dance lands elsewhere, it re-folds from the pass with the offsets settled
 (`settledReadingAfter`), sharing §8.5.8's budget, and the warning is `passThroughSettledRetry`.
 Singing Fishes (#14333) needs it: from the wave, its "N2 neighbor allemande right 3/4" makes long
 waves (§8.5.7), while from the side lines it sends the men into the centre for "Men allemande

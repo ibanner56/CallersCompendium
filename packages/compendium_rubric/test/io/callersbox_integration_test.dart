@@ -4150,4 +4150,68 @@ void main() {
       expect(diagonalTradeProgressionIndex(twoTrades), isNull);
     });
   });
+
+  group('a refusal further on is retried from an earlier short wave '
+      '(Hudson\'s note, 2026-12-05)', () {
+    /// Missing Duck (Caller's Box #2754, permission `full`).
+    String missingDuck() => jsonEncode({
+      'ID': '2754',
+      'Name': 'Missing Duck',
+      'Permission': 'full',
+      'FormationBase': 'Duple Minor - Becket',
+      'FormationDetail': '',
+      'Progression': 'Single',
+      'Direction': '',
+      'Mixer?': '',
+      'phrases': [
+        {
+          'name': 'A1',
+          'figures': [
+            '(6) Circle left 3/4',
+            '(3) Pass through along (NR)',
+            '(3) Women allemande left 1/2',
+            '(4) Partner allemande right 3/4',
+          ],
+        },
+        {
+          'name': 'A2',
+          'figures': [
+            '(4) Balance long wave (PR, women face in)',
+            '(4) Slide right (past P)',
+            '(4) Balance long wave (PL, women face in)',
+            '(4) Slide left (past P)',
+          ],
+        },
+        {
+          'name': 'B1',
+          'figures': ['(16) Hey (WL;N2R;ML;PR;WL;N2R;ML)'],
+        },
+        {
+          'name': 'B2',
+          'figures': ['(4) Partner balance', '(12) Partner swing'],
+        },
+      ],
+      'CallingNotes': <Object?>[],
+    });
+
+    test(
+      'Missing Duck compiles from the women\'s allemande 1/2 short wave',
+      () async {
+        // The women's allemande 1/2 must leave them as the centre of a short
+        // wave; settled to the side lines, the slide two figures later puts
+        // two dancers in one cell.
+        final runs = await runCallersBoxPayload(missingDuck(), label: '2754');
+        expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+        // Read from the women's allemande 1/2 (index 2), so warned at
+        // index 3.
+        expect(
+          [
+            for (final w in runs.single.warnings)
+              if (w.kind == WarningKind.allemandeWaveRetry) w.opIndex,
+          ],
+          [3],
+        );
+      },
+    );
+  });
 }
