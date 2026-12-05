@@ -126,6 +126,9 @@ class _Params {
     return value;
   }
 
+  int? optionalInt(List<String> keys) =>
+      _first(keys) == null ? null : intOr(keys, 0);
+
   int intOr(List<String> keys, int fallback) {
     final value = _first(keys);
     if (value == null) return fallback;
@@ -331,6 +334,7 @@ Operation _buildCircle(_Params p) => Circle(
   // `unspecified`, which is not the same as omitting it (see [_statedPlaces]).
   places: _statedPlaces(p, 'circle', 3),
   singleFile: p.boolOr(['singleFile'], false),
+  eighths: p.optionalInt(['eighths']),
 );
 
 Operation _buildStar(_Params p) => Star(

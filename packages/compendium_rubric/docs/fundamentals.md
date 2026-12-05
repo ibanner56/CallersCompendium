@@ -421,7 +421,8 @@ slides (normalizing first would delete it), `stand_still`, and an `allemande` of
 three-quarter amount, which turns a pair from the wave it is holding (§8.5.7). A
 `pass_through` along the set keeps the offsets only when the set stands in short waves, as it
 walks forward out of them (§8.5.11). An `allemande` half by the two centre dancers of a two-faced line keeps the line
-(§8.5.12), which also settles differently from a wave. The test is
+(§8.5.12), which also settles differently from a wave, and a `circle` of an odd number of eighths
+from centre long waves reads them before it settles them (§8.5.13). The test is
 the figure's premise, not its effect: moving nobody is not enough. `balance_the_ring` needs a ring of four with hands
 joined all the way round and `long_lines` is danced in the two side lines; neither shape is a
 wave, so the dancers must come out of one before either can begin, and both settle like any
@@ -908,6 +909,41 @@ land elsewhere instead of being refused. No other dance meets a two-faced line a
 the 22 Caller's Box dances in the mirror that weave the line into a two-faced line (and two
 generated records), 14 have structured figures; 10 compile, and those three and Ebb
 and Flow fail for other reasons.*
+
+### 8.5.13 A circle of eighths from centre long waves
+
+> **Status:** user-ruled (2026-12-05) for A Gift to the Grange (Caller's Box 14529). Hudson: "A
+> circle left 2 places from the robins standing in a center wave should put dancers
+> `[[R2-B,0,0,0,L1-A],[L2-B,0,0,0,R1-A]]`. As mapped below, you've over-rotated the set one
+> place." The general rule below, and reading the amount from the import's note, are the
+> agent's calls.
+
+The Grange's "Single file promenade clockwise 3/8" is a turn and a half of places (an eighth of a
+turn is half a place), which the import rounds to `circle left 2` and keeps "3/8" as the figure's
+note. From the side lines a half place cannot be danced, so the ring turns the rounded places.
+From centre long waves (§8.5.5) it can: the dancers in the centre stand half a place round the
+ring from a corner, so an odd number of eighths lands every dancer on a corner.
+
+The bridge passes the note's amount as `eighths` when it is an odd number of eighths that rounds
+to the figure's `places` (`_circleEighths`). When every complete hands four stands in a centre
+long wave (one side dancer and one centre dancer in each row), such a `circle` keeps the waves
+until it starts (`Circle.keepsWaveOffsetsIn`), settles them as §8.5.4 does, and then turns the
+ring from there by however far the amount leaves to go. Settling has already moved each centre
+dancer half a place round the ring: when that is the way the circle travels, the ring turns half
+a place less than the amount (one place less than the rounded `places`); when it is the other
+way, half a place more (the rounded `places`). Every hands four must agree; otherwise, and for a
+whole number of places, the ring turns `places` as before.
+
+In the Grange, "Women allemande right 3/4" leaves `[[L1-A,0,R1-A,0,0],[0,0,R2-B,0,L2-B]]`.
+Settling moves R1-A east in the top row, the way a clockwise circle carries it, so the 3/8 turns
+one place from the settled ring and lands Hudson's grid. The same wave circling right 3/8, or
+Larks in the centre circling left, turn the two places. Like every figure in a `meanwhile`, a
+circle there settles first.
+
+*Measured 2026-12-05 against `rubric` at `9c39dbac`: 4,954 to 4,955 of 5,816 compiled in scope,
+1 gained (A Gift to the Grange, in the core set), none lost, and no other dance changes outcome
+or placement. A per-dance scan finds no other dance in the mirror circling from centre long
+waves.*
 
 ## 9. Starting Formations
 

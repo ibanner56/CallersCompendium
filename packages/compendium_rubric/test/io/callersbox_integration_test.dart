@@ -3734,4 +3734,57 @@ void main() {
       );
     });
   });
+
+  group('a circle from centre long waves (user-ruled 2026-12-05)', () {
+    /// A Gift to the Grange (Caller's Box #14529, permission `full`).
+    String grange() => jsonEncode({
+      'ID': '14529',
+      'Name': 'A Gift to the Grange',
+      'Authors': ['Steve Zakon-Anderson'],
+      'Permission': 'full',
+      'FormationBase': 'Duple Minor - Improper',
+      'FormationDetail': '',
+      'Progression': 'Single',
+      'Direction': '',
+      'Mixer?': '',
+      'phrases': [
+        {
+          'name': 'A1',
+          'figures': [
+            '(4) Balance ring',
+            '(4) Circle left 1/2',
+            '(8) Neighbor swing',
+          ],
+        },
+        {
+          'name': 'A2',
+          'figures': [
+            '(8) In long lines, go forward and back',
+            '(4) Women allemande right 3/4',
+            '(4) Women balance long wave in center',
+          ],
+        },
+        {
+          'name': 'B1',
+          'figures': [
+            '(4) Single file promenade clockwise 3/8',
+            '(12) Partner swing',
+          ],
+        },
+        {
+          'name': 'B2',
+          'figures': [
+            '(12) Circle left 1 & 1/4',
+            '(4) Partner California twirl',
+          ],
+        },
+      ],
+      'CallingNotes': <Object?>[],
+    });
+
+    test('A Gift to the Grange compiles', () async {
+      final runs = await runCallersBoxPayload(grange(), label: '14529');
+      expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+    });
+  });
 }
