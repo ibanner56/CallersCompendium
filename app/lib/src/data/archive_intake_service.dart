@@ -9,6 +9,7 @@ import 'import_io.dart'
     show
         ImportFileIsBackupException,
         ImportFileTooLargeException,
+        importMaxResponseBytes,
         kBackupEnvelopeSniffBytes,
         readCappedBytes,
         startsWithBackupEnvelope;
@@ -41,12 +42,28 @@ const int kMaxIncomingArchiveBytes = 25 * 1024 * 1024;
 /// (`ImportReviewScreen`) a file chosen with Choose file…, text pasted into
 /// the text box, or a body fetched by URL. Text that is not JSON is not a
 /// backup; this never throws.
+///
+/// Text longer than [importMaxResponseBytes] characters (the URL route's body
+/// cap, which is also the size above which that route judges a body by its
+/// envelope alone) is judged by [startsWithBackupEnvelope] on its first
+/// [kBackupEnvelopeSniffBytes] characters, not by a full parse, so a very large
+/// paste is not decoded on the UI thread. The length is in UTF-16 units, so it
+/// is a close proxy for bytes, not an exact one. A backup this size is written
+/// with its envelope first, so the sniff finds it; a damaged backup of this
+/// size is named a backup too, as the file route names one.
 bool isBackupContainerJson(String json) {
   // A container is a JSON object that names its envelope; skip the parse for
   // anything else, so an ordinary share file of many megabytes is not decoded
   // an extra time when it is chosen.
   if (!json.trimLeft().startsWith('{') || !json.contains('backupContainer')) {
     return false;
+  }
+  if (json.length > importMaxResponseBytes) {
+    // The first kBackupEnvelopeSniffBytes characters hold at least that many
+    // bytes, so their encoding carries the same first bytes as the text.
+    return startsWithBackupEnvelope(
+      utf8.encode(json.substring(0, kBackupEnvelopeSniffBytes)),
+    );
   }
   try {
     final root = jsonDecode(json);
