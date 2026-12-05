@@ -416,6 +416,32 @@
 > with them written either N2 or N3; without its circle ¾ the N2 version
 > refuses as Warren's does, so its new placement is worth Hudson's look.
 >
+> **Reverse Progression Improper (2026-12-05)**: Caller's Box "Duple Minor -
+> Reverse progression improper" is now its own formation instead of being
+> read as Duple Improper. It starts in the Duple Improper matrix, but the 1s
+> travel up and the 2s down, so couple B and the next hands four's couple C
+> are next neighbours; a couple waits out at either end crossed, lark on the
+> right, as in Indecent, and takes #2 at the top and #1 at the bottom. B
+> and C as next neighbours and the crossed ends are user-ruled (Hudson's
+> note on Galena: "B and C are next neighbors. Couples wait out on the ends
+> Indecent, with the lark on the right and the robin on the left"); the
+> Duple Improper start, the 1s travelling up and the end numbers are the
+> agent's calls that follow from it, as is the progression oracle's second
+> round:
+> since couples travel away from their own hands four, a couple that waited
+> out comes back in by trading with the couple arriving at its end, so the
+> oracle moves the waiting couples too and a round that brings them back
+> marks nobody new (`fundamentals.md` §10.3.2, which notes the one shape
+> the figures could still disagree with it on). Against `rubric` at
+> `62d5bb17`: 5,042 to 5,051 compiled in scope (of 5,862), 10 gained
+> (Galena in the core set; Retrograde Rotunda is the one Double), 1 lost:
+> Balance and Pass Out (6414), which compiled only as Duple Improper: its
+> ricochet hey "[with N2]; face N2" lands each couple with its Duple
+> Improper next neighbours, so it is for Hudson's look. Two placements moved
+> (Frog Mouth Retro to its arch and dive, Flippin' Stars to its star), and
+> two dances that refused now reach a deferred hey (Juicy Themes and its
+> alternate), so the in-scope count falls by two.
+>
 > **A revolving door follows its own steps (2026-12-05)**: the Caller's Box
 > import now reads a `Revolving door:` from the steps written under it, the
 > centre allemande naming who leads and by which hand and the star promenade

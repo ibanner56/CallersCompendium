@@ -133,10 +133,34 @@ final class ProgressionCriterion extends SuccessCriterion {
   /// whichever path reaches it; duplicating it in the oracle would let the two
   /// drift apart, which is the one failure mode an independent oracle must not
   /// have.
-  Formation _oneProgression(Formation formation) => applyEndNormalization(
-    _shift(formation),
-    servedRound: waitingCouples(formation),
-  );
+  ///
+  /// **Reverse Progression Improper** differs at the ends. Its couples travel
+  /// away from their own hands four (`FormationType.reversesProgression`), so
+  /// a couple that ran off an end comes back in on the next round by trading
+  /// with the couple arriving there, rather than standing still while the
+  /// bands shift round it as in Duple Improper. So in that formation the
+  /// waiting couples travel too ([_shift]), and a round that brings them back
+  /// only clears them: the couple it leaves at the end has a neighbour beside
+  /// it, the one that came back. Worked on three hands four, A–F from the top:
+  /// round 1 gives A C B E D F with A and F waiting, round 2 C A E B F D with
+  /// nobody waiting, which is where a Double dance, Retrograde Rotunda
+  /// (Caller's Box #18706), finishes (agent's call). The returning couples
+  /// keep the facing they waited with; end-state equality compares cells,
+  /// not facing. This bypasses [applyEndNormalization] for that one round,
+  /// so a figure-side change-over flagged after the waiting couple has
+  /// traded back in would disagree with it (`docs/fundamentals.md` §10.3.2).
+  Formation _oneProgression(Formation formation) {
+    final served = waitingCouples(formation);
+    final shifted = _shift(formation);
+    if (formation.type.reversesProgression && served.isNotEmpty) {
+      return shifted.withUpdates({
+        for (final entry in shifted.dancers.entries)
+          if (entry.value.waitingOut)
+            entry.key: entry.value.copyWith(waitingOut: false),
+      });
+    }
+    return applyEndNormalization(shifted, servedRound: served);
+  }
 
   /// Moves every dancer still in the set one row along their line, and brings
   /// the waiting couples back in.
@@ -154,7 +178,9 @@ final class ProgressionCriterion extends SuccessCriterion {
   Formation _shift(Formation formation) {
     final targets = <DancerId, int>{};
     for (final entry in formation.dancers.entries) {
-      if (entry.value.waitingOut) continue;
+      if (entry.value.waitingOut && !formation.type.reversesProgression) {
+        continue;
+      }
       targets[entry.key] = entry.value.position.row + _delta(formation, entry);
     }
     final changes = <DancerId, DancerState>{};

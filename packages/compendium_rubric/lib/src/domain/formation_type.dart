@@ -11,6 +11,10 @@ import 'couple_number.dart';
 enum FormationType {
   dupleImproper(key: 'duple_improper', label: 'Duple Improper'),
   progressedImproper(key: 'progressed_improper', label: 'Progressed Improper'),
+  reverseProgressionImproper(
+    key: 'reverse_progression_improper',
+    label: 'Reverse Progression Improper',
+  ),
   dupleProper(key: 'duple_proper', label: 'Duple Proper'),
   dupleIndecent(key: 'duple_indecent', label: 'Indecent'),
   becketCw(key: 'becket_cw', label: 'Becket CW'),
@@ -54,11 +58,26 @@ enum FormationType {
   /// | Duple Improper, Progressed Improper, Duple Proper, Indecent | the 2s (they travel up) | as 1s | **#1** |
   /// | Becket CW | c0, the 2s line | c4, the 1s line | **#1** |
   /// | Becket CCW | c4, the 1s line | c0, the 2s line | **#2** |
+  /// | Reverse Progression Improper | the 1s (they travel up) | as 2s | **#2** |
   ///
   /// Verified against §10.5 and all four of §10.6's CW/CCW × single/double
   /// reference states.
-  CoupleNumber get topEndNumber =>
-      this == becketCcw ? CoupleNumber.two : CoupleNumber.one;
+  ///
+  /// Reverse Progression Improper is the other mirror: its 1s travel **up**
+  /// ([reversesProgression]), so the couple that runs off the top is a 1,
+  /// and it re-enters travelling down, as a 2 (agent's call, following from
+  /// Hudson's Galena note on [reversesProgression]).
+  CoupleNumber get topEndNumber => this == becketCcw || reversesProgression
+      ? CoupleNumber.two
+      : CoupleNumber.one;
+
+  /// Whether the couples travel against their Duple Improper direction: true
+  /// for Reverse Progression Improper, whose 1s travel **up** and 2s **down**
+  /// from the Duple Improper start, so that couple B (a 2) and couple C (the
+  /// next hands four's 1) are next neighbours *(Hudson's note on Galena,
+  /// Caller's Box #6982, 2026-12-05: "This is marked as reverse progression
+  /// improper - that means B and C are next neighbors")*.
+  bool get reversesProgression => this == reverseProgressionImproper;
 
   /// Whether a couple facing down at the **top** stands crossed, lark in c0,
   /// rather than normalized: true for Duple Proper, whose 1s start that way
@@ -67,14 +86,25 @@ enum FormationType {
   /// set stays on its side, so the end step places it as the 1s start.
   ///
   /// Also true for Indecent, whose 1s start proper the same way.
-  bool get topEndCrossed => this == dupleProper || this == dupleIndecent;
+  ///
+  /// Also true for Reverse Progression Improper, whose couples wait out at
+  /// either end as Indecent's do *(Hudson's note on Galena, 2026-12-05:
+  /// "Couples wait out on the ends Indecent, with the lark on the right and
+  /// the robin on the left")*.
+  bool get topEndCrossed =>
+      this == dupleProper ||
+      this == dupleIndecent ||
+      this == reverseProgressionImproper;
 
   /// Whether a couple facing up at the **bottom** stands crossed, lark in c4,
   /// rather than normalized: true for Indecent, whose 2s start improper that
   /// way *(Hudson's note on Circular Logic, 2026-11-25: couple 2 improper,
   /// `[[L1-A,0,0,0,R1-A],[R2-B,0,0,0,L2-B]]`)*. A couple changing over to #2
   /// at the bottom of an Indecent set crosses into the 2s' start.
-  bool get bottomEndCrossed => this == dupleIndecent;
+  ///
+  /// Also true for Reverse Progression Improper (see [topEndCrossed]).
+  bool get bottomEndCrossed =>
+      this == dupleIndecent || this == reverseProgressionImproper;
 
   /// The number a couple takes when it normalizes at the **bottom** row.
   CoupleNumber get bottomEndNumber => topEndNumber.flipped;
@@ -98,6 +128,9 @@ enum FormationType {
       'duple_minor_indecent' => FormationType.dupleIndecent,
       'progressedimproper' ||
       'duple_minor_progressed_improper' => FormationType.progressedImproper,
+      'reverseprogressionimproper' ||
+      'duple_minor_reverse_progression_improper' =>
+        FormationType.reverseProgressionImproper,
       'becket' || 'becketcw' || 'becket_clockwise' => FormationType.becketCw,
       'becketccw' ||
       'becket_counterclockwise' ||

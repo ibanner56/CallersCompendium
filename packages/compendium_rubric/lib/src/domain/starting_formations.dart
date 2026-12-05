@@ -18,6 +18,10 @@ Formation startingFormation(FormationType type, {required int handsFour}) {
   }
   return switch (type) {
     FormationType.dupleImproper => _dupleImproper(handsFour),
+    FormationType.reverseProgressionImproper => _dupleImproper(
+      handsFour,
+      type: FormationType.reverseProgressionImproper,
+    ),
     FormationType.progressedImproper => _progressedImproper(handsFour),
     FormationType.dupleProper => _dupleProper(handsFour),
     FormationType.dupleIndecent => _dupleIndecent(handsFour),
@@ -31,7 +35,13 @@ Formation startingFormation(FormationType type, {required int handsFour}) {
 ///
 /// Hands four `k` holds couple `2k` as the #1 couple on row `2k` and couple
 /// `2k + 1` as the #2 couple on row `2k + 1`.
-Formation _dupleImproper(int handsFour) {
+///
+/// Reverse Progression Improper starts in the same matrix ([type]); only its
+/// direction of travel differs (`FormationType.reversesProgression`).
+Formation _dupleImproper(
+  int handsFour, {
+  FormationType type = FormationType.dupleImproper,
+}) {
   final dancers = <DancerId, DancerState>{};
   for (var block = 0; block < handsFour; block++) {
     _placeAlongHall(
@@ -50,7 +60,7 @@ Formation _dupleImproper(int handsFour) {
     );
   }
   return Formation(
-    type: FormationType.dupleImproper,
+    type: type,
     rowCount: handsFour * kRowsPerHandsFour,
     dancers: dancers,
   );

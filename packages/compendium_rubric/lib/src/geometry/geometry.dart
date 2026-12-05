@@ -265,7 +265,8 @@ Formation toggleBandPhase(Formation formation) => isShiftedBandPhase(formation)
 int travelDirection(Formation formation, DancerId id) {
   final state = formation.stateOf(id);
   if (!formation.type.couplesShareColumn) {
-    return state.number == CoupleNumber.one ? 1 : -1;
+    final down = state.number == CoupleNumber.one ? 1 : -1;
+    return formation.type.reversesProgression ? -down : down;
   }
   final onEastLine = state.number == CoupleNumber.one;
   final eastGoesDown = formation.type == FormationType.becketCw;
