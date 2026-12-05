@@ -416,6 +416,22 @@
 > with them written either N2 or N3; without its circle ¾ the N2 version
 > refuses as Warren's does, so its new placement is worth Hudson's look.
 >
+> **A revolving door follows its own steps (2026-12-05)**: the Caller's Box
+> import now reads a `Revolving door:` from the steps written under it, the
+> centre allemande naming who leads and by which hand and the star promenade
+> whom they carry, instead of leaving it at the taxonomy's defaults (role2s
+> by the right, dropping off partners). User-ruled (Hudson's note on For All,
+> There Exists, Such That: role1s, partners, right); reading each step on its
+> own is the agent's call. An importer change in `compendium_core`, ported to
+> `main` in its own PR. Against `rubric` at `5231eb35`: 5,031 to 5,041
+> compiled in scope (of 5,864), 11 gained (For All, There Exists, Such That
+> in the core set), 1 lost: Five Threes Walk into a Bar (19802), whose
+> "N1 neighbor star promenade 1/2 (N1R)" then "Men allemande right 1/2" now
+> reads as the role1s carrying neighbours, and lands elsewhere; it compiled
+> only with the defaults; it is the one corpus door whose centre annotation
+> (N1R) does not name the role its allemande does, so it is for Hudson's
+> look. No progression placement moved.
+>
 > **A dolphin hey is a no-op (2026-12-05)**: user-ruled (Hudson: "a full
 > dolphin hey is a no-op"); the taxonomy gives it no length, so every one is
 > read as full. His ruling for a half dolphin hey (it "swaps the two dancers
