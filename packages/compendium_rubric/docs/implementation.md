@@ -948,7 +948,7 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 > **The whole-dance retries come last** *(agent's call, 2026-12-02)*. All four
 > readings are first compiled without end crossing, the Ring of Power, or an
 > end trade before an earlier figure (`withoutWholeDanceRetries`, `fundamentals.md` §10.9); only when none
-> compiles are they compiled again, in the same order, with both, and a
+> compiles are they compiled again, in the same order, with all three, and a
 > compile or a crash on that second pass is kept. Letting each reading use
 > them moved the progression of 190 compiling dances, nearly all from the N2
 > reading to the last figure, and 62 more through the ring.
