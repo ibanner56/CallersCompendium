@@ -425,11 +425,14 @@
 > diagonal, carrying both progressions of a Double dance, as Hudson ruled for
 > Creme Fraiche. Reading every diagonal full hey as a no-op, and keeping a
 > ricochet or another length on a diagonal deferred, are the agent's calls.
-> Measured on top of the walk forward below: 4,994 of 5,817 to 5,030 of
-> 5,862 compiled in scope (85.9% to 85.8%: 45 dances that stopped at a
-> diagonal hey are now in scope), 36 gained (Weave Me the Sunshine 2537 and
-> Twirling at the Altar 3282 in the core set), none lost, no progression
-> placement moved among dances that compiled before.
+> Since its passes are not walked, a diagonal hey's pass list chooses no
+> band phase or reach, it leaves no short-wave reading, it does not follow an
+> N2 figure one phase over, and the Becket default counts a half one as the
+> obvious move (agent's calls). Measured on top of the walk forward below:
+> 4,994 of 5,817 to 5,031 of 5,864 compiled in scope (85.9% to 85.8%: 47
+> dances that stopped at a diagonal hey are now in scope), 37 gained (Weave
+> Me the Sunshine 2537 and Twirling at the Altar 3282 in the core set), none
+> lost, no progression placement moved among dances that compiled before.
 >
 > **A walk forward to N2 places the progression (2026-12-05)**: in the N2
 > reading, "Walk forward to N2" (a `pass_through` the import notes `to n2`, inside a container too)
