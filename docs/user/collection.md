@@ -633,7 +633,8 @@ you can type a whole line at once; see
 
 When you save, the new dance opens so you can review it without having to find
 it in the list. Where the list and detail pane are side by side, on a wide enough
-screen or window, it is selected in the detail pane; where they are not, as on
+screen or window, it is selected in the detail pane and the list scrolls to its
+row (unless your search or filters leave it out); where they are not, as on
 a phone, it opens on its own page, and **Back** returns you to the
 list. Saving changes to a dance you opened with
 **Edit** returns you to that dance.

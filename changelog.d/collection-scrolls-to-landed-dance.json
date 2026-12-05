@@ -1,0 +1,9 @@
+{
+  "id": "collection-scrolls-to-landed-dance",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "With the list and a dance side by side, the list scrolls to a dance you have just saved, duplicated or imported from an online source, so you can see where it sits."
+    ]
+  }
+}
