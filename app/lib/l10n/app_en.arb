@@ -15951,19 +15951,65 @@
   "@publishedCollectionUnsupported": {
     "description": "Message shown for a signed collection requiring an unsupported capability."
   },
-  "publishedCollectionImportedVersion": "Imported version: {version}",
-  "@publishedCollectionImportedVersion": {
-    "description": "Catalog metadata showing the version of a collection already imported.",
+  "publishedCollectionNoCoveredFields": "none",
+  "@publishedCollectionNoCoveredFields": {
+    "description": "Value shown when a published collection permission declaration has no covered fields."
+  },
+  "publishedCollectionSummary": "{count, plural, =1{1 dance} other{{count} dances}} · version {version}",
+  "@publishedCollectionSummary": {
+    "description": "Line under a published collection's title giving its dance count and its version number.",
     "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "116"
+      },
       "version": {
         "type": "String",
-        "example": "1.1"
+        "example": "2.0.0"
       }
     }
   },
-  "publishedCollectionHeldCount": "{held} of {total} dances held",
-  "@publishedCollectionHeldCount": {
-    "description": "Catalog metadata showing currently held versus published dance count.",
+  "publishedCollectionRightsLabel": "{label}:",
+  "@publishedCollectionRightsLabel": {
+    "description": "Wraps a label in a published collection's rights lines (License, Permission from, Granted to, Basis, Covers) before its value; adjust the spacing before the colon as the language requires. {label} is one of the publishedCollection*Label strings.",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "License"
+      }
+    }
+  },
+  "publishedCollectionLicenseLabel": "License",
+  "@publishedCollectionLicenseLabel": {
+    "description": "Label for the licence a published collection is released under, such as CC0-1.0."
+  },
+  "publishedCollectionLicenseNone": "None",
+  "@publishedCollectionLicenseNone": {
+    "description": "Shown as a published collection's licence when the publisher declares no licence (the licence keyword NONE)."
+  },
+  "publishedCollectionGrantorLabel": "Permission from",
+  "@publishedCollectionGrantorLabel": {
+    "description": "Label for who gave permission to publish a collection; the value is a name supplied by the publisher."
+  },
+  "publishedCollectionHolderLabel": "Granted to",
+  "@publishedCollectionHolderLabel": {
+    "description": "Label for who a published collection's permission was given to, when that differs from who gave it; the value is supplied by the publisher."
+  },
+  "publishedCollectionBasisLabel": "Basis",
+  "@publishedCollectionBasisLabel": {
+    "description": "Label for the grounds on which permission to publish a collection was given, such as authorship; the value is supplied by the publisher."
+  },
+  "publishedCollectionCoversLabel": "Covers",
+  "@publishedCollectionCoversLabel": {
+    "description": "Label for the dance fields, such as calling notes or walkthrough, that a published collection's permission covers."
+  },
+  "publishedCollectionNotImported": "Not in your library yet",
+  "@publishedCollectionNotImported": {
+    "description": "Status of a published collection none of whose dances have been imported."
+  },
+  "publishedCollectionInLibrary": "{held, plural, =1{1 of {total} dances in your library} other{{held} of {total} dances in your library}}",
+  "@publishedCollectionInLibrary": {
+    "description": "Status of an imported published collection: how many of its dances are in the user's library now.",
     "placeholders": {
       "held": {
         "type": "int",
@@ -15975,61 +16021,23 @@
       }
     }
   },
-  "publishedCollectionDetails": "{id} · {version} · {count} dances",
-  "@publishedCollectionDetails": {
-    "description": "Catalog metadata showing a collection identifier, version, and published dance count.",
-    "placeholders": {
-      "id": {
-        "type": "String",
-        "example": "foda-1-1"
-      },
-      "version": {
-        "type": "String",
-        "example": "1.1.0"
-      },
-      "count": {
-        "type": "int",
-        "example": "50"
-      }
-    }
-  },
-  "publishedCollectionPermission": "License: {license}\nPermission: {grantor} grants {holder} permission under {basis}. Covered fields: {fields}",
-  "@publishedCollectionPermission": {
-    "description": "Catalog metadata showing the signed collection license and permission declaration before import.",
-    "placeholders": {
-      "license": {
-        "type": "String",
-        "example": "CC0-1.0"
-      },
-      "grantor": {
-        "type": "String",
-        "example": "Example Foundation"
-      },
-      "holder": {
-        "type": "String",
-        "example": "Caller's Compendium users"
-      },
-      "basis": {
-        "type": "String",
-        "example": "written permission"
-      },
-      "fields": {
-        "type": "String",
-        "example": "figures, titles"
-      }
-    }
-  },
-  "publishedCollectionNoCoveredFields": "none",
-  "@publishedCollectionNoCoveredFields": {
-    "description": "Value shown when a published collection permission declaration has no covered fields."
-  },
-  "publishedCollectionSupersedes": "Supersedes version {version}",
-  "@publishedCollectionSupersedes": {
-    "description": "Catalog metadata showing that this collection version replaces an older version.",
+  "publishedCollectionUpdateAvailable": "Update available: you have version {version}",
+  "@publishedCollectionUpdateAvailable": {
+    "description": "Status of a published collection when an older version of it was imported; {version} is that older version number.",
     "placeholders": {
       "version": {
         "type": "String",
-        "example": "1.0"
+        "example": "1.0.0"
+      }
+    }
+  },
+  "publishedCollectionNewerImported": "You already have a newer version ({version}), so this one can't be imported",
+  "@publishedCollectionNewerImported": {
+    "description": "Status of a published collection when a newer version of it was already imported, which is why its Import button is disabled; {version} is that newer version number.",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "2.1.0"
       }
     }
   },

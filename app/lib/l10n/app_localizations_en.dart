@@ -12054,37 +12054,64 @@ class AppLocalizationsEn extends AppLocalizations {
       'This collection needs a newer app version.';
 
   @override
-  String publishedCollectionImportedVersion(String version) {
-    return 'Imported version: $version';
-  }
-
-  @override
-  String publishedCollectionHeldCount(int held, int total) {
-    return '$held of $total dances held';
-  }
-
-  @override
-  String publishedCollectionDetails(String id, String version, int count) {
-    return '$id · $version · $count dances';
-  }
-
-  @override
-  String publishedCollectionPermission(
-    String license,
-    String grantor,
-    String holder,
-    String basis,
-    String fields,
-  ) {
-    return 'License: $license\nPermission: $grantor grants $holder permission under $basis. Covered fields: $fields';
-  }
-
-  @override
   String get publishedCollectionNoCoveredFields => 'none';
 
   @override
-  String publishedCollectionSupersedes(String version) {
-    return 'Supersedes version $version';
+  String publishedCollectionSummary(int count, String version) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dances',
+      one: '1 dance',
+    );
+    return '$_temp0 · version $version';
+  }
+
+  @override
+  String publishedCollectionRightsLabel(String label) {
+    return '$label:';
+  }
+
+  @override
+  String get publishedCollectionLicenseLabel => 'License';
+
+  @override
+  String get publishedCollectionLicenseNone => 'None';
+
+  @override
+  String get publishedCollectionGrantorLabel => 'Permission from';
+
+  @override
+  String get publishedCollectionHolderLabel => 'Granted to';
+
+  @override
+  String get publishedCollectionBasisLabel => 'Basis';
+
+  @override
+  String get publishedCollectionCoversLabel => 'Covers';
+
+  @override
+  String get publishedCollectionNotImported => 'Not in your library yet';
+
+  @override
+  String publishedCollectionInLibrary(int held, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      held,
+      locale: localeName,
+      other: '$held of $total dances in your library',
+      one: '1 of $total dances in your library',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String publishedCollectionUpdateAvailable(String version) {
+    return 'Update available: you have version $version';
+  }
+
+  @override
+  String publishedCollectionNewerImported(String version) {
+    return 'You already have a newer version ($version), so this one can\'t be imported';
   }
 
   @override

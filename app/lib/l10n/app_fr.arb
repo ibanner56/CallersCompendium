@@ -11610,29 +11610,57 @@
   "@publishedCollectionUnsupported": {
     "x-sourceSha256": "7bcb35dcc2b5b0c01fbdb7fae8eb4eee909ad16bda159641021e13a2814c1f7c"
   },
-  "publishedCollectionImportedVersion": "Version importée : {version}",
-  "@publishedCollectionImportedVersion": {
-    "x-sourceSha256": "8ca9a7cb8f393306ec52a9d3d6efa46fdba7ac540cc8c04b156f44a2b9f977a6"
-  },
-  "publishedCollectionHeldCount": "{held} danses sur {total} conservées",
-  "@publishedCollectionHeldCount": {
-    "x-sourceSha256": "e9782539b6eab4a6c801a4323da794be6567d4c71363b94c2a4ee6b57747b2b0"
-  },
-  "publishedCollectionDetails": "{id} · {version} · {count} danses",
-  "@publishedCollectionDetails": {
-    "x-sourceSha256": "ebb910dba0722f7dd04d3ea953aceee41ba0238f0dd1bbfb3c03a93663f7fd67"
-  },
-  "publishedCollectionPermission": "Licence : {license}\nAutorisation : {grantor} accorde à {holder} l’autorisation sur la base de {basis}. Champs couverts : {fields}",
-  "@publishedCollectionPermission": {
-    "x-sourceSha256": "1c4ef5b148a542934dd2d630141a4209a08b606bcc7d69b6705bda04e41bafb2"
-  },
   "publishedCollectionNoCoveredFields": "aucun",
   "@publishedCollectionNoCoveredFields": {
     "x-sourceSha256": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe"
   },
-  "publishedCollectionSupersedes": "Remplace la version {version}",
-  "@publishedCollectionSupersedes": {
-    "x-sourceSha256": "284aeb42ae95b58f9aafc2bf463c0cfbd95a7e3a6707441badaf38a7e0e037e1"
+  "publishedCollectionSummary": "{count, plural, =1{1 danse} other{{count} danses}} · version {version}",
+  "@publishedCollectionSummary": {
+    "x-sourceSha256": "6dcd48a2ed61dd9fc023316c6d38a6a43664c6be261fa9ce794738edbbc6dfaf"
+  },
+  "publishedCollectionRightsLabel": "{label} :",
+  "@publishedCollectionRightsLabel": {
+    "x-sourceSha256": "bbada71505b82f0ff88c2b8349083ed28d7f56cc8fa409f34cc1fb50e692eeb2"
+  },
+  "publishedCollectionLicenseLabel": "Licence",
+  "@publishedCollectionLicenseLabel": {
+    "x-sourceSha256": "c011d6097bfbc8e936280addcf2e3e7d06ea2223ffd596973191b800a7035c32"
+  },
+  "publishedCollectionLicenseNone": "Aucune",
+  "@publishedCollectionLicenseNone": {
+    "x-sourceSha256": "dc937b59892604f5a86ac96936cd7ff09e25f18ae6b758e8014a24c7fa039e91"
+  },
+  "publishedCollectionGrantorLabel": "Autorisation de",
+  "@publishedCollectionGrantorLabel": {
+    "x-sourceSha256": "510289345d4366b26b2ad43e8b311a49ecac775285b11707841a8b1acd1a816b"
+  },
+  "publishedCollectionHolderLabel": "Accordée à",
+  "@publishedCollectionHolderLabel": {
+    "x-sourceSha256": "4c1a1b57e3306abc58e7f29807c6b7891bf0a7f11c939f0ac40f99182c5e6398"
+  },
+  "publishedCollectionBasisLabel": "Fondement",
+  "@publishedCollectionBasisLabel": {
+    "x-sourceSha256": "cb8d295f1603859ad0226452e9d2a5e6b772cba0cc8a94632fe9c4e73e18c09d"
+  },
+  "publishedCollectionCoversLabel": "Couvre",
+  "@publishedCollectionCoversLabel": {
+    "x-sourceSha256": "3f8d88db585d15e79b9d4b833b88b9bde9cb12b58a130379699b2d255198c810"
+  },
+  "publishedCollectionNotImported": "Pas encore dans votre bibliothèque",
+  "@publishedCollectionNotImported": {
+    "x-sourceSha256": "7e64a26b6811b1a47fd156ac7a4e8aa51535fc84da23c2ce8f7851363e55031c"
+  },
+  "publishedCollectionInLibrary": "{held, plural, =1{1 danse sur {total} dans votre bibliothèque} other{{held} danses sur {total} dans votre bibliothèque}}",
+  "@publishedCollectionInLibrary": {
+    "x-sourceSha256": "da3b3252f181608ca04cb3e97a1b170c06d176b6bfe9d273ce935ace1e00b35f"
+  },
+  "publishedCollectionUpdateAvailable": "Mise à jour disponible : vous avez la version {version}",
+  "@publishedCollectionUpdateAvailable": {
+    "x-sourceSha256": "6f2aaf302306c7762e3bfd20d35a0cfeb269de0259379b24638ee9030f37ff7d"
+  },
+  "publishedCollectionNewerImported": "Vous avez déjà une version plus récente ({version}), celle-ci ne peut donc pas être importée",
+  "@publishedCollectionNewerImported": {
+    "x-sourceSha256": "e603ad144214c03c7ea4fb869baec235ecd5c3685942006ab5e970aa59cdd62c"
   },
   "dialectEditorSectionMoveWordings": "Modèles de formulation des mouvements",
   "@dialectEditorSectionMoveWordings": {

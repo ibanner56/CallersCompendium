@@ -6,11 +6,10 @@ import '../published_collections/published_collection_manifest.dart';
 import '../published_collections/published_collection_service.dart';
 import '../theme/app_spacing.dart';
 
-typedef PublishedCollectionImportCallback =
-    Future<void> Function(
-      PublishedCollectionEntry entry,
-      List<int> archiveBytes,
-    );
+typedef PublishedCollectionImportCallback = Future<void> Function(
+  PublishedCollectionEntry entry,
+  List<int> archiveBytes,
+);
 
 class PublishedCollectionStatus {
   const PublishedCollectionStatus({
@@ -261,6 +260,8 @@ class _PublishedCollectionCatalogState
     final unsupported = !entry.isSupported;
     final archiveError = _archiveError != null && _archiveErrorEntry == entry;
     final statusFuture = _statusFutureFor(entry);
+    final metaStyle = Theme.of(context).textTheme.bodyMedium
+        ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
     return Card(
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
       child: Padding(
@@ -271,54 +272,27 @@ class _PublishedCollectionCatalogState
             Text(entry.title, style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              l10n.publishedCollectionDetails(
-                entry.id,
-                entry.version,
-                entry.danceCount,
-              ),
+              l10n.publishedCollectionSummary(entry.danceCount, entry.version),
+              style: metaStyle,
             ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              l10n.publishedCollectionPermission(
-                entry.license,
-                entry.permission.grantor,
-                entry.permission.holder,
-                entry.permission.basis,
-                entry.permission.fields.isEmpty
-                    ? l10n.publishedCollectionNoCoveredFields
-                    : entry.permission.fields.join(', '),
-              ),
-            ),
+            const SizedBox(height: AppSpacing.sm),
+            ..._rightsRows(context, entry),
             if (statusFuture != null)
               FutureBuilder<PublishedCollectionStatus?>(
                 future: statusFuture,
                 builder: (context, snapshot) {
-                  final status = snapshot.data;
-                  if (status == null) return const SizedBox.shrink();
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        l10n.publishedCollectionHeldCount(
-                          status.heldCount,
-                          entry.danceCount,
-                        ),
-                      ),
-                      if (status.importedVersion != null)
-                        Text(
-                          l10n.publishedCollectionImportedVersion(
-                            status.importedVersion!,
-                          ),
-                        ),
-                    ],
+                  final line = _statusLine(l10n, entry, snapshot.data);
+                  if (line == null) return const SizedBox.shrink();
+                  return Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.sm),
+                    child: Text(
+                      line,
+                      style: Theme.of(context).textTheme.bodyMedium
+                          ?.copyWith(fontWeight: FontWeight.w600),
+                    ),
                   );
                 },
               ),
-            if (entry.supersedes != null) ...[
-              const SizedBox(height: AppSpacing.xs),
-              Text(l10n.publishedCollectionSupersedes(entry.supersedes!)),
-            ],
             if (unsupported) ...[
               const SizedBox(height: AppSpacing.xs),
               Text(
@@ -347,7 +321,7 @@ class _PublishedCollectionCatalogState
               future: statusFuture,
               builder: (context, snapshot) {
                 // An entry older than what is imported is refused, not offered
-                // (SUPPLY-2); the "Imported version" line above says why.
+                // (SUPPLY-2); the status line above says why.
                 final olderThanImported = isOlderThanImportedPublishedVersion(
                   entry.version,
                   snapshot.data?.importedVersion,
@@ -377,6 +351,88 @@ class _PublishedCollectionCatalogState
       ),
     );
   }
+
+  /// The signed licence and permission declaration, one labelled line each.
+  /// The values are publisher text and shown as signed; only the licence
+  /// keyword `NONE` and known dance-field ids are localized. The recipient
+  /// line is left out when it repeats the grantor.
+  List<Widget> _rightsRows(
+    BuildContext context,
+    PublishedCollectionEntry entry,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    final permission = entry.permission;
+    final rows = <(String, String)>[
+      (
+        l10n.publishedCollectionLicenseLabel,
+        entry.license.toUpperCase() == 'NONE'
+            ? l10n.publishedCollectionLicenseNone
+            : entry.license,
+      ),
+      (l10n.publishedCollectionGrantorLabel, permission.grantor),
+      if (permission.holder != permission.grantor)
+        (l10n.publishedCollectionHolderLabel, permission.holder),
+      (l10n.publishedCollectionBasisLabel, permission.basis),
+      (
+        l10n.publishedCollectionCoversLabel,
+        permission.fields.isEmpty
+            ? l10n.publishedCollectionNoCoveredFields
+            : permission.fields.map((f) => _fieldLabel(l10n, f)).join(', '),
+      ),
+    ];
+    final style = Theme.of(context).textTheme.bodyMedium;
+    return [
+      for (final (label, value) in rows)
+        Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(
+                text: l10n.publishedCollectionRightsLabel(label),
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+              const TextSpan(text: ' '),
+              TextSpan(text: value),
+            ],
+          ),
+          style: style,
+        ),
+    ];
+  }
+}
+
+/// A localized name for a dance field a permission declaration covers; an id
+/// this app does not know is shown as the publisher wrote it.
+String _fieldLabel(AppLocalizations l10n, String field) => switch (field) {
+  'figures' => l10n.danceSectionFigures,
+  'callingNotes' => l10n.danceSectionCallingNotes,
+  'walkthrough' => l10n.danceSectionWalkthrough,
+  'links' => l10n.danceSectionLinks,
+  _ => field,
+};
+
+/// What this library holds of [entry], or null while the status is unknown.
+/// The held count is per version, so it is shown only when the imported
+/// version is this one; an older import reads as an update, and a newer one
+/// explains why the import button is disabled (SUPPLY-2).
+String? _statusLine(
+  AppLocalizations l10n,
+  PublishedCollectionEntry entry,
+  PublishedCollectionStatus? status,
+) {
+  if (status == null) return null;
+  final imported = status.importedVersion;
+  if (imported == null) {
+    return status.heldCount == 0
+        ? l10n.publishedCollectionNotImported
+        : l10n.publishedCollectionInLibrary(status.heldCount, entry.danceCount);
+  }
+  if (isOlderThanImportedPublishedVersion(entry.version, imported)) {
+    return l10n.publishedCollectionNewerImported(imported);
+  }
+  if (comparePublishedCollectionVersions(entry.version, imported) > 0) {
+    return l10n.publishedCollectionUpdateAvailable(imported);
+  }
+  return l10n.publishedCollectionInLibrary(status.heldCount, entry.danceCount);
 }
 
 /// Plain-language reason for a failed published-collection fetch. A transport

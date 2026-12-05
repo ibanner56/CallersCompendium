@@ -12251,37 +12251,65 @@ class AppLocalizationsFr extends AppLocalizations {
       'Cette collection nécessite une version plus récente de l’application.';
 
   @override
-  String publishedCollectionImportedVersion(String version) {
-    return 'Version importée : $version';
-  }
-
-  @override
-  String publishedCollectionHeldCount(int held, int total) {
-    return '$held danses sur $total conservées';
-  }
-
-  @override
-  String publishedCollectionDetails(String id, String version, int count) {
-    return '$id · $version · $count danses';
-  }
-
-  @override
-  String publishedCollectionPermission(
-    String license,
-    String grantor,
-    String holder,
-    String basis,
-    String fields,
-  ) {
-    return 'Licence : $license\nAutorisation : $grantor accorde à $holder l’autorisation sur la base de $basis. Champs couverts : $fields';
-  }
-
-  @override
   String get publishedCollectionNoCoveredFields => 'aucun';
 
   @override
-  String publishedCollectionSupersedes(String version) {
-    return 'Remplace la version $version';
+  String publishedCollectionSummary(int count, String version) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count danses',
+      one: '1 danse',
+    );
+    return '$_temp0 · version $version';
+  }
+
+  @override
+  String publishedCollectionRightsLabel(String label) {
+    return '$label :';
+  }
+
+  @override
+  String get publishedCollectionLicenseLabel => 'Licence';
+
+  @override
+  String get publishedCollectionLicenseNone => 'Aucune';
+
+  @override
+  String get publishedCollectionGrantorLabel => 'Autorisation de';
+
+  @override
+  String get publishedCollectionHolderLabel => 'Accordée à';
+
+  @override
+  String get publishedCollectionBasisLabel => 'Fondement';
+
+  @override
+  String get publishedCollectionCoversLabel => 'Couvre';
+
+  @override
+  String get publishedCollectionNotImported =>
+      'Pas encore dans votre bibliothèque';
+
+  @override
+  String publishedCollectionInLibrary(int held, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      held,
+      locale: localeName,
+      other: '$held danses sur $total dans votre bibliothèque',
+      one: '1 danse sur $total dans votre bibliothèque',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String publishedCollectionUpdateAvailable(String version) {
+    return 'Mise à jour disponible : vous avez la version $version';
+  }
+
+  @override
+  String publishedCollectionNewerImported(String version) {
+    return 'Vous avez déjà une version plus récente ($version), celle-ci ne peut donc pas être importée';
   }
 
   @override

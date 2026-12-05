@@ -12171,37 +12171,64 @@ class AppLocalizationsNl extends AppLocalizations {
       'Voor deze collectie is een nieuwere appversie nodig.';
 
   @override
-  String publishedCollectionImportedVersion(String version) {
-    return 'Geïmporteerde versie: $version';
-  }
-
-  @override
-  String publishedCollectionHeldCount(int held, int total) {
-    return '$held van $total dansen in bezit';
-  }
-
-  @override
-  String publishedCollectionDetails(String id, String version, int count) {
-    return '$id · $version · $count dansen';
-  }
-
-  @override
-  String publishedCollectionPermission(
-    String license,
-    String grantor,
-    String holder,
-    String basis,
-    String fields,
-  ) {
-    return 'Licentie: $license\nToestemming: $grantor verleent $holder toestemming op basis van $basis. Gedekte velden: $fields';
-  }
-
-  @override
   String get publishedCollectionNoCoveredFields => 'geen';
 
   @override
-  String publishedCollectionSupersedes(String version) {
-    return 'Vervangt versie $version';
+  String publishedCollectionSummary(int count, String version) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dansen',
+      one: '1 dans',
+    );
+    return '$_temp0 · versie $version';
+  }
+
+  @override
+  String publishedCollectionRightsLabel(String label) {
+    return '$label:';
+  }
+
+  @override
+  String get publishedCollectionLicenseLabel => 'Licentie';
+
+  @override
+  String get publishedCollectionLicenseNone => 'Geen';
+
+  @override
+  String get publishedCollectionGrantorLabel => 'Toestemming van';
+
+  @override
+  String get publishedCollectionHolderLabel => 'Verleend aan';
+
+  @override
+  String get publishedCollectionBasisLabel => 'Grondslag';
+
+  @override
+  String get publishedCollectionCoversLabel => 'Omvat';
+
+  @override
+  String get publishedCollectionNotImported => 'Nog niet in je bibliotheek';
+
+  @override
+  String publishedCollectionInLibrary(int held, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      held,
+      locale: localeName,
+      other: '$held van $total dansen in je bibliotheek',
+      one: '1 van $total dansen in je bibliotheek',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String publishedCollectionUpdateAvailable(String version) {
+    return 'Update beschikbaar: je hebt versie $version';
+  }
+
+  @override
+  String publishedCollectionNewerImported(String version) {
+    return 'Je hebt al een nieuwere versie ($version), dus deze kan niet worden geïmporteerd';
   }
 
   @override

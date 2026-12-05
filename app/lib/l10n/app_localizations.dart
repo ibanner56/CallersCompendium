@@ -17609,47 +17609,83 @@ abstract class AppLocalizations {
   /// **'This collection needs a newer app version.'**
   String get publishedCollectionUnsupported;
 
-  /// Catalog metadata showing the version of a collection already imported.
-  ///
-  /// In en, this message translates to:
-  /// **'Imported version: {version}'**
-  String publishedCollectionImportedVersion(String version);
-
-  /// Catalog metadata showing currently held versus published dance count.
-  ///
-  /// In en, this message translates to:
-  /// **'{held} of {total} dances held'**
-  String publishedCollectionHeldCount(int held, int total);
-
-  /// Catalog metadata showing a collection identifier, version, and published dance count.
-  ///
-  /// In en, this message translates to:
-  /// **'{id} · {version} · {count} dances'**
-  String publishedCollectionDetails(String id, String version, int count);
-
-  /// Catalog metadata showing the signed collection license and permission declaration before import.
-  ///
-  /// In en, this message translates to:
-  /// **'License: {license}\nPermission: {grantor} grants {holder} permission under {basis}. Covered fields: {fields}'**
-  String publishedCollectionPermission(
-    String license,
-    String grantor,
-    String holder,
-    String basis,
-    String fields,
-  );
-
   /// Value shown when a published collection permission declaration has no covered fields.
   ///
   /// In en, this message translates to:
   /// **'none'**
   String get publishedCollectionNoCoveredFields;
 
-  /// Catalog metadata showing that this collection version replaces an older version.
+  /// Line under a published collection's title giving its dance count and its version number.
   ///
   /// In en, this message translates to:
-  /// **'Supersedes version {version}'**
-  String publishedCollectionSupersedes(String version);
+  /// **'{count, plural, =1{1 dance} other{{count} dances}} · version {version}'**
+  String publishedCollectionSummary(int count, String version);
+
+  /// Wraps a label in a published collection's rights lines (License, Permission from, Granted to, Basis, Covers) before its value; adjust the spacing before the colon as the language requires. {label} is one of the publishedCollection*Label strings.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}:'**
+  String publishedCollectionRightsLabel(String label);
+
+  /// Label for the licence a published collection is released under, such as CC0-1.0.
+  ///
+  /// In en, this message translates to:
+  /// **'License'**
+  String get publishedCollectionLicenseLabel;
+
+  /// Shown as a published collection's licence when the publisher declares no licence (the licence keyword NONE).
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get publishedCollectionLicenseNone;
+
+  /// Label for who gave permission to publish a collection; the value is a name supplied by the publisher.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission from'**
+  String get publishedCollectionGrantorLabel;
+
+  /// Label for who a published collection's permission was given to, when that differs from who gave it; the value is supplied by the publisher.
+  ///
+  /// In en, this message translates to:
+  /// **'Granted to'**
+  String get publishedCollectionHolderLabel;
+
+  /// Label for the grounds on which permission to publish a collection was given, such as authorship; the value is supplied by the publisher.
+  ///
+  /// In en, this message translates to:
+  /// **'Basis'**
+  String get publishedCollectionBasisLabel;
+
+  /// Label for the dance fields, such as calling notes or walkthrough, that a published collection's permission covers.
+  ///
+  /// In en, this message translates to:
+  /// **'Covers'**
+  String get publishedCollectionCoversLabel;
+
+  /// Status of a published collection none of whose dances have been imported.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in your library yet'**
+  String get publishedCollectionNotImported;
+
+  /// Status of an imported published collection: how many of its dances are in the user's library now.
+  ///
+  /// In en, this message translates to:
+  /// **'{held, plural, =1{1 of {total} dances in your library} other{{held} of {total} dances in your library}}'**
+  String publishedCollectionInLibrary(int held, int total);
+
+  /// Status of a published collection when an older version of it was imported; {version} is that older version number.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available: you have version {version}'**
+  String publishedCollectionUpdateAvailable(String version);
+
+  /// Status of a published collection when a newer version of it was already imported, which is why its Import button is disabled; {version} is that newer version number.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have a newer version ({version}), so this one can\'t be imported'**
+  String publishedCollectionNewerImported(String version);
 
   /// Dialect editor section header for display-only per-move wording templates.
   ///

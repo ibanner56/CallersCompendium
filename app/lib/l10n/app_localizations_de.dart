@@ -12214,37 +12214,65 @@ class AppLocalizationsDe extends AppLocalizations {
       'Diese Sammlung benötigt eine neuere App-Version.';
 
   @override
-  String publishedCollectionImportedVersion(String version) {
-    return 'Importierte Version: $version';
-  }
-
-  @override
-  String publishedCollectionHeldCount(int held, int total) {
-    return '$held von $total Tänzen vorhanden';
-  }
-
-  @override
-  String publishedCollectionDetails(String id, String version, int count) {
-    return '$id · $version · $count Tänze';
-  }
-
-  @override
-  String publishedCollectionPermission(
-    String license,
-    String grantor,
-    String holder,
-    String basis,
-    String fields,
-  ) {
-    return 'Lizenz: $license\nBerechtigung: $grantor erteilt $holder die Berechtigung auf Grundlage von $basis. Abgedeckte Felder: $fields';
-  }
-
-  @override
   String get publishedCollectionNoCoveredFields => 'keine';
 
   @override
-  String publishedCollectionSupersedes(String version) {
-    return 'Ersetzt Version $version';
+  String publishedCollectionSummary(int count, String version) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tänze',
+      one: '1 Tanz',
+    );
+    return '$_temp0 · Version $version';
+  }
+
+  @override
+  String publishedCollectionRightsLabel(String label) {
+    return '$label:';
+  }
+
+  @override
+  String get publishedCollectionLicenseLabel => 'Lizenz';
+
+  @override
+  String get publishedCollectionLicenseNone => 'Keine';
+
+  @override
+  String get publishedCollectionGrantorLabel => 'Berechtigung von';
+
+  @override
+  String get publishedCollectionHolderLabel => 'Erteilt an';
+
+  @override
+  String get publishedCollectionBasisLabel => 'Grundlage';
+
+  @override
+  String get publishedCollectionCoversLabel => 'Umfasst';
+
+  @override
+  String get publishedCollectionNotImported =>
+      'Noch nicht in deiner Bibliothek';
+
+  @override
+  String publishedCollectionInLibrary(int held, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      held,
+      locale: localeName,
+      other: '$held von $total Tänzen in deiner Bibliothek',
+      one: '1 von $total Tänzen in deiner Bibliothek',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String publishedCollectionUpdateAvailable(String version) {
+    return 'Update verfügbar: Du hast Version $version';
+  }
+
+  @override
+  String publishedCollectionNewerImported(String version) {
+    return 'Du hast bereits eine neuere Version ($version), daher kann diese nicht importiert werden';
   }
 
   @override

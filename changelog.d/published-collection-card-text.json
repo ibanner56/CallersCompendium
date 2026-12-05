@@ -1,0 +1,9 @@
+{
+  "id": "published-collection-card-text",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "Each published collection you can import now shows its dance count and version on one line, its license and permission as labelled lines with dance fields named the way the rest of the app names them, and whether it is already in your library or has an update, instead of internal identifiers and a run-on permission sentence."
+    ]
+  }
+}

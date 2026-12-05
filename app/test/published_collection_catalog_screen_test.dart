@@ -102,12 +102,10 @@ void main() {
       statusRequests,
       containsAll(<String>['foda-1-1/1.0.0', 'foda-2/2.0.0']),
     );
-    expect(find.textContaining('License: CC0-1.0'), findsNWidgets(2));
-    expect(
-      find.textContaining('Permission: Grantor grants Holder'),
-      findsNWidgets(2),
-    );
-    expect(find.textContaining('Covered fields: none'), findsNWidgets(2));
+    expect(find.text('License: CC0-1.0'), findsNWidgets(2));
+    expect(find.text('Permission from: Grantor'), findsNWidgets(2));
+    expect(find.text('Granted to: Holder'), findsNWidgets(2));
+    expect(find.text('Covers: none'), findsNWidgets(2));
 
     await tester.tap(find.text('Import collection').first);
     await tester.pumpAndSettle();
@@ -276,6 +274,158 @@ void main() {
       );
       expect(button.onPressed, isNull);
       expect(imported, isEmpty);
+    });
+  });
+
+  group('catalog card text', () {
+    final archiveBytes = utf8.encode('{}');
+    final digest = sha256.convert(archiveBytes).toString();
+    String manifest({
+      String license = 'CC0-1.0',
+      String holder = 'Ada Author',
+      List<String> fields = const ['callingNotes', 'walkthrough', 'newField'],
+    }) => jsonEncode({
+      'manifestSchema': {'major': 1, 'minor': 0},
+      'minReaderVersion': '0.0.1',
+      'collections': [
+        {
+          'id': 'foda-1',
+          'version': '2.0.0',
+          'title': 'FODA',
+          'archiveUrl':
+              'https://analect.callerscompendium.com/collections/foda.json',
+          'archiveBytes': archiveBytes.length,
+          'sha256': digest,
+          'danceCount': 50,
+          'license': license,
+          'permission': {
+            'grantor': 'Ada Author',
+            'holder': holder,
+            'basis': 'author',
+            'license': license,
+            'fields': fields,
+          },
+          'supersedes': 'foda-1-1',
+          'requiredCapabilities': <String>[],
+        },
+      ],
+    });
+
+    Future<void> pump(
+      WidgetTester tester, {
+      String source = '',
+      PublishedCollectionStatus? status,
+    }) async {
+      final body = source.isEmpty ? manifest() : source;
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          home: PublishedCollectionCatalogScreen(
+            service: PublishedCollectionService(
+              bytesFetcher: (uri, _) async =>
+                  uri.toString() == kPublishedCollectionManifestUrl
+                  ? utf8.encode(body)
+                  : utf8.encode('signature'),
+              signatureVerifier: (_, _) async => true,
+            ),
+            statusLoader: status == null ? null : (_, _) async => status,
+            onImport: (_, _) async {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('shows a plain summary and labelled rights lines', (
+      tester,
+    ) async {
+      await pump(tester);
+
+      expect(find.text('50 dances · version 2.0.0'), findsOneWidget);
+      expect(find.text('License: CC0-1.0'), findsOneWidget);
+      expect(find.text('Permission from: Ada Author'), findsOneWidget);
+      // The recipient repeats the grantor, so it is not shown twice.
+      expect(find.textContaining('Granted to'), findsNothing);
+      expect(find.text('Basis: author'), findsOneWidget);
+      // Known field ids are named; an unknown one is shown as written.
+      expect(
+        find.text('Covers: Calling notes, Walkthrough, newField'),
+        findsOneWidget,
+      );
+      // Internal identifiers are not shown.
+      expect(find.textContaining('foda-1'), findsNothing);
+      expect(find.textContaining('Supersedes'), findsNothing);
+    });
+
+    testWidgets('a NONE licence reads as None', (tester) async {
+      await pump(tester, source: manifest(license: 'NONE', fields: []));
+
+      expect(find.text('License: None'), findsOneWidget);
+      expect(find.text('Covers: none'), findsOneWidget);
+    });
+
+    testWidgets('a collection not yet imported says so', (tester) async {
+      await pump(
+        tester,
+        status: const PublishedCollectionStatus(
+          heldCount: 0,
+          importedVersion: null,
+        ),
+      );
+
+      expect(find.text('Not in your library yet'), findsOneWidget);
+      expect(find.textContaining('of 50'), findsNothing);
+    });
+
+    testWidgets('the imported version shows how many dances are held', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        status: const PublishedCollectionStatus(
+          heldCount: 42,
+          importedVersion: '2.0.0',
+        ),
+      );
+
+      expect(find.text('42 of 50 dances in your library'), findsOneWidget);
+    });
+
+    testWidgets('an older imported version offers an update', (tester) async {
+      await pump(
+        tester,
+        status: const PublishedCollectionStatus(
+          heldCount: 0,
+          importedVersion: '1.0.0',
+        ),
+      );
+
+      expect(
+        find.text('Update available: you have version 1.0.0'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('in your library'), findsNothing);
+    });
+
+    testWidgets('a newer imported version explains the disabled button', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        status: const PublishedCollectionStatus(
+          heldCount: 0,
+          importedVersion: '3.0.0',
+        ),
+      );
+
+      expect(
+        find.text(
+          "You already have a newer version (3.0.0), so this one can't be "
+          'imported',
+        ),
+        findsOneWidget,
+      );
     });
   });
 
