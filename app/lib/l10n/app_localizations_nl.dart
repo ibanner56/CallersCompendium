@@ -12216,7 +12216,7 @@ class AppLocalizationsNl extends AppLocalizations {
       total,
       locale: localeName,
       other: '$held van $total dansen in je bibliotheek',
-      one: '$held van 1 dans in je bibliotheek',
+      one: '$held van $total dans in je bibliotheek',
     );
     return '$_temp0';
   }

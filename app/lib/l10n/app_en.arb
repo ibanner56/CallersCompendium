@@ -15971,7 +15971,7 @@
   },
   "publishedCollectionRightsLine": "{label}: {value}",
   "@publishedCollectionRightsLine": {
-    "description": "One of a published collection's rights lines: {label} is one of the publishedCollection*Label strings (License, Permission from, Granted to, Basis, Covers) and {value} is the publisher's text for it. The label, and the punctuation between it and a value that follows it, is shown in bold. Put them in the order and with the punctuation the language uses.",
+    "description": "One of a published collection's rights lines: {label} is one of the publishedCollection*Label strings (License, Permission from, Granted to, Basis, Covers) and {value} is the publisher's text for it. The label, and any text between it and a value that follows it, is shown in bold, so put only punctuation there. Put them in the order and with the punctuation the language uses.",
     "placeholders": {
       "label": {
         "type": "String",
@@ -16011,7 +16011,7 @@
   "@publishedCollectionNotImported": {
     "description": "Status of a published collection none of whose dances have been imported."
   },
-  "publishedCollectionInLibrary": "{total, plural, =1{{held} of 1 dance in your library} other{{held} of {total} dances in your library}}",
+  "publishedCollectionInLibrary": "{total, plural, =1{{held} of {total} dance in your library} other{{held} of {total} dances in your library}}",
   "@publishedCollectionInLibrary": {
     "description": "Status of an imported published collection: how many of its dances are in the user's library now. The noun agrees with {total}, the collection's size.",
     "placeholders": {

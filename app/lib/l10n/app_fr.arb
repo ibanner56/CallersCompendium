@@ -11650,9 +11650,9 @@
   "@publishedCollectionNotImported": {
     "x-sourceSha256": "7e64a26b6811b1a47fd156ac7a4e8aa51535fc84da23c2ce8f7851363e55031c"
   },
-  "publishedCollectionInLibrary": "{total, plural, =1{{held} sur 1 danse dans votre bibliothèque} other{{held} sur {total} danses dans votre bibliothèque}}",
+  "publishedCollectionInLibrary": "{total, plural, =1{{held} sur {total} danse dans votre bibliothèque} other{{held} sur {total} danses dans votre bibliothèque}}",
   "@publishedCollectionInLibrary": {
-    "x-sourceSha256": "f672b9b68c5534ff8bd825a8142914b6883f75e35eb93a4735491bb6f6088cb1"
+    "x-sourceSha256": "15f86a71a830c38cfd8d77585115d053313821e8c9ee644e0a20bd2e22212fc5"
   },
   "publishedCollectionUpdateAvailable": "Mise à jour disponible : vous avez la version {version}",
   "@publishedCollectionUpdateAvailable": {

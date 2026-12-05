@@ -12147,7 +12147,7 @@ class AppLocalizationsDa extends AppLocalizations {
       total,
       locale: localeName,
       other: '$held af $total danse i dit bibliotek',
-      one: '$held af 1 dans i dit bibliotek',
+      one: '$held af $total dans i dit bibliotek',
     );
     return '$_temp0';
   }

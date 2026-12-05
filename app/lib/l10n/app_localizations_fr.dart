@@ -12297,7 +12297,7 @@ class AppLocalizationsFr extends AppLocalizations {
       total,
       locale: localeName,
       other: '$held sur $total danses dans votre bibliothèque',
-      one: '$held sur 1 danse dans votre bibliothèque',
+      one: '$held sur $total danse dans votre bibliothèque',
     );
     return '$_temp0';
   }

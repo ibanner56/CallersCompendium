@@ -12099,7 +12099,7 @@ class AppLocalizationsEn extends AppLocalizations {
       total,
       locale: localeName,
       other: '$held of $total dances in your library',
-      one: '$held of 1 dance in your library',
+      one: '$held of $total dance in your library',
     );
     return '$_temp0';
   }

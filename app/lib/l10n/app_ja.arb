@@ -11652,7 +11652,7 @@
   },
   "publishedCollectionInLibrary": "{total, plural, other{{total} 件中 {held} 件のダンスがライブラリにあります}}",
   "@publishedCollectionInLibrary": {
-    "x-sourceSha256": "f672b9b68c5534ff8bd825a8142914b6883f75e35eb93a4735491bb6f6088cb1"
+    "x-sourceSha256": "15f86a71a830c38cfd8d77585115d053313821e8c9ee644e0a20bd2e22212fc5"
   },
   "publishedCollectionUpdateAvailable": "アップデートあり: お使いのバージョンは {version} です",
   "@publishedCollectionUpdateAvailable": {

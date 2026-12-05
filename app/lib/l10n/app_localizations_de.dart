@@ -12260,7 +12260,7 @@ class AppLocalizationsDe extends AppLocalizations {
       total,
       locale: localeName,
       other: '$held von $total Tänzen in deiner Bibliothek',
-      one: '$held von 1 Tanz in deiner Bibliothek',
+      one: '$held von $total Tanz in deiner Bibliothek',
     );
     return '$_temp0';
   }

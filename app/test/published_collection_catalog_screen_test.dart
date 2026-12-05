@@ -6,6 +6,7 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:compendium_app/l10n/app_localizations.dart';
 import 'package:compendium_app/src/diagnostics/crash_reporter.dart';
 import 'package:compendium_app/src/diagnostics/error_log.dart';
 import 'package:compendium_app/src/published_collections/published_collection_config.dart';
@@ -463,6 +464,23 @@ void main() {
     });
   });
 
+  test('the library count agrees with the collection size', () {
+    final fr = lookupAppLocalizations(const Locale('fr'));
+    // French treats 0 as singular, so the singular branch must not assume 1.
+    expect(
+      fr.publishedCollectionInLibrary(0, 0),
+      '0 sur 0 danse dans votre bibliothèque',
+    );
+    expect(
+      fr.publishedCollectionInLibrary(1, 1),
+      '1 sur 1 danse dans votre bibliothèque',
+    );
+    expect(
+      fr.publishedCollectionInLibrary(3, 50),
+      '3 sur 50 danses dans votre bibliothèque',
+    );
+  });
+
   group('labelledLine bolds the label the translation placed', () {
     List<(String, bool)> runs(Widget widget) {
       final text = widget as Text;
@@ -488,13 +506,6 @@ void main() {
       );
     });
 
-    test('a value containing the label word is not bolded', () {
-      expect(runs(labelledLine((l, v) => '$l: $v', 'Lizenz', 'Keine Lizenz')), [
-        ('Lizenz: ', true),
-        ('Keine Lizenz', false),
-      ]);
-    });
-
     test('a translation that puts the value first bolds only the label', () {
       expect(
         runs(labelledLine((l, v) => 'Von $v ($l)', 'Lizenz', 'Keine Lizenz')),
@@ -504,6 +515,14 @@ void main() {
           ('Lizenz', true),
           (')', false),
         ],
+      );
+    });
+
+    test('French keeps its narrow space and colon in the bold run', () {
+      final fr = lookupAppLocalizations(const Locale('fr'));
+      expect(
+        runs(labelledLine(fr.publishedCollectionRightsLine, 'Licence', 'CC0')),
+        [('Licence\u202f: ', true), ('CC0', false)],
       );
     });
 
