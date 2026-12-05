@@ -151,6 +151,12 @@ class OperationInvocation {
         progressions,
       ).map((next) => (formation: next, held: false));
     }
+    // An unflagged figure has no change-over to see and is never held.
+    if (!progression) {
+      return operation
+          .apply(formation, progressions: progressions)
+          .map((next) => (formation: next, held: false));
+    }
     // Whether the transform is held. Read from the figure danced without
     // its change-over in view: a held figure has none to follow it, so no
     // end dancer may join a wave for one (§10.2.4).
