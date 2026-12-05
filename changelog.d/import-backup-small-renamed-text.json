@@ -1,0 +1,9 @@
+{
+  "id": "import-backup-small-renamed-text",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "A full backup under 25 MB saved with a .txt, .md or .csv name is now sent to Settings ▸ General ▸ Restore from a backup, as a backup with any other name is, instead of being read as a spreadsheet or text file and failing with a parse error."
+    ]
+  }
+}

@@ -654,8 +654,8 @@ than 20,000 rows or more than 200 columns, a cell is longer than 65,536
 characters, or a quoted cell never ends. A file with more than 500 rows is
 fine, but the app mentions that reviewing it may take a while.
 A full backup saved with a `.csv`, `.txt` or `.md` name is sent to **Restore from a
-backup** only when it is larger than 25 MB (up to 50 MB); a smaller one is read as
-the file it is named as.
+backup**, whatever its size, as a backup with any other name is. A backup larger than
+50 MB is too large for Restore as well.
 
 ## Bring in dances you typed up
 
@@ -746,8 +746,8 @@ saved as UTF-8 text, it is larger than 25 MB, it has more than 19,999 dances or 
 than 197 different labels, or a line, or one dance's figures, notes or details,
 is longer than 65,536 characters.
 A full backup saved with a `.csv`, `.txt` or `.md` name is sent to **Restore from a
-backup** only when it is larger than 25 MB (up to 50 MB); a smaller one is read as
-the file it is named as.
+backup**, whatever its size, as a backup with any other name is. A backup larger than
+50 MB is too large for Restore as well.
 
 ## Bring your library across from Caller's Companion
 
