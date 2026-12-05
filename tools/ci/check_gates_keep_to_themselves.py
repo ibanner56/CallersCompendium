@@ -230,12 +230,34 @@ class Watch:
         return writes
 
     def _follow(self, made: Path) -> list[Write]:
-        """Watch a directory made under a watched one, and what is in it by now."""
+        """Watch a directory made under a watched one, and what is in it by now.
+
+        Each directory is watched before it is listed. A write between a
+        listing and the watch is in neither, and a gate writes into the
+        directory it has just made, so the listing comes second."""
         found: list[Write] = []
-        for directory, names, files in os.walk(made):
-            self._add(Path(directory))
-            found.extend(Write(Path(directory, name), "made", True) for name in names)
-            found.extend(Write(Path(directory, name), "made", False) for name in files)
+        pending = [made]
+        while pending:
+            directory = pending.pop()
+            if self._add(directory) < 0:
+                # Gone again before it could be watched; its making was recorded.
+                continue
+            try:
+                entries = list(os.scandir(directory))
+            except FileNotFoundError:
+                continue
+            except OSError as error:
+                raise CannotWatch(f"cannot list {directory}: {error.strerror}") from error
+            for entry in entries:
+                path = Path(entry.path)
+                try:
+                    is_dir = entry.is_dir()
+                except OSError:
+                    # Gone since it was listed, as os.walk takes it: a file.
+                    is_dir = False
+                found.append(Write(path, "made", is_dir))
+                if is_dir and not entry.is_symlink():
+                    pending.append(path)
         return found
 
 

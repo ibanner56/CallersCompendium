@@ -96,6 +96,37 @@ def test_a_gate_that_keeps_to_itself_passes_and_its_writes_are_seen() -> None:
         assert any(name.startswith("build/tmp") for name in seen.ignored), seen
 
 
+def test_a_write_in_a_directory_made_under_the_watch_is_seen_whenever_it_lands() -> None:
+    """A gate makes a directory and writes into it at once, so the watch can
+    reach that directory after the write. The write is in the directory's
+    listing if the listing comes after it, and in the watch's events if the
+    watch is on the directory before it. A write in the gap between a listing
+    and the watch is in neither, so the watch is put on first. The write here
+    is made in that gap, as the watch is added: the test is not a race."""
+    if not LINUX:
+        return
+    with tempfile.TemporaryDirectory(prefix="gates-test-") as name:
+        tree = Path(name) / "tree"
+        tree.mkdir()
+        made = tree / "build"
+        made.mkdir()
+        written = made / "written-in-the-gap"
+        watch = guard.Watch()
+        try:
+            add = watch._add
+
+            def add_after_a_write(directory: Path) -> int:
+                if directory == made and not written.exists():
+                    written.write_text("x", encoding="utf-8")
+                return add(directory)
+
+            watch._add = add_after_a_write  # type: ignore[method-assign]
+            found = watch._follow(made)
+        finally:
+            watch.close()
+    assert any(write.path == written for write in found), found
+
+
 def test_what_a_run_leaves_in_the_temporary_directory_fails() -> None:
     """A name of the run's own, but not removed: each run of preflight adds
     to the temporary directory for good."""
