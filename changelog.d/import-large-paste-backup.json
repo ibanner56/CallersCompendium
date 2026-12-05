@@ -1,0 +1,9 @@
+{
+  "id": "import-large-paste-backup",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "A very large backup pasted into Import dances is recognised as a backup from its opening, without reading the whole paste first, so the app stays responsive while it checks."
+    ]
+  }
+}
