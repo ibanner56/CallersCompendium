@@ -4,6 +4,8 @@ import 'dart:typed_data';
 import 'package:compendium_app/src/data/backup_document.dart';
 import 'package:compendium_app/src/data/import_io.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
+import 'package:compendium_app/src/diagnostics/crash_reporter.dart';
+import 'package:compendium_app/src/diagnostics/error_log.dart';
 import 'package:compendium_app/src/screens/import_review_screen.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:file_selector/file_selector.dart';
@@ -236,4 +238,60 @@ void main() {
     expect(find.text(_backupMessage), findsOneWidget);
     expect(_pasteField(tester).controller!.text, isEmpty);
   });
+
+  // A sink that records each caught error's call site (source), to check what
+  // the URL route logs. Installed per test and reset after it.
+  group('logging on the URL route', () {
+    late _SourceSink sink;
+    setUp(() {
+      sink = _SourceSink();
+      installCaughtErrorLog(sink);
+    });
+    tearDown(resetCaughtErrorLogForTesting);
+
+    // Mutation caught: logging every UrlFetchException, as the fetch catch did
+    // before, records a refused backup as a caught error. An expected refusal
+    // is not an error, so nothing is logged here.
+    testWidgets('a backup refused by URL is not logged', (tester) async {
+      await _pump(tester, fetcher: _serving(_padded(_backupJson(), _midSize)));
+      await tester.enterText(
+        find.byKey(const ValueKey('import-url-field')),
+        'https://example.com/library.json',
+      );
+      await tester.tap(find.byKey(const ValueKey('import-fetch-url')));
+      await tester.pumpAndSettle();
+
+      expect(find.text(_backupMessage), findsOneWidget);
+      expect(sink.sources, isEmpty);
+    });
+
+    // Mutation caught: dropping the log for every URL failure (not just the
+    // backup refusal) would lose a real fetch failure from the diagnostic log.
+    testWidgets('a real URL fetch failure is still logged', (tester) async {
+      await _pump(
+        tester,
+        fetcher: (url) async => throw const UrlFetchException(
+          UrlFetchFailureReason.httpStatus,
+          statusCode: 500,
+        ),
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('import-url-field')),
+        'https://example.com/library.json',
+      );
+      await tester.tap(find.byKey(const ValueKey('import-fetch-url')));
+      await tester.pumpAndSettle();
+
+      expect(sink.sources, ['import_review_screen._fetchFromUrl.fetch']);
+    });
+  });
+}
+
+class _SourceSink implements CrashLogSink {
+  final List<String> sources = [];
+
+  @override
+  void record(Object error, StackTrace? stack, {required String source}) {
+    sources.add(source);
+  }
 }
