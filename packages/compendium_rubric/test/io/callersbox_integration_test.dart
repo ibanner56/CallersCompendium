@@ -4150,4 +4150,80 @@ void main() {
       expect(diagonalTradeProgressionIndex(twoTrades), isNull);
     });
   });
+
+  group('the end robin joins the centre wave at a change-over', () {
+    /// A Becket CW Caller's Box payload from its figure lines.
+    String payload(String id, String progression, List<List<String>> phrases) =>
+        jsonEncode({
+          'ID': id,
+          'Name': 'Caller\'s Box #$id',
+          'Authors': ['Test'],
+          'Permission': 'full',
+          'FormationBase': 'Duple Minor - Becket',
+          'FormationDetail': '',
+          'Progression': progression,
+          'Direction': 'CW',
+          'Mixer?': '',
+          'phrases': [
+            for (final (i, lines) in phrases.indexed)
+              {
+                'name': ['A1', 'A2', 'B1', 'B2'][i],
+                'figures': lines,
+              },
+          ],
+          'CallingNotes': <Object?>[],
+        });
+
+    test('One Fish, Two Fish, Right and Left Through Fish compiles, its '
+        'second progression on the women\'s N2 allemande', () async {
+      // Caller's Box #14938, permission `full`, verbatim. Hudson's
+      // positioning-sheet answers (2026-12-05): the robin of the couple out
+      // at each end joins the robins' wave in "N2 women allemande right 3/4
+      // || Men shift left", dances the N3 allemande with its end robin, and
+      // the lark shifting up or down takes her place (§10.2.4).
+      final runs = await runCallersBoxPayload(
+        payload('14938', 'Double', [
+          ['(8) Circle left 3/4', '(4) Balance ring', '(4) Pass the ocean'],
+          [
+            '(4) Balance wave of four (NR,ML)',
+            '(2) Walk forward to N2',
+            '(10) N2 neighbor swing',
+          ],
+          [
+            '(8) Right and left through with neighbor N2',
+            '(4) N2 women allemande right 3/4 || Men shift left',
+            '(4) N3 women allemande left 3/4',
+          ],
+          ['(4) Partner balance', '(12) Partner swing'],
+        ]),
+        label: '14938',
+      );
+      expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+      expect(runs.single.assumedProgressionAt, 4);
+    });
+
+    test('an unflagged role allemande leaves the end dancer out: Cut to the '
+        'Jack (for Annie) still compiles', () async {
+      // Caller's Box #19839, permission `full`, verbatim. The larks' 1¼ in
+      // the meanwhile is no change-over, so the lark out at the top stays
+      // out of their wave; joining it, he never left the centre.
+      final runs = await runCallersBoxPayload(
+        payload('19839', 'Single', [
+          [
+            '(8) Slice left',
+            '(8) Men allemande left 1 & 1/4 || Women orbit clockwise 1/2',
+          ],
+          [
+            '(4) Men balance long wave in center',
+            '(4) Partner pass left',
+            '(8) Women allemande right 1 & 1/2',
+          ],
+          ['(4) Neighbor balance', '(12) Neighbor swing'],
+          ['(2) Circle left 1/4', '(14) Partner swing'],
+        ]),
+        label: '19839',
+      );
+      expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+    });
+  });
 }

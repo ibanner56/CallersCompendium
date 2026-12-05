@@ -63,10 +63,20 @@ class OperationInvocation {
     if (_steps case final steps?) {
       return _applySteps(steps, formation, progressions);
     }
-    return operation
-        .apply(formation, progressions: progressions)
-        .map((next) => _finish(formation, next, progressions));
+    return _danced(
+      formation,
+      progressions,
+    ).map((next) => _finish(formation, next, progressions));
   }
+
+  /// The figure's own transform. A flagged figure is danced knowing its
+  /// change-over follows (`docs/fundamentals.md` §10.2.4).
+  Result<Formation, OpError> _danced(Formation formation, int progressions) =>
+      progression
+      ? asChangeOver(
+          () => operation.apply(formation, progressions: progressions),
+        )
+      : operation.apply(formation, progressions: progressions);
 
   /// How many progressions this entry spends: none unflagged, otherwise
   /// [Operation.progressionsSpent].
@@ -141,7 +151,7 @@ class OperationInvocation {
         progressions,
       ).map((next) => (formation: next, held: false));
     }
-    return operation.apply(formation, progressions: progressions).map((next) {
+    return _danced(formation, progressions).map((next) {
       final hold =
           progression &&
           !operation.isItsOwnProgression &&

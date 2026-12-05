@@ -278,7 +278,16 @@ final class Allemande extends Operation {
         hand: hand,
         afterHalfTurn: threeQuarters,
       ).withUpdates({for (final landing in across.values) ...landing});
-      return Ok(settled.withUpdates(turnedFromHold));
+      final turned = settled.withUpdates(turnedFromHold);
+      // At a change-over the end couple's dancer of the turning role joins
+      // the wave it is about to come back into (§10.2.4).
+      return Ok(
+        turned.withUpdates(
+          _endsJoiningTheWave(turned, {
+            for (final landing in across.values) ...landing.keys,
+          }),
+        ),
+      );
     }
     return Ok(
       swapPairs(
@@ -325,6 +334,52 @@ final class Allemande extends Operation {
   ) => rotationAmountOf(turn) == RotationAmount.half
       ? Operation._traded(formation, pairs)
       : const {};
+
+  /// The dancers of the turning role waiting out at an end who join the
+  /// centre wave this turn built, when it carries the progression
+  /// (`docs/fundamentals.md` §10.2.4): each steps into the centre of their
+  /// own row when that cell is free and the dancer beside it in the centre
+  /// column is one who has just turned into it ([landed]). They face the
+  /// other way from that dancer, as alternate dancers of a wave do, and stay
+  /// marked waiting out; the change-over that follows brings them in.
+  ///
+  /// From Hudson's positioning-sheet answers on One Fish, Two Fish, Right and
+  /// Left Through Fish (Caller's Box #14938, 2026-12-05): in "N2 women
+  /// allemande right 3/4 || Men shift left" the robin of the couple out at
+  /// each end joins the robins' wave, so her N3 allemande is with its end
+  /// robin and the shifting lark takes her place, "like Mary Cay's Reel or
+  /// Maid Marian's Fancy". Limiting it to the flagged figure is the agent's
+  /// call: on every figure the out lark of Cut to the Jack (#19839) stepped
+  /// into the men's 1¼ wave and never left it.
+  Map<DancerId, DancerState> _endsJoiningTheWave(
+    Formation formation,
+    Set<DancerId> landed,
+  ) {
+    if (!_changingOver) return const {};
+    final role = switch (who) {
+      WhoSet.role1s => Role.lark,
+      WhoSet.role2s => Role.robin,
+      _ => null,
+    };
+    if (role == null || landed.isEmpty) return const {};
+    const centre = kColumnCount ~/ 2;
+    final joins = <DancerId, DancerState>{};
+    for (final MapEntry(key: id, value: state) in formation.dancers.entries) {
+      if (id.role != role || !state.waitingOut) continue;
+      if (formation.dancerAt(Position(state.row, centre)) != null) continue;
+      for (final step in const [-1, 1]) {
+        final next = formation.dancerAt(Position(state.row + step, centre));
+        if (next == null || !landed.contains(next)) continue;
+        final facing = formation.stateOf(next).facing;
+        joins[id] = state.copyWith(
+          position: Position(state.row, centre),
+          facing: facing.isConcrete ? facing.reversed : state.facing,
+        );
+        break;
+      }
+    }
+    return joins;
+  }
 
   /// Whether [pair] already holds this allemande's [hand] in a wave, and so
   /// turns from there rather than from facing each other.

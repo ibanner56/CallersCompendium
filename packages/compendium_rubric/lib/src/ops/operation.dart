@@ -77,6 +77,18 @@ bool get _ringOfPower => Zone.current[_ringOfPowerKey] == true;
 /// Whether this code runs under the Ring of Power (§10.9).
 bool get ringOfPowerActive => _ringOfPower;
 
+final Object _changingOverKey = Object();
+
+/// Runs [body] as a figure flagged as the progression, whose change-over
+/// follows it: a couple waiting out at an end is about to come back in, so
+/// its dancer of the role a role allemande turns joins that allemande's
+/// centre wave (`docs/fundamentals.md` §10.2.4). `OperationInvocation` runs
+/// every flagged figure through this, held or not.
+T asChangeOver<T>(T Function() body) =>
+    runZoned(body, zoneValues: {_changingOverKey: true});
+
+bool get _changingOver => Zone.current[_changingOverKey] == true;
+
 final Object _noWholeDanceRetriesKey = Object();
 
 /// Runs [body] with `compile` making neither of its whole-dance retries, end

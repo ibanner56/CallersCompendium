@@ -239,10 +239,15 @@ progresses in one dance and not in another. Ordering:
 
 ```
 operation.apply(...)                       the figure's own transform
+                                           (inside asChangeOver when flagged)
   └─ if progression flag:
        applyEndNormalization(next, servedRound: waitingCouples(BEFORE))
        └─ if the figure also reached along the set: toggleBandPhase(...)
 ```
+
+A flagged figure's own transform runs inside `asChangeOver`, so a role
+allemande in it knows a change-over follows and takes the end dancers of its
+role into its centre wave (`fundamentals.md` §10.2.4).
 
 `applyHolding` (the path `FigureFold` takes) also takes `notServed`: the
 couples an unflagged slide, slice or single-file promenade along the set sent
