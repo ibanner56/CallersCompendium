@@ -1,0 +1,14 @@
+{
+  "id": "tcb-single-file-circle-times-around",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "Dances you import from The Caller's Box read \"Single file promenade counterclockwise 1\" as once around (four places), the same as \"Circle left 1\", instead of one place."
+    ]
+  },
+  "core": {
+    "changed": [
+      "The Caller's Box single-file circle reads a bare whole number as times around (`1` is four places, `1 & 1/4` five); `N places` is still a count of places."
+    ]
+  }
+}
