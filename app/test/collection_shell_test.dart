@@ -145,6 +145,13 @@ Future<void> _pumpShell(
   );
 }
 
+/// Runs the Collection's debounced search: the debounce is a timer, which
+/// [WidgetTester.pumpAndSettle] does not wait for.
+Future<void> _pumpPastSearchDebounce(WidgetTester tester) async {
+  await tester.pump(const Duration(seconds: 1));
+  await tester.pumpAndSettle();
+}
+
 /// [danceId]'s row in the Collection list, whichever key its mode gives it.
 Finder _listRow(String danceId) => find.descendant(
   of: find.byType(DanceListScreen),
@@ -981,14 +988,12 @@ void main() {
 
       await _pumpShell(tester, repos, size: const Size(1400, 700));
       await tester.pumpAndSettle();
-      final search = find
-          .descendant(
-            of: find.byType(DanceListScreen),
-            matching: find.byType(TextField),
-          )
-          .first;
-      await tester.enterText(search, 'Aa Dance');
-      await tester.pumpAndSettle();
+      final search = find.byKey(const ValueKey('collection-search-field'));
+      await tester.enterText(search, 'Dance 40');
+      await _pumpPastSearchDebounce(tester);
+      // The search is on: only the one dance it names is listed.
+      expect(_listRow('d01'), findsNothing);
+      expect(_listRow('d40'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('new-dance')));
       await tester.pumpAndSettle();
@@ -1013,7 +1018,7 @@ void main() {
       // Clearing the search lists the dance again, at the bottom; the request
       // the search turned away must not scroll the list down to it now.
       await tester.enterText(search, '');
-      await tester.pumpAndSettle();
+      await _pumpPastSearchDebounce(tester);
       expect(_listRow('d01').hitTestable(), findsOneWidget);
       expect(_listRow(saved.id).hitTestable(), findsNothing);
     });
