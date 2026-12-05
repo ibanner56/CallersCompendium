@@ -131,6 +131,17 @@ void main() {
       });
     }
 
+    // Mutation caught: a `>=` in place of the inclusive `>` at the backup cap
+    // refuses a backup of exactly kMaxBackupFileBytes. It is still a backup.
+    test('a backup of exactly the backup cap named .txt is a backup', () async {
+      await expectLater(
+        readImportAnyFileBytes(
+          _named(_padded(_backupJson(), kMaxBackupFileBytes), 'backup.txt'),
+        ),
+        throwsA(isA<ImportFileIsBackupException>()),
+      );
+    });
+
     test(
       'a backup over the backup cap named .txt is still too large',
       () async {
@@ -169,10 +180,7 @@ void main() {
     test('a share file over the cap is still too large', () async {
       await expectLater(
         readImportAnyFileBytes(
-          XFile.fromData(
-            _padded(_shareJson(), _midSize),
-            name: 'library.ccshare',
-          ),
+          _named(_padded(_shareJson(), _midSize), 'library.ccshare'),
         ),
         throwsA(
           isA<ImportFileTooLargeException>().having(
@@ -187,9 +195,9 @@ void main() {
     test('a backup over the backup cap is still too large', () async {
       await expectLater(
         readImportAnyFileBytes(
-          XFile.fromData(
+          _named(
             _padded(_backupJson(), _overBackupSize),
-            name: 'Compendium backup.json',
+            'Compendium backup.json',
           ),
         ),
         throwsA(isA<ImportFileTooLargeException>()),

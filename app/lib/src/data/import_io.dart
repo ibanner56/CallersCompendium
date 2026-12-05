@@ -387,8 +387,9 @@ Future<PickedImportFile?> pickImportAnyFile() async {
 /// these extensions) throws [ImportFileIsBackupException] rather than
 /// [ImportFileTooLargeException], so it is sent to Restore, as a backup under
 /// any other extension is. Shared by [readImportAnyFileBytes] and the
-/// spreadsheet and text-document pickers, so all three judge the same file the
-/// same way.
+/// spreadsheet and text-document pickers, so they give the same cap and the
+/// same backup allowance. This reader does not decide whether the picked bytes
+/// reach the review as a backup (see `_chooseFile` in the review screen).
 Future<Uint8List> readImportCsvTextBytesCapped(XFile file) =>
     readImportBytesCapped(
       file,

@@ -160,11 +160,14 @@ void main() {
     expect(find.byKey(const ValueKey('import-file-too-large')), findsNothing);
   });
 
-  // Mutation caught: the spreadsheet source's own button reading without the
-  // backup cap ("too large"), or the refusal not being caught on that route
-  // (it would then read as unreadable, and be logged as an error).
-  testWidgets('choosing a backup renamed .csv with the spreadsheet source says '
-      'it is a backup', (tester) async {
+  // Mutation caught: the refusal not being caught on the byte-picker route (it
+  // would then read as unreadable and be logged as an error), or the shared
+  // reader losing its backup allowance (too large). This drives the screen's
+  // byte-picker seam with the shared reader. It does NOT exercise the source's
+  // own pickImportCsvFile, which opens the native dialog and cannot run in a
+  // test; those two pickers call the same reader and are unverified by a test.
+  testWidgets('a backup renamed .csv, read by the byte-picker route, says it '
+      'is a backup', (tester) async {
     await tester.binding.setSurfaceSize(const Size(1000, 1600));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final bytes = _padded(_backupJson(), _midSize);
