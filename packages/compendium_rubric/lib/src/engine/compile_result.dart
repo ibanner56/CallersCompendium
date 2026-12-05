@@ -51,7 +51,8 @@ final class Mismatch extends CompileResult {
   final Formation actual;
 
   /// Where the success criterion says it should have landed, computed
-  /// independently from the input formation (§3.4).
+  /// independently from the dance's start (§3.4): the input formation, or
+  /// under the Swingline Stapler the plain start (`fundamentals.md` §10.10).
   final Formation expected;
 
   @override
