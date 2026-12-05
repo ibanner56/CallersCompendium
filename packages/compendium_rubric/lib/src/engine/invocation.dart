@@ -130,6 +130,9 @@ class OperationInvocation {
   Result<({Formation formation, bool held}), OpError> applyHolding(
     Formation formation, {
     int progressions = 0,
+    // Couples an unflagged figure re-banding the set sent out since the last
+    // change-over: they have not served a round (fundamentals §10.3.2).
+    Set<int> notServed = const {},
   }) {
     if (_steps case final steps?) {
       return _applySteps(
@@ -151,20 +154,40 @@ class OperationInvocation {
               ));
       return hold
           ? (formation: next, held: true)
-          : (formation: _finish(formation, next, progressions), held: false);
+          : (
+              formation: _finish(
+                formation,
+                next,
+                progressions,
+                notServed: notServed,
+              ),
+              held: false,
+            );
     });
   }
 
   /// The change-over that follows a flagged figure, given the state it
   /// started in ([before]) and the state its transform produced ([next]).
-  Formation _finish(Formation before, Formation next, int progressions) {
+  Formation _finish(
+    Formation before,
+    Formation next,
+    int progressions, {
+    Set<int> notServed = const {},
+  }) {
     if (!progression) return next;
+    // A figure that reached along the set re-bands it once more after the
+    // change-over ([toggleBandPhase]), which would clear the re-marked
+    // couples again and bring them in; there the couples stay exempt, as
+    // before, and the toggle keeps the end rows out (agent's call).
+    final reached = _reached(progressions);
     final normalized = applyEndNormalization(
       next,
-      servedRound: waitingCouples(before),
+      servedRound: reached
+          ? waitingCouples(before)
+          : waitingCouples(before).difference(notServed),
       endPairs: _endPairs,
     );
-    return _reached(progressions) ? toggleBandPhase(normalized) : normalized;
+    return reached ? toggleBandPhase(normalized) : normalized;
   }
 
   /// Whether this figure's change-over marks a Becket end pair waiting out
@@ -174,6 +197,13 @@ class OperationInvocation {
   /// petronella was the agent's call, ratified by Hudson that day: allowing it for every Becket figure
   /// dropped 126 dances that hold their diagonal-chain progression)*.
   bool get _endPairs => operation is Petronella;
+
+  /// Whether this figure's own change-over, run by [applyHolding] after
+  /// [progressions] earlier ones, re-marks the couples passed as
+  /// `notServed`: not when it reached along the set, nor when it is danced
+  /// in several progression steps (`docs/fundamentals.md` §10.3.2).
+  bool reMarksNotServed(int progressions) =>
+      _steps == null && !_reached(progressions);
 
   /// Whether the figure names dancers a distance along the set, and so has
   /// already moved the set once before the flag asks for more.

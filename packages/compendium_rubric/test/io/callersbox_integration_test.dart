@@ -3787,4 +3787,162 @@ void main() {
       expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
     });
   });
+
+  group('couples sent out mid-round change over at the progression '
+      '(user-ruled 2026-12-05)', () {
+    /// Indifferential Equations (Caller's Box #14176, permission `full`): the
+    /// slice sends the end couples out before the progressing chain.
+    String indifferential() => jsonEncode({
+      'ID': '14176',
+      'Name': 'Indifferential Equations',
+      'Authors': ['Nicholas Rockstroh'],
+      'Permission': 'full',
+      'FormationBase': 'Duple Minor - Progressed improper',
+      'FormationDetail': '',
+      'Progression': 'Single',
+      'Direction': '',
+      'Mixer?': '',
+      'phrases': [
+        {
+          'name': 'A1',
+          'figures': ['(8) Hey 1/2 (WR;PL;MR;NL)', '(8) Women do-si-do'],
+        },
+        {
+          'name': 'A2',
+          'figures': ['(4) Neighbor balance', '(12) Neighbor swing'],
+        },
+        {
+          'name': 'B1',
+          'figures': ['(8) Men allemande left 1 & 1/2', '(8) Partner swing'],
+        },
+        {
+          'name': 'B2',
+          'figures': ['(8) Slice left', '(8) Ladies chain to neighbor N2'],
+        },
+      ],
+      'CallingNotes': <Object?>[],
+    });
+
+    /// Valparaiso (Caller's Box #15975, permission `full`), Double: couples
+    /// re-marked at one change-over come back in at the next.
+    String valparaiso() => jsonEncode({
+      'ID': '15975',
+      'Name': 'Valparaiso',
+      'Authors': ['Michael Fuerst'],
+      'Permission': 'full',
+      'FormationBase': 'Duple Minor - Becket',
+      'FormationDetail': '',
+      'Progression': 'Double',
+      'Direction': 'CW',
+      'Mixer?': '',
+      'phrases': [
+        {
+          'name': 'A1',
+          'figures': [
+            '(6) Partner promenade across',
+            '(2) Shift right',
+            '(6) Circle left 3/4 [with N2]',
+            '(2) Pass through along (N2R)',
+          ],
+        },
+        {
+          'name': 'A2',
+          'figures': ['(4) N1 neighbor balance', '(12) N1 neighbor swing'],
+        },
+        {
+          'name': 'B1',
+          'figures': [
+            '(8) Hey 1/2 (WR;PL;MR;N1L~) [with N1]',
+            '(8) Hey 1/2 (WL;PR;ML;N2R~) [with N2]',
+          ],
+        },
+        {
+          'name': 'B2',
+          'figures': [
+            '(8) Star left 3/4 [with N3]; men turn around',
+            '(8) Partner swing',
+          ],
+        },
+      ],
+      'CallingNotes': <Object?>[],
+    });
+
+    /// Wandering Soul (Caller's Box #13764, permission `full`), with the
+    /// first progression flagged on the N2 swing after the shift.
+    String wanderingSoul() => jsonEncode({
+      'ID': '13764',
+      'Name': 'Wandering Soul',
+      'Authors': ['Test'],
+      'Permission': 'full',
+      'FormationBase': 'Duple Minor - Improper',
+      'FormationDetail': '',
+      'Progression': 'Double',
+      'Direction': '',
+      'Mixer?': '',
+      'phrases': [
+        {
+          'name': 'A1',
+          'figures': [
+            '(4) Balance long wave (NR, women face in)',
+            '(4) Circulate: Women cross, men loop right',
+            '(8) Partner swing',
+          ],
+        },
+        {
+          'name': 'A2',
+          'figures': [
+            '(2) Shift left',
+            '(6) Circle left 3/4 [with N2]',
+            '(8) N2 neighbor swing',
+          ],
+        },
+        {
+          'name': 'B1',
+          'figures': ['(16) Hey (WR;PL;MR;N2L;WR;PL;MR;N2L)'],
+        },
+        {
+          'name': 'B2',
+          'figures': [
+            '(7) Women allemande right 1',
+            '(9) N2 neighbor allemande left 1 & 3/4',
+          ],
+        },
+      ],
+      'CallingNotes': <Object?>[],
+    });
+
+    test('a flagged figure that reaches along the set keeps the couples a '
+        'slide sent out standing out', () async {
+      // Flagged on the N2 swing, the change-over re-bands the set once more;
+      // the couples the shift sent out stay out through it rather than being
+      // brought back in (agent's call; the 2026-12-05 review's Wandering Soul
+      // trace).
+      final adapter = core.CallersBoxAdapter();
+      final found = await adapter.discover(
+        core.ImportRequest(payload: wanderingSoul()),
+      );
+      final draft = adapter.parse(await adapter.fetch(found.single));
+      final record = Map<String, Object?>.of(
+        bridgeCoreDance(danceAsDanced(draft)).record,
+      );
+      final figures = record['figures']! as List;
+      expect((figures[4] as Map)['move'], 'swing');
+      record['figures'] = [
+        for (final (i, f) in figures.indexed)
+          {...(f as Map<String, Object?>), 'progression': i == 4},
+      ];
+      final dance = (parseDance(record) as Ok<Dance, Object>).value;
+      expect(compile(dance), isA<Compiled>());
+    });
+
+    test('Indifferential Equations compiles', () async {
+      final runs = await runCallersBoxPayload(indifferential(), label: '14176');
+      expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+    });
+
+    test('Valparaiso compiles', () async {
+      final runs = await runCallersBoxPayload(valparaiso(), label: '15975');
+      expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+    });
+  });
 }
