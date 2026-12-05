@@ -2148,8 +2148,8 @@ To be defined later with worked examples.
   - `hand` — handedness, default `right`. Styling; no positional effect.
   - `whom` — dancer set, default `partners`. Whom the leaders carry. It does not change who
     trades places, but like any named set it picks the hands four: a `whom` reaching the next
-    neighbours or the shadows re-bands the set first. (The Caller's Box import does not
-    recover `whom` from its written-out lines, so it usually arrives as the default.)
+    neighbours or the shadows re-bands the set first. (The Caller's Box import reads `who`,
+    `hand` and `whom` from the steps written under a `Revolving door:`, 2026-12-05.)
   - `beats` — int, default 8.
 - **preconditions:** exactly one `who` pair in each hands four, with two other dancers to carry;
   anything else (no leaders, or a `who` such as `partners` that names two pairs) is refused

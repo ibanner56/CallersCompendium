@@ -204,6 +204,85 @@ void main() {
     });
   });
 
+  // --- The children set the parent's params (Hudson, 2026-12-05) ------------
+  group('a revolving door reads who, hand and whom from its children', () {
+    test('role1s by the right, dropping off partners (TCB 15816)', () async {
+      final draft = await _importFigures([
+        '(6) Revolving door:',
+        '     (4) Partner star promenade 1/2 (MR)',
+        '     (2) Men allemande right 1/2',
+        '(10) Neighbor swing',
+      ]);
+      final door = figuresOf(draft.dance).first;
+      expect(door.move, 'revolving_door');
+      expect(door.params['who'], 'role1s');
+      expect(door.params['hand'], 'right');
+      expect(door.params['whom'], 'partners');
+    });
+
+    test('role2s carrying neighbours (Cup of Joe, TCB 9720)', () async {
+      final draft = await _importFigures([
+        '(6) Revolving door:',
+        '     (4) Neighbor star promenade 1/2 (WR)',
+        '     (2) Women allemande right 1/2',
+        '(10) Partner swing',
+      ]);
+      final door = figuresOf(draft.dance).first;
+      expect(door.params['who'], 'role2s');
+      expect(door.params['hand'], 'right');
+      expect(door.params['whom'], 'neighbors');
+    });
+
+    test('a left-hand centre turn keeps its hand', () async {
+      final draft = await _importFigures([
+        '(6) Revolving door:',
+        '     (4) Partner star promenade 1/2 (WL)',
+        '     (2) Women allemande left 1/2',
+      ]);
+      expect(figuresOf(draft.dance).first.params['hand'], 'left');
+    });
+
+    test('a param the parent line states wins over the children', () async {
+      final draft = await _importFigures([
+        '(6) Women revolving door:',
+        '     (4) Partner star promenade 1/2 (MR)',
+        '     (2) Men allemande right 1/2',
+      ]);
+      final door = figuresOf(draft.dance).first;
+      expect(door.move, 'revolving_door');
+      expect(door.params['who'], 'role2s');
+      expect(door.params['whom'], 'partners');
+      // The men's right hand says nothing about how the women turn.
+      expect(door.params.containsKey('hand'), isFalse);
+    });
+
+    test(
+      'a star promenade naming the default leaders is not their whom',
+      () async {
+        final draft = await _importFigures([
+          '(6) Revolving door:',
+          '     (4) Women star promenade 1/2',
+          '     (2) Partner allemande right 1/2',
+        ]);
+        final door = figuresOf(draft.dance).first;
+        expect(door.move, 'revolving_door');
+        expect(door.params.containsKey('whom'), isFalse);
+      },
+    );
+
+    test('children that do not read leave the params as they were', () async {
+      final draft = await _importFigures([
+        '(6) Revolving door:',
+        '     (4) do the first thing',
+        '     (2) do the second thing',
+      ]);
+      final door = figuresOf(draft.dance).first;
+      expect(door.move, 'revolving_door');
+      expect(door.params.containsKey('who'), isFalse);
+      expect(door.params.containsKey('whom'), isFalse);
+    });
+  });
+
   // --- Tolerant parsing (OWASP: untrusted TCB input, never throw) ------------
   group('tolerant parsing declines the collapse, never throws', () {
     test('children that do NOT sum to the parent are not collapsed', () async {

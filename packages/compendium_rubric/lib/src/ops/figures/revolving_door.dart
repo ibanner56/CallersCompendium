@@ -22,8 +22,8 @@ part of '../operation.dart';
 /// change who trades places either, but like every dancer set a figure names
 /// it chooses which hands four the figure is danced in: a `whom` reaching the
 /// next neighbours or the shadows re-bands the set first, exactly as it would
-/// for any other figure. (The Caller's Box import does not recover `whom` from
-/// its written-out lines, so it usually arrives as the default.)
+/// for any other figure. (The Caller's Box import reads `who`, `hand` and
+/// `whom` from the steps written under a `Revolving door:`, 2026-12-05.)
 final class RevolvingDoor extends Operation {
   const RevolvingDoor({
     this.who = WhoSet.role2s,
