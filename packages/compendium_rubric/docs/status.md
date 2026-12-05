@@ -416,6 +416,24 @@
 > with them written either N2 or N3; without its circle ¾ the N2 version
 > refuses as Warren's does, so its new placement is worth Hudson's look.
 >
+> **Diagonal heys (2026-12-05)**: a half hey on a diagonal now dances as the
+> diagonal right and left through on that diagonal (landing, progression and
+> count), and a full one leaves everyone where they stood, both user-ruled
+> (Hudson: "Diagonal half heys work like diagonal right and left throughs.
+> Diagonal full heys are (almost always) no-ops"). The Caller's Box
+> diagonal-trade reading counts a diagonal half hey as a couples trade on the
+> diagonal, carrying both progressions of a Double dance, as Hudson ruled for
+> Creme Fraiche. Reading every diagonal full hey as a no-op, and keeping a
+> ricochet or another length on a diagonal deferred, are the agent's calls.
+> Since its passes are not walked, a diagonal hey's pass list chooses no
+> band phase or reach, it leaves no short-wave reading, it does not follow an
+> N2 figure one phase over, and the Becket default counts a half one as the
+> obvious move (agent's calls). Measured on top of the walk forward below:
+> 4,994 of 5,817 to 5,031 of 5,864 compiled in scope (85.9% to 85.8%: 47
+> dances that stopped at a diagonal hey are now in scope), 37 gained (Weave
+> Me the Sunshine 2537 and Twirling at the Altar 3282 in the core set), none
+> lost, no progression placement moved among dances that compiled before.
+>
 > **A walk forward to N2 places the progression (2026-12-05)**: in the N2
 > reading, "Walk forward to N2" (a `pass_through` the import notes `to n2`, inside a container too)
 > is read as "face N2" is: the walk ends facing the next neighbours, so it is
@@ -1229,8 +1247,10 @@ from this table because the compiler never ran against them. **Pass rate** is
   stated destinations, every other `where`, and a `direction` stated
   `unspecified` are deferred. (A Caller's Box promenade that imports
   with no `where` is not a deferral: see "Entirely deferred impact".)
-- Diagonal `hey` is deferred; it must agree with diagonal
-  `right_left_through`, which is now built.
+- Diagonal `hey`: a half hey dances as the diagonal `right_left_through`
+  and a full one is a no-op (user-ruled 2026-12-05); a ricochet or another
+  length on a diagonal is deferred. Its pass list chooses no band phase or
+  reach, is not linted, and leaves no short-wave reading.
 
 ### Dancer sets
 

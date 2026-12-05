@@ -763,6 +763,22 @@ void main() {
       }
     });
 
+    test('a diagonal hey reads shadows as its second pass', () {
+      // A diagonal hey walks no passes (user-ruled 2026-12-05), so its
+      // anchor chooses nothing and is read rather than deferred.
+      final dance = _parseOk(
+        _record(
+          '{"move": "hey", '
+          '"params": {"where": "leftDiagonal", "pass2": "shadows"}}',
+        ),
+      );
+
+      expect(
+        dance.figures.single.operation,
+        const HeyForFour(dir: Direction.leftDiagonal, pass2: WhoSet.shadows),
+      );
+    });
+
     group('taxonomy v39 parameters this compiler does not model', () {
       // Each is a value an unknown-key-tolerant reader would otherwise drop or
       // read as the default, compiling a different dance than the record says.

@@ -133,6 +133,7 @@ class FigureFold {
         !figure.progression &&
         ((operation is Chain && operation.dir == ChainDirection.across) ||
             (operation is HeyForFour &&
+                operation.dir == Direction.across &&
                 _followsIn(operation.pass1) &&
                 (operation.pass2 == null ||
                     _followsIn(operation.pass2!) ||

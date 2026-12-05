@@ -407,8 +407,9 @@ List<int>? alternatingProgressionIndexes(core.Dance dance) {
 /// progression is just on the slice, but because it's a diagonal return
 /// that slice carries both progressions". Both figures already spend two
 /// progressions when flagged ([RightLeftThrough.progressionsSpent],
-/// [Slice.progressionSteps]); this places the flag. A half hey on the
-/// diagonal is deferred in the compiler, so it is not read here. Reading it
+/// [Slice.progressionSteps]), as does a half hey on the diagonal, which
+/// dances as the diagonal right and left through (user-ruled 2026-12-05);
+/// this places the flag. Reading it
 /// only in a Double dance, only when one figure qualifies, and trying it
 /// right after the alternating reading, kept only if it compiles, are the
 /// agent's calls.
@@ -433,6 +434,17 @@ bool _tradesCouplesOnTheDiagonal(core.Figure figure) => switch (figure.move) {
   'slice' =>
     figure.params['return'] == 'diagonal' &&
         (figure.params['by'] ?? 'couple') == 'couple',
+  // A diagonal half hey dances as the diagonal right and left through
+  // (user-ruled 2026-12-05, `HeyForFour`); a ricochet keeps it deferred.
+  'hey' =>
+    const {'leftDiagonal', 'rightDiagonal'}.contains(figure.params['where']) &&
+        (figure.params['length'] ?? 'half') == 'half' &&
+        ![
+          'rico1',
+          'rico2',
+          'rico3',
+          'rico4',
+        ].any((key) => figure.params[key] == true),
   _ => false,
 };
 
@@ -1464,7 +1476,9 @@ int? assumedProgressionIndex(core.Dance dance) {
 }
 
 /// Whether [figure] is a Becket progression move: a `chain` or
-/// `right_left_through` on either diagonal, or a `pass_through` along the set.
+/// `right_left_through` on either diagonal, a half `hey` on either diagonal
+/// without a ricochet (danced as that right and left through, user-ruled
+/// 2026-12-05), or a `pass_through` along the set.
 /// The direction is carried under `where` upstream; `pass_through` defaults to
 /// `along` (as the compiler's `PassThrough` does).
 bool _movesAlongTheSet(core.Figure figure) => switch (figure.move) {
@@ -1477,6 +1491,7 @@ bool _movesAlongTheSet(core.Figure figure) => switch (figure.move) {
     'leftDiagonal' || 'rightDiagonal' => true,
     _ => false,
   },
+  'hey' => _tradesCouplesOnTheDiagonal(figure),
   _ => false,
 };
 
