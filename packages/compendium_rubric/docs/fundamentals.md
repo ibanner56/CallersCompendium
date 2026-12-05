@@ -1196,9 +1196,12 @@ when that cell is free and the dancer beside it in the centre column has just tu
 They face the other way from that dancer, as alternate dancers of a wave do, and are still
 waiting out; the change-over that follows brings them in there. In One Fish the second
 progression is the women's N2 allemande right ¾ with "Men shift left" (the N3 allemande after
-it puts it there, `implementation.md` §10.1): the robin of the couple out at each end joins the robins' wave, so the
-lark shifting toward that end takes her place at the side, and her N3 allemande left ¾ is with
-the end robin of the wave. Hudson: *"This and the previous figure are like Mary Cay's Reel or
+it puts it there, `implementation.md` §10.1): the robin of the couple out at each end joins the robins' wave, and her N3
+allemande left ¾ is with the end robin of the wave. The cell she leaves at the side stays empty:
+a `shift` never steps a dancer into a row where a couple waits out (`taxonomy.md`, `shift`), so
+the lark beside the wave stays in the set *(user-ruled 2026-12-05: "the waiting out couple is
+expected to join the long wave in the center, in order to participate in the second allemande",
+the larks left where the shift has always left them there)*. Hudson: *"This and the previous figure are like Mary Cay's Reel or
 Maid Marian's Fancy"*, whose robins' wave takes in every robin, ends included.
 
 Limits:

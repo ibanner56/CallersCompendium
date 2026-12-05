@@ -4174,6 +4174,23 @@ void main() {
           'CallingNotes': <Object?>[],
         });
 
+    /// One Fish, Two Fish, Right and Left Through Fish (Caller's Box #14938,
+    /// permission `full`), verbatim.
+    String oneFish() => payload('14938', 'Double', [
+      ['(8) Circle left 3/4', '(4) Balance ring', '(4) Pass the ocean'],
+      [
+        '(4) Balance wave of four (NR,ML)',
+        '(2) Walk forward to N2',
+        '(10) N2 neighbor swing',
+      ],
+      [
+        '(8) Right and left through with neighbor N2',
+        '(4) N2 women allemande right 3/4 || Men shift left',
+        '(4) N3 women allemande left 3/4',
+      ],
+      ['(4) Partner balance', '(12) Partner swing'],
+    ]);
+
     test('One Fish, Two Fish, Right and Left Through Fish compiles, its '
         'second progression on the women\'s N2 allemande', () async {
       // Caller's Box #14938, permission `full`, verbatim. Hudson's
@@ -4181,25 +4198,39 @@ void main() {
       // at each end joins the robins' wave in "N2 women allemande right 3/4
       // || Men shift left", dances the N3 allemande with its end robin, and
       // the lark shifting up or down takes her place (§10.2.4).
-      final runs = await runCallersBoxPayload(
-        payload('14938', 'Double', [
-          ['(8) Circle left 3/4', '(4) Balance ring', '(4) Pass the ocean'],
-          [
-            '(4) Balance wave of four (NR,ML)',
-            '(2) Walk forward to N2',
-            '(10) N2 neighbor swing',
-          ],
-          [
-            '(8) Right and left through with neighbor N2',
-            '(4) N2 women allemande right 3/4 || Men shift left',
-            '(4) N3 women allemande left 3/4',
-          ],
-          ['(4) Partner balance', '(12) Partner swing'],
-        ]),
-        label: '14938',
-      );
+      final runs = await runCallersBoxPayload(oneFish(), label: '14938');
       expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
       expect(runs.single.assumedProgressionAt, 4);
+    });
+
+    test('the larks shift beside the wave, never into the end rows', () async {
+      // Hudson's positions after "N2 women allemande right 3/4 || Men shift
+      // left" (2026-12-05): the end robins join the robins' wave, and the
+      // larks beside the couples waiting out (L-D at the top, L-E at the
+      // bottom) stay in their rows rather than taking the cells they left.
+      final adapter = core.CallersBoxAdapter();
+      final found = await adapter.discover(
+        core.ImportRequest(payload: oneFish()),
+      );
+      final draft = adapter.parse(await adapter.fetch(found.single));
+      final bridged = bridgeCoreDance(
+        danceAsDanced(draft),
+        useNextNeighborsFallback: true,
+      );
+      final dance = (parseDance(bridged.record) as Ok<Dance, Object>).value;
+      expect(dance.figures[7].operation, isA<Meanwhile>());
+      var state = dance.instantiate();
+      final fold = FigureFold();
+      for (var i = 0; i <= 7; i++) {
+        state = fold.step(dance.figures[i], state, index: i).valueOrNull!;
+      }
+      Position at(Role role, int couple) =>
+          state.stateOf(DancerId(couple, role)).position;
+      // Couples: A=0, B=1, D=3, E=4, G=6.
+      expect(at(Role.robin, 1), const Position(0, 2), reason: 'R-B joined');
+      expect(at(Role.robin, 6), const Position(7, 2), reason: 'R-G joined');
+      expect(at(Role.lark, 3), const Position(1, 0), reason: 'L-D stayed');
+      expect(at(Role.lark, 4), const Position(6, 4), reason: 'L-E stayed');
     });
 
     test('an unflagged role allemande leaves the end dancer out: Cut to the '
