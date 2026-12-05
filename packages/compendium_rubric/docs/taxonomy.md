@@ -1279,7 +1279,8 @@ To be defined later with worked examples.
   - `where` — direction, default `across`. **`across` is modelled, and `along` with
     `singleFile`** (below); any other value is deferred (`unsupportedParam`).
   - `direction` — **spin direction**, default `counterclockwise`: the wheel's sense. **No
-    net-position effect** — a 180° wheel lands the same either way, as for `courtesy_turn`.
+    net-position effect** — a 180° wheel lands the same either way. (A standalone
+    `courtesy_turn` reads its `direction`: see that entry.)
   - `singleFile` — flag, default `false`. A single-file promenade **along** the set is modelled
     (below); one in any other `where` is **deferred**.
   - `destination` — dancer set, default `unspecified`. A stated destination names travel past the
@@ -1388,7 +1389,8 @@ To be defined later with worked examples.
   facing (consistent with the diagonal-swap result above) — but as the **common case, not an
   imposed rule**. The turn is a **rigid wheel** contributing an unconditional row swap within
   each column; it *preserves* handedness, so **the turned dancer ends on the RIGHT and the turner
-  on the LEFT** (§7). A couple arriving cleanly inverted ends inverted. See `courtesy_turn`.
+  on the LEFT** (§7). A couple arriving cleanly inverted ends inverted (fundamentals §7; a
+  standalone `courtesy_turn` imposes its ending instead).
   - **Do not pair with a separate `courtesy_turn` op** — the turn is internal to this figure.
 - **facing (output):** **into the set** (across) — dancers face back across after the courtesy
   turn.
@@ -2770,20 +2772,23 @@ To be defined later with worked examples.
 
 ### `courtesy_turn`
 
-- **summary:** A couple **wheels 180° as a rigid unit** — one dancer backs up as the pivot while
-  the other walks forward around them — ending facing back the way they came. The sub-component
+- **summary:** A couple **wheels as a unit** — one dancer backs up as the pivot while the other
+  walks forward around them — ending **facing in**, the turner on the left. The sub-component
   that `chain` and `right_left_through` each end with, here as TCB's standalone figure
   (CallersCompendium v23). `chain` places its turned dancers by the pull-by hand instead of
-  this rigid-wheel rule (see `chain`, **normalization**).
+  this rule (see `chain`, **normalization**).
 - **params** (meets CallersCompendium baseline `{who, whom, direction, endFacing, beats}`):
   - `who` — dancer set, default `partners`. **The pairing the turn is danced with** (TCB states it
-    on every line: partner ×53, neighbor ×39, N2 neighbor ×13). Selects the couples that wheel.
+    on every line: partner ×53, neighbor ×39, N2 neighbor ×13). Selects the couples that turn.
   - `whom` — dancer set, default **`unspecified`**. The dancer **being turned**, when a source
-    names a turner *and* a turnee. **No source does** — it exists for manual authoring only.
+    names a turner *and* a turnee. **No source does** — it exists for manual authoring only. With
+    `role1s` the robin is the turner, and with `role2s` the lark *(agent's call)*.
   - `direction` — spin direction, default `counterclockwise` (taxonomy v37). The ordinary courtesy
     turn wheels counterclockwise; a source states `clockwise` only for the mirrored turn, chiefly
-    after a role1s' chain (v37 withdrew v23's "clockwise by construction" reading). **No
-    net-position effect** (a 180° wheel lands the same either way).
+    after a role1s' chain (v37 withdrew v23's "clockwise by construction" reading). A clockwise
+    turn is the mirror: its turner is the robin unless `whom` says otherwise, and the turner ends
+    on the **right**, as the larks' chain places its turned dancer on the left (see `chain`). By
+    default the lark ends on the left either way *(agent's call, 2026-12-05)*.
   - `endFacing` — ⚠️ **a DANCER, not a cardinal.** Default `unspecified`. Do **not** read it as
     `swing.endFacing` or `gate.face` — the names match, the domains do not. It holds a dancer
     relationship (`nextNeighbors` / `thirdNeighbors` / `prevNeighbors`) answering *whom* you end up
@@ -2793,30 +2798,24 @@ To be defined later with worked examples.
   - `beats` — int, default 4.
 - **preconditions:** each `who` couple must be **adjacent** (sharing a column or a row) so the
   two-handed couple hold is available; otherwise `UnresolvableDancerSet`.
-- **effect:** **swap the two dancers of each participating couple** — the rigid wheel carries each
-  dancer to where the other stood. Column-mates (a couple facing across) → **row swap**
-  `(r0,c)↔(r1,c)`; row-mates (a couple facing along the hall) → **column swap** `(r,c0)↔(r,c4)`.
-  Role, number, and couple-identity travel with each dancer. **Unconditional** — not an
-  input-dependent normalization.
-- **normalization:** none required — and this is the important part. Because the wheel is **rigid**,
-  the couple's mutual left/right relationship is **preserved** through the turn. The invariant is:
-  **the dancer being turned ends on the RIGHT; the dancer doing the turning ends on the LEFT**,
-  relative to the ending facing (§7 geometry).
-  - Lark-left / robin-right is therefore the **common case, not an imposed rule** — it is simply
-    what you get because dancers normally arrive in that relationship (the Lark turns the Robin).
-  - **Arrive inverted, end inverted.** If a couple begins the figure cleanly inverted (Lark
-    unambiguously on the right, Robin on the left), they end that way.
-  - **Same-role case.** When one role turns the other's part in a standalone `courtesy_turn`,
-    the turned Lark ends on the **right** and the stationary Robin on the left. Corroborated
-    by the prior verifier's second routine, `ReverseCoupleFacing` (Robin-left/Lark-right),
-    commented *"used after cross-role chains where one role does the other's chain."* This is
-    not how `chain` places its dancers: a chain places them by its pull-by hand (see `chain`,
-    **normalization**), so an unstated larks' chain, read as left-hand, ends them on the left.
-- **facing (output):** **reversed 180°** — Up↔Down, Across→↔Across← (in↔out). The couple ends
-  facing back the way it came. A **Flexible** input stays Flexible.
+- **effect** *(user-ruled 2026-12-05, Hudson's note on The Quilting Frolic: "Courtesy turns
+  should end facing in, not out, and are not always a swap — the lark is courtesy turning the
+  robin, which means the lark should end on the left, facing in")*: each couple keeps the two
+  cells it stands in and ends **facing in**, read as `star_through` reads it: column-mates (a
+  couple on one side of the set) face across toward the centre, and row-mates in a hands four's
+  row face the band's other row. The **turner ends on the left and the dancer turned on their
+  right**, relative to that facing (§7 geometry), mirrored for a clockwise turn (see
+  `direction`), so the couple trades cells only when it started the other way round. The turner
+  is the Lark of a counterclockwise turn unless `whom` says otherwise. Role, number, and
+  couple-identity travel with each dancer.
+  - **Same-role couple** *(agent's call, 2026-12-05)*: it ends facing in as well, its two dancers
+    trading cells only when both began facing out (a 180° wheel), and otherwise keeping them.
+  - **Fallback: the rigid wheel.** A couple with no "in" to face (in the centre column) keeps the
+    old rule: swap the two dancers and reverse their facing *(agent's call)*.
+- **facing (output):** **in**, as above (the rigid-wheel fallback reverses it).
 - **interaction scope:** within the hands four.
 - **h4 contribution** (D7): 0.
-- **progression-eligible:** yes (per D5; the wheel carries the displacement).
+- **progression-eligible:** yes (per D5; a turn that trades the couple carries the displacement).
 - **not emitted by `chain`.** The Compendium is explicit: `courtesy_turn` is **never emitted by a
   chain**, and the 30 corpus lines writing both together (`Ladies chain … with half courtesy turn
   in center`, `… with double courtesy turn`) stay whole-`custom` — emitting both would double-count
@@ -2828,16 +2827,17 @@ To be defined later with worked examples.
   ContraDanceVerifier `TryCourtesyTurn` (FigureSimulator.cs:3759) reduces it to
   `NormalizeCoupleFacing()` (:4483) with no permutation — a facing-proxy shortcut forced by that
   model not tracking facing; its c0 = Lark-lower-row / c4 = Lark-higher-row ordering nonetheless
-  **exactly reproduces** our §7 across-facing geometry. User: the turned dancer ends right and the
-  turner ends left, so lark-left/robin-right is the common case rather than the rule; a cleanly
-  inverted couple stays inverted; two Larks doing a right-hand chain end on the right.
+  **exactly reproduces** our §7 across-facing geometry. User (earlier ruling, superseded for this
+  figure by the 2026-12-05 effect above): the turned dancer ends right and the turner ends left,
+  so lark-left/robin-right is the common case rather than the rule; a cleanly inverted couple
+  stays inverted; two Larks doing a right-hand chain end on the right.
 
 ### `turn_as_couples`
 
 - **summary:** Each `who` couple **turns 180° as a unit** to face the opposite direction, the two
-  dancers swapping sides in the process. The third member of the **rigid couple-wheel** family
-  (`california_twirl`, `courtesy_turn`, `turn_as_couples`) — mechanically identical to
-  `california_twirl`; the difference is **styling only** (a plain couple wheel rather than a twirl
+  dancers swapping sides in the process. A member of the **rigid couple-wheel** family
+  (`california_twirl`, `turn_as_couples`; `star_through` and `courtesy_turn` share its swap but
+  end facing in) — mechanically identical to `california_twirl`; the difference is **styling only** (a plain couple wheel rather than a twirl
   under joined hands, and no courtesy hold or `direction` param as in `courtesy_turn`).
 - **params** (meets CallersCompendium baseline `{who, beats}`):
   - `who` — dancer set, default `partners`. **The couple(s) that turn.**
@@ -2852,8 +2852,8 @@ To be defined later with worked examples.
      and
   2. **facing reversal** — every turning dancer flips 180° (Up↔Down, Across→↔Across←).
   Role, number, and couple-identity travel with each dancer.
-- **normalization:** none — as with the rest of the wheel family, the couple's mutual left/right
-  relationship is **preserved** by the rigid turn (see `courtesy_turn`), so the swap plus the
+- **normalization:** none — as with the rest of the wheel family (the standalone `courtesy_turn`
+  aside), the couple's mutual left/right relationship is **preserved** by the rigid turn, so the swap plus the
   facing reversal already lands the couple consistent with its new direction.
 - **facing (output):** **reversed** (determinate: each dancer's prior facing flipped 180°).
 - **interaction scope:** within the hands four.

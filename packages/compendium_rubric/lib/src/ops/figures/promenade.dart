@@ -42,9 +42,8 @@ final class Promenade extends Operation {
   /// promenade. Nothing else is modelled.
   final String where;
 
-  /// The wheel's sense. A 180° wheel lands the same either way — as for
-  /// [CourtesyTurn] — so it has no positional effect and is carried for
-  /// fidelity.
+  /// The wheel's sense. A 180° wheel lands the same either way, so it has no
+  /// positional effect and is carried for fidelity.
   final SpinDirection direction;
 
   /// A single-file promenade: dancers one behind another, not in pairs.

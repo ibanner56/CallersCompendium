@@ -416,6 +416,19 @@
 > with them written either N2 or N3; without its circle ¾ the N2 version
 > refuses as Warren's does, so its new placement is worth Hudson's look.
 >
+> **A courtesy turn ends facing in, the lark on the left (2026-12-05)**: a
+> standalone `courtesy_turn` no longer always swaps the couple and reverses
+> their facing. Each couple keeps its two cells and ends facing in, the
+> turner (the lark, unless `whom` says otherwise) on the left, so it trades
+> only when the turner started on the right. User-ruled (Hudson's note on The
+> Quilting Frolic). The agent's calls: reading "in" as `star_through` does; a
+> same-role couple faces in too, trading only when it began facing out; the
+> rigid wheel stays for a couple with no "in"; a clockwise turn is the
+> mirror, its turner the robin, on the right, so the lark still ends on the
+> left by default. Measured on top of the retry below: 4,980 to 4,986 compiled in scope
+> (of 5,817), 6 gained (The Quilting Frolic in the core set), none lost, no
+> progression placement moved.
+>
 > **A refusal further on is retried from an earlier short wave (2026-12-05)**:
 > when a figure refuses, the compiler now also dances on from the reading of
 > each earlier figure that has one (an allemande's or shoulder round's short

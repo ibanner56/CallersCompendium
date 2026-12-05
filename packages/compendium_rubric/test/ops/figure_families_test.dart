@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:compendium_rubric/compendium_rubric.dart';
 import 'package:test/test.dart';
 
@@ -292,8 +294,112 @@ void main() {
       expectFacingReversed(const TurnAsCouples());
     });
 
-    test('courtesy turn wheels the couple unconditionally', () {
-      expectLands(const CourtesyTurn(), columnSwap);
+    void expectFacingIn(Formation after, {Role? only}) {
+      final top = after.dancers.values.map((d) => d.row).reduce(math.min);
+      for (final entry in after.dancers.entries) {
+        if (only != null && entry.key.role != only) continue;
+        expect(
+          entry.value.facing,
+          entry.value.row == top ? Facing.down : Facing.up,
+          reason: '${entry.key}',
+        );
+      }
+    }
+
+    test('courtesy turn ends facing in, the lark on the left', () {
+      // Hudson, 2026-12-05 (The Quilting Frolic): not always a swap. Facing
+      // in from the top row is facing down, whose left is c4, where each
+      // lark of this set already stands; so nobody moves.
+      final after = applyOk(const CourtesyTurn(), base());
+      expect(after.toRolesNotation(), identity);
+      final top = after.dancers.values.map((d) => d.row).reduce(math.min);
+      for (final entry in after.dancers.entries) {
+        expect(
+          entry.value.facing,
+          entry.value.row == top ? Facing.down : Facing.up,
+          reason: '${entry.key}',
+        );
+      }
+    });
+
+    test('a courtesy turn from the wrong side puts the lark on the left', () {
+      // The robin on the lark's left before the turn: they trade.
+      final after = applyOk(
+        const CourtesyTurn(),
+        di(const ['L1-A . . . R1-A', 'R2-B . . . L2-B']),
+      );
+      expect(after.toRolesNotation(), identity);
+      expectFacingIn(after);
+    });
+
+    test('a couple on one side faces across, the lark on the left', () {
+      // Neighbours are column-mates on this ring: the west pair faces east
+      // (left is up), the east pair west (left is down).
+      final after = applyOk(const CourtesyTurn(who: WhoSet.neighbors), base());
+      expect(after.toRolesNotation(), ['L2-B . . . R2-B', 'R1-A . . . L1-A']);
+      for (final entry in after.dancers.entries) {
+        expect(
+          entry.value.facing,
+          entry.value.col == 0 ? Facing.acrossEast : Facing.acrossWest,
+          reason: '${entry.key}',
+        );
+      }
+    });
+
+    Formation robinsFacing(Facing facing) {
+      final shadows = di(const ['R1-A . . . R2-B', 'L1-A . . . L2-B']);
+      return shadows.withUpdates({
+        for (final entry in shadows.dancers.entries)
+          if (entry.key.role == Role.robin)
+            entry.key: entry.value.copyWith(facing: facing),
+      });
+    }
+
+    test('a same-role pair facing in stays put and faces in', () {
+      final after = applyOk(
+        const CourtesyTurn(who: WhoSet.role2s),
+        robinsFacing(Facing.down),
+      );
+      expect(after.toRolesNotation(), ['R1-A . . . R2-B', 'L1-A . . . L2-B']);
+      expectFacingIn(after, only: Role.robin);
+    });
+
+    test('a same-role pair facing out trades and faces in', () {
+      final after = applyOk(
+        const CourtesyTurn(who: WhoSet.role2s),
+        robinsFacing(Facing.up),
+      );
+      expect(after.toRolesNotation(), ['R2-B . . . R1-A', 'L1-A . . . L2-B']);
+      expectFacingIn(after, only: Role.robin);
+    });
+
+    test('the role1s turned by the role2s end on their right', () {
+      final after = applyOk(const CourtesyTurn(whom: WhoSet.role1s), base());
+      expect(after.toRolesNotation(), columnSwap);
+      expectFacingIn(after);
+    });
+
+    test('a clockwise turn puts its turner, the robin, on the right', () {
+      // The mirrored turn, as the larks' chain ends (Summer Time Reel): the
+      // lark still ends on the left by default, and a lark turning a robin
+      // clockwise ends on her right.
+      for (final whom in [null, WhoSet.role1s]) {
+        final after = applyOk(
+          CourtesyTurn(whom: whom, direction: SpinDirection.clockwise),
+          base(),
+        );
+        expect(after.toRolesNotation(), identity, reason: '$whom');
+        expectFacingIn(after);
+      }
+      final larkTurns = applyOk(
+        const CourtesyTurn(
+          whom: WhoSet.role2s,
+          direction: SpinDirection.clockwise,
+        ),
+        base(),
+      );
+      expect(larkTurns.toRolesNotation(), columnSwap);
+      expectFacingIn(larkTurns);
     });
 
     test('a wheel needs its couple standing together', () {
