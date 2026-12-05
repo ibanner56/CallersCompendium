@@ -359,7 +359,7 @@ void main() {
       final line = tester.widget<Text>(find.text('Basis: author'));
       final spans = (line.textSpan! as TextSpan).children!.cast<TextSpan>();
       expect(spans.map((s) => s.text), ['Basis: ', 'author']);
-      expect(spans.first.style?.fontWeight, FontWeight.w600);
+      expect(spans.first.style?.fontWeight, FontWeight.bold);
       expect(spans.last.style, isNull);
       // Internal identifiers are not shown.
       expect(find.textContaining('foda-1'), findsNothing);

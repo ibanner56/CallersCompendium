@@ -290,7 +290,7 @@ class _PublishedCollectionCatalogState
                     child: Text(
                       line,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
                   );
@@ -416,7 +416,7 @@ Widget _labelledLine(String line, String label, TextStyle? style) {
         if (at > 0) TextSpan(text: line.substring(0, at)),
         TextSpan(
           text: line.substring(at, boldEnd),
-          style: const TextStyle(fontWeight: FontWeight.w600),
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         TextSpan(text: line.substring(boldEnd)),
       ],

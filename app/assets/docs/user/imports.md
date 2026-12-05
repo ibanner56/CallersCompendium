@@ -291,9 +291,12 @@ start a collection.
    - Open **Settings ▸ General** and choose **Published collections**.
    - While the sample dance is your only dance, choose **Browse published
      collections** on the **Bring your dances in** card in **Collection**.
-2. Each collection shows its name, version and number of dances, its license
-   and permission, and, if you imported it before, the version you have and how
-   many of its dances you hold.
+2. Each collection shows its name, number of dances and version; its license
+   (or **No license**, when the publisher grants none); who gave permission to
+   publish it, who it was granted to when that is someone else, on what basis,
+   and which dance fields that permission covers; and whether it is in your
+   library: not yet, how many of its dances you have, or that an update to the
+   version you have is available.
 3. Choose **Import collection** on the one you want.
 4. Review what it contains and commit when you're ready, as described in
    [Review before anything changes](#review-before-anything-changes). You can
