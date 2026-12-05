@@ -603,8 +603,8 @@
 > ends with a swing from where that swing leaves the improper start, the
 > ones or twos in the centre when they swing; the import tries it as a last
 > retry and keeps it only if it compiles (§10.10). Measured against `rubric`
-> at `f51c68cf`: 4,926 to 4,937 of 5,816 compiled in scope, 11 gained and
-> none lost, core unchanged (47 in-scope failures). The swing out of a line
+> at `cba2fa12`: 4,942 to 4,953 of 5,816 compiled in scope, 11 gained and
+> none lost, core unchanged (43 in-scope failures). The swing out of a line
 > gained 7 (Kindred Spirits among them) and the Stapler 4 (The Uphill Train,
 > Footloose Contra, Pizza Shop, Lazy Sunday). Ups and Downs (19710, core)
 > still fails. On its N2 reading under the Stapler every hands four ends in
