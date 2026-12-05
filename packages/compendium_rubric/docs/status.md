@@ -606,11 +606,11 @@
 > at `cba2fa12`: 4,942 to 4,953 of 5,816 compiled in scope, 11 gained and
 > none lost, core unchanged (43 in-scope failures). The swing out of a line
 > gained 7 (Kindred Spirits among them) and the Stapler 4 (The Uphill Train,
-> Footloose Contra, Pizza Shop, Lazy Sunday). Ups and Downs (19710, core)
-> still fails. On its N2 reading under the Stapler every hands four ends in
-> the stapled line, twos in the centre, but the expected end has the couples
-> in the bottom hands four standing on the side lines, waiting out: the
-> expected end does not yet place a line start at the ends of the set.
+> Footloose Contra, Pizza Shop, Lazy Sunday). Then, under the Stapler, the
+> expected end became the progressed lines of four, the end hands fours
+> included (user-ruled 2026-12-04, Hudson), which compiles Ups and Downs
+> (19710, core): measured against `rubric` at `734e42e5`, 1 gained (core),
+> none lost.
 >
 > **A couple sent out mirrors the circle ½ (2026-12-02)**: a couple waiting
 > out at an end because a figure other than a progression sent it out (a

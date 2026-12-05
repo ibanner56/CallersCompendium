@@ -179,6 +179,35 @@ CompileResult compile(Dance dance) {
   return both is Compiled ? both : first;
 }
 
+/// The end [dance] must reach: its success criterion's expectation from
+/// [input], except under the Swingline Stapler (`docs/fundamentals.md`
+/// §10.10), where a dance that starts in a line of four ends in those lines
+/// progressed *(user-ruled 2026-12-04, Hudson: "for dances which start in a
+/// line of 4, the expected end positions are those progressed lines of
+/// four")*: the plain start is progressed as usual and then taken into its
+/// lines the way the start was ([Swing.staplerStart]); [input], the stapled
+/// line, is not used there. A couple waiting out at an end is in no hands
+/// four and stays where the progression leaves it *(agent's call)*.
+Formation _expectedEnd(Dance dance, Formation input) {
+  final plain = dance.success.expected(input);
+  final start = dance.instantiate();
+  if (identical(_stapled(dance, start), start)) return plain;
+  final last = dance.figures.last.operation as Swing;
+  final swing = Swing(
+    who: last.who,
+    where: last.where,
+    face: swinglineStaplerFacing!,
+  );
+  final progressed = dance.success.expected(start);
+  // Should the progressed set not take its lines, expect it as it stands
+  // rather than progress the stapled line, which the criterion does not
+  // settle *(agent's call)*.
+  return switch (swing.staplerStart(progressed)) {
+    Ok(:final value) => value,
+    _ => progressed,
+  };
+}
+
 /// [start] as the Swingline Stapler (`docs/fundamentals.md` §10.10) leaves it
 /// when [swinglineStaplerFacing] is set and [dance] ends with a swing: where
 /// the dance's last swing, finishing facing that way, leaves it, a line of
@@ -260,7 +289,8 @@ List<_Reading> _readingsAfter(
 }
 
 /// Folds [dance]'s figures from figure [from] over [state], then checks the
-/// result against the oracle computed from [input].
+/// result against the oracle computed from the dance's start ([_expectedEnd]:
+/// [input], or under the Swingline Stapler the plain start).
 ///
 /// [previous] is the set the figure before [from] was danced from, if there
 /// was one: the end-effect retry reads it to tell who stood still and who was
@@ -473,9 +503,10 @@ CompileResult _foldFrom(
       Warning(WarningKind.heldProgressionUnfinished, opIndex: index),
   ]);
 
-  // Computed from the *input*, never from `state` — that independence is what
-  // makes this a check rather than a restatement (§3.4).
-  final expected = dance.success.expected(input);
+  // Computed from the dance's start (the *input*, or under the Stapler the
+  // plain start, see [_expectedEnd]), never from `state` — that independence
+  // is what makes this a check rather than a restatement (§3.4).
+  final expected = _expectedEnd(dance, input);
   // The oracle walks the set from a settled input, so it never predicts a wave
   // offset. A dance may legitimately *end* standing in one — Apples and
   // Caramel's last figure is a quarter-turn do-si-do "to short waves" — and
@@ -519,7 +550,7 @@ CompileResult _foldFrom(
 
 /// The end check [compile] makes once every figure has run: [state], the
 /// dancers' real final positions, against [expected], the oracle's
-/// prediction from the input. [warnings] are those gathered so far, carried
+/// prediction from the dance's start ([_expectedEnd]). [warnings] are those gathered so far, carried
 /// into the result.
 ///
 /// An exact match after [normalizeWaveOffsets] is [Compiled]. So is a near

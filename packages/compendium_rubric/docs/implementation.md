@@ -32,7 +32,7 @@ JSON record ──parse──▶ Dance ──compile──▶ Compiled | Mismatc
                          │                    │
                     fold over ──────▶ actual  │
                                               │
-              success criterion ────▶ expected┘   (computed from the INPUT alone)
+              success criterion ────▶ expected┘   (computed from the START alone)
 ```
 
 ---
@@ -191,7 +191,11 @@ behind §3.5's equality rule.
                         d. Ok   -> state = value; if the figure has a short-wave or
                                    spin-orbit reading, remember it and the fold so far
    then            <- a held progression never finished -> heldProgressionUnfinished warning
-5. oracle          <- expected = dance.success.expected(input)      // from the INPUT
+5. oracle          <- expected = _expectedEnd(dance, input)          // from the START:
+                      dance.success.expected(input); under withSwinglineStapler, the
+                      plain start progressed and put into its lines
+                      (Swing.staplerStart), or the progressed set as it stands if
+                      it will not take them (fundamentals §10.10)
 6. compare         <- normalizeWaveOffsets(state) == expected
                         ? Compiled(state)      // note: the RAW state, offsets and all
                         : endsWithinOneColumn(settled, expected)   // right rows, numbers and order, ≤1 column off
@@ -219,7 +223,8 @@ behind §3.5's equality rule.
 
 Two subtleties worth internalizing:
 
-- **The oracle is computed from `input`, never from `state`.** That independence
+- **The oracle is computed from the dance's start (`input`, or under the Swingline
+  Stapler the plain start), never from `state`.** That independence
   is the entire value of the check. Any change that lets the oracle see the
   figure list turns the compiler into a tautology.
 - **Settle-before-compare is a comparison rule, not a state change.** A dance may

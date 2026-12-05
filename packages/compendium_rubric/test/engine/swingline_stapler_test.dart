@@ -61,6 +61,44 @@ Dance _lazySunday() {
   return parsed.value;
 }
 
+/// Ups and Downs (The Caller's Box 19710), as the importer reads it under
+/// the Stapler on its N2 reading: "Line of four facing down (M1-W2-M2-W1)",
+/// a double progression, ending with a third-neighbour swing.
+Dance _upsAndDowns() {
+  Map<String, Object?> balanceSwing(String who, [String? face]) =>
+      _fig('swing', {'who': who, 'prefix': 'balance', 'endFacing': ?face});
+  final parsed = parseDance({
+    'title': 'Ups and Downs',
+    'form': 'contra',
+    'formation': {'shape': 'dupleImproper'},
+    'progression': 'double',
+    'figures': [
+      _fig('down_the_hall', {'ender': 'none'}),
+      _fig('gate', {
+        'pair': 'neighbors',
+        'direction': 'mirror',
+        'travel': 1.25,
+        'whom': 'ones',
+      }),
+      _fig('contra_corners', {'who': 'ones'}),
+      {...balanceSwing('ones'), 'progression': true},
+      balanceSwing('nextNeighbors', 'up'),
+      _fig('up_the_hall', {'ender': 'none'}),
+      _fig('gate', {
+        'pair': 'nextNeighbors',
+        'direction': 'mirror',
+        'travel': 1.25,
+        'whom': 'twos',
+      }),
+      _fig('contra_corners', {'who': 'twos'}),
+      {...balanceSwing('twos'), 'progression': true},
+      balanceSwing('thirdNeighbors', 'down'),
+    ],
+  });
+  if (parsed is! Ok<Dance, DanceParseError>) throw StateError('$parsed');
+  return parsed.value;
+}
+
 core.Dance _cbDance({
   required String detail,
   required List<core.Figure> figures,
@@ -190,6 +228,17 @@ void main() {
       final result = withSwinglineStapler(
         FaceDirection.down,
         () => compile(_lazySunday()),
+      );
+      expect(result, isA<Compiled>(), reason: '$result');
+    });
+
+    test('a line start is expected to end in its progressed lines', () {
+      // Every hands four ends in the stapled line, the end one included;
+      // the improper start progressed would leave the bottom couples on the
+      // side lines (user-ruled 2026-12-04).
+      final result = withSwinglineStapler(
+        FaceDirection.down,
+        () => compile(_upsAndDowns()),
       );
       expect(result, isA<Compiled>(), reason: '$result');
     });
