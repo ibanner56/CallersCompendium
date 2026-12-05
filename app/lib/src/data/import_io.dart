@@ -382,13 +382,27 @@ Future<PickedImportFile?> pickImportAnyFile() async {
   return PickedImportFile(name: file.name, bytes: bytes);
 }
 
+/// Reads a `.csv`, `.txt` or `.md` [file] under [kMaxCsvImportBytes]. Over that
+/// cap, a full backup up to [kMaxBackupFileBytes] (a backup renamed with one of
+/// these extensions) throws [ImportFileIsBackupException] rather than
+/// [ImportFileTooLargeException], so it is sent to Restore, as a backup under
+/// any other extension is. Shared by [readImportAnyFileBytes] and the
+/// spreadsheet and text-document pickers, so all three judge the same file the
+/// same way.
+Future<Uint8List> readImportCsvTextBytesCapped(XFile file) =>
+    readImportBytesCapped(
+      file,
+      maxBytes: kMaxCsvImportBytes,
+      backupMaxBytes: kMaxBackupFileBytes,
+    );
+
 /// Reads a file chosen with [pickImportAnyFile] under the cap its extension
 /// names: [kMaxImportUsrBytes] for a `.usr`, [kMaxCsvImportBytes] for a
-/// `.csv`, `.txt` or `.md`, [kMaxImportFileBytes] otherwise. In that last case
-/// a full backup over the cap but within [kMaxBackupFileBytes] throws
-/// [ImportFileIsBackupException] rather than [ImportFileTooLargeException], so
-/// it is sent to Restore. Split out so the caps are testable without the
-/// native picker.
+/// `.csv`, `.txt` or `.md`, [kMaxImportFileBytes] otherwise. In each of the
+/// last two cases a full backup over the cap but within [kMaxBackupFileBytes]
+/// throws [ImportFileIsBackupException] rather than
+/// [ImportFileTooLargeException], so it is sent to Restore. Split out so the
+/// caps are testable without the native picker.
 @visibleForTesting
 Future<Uint8List> readImportAnyFileBytes(XFile file) =>
     switch (importSourceKindForFileName(file.name)) {
@@ -396,8 +410,8 @@ Future<Uint8List> readImportAnyFileBytes(XFile file) =>
         file,
         maxBytes: kMaxImportUsrBytes,
       ),
-      ImportSourceKind.csv || ImportSourceKind.textDocument =>
-        readImportBytesCapped(file, maxBytes: kMaxCsvImportBytes),
+      ImportSourceKind.csv ||
+      ImportSourceKind.textDocument => readImportCsvTextBytesCapped(file),
       _ => readImportBytesCapped(
         file,
         maxBytes: kMaxImportFileBytes,
@@ -432,16 +446,14 @@ Future<Uint8List?> pickImportUsrFile() async {
 
 /// Default [ImportBytePicker] for a spreadsheet (#2329): opens the native
 /// open-file dialog restricted to `.csv` and reads the chosen file's bytes,
-/// under [kMaxCsvImportBytes]. The bytes, not decoded text, go to the review
+/// under [kMaxCsvImportBytes] (a backup over it: [readImportCsvTextBytesCapped]).
+/// The bytes, not decoded text, go to the review
 /// screen, which refuses a file that is not UTF-8 ([decodeCsvBytes]) rather
 /// than importing mojibake. Returns `null` when the user cancels.
 Future<Uint8List?> pickImportCsvFile() async {
   final file = await openFile(acceptedTypeGroups: [importCsvTypeGroup()]);
   if (file == null) return null;
-  return readPickedFile(
-    file,
-    (file) => readImportBytesCapped(file, maxBytes: kMaxCsvImportBytes),
-  );
+  return readPickedFile(file, readImportCsvTextBytesCapped);
 }
 
 /// The file-type filter behind [pickImportCsvFile]. Its label is the format
@@ -463,10 +475,7 @@ Future<Uint8List?> pickImportTextDocumentFile() async {
     acceptedTypeGroups: [importTextDocumentTypeGroup()],
   );
   if (file == null) return null;
-  return readPickedFile(
-    file,
-    (file) => readImportBytesCapped(file, maxBytes: kMaxCsvImportBytes),
-  );
+  return readPickedFile(file, readImportCsvTextBytesCapped);
 }
 
 /// The file-type filter behind [pickImportTextDocumentFile]: `.txt` and
