@@ -422,7 +422,7 @@
 > slide does, a couple left alone at an end turning back in and waiting out
 > (`fundamentals.md` §8.5.14). From Hudson's positions for Sleepy Sam's Late
 > Night Jam; the rule's shape and making it a last resort are the agent's
-> calls. Against `rubric` at `19f9f9f2`: 5,051 to 5,052 compiled in scope
+> calls. Against `rubric` at `31d6ce0c`: 5,054 to 5,055 compiled in scope
 > (of 5,862), 1 gained (Sleepy Sam's Late Night Jam, in the core set), none
 > lost, no placement moved. Read on every weave it lost four dances.
 >

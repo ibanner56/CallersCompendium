@@ -976,7 +976,7 @@ counted as sent out partway through a round, as a slide's are (§10.3.2). It run
 last resorts (§10.7), and only for a dance with a weave among its top-level figures; a weave inside
 a `sequence` or `meanwhile` is not read this way (the agent's calls).
 
-*Measured 2026-12-05 against `rubric` at `19f9f9f2`: 5,051 to 5,052 of 5,862 compiled in scope,
+*Measured 2026-12-05 against `rubric` at `31d6ce0c`: 5,054 to 5,055 of 5,862 compiled in scope,
 1 gained (Sleepy Sam's Late Night Jam, in the core set), none lost, no placement moved. Read on
 every Becket weave instead, it gained the same dance and lost four that compile without it (60
 Times Around the Sun, Sobremesa, Around the Whirled, Love), each of which weaves to a shadow or to
