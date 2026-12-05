@@ -632,9 +632,10 @@ you can type a whole line at once; see
 [Free-text entry](./authoring.md#free-text-entry).
 
 When you save, the new dance opens so you can review it without having to find
-it in the list. On a tablet or desktop, where the list and detail pane are side
-by side, it is selected in the detail pane; on a phone it opens on its own page,
-and **Back** returns you to the list. Saving changes to a dance you opened with
+it in the list. Where the list and detail pane are side by side (a tablet, or a
+wide window), it is selected in the detail pane; where they are not (a phone,
+or a narrow window), it opens on its own page, and **Back** returns you to the
+list. Saving changes to a dance you opened with
 **Edit** returns you to that dance.
 
 **[Write & edit dances](./authoring.md)** is the full guide to the editor:

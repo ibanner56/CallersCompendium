@@ -3235,9 +3235,10 @@ class _DanceListScreenState extends State<DanceListScreen>
   /// would. Cancelling the editor changes nothing.
   ///
   /// [onNewDance] is taken before the editor opens and called even if this
-  /// list has gone meanwhile: a resize across the split breakpoint can unmount
-  /// it (the narrow layout keeps an embedded view in its place), and the saved
-  /// dance must still land.
+  /// list has gone meanwhile, so the saved dance still lands. The owner decides
+  /// where, and can outlive the list: a split pane showing an embedded view
+  /// (custom fields, say) swaps the list out for that view when it narrows,
+  /// which can happen before the editor's route covers it.
   Future<void> _openNewDance() async {
     final onNewDance = widget.onNewDance;
     // No explicit reload is needed here, and the reason is the stream rather
