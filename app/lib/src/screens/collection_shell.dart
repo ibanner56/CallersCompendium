@@ -114,10 +114,12 @@ class CollectionShell extends StatefulWidget {
 /// The Collection's own commands, for callers above it: the app shell runs
 /// them for Ctrl/Cmd-N, Ctrl/Cmd-F and the macOS menu bar (PLAT-7, PLAT-8).
 ///
-/// Each returns whether a mounted Collection took it. The shell's layouts put
-/// the Collection at different tree positions, so a breakpoint crossing mounts
-/// a new [CollectionShell] before the old one goes; the newest one wins, and
-/// the old one's dispose leaves it attached.
+/// Each returns whether a mounted Collection took it. The app shell keeps one
+/// [CollectionShell] State across its layouts (it moves its body with a
+/// GlobalKey, so turning a phone across the rail width does not remount the
+/// Collection), and that State holds the commands. If they are handed to a
+/// newer shell, the newest one wins, and the old one's dispose leaves it
+/// attached.
 class CollectionCommands {
   _CollectionShellState? _shell;
 
