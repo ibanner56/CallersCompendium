@@ -1,6 +1,7 @@
 import '../domain/dancer.dart';
 import '../domain/formation.dart';
 import '../domain/position.dart';
+import '../domain/role.dart';
 import '../geometry/geometry.dart';
 import '../ops/diagnostics.dart';
 
@@ -142,4 +143,47 @@ Formation? mirrorWaitingOut(
     next = tradeInPlace(next, (ids[0], ids[1]));
   }
   return next;
+}
+
+/// [state] with every end row that holds two dancers of **different** couples,
+/// both waiting out, traded in place so each stands directly beside their
+/// partner in one column, and nobody left waiting out; `null` unless at least
+/// one such row trades and every end row that holds waiting dancers is one of
+/// them (`docs/fundamentals.md` §10.7.2).
+///
+/// A partner figure danced with the ends stranded this way brings them back
+/// in: the two trade so that each is next to their partner, and the set dances
+/// on in full hands fours *(Hudson's positions for Song in the Night and The
+/// Law Firm of Rob and Sue, 2026-12-05: "End couples trade places so that
+/// they can be next to their partners for the swing")*.
+Formation? partnersRejoinAtEnds(Formation state) {
+  final updates = <DancerId, DancerState>{};
+  var traded = 0;
+  for (final row in {0, state.lastRow}) {
+    final ids = state.dancersInRow(row).toList();
+    final waiting = ids.where((id) => state.stateOf(id).waitingOut);
+    if (waiting.isEmpty) continue;
+    if (waiting.length != ids.length) return null;
+    if (ids.length != 2 || ids[0].coupleIndex == ids[1].coupleIndex) {
+      return null;
+    }
+    final [a, b] = ids;
+    final along = row == 0 ? 1 : -1;
+    for (final (id, at) in [
+      (a, state.stateOf(b).position),
+      (b, state.stateOf(a).position),
+    ]) {
+      final partner = state.stateOf(
+        DancerId(id.coupleIndex, id.role == Role.lark ? Role.robin : Role.lark),
+      );
+      if (partner.waitingOut ||
+          partner.position != Position(row + along, at.col)) {
+        return null;
+      }
+      updates[id] = state.stateOf(id).copyWith(position: at);
+    }
+    traded++;
+  }
+  if (traded == 0) return null;
+  return clearWaitingOut(state.withUpdates(updates));
 }

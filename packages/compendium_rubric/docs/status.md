@@ -416,6 +416,18 @@
 > with them written either N2 or N3; without its circle ¾ the N2 version
 > refuses as Warren's does, so its new placement is worth Hudson's look.
 >
+> **Stranded partners rejoin at the ends (2026-12-05)**: when a figure that
+> mixes the couples leaves each end row holding two waiting dancers of
+> different couples, each with their partner straight along the column from
+> the other, a dance that otherwise fails is run again with those pairs
+> trading places to stand beside their partners and nobody left waiting
+> out (`fundamentals.md` §10.7.2). User-ruled from Hudson's positions for
+> The Law Firm of Rob and Sue; trying it before every figure, as a last
+> resort, is the agent's call. Against `rubric` at `19f9f9f2`: 5,051 to
+> 5,054 compiled in scope (of 5,862), 3 gained (The Law Firm of Rob and Sue,
+> in the core set, and its two alternates), none lost, no progression
+> placement moved.
+>
 > **Reverse Progression Improper (2026-12-05)**: Caller's Box "Duple Minor -
 > Reverse progression improper" is now its own formation instead of being
 > read as Duple Improper. It starts in the Duple Improper matrix, but the 1s
