@@ -70,12 +70,11 @@ reads `_selectedIds`. The data-change path (`_onCollectionData`) does
 not either. A selected dance that a search hides stays selected, and every batch
 handler reads `_selectedIds`, not the visible rows. (The audit's line citation for this points at `_enterSelectionMode`, `_exitSelectionMode` and `_toggleSelected`. The file has moved since; the selection set is now `_selection`, a `CollectionSelection`.)
 
-**Selection mode flattens the list.** `_selectionMode ? null : _buildGroupedItems()`
-used to drop the *Group by category* sections whenever the mode is on (removed since). The
-code comment says this keeps the batch flow "a single flat, uninterrupted list".
-The audit cites the grouping check by line; the `_selectionMode ? null :` in it is (removed since). Grouping state
-(`_groupTagId`) is session-only and is not cleared, so the sections come
-back on exit.
+**Selection mode used to flatten the list.** Before #2075, `_selectionMode ? null : _buildGroupedItems()`
+dropped the *Group by category* sections whenever the mode was on. The code comment said this kept the batch
+flow "a single flat, uninterrupted list". The audit cited that check by line. #2075 (N4-S2) removed the
+`_selectionMode ? null :`. Grouping state (`_groupTagId`) is session-only and was never cleared, so the
+sections came back on exit.
 
 **Online mode does not end selection.** Turning online search on
 (`_onOnlineToggled`) swaps the body to online results but leaves
@@ -175,7 +174,7 @@ fixes the information, not the data. In detail:
   1. A selected id that is no longer in `CollectionData.dancesById` (deleted on
      another device and synced, or the caller deleted it from the row menu).
      Drop it in `_onCollectionData`. Without this the title says "14 selected"
-     while 13 dances exist, and the batch handlers silently `continue` past the missing one (`_applyTags` and `_batchSetLevel`).
+     while 13 dances exist, and the batch handlers silently `continue` past the missing one (`_applyTags`; `_batchSetLevel` reads its dances with one `getByIds`, which skips it).
   2. Entering **online mode** ends selection mode, closing the gap above. The toggle's handler is `_onOnlineToggled`.
 - When `_searchError != null` the search failed and `_results` was set to empty (in `_runSearch`). The "not shown" count must not read as "all 14 are hidden". The
   batch actions are disabled while the error shows. *Built in S1 (implementer's
@@ -193,9 +192,9 @@ reconcile rule.
 
 ## Q3. Keep *Group by category* while selecting?
 
-**What went wrong before (removed since).** The caller groups by *Contra Level*, long-presses a
-row to select, and the sections vanish. The row under their finger moves, and
-the list is a different shape from the one they started in (removed since).
+**Before #2075, selection mode hid the sections.** The caller groups by *Contra Level*, long-presses a
+row to select, and the sections vanish. The row under their finger moves, and the list is a different
+shape from the one they started in.
 
 **Does grouping need to be suppressed?** The code comment's reason ("a single flat
 list") is not a correctness argument. Grouping is a pure partition of
@@ -206,7 +205,7 @@ flat list when it re-sorts. The exception is the *batch tag* flow itself: if
 the caller adds the grouping tag to the selection, the rows move on exit. That
 is expected, and it already happens today because exit restores the sections.
 
-**Decided: keep grouping on** (N4-3 = (a), 2026-10-30, as recommended). The grouping `_selectionMode ? null :` that this asked to remove is (removed since). Give each section header a tri-state checkbox that selects or clears
+**Decided: keep grouping on** (N4-3 = (a), 2026-10-30, as recommended). The recommendation was to remove the `_selectionMode ? null :` from the grouping check; #2075 did that. Give each section header a tri-state checkbox that selects or clears
 that section's rows. This answers "batch-tag within a drawer" directly and costs
 no extra bar control.
 
@@ -596,7 +595,7 @@ guard tests, docs and waves.
 | # | Branch | Items | Main files | Size | Model | Depends on |
 | --- | --- | --- | --- | --- | --- | --- |
 | S1 | `feat/collection-select-all` | Select all; "N not shown" and *Deselect those not shown*; drop ids that no longer exist; end selection when online search turns on; `CollectionSelection` class | `search/collection_selection.dart` (new), `screens/dance_list_screen.dart` (`_selectionMode`, `_onCollectionData`, `_runSearch`, `_onOnlineToggled`, `_buildSelectionAppBar`, `_buildResultCount`), ARBs, `docs/user/collection.md`, `docs/design/ux.md` ("1. Collection (browse + search)"), tests | M (~300) | Sonnet | B14 and B15 (same file) |
-| S2 | `feat/selection-keeps-groups` | Keep grouping while selecting; section checkbox with semantics | `screens/dance_list_screen.dart` (`_buildSectionHeader`; the grouping ternary this row would remove is (removed since)), ARBs, tests | S–M (~200) | Sonnet | S1 |
+| S2 | `feat/selection-keeps-groups` | Keep grouping while selecting; section checkbox with semantics | `screens/dance_list_screen.dart` (`_buildSectionHeader`; removes the grouping check's `_selectionMode ? null :` (#2075)), ARBs, tests | S–M (~200) | Sonnet | S1 |
 | S3 | `feat/batch-delete` | `softDeleteMany`, `restoreMany`, Delete in the menu, confirmation through *Confirm before delete*, snackbar, failure path | `dance_repository.dart` (`softDelete`, `restore`), `dance_list_screen.dart`, `utils/confirm_delete.dart`, ARBs, core and widget tests | M (~350) | Opus (transaction, sync tombstones, shares the restore path with B9) | S1, B9 |
 | S4 | `feat/batch-status` | Status: one core method, one dialog; the grouped ⋮ menu | `dance_repository.dart` (beside `setLevelForMany`), a new batch dialog, `dance_list_screen.dart` (`_BatchMoreAction`, `_buildSelectionAppBar`), ARBs, tests | M (~220) | Sonnet | S1 |
 | S5 | `feat/batch-add-to-program` | Add to program for a list of dances, in list order; the multi-dance "already contains" question | `widgets/add_to_program_sheet.dart` and N3's list widget, `dance_list_screen.dart`, ARBs, tests | M (~350) | Opus (a multi-slot append and its Undo) | S4 (the grouped menu), N3-A2 (the list widget), F11 |
@@ -622,9 +621,9 @@ list; for S3, a failure mid-batch must leave every dance live.
 
 ## Risks not measured
 
-- **Large selections.** The batch handlers read each dance with `getById` before
-  writing to capture priors (`_batchSetLevel`, `_applyTags`). With *Select all* on a
-  collection of thousands, that is thousands of hydrations, each decoding
+- **Large selections.** Before the follow-ups described below, the batch handlers read each dance with
+  `getById` before writing to capture priors (`_batchSetLevel`, `_applyTags`). With *Select all* on a
+  collection of thousands, that was thousands of hydrations, each decoding
   `figures_json`, before the write begins. `CollectionData` already holds the
   hydrated dances (`data.dancesById`), so priors could come from there. Nobody
   has timed either path, and the S1 and S3 PRs must measure a 5,000-dance
