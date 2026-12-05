@@ -253,8 +253,15 @@ class FigureFold {
         _sentOut.addAll(sent);
         // A figure that re-bands the set (a slide, a slice, a single-file
         // promenade along it) sends couples out partway through a round
-        // (§10.3.2).
-        if (figure.operation.isItsOwnProgression) _reBandedOut.addAll(sent);
+        // (§10.3.2). A container is left out, even one holding such a
+        // figure: another child of it may be the one that sent them (agent's
+        // call).
+        final operation = figure.operation;
+        if (operation.isItsOwnProgression &&
+            operation is! FiguresInOrder &&
+            operation is! Meanwhile) {
+          _reBandedOut.addAll(sent);
+        }
       }
       return next;
     });

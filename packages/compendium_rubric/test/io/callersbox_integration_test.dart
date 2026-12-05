@@ -3867,6 +3867,74 @@ void main() {
       'CallingNotes': <Object?>[],
     });
 
+    /// Wandering Soul (Caller's Box #13764, permission `full`), with the
+    /// first progression flagged on the N2 swing after the shift.
+    String wanderingSoul() => jsonEncode({
+      'ID': '13764',
+      'Name': 'Wandering Soul',
+      'Authors': ['Test'],
+      'Permission': 'full',
+      'FormationBase': 'Duple Minor - Improper',
+      'FormationDetail': '',
+      'Progression': 'Double',
+      'Direction': '',
+      'Mixer?': '',
+      'phrases': [
+        {
+          'name': 'A1',
+          'figures': [
+            '(4) Balance long wave (NR, women face in)',
+            '(4) Circulate: Women cross, men loop right',
+            '(8) Partner swing',
+          ],
+        },
+        {
+          'name': 'A2',
+          'figures': [
+            '(2) Shift left',
+            '(6) Circle left 3/4 [with N2]',
+            '(8) N2 neighbor swing',
+          ],
+        },
+        {
+          'name': 'B1',
+          'figures': ['(16) Hey (WR;PL;MR;N2L;WR;PL;MR;N2L)'],
+        },
+        {
+          'name': 'B2',
+          'figures': [
+            '(7) Women allemande right 1',
+            '(9) N2 neighbor allemande left 1 & 3/4',
+          ],
+        },
+      ],
+      'CallingNotes': <Object?>[],
+    });
+
+    test('a flagged figure that reaches along the set keeps the couples a '
+        'slide sent out standing out', () async {
+      // Flagged on the N2 swing, the change-over re-bands the set once more;
+      // the couples the shift sent out stay out through it rather than being
+      // brought back in (agent's call; the 2026-12-05 review's Wandering Soul
+      // trace).
+      final adapter = core.CallersBoxAdapter();
+      final found = await adapter.discover(
+        core.ImportRequest(payload: wanderingSoul()),
+      );
+      final draft = adapter.parse(await adapter.fetch(found.single));
+      final record = Map<String, Object?>.of(
+        bridgeCoreDance(danceAsDanced(draft)).record,
+      );
+      final figures = record['figures']! as List;
+      expect((figures[4] as Map)['move'], 'swing');
+      record['figures'] = [
+        for (final (i, f) in figures.indexed)
+          {...(f as Map<String, Object?>), 'progression': i == 4},
+      ];
+      final dance = (parseDance(record) as Ok<Dance, Object>).value;
+      expect(compile(dance), isA<Compiled>());
+    });
+
     test('Indifferential Equations compiles', () async {
       final runs = await runCallersBoxPayload(indifferential(), label: '14176');
       expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');

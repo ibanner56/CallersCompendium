@@ -175,12 +175,19 @@ class OperationInvocation {
     Set<int> notServed = const {},
   }) {
     if (!progression) return next;
+    // A figure that reached along the set re-bands it once more after the
+    // change-over ([toggleBandPhase]), which would clear the re-marked
+    // couples again and bring them in; there the couples stay exempt, as
+    // before, and the toggle keeps the end rows out (agent's call).
+    final reached = _reached(progressions);
     final normalized = applyEndNormalization(
       next,
-      servedRound: waitingCouples(before).difference(notServed),
+      servedRound: reached
+          ? waitingCouples(before)
+          : waitingCouples(before).difference(notServed),
       endPairs: _endPairs,
     );
-    return _reached(progressions) ? toggleBandPhase(normalized) : normalized;
+    return reached ? toggleBandPhase(normalized) : normalized;
   }
 
   /// Whether this figure's change-over marks a Becket end pair waiting out

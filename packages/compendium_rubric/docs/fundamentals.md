@@ -1285,6 +1285,15 @@ applied to every couple a figure sent out, a reach's hand-back included (§10.7.
 progression danced in the wrong ring under the Ring of Power (§10.9) through, and Paper Lantern
 compiled that way.)*
 
+Two cases keep the old exemption, both the agent's call. A flagged figure that itself reaches
+along the set (a swing with N2, §10.7) re-bands the set once more after its change-over, so it
+exempts these couples as before and the re-banding keeps the end rows out; re-marking them first
+would have the re-banding clear them again and bring them in. And a container (`sequence`,
+`modifier`, `meanwhile`) never counts as the figure that sent a couple out, even one holding a
+slide, because another of its figures may have. Known limits, not met in the corpus: a figure
+danced in several progression steps (a flagged diagonal slice) does not read these couples, and
+neither does the swing that changes couples over through end crossing (§10.8).
+
 The exemption in step 2 is load-bearing: without it the same couple would be re-marked at every
 progression and wait out forever. Worked through on a four-row Duple Improper set:
 

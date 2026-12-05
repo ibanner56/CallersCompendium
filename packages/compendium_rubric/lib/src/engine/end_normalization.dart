@@ -61,8 +61,8 @@ import '../geometry/geometry.dart';
 ///
 /// A couple an unflagged slide, slice or single-file promenade along the set
 /// sent out since the last change-over has not served a round either, so
-/// `FigureFold` leaves it out of [servedRound] (`docs/fundamentals.md`
-/// §10.3.2).
+/// `FigureFold` leaves it out of [servedRound], unless the flagged figure
+/// itself reached along the set (`docs/fundamentals.md` §10.3.2).
 ///
 /// Omitted, it is derived from [formation] itself. That is correct for any
 /// caller whose transform left waiting-out state alone, which is every figure

@@ -393,7 +393,11 @@
 > 5,816), 8 gained (Indifferential Equations and Riding with Sarah in the
 > core set), none lost. 21 dances that already compiled now take another
 > reading, most often the circle "with N2" after a slide instead of the
-> slide.
+> slide. After review, a flagged figure that reaches along the set (an N2
+> swing after the shift, Wandering Soul) keeps the old exemption, and a
+> container never counts as the figure that sent a couple out (agent's
+> calls). Re-measured with those against `rubric` at `912a024c`: 4,955 to
+> 4,963, the same 8 gained, none lost, the same 21 placements moved.
 >
 > **A shadow roll away keeps the shadows' grouping (2026-12-04)**: a
 > `roll_away` with the shadows, danced one band phase over because that is

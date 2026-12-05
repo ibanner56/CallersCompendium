@@ -244,6 +244,12 @@ operation.apply(...)                       the figure's own transform
        └─ if the figure also reached along the set: toggleBandPhase(...)
 ```
 
+`applyHolding` (the path `FigureFold` takes) also takes `notServed`: the
+couples an unflagged slide, slice or single-file promenade along the set sent
+out since the last change-over. They are left out of `servedRound`, so they are
+re-marked, unless the flagged figure reached along the set (`fundamentals.md`
+§10.3.2). `finishHeldProgression` subtracts them the same way.
+
 `applyHolding` is the same, except that a flagged figure (not its own
 progression, not reaching) whose transform leaves no whole couple at either end
 returns its transform with `held: true` and no change-over; `FigureFold` owes
