@@ -192,6 +192,12 @@ behind §3.5's equality rule.
                                    else, for each remembered reading of an earlier figure
                                    (step d), in order, re-fold from the figure after it
                                    with the set in that reading; keep the first that Compiles
+                                   else, only inside withEarlierEndTrades (step 9), for each
+                                   earlier figure of this fold, in order: each pair
+                                   endEffectCandidates offers there (error not checked) that
+                                   it would not still offer here, traded in place before
+                                   that figure, re-folded from it; keep the first that
+                                   Compiles, with an endEffectSwap warning (§10.7)
                                    else return CompileError(opIndex, opName, error, warnings)
                         d. Ok   -> state = value; if the figure has a short-wave or
                                    spin-orbit reading, remember it and the fold so far
@@ -219,7 +225,11 @@ behind §3.5's equality rule.
                       4-6 inside withRingOfPower, then (if a figure names N2, N3 or N4)
                       inside both, kept only if it Compiles; no warning
                       (fundamentals §10.9)
-   Steps 7 and 8 are skipped inside withoutWholeDanceRetries, which the
+9. earlier trades <- on anything but Compiled: steps 4-6 once more inside
+                      withEarlierEndTrades, kept only if it Compiles; last of all,
+                      so it never changes how a dance that compiles otherwise
+                      gets there (fundamentals §10.7)
+   Steps 7, 8 and 9 are skipped inside withoutWholeDanceRetries, which the
    Caller's Box import uses to try every reading without them first.
    Inside withSwinglineStapler, step 3's start is first taken through the
    dance's last swing, facing the starting line's way (Swing.staplerStart),
@@ -936,9 +946,9 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 > the first such allemande, and only an allemande, are the agent's calls too.
 >
 > **The whole-dance retries come last** *(agent's call, 2026-12-02)*. All four
-> readings are first compiled without end crossing or the Ring of Power
-> (`withoutWholeDanceRetries`, `fundamentals.md` §10.9); only when none
-> compiles are they compiled again, in the same order, with both, and a
+> readings are first compiled without end crossing, the Ring of Power, or an
+> end trade before an earlier figure (`withoutWholeDanceRetries`, `fundamentals.md` §10.9); only when none
+> compiles are they compiled again, in the same order, with all three, and a
 > compile or a crash on that second pass is kept. Letting each reading use
 > them moved the progression of 190 compiling dances, nearly all from the N2
 > reading to the last figure, and 62 more through the ring.

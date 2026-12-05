@@ -416,6 +416,21 @@
 > with them written either N2 or N3; without its circle ¾ the N2 version
 > refuses as Warren's does, so its new placement is worth Hudson's look.
 >
+> **An end pair trades before an earlier figure (2026-12-05)**: when a figure
+> refuses, the end-effect retry now also tries, from each earlier figure in
+> turn, trading a pair that stood out at an end there, whatever the error
+> names (`fundamentals.md` §10.7). The agent's call, from Hudson's note on
+> The Baby Jo (18736), whose end pairs must cross before the shadow
+> promenade. Measured on top of the courtesy turn below: 4,986 to 4,993
+> compiled in scope (of 5,817), 7 gained (The Baby Jo in the core set;
+> Surfing on the Waves 15322, Molly On The Shore 16120, Arborland 19255,
+> Carousel 2657, December Joy 2666, Swing and Shift Left 3245), none lost,
+> no progression placement moved, and no dance that compiled before gained
+> a trade. It is the last resort, made only once every other retry has
+> failed: made with the others, it moved Wave Goodby to Winter (7280) and
+> Good Omens (8171) from their N2 placement to the last figure, and gave Do
+> Re Mi Re Do (18913) two trades it does not need.
+>
 > **A courtesy turn ends facing in, the lark on the left (2026-12-05)**: a
 > standalone `courtesy_turn` no longer always swaps the couple and reverses
 > their facing. Each couple keeps its two cells and ends facing in, the

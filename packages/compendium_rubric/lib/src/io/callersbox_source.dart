@@ -2028,8 +2028,9 @@ String? _staplerEndFacing(List<core.Figure> figures, int index) {
   return facing.key;
 }
 
-/// Runs [readings] without the compiler's whole-dance retries (end crossing
-/// and the Ring of Power, `withoutWholeDanceRetries`), and, unless that
+/// Runs [readings] without the compiler's whole-dance retries (end crossing,
+/// the Ring of Power and an end trade before an earlier figure,
+/// `withoutWholeDanceRetries`), and, unless that
 /// result is [settled], once more with them, keeping the second result only
 /// if it is [settled]. A compile or a crash settles a run in
 /// [runCoreDance], so a crash on the second pass is reported, not hidden.

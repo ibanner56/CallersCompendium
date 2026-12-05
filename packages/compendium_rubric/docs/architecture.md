@@ -146,7 +146,9 @@ comparison is performed in this case.
 
 A refusal can be retried before the loop exits: when the error names a dancer waiting at an end,
 the loop runs again from that figure with the waiting pair traded in place, and the retry is
-kept only if the whole dance then compiles (`fundamentals.md` §10.7). Otherwise the original
+kept only if the whole dance then compiles (`fundamentals.md` §10.7); as a last resort, once
+every other retry has failed, a pair that stood out at an end may trade before an earlier figure
+instead, whatever the error names. Otherwise the original
 error is the result. A refusal straight after a figure with another reading of where it left the
 set, the short waves of an allemande, shoulder round or hey (`fundamentals.md` §8.5.8) or a centre
 same-role swing ended with each pair in the other's place (§8.5.9), is retried from that reading

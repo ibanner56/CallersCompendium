@@ -1463,6 +1463,22 @@ The compiler reads it as a **retry**, not a rule applied to every figure (`compi
   hands four is never traded. *(Agent's call, 2026-11-24, from review; it costs no corpus dance.)*
 - The pair need not be partners: a figure that mixes the couples can leave a neighbour or shadow
   pair at the end, and they trade the same way. *(User-ruled, 2026-11-24.)*
+- When a figure **further on** refuses, whoever its error names, the fold is also run again
+  from **each earlier figure** of the fold, in order, with a pair that qualified there (alone at
+  an end, stood still in the figure before it while someone else moved, and out of that figure)
+  traded in place before it. A pair that stood out of a figure in the middle of the dance may
+  need to have crossed before a later figure moves them again, and by the time a figure
+  refuses, the error names whoever that figure could not place, not the pair. *(Agent's call,
+  2026-12-05, from Hudson's note on The Baby Jo (18736), whose ends he says should swap. It is
+  the last resort: `compile` makes it only once the plain fold and the whole-dance retries
+  (§10.8, §10.9) have all failed, and it is left out with them (`withoutWholeDanceRetries`), so
+  the Caller's Box import tries every placement of the progression without it first. Made with
+  the other retries, it moved two dances' progression from the walk to the next neighbours onto
+  the last figure, and gave Do Re Mi Re Do (18913), which compiles through end crossing and the
+  ring, two trades it does not need. A pair that could still trade straight before the refusing
+  figure is left to the retry there, which asks the refusal to name them. Measured on top of the
+  courtesy turn, it gained 7 dances, The Baby Jo among them, lost none, and moved no
+  placement.)*
 - The retried fold is kept **only if the whole dance compiles**. Otherwise the original refusal
   is reported, unchanged. So a retry can never cost a dance that compiles without it, and never
   turns one failure into a different one.
@@ -1474,8 +1490,9 @@ The compiler reads it as a **retry**, not a rule applied to every figure (`compi
   End crossing (§10.8), a different retry, does answer one.
 
 Nobody warps: the two dancers are the only ones who move, and they move to where each other
-stood. Trading just before the refusing figure stands for a trade made at any point since the
-last figure that moved them, since nothing moves them in between. A swing naming a distance set
+stood. Trading just before a figure stands for a trade made at any point since the
+last figure that moved them, since nothing moves them in between, so it is enough to try each figure the pair could next be
+moved by. A swing naming a distance set
 does turn them in place: when it swaps their sides, they have moved, and no trade is read back
 across it. When they already stood on the spots it gives them, only their facing changes, and the
 retry may still trade them after it (the agent's call: `endEffectCandidates` treats a dancer as
@@ -1636,8 +1653,8 @@ reaching pass throughs, the two retries together gained 43 dances and lost none 
 code with both switched off, The Hobbit and Elevenses among them.
 
 The Caller's Box import (`runCoreDance`) tries every reading of an unflagged progression without
-either whole-dance retry first, and only when none compiles tries them again with both
-(`withoutWholeDanceRetries`). A reading that compiles plainly, such as the N2 reading, is never
+either whole-dance retry first (nor the last resort, an end trade before an earlier figure,
+§10.7), and only when none compiles tries them again with them (`withoutWholeDanceRetries`). A reading that compiles plainly, such as the N2 reading, is never
 displaced by an earlier one that compiles only through end crossing or the ring *(agent's call,
 2026-12-02: letting each reading use them moved the progression of 190 compiling dances, nearly
 all from the N2 reading to the last figure, and 62 more through the ring)*.
