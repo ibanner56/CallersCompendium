@@ -164,6 +164,17 @@ final class Shift extends Operation {
     steps.removeWhere(
       (_, state) => state.row < 0 || state.row > formation.lastRow,
     );
+    // A shifter never steps into a row where anyone waits out at an end, a
+    // crossing at the end included: the end dancer who joined a centre wave
+    // there at a change-over (`docs/fundamentals.md` §10.2.4) leaves their
+    // side cell empty, and the lark beside the wave stays in the set
+    // *(user-ruled 2026-12-05, One Fish, Two Fish, Right and Left Through
+    // Fish; every shift and the crossing are the agent's call)*.
+    steps.removeWhere(
+      (_, state) => formation
+          .dancersInRow(state.row)
+          .any((other) => formation.stateOf(other).waitingOut),
+    );
     while (true) {
       _stopBlocked(formation, steps);
       final shifted = formation.withUpdates(steps);
