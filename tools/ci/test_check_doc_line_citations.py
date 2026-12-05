@@ -284,6 +284,82 @@ def test_bare_citations_in_audits_are_excluded() -> None:
     assert stale("`a.dart` (`:3`)\n", audit) == [":3"]
 
 
+def test_a_citation_pinned_to_a_commit_still_counts_and_says_so() -> None:
+    """A citation with `at `<sha>`` after it on the same line is pinned to that
+    commit, so its line does not drift: it still counts, and its reason names
+    the commit instead of saying the line drifts. Catches dropping a pinned
+    citation from the count, keeping the DRIFTS reason for one, and reading a
+    pin that comes before the citation or on another line."""
+    doc = (
+        "`a.dart:3` at `90fe5e8`, and `a.dart` (`:3` at `90fe5e8`)\n"
+        "`a.dart:3`\n"
+        "at `90fe5e8`\n"
+        "at `90fe5e8` `a.dart:3`\n"
+    )
+    found = reasons_of(doc)
+    assert [c for c, _ in found] == ["a.dart:3", ":3", "a.dart:3", "a.dart:3"], found
+    assert "pinned to commit 90fe5e8" in found[0][1], found[0]
+    assert "pinned to commit 90fe5e8" in found[1][1], found[1]
+    assert all("drifts" in r for _, r in found[2:]), found
+
+
+def test_mis_paired_backticks_do_not_make_a_bare_citation() -> None:
+    """`:N` counts only as a code span of its own. In `` `x`:3` y` `` the span
+    is `x`, so `:3` is plain text, and in `` `x`:4` y` `` the same holds for
+    `:4`. Catches a pattern that pairs any two backticks, so that the closing
+    backtick of one span opens the next `:N`."""
+    assert stale("`x`:3` y`\n") == []
+    assert stale("`a.dart` (`:3`) `x`:4` y`\n") == [":3"]
+
+
+def test_a_double_backtick_span_is_one_span_with_its_content() -> None:
+    """CommonMark reads ``:3``:4`` as the span ``:3``, then the text `:4`, then
+    an unclosed ``. So it is one citation, `:3`, and `:4` is not in a code span
+    and does not count. Catches a pattern that pairs the closing run of a span
+    with the next backtick run, which counts `:4` too. The full citation in a
+    double-backtick span still counts once."""
+    assert stale("`a.dart` ``:3``:4``\n") == [":3"]
+    assert stale("``a.dart:3`` and `a.dart:4`\n") == ["a.dart:3", "a.dart:4"]
+
+
+def test_only_exactly_80_and_443_are_ports() -> None:
+    """A port is `:80` or `:443` exactly. `:080` and `:0443` are line citations
+    when no path precedes them, so they count. Catches comparing the number
+    rather than its digits (``int("080") == 80``), and any widening of the
+    exception."""
+    assert stale("`:80` and `:443` (`:080`, `:0443`)\n") == [":080", ":0443"]
+
+
+def test_a_pin_belongs_to_the_citation_it_follows() -> None:
+    """A pin applies only to the citation before it, not to one that comes before
+    the pin's citation on the line. Catches a pin search that runs past the next
+    citation, so that `a.dart:3` takes the pin written after `app/lib/a.dart:3`."""
+    found = reasons_of("`a.dart:3` and `app/lib/a.dart:3` at `90fe5e8`\n")
+    assert [c for c, _ in found] == ["a.dart:3", "app/lib/a.dart:3"], found
+    assert "drifts" in found[0][1], found[0]
+    assert "pinned to commit 90fe5e8" in found[1][1], found[1]
+
+
+def test_a_closing_run_must_be_exactly_the_opening_length() -> None:
+    """In `` `a.dart:3``b` `` the `` `` `` run is not a closer for a single-backtick
+    opener, so the span is `a.dart:3``b` and is no citation. Catches a closer
+    pattern that accepts a longer run of backticks."""
+    assert stale("`a.dart:3``b`\n") == []
+
+
+def test_one_space_is_stripped_from_each_end_of_a_span() -> None:
+    """CommonMark reads `` `` :3 `` `` as the code ``:3``, so it is a bare citation.
+    Catches a span pattern that keeps the spaces and so misses it."""
+    assert stale("`` :3 ``\n") == [":3"]
+
+
+def test_a_citation_with_backticks_inside_a_double_backtick_span_still_counts() -> None:
+    """`` `` `a.dart:3` `` `` renders as code with its backticks shown. It counted
+    before the code-span rules and must still count once. Catches dropping the
+    inner backticks, which makes the span no citation."""
+    assert stale("`` `a.dart:3` ``\n") == ["a.dart:3"]
+
+
 def test_no_markdown_is_bad_input() -> None:
     root = make_tree({"app/lib/a.dart": DART})
     assert run_main(root, "--ceiling", "0")[0] == 2

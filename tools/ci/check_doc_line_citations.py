@@ -25,15 +25,23 @@ which leans on a file named earlier in the sentence, the table row or a
 previous line, and drifts the same way. Every bare match counts, whether or
 not the file it means can be found, and each span counts once, so
 `` `:467`–`:491` `` is two citations where `` `:467-491` `` is one. The one
-exception is `` `:80` `` and `` `:443` `` with no backticked ``.dart`` or ``.md``
-path before them on the line: in these docs those are the web ports a proxy
-listens on, not lines. After a path they count, and a range is never a port.
+exception is exactly `` `:80` `` and `` `:443` `` (`` `:080` `` is line 80) with no
+backticked ``.dart`` or ``.md`` path before them on the line: in these docs
+those are the web ports a proxy listens on, not lines. After a path they
+count, and a range is never a port.
 A time (`` `12:30` ``), a host and port
 (`` `localhost:8080` ``) or a Dart named argument (`` `label: x` ``) is not a
 citation, because the span does not start with the colon.
 
+A citation is a CommonMark code span, not any two backticks. In
+`` `x`:3` y` `` the span is `` `x` ``, so `:3` is plain text and is not counted.
+In ``` ``:3``:4`` ``` the span is ``:3``, and `:4` is outside it, so only `:3`
+counts.
+
 Each counted citation is a finding. Its reason says what a reader following it
-would hit. A bare citation is read against the nearest backticked ``.dart`` or
+would hit. A citation with ``at `<sha>` `` after it on the same line, and before the
+next citation, is pinned to that commit, so its reason names the commit instead of saying the line drifts:
+a reader on another commit cannot follow the line. A bare citation is read against the nearest backticked ``.dart`` or
 ``.md`` path before it on the same line; with none, its reason says the file is
 not named on this line. A path is resolved as a repo-relative path first,
 otherwise as a basename or partial path (``model/x.dart``) that is a path
@@ -66,19 +74,26 @@ DOCS_DIR = "docs"
 EXCLUDED_PREFIXES = ("docs/dev/audits/",)
 
 CITED_EXTENSIONS = (".dart", ".md")
-_CITATION_RE = re.compile(r"`([A-Za-z0-9_./\-]+\.(?:dart|md)):(\d+)(?:[-–](\d+))?`")
+# A CommonMark code span: an opening backtick run, closed by the next run of exactly
+# its length; a run with no matching closer is literal text. So in `` `x`:3` y` `` the
+# spans are `x` and ` y`, and the `:3` between them is plain text.
+_SPAN_RE = re.compile(r"(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)")
+# A span's content is a full citation, a bare one, or a path a bare one is read against.
+_CITATION_RE = re.compile(r"([A-Za-z0-9_./\-]+\.(?:dart|md)):(\d+)(?:[-–](\d+))?")
 # A span that is only `:N` or `:N-M`; the file it means is named elsewhere.
-_BARE_RE = re.compile(r"`:(\d+)(?:[-–](\d+))?`")
-# A backticked path, with or without a line, that a bare citation is read against.
-_PATH_RE = re.compile(r"`([A-Za-z0-9_./\-]+\.(?:dart|md))(?::\d+(?:[-–]\d+)?)?`")
-# Web ports a proxy listens on (`:80`, `:443`); not read as lines unless a path precedes them.
-PORTS = frozenset({80, 443})
+_BARE_RE = re.compile(r":(\d+)(?:[-–](\d+))?")
+_PATH_RE = re.compile(r"([A-Za-z0-9_./\-]+\.(?:dart|md))(?::\d+(?:[-–]\d+)?)?")
+# ``at `<sha>` `` after a citation on the same line: the lines are pinned to that commit.
+_PIN_RE = re.compile(r"\bat `([0-9a-f]{7,40})`")
+# Web ports a proxy listens on, spelled exactly: `:080` is line 80, not port 80.
+PORTS = frozenset({"80", "443"})
 NOT_NAMED = "file not named on this line"
 _COMMENT_PREFIXES = ("//", "/*", "*")
 DRIFTS = (
     "a line number drifts when lines are added above it; cite a symbol, "
     "a heading or the file"
 )
+PINNED = "pinned to commit {sha}; cite a symbol or heading so readers don't need that commit"
 
 
 @dataclass(frozen=True)
@@ -90,6 +105,15 @@ class Finding:
 
     def render(self) -> str:
         return f"{self.doc}:{self.line}: line citation `{self.citation}` ({self.reason})"
+
+
+@dataclass(frozen=True)
+class Cite:
+    start: int  # the opening backtick of its code span, on its line
+    end: int  # just past the closing backtick
+    shown: str  # the span's content, e.g. "a.dart:3" or ":3-6"
+    path: str | None  # the file a full citation names; None for a bare one
+    line: int  # the first line cited
 
 
 def markdown_files(root: Path) -> list[Path]:
@@ -150,9 +174,17 @@ def resolve(
     return None, "file not found"
 
 
-def check_line(root: Path, rel: str, line: int, cache: dict[str, list[str]]) -> str:
+def drift_reason(pin: str | None) -> str:
+    """[DRIFTS], or the commit a citation is pinned to, which is what [DRIFTS]
+    would otherwise have to say."""
+    return DRIFTS if pin is None else PINNED.format(sha=pin)
+
+
+def check_line(
+    root: Path, rel: str, line: int, cache: dict[str, list[str]], pin: str | None = None
+) -> str:
     """Return why a citation of [line] of [rel] fails: what it now lands on, or
-    [DRIFTS] when it still lands on code (which may not be the code meant)."""
+    [drift_reason] when it still lands on code (which may not be the code meant)."""
     if rel not in cache:
         text = (root / rel).read_text(encoding="utf-8", errors="replace")
         cache[rel] = text.splitlines()
@@ -164,7 +196,7 @@ def check_line(root: Path, rel: str, line: int, cache: dict[str, list[str]]) -> 
         return f"line {line} of {rel} is blank"
     if rel.endswith(".dart") and stripped.startswith(_COMMENT_PREFIXES):
         return f"line {line} of {rel} is only a comment"
-    return DRIFTS
+    return drift_reason(pin)
 
 
 def scan(root: Path) -> tuple[list[Finding], int, int]:
@@ -183,44 +215,84 @@ def scan(root: Path) -> tuple[list[Finding], int, int]:
     for doc in docs:
         rel_doc = doc.relative_to(root).as_posix()
         for n, text in enumerate(doc.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
-            for m in citations(text):
+            cites = citations(text)
+            for i, c in enumerate(cites):
                 seen += 1
-                shown = m.group(0).strip("`")
-                if m.re is _CITATION_RE:
-                    path, start, named = m.group(1), int(m.group(2)), ""
+                # A pin belongs to the citation it follows: it must come before the next one.
+                limit = cites[i + 1].start if i + 1 < len(cites) else len(text)
+                pin = pin_after(text, c.end, limit)
+                if c.path is not None:
+                    path, start, named = c.path, c.line, ""
                 else:
-                    start = int(m.group(1))
-                    path = named = nearest_path(text, m.start())
+                    start = c.line
+                    path = named = nearest_path(text, c.start)
                     if path is None:
-                        findings.append(Finding(rel_doc, n, shown, f"{NOT_NAMED}; {DRIFTS}"))
+                        findings.append(
+                            Finding(rel_doc, n, c.shown, f"{NOT_NAMED}; {drift_reason(pin)}")
+                        )
                         continue
                 resolved, reason = resolve(path, file_set, by_name, root)
                 if resolved is not None:
-                    reason = check_line(root, resolved, start, cache)
+                    reason = check_line(root, resolved, start, cache, pin)
                 if named:
                     reason = f"read as {resolved or path}: {reason}"
-                findings.append(Finding(rel_doc, n, shown, reason))
+                findings.append(Finding(rel_doc, n, c.shown, reason))
     return findings, len(docs), seen
 
 
-def is_port(m: re.Match[str]) -> bool:
-    return m.group(2) is None and int(m.group(1)) in PORTS
+def spans(text: str) -> list[tuple[int, int, str]]:
+    """Every code span on [text] as (start, end, content), in order. CommonMark
+    drops one space from each end of a span whose ends are both spaces."""
+    out = []
+    for m in _SPAN_RE.finditer(text):
+        raw = m.group(2)
+        spaced = len(raw) >= 2 and raw[0] == raw[-1] == " " and raw.strip(" ")
+        content = raw[1:-1] if spaced else raw
+        # `` `a.dart:3` `` renders as code with its backticks shown; it is still a citation.
+        if len(content) >= 2 and content[0] == content[-1] == "`":
+            content = content[1:-1]
+        out.append((m.start(), m.end(), content))
+    return out
 
 
-def citations(text: str) -> list[re.Match[str]]:
-    """Every full and bare line citation on [text], in the order they appear."""
-    full = list(_CITATION_RE.finditer(text))
-    bare = [
-        m for m in _BARE_RE.finditer(text)
-        if not (is_port(m) and nearest_path(text, m.start()) is None)
-    ]
-    return sorted(full + bare, key=lambda m: m.start())
+def citations(text: str) -> list[Cite]:
+    """Every full and bare line citation on [text], in the order they appear.
+    Only a code span can be one: a `:N` outside a span is plain text."""
+    out = []
+    for start, end, content in spans(text):
+        full = _CITATION_RE.fullmatch(content)
+        if full:
+            out.append(Cite(start, end, content, full.group(1), int(full.group(2))))
+            continue
+        bare = _BARE_RE.fullmatch(content)
+        if not bare:
+            continue
+        # A port is exactly `:80` or `:443`, with no path before it.
+        port = bare.group(2) is None and bare.group(1) in PORTS
+        if port and nearest_path(text, start) is None:
+            continue
+        out.append(Cite(start, end, content, None, int(bare.group(1))))
+    return out
 
 
 def nearest_path(text: str, end: int) -> str | None:
-    """The last backticked ``.dart`` or ``.md`` path in ``text[:end]``, if any."""
-    paths = list(_PATH_RE.finditer(text, 0, end))
-    return paths[-1].group(1) if paths else None
+    """The last backticked ``.dart`` or ``.md`` path in a code span that ends at
+    or before [end], if any."""
+    found = None
+    for _, span_end, content in spans(text):
+        if span_end > end:
+            break
+        m = _PATH_RE.fullmatch(content)
+        if m:
+            found = m.group(1)
+    return found
+
+
+def pin_after(text: str, end: int, limit: int) -> str | None:
+    """The commit a citation ending at [end] is pinned to: an ``at `<sha>` `` on
+    the same line after it and before [limit], the next citation, if any."""
+    m = _PIN_RE.search(text, end, limit)
+    return m.group(1) if m else None
 
 
 def read_ceiling(path: Path = CEILING_PATH) -> int:
