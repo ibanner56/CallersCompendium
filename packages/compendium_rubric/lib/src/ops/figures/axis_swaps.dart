@@ -291,9 +291,46 @@ final class ZigZag extends Operation {
 
   @override
   Result<Formation, OpError> perform(Formation formation) {
-    final passed = reflectBands(formation, rows: true);
+    var passed = reflectBands(formation, rows: true);
+    if (weavesSendOutActive &&
+        formation.type.couplesShareColumn &&
+        ender == ZigZagEnder.none) {
+      passed = isShiftedBandPhase(formation)
+          ? clearWaitingOut(passed)
+          : _sendOutAtEnds(passed);
+    }
     if (ender != ZigZagEnder.allemande) return Ok(passed);
     return Ok(twoFacedLines(passed, slide: turn));
+  }
+
+  /// [formation] with its end rows marked waiting out, and a whole couple
+  /// alone in one turned back to face into the set and normalized there, as
+  /// it stands at a change-over, keeping its number (`docs/fundamentals.md`
+  /// §8.5.14).
+  static Formation _sendOutAtEnds(Formation formation) {
+    final marked = markWaitingOut(formation, rows: [0, formation.lastRow]);
+    final updates = <DancerId, DancerState>{};
+    for (final row in {0, marked.lastRow}) {
+      final ids = marked.dancersInRow(row).toList();
+      if (ids.length != 2 || ids[0].coupleIndex != ids[1].coupleIndex) {
+        continue;
+      }
+      final facing = row == 0 ? Facing.down : Facing.up;
+      final normal = normalizeAlongHall(row: row, facing: facing);
+      final crossed = row == 0
+          ? marked.type.topEndCrossed
+          : marked.type.bottomEndCrossed;
+      for (final id in ids) {
+        final isLark = (id.role == Role.lark) != crossed;
+        updates[id] = marked
+            .stateOf(id)
+            .copyWith(
+              position: isLark ? normal.lark : normal.robin,
+              facing: facing,
+            );
+      }
+    }
+    return marked.withUpdates(updates);
   }
 
   @override

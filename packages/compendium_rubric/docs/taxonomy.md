@@ -2297,6 +2297,8 @@ To be defined later with worked examples.
   - With `ender: allemande`, each hands four's two couples then stand side by side in a
     two-faced line: the couple in the band's bottom row on the west half (`c0`, `c1`) and the top
     row's on the east half (`c3`, `c4`) for `slide: left`, the reverse for `slide: right`.
+  - In a Becket set, as a last resort, the weave can instead re-band the set as a slide does,
+    sending a couple alone at an end out (`docs/fundamentals.md` §8.5.14).
 - **normalization:** none — a weave/pass lands dancers back-to-back, not re-normalized.
 - **facing (output):** **flexible** (baseline; excluded from equality per D4). The single pass
   preserves travel direction along the set.

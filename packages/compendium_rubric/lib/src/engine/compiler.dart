@@ -167,7 +167,13 @@ CompileResult compile(Dance dance) {
   // it then compiles. Last, so it never changes how a dance that compiles
   // any other way gets there.
   final traded = withEarlierEndTrades(run);
-  return traded is Compiled ? traded : result;
+  if (traded is Compiled) return traded;
+  // After that, a Becket weave sending its end couples out (§8.5.14, the
+  // agent's call from Hudson's positions for Sleepy Sam's Late Night Jam):
+  // read on every weave it lost four dances that compile without it.
+  if (!dance.figures.any((f) => f.operation is ZigZag)) return result;
+  final weaved = withWeavesSendingOut(run);
+  return weaved is Compiled ? weaved : result;
 }
 
 /// [run] (the plain fold), then, for a dance that reaches and where they are
