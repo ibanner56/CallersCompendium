@@ -399,6 +399,23 @@
 > calls). Re-measured with those against `rubric` at `912a024c`: 4,955 to
 > 4,963, the same 8 gained, none lost, the same 21 placements moved.
 >
+> **A diagonal couples trade carries both progressions (2026-12-05)**: a
+> `Double` dance that flags nothing and has exactly one right and left
+> through on a diagonal, or one couples' slice falling back on the other
+> diagonal, tries that figure as both its progressions, right after the
+> alternating reading (`implementation.md` §10.1). User-ruled (Hudson on
+> Creme Fraiche and Warren's Roadhouse Reel); limiting it to one such figure
+> in a `Double` dance is the agent's call. Against `rubric` at `1e70c2be`:
+> 4,963 to 4,971 compiled in scope (of 5,816, now 5,817: one gained dance had
+> refused on a deferred figure), 8 gained (Creme Fraiche in the core set),
+> none lost. Devil's Fantasy, which compiled with the slice and the last
+> swing flagged, now progresses on the slice alone. Warren's Roadhouse Reel
+> still refuses as recorded: its neighbours after the slice are written N2
+> where the slice has carried every couple two places on (N3). Devil's
+> Fantasy writes its neighbours after the slice the same way and compiles
+> with them written either N2 or N3; without its circle ¾ the N2 version
+> refuses as Warren's does, so its new placement is worth Hudson's look.
+>
 > **A shadow roll away keeps the shadows' grouping (2026-12-04)**: a
 > `roll_away` with the shadows, danced one band phase over because that is
 > where they stand, leaves the set in that phase, so the next figures are
