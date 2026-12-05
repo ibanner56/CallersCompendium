@@ -1590,6 +1590,30 @@ It is not limited to the Ring of Power, since the reason holds wherever a couple
 Measured this way, no dance is gained or lost and no compiling dance changes its assumed
 progression.
 
+#### 10.7.2 Stranded partners rejoin at the ends
+
+A figure that mixes the couples (a shift, say) can leave each end row holding two dancers of
+**different** couples, both waiting out, each with their partner straight along the column from
+the **other** one. When the dance later refuses, the set is run again from a figure where that is
+so with each such pair **trading places**, so that each stands beside their partner, and with
+**nobody left waiting out**: the set then dances on in full hands fours *(Hudson's positions for
+The Law Firm of Rob and Sue (7214) and Song in the Night (2030), 2026-12-05: "End couples trade
+places so that they can be next to their partners")*. It is tried before each figure of the
+fold in order, first to last, only when every end row that holds a waiting dancer is such a
+pair and nobody waits out elsewhere, and not in a Becket set, where a flagged petronella's
+change-over marks the same shape and a later change-over brings it back (§10.2.3) *(the agent's
+calls, as is clearing every waiting mark)*. It answers a dance that refuses, not one that runs
+and lands elsewhere.
+
+It is a last resort, like the earlier-figure trade above: made only under
+`withEarlierEndTrades`, once nothing else compiles the dance, kept only if the whole dance then
+compiles, and only along a path that has made no other end trade. A dance that compiles this way
+carries an `endEffectSwap` warning at the figure the ends rejoined before
+(`partnersRejoinAtEnds` in `engine/end_effects.dart`). Measured against rubric `19f9f9f2`, it
+gained The Law Firm of Rob and Sue and its two alternates and lost nothing. Song in the Night
+still fails further on: after its second shift, Hudson's positions also bring the couple at the
+top back in, crossed, for the neighbour swing, which this rule does not do.
+
 ### 10.8 End crossing — the ends in a figure with the couples a distance on
 
 A figure naming the next, third or fourth neighbours (N2, N3, N4) is danced one or more

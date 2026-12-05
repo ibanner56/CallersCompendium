@@ -627,6 +627,36 @@ CompileResult _foldFrom(
             }
           }
         }
+        // Partners rejoining at the ends, before this figure or an earlier
+        // one: the last resort, too (§10.7.2).
+        if (earlierEndTradesActive && spentRows.isEmpty) {
+          for (final cp in checkpoints) {
+            final rejoined = partnersRejoinAtEnds(cp.state);
+            if (rejoined == null) continue;
+            final retry = _foldFrom(
+              dance,
+              input: input,
+              state: rejoined,
+              fold: cp.fold.copy(),
+              from: cp.index,
+              previous: cp.previous,
+              inherited: [
+                ...cp.warnings,
+                Warning(
+                  WarningKind.endEffectSwap,
+                  opIndex: cp.index,
+                  detail:
+                      'the dancers waiting at the ends trade places to stand '
+                      'beside their partners, and come back in for '
+                      '${dance.figures[cp.index].name}',
+                ),
+              ],
+              spentRows: {0, cp.state.lastRow},
+              waveRetried: waveRetried,
+            );
+            if (retry is Compiled) return retry;
+          }
+        }
         warnings.addAll(lints);
         // Short-circuit (§3.3): no expected/actual comparison is performed
         // once a figure refuses, so there is no final state to report.
