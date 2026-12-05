@@ -271,14 +271,19 @@ void main() {
       expectCustomLine('Square through (NR, PL, NR) without hands to new N');
     });
 
-    test('a comma bracket that is not a pass list is not counted', () {
-      for (final line in [
-        'Square through (optional, slow)',
+    test('a comma bracket that is not a pass list goes to later readers', () {
+      // The per-role reader turns the gendered shorthand into role tokens
+      // (#744); this decoder would have kept the raw bracket.
+      final roles = _parse(
         'Square through (W roll R, M side-step L)',
-      ]) {
-        final f = _parse(line, beats: 8).single;
-        expect(f.params['places'], isNull, reason: line);
-      }
+        beats: 8,
+      ).single;
+      expect(roles.move, 'square_through');
+      expect(roles.params['places'], isNull);
+      expect(roles.note, 'role2s roll right, role1s side-step left');
+      final prose = _parse('Square through (optional, slow)', beats: 8).single;
+      expect(prose.params['places'], isNull);
+      expect(prose.note, 'optional, slow');
     });
 
     test("through the Caller's Companion text import", () async {
