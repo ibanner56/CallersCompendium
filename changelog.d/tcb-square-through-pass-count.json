@@ -8,7 +8,7 @@
   },
   "core": {
     "changed": [
-      "The Caller's Box square-through pass list with no count (`Square through (NR;PL;NR)`) takes its count from its passes; without hands or as a comma list it still needs one."
+      "The Caller's Box square-through pass list with no count (`Square through (NR;PL;NR)`) takes its count from its passes; without hands it still needs one."
     ]
   }
 }
