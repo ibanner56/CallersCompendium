@@ -113,7 +113,9 @@ const List<int> _backupEnvelopeKey = [
 /// is never parsed: `encodeBackup` writes the envelope's version first, and a
 /// file that opens this way but is damaged is Restore's to refuse. A file
 /// within the import cap is judged by `isBackupContainerJson` instead, which
-/// accepts the key anywhere in the root object.
+/// accepts the key anywhere in the root object, unless the text is longer than
+/// [importMaxResponseBytes] characters: then, like this sniff, it needs the key
+/// to open the object.
 bool startsWithBackupEnvelope(List<int> head) {
   final end = math.min(head.length, kBackupEnvelopeSniffBytes);
   var i = 0;
