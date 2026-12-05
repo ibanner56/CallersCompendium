@@ -72,8 +72,7 @@ whose only record is on a branch loses its provenance with it. So:
   dated records). `` `:80` `` and `` `:443` `` with no backticked `.dart` or
   `.md` path before them on the line are read as web ports and not counted;
   after a path they count. Backticked `file.dart:N` and `doc.md:N` citations are down to 0;
-  the bare ones remain (`add-to-program-sheet.md` and `sync-spec.md` hold most), so the ceiling holds
-  that backlog and any new citation fails the check. It runs in
+  the bare ones are down to 0 too, so the ceiling is 0 and any new citation fails the check. It runs in
   `_checks.yml` and in its own `.github/workflows/doc-line-citations.yml`
   (`ci.yml` skips `_checks.yml` for a Markdown-only PR); the latter is not a
   required check. Since every citation counts, only a Markdown change can move

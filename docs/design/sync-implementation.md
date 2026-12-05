@@ -524,10 +524,11 @@ because a crash in the gap is otherwise permanent rather than transient: the
 marker would assert the scan is done, every later pass writes nothing, and "a
 pass that wrote nothing MUST NOT rebuild" then forbids the repair — leaving
 full-text and substring search silently not matching the rows the pass just
-fixed. `repositories.dart` already does exactly this (`:991`, `:1006`, `:1021`,
-with the owed-rebuild check at `:467`–`:491`); the two-step sweeps in the same
-file (`:557`, `:569`) are the ones with no derived data to rebuild, and copying
-those here is the mistake.
+fixed. `repositories.dart` already does exactly this (`_backfillChainHandIfNeeded`,
+with the owed-rebuild check at the top of `_runMigration`); the sweeps
+`_runMigration` calls that run no derived rebuild, such as
+`_repairPurgeCorruptionIfNeeded`, are the ones with no derived data to rebuild,
+and copying those here is the mistake.
 
 Two details of that shape are easy to drop and carry the whole guarantee. The
 flag must be **the existing `derivedRebuildRequiredKey`**, not one private to
@@ -538,9 +539,10 @@ obligation is on **any pass that writes a row, retry included**, not on the
 one-time pass: retry never writes the completion marker, so a rule shaped around
 step 3 would skip it, while retry is the path that runs forever and is therefore
 the likelier one to be interrupted. The reference implementation keys the flag
-off `rewroteAny` (`:985`) rather than off a lifecycle for exactly this reason,
-and says so at `:986`–`:990`. The same applies to the *clear*: it goes with the
-rebuild (`:1011`–`:1016`), not with the marker, or retry rebuilds and then
+off `rewroteAny` (in `_backfillChainHandIfNeeded`) rather than off a lifecycle
+for exactly this reason, and says so in a comment there. The same applies to
+the *clear*: it goes with the rebuild (in `_backfillChainHandIfNeeded`), not
+with the marker, or retry rebuilds and then
 leaves the flag standing for the next open to honour with a second
 whole-library recomputation.
 
