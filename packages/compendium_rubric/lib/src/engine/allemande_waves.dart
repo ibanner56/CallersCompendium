@@ -213,3 +213,38 @@ Formation? settledReadingAfter(
   final settled = normalizeWaveOffsets(state, alsoOutsideBands: true);
   return settled == state ? null : settled;
 }
+
+/// PROTOTYPE (Hudson's question, 2026-12-05): a role allemande of 1 or 1½
+/// danced in the centre (the pair started one on each side of the set)
+/// always ends in a short wave, the allemanding role in the centre and the
+/// centre joining the allemande's hand, placed as `form_short_waves` would
+/// place it (rows traded by §8.5.10 when needed). `null` when the rule does
+/// not apply or the wave cannot form.
+Formation? centreAllemandeShortWave(
+  Formation handed,
+  Formation state,
+  Allemande allemande,
+) {
+  if (const bool.fromEnvironment('NO_CENTRE_WAVE')) return null;
+  final who = allemande.who;
+  const allRoles = bool.fromEnvironment('CENTRE_WAVE_ANY_WHO');
+  if (!allRoles && who != WhoSet.role1s && who != WhoSet.role2s) return null;
+  if (allemande.turn != 1.0 && allemande.turn != 1.5) return null;
+  final settled = normalizeWaveOffsets(handed);
+  final pairs = whoPairsInSet(settled, who);
+  if (pairs.isEmpty) return null;
+  Position before(DancerId id) => settled.stateOf(id).position;
+  if (!pairs.every((pair) => before(pair.a).col != before(pair.b).col)) {
+    return null;
+  }
+  final wave = FormShortWaves(
+    centerHand: allemande.hand,
+    center: who,
+    sides: null,
+    tradeRows: !bool.fromEnvironment('CENTRE_WAVE_NO_TRADE'),
+  ).perform(state);
+  return switch (wave) {
+    Ok(:final value) => value,
+    _ => null,
+  };
+}

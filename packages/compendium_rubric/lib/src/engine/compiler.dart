@@ -313,7 +313,23 @@ CompileResult _foldFrom(
     final foldBefore = fold.copy();
     final outcome = fold.step(figure, state, index: index);
     switch (outcome) {
-      case Ok(:final value):
+      case Ok(value: final danced):
+        var value = danced;
+        if (figure.operation case final Allemande allemande) {
+          final wave = centreAllemandeShortWave(handed, danced, allemande);
+          if (wave != null) {
+            value = wave;
+            if (const bool.fromEnvironment('CENTRE_WAVE_LOG')) {
+              final traded = danced.dancers.keys.any((id) => danced.stateOf(id).position.row != wave.stateOf(id).position.row);
+              print('CENTREWAVE ${dance.name} @$index traded=$traded last=${index == dance.figures.length - 1} next=${index + 1 < dance.figures.length ? dance.figures[index + 1].name : '-'}');
+            }
+          } else if (const bool.fromEnvironment('CENTRE_WAVE_LOG') &&
+              allemande.turn >= 1 && allemande.turn <= 1.5 &&
+              (allemande.who == WhoSet.role1s ||
+                  allemande.who == WhoSet.role2s)) {
+            print('CENTRENOWAVE ${dance.name} @$index');
+          }
+        }
         warnings.addAll(lints);
         // Kept for the retry after a mismatched end, below. A fold that is
         // already a retry records none, so a mismatch is retried from one
