@@ -982,16 +982,13 @@ class _DanceListScreenState extends State<DanceListScreen>
           for (final id in ids)
             if (data.dancesById[id] case final dance?) data.entryFor(dance),
         ];
+        _searchedData = data;
         _searching = false;
       });
       // A dance to reveal that this search knew of and left out is filtered
       // away: drop the request rather than scroll later to a stale target.
       final reveal = _revealId;
-      if (reveal != null &&
-          data.dancesById.containsKey(reveal) &&
-          !ids.contains(reveal)) {
-        _revealId = null;
-      }
+      if (reveal != null && _leftOutBySearch(reveal)) _revealId = null;
       _scheduleRevealIfListed();
     } catch (error, stackTrace) {
       if (!mounted || seq != _searchSeq) return;
@@ -1001,6 +998,8 @@ class _DanceListScreenState extends State<DanceListScreen>
         // Clear stale results so the live count matches the error state rather
         // than announcing the previous (now incorrect) count.
         _results = const [];
+        // No search completed, so nothing is known to be left out.
+        _searchedData = null;
         _searching = false;
       });
     }
@@ -3244,12 +3243,24 @@ class _DanceListScreenState extends State<DanceListScreen>
   /// a few are enough for any realistic Collection.
   static const _maxRevealAttempts = 8;
 
+  /// The snapshot the last completed search ran against: a dance it holds
+  /// and [_results] lacks is one the search leaves out.
+  CollectionData? _searchedData;
+
   @override
   void revealDance(String danceId) {
-    _revealId = danceId;
+    // The search after a save can complete before the request arrives (the
+    // save is written before the editor closes), so a dance it already left
+    // out is dropped here; otherwise the next search would scroll to it.
+    _revealId = _leftOutBySearch(danceId) ? null : danceId;
     _revealAttempts = 0;
     _scheduleRevealIfListed();
   }
+
+  /// Whether the last completed search knew of [danceId] and left it out.
+  bool _leftOutBySearch(String danceId) =>
+      (_searchedData?.dancesById.containsKey(danceId) ?? false) &&
+      !_results.any((e) => e.dance.id == danceId);
 
   /// Starts the scroll once [_results] holds the dance to reveal. Called on a
   /// request and after every completed search, since a just-saved dance
