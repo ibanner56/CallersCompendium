@@ -4150,4 +4150,120 @@ void main() {
       expect(diagonalTradeProgressionIndex(twoTrades), isNull);
     });
   });
+
+  group('the end robin joins the centre wave at a change-over', () {
+    /// A Becket CW Caller's Box payload from its figure lines.
+    String payload(String id, String progression, List<List<String>> phrases) =>
+        jsonEncode({
+          'ID': id,
+          'Name': 'Caller\'s Box #$id',
+          'Authors': ['Test'],
+          'Permission': 'full',
+          'FormationBase': 'Duple Minor - Becket',
+          'FormationDetail': '',
+          'Progression': progression,
+          'Direction': 'CW',
+          'Mixer?': '',
+          'phrases': [
+            for (final (i, lines) in phrases.indexed)
+              {
+                'name': ['A1', 'A2', 'B1', 'B2'][i],
+                'figures': lines,
+              },
+          ],
+          'CallingNotes': <Object?>[],
+        });
+
+    /// One Fish, Two Fish, Right and Left Through Fish (Caller's Box #14938,
+    /// permission `full`), verbatim.
+    String oneFish() => payload('14938', 'Double', [
+      ['(8) Circle left 3/4', '(4) Balance ring', '(4) Pass the ocean'],
+      [
+        '(4) Balance wave of four (NR,ML)',
+        '(2) Walk forward to N2',
+        '(10) N2 neighbor swing',
+      ],
+      [
+        '(8) Right and left through with neighbor N2',
+        '(4) N2 women allemande right 3/4 || Men shift left',
+        '(4) N3 women allemande left 3/4',
+      ],
+      ['(4) Partner balance', '(12) Partner swing'],
+    ]);
+
+    test(
+      'One Fish, Two Fish, Right and Left Through Fish compiles, '
+      'progressing on the walk forward and the women\'s N2 allemande',
+      () async {
+        // Caller's Box #14938, permission `full`, verbatim. Hudson's
+        // positioning-sheet answers (2026-12-05): the robin of the couple out
+        // at each end joins the robins' wave in "N2 women allemande right 3/4
+        // || Men shift left" and dances the N3 allemande with the robin who
+        // stood at that end of it (§10.2.4).
+        final runs = await runCallersBoxPayload(oneFish(), label: '14938');
+        expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+        expect(runs.single.assumedProgressionAt, 4);
+        expect(
+          runs.single.warnings.map((w) => w.detail),
+          contains(
+            contains('figure 8 (meanwhile) was assumed to be progression 2'),
+          ),
+        );
+      },
+    );
+
+    test('the larks shift beside the wave, never into the end rows', () async {
+      // Hudson's positions after "N2 women allemande right 3/4 || Men shift
+      // left" (2026-12-05): the end robins join the robins' wave, and the
+      // larks beside the couples waiting out (L-D at the top, L-E at the
+      // bottom) stay in their rows rather than taking the cells they left.
+      final adapter = core.CallersBoxAdapter();
+      final found = await adapter.discover(
+        core.ImportRequest(payload: oneFish()),
+      );
+      final draft = adapter.parse(await adapter.fetch(found.single));
+      final bridged = bridgeCoreDance(
+        danceAsDanced(draft),
+        useNextNeighborsFallback: true,
+      );
+      final dance = (parseDance(bridged.record) as Ok<Dance, Object>).value;
+      expect(dance.figures[7].operation, isA<Meanwhile>());
+      var state = dance.instantiate();
+      final fold = FigureFold();
+      for (var i = 0; i <= 7; i++) {
+        state = fold.step(dance.figures[i], state, index: i).valueOrNull!;
+      }
+      Position at(Role role, int couple) =>
+          state.stateOf(DancerId(couple, role)).position;
+      // Couples: A=0, B=1, D=3, E=4, G=6.
+      expect(at(Role.robin, 1), const Position(0, 2), reason: 'R-B joined');
+      expect(at(Role.robin, 6), const Position(7, 2), reason: 'R-G joined');
+      expect(at(Role.lark, 3), const Position(1, 0), reason: 'L-D stayed');
+      expect(at(Role.lark, 4), const Position(6, 4), reason: 'L-E stayed');
+    });
+
+    test('an unflagged role allemande leaves the end dancer out: Cut to the '
+        'Jack (for Annie) still compiles', () async {
+      // Caller's Box #19839, permission `full`, verbatim. The larks' 1¼ in
+      // the meanwhile is no change-over, so the lark out at the top stays
+      // out of their wave; joining it, he never left the centre.
+      final runs = await runCallersBoxPayload(
+        payload('19839', 'Single', [
+          [
+            '(8) Slice left',
+            '(8) Men allemande left 1 & 1/4 || Women orbit clockwise 1/2',
+          ],
+          [
+            '(4) Men balance long wave in center',
+            '(4) Partner pass left',
+            '(8) Women allemande right 1 & 1/2',
+          ],
+          ['(4) Neighbor balance', '(12) Neighbor swing'],
+          ['(2) Circle left 1/4', '(14) Partner swing'],
+        ]),
+        label: '19839',
+      );
+      expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+    });
+  });
 }

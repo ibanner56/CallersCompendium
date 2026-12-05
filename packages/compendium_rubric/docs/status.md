@@ -439,6 +439,21 @@
 > `(6) Square through (N0L;PR;N0L)` now reads as three passes with the
 > previous neighbours and partner, compiled before and still does.
 >
+> **The end robin joins the centre wave at a change-over (2026-12-05)**: in
+> a role allemande ending in a wave (¼, ¾, 1¼, …) that turns pairs across into a centre wave, and is
+> (or is part of) the figure flagged as the progression, a dancer of that
+> role waiting out at an end steps into the centre of their row beside the
+> wave, so the change-over brings them back in there, and a `shift` never
+> steps a dancer into a row where anyone waits out (`fundamentals.md`
+> §10.2.4). User-ruled (Hudson's positions for One Fish, Two Fish, Right and
+> Left Through Fish: the end robins join, "like Mary Cay's Reel or Maid
+> Marian's Fancy", and the larks stay out of the end rows); limiting it to the flagged figure is the agent's call
+> (on every figure, Cut to the Jack's out lark joined the men's 1¼ wave and
+> never left it). Against `rubric` at `423a2d65`: 4,972 to 4,973 compiled
+> in scope (of 5,817), 1 gained (One Fish, Two Fish, in the core set), none
+> lost, no progression placement moved; the shift rule alone changes no
+> dance's outcome or placement.
+>
 > **A shadow roll away keeps the shadows' grouping (2026-12-04)**: a
 > `roll_away` with the shadows, danced one band phase over because that is
 > where they stand, leaves the set in that phase, so the next figures are

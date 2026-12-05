@@ -1502,7 +1502,7 @@ To be defined later with worked examples.
   naming N2, N3 or N4, a dancer who would step off an end crosses to the other side instead, as
   the end larks of Mary Cay's Reel do *(user-ruled 2026-12-01, from Hudson's positions)*. Only a
   dancer facing across from a side line crosses, landing in their own row and turning to face back
-  into the set *(agent's call)*; a taken cell there keeps them in place, as staying put is ruled. A dancer waiting out at an end does not shift *(agent's call)*. A shifter must also
+  into the set *(agent's call)*; a taken cell there keeps them in place, as staying put is ruled. A dancer waiting out at an end does not shift *(agent's call)*. Nor does a shifter step into a row where any dancer waits out, even when that dancer has left their side cell to join a centre wave at a change-over (`fundamentals.md` §10.2.4), and that holds for a crossing at an end too *(user-ruled 2026-12-05, One Fish, Two Fish, Right and Left Through Fish; applying it to every shift and to the crossing is the agent's call: on the corpus it changes nothing else)*. A shifter must also
   leave any wave beside them able to settle into the side lines before the next figure
   (§8.5.4): if settling would put two dancers in one cell, every shifter who landed in a row
   where a dancer stands off the side columns stays put instead (all of them, not only the one
