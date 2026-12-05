@@ -268,6 +268,7 @@ const Map<String, _FigureBuilder> _registry = {
   'contra_corners': _buildContraCorners,
   'courtesy_turn': _buildCourtesyTurn,
   'cross_trails': _buildCrossTrails,
+  'dolphin_hey': _buildDolphinHey,
   'do_si_do': _buildDoSiDo,
   'down_the_hall': _buildDownTheHall,
   'facing_star': _buildFacingStar,
@@ -783,6 +784,10 @@ Operation _buildCast(_Params p) => Cast(
   whom: p.optionalWhoBesidesShadows(['whom']),
   destination: p.optionalString(['destination']),
 );
+
+// A full dolphin hey moves nobody, so its params are not read (see
+// [DolphinHey]).
+Operation _buildDolphinHey(_Params p) => const DolphinHey();
 
 Operation _buildCircularHey(_Params p) => CircularHey(
   who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.neighbors),

@@ -797,7 +797,7 @@ void main() {
       // the blame for a dance the import could not structure.
       final draft = await withPromenadeAt(4, {'who': 'partners'});
       final figures = [...decodedFigures(draft.dance)!];
-      figures[1] = core_test.testFigure(move: 'dolphin_hey');
+      figures[1] = core_test.testFigure(move: 'hey_for_three');
       final run = runCoreDance(
         core.StructuredDraft(
           dance: draft.dance.copyWith(figures: figures),

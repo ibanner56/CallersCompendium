@@ -165,20 +165,19 @@ void main() {
     test('names an unbuilt figure instead of skipping it', () {
       // Silently dropping a figure would change the dance and then compare the
       // result against the oracle anyway, reporting a confident wrong answer.
-      // `dolphin_hey` is a genuinely held figure (`docs/taxonomy.md`, Held
-      // table): it needs a rule for a pair weaving as one place in the line.
+      // `hey_for_three` is a figure this compiler has not built.
       final error = _parseErr('''
 {
   "title": "T",
   "form": "contra",
   "formation": { "shape": "dupleImproper", "detail": "improper" },
   "progression": "single",
-  "figures": [ { "move": "dolphin_hey", "params": {} } ]
+  "figures": [ { "move": "hey_for_three", "params": {} } ]
 }
 ''');
 
       expect(error.path, 'figures[0].move');
-      expect(error.message, contains('dolphin_hey'));
+      expect(error.message, contains('hey_for_three'));
     });
 
     test('Poetry in Motion parses now that its figures are built', () {
@@ -716,7 +715,7 @@ void main() {
     // malformed, because no amount of implementation work would fix that.
 
     test('an unimplemented move is deferred', () {
-      final error = _parseErr(_record('{"move": "dolphin_hey"}'));
+      final error = _parseErr(_record('{"move": "hey_for_three"}'));
 
       expect(error.path, 'figures[0].move');
       expect(error.deferred, isTrue);
