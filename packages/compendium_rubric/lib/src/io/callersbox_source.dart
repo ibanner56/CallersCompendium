@@ -1512,7 +1512,9 @@ int _slidesIn(core.Figure figure) =>
 /// - a note that dances *with* the next neighbours ("[with N2]", which the
 ///   import writes `with nextNeighbors`) reaches for them, as a param does;
 /// - a note that ends *facing* them ("face N2") says the progression is done by
-///   the end of that figure, so the figure itself is the placement.
+///   the end of that figure, so the figure itself is the placement; a walk
+///   forward to them ("Walk forward to N2", [_walksToNextNeighbours]) does
+///   the same.
 ///
 /// A dance that names the next neighbours and later names plain `neighbors`
 /// again has left its minor set and come back, so that N2 is not a
@@ -1537,7 +1539,7 @@ int? nextNeighborsProgressionIndex(core.Dance dance) {
     final figure = figures[index];
     if (_namesNextNeighbors(figure)) return index == 0 ? null : index - 1;
     final reaches = _noteReaches(figure);
-    final faces = _noteFaces(figure);
+    final faces = _noteFaces(figure) || _walksToNextNeighbours(figure);
     if (!reaches && !faces) continue;
     if (figures.skip(index + 1).any(_namesNeighbors)) continue;
     if (reaches) return index == 0 ? null : index - 1;
@@ -1644,6 +1646,29 @@ bool _namesNextNeighbourRole(core.Figure figure) =>
     figure.subFigures.any(_namesNextNeighbourRole);
 
 bool _noteFaces(core.Figure figure) => _noteSays(figure, _faceNextNeighbors);
+
+/// Whether [figure], or any figure inside it, is a walk forward to the next
+/// neighbours: "Walk forward to N2", which the import keeps as a
+/// `pass_through` noted `to n2`, with the subject who walks if one is stated
+/// (`role2s to n2`), any neighbour word the line used (`to neighbor n2`), and
+/// any annotation as later `;` clauses. The walk ends facing them, as "face
+/// N2" does, so it is read the same way, whichever dancers the line says walk
+/// *(agent's call, 2026-12-05, from Hudson's note on Mountains in Sunny
+/// Windows, whose neighbour swing after its pass through along is still with
+/// the original neighbours)*. Only the N2 reading reads walks; the N3 and N4
+/// readings do not (agent's call: no corpus dance depends on one).
+bool _walksToNextNeighbours(core.Figure figure) =>
+    (figure.move == 'pass_through' &&
+        (figure.note ?? '')
+            .split(';')
+            .any((clause) => _walkToNextNeighbours.hasMatch(clause.trim()))) ||
+    figure.subFigures.any(_walksToNextNeighbours);
+
+/// The note clause the import writes for "Walk forward to N2".
+final _walkToNextNeighbours = RegExp(
+  r'^(?:\w+\s+)?to\s+(?:(?:neighbou?rs?|n)\s+)?n2$',
+  caseSensitive: false,
+);
 
 /// The spellings of the farther neighbour sets that mark a later progression:
 /// N3 (`thirdNeighbors`) the second, N4 (`fourthNeighbors`) the third.
