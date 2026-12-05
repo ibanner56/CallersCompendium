@@ -1015,6 +1015,7 @@ BridgedDance bridgeCoreDance(
                 ? _aroundTheSetParams(figures[index])
                 : {
                     ..._recordParams(figures[index].params),
+                    'eighths': ?_circleEighths(figures[index]),
                     if (figures[index].move == 'zig_zag' &&
                         _noteSays(figures[index], _twoFacedLine))
                       'ender': 'allemande',
@@ -1499,6 +1500,24 @@ bool _namesNeighbors(core.Figure figure) =>
 final _withNextNeighbors = RegExp(
   r'\bwith\s+(?:\w+\s*(?:,|\band\b)\s*)*(N2|nextNeighbors?)\b',
 );
+
+/// The amount a `circle`'s note states in eighths of a turn ("3/8" is 3),
+/// when it is an odd number of eighths that the import rounded to the
+/// figure's `places` (`docs/fundamentals.md` §8.5.13), else `null`.
+int? _circleEighths(core.Figure figure) {
+  if (figure.move != 'circle') return null;
+  final match = _eighthsNote.firstMatch((figure.note ?? '').trim());
+  if (match == null) return null;
+  final eighths =
+      int.parse(match.group(1) ?? '0') * 8 + int.parse(match.group(2)!);
+  if (eighths.isEven) return null;
+  final places = figure.params['places'];
+  if (places is! int || places != (eighths + 1) ~/ 2) return null;
+  return eighths;
+}
+
+/// A note that is only an amount in eighths: "3/8", "1 & 3/8".
+final _eighthsNote = RegExp(r'^(?:([0-9]+)\s*(?:&|and)\s*)?([0-9]+)\s*/\s*8$');
 
 /// A note clause saying a weave ends in a two-faced line ("Weave the line
 /// ...; form two-faced line"), which lands as `ender: allemande` does

@@ -773,6 +773,12 @@ To be defined later with worked examples.
   **clockwise for `turn=left`**, counter-clockwise for `turn=right`. With `p = places mod 4`:
   `turn=left ⇒ new[O[k]] = old[O[(k−p) mod 4]]`; `turn=right ⇒ new[O[k]] = old[O[(k+p) mod 4]]`.
   Middle columns (c1–c3) stay empty.
+  - **An odd number of eighths from centre long waves** (fundamentals §8.5.13): the Caller's Box
+    bridge passes a note amount such as "3/8" as the Rubric-only param `eighths`. From centre
+    long waves the waves settle first and the ring turns from there by what the amount leaves:
+    one place less than `places` when settling moved the centre dancers the way the circle
+    travels, `places` when it moved them the other way. User-ruled for A Gift to the Grange
+    (2026-12-05); the general rule is the agent's call. Anywhere else `eighths` is ignored.
 - **normalization:** none.
 - **h4 contribution:** 0.
 - **progression-eligible:** yes — when `progression:true`, the §10.2 end-normalization runs on

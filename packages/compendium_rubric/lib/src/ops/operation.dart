@@ -195,9 +195,10 @@ sealed class Operation {
   /// those whose premise depends on the set they are handed: a `pass_through`
   /// along the set from short waves walks forward out of them and keeps its
   /// columns, so it lands in short waves with the next couple (see
-  /// [PassThrough]); and a half `allemande` by the centres of a two-faced
-  /// line turns where they stand (see [Allemande], `docs/fundamentals.md`
-  /// §8.5.12).
+  /// [PassThrough]); a half `allemande` by the centres of a two-faced line
+  /// turns where they stand (see [Allemande], `docs/fundamentals.md`
+  /// §8.5.12); and a `circle` of an odd number of eighths from centre long
+  /// waves counts from them, settling them itself (see [Circle], §8.5.13).
   bool keepsWaveOffsetsIn(Formation formation) => preservesWaveOffsets;
 
   /// Whether the set stays grouped as this figure found the shadows, when it

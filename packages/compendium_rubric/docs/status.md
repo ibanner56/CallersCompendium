@@ -373,6 +373,16 @@
 > 4,942 compiled in scope (of 5,816), 10 gained, none lost, 3 in the core
 > set (Boys from Brooklyn, Birds from Urbana, The Boys From Urbana).
 >
+> **A circle of eighths from centre long waves (2026-12-05)**: a `circle`
+> of an odd number of eighths ("Single file promenade clockwise 3/8", which
+> imports rounded to 2 places) danced from centre long waves lands every
+> dancer on a corner, half a place less or more than the amount from where
+> the waves settle, by which way they settle (`fundamentals.md` §8.5.13).
+> User-ruled (Hudson's positions for A Gift to the Grange); the general rule
+> and reading the amount from the note are the agent's calls. Against `rubric` at `9c39dbac`: 4,954 to 4,955 compiled in
+> scope (of 5,816), 1 gained (A Gift to the Grange, in the core set), none
+> lost.
+>
 > **A shadow roll away keeps the shadows' grouping (2026-12-04)**: a
 > `roll_away` with the shadows, danced one band phase over because that is
 > where they stand, leaves the set in that phase, so the next figures are
