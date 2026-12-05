@@ -12212,7 +12212,13 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String publishedCollectionInLibrary(int held, int total) {
-    return '$held van $total dansen in je bibliotheek';
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$held van $total dansen in je bibliotheek',
+      one: '$held van 1 dans in je bibliotheek',
+    );
+    return '$_temp0';
   }
 
   @override

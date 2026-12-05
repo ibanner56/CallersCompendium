@@ -11656,7 +11656,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String publishedCollectionInLibrary(int held, int total) {
-    return '$total 件中 $held 件のダンスがライブラリにあります';
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total 件中 $held 件のダンスがライブラリにあります',
+    );
+    return '$_temp0';
   }
 
   @override

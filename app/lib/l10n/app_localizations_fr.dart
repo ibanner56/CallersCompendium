@@ -12266,7 +12266,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String publishedCollectionRightsLine(String label, String value) {
-    return '$label : $value';
+    return '$label : $value';
   }
 
   @override
@@ -12293,7 +12293,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String publishedCollectionInLibrary(int held, int total) {
-    return '$held sur $total danses dans votre bibliothèque';
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$held sur $total danses dans votre bibliothèque',
+      one: '$held sur 1 danse dans votre bibliothèque',
+    );
+    return '$_temp0';
   }
 
   @override

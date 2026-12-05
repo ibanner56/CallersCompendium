@@ -411,6 +411,21 @@ void main() {
       expect(find.text('42 of 50 dances in your library'), findsOneWidget);
     });
 
+    testWidgets('a one-dance collection says dance, not dances', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        source: manifest().replaceFirst('"danceCount":50', '"danceCount":1'),
+        status: const PublishedCollectionStatus(
+          heldCount: 1,
+          importedVersion: '2.0.0',
+        ),
+      );
+
+      expect(find.text('1 of 1 dance in your library'), findsOneWidget);
+    });
+
     testWidgets('an older imported version offers an update', (tester) async {
       await pump(
         tester,
@@ -445,6 +460,57 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+  });
+
+  group('labelledLine bolds the label the translation placed', () {
+    List<(String, bool)> runs(Widget widget) {
+      final text = widget as Text;
+      final span = text.textSpan;
+      if (span == null) return [(text.data!, false)];
+      return [
+        for (final child in (span as TextSpan).children!.cast<TextSpan>())
+          (child.text!, child.style?.fontWeight == FontWeight.bold),
+      ];
+    }
+
+    test('label first, with the punctuation after it', () {
+      expect(runs(labelledLine((l, v) => '$l: $v', 'Basis', 'author')), [
+        ('Basis: ', true),
+        ('author', false),
+      ]);
+    });
+
+    test('a narrow no-break space before the colon stays in the bold run', () {
+      expect(
+        runs(labelledLine((l, v) => '$l\u202f: $v', 'Licence', 'CC0-1.0')),
+        [('Licence\u202f: ', true), ('CC0-1.0', false)],
+      );
+    });
+
+    test('a value containing the label word is not bolded', () {
+      expect(runs(labelledLine((l, v) => '$l: $v', 'Lizenz', 'Keine Lizenz')), [
+        ('Lizenz: ', true),
+        ('Keine Lizenz', false),
+      ]);
+    });
+
+    test('a translation that puts the value first bolds only the label', () {
+      expect(
+        runs(labelledLine((l, v) => 'Von $v ($l)', 'Lizenz', 'Keine Lizenz')),
+        [
+          ('Von Keine Lizenz', false),
+          (' (', false),
+          ('Lizenz', true),
+          (')', false),
+        ],
+      );
+    });
+
+    test('a format that drops an argument is shown plain', () {
+      expect(runs(labelledLine((l, v) => v, 'License', 'CC0-1.0')), [
+        ('CC0-1.0', false),
+      ]);
     });
   });
 

@@ -11618,7 +11618,7 @@
   "@publishedCollectionSummary": {
     "x-sourceSha256": "6dcd48a2ed61dd9fc023316c6d38a6a43664c6be261fa9ce794738edbbc6dfaf"
   },
-  "publishedCollectionRightsLine": "{label} : {value}",
+  "publishedCollectionRightsLine": "{label} : {value}",
   "@publishedCollectionRightsLine": {
     "x-sourceSha256": "228959acecadf2e1bbb428ff3b98a8f7549ad658fa455925a1b10356ab2b4572"
   },
@@ -11650,9 +11650,9 @@
   "@publishedCollectionNotImported": {
     "x-sourceSha256": "7e64a26b6811b1a47fd156ac7a4e8aa51535fc84da23c2ce8f7851363e55031c"
   },
-  "publishedCollectionInLibrary": "{held} sur {total} danses dans votre bibliothèque",
+  "publishedCollectionInLibrary": "{total, plural, =1{{held} sur 1 danse dans votre bibliothèque} other{{held} sur {total} danses dans votre bibliothèque}}",
   "@publishedCollectionInLibrary": {
-    "x-sourceSha256": "52291d34ca0b2103b0cd548c24ab31d1103aa5ac71d6615e86c11536b0bf9e74"
+    "x-sourceSha256": "f672b9b68c5534ff8bd825a8142914b6883f75e35eb93a4735491bb6f6088cb1"
   },
   "publishedCollectionUpdateAvailable": "Mise à jour disponible : vous avez la version {version}",
   "@publishedCollectionUpdateAvailable": {

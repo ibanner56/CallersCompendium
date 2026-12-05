@@ -12143,7 +12143,13 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String publishedCollectionInLibrary(int held, int total) {
-    return '$held af $total danse i dit bibliotek';
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$held af $total danse i dit bibliotek',
+      one: '$held af 1 dans i dit bibliotek',
+    );
+    return '$_temp0';
   }
 
   @override

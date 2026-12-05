@@ -357,9 +357,9 @@ class _PublishedCollectionCatalogState
 
   /// The signed licence and permission declaration, one labelled line each.
   /// The values are publisher text and shown as signed; only the licence
-  /// keyword `NONE` (SPDX: no licence is granted) and known dance-field ids are
-  /// localized. The recipient
-  /// line is left out when it repeats the grantor.
+  /// keyword `NONE` (SPDX: no licence is granted) and known dance-field ids
+  /// are localized. The recipient line is left out when it repeats the
+  /// grantor.
   List<Widget> _rightsRows(
     BuildContext context,
     PublishedCollectionEntry entry,
@@ -389,36 +389,60 @@ class _PublishedCollectionCatalogState
     final style = Theme.of(context).textTheme.bodyMedium;
     return [
       for (final (label, value) in rows)
-        _labelledLine(
-          l10n.publishedCollectionRightsLine(label, value),
+        labelledLine(
+          l10n.publishedCollectionRightsLine,
           label,
-          style,
+          value,
+          style: style,
         ),
     ];
   }
 }
 
-/// [line] with its first occurrence of [label] in bold. The translation
-/// decides where the label sits and what separates it from the value; if it
-/// does not contain the label verbatim, the line is shown plain.
-Widget _labelledLine(String line, String label, TextStyle? style) {
-  final at = line.indexOf(label);
-  if (at < 0) return Text(line, style: style);
-  final end = at + label.length;
-  // Carry the label's own punctuation (": ", " :") into the bold run.
-  var boldEnd = end;
-  while (boldEnd < line.length && ' :：'.contains(line[boldEnd])) {
-    boldEnd++;
+/// The line [format] makes of [label] and [value], with the label, and the
+/// punctuation between it and a value that follows it, in bold.
+///
+/// [format] is called with marker characters in place of the two arguments to
+/// learn where the translation puts each, so the value is never searched for
+/// the label: a value such as "Keine Lizenz" contains the label "Lizenz", and a
+/// translation may put the value first. A format that drops a marker is shown
+/// plain.
+@visibleForTesting
+Widget labelledLine(
+  String Function(String label, String value) format,
+  String label,
+  String value, {
+  TextStyle? style,
+}) {
+  const labelMark = '\u{E000}';
+  const valueMark = '\u{E001}';
+  final template = format(labelMark, valueMark);
+  final l = template.indexOf(labelMark);
+  final v = template.indexOf(valueMark);
+  if (l < 0 || v < 0) return Text(format(label, value), style: style);
+  String sub(String text) =>
+      text.replaceAll(labelMark, label).replaceAll(valueMark, value);
+  const bold = TextStyle(fontWeight: FontWeight.bold);
+  final List<TextSpan> spans;
+  if (l < v) {
+    spans = [
+      TextSpan(text: sub(template.substring(0, l))),
+      TextSpan(text: label + sub(template.substring(l + 1, v)), style: bold),
+      TextSpan(text: value + sub(template.substring(v + 1))),
+    ];
+  } else {
+    spans = [
+      TextSpan(text: sub(template.substring(0, v)) + value),
+      TextSpan(text: sub(template.substring(v + 1, l))),
+      TextSpan(text: label, style: bold),
+      TextSpan(text: sub(template.substring(l + 1))),
+    ];
   }
   return Text.rich(
     TextSpan(
       children: [
-        if (at > 0) TextSpan(text: line.substring(0, at)),
-        TextSpan(
-          text: line.substring(at, boldEnd),
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-        TextSpan(text: line.substring(boldEnd)),
+        for (final s in spans)
+          if (s.text!.isNotEmpty) s,
       ],
     ),
     style: style,

@@ -11650,9 +11650,9 @@
   "@publishedCollectionNotImported": {
     "x-sourceSha256": "7e64a26b6811b1a47fd156ac7a4e8aa51535fc84da23c2ce8f7851363e55031c"
   },
-  "publishedCollectionInLibrary": "{held} af {total} danse i dit bibliotek",
+  "publishedCollectionInLibrary": "{total, plural, =1{{held} af 1 dans i dit bibliotek} other{{held} af {total} danse i dit bibliotek}}",
   "@publishedCollectionInLibrary": {
-    "x-sourceSha256": "52291d34ca0b2103b0cd548c24ab31d1103aa5ac71d6615e86c11536b0bf9e74"
+    "x-sourceSha256": "f672b9b68c5534ff8bd825a8142914b6883f75e35eb93a4735491bb6f6088cb1"
   },
   "publishedCollectionUpdateAvailable": "Opdatering tilgængelig: Du har version {version}",
   "@publishedCollectionUpdateAvailable": {

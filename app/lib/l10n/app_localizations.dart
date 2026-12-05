@@ -17621,7 +17621,7 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 dance} other{{count} dances}} · version {version}'**
   String publishedCollectionSummary(int count, String version);
 
-  /// One of a published collection's rights lines: {label} is one of the publishedCollection*Label strings (License, Permission from, Granted to, Basis, Covers) and {value} is the publisher's text for it. The label is shown in bold, so keep {label} whole and before {value}; adjust the punctuation and spacing between them as the language requires.
+  /// One of a published collection's rights lines: {label} is one of the publishedCollection*Label strings (License, Permission from, Granted to, Basis, Covers) and {value} is the publisher's text for it. The label, and the punctuation between it and a value that follows it, is shown in bold. Put them in the order and with the punctuation the language uses.
   ///
   /// In en, this message translates to:
   /// **'{label}: {value}'**
@@ -17669,10 +17669,10 @@ abstract class AppLocalizations {
   /// **'Not in your library yet'**
   String get publishedCollectionNotImported;
 
-  /// Status of an imported published collection: how many of its dances are in the user's library now.
+  /// Status of an imported published collection: how many of its dances are in the user's library now. The noun agrees with {total}, the collection's size.
   ///
   /// In en, this message translates to:
-  /// **'{held} of {total} dances in your library'**
+  /// **'{total, plural, =1{{held} of 1 dance in your library} other{{held} of {total} dances in your library}}'**
   String publishedCollectionInLibrary(int held, int total);
 
   /// Status of a published collection when an older version of it was imported; {version} is that older version number.
