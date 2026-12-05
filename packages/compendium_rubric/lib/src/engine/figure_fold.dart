@@ -262,12 +262,13 @@ class FigureFold {
         );
         _sentOut.addAll(sent);
         // A figure that re-bands the set (a slide, a slice, a single-file
-        // promenade along it) sends couples out partway through a round
-        // (§10.3.2). A container is left out, even one holding such a
-        // figure: another child of it may be the one that sent them (agent's
-        // call).
+        // promenade along it, a Becket weave read as sending its ends out,
+        // §8.5.14) sends couples out partway through a round (§10.3.2). A
+        // container is left out, even one holding such a figure: another
+        // child of it may be the one that sent them (agent's call).
         final operation = figure.operation;
-        if (operation.isItsOwnProgression &&
+        if ((operation.isItsOwnProgression ||
+                (operation is ZigZag && weavesSendOutActive)) &&
             operation is! FiguresInOrder &&
             operation is! Meanwhile) {
           _reBandedOut.addAll(sent);

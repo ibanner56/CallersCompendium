@@ -418,7 +418,7 @@
 >
 > **A Becket weave can send the end couples out (2026-12-05)**: when a
 > dance with a weave does not compile any other way, it is run once more
-> with each Becket `zig_zag` (no `ender: allemande`) re-banding the set as a
+> with each plain Becket `zig_zag` (no `ender`) re-banding the set as a
 > slide does, a couple left alone at an end turning back in and waiting out
 > (`fundamentals.md` §8.5.14). From Hudson's positions for Sleepy Sam's Late
 > Night Jam; the rule's shape and making it a last resort are the agent's

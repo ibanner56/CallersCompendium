@@ -123,10 +123,12 @@ class Dance {
 /// Then a dance naming the next, third or fourth neighbours that still does
 /// not compile is run once more with end crossing (§10.8), and last, a dance
 /// naming any distance along the set with the Ring of Power (§10.9), then
-/// with both; each is kept only if the whole dance then compiles. Last of all
-/// it is run with a pair that stood out at an end trading before an earlier
-/// figure than the one that refuses (`withEarlierEndTrades`, §10.7), kept
-/// only if the whole dance then compiles. Under the
+/// with both; each is kept only if the whole dance then compiles. Then it is
+/// run with a pair that stood out at an end trading before an earlier
+/// figure than the one that refuses (`withEarlierEndTrades`, §10.7), and,
+/// last of all, a dance with a top-level weave with its Becket weaves sending
+/// the end couples out (`withWeavesSendingOut`, §8.5.14); each is kept only
+/// if the whole dance then compiles. Under the
 /// Swingline Stapler (`withSwinglineStapler`, §10.10) the fold starts from
 /// the line the dance's last swing leaves rather than the plain start.
 ///

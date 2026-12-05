@@ -119,9 +119,9 @@ bool get weavesSendOutActive => Zone.current[_weavesSendOutKey] == true;
 final Object _noWholeDanceRetriesKey = Object();
 
 /// Runs [body] with `compile` making neither of its whole-dance retries, end
-/// crossing (§10.8) and the Ring of Power (§10.9), nor its last resort, an
-/// end trade before an earlier figure than the one that refused (§10.7):
-/// the Caller's Box import
+/// crossing (§10.8) and the Ring of Power (§10.9), nor its last resorts, an
+/// end trade before an earlier figure than the one that refused (§10.7) and
+/// a Becket weave sending its ends out (§8.5.14): the Caller's Box import
 /// tries every reading of a dance without them first.
 T withoutWholeDanceRetries<T>(T Function() body) =>
     runZoned(body, zoneValues: {_noWholeDanceRetriesKey: true});

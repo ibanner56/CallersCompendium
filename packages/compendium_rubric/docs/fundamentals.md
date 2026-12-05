@@ -967,12 +967,14 @@ waves.*
 In a Becket set a weave passes each dancer on along their line, so it can leave a whole couple
 alone at an end with nobody to dance with, as a slide does (`slide_along_set`). When a dance does
 not compile any other way, `compile` runs it once more (`withWeavesSendingOut`) with every
-`zig_zag` without an `ender: allemande` in a Becket set re-banding the set the way a slide does:
+plain `zig_zag` (no `ender`) in a Becket set re-banding the set the way a slide does:
 from the plain band phase it marks the end rows waiting out, and a whole couple alone in one turns
 back to face into the set and normalizes there, keeping its number (crossed where the formation's
 end is, §10.2); from the shifted phase it brings the couples out back in. It is kept only if the
-whole dance then compiles. It runs after the other last resorts (§10.7), and only for a dance with
-a weave in it.
+whole dance then compiles. Couples it sends out are
+counted as sent out partway through a round, as a slide's are (§10.3.2). It runs after the other
+last resorts (§10.7), and only for a dance with a weave among its top-level figures; a weave inside
+a `sequence` or `meanwhile` is not read this way (the agent's calls).
 
 *Measured 2026-12-05 against `rubric` at `19f9f9f2`: 5,051 to 5,052 of 5,862 compiled in scope,
 1 gained (Sleepy Sam's Late Night Jam, in the core set), none lost, no placement moved. Read on

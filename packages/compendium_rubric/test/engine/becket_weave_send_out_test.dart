@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:compendium_core/compendium_core.dart' as core;
 import 'package:compendium_rubric/compendium_rubric.dart';
 import 'package:test/test.dart';
 
@@ -58,6 +59,62 @@ void main() {
     expect(waitingOutRows(woven), [0, woven.lastRow]);
     // Brought back in from the shifted phase.
     expect(waitingOutRows(withWeavesSendingOut(() => _weave(woven))), isEmpty);
+  });
+
+  test('a couple alone at an end turns back in and normalizes', () {
+    // Couples A and B across from each other in the top two rows, so the
+    // weave leaves B alone in the top row.
+    DancerState at(DancerId id, int col) => becket
+        .stateOf(id)
+        .copyWith(
+          position: Position(id.coupleIndex == 0 ? 0 : 1, col),
+          facing: col == 0 ? Facing.acrossEast : Facing.acrossWest,
+        );
+    const la = DancerId(0, Role.lark), ra = DancerId(0, Role.robin);
+    const lb = DancerId(1, Role.lark), rb = DancerId(1, Role.robin);
+    final across = becket.withUpdates({
+      la: at(la, 0),
+      ra: at(ra, kColumnCount - 1),
+      rb: at(rb, 0),
+      lb: at(lb, kColumnCount - 1),
+    });
+    final woven = withWeavesSendingOut(() => _weave(across));
+    expect(woven.dancersInRow(0).toSet(), {lb, rb});
+    for (final id in [lb, rb]) {
+      expect(woven.stateOf(id).waitingOut, isTrue, reason: '$id');
+      expect(woven.stateOf(id).facing, Facing.down, reason: '$id');
+    }
+    // Plain, the weave leaves them facing across.
+    expect(_weave(across).stateOf(lb).facing, Facing.acrossWest);
+  });
+
+  test('couples it sends out stay out at the next change-over', () async {
+    // Sleepy Sam folded through its weave (op 7), with the poussette after
+    // it (op 8) flagged: B and G, sent out by the weave mid-round, are
+    // re-marked where they stand (§10.3.2), as a slide's would be.
+    final payload = jsonEncode(_sleepySam);
+    final adapter = core.CallersBoxAdapter();
+    final records = await adapter.discover(
+      core.ImportRequest(payload: payload),
+    );
+    final draft = adapter.parse(await adapter.fetch(records.single));
+    final dance =
+        (parseDance(bridgeCoreDance(danceAsDanced(draft)).record)
+                as Ok<Dance, DanceParseError>)
+            .value;
+    withWeavesSendingOut(() {
+      final fold = FigureFold();
+      var state = dance.instantiate();
+      for (var i = 0; i <= 8; i++) {
+        final figure = i == 8
+            ? OperationInvocation(dance.figures[i].operation, progression: true)
+            : OperationInvocation(dance.figures[i].operation);
+        if (i == 7) expect(figure.operation, isA<ZigZag>());
+        state = (fold.step(figure, state, index: i) as Ok<Formation, OpError>)
+            .value;
+      }
+      expect(waitingOutRows(state), [0, state.lastRow]);
+    });
   });
 
   test('a Duple Improper weave is left alone', () {
