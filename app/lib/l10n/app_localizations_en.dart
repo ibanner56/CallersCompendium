@@ -12076,7 +12076,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get publishedCollectionLicenseLabel => 'License';
 
   @override
-  String get publishedCollectionLicenseNone => 'No license';
+  String get licenseNone => 'No license';
 
   @override
   String get publishedCollectionGrantorLabel => 'Permission from';

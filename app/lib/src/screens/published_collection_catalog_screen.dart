@@ -5,6 +5,8 @@ import '../diagnostics/error_log.dart';
 import '../published_collections/published_collection_manifest.dart';
 import '../published_collections/published_collection_service.dart';
 import '../theme/app_spacing.dart';
+import '../utils/dance_field_labels.dart';
+import '../utils/license_label.dart';
 
 typedef PublishedCollectionImportCallback =
     Future<void> Function(
@@ -357,8 +359,7 @@ class _PublishedCollectionCatalogState
 
   /// The signed licence and permission declaration, one labelled line each.
   /// The values are publisher text and shown as signed; only the licence
-  /// keyword `NONE` (SPDX: no licence is granted) and known dance-field ids
-  /// are localized. The recipient line is left out when it repeats the
+  /// keyword `NONE` ([licenseLabel]) and known dance-field ids are localized. The recipient line is left out when it repeats the
   /// grantor.
   List<Widget> _rightsRows(
     BuildContext context,
@@ -367,12 +368,7 @@ class _PublishedCollectionCatalogState
     final l10n = AppLocalizations.of(context);
     final permission = entry.permission;
     final rows = <(String, String)>[
-      (
-        l10n.publishedCollectionLicenseLabel,
-        entry.license.toUpperCase() == 'NONE'
-            ? l10n.publishedCollectionLicenseNone
-            : entry.license,
-      ),
+      (l10n.publishedCollectionLicenseLabel, licenseLabel(l10n, entry.license)),
       (l10n.publishedCollectionGrantorLabel, permission.grantor),
       if (permission.holder != permission.grantor)
         (l10n.publishedCollectionHolderLabel, permission.holder),
@@ -451,13 +447,8 @@ Widget labelledLine(
 
 /// A localized name for a dance field a permission declaration covers; an id
 /// this app does not know is shown as the publisher wrote it.
-String _fieldLabel(AppLocalizations l10n, String field) => switch (field) {
-  'figures' => l10n.danceSectionFigures,
-  'callingNotes' => l10n.danceSectionCallingNotes,
-  'walkthrough' => l10n.danceSectionWalkthrough,
-  'links' => l10n.danceSectionLinks,
-  _ => field,
-};
+String _fieldLabel(AppLocalizations l10n, String field) =>
+    danceFieldLabels(l10n)[field] ?? field;
 
 /// What this library holds of [entry], or null while the status is unknown.
 /// The held count is per version, so it is shown only when the imported

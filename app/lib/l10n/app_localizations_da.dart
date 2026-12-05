@@ -12124,7 +12124,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get publishedCollectionLicenseLabel => 'Licens';
 
   @override
-  String get publishedCollectionLicenseNone => 'Ingen licens';
+  String get licenseNone => 'Ingen licens';
 
   @override
   String get publishedCollectionGrantorLabel => 'Tilladelse fra';

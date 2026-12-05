@@ -12193,7 +12193,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get publishedCollectionLicenseLabel => 'Licentie';
 
   @override
-  String get publishedCollectionLicenseNone => 'Geen licentie';
+  String get licenseNone => 'Geen licentie';
 
   @override
   String get publishedCollectionGrantorLabel => 'Toestemming van';

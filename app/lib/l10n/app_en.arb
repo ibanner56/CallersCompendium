@@ -15987,9 +15987,9 @@
   "@publishedCollectionLicenseLabel": {
     "description": "Label for the licence a published collection is released under, such as CC0-1.0."
   },
-  "publishedCollectionLicenseNone": "No license",
-  "@publishedCollectionLicenseNone": {
-    "description": "Shown as a published collection's licence when the publisher declares the SPDX keyword NONE, meaning no licence is granted. Must not read as 'no restrictions'."
+  "licenseNone": "No license",
+  "@licenseNone": {
+    "description": "A licence shown as the SPDX keyword NONE, meaning no licence is granted: on a published collection in the catalog, and in a dance's source line. Must not read as 'no restrictions'."
   },
   "publishedCollectionGrantorLabel": "Permission from",
   "@publishedCollectionGrantorLabel": {

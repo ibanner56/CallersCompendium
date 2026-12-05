@@ -284,7 +284,12 @@ void main() {
     String manifest({
       String license = 'CC0-1.0',
       String holder = 'Ada Author',
-      List<String> fields = const ['callingNotes', 'walkthrough', 'newField'],
+      List<String> fields = const [
+        'callingNotes',
+        'walkthrough',
+        'hook',
+        'newField',
+      ],
     }) => jsonEncode({
       'manifestSchema': {'major': 1, 'minor': 0},
       'minReaderVersion': '0.0.1',
@@ -353,7 +358,7 @@ void main() {
       expect(find.text('Basis: author'), findsOneWidget);
       // Known field ids are named; an unknown one is shown as written.
       expect(
-        find.text('Covers: Calling notes, Walkthrough, newField'),
+        find.text('Covers: Calling notes, Walkthrough, Hook, newField'),
         findsOneWidget,
       );
       // The label, with its punctuation, is the bold part of the line.
@@ -372,7 +377,7 @@ void main() {
     ) async {
       await pump(tester, locale: const Locale('ja'));
 
-      expect(find.text('対象: コーリングノート、ウォークスルー、newField'), findsOneWidget);
+      expect(find.text('対象: コーリングノート、ウォークスルー、フック、newField'), findsOneWidget);
     });
 
     testWidgets('a NONE licence reads as No license', (tester) async {

@@ -11637,7 +11637,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get publishedCollectionLicenseLabel => 'ライセンス';
 
   @override
-  String get publishedCollectionLicenseNone => 'ライセンスなし';
+  String get licenseNone => 'ライセンスなし';
 
   @override
   String get publishedCollectionGrantorLabel => '許可元';

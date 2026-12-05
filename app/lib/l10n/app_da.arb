@@ -11626,8 +11626,8 @@
   "@publishedCollectionLicenseLabel": {
     "x-sourceSha256": "c011d6097bfbc8e936280addcf2e3e7d06ea2223ffd596973191b800a7035c32"
   },
-  "publishedCollectionLicenseNone": "Ingen licens",
-  "@publishedCollectionLicenseNone": {
+  "licenseNone": "Ingen licens",
+  "@licenseNone": {
     "x-sourceSha256": "322fa1e6aa26b491809dbdc11fd2a6c4225e5d3b8f41d4bdbef87a467a686250"
   },
   "publishedCollectionGrantorLabel": "Tilladelse fra",

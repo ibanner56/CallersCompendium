@@ -17633,11 +17633,11 @@ abstract class AppLocalizations {
   /// **'License'**
   String get publishedCollectionLicenseLabel;
 
-  /// Shown as a published collection's licence when the publisher declares the SPDX keyword NONE, meaning no licence is granted. Must not read as 'no restrictions'.
+  /// A licence shown as the SPDX keyword NONE, meaning no licence is granted: on a published collection in the catalog, and in a dance's source line. Must not read as 'no restrictions'.
   ///
   /// In en, this message translates to:
   /// **'No license'**
-  String get publishedCollectionLicenseNone;
+  String get licenseNone;
 
   /// Label for who gave permission to publish a collection; the value is a name supplied by the publisher.
   ///

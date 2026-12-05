@@ -12273,7 +12273,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get publishedCollectionLicenseLabel => 'Licence';
 
   @override
-  String get publishedCollectionLicenseNone => 'Aucune licence';
+  String get licenseNone => 'Aucune licence';
 
   @override
   String get publishedCollectionGrantorLabel => 'Autorisation de';
