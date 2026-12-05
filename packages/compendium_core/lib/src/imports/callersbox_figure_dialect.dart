@@ -4722,7 +4722,8 @@ FigureMatch? _decodeSquareThroughPassList(String scrubbed) {
       : '${lower.substring(0, open)} ${lower.substring(close + 1)}';
 
   // Outside the pass list must be EXACTLY "square through <n>", optionally
-  // followed by "without hands" (+ filler).
+  // followed by "without hands" (+ filler), or a bare "square through"
+  // straight before a TCB `;` list (`uncounted`, below).
   final outWords = outside
       .split(_wsRe)
       .map(_stripEdgePunct)
