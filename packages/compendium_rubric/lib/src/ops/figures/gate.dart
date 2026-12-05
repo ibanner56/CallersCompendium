@@ -254,7 +254,8 @@ final class Gate extends Operation {
   /// line of four, gating pairs other than its two sides or two halves, a
   /// `mirror` gate that does not say who walks forward, and a landing whose two
   /// halves would face opposite ways (a two-faced line, which the matrix does
-  /// not hold).
+  /// not hold in this form; a weave's two-faced line is held staggered over
+  /// two rows, `docs/fundamentals.md` §8.5.12).
   Result<Map<DancerId, DancerState>, OpError> _quarterPlan(
     Formation formation,
   ) {

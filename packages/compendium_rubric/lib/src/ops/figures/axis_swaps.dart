@@ -229,10 +229,13 @@ final class PullByDirection extends Operation {
   String toString() => 'pull_by_direction(${dir.key}, ${hand.key})';
 }
 
-/// What a `zig_zag` is said to lead into. Descriptive only.
+/// What a `zig_zag` is said to lead into.
 ///
-/// A real ring or allemande ending is expressed as its own figure, consistent
-/// with the taxonomy's stance against baking follow-ons into a move.
+/// The ring or allemande itself is expressed as its own figure, consistent
+/// with the taxonomy's stance against baking follow-ons into a move. An
+/// `allemande` ender still shapes where the weave ends: the couples stop in a
+/// two-faced line, so that the centres can turn (`docs/fundamentals.md`
+/// §8.5.12). `ring` is descriptive only.
 enum ZigZagEnder {
   none('none'),
   ring('ring'),
@@ -266,12 +269,15 @@ final class ZigZag extends Operation {
   /// Who weaves together. Descriptive; no end-position effect.
   final WhoSet who;
 
-  /// Which shoulder starts the weave. Styling; no end-position effect. (`turn`
+  /// Which shoulder starts the weave. Styling, except that it decides which
+  /// half of the set each couple of a two-faced line ends on (`ender:
+  /// allemande`, [twoFacedLines]). (`turn`
   /// here is a left/right token, not an amount and not a spin direction — see
   /// the `turn` polymorphism note in `docs/taxonomy.md`.)
   final Hand turn;
 
-  /// A descriptive tag for what the weave leads into; no end-state effect.
+  /// What the weave leads into. `allemande` ends it in a two-faced line
+  /// ([twoFacedLines]); the others have no end-state effect.
   final ZigZagEnder ender;
 
   @override
@@ -284,8 +290,11 @@ final class ZigZag extends Operation {
   bool get progressionEligible => true;
 
   @override
-  Result<Formation, OpError> perform(Formation formation) =>
-      Ok(reflectBands(formation, rows: true));
+  Result<Formation, OpError> perform(Formation formation) {
+    final passed = reflectBands(formation, rows: true);
+    if (ender != ZigZagEnder.allemande) return Ok(passed);
+    return Ok(twoFacedLines(passed, slide: turn));
+  }
 
   @override
   bool operator ==(Object other) =>
@@ -555,4 +564,35 @@ final class SquareThrough extends Operation {
 
   @override
   String toString() => 'square_through(${who.key}, $places)';
+}
+
+/// Where a weave ending in a two-faced line leaves [formation], from the
+/// pass along the set it has already made: in each hands four, the couple
+/// that came up the set (now in the band's top row) and the couple that came
+/// down (its bottom row) stand side by side, facing opposite ways, each on the
+/// half of the set the slide carries it to, the far dancer of each stepping
+/// into the centre beside the near one. A weave starting to the left leaves
+/// the bottom row's couple on the west half and the top row's on the east;
+/// to the right, the reverse (`docs/fundamentals.md` §8.5.12). A row that
+/// does not hold exactly two dancers on the side columns is left as it is.
+Formation twoFacedLines(Formation formation, {required Hand slide}) {
+  const last = kColumnCount - 1;
+  final changes = <DancerId, DancerState>{};
+  for (final band in handsFourBands(formation)) {
+    for (final row in [band.topRow, band.bottomRow]) {
+      final ids = formation.dancersInRow(row).toList();
+      if (ids.length != 2) continue;
+      final cols = {for (final id in ids) formation.stateOf(id).col};
+      if (!cols.containsAll(const [0, last])) continue;
+      final west = (row == band.bottomRow) == (slide == Hand.left);
+      final far = west ? last : 0;
+      final into = west ? 1 : last - 1;
+      for (final id in ids) {
+        final state = formation.stateOf(id);
+        if (state.col != far) continue;
+        changes[id] = state.copyWith(position: Position(row, into));
+      }
+    }
+  }
+  return formation.withUpdates(changes);
 }

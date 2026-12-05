@@ -2259,10 +2259,14 @@ To be defined later with worked examples.
   - `who` — dancer set, default `partners`. Descriptive/actor context (who weaves together);
     **no end-position effect**.
   - `slide` — enum {`left`, `right`}, default `left`. Which shoulder starts the weave; **no
-    end-position effect** (styling).
-  - `ender` — enum {`none`, `ring`, `allemande`}, default `none`. Descriptive tag for what the
-    weave leads into; **no end-position effect** in this baseline. A real `ring`/`allemande` ending
-    is expressed as a **separate figure** (consistent with our "don't bake in follow-ons" stance).
+    end-position effect** (styling), except with `ender: allemande`, where it decides which half
+    of the set each couple of the two-faced line ends on.
+  - `ender` — enum {`none`, `ring`, `allemande`}, default `none`. What the weave leads into. The
+    ring or allemande itself is expressed as a **separate figure** (consistent with our "don't
+    bake in follow-ons" stance). `ring` has **no end-position effect**. `allemande` ends the weave
+    in a **two-faced line** in each hands four (user-ruled 2026-12-04, Hudson's positions for
+    Boys from Brooklyn; see `docs/fundamentals.md` §8.5.12). The Caller's Box bridge reads a note
+    clause "form two-faced line" on the weave as `ender: allemande`.
   - `beats` — int, default 6 (baseline good=[6]).
 - **preconditions:** dancers stand along the set (a completed h4). Orientation-agnostic for the
   baseline swap.
@@ -2272,6 +2276,9 @@ To be defined later with worked examples.
   - **Note (future):** distance is fixed at one pass **for now**. A `count`/`places` param (the
     number of couples woven past — odd = net row swap, even = net zero, per the verifier's
     couple-pass model) may be added later to support multi-couple weaves.
+  - With `ender: allemande`, each hands four's two couples then stand side by side in a
+    two-faced line: the couple in the band's bottom row on the west half (`c0`, `c1`) and the top
+    row's on the east half (`c3`, `c4`) for `slide: left`, the reverse for `slide: right`.
 - **normalization:** none — a weave/pass lands dancers back-to-back, not re-normalized.
 - **facing (output):** **flexible** (baseline; excluded from equality per D4). The single pass
   preserves travel direction along the set.
@@ -2657,7 +2664,8 @@ To be defined later with worked examples.
       only checked against it); and a landing whose two halves face **opposite ways**. That last is what a same-sense gate from
       the ring makes ("neighbor gate clockwise 1¼" in Circle of Love and Bingham's Pie): a
       two-faced line with the women meeting in the middle, which the matrix does not hold yet
-      (§8.5.4 reads two per row as a wave). *(User-ruled: keep those refused for now.)*
+      (§8.5.4 reads two per row as a wave; the only two-faced line it holds is a weave's, in a
+      staggered two-row form, §8.5.12). *(User-ruled: keep those refused for now.)*
   - **`turn` unstated** → refused (`UnsupportedParam`), with one exception: a **bare** gate, with
     nothing at all stated, standing in a **line of four**. That is how the Caller's Box's
     "Hand cast" arrives (`hand_cast` → `gate`), and in the corpus it follows "in a line of four, go

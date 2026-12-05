@@ -175,10 +175,12 @@ sealed class Operation {
 
   /// Whether [apply] keeps [formation]'s wave offsets for this figure rather
   /// than settling them first. [preservesWaveOffsets] for every figure but
-  /// one whose premise depends on the set it is handed: a `pass_through`
+  /// those whose premise depends on the set they are handed: a `pass_through`
   /// along the set from short waves walks forward out of them and keeps its
   /// columns, so it lands in short waves with the next couple (see
-  /// [PassThrough]).
+  /// [PassThrough]); and a half `allemande` by the centres of a two-faced
+  /// line turns where they stand (see [Allemande], `docs/fundamentals.md`
+  /// §8.5.12).
   bool keepsWaveOffsetsIn(Formation formation) => preservesWaveOffsets;
 
   /// Whether the set stays grouped as this figure found the shadows, when it

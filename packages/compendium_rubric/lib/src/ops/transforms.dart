@@ -638,6 +638,10 @@ bool standsInShortWaves(Formation formation) {
 /// exactly what [lineOfFourRow] recognizes. Bands holding one are skipped
 /// untouched, and so is any single row holding four dancers.
 ///
+/// **A two-faced line is not a wave either** ([twoFacedHalves], §8.5.12): each
+/// half's centre dancer steps into the other row on that half's side column,
+/// so the band stands as a couple on each side.
+///
 /// Short-wave offsets return to their own side of the set (`c1 -> c0`,
 /// `c3 -> c4`), which §8.1's side-preservation rule already guarantees is where
 /// they came from. A centre long wave (§8.5.5) is different: `c2` is equidistant
@@ -682,6 +686,18 @@ Formation normalizeWaveOffsets(
   }
   for (final band in bands) {
     if (lineOfFourRow(formation, band) != null) continue;
+    final halves = twoFacedHalves(formation, band);
+    if (halves != null) {
+      // A two-faced line settles each half's pair into its own side column,
+      // the centre dancer stepping into the other row: a couple on each side
+      // of the set (`docs/fundamentals.md` §8.5.12).
+      for (final (row, centre, side) in halves) {
+        final other = row == band.topRow ? band.bottomRow : band.topRow;
+        final id = formation.dancerAt(Position(row, centre))!;
+        changes[id] = formation.stateOf(id).movedTo(Position(other, side));
+      }
+      continue;
+    }
     for (final row in [band.topRow, band.bottomRow]) {
       final ids = formation.dancersInRow(row);
       // A row holding four dancers is a line, whatever the other row holds: a
@@ -703,6 +719,50 @@ Formation normalizeWaveOffsets(
     }
   }
   return formation.withUpdates(changes);
+}
+
+/// The two halves of a two-faced line standing in [band], or `null` when it
+/// holds none: one row's two dancers side by side on one half of the set
+/// (`c0`, `c1`) and the other row's on the other half (`c3`, `c4`), as a
+/// weave ending in a two-faced line leaves them ([twoFacedLines]), with
+/// neither row's two dancers facing opposite ways along the set (a row that
+/// does is a wave's pair). Each half is given as its row, its centre column
+/// and its side column.
+List<(int, int, int)>? twoFacedHalves(
+  Formation formation,
+  ({int topRow, int bottomRow}) band,
+) {
+  const east = kColumnCount - 1;
+  Set<int> cols(int row) => {
+    for (final id in formation.dancersInRow(row)) formation.stateOf(id).col,
+  };
+  final top = cols(band.topRow);
+  final bottom = cols(band.bottomRow);
+  if (formation.dancersInRow(band.topRow).length != 2 ||
+      formation.dancersInRow(band.bottomRow).length != 2) {
+    return null;
+  }
+  // The two dancers of a half stand side by side as a couple. A row whose
+  // two face opposite ways along the set is a wave's pair instead, as a
+  // shift beside a wave leaves it (`docs/taxonomy.md` `shift`), and settles
+  // as a wave does.
+  for (final row in [band.topRow, band.bottomRow]) {
+    final facings = {
+      for (final id in formation.dancersInRow(row))
+        formation.stateOf(id).facing,
+    };
+    if (facings.containsAll(const [Facing.up, Facing.down])) return null;
+  }
+  const west = {0, 1};
+  const eastHalf = {east - 1, east};
+  bool same(Set<int> a, Set<int> b) => a.length == b.length && a.containsAll(b);
+  if (same(top, west) && same(bottom, eastHalf)) {
+    return [(band.topRow, 1, 0), (band.bottomRow, east - 1, east)];
+  }
+  if (same(top, eastHalf) && same(bottom, west)) {
+    return [(band.topRow, east - 1, east), (band.bottomRow, 1, 0)];
+  }
+  return null;
 }
 
 bool _isSideColumn(int col) => col == 0 || col == kColumnCount - 1;
