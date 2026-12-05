@@ -1590,15 +1590,20 @@ Under the Stapler (`withSwinglineStapler`, set to the line's facing):
   swinging end in the centre of the line whichever way it faces, the lark on the dancers' left;
   the other two stand on the ends, each on the side they started on *(agent's call)*. Any other
   pair swings from the side lines into the halves of the line, so there the facing decides who is
-  in the centre (§8.1, lark-left relative to facing). A same-role swing (`role1s`, `role2s`) is
-  not modelled, and the Stapler leaves the start alone.
+  in the centre (§8.1, lark-left relative to facing). That pair must stand on the side lines of
+  the start as for any swing (neighbours do on the improper start; partners do not, and the
+  Stapler leaves the start alone). A same-role swing (`role1s`, `role2s`) is not modelled and is
+  not stapled.
 - The Caller's Box import gives the last swing the line's facing as its `endFacing` when it states
-  none. A last swing that states another facing ("face up" on a line facing down) is not stapled.
+  none. A dance that is not improper, or whose last swing states another finish, as a parameter or
+  a note clause ("face up" on a line facing down, "face in", "finish proper"), is not stapled.
+- The record's own line order ("M1-W2-M2-W1") is not read or checked against the start the
+  Stapler builds *(agent's call; deferred)*.
 
 The Caller's Box import (`runCoreDance`) tries it as a **retry**: when every reading of a dance
 whose formation detail states a line of four facing up or down, and whose last figure is a swing,
 has failed (with and without the whole-dance retries), it runs every reading once more under the
-Stapler and keeps the result only if it compiles. Reading the facing from the formation detail
+Stapler and keeps the result only if it compiles, or if it crashes, so that a crash is reported. Reading the facing from the formation detail
 is the agent's call. Measured on rubric `f51c68cf` with the swing out of a line (§8.1) in
 place: applied to every such dance instead of as a retry, it gained 4 dances and lost 29 that
 compile from the improper start (Kindred Spirits among them); as a retry it gained the same 4 and

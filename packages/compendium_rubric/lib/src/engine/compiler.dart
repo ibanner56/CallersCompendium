@@ -123,7 +123,9 @@ class Dance {
 /// Then a dance naming the next, third or fourth neighbours that still does
 /// not compile is run once more with end crossing (§10.8), and last, a dance
 /// naming any distance along the set with the Ring of Power (§10.9), then
-/// with both; each is kept only if the whole dance then compiles.
+/// with both; each is kept only if the whole dance then compiles. Under the
+/// Swingline Stapler (`withSwinglineStapler`, §10.10) the fold starts from
+/// the line the dance's last swing leaves rather than the plain start.
 ///
 /// Three outcomes, and the last two stay distinct on purpose: a [Mismatch]
 /// means the dance *ran* and landed somewhere else, while a [CompileError]
@@ -178,9 +180,9 @@ CompileResult compile(Dance dance) {
 }
 
 /// [start] as the Swingline Stapler (`docs/fundamentals.md` §10.10) leaves it
-/// when [swinglineStaplerFacing] is set and [dance] ends with a swing: the
-/// start as the dance's last swing, finishing facing that way, leaves it: a
-/// line of four in every hands four ([Swing.staplerStart]), which is where
+/// when [swinglineStaplerFacing] is set and [dance] ends with a swing: where
+/// the dance's last swing, finishing facing that way, leaves it, a line of
+/// four in every hands four ([Swing.staplerStart]), which is where
 /// the dance begins each time through *(user-ruled 2026-12-04, Hudson's
 /// "Swingline Stapler" on Ups and Downs)*. Otherwise, or when that swing
 /// cannot leave [start] in a line, [start] unchanged.

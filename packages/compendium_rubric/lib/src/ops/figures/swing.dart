@@ -52,7 +52,9 @@ final class Swing extends Operation {
   @override
   Iterable<WhoSet?> get dancerSets => [who];
 
-  /// The pairs that actually swing: the dancers standing in each side column.
+  /// The pairs that actually swing: the dancers standing in each side column,
+  /// or, finishing across with nobody in a side column, the halves of a line
+  /// of four ([_linePairs]).
   ///
   /// Note this is *positional*, not derived from [who]. The taxonomy is
   /// explicit that a swing pairs whoever is physically on each side.
@@ -286,8 +288,12 @@ final class Swing extends Operation {
   /// Hudson)*. The ones or the twos swinging end in the centre of the line
   /// whichever way it faces, the lark on the dancers' left; the other two
   /// stand on the ends, each on the side they started on *(agent's call)*.
-  /// Any other pair swings from the side lines ([_lineOfFourPlacement]), so
-  /// the facing decides who is in the centre. A same-role pair (`role1s`,
+  /// Any other pair swings from the side lines ([_lineOfFourPlacement]),
+  /// where it must stand as for any swing, so the facing decides who is in
+  /// the centre. A distance set (`nextNeighbors`, …) is checked there as
+  /// the start's neighbours, since the last swing is danced one progression
+  /// on; neighbours stand there on the improper start, partners do not and
+  /// refuse *(agent's calls)*. A same-role pair (`role1s`,
   /// `role2s`) is not modelled and refuses, as does a swing facing across
   /// the set or a hands four whose four dancers do not hold exactly one such
   /// pair.
@@ -296,7 +302,7 @@ final class Swing extends Operation {
       return const Err(
         OpError(
           ErrorKind.unsupportedParam,
-          'the Stapler needs an up/down swing',
+          'the Stapler needs a where:sides swing finishing up or down',
         ),
       );
     }
@@ -309,7 +315,10 @@ final class Swing extends Operation {
       );
     }
     if (who != WhoSet.ones && who != WhoSet.twos) {
-      return Swing(who: WhoSet.everyone, face: face).apply(start);
+      // The neighbours a distance set names at the end of the dance are the
+      // neighbours of its start, one progression later.
+      final atStart = who.isCrossHandsFour ? WhoSet.neighbors : who;
+      return Swing(who: atStart, face: face).apply(start);
     }
     final facing = face == FaceDirection.down ? Facing.down : Facing.up;
     final changes = <DancerId, DancerState>{};

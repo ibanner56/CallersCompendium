@@ -982,7 +982,9 @@ To be defined later with worked examples.
   - **From a line of four:** a swing finishing across (`face: in` / `out`) takes each half of
     the line as a pair, which `who` validates as it does a column pair, and each pair finishes
     on the side its half stood on; a swing finishing `up` / `down` leaves the line as it stands
-    (`fundamentals.md` §8.1; agent's call from Hudson's 2026-12-04 Kindred Spirits grid). As a
+    (`fundamentals.md` §8.1; agent's call from Hudson's 2026-12-04 Kindred Spirits grid). A
+    swing naming the ones or twos is refused there, as no half is that couple; it used to leave
+    the line untouched, which compiled no more Caller's Box dances. As a
     dance's last figure under the Swingline Stapler, its finish also sets where the dance
     starts (§10.10).
   - **`role1s` / `role2s` in the centre:** "Men swing" and "Women swing" happen in the centre of

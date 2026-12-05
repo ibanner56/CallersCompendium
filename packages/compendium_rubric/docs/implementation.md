@@ -883,7 +883,8 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 > (`stapleLineFacing`), `runCoreDance` runs every reading once more inside
 > `withSwinglineStapler`, where the bridge gives that last swing the line's
 > facing and `compile` starts from the line it leaves (`fundamentals.md`
-> §10.10). The result is kept only if it compiles.
+> §10.10). The result is kept only if it compiles, or if it crashes, so a
+> crash is reported rather than hidden.
 >
 > **A fourth and last reading: a role allemande with N2** *(user-ruled
 > 2026-12-01, Mary Cay's Reel: "The nextRole2s allemande is the progression",
@@ -911,7 +912,7 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 > move names. Nothing looks at where the dancers ended up. It is also not a search —
 > six placements at most are ever tried (each compiled at most twice, without and with
 > the whole-dance retries, and the N2 one up to twice more when a multiple progression
-> tries it first), each chosen by a named rule — which matters, because 155 of the
+> tries it first; under the Swingline Stapler retry, as often again), each chosen by a named rule — which matters, because 155 of the
 > 416 dances a perfect oracle would rescue admit **more than one** working
 > placement, and a search would have no principled way to choose among them.
 >

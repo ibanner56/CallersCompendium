@@ -468,7 +468,8 @@ DanceRun runCoreDance(core.StructuredDraft draft, {String label = '<draft>'}) {
   // deliberately not a search: each
   // reading is tried once, six placements in all (each compiled twice at
   // most, without and then with the whole-dance retries, below, and the N2
-  // one up to twice more when it is tried first), each chosen
+  // one up to twice more when it is tried first; the Swingline Stapler can
+  // compile them all as often again, below), each chosen
   // by reading the figures rather than the formation, and a failed retry is
   // reported as the positional one's.
   //
@@ -608,14 +609,15 @@ DanceRun runCoreDance(core.StructuredDraft draft, {String label = '<draft>'}) {
   var attempt = plainReadingsFirst(readings, settled: settled);
   // The Swingline Stapler (fundamentals §10.10, user-ruled 2026-12-04): a
   // dance that starts in a line of four and ends with a swing, read once
-  // more from where that swing leaves the line, kept only if it compiles.
+  // more from where that swing leaves the line, kept only if it compiles
+  // (or crashes: a crash is reported, never hidden).
   final staple = settled(attempt) ? null : stapleLineFacing(dance);
   if (staple != null) {
     final stapled = withSwinglineStapler(
       staple,
       () => plainReadingsFirst(readings, settled: settled),
     );
-    if (stapled.outcome == DanceOutcome.compiled) attempt = stapled;
+    if (settled(stapled)) attempt = stapled;
   }
   return finish(
     attempt.outcome,
@@ -1884,9 +1886,10 @@ String? _swingNoteFacing(core.Figure figure) {
 
 /// The way the line of four a dance starts in faces, for the Swingline
 /// Stapler (`docs/fundamentals.md` §10.10), or `null` when the Stapler does
-/// not apply: the record's formation detail must state a line of four facing
-/// up or down, and the dance's last figure must be a swing that states no
-/// other finishing facing *(user-ruled 2026-12-04, Hudson on Ups and Downs:
+/// not apply: the record must be improper, its formation detail must state a
+/// line of four facing up or down, and the dance's last figure must be a
+/// swing, not a same-role one, that states no other finish, as a parameter
+/// or a note clause (`face …`, `finish …`) *(user-ruled 2026-12-04, Hudson on Ups and Downs:
 /// a dance that starts in lines of four and ends with a swing; agent's call
 /// to read the line's facing from the formation detail)*.
 @visibleForTesting
@@ -1895,6 +1898,10 @@ FaceDirection? stapleLineFacing(core.Dance dance) {
   if (figures == null || figures.isEmpty) return null;
   final last = figures.last;
   if (last.move != 'swing') return null;
+  if (dance.formation.shape != core.FormationShape.dupleImproper) return null;
+  // A same-role swing is not modelled (`Swing.staplerStart`).
+  final who = last.params['who'];
+  if (who == 'role1s' || who == 'role2s') return null;
   final match = RegExp(
     r'\bline of four facing (up|down)\b',
     caseSensitive: false,
@@ -1903,9 +1910,15 @@ FaceDirection? stapleLineFacing(core.Dance dance) {
   final facing = match.group(1)!.toLowerCase() == 'up'
       ? FaceDirection.up
       : FaceDirection.down;
-  final stated =
-      last.params['endFacing'] ?? last.params['face'] ?? _swingNoteFacing(last);
+  final stated = last.params['endFacing'] ?? last.params['face'];
   if (stated != null && stated != facing.key) return null;
+  // Any note clause stating a finish ("face up", "face in", "finish
+  // proper", ...) other than the line's own facing.
+  for (final clause in (last.note ?? '').split(';')) {
+    final text = clause.trim().toLowerCase();
+    if (!text.startsWith('face ') && !text.startsWith('finish ')) continue;
+    if (text != 'face ${facing.key}') return null;
+  }
   return facing;
 }
 

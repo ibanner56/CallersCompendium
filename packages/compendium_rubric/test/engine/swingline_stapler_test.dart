@@ -83,6 +83,49 @@ core.Dance _cbDance({
 core.Figure _swing(Map<String, Object?> params, {String? note}) =>
     core_test.testFigure(move: 'swing', params: params, note: note);
 
+core.Figure _cbFig(String move, Map<String, Object?> params, {String? note}) =>
+    core_test.testFigure(move: move, params: params, note: note);
+
+/// Lazy Sunday as the Caller's Box adapter hands it over: no figure flagged,
+/// the last swing noted "face down", and the record's formation detail
+/// [detail].
+core.StructuredDraft _lazySundayDraft({
+  required String detail,
+  int starPlaces = 4,
+}) {
+  final dance = _cbDance(
+    detail: detail,
+    figures: [
+      _cbFig('down_the_hall', const {'ender': 'turnAlone'}),
+      _cbFig('up_the_hall', const {'ender': 'none'}),
+      _cbFig('gate', const {
+        'pair': 'neighbors',
+        'direction': 'mirror',
+        'travel': 0.5,
+        'whom': 'ones',
+      }),
+      _cbFig('down_the_hall', const {'ender': 'turnAlone'}),
+      _cbFig('up_the_hall', const {'ender': 'bendTheLine'}),
+      _cbFig('hey', const {
+        'length': 'full',
+        'pass1': 'role2s',
+        'shoulder': 'right',
+        'pass2': 'partners',
+      }),
+      _cbFig('star', {'hand': 'left', 'places': starPlaces}),
+      _cbFig('swing', const {'who': 'nextNeighbors'}, note: 'face down'),
+    ],
+  );
+  return core.StructuredDraft(
+    dance: dance,
+    raw: const core.RawRecord(
+      source: core.ProvenanceSource.callersbox,
+      externalId: '17938',
+      payload: '{}',
+    ),
+  );
+}
+
 void main() {
   group('Swing.staplerStart', () {
     test('a side pair swing leaves the line facing decides', () {
@@ -111,6 +154,16 @@ void main() {
         const Swing(who: WhoSet.twos, face: FaceDirection.up),
       );
       expect(line.toRolesNotation(), ['. . . . .', 'R1-A L2-B . R2-B L1-A']);
+    });
+
+    test('a pair not on the side lines of the start is refused', () {
+      expect(
+        const Swing(
+          who: WhoSet.partners,
+          face: FaceDirection.down,
+        ).staplerStart(_improper()),
+        isA<Err<Formation, OpError>>(),
+      );
     });
 
     test('a same-role swing and an across finish are refused', () {
@@ -165,6 +218,33 @@ void main() {
     });
   });
 
+  group('runCoreDance tries the Stapler last', () {
+    test('a line-of-four record that fails plainly compiles stapled', () {
+      final plain = runCoreDance(_lazySundayDraft(detail: ''));
+      expect(plain.outcome, isNot(DanceOutcome.compiled));
+      final lined = runCoreDance(
+        _lazySundayDraft(detail: 'Line of four facing down (M1-W2-M2-W1)'),
+      );
+      expect(lined.outcome, DanceOutcome.compiled, reason: '${lined.detail}');
+    });
+
+    test('a stapled run that does not compile is thrown away', () {
+      // With a half star the dance lands elsewhere from the improper start
+      // and is refused at its last swing from the stapled line: the plain
+      // result is the one reported.
+      final plain = runCoreDance(_lazySundayDraft(detail: '', starPlaces: 2));
+      final lined = runCoreDance(
+        _lazySundayDraft(
+          detail: 'Line of four facing down (M1-W2-M2-W1)',
+          starPlaces: 2,
+        ),
+      );
+      expect(plain.outcome, DanceOutcome.mismatch);
+      expect(lined.outcome, plain.outcome);
+      expect(lined.detail, plain.detail);
+    });
+  });
+
   group('stapleLineFacing', () {
     test('reads the line facing a dance ending with a swing starts in', () {
       final dance = _cbDance(
@@ -201,6 +281,48 @@ void main() {
         ),
         isNull,
       );
+    });
+
+    test('is null for a same-role swing or a record that is not improper', () {
+      expect(
+        stapleLineFacing(
+          _cbDance(
+            detail: 'Line of four facing down (M1-W2-M2-W1)',
+            figures: [
+              _swing(const {'who': 'role1s'}),
+            ],
+          ),
+        ),
+        isNull,
+      );
+      final now = DateTime.utc(2020);
+      final proper = core.Dance(
+        id: 'proper',
+        title: 'proper',
+        formation: core.Formation(
+          core.FormationShape.dupleProper,
+          detail: 'Line of four facing down (M1-W1-M2-W2)',
+        ),
+        progression: core.Progression.single,
+        figures: [
+          _swing(const {'who': 'partners'}),
+        ],
+        createdAt: now,
+        updatedAt: now,
+      );
+      expect(stapleLineFacing(proper), isNull);
+    });
+
+    test('is null when a note states any other finish', () {
+      for (final note in ['face in', 'finish proper', 'face up; meltdown']) {
+        final dance = _cbDance(
+          detail: 'Line of four facing down (M1-W2-M2-W1)',
+          figures: [
+            _swing(const {'who': 'neighbors'}, note: note),
+          ],
+        );
+        expect(stapleLineFacing(dance), isNull, reason: note);
+      }
     });
 
     test('is null when the last swing states another finishing facing', () {
