@@ -176,6 +176,7 @@ void main() {
       bool flagHey = false,
       String pass1 = 'role1s',
       String pass2 = 'partners',
+      String? where,
     }) => {
       'title': 'Hey-ja Vu',
       'form': 'contra',
@@ -206,6 +207,7 @@ void main() {
             'pass1': pass1,
             'shoulder': 'left',
             'pass2': pass2,
+            'where': ?where,
           },
           if (flagHey) 'progression': true,
         },
@@ -292,6 +294,12 @@ void main() {
     // The ends swing each other on the N2 swing, so a hey danced in the
     // grouping handed back no longer refuses; these read the phase the hey is
     // danced in directly, against a hey that does follow.
+    test('a diagonal hey does not follow', () {
+      // It dances as the diagonal right and left through (user-ruled
+      // 2026-12-05), which does not follow a reach.
+      expect(follows(heyJaVu(where: 'leftDiagonal')), isFalse);
+    });
+
     test('a flagged hey does not follow', () {
       expect(follows(heyJaVu()), isTrue, reason: 'control');
       expect(follows(heyJaVu(flagHey: true)), isFalse);

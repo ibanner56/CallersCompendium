@@ -3661,9 +3661,17 @@ To be defined later with worked examples.
   that failed before and loses *Roll Reversal* (10697), which compiled only with the fourth pass;
   shipping it with that loss was Hudson's call (2026-11-24).
 - **preconditions:**
-  - `where != across` → `unsupportedParam`. The diagonals lay the line of four across more than one
-    hands four, and are **deferred**: they would have to agree with diagonal `right_left_through`,
-    which is now built (agent's call 2026-11-24, not yet ratified).
+  - `where: along` → `unsupportedParam` (deferred).
+  - On a **diagonal** (`leftDiagonal`, `rightDiagonal`), a **half** hey dances as the diagonal
+    `right_left_through` on the same diagonal, landing, progression flag and count included, and a
+    **full** hey leaves everyone where they stood *(user-ruled 2026-12-05, Hudson: "Diagonal half
+    heys work like diagonal right and left throughs. Diagonal full heys are (almost always)
+    no-ops.")*. Reading every diagonal full hey as a no-op, and keeping a ricochet or any other
+    length on a diagonal deferred (`unsupportedParam`), are the agent's calls. Its passes are not
+    walked, so on a diagonal `pass1` chooses no band phase or reach, `pass2` may name `shadows`
+    and is not checked as an anchor, the hey leaves no short-wave reading, it does not follow an
+    N2 figure one phase over, and Caller's Box Becket dances count a half one as the obvious
+    progression move (agent's calls, 2026-12-05).
   - `length` of `betweenHalfAndFull` → `unsupportedParam`. It stops the weave mid-pass, leaving
     dancers in the middle of the set rather than in the corners the matrix is defined over
     (fundamentals §8). "Valid but out of scope", not "malformed".

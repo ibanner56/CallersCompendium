@@ -230,15 +230,78 @@ void main() {
       }
     });
 
-    test('dir beyond across is deferred', () {
-      for (final dir in [
-        Direction.along,
-        Direction.leftDiagonal,
-        Direction.rightDiagonal,
-      ]) {
-        final error = applyErr(HeyForFour(dir: dir), di(_start));
-        expect(error.kind, ErrorKind.unsupportedParam, reason: dir.key);
-      }
+    test('dir along is deferred', () {
+      final error = applyErr(
+        const HeyForFour(dir: Direction.along),
+        di(_start),
+      );
+      expect(error.kind, ErrorKind.unsupportedParam);
+    });
+
+    group('on a diagonal (user-ruled 2026-12-05)', () {
+      final becket = parseRolesNotation([
+        'L2-B . . . R1-A',
+        'R2-B . . . L1-A',
+        'L2-D . . . R1-C',
+        'R2-D . . . L1-C',
+        'L2-F . . . R1-E',
+        'R2-F . . . L1-E',
+      ], type: FormationType.becketCw);
+
+      test('a half hey lands as the diagonal right and left through', () {
+        for (final dir in [Direction.leftDiagonal, Direction.rightDiagonal]) {
+          final hey = HeyForFour(dir: dir);
+          final trade = RightLeftThrough(dir: dir.key);
+          expect(
+            applyOk(hey, becket).toRolesNotation(),
+            applyOk(trade, becket).toRolesNotation(),
+            reason: dir.key,
+          );
+          expect(applyOk(hey, becket), isNot(becket), reason: dir.key);
+          expect(hey.isItsOwnProgression, isTrue);
+          expect(hey.progressionsSpent, trade.progressionsSpent);
+          expect(hey.hands4Contribution, trade.hands4Contribution);
+        }
+      });
+
+      test('a full hey leaves everyone where they stood', () {
+        for (final dir in [Direction.leftDiagonal, Direction.rightDiagonal]) {
+          final hey = HeyForFour(dir: dir, length: HeyLength.full);
+          expect(applyOk(hey, becket), becket, reason: dir.key);
+          expect(hey.isItsOwnProgression, isFalse);
+        }
+      });
+
+      test('its pass list chooses nothing, and it leaves no short waves', () {
+        // The trade and the no-op are danced whoever passes first, so the
+        // pass list must not move the hey to another phase or reach, nor be
+        // checked as an anchor, and the short-wave retry must not walk it as
+        // an across hey (the review of 2026-12-05).
+        for (final length in [HeyLength.half, HeyLength.full]) {
+          final hey = HeyForFour(
+            dir: Direction.rightDiagonal,
+            length: length,
+            pass1: WhoSet.shadows,
+            pass2: WhoSet.neighbors,
+          );
+          expect(hey.dancerSets, isEmpty, reason: length.key);
+          expect(hey.lint(becket), isEmpty, reason: length.key);
+          expect(hey.shortWaveEnding(becket), isNull, reason: length.key);
+        }
+      });
+
+      test('a ricochet or a part hey on a diagonal is deferred', () {
+        for (final hey in [
+          const HeyForFour(dir: Direction.leftDiagonal, rico1: true),
+          const HeyForFour(
+            dir: Direction.leftDiagonal,
+            length: HeyLength.betweenHalfAndFull,
+          ),
+        ]) {
+          final error = applyErr(hey, becket);
+          expect(error.kind, ErrorKind.unsupportedParam, reason: '$hey');
+        }
+      });
     });
 
     test('a pass1 naming more than one pair is unresolvable', () {

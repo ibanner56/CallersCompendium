@@ -890,8 +890,9 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 > figures already spend two progressions when flagged; this reading only
 > places the flag. It is tried right after the alternating reading and kept
 > if it compiles. *(Agent's calls: only a `Double` dance, only when one figure
-> qualifies, and that order. A half hey on the diagonal is deferred in the
-> compiler, so it is not read; nor is a diagonal partner promenade across,
+> qualifies, and that order. A half hey on the diagonal, which dances as the
+> diagonal right and left through (user-ruled 2026-12-05), is read too; a
+> diagonal partner promenade across is not,
 > which the import does not yet structure. An alternating dance, read as
 > `Double`, can get this reading when the same-figure one does not compile;
 > a single-file promenade around the major set keeps the progression.)*
@@ -1225,10 +1226,9 @@ The Carousel's half-hey substitution now asserts a `Mismatch` like Last Hey's.)*
   refused earlier, at parse time, as a deferred `DanceParseError`: a
   `forward_and_back` outside long lines, a `figure_8` marked `double`, and a
   `circle` or `star` whose `places` is stated `unspecified`.
-- **`hey` diagonals are blocked on a decision:** the user asked for them to follow
-  diagonal `right_left_through`. That figure is now built (agent's call,
-  2026-11-24, not yet ratified); diagonal `hey` stays deferred until it is made
-  to agree with it.
+- **`hey` diagonals:** a half hey on a diagonal dances as the diagonal
+  `right_left_through` and a full one is a no-op (user-ruled 2026-12-05); a
+  ricochet or another length on a diagonal stays deferred.
 - `FormLongWaves.hand` **without** `whom` currently asserts nothing falsifiable.
   Deliberate and documented in its test; revisit if a record turns up that means
   something by it.
@@ -1337,7 +1337,7 @@ post-taxonomy-v35 snapshot.
   four that follows the ones' swing (the hall gather's walk-in, `taxonomy.md`,
   `down_the_hall`).)* Among deferred
   parameters, **diagonal `right_left_through` (78 dances) is the highest-value
-  unblock** — it also gates the hey diagonals.
+  unblock** — it also gated the hey diagonals, built since (2026-12-05).
 - **What the 1,724 deferred dances are blocked by**, first blocker only (the
   harness stops at the first, so each of these is a floor): unimplemented moves
   1,082, led by `promenade` 547, `butterfly_whirl` 175, `slice` 146,

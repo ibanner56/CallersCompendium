@@ -4433,4 +4433,59 @@ void main() {
       );
     });
   });
+
+  group('a diagonal half hey dances as the diagonal right and left through '
+      '(user-ruled 2026-12-05)', () {
+    /// Spring Romance (Caller's Box #2386, permission `full`).
+    String springRomance() => jsonEncode({
+      'ID': '2386',
+      'Name': 'Spring Romance',
+      'Permission': 'full',
+      'FormationBase': 'Duple Minor - Becket',
+      'FormationDetail': '',
+      'Progression': 'Double',
+      'Direction': 'CW',
+      'Mixer?': '',
+      'phrases': [
+        {
+          'name': 'A1',
+          'figures': ['(6) Circle left 3/4', '(10) Neighbor swing'],
+        },
+        {
+          'name': 'A2',
+          'figures': [
+            '(8) In long lines, go forward and back',
+            '(8) Ladies chain to partner',
+          ],
+        },
+        {
+          'name': 'B1',
+          'figures': [
+            '(8) On left diagonal, hey 1/2 (WR;N2L;MR;PL)',
+            '(8) Hey 1/2 (WR;N3L;MR)',
+          ],
+        },
+        {
+          'name': 'B2',
+          'figures': ['(8) Partner right shoulder round', '(8) Partner swing'],
+        },
+      ],
+      'CallingNotes': <Object?>[],
+    });
+
+    test(
+      'Spring Romance compiles, both progressions on the diagonal hey',
+      () async {
+        final runs = await runCallersBoxPayload(springRomance(), label: '2386');
+        expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+        expect(
+          [
+            for (final w in runs.single.warnings)
+              if (w.kind == WarningKind.assumedProgression) w.opIndex,
+          ],
+          [4],
+        );
+      },
+    );
+  });
 }

@@ -444,22 +444,30 @@ Operation _buildChain(_Params p) {
 Operation _buildStandStill(_Params p) =>
     StandStill(beats: p.intOr(['beats'], 8));
 
-Operation _buildHey(_Params p) => HeyForFour(
-  pass1: p.enumOr(['pass1'], WhoSet.fromKey, WhoSet.role2s),
-  length: p.enumOr(['length'], HeyLength.fromKey, HeyLength.half),
-  // Both of these arrive as the `unspecified` sentinel far more often than not,
-  // which `_Params` already reads as absent. `pass2` is an anchor and
-  // `meetTarget` only decides whether a lessThanHalf hey is danced, so neither
-  // selects anybody.
-  pass2: p.optionalWhoBesidesShadows(['pass2']),
-  meetTarget: p.optionalWhoBesidesShadows(['meetTarget']),
-  shoulder: p.enumOr(['shoulder'], Hand.fromKey, Hand.right),
-  dir: p.enumOr(['where', 'dir'], Direction.fromKey, Direction.across),
-  rico1: p.boolOr(['rico1'], false),
-  rico2: p.boolOr(['rico2'], false),
-  rico3: p.boolOr(['rico3'], false),
-  rico4: p.boolOr(['rico4'], false),
-);
+Operation _buildHey(_Params p) {
+  final dir = p.enumOr(['where', 'dir'], Direction.fromKey, Direction.across);
+  // A diagonal hey dances as a trade or a no-op and walks no passes, so its
+  // anchor chooses nothing and `shadows` there is read, not deferred.
+  final pass2 = dir == Direction.across
+      ? p.optionalWhoBesidesShadows(['pass2'])
+      : p.optionalEnum(['pass2'], WhoSet.fromKey);
+  return HeyForFour(
+    pass1: p.enumOr(['pass1'], WhoSet.fromKey, WhoSet.role2s),
+    length: p.enumOr(['length'], HeyLength.fromKey, HeyLength.half),
+    // Both of these arrive as the `unspecified` sentinel far more often than
+    // not, which `_Params` already reads as absent. `pass2` is an anchor and
+    // `meetTarget` only decides whether a lessThanHalf hey is danced, so
+    // neither selects anybody.
+    pass2: pass2,
+    meetTarget: p.optionalWhoBesidesShadows(['meetTarget']),
+    shoulder: p.enumOr(['shoulder'], Hand.fromKey, Hand.right),
+    dir: dir,
+    rico1: p.boolOr(['rico1'], false),
+    rico2: p.boolOr(['rico2'], false),
+    rico3: p.boolOr(['rico3'], false),
+    rico4: p.boolOr(['rico4'], false),
+  );
+}
 
 // --- Turns -----------------------------------------------------------------
 
