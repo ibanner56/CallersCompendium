@@ -59,11 +59,14 @@ What it cannot see:
   when it is stopped or killed;
 - anything at all off Linux, where there is no inotify: it says so and exits 2.
 
-What is inside a directory made during a run is seen from a moment after the
-directory is: what is made in it and removed again in that moment is not. That
-costs only detail, not a verdict. A directory made during a run is itself a
-write: one git would list as untracked, or a name in an ignored directory made
-again by each run of a pair; and what git ignores, it ignores inside.
+What is inside a directory made during a run is seen from the moment the watch
+reaches it: a write that stays is in the listing, and one made after it is in
+the events. What is made in a new directory and removed again before the watch
+reaches it is not seen, so a name of that kind, written in both runs of a pair
+in an ignored directory, can go unnoticed. A directory made during a run is
+itself a write: one git would list as untracked, or a name in an ignored
+directory made again by each run of a pair; and what git ignores, it ignores
+inside.
 
 Usage:
     python3 tools/ci/check_gates_keep_to_themselves.py

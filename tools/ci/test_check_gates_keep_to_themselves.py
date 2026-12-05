@@ -96,13 +96,15 @@ def test_a_gate_that_keeps_to_itself_passes_and_its_writes_are_seen() -> None:
         assert any(name.startswith("build/tmp") for name in seen.ignored), seen
 
 
-def test_a_write_in_a_directory_made_under_the_watch_is_seen_whenever_it_lands() -> None:
+def test_a_write_that_stays_in_a_directory_made_under_the_watch_is_seen() -> None:
     """A gate makes a directory and writes into it at once, so the watch can
     reach that directory after the write. The write is in the directory's
     listing if the listing comes after it, and in the watch's events if the
     watch is on the directory before it. A write in the gap between a listing
     and the watch is in neither, so the watch is put on first. The write here
-    is made in that gap, as the watch is added: the test is not a race."""
+    is made in that gap, as the watch is added, so the test does not depend on
+    timing. It covers a write that stays; one made and removed in the gap is
+    not seen (see the module docstring)."""
     if not LINUX:
         return
     with tempfile.TemporaryDirectory(prefix="gates-test-") as name:
@@ -121,6 +123,36 @@ def test_a_write_in_a_directory_made_under_the_watch_is_seen_whenever_it_lands()
                 return add(directory)
 
             watch._add = add_after_a_write  # type: ignore[method-assign]
+            found = watch._follow(made)
+        finally:
+            watch.close()
+    assert any(write.path == written for write in found), found
+
+
+def test_a_directory_made_in_the_gap_is_walked_into() -> None:
+    """A directory made, with a file in it, in the gap before the watch
+    reaches its parent: the file is seen only if the walk goes down into the
+    directory the listing found, as it must, not just the parent's entries."""
+    if not LINUX:
+        return
+    with tempfile.TemporaryDirectory(prefix="gates-test-") as name:
+        tree = Path(name) / "tree"
+        tree.mkdir()
+        made = tree / "build"
+        made.mkdir()
+        nested = made / "sub"
+        written = nested / "written-in-the-gap"
+        watch = guard.Watch()
+        try:
+            add = watch._add
+
+            def add_after_a_nested_write(directory: Path) -> int:
+                if directory == made and not written.exists():
+                    nested.mkdir()
+                    written.write_text("x", encoding="utf-8")
+                return add(directory)
+
+            watch._add = add_after_a_nested_write  # type: ignore[method-assign]
             found = watch._follow(made)
         finally:
             watch.close()
