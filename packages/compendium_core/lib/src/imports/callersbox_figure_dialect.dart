@@ -82,7 +82,8 @@ import 'while_container.dart';
 ///    `_squareThroughPassList` and `balance` with `_balanceHandAnnotation`, but
 ///    it needs a `<who> <side>-hand balance` lead before the square through,
 ///    which neither of the others accepts: the pass-list decoder needs exactly
-///    `square through <n>` outside the list, and a `(RH)`-style cell is not
+///    `square through <n>` outside the list (or a bare `square through`
+///    straight before a `;` list), and a `(RH)`-style cell is not
 ///    the `R-hand` word.
 ///
 /// **The final entries are order-dependent.** `_bracketAnnotation` runs before
@@ -4523,7 +4524,8 @@ const Map<String, int> _countWords = {'two': 2, 'three': 3, 'four': 4};
 ///     declines — extra structure we do not model);
 ///   * the text OUTSIDE the pass list is not exactly `square through <n>`
 ///     or `square through <n> without hands` (modulo filler), `n` in
-///     2..10 — so an `interrupted`/`modified` qualifier, a trailing `-`
+///     2..10, or a bare `square through` before a `;` list, whose `n` is its
+///     cell count (TCB 15115, user-ruled 2026-12-05) — so an `interrupted`/`modified` qualifier, a trailing `-`
 ///     clause, an inline `balance`, or any other prose stays out. The one
 ///     exception is Caller's Companion's comma-separated list (`(NR, PL, NR)`,
 ///     #1971): the words after it become the note (`… to new Neighbor`), and
@@ -4576,6 +4578,9 @@ FigureMatch? _squareThroughPassList(String scrubbed) {
   }
   return null;
 }
+
+/// A bare `square through` and nothing else before a pass list with no count.
+final RegExp _squareThroughBefore = RegExp(r'^\s*square\s+through\s*$');
 
 /// Words that open another clause rather than a note on this one.
 final RegExp _nextClause = RegExp(
@@ -4727,12 +4732,23 @@ FigureMatch? _decodeSquareThroughPassList(String scrubbed) {
       outWords.length == 5 &&
       outWords[3] == 'without' &&
       outWords[4] == 'hands';
-  if (outWords.length != 3 && !withoutHands) return null;
+  // A Caller's Box list with no count ("Square through (NR;PL;NR)") is
+  // counted by its passes: three cells are a square through three (Hudson's
+  // failure-sheet note on Out of Bounds, TCB 15115, 2026-12-05). Only a TCB
+  // list with hands; a comma list or one without hands still needs its count
+  // (agent's call).
+  final uncounted =
+      !ccList &&
+      outWords.length == 2 &&
+      _squareThroughBefore.hasMatch(lower.substring(0, open));
+  if (outWords.length != 3 && !withoutHands && !uncounted) return null;
   // Words after a comma list that open another clause (`, then balance`,
   // `and swing`) are a second figure, not a note, so the line stays custom.
   if (ccList && _nextClause.hasMatch(after)) return null;
   if (outWords[0] != 'square' || outWords[1] != 'through') return null;
-  final places = int.tryParse(outWords[2]);
+  final places = uncounted
+      ? _boundedPassListCells(passText)?.length
+      : int.tryParse(outWords[2]);
   // A square through has at least 2 passes; the upper bound mirrors the shared
   // recognizer's 1..10 places domain.
   if (places == null || places < 2 || places > 10) return null;
