@@ -3945,4 +3945,209 @@ void main() {
       expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
     });
   });
+
+  group('a couples trade on the diagonal carries both progressions of a '
+      'Double dance (user-ruled 2026-12-05)', () {
+    String record(
+      String id,
+      String name,
+      String formation,
+      String direction,
+      List<(String, List<String>)> phrases,
+    ) => jsonEncode({
+      'ID': id,
+      'Name': name,
+      'Authors': ['Test'],
+      'Permission': 'full',
+      'FormationBase': formation,
+      'FormationDetail': '',
+      'Progression': 'Double',
+      'Direction': direction,
+      'Mixer?': '',
+      'phrases': [
+        for (final (name, lines) in phrases) {'name': name, 'figures': lines},
+      ],
+      'CallingNotes': <Object?>[],
+    });
+
+    /// Creme Fraiche (Caller's Box #16401, permission `full`), verbatim but
+    /// for Authors.
+    const cremeFraiche = [
+      (
+        'A1',
+        [
+          '(4) Balance ring',
+          '(4) Petronella turn',
+          '(4) Balance ring',
+          '(4) Partner roll away (W roll R, M side-step L)',
+        ],
+      ),
+      ('A2', ['(16) Hey (ML;NR;WL;PR;ML;NR;WL)']),
+      ('B1', ['(4) Partner balance', '(12) Partner swing']),
+      (
+        'B2',
+        [
+          '(8) On left diagonal, right and left through with partner',
+          '(6) Circle right 3/4 [with N3]',
+          '(2) N3 neighbor roll away (M roll L, W side-step R)',
+        ],
+      ),
+    ];
+
+    /// Warren's Roadhouse Reel (Caller's Box #14561, permission `full`) with
+    /// every neighbour after the slice renumbered N3, as Hudson suggested
+    /// (2026-12-05): the record names them N2.
+    const warrensRenumbered = [
+      (
+        'A1',
+        [
+          '(8) Double slice left:',
+          '     (4) On left diagonal, go forward to N1',
+          '     (4) On other diagonal, fall back to N2',
+          '(8) Ladies chain to neighbor N3',
+        ],
+      ),
+      ('A2', ['(16) Hey (WR;PL;MR;N3L;WR;PL;MR)']),
+      ('B1', ['(4) N3 neighbor balance', '(12) N3 neighbor swing']),
+      ('B2', ['(6) Circle left 3/4 [with N3]', '(10) Partner swing']),
+    ];
+
+    List<int?> assumedAt(DanceRun run) => [
+      for (final w in run.warnings)
+        if (w.kind == WarningKind.assumedProgression) w.opIndex,
+    ];
+
+    test('Creme Fraiche compiles, progressing on the diagonal right and '
+        'left through', () async {
+      final runs = await runCallersBoxPayload(
+        record(
+          '16401',
+          'Creme Fraiche',
+          'Duple Minor - Progressed improper',
+          '',
+          cremeFraiche,
+        ),
+        label: '16401',
+      );
+      expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+      expect(assumedAt(runs.single), [5]);
+    });
+
+    test('Warren\'s Roadhouse Reel, renumbered, compiles progressing on the '
+        'slice alone', () async {
+      final runs = await runCallersBoxPayload(
+        record(
+          '14561',
+          'Warren\'s Roadhouse Reel',
+          'Duple Minor - Becket',
+          'CW',
+          warrensRenumbered,
+        ),
+        label: '14561',
+      );
+      expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+      expect(assumedAt(runs.single), [0]);
+    });
+
+    Future<core.Dance> danceOf(String payload) async {
+      final adapter = core.CallersBoxAdapter();
+      final found = await adapter.discover(
+        core.ImportRequest(payload: payload),
+      );
+      return danceAsDanced(adapter.parse(await adapter.fetch(found.single)));
+    }
+
+    test('Warren\'s Roadhouse Reel as recorded still refuses', () async {
+      // Its neighbours after the slice are written N2; the diagonal reading
+      // fails there and the positional one's failure is reported.
+      final runs = await runCallersBoxPayload(
+        record(
+          '14561',
+          'Warren\'s Roadhouse Reel',
+          'Duple Minor - Becket',
+          'CW',
+          [
+            (
+              'A1',
+              [
+                '(8) Double slice left:',
+                '     (4) On left diagonal, go forward to N1',
+                '     (4) On other diagonal, fall back to N2',
+                '(8) Ladies chain to neighbor N2',
+              ],
+            ),
+            ('A2', ['(16) Hey (WR;PL;MR;N2L;WR;PL;MR)']),
+            ('B1', ['(4) N2 neighbor balance', '(12) N2 neighbor swing']),
+            ('B2', ['(6) Circle left 3/4 [with N2]', '(10) Partner swing']),
+          ],
+        ),
+        label: '14561',
+      );
+      expect(runs.single.outcome, DanceOutcome.figureRefused);
+    });
+
+    test('a slice falling back straight is no diagonal trade', () async {
+      final adapter = core.CallersBoxAdapter();
+      final payload = record(
+        '1',
+        'Straight slice',
+        'Duple Minor - Becket',
+        'CW',
+        [
+          ('A1', ['(8) Slice left', '(8) Ladies chain to neighbor N2']),
+          ('A2', ['(16) Hey (WR;PL;MR;N2L;WR;PL;MR)']),
+          ('B1', ['(4) N2 neighbor balance', '(12) N2 neighbor swing']),
+          ('B2', ['(6) Circle left 3/4 [with N2]', '(10) Partner swing']),
+        ],
+      );
+      final found = await adapter.discover(
+        core.ImportRequest(payload: payload),
+      );
+      final dance = danceAsDanced(
+        adapter.parse(await adapter.fetch(found.single)),
+      );
+      expect(dancedFigures(dance)!.first.move, 'slice');
+      expect(diagonalTradeProgressionIndex(dance), isNull);
+    });
+
+    test('the reading needs a Double dance and exactly one trade', () async {
+      final double = await danceOf(
+        record(
+          '16401',
+          'Creme Fraiche',
+          'Duple Minor - Improper',
+          '',
+          cremeFraiche,
+        ),
+      );
+      expect(diagonalTradeProgressionIndex(double), 5);
+      final single = await danceOf(
+        jsonEncode({
+          ...jsonDecode(
+                record(
+                  '16401',
+                  'Creme Fraiche',
+                  'Duple Minor - Improper',
+                  '',
+                  cremeFraiche,
+                ),
+              )
+              as Map<String, Object?>,
+          'Progression': 'Single',
+        }),
+      );
+      expect(diagonalTradeProgressionIndex(single), isNull);
+      // A second diagonal trade later in the dance.
+      final twoTrades = await danceOf(
+        record('16401', 'Creme Fraiche', 'Duple Minor - Improper', '', [
+          ...cremeFraiche,
+          (
+            '2A1',
+            ['(8) On right diagonal, right and left through with partner'],
+          ),
+        ]),
+      );
+      expect(diagonalTradeProgressionIndex(twoTrades), isNull);
+    });
+  });
 }

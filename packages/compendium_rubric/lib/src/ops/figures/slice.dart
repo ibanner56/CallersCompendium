@@ -53,9 +53,12 @@ enum SliceReturn {
 /// **A flagged diagonal slice is two progressions** *(user-ruled 2026-11-23:
 /// "diagonal is double, straight back is single")*. It is danced as two
 /// flagged slides, each with its own change-over ([progressionSteps]), so a
-/// double-progression dance can progress on it. The Caller's Box bridge still
-/// does not assume one on a Becket opener (`assumedProgressionIndex`, agent's
-/// call): single-progression dances open with one too. Inside a container
+/// double-progression dance can progress on it. The Caller's Box bridge's
+/// positional rule still does not assume one on a Becket opener
+/// (`assumedProgressionIndex`, agent's call): single-progression dances open
+/// with one too. A `Double` dance whose only diagonal couples trade it is
+/// tries it as both progressions (`diagonalTradeProgressionIndex`,
+/// user-ruled 2026-12-05). Inside a container
 /// (`modifier`, `meanwhile` or a nested `sequence`) it is a known limit: a
 /// flag there counts two progressions (the container reads its children's
 /// `progressionsSpent`) but the container is one step, so only one

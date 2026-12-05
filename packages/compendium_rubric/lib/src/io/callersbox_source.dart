@@ -390,6 +390,52 @@ List<int>? alternatingProgressionIndexes(core.Dance dance) {
   return [first, first + half];
 }
 
+/// The figure of a Double dance that trades couples on the diagonal: a
+/// right and left through on a diagonal, or a couples' slice that falls back
+/// on the other diagonal. Null unless the dance is a Double, the source flags
+/// no figure, no single-file promenade around the major set takes the
+/// progression ([_aroundTheSetIndex]), and exactly one figure is such a
+/// trade. An alternating dance is read as Double ([danceAsDanced]), so it can
+/// get this reading when the same-figure one does not compile.
+///
+/// From Hudson's failure-sheet notes of 2026-12-05 on Creme Fraiche
+/// (Caller's Box #16401): "The left diagonal right and left through carries
+/// the progression here. Because it's a diagonal right+left through it
+/// carries both of the progressions for this dance. A half hey or any other
+/// couples trade on the diagonal does the same. A single-dancer trade along
+/// the diagonal does not", and on Warren's Roadhouse Reel (#14561): "the
+/// progression is just on the slice, but because it's a diagonal return
+/// that slice carries both progressions". Both figures already spend two
+/// progressions when flagged ([RightLeftThrough.progressionsSpent],
+/// [Slice.progressionSteps]); this places the flag. A half hey on the
+/// diagonal is deferred in the compiler, so it is not read here. Reading it
+/// only in a Double dance, only when one figure qualifies, and trying it
+/// right after the alternating reading, kept only if it compiles, are the
+/// agent's calls.
+@visibleForTesting
+int? diagonalTradeProgressionIndex(core.Dance dance) {
+  if (_progressionRounds(dance) != 2) return null;
+  final figures = _requireDecoded(dance);
+  if (figures.any((figure) => figure.progression)) return null;
+  if (_aroundTheSetIndex(figures) != null) return null;
+  final at = [
+    for (final (index, figure) in figures.indexed)
+      if (_tradesCouplesOnTheDiagonal(figure)) index,
+  ];
+  return at.length == 1 ? at.single : null;
+}
+
+bool _tradesCouplesOnTheDiagonal(core.Figure figure) => switch (figure.move) {
+  'right_left_through' => const {
+    'leftDiagonal',
+    'rightDiagonal',
+  }.contains(figure.params['where']),
+  'slice' =>
+    figure.params['return'] == 'diagonal' &&
+        (figure.params['by'] ?? 'couple') == 'couple',
+  _ => false,
+};
+
 /// Translates one [core.StructuredDraft] into a record, compiles it, and
 /// reports the verdict.
 DanceRun runCoreDance(core.StructuredDraft draft, {String label = '<draft>'}) {
@@ -463,10 +509,11 @@ DanceRun runCoreDance(core.StructuredDraft draft, {String label = '<draft>'}) {
   // reading *(user-ruled)*, then the hey marked "~", then a role allemande
   // with the next neighbours (below). A dance may try a reading first: its
   // "face next" figures, one per progression; a multiple progression may
-  // also try an alternating dance's same figure each time through, or the
-  // N2 reading when that places every progression (below). The retries are
-  // deliberately not a search: each
-  // reading is tried once, six placements in all (each compiled twice at
+  // also try an alternating dance's same figure each time through, a Double
+  // dance its one couples trade on the diagonal, or the N2 reading when that
+  // places every progression (below). The retries are deliberately not a
+  // search: each
+  // reading is tried once, seven placements in all (each compiled twice at
   // most, without and then with the whole-dance retries, below, and the N2
   // one up to twice more when it is tried first; the Swingline Stapler can
   // compile them all as often again, below), each chosen
@@ -521,6 +568,18 @@ DanceRun runCoreDance(core.StructuredDraft draft, {String label = '<draft>'}) {
     if (alternating && alternatingProgressionIndexes(dance) != null) {
       final first = _attempt(
         bridgeCoreDance(dance, useAlternatingReading: true),
+      );
+      if (!triesAnotherReading(first.outcome, first.warnings) ||
+          first.outcome == DanceOutcome.crashed) {
+        return first;
+      }
+    }
+    // A Double dance's one couples trade on the diagonal carries both its
+    // progressions (Hudson, 2026-12-05), tried next and kept if it compiles
+    // ([diagonalTradeProgressionIndex]).
+    if (diagonalTradeProgressionIndex(dance) != null) {
+      final first = _attempt(
+        bridgeCoreDance(dance, useDiagonalTradeReading: true),
       );
       if (!triesAnotherReading(first.outcome, first.warnings) ||
           first.outcome == DanceOutcome.crashed) {
@@ -883,6 +942,10 @@ bool retryPlacesDifferently(BridgedDance attempt, BridgedDance fallback) =>
 /// Set [useAlternatingReading] to place an alternating dance's two
 /// progressions on the same figure each time through
 /// ([alternatingProgressionIndexes]), which [runCoreDance] tries next.
+///
+/// Set [useDiagonalTradeReading] to place both progressions of a Double
+/// dance on its one couples trade on the diagonal
+/// ([diagonalTradeProgressionIndex]), which [runCoreDance] tries after that.
 BridgedDance bridgeCoreDance(
   core.Dance dance, {
   bool useNextNeighborsFallback = false,
@@ -890,6 +953,7 @@ BridgedDance bridgeCoreDance(
   bool useRoleAllemandeFallback = false,
   bool useFaceNextReading = false,
   bool useAlternatingReading = false,
+  bool useDiagonalTradeReading = false,
 }) {
   assert(
     [
@@ -898,6 +962,7 @@ BridgedDance bridgeCoreDance(
           useRoleAllemandeFallback,
           useFaceNextReading,
           useAlternatingReading,
+          useDiagonalTradeReading,
         ].where((on) => on).length <=
         1,
     'the retries are separate readings',
@@ -913,10 +978,14 @@ BridgedDance bridgeCoreDance(
   final alternatingAt = useAlternatingReading && !flagged && aroundAt == null
       ? alternatingProgressionIndexes(dance)
       : null;
+  final diagonalAt = useDiagonalTradeReading && !flagged && aroundAt == null
+      ? diagonalTradeProgressionIndex(dance)
+      : null;
   final assumedAt = flagged
       ? null
       : faceNextAt?.first ??
             alternatingAt?.first ??
+            diagonalAt ??
             aroundAt ??
             (useRoleAllemandeFallback
                 ? roleAllemandeProgressionIndex(dance)
@@ -980,6 +1049,8 @@ BridgedDance bridgeCoreDance(
                       'figure so for each progression the dance makes' : ''}'
             '${alternatingAt != null ? ', because the dance goes through the tune twice and '
                       'progresses once each time, on the same figure' : ''}'
+            '${diagonalAt != null ? ', because it trades couples on the diagonal, which '
+                      'carries both progressions of a Double dance' : ''}'
             '${usePartialPassFallback && aroundAt == null ? ', because the earlier placements '
                       'did not compile and this is the last hey whose final '
                       'pass the source marks partial ("~")' : ''}',

@@ -859,6 +859,25 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 > lose none; the same-figure reading adds Hey Man {alternating version},
 > whose first N2 mention is in the second time through.
 >
+> **A couples trade on the diagonal carries both progressions** *(user-ruled
+> 2026-12-05, Hudson's failure-sheet notes on Creme Fraiche, #16401: "Because
+> it's a diagonal right+left through it carries both of the progressions for
+> this dance. A half hey or any other couples trade on the diagonal does the
+> same. A single-dancer trade along the diagonal does not", and on Warren's
+> Roadhouse Reel, #14561: "because it's a diagonal return that slice carries
+> both progressions")*. When a `Double` dance flags nothing and exactly one
+> top-level figure trades couples on the diagonal, a `right_left_through` on
+> a diagonal or a couples' `slice` falling back on the other diagonal, that
+> figure is both its progressions (`diagonalTradeProgressionIndex`). Both
+> figures already spend two progressions when flagged; this reading only
+> places the flag. It is tried right after the alternating reading and kept
+> if it compiles. *(Agent's calls: only a `Double` dance, only when one figure
+> qualifies, and that order. A half hey on the diagonal is deferred in the
+> compiler, so it is not read; nor is a diagonal partner promenade across,
+> which the import does not yet structure. An alternating dance, read as
+> `Double`, can get this reading when the same-figure one does not compile;
+> a single-file promenade around the major set keeps the progression.)*
+>
 > **"Face next" figures** *(multiple progressions: agent's call, ratified
 > by Hudson 2026-12-03, from Hudson's answer on Pigtown Petronella, #10654:
 > "After this petronella is the first progression. Dancers turn away from
@@ -922,7 +941,7 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 > This stays inside rule 5 because the landmark comes from the *record*: it reads
 > figure parameters and notes, exactly as the positional rule reads formation and
 > move names. Nothing looks at where the dancers ended up. It is also not a search —
-> six placements at most are ever tried (each compiled at most twice, without and with
+> seven placements at most are ever tried (each compiled at most twice, without and with
 > the whole-dance retries, and the N2 one up to twice more when a multiple progression
 > tries it first; under the Swingline Stapler retry, as often again), each chosen by a named rule — which matters, because 155 of the
 > 416 dances a perfect oracle would rescue admit **more than one** working

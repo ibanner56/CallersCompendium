@@ -1594,7 +1594,9 @@ To be defined later with worked examples.
   variant}, A Second Slice of Cake), so assuming it would turn those into mismatches. A dance
   ending in one can still get the ordinary last-figure flag. Reading the dance's progression
   tier before assuming would settle it. Until 2026-11-24 no double slice that opened a dance
-  imported; the 5 that do now are not assumed to progress on it.
+  imported; the positional rule still does not assume one. Since 2026-12-05 a `Double` dance
+  whose only diagonal couples trade is a double slice tries it as both progressions first
+  (user-ruled, Hudson on Warren's Roadhouse Reel; `diagonalTradeProgressionIndex`).
   In a **single-progression** dance (including one whose source states no tier) whose
   **only** slide or slice, counting those inside containers but not a Rory O'More's slide, is
   one couple sliding once (a `slide_along_set`, or a straight slice by couple), that slide is a
