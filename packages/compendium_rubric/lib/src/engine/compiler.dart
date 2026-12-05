@@ -126,7 +126,8 @@ class Dance {
 /// with both; each is kept only if the whole dance then compiles. Then it is
 /// run with a pair that stood out at an end trading before an earlier
 /// figure than the one that refuses (`withEarlierEndTrades`, §10.7), and,
-/// last of all, a dance with a top-level weave with its Becket weaves sending
+/// last of all, a dance with a top-level weave with every plain Becket weave in
+/// it, nested ones included, sending
 /// the end couples out (`withWeavesSendingOut`, §8.5.14); each is kept only
 /// if the whole dance then compiles. Under the
 /// Swingline Stapler (`withSwinglineStapler`, §10.10) the fold starts from

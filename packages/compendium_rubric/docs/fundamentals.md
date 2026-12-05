@@ -973,8 +973,10 @@ back to face into the set and normalizes there, keeping its number (crossed wher
 end is, §10.2); from the shifted phase it brings the couples out back in. It is kept only if the
 whole dance then compiles. Couples it sends out are
 counted as sent out partway through a round, as a slide's are (§10.3.2). It runs after the other
-last resorts (§10.7), and only for a dance with a weave among its top-level figures; a weave inside
-a `sequence` or `meanwhile` is not read this way (the agent's calls).
+last resorts (§10.7), and only for a dance with a weave among its top-level figures; once it runs,
+every plain Becket weave in the dance is read this way, one inside a `sequence` or `meanwhile`
+included, though a container's couples are not counted as sent out partway through a round (the
+agent's calls).
 
 *Measured 2026-12-05 against `rubric` at `31d6ce0c`: 5,054 to 5,055 of 5,862 compiled in scope,
 1 gained (Sleepy Sam's Late Night Jam, in the core set), none lost, no placement moved. Read on
