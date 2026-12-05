@@ -64,8 +64,7 @@ transaction, announces the result to screen readers, then offers Undo through
   the merged state and does not redesign the Undo or the failure path.
 
 **Search never touches the selection.** The search field stays live in
-selection mode. `_runSearch` replaces `_results` and never reads `_selection`. The data-change path (`_onCollectionData`) does
-not either. A selected dance that a search hides stays selected, and every batch handler reads `_selection`, not the visible rows. (The audit's line citation for this points at `_enterSelectionMode`, `_exitSelectionMode` and `_toggleSelected`. The file has moved since; the selection set is now `_selection`, a `CollectionSelection`.)
+selection mode. `_runSearch` replaces `_results` and never reads `_selection`. The data-change path (`_onCollectionData`) reads the selection only to drop ids that no longer exist (`_selection.reconcile`, S1 #2069), never to prune hidden ones. A selected dance that a search hides stays selected, and every batch handler reads `_selection`, not the visible rows. (The audit's line citation for this points at `_enterSelectionMode`, `_exitSelectionMode` and `_toggleSelected`. The file has moved since; the selection set is now `_selection`, a `CollectionSelection`.)
 
 **Selection mode used to flatten the list.** Before #2075, `_selectionMode ? null : _buildGroupedItems()`
 dropped the *Group by category* sections whenever the mode was on. The code comment said this kept the batch
@@ -73,10 +72,7 @@ flow "a single flat, uninterrupted list". The audit cited that check by line. #2
 `_selectionMode ? null :`. Grouping state (`_groupTagId`) is session-only and was never cleared, so the
 sections came back on exit.
 
-**Online mode does not end selection.** Turning online search on
-(`_onOnlineToggled`) swaps the body to online results but leaves
-`_selectionMode` and `_selectedIds` alone (the audit-time name; now `_selection`). The caller can then be looking at
-online results with a local selection behind them.
+**Online mode used to leave selection on.** Before S1 (#2069), turning online search on (`_onOnlineToggled`) swapped the body to online results but left `_selectionMode` and `_selectedIds` alone (the audit-time name; now `_selection`). The caller could then be looking at online results with a local selection behind them. S1 ends selection mode and clears `_selection` there.
 
 **Delete exists only per row.** `_softDeleteFromList` is reached from
 the row's ⋮ menu (`_buildDanceRow`, gated by `confirmDeleteIfEnabled`
