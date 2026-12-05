@@ -39,14 +39,13 @@ management is N2.
 All paths are under `app/lib/src/` unless stated.
 
 **Selection state.** `screens/dance_list_screen.dart` keeps `_selectionMode` and
-`_selectedIds` (the set is `CollectionSelection`, in `search/collection_selection.dart`), a `Set<String>` that remembers tap order. A long-press on a row (`_buildDanceRow`) or *Select dances* in the ⋮ menu (`_buildMoreActions`) enters the mode. `_exitSelectionMode` clears the set.
+`_selectedIds` (the audit-time name of the set; now `_selection`, a `CollectionSelection` in `search/collection_selection.dart`), a `Set<String>` that remembers tap order. A long-press on a row (`_buildDanceRow`) or *Select dances* in the ⋮ menu (`_buildMoreActions`) enters the mode. `_exitSelectionMode` clears the set.
 Every batch handler exits selection mode when it succeeds.
 
 **The selection bar** (`_buildSelectionAppBar`). A close button,
 a live-region title `"{count} selected"`, then Add tags, Remove tags and Set
 level as icons, and a ⋮ menu holding Set rating, Add tunes, Clear tunes and Edit
-custom field. The menu is `enum _BatchMoreAction`. There is no *Select
-all* anywhere in `app/lib`: the audit grepped for `selectAll`, and this note
+custom field. The menu is `enum _BatchMoreAction`. Before S1 (#2069) there was no *Select all* anywhere in `app/lib`: the audit grepped for `selectAll`, and this note
 re-ran the grep and also searched `select_all`.
 
 **Batch writes.** Each handler captures the dances' prior values, writes in one
@@ -65,10 +64,8 @@ transaction, announces the result to screen readers, then offers Undo through
   the merged state and does not redesign the Undo or the failure path.
 
 **Search never touches the selection.** The search field stays live in
-selection mode. `_runSearch` replaces `_results` and never
-reads `_selectedIds`. The data-change path (`_onCollectionData`) does
-not either. A selected dance that a search hides stays selected, and every batch
-handler reads `_selectedIds`, not the visible rows. (The audit's line citation for this points at `_enterSelectionMode`, `_exitSelectionMode` and `_toggleSelected`. The file has moved since; the selection set is now `_selection`, a `CollectionSelection`.)
+selection mode. `_runSearch` replaces `_results` and never reads `_selection`. The data-change path (`_onCollectionData`) does
+not either. A selected dance that a search hides stays selected, and every batch handler reads `_selection`, not the visible rows. (The audit's line citation for this points at `_enterSelectionMode`, `_exitSelectionMode` and `_toggleSelected`. The file has moved since; the selection set is now `_selection`, a `CollectionSelection`.)
 
 **Selection mode used to flatten the list.** Before #2075, `_selectionMode ? null : _buildGroupedItems()`
 dropped the *Group by category* sections whenever the mode was on. The code comment said this kept the batch
@@ -78,7 +75,7 @@ sections came back on exit.
 
 **Online mode does not end selection.** Turning online search on
 (`_onOnlineToggled`) swaps the body to online results but leaves
-`_selectionMode` and `_selectedIds` alone. The caller can then be looking at
+`_selectionMode` and `_selectedIds` alone (the audit-time name; now `_selection`). The caller can then be looking at
 online results with a local selection behind them.
 
 **Delete exists only per row.** `_softDeleteFromList` is reached from
@@ -237,7 +234,7 @@ core method or a dialog that does not exist yet.
 
 | Action | Fields written | Core call | Undo | Size of new work |
 | --- | --- | --- | --- | --- |
-| **Delete** | `deleted_at`, `existence_at` | New `softDeleteMany` over the existing `softDelete` | New `restoreMany` over `restore` | Core + dialog + snackbar |
+| **Delete** | `deleted_at`, `existence_at` | `softDeleteMany` (added by #2083, S3) over the existing `softDelete` | `restoreMany` (added by #2083, S3) over `restore` | Core + dialog + snackbar |
 | **Status** | `dances.status` | New `setStatusForMany` beside `setLevelForMany` | Per-dance prior status | Core + one dialog |
 | ~~Mixer~~ (not built, N4-5) | `dances.mixer` | — | — | — |
 | ~~Mixed level~~ (not built, N4-5) | `dances.mixed_level` | — | — | — |
@@ -417,7 +414,7 @@ N3 designs that sheet's search, "already contains" and past-program rules. N4
 must not redesign any of them.
 
 **What bulk adds.** The sheet takes a *list* of dances. Two questions are real:
-- **Order.** `_selectedIds` keeps tap order, but nothing on screen shows it (no
+- **Order.** `_selectedIds` (the audit-time name; now `_selection`) keeps tap order, but nothing on screen shows it (no
   numbers on rows), and *Select all* has no meaningful tap order.
   **Recommendation: insert in list order** (the order the caller sees, under the
   active sort), because the caller can predict it. The rejected alternative is
@@ -490,7 +487,7 @@ the menu at 320 × 568 and at the largest text scale before it ships.
 ## Constraints
 
 **Sync (`sync-spec.md`).** None of the new actions adds a record kind, a column
-or a settings key, so **§6.15 (capability gate) and §6.6 (id aliases) are not engaged.** Each field edit (status, source) is an ordinary dance edit
+or a settings key, so **§6.15 (capability gate) and §6.6 (collision reconciliation) are not engaged.** Each field edit (status, source) is an ordinary dance edit
 with `localUserEdit: true`, the provenance §6.8 counts as a deliberate
 local edit. Delete and its Undo are not content edits: they are existence
 transitions stamped by `_stampExistence`, which §6.8 handles separately.
