@@ -285,11 +285,12 @@ enum WarningKind {
   ),
 
   /// Two dancers waiting at an end traded places so a figure that refused
-  /// them could be danced (`docs/fundamentals.md` §10.7).
+  /// could be danced (`docs/fundamentals.md` §10.7).
   ///
   /// The engine retries a refusal that names a dancer standing still at an
-  /// end with that end's pair traded in place, and keeps the retry only if the
-  /// whole dance then compiles. A dance compiled that way says so here, at
+  /// end with that end's pair traded in place, and, as its last resort, any
+  /// refusal with a pair that stood out at an end traded before an earlier
+  /// figure. It keeps a retry only if the whole dance then compiles. A dance compiled that way says so here, at
   /// the figure the trade was made before: the trade is the engine's reading
   /// of an end effect the source never wrote down.
   endEffectSwap(

@@ -4258,4 +4258,125 @@ void main() {
       expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
     });
   });
+
+  group('an end pair trades before an earlier figure where it stood out '
+      '(Hudson\'s note, 2026-12-05)', () {
+    /// The Baby Jo (Caller's Box #18736, permission `full`).
+    String babyJo() => jsonEncode({
+      'ID': '18736',
+      'Name': 'The Baby Jo',
+      'Permission': 'full',
+      'FormationBase': 'Duple Minor - Becket',
+      'FormationDetail': '',
+      'Progression': 'Single',
+      'Direction': 'CCW',
+      'Mixer?': '',
+      'phrases': [
+        {
+          'name': 'A1',
+          'figures': ['(8) Men allemande left 1 & 1/2', '(8) Neighbor swing'],
+        },
+        {
+          'name': 'A2',
+          'figures': [
+            '(8) Ladies chain to partner',
+            '(8) Shadow allemande right 1 & 1/2',
+          ],
+        },
+        {
+          'name': 'B1',
+          'figures': [
+            '(6) Shadow promenade across',
+            '(2) Shift right',
+            '(8) Circle right 1 [with N2, shadow]; turn alone',
+          ],
+        },
+        {
+          'name': 'B2',
+          'figures': ['(8) Partner right shoulder round', '(8) Partner swing'],
+        },
+      ],
+      'CallingNotes': <Object?>[],
+    });
+
+    /// Wave Goodby to Winter (Caller's Box #7280, permission `full`).
+    String waveGoodby() => jsonEncode({
+      'ID': '7280',
+      'Name': 'Wave Goodby to Winter',
+      'Permission': 'full',
+      'FormationBase': 'Duple Minor - Improper',
+      'FormationDetail': 'Wave of four (NR,WL)',
+      'Progression': 'Single',
+      'Direction': '',
+      'Mixer?': '',
+      'phrases': [
+        {
+          'name': 'A1',
+          'figures': [
+            '(4) Balance wave of four (NR,WL)',
+            '(4) Walk forward; form wave of four with N2',
+            '(4) Balance wave of four (N2R,WL)',
+            '(2) N2 neighbor allemande right 1/2',
+            '(2) Men allemande left 1/2',
+          ],
+        },
+        {
+          'name': 'A2',
+          'figures': ['(8) Partner right shoulder round', '(8) Partner swing'],
+        },
+        {
+          'name': 'B1',
+          'figures': [
+            '(8) Women allemande right 1 & 1/2',
+            '(8) N2 neighbor swing',
+          ],
+        },
+        {
+          'name': 'B2',
+          'figures': [
+            '(8) Circle left 1 [with N2]',
+            '(4) Balance ring [with N2]',
+            '(4) Pass the ocean',
+          ],
+        },
+      ],
+      'CallingNotes': <Object?>[],
+    });
+
+    test('the trade is the last resort: Wave Goodby to Winter keeps its '
+        'N2 placement, with no trade', () async {
+      // Made with the other retries, the trade let the last-figure
+      // placement compile first, ahead of the walk to the next neighbours.
+      final runs = await runCallersBoxPayload(waveGoodby(), label: '7280');
+      expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+      final warnings = runs.single.warnings;
+      expect(
+        [
+          for (final w in warnings)
+            if (w.kind == WarningKind.assumedProgression) w.opIndex,
+        ],
+        [1],
+      );
+      expect(
+        warnings.where((w) => w.kind == WarningKind.endEffectSwap),
+        isEmpty,
+      );
+    });
+
+    test('The Baby Jo compiles once the end pairs trade before the '
+        'shadow promenade', () async {
+      // The end pairs stand out of the shadow allemande 1 & 1/2; a later
+      // figure refuses without naming them, so only a trade read in before
+      // an earlier figure, where they stood out, gets the dance home.
+      final runs = await runCallersBoxPayload(babyJo(), label: '18736');
+      expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+      expect(
+        [
+          for (final w in runs.single.warnings)
+            if (w.kind == WarningKind.endEffectSwap) w.opIndex,
+        ],
+        [4, 4],
+      );
+    });
+  });
 }

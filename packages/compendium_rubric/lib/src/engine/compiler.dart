@@ -123,7 +123,10 @@ class Dance {
 /// Then a dance naming the next, third or fourth neighbours that still does
 /// not compile is run once more with end crossing (§10.8), and last, a dance
 /// naming any distance along the set with the Ring of Power (§10.9), then
-/// with both; each is kept only if the whole dance then compiles. Under the
+/// with both; each is kept only if the whole dance then compiles. Last of all
+/// it is run with a pair that stood out at an end trading before an earlier
+/// figure than the one that refuses (`withEarlierEndTrades`, §10.7), kept
+/// only if the whole dance then compiles. Under the
 /// Swingline Stapler (`withSwinglineStapler`, §10.10) the fold starts from
 /// the line the dance's last swing leaves rather than the plain start.
 ///
@@ -156,6 +159,24 @@ CompileResult compile(Dance dance) {
     inherited: warnings,
     spentRows: const {},
   );
+  final result = _withWholeDanceRetries(dance, run);
+  if (result is Compiled || !wholeDanceRetriesAllowed) return result;
+  // Last of all (fundamentals §10.7, the agent's call from Hudson's note on
+  // The Baby Jo): the dance once more with a pair that stood out at an end
+  // trading before an earlier figure than the one that refuses, kept only if
+  // it then compiles. Last, so it never changes how a dance that compiles
+  // any other way gets there.
+  final traded = withEarlierEndTrades(run);
+  return traded is Compiled ? traded : result;
+}
+
+/// [run] (the plain fold), then, for a dance that reaches and where they are
+/// allowed, the whole-dance retries: end crossing, the Ring of Power, and
+/// both. The plain result when none compiles.
+CompileResult _withWholeDanceRetries(
+  Dance dance,
+  CompileResult Function() run,
+) {
   final first = run();
   if (first is Compiled || !_reaches(dance)) return first;
   if (!wholeDanceRetriesAllowed) return first;
@@ -299,7 +320,11 @@ List<_Reading> _readingsAfter(
 /// **End effects** (`docs/fundamentals.md` §10.7, user-ruled 2026-11-24).
 /// When a figure refuses and the error names a dancer waiting at an end, the
 /// fold is re-run from that figure with the two dancers standing alone in that
-/// end row traded in place ([endEffectCandidates], [tradeInPlace]). The
+/// end row traded in place ([endEffectCandidates], [tradeInPlace]). Whatever
+/// the error names, it is then re-run from each earlier figure of this fold,
+/// in order, with a pair that stood out at an end there traded before it
+/// (agent's call, 2026-12-05, from Hudson's note on The Baby Jo; only under
+/// [withEarlierEndTrades], which `compile` runs last of all). The
 /// retried fold is kept only if the **whole** dance then compiles; otherwise
 /// the original refusal is reported, so a retry never turns one failure into
 /// another or touches a dance that compiles without it. Each end trades at
@@ -350,8 +375,27 @@ CompileResult _foldFrom(
           List<Warning> warnings,
         })
       >[];
+  // The set each figure of this fold was handed, for an end trade read in
+  // before an earlier figure than the one that refuses (§10.7).
+  final checkpoints =
+      <
+        ({
+          int index,
+          Formation state,
+          Formation? previous,
+          FigureFold fold,
+          List<Warning> warnings,
+        })
+      >[];
   for (var index = from; index < dance.figures.length; index++) {
     final figure = dance.figures[index];
+    checkpoints.add((
+      index: index,
+      state: state,
+      previous: previousState,
+      fold: fold.copy(),
+      warnings: [...warnings],
+    ));
     // Linted against the state the figure is handed, before it runs -- a
     // state-dependent observation is only meaningful about its own input.
     // A figure following a reach is danced one phase over, so that is its
@@ -531,6 +575,57 @@ CompileResult _foldFrom(
             waveRetried: {...waveRetried, reading.index + 1},
           );
           if (retry is Compiled) return retry;
+        }
+        // Before an earlier figure: the last resort, made only under
+        // [withEarlierEndTrades], which `compile` runs after every other way
+        // to compile the dance has failed (§10.7).
+        if (spentRows.length < maxEndEffectSwaps && earlierEndTradesActive) {
+          // A pair that could still trade straight before the refusing
+          // figure is the same-figure retry's to answer, which asks the
+          // refusal to name them: trading it earlier would only relabel that
+          // trade.
+          final stillHere = {
+            for (final (_, pair) in endEffectCandidates(
+              state,
+              previous: previousState,
+              error: null,
+              spentRows: spentRows,
+            ))
+              pair,
+          };
+          for (final cp in checkpoints) {
+            if (cp.index >= index) continue;
+            for (final (row, pair) in endEffectCandidates(
+              cp.state,
+              previous: cp.previous,
+              error: null,
+              spentRows: spentRows,
+            )) {
+              if (stillHere.contains(pair)) continue;
+              final retry = _foldFrom(
+                dance,
+                input: input,
+                state: tradeInPlace(cp.state, pair),
+                fold: cp.fold.copy(),
+                from: cp.index,
+                previous: cp.previous,
+                inherited: [
+                  ...cp.warnings,
+                  Warning(
+                    WarningKind.endEffectSwap,
+                    opIndex: cp.index,
+                    detail:
+                        '${pair.$1} and ${pair.$2}, waiting at an end, trade '
+                        'places before ${dance.figures[cp.index].name} so the '
+                        'dance can go on',
+                  ),
+                ],
+                spentRows: {...spentRows, row},
+                waveRetried: waveRetried,
+              );
+              if (retry is Compiled) return retry;
+            }
+          }
         }
         warnings.addAll(lints);
         // Short-circuit (§3.3): no expected/actual comparison is performed

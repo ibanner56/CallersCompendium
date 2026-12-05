@@ -162,6 +162,18 @@ void main() {
       );
     });
 
+    test('offers the pair without an error to name them', () {
+      // The retry before an earlier figure than the one that refused passes
+      // no error: that refusal names whoever the later figure could not
+      // place.
+      // Both ends qualify, where an error naming L-A offers the top alone.
+      final bottom = start.dancersInRow(start.lastRow);
+      expect(endEffectCandidates(start, previous: previous, error: null), [
+        (0, (_ra, _la)),
+        (start.lastRow, (bottom[0], bottom[1])),
+      ]);
+    });
+
     test('offers nobody at an end that already traded', () {
       expect(
         endEffectCandidates(
