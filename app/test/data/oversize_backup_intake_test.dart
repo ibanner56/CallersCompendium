@@ -125,10 +125,12 @@ void main() {
       });
     }
 
-    // Mutation caught: a sniff that only runs above the cap, or one that
-    // searches the whole file rather than its opening, would still let a real
-    // spreadsheet or text file that mentions the key through. A quoted first
-    // cell is not an envelope: the envelope opens with a bare `{`.
+    // Mutation caught: a sniff that searches the file's opening (or the whole
+    // file) for the key, rather than requiring it as the first key of a bare
+    // `{`, would refuse a real spreadsheet or text file that only mentions the
+    // key. A quoted first cell is not an envelope: the envelope opens with a
+    // bare `{`. (A sniff that ran only above the cap is caught by the positive
+    // tests above, not these.)
     for (final name in ['cells.csv', 'notes.txt', 'notes.md']) {
       test(
         '$name that only mentions the envelope key is read as text',
