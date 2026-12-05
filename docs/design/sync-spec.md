@@ -1382,9 +1382,9 @@ performed. The next open's generic pre-check would then see an owed rebuild that
 is not owed and perform a second full one before clearing it — self-healing, but
 paying a whole-library recomputation per repaired row, on app open. The
 reference implementation clears in exactly this position, between the rebuild
-and the marker (`:1011`–`:1016`), and gives this reason: otherwise *"the next
+and the marker (`_backfillChainHandIfNeeded` in `repositories.dart`), and gives this reason: otherwise *"the next
 call's unconditional top-of-`_runMigration` check would redo a rebuild that is
-no longer owed"* (`:1007`–`:1010`).
+no longer owed"* (its comment, in the same function).
 
 Bundling the marker into the mutation transaction instead — the shape of a sweep
 that has no rebuild — is unsafe here, and unsafe permanently rather than until
@@ -1407,8 +1407,8 @@ it. A private flag reproduces the shape while leaving the mechanism behind, and
 it reopens the exact gap this rule exists to close: a pass that checks and
 clears its own flag resumes after a crash, rescans, finds nothing left to
 rewrite, never fires its own rebuild, and leaves the flag and the stale index
-standing forever. `_backfillChainHandIfNeeded` states this in its own comment
-(`:939`–`:941`) — the owed rebuild is performed *"regardless of what this
+standing forever. `_backfillChainHandIfNeeded` states this in its own doc comment
+— the owed rebuild is performed *"regardless of what this
 sweep's own rescan finds"*, and it is performed by the next open's generic
 check, not by the sweep. An implementation that introduces a different key
 instead MUST first generalise that pre-check to cover it, since a key nothing
@@ -1425,15 +1425,15 @@ the next open retry rescans, finds nothing left to write, and is then forbidden
 from rebuilding. Retry is also the path that runs forever rather than once, so
 it is the likelier of the two to be interrupted in the field. The reference
 implementation makes exactly this choice, keying the flag off `rewroteAny`
-(`:985`) rather than off a pass lifecycle, and its comment names this case: the
+(`_backfillChainHandIfNeeded`) rather than off a pass lifecycle, and its comment names this case: the
 flag *"forces the owed rebuild on the next open, even though a retry's own
-rescan would find nothing left to rewrite"* (`:986`–`:990`).
+rescan would find nothing left to rewrite"* (in the same function's comment).
 
 That shape is `_backfillChainHandIfNeeded`'s: rewrites committed with the flag
-(`:991`) in one transaction, `runDerivedRebuild` outside it (`:1006`), the flag
-deleted once that returns, the done-marker last (`:1021`). It is deliberately
+in one transaction, `runDerivedRebuild` outside it, the flag
+deleted once that returns, the done-marker last. It is deliberately
 not the two-step shape used by sweeps with no derived
-data to rebuild (`_repairPurgeCorruptionIfNeeded`, `:557`, `:569`), which is
+data to rebuild (`_repairPurgeCorruptionIfNeeded`), which is
 where the simpler "marker in the same transaction" reading comes from. There is
 no single sweep convention in that file to appeal to — markers are written
 inside the mutation transaction in some sweeps and only after success in others
@@ -1493,9 +1493,9 @@ repair otherwise carries the largest cost in the design.
 Nothing in the schema records that `authors` comes from `choreographers.name`.
 The FTS tables are raw `fts5(...)` strings carrying column names and no
 provenance, and the indexed row is a positional Dart list assembled by hand
-(`:514`–`:523`) across joins and many-to-one relations: `authors` resolves
+(`DanceRepository._insertDerivedRows`) across joins and many-to-one relations: `authors` resolves
 through `dance.authorIds`, and `sources` concatenates *two* columns of
-`published_sources` (`:581`–`:582`). Reflection recovers the FTS column names,
+`published_sources` (`DanceRepository._resolveSourceTexts`). Reflection recovers the FTS column names,
 which is the half a skip does not depend on.
 
 An implementation that takes the permission MUST instead **declare the mapping

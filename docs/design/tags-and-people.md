@@ -2,9 +2,7 @@
 
 *Design note N2 for audit findings FIND-3 and LIFE-5. Written 2026-10-29
 against `origin/main` at `acacb05`, and re-checked after merging `main` at
-`296b594`. Every bare `:N` line number below is for `296b594` (citations of a document otherwise name a heading), except those into the
-audit record in `docs/dev/audits/2026-10-behavior/`, which was brought onto
-`main` unchanged. Of the files cited, only `ux.md` moved between the two.*
+`296b594`. The line numbers this note first cited were for `296b594`; each now names a symbol or heading. The audit record in `docs/dev/audits/2026-10-behavior/` was brought onto `main` unchanged. Of the files cited, `ux.md` and `docs/user/settings.md` moved between the two pins.*
 
 **Status: decided; T1–T4 built 2026-10-30.** The maintainer asked for this note (below), and
 on 2026-10-29/30 answered all seven of its questions, each as the note
@@ -23,13 +21,13 @@ there:
 
 | Decision | Where | What it means here |
 | --- | --- | --- |
-| design-tags-people = (a) "Design note now" | `:322-325` | This note. |
-| D-3 = (a): "people are 'author'" | `:24-27` | User-facing text says **author**, never "choreographer". The code and tables keep `choreographers`. Renaming existing strings belongs to U4, not to this work. |
-| trash-policy = (b) "Trash doesn't protect" | `:127-130` | A dance in Recently deleted never blocks or changes a rename, merge or delete. |
-| design-duplicates (FIND-9) = (c) "Drop it" | `:327-330` | This note does not propose a duplicate *dance* finder. Merging duplicate *sources* is in scope, because LIFE-5 names sources. |
+| design-tags-people = (a) "Design note now" | `design-tags-people (FIND-3, LIFE-5)` heading | This note. |
+| D-3 = (a): "people are 'author'" | `D-3 (UX3-2, UX3-5)` heading | User-facing text says **author**, never "choreographer". The code and tables keep `choreographers`. Renaming existing strings belongs to U4, not to this work. |
+| trash-policy = (b) "Trash doesn't protect" | `trash-policy (LIFE-9, LIFE-4, GIG-17)` heading | A dance in Recently deleted never blocks or changes a rename, merge or delete. |
+| design-duplicates (FIND-9) = (c) "Drop it" | `design-duplicates (FIND-9)` heading | This note does not propose a duplicate *dance* finder. Merging duplicate *sources* is in scope, because LIFE-5 names sources. |
 
 The work plan's section for this note (`decided-work-plan.md`, "N2 Tags, choreographers and sources (FIND-3, LIFE-5)", in the
-same directory) lists the questions, and `:787-796` sets the constraints common to
+same directory) lists the questions, and the section `Design notes (design group, "Design note now")` sets the constraints common to
 all five notes. Each question has its own section below.
 
 **Out of scope.** D-11 is still open, so nothing here places a Save or New
@@ -513,11 +511,11 @@ this app:
 
 | Field | Egress (`field_registry.dart`) |
 | --- | --- |
-| `website` | shareable, `:467-472` |
-| `notes` | shareable, `:473` (`_freeformNote`, `:296-305`) |
-| `email` | deviceLocal, `:474-481` |
-| `location` | deviceLocal, `:482-487` |
-| `deceased` | deviceLocal, `:488-493` |
+| `website` | shareable, `fieldClassifications['choreographers.website']` |
+| `notes` | shareable, `fieldClassifications['choreographers.notes']` (`_freeformNote`) |
+| `email` | deviceLocal, `fieldClassifications['choreographers.email']` |
+| `location` | deviceLocal, `fieldClassifications['choreographers.location']` |
+| `deceased` | deviceLocal, `fieldClassifications['choreographers.deceased']` |
 
 When the user merges "Gene Hurbert" into "Gene Hubert", the losing row's
 details have to go somewhere or be discarded. The options:
@@ -814,10 +812,10 @@ Each implementation branch updates these in the same PR:
 - `docs/user/collection.md`, "Group by category (a dance's "vibe")": tags can be renamed, merged and deleted,
   and where.
 - `docs/user/settings.md`:
-  - `:45-57`: the new Library entries;
-  - `:272-279`: Tag colours now opens the Tags manager;
-  - `:432-434`: "imports simply skip it" becomes "the name is removed";
-  - `:1220-1223`: the private-details limit, worded the same way for a user
+  - `### Dances` (under `## Collection`): the new entries;
+  - `### Tag colors` (under `## Appearance`): Tag colours now opens the Tags manager;
+  - `### Import defaults` (under `## Defaults`): "imports simply skip it" became "deleting one there removes it" in #2696;
+  - `### Dances` (under `## Collection`): the private-details limit, worded the same way for a user
     merge.
 - `docs/user/authoring.md`, "Author and source details are shared": a rename onto an existing author offers a
   merge.

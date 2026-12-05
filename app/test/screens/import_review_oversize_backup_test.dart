@@ -105,7 +105,8 @@ TextField _pasteField(WidgetTester tester) =>
 
 /// The picker as production reads a chosen file, from memory.
 ImportFilePicker _picking(String name, Uint8List bytes) => () async {
-  final file = XFile.fromData(bytes, name: name);
+  // The io XFile takes its name from `path`; `name:` alone leaves it empty.
+  final file = XFile.fromData(bytes, name: name, path: '/virtual/$name');
   return PickedImportFile(
     name: name,
     bytes: await readImportAnyFileBytes(file),
@@ -138,6 +139,72 @@ void main() {
     expect(find.text(_backupMessage), findsOneWidget);
     expect(find.byKey(const ValueKey('import-file-too-large')), findsNothing);
     expect(_pasteField(tester).controller!.text, isEmpty);
+  });
+
+  // Mutation caught: a .txt/.md/.csv Choose-file branch without the backup cap
+  // says "too large" here instead of the backup message.
+  testWidgets('choosing a backup renamed .txt over the share-file cap says it '
+      'is a backup', (tester) async {
+    await _pump(
+      tester,
+      filePicker: _picking(
+        'Compendium backup.txt',
+        _padded(_backupJson(), _midSize),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('import-choose-file')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('import-file-is-backup')), findsOneWidget);
+    expect(find.text(_backupMessage), findsOneWidget);
+    expect(find.byKey(const ValueKey('import-file-too-large')), findsNothing);
+  });
+
+  // Mutation caught: the refusal not being caught on the byte-picker route (it
+  // would then read as unreadable and be logged as an error), or the shared
+  // reader losing its backup allowance (too large). This drives the screen's
+  // byte-picker seam with the shared reader. It does NOT exercise the source's
+  // own pickImportCsvFile, which opens the native dialog and cannot run in a
+  // test; those two pickers call the same reader and are unverified by a test.
+  testWidgets('a backup renamed .csv, read by the byte-picker route, says it '
+      'is a backup', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1000, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final bytes = _padded(_backupJson(), _midSize);
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: testLocalizationsDelegates,
+        supportedLocales: testSupportedLocales,
+        home: RepositoriesScope(
+          repositories: openTestRepositories(),
+          child: ImportReviewScreen(
+            sources: [
+              ImportSource(
+                kind: ImportSourceKind.csv,
+                adapterFactory: CsvAdapter.new,
+                bytePicker: () async => null,
+              ),
+            ],
+            picker: () async => '',
+            bytePicker: () => readImportCsvTextBytesCapped(
+              XFile.fromData(
+                bytes,
+                name: 'backup.csv',
+                path: '/virtual/backup.csv',
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('import-choose-usr-file')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('import-file-is-backup')), findsOneWidget);
+    expect(find.text(_backupMessage), findsOneWidget);
+    expect(find.byKey(const ValueKey('import-file-too-large')), findsNothing);
+    expect(find.byKey(const ValueKey('import-file-unreadable')), findsNothing);
   });
 
   testWidgets('choosing a share file over the cap is still too large', (

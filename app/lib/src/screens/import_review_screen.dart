@@ -972,6 +972,14 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
           content: Text(importFileTooLargeMessage(l10n, e)),
         ),
       );
+    } on ImportFileIsBackupException {
+      // diagnostics: silent — a backup renamed .csv or .txt, refused with the backup message; expected, not an error
+      messenger.showSnackBar(
+        SnackBar(
+          key: const ValueKey('import-file-is-backup'),
+          content: Text(_backupMessage(l10n)),
+        ),
+      );
     } on Object catch (e, stackTrace) {
       // The bytes are read as they are, so only the file system can fail
       // here (FAIL-4).

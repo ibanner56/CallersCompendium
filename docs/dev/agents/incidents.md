@@ -75,18 +75,20 @@ But each instance still has to be judged in its own context — the same sentenc
 can be true in one file and false in another, and a sweep that makes them
 uniform will make a correct comment wrong:
 
-- `packages/compendium_core/lib/src/imports/figure_parser.dart` around `:483`,
-  in a partner-token map where absent entries genuinely force custom, reads:
+- `dancerWords`, a partner-token map where absent entries genuinely force custom, in
+  `packages/compendium_core/lib/src/imports/figure_parser.dart` when this was written, and now in
+  `packages/compendium_core/lib/src/taxonomy/dance_vocabulary.dart`. It reads:
   "and are absent from this map so they decline the whole line to custom."
   **True there.**
-- `packages/compendium_core/lib/src/imports/callersbox_figure_dialect.dart`
-  around `:1606`, in the shared people-code map, used to read: "`P6`+ and every
-  `P-n` are absent from this map and decline to custom." **False there**, for
-  any decoder that only adds params — `_sideRunAnnotation` is one — because
-  those decoders fall through to the shared recognizer and the line still
-  structures. The block opening at `:1575` of the same file had already
-  corrected the general claim ("what 'declines' costs depends on the decoder"),
-  making `:1606` a surviving stale instance *within* the corrected block.
+- `packages/compendium_core/lib/src/imports/callersbox_figure_dialect.dart`,
+  in the doc comment of the shared people-code map `tcbPassPeople`, where it
+  read until #917 changed it: "`P6`+ and every `P-n` are absent from this map
+  and decline to custom." **False there**, for any decoder that only adds
+  params — `_decodeSideRunAnnotation` (then `_sideRunAnnotation`, as the compendium_core CHANGELOG names it) is one — because those decoders fall through to
+  the shared recognizer and the line still structures. The block in the same
+  doc comment ("what 'declines' costs depends on the decoder") had already
+  corrected the general claim, making the `P6`+ sentence a surviving stale
+  instance *within* the corrected block.
 
 Rule: [`AGENTS.md`](../../../AGENTS.md) — "Documentation is part of the change".
 

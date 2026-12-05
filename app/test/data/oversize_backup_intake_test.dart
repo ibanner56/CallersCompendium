@@ -67,6 +67,12 @@ Uint8List _padded(String json, int size) {
   return out;
 }
 
+/// A picked file called [name]. On the io platform `XFile.fromData` takes its
+/// name from `path` and ignores `name:`, so a file given only `name:` has an
+/// empty name and is not routed by its extension.
+XFile _named(Uint8List bytes, String name) =>
+    XFile.fromData(bytes, name: name, path: '/virtual/$name');
+
 /// Between the share-file cap and the backup cap.
 const int _midSize = kMaxImportFileBytes + 5 * 1024 * 1024;
 
@@ -104,20 +110,77 @@ void main() {
       test('a $_midSize-byte backup ($name) is named a backup', () async {
         await expectLater(
           readImportAnyFileBytes(
-            XFile.fromData(_padded(_backupJson(), _midSize), name: name),
+            _named(_padded(_backupJson(), _midSize), name),
           ),
           throwsA(isA<ImportFileIsBackupException>()),
         );
       });
     }
 
+    // Mutation caught: the .txt/.md/.csv branch of readImportAnyFileBytes
+    // reading without backupMaxBytes, so a backup between the spreadsheet and
+    // text cap (= the share cap here) and the backup cap is called too large.
+    for (final name in ['Compendium backup.txt', 'backup.md', 'backup.csv']) {
+      test('a $_midSize-byte backup named $name is named a backup', () async {
+        await expectLater(
+          readImportAnyFileBytes(
+            _named(_padded(_backupJson(), _midSize), name),
+          ),
+          throwsA(isA<ImportFileIsBackupException>()),
+        );
+      });
+    }
+
+    // Mutation caught: a `>=` in place of the inclusive `>` at the backup cap
+    // refuses a backup of exactly kMaxBackupFileBytes. It is still a backup.
+    test('a backup of exactly the backup cap named .txt is a backup', () async {
+      await expectLater(
+        readImportAnyFileBytes(
+          _named(_padded(_backupJson(), kMaxBackupFileBytes), 'backup.txt'),
+        ),
+        throwsA(isA<ImportFileIsBackupException>()),
+      );
+    });
+
+    test(
+      'a backup over the backup cap named .txt is still too large',
+      () async {
+        await expectLater(
+          readImportAnyFileBytes(
+            _named(
+              _padded(_backupJson(), _overBackupSize),
+              'Compendium backup.txt',
+            ),
+          ),
+          throwsA(isA<ImportFileTooLargeException>()),
+        );
+      },
+    );
+
+    // Mutation caught: a branch that names every over-cap text file a backup
+    // (dropping the envelope check) would fail this; it must stay too large.
+    test(
+      'a text file over the cap that is not a backup is still too large',
+      () async {
+        await expectLater(
+          readImportAnyFileBytes(
+            _named(_padded(_shareJson(), _midSize), 'notes.txt'),
+          ),
+          throwsA(
+            isA<ImportFileTooLargeException>().having(
+              (e) => e.maxBytes,
+              'maxBytes',
+              kMaxCsvImportBytes,
+            ),
+          ),
+        );
+      },
+    );
+
     test('a share file over the cap is still too large', () async {
       await expectLater(
         readImportAnyFileBytes(
-          XFile.fromData(
-            _padded(_shareJson(), _midSize),
-            name: 'library.ccshare',
-          ),
+          _named(_padded(_shareJson(), _midSize), 'library.ccshare'),
         ),
         throwsA(
           isA<ImportFileTooLargeException>().having(
@@ -132,9 +195,9 @@ void main() {
     test('a backup over the backup cap is still too large', () async {
       await expectLater(
         readImportAnyFileBytes(
-          XFile.fromData(
+          _named(
             _padded(_backupJson(), _overBackupSize),
-            name: 'Compendium backup.json',
+            'Compendium backup.json',
           ),
         ),
         throwsA(isA<ImportFileTooLargeException>()),
