@@ -265,7 +265,8 @@ and the **c4** pair faces Across ← (Lark r1, Robin r0). Worked example: `swing
 ### 8.1 The line of four (transient formation)
 
 The **line of four** is the first structure that uses the middle columns §4 reserved. It is a
-*transient* formation — dancers pass through it mid-dance; no dance starts there (§9).
+*transient* formation — dancers pass through it mid-dance; no dance starts there (§9), except
+where the Swingline Stapler starts a dance from the line its last swing leaves (§10.10).
 
 **Shape.** All four dancers of one h4 stand in a **single row**, spanning the hall:
 
@@ -298,6 +299,14 @@ entry says "relative to travel" only because there the two always coincide.)
 > moving and the dancer on your left is now on your right. A line of four may therefore be
 > non-normalized, and figures **must not** silently re-normalize one (see `down_the_hall`,
 > conditional gather).
+
+**Leaving a line by a swing.** A swing that finishes across the set (`face: in` or `out`) danced
+from a line of four takes each half of the line as one of its pairs, and each pair finishes on the
+side its half stood on, so the swing returns the line to the side lines. The halves must be the
+swing's `who`, as the side-column pairs must; a swing naming anyone else is refused. A swing
+finishing up or down the hall leaves the line as it stands, which keeps the hall figures' gather
+conditional *(agent's call, generalised from Hudson's 2026-12-04 positions for Kindred Spirits,
+whose partner swing out of a down-the-hall line ends with each couple on its own side)*.
 
 **Worked instances.** `swing` `where:sides` `face:down` / `face:up`; `down_the_hall` /
 `up_the_hall` and their enders.
@@ -1562,6 +1571,46 @@ either whole-dance retry first, and only when none compiles tries them again wit
 displaced by an earlier one that compiles only through end crossing or the ring *(agent's call,
 2026-12-02: letting each reading use them moved the progression of 190 compiling dances, nearly
 all from the N2 reading to the last figure, and 62 more through the ring)*.
+
+### 10.10 The Swingline Stapler — starting in the line the last swing leaves
+
+Caller's Box records some dances as starting in a **line of four** ("Line of four facing down
+(M1-W2-M2-W1)") on an improper base. Such a dance often ends with a swing that finishes facing up
+or down the hall, and the line it begins in each time through is the line that swing leaves.
+Hudson named the tool that connects the two the **Swingline Stapler**: a dance that starts in
+lines of four and ends with a swing works out its starting line from that swing *(user-ruled
+2026-12-04, on Ups and Downs)*. When the swing states no facing, the Stapler still sees that the
+dance ends with a swing and starts in lines of four, and reads the facing from the line.
+
+Under the Stapler (`withSwinglineStapler`, set to the line's facing):
+
+- `compile` starts the dance from where its last swing, finishing facing the line's way, leaves
+  the improper start (`Swing.staplerStart`), and the expected end is reckoned from that start.
+- **Who swings decides who stands in the centre** *(user-ruled 2026-12-04)*. The ones or the twos
+  swinging end in the centre of the line whichever way it faces, the lark on the dancers' left;
+  the other two stand on the ends, each on the side they started on *(agent's call)*. Any other
+  pair swings from the side lines into the halves of the line, so there the facing decides who is
+  in the centre (§8.1, lark-left relative to facing). That pair must stand on the side lines of
+  the start as for any swing (neighbours do on the improper start; partners do not, and the
+  Stapler leaves the start alone). A same-role swing (`role1s`, `role2s`) is not modelled and is
+  not stapled.
+- The Caller's Box import gives the last swing the line's facing as its `endFacing` when it states
+  none. A dance that is not improper, or whose last swing states another finish, as a parameter or
+  a note clause ("face up" on a line facing down, "face in", "finish proper"), is not stapled.
+- The record's own line order ("M1-W2-M2-W1") is not read or checked against the start the
+  Stapler builds *(agent's call; deferred)*.
+
+The Caller's Box import (`runCoreDance`) tries it as a **retry**: when every reading of a dance
+whose formation detail states a line of four facing up or down, and whose last figure is a swing,
+has failed (with and without the whole-dance retries), it runs every reading once more under the
+Stapler and keeps the result only if it compiles, or if it crashes, so that a crash is reported. Reading the facing from the formation detail
+is the agent's call. Measured on rubric `f51c68cf` with the swing out of a line (§8.1) in
+place: applied to every such dance instead of as a retry, it gained 4 dances and lost 29 that
+compile from the improper start (Kindred Spirits among them); as a retry it gained the same 4 and
+lost none. Each of the 4 (The Uphill Train, Footloose Contra, Pizza Shop, Lazy Sunday) ends with
+a next-neighbour swing "face down" and opens with down the hall. From the improper start that
+figure's gather walks the ones into the centre of the line, while the record's M1-W2-M2-W1 line,
+which the Stapler starts from, has the ones on the ends.
 
 ---
 

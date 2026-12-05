@@ -52,7 +52,9 @@ final class Swing extends Operation {
   @override
   Iterable<WhoSet?> get dancerSets => [who];
 
-  /// The pairs that actually swing: the dancers standing in each side column.
+  /// The pairs that actually swing: the dancers standing in each side column,
+  /// or, finishing across with nobody in a side column, the halves of a line
+  /// of four ([_linePairs]).
   ///
   /// Note this is *positional*, not derived from [who]. The taxonomy is
   /// explicit that a swing pairs whoever is physically on each side.
@@ -66,6 +68,38 @@ final class Swing extends Operation {
       final bottom = formation.dancerAt(Position(band.bottomRow, col));
       if (top == null || bottom == null) continue;
       pairs.add((col: col, top: top, bottom: bottom));
+    }
+    if (pairs.isEmpty && !face.isAlongHall) return _linePairs(formation, band);
+    return pairs;
+  }
+
+  /// The pairs of a swing danced from a **line of four**: the two on each
+  /// half of the line, which [checkPreconditions] then holds to [who], as it
+  /// does the side-column pairs. Each pair finishes on the
+  /// side its half stood on ([_sidePlacement]), so the swing returns the line
+  /// to the side lines *(agent's call, from Hudson's 2026-12-04 positioning
+  /// grids for Kindred Spirits: "partner swing" out of a down-the-hall line
+  /// ends with each couple on its own side)*.
+  ///
+  /// Only an across finish ([face] not along the hall) takes it: a swing
+  /// facing up or down the hall keeps the line, and a hall figure's gather
+  /// (`Swing(who: everyone, face: up/down)`) must stay a no-op on a line it
+  /// already formed. Empty when [band] holds no line.
+  List<({int col, DancerId top, DancerId bottom})> _linePairs(
+    Formation formation,
+    ({int topRow, int bottomRow}) band,
+  ) {
+    final row = lineOfFourRow(formation, band);
+    if (row == null) return const [];
+    final pairs = <({int col, DancerId top, DancerId bottom})>[];
+    for (final (col, a, b) in [
+      (0, 0, 1),
+      (kColumnCount - 1, kColumnCount - 2, kColumnCount - 1),
+    ]) {
+      final x = formation.dancerAt(Position(row, a));
+      final y = formation.dancerAt(Position(row, b));
+      if (x == null || y == null) return const [];
+      pairs.add((col: col, top: x, bottom: y));
     }
     return pairs;
   }
@@ -243,6 +277,97 @@ final class Swing extends Operation {
       found.add(rows.single);
     }
     return found;
+  }
+
+  /// Where this swing, danced facing up or down the hall as a dance's last
+  /// figure, leaves the dancers of [start], for the **Swingline Stapler**
+  /// (`docs/fundamentals.md` §10.10): one line of four in every hands four,
+  /// facing [face].
+  ///
+  /// Who swings decides who stands in the centre *(user-ruled 2026-12-04,
+  /// Hudson)*. The ones or the twos swinging end in the centre of the line
+  /// whichever way it faces, the lark on the dancers' left; the other two
+  /// stand on the ends, each on the side they started on *(agent's call)*.
+  /// Any other pair swings from the side lines ([_lineOfFourPlacement]),
+  /// where it must stand as for any swing, so the facing decides who is in
+  /// the centre. A distance set (`nextNeighbors`, …) is checked there as
+  /// the start's neighbours, since the last swing is danced one progression
+  /// on; neighbours stand there on the improper start, partners do not and
+  /// refuse *(agent's calls)*. A same-role pair (`role1s`,
+  /// `role2s`) is not modelled and refuses, as does a swing facing across
+  /// the set or a hands four whose four dancers do not hold exactly one such
+  /// pair.
+  Result<Formation, OpError> staplerStart(Formation start) {
+    if (!face.isAlongHall || where != SwingWhere.sides) {
+      return const Err(
+        OpError(
+          ErrorKind.unsupportedParam,
+          'the Stapler needs a where:sides swing finishing up or down',
+        ),
+      );
+    }
+    if (who == WhoSet.role1s || who == WhoSet.role2s) {
+      return const Err(
+        OpError(
+          ErrorKind.unsupportedParam,
+          'the Stapler does not model a same-role swing',
+        ),
+      );
+    }
+    if (who != WhoSet.ones && who != WhoSet.twos) {
+      // The neighbours a distance set names at the end of the dance are the
+      // neighbours of its start, one progression later.
+      final atStart = who.isCrossHandsFour ? WhoSet.neighbors : who;
+      return Swing(who: atStart, face: face).apply(start);
+    }
+    final facing = face == FaceDirection.down ? Facing.down : Facing.up;
+    final changes = <DancerId, DancerState>{};
+    for (final band in handsFourBands(start)) {
+      final dancers = [
+        ...start.dancersInRow(band.topRow),
+        ...start.dancersInRow(band.bottomRow),
+      ];
+      final centre = dancers
+          .where((id) => whoIncludes(start, id, who))
+          .toList();
+      final ends = dancers.where((id) => !centre.contains(id)).toList();
+      final lark = centre.where((id) => id.role == Role.lark).firstOrNull;
+      final robin = centre.where((id) => id.role == Role.robin).firstOrNull;
+      final west = ends
+          .where((id) => start.stateOf(id).position.col == 0)
+          .firstOrNull;
+      final east = ends
+          .where((id) => start.stateOf(id).position.col == kColumnCount - 1)
+          .firstOrNull;
+      if (dancers.length != 4 ||
+          centre.length != 2 ||
+          lark == null ||
+          robin == null ||
+          west == null ||
+          east == null) {
+        return Err(
+          OpError(
+            ErrorKind.whoMismatch,
+            'the ${who.key} and the other two do not stand on the side lines '
+            'of every hands four',
+          ),
+        );
+      }
+      final row = face == FaceDirection.down ? band.topRow : band.bottomRow;
+      final larkCol = face == FaceDirection.down ? kColumnCount - 2 : 1;
+      final robinCol = face == FaceDirection.down ? 1 : kColumnCount - 2;
+      for (final (id, col) in [
+        (west, 0),
+        (robin, robinCol),
+        (lark, larkCol),
+        (east, kColumnCount - 1),
+      ]) {
+        changes[id] = start
+            .stateOf(id)
+            .copyWith(position: Position(row, col), facing: facing);
+      }
+    }
+    return Ok(start.withUpdates(changes));
   }
 
   @override

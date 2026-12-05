@@ -607,7 +607,9 @@ sealed class HallFigure extends Operation {
     // walks forward into the middle of that couple's row; every other band
     // gathers by `swing where:sides` verbatim. The swing is self-limiting: a
     // band already standing as a line has no side column holding two dancers,
-    // so the swing leaves it alone and the conditionality falls out.
+    // and a swing finishing up or down does not take a line's halves as its
+    // pairs (only one finishing across does), so the swing leaves it alone
+    // and the conditionality falls out.
     final gathered = Swing(
       who: WhoSet.everyone,
       face: _gatherFace,
