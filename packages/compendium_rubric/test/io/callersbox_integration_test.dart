@@ -4214,4 +4214,48 @@ void main() {
       },
     );
   });
+
+  group('a courtesy turn ends facing in, the lark on the left '
+      '(user-ruled 2026-12-05)', () {
+    /// The Quilting Frolic (Caller's Box #1546, permission `full`).
+    String quiltingFrolic() => jsonEncode({
+      'ID': '1546',
+      'Name': 'The Quilting Frolic',
+      'Permission': 'full',
+      'FormationBase': 'Duple Minor - Improper',
+      'FormationDetail': '',
+      'Progression': 'Single',
+      'Direction': '',
+      'Mixer?': '',
+      'phrases': [
+        {
+          'name': 'A1',
+          'figures': ['(8) Neighbor do-si-do', '(8) Neighbor swing'],
+        },
+        {
+          'name': 'A2',
+          'figures': ['(4) Women pass right', '(12) Partner swing'],
+        },
+        {
+          'name': 'B1',
+          'figures': [
+            '(8) Modified ladies chain to partner:',
+            '     (4) Women allemande right 1',
+            '     (4) Partner courtesy turn',
+            '(8) Partner promenade across',
+          ],
+        },
+        {
+          'name': 'B2',
+          'figures': ['(6) Circle right 3/4', '(10) Neighbor seesaw 1 & 1/2'],
+        },
+      ],
+      'CallingNotes': <Object?>[],
+    });
+
+    test('The Quilting Frolic compiles', () async {
+      final runs = await runCallersBoxPayload(quiltingFrolic(), label: '1546');
+      expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+    });
+  });
 }
