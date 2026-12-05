@@ -75,8 +75,8 @@ EXCLUDED_PREFIXES = ("docs/dev/audits/",)
 
 CITED_EXTENSIONS = (".dart", ".md")
 # A CommonMark code span: an opening backtick run, closed by the next run of exactly
-# its length. A run with no closer is literal text. So in `` `x`:3` y` `` the span
-# is `x`, and the backtick after it opens a span that has no closer.
+# its length; a run with no matching closer is literal text. So in `` `x`:3` y` `` the
+# spans are `x` and ` y`, and the `:3` between them is plain text.
 _SPAN_RE = re.compile(r"(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)")
 # A span's content is a full citation, a bare one, or a path a bare one is read against.
 _CITATION_RE = re.compile(r"([A-Za-z0-9_./\-]+\.(?:dart|md)):(\d+)(?:[-–](\d+))?")
