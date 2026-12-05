@@ -2836,8 +2836,9 @@ To be defined later with worked examples.
 
 - **summary:** Each `who` couple **turns 180° as a unit** to face the opposite direction, the two
   dancers swapping sides in the process. A member of the **rigid couple-wheel** family
-  (`california_twirl`, `turn_as_couples`; `star_through` and `courtesy_turn` share its swap but
-  end facing in) — mechanically identical to `california_twirl`; the difference is **styling only** (a plain couple wheel rather than a twirl
+  (`california_twirl`, `turn_as_couples`; `star_through` shares its swap but ends facing in, and a
+  standalone `courtesy_turn` ends facing in with the turner on the left, trading only when it
+  started the other way round) — mechanically identical to `california_twirl`; the difference is **styling only** (a plain couple wheel rather than a twirl
   under joined hands, and no courtesy hold or `direction` param as in `courtesy_turn`).
 - **params** (meets CallersCompendium baseline `{who, beats}`):
   - `who` — dancer set, default `partners`. **The couple(s) that turn.**
