@@ -1293,7 +1293,12 @@ the `hey` pass-list decoder — same `tcbPassPeople` map) reads the codes:
 **Whole-line strictness / prefer-custom.** The text outside the pass list must be
 exactly `square through <n>` (modulo filler), or `square through <n> without
 hands` for the circular hey below, `n` in 2..10; the cell count must
-equal `n`; every cell must be `<people-code><R|L>` with the code in
+equal `n`. A bare `square through` before a `;` list takes its `n` from the
+cell count: `Square through (NR;PL;NR)` is a square through three
+(maintainer ruling, 2026-12-05, Out of Bounds: "neighbor pull by right, then
+partner pull by left, then neighbor pull by right"), not the default square
+through two with a balance. Without hands, or with a comma list, the count is
+still required (an agent's call); every cell must be `<people-code><R|L>` with the code in
 `tcbPassPeople`. A second parenthetical, an `interrupted`/`modified` qualifier, a
 trailing clause, an unmappable code (`C4`+, out-of-range neighbors, a bare
 `R`/`L`), an inconsistent dancer or a non-alternating hand all return `null`, so
