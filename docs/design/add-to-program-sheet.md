@@ -380,7 +380,7 @@ does not share.
 
 ## 5. Docs the change touches
 
-- `docs/design/ux.md` §1 and §2 (headings "1. Collection (browse + search)" and "2. Dance detail / card"): one line each for the marker and the ask-first rule (N3-4). The line for those is on `main`, added by #2071 (N3-A1). The grouping and search half is not in `ux.md` on `main`; I did not find it, and it is left open here. That line also goes beside the cross-cutting confirm
+- `docs/design/ux.md` §1 and §2 (headings "1. Collection (browse + search)" and "2. Dance detail / card"): one line each for the marker and the ask-first rule (N3-4). Both lines are on `main`: the marker and ask-first line, added by #2071 (N3-A1), and the grouping, order and search line, added by #2080 (N3-A2). That line also goes beside the cross-cutting confirm
   rule ("Cross-cutting UX rules") as a named exception. No other section changes.
 - `docs/user/collection.md`, "What you can do with a dance": describe the grouping, the marker and the
   always-available "new program" row. `docs/user/` is the single source of the
