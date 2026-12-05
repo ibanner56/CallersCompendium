@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:flutter/foundation.dart' show listEquals, mapEquals;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:flutter/semantics.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 
@@ -306,8 +307,10 @@ abstract interface class DanceListCommands {
   void applyPanelState(CollectionPanelState state);
 
   /// Scrolls [danceId]'s row into view once the list holds it, so a dance the
-  /// shell has just landed in the detail pane (a new dance, a duplicate, an
-  /// online import) is found in the list without a search. A dance the
+  /// shell has just landed in the detail pane (a new dance, or a copy made
+  /// with the pane's Duplicate) is found in the list without a search. While
+  /// the list shows online results there is no local row, and nothing
+  /// scrolls. A dance the
   /// current search or filters leave out is not shown and the request is
   /// dropped; so is one superseded by a later request.
   void revealDance(String danceId);
@@ -987,9 +990,7 @@ class _DanceListScreenState extends State<DanceListScreen>
       });
       // A dance to reveal that this search knew of and left out is filtered
       // away: drop the request rather than scroll later to a stale target.
-      final reveal = _revealId;
-      if (reveal != null && _leftOutBySearch(reveal)) _revealId = null;
-      _scheduleRevealIfListed();
+      _onSearchCompletedForReveal();
     } catch (error, stackTrace) {
       if (!mounted || seq != _searchSeq) return;
       logCaughtError(error, stackTrace, source: 'dance_list_screen._runSearch');
@@ -998,10 +999,12 @@ class _DanceListScreenState extends State<DanceListScreen>
         // Clear stale results so the live count matches the error state rather
         // than announcing the previous (now incorrect) count.
         _results = const [];
-        // No search completed, so nothing is known to be left out.
+        // No search completed, so nothing is known to be left out, nor
+        // where a dance to reveal is: drop the request.
         _searchedData = null;
         _searching = false;
       });
+      _cancelReveal();
     }
   }
 
@@ -3234,14 +3237,22 @@ class _DanceListScreenState extends State<DanceListScreen>
   /// The dance [revealDance] was asked to scroll to and has not reached yet.
   String? _revealId;
 
-  /// Frames a reveal has spent scrolling toward a row not built yet; see
-  /// [_revealStep].
-  int _revealAttempts = 0;
+  /// Completed searches a request may still wait through for its dance to be
+  /// listed. The search after a save can be one that began before the save
+  /// (and is not yet replaced), so the first may miss it; past a few, the
+  /// dance is not coming (deleted, say, before it was ever listed) and the
+  /// request is dropped rather than left to fire much later.
+  int _revealSearchesLeft = 0;
+  static const _revealSearchBudget = 3;
 
-  /// The most frames [_revealStep] scrolls toward an unbuilt row before giving
-  /// up. Each frame re-estimates from the extent the list has built so far, so
-  /// a few are enough for any realistic Collection.
-  static const _maxRevealAttempts = 8;
+  /// Identifies the running scroll toward [_revealId], so a newer one (a later
+  /// search, a later request) replaces it rather than running beside it.
+  int _revealGen = 0;
+
+  /// Frames the running scroll may still spend moving toward a row not built
+  /// yet; see [_revealStep].
+  int _revealFramesLeft = 0;
+  static const _revealFrameBudget = 12;
 
   /// The snapshot the last completed search ran against: a dance it holds
   /// and [_results] lacks is one the search leaves out.
@@ -3252,9 +3263,17 @@ class _DanceListScreenState extends State<DanceListScreen>
     // The search after a save can complete before the request arrives (the
     // save is written before the editor closes), so a dance it already left
     // out is dropped here; otherwise the next search would scroll to it.
+    _revealGen++;
     _revealId = _leftOutBySearch(danceId) ? null : danceId;
-    _revealAttempts = 0;
+    _revealSearchesLeft = _revealSearchBudget;
     _scheduleRevealIfListed();
+  }
+
+  /// Drops any pending reveal: the user picked a row, or the list cannot say
+  /// where the dance is.
+  void _cancelReveal() {
+    _revealId = null;
+    _revealGen++;
   }
 
   /// Whether the last completed search knew of [danceId] and left it out.
@@ -3262,21 +3281,49 @@ class _DanceListScreenState extends State<DanceListScreen>
       (_searchedData?.dancesById.containsKey(danceId) ?? false) &&
       !_results.any((e) => e.dance.id == danceId);
 
-  /// Starts the scroll once [_results] holds the dance to reveal. Called on a
-  /// request and after every completed search, since a just-saved dance
-  /// reaches [_results] only when the search that follows the save completes.
+  /// Settles a pending reveal against the search that just completed: drops it
+  /// if the search left the dance out or the request has waited long enough,
+  /// and starts the scroll if the dance is listed.
+  void _onSearchCompletedForReveal() {
+    final id = _revealId;
+    if (id == null) return;
+    if (_leftOutBySearch(id)) {
+      _cancelReveal();
+      return;
+    }
+    if (_results.any((e) => e.dance.id == id)) {
+      _scheduleRevealIfListed();
+    } else if (--_revealSearchesLeft <= 0) {
+      _cancelReveal();
+    }
+  }
+
+  /// Starts the scroll once [_results] holds the dance to reveal. A
+  /// just-saved dance reaches [_results] only when the search that follows
+  /// the save completes, so this also runs after each completed search.
   void _scheduleRevealIfListed() {
     final id = _revealId;
     if (id == null || !_results.any((e) => e.dance.id == id)) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) => _revealStep(id));
+    final gen = ++_revealGen;
+    _revealFramesLeft = _revealFrameBudget;
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) => _revealStep(id, gen))
+      // A request on its own changes nothing on screen, so no frame may be
+      // coming to run the callback: ask for one.
+      ..ensureVisualUpdate();
   }
 
   /// Scrolls [id]'s row into view if it is built. If not (rows are built
-  /// lazily, only near the viewport), jumps to where the row should be, by
-  /// its place among the rows, and tries again next frame.
-  void _revealStep(String id) {
-    if (!mounted || _revealId != id) return;
-    final row = _builtRowFor(id);
+  /// lazily, only near the viewport), measures from the built row nearest it
+  /// in the list's order, jumps by that many rows of the built rows' average
+  /// height, and tries again next frame. Each jump lands nearer, since it
+  /// measures from where the list really is, whatever sits above the rows or
+  /// however the rows are grouped. Gives up, leaving the list where it is, if
+  /// the user scrolls meanwhile.
+  void _revealStep(String id, int gen) {
+    if (!mounted || gen != _revealGen || _revealId != id) return;
+    final rows = _builtRows();
+    final row = rows[id];
     if (row != null) {
       _revealId = null;
       unawaited(
@@ -3290,48 +3337,76 @@ class _DanceListScreenState extends State<DanceListScreen>
       );
       return;
     }
-    final index = _results.indexWhere((e) => e.dance.id == id);
-    final anyRow = _anyBuiltRow();
-    if (index < 0 || anyRow == null || ++_revealAttempts > _maxRevealAttempts) {
-      _revealId = null;
+    final order = _displayedDanceIds();
+    final target = order.indexOf(id);
+    if (target < 0 || rows.isEmpty || --_revealFramesLeft < 0) {
+      _cancelReveal();
       return;
     }
-    final position = Scrollable.of(anyRow).position;
-    final target =
-        position.minScrollExtent +
-        (position.maxScrollExtent - position.minScrollExtent) *
-            index /
-            _results.length;
+    final position = Scrollable.of(rows.values.first).position;
+    if (position.isScrollingNotifier.value) {
+      _cancelReveal();
+      return;
+    }
+    // The built row nearest the target, by place in the list.
+    ({int index, double top})? nearest;
+    var heights = 0.0;
+    var measured = 0;
+    for (final MapEntry(key: rowId, value: element) in rows.entries) {
+      final box = element.findRenderObject();
+      final index = order.indexOf(rowId);
+      if (box is! RenderBox || !box.hasSize || index < 0) continue;
+      final viewport = RenderAbstractViewport.maybeOf(box);
+      if (viewport == null) continue;
+      heights += box.size.height;
+      measured++;
+      final top = viewport.getOffsetToReveal(box, 0).offset;
+      if (nearest == null ||
+          (index - target).abs() < (nearest.index - target).abs()) {
+        nearest = (index: index, top: top);
+      }
+    }
+    if (nearest == null) {
+      _cancelReveal();
+      return;
+    }
+    final average = heights / measured;
+    final estimate = nearest.top + (target - nearest.index) * average;
     position.jumpTo(
-      target.clamp(position.minScrollExtent, position.maxScrollExtent),
+      estimate.clamp(position.minScrollExtent, position.maxScrollExtent),
     );
-    WidgetsBinding.instance.addPostFrameCallback((_) => _revealStep(id));
+    WidgetsBinding.instance.addPostFrameCallback((_) => _revealStep(id, gen));
   }
 
-  /// The element of [id]'s row, if the list has built it. Found by the keys
-  /// [_buildDanceRow] gives every row, so no row carries a key only for this.
-  BuildContext? _builtRowFor(String id) {
-    final keys = {ValueKey('slidable-$id'), ValueKey('row-$id')};
-    return _findElement((e) => keys.contains(e.widget.key));
+  /// The ids of the dance rows in the order the list shows them: grouped into
+  /// sections when a category tag groups the list, else [_results]' order.
+  List<String> _displayedDanceIds() {
+    final grouped = _buildGroupedItems();
+    if (grouped == null) return [for (final e in _results) e.dance.id];
+    return [
+      for (final item in grouped)
+        if (item case _DanceRowItem(:final entry)) entry.dance.id,
+    ];
   }
 
-  /// Any built dance row, to reach the list's scroll position through.
-  BuildContext? _anyBuiltRow() =>
-      _findElement((e) => e.widget is DanceListTile);
-
-  BuildContext? _findElement(bool Function(Element) test) {
-    Element? found;
+  /// The built dance rows by dance id, found by the keys [_buildDanceRow]
+  /// gives every row, so no row carries a key only for this.
+  Map<String, Element> _builtRows() {
+    final rows = <String, Element>{};
     void visit(Element element) {
-      if (found != null) return;
-      if (test(element)) {
-        found = element;
-        return;
+      if (element.widget.key case ValueKey<String>(:final value)) {
+        for (final prefix in const ['slidable-', 'row-']) {
+          if (value.startsWith(prefix)) {
+            rows[value.substring(prefix.length)] = element;
+            return;
+          }
+        }
       }
       element.visitChildElements(visit);
     }
 
     (context as Element).visitChildElements(visit);
-    return found;
+    return rows;
   }
 
   @override
@@ -4409,7 +4484,11 @@ class _DanceListScreenState extends State<DanceListScreen>
       onTap: _selectionMode
           ? () => _toggleSelected(entry.dance.id)
           : widget.onSelectDance != null
-          ? () => widget.onSelectDance!(entry.dance.id)
+          ? () {
+              // The user picked a row: a pending reveal no longer applies.
+              _cancelReveal();
+              widget.onSelectDance!(entry.dance.id);
+            }
           : () => _pushDanceDetail(entry.dance.id),
     );
     // Swipe-to-delete is disabled while selecting to avoid gesture

@@ -1053,6 +1053,66 @@ void main() {
       expect(_listRow('zz').hitTestable(), findsNothing);
     });
 
+    testWidgets('a reveal finds its row when a tag groups the list', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      // ignore: unused_result
+      await repos.tags.upsert(Tag(id: 't1', name: 'Bouncy'));
+      // Grouping puts the 40 tagged dances first, so the untagged dance that
+      // sorts first by title is listed after all of them.
+      for (var i = 1; i <= 40; i++) {
+        final n = i.toString().padLeft(2, '0');
+        await repos.dances.create(
+          _dance(id: 't$n', title: 'Zz Tagged $n', tagIds: const ['t1']),
+        );
+      }
+      await repos.dances.create(_dance(id: 'aa', title: 'Aa Untagged'));
+
+      await _pumpShell(tester, repos, size: const Size(1400, 700));
+      await tester.pumpAndSettle();
+      // The list pane is too narrow for the Group by button; it is in ⋮.
+      await tester.tap(find.byKey(const ValueKey('collection-more-actions')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Bouncy').last);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('group-header-tag')), findsOneWidget);
+      expect(_listRow('aa').hitTestable(), findsNothing);
+
+      (tester.state(find.byType(DanceListScreen)) as DanceListCommands)
+          .revealDance('aa');
+      await tester.pumpAndSettle();
+
+      expect(_listRow('aa').hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('a reveal whose dance is not listed within a few searches is '
+        'dropped', (tester) async {
+      final repos = openTestRepositories();
+      for (var i = 1; i <= 40; i++) {
+        final n = i.toString().padLeft(2, '0');
+        await repos.dances.create(_dance(id: 'd$n', title: 'Aa Dance $n'));
+      }
+
+      await _pumpShell(tester, repos, size: const Size(1400, 700));
+      await tester.pumpAndSettle();
+      // A request for a dance that is not coming (deleted, say, before the
+      // list ever held it).
+      (tester.state(find.byType(DanceListScreen)) as DanceListCommands)
+          .revealDance('zz');
+      final search = find.byKey(const ValueKey('collection-search-field'));
+      for (final text in ['Aa', 'Aa D', '']) {
+        await tester.enterText(search, text);
+        await _pumpPastSearchDebounce(tester);
+      }
+
+      // Much later the dance turns up (restored, say): the list stays put.
+      await repos.dances.create(_dance(id: 'zz', title: 'Zz Much Later'));
+      await tester.pumpAndSettle();
+      expect(_listRow('d01').hitTestable(), findsOneWidget);
+      expect(_listRow('zz').hitTestable(), findsNothing);
+    });
+
     testWidgets('saving an edit keeps the edited dance selected', (
       tester,
     ) async {
