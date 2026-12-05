@@ -51,15 +51,15 @@ const _rb = DancerId(1, Role.robin);
 
 /// A two-hands-four Duple Improper start with A's robin and B's lark alone
 /// in the top row, both waiting out, B's robin and A's lark below them.
-Formation _stranded({bool bothWaiting = true}) {
+Formation _stranded({bool bothWaiting = true, bool partnersSwapped = false}) {
   final start = startingFormation(FormationType.dupleImproper, handsFour: 2);
   DancerState at(DancerId id, int row, int col, {required bool out}) =>
       start.stateOf(id).copyWith(position: Position(row, col), waitingOut: out);
   return start.withUpdates({
     _ra: at(_ra, 0, 0, out: true),
     _lb: at(_lb, 0, 4, out: bothWaiting),
-    _rb: at(_rb, 1, 0, out: false),
-    _la: at(_la, 1, 4, out: false),
+    _rb: at(_rb, 1, partnersSwapped ? 4 : 0, out: false),
+    _la: at(_la, 1, partnersSwapped ? 0 : 4, out: false),
   });
 }
 
@@ -74,6 +74,35 @@ void main() {
 
     test('leaves a row where only one of the two waits out', () {
       expect(partnersRejoinAtEnds(_stranded(bothWaiting: false)), isNull);
+    });
+
+    test('leaves a set with a whole middle row waiting out', () {
+      final stranded = _stranded();
+      expect(
+        partnersRejoinAtEnds(
+          stranded.withUpdates({
+            for (final id in stranded.dancersInRow(2))
+              id: stranded.stateOf(id).copyWith(waitingOut: true),
+          }),
+        ),
+        isNull,
+      );
+    });
+
+    test('leaves a pair whose partner is waiting out too', () {
+      final stranded = _stranded();
+      expect(
+        partnersRejoinAtEnds(
+          stranded.withUpdates({
+            _la: stranded.stateOf(_la).copyWith(waitingOut: true),
+          }),
+        ),
+        isNull,
+      );
+    });
+
+    test('leaves a pair whose partners are not straight along the column', () {
+      expect(partnersRejoinAtEnds(_stranded(partnersSwapped: true)), isNull);
     });
 
     test('leaves a Becket set, whose petronella end pairs come back later', () {
