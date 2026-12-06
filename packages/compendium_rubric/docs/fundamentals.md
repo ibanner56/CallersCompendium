@@ -1640,8 +1640,8 @@ compiles, and only along a path that has made no other end trade. A dance that c
 carries an `endEffectSwap` warning at the figure the ends rejoined before
 (`partnersRejoinAtEnds` in `engine/end_effects.dart`). Measured against rubric `19f9f9f2`, it
 gained The Law Firm of Rob and Sue and its two alternates and lost nothing. Song in the Night
-still fails further on: after its second shift, Hudson's positions also bring the couple at the
-top back in, crossed, for the neighbour swing, which this rule does not do.
+also needs its neighbour swing after the second shift danced back in the starting grouping, the
+couple at the top coming back in crossed, which §10.12 adds.
 
 ### 10.8 End crossing — the ends in a figure with the couples a distance on
 
@@ -1833,8 +1833,8 @@ circle, keeps their facing) is moved again, and one whose facing a circle left u
 ring. Not read this way: a flagged figure, a figure in a Becket set (a twirl there leaves partners
 facing across, not along the set), or a figure under the Ring of Power (§10.9); the retry runs on its
 own, never with end crossing or the Ring of Power. It raises no warning. It is kept only if the
-whole dance then compiles, and runs after the other last resorts (§10.7, §8.5.14). All of this is
-the agent's call.
+whole dance then compiles, and runs after the earlier end trades (§10.7) and the weave (§8.5.14),
+before the neighbours-home reading (§10.12). All of this is the agent's call.
 
 Facing is the evidence because many figures leave it unknown (§8.5.4): Pass the Pie (16639), whose
 twirl follows a petronella, does not qualify and still refuses. In a prototype that also carried
@@ -1844,6 +1844,36 @@ figure after an unflagged California twirl this way as well lost nineteen.
 
 *Measured 2026-12-06 against `rubric` at `0efe0360`: 5,055 to 5,057 of 5,862 compiled in scope, 2
 gained (both versions of Sure Shot), none lost, no placement moved.*
+
+### 10.12 Neighbours back home — a neighbour figure in the starting grouping
+
+> **Status:** from Hudson's positions for Song in the Night (Caller's Box 2030, 2026-12-05). After
+> "Shift right" and "Star left 3/4 [with N2]", the "N1 neighbor swing" is with the original
+> neighbours: couple B, waiting out at the top, crosses over and swings couple A, and couple D, whom
+> the star reached, swings its own neighbours. The import reads "N1 neighbor" as plain `neighbors`
+> and keeps "[with N2]" on a star only as a note, so the fold dances the swing in the grouping the
+> shift left it in. Making it a last resort, its limits and the end crossing are the agent's calls.
+
+When a dance with a top-level figure naming `neighbors` does not compile any other way, `compile`
+runs it once more (`withNeighboursHome`, together with the earlier end trades of §10.7, since a set
+that comes home may have stranded a pair at an end before it) with such a figure danced back in the
+grouping the dance started in when it is handed the set one grouping over (its end rows waiting
+out, as a shift leaves it) before any progression has happened. Every couple comes back in. If the
+figure refuses there, a couple that was waiting out at an end, partners side by side, crosses over
+first, as a couple out at an end does to come back in: the top couple, then the bottom one, then
+both. The set is not handed back: the figure carries nothing after it, and the next figure is read
+from where it leaves the set. Not read this way: a flagged figure, a container (`figures_in_order`,
+`meanwhile`, whose figures choose their own grouping), a figure that also names a distance set (it
+reaches, §10.3.0), a figure after a progression, or a figure under the Ring of
+Power (§10.9). Lints, the readings after the figure (§8.5.8) and the next figure's end trades read
+the set the figure was danced from, crossed couple included. It raises no warning, is kept only if the whole dance
+then compiles, and runs after every other last resort.
+
+Song in the Night now ends where Hudson's positions do, except that Rubric's change-over crosses
+the couple waiting at the bottom over too (§10.3.2), where his grid leaves it on its side.
+
+*Measured 2026-12-06 against `rubric` at `c1529562`: 5,057 to 5,066 of 5,862 compiled in scope, 9
+gained (Song in the Night in the core set), none lost, no placement moved.*
 
 ## 11. Worked Example — 8 dancers at the standard start (2 h4, 4 couples ⇒ 4×5)
 

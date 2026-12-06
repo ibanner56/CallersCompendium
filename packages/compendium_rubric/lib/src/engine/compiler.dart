@@ -128,10 +128,13 @@ class Dance {
 /// figure than the one that refuses (`withEarlierEndTrades`, §10.7), then a
 /// dance with a top-level weave with every plain Becket weave in it, nested
 /// ones included, sending the end couples out (`withWeavesSendingOut`,
-/// §8.5.14), and last of all a dance with a ring figure with ring figures
-/// where the couples face out of their rings danced one grouping over
-/// (`withFacedOutRings`, §10.11); each is kept only if the whole dance then
-/// compiles. Under the
+/// §8.5.14), then a dance with a ring figure with ring figures where the
+/// couples face out of their rings danced one grouping over
+/// (`withFacedOutRings`, §10.11), and last of all a dance with a figure
+/// naming `neighbors` with such a figure, handed the set one grouping over
+/// before any progression, danced back in the starting grouping
+/// (`withNeighboursHome`, §10.12, with the earlier end trades too); each is
+/// kept only if the whole dance then compiles. Under the
 /// Swingline Stapler (`withSwinglineStapler`, §10.10) the fold starts from
 /// the line the dance's last swing leaves rather than the plain start.
 ///
@@ -180,19 +183,30 @@ CompileResult compile(Dance dance) {
     final weaved = withWeavesSendingOut(run);
     if (weaved is Compiled) return weaved;
   }
-  // Last, ring figures where the couples face out of their rings danced
+  // Then ring figures where the couples face out of their rings danced
   // with the couple each faces (§10.11, the agent's call from Hudson's
   // positions for Sure Shot): read on every such figure it lost eleven.
-  if (!dance.figures.any(
+  if (dance.figures.any(
     (f) =>
         f.operation is Circle ||
         f.operation is BalanceTheRing ||
         f.operation is Star,
   )) {
-    return result;
+    final facedOut = withFacedOutRings(run);
+    if (facedOut is Compiled) return facedOut;
   }
-  final facedOut = withFacedOutRings(run);
-  return facedOut is Compiled ? facedOut : result;
+  // Last, a figure naming plain neighbours danced before any progression
+  // while the set stands one grouping over, read back in the grouping the
+  // dance started in (§10.12, the agent's call from Hudson's positions for
+  // Song in the Night), with the earlier end trades too, since a set that
+  // comes home may leave a pair stranded at an end before it.
+  if (dance.figures.any(
+    (f) => f.operation.dancerSets.contains(WhoSet.neighbors),
+  )) {
+    final home = withNeighboursHome(() => withEarlierEndTrades(run));
+    if (home is Compiled) return home;
+  }
+  return result;
 }
 
 /// [run] (the plain fold), then, for a dance that reaches and where they are
@@ -603,8 +617,9 @@ CompileResult _foldFrom(
         }
         // Before an earlier figure: the last resort, made only under
         // [withEarlierEndTrades], which `compile` runs once every other way
-        // to compile the dance has failed, before its other last resorts
-        // (§10.7).
+        // to compile the dance has failed, before its other last resorts,
+        // and again inside the neighbours-home reading, the last of them
+        // (§10.7, §10.12).
         if (spentRows.length < maxEndEffectSwaps && earlierEndTradesActive) {
           // A pair that could still trade straight before the refusing
           // figure is the same-figure retry's to answer, which asks the

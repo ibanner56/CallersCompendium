@@ -416,6 +416,18 @@
 > with them written either N2 or N3; without its circle ¾ the N2 version
 > refuses as Warren's does, so its new placement is worth Hudson's look.
 >
+> **Neighbours back home (2026-12-06)**: when a dance with a figure naming
+> plain neighbours does not compile any other way, it is run once more with
+> such a figure, handed the set one grouping over (as a shift leaves it)
+> before any progression, danced back in the grouping the dance started in,
+> a couple waiting out at an end crossing over to come back in if the figure
+> needs it (`fundamentals.md` §10.12). From Hudson's positions for Song in
+> the Night, whose "N1 neighbor swing" after a shift and a star "[with N2]"
+> is with the original neighbours; making it a last resort, its limits and
+> the end crossing are the agent's calls. Against `rubric` at `c1529562`:
+> 5,057 to 5,066 compiled in scope (of 5,862), 9 gained (Song in the Night
+> in the core set), none lost, no placement moved.
+>
 > **Facing out of the ring (2026-12-06)**: when a dance does not compile
 > any other way, it is run once more with a ring figure (circle, balance the
 > ring, star) danced one grouping over, with the couple each faces, when
