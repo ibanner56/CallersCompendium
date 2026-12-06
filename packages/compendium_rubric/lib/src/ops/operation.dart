@@ -95,9 +95,10 @@ final Object _earlierEndTradesKey = Object();
 /// Runs [body] with end trades **before an earlier figure** on
 /// (`docs/fundamentals.md` §10.7): when a figure refuses, a pair that stood
 /// out at an end before an earlier figure may trade there, whatever the
-/// refusal names. `compile` runs a dance through this last of all, once every
-/// other way to compile it has failed, and keeps it only if the whole dance
-/// then compiles.
+/// refusal names. `compile` runs a dance through this once every other way
+/// to compile it has failed, before its weave (§8.5.14) and faced-out ring
+/// (§10.11) last resorts, and keeps it only if the whole dance then
+/// compiles.
 T withEarlierEndTrades<T>(T Function() body) =>
     runZoned(body, zoneValues: {_earlierEndTradesKey: true});
 
@@ -120,8 +121,9 @@ final Object _facedOutRingsKey = Object();
 
 /// Runs [body] with a ring figure danced where every couple faces out of its
 /// ring read one grouping over, with the couple each faces
-/// (`docs/fundamentals.md` §10.11). `compile` runs a dance this way last of
-/// all, kept only if the whole dance then compiles.
+/// (`docs/fundamentals.md` §10.11). `compile` runs a dance with a ring figure
+/// this way last of all, on its own (never with end crossing or the Ring of
+/// Power), and keeps it only if the whole dance then compiles.
 T withFacedOutRings<T>(T Function() body) =>
     runZoned(body, zoneValues: {_facedOutRingsKey: true});
 

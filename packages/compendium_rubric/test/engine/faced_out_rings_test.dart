@@ -69,6 +69,43 @@ Set<int> _coupleIn(Formation state, int row) => {
   for (final id in state.dancersInRow(row)) id.coupleIndex,
 };
 
+const _circle = Circle(turn: CircleDirection.left, places: 2);
+
+/// [state] with every dancer in each hands four facing out of it (top row
+/// up, bottom row down), and anyone waiting out at an end facing into the
+/// set when [endsIn], out of it when not.
+Formation _facingOut(Formation state, {bool? endsIn}) {
+  final updates = <DancerId, DancerState>{};
+  for (final band in handsFourBands(state)) {
+    for (final (row, facing) in [
+      (band.topRow, Facing.up),
+      (band.bottomRow, Facing.down),
+    ]) {
+      for (final id in state.dancersInRow(row)) {
+        updates[id] = state.stateOf(id).copyWith(facing: facing);
+      }
+    }
+  }
+  for (final id in state.dancers.keys) {
+    final at = state.stateOf(id);
+    if (at.waitingOut && endsIn != null) {
+      final top = at.position.row == 0;
+      updates[id] = at.copyWith(
+        facing: top == endsIn ? Facing.down : Facing.up,
+      );
+    }
+  }
+  return state.withUpdates(updates);
+}
+
+/// [figure] stepped on [state] by a fresh fold, under the faced-out reading.
+Formation _step(OperationInvocation figure, Formation state) =>
+    withFacedOutRings(
+      () =>
+          (FigureFold().step(figure, state, index: 0) as Ok<Formation, OpError>)
+              .value,
+    );
+
 void main() {
   test('after the twirl, the circle is danced with the couple faced', () async {
     final dance = await _dance();
@@ -111,5 +148,85 @@ void main() {
       DanceOutcome.compiled,
       reason: '${runs.single.detail}',
     );
+  });
+
+  group('a faced-out circle', () {
+    final start = startingFormation(FormationType.dupleImproper, handsFour: 3);
+    final out = _facingOut(start);
+
+    test('is danced one grouping over', () {
+      final circled = _step(const OperationInvocation(_circle), out);
+      expect(_coupleIn(circled, 0), {0});
+      expect(_coupleIn(circled, 1), {2});
+      expect(_coupleIn(circled, 2), {1});
+    });
+
+    test('stays in its ring when flagged', () {
+      final circled = _step(
+        const OperationInvocation(_circle, progression: true),
+        out,
+      );
+      expect(_coupleIn(circled, 1), isNot({2}));
+    });
+
+    test('stays in its ring under the Ring of Power', () {
+      final circled = withRingOfPower(
+        () => _step(const OperationInvocation(_circle), out),
+      );
+      expect(_coupleIn(circled, 0), {1});
+    });
+
+    test('stays in its ring in a Becket set', () {
+      final becket = _facingOut(
+        startingFormation(FormationType.becketCw, handsFour: 3),
+      );
+      final plain =
+          (FigureFold().step(
+                    const OperationInvocation(_circle),
+                    becket,
+                    index: 0,
+                  )
+                  as Ok<Formation, OpError>)
+              .value;
+      final circled = _step(const OperationInvocation(_circle), becket);
+      expect(circled.toRolesNotation(), plain.toRolesNotation());
+    });
+
+    test('needs the end couples coming back in to face in', () {
+      // The set in its shifted phase, the end couples waiting out.
+      final shifted = toggleBandPhase(start);
+      expect(waitingOutRows(shifted), [0, shifted.lastRow]);
+      final inward = _step(
+        const OperationInvocation(_circle),
+        _facingOut(shifted, endsIn: true),
+      );
+      final wrong = _step(
+        const OperationInvocation(_circle),
+        _facingOut(shifted, endsIn: false),
+      );
+      // Facing in, the top couple comes back in and circles with row 1.
+      expect(_coupleIn(inward, 0), _coupleIn(shifted, 1));
+      expect(_coupleIn(wrong, 0), _coupleIn(shifted, 0));
+    });
+
+    test('carries nothing after it into that grouping', () {
+      const chain = OperationInvocation(Chain(who: WhoSet.role2s));
+      final both = withFacedOutRings(() {
+        final fold = FigureFold();
+        final circled =
+            (fold.step(const OperationInvocation(_circle), out, index: 0)
+                    as Ok<Formation, OpError>)
+                .value;
+        final chained =
+            (fold.step(chain, circled, index: 1) as Ok<Formation, OpError>)
+                .value;
+        final fresh =
+            (FigureFold().step(chain, circled, index: 1)
+                    as Ok<Formation, OpError>)
+                .value;
+        return (chained, fresh);
+      });
+      expect(both.$1.toRolesNotation(), both.$2.toRolesNotation());
+    });
   });
 }

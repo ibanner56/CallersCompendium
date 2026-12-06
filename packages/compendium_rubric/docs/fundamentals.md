@@ -1822,15 +1822,19 @@ which the Stapler starts from, has the ones on the ends.
 > reads the facing instead. Reading it from the facing, the figures it covers and making it a last
 > resort are the agent's calls.
 
-When a dance does not compile any other way, `compile` runs it once more (`withFacedOutRings`)
-with a ring figure (`circle`, `balance_the_ring`, `star`) danced one grouping over, as a figure
-reaching for the couples one grouping away is (§10.3.0), when every dancer in each hands four faces
-out of it: the top row of each band facing up and the bottom row facing down. The set is handed
-back after it, as following a reach does (§10.3.0); a ring figure after it whose dancers no longer
-face out (a circle leaves facing unknown) stays in its own ring, which for a balance moves nobody.
-A flagged figure, and a figure under the Ring of Power (§10.9), is never
-read this way. It is kept only if the whole dance then compiles, and runs after the other last
-resorts (§10.7, §8.5.14).
+When a dance with a ring figure (`circle`, `balance_the_ring`, `star`) does not compile any other
+way, `compile` runs it once more (`withFacedOutRings`) with such a figure danced one grouping over,
+as a figure reaching for the couples one grouping away is (§10.3.0), when every dancer in each hands
+four faces out of it (the top row of each band facing up and the bottom row facing down) and every
+dancer in each hands four one grouping over, end couples coming back in included, faces in. The set
+is handed back after it. Unlike a reach, it carries nothing after it into that grouping: each later
+figure is read on its own, so a ring figure whose dancers still face out (a balance, or a full
+circle, keeps their facing) is moved again, and one whose facing a circle left unknown stays in its
+ring. Not read this way: a flagged figure, a figure in a Becket set (a twirl there leaves partners
+facing across, not along the set), or a figure under the Ring of Power (§10.9); the retry runs on its
+own, never with end crossing or the Ring of Power. It raises no warning. It is kept only if the
+whole dance then compiles, and runs after the other last resorts (§10.7, §8.5.14). All of this is
+the agent's call.
 
 Facing is the evidence because many figures leave it unknown (§8.5.4): Pass the Pie (16639), whose
 twirl follows a petronella, does not qualify and still refuses. In a prototype that also carried
