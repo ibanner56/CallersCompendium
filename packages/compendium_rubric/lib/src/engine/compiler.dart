@@ -126,10 +126,12 @@ class Dance {
 /// with both; each is kept only if the whole dance then compiles. Then it is
 /// run with a pair that stood out at an end trading before an earlier
 /// figure than the one that refuses (`withEarlierEndTrades`, §10.7), and,
-/// last of all, a dance with a top-level weave with every plain Becket weave in
-/// it, nested ones included, sending
-/// the end couples out (`withWeavesSendingOut`, §8.5.14); each is kept only
-/// if the whole dance then compiles. Under the
+/// then a dance with a top-level weave with every plain Becket weave in it,
+/// nested ones included, sending the end couples out
+/// (`withWeavesSendingOut`, §8.5.14), and last of all with ring figures where
+/// the couples face out of their rings danced one grouping over
+/// (`withFacedOutRings`, §10.11); each is kept only if the whole dance then
+/// compiles. Under the
 /// Swingline Stapler (`withSwinglineStapler`, §10.10) the fold starts from
 /// the line the dance's last swing leaves rather than the plain start.
 ///
@@ -174,9 +176,15 @@ CompileResult compile(Dance dance) {
   // After that, a Becket weave sending its end couples out (§8.5.14, the
   // agent's call from Hudson's positions for Sleepy Sam's Late Night Jam):
   // read on every weave it lost four dances that compile without it.
-  if (!dance.figures.any((f) => f.operation is ZigZag)) return result;
-  final weaved = withWeavesSendingOut(run);
-  return weaved is Compiled ? weaved : result;
+  if (dance.figures.any((f) => f.operation is ZigZag)) {
+    final weaved = withWeavesSendingOut(run);
+    if (weaved is Compiled) return weaved;
+  }
+  // Last, ring figures where the couples face out of their rings danced
+  // with the couple each faces (§10.11, the agent's call from Hudson's
+  // positions for Sure Shot): read on every such figure it lost eleven.
+  final facedOut = withFacedOutRings(run);
+  return facedOut is Compiled ? facedOut : result;
 }
 
 /// [run] (the plain fold), then, for a dance that reaches and where they are

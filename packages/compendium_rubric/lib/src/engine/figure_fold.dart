@@ -1,6 +1,7 @@
 import '../domain/couple_number.dart';
 import '../domain/dancer.dart';
 import '../domain/formation.dart';
+import '../domain/facing.dart';
 import '../geometry/geometry.dart';
 import '../ops/diagnostics.dart';
 import '../ops/operation.dart';
@@ -144,6 +145,36 @@ class FigureFold {
         isShiftedBandPhase(state) == _reachHandedShifted;
   }
 
+  static bool _isRingFigure(Operation operation) =>
+      operation is Circle || operation is BalanceTheRing || operation is Star;
+
+  /// Whether [figure] is a ring figure danced, under [withFacedOutRings],
+  /// where every dancer in each hands four faces out of it, as a California
+  /// twirl leaves them: it is then danced with the couple each faces, one
+  /// grouping over (`docs/fundamentals.md` §10.11). *(From Hudson's positions
+  /// for Sure Shot, 2026-12-05; reading it from the facing is the agent's
+  /// call.)*
+  bool _ringFacesOut(OperationInvocation figure, Formation state) {
+    if (!facedOutRingsActive) return false;
+    if (ringOfPowerActive || figure.progression) return false;
+    if (!_isRingFigure(figure.operation)) return false;
+    final bands = handsFourBands(state);
+    if (bands.isEmpty) return false;
+    for (final band in bands) {
+      for (final (row, away) in [
+        (band.topRow, Facing.up),
+        (band.bottomRow, Facing.down),
+      ]) {
+        final ids = state.dancersInRow(row);
+        if (ids.isEmpty) return false;
+        for (final id in ids) {
+          if (state.stateOf(id).facing != away) return false;
+        }
+      }
+    }
+    return handsFourBands(toggleBandPhase(state)).isNotEmpty;
+  }
+
   /// Whether [set] is a distance set that, after the progressions so far,
   /// lies an odd distance away, and so names the grouping one phase over.
   bool _namesReachedGrouping(WhoSet set) {
@@ -173,8 +204,11 @@ class FigureFold {
     // only unflagged, and only straight after; see `docs/fundamentals.md`
     // §10.3.0.)*
     final steppedOut = figure.operation.reachAfter(progressions).isOdd;
-    final follows = _follows(figure, state);
-    if (steppedOut) _reachHandedShifted = isShiftedBandPhase(state);
+    final facesOut = _ringFacesOut(figure, state);
+    final follows = _follows(figure, state) || facesOut;
+    if (steppedOut || facesOut) {
+      _reachHandedShifted = isShiftedBandPhase(state);
+    }
     _followReach = steppedOut || follows;
     final notServed = {for (final id in _reBandedOut) id.coupleIndex};
     final outcome = follows
