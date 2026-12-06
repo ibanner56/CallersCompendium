@@ -226,10 +226,16 @@ behind §3.5's equality rule.
                       inside both, kept only if it Compiles; no warning
                       (fundamentals §10.9)
 9. earlier trades <- on anything but Compiled: steps 4-6 once more inside
-                      withEarlierEndTrades, kept only if it Compiles; last of all,
-                      so it never changes how a dance that compiles otherwise
-                      gets there (fundamentals §10.7)
-   Steps 7, 8 and 9 are skipped inside withoutWholeDanceRetries, which the
+                      withEarlierEndTrades, kept only if it Compiles; the first
+                      of the last resorts, so it never changes how a dance that
+                      compiles otherwise gets there (fundamentals §10.7)
+10. weaves         <- on anything but Compiled, if a top-level figure is a zig_zag:
+                      steps 4-6 inside withWeavesSendingOut, kept only if it
+                      Compiles; no warning (fundamentals §8.5.14)
+11. faced-out rings <- on anything but Compiled, if a top-level figure is a circle,
+                      balance_the_ring or star: steps 4-6 inside withFacedOutRings,
+                      kept only if it Compiles; no warning (fundamentals §10.11)
+   Steps 7 to 11 are skipped inside withoutWholeDanceRetries, which the
    Caller's Box import uses to try every reading without them first.
    Inside withSwinglineStapler, step 3's start is first taken through the
    dance's last swing, facing the starting line's way (Swing.staplerStart),
