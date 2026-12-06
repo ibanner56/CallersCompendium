@@ -286,7 +286,33 @@ void main() {
   group('couple wheels — swap and reverse together', () {
     test('california twirl swaps the couple and reverses facing', () {
       expectLands(const CaliforniaTwirl(), columnSwap);
-      expectFacingReversed(const CaliforniaTwirl());
+      // The base ring leaves facing unknown: from a ring, a couple across the
+      // set ends facing away from it (Hudson, 2026-12-06).
+      final after = applyOk(const CaliforniaTwirl(), base());
+      for (final entry in after.dancers.entries) {
+        expect(
+          entry.value.facing,
+          entry.value.row == 0 ? Facing.up : Facing.down,
+          reason: '${entry.key}',
+        );
+      }
+      // From a known facing it is simply reversed.
+      final faced = base().withUpdates({
+        for (final id in base().dancers.keys)
+          id: base()
+              .stateOf(id)
+              .copyWith(
+                facing: base().stateOf(id).row == 0 ? Facing.down : Facing.up,
+              ),
+      });
+      final twirled = applyOk(const CaliforniaTwirl(), faced);
+      for (final entry in twirled.dancers.entries) {
+        expect(
+          entry.value.facing,
+          faced.stateOf(entry.key).facing.reversed,
+          reason: '${entry.key}',
+        );
+      }
     });
 
     test('turn as couples is the same pair of effects', () {

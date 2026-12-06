@@ -427,6 +427,16 @@
 > gained (Aiming for Phoenix, Circle of Love and Bingham's Pie in the core
 > set, and The Vowels of Matrimony), none lost, no placement moved.
 >
+> **A twirl from a ring, and end couples crossing over (2026-12-06)**: a
+> California twirl from a ring, where facing is unknown, now ends facing
+> away from the ring when the couple is across the set and back in when it is
+> on the sides (`taxonomy.md` `california_twirl`, Hudson's ruling). Under the
+> faced-out ring reading, an end couple still facing out of the set at an
+> unflagged pass through crosses over and faces back in (`fundamentals.md`
+> §10.11, from Hudson's positions for Pass the Pie; agent's call). Against
+> `rubric` at `9485342e`: 5,072 to 5,073 compiled in scope (of 5,865), 1
+> gained (Pass the Pie), none lost, no placement moved.
+>
 > **Ending in the opening waves (2026-12-06)**: a dance whose first and
 > last figures both form short waves is also judged against its expected
 > end taken into the opening waves (`fundamentals.md` §10.13). From Hudson's
@@ -456,7 +466,8 @@
 > figures it covers and making it a last resort are the agent's calls.
 > Against `rubric` at `0efe0360`: 5,055 to 5,057 compiled in scope (of
 > 5,862), 2 gained (both versions of Sure Shot), none lost, no placement
-> moved. Pass the Pie, whose twirl leaves the facing unknown, still refuses.
+> moved. Pass the Pie, whose twirl then left the facing unknown, still
+> refused (it compiles since the twirl entry above).
 >
 > **A Becket weave can send the end couples out (2026-12-05)**: when a
 > dance with a weave does not compile any other way, it is run once more

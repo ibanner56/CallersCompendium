@@ -1901,7 +1901,14 @@ To be defined later with worked examples.
   Role/number/couple-identity travel with each dancer.
 - **normalization:** none — the swap + facing-reversal already lands the couple consistent with
   their new direction.
-- **facing (output):** **reversed** (determinate: each dancer's prior facing flipped 180°).
+- **facing (output):** **reversed** (determinate: each dancer's prior facing flipped 180°). Where
+  both dancers' facing is unknown (as after a circle or a petronella), a couple **across the set**
+  ends facing **away from the ring it started in** (the band's top row up, its bottom row down),
+  and a couple **on the sides** ends facing back **in** across the set (one in the centre column
+  faces west). A couple with only one facing known is simply reversed. Applying the rule wherever
+  facing is unknown, not only after a ring figure, is the agent's call. *(User-ruled 2026-12-06:
+  "California twirls reverse facing, unless otherwise specified, so a twirl on the sides is often
+  to face back in and a twirl across ends facing away from the ring you started in.")*
 - **interaction scope:** within the hands four.
 - **h4 contribution** (D7): 0.
 - **progression-eligible:** no (baseline not progression-capable).

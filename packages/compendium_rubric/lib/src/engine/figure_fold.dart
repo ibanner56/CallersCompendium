@@ -58,12 +58,17 @@ import 'result.dart';
 class FigureFold {
   FigureFold();
 
+  /// Whether a ring figure has been danced faced out (§10.11) in this fold,
+  /// which only happens under [withFacedOutRings] and never in a Becket set.
+  bool _ringFacedOut = false;
+
   /// An independent copy of this fold's bookkeeping, so a retry can resume
   /// from the same point without disturbing the original.
   FigureFold copy() => FigureFold()
     .._progressions = _progressions
     .._followReach = _followReach
     .._reachHandedShifted = _reachHandedShifted
+    .._ringFacedOut = _ringFacedOut
     .._sentOut.addAll(_sentOut)
     .._reBandedOut.addAll(_reBandedOut)
     .._held.addAll(_held)
@@ -298,6 +303,7 @@ class FigureFold {
     // §10.3.0.)*
     final steppedOut = figure.operation.reachAfter(progressions).isOdd;
     final facesOut = _ringFacesOut(figure, state);
+    if (facesOut) _ringFacedOut = true;
     final follows = _follows(figure, state) || facesOut;
     if (follows && standsInTwoFacedLine(state)) {
       return Err(
@@ -346,6 +352,16 @@ class FigureFold {
     var reMarked = false;
     final danced = outcome.map((value) {
       var next = value.formation;
+      // Once a ring figure has been danced faced out (§10.11), an end couple
+      // still facing out of the set when an unflagged pass through is
+      // danced has nobody to pass: it crosses over and faces back in, ready
+      // to come back into the set *(from Hudson's positions for Pass the
+      // Pie, filled 2026-12-05; reading it this way is the agent's call)*.
+      if (_ringFacedOut &&
+          !figure.progression &&
+          figure.operation is PassThrough) {
+        next = _endsCrossOver(state, next);
+      }
       changedOver = figure.progression && !value.held;
       reMarked = changedOver && figure.reMarksNotServed(progressions);
       // A couple sent out mid-dance trades sides when a circle takes every
@@ -463,4 +479,24 @@ CoupleNumber? sameNumberHandsFour(Formation formation) {
     if (count == 4 && numbers.length == 1) return numbers.single;
   }
   return null;
+}
+
+/// [state] with each end couple that faced out of the set ([before]: the
+/// top row's couple facing up, the bottom row's down) and still stands there
+/// so, untouched by the figure, crossed over: the two trade places and face
+/// back in. See [FigureFold.step], §10.11.
+Formation _endsCrossOver(Formation before, Formation state) {
+  final changes = <DancerId, DancerState>{};
+  for (final (row, out) in [(0, Facing.up), (state.lastRow, Facing.down)]) {
+    final ids = state.dancersInRow(row);
+    if (ids.length != 2) continue;
+    final a = state.stateOf(ids[0]);
+    final b = state.stateOf(ids[1]);
+    if (a.facing != out || b.facing != out) continue;
+    // The figure left them where they stood: nobody passed into the end.
+    if (before.stateOf(ids[0]) != a || before.stateOf(ids[1]) != b) continue;
+    changes[ids[0]] = a.copyWith(position: b.position, facing: out.reversed);
+    changes[ids[1]] = b.copyWith(position: a.position, facing: out.reversed);
+  }
+  return state.withUpdates(changes);
 }
