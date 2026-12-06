@@ -1875,6 +1875,31 @@ the couple waiting at the bottom over too (§10.3.2), where his grid leaves it o
 *Measured 2026-12-06 against `rubric` at `c1529562`: 5,057 to 5,066 of 5,862 compiled in scope, 9
 gained (Song in the Night in the core set), none lost, no placement moved.*
 
+### 10.13 Ending in the opening waves — judged against the waves the dance began in
+
+> **Status:** from Hudson's note on Ad Vielle (Caller's Box 521, 2026-12-05): the dance starts in
+> Becket and forms waves of four (PL, MR) at once, and it ends "Partner allemande left 1 & 1/2; form
+> wave of four". At its end the dancers "are not in the row you expect for a standard becket, *but*
+> you can look at the initial short waves that are formed in figure 1 and see that dancers have
+> progressed one couple into a new short wave with the expected neighbors." Limiting it to a dance
+> whose first and last figures both form short waves is the agent's call.
+
+Forming a short wave from lines can move dancers between rows (§8.5.1), so a dance that opens by
+forming waves and ends by forming them again comes back to its opening waves, progressed, not to
+the start's lines. When such a dance does not match its expected end (`architecture.md` §3.4), and
+no reading retry after a figure (§8.5.8) compiles it either, `compile` also takes the expected end
+into waves with the dance's first figure and judges the dance against that, wave offsets settled as
+for any end (`normalizeWaveOffsets`). The first figure is applied on its own, unflagged and outside
+any fold, so no retry the compile is making (such as §10.12's, which re-bands a fold's shifted set)
+and no second change-over reaches the oracle. The oracle is still computed from the start, never
+from where the dance ended. It raises no warning. Reading every dance that opens by forming
+waves this way, whatever it ends with, gained the same two dances and lost none; the limit to
+dances that also end in a wave keeps to what the note describes.
+
+*Measured 2026-12-06 against `rubric` at `57516b50`: 5,066 to 5,068 of 5,862
+compiled in scope, 2 gained (Ad Vielle, in the core set, and Soul Reversal), none lost, no placement
+moved.*
+
 ## 11. Worked Example — 8 dancers at the standard start (2 h4, 4 couples ⇒ 4×5)
 
 Matrix (decimal), empty rows not represented:

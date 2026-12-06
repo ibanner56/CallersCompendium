@@ -163,6 +163,14 @@ progression of a Duple Improper dance" is expressible with the same operation vo
 the sequence being verified. It does **not** depend on the user's operation list; it is the
 independent oracle the list is checked against.
 
+Two rulings take the expected end through one of the dance's own figures, and only into the
+formation the dance starts each time through, never from where it ended: under the Swingline
+Stapler a dance that starts in lines of four is expected in those lines progressed, taken there by
+its last swing (`fundamentals.md` §10.10), and a dance that opens and ends by forming short waves
+is also judged, once nothing else compiles it, against the expected end taken into its opening
+waves by its first figure, applied on its own outside any fold or retry (`fundamentals.md` §10.13).
+§3.5's comparison is then made against that state too.
+
 ### 3.5 Verify (match)
 
 The final `actual` formation is compared against `expected`. A match ⇒ the sequence
