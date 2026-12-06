@@ -114,7 +114,10 @@ class Dance {
 /// starting matrix → fold the figures over it, short-circuiting on the first
 /// refusal (§3.2, §3.3) unless a pair waiting at an end trading places lets
 /// the whole dance compile (`docs/fundamentals.md` §10.7) → compare the result
-/// against the criterion's independently computed expectation (§3.4, §3.5).
+/// against the criterion's independently computed expectation (§3.4, §3.5),
+/// and, for a dance that opens and ends by forming short waves and lands
+/// elsewhere, against that expectation taken into its opening waves
+/// (`docs/fundamentals.md` §10.13).
 /// A refusal straight after an allemande, shoulder round or hey, a refusal
 /// further on, or a result that lands elsewhere, is first retried from that figure's short
 /// waves (`docs/fundamentals.md` §8.5.8), or, after a centre same-role
@@ -756,8 +759,38 @@ CompileResult _foldFrom(
       if (retry is Compiled) return retry;
     }
   }
+  // A dance that opens by forming short waves from its start and ends by
+  // forming them again comes back to those waves, progressed, not to the
+  // start's lines: forming the wave can move dancers between rows. So, once
+  // nothing else has compiled it, it is also judged against the expected end
+  // taken into the opening waves the way the start was
+  // (`docs/fundamentals.md` §10.13). *(From Hudson's note on Ad Vielle,
+  // 2026-12-05: "look at the initial short waves that are formed in figure 1
+  // and see that dancers have progressed one couple into a new short wave
+  // with the expected neighbors". Limiting it to a dance whose first and last
+  // figures both form short waves, and checking it after the readings, are
+  // the agent's calls.)*
+  if (judged is! Compiled && _endsInOpeningWaves(dance)) {
+    final waved = _intoOpeningWaves(dance, expected);
+    if (waved != null) {
+      final again = judgeEnd(state, waved, warnings: warnings);
+      if (again is Compiled) return again;
+    }
+  }
   return judged;
 }
+
+/// [expected] taken into the waves [dance]'s first figure forms, settled,
+/// or `null` when the figure refuses there (§10.13). The figure is applied
+/// on its own, unflagged and outside any fold, so no retry the compile is
+/// making (the neighbours-home reading re-bands a fold's shifted set,
+/// §10.12) and no change-over reaches the oracle: it is taken only into the
+/// formation the dance starts in each time through.
+Formation? _intoOpeningWaves(Dance dance, Formation expected) =>
+    switch (dance.figures.first.operation.apply(expected)) {
+      Ok(:final value) => normalizeWaveOffsets(value),
+      _ => null,
+    };
 
 /// The end check [compile] makes once every figure has run: [state], the
 /// dancers' real final positions, against [expected], the oracle's
@@ -796,6 +829,12 @@ CompileResult judgeEnd(
   }
   return Mismatch(actual: state, expected: expected, warnings: warnings);
 }
+
+/// Whether [dance] opens by forming short waves and ends by forming them
+/// again (§10.13).
+bool _endsInOpeningWaves(Dance dance) =>
+    dance.figures.first.operation is FormShortWaves &&
+    dance.figures.last.operation is FormShortWaves;
 
 /// Whether [actual] holds exactly [expected]'s dancers, each with the
 /// expected couple number, in the expected row and at most one column away

@@ -416,6 +416,14 @@
 > with them written either N2 or N3; without its circle ¾ the N2 version
 > refuses as Warren's does, so its new placement is worth Hudson's look.
 >
+> **Ending in the opening waves (2026-12-06)**: a dance whose first and
+> last figures both form short waves is also judged against its expected
+> end taken into the opening waves (`fundamentals.md` §10.13). From Hudson's
+> note on Ad Vielle; the limit to first and last figures is the agent's
+> call. Against `rubric` at `57516b50`: 5,066 to 5,068 compiled in scope (of
+> 5,862), 2 gained (Ad Vielle, in the core set, and Soul Reversal), none
+> lost, no placement moved.
+>
 > **Neighbours back home (2026-12-06)**: when a dance with a figure naming
 > plain neighbours does not compile any other way, it is run once more with
 > such a figure, handed the set one grouping over (as a shift leaves it)
