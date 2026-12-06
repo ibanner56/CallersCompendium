@@ -2008,7 +2008,7 @@ allemande to its final swing.*
 to 5,075, 3 lost (Half Nelson, Joseph {Dream Dances version}, Kiss the Groom). Each is a Double
 whose B1 "N2 women allemande" now pairs within the hands four, so its B2 partner swing finds
 dancers who are not partners. No dance in the corpus now uses the "one allemande for each
-progression" placement below. Whether those records should name N3 there is Hudson's call.*
+progression" placement (**The progression**, above). Whether those records should name N3 there is Hudson's call.*
 
 ## 11. Worked Example — 8 dancers at the standard start (2 h4, 4 couples ⇒ 4×5)
 
