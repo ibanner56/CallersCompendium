@@ -21,9 +21,9 @@ import 'result.dart';
 /// retries: the end-effect retry (`docs/fundamentals.md` §10.7), the
 /// short-wave retry after an allemande, shoulder round or hey (§8.5.8), the
 /// Spin Orbit Decoupler (§8.5.9), end crossing (§10.8), the Ring of Power
-/// (§10.9), and the last resorts: earlier end trades (§10.7), weaves sending
-/// the ends out (§8.5.14) and faced-out ring figures (§10.11), each of which
-/// a caller can switch on with its zone. A dance that compiled only through one of the first three says so
+/// (§10.9), and the earlier end trades last resort (§10.7). The other two
+/// last resorts, weaves sending the ends out (§8.5.14) and faced-out ring
+/// figures (§10.11), it follows when their zones are set. A dance that compiled only through one of the first three says so
 /// with an `endEffectSwap`, `allemandeWaveRetry` or `spinOrbitRetry` warning;
 /// end crossing raises none *(user-ruled 2026-12-02)*, nor does the Ring of
 /// Power *(agent's call)*. A plain step-through of such a dance refuses or

@@ -109,8 +109,8 @@ final Object _weavesSendOutKey = Object();
 
 /// Runs [body] with a Becket weave the line sending the couples it leaves
 /// alone at the ends out (`docs/fundamentals.md` §8.5.14). `compile` runs a
-/// dance through this after its other last resorts, and keeps it only if the
-/// whole dance then compiles.
+/// dance through this after its earlier end trades and before its faced-out
+/// ring retry, and keeps it only if the whole dance then compiles.
 T withWeavesSendingOut<T>(T Function() body) =>
     runZoned(body, zoneValues: {_weavesSendOutKey: true});
 

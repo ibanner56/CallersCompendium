@@ -166,11 +166,11 @@ CompileResult compile(Dance dance) {
   );
   final result = _withWholeDanceRetries(dance, run);
   if (result is Compiled || !wholeDanceRetriesAllowed) return result;
-  // Last of all (fundamentals §10.7, the agent's call from Hudson's note on
-  // The Baby Jo): the dance once more with a pair that stood out at an end
-  // trading before an earlier figure than the one that refuses, kept only if
-  // it then compiles. Last, so it never changes how a dance that compiles
-  // any other way gets there.
+  // The last resorts, each kept only if the dance then compiles, so none
+  // changes how a dance that compiles any other way gets there. First
+  // (fundamentals §10.7, the agent's call from Hudson's note on The Baby
+  // Jo): the dance once more with a pair that stood out at an end trading
+  // before an earlier figure than the one that refuses.
   final traded = withEarlierEndTrades(run);
   if (traded is Compiled) return traded;
   // After that, a Becket weave sending its end couples out (§8.5.14, the
