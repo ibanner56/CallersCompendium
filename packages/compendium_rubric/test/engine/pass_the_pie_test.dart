@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:compendium_core/compendium_core.dart' as core;
 import 'package:compendium_rubric/compendium_rubric.dart';
 import 'package:test/test.dart';
 
@@ -104,6 +105,78 @@ void main() {
               .value;
       for (final id in start.dancers.keys) {
         expect(twirled.stateOf(id).facing, start.stateOf(id).facing.reversed);
+      }
+    });
+  });
+
+  group('end couples crossing over at a pass through', () {
+    Future<Dance> dance() async {
+      final adapter = core.CallersBoxAdapter();
+      final records = await adapter.discover(
+        core.ImportRequest(payload: jsonEncode(_passThePie)),
+      );
+      final draft = adapter.parse(await adapter.fetch(records.single));
+      return (parseDance(bridgeCoreDance(danceAsDanced(draft)).record)
+              as Ok<Dance, DanceParseError>)
+          .value;
+    }
+
+    /// [dance] folded through its first 11 figures (to the N0 pass through).
+    Formation fold(Dance dance) {
+      final fold = FigureFold();
+      var state = dance.instantiate();
+      for (var i = 0; i < 11; i++) {
+        state =
+            (fold.step(dance.figures[i], state, index: i)
+                    as Ok<Formation, OpError>)
+                .value;
+      }
+      return state;
+    }
+
+    String topRow(Formation state) => [
+      for (final id in state.dancersInRow(0))
+        '${id.role == Role.lark ? 'L' : 'R'}${id.coupleIndex}@'
+            '${state.stateOf(id).col}:${state.stateOf(id).facing.name}',
+    ].join(' ');
+
+    test('after a faced-out ring, the top couple crosses over', () async {
+      final d = await dance();
+      final state = withFacedOutRings(() => fold(d));
+      // Couple A (index 0) waited at the top facing up through the faced-out
+      // circle and balances; at the N0 pass through it crosses over and
+      // faces back in.
+      expect(topRow(state), contains('R0@0:down'));
+      expect(topRow(state), contains('L0@4:down'));
+    });
+
+    test('not before any ring figure has been danced faced out', () {
+      // A set one grouping over, its end couples out and facing out of the
+      // set, with no ring figure danced: a pass through leaves them standing.
+      final start = toggleBandPhase(
+        startingFormation(FormationType.dupleImproper, handsFour: 3),
+      );
+      final last = start.lastRow;
+      final faced = start.withUpdates({
+        for (final id in start.dancersInRow(0))
+          id: start.stateOf(id).copyWith(facing: Facing.up),
+        for (final id in start.dancersInRow(last))
+          id: start.stateOf(id).copyWith(facing: Facing.down),
+      });
+      final next = withFacedOutRings(
+        () =>
+            (FigureFold().step(
+                      const OperationInvocation(PassThrough()),
+                      faced,
+                      index: 0,
+                    )
+                    as Ok<Formation, OpError>)
+                .value,
+      );
+      for (final row in [0, last]) {
+        for (final id in faced.dancersInRow(row)) {
+          expect(next.stateOf(id), faced.stateOf(id), reason: '$id');
+        }
       }
     });
   });

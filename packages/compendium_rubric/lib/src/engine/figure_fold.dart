@@ -111,6 +111,10 @@ class FigureFold {
   /// The set as [figure] will be danced from it when handed [state]: [state]
   /// itself, or one band phase over when [figure] follows a reach (see
   /// [step]). A lint about the figure's own input reads this.
+  /// Whether a ring figure has been danced faced out (§10.11) in this fold,
+  /// which only happens under [withFacedOutRings] and never in a Becket set.
+  bool _ringFacedOut = false;
+
   Formation dancedFrom(OperationInvocation figure, Formation state) =>
       _follows(figure, state) || _ringFacesOut(figure, state)
       ? toggleBandPhase(state)
@@ -298,6 +302,7 @@ class FigureFold {
     // §10.3.0.)*
     final steppedOut = figure.operation.reachAfter(progressions).isOdd;
     final facesOut = _ringFacesOut(figure, state);
+    if (facesOut) _ringFacedOut = true;
     final follows = _follows(figure, state) || facesOut;
     if (follows && standsInTwoFacedLine(state)) {
       return Err(
@@ -346,12 +351,12 @@ class FigureFold {
     var reMarked = false;
     final danced = outcome.map((value) {
       var next = value.formation;
-      // Under the faced-out ring reading (§10.11), an end couple still facing
-      // out of the set when a pass through is danced has nobody to pass: it
-      // crosses over and faces back in, ready to come back into the set
-      // *(Hudson's positions for Pass the Pie, 2026-12-05; reading it this
-      // way is the agent's call)*.
-      if (facedOutRingsActive &&
+      // Once a ring figure has been danced faced out (§10.11), an end couple
+      // still facing out of the set when an unflagged pass through is
+      // danced has nobody to pass: it crosses over and faces back in, ready
+      // to come back into the set *(from Hudson's positions for Pass the
+      // Pie, filled 2026-12-05; reading it this way is the agent's call)*.
+      if (_ringFacedOut &&
           !figure.progression &&
           figure.operation is PassThrough) {
         next = _endsCrossOver(state, next);

@@ -71,9 +71,11 @@ final class CaliforniaTwirl extends Operation {
   @override
   Result<Formation, OpError> perform(Formation formation) {
     final couples = whoPairsInSet(formation, who);
-    // A twirl reverses facing. From a ring, where facing is unknown, a couple
-    // across the set ends facing away from the ring it started in and a
-    // couple on the sides faces back in *(user-ruled 2026-12-06)*.
+    // A twirl reverses facing. Where the couple's facing is unknown, as after
+    // a ring figure, a couple across the set ends facing away from the ring
+    // it started in and a couple on the sides faces back in *(user-ruled
+    // 2026-12-06; reading every unknown facing this way, and the centre
+    // column facing west, are the agent's calls)*.
     final acrossTheSet = <DancerId, bool>{};
     for (final couple in couples) {
       if (formation.stateOf(couple.a).facing != Facing.flexible ||

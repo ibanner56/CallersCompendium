@@ -466,7 +466,8 @@
 > figures it covers and making it a last resort are the agent's calls.
 > Against `rubric` at `0efe0360`: 5,055 to 5,057 compiled in scope (of
 > 5,862), 2 gained (both versions of Sure Shot), none lost, no placement
-> moved. Pass the Pie, whose twirl leaves the facing unknown, still refuses.
+> moved. Pass the Pie, whose twirl then left the facing unknown, still
+> refused (it compiles since the twirl entry above).
 >
 > **A Becket weave can send the end couples out (2026-12-05)**: when a
 > dance with a weave does not compile any other way, it is run once more
