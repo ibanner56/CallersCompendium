@@ -966,6 +966,15 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 > more; as the last retry, with end crossing for shifts (`fundamentals.md`
 > §10.8), it gained Mary Cay's Reel and lost none (rubric `1950e21c`). Taking
 > the first such allemande, and only an allemande, are the agent's calls too.
+> Since 2026-12-06 the allemande may also be a part of a `meanwhile` ("N2
+> allemande || men shift left"), and when it turns an odd number of quarters,
+> and so is danced one grouping over (`fundamentals.md` §10.14), this reading
+> is tried **first**, before the positional one, and kept if it compiles
+> *(user-ruled for Half Nelson; trying it first is the agent's call)*. In a
+> dance with several progressions and exactly one such allemande for each,
+> it places every progression on them. The bridge also passes the Rubric-only
+> param `amongAfter` on such an allemande, when it stands on its own line,
+> where the record counts its "N2" from somewhere other than the start (§10.14).
 >
 > **The whole-dance retries come last** *(agent's call, 2026-12-02)*. All four
 > readings are first compiled without end crossing, the Ring of Power, or an
@@ -979,8 +988,8 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 > figure parameters and notes, exactly as the positional rule reads formation and
 > move names. Nothing looks at where the dancers ended up. It is also not a search —
 > seven placements at most are ever tried (each compiled at most twice, without and with
-> the whole-dance retries, and the N2 one up to twice more when a multiple progression
-> tries it first; under the Swingline Stapler retry, as often again), each chosen by a named rule — which matters, because 155 of the
+> the whole-dance retries, the N2 one up to twice more when a multiple progression
+> tries it first, and the role-allemande one up to twice more when it is tried first; under the Swingline Stapler retry, as often again), each chosen by a named rule — which matters, because 155 of the
 > 416 dances a perfect oracle would rescue admit **more than one** working
 > placement, and a search would have no principled way to choose among them.
 >

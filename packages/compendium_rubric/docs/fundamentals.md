@@ -1722,7 +1722,8 @@ that runs but **lands elsewhere** *(user-ruled 2026-12-01)*. Applied to every da
 2 dances that compile without it (an N2 figure followed by an N1 swing, where the end couple
 should stand); as a retry it gained 10 and lost none (rubric `b03408ee`). The shift crossing,
 with the role-allemande reading of the progression (`implementation.md` §10.1), gained Mary Cay's
-Reel and lost none (rubric `1950e21c`).
+Reel and lost none (rubric `1950e21c`). Since its N2 allemande is danced one grouping over
+(§10.14), Mary Cay's Reel compiles without end crossing.
 
 A dancer waiting out never fails a figure's check that they stand with the neighbours it names
 *(user-ruled 2026-12-02: at best they dance it with their partner, at worst the check neither warns
@@ -1940,6 +1941,72 @@ dances that also end in a wave keeps to what the note describes.
 *Measured 2026-12-06 against `rubric` at `57516b50`: 5,066 to 5,068 of 5,862
 compiled in scope, 2 gained (Ad Vielle, in the core set, and Soul Reversal), none lost, no placement
 moved.*
+
+### 10.14 Next-role allemandes — a role turning with the next neighbours' dancer
+
+> **Status:** user-ruled 2026-12-06. Hudson: "Those allemandes should be specifying next role1s and
+> next role2s", with his figure-by-figure positions for Mary Cay's Reel (Caller's Box 10579), The
+> Country of Marriage (5481) and Half Nelson (8039). On Half Nelson: "Half Nelson doesn't include a
+> shift left or right for the non-allemanding dancers - they stay put - that's the key indicator
+> that a couple isn't shifting out of the set", and its end couples do switch between 1s and 2s
+> (decision card, 2026-12-06). The limits marked below are the agent's calls.
+
+Caller's Box writes "N2 women allemande left 3/4" as `allemande` with `who: nextRole2s`: the robins
+turn with the robin of the next neighbours, one grouping along the set. Until this section the
+token was read as the plain role, pairing the robins within their own hands four.
+
+- **Distance.** `Allemande.amongNeighbours` holds how many groupings from the start the pair
+  stands: 1 for `next…`, -1 for `prev…`. After the dance's progressions so far it stands that
+  many less. An **odd** distance on an **odd number of quarter turns** (¼, ¾, 1¼) is danced one
+  grouping over; anything else pairs within the hands four, as before *(agent's call: whole and
+  1½ turns read this way cost Riding the Waves and gained nothing)*.
+- **Danced one grouping over.** The turning role turns as the set stands in the other band phase
+  (`toggleBandPhase`), and only its dancers move. Each keeps her own row and takes only the
+  column the turn gives her, unless the side column she would settle into from it is held by a
+  dancer who is not turning, when she takes the row the turn crossed her into *(Hudson's Mary Cay
+  positions keep each robin in her own row; the free-side test is the agent's call, as keeping
+  the row always cost Waffle Two)*. If the other phase has no bands, the turn there refuses, or two
+  dancers would share a cell, the allemande is danced within the hands four instead. Such a
+  fallback still counts as one grouping over for what follows it: its reach (a chain or hey after
+  it is danced one grouping over) and its change-over below *(agent's call: telling the fallback
+  apart would mean reading the set in `reachAfter`, which sees only the progressions)*. Unlike a
+  figure reaching along the set (§10.3), it always hands the set back to its own phase, also
+  under the Ring of Power (§10.9) *(agent's call; not measured separately)*.
+- **Counting from where the set stands.** The Caller's Box bridge passes `amongAfter`, a
+  Rubric-only param that adds to the distance. A dance with several progressions that never names
+  N3 or N4 counts each "N2" from where the set stands, one grouping more per progression before
+  it: in Half Nelson the dancers face N3 "only at the very end", so its B1 "N2" allemande is one
+  grouping on from where the set stands. A dance that names N3 (One Fish, Two Fish) counts from the
+  start. Only an allemande on its own line carries `amongAfter`; one that is a modifier's main
+  figure or a part of a meanwhile is counted from the start *(agent's calls)*.
+- **The progression.** Such an allemande of an odd number of quarters is tried as the progression
+  before the positional reading, and kept if the dance compiles; a dance with several progressions
+  and one such allemande for each progresses on every one (`implementation.md` §10.1). *(Agent's
+  call: an earlier build that tried it first for every role allemande with the next neighbours'
+  lost ten dances.)* Dances that dance the allemande beside a shift ("N2 allemande || men shift
+  left") now progress on that figure rather than on the first N2 mention before it.
+- **Nobody waits out when the other role stays put.** A flagged next-role allemande danced one
+  grouping over, on its own, with no shift in the figure before it, changes over without sending
+  anyone out: the couples it would newly mark waiting stay in, and a couple already out comes in
+  as at any change-over
+  (`OperationInvocation.applyHolding(staysIn:)`). The couple standing alone at each end, both its
+  dancers in that end's two rows, turns around there instead: by the end of the dance it takes
+  that end's number (`FigureFold.finished`). That is a Becket shape; in an improper set each row
+  holds a whole couple, so no couple is found and numbers stand *(agent's call)*. In Half Nelson B goes from 2s to 1s at the top and G
+  from 1s to 2s at the bottom. Taking the number at the end of the dance rather than at the
+  change-over is the agent's call: taken there, B's next-neighbour swing straight after found
+  B "not next neighbours" and refused. A shift beside the allemande, as in Mary Cay's "Men shift
+  left", is what sends a couple out, and there the change-over is unchanged.
+
+The Country of Marriage still does not compile: after the men's centre-wave "N2 men allemande left
+3/4 || Women shift left" the set still lands elsewhere (not investigated further).
+
+*Measured 2026-12-06 against `rubric` at `a6852d26`: 5,073 to 5,078 of 5,865 compiled in scope,
+5 gained (Half Nelson, in the core set; Chain of Fools; Joseph {Dream Dances version}; Kiss the
+Groom; Infinity Continued), none lost. Eleven placements moved: ten dances with an "N2 role
+allemande" beside or after a role allemande now progress on the N2 allemande (Maid Marian's
+Fancy and David K's Reel among them, both in the core set), and Waffle Three moves from its N2
+allemande to its final swing.*
 
 ## 11. Worked Example — 8 dancers at the standard start (2 h4, 4 couples ⇒ 4×5)
 

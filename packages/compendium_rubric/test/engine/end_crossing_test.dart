@@ -247,10 +247,9 @@ void main() {
         triesAnotherReading(DanceOutcome.compiled, result.warnings),
         isFalse,
       );
-      expect(
-        withoutWholeDanceRetries(() => compile(dance)),
-        isNot(isA<Compiled>()),
-      );
+      // Since its N2 women's allemande is danced one grouping over
+      // (fundamentals §10.14) it no longer needs end crossing to compile.
+      expect(withoutWholeDanceRetries(() => compile(dance)), isA<Compiled>());
     });
 
     /// The set after the long lines, and the shift's figure.

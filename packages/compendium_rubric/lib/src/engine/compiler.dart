@@ -712,6 +712,7 @@ CompileResult _foldFrom(
         );
     }
   }
+  state = fold.finished(state);
   warnings.addAll([
     for (final index in fold.unfinished)
       Warning(WarningKind.heldProgressionUnfinished, opIndex: index),

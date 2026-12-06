@@ -1232,7 +1232,12 @@ To be defined later with worked examples.
   alternative rejected was "robins face in" by role, which a pair with the robin below the
   lark on the west line would get backwards. A **Flexible** input stays Flexible here too
   *(agent's call)*. No Caller's Box dance changed outcome.
-- **interaction scope:** within the current hands four (like `do_si_do`).
+- **interaction scope:** within the current hands four (like `do_si_do`), except a role
+  allemande with the next or previous neighbours' (`who: nextRole1s`, `nextRole2s`, `prevRole1s`,
+  `prevRole2s`) of an odd number of quarter turns standing an odd number of groupings away, which is
+  danced one grouping over (fundamentals §10.14; user-ruled 2026-12-06, limits the agent's calls).
+  The Caller's Box bridge may add the Rubric-only int param `amongAfter` to such an allemande: how
+  many groupings further than its token the record counts its neighbours from the start.
 - **h4 contribution** (D7): 0.
 - **progression-eligible:** yes.
 - **vs. `do_si_do`:** do_si_do preserves facing (dancers slide without turning); allemande turns
@@ -1538,11 +1543,14 @@ To be defined later with worked examples.
 - Mary Cay's Reel compiles (2026-12-01): its "N2 women allemande left 3/4", imported as
   `who: nextRole2s`, is the progression by the import's role-allemande reading
   (`implementation.md` §10.1), and its end larks cross in the shift under end crossing
-  (`fundamentals.md` §10.8).
+  (`fundamentals.md` §10.8). Since 2026-12-06 its N2 allemande is danced one grouping over
+  (`fundamentals.md` §10.14), and it compiles without end crossing.
 - Maid Marian's Fancy compiles (2026-12-03), with six more dances whose N2 allemande shares a
   `meanwhile` with a shift, once a shifter reads its facing from the meanwhile's start (above).
-  Its progression lands on the women's allemande right before, by the import's N2 reading, so
-  the N2 women's allemande is danced one hands four on, R1-A with R2-D.
+  Its progression then landed on the women's allemande right before, by the import's N2
+  reading, so the N2 women's allemande was danced one hands four on, R1-A with R2-D. Since
+  2026-12-06 it progresses on the N2 women's allemande itself, tried first as an odd-quarter
+  role allemande (`fundamentals.md` §10.14).
 
 ### `slice`
 

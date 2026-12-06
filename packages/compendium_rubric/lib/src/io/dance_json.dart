@@ -473,6 +473,11 @@ Operation _buildHey(_Params p) {
 // --- Turns -----------------------------------------------------------------
 
 Operation _buildAllemande(_Params p) => Allemande(
+  amongNeighbours: switch (p.optionalString(['who'])) {
+    'nextRole1s' || 'nextRole2s' => 1 + (p.optionalInt(['amongAfter']) ?? 0),
+    'prevRole1s' || 'prevRole2s' => -1 + (p.optionalInt(['amongAfter']) ?? 0),
+    _ => null,
+  },
   who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.neighbors),
   hand: p.enumOr(['hand'], Hand.fromKey, Hand.right),
   // Taxonomy v38: an omitted travel is once and a half.
