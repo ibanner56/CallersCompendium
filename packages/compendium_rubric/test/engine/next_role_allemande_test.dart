@@ -6,7 +6,7 @@ import 'package:test/test.dart';
 
 /// Allemandes of one role with the next neighbours' dancers of that role
 /// (`docs/fundamentals.md` §10.14), from Hudson's rulings and positions for
-/// Half Nelson (Caller's Box #8039, 2026-12-06).
+/// Half Nelson (Caller's Box #8039, 2026-12-06), counted from the start.
 final _halfNelson = {
   'ID': '8039',
   'Name': 'Half Nelson',
@@ -83,17 +83,17 @@ Future<DanceRun> _run(Map<String, Object?> record) async =>
     (await runCallersBoxPayload(jsonEncode(record))).single;
 
 void main() {
-  test('Half Nelson compiles, progressing on both N2 allemandes', () async {
-    final run = await _run(_halfNelson);
-    expect(run.outcome, DanceOutcome.compiled, reason: '${run.detail}');
-    final placed = [
-      for (final w in run.warnings)
-        if (w.kind == WarningKind.assumedProgression) w.opIndex,
-    ];
-    // "N2 men allemande right 3/4" (A1) and "N2 women allemande left 3/4"
-    // (B1), counting from 0 after the long lines.
-    expect(placed, [2, 6]);
-  });
+  test(
+    "Half Nelson counts B1's N2 from the start and no longer compiles",
+    () async {
+      // Hudson (2026-12-06): "N2/3/etc measure from starting positions,
+      // along with next/prev role1s and role2s." Counted so, no reading of
+      // the dance compiles. Whether the record should name N3 in B1 is
+      // Hudson's call.
+      final run = await _run(_halfNelson);
+      expect(run.outcome, DanceOutcome.figureRefused, reason: '${run.detail}');
+    },
+  );
 
   test(
     'a 1 1/2 turn pairs within the hands four: Riding the Waves compiles',
@@ -104,7 +104,7 @@ void main() {
   );
 
   test(
-    "the bridge counts a Double's B1 N2 from where the set stands",
+    'the bridge passes no distance of its own on either N2 allemande',
     () async {
       final adapter = core.CallersBoxAdapter();
       final records = await adapter.discover(
@@ -118,12 +118,10 @@ void main() {
       final figures = (record['figures']! as List).cast<Map<String, Object?>>();
       Map<String, Object?> params(int i) =>
           figures[i]['params']! as Map<String, Object?>;
-      // A1's allemande is counted from the start; B1's, after the A1
-      // progression, one grouping further.
-      expect(params(2)['amongAfter'], isNull);
-      expect(params(6)['amongAfter'], 1);
-      expect(figures[2]['progression'], isTrue);
-      expect(figures[6]['progression'], isTrue);
+      for (final i in [2, 6]) {
+        expect(params(i)['who'], i == 2 ? 'nextRole1s' : 'nextRole2s');
+        expect(params(i).keys, isNot(contains('amongAfter')));
+      }
     },
   );
 

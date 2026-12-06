@@ -1972,13 +1972,9 @@ token was read as the plain role, pairing the robins within their own hands four
   apart would mean reading the set in `reachAfter`, which sees only the progressions)*. Unlike a
   figure reaching along the set (§10.3), it always hands the set back to its own phase, also
   under the Ring of Power (§10.9) *(agent's call; not measured separately)*.
-- **Counting from where the set stands.** The Caller's Box bridge passes `amongAfter`, a
-  Rubric-only param that adds to the distance. A dance with several progressions that never names
-  N3 or N4 counts each "N2" from where the set stands, one grouping more per progression before
-  it: in Half Nelson the dancers face N3 "only at the very end", so its B1 "N2" allemande is one
-  grouping on from where the set stands. A dance that names N3 (One Fish, Two Fish) counts from the
-  start. Only an allemande on its own line carries `amongAfter`; one that is a modifier's main
-  figure or a part of a meanwhile is counted from the start *(agent's calls)*.
+- **Counted from the start.** "Next" and "previous", like N2 and N3, count from the dancers'
+  starting places, however many progressions came before *(Hudson, 2026-12-06: "N2/3/etc measure
+  from starting positions, along with next/prev role1s and role2s")*.
 - **The progression.** Such an allemande of an odd number of quarters is tried as the progression
   before the positional reading, and kept if the dance compiles; a dance with several progressions
   and one such allemande for each progresses on every one (`implementation.md` §10.1). *(Agent's
@@ -1992,7 +1988,7 @@ token was read as the plain role, pairing the robins within their own hands four
   (`OperationInvocation.applyHolding(staysIn:)`). The couple standing alone at each end, both its
   dancers in that end's two rows, turns around there instead: by the end of the dance it takes
   that end's number (`FigureFold.finished`). That is a Becket shape; in an improper set each row
-  holds a whole couple, so no couple is found and numbers stand *(agent's call)*. In Half Nelson B goes from 2s to 1s at the top and G
+  holds a whole couple, so no couple is found and numbers stand *(agent's call)*. In Hudson's Half Nelson positions B goes from 2s to 1s at the top and G
   from 1s to 2s at the bottom. Taking the number at the end of the dance rather than at the
   change-over is the agent's call: taken there, B's next-neighbour swing straight after found
   B "not next neighbours" and refused. A shift beside the allemande, as in Mary Cay's "Men shift
@@ -2007,6 +2003,11 @@ Groom; Infinity Continued), none lost. Eleven placements moved: ten dances with 
 allemande" beside or after a role allemande now progress on the N2 allemande (Maid Marian's
 Fancy and David K's Reel among them, both in the core set), and Waffle Three moves from its N2
 allemande to its final swing.*
+
+*Measured 2026-12-06 against `rubric` at `7821c141`, once "next" was counted from the start: 5,078
+to 5,075, 3 lost (Half Nelson, Joseph {Dream Dances version}, Kiss the Groom). Each is a Double
+whose B1 "N2 women allemande" now pairs within the hands four, and then its next "N2" swing
+refuses. Whether those records should name N3 there is Hudson's call.*
 
 ## 11. Worked Example — 8 dancers at the standard start (2 h4, 4 couples ⇒ 4×5)
 

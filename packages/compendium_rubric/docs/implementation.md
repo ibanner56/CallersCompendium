@@ -972,9 +972,7 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 > is tried **first**, before the positional one, and kept if it compiles
 > *(user-ruled for Half Nelson; trying it first is the agent's call)*. In a
 > dance with several progressions and exactly one such allemande for each,
-> it places every progression on them. The bridge also passes the Rubric-only
-> param `amongAfter` on such an allemande, when it stands on its own line,
-> where the record counts its "N2" from somewhere other than the start (§10.14).
+> it places every progression on them.
 >
 > **The whole-dance retries come last** *(agent's call, 2026-12-02)*. All four
 > readings are first compiled without end crossing, the Ring of Power, or an

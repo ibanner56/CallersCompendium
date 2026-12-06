@@ -1111,41 +1111,6 @@ BridgedDance bridgeCoreDance(
       ),
   ];
 
-  // How far from the start the next (or previous) neighbours of a role
-  // allemande stand, beyond the one grouping its token names (the
-  // Rubric-only param `amongAfter`, fundamentals §10.14). A dance with
-  // several progressions that never names a neighbour past the next (no N3
-  // or N4) counts each "N2" from where the set stands: one grouping more
-  // per progression before it *(user-ruled 2026-12-06: in Half Nelson the
-  // dancers face N3 "only at the very end", so its B1 "N2" allemande is one
-  // grouping over from where the set stands; reading every such dance this
-  // way, and a dance naming N3 as counting from the start, as One Fish, Two
-  // Fish does, are the agent's calls)*.
-  bool flaggedAt(int index) =>
-      figures[index].progression ||
-      index == assumedAt ||
-      laterAt.contains(index);
-  final countsFromHere = rounds >= 2 && !figures.any(_namesFarNeighbours);
-  // Only an allemande on its own line carries it: a modifier's or a
-  // meanwhile's allemande is counted from the start (agent's call: none in
-  // the corpus needs it there, and neither record shape has a slot for it).
-  int? amongAfter(int index) {
-    final main = figures[index];
-    if (main.move != 'allemande') return null;
-    final who = main.params['who'];
-    if (who is! String ||
-        !(who.startsWith('nextRole') || who.startsWith('prevRole'))) {
-      return null;
-    }
-    final before = countsFromHere
-        ? [
-            for (var i = 0; i < index; i++)
-              if (flaggedAt(i)) i,
-          ].length
-        : 0;
-    return before == 0 ? null : before;
-  }
-
   return BridgedDance(
     record: {
       'title': dance.title,
@@ -1174,7 +1139,6 @@ BridgedDance bridgeCoreDance(
                     'endFacing':
                         ?_swingNoteFacing(figures[index]) ??
                         _staplerEndFacing(figures, index),
-                    'amongAfter': ?amongAfter(index),
                     if (_heyStopsAtNextNeighbours(figures[index])) ...{
                       'length': 'lessThanHalf',
                       'meetTarget': 'nextNeighbors',
@@ -2175,15 +2139,6 @@ T plainReadingsFirst<T>(
   final retried = readings();
   return settled(retried) ? retried : plain;
 }
-
-/// Whether [figure] names a neighbour past the next: N3 or N4 in its note,
-/// or third or fourth neighbours in a param.
-bool _namesFarNeighbours(core.Figure figure) =>
-    RegExp(r'\bN[34]\b').hasMatch(figure.note ?? '') ||
-    figure.params.values.any(
-      (v) => v == 'thirdNeighbors' || v == 'fourthNeighbors',
-    ) ||
-    figure.subFigures.any(_namesFarNeighbours);
 
 /// Whether [dance]'s role-allemande reading ([roleAllemandeProgressionIndex])
 /// places its progression on an allemande of an odd number of quarter turns,
