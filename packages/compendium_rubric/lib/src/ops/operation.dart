@@ -576,6 +576,16 @@ sealed class Operation {
         : const <DancerPair>[];
     return _tryGuardingShadowMemory(shifted)
         .map((next) => next.withUpdates(_danceAtEnds(next, atEnds)))
+        .flatMap(
+          (next) => handBack && standsInTwoFacedLine(next)
+              ? Err<Formation, OpError>(
+                  twoFacedLineRegrouped(
+                    name,
+                    'the set is handed back to its own hands fours',
+                  ),
+                )
+              : Ok<Formation, OpError>(next),
+        )
         .map((next) => handBack ? toggleBandPhase(next) : next)
         .map(
           // A swing with the couples at a distance is where the end couples
@@ -743,7 +753,19 @@ sealed class Operation {
     // A roll away with the shadows leaves them standing as the new couples
     // across the set from each other, so the set stays grouped with them
     // (see [keepsShadowPhase]).
-    return handBack && !keepsShadowPhase ? danced.map(toggleBandPhase) : danced;
+    if (!handBack || keepsShadowPhase) return danced;
+    return danced
+        .flatMap(
+          (next) => standsInTwoFacedLine(next)
+              ? Err<Formation, OpError>(
+                  twoFacedLineRegrouped(
+                    name,
+                    'the set is handed back from the shadows\' grouping',
+                  ),
+                )
+              : Ok<Formation, OpError>(next),
+        )
+        .map(toggleBandPhase);
   }
 
   /// Which band phase holds the shadows the dance has already named, when

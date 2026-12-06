@@ -4,6 +4,7 @@ import '../domain/formation.dart';
 import '../geometry/geometry.dart';
 import '../ops/diagnostics.dart';
 import '../ops/operation.dart';
+import '../ops/transforms.dart';
 import 'end_normalization.dart';
 import 'result.dart';
 
@@ -63,11 +64,28 @@ class OperationInvocation {
     if (_steps case final steps?) {
       return _applySteps(steps, formation, progressions);
     }
-    return _danced(
+    return _dancedToChangeOver(
       formation,
       progressions,
     ).map((next) => _finish(formation, next, progressions));
   }
+
+  /// [_danced], refused when the figure is flagged and leaves a gate's
+  /// two-faced line standing: its change-over would re-group the set under
+  /// the line (`docs/fundamentals.md` §8.5.12). *(Agent's call.)*
+  Result<Formation, OpError> _dancedToChangeOver(
+    Formation formation,
+    int progressions,
+  ) => _danced(formation, progressions).flatMap(
+    (next) => progression && standsInTwoFacedLine(next)
+        ? Err<Formation, OpError>(
+            twoFacedLineRegrouped(
+              operation.name,
+              'the progression changes the set over',
+            ),
+          )
+        : Ok<Formation, OpError>(next),
+  );
 
   /// The figure's own transform. A flagged figure is danced knowing its
   /// change-over follows (`docs/fundamentals.md` §10.2.4).
@@ -173,7 +191,7 @@ class OperationInvocation {
       if (holds(plain)) {
         return Ok((formation: plain, held: true));
       }
-      return _danced(formation, progressions).map(
+      return _dancedToChangeOver(formation, progressions).map(
         (next) => (
           formation: _finish(
             formation,

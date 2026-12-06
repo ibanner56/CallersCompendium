@@ -98,8 +98,8 @@ void main() {
       expect(facingAt(after, 1, 4), Facing.acrossWest);
     });
 
-    test('a same-sense gate from the ring would make a two-faced line', () {
-      final error = applyErr(
+    test('a same-sense gate from the ring makes a two-faced line', () {
+      final after = applyOk(
         const Gate(
           pair: WhoSet.neighbors,
           direction: GateDirection.clockwise,
@@ -107,8 +107,14 @@ void main() {
         ),
         base(),
       );
-      expect(error.kind, ErrorKind.unsupportedParam);
-      expect(error.detail, contains('two-faced line'));
+      // Each side pair turns into one half of the line, and the two halves
+      // face opposite ways, so each is held in the row its facing gives it,
+      // as a weave's two-faced line is (docs/fundamentals.md §8.5.12).
+      expect(after.toRolesNotation(), ['L2-B R1-A . . .', '. . . R2-B L1-A']);
+      expect(facingAt(after, 0, 0), Facing.down);
+      expect(facingAt(after, 0, 1), Facing.down);
+      expect(facingAt(after, 1, 3), Facing.up);
+      expect(facingAt(after, 1, 4), Facing.up);
     });
 
     test('a mirror gate that names nobody walking forward is refused', () {

@@ -2697,11 +2697,19 @@ To be defined later with worked examples.
       a `mirror` gate that does not name exactly one forward dancer per pair (the Caller's Box
       import drops "woman one and man two forward"); a line not facing up or down the hall; a stated `face` that
       disagrees with where the turn leaves a dancer facing (the rotation sets the facing; `face` is
-      only checked against it); and a landing whose two halves face **opposite ways**. That last is what a same-sense gate from
-      the ring makes ("neighbor gate clockwise 1¼" in Circle of Love and Bingham's Pie): a
-      two-faced line with the women meeting in the middle, which the matrix does not hold yet
-      (§8.5.4 reads two per row as a wave; the only two-faced line it holds is a weave's, in a
-      staggered two-row form, §8.5.12). *(User-ruled: keep those refused for now.)*
+      only checked against it).
+    - **Two-faced line.** A same-sense gate from the ring ("neighbor gate clockwise 1¼" in Circle
+      of Love and Bingham's Pie, "N2 neighbor gate clockwise 1/4" in Aiming for Phoenix) leaves the
+      two halves facing **opposite ways**: a two-faced line. Each half is held in the row its own
+      facing gives it, so the line stands staggered over the band's two rows, one half on each
+      side and each facing into the band (`fundamentals.md` §8.5.12), and the next figure settles
+      it. A figure that would re-group the set while the line stands (a reach handed back, a
+      shadows figure handed back, a progression's change-over, a figure following a reach or a
+      faced-out ring) is refused; neighbours do not come back home under it, and a held
+      progression waits. *(User-ruled
+      2026-12-06: land it, lifting the earlier ruling to keep these refused, from Hudson's
+      positions for Aiming for Phoenix. The form and the re-grouping refusals are the agent's
+      calls.)*
   - **`turn` unstated** → refused (`UnsupportedParam`), with one exception: a **bare** gate, with
     nothing at all stated, standing in a **line of four**. That is how the Caller's Box's
     "Hand cast" arrives (`hand_cast` → `gate`), and in the corpus it follows "in a line of four, go

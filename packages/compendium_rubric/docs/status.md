@@ -416,6 +416,17 @@
 > with them written either N2 or N3; without its circle ¾ the N2 version
 > refuses as Warren's does, so its new placement is worth Hudson's look.
 >
+> **A quarter gate from the ring makes a two-faced line (2026-12-06)**: a
+> same-sense fractional gate from the ring, whose two halves face opposite
+> ways, is no longer refused: the line is held staggered over the band's two
+> rows (`fundamentals.md` §8.5.12). Hudson ruled on 2026-12-06 to land it,
+> lifting his earlier ruling to keep these refused, from his positions for
+> Aiming for Phoenix; the form is the agent's call. A figure that would
+> re-group the set while the line stands is refused (agent's call). Against
+> `rubric` at `7172ae76`: 5,068 to 5,072 compiled in scope (of 5,865), 4
+> gained (Aiming for Phoenix, Circle of Love and Bingham's Pie in the core
+> set, and The Vowels of Matrimony), none lost, no placement moved.
+>
 > **Ending in the opening waves (2026-12-06)**: a dance whose first and
 > last figures both form short waves is also judged against its expected
 > end taken into the opening waves (`fundamentals.md` §10.13). From Hudson's
@@ -1400,8 +1411,9 @@ from this table because the compiler never ran against them. **Pass rate** is
 - `slice` supports `by: couple` with a straight or diagonal return; `by: dancer`
   and `return: none` are deferred.
 - `gate` turns a fractional amount (¼, ¾, 1¼) only between a complete hands
-  four and a line of four; a landing that would be a two-faced line (what a
-  same-sense gate from the ring makes) stays deferred. An unstated turn is
+  four and a line of four, or into the two-faced line a same-sense gate from
+  the ring makes; a figure that would re-group the set while that line stands
+  is deferred. An unstated turn is
   refused except for a bare hand cast closing a line of four, which lands as
   `bendTheLine` does. `face:along` is refused.
 - `long_lines` requires `goBack:true`.

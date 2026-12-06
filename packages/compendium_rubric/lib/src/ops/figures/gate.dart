@@ -250,12 +250,17 @@ final class Gate extends Operation {
   /// [who]), each pair turning so that dancer moves the way the pair faces. A
   /// three-quarter gate is a quarter the other way.
   ///
+  /// Two halves that land facing opposite ways make a two-faced line: each
+  /// half is held in the row its own facing gives it, staggered over the
+  /// band's two rows in the form a weave's two-faced line takes
+  /// (`docs/fundamentals.md` §8.5.12). *(Hudson ruled on 2026-12-06 that it
+  /// lands, lifting his earlier ruling to refuse it, from his positions for
+  /// Aiming for Phoenix; the form is the agent's call.)* The set cannot
+  /// change its grouping while the line stands ([standsInTwoFacedLine]).
+  ///
   /// Refused rather than guessed: a band that is neither a complete ring nor a
-  /// line of four, gating pairs other than its two sides or two halves, a
-  /// `mirror` gate that does not say who walks forward, and a landing whose two
-  /// halves would face opposite ways (a two-faced line, which the matrix does
-  /// not hold in this form; a weave's two-faced line is held staggered over
-  /// two rows, `docs/fundamentals.md` §8.5.12).
+  /// line of four, gating pairs other than its two sides or two halves, and a
+  /// `mirror` gate that does not say who walks forward.
   Result<Map<DancerId, DancerState>, OpError> _quarterPlan(
     Formation formation,
   ) {
@@ -358,18 +363,6 @@ final class Gate extends Operation {
           half.turned((sense as Ok<bool, OpError>).value, quarters, band),
         );
       }
-      final facings = {for (final l in landed) l.lineFacing};
-      if (facings.length > 1) {
-        return Err(
-          OpError(
-            ErrorKind.unsupportedParam,
-            'gate ${direction?.key ?? ''} turn: $turn would leave the two '
-            'halves of the hands four at rows ${band.topRow}/${band.bottomRow} '
-            'facing opposite ways, a two-faced line, which is deferred',
-          ),
-        );
-      }
-      final lineFacing = facings.single;
       final statedFace = face;
       if (statedFace != null) {
         for (final l in landed) {
@@ -393,7 +386,7 @@ final class Gate extends Operation {
       for (final l in landed) {
         for (final MapEntry(key: id, value: (:col, :y, :facing))
             in l.dancers.entries) {
-          final row = switch (lineFacing) {
+          final row = switch (l.lineFacing) {
             final f? => lineRowFor(band, f)!,
             null => y > 0 ? band.topRow : band.bottomRow,
           };

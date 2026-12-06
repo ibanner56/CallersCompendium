@@ -921,6 +921,35 @@ the 22 Caller's Box dances in the mirror that weave the line into a two-faced li
 generated records), 14 have structured figures; 10 compile, and those three and Ebb
 and Flow fail for other reasons.*
 
+**A quarter gate from the ring into a two-faced line** (2026-12-06; *user-ruled 2026-12-06*:
+Hudson chose to land it, lifting his earlier ruling that kept these refused, from his positions
+for Aiming for Phoenix, Caller's Box 18873; the form and the refusals below are the agent's
+calls). A same-sense fractional `gate` from the ring turns each side pair into one half of a line
+of four, and the two halves face opposite ways. Each half is held in the row its facing gives a
+line (§8.1: facing down in the band's top row, up in its bottom row), staggered over the band's
+two rows like the weave's form above but with each half facing into the band, and the next figure
+settles it the same way. In Aiming for Phoenix, "N2 neighbor gate clockwise 1/4" after "Circle
+left 1/2 [with N2]" leaves `L2-B R1-C` facing down on the west half and `R2-B L1-C` facing up on
+the east half, and the half hey (N2R;ML;PR;WL) that follows lands in Hudson's positions (the 1s
+in the upper row, lark on the left; holding each half in the other row lands the couples the
+other way round, and a test pins it).
+
+The set cannot change its grouping while such a line stands (`standsInTwoFacedLine`): its halves
+would fall in different hands fours, where nothing settles them, and the next figure would put two
+dancers in one cell. So a figure that would re-group the set then is refused: a figure danced one
+grouping over and handed back (§10.3.0), a shadows figure handed back from the shadows' grouping, a
+flagged figure whose change-over is not held, and a figure that follows a reach or a faced-out
+ring, and neighbours do not come back home (§10.12) under it; a held progression does not
+finish on a figure that leaves the line standing. Read clockwise with the progression on the
+twirl, Aiming for Phoenix's gate reaches and is refused there (the harness then compiles it with
+the progression on the final swing). A weave's two-faced line, whose
+halves face out of the band, is not covered: the set already re-groups around it, and refusing it
+moved eight weave dances' progressions. *Measured 2026-12-06 against `rubric` at `7172ae76`: 5,068
+to 5,072 compiled in scope (of 5,862, now 5,865: three dances whose gate was deferred are now in
+scope and compile), 4 gained (Aiming for Phoenix, Circle of Love and Bingham's Pie in the core set,
+and The Vowels of Matrimony), none lost, no placement moved, and no corpus dance meets the
+re-grouping refusal.*
+
 ### 8.5.13 A circle of eighths from centre long waves
 
 > **Status:** user-ruled (2026-12-05) for A Gift to the Grange (Caller's Box 14529). Hudson: "A
