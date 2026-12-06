@@ -171,6 +171,9 @@ class FigureFold {
     if (figure.operation is FiguresInOrder || figure.operation is Meanwhile) {
       return false;
     }
+    // Coming home re-groups the set, which a gate's two-faced line cannot
+    // stand (§8.5.12). *(Agent's call.)*
+    if (standsInTwoFacedLine(state)) return false;
     final sets = figure.operation.dancerSets;
     if (!sets.contains(WhoSet.neighbors)) return false;
     // Plain neighbours only: a figure that also names a distance set reaches,

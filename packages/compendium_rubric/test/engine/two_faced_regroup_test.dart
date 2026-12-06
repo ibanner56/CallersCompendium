@@ -62,4 +62,25 @@ void main() {
     );
     expect(result, isA<CompileError>());
   });
+
+  test('neighbours do not come home while the line stands', () {
+    // The slide leaves the set one grouping over; the partners' gate lands
+    // the line there; the neighbours' swing would bring the set back home
+    // (§10.12) under it.
+    final result = compile(
+      _dance(const [
+        OperationInvocation(SlideAlongSet()),
+        OperationInvocation(
+          Gate(
+            pair: WhoSet.partners,
+            direction: GateDirection.clockwise,
+            turn: 0.25,
+          ),
+        ),
+        OperationInvocation(Swing(who: WhoSet.neighbors)),
+        OperationInvocation(Swing(who: WhoSet.partners), progression: true),
+      ]),
+    );
+    expect(result, isA<CompileError>());
+  });
 }

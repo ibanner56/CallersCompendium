@@ -2704,7 +2704,9 @@ To be defined later with worked examples.
       facing gives it, so the line stands staggered over the band's two rows, one half on each
       side and each facing into the band (`fundamentals.md` §8.5.12), and the next figure settles
       it. A figure that would re-group the set while the line stands (a reach handed back, a
-      shadows figure handed back, a progression's change-over) is refused. *(User-ruled
+      shadows figure handed back, a progression's change-over, a figure following a reach or a
+      faced-out ring) is refused; neighbours do not come back home under it, and a held
+      progression waits. *(User-ruled
       2026-12-06: land it, lifting the earlier ruling to keep these refused, from Hudson's
       positions for Aiming for Phoenix. The form and the re-grouping refusals are the agent's
       calls.)*

@@ -939,8 +939,10 @@ would fall in different hands fours, where nothing settles them, and the next fi
 dancers in one cell. So a figure that would re-group the set then is refused: a figure danced one
 grouping over and handed back (§10.3.0), a shadows figure handed back from the shadows' grouping, a
 flagged figure whose change-over is not held, and a figure that follows a reach or a faced-out
-ring; a held progression does not finish on a figure that leaves the line standing. Read
-clockwise, Aiming for Phoenix's gate reaches and is refused there. A weave's two-faced line, whose
+ring, and neighbours do not come back home (§10.12) under it; a held progression does not
+finish on a figure that leaves the line standing. Read clockwise with the progression on the
+twirl, Aiming for Phoenix's gate reaches and is refused there (the harness then compiles it with
+the progression on the final swing). A weave's two-faced line, whose
 halves face out of the band, is not covered: the set already re-groups around it, and refusing it
 moved eight weave dances' progressions. *Measured 2026-12-06 against `rubric` at `7172ae76`: 5,068
 to 5,072 compiled in scope (of 5,862, now 5,865: three dances whose gate was deferred are now in

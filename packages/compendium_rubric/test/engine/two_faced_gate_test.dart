@@ -59,7 +59,7 @@ void main() {
   );
 
   test(
-    'read clockwise, its gate reaches and is refused, not crashed',
+    'read clockwise, the reading whose gate reaches is refused, not crashed',
     () async {
       final runs = await runCallersBoxPayload(
         jsonEncode({..._aimingForPhoenix, 'Direction': ''}),
