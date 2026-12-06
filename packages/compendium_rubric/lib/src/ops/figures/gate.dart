@@ -70,9 +70,6 @@ enum GateDirection {
 /// is absent this falls back to a deliberately *relative* rule — a half gate
 /// inverts facing, a whole gate leaves it — which is sound precisely because we
 /// do track facing through the compile.
-/// Set while a reaching gate is danced one grouping over.
-final Object _reachingGateKey = Object();
-
 final class Gate extends Operation {
   const Gate({
     this.who,
@@ -142,20 +139,6 @@ final class Gate extends Operation {
     }
     return pairs;
   }
-
-  /// A gate reaching one grouping over is danced there and handed back
-  /// ([Operation.apply]); a two-faced line it lands is refused then
-  /// ([_quarterPlan]).
-  @override
-  Result<Formation, OpError> apply(
-    Formation formation, {
-    int progressions = 0,
-  }) => reachAfter(progressions).isOdd
-      ? runZoned(
-          () => super.apply(formation, progressions: progressions),
-          zoneValues: {_reachingGateKey: true},
-        )
-      : super.apply(formation, progressions: progressions);
 
   @override
   OpError? checkPreconditions(Formation formation) {
@@ -269,9 +252,11 @@ final class Gate extends Operation {
   ///
   /// Two halves that land facing opposite ways make a two-faced line: each
   /// half is held in the row its own facing gives it, staggered over the
-  /// band's two rows as a weave's two-faced line is (`docs/fundamentals.md`
-  /// §8.5.12). *(From Hudson's positions for Aiming for Phoenix, 2026-12-05;
-  /// the form is the agent's call.)*
+  /// band's two rows in the form a weave's two-faced line takes
+  /// (`docs/fundamentals.md` §8.5.12). *(Hudson ruled on 2026-12-06 that it
+  /// lands, lifting his earlier ruling to refuse it, from his positions for
+  /// Aiming for Phoenix; the form is the agent's call.)* The set cannot
+  /// change its grouping while the line stands ([standsInTwoFacedLine]).
   ///
   /// Refused rather than guessed: a band that is neither a complete ring nor a
   /// line of four, gating pairs other than its two sides or two halves, and a
@@ -376,20 +361,6 @@ final class Gate extends Operation {
         if (sense case Err(:final error)) return Err(error);
         landed.add(
           half.turned((sense as Ok<bool, OpError>).value, quarters, band),
-        );
-      }
-      if (Zone.current[_reachingGateKey] == true &&
-          {for (final l in landed) l.lineFacing}.length > 1) {
-        // Danced one grouping over and handed back, the line would straddle
-        // the set's own hands fours, where nothing can settle it. *(Agent's
-        // call.)*
-        return Err(
-          OpError(
-            ErrorKind.unsupportedParam,
-            'gate ${direction?.key ?? ''} turn: $turn reaches one grouping '
-            'over and would leave a two-faced line across the hands fours '
-            'the set is handed back in, which is deferred',
-          ),
         );
       }
       final statedFace = face;

@@ -2702,11 +2702,12 @@ To be defined later with worked examples.
       of Love and Bingham's Pie, "N2 neighbor gate clockwise 1/4" in Aiming for Phoenix) leaves the
       two halves facing **opposite ways**: a two-faced line. Each half is held in the row its own
       facing gives it, so the line stands staggered over the band's two rows, one half on each
-      side, as a weave's two-faced line is (`fundamentals.md` §8.5.12), and the next figure
-      settles it the same way. A gate reaching one grouping over that would land one is still
-      refused: handed back, the line would straddle the set's hands fours. *(Earlier user-ruled: keep these refused. Built from Hudson's
-      positions for Aiming for Phoenix, 2026-12-05, whose line runs L2-B, R1-C, R2-B, L1-C across
-      the set after the gate; holding it in the weave's form is the agent's call.)*
+      side and each facing into the band (`fundamentals.md` §8.5.12), and the next figure settles
+      it. A figure that would re-group the set while the line stands (a reach handed back, a
+      shadows figure handed back, a progression's change-over) is refused. *(User-ruled
+      2026-12-06: land it, lifting the earlier ruling to keep these refused, from Hudson's
+      positions for Aiming for Phoenix. The form and the re-grouping refusals are the agent's
+      calls.)*
   - **`turn` unstated** → refused (`UnsupportedParam`), with one exception: a **bare** gate, with
     nothing at all stated, standing in a **line of four**. That is how the Caller's Box's
     "Hand cast" arrives (`hand_cast` → `gate`), and in the corpus it follows "in a line of four, go

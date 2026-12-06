@@ -4,6 +4,7 @@ import '../domain/formation.dart';
 import '../geometry/geometry.dart';
 import '../ops/diagnostics.dart';
 import '../ops/operation.dart';
+import '../ops/transforms.dart';
 import 'end_normalization.dart';
 import 'result.dart';
 
@@ -173,17 +174,28 @@ class OperationInvocation {
       if (holds(plain)) {
         return Ok((formation: plain, held: true));
       }
-      return _danced(formation, progressions).map(
-        (next) => (
-          formation: _finish(
-            formation,
-            next,
-            progressions,
-            notServed: notServed,
-          ),
-          held: false,
-        ),
-      );
+      return _danced(formation, progressions)
+          .flatMap(
+            (next) => standsInTwoFacedLine(next)
+                ? Err<Formation, OpError>(
+                    twoFacedLineRegrouped(
+                      operation.name,
+                      'the progression changes the set over',
+                    ),
+                  )
+                : Ok<Formation, OpError>(next),
+          )
+          .map(
+            (next) => (
+              formation: _finish(
+                formation,
+                next,
+                progressions,
+                notServed: notServed,
+              ),
+              held: false,
+            ),
+          );
     });
   }
 

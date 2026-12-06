@@ -16,6 +16,7 @@ import '../domain/facing.dart';
 import '../domain/formation.dart';
 import '../domain/position.dart';
 import '../geometry/geometry.dart';
+import 'diagnostics.dart';
 import 'params.dart';
 import 'who.dart';
 
@@ -720,6 +721,37 @@ Formation normalizeWaveOffsets(
   }
   return formation.withUpdates(changes);
 }
+
+/// Whether a gate's two-faced line stands in any hands four of [formation]:
+/// a two-faced line ([twoFacedHalves]) whose halves face into the band, the
+/// top row's down the hall and the bottom row's up, as a fractional `gate`
+/// from the ring holds it.
+///
+/// The set cannot change its grouping while one stands: the line's halves
+/// would fall in different hands fours, where nothing settles them and the
+/// next figure would put two dancers in one cell. The places that re-group
+/// the set refuse instead (`docs/fundamentals.md` §8.5.12). A weave's
+/// two-faced line, whose halves face out of the band, is left as it was:
+/// the set already re-groups around it, and refusing it moved eight weave
+/// dances' progressions. *(Agent's call.)*
+bool standsInTwoFacedLine(Formation formation) => handsFourBands(formation).any(
+  (band) {
+    if (lineOfFourRow(formation, band) != null) return false;
+    if (twoFacedHalves(formation, band) == null) return false;
+    bool faces(int row, Facing facing) => formation
+        .dancersInRow(row)
+        .every((id) => formation.stateOf(id).facing == facing);
+    return faces(band.topRow, Facing.down) && faces(band.bottomRow, Facing.up);
+  },
+);
+
+/// The refusal for a figure that would change the set's grouping while a
+/// two-faced line stands ([standsInTwoFacedLine]); [why] says what would
+/// change it.
+OpError twoFacedLineRegrouped(String name, String why) => OpError(
+  ErrorKind.unsupportedParam,
+  '$name would leave a two-faced line standing while $why, which is deferred',
+);
 
 /// The two halves of a two-faced line standing in [band], or `null` when it
 /// holds none: one row's two dancers side by side on one half of the set

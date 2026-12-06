@@ -6,6 +6,7 @@ import '../geometry/geometry.dart';
 import '../ops/diagnostics.dart';
 import '../ops/operation.dart';
 import '../ops/params.dart';
+import '../ops/transforms.dart';
 import 'end_effects.dart';
 import 'end_normalization.dart';
 import 'invocation.dart';
@@ -295,6 +296,14 @@ class FigureFold {
     final steppedOut = figure.operation.reachAfter(progressions).isOdd;
     final facesOut = _ringFacesOut(figure, state);
     final follows = _follows(figure, state) || facesOut;
+    if (follows && standsInTwoFacedLine(state)) {
+      return Err(
+        twoFacedLineRegrouped(
+          figure.operation.name,
+          'it is danced one grouping over',
+        ),
+      );
+    }
     if (steppedOut) _reachHandedShifted = isShiftedBandPhase(state);
     // A faced-out ring figure is danced one grouping over but carries nothing
     // after it there, as a reach would (§10.11, agent's call).
@@ -355,9 +364,11 @@ class FigureFold {
         // one hold is hand-authored, and no import produces it.)*
         _abandoned.addAll(_held);
         _held.clear();
-      } else if (_held.isNotEmpty) {
+      } else if (_held.isNotEmpty && !standsInTwoFacedLine(next)) {
         // A held progression finishes on the first later unflagged figure
-        // that leaves a whole couple at an end.
+        // that leaves a whole couple at an end, but not while a two-faced
+        // line stands, which the change-over cannot re-group (§8.5.12,
+        // agent's call).
         final finished = finishHeldProgression(
           next,
           servedRound: waitingCouples(state).difference(notServed),
