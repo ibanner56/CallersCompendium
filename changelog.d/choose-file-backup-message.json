@@ -1,9 +1,0 @@
-{
-  "id": "choose-file-backup-message",
-  "user_visible": true,
-  "app": {
-    "fixed": [
-      "Choosing a backup file with Choose file… on the Import dances screen now tells you it is a backup and to use Settings ▸ General ▸ Restore from a backup, instead of saying no dances were found."
-    ]
-  }
-}

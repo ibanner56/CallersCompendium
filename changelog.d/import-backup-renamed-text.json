@@ -1,9 +1,0 @@
-{
-  "id": "import-backup-renamed-text",
-  "user_visible": true,
-  "app": {
-    "changed": [
-      "A full backup between 25 and 50 MB saved with a .txt, .md or .csv name is now sent to Settings ▸ General ▸ Restore from a backup, as a backup with any other name is, instead of being called too large."
-    ]
-  }
-}

@@ -36,6 +36,52 @@ from that tag, so new entries need no visible or manually maintained suffix.
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-05
+
+### Added
+
+- A dance you import from The Caller's Box now links to its page there, to every video the Box lists for it, and to each published source the Box gives a web address for, such as its ContraDB entry. A video of a variant is labelled with what the variant changes. Re-importing a dance you already have does not add them.
+- With calling cards turned on, you can print calling cards for dances you select in the Collection: choose Print calling cards from the selection's menu, above Export as CSV.
+- The User Guide has two new guides: Device Sync, and Glossary & Custom Figures. The guide's home page now lists the break-glass access record for the hosted sync service.
+
+### Changed
+
+- A dance The Caller's Box marks as deprecated or broken now imports with that status instead of as active.
+- A dance imported from The Caller's Box now notes the dances it is based on, and lists each place it appeared with its volume, issue, date and the title it appeared under.
+- A dance imported from The Caller's Box now gets the Box's other names as its other titles, and credits the people who interpreted it as its interpreters, instead of listing both in its calling notes.
+- Printing calling cards for a program or for selected dances now asks each time whether to print several cards to a page or one card per page. The choice starts on the Several cards to a page setting.
+- A square through written with a comma pass list and no count, "Square through (NR, PL, NR)", imports as a square through three with the dancers and hands it lists, as the same line with semicolons already does.
+- With the list and a dance side by side, the list scrolls to a new dance you save, or a copy you make with Duplicate on the dance itself, so you can see where it sits, unless your search or filters leave it out.
+- On a phone or tablet, the dance editor's level, date month and day, and custom-field options drop-downs are picked from their list: tapping the field's text opens the list instead of the keyboard. On a computer you can still type to narrow them.
+- On a phone or tablet, an English figure's Who list no longer has a search box, so opening it never brings up the keyboard; you scroll and check. On a computer the search box is still there.
+- On a phone or tablet, a figure's drop-downs (such as who swings), in the dance editor, Settings and the glossary, are picked from their list and never typed in, however long the list: tapping the field's text opens the list instead of the keyboard. On a computer you can still type to narrow them.
+- A full backup between 25 and 50 MB saved with a .txt, .md or .csv name is now sent to Settings ▸ General ▸ Restore from a backup, as a backup with any other name is, instead of being called too large.
+- A full backup under 25 MB saved with a .txt, .md or .csv name is now sent to Settings ▸ General ▸ Restore from a backup, as a backup with any other name is, instead of being read as a spreadsheet or text file and failing with a parse error.
+- A very large backup pasted into Import dances is recognised as a backup from its opening, without reading the whole paste first, so the app stays responsive while it checks.
+- A published collection's Covers line names every dance field the app knows, such as Hook or Formation, instead of only calling notes, walkthrough, links and figures.
+- Each published collection you can import now shows its dance count and version on one line, its license and permission as labelled lines with dance fields named the way the rest of the app names them, and whether it is already in your library or has an update, instead of internal identifiers and a run-on permission sentence.
+- Show glossary and Custom Figures have moved out of Settings ▸ Experimental into a section of their own, Glossary & custom figures, just below Program. It is marked with the Glossary's book icon, as in the navigation.
+- In Settings, the Collection section's icon is now the same flipped card stack as Collection in the navigation.
+- Dances you import from The Caller's Box read "Single file promenade counterclockwise 1" as once around (four places), the same as "Circle left 1", instead of one place.
+- Dances you import from The Caller's Box read "Square through (NR;PL;NR)", which gives no count, as a square through three with the dancers and hands it lists, instead of a square through two with a balance.
+- The User Guide has been checked against the app and rewritten in a clearer, more consistent voice. Experimental features are explained in the guide where you use them, each starting with how to turn it on, and the Settings guide lists every setting with its default. The guide's screenshots have been retaken from the current app.
+
+### Fixed
+
+- The backup offered while you connect Device Sync is named by your local date, like every other backup, instead of sometimes carrying tomorrow's or yesterday's date.
+- Choosing a backup file with Choose file… on the Import dances screen now tells you it is a backup and to use Settings ▸ General ▸ Restore from a backup, instead of saying no dances were found.
+- On a tablet, scrolling the suggestions under a field you are typing in (a move, a venue, a source, a link's name, a choreographer or tune in Filters) no longer closes them on a page that scrolls.
+- On a phone or tablet, Search in is now the same height as the search box beside it.
+- On a phone or tablet, the Source, Video or Other menu beside each link in the dance editor is now the same height as the URL box.
+- In High contrast on a computer, the arrow of a compact menu (such as Search in, or a figure's choices in the editor) is now outlined like other icon buttons.
+- On a phone or tablet, scrolling the list of an open drop-down field no longer closes it.
+- A backup larger than 25 MB (or 8 MB fetched from a URL), but small enough to restore, is now named a backup and points you to Settings ▸ General ▸ Restore from a backup, wherever you open, choose or fetch it, instead of being called too large.
+- On a phone or other narrow window, saving a new dance opens it, as importing one does, instead of leaving you at the list to search for it.
+- A backup pasted into the Import dances screen, or fetched there from a URL, is now named a backup and points you to Settings ▸ General ▸ Restore from a backup, instead of an unrelated error such as "No dances found".
+- In French, a count of zero now reads as zero instead of one, for example "0 danse" rather than "1 danse".
+- A dance's source line shows a licence recorded as NONE as "No license" instead of "NONE".
+- A revolving door imported from The Caller's Box now follows the steps listed under it: who turns in the centre, by which hand, and whom they carry, instead of falling back to the default dancers when the line itself doesn't say. A dance you already imported keeps its old reading until you import it again.
+
 ## [0.11.0] - 2026-12-03
 
 ### Added

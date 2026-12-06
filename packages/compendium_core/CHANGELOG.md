@@ -21,6 +21,26 @@ core version. They are left that way deliberately — do not renumber them.
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-05
+
+### Added
+
+- CallersBoxAdapter fills Dance.links from the dance's TCB page, its Videos, VirtualVideos, VariantVideos and VariantVirtualVideos, and Appearances that carry an absolute address or a ContraDB id.
+
+### Changed
+
+- CallersBoxAdapter maps Status to DanceStatus, and adds BasedOn and each appearance's vol, no, date, altnames and notes to the calling notes.
+- CallersBoxAdapter maps OtherNames to Dance.alternateTitles and InterpretedBy to StructuredDraft.interpreterNames instead of writing them into the calling notes.
+- A square-through comma pass list with no count (`Square through (NR, PL, NR)`) takes its count from its passes, as a `;` list already does.
+- Raise the drift, sqlite3, crypto and unorm_dart floors to their latest compatible releases (drift 2.35.4, sqlite3 3.9.2, crypto 3.0.8, unorm_dart 0.3.4; drift_dev 2.35.3) and regenerate the drift database code.
+- The bundled SQLite is now 3.54.0 (from sqlite3 3.7.1), with SQLite3 Multiple Ciphers 2.7.0; SQL containing a NUL character now ends the statement at the NUL instead of never returning (sqlite3 3.9.2).
+- The Caller's Box single-file circle reads a bare whole number as times around (`1` is four places, `1 & 1/4` five); `N places` is still a count of places.
+- The Caller's Box square-through pass list with no count (`Square through (NR;PL;NR)`) takes its count from its passes; without hands it still needs one.
+
+### Fixed
+
+- A Caller's Box `Revolving door:` compound takes `who` and `hand` from its centre allemande child and `whom` from its star promenade child.
+
 ## [0.12.0] - 2026-12-03
 
 ### Added

@@ -1,9 +1,0 @@
-{
-  "id": "large-backup-message",
-  "user_visible": true,
-  "app": {
-    "fixed": [
-      "A backup larger than 25 MB (or 8 MB fetched from a URL), but small enough to restore, is now named a backup and points you to Settings ▸ General ▸ Restore from a backup, wherever you open, choose or fetch it, instead of being called too large."
-    ]
-  }
-}
