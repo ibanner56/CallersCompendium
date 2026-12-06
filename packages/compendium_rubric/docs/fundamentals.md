@@ -921,6 +921,22 @@ the 22 Caller's Box dances in the mirror that weave the line into a two-faced li
 generated records), 14 have structured figures; 10 compile, and those three and Ebb
 and Flow fail for other reasons.*
 
+**A quarter gate from the ring into a two-faced line** (2026-12-06, from Hudson's positions for
+Aiming for Phoenix, Caller's Box 18873; the form is the agent's call, lifting the earlier ruling
+that kept these refused). A same-sense fractional `gate` from the ring turns each side pair into
+one half of a line of four, and the two halves face opposite ways. Each half is held in the row its
+facing gives a line (§8.1: facing down in the band's top row, up in its bottom row), which is the
+staggered form above, and the next figure settles it the same way. In Aiming for Phoenix, "N2
+neighbor gate clockwise 1/4" after "Circle left 1/2 [with N2]" leaves `L2-B R1-C` facing down on
+the west half and `R2-B L1-C` facing up on the east half, and the half hey (N2R;ML;PR;WL) that
+follows is danced from there into Hudson's positions. A gate that reaches one grouping over (§10.3.0)
+and would land a two-faced line is still refused: handed back, the line would straddle the hands
+fours the set is grouped in, where nothing can settle it (agent's call; read clockwise, Aiming for
+Phoenix's gate reaches, and the settling crashed before this guard). *Measured 2026-12-06 against `rubric` at
+`7172ae76`: 5,068 to 5,072 compiled in scope (of 5,862, now 5,865: three dances whose gate was
+deferred are now in scope and compile), 4 gained (Aiming for Phoenix, Circle of Love and Bingham's
+Pie in the core set, and The Vowels of Matrimony), none lost, no placement moved.*
+
 ### 8.5.13 A circle of eighths from centre long waves
 
 > **Status:** user-ruled (2026-12-05) for A Gift to the Grange (Caller's Box 14529). Hudson: "A

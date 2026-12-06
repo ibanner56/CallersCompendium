@@ -70,6 +70,9 @@ enum GateDirection {
 /// is absent this falls back to a deliberately *relative* rule — a half gate
 /// inverts facing, a whole gate leaves it — which is sound precisely because we
 /// do track facing through the compile.
+/// Set while a reaching gate is danced one grouping over.
+final Object _reachingGateKey = Object();
+
 final class Gate extends Operation {
   const Gate({
     this.who,
@@ -139,6 +142,20 @@ final class Gate extends Operation {
     }
     return pairs;
   }
+
+  /// A gate reaching one grouping over is danced there and handed back
+  /// ([Operation.apply]); a two-faced line it lands is refused then
+  /// ([_quarterPlan]).
+  @override
+  Result<Formation, OpError> apply(
+    Formation formation, {
+    int progressions = 0,
+  }) => reachAfter(progressions).isOdd
+      ? runZoned(
+          () => super.apply(formation, progressions: progressions),
+          zoneValues: {_reachingGateKey: true},
+        )
+      : super.apply(formation, progressions: progressions);
 
   @override
   OpError? checkPreconditions(Formation formation) {
@@ -250,12 +267,15 @@ final class Gate extends Operation {
   /// [who]), each pair turning so that dancer moves the way the pair faces. A
   /// three-quarter gate is a quarter the other way.
   ///
+  /// Two halves that land facing opposite ways make a two-faced line: each
+  /// half is held in the row its own facing gives it, staggered over the
+  /// band's two rows as a weave's two-faced line is (`docs/fundamentals.md`
+  /// §8.5.12). *(From Hudson's positions for Aiming for Phoenix, 2026-12-05;
+  /// the form is the agent's call.)*
+  ///
   /// Refused rather than guessed: a band that is neither a complete ring nor a
-  /// line of four, gating pairs other than its two sides or two halves, a
-  /// `mirror` gate that does not say who walks forward, and a landing whose two
-  /// halves would face opposite ways (a two-faced line, which the matrix does
-  /// not hold in this form; a weave's two-faced line is held staggered over
-  /// two rows, `docs/fundamentals.md` §8.5.12).
+  /// line of four, gating pairs other than its two sides or two halves, and a
+  /// `mirror` gate that does not say who walks forward.
   Result<Map<DancerId, DancerState>, OpError> _quarterPlan(
     Formation formation,
   ) {
@@ -358,18 +378,20 @@ final class Gate extends Operation {
           half.turned((sense as Ok<bool, OpError>).value, quarters, band),
         );
       }
-      final facings = {for (final l in landed) l.lineFacing};
-      if (facings.length > 1) {
+      if (Zone.current[_reachingGateKey] == true &&
+          {for (final l in landed) l.lineFacing}.length > 1) {
+        // Danced one grouping over and handed back, the line would straddle
+        // the set's own hands fours, where nothing can settle it. *(Agent's
+        // call.)*
         return Err(
           OpError(
             ErrorKind.unsupportedParam,
-            'gate ${direction?.key ?? ''} turn: $turn would leave the two '
-            'halves of the hands four at rows ${band.topRow}/${band.bottomRow} '
-            'facing opposite ways, a two-faced line, which is deferred',
+            'gate ${direction?.key ?? ''} turn: $turn reaches one grouping '
+            'over and would leave a two-faced line across the hands fours '
+            'the set is handed back in, which is deferred',
           ),
         );
       }
-      final lineFacing = facings.single;
       final statedFace = face;
       if (statedFace != null) {
         for (final l in landed) {
@@ -393,7 +415,7 @@ final class Gate extends Operation {
       for (final l in landed) {
         for (final MapEntry(key: id, value: (:col, :y, :facing))
             in l.dancers.entries) {
-          final row = switch (lineFacing) {
+          final row = switch (l.lineFacing) {
             final f? => lineRowFor(band, f)!,
             null => y > 0 ? band.topRow : band.bottomRow,
           };

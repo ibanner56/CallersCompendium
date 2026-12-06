@@ -416,6 +416,16 @@
 > with them written either N2 or N3; without its circle ¾ the N2 version
 > refuses as Warren's does, so its new placement is worth Hudson's look.
 >
+> **A quarter gate from the ring makes a two-faced line (2026-12-06)**: a
+> same-sense fractional gate from the ring, whose two halves face opposite
+> ways, is no longer refused: the line is held staggered over the band's two
+> rows as a weave's two-faced line is (`fundamentals.md` §8.5.12). From
+> Hudson's positions for Aiming for Phoenix; it lifts his earlier ruling to
+> keep these refused, and the form is the agent's call. Against `rubric` at
+> `7172ae76`: 5,068 to 5,072 compiled in scope (of 5,865), 4 gained (Aiming
+> for Phoenix, Circle of Love and Bingham's Pie in the core set, and The
+> Vowels of Matrimony), none lost, no placement moved.
+>
 > **Ending in the opening waves (2026-12-06)**: a dance whose first and
 > last figures both form short waves is also judged against its expected
 > end taken into the opening waves (`fundamentals.md` §10.13). From Hudson's
