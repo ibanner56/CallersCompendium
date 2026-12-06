@@ -427,6 +427,17 @@
 > gained (Aiming for Phoenix, Circle of Love and Bingham's Pie in the core
 > set, and The Vowels of Matrimony), none lost, no placement moved.
 >
+> **Next-role allemandes (2026-12-06)**: an allemande of one role with the
+> next neighbours' (`who: nextRole1s` and the like) of an odd number of
+> quarter turns is danced one grouping over, and is tried first as the
+> progression; a change-over at one danced on its own, with no shift before
+> it, sends nobody out, and the couple alone at each end takes that end's
+> number (`fundamentals.md` §10.14, Hudson's rulings for Half Nelson and
+> Mary Cay's Reel; limits are the agent's calls). Against `rubric` at
+> `a6852d26`: 5,073 to 5,078 compiled in scope (of 5,865), 5 gained (Half
+> Nelson in the core set, Chain of Fools, Joseph {Dream Dances version},
+> Kiss the Groom, Infinity Continued), none lost, 11 placements moved.
+>
 > **A twirl from a ring, and end couples crossing over (2026-12-06)**: a
 > California twirl from a ring, where facing is unknown, now ends facing
 > away from the ring when the couple is across the set and back in when it is

@@ -88,7 +88,106 @@ final class Allemande extends Operation {
     this.who = WhoSet.neighbors,
     this.hand = Hand.right,
     this.turn = 1.0,
+    this.amongNeighbours,
   });
+
+  /// For an allemande of one role with the next or previous neighbours' of
+  /// that role (Caller's Box `nextRole1s`, `prevRole2s`, ...), how many
+  /// groupings along the set those neighbours stand, counted from the start
+  /// of the dance: 1 for next, -1 for previous, offset by the Caller's Box
+  /// bridge where the record counts from elsewhere (`amongAfter`,
+  /// `docs/fundamentals.md` §10.14). Null for a plain role, or any other
+  /// [who].
+  ///
+  /// After `progressions` the pair stands `amongNeighbours - progressions`
+  /// groupings apart. An odd distance on an odd number of quarter turns is
+  /// danced one grouping over ([apply]); every other allemande pairs within
+  /// the hands four, as a plain role allemande does. *(User-ruled
+  /// 2026-12-06: "Those allemandes should be specifying next role1s and next
+  /// role2s". Limiting it to odd quarter turns is the agent's call: a whole or
+  /// 1½ turn read this way cost Riding the Waves and gained nothing.)*
+  final int? amongNeighbours;
+
+  /// Whether this allemande is danced one grouping over after
+  /// [progressions] (see [amongNeighbours]).
+  bool reachesOver(int progressions) {
+    final among = amongNeighbours;
+    return among != null &&
+        (among - progressions).isOdd &&
+        (turn * 4).round().isOdd;
+  }
+
+  @override
+  int reachAfter(int progressions) {
+    final own = super.reachAfter(progressions);
+    if (!reachesOver(progressions)) return own;
+    return math.max(own, (amongNeighbours! - progressions).abs());
+  }
+
+  /// Danced one grouping over when [reachesOver] (§10.14): the turning
+  /// role's dancers turn as the set stands in the other grouping, and only
+  /// they move; everyone else stays exactly where they stood.
+  ///
+  /// Each turner then keeps her own row and takes only the column the turn
+  /// gives her, unless the side column she would settle into from it holds
+  /// a dancer who is not turning, when she takes the row the turn crossed
+  /// her into. *(Hudson's positions for Mary Cay's Reel keep each robin in
+  /// her own row; the free-side test is the agent's call: keeping the row
+  /// always cost Waffle Two.)*
+  ///
+  /// The reading is given up, for the allemande within the hands four, when
+  /// the set has no bands in the other grouping or the turn there refuses,
+  /// or when two dancers would land in one cell.
+  @override
+  Result<Formation, OpError> apply(
+    Formation formation, {
+    int progressions = 0,
+  }) {
+    if (!reachesOver(progressions)) {
+      return super.apply(formation, progressions: progressions);
+    }
+    final over = toggleBandPhase(formation);
+    if (handsFourBands(over).isEmpty) {
+      return super.apply(formation, progressions: progressions);
+    }
+    final landed = super.apply(over, progressions: progressions).map((danced) {
+      final back = toggleBandPhase(danced);
+      bool sideFree(int row, int col) {
+        final side = switch (col) {
+          1 => 0,
+          3 => kColumnCount - 1,
+          _ => col,
+        };
+        final at = formation.dancerAt(Position(row, side));
+        return at == null || whoIncludes(formation, at, who);
+      }
+
+      Position landing(DancerId id) {
+        final crossed = back.stateOf(id).position;
+        final kept = Position(formation.stateOf(id).row, crossed.col);
+        if (kept == crossed) return crossed;
+        return sideFree(kept.row, kept.col) ? kept : crossed;
+      }
+
+      final moved = {
+        for (final id in formation.dancers.keys)
+          if (whoIncludes(formation, id, who))
+            id: back.stateOf(id).movedTo(landing(id)),
+      };
+      final cells = <Position>{
+        for (final id in formation.dancers.keys)
+          if (!moved.containsKey(id)) formation.stateOf(id).position,
+      };
+      for (final state in moved.values) {
+        if (!cells.add(state.position)) return null;
+      }
+      return formation.withUpdates(moved);
+    });
+    return switch (landed) {
+      Ok(value: final Formation f) => Ok(f),
+      _ => super.apply(formation, progressions: progressions),
+    };
+  }
 
   /// The turning pair. A precondition in the relaxed `do_si_do` sense: the
   /// named dancer may be in a different column.
@@ -389,15 +488,18 @@ final class Allemande extends Operation {
   @override
   bool operator ==(Object other) =>
       other is Allemande &&
+      other.amongNeighbours == amongNeighbours &&
       other.who == who &&
       other.hand == hand &&
       other.turn == turn;
 
   @override
-  int get hashCode => Object.hash(name, who, hand, turn);
+  int get hashCode => Object.hash(name, who, hand, turn, amongNeighbours);
 
   @override
-  String toString() => 'allemande(${who.key}, ${hand.key}, $turn)';
+  String toString() =>
+      'allemande(${who.key}, ${hand.key}, $turn'
+      '${amongNeighbours == null ? '' : ', among $amongNeighbours'})';
 }
 
 /// `two_hand_turn` — the pair take **both** hands and turn around each other.

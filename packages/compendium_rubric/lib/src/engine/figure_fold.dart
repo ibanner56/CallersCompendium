@@ -62,6 +62,51 @@ class FigureFold {
   /// which only happens under [withFacedOutRings] and never in a Becket set.
   bool _ringFacedOut = false;
 
+  /// Whether the figure just run holds a shift ([Shift], alone or as a part
+  /// of one), which is what sends a couple out at a next-role allemande's
+  /// change-over (§10.14).
+  bool _lastShifted = false;
+
+  /// Couples that stood alone at an end when a change-over sent nobody out
+  /// (§10.14), with the number each takes there by the end of the dance.
+  final Map<int, CoupleNumber> _turnedAround = {};
+
+  /// [state] at the end of the dance: each couple in [_turnedAround] takes
+  /// its end's number, having turned around at that end without waiting out
+  /// (§10.14). Otherwise [state] itself.
+  Formation finished(Formation state) => _turnedAround.isEmpty
+      ? state
+      : state.withUpdates({
+          for (final entry in state.dancers.entries)
+            if (_turnedAround[entry.key.coupleIndex] case final number?)
+              entry.key: entry.value.copyWith(number: number),
+        });
+
+  static bool _hasShift(Operation op) => switch (op) {
+    Shift() => true,
+    FiguresInOrder(:final figures) ||
+    Meanwhile(:final figures) => figures.any(_hasShift),
+    _ => false,
+  };
+
+  /// Whether [figure]'s change-over sends nobody out: a flagged allemande of
+  /// one role with the next (or previous) neighbours' danced one grouping
+  /// over ([Allemande.reachesOver]), on its own while the other role stays put,
+  /// with no shift in the figure before it either (§10.14). One danced
+  /// beside a shift is a [Meanwhile], not an [Allemande], and changes over
+  /// as usual. *(User-ruled 2026-12-06 for
+  /// Half Nelson: "they stay put - that's the key indicator that a couple
+  /// isn't shifting out of the set"; reading the figure before as well,
+  /// where Mary Cay's shift is danced beside the allemande, is the agent's
+  /// call.)*
+  bool _staysIn(OperationInvocation figure) {
+    final op = figure.operation;
+    return figure.progression &&
+        op is Allemande &&
+        op.reachesOver(_progressions) &&
+        !_lastShifted;
+  }
+
   /// An independent copy of this fold's bookkeeping, so a retry can resume
   /// from the same point without disturbing the original.
   FigureFold copy() => FigureFold()
@@ -69,6 +114,8 @@ class FigureFold {
     .._followReach = _followReach
     .._reachHandedShifted = _reachHandedShifted
     .._ringFacedOut = _ringFacedOut
+    .._lastShifted = _lastShifted
+    .._turnedAround.addAll(_turnedAround)
     .._sentOut.addAll(_sentOut)
     .._reBandedOut.addAll(_reBandedOut)
     .._held.addAll(_held)
@@ -321,11 +368,14 @@ class FigureFold {
     // A figure danced back home carries nothing after it (§10.12): it names
     // no distance set, so it never sets [_followReach].
     final home = !follows && _neighboursHome(figure, state);
+    final staysIn = _staysIn(figure);
+    _lastShifted = _hasShift(figure.operation);
     final outcome = home
         ? figure.applyHolding(
             _homeInput(figure, state),
             progressions: progressions,
             notServed: notServed,
+            staysIn: staysIn,
           )
         : follows
         ? figure
@@ -333,6 +383,7 @@ class FigureFold {
                 toggleBandPhase(state),
                 progressions: progressions,
                 notServed: notServed,
+                staysIn: staysIn,
               )
               .map(
                 (value) => (
@@ -344,6 +395,7 @@ class FigureFold {
             state,
             progressions: progressions,
             notServed: notServed,
+            staysIn: staysIn,
           );
     // Whether this step ran a progression's change-over: the flagged figure
     // itself unless it was held, or a held one finishing here.
@@ -364,6 +416,13 @@ class FigureFold {
       }
       changedOver = figure.progression && !value.held;
       reMarked = changedOver && figure.reMarksNotServed(progressions);
+      // The couple alone at each end turns around there without waiting
+      // out, taking that end's number by the end of the dance (§10.14).
+      if (staysIn && changedOver) {
+        for (final MapEntry(:key, :value) in endCouplesAlone(next).entries) {
+          _turnedAround.putIfAbsent(key, () => value);
+        }
+      }
       // A couple sent out mid-dance trades sides when a circle takes every
       // dancer in the set across it (§10.7.1). *(User-ruled 2026-12-02 for
       // Elevenses; limiting it to circles and to couples a figure other than

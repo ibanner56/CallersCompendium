@@ -1232,7 +1232,12 @@ To be defined later with worked examples.
   alternative rejected was "robins face in" by role, which a pair with the robin below the
   lark on the west line would get backwards. A **Flexible** input stays Flexible here too
   *(agent's call)*. No Caller's Box dance changed outcome.
-- **interaction scope:** within the current hands four (like `do_si_do`).
+- **interaction scope:** within the current hands four (like `do_si_do`), except a role
+  allemande with the next or previous neighbours' (`who: nextRole1s`, `nextRole2s`, `prevRole1s`,
+  `prevRole2s`) of an odd number of quarter turns standing an odd number of groupings away, which is
+  danced one grouping over (fundamentals §10.14; user-ruled 2026-12-06, limits the agent's calls).
+  The Caller's Box bridge may add the Rubric-only int param `amongAfter` to such an allemande: how
+  many groupings further than its token the record counts its neighbours from the start.
 - **h4 contribution** (D7): 0.
 - **progression-eligible:** yes.
 - **vs. `do_si_do`:** do_si_do preserves facing (dancers slide without turning); allemande turns

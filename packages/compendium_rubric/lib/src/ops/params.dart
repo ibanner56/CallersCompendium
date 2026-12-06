@@ -150,10 +150,13 @@ enum WhoSet {
   /// the sync: a role figure pairs whoever of that role stands together. The
   /// N2 itself still marks the progression, through
   /// the next-neighbours placement in `callersbox_source.dart`, as the note did.
-  /// Checking that the pair really are each other's next neighbours' larks or
-  /// robins is not built. *(Agent's call, 2026-12-01, kept to what the dances
-  /// did before the sync; the alternative, deferring every such figure, lost
-  /// 69 compiling dances.)*
+  /// An `allemande` alone also reads the neighbours the token names
+  /// (`Allemande.amongNeighbours`, `docs/fundamentals.md` §10.14), and is
+  /// danced one grouping over on an odd number of quarter turns; for every
+  /// other figure, checking that the pair really are each other's next
+  /// neighbours' larks or robins is not built. *(Agent's call, 2026-12-01,
+  /// kept to what the dances did before the sync; the alternative, deferring
+  /// every such figure, lost 69 compiling dances.)*
   static WhoSet? fromWhoKey(String key) =>
       fromKey(key) ?? _roleAmongNeighbours[key];
 

@@ -1,5 +1,6 @@
 import 'package:meta/meta.dart';
 
+import '../domain/couple_number.dart';
 import '../domain/formation.dart';
 import '../geometry/geometry.dart';
 import '../ops/diagnostics.dart';
@@ -161,6 +162,8 @@ class OperationInvocation {
     // Couples an unflagged figure re-banding the set sent out since the last
     // change-over: they have not served a round (fundamentals §10.3.2).
     Set<int> notServed = const {},
+    // A change-over that sends nobody out (fundamentals §10.14).
+    bool staysIn = false,
   }) {
     if (_steps case final steps?) {
       return _applySteps(
@@ -198,6 +201,7 @@ class OperationInvocation {
             next,
             progressions,
             notServed: notServed,
+            staysIn: staysIn,
           ),
           held: false,
         ),
@@ -207,11 +211,15 @@ class OperationInvocation {
 
   /// The change-over that follows a flagged figure, given the state it
   /// started in ([before]) and the state its transform produced ([next]).
+  ///
+  /// With [staysIn] it sends nobody out: the couples it would newly mark
+  /// waiting stay in the set (`docs/fundamentals.md` §10.14).
   Formation _finish(
     Formation before,
     Formation next,
     int progressions, {
     Set<int> notServed = const {},
+    bool staysIn = false,
   }) {
     if (!progression) return next;
     // A figure that reached along the set re-bands it once more after the
@@ -226,7 +234,16 @@ class OperationInvocation {
           : waitingCouples(before).difference(notServed),
       endPairs: _endPairs,
     );
-    return reached ? toggleBandPhase(normalized) : normalized;
+    final finished = reached ? toggleBandPhase(normalized) : normalized;
+    if (!staysIn) return finished;
+    // Only the couples this change-over marked come back in; a couple
+    // already waiting out before it keeps waiting.
+    final waitingBefore = waitingCouples(before);
+    return finished.withUpdates({
+      for (final MapEntry(:key, :value) in finished.dancers.entries)
+        if (value.waitingOut && !waitingBefore.contains(key.coupleIndex))
+          key: value.copyWith(waitingOut: false),
+    });
   }
 
   /// Whether this figure's change-over marks a Becket end pair waiting out
@@ -260,4 +277,33 @@ class OperationInvocation {
 
   @override
   String toString() => progression ? '$name (progression)' : name;
+}
+
+/// The couple standing alone at each end of [formation], both its dancers
+/// in that end's two rows and no other couple whole there, mapped to the
+/// number a couple takes at that end (`docs/fundamentals.md` §10.14). That
+/// is a Becket shape, as in Half Nelson; in an improper set each row holds a
+/// whole couple, so an end's two rows hold two and nothing is found.
+Map<int, CoupleNumber> endCouplesAlone(Formation formation) {
+  final found = <int, CoupleNumber>{};
+  for (final (rows, number) in [
+    ({0, 1}, formation.type.topEndNumber),
+    (
+      {formation.lastRow - 1, formation.lastRow},
+      formation.type.bottomEndNumber,
+    ),
+  ]) {
+    final byCouple = <int, int>{};
+    for (final row in rows) {
+      for (final id in formation.dancersInRow(row)) {
+        byCouple.update(id.coupleIndex, (n) => n + 1, ifAbsent: () => 1);
+      }
+    }
+    final whole = [
+      for (final e in byCouple.entries)
+        if (e.value == 2) e.key,
+    ];
+    if (whole.length == 1) found[whole.single] = number;
+  }
+  return found;
 }

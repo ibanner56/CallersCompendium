@@ -331,6 +331,22 @@ FailureDiagnosis diagnoseFailure(
       break;
     }
   }
+  // The last figure's grid shows the end of the dance as `compile` judges
+  // it (`FigureFold.finished`: end couples renumbered, §10.14).
+  if (failedAt == null && trace.length > 1) {
+    final finished = fold.finished(state);
+    if (finished != state) {
+      final last = trace.removeLast();
+      trace.add(
+        TraceStep(
+          index: last.index,
+          grid: renderGrid(finished),
+          moved: last.moved,
+        ),
+      );
+      state = finished;
+    }
+  }
 
   MismatchClass? mismatchClass;
   List<String>? expected;

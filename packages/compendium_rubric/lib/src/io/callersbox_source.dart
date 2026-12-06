@@ -523,11 +523,12 @@ DanceRun runCoreDance(core.StructuredDraft draft, {String label = '<draft>'}) {
   // "face next" figures, one per progression; a multiple progression may
   // also try an alternating dance's same figure each time through, a Double
   // dance its one couples trade on the diagonal, or the N2 reading when that
-  // places every progression (below). The retries are deliberately not a
-  // search: each
+  // places every progression (below); and a dance whose role allemande with
+  // the next neighbours turns an odd number of quarters tries that one
+  // first. The retries are deliberately not a search: each
   // reading is tried once, seven placements in all (each compiled twice at
   // most, without and then with the whole-dance retries, below, and the N2
-  // one up to twice more when it is tried first; the Swingline Stapler can
+  // and role-allemande ones up to twice more when tried first; the Swingline Stapler can
   // compile them all as often again, below), each chosen
   // by reading the figures rather than the formation, and a failed retry is
   // reported as the positional one's.
@@ -598,6 +599,22 @@ DanceRun runCoreDance(core.StructuredDraft draft, {String label = '<draft>'}) {
         return first;
       }
     }
+    // An allemande of one role with the next neighbours' of an odd number
+    // of quarter turns, danced one grouping over (fundamentals §10.14), is
+    // the progression: tried before the positional reading and kept if it
+    // compiles *(user-ruled for Mary Cay's Reel, 2026-12-01, and Half
+    // Nelson, 2026-12-06; trying it first, only for those turns, is the
+    // agent's call: an earlier build that tried it first for every such
+    // allemande lost ten dances)*.
+    if (_oddRoleAllemande(dance)) {
+      final first = _attempt(
+        bridgeCoreDance(dance, useRoleAllemandeFallback: true),
+      );
+      if (!triesAnotherReading(first.outcome, first.warnings) ||
+          first.outcome == DanceOutcome.crashed) {
+        return first;
+      }
+    }
     final positional = bridgeCoreDance(dance);
     final fallback = bridgeCoreDance(dance, useNextNeighborsFallback: true);
     if (placesEveryProgression(dance, fallback)) {
@@ -653,7 +670,8 @@ DanceRun runCoreDance(core.StructuredDraft draft, {String label = '<draft>'}) {
       // always the case but it is for this dance and likely many others").
       // Tried last, so it never displaces a reading that compiles exactly
       // *(agent's call: as the positional rule it moved 69 placements and
-      // gained nothing)*.
+      // gained nothing)*, unless its allemande turns an odd number of
+      // quarters, when it was tried first (above).
       if (!crashed && triesAnotherReading(attempt.outcome, attempt.warnings)) {
         final roleAllemande = bridgeCoreDance(
           dance,
@@ -1020,6 +1038,21 @@ BridgedDance bridgeCoreDance(
           : 'the source ends this figure "face next" too, as it ends one for '
                 'each progression',
   ];
+  // A dance with several progressions and one such allemande for each
+  // progresses on every one of them (Half Nelson, user-ruled 2026-12-06;
+  // fundamentals §10.14).
+  if (useRoleAllemandeFallback && assumedAt != null && rounds >= 2) {
+    final later = roleAllemandeIndexes(dance).skip(1).toList();
+    if (later.length == rounds - 1) {
+      for (final at in later) {
+        laterAt.add(at);
+        laterWhy.add(
+          'the dance has one allemande of a role with the next neighbours '
+          'for each progression',
+        );
+      }
+    }
+  }
   if (useNextNeighborsFallback && assumedAt != null) {
     var previous = assumedAt;
     for (var n = 3; n <= 4 && n <= rounds + 1; n++) {
@@ -1078,6 +1111,41 @@ BridgedDance bridgeCoreDance(
       ),
   ];
 
+  // How far from the start the next (or previous) neighbours of a role
+  // allemande stand, beyond the one grouping its token names (the
+  // Rubric-only param `amongAfter`, fundamentals §10.14). A dance with
+  // several progressions that never names a neighbour past the next (no N3
+  // or N4) counts each "N2" from where the set stands: one grouping more
+  // per progression before it *(user-ruled 2026-12-06: in Half Nelson the
+  // dancers face N3 "only at the very end", so its B1 "N2" allemande is one
+  // grouping over from where the set stands; reading every such dance this
+  // way, and a dance naming N3 as counting from the start, as One Fish, Two
+  // Fish does, are the agent's calls)*.
+  bool flaggedAt(int index) =>
+      figures[index].progression ||
+      index == assumedAt ||
+      laterAt.contains(index);
+  final countsFromHere = rounds >= 2 && !figures.any(_namesFarNeighbours);
+  // Only an allemande on its own line carries it: a modifier's or a
+  // meanwhile's allemande is counted from the start (agent's call: none in
+  // the corpus needs it there, and neither record shape has a slot for it).
+  int? amongAfter(int index) {
+    final main = figures[index];
+    if (main.move != 'allemande') return null;
+    final who = main.params['who'];
+    if (who is! String ||
+        !(who.startsWith('nextRole') || who.startsWith('prevRole'))) {
+      return null;
+    }
+    final before = countsFromHere
+        ? [
+            for (var i = 0; i < index; i++)
+              if (flaggedAt(i)) i,
+          ].length
+        : 0;
+    return before == 0 ? null : before;
+  }
+
   return BridgedDance(
     record: {
       'title': dance.title,
@@ -1106,6 +1174,7 @@ BridgedDance bridgeCoreDance(
                     'endFacing':
                         ?_swingNoteFacing(figures[index]) ??
                         _staplerEndFacing(figures, index),
+                    'amongAfter': ?amongAfter(index),
                     if (_heyStopsAtNextNeighbours(figures[index])) ...{
                       'length': 'lessThanHalf',
                       'meetTarget': 'nextNeighbors',
@@ -1318,22 +1387,44 @@ core.Figure _mainFigure(core.Figure figure) =>
 
 /// The danced figure that the role-allemande reading places the progression
 /// on: the first allemande of one role with the next neighbours' dancers of
-/// that role (`who: nextRole1s` or `nextRole2s`), on its own line or as a
-/// modifier's main figure *(user-ruled 2026-12-01: in Mary Cay's Reel "the
+/// that role (`who: nextRole1s` or `nextRole2s`), on its own line, as a
+/// modifier's main figure, or as a part of a meanwhile *(user-ruled 2026-12-01: in Mary Cay's Reel "the
 /// nextRole2s allemande is the progression", not always but "likely many
 /// others")*. The first rather than the last, and only an allemande, are the
 /// agent's calls. Null when the source flags a figure itself or has no such
-/// allemande. It is tried only when none of the three readings before it
-/// compiled as a full pass.
+/// allemande. It is tried first when that allemande turns an odd number of
+/// quarters, and so is danced one grouping over (fundamentals §10.14);
+/// otherwise only when none of the three readings before it compiled as a
+/// full pass.
 int? roleAllemandeProgressionIndex(core.Dance dance) {
   final figures = _requireDecoded(dance);
   if (figures.any((figure) => figure.progression)) return null;
-  for (var index = 0; index < figures.length; index++) {
-    final main = _mainFigure(figures[index]);
-    if (main.move == 'allemande' &&
-        (main.params['who'] == 'nextRole1s' ||
-            main.params['who'] == 'nextRole2s')) {
-      return index;
+  return roleAllemandeIndexes(dance).firstOrNull;
+}
+
+/// Every danced figure that is, or holds, an allemande of one role with the
+/// next neighbours' dancers of that role ([_roleAllemandeIn]), in order.
+List<int> roleAllemandeIndexes(core.Dance dance) {
+  final figures = _requireDecoded(dance);
+  return [
+    for (var index = 0; index < figures.length; index++)
+      if (_roleAllemandeIn(figures[index]) != null) index,
+  ];
+}
+
+/// The allemande of one role with the next neighbours' that [figure] is, or
+/// holds as a modifier's main figure or as a part of a meanwhile (Mary Cay's
+/// "N2 women allemande left 3/4 || Men shift left"), or `null`.
+core.Figure? _roleAllemandeIn(core.Figure figure) {
+  bool isOne(core.Figure f) =>
+      f.move == 'allemande' &&
+      (f.params['who'] == 'nextRole1s' || f.params['who'] == 'nextRole2s');
+  final main = _mainFigure(figure);
+  if (isOne(main)) return main;
+  final parts = figure.params['figures'];
+  if (figure.move == 'meanwhile' && parts is List) {
+    for (final part in parts) {
+      if (part is core.Figure && isOne(part)) return part;
     }
   }
   return null;
@@ -2083,4 +2174,23 @@ T plainReadingsFirst<T>(
   if (settled(plain)) return plain;
   final retried = readings();
   return settled(retried) ? retried : plain;
+}
+
+/// Whether [figure] names a neighbour past the next: N3 or N4 in its note,
+/// or third or fourth neighbours in a param.
+bool _namesFarNeighbours(core.Figure figure) =>
+    RegExp(r'\bN[34]\b').hasMatch(figure.note ?? '') ||
+    figure.params.values.any(
+      (v) => v == 'thirdNeighbors' || v == 'fourthNeighbors',
+    ) ||
+    figure.subFigures.any(_namesFarNeighbours);
+
+/// Whether [dance]'s role-allemande reading ([roleAllemandeProgressionIndex])
+/// places its progression on an allemande of an odd number of quarter turns,
+/// the allemande danced one grouping over (fundamentals §10.14).
+bool _oddRoleAllemande(core.Dance dance) {
+  final at = roleAllemandeProgressionIndex(dance);
+  if (at == null) return false;
+  final travel = _roleAllemandeIn(_requireDecoded(dance)[at])?.params['travel'];
+  return travel is num && (travel * 4).round().isOdd;
 }
