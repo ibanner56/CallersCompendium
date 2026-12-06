@@ -237,8 +237,9 @@ class OperationInvocation {
     final finished = reached ? toggleBandPhase(normalized) : normalized;
     if (!staysIn) return finished;
     // Only the couples this change-over newly marked are brought back in.
-    // A couple waiting out before it has already come in through the
-    // normalization above, as at any change-over.
+    // A couple waiting out before it is treated as at any change-over by the
+    // normalization above: a served couple comes in, and one in [notServed]
+    // may be marked again.
     final waitingBefore = waitingCouples(before);
     return finished.withUpdates({
       for (final MapEntry(:key, :value) in finished.dancers.entries)
