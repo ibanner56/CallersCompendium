@@ -95,9 +95,10 @@ final Object _earlierEndTradesKey = Object();
 /// Runs [body] with end trades **before an earlier figure** on
 /// (`docs/fundamentals.md` §10.7): when a figure refuses, a pair that stood
 /// out at an end before an earlier figure may trade there, whatever the
-/// refusal names. `compile` runs a dance through this last of all, once every
-/// other way to compile it has failed, and keeps it only if the whole dance
-/// then compiles.
+/// refusal names. `compile` runs a dance through this once every other way
+/// to compile it has failed, before its weave (§8.5.14) and faced-out ring
+/// (§10.11) last resorts, and keeps it only if the whole dance then
+/// compiles.
 T withEarlierEndTrades<T>(T Function() body) =>
     runZoned(body, zoneValues: {_earlierEndTradesKey: true});
 
@@ -108,20 +109,34 @@ final Object _weavesSendOutKey = Object();
 
 /// Runs [body] with a Becket weave the line sending the couples it leaves
 /// alone at the ends out (`docs/fundamentals.md` §8.5.14). `compile` runs a
-/// dance through this after its other last resorts, and keeps it only if the
-/// whole dance then compiles.
+/// dance through this after its earlier end trades and before its faced-out
+/// ring retry, and keeps it only if the whole dance then compiles.
 T withWeavesSendingOut<T>(T Function() body) =>
     runZoned(body, zoneValues: {_weavesSendOutKey: true});
 
 /// Whether a Becket weave sends its end couples out (§8.5.14).
 bool get weavesSendOutActive => Zone.current[_weavesSendOutKey] == true;
 
+final Object _facedOutRingsKey = Object();
+
+/// Runs [body] with a ring figure danced where every couple faces out of its
+/// ring read one grouping over, with the couple each faces
+/// (`docs/fundamentals.md` §10.11). `compile` runs a dance with a ring figure
+/// this way last of all, on its own (never with end crossing or the Ring of
+/// Power), and keeps it only if the whole dance then compiles.
+T withFacedOutRings<T>(T Function() body) =>
+    runZoned(body, zoneValues: {_facedOutRingsKey: true});
+
+/// Whether faced-out ring figures are read one grouping over (§10.11).
+bool get facedOutRingsActive => Zone.current[_facedOutRingsKey] == true;
+
 final Object _noWholeDanceRetriesKey = Object();
 
 /// Runs [body] with `compile` making neither of its whole-dance retries, end
 /// crossing (§10.8) and the Ring of Power (§10.9), nor its last resorts, an
-/// end trade before an earlier figure than the one that refused (§10.7) and
-/// a Becket weave sending its ends out (§8.5.14): the Caller's Box import
+/// end trade before an earlier figure than the one that refused (§10.7), a
+/// Becket weave sending its ends out (§8.5.14) and the faced-out ring
+/// reading (§10.11): the Caller's Box import
 /// tries every reading of a dance without them first.
 T withoutWholeDanceRetries<T>(T Function() body) =>
     runZoned(body, zoneValues: {_noWholeDanceRetriesKey: true});

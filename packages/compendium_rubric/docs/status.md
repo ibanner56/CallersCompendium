@@ -416,6 +416,17 @@
 > with them written either N2 or N3; without its circle ¾ the N2 version
 > refuses as Warren's does, so its new placement is worth Hudson's look.
 >
+> **Facing out of the ring (2026-12-06)**: when a dance does not compile
+> any other way, it is run once more with a ring figure (circle, balance the
+> ring, star) danced one grouping over, with the couple each faces, when
+> every couple faces out of its ring, as a California twirl leaves them
+> (`fundamentals.md` §10.11).
+> From Hudson's positions for Sure Shot; reading it from the facing, the
+> figures it covers and making it a last resort are the agent's calls.
+> Against `rubric` at `0efe0360`: 5,055 to 5,057 compiled in scope (of
+> 5,862), 2 gained (both versions of Sure Shot), none lost, no placement
+> moved. Pass the Pie, whose twirl leaves the facing unknown, still refuses.
+>
 > **A Becket weave can send the end couples out (2026-12-05)**: when a
 > dance with a weave does not compile any other way, it is run once more
 > with each plain Becket `zig_zag` (no `ender`) re-banding the set as a

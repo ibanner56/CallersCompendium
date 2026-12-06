@@ -125,11 +125,13 @@ class Dance {
 /// naming any distance along the set with the Ring of Power (§10.9), then
 /// with both; each is kept only if the whole dance then compiles. Then it is
 /// run with a pair that stood out at an end trading before an earlier
-/// figure than the one that refuses (`withEarlierEndTrades`, §10.7), and,
-/// last of all, a dance with a top-level weave with every plain Becket weave in
-/// it, nested ones included, sending
-/// the end couples out (`withWeavesSendingOut`, §8.5.14); each is kept only
-/// if the whole dance then compiles. Under the
+/// figure than the one that refuses (`withEarlierEndTrades`, §10.7), then a
+/// dance with a top-level weave with every plain Becket weave in it, nested
+/// ones included, sending the end couples out (`withWeavesSendingOut`,
+/// §8.5.14), and last of all a dance with a ring figure with ring figures
+/// where the couples face out of their rings danced one grouping over
+/// (`withFacedOutRings`, §10.11); each is kept only if the whole dance then
+/// compiles. Under the
 /// Swingline Stapler (`withSwinglineStapler`, §10.10) the fold starts from
 /// the line the dance's last swing leaves rather than the plain start.
 ///
@@ -164,19 +166,33 @@ CompileResult compile(Dance dance) {
   );
   final result = _withWholeDanceRetries(dance, run);
   if (result is Compiled || !wholeDanceRetriesAllowed) return result;
-  // Last of all (fundamentals §10.7, the agent's call from Hudson's note on
-  // The Baby Jo): the dance once more with a pair that stood out at an end
-  // trading before an earlier figure than the one that refuses, kept only if
-  // it then compiles. Last, so it never changes how a dance that compiles
-  // any other way gets there.
+  // The last resorts, each kept only if the dance then compiles, so none
+  // changes how a dance that compiles any other way gets there. First
+  // (fundamentals §10.7, the agent's call from Hudson's note on The Baby
+  // Jo): the dance once more with a pair that stood out at an end trading
+  // before an earlier figure than the one that refuses.
   final traded = withEarlierEndTrades(run);
   if (traded is Compiled) return traded;
   // After that, a Becket weave sending its end couples out (§8.5.14, the
   // agent's call from Hudson's positions for Sleepy Sam's Late Night Jam):
   // read on every weave it lost four dances that compile without it.
-  if (!dance.figures.any((f) => f.operation is ZigZag)) return result;
-  final weaved = withWeavesSendingOut(run);
-  return weaved is Compiled ? weaved : result;
+  if (dance.figures.any((f) => f.operation is ZigZag)) {
+    final weaved = withWeavesSendingOut(run);
+    if (weaved is Compiled) return weaved;
+  }
+  // Last, ring figures where the couples face out of their rings danced
+  // with the couple each faces (§10.11, the agent's call from Hudson's
+  // positions for Sure Shot): read on every such figure it lost eleven.
+  if (!dance.figures.any(
+    (f) =>
+        f.operation is Circle ||
+        f.operation is BalanceTheRing ||
+        f.operation is Star,
+  )) {
+    return result;
+  }
+  final facedOut = withFacedOutRings(run);
+  return facedOut is Compiled ? facedOut : result;
 }
 
 /// [run] (the plain fold), then, for a dance that reaches and where they are
@@ -333,7 +349,7 @@ List<_Reading> _readingsAfter(
 /// the error names, it is then re-run from each earlier figure of this fold,
 /// in order, with a pair that stood out at an end there traded before it
 /// (agent's call, 2026-12-05, from Hudson's note on The Baby Jo; only under
-/// [withEarlierEndTrades], which `compile` runs last of all). The
+/// [withEarlierEndTrades], which `compile` runs among its last resorts). The
 /// retried fold is kept only if the **whole** dance then compiles; otherwise
 /// the original refusal is reported, so a retry never turns one failure into
 /// another or touches a dance that compiles without it. Each end trades at
@@ -586,8 +602,9 @@ CompileResult _foldFrom(
           if (retry is Compiled) return retry;
         }
         // Before an earlier figure: the last resort, made only under
-        // [withEarlierEndTrades], which `compile` runs after every other way
-        // to compile the dance has failed (§10.7).
+        // [withEarlierEndTrades], which `compile` runs once every other way
+        // to compile the dance has failed, before its other last resorts
+        // (§10.7).
         if (spentRows.length < maxEndEffectSwaps && earlierEndTradesActive) {
           // A pair that could still trade straight before the refusing
           // figure is the same-figure retry's to answer, which asks the

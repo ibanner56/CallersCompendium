@@ -1,6 +1,7 @@
 import '../domain/couple_number.dart';
 import '../domain/dancer.dart';
 import '../domain/formation.dart';
+import '../domain/facing.dart';
 import '../geometry/geometry.dart';
 import '../ops/diagnostics.dart';
 import '../ops/operation.dart';
@@ -19,8 +20,10 @@ import 'result.dart';
 /// with the compile it is explaining. What it does not do is the compiler's
 /// retries: the end-effect retry (`docs/fundamentals.md` §10.7), the
 /// short-wave retry after an allemande, shoulder round or hey (§8.5.8), the
-/// Spin Orbit Decoupler (§8.5.9), end crossing (§10.8) and the Ring of Power
-/// (§10.9). A dance that compiled only through one of the first three says so
+/// Spin Orbit Decoupler (§8.5.9), end crossing (§10.8), the Ring of Power
+/// (§10.9), and the earlier end trades last resort (§10.7). The other two
+/// last resorts, weaves sending the ends out (§8.5.14) and faced-out ring
+/// figures (§10.11), it follows when their zones are set. A dance that compiled only through one of the first three says so
 /// with an `endEffectSwap`, `allemandeWaveRetry` or `spinOrbitRetry` warning;
 /// end crossing raises none *(user-ruled 2026-12-02)*, nor does the Ring of
 /// Power *(agent's call)*. A plain step-through of such a dance refuses or
@@ -107,7 +110,9 @@ class FigureFold {
   /// itself, or one band phase over when [figure] follows a reach (see
   /// [step]). A lint about the figure's own input reads this.
   Formation dancedFrom(OperationInvocation figure, Formation state) =>
-      _follows(figure, state) ? toggleBandPhase(state) : state;
+      _follows(figure, state) || _ringFacesOut(figure, state)
+      ? toggleBandPhase(state)
+      : state;
 
   /// Whether [figure], handed [state], follows the reach just danced.
   ///
@@ -144,6 +149,46 @@ class FigureFold {
         isShiftedBandPhase(state) == _reachHandedShifted;
   }
 
+  static bool _isRingFigure(Operation operation) =>
+      operation is Circle || operation is BalanceTheRing || operation is Star;
+
+  /// Whether [figure] is a ring figure danced, under [withFacedOutRings],
+  /// where every dancer in each hands four faces out of it, as a California
+  /// twirl leaves them: it is then danced with the couple each faces, one
+  /// grouping over (`docs/fundamentals.md` §10.11). *(From Hudson's positions
+  /// for Sure Shot, 2026-12-05; reading it from the facing is the agent's
+  /// call.)* Every hands four one grouping over must face in, end couples
+  /// coming back in included. Not in a Becket set, where a twirl leaves
+  /// partners facing across, not along the set.
+  bool _ringFacesOut(OperationInvocation figure, Formation state) {
+    if (!facedOutRingsActive) return false;
+    if (ringOfPowerActive || figure.progression) return false;
+    if (!_isRingFigure(figure.operation)) return false;
+    if (state.type.couplesShareColumn) return false;
+    return _bandsFace(state, inward: false) &&
+        _bandsFace(toggleBandPhase(state), inward: true);
+  }
+
+  /// Whether [state] has hands fours, and in each its top row faces down and
+  /// its bottom row up ([inward]), or the reverse.
+  static bool _bandsFace(Formation state, {required bool inward}) {
+    final bands = handsFourBands(state);
+    if (bands.isEmpty) return false;
+    for (final band in bands) {
+      for (final (row, facing) in [
+        (band.topRow, inward ? Facing.down : Facing.up),
+        (band.bottomRow, inward ? Facing.up : Facing.down),
+      ]) {
+        final ids = state.dancersInRow(row);
+        if (ids.isEmpty) return false;
+        for (final id in ids) {
+          if (state.stateOf(id).facing != facing) return false;
+        }
+      }
+    }
+    return true;
+  }
+
   /// Whether [set] is a distance set that, after the progressions so far,
   /// lies an odd distance away, and so names the grouping one phase over.
   bool _namesReachedGrouping(WhoSet set) {
@@ -173,9 +218,12 @@ class FigureFold {
     // only unflagged, and only straight after; see `docs/fundamentals.md`
     // §10.3.0.)*
     final steppedOut = figure.operation.reachAfter(progressions).isOdd;
-    final follows = _follows(figure, state);
+    final facesOut = _ringFacesOut(figure, state);
+    final follows = _follows(figure, state) || facesOut;
     if (steppedOut) _reachHandedShifted = isShiftedBandPhase(state);
-    _followReach = steppedOut || follows;
+    // A faced-out ring figure is danced one grouping over but carries nothing
+    // after it there, as a reach would (§10.11, agent's call).
+    _followReach = steppedOut || (follows && !facesOut);
     final notServed = {for (final id in _reBandedOut) id.coupleIndex};
     final outcome = follows
         ? figure

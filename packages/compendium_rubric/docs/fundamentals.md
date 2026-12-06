@@ -972,8 +972,8 @@ from the plain band phase it marks the end rows waiting out, and a whole couple 
 back to face into the set and normalizes there, keeping its number (crossed where the formation's
 end is, §10.2); from the shifted phase it brings the couples out back in. It is kept only if the
 whole dance then compiles. Couples it sends out are
-counted as sent out partway through a round, as a slide's are (§10.3.2). It runs after the other
-last resorts (§10.7), and only for a dance with a weave among its top-level figures; once it runs,
+counted as sent out partway through a round, as a slide's are (§10.3.2). It runs after the earlier
+end trades (§10.7) and before the faced-out ring retry (§10.11), and only for a dance with a weave among its top-level figures; once it runs,
 every plain Becket weave in the dance is read this way, one inside a `sequence` or `meanwhile`
 included, though a container's couples are not counted as sent out partway through a round (the
 agent's calls).
@@ -1811,6 +1811,39 @@ figure's gather walks the ones into the centre of the line, while the record's M
 which the Stapler starts from, has the ones on the ends.
 
 ---
+
+### 10.11 Facing out of the ring — a ring figure with the couple faced
+
+> **Status:** from Hudson's positions for Sure Shot (Caller's Box 14291 and 18967, 2026-12-05).
+> After a partner California twirl the couples face out of their ring, and "Circle left 1/2 [with
+> N0]" and "Balance ring [with N0]" are danced with the couple each now faces: couples B and C
+> circle, couple A waits out at the top, and the pass through along (N0R) that follows brings
+> everyone back to their original neighbours. The import keeps no `who` for a circle, so the rule
+> reads the facing instead. Reading it from the facing, the figures it covers and making it a last
+> resort are the agent's calls.
+
+When a dance with a ring figure (`circle`, `balance_the_ring`, `star`) does not compile any other
+way, `compile` runs it once more (`withFacedOutRings`) with such a figure danced one grouping over,
+as a figure reaching for the couples one grouping away is (§10.3.0), when every dancer in each hands
+four faces out of it (the top row of each band facing up and the bottom row facing down) and every
+dancer in each hands four one grouping over, end couples coming back in included, faces in. The set
+is handed back after it. Unlike a reach, it carries nothing after it into that grouping: each later
+figure is read on its own, so a ring figure whose dancers still face out (a balance, or a full
+circle, keeps their facing) is moved again, and one whose facing a circle left unknown stays in its
+ring. Not read this way: a flagged figure, a figure in a Becket set (a twirl there leaves partners
+facing across, not along the set), or a figure under the Ring of Power (§10.9); the retry runs on its
+own, never with end crossing or the Ring of Power. It raises no warning. It is kept only if the
+whole dance then compiles, and runs after the other last resorts (§10.7, §8.5.14). All of this is
+the agent's call.
+
+Facing is the evidence because many figures leave it unknown (§8.5.4): Pass the Pie (16639), whose
+twirl follows a petronella, does not qualify and still refuses. In a prototype that also carried
+the next ring figures along, reading every faced-out ring figure this way instead of as a last
+resort gained the same two dances and lost eleven that compile without it; reading every ring
+figure after an unflagged California twirl this way as well lost nineteen.
+
+*Measured 2026-12-06 against `rubric` at `0efe0360`: 5,055 to 5,057 of 5,862 compiled in scope, 2
+gained (both versions of Sure Shot), none lost, no placement moved.*
 
 ## 11. Worked Example — 8 dancers at the standard start (2 h4, 4 couples ⇒ 4×5)
 
