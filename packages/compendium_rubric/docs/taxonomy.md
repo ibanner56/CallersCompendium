@@ -1543,11 +1543,14 @@ To be defined later with worked examples.
 - Mary Cay's Reel compiles (2026-12-01): its "N2 women allemande left 3/4", imported as
   `who: nextRole2s`, is the progression by the import's role-allemande reading
   (`implementation.md` §10.1), and its end larks cross in the shift under end crossing
-  (`fundamentals.md` §10.8).
+  (`fundamentals.md` §10.8). Since 2026-12-06 its N2 allemande is danced one grouping over
+  (`fundamentals.md` §10.14), and it compiles without end crossing.
 - Maid Marian's Fancy compiles (2026-12-03), with six more dances whose N2 allemande shares a
   `meanwhile` with a shift, once a shifter reads its facing from the meanwhile's start (above).
-  Its progression lands on the women's allemande right before, by the import's N2 reading, so
-  the N2 women's allemande is danced one hands four on, R1-A with R2-D.
+  Its progression then landed on the women's allemande right before, by the import's N2
+  reading, so the N2 women's allemande was danced one hands four on, R1-A with R2-D. Since
+  2026-12-06 it progresses on the N2 women's allemande itself, tried first as an odd-quarter
+  role allemande (`fundamentals.md` §10.14).
 
 ### `slice`
 

@@ -1966,7 +1966,10 @@ token was read as the plain role, pairing the robins within their own hands four
   dancer who is not turning, when she takes the row the turn crossed her into *(Hudson's Mary Cay
   positions keep each robin in her own row; the free-side test is the agent's call, as keeping
   the row always cost Waffle Two)*. If the other phase has no bands, the turn there refuses, or two
-  dancers would share a cell, the allemande is danced within the hands four instead. Unlike a
+  dancers would share a cell, the allemande is danced within the hands four instead. Such a
+  fallback still counts as one grouping over for what follows it: its reach (a chain or hey after
+  it is danced one grouping over) and its change-over below *(agent's call: telling the fallback
+  apart would mean reading the set in `reachAfter`, which sees only the progressions)*. Unlike a
   figure reaching along the set (§10.3), it always hands the set back to its own phase, also
   under the Ring of Power (§10.9) *(agent's call; not measured separately)*.
 - **Counting from where the set stands.** The Caller's Box bridge passes `amongAfter`, a
@@ -1984,7 +1987,8 @@ token was read as the plain role, pairing the robins within their own hands four
   left") now progress on that figure rather than on the first N2 mention before it.
 - **Nobody waits out when the other role stays put.** A flagged next-role allemande danced one
   grouping over, on its own, with no shift in the figure before it, changes over without sending
-  anyone out: the couples it would newly mark waiting stay in, and a couple already out stays out
+  anyone out: the couples it would newly mark waiting stay in, and a couple already out comes in
+  as at any change-over
   (`OperationInvocation.applyHolding(staysIn:)`). The couple standing alone at each end, both its
   dancers in that end's two rows, turns around there instead: by the end of the dance it takes
   that end's number (`FigureFold.finished`). That is a Becket shape; in an improper set each row
