@@ -1039,7 +1039,8 @@ BridgedDance bridgeCoreDance(
                 'each progression',
   ];
   // A dance with several progressions and one such allemande for each
-  // progresses on every one of them (Half Nelson, user-ruled 2026-12-06;
+  // progresses on every one of them (user-ruled 2026-12-06 for Half Nelson,
+  // which no longer compiles now that "next" counts from the start;
   // fundamentals §10.14).
   if (useRoleAllemandeFallback && assumedAt != null && rounds >= 2) {
     final later = roleAllemandeIndexes(dance).skip(1).toList();

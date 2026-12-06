@@ -79,19 +79,43 @@ final _ridingTheWaves = {
   ],
 };
 
+Future<Map<String, Object?>> _roleAllemandeRecord(
+  Map<String, Object?> record,
+) async {
+  final adapter = core.CallersBoxAdapter();
+  final records = await adapter.discover(
+    core.ImportRequest(payload: jsonEncode(record)),
+  );
+  final draft = adapter.parse(await adapter.fetch(records.single));
+  return bridgeCoreDance(
+    danceAsDanced(draft),
+    useRoleAllemandeFallback: true,
+  ).record;
+}
+
+Future<Dance> _roleAllemandeReading(Map<String, Object?> record) async =>
+    (parseDance(await _roleAllemandeRecord(record))
+            as Ok<Dance, DanceParseError>)
+        .value;
+
 Future<DanceRun> _run(Map<String, Object?> record) async =>
     (await runCallersBoxPayload(jsonEncode(record))).single;
 
 void main() {
   test(
-    "Half Nelson counts B1's N2 from the start and no longer compiles",
+    "Half Nelson counts B1's N2 from the start, so its partner swing refuses",
     () async {
       // Hudson (2026-12-06): "N2/3/etc measure from starting positions,
-      // along with next/prev role1s and role2s." Counted so, no reading of
-      // the dance compiles. Whether the record should name N3 in B1 is
-      // Hudson's call.
-      final run = await _run(_halfNelson);
-      expect(run.outcome, DanceOutcome.figureRefused, reason: '${run.detail}');
+      // along with next/prev role1s and role2s." After the A1 progression
+      // B1's robins' allemande pairs within the hands four, and the B2
+      // partner swing finds dancers who are not partners. Whether the
+      // record should name N3 in B1 is Hudson's call.
+      final result = compile(await _roleAllemandeReading(_halfNelson));
+      expect(result, isA<CompileError>(), reason: '$result');
+      final error = result as CompileError;
+      expect(error.opIndex, 7, reason: '$error');
+      expect(error.opName, 'swing');
+      expect('${error.error}', contains('are not partners'));
     },
   );
 
@@ -104,23 +128,16 @@ void main() {
   );
 
   test(
-    'the bridge passes no distance of its own on either N2 allemande',
+    'the bridge flags both N2 allemandes, with no distance of its own',
     () async {
-      final adapter = core.CallersBoxAdapter();
-      final records = await adapter.discover(
-        core.ImportRequest(payload: jsonEncode(_halfNelson)),
-      );
-      final draft = adapter.parse(await adapter.fetch(records.single));
-      final record = bridgeCoreDance(
-        danceAsDanced(draft),
-        useRoleAllemandeFallback: true,
-      ).record;
+      final record = await _roleAllemandeRecord(_halfNelson);
       final figures = (record['figures']! as List).cast<Map<String, Object?>>();
       Map<String, Object?> params(int i) =>
           figures[i]['params']! as Map<String, Object?>;
       for (final i in [2, 6]) {
         expect(params(i)['who'], i == 2 ? 'nextRole1s' : 'nextRole2s');
         expect(params(i).keys, isNot(contains('amongAfter')));
+        expect(figures[i]['progression'], isTrue);
       }
     },
   );
