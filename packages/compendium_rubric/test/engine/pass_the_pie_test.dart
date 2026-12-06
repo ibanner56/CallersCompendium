@@ -122,10 +122,13 @@ void main() {
     }
 
     /// [dance] folded through its first 11 figures (to the N0 pass through).
-    Formation fold(Dance dance) {
-      final fold = FigureFold();
+    /// With [copyBefore], the last figure is stepped on a copy of the fold,
+    /// as a compiler retry resumes from one.
+    Formation fold(Dance dance, {bool copyBefore = false}) {
+      var fold = FigureFold();
       var state = dance.instantiate();
       for (var i = 0; i < 11; i++) {
+        if (copyBefore && i == 10) fold = fold.copy();
         state =
             (fold.step(dance.figures[i], state, index: i)
                     as Ok<Formation, OpError>)
@@ -146,6 +149,13 @@ void main() {
       // Couple A (index 0) waited at the top facing up through the faced-out
       // circle and balances; at the N0 pass through it crosses over and
       // faces back in.
+      expect(topRow(state), contains('R0@0:down'));
+      expect(topRow(state), contains('L0@4:down'));
+    });
+
+    test('a copied fold still crosses the top couple over', () async {
+      final d = await dance();
+      final state = withFacedOutRings(() => fold(d, copyBefore: true));
       expect(topRow(state), contains('R0@0:down'));
       expect(topRow(state), contains('L0@4:down'));
     });

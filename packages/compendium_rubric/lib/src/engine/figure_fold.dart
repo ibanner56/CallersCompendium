@@ -58,12 +58,17 @@ import 'result.dart';
 class FigureFold {
   FigureFold();
 
+  /// Whether a ring figure has been danced faced out (§10.11) in this fold,
+  /// which only happens under [withFacedOutRings] and never in a Becket set.
+  bool _ringFacedOut = false;
+
   /// An independent copy of this fold's bookkeeping, so a retry can resume
   /// from the same point without disturbing the original.
   FigureFold copy() => FigureFold()
     .._progressions = _progressions
     .._followReach = _followReach
     .._reachHandedShifted = _reachHandedShifted
+    .._ringFacedOut = _ringFacedOut
     .._sentOut.addAll(_sentOut)
     .._reBandedOut.addAll(_reBandedOut)
     .._held.addAll(_held)
@@ -111,10 +116,6 @@ class FigureFold {
   /// The set as [figure] will be danced from it when handed [state]: [state]
   /// itself, or one band phase over when [figure] follows a reach (see
   /// [step]). A lint about the figure's own input reads this.
-  /// Whether a ring figure has been danced faced out (§10.11) in this fold,
-  /// which only happens under [withFacedOutRings] and never in a Becket set.
-  bool _ringFacedOut = false;
-
   Formation dancedFrom(OperationInvocation figure, Formation state) =>
       _follows(figure, state) || _ringFacesOut(figure, state)
       ? toggleBandPhase(state)
