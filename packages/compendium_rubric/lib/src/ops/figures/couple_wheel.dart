@@ -69,8 +69,35 @@ final class CaliforniaTwirl extends Operation {
       _requireCouplesTogether(formation, whoPairsInSet(formation, who), name);
 
   @override
-  Result<Formation, OpError> perform(Formation formation) =>
-      Ok(_wheelCouples(formation, whoPairsInSet(formation, who)));
+  Result<Formation, OpError> perform(Formation formation) {
+    final couples = whoPairsInSet(formation, who);
+    // A twirl reverses facing. From a ring, where facing is unknown, a couple
+    // across the set ends facing away from the ring it started in and a
+    // couple on the sides faces back in *(user-ruled 2026-12-06)*.
+    final acrossTheSet = <DancerId, bool>{};
+    for (final couple in couples) {
+      if (formation.stateOf(couple.a).facing != Facing.flexible ||
+          formation.stateOf(couple.b).facing != Facing.flexible) {
+        continue;
+      }
+      final together =
+          formation.stateOf(couple.a).row == formation.stateOf(couple.b).row;
+      acrossTheSet[couple.a] = together;
+      acrossTheSet[couple.b] = together;
+    }
+    return Ok(
+      mapBandFacing(_wheelCouples(formation, couples), (id, state, band) {
+        final across = acrossTheSet[id];
+        if (across == null) return null;
+        if (across) {
+          return state.row == band.topRow ? Facing.up : Facing.down;
+        }
+        return state.col < kColumnCount ~/ 2
+            ? Facing.acrossEast
+            : Facing.acrossWest;
+      }),
+    );
+  }
 
   @override
   bool operator ==(Object other) =>

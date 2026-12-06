@@ -1865,8 +1865,19 @@ own, never with end crossing or the Ring of Power. It raises no warning. It is k
 whole dance then compiles, and runs after the earlier end trades (§10.7) and the weave (§8.5.14),
 before the neighbours-home reading (§10.12). All of this is the agent's call.
 
-Facing is the evidence because many figures leave it unknown (§8.5.4): Pass the Pie (16639), whose
-twirl follows a petronella, does not qualify and still refuses. In a prototype that also carried
+Facing is the evidence because many figures leave it unknown (§8.5.4). A California twirl from a
+ring, where facing is unknown, ends facing away from that ring (`taxonomy.md` `california_twirl`),
+so Pass the Pie (16639), whose twirl follows a petronella, qualifies too.
+
+**End couples crossing over** (2026-12-06, from Hudson's positions for Pass the Pie; reading it
+this way is the agent's call). Under this reading, an end couple that still faces out of the set
+(the top row's couple facing up, the bottom row's down) when an unflagged `pass_through` is danced,
+and that the pass through left where it stood, has nobody to pass: the two cross over, trading
+places, and face back in. In Pass the Pie, couple A at the top and couple F at the bottom, left
+out by the faced-out circle and balances, cross over at "Pass through along (N0R)" and come back in
+for the progression's "Pass through along (N1L)". *Measured 2026-12-06 against `rubric` at
+`9485342e`, together with the twirl's facing from a ring: 5,072 to 5,073 of 5,865 compiled in scope, 1 gained (Pass
+the Pie), none lost, no placement moved.* In a prototype that also carried
 the next ring figures along, reading every faced-out ring figure this way instead of as a last
 resort gained the same two dances and lost eleven that compile without it; reading every ring
 figure after an unflagged California twirl this way as well lost nineteen.
