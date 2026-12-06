@@ -104,12 +104,24 @@ T withEarlierEndTrades<T>(T Function() body) =>
 /// Whether this code runs with end trades before an earlier figure (§10.7).
 bool get earlierEndTradesActive => Zone.current[_earlierEndTradesKey] == true;
 
+final Object _weavesSendOutKey = Object();
+
+/// Runs [body] with a Becket weave the line sending the couples it leaves
+/// alone at the ends out (`docs/fundamentals.md` §8.5.14). `compile` runs a
+/// dance through this after its other last resorts, and keeps it only if the
+/// whole dance then compiles.
+T withWeavesSendingOut<T>(T Function() body) =>
+    runZoned(body, zoneValues: {_weavesSendOutKey: true});
+
+/// Whether a Becket weave sends its end couples out (§8.5.14).
+bool get weavesSendOutActive => Zone.current[_weavesSendOutKey] == true;
+
 final Object _noWholeDanceRetriesKey = Object();
 
 /// Runs [body] with `compile` making neither of its whole-dance retries, end
-/// crossing (§10.8) and the Ring of Power (§10.9), nor its last resort, an
-/// end trade before an earlier figure than the one that refused (§10.7):
-/// the Caller's Box import
+/// crossing (§10.8) and the Ring of Power (§10.9), nor its last resorts, an
+/// end trade before an earlier figure than the one that refused (§10.7) and
+/// a Becket weave sending its ends out (§8.5.14): the Caller's Box import
 /// tries every reading of a dance without them first.
 T withoutWholeDanceRetries<T>(T Function() body) =>
     runZoned(body, zoneValues: {_noWholeDanceRetriesKey: true});

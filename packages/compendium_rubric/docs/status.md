@@ -416,6 +416,16 @@
 > with them written either N2 or N3; without its circle ¾ the N2 version
 > refuses as Warren's does, so its new placement is worth Hudson's look.
 >
+> **A Becket weave can send the end couples out (2026-12-05)**: when a
+> dance with a weave does not compile any other way, it is run once more
+> with each plain Becket `zig_zag` (no `ender`) re-banding the set as a
+> slide does, a couple left alone at an end turning back in and waiting out
+> (`fundamentals.md` §8.5.14). From Hudson's positions for Sleepy Sam's Late
+> Night Jam; the rule's shape and making it a last resort are the agent's
+> calls. Against `rubric` at `31d6ce0c`: 5,054 to 5,055 compiled in scope
+> (of 5,862), 1 gained (Sleepy Sam's Late Night Jam, in the core set), none
+> lost, no placement moved. Read on every weave it lost four dances.
+>
 > **Stranded partners rejoin at the ends (2026-12-05)**: when a figure that
 > mixes the couples leaves each end row holding two waiting dancers of
 > different couples, each with their partner straight along the column from

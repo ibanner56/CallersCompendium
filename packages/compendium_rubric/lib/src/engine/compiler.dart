@@ -123,10 +123,13 @@ class Dance {
 /// Then a dance naming the next, third or fourth neighbours that still does
 /// not compile is run once more with end crossing (§10.8), and last, a dance
 /// naming any distance along the set with the Ring of Power (§10.9), then
-/// with both; each is kept only if the whole dance then compiles. Last of all
-/// it is run with a pair that stood out at an end trading before an earlier
-/// figure than the one that refuses (`withEarlierEndTrades`, §10.7), kept
-/// only if the whole dance then compiles. Under the
+/// with both; each is kept only if the whole dance then compiles. Then it is
+/// run with a pair that stood out at an end trading before an earlier
+/// figure than the one that refuses (`withEarlierEndTrades`, §10.7), and,
+/// last of all, a dance with a top-level weave with every plain Becket weave in
+/// it, nested ones included, sending
+/// the end couples out (`withWeavesSendingOut`, §8.5.14); each is kept only
+/// if the whole dance then compiles. Under the
 /// Swingline Stapler (`withSwinglineStapler`, §10.10) the fold starts from
 /// the line the dance's last swing leaves rather than the plain start.
 ///
@@ -167,7 +170,13 @@ CompileResult compile(Dance dance) {
   // it then compiles. Last, so it never changes how a dance that compiles
   // any other way gets there.
   final traded = withEarlierEndTrades(run);
-  return traded is Compiled ? traded : result;
+  if (traded is Compiled) return traded;
+  // After that, a Becket weave sending its end couples out (§8.5.14, the
+  // agent's call from Hudson's positions for Sleepy Sam's Late Night Jam):
+  // read on every weave it lost four dances that compile without it.
+  if (!dance.figures.any((f) => f.operation is ZigZag)) return result;
+  final weaved = withWeavesSendingOut(run);
+  return weaved is Compiled ? weaved : result;
 }
 
 /// [run] (the plain fold), then, for a dance that reaches and where they are

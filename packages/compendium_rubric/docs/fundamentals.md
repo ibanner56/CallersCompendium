@@ -956,6 +956,35 @@ circle there settles first.
 or placement. A per-dance scan finds no other dance in the mirror circling from centre long
 waves.*
 
+### 8.5.14 A Becket weave can send the end couples out
+
+> **Status:** from Hudson's positions for Sleepy Sam's Late Night Jam (Caller's Box 18026,
+> 2026-12-05), which leave couples B and G waiting out at the ends after "Weave the line with
+> neighbor (R;L to partner)", normalized there, while the poussette and partner swing that
+> follow are danced by the couples in the set. Reading it as a last resort, and the rule's
+> shape, are the agent's calls.
+
+In a Becket set a weave passes each dancer on along their line, so it can leave a whole couple
+alone at an end with nobody to dance with, as a slide does (`slide_along_set`). When a dance does
+not compile any other way, `compile` runs it once more (`withWeavesSendingOut`) with every
+plain `zig_zag` (no `ender`) in a Becket set re-banding the set the way a slide does:
+from the plain band phase it marks the end rows waiting out, and a whole couple alone in one turns
+back to face into the set and normalizes there, keeping its number (crossed where the formation's
+end is, §10.2); from the shifted phase it brings the couples out back in. It is kept only if the
+whole dance then compiles. Couples it sends out are
+counted as sent out partway through a round, as a slide's are (§10.3.2). It runs after the other
+last resorts (§10.7), and only for a dance with a weave among its top-level figures; once it runs,
+every plain Becket weave in the dance is read this way, one inside a `sequence` or `meanwhile`
+included, though a container's couples are not counted as sent out partway through a round (the
+agent's calls).
+
+*Measured 2026-12-05 against `rubric` at `31d6ce0c`: 5,054 to 5,055 of 5,862 compiled in scope,
+1 gained (Sleepy Sam's Late Night Jam, in the core set), none lost, no placement moved. Read on
+every Becket weave instead, it gained the same dance and lost four that compile without it (60
+Times Around the Sun, Sobremesa, Around the Whirled, Love), each of which weaves to a shadow or to
+the next neighbours rather than back to a partner; the import does not keep whom the weave ends
+with, so the rule cannot tell those apart.*
+
 ## 9. Starting Formations
 
 | Formation | Description | Status |
