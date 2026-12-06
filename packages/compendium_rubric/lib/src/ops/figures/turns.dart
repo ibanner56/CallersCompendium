@@ -94,10 +94,8 @@ final class Allemande extends Operation {
   /// For an allemande of one role with the next or previous neighbours' of
   /// that role (Caller's Box `nextRole1s`, `prevRole2s`, ...), how many
   /// groupings along the set those neighbours stand, counted from the start
-  /// of the dance: 1 for next, -1 for previous, offset by the Caller's Box
-  /// bridge where the record counts from elsewhere (`amongAfter`,
-  /// `docs/fundamentals.md` §10.14). Null for a plain role, or any other
-  /// [who].
+  /// of the dance: 1 for next, -1 for previous (`docs/fundamentals.md`
+  /// §10.14). Null for a plain role, or any other [who].
   ///
   /// After `progressions` the pair stands `amongNeighbours - progressions`
   /// groupings apart. An odd distance on an odd number of quarter turns is

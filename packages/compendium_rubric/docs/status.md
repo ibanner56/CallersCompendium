@@ -438,6 +438,15 @@
 > Nelson in the core set, Chain of Fools, Joseph {Dream Dances version},
 > Kiss the Groom, Infinity Continued), none lost, 11 placements moved.
 >
+> **Next and previous counted from the start (2026-12-06)**: the Caller's
+> Box bridge no longer counts a Double's second "N2" role allemande from
+> where the set stands; "next" and "previous", like N2 and N3, count from the
+> dancers' starting places (`fundamentals.md` §10.14, Hudson's ruling).
+> Against `rubric` at `7821c141`: 5,078 to 5,075 compiled in scope (of
+> 5,865), none gained, 3 lost (Half Nelson in the core set, Joseph {Dream
+> Dances version}, Kiss the Groom: each a Double whose B1 "N2 women
+> allemande" now pairs within the hands four), no placement moved.
+>
 > **A twirl from a ring, and end couples crossing over (2026-12-06)**: a
 > California twirl from a ring, where facing is unknown, now ends facing
 > away from the ring when the couple is across the set and back in when it is

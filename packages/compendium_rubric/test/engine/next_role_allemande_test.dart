@@ -6,7 +6,7 @@ import 'package:test/test.dart';
 
 /// Allemandes of one role with the next neighbours' dancers of that role
 /// (`docs/fundamentals.md` §10.14), from Hudson's rulings and positions for
-/// Half Nelson (Caller's Box #8039, 2026-12-06).
+/// Half Nelson (Caller's Box #8039, 2026-12-06), counted from the start.
 final _halfNelson = {
   'ID': '8039',
   'Name': 'Half Nelson',
@@ -79,21 +79,45 @@ final _ridingTheWaves = {
   ],
 };
 
+Future<Map<String, Object?>> _roleAllemandeRecord(
+  Map<String, Object?> record,
+) async {
+  final adapter = core.CallersBoxAdapter();
+  final records = await adapter.discover(
+    core.ImportRequest(payload: jsonEncode(record)),
+  );
+  final draft = adapter.parse(await adapter.fetch(records.single));
+  return bridgeCoreDance(
+    danceAsDanced(draft),
+    useRoleAllemandeFallback: true,
+  ).record;
+}
+
+Future<Dance> _roleAllemandeReading(Map<String, Object?> record) async =>
+    (parseDance(await _roleAllemandeRecord(record))
+            as Ok<Dance, DanceParseError>)
+        .value;
+
 Future<DanceRun> _run(Map<String, Object?> record) async =>
     (await runCallersBoxPayload(jsonEncode(record))).single;
 
 void main() {
-  test('Half Nelson compiles, progressing on both N2 allemandes', () async {
-    final run = await _run(_halfNelson);
-    expect(run.outcome, DanceOutcome.compiled, reason: '${run.detail}');
-    final placed = [
-      for (final w in run.warnings)
-        if (w.kind == WarningKind.assumedProgression) w.opIndex,
-    ];
-    // "N2 men allemande right 3/4" (A1) and "N2 women allemande left 3/4"
-    // (B1), counting from 0 after the long lines.
-    expect(placed, [2, 6]);
-  });
+  test(
+    "Half Nelson counts B1's N2 from the start, so its partner swing refuses",
+    () async {
+      // Hudson (2026-12-06): "N2/3/etc measure from starting positions,
+      // along with next/prev role1s and role2s." After the A1 progression
+      // B1's robins' allemande pairs within the hands four, and the B2
+      // partner swing finds dancers who are not partners. Whether the
+      // record should name N3 in B1 is Hudson's call.
+      final result = compile(await _roleAllemandeReading(_halfNelson));
+      expect(result, isA<CompileError>(), reason: '$result');
+      final error = result as CompileError;
+      expect(error.opIndex, 7, reason: '$error');
+      expect(error.opName, 'swing');
+      expect('${error.error}', contains('are not partners'));
+    },
+  );
 
   test(
     'a 1 1/2 turn pairs within the hands four: Riding the Waves compiles',
@@ -104,26 +128,17 @@ void main() {
   );
 
   test(
-    "the bridge counts a Double's B1 N2 from where the set stands",
+    'the bridge flags both N2 allemandes, with no distance of its own',
     () async {
-      final adapter = core.CallersBoxAdapter();
-      final records = await adapter.discover(
-        core.ImportRequest(payload: jsonEncode(_halfNelson)),
-      );
-      final draft = adapter.parse(await adapter.fetch(records.single));
-      final record = bridgeCoreDance(
-        danceAsDanced(draft),
-        useRoleAllemandeFallback: true,
-      ).record;
+      final record = await _roleAllemandeRecord(_halfNelson);
       final figures = (record['figures']! as List).cast<Map<String, Object?>>();
       Map<String, Object?> params(int i) =>
           figures[i]['params']! as Map<String, Object?>;
-      // A1's allemande is counted from the start; B1's, after the A1
-      // progression, one grouping further.
-      expect(params(2)['amongAfter'], isNull);
-      expect(params(6)['amongAfter'], 1);
-      expect(figures[2]['progression'], isTrue);
-      expect(figures[6]['progression'], isTrue);
+      for (final i in [2, 6]) {
+        expect(params(i)['who'], i == 2 ? 'nextRole1s' : 'nextRole2s');
+        expect(params(i).keys, isNot(contains('amongAfter')));
+        expect(figures[i]['progression'], isTrue);
+      }
     },
   );
 

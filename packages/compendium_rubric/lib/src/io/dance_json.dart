@@ -474,8 +474,8 @@ Operation _buildHey(_Params p) {
 
 Operation _buildAllemande(_Params p) => Allemande(
   amongNeighbours: switch (p.optionalString(['who'])) {
-    'nextRole1s' || 'nextRole2s' => 1 + (p.optionalInt(['amongAfter']) ?? 0),
-    'prevRole1s' || 'prevRole2s' => -1 + (p.optionalInt(['amongAfter']) ?? 0),
+    'nextRole1s' || 'nextRole2s' => 1,
+    'prevRole1s' || 'prevRole2s' => -1,
     _ => null,
   },
   who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.neighbors),
