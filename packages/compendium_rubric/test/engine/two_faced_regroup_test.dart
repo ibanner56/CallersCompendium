@@ -32,6 +32,11 @@ void main() {
     final gated = (_gate.apply(ringed) as Ok<Formation, OpError>).value;
     expect(standsInTwoFacedLine(gated), isTrue);
     expect(standsInTwoFacedLine(ringed), isFalse);
+    // Flagged and not held, its change-over would re-group the set under the
+    // line ([OperationInvocation.applyHolding] is tested through the compile
+    // below).
+    const flagged = OperationInvocation(_gate, progression: true);
+    expect(flagged.apply(ringed), isA<Err<Formation, OpError>>());
   });
 
   test('shadows handed back while the line stands are refused', () {
