@@ -235,7 +235,11 @@ behind §3.5's equality rule.
 11. faced-out rings <- on anything but Compiled, if a top-level figure is a circle,
                       balance_the_ring or star: steps 4-6 inside withFacedOutRings,
                       kept only if it Compiles; no warning (fundamentals §10.11)
-   Steps 7 to 11 are skipped inside withoutWholeDanceRetries, which the
+12. neighbours home <- on anything but Compiled, if a top-level figure names
+                      neighbors: steps 4-6 inside withNeighboursHome and
+                      withEarlierEndTrades, kept only if it Compiles; no
+                      warning (fundamentals §10.12)
+   Steps 7 to 12 are skipped inside withoutWholeDanceRetries, which the
    Caller's Box import uses to try every reading without them first.
    Inside withSwinglineStapler, step 3's start is first taken through the
    dance's last swing, facing the starting line's way (Swing.staplerStart),
@@ -293,14 +297,14 @@ diagonal slice is two progressions.)* Tools that trace a dance step by step
 exception: `FigureFold` does not run the end-effect retry (`fundamentals.md`
 §10.7), the short-wave retry (§8.5.8), the Spin Orbit Decoupler (§8.5.9), the pass through's
 side-line retry (§8.5.11), end crossing (§10.8),
-the Ring of Power (§10.9) or the earlier end trades last resort (§10.7), and follows the other two
-last resorts (weaves sending the ends out, §8.5.14; faced-out ring figures, §10.11) only when their
-zones are set, so a
+the Ring of Power (§10.9) or the earlier end trades last resort (§10.7), and follows the other
+last resorts (weaves sending the ends out, §8.5.14; faced-out ring figures, §10.11; neighbours back
+home, §10.12) only when their zones are set, so a
 dance that compiled only after a waiting pair traded places (an `endEffectSwap` warning), from
 an allemande's, shoulder round's or hey's short waves (an `allemandeWaveRetry` warning), from a
 centre swing ended with each pair in the other's place (a `spinOrbitRetry` warning), from a pass
 through out of short waves settled on the side lines (a `passThroughSettledRetry` warning), or with end crossing, the Ring of
-Power or a weave or faced-out ring last resort (which raise no warning), traces as refusing or
+Power or a weave, faced-out ring or neighbours-home last resort (which raise no warning), traces as refusing or
 mismatching where `compile` retried.
 
 - **`servedRound` is read from the state the figure *started* in.** Only

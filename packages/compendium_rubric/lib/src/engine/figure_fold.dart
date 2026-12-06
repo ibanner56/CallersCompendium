@@ -21,9 +21,10 @@ import 'result.dart';
 /// retries: the end-effect retry (`docs/fundamentals.md` §10.7), the
 /// short-wave retry after an allemande, shoulder round or hey (§8.5.8), the
 /// Spin Orbit Decoupler (§8.5.9), end crossing (§10.8), the Ring of Power
-/// (§10.9), and the earlier end trades last resort (§10.7). The other two
-/// last resorts, weaves sending the ends out (§8.5.14) and faced-out ring
-/// figures (§10.11), it follows when their zones are set. A dance that compiled only through one of the first three says so
+/// (§10.9), and the earlier end trades last resort (§10.7). The other
+/// last resorts, weaves sending the ends out (§8.5.14), faced-out ring
+/// figures (§10.11) and neighbours back home (§10.12), it follows when their
+/// zones are set. A dance that compiled only through one of the first three says so
 /// with an `endEffectSwap`, `allemandeWaveRetry` or `spinOrbitRetry` warning;
 /// end crossing raises none *(user-ruled 2026-12-02)*, nor does the Ring of
 /// Power *(agent's call)*. A plain step-through of such a dance refuses or
@@ -112,6 +113,8 @@ class FigureFold {
   Formation dancedFrom(OperationInvocation figure, Formation state) =>
       _follows(figure, state) || _ringFacesOut(figure, state)
       ? toggleBandPhase(state)
+      : _neighboursHome(figure, state)
+      ? _homeInput(figure, state)
       : state;
 
   /// Whether [figure], handed [state], follows the reach just danced.
@@ -148,6 +151,78 @@ class FigureFold {
         // reach was danced, so the figure stays put. *(Agent's call.)*
         isShiftedBandPhase(state) == _reachHandedShifted;
   }
+
+  /// Whether [figure], handed [state], is danced back in the grouping the
+  /// dance started in, under [withNeighboursHome] (`docs/fundamentals.md`
+  /// §10.12): it names plain `neighbors`, no progression has happened yet,
+  /// and the set stands one grouping over, its end rows waiting out, as a
+  /// shift leaves it. *(From Hudson's positions for Song in the Night,
+  /// 2026-12-05, whose "N1 neighbor swing" after a shift and a star "[with
+  /// N2]" is with the original neighbours; the import reads N1 as plain
+  /// `neighbors`. The limits are the agent's calls.)* Never a flagged
+  /// figure, nor under the Ring of Power (§10.9).
+  bool _neighboursHome(OperationInvocation figure, Formation state) {
+    if (!neighboursHomeActive) return false;
+    if (ringOfPowerActive || figure.progression || _progressions != 0) {
+      return false;
+    }
+    // A container's children choose their own grouping. *(Agent's call.)*
+    if (figure.operation is FiguresInOrder || figure.operation is Meanwhile) {
+      return false;
+    }
+    final sets = figure.operation.dancerSets;
+    if (!sets.contains(WhoSet.neighbors)) return false;
+    // Plain neighbours only: a figure that also names a distance set reaches,
+    // and picks its grouping by the distance (§10.3.0). *(Agent's call.)*
+    if (sets.any((set) => set?.distance != null)) return false;
+    return isShiftedBandPhase(state);
+  }
+
+  /// The set [figure] is danced from when it comes back home (§10.12): [state]
+  /// with every couple back in. When the figure refuses there, a couple that
+  /// was waiting out at an end, partners side by side, trades places first,
+  /// as a couple out at an end crosses over to come back in: the top couple,
+  /// the bottom one, then both, the first the figure accepts. The set with
+  /// every couple back in when none is accepted, so the figure refuses as it
+  /// would there. Both [step] and [dancedFrom] read this, so a lint, a
+  /// reading after the figure and the next figure's end trades all see the
+  /// set the figure was danced from.
+  Formation _homeInput(OperationInvocation figure, Formation state) {
+    final home = clearWaitingOut(state);
+    bool accepts(Formation input) =>
+        figure.applyHolding(
+              input,
+              progressions: progressions,
+              notServed: _notServed,
+            )
+            is Ok;
+    if (accepts(home)) return home;
+    final waiting = waitingOutRows(state).toSet();
+    final pairs = <(DancerId, DancerId)>[
+      for (final row in {0, state.lastRow})
+        if (waiting.contains(row))
+          if (state.dancersInRow(row).toList() case [
+            final a,
+            final b,
+          ] when a.coupleIndex == b.coupleIndex)
+            (a, b),
+    ];
+    // Each end on its own, then both. *(Agent's call.)*
+    final choices = [
+      for (final pair in pairs) [pair],
+      if (pairs.length == 2) pairs,
+    ];
+    for (final choice in choices) {
+      var crossed = home;
+      for (final pair in choice) {
+        crossed = tradeInPlace(crossed, pair);
+      }
+      if (accepts(crossed)) return crossed;
+    }
+    return home;
+  }
+
+  Set<int> get _notServed => {for (final id in _reBandedOut) id.coupleIndex};
 
   static bool _isRingFigure(Operation operation) =>
       operation is Circle || operation is BalanceTheRing || operation is Star;
@@ -224,8 +299,17 @@ class FigureFold {
     // A faced-out ring figure is danced one grouping over but carries nothing
     // after it there, as a reach would (§10.11, agent's call).
     _followReach = steppedOut || (follows && !facesOut);
-    final notServed = {for (final id in _reBandedOut) id.coupleIndex};
-    final outcome = follows
+    final notServed = _notServed;
+    // A figure danced back home carries nothing after it (§10.12): it names
+    // no distance set, so it never sets [_followReach].
+    final home = !follows && _neighboursHome(figure, state);
+    final outcome = home
+        ? figure.applyHolding(
+            _homeInput(figure, state),
+            progressions: progressions,
+            notServed: notServed,
+          )
+        : follows
         ? figure
               .applyHolding(
                 toggleBandPhase(state),
