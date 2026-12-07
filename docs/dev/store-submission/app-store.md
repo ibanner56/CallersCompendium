@@ -148,7 +148,7 @@ Internal testing (≤100 teammates, instant) is already live. "Open beta" is
 
 - [x] **Broken/placeholder content** — make sure the seeded "Baby Rose" dance and
   all tabs work on a clean install.
-- [ ] **Reviewer can't reach a feature** — spell out that everything is offline and
+- [ ] **Reviewer can't reach a feature** — spell out that everything works offline and
   login-free; give steps to trigger an import (paste a ContraDB link) so a
   network feature is demonstrable. The others are user-started or off by
   default: published collections, the update check, the calendar import and

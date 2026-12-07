@@ -149,7 +149,7 @@ Fill in the bracketed bits. Keep links intact. Trim to fit each venue's norms.
 > first stable release.
 >
 > It's **local-first with no accounts and no tracking** — your dances stay on your
-> device, and there's built-in backup so nothing's ever locked in. It even imports
+> device unless you turn on Device Sync, and there's built-in backup so nothing's ever locked in. It even imports
 > from The Caller's Box, ContraDB, and Caller's Companion.
 >
 > If you'd try it at your own dances and share honest feedback, I'd love your help.

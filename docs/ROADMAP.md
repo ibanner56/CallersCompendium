@@ -119,7 +119,8 @@ implementation notes and deviations against each item — is in
     against the app again, and two guides were added: **Device Sync** and
     **Glossary & Custom Figures**.
   - **Delivered — per-platform installation:** the [Installation guide](user/installation.md) has a section per platform (Linux, macOS, Windows, Android, iPhone/iPad) covering first-launch steps, and the public landing page ([site/](../site/), #408) surfaces per-platform downloads. No separate install page or OS auto-detection is planned: readers know their own platform.
-  - The beta-program page is tracked under 7.3.
+  - The beta-program pages (the beta guide, the signup form and the landing
+    page's beta section) are delivered under 7.3.
 - [ ] 7.3 Beta program with real callers; feedback triage
   - **Delivered**
     - Triage label taxonomy (`.github/labels.yml` + `label-sync.yml`) and structured issue forms — general feedback, a **beta signup / "Join the beta"** form (#413), plus revised bug/feature reports — with a Discussions + private-email contact config (#221).
