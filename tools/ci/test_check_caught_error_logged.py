@@ -252,6 +252,18 @@ def test_marked_forms() -> None:
     )
 
     check(
+        "runZonedGuarded handler with a silent comment",
+        unmarked_lines(
+            "void f() {\n"
+            "  runZonedGuarded(g, (error, stack) {\n"
+            "    // diagnostics: silent — the call's own future reports it\n"
+            "  });\n"
+            "}\n"
+        )
+        == [],
+    )
+
+    check(
         "multiple catches in one try, each independently marked",
         unmarked_lines(
             "void f() {\n"
@@ -443,16 +455,11 @@ def test_unmarked_forms() -> None:
         unmarked_lines("void f() {\n  stream.handleError((e) {});\n}\n") == [2],
     )
 
-    # Documented exemptions, pinned so a later widening is a decision and not
-    # an accident. `runZonedGuarded`'s handler is the global log writer itself
-    # (crash_reporter.dart) -- the one site in app/lib, and the thing every
-    # other marker ultimately feeds. A tear-off `onError:` has no body to hold
-    # a marker (see the module docstring).
-    check(
-        "runZonedGuarded's handler is not a checkable site",
-        unmarked_lines("void f() {\n  runZonedGuarded(body, (e, s) {});\n}\n") == [],
-        "exempt by design: it is the log's own writer, not a swallow",
-    )
+    # Documented exemption, pinned so a later widening is a decision and not
+    # an accident: a tear-off `onError:` has no body to hold a marker (see the
+    # module docstring). `runZonedGuarded` was exempt too while
+    # crash_reporter.dart's was its only site; a second site made it walked
+    # (see "unmarked runZonedGuarded handler is reported" below).
     check(
         "an onError: tear-off has no body and stays exempt",
         unmarked_lines("void f() {\n  g().then(ok, onError: _forward);\n}\n") == [],
@@ -527,6 +534,21 @@ def test_unmarked_forms() -> None:
             "}\n"
         )
         == ["onError-method", "handleError"],
+    )
+
+    # A zone handler swallows every uncaught error raised in its zone, so an
+    # empty one is the widest silent catch there is.
+    check(
+        "unmarked runZonedGuarded handler is reported",
+        unmarked_kinds(
+            "void f() {\n"
+            "  runZonedGuarded(\n"
+            "    () => g(),\n"
+            "    (error, stack) {},\n"
+            "  );\n"
+            "}\n"
+        )
+        == ["runZonedGuarded"],
     )
 
 
@@ -625,6 +647,7 @@ def test_real_tree_is_clean() -> None:
             or "catchError" in text
             or "onError" in text
             or "handleError" in text
+            or "runZonedGuarded" in text
             or " on " in text
         ):
             continue

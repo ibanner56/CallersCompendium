@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 
+import '../diagnostics/error_log.dart';
+
 /// What the current connection means for a *Sync only on Wi-Fi* decision
 /// (spec §6.12).
 enum SyncNetworkKind {
@@ -31,8 +33,11 @@ abstract interface class SyncNetworkClassifier {
 /// Every sync attempt, pairing's first pass included, waits on this check, so
 /// a platform call that never answers would otherwise hold sync forever. On
 /// Linux the check asks NetworkManager over the system D-Bus, which some
-/// systems do not have at all (containers, minimal installs, systemd-networkd,
-/// some WSL setups); with `dbus` 0.8.0 that call never completed.
+/// systems do not have at all (some containers, minimal installs and WSL
+/// setups); with `dbus` 0.8.0 the call then never completed.
+///
+/// The timeout stops the wait, not the call: a call that never answers is left
+/// pending, with whatever it holds.
 const Duration kSyncNetworkCheckTimeout = Duration(seconds: 3);
 
 /// The platform's connectivity query; `Connectivity().checkConnectivity()` in
@@ -59,10 +64,15 @@ final class ConnectivityPlusNetworkClassifier implements SyncNetworkClassifier {
     try {
       final results = await _isolated(_check).timeout(_timeout);
       return classifyConnectivity(results);
+    } on TimeoutException catch (error, stack) {
+      // "unknown" does not suppress sync, so a slow check can let a pass run
+      // on a metered connection with *Sync only on Wi-Fi* on; the record says
+      // why it did.
+      logCaughtErrorTypeOnly(error, stack, source: 'sync_network.current');
+      return SyncNetworkKind.unknown;
     } on Object {
-      // diagnostics: silent — a classifier failure, or a check that does not
-      // answer within the timeout, degrades to "unknown", which does not
-      // suppress sync.
+      // diagnostics: silent — a classifier failure degrades to "unknown",
+      // which does not suppress sync.
       return SyncNetworkKind.unknown;
     }
   }
@@ -86,9 +96,10 @@ Future<T> _isolated<T>(Future<T> Function() check) {
       ).then(result.complete, onError: result.completeError);
     },
     (error, stack) {
-      // diagnostics: silent — a stray error from the platform call is the
-      // failure [ConnectivityPlusNetworkClassifier.current] already degrades
-      // to "unknown"; recording it would log one crash per sync attempt.
+      // diagnostics: silent — every uncaught error raised while the platform
+      // call runs lands here, not only the D-Bus one above. The call's own
+      // outcome still reaches the caller, and recording the D-Bus error would
+      // log one crash per sync attempt on a system without a system bus.
     },
   );
   return result.future;

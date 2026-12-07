@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:compendium_app/src/diagnostics/crash_reporter.dart';
+import 'package:compendium_app/src/diagnostics/error_log.dart';
 import 'package:compendium_app/src/screens/settings/settings_keys.dart';
 import 'package:compendium_app/src/sync/sync_controller.dart';
 import 'package:compendium_app/src/sync/sync_coordinator.dart';
@@ -16,6 +18,14 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/controllable_sync_transport.dart';
 import '../support/noop_sync_transport.dart';
 import '../support/test_repositories.dart';
+
+final class _RecordingCrashSink implements CrashLogSink {
+  final List<({Object error, String source})> records = [];
+
+  @override
+  void record(Object error, StackTrace? stack, {required String source}) =>
+      records.add((error: error, source: source));
+}
 
 final class _FixedNetwork implements SyncNetworkClassifier {
   _FixedNetwork(this.kind);
@@ -1024,10 +1034,22 @@ void main() {
     // signal stream `nm` listens to without an error handler, so the
     // platform call raises it as an uncaught error besides whatever its
     // future does. In the app that reached the crash log once per attempt.
-    for (final (name, answer) in <(String, SyncConnectivityCheck)>[
-      ('never answers', () => Completer<List<ConnectivityResult>>().future),
-      ('fails', () => Future.error(const SocketException('Connection failed'))),
-    ]) {
+    //
+    // The failing check gets a timeout no test would wait out, so it passes
+    // only if the failure itself reaches the classifier.
+    for (final (name, answer, timeout)
+        in <(String, SyncConnectivityCheck, Duration)>[
+          (
+            'never answers',
+            () => Completer<List<ConnectivityResult>>().future,
+            Duration.zero,
+          ),
+          (
+            'fails',
+            () => Future.error(const SocketException('Connection failed')),
+            const Duration(days: 1),
+          ),
+        ]) {
       test('an uncaught error from a platform check that $name stays in the '
           'classifier', () async {
         final classifier = ConnectivityPlusNetworkClassifier(
@@ -1037,7 +1059,7 @@ void main() {
               ..addError(const SocketException('Connection failed'));
             return answer();
           },
-          timeout: Duration.zero,
+          timeout: timeout,
         );
         final escaped = <Object>[];
         final kind = Completer<SyncNetworkKind>();
@@ -1050,6 +1072,28 @@ void main() {
         expect(escaped, isEmpty);
       });
     }
+
+    // A check that times out lets the pass through even with *Sync only on
+    // Wi-Fi* on, so it leaves a record; a check that fails says nothing new.
+    test('a check that times out is logged, by type only', () async {
+      final sink = _RecordingCrashSink();
+      installCaughtErrorLog(sink);
+      addTearDown(resetCaughtErrorLogForTesting);
+
+      await ConnectivityPlusNetworkClassifier(
+        check: () => Future.error(const SocketException('Connection failed')),
+        timeout: const Duration(days: 1),
+      ).current();
+      expect(sink.records, isEmpty);
+
+      await ConnectivityPlusNetworkClassifier(
+        check: () => Completer<List<ConnectivityResult>>().future,
+        timeout: Duration.zero,
+      ).current();
+      expect(sink.records, hasLength(1));
+      expect(sink.records.single.source, 'sync_network.current');
+      expect('${sink.records.single.error}', contains('TimeoutException'));
+    });
   });
 
   group('pairing (spec §6.2, §6.14 items 1, 2, 5)', () {
@@ -1368,7 +1412,7 @@ void main() {
     });
 
     // The Connect Device Sync screen spun forever after Continue on a Linux
-    // system without NetworkManager: the gate waited on a platform check that
+    // system without a system D-Bus: the gate waited on a platform check that
     // never answered, whatever *Sync only on Wi-Fi* was set to.
     test('completePairing is not held by a connectivity check that never '
         'answers', () async {

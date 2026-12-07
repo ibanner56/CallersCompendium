@@ -3,7 +3,7 @@
   "user_visible": true,
   "app": {
     "fixed": [
-      "On a Linux computer without NetworkManager, Device Sync no longer adds an error to the diagnostics log each time it checks your connection. If your device takes more than a few seconds to say what kind of connection it's on, sync now goes ahead instead of waiting."
+      "On a Linux computer without a system D-Bus, such as some containers, minimal installs and WSL setups, Device Sync no longer adds an error to the diagnostics log each time it checks your connection. If your device takes more than a few seconds to say what kind of connection it's on, sync now goes ahead instead of waiting."
     ]
   }
 }

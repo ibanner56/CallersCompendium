@@ -16,7 +16,8 @@ either logs or says why not" mechanical rather than a convention that erodes the
 next time someone adds a `catch` block under time pressure.
 
 Every catch clause, ``.catchError(...)`` / ``.onError(...)`` /
-``.handleError(...)`` call, and ``onError:`` callback in ``app/lib`` must
+``.handleError(...)`` / ``runZonedGuarded(...)`` call, and ``onError:``
+callback in ``app/lib`` must
 contain, within its own body:
 
 * a call to ``logCaughtError(`` or ``logCaughtErrorTypeOnly(``, or
@@ -36,11 +37,13 @@ docstring's "must contain" claim above, by design, not by omission: this was
 found and fixed as a real false positive against
 ``app/lib/src/theme/color_schemes.dart`` while building this ratchet.
 
-**Exception — ``runZonedGuarded``.** Its second argument is an error handler
-with a body, but it is not walked: the one site in ``app/lib``
-(``crash_reporter.dart``) *is* the global log writer that every
-``logCaughtError`` call ultimately feeds, so asking it to log to itself would
-be circular. If a second ``runZonedGuarded`` ever appears, add the walk then.
+**``runZonedGuarded``.** Its second argument is an error handler that receives
+every uncaught error raised in the zone, so a silent one is the widest catch
+there is. It was exempt while the only site in ``app/lib`` was
+``crash_reporter.dart``'s, which *is* the global log writer every
+``logCaughtError`` call ultimately feeds; that site now carries a
+``diagnostics: silent`` marker saying so, and the call is walked like
+``.catchError(...)``, over its whole argument list.
 
 ``.onError(...)`` and ``.handleError(...)`` were added after an audit found
 them unwalked: ``future.onError`` is the post-2.12 idiom that replaced
@@ -112,6 +115,7 @@ _CATCHERROR_RE = re.compile(r"\.catchError\s*\(")
 # disjoint, so a site is never counted under both.
 _ONERROR_METHOD_RE = re.compile(r"\.onError\s*(?:<[^{;()]*?>)?\s*\(")
 _HANDLEERROR_RE = re.compile(r"\.handleError\s*\(")
+_RUNZONEDGUARDED_RE = re.compile(r"\brunZonedGuarded\s*(?:<[^{;()]*?>)?\s*\(")
 _ONERROR_RE = re.compile(r"\bonError\s*:")
 
 _LOG_CALL_RE = re.compile(r"\blogCaughtError\w*\s*\(")
@@ -123,15 +127,17 @@ _KINDS = {
     "catchError": ".catchError(...)",
     "onError-method": ".onError(...)",
     "handleError": ".handleError(...)",
+    "runZonedGuarded": "runZonedGuarded(..., handler)",
     "onError": "onError: ...",
 }
 
-# The three method-call shapes share one walk: the site's body is the whole
+# The four call shapes share one walk: the site's body is the whole
 # argument list, from the `(` after the name to its balancing `)`.
 _ARGUMENT_LIST_SITES = (
     (_CATCHERROR_RE, "catchError"),
     (_ONERROR_METHOD_RE, "onError-method"),
     (_HANDLEERROR_RE, "handleError"),
+    (_RUNZONEDGUARDED_RE, "runZonedGuarded"),
 )
 
 
@@ -563,6 +569,7 @@ def main() -> int:
             or "catchError" in text
             or "onError" in text
             or "handleError" in text
+            or "runZonedGuarded" in text
             or " on " in text
         ):
             continue
@@ -578,13 +585,15 @@ def main() -> int:
             f"::error::{len(offenders)} caught-error site(s) neither log via "
             "logCaughtError()/logCaughtErrorTypeOnly() nor carry a "
             "`// diagnostics: silent — <reason>` comment (issue #963). Every "
-            "catch/catchError/onError/handleError in app/lib must do one or "
+            "catch/catchError/onError/handleError/runZonedGuarded in app/lib "
+            "must do one or "
             "the other.",
         )
         return 1
 
     print(
-        f"OK: every catch/catchError/onError/handleError site across "
+        f"OK: every catch/catchError/onError/handleError/runZonedGuarded site "
+        f"across "
         f"{len(files)} file(s) in app/lib logs the caught error or is "
         "explicitly marked silent.",
     )
