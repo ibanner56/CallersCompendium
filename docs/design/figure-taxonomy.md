@@ -14,7 +14,7 @@ community usage (aligned with The Caller's Box, e.g. "shoulder round" not
 - [Structure](#structure) — 101 lines
 - [Parameter types](#parameter-types) — 28 lines
 - [Move list v1 (~47)](#move-list-v1-47) — 37 lines
-- [Implementation status (v0.1 engine, roadmap 2.4)](#implementation-status-v01-engine-roadmap-24) — 667 lines
+- [Implementation status (v0.1 engine, roadmap 2.4)](#implementation-status-v01-engine-roadmap-24) — 669 lines
 - [Validation & rendering](#validation--rendering) — 88 lines
 - [Taxonomy version history](#taxonomy-version-history) — 1824 lines
 - [Open questions (to resolve during implementation, with user input)](#open-questions-to-resolve-during-implementation-with-user-input) — 10 lines
