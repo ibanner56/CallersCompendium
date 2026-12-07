@@ -493,7 +493,7 @@ class SuggestionRanking {
 
 /// The effect, and the score, of [SuggestionReasonKind.alreadyInProgram]:
 /// below anything the factors can give (every factor at A lot gives at most
-/// +5.4 or −13.2 in all), so the reason reads as lowering the dance. The order
+/// +5.4 or −13.5 in all), so the reason reads as lowering the dance. The order
 /// does not depend on it: such dances are listed last whatever their score.
 const double alreadyInProgramEffect = -20;
 
