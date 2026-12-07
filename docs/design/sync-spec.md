@@ -666,7 +666,7 @@ merely *dormant* device's manifest retires an alias it still needs, which
 `sync.md` records as the sharper of the two failures. The conforming statement
 is therefore that the identifier lives for the life of the store, with removal
 as the remedy for a device that is genuinely gone — offered in the app as
-Settings ▸ Device Sync ▸ *Other devices*, which issues
+Settings ▸ Experimental ▸ Device Sync ▸ *Other devices*, which issues
 `DELETE /v1/manifests/{deviceId}` for the peer the user picks, behind a warning
 that the removed device can pair again later. A disclosure implying a fixed
 per-device window would be false.
@@ -1696,7 +1696,7 @@ know the key keeps it verbatim (§6.7), so it needs no capability.
 present. A `figureNote` body is `id` and `notes`. Their timestamps travel on the
 envelope, as every kind's do. Text holds canonical role words, as stored.
 
-- `description` (shown to the user as "More Details") may be an empty string.
+- `description` (shown to the user as "More details") may be an empty string.
   Builds before this change required 1 to N units of text and skip such a
   record as malformed, so an entry saved with it blank, or an edit that clears
   it, does not reach a device on one of those builds, which keeps the version it
@@ -3035,7 +3035,7 @@ republishes, which is an ordinary upload and needs no special path.
    whether or not the baseline holds an entry. Both remaining combinations are
    ordinary rather than exotic — a peer whose manifest was deleted (§5.3)
    leaves every record it once carried baseline-present and remote-absent, and
-   purging a tombstone from Recently Deleted leaves one baseline-present and
+   purging a tombstone from Recently deleted leaves one baseline-present and
    locally absent.
 
    Neither action is a new policy; both are forced by rules stated elsewhere,
@@ -4431,7 +4431,7 @@ be applied. Such a device MUST:
 - **not** advance its baseline entry for that record;
 - apply the deletion when its last citation goes.
 
-Every kind counts live owners only. A dance or program in Recently Deleted
+Every kind counts live owners only. A dance or program in Recently deleted
 holds nothing back, exactly as the local delete guards do not count it.
 
 > **Amended 2026-10-30, by the maintainer's decision.** This paragraph made
@@ -4482,7 +4482,7 @@ A pending tombstone is cancelled by exactly two things, and by nothing else.
 **A deliberate local user edit**, gated on `existenceAt` per §6.4 — never on a
 newer `updatedAt`, since several sync mechanisms advance that without user
 involvement. This includes editing a row that is live *because* it is held: a
-held row never reaches Recently Deleted, so an explicit restore can never be
+held row never reaches Recently deleted, so an explicit restore can never be
 the cancellation for it, and without this the deferred deletion later overlays
 the retained tombstone body onto the edited row and discards the user's work.
 The cancellation is an existence decision and MUST stamp under §6.4's held-hold
