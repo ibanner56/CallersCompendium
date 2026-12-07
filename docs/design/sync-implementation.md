@@ -1610,8 +1610,8 @@ cannot fail is not a checkpoint.
 | **C7** | W15, W16, **C6** | **Ship gate.** Privacy policy amended in both files with the date bumped; ops prerequisites met; **server deployed ahead of the client release** (S3). |
 
 The tracking record also lists W4 under C2 (`.github/tracking/adr-004/project.json`
-and `units/W4.json`), while the table above does not; both record finished
-work, and neither has been reconciled to the other.
+and `units/W4.json`), while the table above does not. W4 is complete either
+way; the two have not been reconciled.
 
 C2 is the checkpoint most likely to be skipped and least advisable to skip. It
 is the first moment the two halves of the programme touch, and every defect it

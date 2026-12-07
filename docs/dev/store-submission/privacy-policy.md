@@ -141,8 +141,9 @@ internet, it does so only in the cases and for the purposes described below:
   ask for; it does not send them your collection or personal data.
 - **Optional update check.** The app can check whether a newer version is
   available by requesting a small, public update-information file. It runs when
-  you choose **Check for updates** in Settings; automatic checks are **off by
-  default** and run only if you turn them on. It downloads
+  you choose **Check for updates** in Settings (an app installed from an app
+  store has no such button); automatic checks are **off by default** and run
+  only if you turn them on. It downloads
   version information only; it does not send us any information about you or your
   data.
 - **Optional calendar import at startup.** If you give the app the address of

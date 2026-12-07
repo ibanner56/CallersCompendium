@@ -411,7 +411,7 @@ alternative: straight marks are the easiest to type and to search for.
 2. **The app** ships it offline — `tools/ci/sync_user_docs.py` mirrors the
    guides into the app bundle.
 3. **The website** serves it at
-   [/guide/](https://ibanner56.github.io/CallersCompendium/guide/) —
+   [/guide/](https://callerscompendium.com/guide/) —
    `tools/site/render_user_docs.py` pre-renders each guide to static HTML at
    publish time (the pages are generated, never committed).
 

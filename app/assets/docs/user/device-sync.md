@@ -77,7 +77,7 @@ By default your devices use the Caller's Compendium sync server,
 `https://athenaeum.callerscompendium.com/`. You can use a server you run
 yourself instead; the app warns you that whoever runs a server can read,
 change and delete everything you sync. See the
-[privacy policy](https://ibanner56.github.io/CallersCompendium/privacy/) for
+[privacy policy](https://callerscompendium.com/privacy/) for
 what the project's server keeps.
 
 ## Turn on Device Sync

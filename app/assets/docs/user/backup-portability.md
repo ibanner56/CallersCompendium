@@ -331,7 +331,7 @@ identity. Device Sync isn't built for two devices sharing one identity.
 Whether your device makes these copies is set in your device's own backup
 settings; the app has no setting for it. Uninstalling the app doesn't delete a
 copy already made. We never receive these copies; see the
-[privacy policy](https://ibanner56.github.io/CallersCompendium/privacy/).
+[privacy policy](https://callerscompendium.com/privacy/).
 
 ## Backups vs. sharing vs. importing
 
