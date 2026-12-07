@@ -73,14 +73,16 @@ String notADanceLink() => encodeDanceLink('{"backupContainer":{}}');
 String overLengthDanceLink() =>
     '$danceLinkPrefix${'A' * (kMaxDanceLinkLength + 1 - danceLinkPrefix.length)}';
 
-/// A good version 2 link with one digit of its payload changed, as a link
-/// mistyped or damaged in a message would be. Its checksum no longer matches.
+/// A good version 2 link with its last digit changed, as a link mistyped or
+/// damaged in a message would be. The last digits hold the Adler-32 checksum,
+/// so only the checksum can tell this link is damaged: the compressed dance
+/// before it is untouched.
 String changedDigitDanceLink() {
   final link = goodDanceLink();
-  final i =
-      danceLinkPrefix.length + (link.length - danceLinkPrefix.length) ~/ 2;
-  final d = (link.codeUnitAt(i) - 0x30 + 1) % 10;
-  return '${link.substring(0, i)}$d${link.substring(i + 1)}';
+  final last = link.codeUnitAt(link.length - 1) - 0x30;
+  // Down, not up: a smaller group still fits its bytes.
+  final changed = last == 0 ? 1 : last - 1;
+  return '${link.substring(0, link.length - 1)}$changed';
 }
 
 /// A good link, but of a format version this build does not read.
