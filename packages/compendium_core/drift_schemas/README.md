@@ -161,9 +161,9 @@ files here, from a throwaway project outside the workspace.
    environment:
      sdk: ^3.12.0
    dependencies:
-     drift: 2.35.4      # match compendium_core's resolved drift (pubspec.lock)
+     drift: 2.34.2      # match compendium_core's resolved drift
    dev_dependencies:
-     drift_dev: 2.35.3  # match compendium_core's resolved drift_dev
+     drift_dev: 2.34.5
    ```
 
    then `dart pub get`.
