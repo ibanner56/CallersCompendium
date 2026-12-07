@@ -264,6 +264,31 @@ def test_marked_forms() -> None:
     )
 
     check(
+        "runZonedGuarded handler marked on the line above the statement",
+        unmarked_lines(
+            "void f() {\n"
+            "  // diagnostics: silent — the call's own future reports it\n"
+            "  runZonedGuarded(g, (e, s) {});\n"
+            "}\n"
+        )
+        == [],
+    )
+
+    check(
+        "runZonedGuarded handler marked, with a named argument after it",
+        unmarked_lines(
+            "void f() {\n"
+            "  runZonedGuarded(\n"
+            "    () => g(a, b),\n"
+            "    (e, s) => logCaughtError(e, s, source: 'x.f'),\n"
+            "    zoneValues: {#k: 1},\n"
+            "  );\n"
+            "}\n"
+        )
+        == [],
+    )
+
+    check(
         "multiple catches in one try, each independently marked",
         unmarked_lines(
             "void f() {\n"
@@ -546,6 +571,45 @@ def test_unmarked_forms() -> None:
             "    () => g(),\n"
             "    (error, stack) {},\n"
             "  );\n"
+            "}\n"
+        )
+        == ["runZonedGuarded"],
+    )
+
+    # The first argument is the zone's body -- often the whole app -- so a log
+    # call or a marker on some inner catch there says nothing about the
+    # handler. Only the handler, and comments around the statement, count.
+    check(
+        "a log call in the guarded body does not mark the handler",
+        unmarked_lines(
+            "void f() {\n"
+            "  runZonedGuarded(() {\n"
+            "    try {\n"
+            "      g();\n"
+            "    } catch (e, s) {\n"
+            "      logCaughtError(e, s, source: 'x.f');\n"
+            "    }\n"
+            "  }, (e, s) {});\n"
+            "}\n"
+        )
+        == [2],
+    )
+    check(
+        "a silent marker in the guarded body does not mark the handler",
+        unmarked_lines(
+            "void f() {\n"
+            "  runZonedGuarded(() {\n"
+            "    g(); // diagnostics: silent — about g, not the zone\n"
+            "  }, (e, s) {});\n"
+            "}\n"
+        )
+        == [2],
+    )
+    check(
+        "generic runZonedGuarded is still a site",
+        unmarked_kinds(
+            "void f() {\n"
+            "  runZonedGuarded<Future<Map<String, int>>>(g, (e, s) {});\n"
             "}\n"
         )
         == ["runZonedGuarded"],

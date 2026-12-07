@@ -1021,7 +1021,8 @@ void main() {
     });
 
     // A Linux system with no system D-Bus: with `dbus` 0.8.0 the platform
-    // call never completed, so every sync attempt waited on it forever.
+    // call never completed, so every sync attempt waited on it forever. (0.8.1
+    // fails it instead; this guards any call that hangs.)
     test('a platform check that never answers degrades to unknown', () async {
       final classifier = ConnectivityPlusNetworkClassifier(
         check: () => Completer<List<ConnectivityResult>>().future,
@@ -1074,16 +1075,24 @@ void main() {
     }
 
     // A check that times out lets the pass through even with *Sync only on
-    // Wi-Fi* on, so it leaves a record; a check that fails says nothing new.
+    // Wi-Fi* on, so it leaves a record. A check that fails as it does on Linux
+    // without a system D-Bus -- its future and a stray uncaught error both --
+    // fails on every attempt there, so it leaves none.
     test('a check that times out is logged, by type only', () async {
       final sink = _RecordingCrashSink();
       installCaughtErrorLog(sink);
       addTearDown(resetCaughtErrorLogForTesting);
 
       await ConnectivityPlusNetworkClassifier(
-        check: () => Future.error(const SocketException('Connection failed')),
+        check: () {
+          StreamController<void>()
+            ..stream.listen((_) {})
+            ..addError(const SocketException('Connection failed'));
+          return Future.error(const SocketException('Connection failed'));
+        },
         timeout: const Duration(days: 1),
       ).current();
+      await pumpEventQueue();
       expect(sink.records, isEmpty);
 
       await ConnectivityPlusNetworkClassifier(
@@ -1092,7 +1101,11 @@ void main() {
       ).current();
       expect(sink.records, hasLength(1));
       expect(sink.records.single.source, 'sync_network.current');
-      expect('${sink.records.single.error}', contains('TimeoutException'));
+      expect(sink.records.single.error, isNot(isA<TimeoutException>()));
+      expect(
+        '${sink.records.single.error}',
+        contains('original type was TimeoutException'),
+      );
     });
   });
 

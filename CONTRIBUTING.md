@@ -305,8 +305,9 @@ narrowing the detection pattern.
 
 ### Caught errors must reach the diagnostic log (or say why not)
 
-Every `catch (...)`, `on Type { ... }`, `.catchError(...)`, and `onError:`
-callback in `app/lib` must either call `logCaughtError`/`logCaughtErrorTypeOnly`
+Every `catch (...)`, `on Type { ... }`, `.catchError(...)`, `.onError(...)`,
+`.handleError(...)`, `onError:` callback, and `runZonedGuarded` handler in
+`app/lib` must either call `logCaughtError`/`logCaughtErrorTypeOnly`
 (`app/lib/src/diagnostics/error_log.dart`) or carry a
 `// diagnostics: silent — <reason>` comment. This is enforced by
 `tools/ci/check_caught_error_logged.py` and its test
@@ -335,10 +336,13 @@ catches it` rather than logging twice for the same user-visible failure.
 Like the settings-marker ratchet above, this walks balanced parens/braces over
 a masked copy of the source rather than matching on lines, so a multi-line
 catch body or a stray brace inside a string can't mis-count. Its `catch`/
-`on Type { }` detection is exact; its `.catchError`/`onError:` detection walks
-to the first unnested comma or closing bracket, which is correct for every
-shape in this codebase today but is a narrower guarantee — see the script's own
-docstring before assuming it can't be fooled by an unusual call shape. Each
+`on Type { }` detection is exact, and `.catchError`/`.onError`/`.handleError`
+are checked over their whole argument list. Its `onError:` detection walks to
+the first unnested comma or closing bracket, and a `runZonedGuarded` handler is
+found by splitting the argument list at unnested commas (a marker in the zone's
+body does not count for the handler); both are correct for every shape in this
+codebase today but are a narrower guarantee — see the script's own docstring
+before assuming it can't be fooled by an unusual call shape. Each
 `catch`/`on` clause is checked on its own: a log call in the `try` body, or the
 marker of an earlier clause, does not cover a later one.
 

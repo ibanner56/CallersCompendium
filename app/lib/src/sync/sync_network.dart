@@ -34,7 +34,8 @@ abstract interface class SyncNetworkClassifier {
 /// a platform call that never answers would otherwise hold sync forever. On
 /// Linux the check asks NetworkManager over the system D-Bus, which some
 /// systems do not have at all (some containers, minimal installs and WSL
-/// setups); with `dbus` 0.8.0 the call then never completed.
+/// setups). With `dbus` 0.8.0 the call then never completed; 0.8.1, which the
+/// app uses, fails it instead, but nothing else bounds the wait.
 ///
 /// The timeout stops the wait, not the call: a call that never answers is left
 /// pending, with whatever it holds.
@@ -65,14 +66,16 @@ final class ConnectivityPlusNetworkClassifier implements SyncNetworkClassifier {
       final results = await _isolated(_check).timeout(_timeout);
       return classifyConnectivity(results);
     } on TimeoutException catch (error, stack) {
-      // "unknown" does not suppress sync, so a slow check can let a pass run
-      // on a metered connection with *Sync only on Wi-Fi* on; the record says
-      // why it did.
+      // A check that does not answer is anomalous on every platform, and
+      // "unknown" lets sync run even with *Sync only on Wi-Fi* on, so the
+      // record is there when a pass is reported to have used mobile data.
       logCaughtErrorTypeOnly(error, stack, source: 'sync_network.current');
       return SyncNetworkKind.unknown;
     } on Object {
-      // diagnostics: silent — a classifier failure degrades to "unknown",
-      // which does not suppress sync.
+      // diagnostics: silent — a failing check is the expected state on some
+      // systems (on Linux, one without a system D-Bus or NetworkManager), where
+      // it fails on every sync attempt; logging it would fill the size-capped
+      // log. It degrades to "unknown", which does not suppress sync.
       return SyncNetworkKind.unknown;
     }
   }
@@ -96,8 +99,9 @@ Future<T> _isolated<T>(Future<T> Function() check) {
       ).then(result.complete, onError: result.completeError);
     },
     (error, stack) {
-      // diagnostics: silent — every uncaught error raised while the platform
-      // call runs lands here, not only the D-Bus one above. The call's own
+      // diagnostics: silent — every uncaught error raised in this zone lands
+      // here: the D-Bus one above, and anything else the platform call
+      // started, even after it returned or was given up on. The call's own
       // outcome still reaches the caller, and recording the D-Bus error would
       // log one crash per sync attempt on a system without a system bus.
     },

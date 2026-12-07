@@ -38,12 +38,15 @@ found and fixed as a real false positive against
 ``app/lib/src/theme/color_schemes.dart`` while building this ratchet.
 
 **``runZonedGuarded``.** Its second argument is an error handler that receives
-every uncaught error raised in the zone, so a silent one is the widest catch
-there is. It was exempt while the only site in ``app/lib`` was
-``crash_reporter.dart``'s, which *is* the global log writer every
-``logCaughtError`` call ultimately feeds; that site now carries a
-``diagnostics: silent`` marker saying so, and the call is walked like
-``.catchError(...)``, over its whole argument list.
+every uncaught error raised in the zone. It was exempt while the only site in
+``app/lib`` was ``crash_reporter.dart``'s, which *is* the global log writer
+every ``logCaughtError`` call ultimately feeds; that site now carries a
+``diagnostics: silent`` marker saying so. Only the handler is checked, plus
+comments above the statement or trailing it: the first argument is the zone's
+body, often a whole subsystem, and a log call or marker on some catch inside
+it says nothing about the handler. Other zone and global error hooks
+(``runZoned`` with a ``ZoneSpecification``, ``Zone.fork``,
+``PlatformDispatcher.onError``, ``FlutterError.onError``) are not walked.
 
 ``.onError(...)`` and ``.handleError(...)`` were added after an audit found
 them unwalked: ``future.onError`` is the post-2.12 idiom that replaced
@@ -64,14 +67,16 @@ mis-count).
 
 **Known, documented gap — not silent.** This ratchet's ``catch`` and
 ``on Type { … }`` detection walks balanced parens/braces, so it is reliable
-regardless of how a catch body is formatted. Its ``.catchError(...)`` and
-``onError:`` detection instead walks to the first *unnested* comma or closing
-bracket, which is the correct extent for every shape found in this codebase
-(a single callback argument, braced or arrow) but is a narrower guarantee than
-the lexical `catch` walk: an unusual, deeply-parenthesized call-argument
-expression around a callback could in principle confuse the "first unnested
-comma" boundary. If that ever proves wrong in practice, fix the walker — do not
-narrow this docstring's claim to match a bug instead of fixing it.
+regardless of how a catch body is formatted. ``.catchError(...)``,
+``.onError(...)`` and ``.handleError(...)`` are checked over their whole
+balanced argument list. ``onError:`` detection instead walks to the first
+*unnested* comma or closing bracket, and ``runZonedGuarded``'s handler is
+found by splitting its argument list at unnested commas; both are the correct
+extent for every shape found in this codebase but are a narrower guarantee than
+the lexical `catch` walk, because a comma inside generic type arguments
+(``<String, int>``) is not nested in any bracket the walk tracks. If that ever
+proves wrong in practice, fix the walker — do not narrow this docstring's claim
+to match a bug instead of fixing it.
 
 Exit codes: 0 = every site marked, 1 = at least one unmarked site, 2 = bad input.
 """
@@ -131,14 +136,15 @@ _KINDS = {
     "onError": "onError: ...",
 }
 
-# The four call shapes share one walk: the site's body is the whole
+# The three method-call shapes share one walk: the site's body is the whole
 # argument list, from the `(` after the name to its balancing `)`.
 _ARGUMENT_LIST_SITES = (
     (_CATCHERROR_RE, "catchError"),
     (_ONERROR_METHOD_RE, "onError-method"),
     (_HANDLEERROR_RE, "handleError"),
-    (_RUNZONEDGUARDED_RE, "runZonedGuarded"),
 )
+
+_NAMED_ARGUMENT_RE = re.compile(r"\s*[A-Za-z_]\w*\s*:(?!:)")
 
 
 def _fail(msg: str, code: int = 2) -> None:
@@ -290,6 +296,37 @@ def _argument_extent(masked: str, start: int) -> int:
             return i
         i += 1
     return n
+
+
+def _last_positional_argument(
+    masked: str, open_paren: int, close_paren: int
+) -> tuple[int, int] | None:
+    """`[start, end)` of the last positional argument in the argument list
+    between [open_paren] and its matching [close_paren], or None.
+
+    Splits at commas outside any bracket and drops empty (trailing-comma) and
+    `name: value` arguments. Used for `runZonedGuarded`, whose handler is its
+    last positional argument; counting from the end keeps a comma inside the
+    body closure from shifting it.
+    """
+    spans: list[tuple[int, int]] = []
+    depth = 0
+    start = open_paren + 1
+    for i in range(open_paren + 1, close_paren + 1):
+        c = masked[i]
+        if i == close_paren or (c == "," and depth == 0):
+            spans.append((start, i))
+            start = i + 1
+        elif c in "([{":
+            depth += 1
+        elif c in ")]}":
+            depth -= 1
+    positional = [
+        (a, b)
+        for a, b in spans
+        if masked[a:b].strip() and not _NAMED_ARGUMENT_RE.match(masked[a:b])
+    ]
+    return positional[-1] if positional else None
 
 
 def _line_of(text: str, offset: int) -> int:
@@ -476,8 +513,8 @@ def _clause_lookback_start(text: str, masked: str, clause_start: int) -> int:
 
 
 def find_unmarked(text: str) -> list[tuple[int, str, str]]:
-    """`(line_no, kind, snippet)` for each catch/catchError/onError site in
-    [text] that contains neither a `logCaughtError`/`logCaughtErrorTypeOnly`
+    """`(line_no, kind, snippet)` for each catch/`on`/catchError/onError/
+    handleError/runZonedGuarded site in [text] that contains neither a `logCaughtError`/`logCaughtErrorTypeOnly`
     call nor a `diagnostics: silent` comment within its own body or on an
     immediately preceding comment-only line (see [_clause_lookback_start] for
     catch/`on` clauses and [_lookback_start] for callback arguments).
@@ -539,6 +576,25 @@ def find_unmarked(text: str) -> list[tuple[int, str, str]]:
                 findings.append(
                     (m.start(), _line_of(text, m.start()), kind, snippet(m.start()))
                 )
+
+    for m in _RUNZONEDGUARDED_RE.finditer(masked):
+        open_paren = m.end() - 1
+        close_paren = _match_paren(masked, open_paren)
+        if close_paren is None:
+            continue
+        handler = _last_positional_argument(masked, open_paren, close_paren)
+        if handler is None:
+            continue
+        before = text[_lookback_start(masked, m.start()) : m.start()]
+        after = text[close_paren + 1 : _lookforward_end(text, close_paren + 1)]
+        if not (
+            _has_marker(text, masked, handler[0], handler[1])
+            or _SILENT_RE.search(before)
+            or _SILENT_RE.search(after)
+        ):
+            findings.append(
+                (m.start(), _line_of(text, m.start()), "runZonedGuarded", snippet(m.start()))
+            )
 
     for m in _ONERROR_RE.finditer(masked):
         start = m.end()
