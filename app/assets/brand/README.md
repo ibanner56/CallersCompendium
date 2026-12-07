@@ -94,7 +94,7 @@ Outputs:
   AppImage, the tar.gz and the window itself use it; the CMake build installs it
   into the bundle as `data/compendium_app.png`
 
-The `site/` marketing assets (`logo.svg`, `favicon.svg`, `social-card.svg`) embed
+The `site/assets/` marketing assets (`logo.svg`, `favicon.svg`, `social-card.svg`) embed
 the same small mark and are maintained by hand from these sources.
 
 The macOS installer disk image's background (`packaging/macos/dmg-background.png`

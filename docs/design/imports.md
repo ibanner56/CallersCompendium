@@ -4,27 +4,27 @@
 (6.1) and per-source plans (6.2–6.6).*
 
 <!-- section-index -->
-> **Section index.** This document is ~73 KB — read the section you
+> **Section index.** This document is ~246 KB — read the section you
 > need rather than the whole file. Line counts indicate size, not position;
 > follow the anchor. Keep this index current when you add or retitle a
 > section.
 
 - [Pipeline](#pipeline) — 21 lines
-- [Author resolution (resolve-or-create seam)](#author-resolution-resolve-or-create-seam) — 139 lines
-- [Sources](#sources) — 1167 lines
-  - [1. CallersBox — by link (primary)](#1-callersbox--by-link-primary) — 164 lines
-  - [2. Caller's Companion migration (6.5)](#2-callers-companion-migration-65) — 97 lines
-  - [3. ContraDB (6.4)](#3-contradb-64) — 33 lines
-  - [Compound-shorthand fan-out: grand right and left (#295)](#compound-shorthand-fan-out-grand-right-and-left-295) — 186 lines
-  - [4. Generic JSON (6.6)](#4-generic-json-66) — 27 lines
-  - [Signed published collections (#862)](#signed-published-collections-862) — 22 lines
-  - [5. A list of titles (#823)](#5-a-list-of-titles-823) — 72 lines
-  - [6. A spreadsheet (CSV) (#2329)](#6-a-spreadsheet-csv-2329) — 71 lines
+- [Author resolution (resolve-or-create seam)](#author-resolution-resolve-or-create-seam) — 404 lines
+- [Sources](#sources) — 3007 lines
+  - [1. CallersBox — by link (primary)](#1-callersbox--by-link-primary) — 211 lines
+  - [2. Caller's Companion migration (6.5)](#2-callers-companion-migration-65) — 414 lines
+  - [3. ContraDB (6.4)](#3-contradb-64) — 47 lines
+  - [Compound-shorthand fan-out: grand right and left (#295)](#compound-shorthand-fan-out-grand-right-and-left-295) — 244 lines
+  - [4. Generic JSON (6.6)](#4-generic-json-66) — 117 lines
+  - [Signed published collections (#862)](#signed-published-collections-862) — 49 lines
+  - [5. A list of titles (#823)](#5-a-list-of-titles-823) — 99 lines
+  - [6. A spreadsheet (CSV) (#2329)](#6-a-spreadsheet-csv-2329) — 232 lines
   - [7. A text or Markdown file (#2330)](#7-a-text-or-markdown-file-2330) — 85 lines
-  - [Simultaneous-action fan-out (`meanwhile`) (#591/#572)](#simultaneous-action-fan-out-meanwhile-591572) — 59 lines
-  - [Shared free-text figure parser (cross-cutting)](#shared-free-text-figure-parser-cross-cutting) — 299 lines
-  - [Balance-a-wave lines (CallersBox, #295 / taxonomy v21)](#balance-a-wave-lines-callersbox-295--taxonomy-v21) — 86 lines
-- [Error handling & testing](#error-handling--testing) — 14 lines
+  - [Simultaneous-action fan-out (`meanwhile`) (#591/#572)](#simultaneous-action-fan-out-meanwhile-591572) — 61 lines
+  - [Shared free-text figure parser (cross-cutting)](#shared-free-text-figure-parser-cross-cutting) — 1267 lines
+  - [Balance-a-wave lines (CallersBox, #295 / taxonomy v21)](#balance-a-wave-lines-callersbox-295--taxonomy-v21) — 179 lines
+- [Error handling & testing](#error-handling--testing) — 16 lines
 <!-- /section-index -->
 
 ## Pipeline
@@ -1376,6 +1376,18 @@ PR that added this mapping).
   through explicit serialization modes: share mode omits custom fields marked
   `shareable = false`, while backup mode preserves every custom field and value.
   Versioned schema; forward-compatible reader.
+- **A full backup is not imported.** A backup (a JSON object whose envelope
+  key is `backupContainer`) opened as a share file, or chosen, pasted or
+  fetched by URL on Import dances, is refused and pointed to Restore
+  (`isBackupContainerJson` and `ArchiveIntakeRejectionReason.backup` in
+  `app/lib/src/data/archive_intake_service.dart`; #2725). A file or
+  response over its import cap but within `kMaxBackupFileBytes` (50 MiB),
+  and any text longer than `importMaxResponseBytes` (8 MiB of UTF-16
+  units, a close proxy for bytes) on any route, is judged from its opening bytes alone
+  (`startsWithBackupEnvelope`), never parsed (#2759); shorter text is
+  parsed to decide. A `.csv`, `.txt` or
+  `.md` file is sniffed the same way at any size (see the spreadsheet's
+  *Bounding untrusted input*).
 - Deleted tags (schema v7). Tags are soft-deleted and their `dance_tags` rows are
   kept, so restoring a tag brings its dances back; a dance's `tagIds` never lists a
   tombstoned tag. A **backup-mode** archive therefore carries a `deletedTags` array,
@@ -1846,6 +1858,14 @@ columns (`kMaxCsvImportColumns`, 200) and cell length
 failure is a typed `CsvReadException` with its own localized message. More than
 500 rows (the shared-bundle soft cap) is allowed with a warning. The separator
 (`,`, `;` or tab) is detected from the header line and can be changed.
+
+Before any of that, the app's reader for a `.csv`, `.txt` or `.md` file
+(`readImportCsvTextBytesCapped`, `app/lib/src/data/import_io.dart`) checks
+the file's opening bytes for a full backup's envelope
+(`startsWithBackupEnvelope`), at any size up to `kMaxBackupFileBytes`
+(50 MiB): a backup saved under one of these names throws
+`ImportFileIsBackupException` and is sent to Restore rather than read as a
+spreadsheet or text document (#2755, #2764).
 
 ### 7. A text or Markdown file (#2330)
 

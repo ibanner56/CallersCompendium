@@ -1,7 +1,8 @@
 # Landing page (`site/`)
 
 Source for the public site at
-<https://ibanner56.github.io/CallersCompendium/>.
+<https://callerscompendium.com/> (`site/CNAME`; the
+`ibanner56.github.io/CallersCompendium/` address redirects there).
 
 It's a dependency-free static site — plain HTML, CSS, and a little vanilla JS.
 The landing page itself has **no build step**: what's in this folder is what

@@ -16,7 +16,7 @@ Flutter is pinned to the version in [`../.fvmrc`](../.fvmrc);
 `fvm`. From the repo root:
 
 ```sh
-fvm flutter pub get      # resolve the pub workspace (app + core)
+fvm flutter pub get      # resolve the pub workspace (app, core, server)
 cd app
 fvm flutter run          # run on the connected device / desktop
 TZ=Pacific/Honolulu fvm flutter test   # widget + unit tests, in CI's zone

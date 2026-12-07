@@ -21,11 +21,11 @@ file.
 |-------|-------|-------|-------|
 | App name | Both | 30 | `Caller's Compendium` |
 | Subtitle | Apple | 30 | `Organize & call contra dances` |
-| Short description | Play | 80 | `A local-first organizer for contra callers—catalog, program, and perform.` |
+| Short description | Play | 80 | `A local-first organizer for dance callers—catalog, program, and perform.` |
 | Promotional text | Apple | 170 | `An open-source dance organizer for Contra, ECD, and Squares callers. Catalog your dances, build set lists, and call from a large-print stage view—completely free.` |
 
 `Caller's Compendium` = 19 chars. `The caller's notebook` = 21. The short
-description above is 73 chars. Verify counts in the console before saving.
+description above is 72 chars. Verify counts in the console before saving.
 
 ## Keywords (Apple only)
 
@@ -45,7 +45,7 @@ description below front-loads the important terms naturally.
 ## Full description (both stores)
 
 Apple "Description" and Play "Full description" both allow up to 4000 chars. The
-text below is ~1.9k chars and works verbatim for both. (Apple doesn't render
+text below is ~2.5k chars and works verbatim for both. (Apple doesn't render
 Markdown; Play renders minimal formatting — the plain bullets below are fine for
 both.)
 
@@ -83,7 +83,8 @@ YOUR TERMS (DIALECT)
 
 IMPORTS
 - Bring dances in from The Caller's Box, ContraDB, and Caller's Companion, or from
-  a Caller's Compendium file — through a review-and-commit queue you can undo.
+  a Caller's Compendium file, a spreadsheet or a text file — through a
+  review-and-commit queue you can undo.
 
 YOUR DATA STAYS YOURS
 - Local-first: your collection lives on your device and the app works fully
@@ -126,8 +127,9 @@ GitHub. Tell us your device, the version, and what you were doing.
 
 - **Beta app description:**
   ```
-  Caller's Compendium is a free, offline organizer for contra dance callers:
-  catalog dances, build programs, and call from a large-print Perform mode. This
+  Caller's Compendium is a free, offline organizer for contra, English country
+  and square dance callers: catalog dances, build programs, and call from a
+  large-print Perform mode. This
   beta is for real callers to use it at real gigs and tell us what breaks. No
   account or sign-in; everything works offline. Optional: try an import (paste a
   ContraDB program link) to exercise a network feature.

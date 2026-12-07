@@ -107,7 +107,7 @@ branch's changes route to, and `--all` every gate
 
 ### Read the smallest thing that answers the question
 
-- Start from the repo map, [`docs/dev/README.md`](../README.md): one 2 KB read
+- Start from the repo map, [`docs/dev/README.md`](../README.md): one read
   routinely replaces several broad greps.
 - Do not read a **generated** document when you can read its source. Generated
   files carry a `<!-- generated-by: ... -->` marker at the top and are listed in

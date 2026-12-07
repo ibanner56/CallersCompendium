@@ -17,10 +17,10 @@ rule is in [`AGENTS.md`](../../AGENTS.md); this is the detail.
 ## The registry is the boundary
 
 `packages/compendium_core/lib/src/privacy/field_registry.dart` is the source of
-truth for whether a field may be transmitted. `docs/dev/data-classification.md`
-is **generated** from it by
+truth for whether a field may be transmitted. The field catalogue in
+`docs/dev/data-classification.md` is **generated** from it by
 `packages/compendium_core/tool/generate_data_classification_doc.dart` — never
-hand-edit the document, and read the registry rather than the rendering.
+hand-edit that block, and read the registry rather than the rendering.
 
 Code that decides whether a field may leave the device reads `EgressClass` from
 the registry rather than carrying its own allow-list, so there is exactly one

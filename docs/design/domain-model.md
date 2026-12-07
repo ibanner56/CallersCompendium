@@ -68,13 +68,14 @@ erDiagram
 | createdAt / updatedAt / deletedAt | timestamps | deletedAt = soft delete |
 
 **Calling history** is derived (a query over ProgramSlots), not stored on the
-dance. Two optional General settings narrow the base query (each gates it,
+dance. Optional settings (Settings ▸ Program ▸ Calling history) narrow the base query (each gates it,
 AND-combined, and the per-dance counts stay in lockstep with the detail
 history): *Require "mark performed"* restricts it to performed slots (off by
 default, so the base includes unperformed slots), and *Track calling history for
 all callers* (off + a default caller set) restricts it to programs whose host
 caller matches that default caller (trim + case-insensitive; issue #583) or
-whose host caller is unset (#850). Whatever the settings, an alternate slot
+whose host caller is unset (#850); *Require an event date for calling
+history* (off) leaves out programs with no event date. Whatever the settings, an alternate slot
 (`isAlt`) counts only once it is marked performed, while a primary counts as
 soon as its program contains the dance (maintainer ruling, 2026-10-28). The
 count, the Called filter, the detail history, venue repeats and the Last-called
@@ -283,8 +284,10 @@ its level; a program share does too for a custom level, while a shipped level
 still resolves through `DifficultyLevel.knownForId` and travels.
 
 ### Choreographer
-`id, name (unique), website?, notes?`. Merge tool needed eventually (imports
-create near-duplicates: "Gene Hubert" vs "Hubert, Gene").
+`id, name (unique), website?, notes?`. Imports create near-duplicates ("Gene
+Hubert" vs "Hubert, Gene"); the Authors manager (Settings ▸ Collection ▸
+Dances ▸ Authors) renames, merges and deletes them
+([tags-and-people.md](tags-and-people.md)).
 
 ### Venue
 `id, name, address1?, address2?, city?, stateProv?, country?, postalCode?,
@@ -330,6 +333,7 @@ page does not give two answers to when the dance runs.
 | createdAt/updatedAt/deletedAt | guestCaller?, walkthroughMinutes?, danceMinutes? (structured, not folded into `text`) |
 | calendarEventKey? (calendar import, #2352) | performedAt? (set when marked performed → the "called" flag for dance calling history; its time dates the call only when the program has no eventDate) |
 | eventRuleIds (applied event rules, #2340) | placeholderSearchId? (an unfilled placeholder's saved search, #2338) |
+| hideAlternates, dialectName? (Perform's dialect), payMinorUnits?/payCurrency?, archivedAt? (#2218) | isPurgedDance (a purged dance's tombstone: text, no danceId) |
 
 `band`, `caller` (primary/host caller), and `dancerLevel` are the CC-parity
 event-metadata fields (schema v3). `dancerLevel` is nullable free-text for now;

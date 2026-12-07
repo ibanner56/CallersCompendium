@@ -23,7 +23,7 @@ rendering.
 | What does the data model look like? | [`docs/design/domain-model.md`](../design/domain-model.md), [`docs/design/storage.md`](../design/storage.md) |
 | How do imports work? | [`docs/design/imports.md`](../design/imports.md) (large; read the section index at its head) |
 | What is a figure, formally? | [`docs/design/figure-taxonomy.md`](../design/figure-taxonomy.md), [`docs/design/dialect.md`](../design/dialect.md) |
-| What changed in taxonomy vN / schema vN / wire vN? | the version histories in [`figure-taxonomy.md`](../design/figure-taxonomy.md#taxonomy-version-history) (contra, and ECD under it), [`storage.md`](../design/storage.md#schema-version-history) and [`sync-spec.md`](../design/sync-spec.md#wire-version-history) — a bump appends its entry there in the same PR |
+| What changed in taxonomy vN / schema vN / wire vN? | the version histories in [`figure-taxonomy.md`](../design/figure-taxonomy.md#taxonomy-version-history) (contra, and ECD and square under it), [`storage.md`](../design/storage.md#schema-version-history) and [`sync-spec.md`](../design/sync-spec.md#wire-version-history) — a bump appends its entry there in the same PR |
 | How does search work? | [`docs/design/search.md`](../design/search.md) |
 | What may a field do — can it be exported? | the registry: `packages/compendium_core/lib/src/privacy/field_registry.dart` |
 | How do I cut a release? | [`releasing.md`](releasing.md) (steps), [agents/releasing.md](agents/releasing.md) (hazards), [`release-checklist.md`](release-checklist.md) |
@@ -119,7 +119,8 @@ line naming the tool and the source. Generated Dart carries its generator's own
 header instead (`// GENERATED CODE - DO NOT MODIFY BY HAND` from drift;
 `flutter gen-l10n` emits no marker at all), so `grep -rl 'generated-by:'` finds
 only the Markdown — the table below is the authoritative list. Never hand-edit
-one; a gate will fail, and the edit is lost at the next regeneration.
+one: the edit is lost at the next regeneration, and for most committed rows a
+gate fails first (the brand PNGs are not checked).
 
 | Generated | From | By |
 | --- | --- | --- |
@@ -130,6 +131,7 @@ one; a gate will fail, and the edit is lost at the next regeneration.
 | `packages/compendium_core/lib/src/storage/database.g.dart` | `tables.dart` | `build_runner` (drift) |
 | `packages/compendium_core/lib/src/sync/generated_sync_allow_list.dart` | `privacy/field_registry.dart` and `sync/wire_mapping.dart` | `packages/compendium_core/tool/generate_sync_allow_list.dart` (`test/sync/wire_mapping_test.dart` fails when it is stale) |
 | `packages/compendium_core/drift_schemas/generated/*.json` and `packages/compendium_core/test/storage/generated/*.dart` | a database written by `tool/write_head_database.dart` at each schema version | `drift_dev` — see [`drift_schemas/README.md`](../../packages/compendium_core/drift_schemas/README.md) |
+| launcher icons, launch marks, `app/assets/brand/mark-raised.png` and the macOS DMG background (committed PNGs) | the SVGs in `app/assets/brand/` | the scripts in `tools/brand/` — local only, not run or checked in CI; see [`app/assets/brand/README.md`](../../app/assets/brand/README.md) |
 
 `app/assets/docs/` is a byte-for-byte mirror, gated by
 `python3 tools/ci/sync_user_docs.py --check`; it deliberately carries **no**
