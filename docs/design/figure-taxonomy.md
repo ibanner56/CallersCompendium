@@ -6,18 +6,18 @@ community usage (aligned with The Caller's Box, e.g. "shoulder round" not
 "gypsy"/"gyre"). Canonical IDs are permanent; display names go through dialect.*
 
 <!-- section-index -->
-> **Section index.** This document is ~95 KB — read the section you
+> **Section index.** This document is ~191 KB — read the section you
 > need rather than the whole file. Line counts indicate size, not position;
 > follow the anchor. Keep this index current when you add or retitle a
 > section.
 
-- [Structure](#structure) — 27 lines
-- [Parameter types](#parameter-types) — 26 lines
-- [Move list v1 (~47)](#move-list-v1-47) — 29 lines
-- [Implementation status (v0.1 engine, roadmap 2.4)](#implementation-status-v01-engine-roadmap-24) — 657 lines
-- [Validation & rendering](#validation--rendering) — 69 lines
-- [Taxonomy version history](#taxonomy-version-history) — 647 lines
-- [Open questions (to resolve during implementation, with user input)](#open-questions-to-resolve-during-implementation-with-user-input) — 9 lines
+- [Structure](#structure) — 101 lines
+- [Parameter types](#parameter-types) — 28 lines
+- [Move list v1 (~47)](#move-list-v1-47) — 37 lines
+- [Implementation status (v0.1 engine, roadmap 2.4)](#implementation-status-v01-engine-roadmap-24) — 667 lines
+- [Validation & rendering](#validation--rendering) — 88 lines
+- [Taxonomy version history](#taxonomy-version-history) — 1824 lines
+- [Open questions (to resolve during implementation, with user input)](#open-questions-to-resolve-during-implementation-with-user-input) — 10 lines
 <!-- /section-index -->
 
 ## Structure
@@ -37,7 +37,8 @@ renderTemplate: "{who} allemande {hand} {turn}"   # canonical text rendering
 searchKeywords: [allemande, almond]
 ```
 
-- **Taxonomy is versioned data** (`taxonomyVersion`), shipped with the app,
+- **Taxonomy is versioned data** (`contraTaxonomyVersion`,
+  `ecdTaxonomyVersion`, `squareTaxonomyVersion`), shipped with the app,
   loaded per dance-form. Adding moves/params is additive; renames are
   migrations. Stored figures carry `schemaVersion` so old data always parses.
 - **Each form's taxonomy is chosen by `TaxonomyRegistry`**
@@ -717,9 +718,9 @@ choosers, defaults, `goodBeats`, aliases) is archived in the session files as
   refusal of N-1/N-2. The five tokens are also added to `_heyMeetTargetChoices`
   — a deliberate extension beyond ContraDB's `chooser_pairz` (which has no
   mixer-partner tokens), decided because without them a mixer's partial hey
-  cannot name the partner it runs until you meet. The importer still declines
-  the Caller's Box codes; wiring up the in-range codes is follow-up work
-  under #732. Purely additive: no existing
+  cannot name the partner it runs until you meet. The Caller's Box importer
+  maps the in-range codes `P0` and `P2`–`P5` to these tokens
+  (`tcbPassPeople`); `P6`+ and every `P-n` still decline. Purely additive: no existing
   figure's derived output changes; the tokens ride the existing `figures_json`
   codec, so no DB migration is implied.
 
@@ -1903,7 +1904,7 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     it as an unstated amount (no amount is seeded), and a saved `other`
     default is no longer applied (`skipsMoveDefault`).
   - `figure_8` gains a `double` flag (default false), amending v39 because
-    v39 has not shipped. Display wording only: it changes the figure's line
+    v39 had not shipped. Display wording only: it changes the figure's line
     ("ones lead a double half figure 8 up between twos, twos cast down the
     outside"), not canonical text or beats, so it owes no rebuild. The cast is
     the first pass mirrored (up -> down, down -> up) by the pair the line names
@@ -2493,7 +2494,7 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     intact (the #358 raw-id fallback).
   - v40 also merges **pass by and pass through into one figure**,
     `pass_through`, keeping `pass_by` as an alias, amending v40 because v40
-    has not shipped. The maintainer's design (2026-11-24, recorded in the
+    had not shipped. The maintainer's design (2026-11-24, recorded in the
     description of the PR that adds it): one figure with `who`, `where`,
     `shoulder` and `beats`, plus a pass type (`by` or `through`) under the
     editor's "More options"; both names stay and no picker entry is added; a
@@ -2759,7 +2760,7 @@ instead, which the gate cannot see.
     CALLERLAB also lists. Migration: no stored figure changes. A dance that
     already held `sq_` IDs was indexed while they were unknown, so a one-time
     canonical/FTS rebuild runs, guarded by
-    `squareTaxonomyCanonicalRebuildDoneKey`. That marker has not shipped
+    `squareTaxonomyCanonicalRebuildDoneKey`. That marker had not shipped
     either, so the rebuild a release runs writes the amended text. **Older devices.** A build without
     this taxonomy shows an `sq_` figure as an unknown move and keeps it as it
     is (ADR-007 §5.1).
