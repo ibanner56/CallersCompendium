@@ -19795,7 +19795,7 @@ abstract class AppLocalizations {
   /// Explanation under the Formation balance factor in the suggestions editor.
   ///
   /// In en, this message translates to:
-  /// **'Avoid the formation of the dance before, and formations the program already has many of.'**
+  /// **'Keep a contra evening near the usual mix: about two thirds improper, a third Becket, and any other formation once or twice at most.'**
   String get suggestionFactorFormationBalanceHelp;
 
   /// Name of the suggestion factor that fits dance difficulty to a chosen shape over the evening.
@@ -19918,17 +19918,35 @@ abstract class AppLocalizations {
   /// **'{formation}, like the next dance'**
   String suggestionReasonSameFormationNext(String formation);
 
-  /// Suggestion reason: the program already has many dances in this formation. {count} is at least 3.
+  /// Suggestion reason: the program already has more dances in this formation than a typical evening. {count} is at least 2.
   ///
   /// In en, this message translates to:
   /// **'Already {count} {formation} dances tonight'**
   String suggestionReasonFormationCommon(int count, String formation);
 
-  /// Suggestion reason: no other dance in the program is in this formation.
+  /// Suggestion reason: no other dance in the program is in this formation, which a typical evening has some of (duple improper or Becket).
   ///
   /// In en, this message translates to:
   /// **'{formation}: the first tonight'**
   String suggestionReasonFirstFormation(String formation);
+
+  /// Suggestion reason: the program has fewer dances in this formation (duple improper or Becket) than a typical evening, so this one would bring it closer.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer {formation} dances tonight than usual'**
+  String suggestionReasonFormationBelowShare(String formation);
+
+  /// Suggestion reason: the program already has {count} dances in a less common formation (anything other than duple improper or Becket); an evening usually has one or two at most. {count} is at least 1.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Already one dance tonight in a less common formation} other{Already {count} dances tonight in less common formations}}'**
+  String suggestionReasonUncommonFormations(int count);
+
+  /// Suggestion reason: adding this dance here would put {count} dances in the same formation (Becket, or a less common one) next to each other. {count} is at least 3.
+  ///
+  /// In en, this message translates to:
+  /// **'Would make {count} {formation} dances in a row'**
+  String suggestionReasonFormationRun(int count, String formation);
 
   /// Suggestion reason: the dance's level fits the chosen difficulty curve at this point of the program.
   ///

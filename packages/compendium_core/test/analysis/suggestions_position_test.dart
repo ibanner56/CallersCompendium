@@ -258,12 +258,53 @@ void main() {
       );
       expect(same.neighbor, SuggestionNeighbor.next);
       expect(same.neighborDanceId, 'becket');
-      // The improper candidate matches A, before it.
-      final before = of(r, 'improper').reasons.singleWhere(
+      // The improper candidate matches A, before it, but improper next to
+      // improper is the usual evening and is not marked.
+      expect(
+        of(r, 'improper').reasons.map((x) => x.kind),
+        isNot(contains(SuggestionReasonKind.sameFormationAsNeighbor)),
+      );
+      // A Becket before the position is named on the previous side.
+      final r2 = rank(
+        program: [becket, a],
+        position: SuggestionPosition(
+          slotsBefore: [slot('becket')],
+          slotsAfter: [slot('A')],
+        ),
+        candidates: [becketCandidate],
+        settings: only(SuggestionFactor.formationBalance),
+      );
+      final previous = of(r2, 'becket-candidate').reasons.singleWhere(
         (x) => x.kind == SuggestionReasonKind.sameFormationAsNeighbor,
       );
-      expect(before.neighbor, SuggestionNeighbor.previous);
-      expect(before.neighborDanceId, 'A');
+      expect(previous.neighbor, SuggestionNeighbor.previous);
+      expect(previous.neighborDanceId, 'becket');
+    });
+
+    test('formation balance counts a Becket run on both sides', () {
+      final before = dance('becket-before', [
+        fig('circle', 16),
+      ], shape: FormationShape.becketCw);
+      final after = dance('becket-after', [
+        fig('circle', 16),
+      ], shape: FormationShape.becketCcw);
+      final candidate = dance('becket-candidate', [
+        fig('circle', 16),
+      ], shape: FormationShape.becketCw);
+      final r = rank(
+        program: [a, before, after],
+        position: SuggestionPosition(
+          slotsBefore: [slot('A'), slot('becket-before')],
+          slotsAfter: [slot('becket-after')],
+        ),
+        candidates: [candidate],
+        settings: only(SuggestionFactor.formationBalance),
+      );
+      final run = of(
+        r,
+        'becket-candidate',
+      ).reasons.singleWhere((x) => x.kind == SuggestionReasonKind.formationRun);
+      expect(run.count, 3);
     });
 
     test('reads the difficulty curve at the position, not at the end', () {
