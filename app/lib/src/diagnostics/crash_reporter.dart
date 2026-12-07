@@ -143,6 +143,8 @@ void installGlobalErrorHandlers(
 /// app silently.
 void runGuarded(void Function() body, CrashLogSink sink) {
   runZonedGuarded(body, (error, stack) {
+    // diagnostics: silent — this IS the crash log's writer for uncaught async
+    // errors; routing it through logCaughtError would only reach this sink.
     sink.record(error, stack, source: 'runZonedGuarded');
   });
 }
