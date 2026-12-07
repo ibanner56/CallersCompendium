@@ -130,7 +130,9 @@ will help.
 
 All feedback is voluntary and goes through GitHub, where it stays public and
 searchable so others can benefit. Nothing is collected automatically — **the app
-has no telemetry** and never phones home. You choose what to send and when.
+has no telemetry**, and it goes online only for things you start or turn on,
+such as an import, an update check or Device Sync. You choose what to send and
+when.
 
 Pick the channel that fits:
 

@@ -53,8 +53,11 @@ notes.
 Caller's Compendium is **local-first and offline by design**. Your dances,
 programs, and settings live on your device; the app doesn't run analytics,
 tracking, or telemetry, and it doesn't phone home. Online sources (for example,
-importing from community databases) are strictly **import-only** actions you
-initiate. The one feature that sends library data to a server is
+importing from community databases, or reading programs from your calendar) are
+strictly **import-only**, and run only when you start them or turn them on. The
+update check, which you start or turn on (it is off by default), downloads a
+signed version file and sends nothing about you. The one feature that sends
+library data to a server is
 **Device Sync**, which is experimental, off by default, and runs only after you
 connect a sync store yourself; its design and threat model are in
 [ADR-004](docs/adr/004-device-sync-and-athenaeum.md), and the sync server in

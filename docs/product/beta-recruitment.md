@@ -110,7 +110,8 @@ Fill in the bracketed bits. Keep links intact. Trim to fit each venue's norms.
 >
 > - **It's yours.** Local-first — your collection lives on your own device, works
 >   fully offline, no account to create, and **no telemetry or tracking of any
->   kind**. Nothing phones home.
+>   kind**. It goes online only when you ask it to: an import, an update check,
+>   or Device Sync if you turn it on.
 > - **Your data is portable.** One-file backup and restore is built in, so you're
 >   never locked in, and you can move between devices freely.
 > - **It speaks your language.** Role names and wording are configurable

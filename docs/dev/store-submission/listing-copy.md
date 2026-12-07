@@ -20,7 +20,7 @@ file.
 | Field | Store | Limit | Draft |
 |-------|-------|-------|-------|
 | App name | Both | 30 | `Caller's Compendium` |
-| Subtitle | Apple | 30 | `Organize & call contra dances` |
+| Subtitle | Apple | 30 | `Organize & call dances` |
 | Short description | Play | 80 | `A local-first organizer for dance callers—catalog, program, and perform.` |
 | Promotional text | Apple | 170 | `An open-source dance organizer for Contra, ECD, and Squares callers. Catalog your dances, build set lists, and call from a large-print stage view—completely free.` |
 
@@ -135,7 +135,7 @@ GitHub. Tell us your device, the version, and what you were doing.
   ContraDB program link) to exercise a network feature.
   ```
 - **Feedback email:** compendium@contra.dance
-- **Marketing URL:** https://ibanner56.github.io/CallersCompendium/
+- **Marketing URL:** https://callerscompendium.com/
 - **Privacy Policy URL:** https://ibanner56.github.io/CallersCompendium/privacy/
 - **What to test:** Collection search, building a Program and viewing the matrix,
   Perform mode at a real dance, switching Dialect, and importing from a source.
@@ -233,8 +233,8 @@ Expected outcome: **Apple 4+ / Google "Everyone."**
 | Gambling / contests | None |
 | Horror / fear themes | None |
 | Mature/suggestive themes | None |
-| **Unrestricted web access / embedded browser** | **No** — the app only fetches specific import URLs the user explicitly provides (or a chosen source's endpoint), over HTTPS, and does not render arbitrary web pages; it is **not** a general web browser. Requests pass an SSRF guard that requires HTTPS and blocks localhost/LAN/reserved addresses. The Caller's Box and ContraDB import sources are further restricted to a fixed host allowlist (`ibiblio.org`/`www.ibiblio.org` under the `/contradance/thecallersbox/` mirror prefix for Caller's Box; `contradb.com`/`www.contradb.com` for ContraDB — #621, #667, #766); only the generic Caller's-Compendium-JSON-file import source still accepts any public DNS host the user supplies, by design, to support a user's own self-hosted JSON export |
-| User-generated content shared publicly / social features | No — sharing is device-to-device (AirDrop / files); there is no public feed or messaging |
+| **Unrestricted web access / embedded browser** | **No** — the app only fetches specific import URLs the user explicitly provides (or a chosen source's endpoint), over HTTPS, and does not render arbitrary web pages; it is **not** a general web browser. Requests pass an SSRF guard that requires HTTPS and blocks localhost/LAN/reserved addresses. The Caller's Box and ContraDB import sources are further restricted to a fixed host allowlist (`ibiblio.org`/`www.ibiblio.org` under the `/contradance/thecallersbox/` mirror prefix for Caller's Box; `contradb.com`/`www.contradb.com` for ContraDB — #621, #667, #766); the generic Caller's-Compendium-JSON-file import source and the calendar import still accept any public DNS host the user supplies, through the same guard, by design: a user's own self-hosted JSON export, and the user's own calendar's iCal address. Device Sync talks only to the sync server address the user connects to (the project's default or their own) |
+| User-generated content shared publicly / social features | No — sharing is by file (AirDrop / files), and a Device Sync store is reachable only by whoever has its sync phrase; there is no public feed, directory or messaging |
 | Data collection for ads / tracking | None |
 | Made primarily for children | No — a utility for adult callers |
 

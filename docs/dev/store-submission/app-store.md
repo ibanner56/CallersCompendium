@@ -149,8 +149,10 @@ Internal testing (≤100 teammates, instant) is already live. "Open beta" is
 - [x] **Broken/placeholder content** — make sure the seeded "Baby Rose" dance and
   all tabs work on a clean install.
 - [ ] **Reviewer can't reach a feature** — spell out that everything is offline and
-  login-free; give steps to trigger an import (paste a ContraDB link) so the one
-  network feature is demonstrable.
+  login-free; give steps to trigger an import (paste a ContraDB link) so a
+  network feature is demonstrable. The others are user-started or off by
+  default: published collections, the update check, the calendar import and
+  Device Sync.
 - [ ] **Privacy string / permission mismatch** — the one runtime permission is
   the **camera** (#2328): **Take a photo** in **Add figures from text**, and
   **Scan a dance code** in **Import…** (#2336), open the system camera through

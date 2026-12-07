@@ -65,7 +65,7 @@ Keep this handy — every form asks some slice of it.
 | Ads | **None** |
 | Developer / seller | Isaac Banner (individual) |
 | Support email | compendium@contra.dance |
-| Support / marketing site | <https://ibanner56.github.io/CallersCompendium/> |
+| Support / marketing site | <https://callerscompendium.com/> |
 | Source & issues | <https://github.com/ibanner56/CallersCompendium> |
 | Privacy policy URL | <https://ibanner56.github.io/CallersCompendium/privacy/> (published from `site/privacy/index.html`, which is authoritative; [`privacy-policy.md`](privacy-policy.md) is its hand-kept mirror) |
 | License | AGPL-3.0-only (source-available) |
