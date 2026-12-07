@@ -1,6 +1,7 @@
 # Design: Selectable text on desktop
 
-*Design note N5 · v0.2 (2026-10-30) · **Status: decided, not built.** Answers
+*Design note N5 · v0.2 (2026-10-30) · **Status: decided; S1 (dance detail, `SelectableContent`) built, S2 (program
+summary) not.** Answers
 audit finding PLAT-17 ("Dance content cannot be selected or copied piecemeal")
 from the 2026-10 behavior audit. The maintainer answered its five questions on
 2026-10-29/30, each as this note recommended (N5-1 … N5-5 in

@@ -199,7 +199,7 @@ Documentation drift is this repo's most persistent defect class.
     considering a core package bump at release time, so a missing entry
     silently suppresses the bump as well as the note.
   - **A core entry does not substitute for an app entry.** If a core change has
-    a user-visible outcome in the app, require an entry in         both audience objects and `user_visible: true`:
+    a user-visible outcome in the app, require an entry in both audience objects and `user_visible: true`:
     the core entry records the core package version, while the app entry is what
     `tools/release/gen_release_notes.py` publishes. Flag a PR that has only the
     core entry for that outcome.
@@ -290,8 +290,8 @@ mechanical; a diff that violates one is a hard fail, not an opinion:
   embeds a URL can leak it into exported diagnostics.)
 - **schema-gate / version-history** — a schema or taxonomy bump must ship its
   required entries and never ride a PATCH release; the version ledger must gain
-  the matching entry (schema, contra and ECD taxonomy, and sync wire version
-  each have one). A released schema version's dump may change only to
+  the matching entry (schema, contra, ECD and square taxonomy, and sync wire
+  version each have one). A released schema version's dump may change only to
   semantically equal JSON, and its schema class not at all; it cannot see an
   edit to a released `if (from < N)` step.
 - **changelog-gate** — pending fragments must be compiled and consumed at release.

@@ -1,7 +1,8 @@
 # Design: Search
 
-*Roadmap item 3.2 · v0.1 (2026-07-11). Fills the "future search design in
-Phase 3" placeholder in [storage.md](storage.md) "Search execution". Search
+*Roadmap item 3.2 · v0.1 (2026-07-11). Fills what was the "future search design in
+Phase 3" placeholder in [storage.md](storage.md) "Search execution", which now
+links here. Search
 lives in the core package as a composable filter tree that compiles to a single
 SQL query over the derived indexes; the UI (3.2c) is a thin builder over that
 tree. Conforms to [ux.md](ux.md) §1 and [dialect.md](dialect.md)
@@ -693,7 +694,8 @@ Binds, in emission order: `['contra', 'petronella', 'B1', 'swing']`.
 ## Schema v2 migration
 
 > **Historical.** This section records the v1 → v2 plan as it was written.
-> v2 is below the v20 floor (#837): no step here can fire, the
+> v2 is below the schema floor (`kMinSupportedSchemaVersion`, v20 when #837
+> set it and v40 now): no step here can fire, the
 > `test/storage/fixtures/v1.sqlite` fixture it calls for is gone, and the
 > indexes actually created are listed in `database.dart` (`searchIndexSql`).
 
@@ -997,7 +999,7 @@ immutable JSON value:
   search returns, or its order.
 - Settings that are not part of a search stay live: `callerFilter`,
   `performedOnly`, `requireEventDate` and `tracking` come from Settings ▸
-  Calling history when the search runs, not when it was saved.
+  Program ▸ Calling history when the search runs, not when it was saved.
 
 **A history window is a distance, never a date.** The panel holds the Called
 filter's window as `historyMonths` or `historySince`; the spec stores
@@ -1316,7 +1318,9 @@ a query returned, off the UI thread. Its benchmark case and timing are in
 
 ## Open questions
 
-Flagged for coordinator/user input before 3.2b:
+Flagged for coordinator/user input before 3.2b. 3.2b and 3.2c have since
+shipped (see [Delivery](#delivery)); the list is kept as the record of what
+was asked. `ThenFilter` takes `FigureQuery` operands, as Q1 recommends.
 
 1. **`ThenFilter` operand grammar** *(want input)*. This doc recommends `ThenFilter`
    operands are `FigureQuery` (figure leaves + `FigureAnd`/`FigureOr`/
@@ -1374,4 +1378,6 @@ Both follow-ups have shipped: **3.2b** (core — `DanceFilter`/`FigureQuery`,
 dance-model backfill lands (design/domain-model.md "CC parity backfill").*
 
 - Optional `composedOn`/`revisedOn` become scalar leaves + sort keys if those
-  land as core columns rather than custom fields.
+  land as core columns rather than custom fields. *Update:* both landed as
+  `Dance` fields; `composedOn` is a sort key (`SearchSort.composedOn`), and
+  neither has a filter leaf.

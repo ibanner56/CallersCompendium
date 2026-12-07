@@ -1,7 +1,7 @@
 # Design: Bulk selection
 
 *Design note N4 for audit finding FIND-8 · v0.2 (2026-10-30) · **Status: decided;
-S1 (Select all, the not-shown count), S2 (grouping kept while selecting, section checkboxes) and S4 (Set status, the grouped ⋮ menu) built, the rest not.** The maintainer chose "design note now" for `design-bulk-select` in
+S1 (Select all, the not-shown count), S2 (grouping kept while selecting, section checkboxes), S3 (Delete) and S4 (Set status, the grouped ⋮ menu) built; S5 (Add to program) and S6 (Add source) not.** The maintainer chose "design note now" for `design-bulk-select` in
 `maintainer-decisions-2026-10-29.md`, and answered this note's six questions on
 2026-10-29/30 (N4-1 … N4-6 in `maintainer-decisions-2026-10-30.md`). Those are
 quoted under [Decisions](#decisions). One answer differs from the

@@ -6,6 +6,11 @@ upgrades the screens defined in [design/ux.md](ux.md) without re-scoping their
 information architecture. Visual approach: **Refined Material 3** — stay native,
 add a real design-system layer. No heavy third-party UI kit.*
 
+*Status: built. The tokens and theme (`app/lib/src/theme/`), the bundled
+Fraunces and Atkinson Hyperlegible fonts, the theme gallery (§4A), custom
+themes (§4B) and the sectioned Settings (§4C) all ship. §0's summary and §8
+describe the app as it was when this was drafted.*
+
 ## 0. Summary & decisions
 
 The app is functional but visually unfinished: the entire theme is two inline
@@ -627,7 +632,9 @@ As Appearance grew (gallery + custom themes) and Dialect is set to expand, the
 single scrolling Settings page became unwieldy. Settings is now a **master–detail
 shell** (`screens/settings_screen.dart`):
 
-- A `_SettingsSection` enum (currently **Appearance**, **Dialect**) is the single
+- A `_SettingsSection` enum (first **Appearance** and **Dialect**; now twelve
+  sections, General to About, in the order
+  [settings.md](../user/settings.md#finding-settings) lists) is the single
   source of truth for the sidebar; adding a page is one enum value plus its
   content in `_content`.
 - **Wide (≥ 900 px of window width, the app-wide split width in
@@ -635,9 +642,10 @@ shell** (`screens/settings_screen.dart`):
   (`_SettingsSidebar`), selection shown by the highlighted tile **and** a filled
   icon (never color alone). **Narrow:** the sidebar is a list whose rows push the
   section as its own page with a back-navigable app bar.
-- Each section is its own widget (`_AppearanceView`, `_DialectView`), so state
-  (theme selection, dialect) stays lifted in the screen and the panes rebuild
-  live via the existing scopes.
+- Each section is its own widget under `screens/settings/` (`AppearanceSection`,
+  `DialectSection`, …) that owns its own loading; the shell only routes to
+  them, and the theme and the dialects reach their panes through their scopes
+  (`AppThemeScope`, `DialectLibraryScope`).
 
 ## 5. Component direction — before → after
 
@@ -784,7 +792,8 @@ Confirmed directly against the current source before writing this doc:
 
 ## 9. Roadmap integration
 
-This work is **not currently on the roadmap** and is net-new. It should be added
+*Written before the work started; it has since shipped (see the status line
+at the top) without a roadmap phase of its own.* This work is **not currently on the roadmap** and is net-new. It should be added
 as its own "Phase UX" (items UX-0…UX-6 above), sequenced so UX-0/UX-1 land with
 Phase 5 Performance mode. Deliverables to follow this doc: annotated
 before/after mockups committed under `docs/design/wireframes/` (optional), and

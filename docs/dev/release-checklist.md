@@ -10,14 +10,12 @@ explicitly mark N/A with a reason. "Gate" = must pass before tagging.
 
 ## Next release from main
 
-Text already on `main` names **0.11.0** as the next app version: the user
-guide (`docs/user/backup-portability.md`) says a backup holding an archived
-program needs 0.11.0 or later, and `server/CHANGELOG.md` names app `0.11.0`. Since `v0.10.0-beta`, `main`
-has also raised the schema (41 → 42), the schema floor (39 → 40) and the
-contra taxonomy (39 → 40), and can write backup version 3. So the next tag cut
-from `main` is `v0.11.0-beta`, unless that text changes with it. It must not
-be tagged before **2026-11-30**, the end of life of 0.7.0 that the floor raise
-relies on (§2). Update this section when that tag is cut.
+`v0.11.0-beta` is the newest tag. `main` carries the preparation of
+**`v0.11.1-beta`** (#2770: app `0.11.1`, compendium_core `0.12.1`). Since
+`v0.11.0-beta`, `main` has not moved the schema (42), the schema floor (40) or
+the contra taxonomy (40), so a patch tag on the 0.11 line is allowed (§1:
+never raise the schema in a patch release). Update this section when that tag
+is cut.
 
 ## 0. Pre-flight
 - [ ] main is green: your target commit's CI passed — Format/analyze/test and the
@@ -112,8 +110,11 @@ relies on (§2). Update this section when that tag is cut.
 - [ ] Every schema migration since the last release has a v(N-1)→vN migration test
  proving: new tables/columns exist, user_version tracks, pre-existing user
  data survives (no silent loss/backfill surprises).
-- [ ] Import/undo round-trips verified for each supported source (JSON, Caller's
- Box, ContraDB, CC .USR): import → undo restores prior state losslessly.
+- [ ] Import/undo round-trips verified for each supported source (a
+ `.ccshare`/`.json` file or dance code, Caller's Box, ContraDB, a title list, a
+ published collection, a spreadsheet (CSV), a typed-up text or Markdown file,
+ CC .USR; the list is the user guide's `imports.md`, "Choose your import"):
+ import → undo restores prior state losslessly.
 - [ ] Fresh-install path works (DB created at current schema, no migration).
 - [ ] If `kMinSupportedSchemaVersion` rose since the last release: either
  `tools/release/retirements.json` has an entry for the builds below the new
@@ -209,7 +210,7 @@ relies on (§2). Update this section when that tag is cut.
  actually changed (editing it triggers the full build matrix) — see
  [releasing.md → Keeping the landing page aligned](releasing.md#keeping-the-landing-page-aligned).
  (Downloads self-update from `beta.json`; only the editorial copy needs a look.)
- After publishing, confirm <https://ibanner56.github.io/CallersCompendium/> shows
+ After publishing, confirm <https://callerscompendium.com/> shows
  the new version — `pages-site.yml` redeploys on merge to `main`, or run
  `gh workflow run pages-site.yml`.
 
@@ -339,13 +340,13 @@ relies on (§2). Update this section when that tag is cut.
 
 ## 9. Tag & publish
 - [ ] Release notes drafted (see the [first-beta](release-notes-first-beta.md) / [recurring &amp; stable](release-notes-recurring.md) guide) and reviewed.
-- [ ] Starting with the next minor release, the codename choice is recorded:
-  carry forward the prior codename or choose a new one. The annotated tag
-  contains exactly one `Release codename: <name>` line (80 characters or fewer,
-  no control characters), and is on the exact reviewed commit: `vX.Y.Z-beta` or
-  `vX.Y.Z`. Legacy tags without this line are recovered with the tag as their
-  title.
-- [ ] GitHub Release created from the tag, marked "Pre-release", artifacts attached.
+- [ ] The codename choice is recorded: carry forward the prior codename or
+  choose a new one. The tag is annotated and contains exactly one
+  `Release codename: <name>` line (80 characters or fewer, no control
+  characters), and is on the exact reviewed commit: `vX.Y.Z-beta` or `vX.Y.Z`.
+  The release workflow refuses a tag from v0.4.0 on without that line; only
+  older legacy tags are recovered with the tag as their title.
+- [ ] GitHub Release created from the tag (marked "Pre-release" for a `-beta` tag), artifacts attached.
 - [ ] GitHub Release title matches the codename carried by the tag.
 - [ ] Post-publish: download each artifact FROM the release and re-launch once
  (catches broken uploads).
