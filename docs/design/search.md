@@ -997,9 +997,10 @@ immutable JSON value:
 - `tagsMatchAll` and the sort **direction** are stored, though the panel does not
   persist them on its own: leaving them out would change which dances a saved
   search returns, or its order.
-- Settings that are not part of a search stay live: `callerFilter`,
-  `performedOnly`, `requireEventDate` and `tracking` come from Settings ▸
-  Program ▸ Calling history when the search runs, not when it was saved.
+- Settings that are not part of a search stay live: `performedOnly`,
+  `requireEventDate` and `tracking` come from Settings ▸ Program ▸ Calling
+  history, and `callerFilter` from the default caller (Settings ▸ Defaults ▸
+  Program defaults), when the search runs, not when it was saved.
 
 **A history window is a distance, never a date.** The panel holds the Called
 filter's window as `historyMonths` or `historySince`; the spec stores

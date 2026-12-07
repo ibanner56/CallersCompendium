@@ -10,12 +10,12 @@ explicitly mark N/A with a reason. "Gate" = must pass before tagging.
 
 ## Next release from main
 
-`v0.11.0-beta` is the newest tag. `main` carries the preparation of
-**`v0.11.1-beta`** (#2770: app `0.11.1`, compendium_core `0.12.1`). Since
-`v0.11.0-beta`, `main` has not moved the schema (42), the schema floor (40) or
-the contra taxonomy (40), so a patch tag on the 0.11 line is allowed (§1:
-never raise the schema in a patch release). Update this section when that tag
-is cut.
+`v0.11.1-beta` is the newest tag, cut from its preparation commit (#2770: app
+`0.11.1`, compendium_core `0.12.1`). Since `v0.11.0-beta`, `main` has not moved
+the schema (42), the schema floor (40) or the contra taxonomy (40), so the next
+release may be a patch tag on the 0.11 line unless a change raises the schema
+first (§1: never raise the schema in a patch release). Update this section when
+the next release's preparation lands.
 
 ## 0. Pre-flight
 - [ ] main is green: your target commit's CI passed — Format/analyze/test and the
@@ -222,7 +222,7 @@ is cut.
 
 ## 6. Smoke test (do on a real build of the tagged commit)
 - [ ] Create/edit/delete a Dance; soft-delete + restore.
-- [ ] Create/edit/duplicate/soft-delete a Program; Recently Deleted restore/purge.
+- [ ] Create/edit/duplicate/soft-delete a Program; Recently deleted restore/purge.
 - [ ] Run one import per source; confirm result dialog counts + undo.
 - [ ] Search/filter with a non-default dialect; confirm enrichment resolves.
 - [ ] Navigate Collection ⇄ Programs; Settings reachable.

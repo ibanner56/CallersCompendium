@@ -12,7 +12,7 @@ contra, English country and square dance callers. Keep your collection of dances
 events, and call from a large-print, stage-ready view — on your computer,
 tablet, or phone, with or without an internet connection.
 
-**[Website](https://ibanner56.github.io/CallersCompendium/)** ·
+**[Website](https://callerscompendium.com/)** ·
 **[Download](https://github.com/ibanner56/CallersCompendium/releases)** ·
 **[User Guide](docs/user/README.md)** ·
 **[Join the beta](docs/beta/beta-guide.md)**
@@ -104,7 +104,7 @@ stay up to date.
 
 | For | Start here |
 |---|---|
-| Callers using the app | [User Guide](docs/user/README.md) — also inside the app and on the [website](https://ibanner56.github.io/CallersCompendium/guide/) |
+| Callers using the app | [User Guide](docs/user/README.md) — also inside the app and on the [website](https://callerscompendium.com/guide/) |
 | Beta testers | [Beta guide](docs/beta/beta-guide.md) and [test charter](docs/beta/test-charter.md) |
 | Contributors | [CONTRIBUTING.md](CONTRIBUTING.md) and the [developer docs map](docs/dev/README.md) |
 | What's planned | [Roadmap](docs/ROADMAP.md) |

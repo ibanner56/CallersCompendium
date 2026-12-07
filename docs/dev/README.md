@@ -119,8 +119,8 @@ line naming the tool and the source. Generated Dart carries its generator's own
 header instead (`// GENERATED CODE - DO NOT MODIFY BY HAND` from drift;
 `flutter gen-l10n` emits no marker at all), so `grep -rl 'generated-by:'` finds
 only the Markdown — the table below is the authoritative list. Never hand-edit
-one: the edit is lost at the next regeneration, and for every row but the brand
-PNGs a gate fails first.
+one: the edit is lost at the next regeneration, and for most committed rows a
+gate fails first (the brand PNGs are not checked).
 
 | Generated | From | By |
 | --- | --- | --- |

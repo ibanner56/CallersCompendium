@@ -1382,8 +1382,8 @@ PR that added this mapping).
   (`isBackupContainerJson` and `ArchiveIntakeRejectionReason.backup` in
   `app/lib/src/data/archive_intake_service.dart`; #2725). A file or
   response over its import cap but within `kMaxBackupFileBytes` (50 MiB),
-  and on Import dances any text longer than `importMaxResponseBytes`
-  (8 MiB), is judged from its opening bytes alone
+  and any text longer than `importMaxResponseBytes` (8 MiB of UTF-16
+  units, a close proxy for bytes) on any route, is judged from its opening bytes alone
   (`startsWithBackupEnvelope`), never parsed (#2759); shorter text is
   parsed to decide. A `.csv`, `.txt` or
   `.md` file is sniffed the same way at any size (see the spreadsheet's

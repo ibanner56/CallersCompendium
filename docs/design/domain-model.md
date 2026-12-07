@@ -68,13 +68,14 @@ erDiagram
 | createdAt / updatedAt / deletedAt | timestamps | deletedAt = soft delete |
 
 **Calling history** is derived (a query over ProgramSlots), not stored on the
-dance. Two optional settings (Settings ▸ Program ▸ Calling history) narrow the base query (each gates it,
+dance. Optional settings (Settings ▸ Program ▸ Calling history) narrow the base query (each gates it,
 AND-combined, and the per-dance counts stay in lockstep with the detail
 history): *Require "mark performed"* restricts it to performed slots (off by
 default, so the base includes unperformed slots), and *Track calling history for
 all callers* (off + a default caller set) restricts it to programs whose host
 caller matches that default caller (trim + case-insensitive; issue #583) or
-whose host caller is unset (#850). Whatever the settings, an alternate slot
+whose host caller is unset (#850); *Require an event date for calling
+history* (off) leaves out programs with no event date. Whatever the settings, an alternate slot
 (`isAlt`) counts only once it is marked performed, while a primary counts as
 soon as its program contains the dance (maintainer ruling, 2026-10-28). The
 count, the Called filter, the detail history, venue repeats and the Last-called

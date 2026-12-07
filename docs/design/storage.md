@@ -1127,7 +1127,7 @@ different questions and are deliberately not collapsed into fewer columns:
 | Column | Question it answers |
 | --- | --- |
 | `updated_at` | Which copy's **content** is newer. |
-| `deleted_at` | **Retention**: NULL is live, non-NULL is a tombstone and starts the purge / "Recently Deleted" countdown. |
+| `deleted_at` | **Retention**: NULL is live, non-NULL is a tombstone and starts the purge / "Recently deleted" countdown. |
 | `existence_at` | Which **existence transition** — live→deleted or deleted→live — happened later. |
 
 `existence_at` is separate from `updated_at` because an ordinary content edit

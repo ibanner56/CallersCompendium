@@ -643,8 +643,8 @@ shell** (`screens/settings_screen.dart`):
   icon (never color alone). **Narrow:** the sidebar is a list whose rows push the
   section as its own page with a back-navigable app bar.
 - Each section is its own widget under `screens/settings/` (`AppearanceSection`,
-  `DialectSection`, …) that owns its own loading; the shell only routes to
-  them, and the theme and the dialects reach their panes through their scopes
+  `DialectSection`, …) that owns its own loading; the shell picks the section and hands it
+  the callbacks it needs, and the theme and the dialects reach their panes through their scopes
   (`AppThemeScope`, `DialectLibraryScope`).
 
 ## 5. Component direction — before → after
