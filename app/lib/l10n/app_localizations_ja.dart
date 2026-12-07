@@ -13042,7 +13042,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get suggestionFactorFormationBalanceHelp =>
-      '前のダンスと同じフォーメーションや、プログラムにすでに多いフォーメーションを避けます。';
+      'コントラの夜をいつもの配分に近づけます：およそ3分の2をインプロパー、3分の1をBecketにし、ほかのフォーメーションは多くても1〜2回に。';
 
   @override
   String get suggestionFactorDifficultyCurveTitle => '難易度の流れ';
@@ -13131,6 +13131,26 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String suggestionReasonFirstFormation(String formation) {
     return '$formation：今夜初めて';
+  }
+
+  @override
+  String suggestionReasonFormationBelowShare(String formation) {
+    return '今夜は$formationがいつもより少ない';
+  }
+
+  @override
+  String suggestionReasonUncommonFormations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '今夜はすでに珍しいフォーメーションのダンスが$count曲',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String suggestionReasonFormationRun(int count, String formation) {
+    return '$formationが$count曲続くことになります';
   }
 
   @override

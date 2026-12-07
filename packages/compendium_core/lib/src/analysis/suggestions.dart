@@ -62,11 +62,25 @@ enum SuggestionReasonKind {
   sameFormationAsNeighbor,
 
   /// The program already has [SuggestionReason.count] dances in this
-  /// formation family.
+  /// formation family, more than its typical share of an evening.
   formationCommonTonight,
 
-  /// No other dance in the program is in this formation family.
+  /// No other dance in the program is in this formation family, and a
+  /// program typically has some.
   firstFormationTonight,
+
+  /// The program has fewer dances in this formation family than its typical
+  /// share of an evening.
+  formationBelowTypicalShare,
+
+  /// The program already has [SuggestionReason.count] dances in a less
+  /// common formation: neither duple improper nor Becket.
+  uncommonFormationsTonight,
+
+  /// The dance would make [SuggestionReason.count] dances in a row (at least
+  /// three, itself included) in this formation family, which is not duple
+  /// improper. Given instead of [sameFormationAsNeighbor].
+  formationRun,
 
   /// The dance's level fits the difficulty curve here.
   fitsCurve,
@@ -479,7 +493,7 @@ class SuggestionRanking {
 
 /// The effect, and the score, of [SuggestionReasonKind.alreadyInProgram]:
 /// below anything the factors can give (every factor at A lot gives at most
-/// +5.4 or −12 in all), so the reason reads as lowering the dance. The order
+/// +5.4 or −13.2 in all), so the reason reads as lowering the dance. The order
 /// does not depend on it: such dances are listed last whatever their score.
 const double alreadyInProgramEffect = -20;
 
@@ -487,6 +501,16 @@ const double alreadyInProgramEffect = -20;
 String _formationFamily(FormationShape shape) => switch (shape) {
   FormationShape.becketCw || FormationShape.becketCcw => 'becket',
   _ => shape.name,
+};
+
+/// The share of a contra evening each common formation family takes: the
+/// average over 452 programs of two Seattle contra series, Lake City and
+/// Emerald City (64.5% duple improper, 33.0% Becket). Every other formation
+/// together was about 2.5%, a dance or two in a program at most, so they have
+/// no share here: the scorer treats them as a small budget instead.
+const Map<String, double> _typicalContraShares = {
+  'dupleImproper': 0.645,
+  'becket': 0.33,
 };
 
 /// Ranks [request]'s candidates. See the library comment.
@@ -596,8 +620,13 @@ class _Scorer {
     }
     _programMoves.remove(customMove);
     for (final dance in _otherDances.nonNulls) {
+      if (dance.form != DanceForm.contra) continue;
+      _contraDances++;
       final family = _formationFamily(dance.formation.shape);
       _formationCounts[family] = (_formationCounts[family] ?? 0) + 1;
+      if (!_typicalContraShares.containsKey(family)) {
+        _uncommonFormations++;
+      }
     }
 
     // Neighbours do not depend on the candidate: work them out once, against
@@ -628,6 +657,26 @@ class _Scorer {
         _formationFamily(dance.formation.shape),
         () => (neighbor, probe.rows[r].danceId),
       );
+    }
+    // The formation families of the dance positions on each side, nearest
+    // first, up to a break: an alternate group is one position, holding the
+    // families of all its dances.
+    for (final before in [true, false]) {
+      final sideGroups = before ? _familiesBefore : _familiesAfter;
+      var at = _candidateRow;
+      while (true) {
+        final group = [
+          for (final r in probe.neighborRowIndices(at))
+            if (before ? r < at : r > at) r,
+        ];
+        if (group.isEmpty) break;
+        sideGroups.add({
+          for (final r in group)
+            if (_otherDances[r < _candidateRow ? r : r - 1] case final d?)
+              _formationFamily(d.formation.shape),
+        });
+        at = before ? group.first : group.last;
+      }
     }
 
     final positions = {
@@ -682,8 +731,29 @@ class _Scorer {
   /// [danceId].
   bool isInProgram(String danceId) => _programDanceIds.contains(danceId);
   final _programMoves = <String>{};
+
+  /// The program's other contra dances by formation family.
   final _formationCounts = <String, int>{};
+
+  /// How many of the program's other dances are contras, and how many of
+  /// those are in a less common formation (no typical share).
+  int _contraDances = 0;
+  int _uncommonFormations = 0;
   final _neighborFamilies = <String, (SuggestionNeighbor, String)>{};
+  final _familiesBefore = <Set<String>>[];
+  final _familiesAfter = <Set<String>>[];
+
+  /// How many dance positions in a row, nearest first, hold a dance in
+  /// [family] among [sides] (a group counts when any of its dances does).
+  static int _runOf(String family, List<Set<String>> sides) {
+    var n = 0;
+    for (final families in sides) {
+      if (!families.contains(family)) break;
+      n++;
+    }
+    return n;
+  }
+
   int _candidateRow = 0;
   int? _candidateSection;
   int? _candidateGroup;
@@ -810,40 +880,88 @@ class _Scorer {
     }
   }
 
-  /// Formation balance: not the neighbour's formation, and not one the
-  /// program already has many of; a formation new to the program is a plus.
+  /// Formation balance, for a contra: keep the program near the typical
+  /// shares of duple improper and Becket ([_typicalContraShares]),
+  /// allow a less common formation once or twice an evening, and do not put a
+  /// Becket or less common formation next to another in the same family, and
+  /// still less make three or more in a row.
+  ///
+  /// Duple improper next to duple improper is not marked: about two thirds of
+  /// an evening is improper, so most adjacent pairs are. Other forms are not
+  /// moved: the shares are contra shares, and a square evening is all squares.
   void _formation(SuggestionCandidate dance, List<SuggestionReason> into) {
     const factor = SuggestionFactor.formationBalance;
     if (_settings.formationBalance == SuggestionWeight.off) return;
     if (_otherDances.isEmpty) return;
+    if (dance.form != DanceForm.contra) return;
     final shape = dance.formation.shape;
     final family = _formationFamily(shape);
-    if (_neighborFamilies[family] case (final side, final danceId)) {
-      _add(
-        into,
-        factor,
-        SuggestionReasonKind.sameFormationAsNeighbor,
-        -0.6,
-        formation: shape,
-        neighbor: side,
-        neighborDanceId: danceId,
-      );
+    if (family != 'dupleImproper') {
+      // Three or more in a row lowers it more than one beside it. A pair is
+      // lowered only a little: two Beckets next to each other usually both
+      // end on a partner swing in B2, which Variety on the matrix already
+      // counts against them.
+      final run =
+          1 + _runOf(family, _familiesBefore) + _runOf(family, _familiesAfter);
+      if (run >= 3) {
+        _add(
+          into,
+          factor,
+          SuggestionReasonKind.formationRun,
+          -0.8,
+          formation: shape,
+          count: run,
+        );
+      } else if (_neighborFamilies[family] case (final side, final danceId)) {
+        _add(
+          into,
+          factor,
+          SuggestionReasonKind.sameFormationAsNeighbor,
+          -0.3,
+          formation: shape,
+          neighbor: side,
+          neighborDanceId: danceId,
+        );
+      }
     }
     final count = _formationCounts[family] ?? 0;
-    if (count == 0) {
+    final share = _typicalContraShares[family];
+    if (share == null) {
+      // A less common formation: one already tonight makes a second less
+      // likely, two make a third unlikely.
+      if (_uncommonFormations > 0) {
+        _add(
+          into,
+          factor,
+          SuggestionReasonKind.uncommonFormationsTonight,
+          _uncommonFormations == 1 ? -0.3 : -0.7,
+          formation: shape,
+          count: _uncommonFormations,
+        );
+      }
+      return;
+    }
+    // How many dances the family is short of its share of the program with
+    // the candidate in it, less the half a dance that adding this one moves
+    // it past the midpoint: positive when adding it brings the program nearer
+    // the share. Within half a dance either way the program is balanced.
+    final gap = share * (_contraDances + 1) - count - 0.5;
+    if (gap >= 0.5) {
       _add(
         into,
         factor,
-        SuggestionReasonKind.firstFormationTonight,
-        0.4,
+        count == 0
+            ? SuggestionReasonKind.firstFormationTonight
+            : SuggestionReasonKind.formationBelowTypicalShare,
+        (0.25 * gap).clamp(0, 0.4).toDouble(),
         formation: shape,
       );
-    } else if (count >= 3 && count * 2 >= _otherDances.length) {
+    } else if (gap <= -0.5 && count >= 2) {
       _add(
         into,
         factor,
         SuggestionReasonKind.formationCommonTonight,
-        -0.4,
+        (0.25 * gap).clamp(-0.6, 0).toDouble(),
         formation: shape,
         count: count,
       );

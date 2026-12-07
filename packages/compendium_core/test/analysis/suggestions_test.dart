@@ -251,82 +251,222 @@ void main() {
   });
 
   group('formation balance', () {
-    test('a candidate in the previous dance\'s formation ranks below one in '
-        'another', () {
-      final previous = dance('prev', [
-        fig('circle', 16),
-      ], shape: FormationShape.becketCw);
-      final becket = dance('becket', [
-        fig('circle', 16),
-      ], shape: FormationShape.becketCcw);
-      final improper = dance('improper', [fig('circle', 16)]);
-      final r = rank(
-        program: [previous],
-        candidates: [becket, improper],
-        settings: only(SuggestionFactor.formationBalance),
+    // A program of [becket] Becket, [uncommon] four facing four and
+    // [improper] duple improper dances, in that order: improper last.
+    List<Dance> programOf({
+      int improper = 0,
+      int becket = 0,
+      int uncommon = 0,
+    }) => [
+      for (var i = 0; i < becket; i++)
+        dance('b$i', [fig('circle', 16)], shape: FormationShape.becketCw),
+      for (var i = 0; i < uncommon; i++)
+        dance('u$i', [fig('circle', 16)], shape: FormationShape.fourFaceFour),
+      for (var i = 0; i < improper; i++) dance('i$i', [fig('circle', 16)]),
+    ];
+    final improper = dance('improper', [fig('circle', 16)]);
+    final becket = dance('becket', [
+      fig('circle', 16),
+    ], shape: FormationShape.becketCcw);
+    final uncommon = dance('uncommon', [
+      fig('circle', 16),
+    ], shape: FormationShape.sicilianCircle);
+    SuggestionRanking rankFormation(List<Dance> program) => rank(
+      program: program,
+      candidates: [improper, becket, uncommon],
+      settings: only(SuggestionFactor.formationBalance),
+    );
+
+    test('improper next to improper is not marked', () {
+      final r = rankFormation(programOf(becket: 1, improper: 1));
+      expect(
+        kinds(of(r, 'improper')),
+        isNot(contains(SuggestionReasonKind.sameFormationAsNeighbor)),
       );
-      expect(order(r), ['improper', 'becket']);
+    });
+
+    test('a Becket next to a Becket is marked, and ranks below improper', () {
+      final r = rankFormation([
+        ...programOf(improper: 4),
+        ...programOf(becket: 1),
+      ]);
+      final same = of(r, 'becket').reasons.singleWhere(
+        (x) => x.kind == SuggestionReasonKind.sameFormationAsNeighbor,
+      );
+      expect(same.neighborDanceId, 'b0');
+      expect(same.effect, closeTo(-0.9, 1e-9));
+    });
+
+    test('a third Becket in a row is lowered more than a second', () {
+      double formationEffect(List<Dance> program) =>
+          of(rankFormation(program), 'becket').reasons
+              .where((x) => x.factor == SuggestionFactor.formationBalance)
+              .fold(0.0, (sum, x) => sum + x.effect);
+      // Shares held level: three improper and three Becket before it in
+      // every case, only the order differs.
+      final i = programOf(improper: 3);
+      final b = programOf(becket: 3);
+      final pair = formationEffect([b[0], i[0], i[1], b[1], i[2], b[2]]);
+      final run = formationEffect([b[0], i[0], i[1], i[2], b[1], b[2]]);
+      expect(run, lessThan(pair));
+      final r = rankFormation([b[0], i[0], i[1], i[2], b[1], b[2]]);
+      final reason = of(
+        r,
+        'becket',
+      ).reasons.singleWhere((x) => x.kind == SuggestionReasonKind.formationRun);
+      expect(reason.count, 3);
+      expect(reason.effect, closeTo(-2.4, 1e-9));
       expect(
         kinds(of(r, 'becket')),
-        contains(SuggestionReasonKind.sameFormationAsNeighbor),
+        isNot(contains(SuggestionReasonKind.sameFormationAsNeighbor)),
+        reason: 'the run is given instead of the neighbour',
+      );
+    });
+
+    test('a run counts every Becket in a row, and stops at another '
+        'formation', () {
+      final i = programOf(improper: 2);
+      final b = programOf(becket: 4);
+      final four = rankFormation([i[0], b[0], b[1], b[2]]);
+      expect(
+        of(four, 'becket').reasons
+            .singleWhere((x) => x.kind == SuggestionReasonKind.formationRun)
+            .count,
+        4,
+      );
+      final broken = rankFormation([b[0], b[1], i[0], b[2]]);
+      expect(
+        kinds(of(broken, 'becket')),
+        isNot(contains(SuggestionReasonKind.formationRun)),
+      );
+    });
+
+    test('a run of improper is never marked', () {
+      final r = rankFormation(
+        programOf(improper: 2, becket: 1) + programOf(improper: 2),
       );
       expect(
         kinds(of(r, 'improper')),
-        contains(SuggestionReasonKind.firstFormationTonight),
+        isNot(contains(SuggestionReasonKind.formationRun)),
       );
     });
 
-    test('a formation the program already has many of ranks below a new '
-        'one', () {
-      final program = [
-        dance('a', [fig('circle', 16)]),
-        dance('b', [fig('circle', 16)]),
-        dance('c', [fig('circle', 16)]),
-        dance('d', [fig('circle', 16)], shape: FormationShape.triplet),
-      ];
-      final improper = dance('improper', [fig('circle', 16)]);
-      final becket = dance('becket', [
-        fig('circle', 16),
-      ], shape: FormationShape.becketCw);
-      final r = rank(
-        program: program,
-        candidates: [improper, becket],
-        settings: only(SuggestionFactor.formationBalance),
+    test('an all-improper program asks for a Becket', () {
+      final r = rankFormation(programOf(improper: 5));
+      expect(order(r).first, 'becket');
+      expect(
+        kinds(of(r, 'becket')),
+        contains(SuggestionReasonKind.firstFormationTonight),
       );
-      expect(order(r), ['becket', 'improper']);
       final common = of(r, 'improper').reasons.singleWhere(
         (x) => x.kind == SuggestionReasonKind.formationCommonTonight,
       );
-      expect(common.count, 3);
+      expect(common.count, 5);
     });
 
-    test('a formation is common from three dances that are at least half of '
-        'the rest, not before', () {
-      // [improper] of them, padded to [others] with triplets.
-      bool common(int improper, int others) {
-        final program = [
-          for (var i = 0; i < others; i++)
-            i < improper
-                ? dance('p$i', [fig('circle', 16)])
-                : dance('p$i', [
-                    fig('circle', 16),
-                  ], shape: FormationShape.triplet),
-        ];
-        final r = rank(
-          program: program,
-          candidates: [
-            dance('improper', [fig('circle', 16)]),
-          ],
-          settings: only(SuggestionFactor.formationBalance),
+    test('a Becket-heavy program asks for improper', () {
+      final r = rankFormation(programOf(improper: 2, becket: 4));
+      expect(order(r).first, 'improper');
+      expect(
+        kinds(of(r, 'improper')),
+        contains(SuggestionReasonKind.formationBelowTypicalShare),
+      );
+      expect(
+        kinds(of(r, 'becket')),
+        contains(SuggestionReasonKind.formationCommonTonight),
+      );
+    });
+
+    test('a program at the typical shares moves neither', () {
+      // Four improper and two Becket: with a seventh dance the shares are
+      // 4.5 and 2.3, each within half a dance either way.
+      final r = rankFormation(programOf(becket: 2, improper: 4));
+      for (final id in ['improper', 'becket']) {
+        expect(
+          of(
+            r,
+            id,
+          ).reasons.where((x) => x.factor == SuggestionFactor.formationBalance),
+          isEmpty,
+          reason: id,
         );
-        return kinds(
-          of(r, 'improper'),
-        ).contains(SuggestionReasonKind.formationCommonTonight);
+      }
+    });
+
+    test('a less common formation is not raised for being new', () {
+      final r = rankFormation(programOf(improper: 4, becket: 2));
+      expect(
+        of(
+          r,
+          'uncommon',
+        ).reasons.where((x) => x.factor == SuggestionFactor.formationBalance),
+        isEmpty,
+      );
+    });
+
+    test('one less common formation tonight lowers another; two lower it '
+        'more', () {
+      double effectWith(int uncommonCount) {
+        final r = rankFormation(
+          programOf(improper: 6, becket: 3, uncommon: uncommonCount),
+        );
+        // The neighbour is improper, so only the budget moves it.
+        final reasons = of(
+          r,
+          'uncommon',
+        ).reasons.where((x) => x.factor == SuggestionFactor.formationBalance);
+        if (uncommonCount > 0) {
+          expect(
+            reasons.single.kind,
+            SuggestionReasonKind.uncommonFormationsTonight,
+          );
+          expect(reasons.single.count, uncommonCount);
+        }
+        return reasons.fold(0.0, (sum, x) => sum + x.effect);
       }
 
-      expect(common(2, 3), isFalse, reason: 'two is not many');
-      expect(common(3, 6), isTrue, reason: 'three, half the program');
-      expect(common(3, 7), isFalse, reason: 'three, under half');
+      expect(effectWith(0), 0);
+      expect(effectWith(1), closeTo(-0.9, 1e-9));
+      expect(effectWith(2), closeTo(-2.1, 1e-9));
+    });
+
+    test('only contras are moved, and only contras are counted', () {
+      final square = dance(
+        'square',
+        const [],
+        form: DanceForm.square,
+        shape: FormationShape.square,
+      );
+      final squares = [
+        for (var i = 0; i < 5; i++)
+          dance(
+            'sq$i',
+            const [],
+            form: DanceForm.square,
+            shape: FormationShape.square,
+          ),
+      ];
+      final r = rank(
+        program: [...programOf(improper: 1), ...squares],
+        candidates: [square, becket],
+        settings: only(SuggestionFactor.formationBalance),
+      );
+      expect(
+        of(
+          r,
+          'square',
+        ).reasons.where((x) => x.factor == SuggestionFactor.formationBalance),
+        isEmpty,
+      );
+      // One contra, improper: a Becket is not yet due (0.33 × 2 is under
+      // one), and the five squares are not less common contra formations.
+      expect(
+        of(
+          r,
+          'becket',
+        ).reasons.where((x) => x.factor == SuggestionFactor.formationBalance),
+        isEmpty,
+      );
     });
   });
 

@@ -18269,7 +18269,7 @@
   "@suggestionFactorFormationBalanceTitle": {
     "description": "Name of the suggestion factor that avoids repeating formations."
   },
-  "suggestionFactorFormationBalanceHelp": "Avoid the formation of the dance before, and formations the program already has many of.",
+  "suggestionFactorFormationBalanceHelp": "Keep a contra evening near the usual mix: about two thirds improper, a third Becket, and any other formation once or twice at most.",
   "@suggestionFactorFormationBalanceHelp": {
     "description": "Explanation under the Formation balance factor in the suggestions editor."
   },
@@ -18385,7 +18385,7 @@
   },
   "suggestionReasonFormationCommon": "Already {count} {formation} dances tonight",
   "@suggestionReasonFormationCommon": {
-    "description": "Suggestion reason: the program already has many dances in this formation. {count} is at least 3.",
+    "description": "Suggestion reason: the program already has more dances in this formation than a typical evening. {count} is at least 2.",
     "placeholders": {
       "count": {
         "type": "int"
@@ -18397,8 +18397,38 @@
   },
   "suggestionReasonFirstFormation": "{formation}: the first tonight",
   "@suggestionReasonFirstFormation": {
-    "description": "Suggestion reason: no other dance in the program is in this formation.",
+    "description": "Suggestion reason: no other dance in the program is in this formation, which a typical evening has some of (duple improper or Becket).",
     "placeholders": {
+      "formation": {
+        "type": "String"
+      }
+    }
+  },
+  "suggestionReasonFormationBelowShare": "Fewer {formation} dances tonight than usual",
+  "@suggestionReasonFormationBelowShare": {
+    "description": "Suggestion reason: the program has fewer dances in this formation (duple improper or Becket) than a typical evening, so this one would bring it closer.",
+    "placeholders": {
+      "formation": {
+        "type": "String"
+      }
+    }
+  },
+  "suggestionReasonUncommonFormations": "{count, plural, =1{Already one dance tonight in a less common formation} other{Already {count} dances tonight in less common formations}}",
+  "@suggestionReasonUncommonFormations": {
+    "description": "Suggestion reason: the program already has {count} dances in a less common formation (anything other than duple improper or Becket); an evening usually has one or two at most. {count} is at least 1.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "suggestionReasonFormationRun": "Would make {count} {formation} dances in a row",
+  "@suggestionReasonFormationRun": {
+    "description": "Suggestion reason: adding this dance here would put {count} dances in the same formation (Becket, or a less common one) next to each other. {count} is at least 3.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
       "formation": {
         "type": "String"
       }

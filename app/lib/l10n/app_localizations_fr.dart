@@ -13764,7 +13764,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get suggestionFactorFormationBalanceHelp =>
-      'Évite la formation de la danse précédente et celles que le programme compte déjà en nombre.';
+      'Maintient une soirée de contra proche du mélange habituel : environ deux tiers en improper, un tiers en Becket, et toute autre formation une ou deux fois au plus.';
 
   @override
   String get suggestionFactorDifficultyCurveTitle => 'Courbe de difficulté';
@@ -13857,6 +13857,27 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String suggestionReasonFirstFormation(String formation) {
     return '$formation : la première ce soir';
+  }
+
+  @override
+  String suggestionReasonFormationBelowShare(String formation) {
+    return 'Moins de danses en $formation que d’habitude ce soir';
+  }
+
+  @override
+  String suggestionReasonUncommonFormations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Déjà $count danses dans des formations moins courantes ce soir',
+      one: 'Déjà $count danse dans une formation moins courante ce soir',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String suggestionReasonFormationRun(int count, String formation) {
+    return 'Ferait $count danses en $formation d’affilée';
   }
 
   @override

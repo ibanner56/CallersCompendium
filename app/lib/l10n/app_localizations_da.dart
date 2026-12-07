@@ -13586,7 +13586,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get suggestionFactorFormationBalanceHelp =>
-      'Undgå formationen fra dansen før og formationer, programmet allerede har mange af.';
+      'Hold en contra-aften tæt på den sædvanlige blanding: omkring to tredjedele improper, en tredjedel Becket og enhver anden formation højst en eller to gange.';
 
   @override
   String get suggestionFactorDifficultyCurveTitle => 'Sværhedskurve';
@@ -13679,6 +13679,27 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String suggestionReasonFirstFormation(String formation) {
     return '$formation: den første i aften';
+  }
+
+  @override
+  String suggestionReasonFormationBelowShare(String formation) {
+    return 'Færre danse i $formation end normalt i aften';
+  }
+
+  @override
+  String suggestionReasonUncommonFormations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Allerede $count danse i mindre almindelige formationer i aften',
+      one: 'Allerede én dans i en mindre almindelig formation i aften',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String suggestionReasonFormationRun(int count, String formation) {
+    return 'Ville give $count danse i $formation i træk';
   }
 
   @override

@@ -659,9 +659,14 @@ Each is **Off**, **A little** or **A lot**; there are no numbers to tune.
   in the same phrase, if
   [Flag exact beat overlap only](./settings.md#programs) is off). Default:
   **A lot**.
-- **Formation balance** keeps away from the formation of the neighboring
-  dances, and from formations the program already has many of. Default:
-  **A little**.
+- **Formation balance** keeps a contra evening near the usual mix: about two
+  thirds duple improper and a third Becket, with a dance in any other
+  formation once or twice at most. It favors whichever of improper or Becket
+  the program is short of, lowers a third or fourth dance in a less common
+  formation, and keeps a Becket or less common formation from following one in
+  the same formation, and more firmly from making three or more in a row.
+  Improper after improper is the usual evening, so it is
+  not marked. Squares and English dances are not moved. Default: **A little**.
 - **Difficulty curve** fits the difficulty of the evening to a **Shape**:
   **Build up, then ease off** (easy at the start, building to your hardest
   dances about two-thirds of the way through, then easing back), **Even**
