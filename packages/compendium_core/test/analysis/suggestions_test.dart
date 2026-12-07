@@ -285,7 +285,7 @@ void main() {
       );
     });
 
-    test('a Becket next to a Becket is marked, and ranks below improper', () {
+    test('a Becket next to a Becket is lowered a little', () {
       final r = rankFormation([
         ...programOf(improper: 4),
         ...programOf(becket: 1),
