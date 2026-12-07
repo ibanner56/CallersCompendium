@@ -340,7 +340,9 @@ catch body or a stray brace inside a string can't mis-count. Its `catch`/
 are checked over their whole argument list. Its `onError:` detection walks to
 the first unnested comma or closing bracket, and a `runZonedGuarded` handler is
 found by splitting the argument list at unnested commas (a marker in the zone's
-body does not count for the handler); both are correct for every shape in this
+body, or in a block statement before the call, does not count for the
+handler; only the handler and the comment lines directly above or trailing the
+call do); both are correct for every shape in this
 codebase today but are a narrower guarantee — see the script's own docstring
 before assuming it can't be fooled by an unusual call shape. Each
 `catch`/`on` clause is checked on its own: a log call in the `try` body, or the

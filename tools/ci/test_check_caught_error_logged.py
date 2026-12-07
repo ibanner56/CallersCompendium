@@ -605,6 +605,33 @@ def test_unmarked_forms() -> None:
         )
         == [2],
     )
+    # Only comment lines directly above the statement count: a marker inside
+    # an earlier block statement belongs to that statement, as for catch
+    # clauses.
+    check(
+        "a marker in a preceding block does not mark the handler",
+        unmarked_lines(
+            "void f() {\n"
+            "  try { g(); } catch (e) {\n"
+            "    // diagnostics: silent — about g\n"
+            "  }\n"
+            "  runZonedGuarded(body, (e, s) {});\n"
+            "}\n"
+        )
+        == [5],
+    )
+    check(
+        "a marker on comment lines above an assignment is still found",
+        unmarked_lines(
+            "void f() {\n"
+            "  if (a) { b(); }\n"
+            "  // diagnostics: silent — the call's own future reports it\n"
+            "  // (second line of the reason)\n"
+            "  final r = runZonedGuarded(body, (e, s) {});\n"
+            "}\n"
+        )
+        == [],
+    )
     check(
         "generic runZonedGuarded is still a site",
         unmarked_kinds(

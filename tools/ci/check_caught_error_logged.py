@@ -44,7 +44,9 @@ every ``logCaughtError`` call ultimately feeds; that site now carries a
 ``diagnostics: silent`` marker saying so. Only the handler is checked, plus
 comments above the statement or trailing it: the first argument is the zone's
 body, often a whole subsystem, and a log call or marker on some catch inside
-it says nothing about the handler. Other zone and global error hooks
+it says nothing about the handler. "Above" means the ``//`` comment lines
+directly above the call's line, so a marker in an earlier block statement does
+not count either. Other zone and global error hooks
 (``runZoned`` with a ``ZoneSpecification``, ``Zone.fork``,
 ``PlatformDispatcher.onError``, ``FlutterError.onError``) are not walked.
 
@@ -512,6 +514,25 @@ def _clause_lookback_start(text: str, masked: str, clause_start: int) -> int:
     return line_start
 
 
+def _comment_lines_above(text: str, pos: int) -> int:
+    """Start offset of the line holding [pos], extended upward over the
+    `//` comment-only lines directly above it.
+
+    The marker search for a `runZonedGuarded` statement. [_lookback_start]
+    skips whole bracketed spans, so before a statement that follows a block
+    (`try { } catch { }`, `if (...) { }`) it would take in that block's body
+    and count a marker that belongs to it.
+    """
+    line_start = text.rfind("\n", 0, pos) + 1
+    while line_start > 0:
+        prev_start = text.rfind("\n", 0, line_start - 1) + 1
+        if text[prev_start : line_start - 1].strip().startswith("//"):
+            line_start = prev_start
+        else:
+            break
+    return line_start
+
+
 def find_unmarked(text: str) -> list[tuple[int, str, str]]:
     """`(line_no, kind, snippet)` for each catch/`on`/catchError/onError/
     handleError/runZonedGuarded site in [text] that contains neither a `logCaughtError`/`logCaughtErrorTypeOnly`
@@ -585,7 +606,7 @@ def find_unmarked(text: str) -> list[tuple[int, str, str]]:
         handler = _last_positional_argument(masked, open_paren, close_paren)
         if handler is None:
             continue
-        before = text[_lookback_start(masked, m.start()) : m.start()]
+        before = text[_comment_lines_above(text, m.start()) : m.start()]
         after = text[close_paren + 1 : _lookforward_end(text, close_paren + 1)]
         if not (
             _has_marker(text, masked, handler[0], handler[1])
