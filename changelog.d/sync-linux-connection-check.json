@@ -1,0 +1,9 @@
+{
+  "id": "sync-linux-connection-check",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "On a Linux computer without NetworkManager, Device Sync no longer adds an error to the diagnostics log each time it checks your connection. If your device takes more than a few seconds to say what kind of connection it's on, sync now goes ahead instead of waiting."
+    ]
+  }
+}

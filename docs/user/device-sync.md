@@ -93,7 +93,9 @@ the section starts closed.
 Two settings appear under the switch. Both belong to this device only.
 
 - **Sync only on Wi-Fi** is on by default. On a mobile-data connection,
-  automatic sync waits until you are on Wi-Fi.
+  automatic sync waits until you are on Wi-Fi. If your device can't tell what
+  kind of connection it's on, as some Linux computers without NetworkManager
+  can't, sync goes ahead.
 - **Skip unused imported dances** is off by default. See
   [Keep a large imported collection small](#keep-a-large-imported-collection-small).
 
