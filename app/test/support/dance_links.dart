@@ -73,6 +73,16 @@ String notADanceLink() => encodeDanceLink('{"backupContainer":{}}');
 String overLengthDanceLink() =>
     '$danceLinkPrefix${'A' * (kMaxDanceLinkLength + 1 - danceLinkPrefix.length)}';
 
+/// A good version 2 link with one digit of its payload changed, as a link
+/// mistyped or damaged in a message would be. Its checksum no longer matches.
+String changedDigitDanceLink() {
+  final link = goodDanceLink();
+  final i =
+      danceLinkPrefix.length + (link.length - danceLinkPrefix.length) ~/ 2;
+  final d = (link.codeUnitAt(i) - 0x30 + 1) % 10;
+  return '${link.substring(0, i)}$d${link.substring(i + 1)}';
+}
+
 /// A good link, but of a format version this build does not read.
 String unknownVersionDanceLink() =>
     goodDanceLink().replaceFirst(danceLinkPrefix, 'ccdance://3/');

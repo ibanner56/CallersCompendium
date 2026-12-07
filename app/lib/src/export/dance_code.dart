@@ -73,7 +73,7 @@ const String _danceLinkScheme = 'ccdance://';
 /// largest version known to read, not a measured edge, so versions 36 to 39
 /// may read too; raising the cap needs the same scan. At this cap a level H
 /// code with the mark holds a link of up to 2,326 digits after the prefix
-/// (957 bytes of compressed bundle), and one past 5,494 digits is
+/// (957 bytes of link payload), and one past 5,494 digits is
 /// [DanceCodeTooLong] even at level L.
 const int kMaxDanceCodeVersion = 35;
 
@@ -86,8 +86,8 @@ const int kMaxDanceCodeVersion = 35;
 const int kMaxDanceLinkLength = 8192;
 
 /// The most a payload may inflate to, in bytes. A real dance's bundle is a few
-/// KiB, and a link of [kMaxDanceLinkLength] characters carries about 3 KiB of
-/// compressed data. The cap bounds more than the inflated bytes: validating
+/// KiB, and a link of [kMaxDanceLinkLength] characters carries about 6 KiB of
+/// compressed data in version 1, or 3.3 KiB in version 2. The cap bounds more than the inflated bytes: validating
 /// them parses the JSON, which costs tens of times their size in memory when
 /// it is deeply nested (an 8 MiB payload cost about 370 MiB). Far below the
 /// 25 MiB an opened file may be (`kMaxIncomingArchiveBytes`).
