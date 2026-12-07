@@ -76,10 +76,10 @@ Generate the pepper once and persist it in a secret store before starting the
 service. Reuse that same value for every restart of a data directory. The
 service listens on `127.0.0.1:33333` unless the loopback-only `--host`
 (`127.0.0.1` or `localhost`) and `--port` are provided. Public listener
-addresses are rejected. This local listener is for C2/client development;
-production TLS, proxy forwarding, and address handling are specified for W16.
-Logging, alerting, retention, and break-glass procedures are specified in the
-W16 operations runbook.
+addresses are rejected. This local listener is for client development;
+production TLS, proxy forwarding, and address handling, and the logging,
+alerting, retention, and break-glass procedures, are in the
+[operations runbook](../docs/dev/athenaeum-operations.md).
 
 For production, reserve port `33333` on the Linux host and run the container
 with host networking. Apache must proxy only HTTPS `/v1/` requests to
