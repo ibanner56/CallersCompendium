@@ -194,8 +194,9 @@ Internal testing (≤100 teammates, instant) is already live. "Open beta" is
 
 Open beta does not require full App Review; the public store does. When ready:
 
-- [ ] Resolve the **AGPL-vs-App-Store licensing** decision (README landmine #1) —
-  do this before public submission if not before beta.
+- [x] Resolve the **AGPL-vs-App-Store licensing** decision (README landmine #1) —
+  done: the store-distribution exception is in
+  [`LICENSE-EXCEPTION.md`](../../../LICENSE-EXCEPTION.md) (#534).
 - [ ] In the version's **App Store** tab, set **"Version Release"** (manual or
   automatic) and complete any remaining metadata.
 - [ ] Answer **"Sign-in required?" = No**, **"Uses IDFA / advertising?" = No**.

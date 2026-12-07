@@ -124,9 +124,10 @@ dance_interpreters(dance_id, choreographer_id, position,
                    PK(dance_id, choreographer_id),
                    UNIQUE(dance_id, position)) -- same shape, ADR-006 §9.2
 
-dance_figures(dance_id, idx, move, beats, progression, params_json,
+dance_figures(dance_id, idx, group_idx, move, beats, progression,
+              params_json, canonical_text, section,
               PK(dance_id, idx))              -- derived
-CREATE INDEX dance_figures_move ON dance_figures(move);
+CREATE INDEX dance_figures_move_section ON dance_figures(move, section);
 
 CREATE VIRTUAL TABLE dance_fts USING fts5(     -- derived; canonical text only
   dance_id UNINDEXED, title, authors, hook, notes, figures_text,
@@ -197,7 +198,7 @@ Two pieces of this sketch were built and later removed, both at schema v21:
 ## Search execution
 
 Filter expressions (ContraDB-style composable tree — and/or/no/then/figure/
-formation/…, see future search design in Phase 3) compile to SQL:
+formation/…, see [search.md](search.md)) compile to SQL:
 - structural leaves → `EXISTS (SELECT 1 FROM dance_figures WHERE move=? AND
   params_json ->> '$.who' = ?)` (JSON1 on derived rows),
 - text leaves → `dance_fts MATCH ?`,
@@ -1126,7 +1127,7 @@ different questions and are deliberately not collapsed into fewer columns:
 | Column | Question it answers |
 | --- | --- |
 | `updated_at` | Which copy's **content** is newer. |
-| `deleted_at` | **Retention**: NULL is live, non-NULL is a tombstone and starts the purge / "Recently Deleted" countdown. |
+| `deleted_at` | **Retention**: NULL is live, non-NULL is a tombstone and starts the purge / "Recently deleted" countdown. |
 | `existence_at` | Which **existence transition** — live→deleted or deleted→live — happened later. |
 
 `existence_at` is separate from `updated_at` because an ordinary content edit

@@ -1512,13 +1512,10 @@ bind what W6 may do without gating when W6 starts. The **Inherits** and
 **Unblocks** fields on each unit are authoritative; where they and this picture
 disagree, they win.
 
-**The dependency path is W0 → W18 → W1 → W3 → W5 → W6 → W7 → W8**, with the
-caveat that W18's implementation is already delivered and only its separate
-repository-backed completion decision remains. For future implementation work,
-the active critical-path candidate therefore starts at W1. W2 also gates W3,
-and no remaining unit carries a duration estimate, so nothing in this document
-proves the W1 leg is longer than W2. If W2 turns out to be the longer leg, the
-future path runs through it instead and nothing else about the plan changes.
+**The dependency path is W0 → W18 → W1 → W3 → W5 → W6 → W7 → W8.** Every unit
+on it has now landed (§1), so it records what gated what rather than scheduling
+work. W2 also gated W3, and no unit carried a duration estimate, so nothing in
+this document proved the W1 leg longer than W2's.
 
 Everything else has slack, and the slack is worth spending deliberately:
 

@@ -15,13 +15,14 @@
 > If the ADR and this document disagree, the ADR wins. If the specification and
 > this document disagree, that is a defect in one of them.
 
-**Status: design rationale. ADR-004 is `Accepted`; the protocol is partially
-implemented.** W6 now supplies the client-side steady-state pass, transactional
-inbound apply, isolated worker boundary, and endpoint transport; the Athenaeum
-server is implemented for loopback/client development, while public deployment
-and the remaining roadmap units are not yet complete. Earlier groundwork
-includes the v25 schema migration (shipped early so its soft-delete columns
-hydrate across devices before sync code depends on them), the privacy-policy
+**Status: design rationale. ADR-004 is `Accepted`; the protocol is
+implemented.** Every work unit W0–W18 has landed: the engine, the client
+(`app/lib/src/sync/`) and the Athenaeum server (`server/lib/src/`) merged via
+PR #1328 and the per-unit PRs behind it, and Device Sync is reachable from
+Settings ▸ Experimental. The beta (C6) and ship-gate (C7) checkpoints are still
+outstanding. Earlier groundwork includes the v25 schema migration (shipped
+early so its soft-delete columns hydrate across devices before sync code
+depends on them), the privacy-policy
 amendment (#1115), the standing-invariant ratchets (#1118), and shareable-text
 normalisation on every write path at schema v29 (#1119). ADR-004's
 *Implementation status* is the authoritative list; if this line and that section
@@ -36,7 +37,7 @@ disagree, that section wins.
 | **sync ID** | Diceware passphrase naming one store — its address on the server. Classified `storeAddress`; not a credential or a secret. |
 | **device ID** | Random opaque base64url identifier minted per attachment: on opt-in, and again on every later attach, because detach erases it, and on a library restored from a device backup, which erases the copied one at start-up (spec §3.3). Classified `protocolIdentifier`: it travels in manifest envelopes and request paths as an opaque routing key, and is **never adopted from a peer**. Not `deviceScoped`, which means never transmitted by any route. See "what `EgressClass` actually governs". |
 | **epoch** | Opaque 128-bit random value the server stamps on a sync ID at creation. |
-| **record** | One syncable row — a dance, program, tag, choreographer, published source, custom field def, difficulty level, venue, or a settings key. |
+| **record** | One syncable row — a dance, program, tag, choreographer, published source, custom field def, difficulty level, venue, settings key, glossary entry, figure note, or event rule (the twelve kinds under *Record kinds*). |
 | **blob** | One record, serialised and content-addressed. |
 | **manifest** | One device's map of kind → record id → content hash. |
 | **baseline** | The manifest a device last successfully synced, held locally. The merge base. |
@@ -355,8 +356,8 @@ detach helps only sometimes: it forgets the sync ID locally, and its best-effort
 clean-up removes the manifest only when every entry is already carried by a
 peer (spec §3.3) — a device that stopped syncing out of step keeps its manifest
 in place. Pruning is therefore bounded in practice by someone removing the
-devices that are genuinely gone — which Settings ▸ Device Sync ▸ *Other
-devices* does, issuing `DELETE /v1/manifests/{deviceId}` for the peer the user
+devices that are genuinely gone — which Settings ▸ Experimental ▸ Device Sync ▸
+*Other devices* does, issuing `DELETE /v1/manifests/{deviceId}` for the peer the user
 picks (issue #1360).
 
 The failure mode is bounded and slow — one row per merge per abandoned device, in
@@ -482,7 +483,7 @@ losing id as unknown.
 **This is the highest-risk detail in the design.**
 
 The archive codec emits `deviceLocal` fields today, and it is right to:
-`_choreographerToJson` writes `email` and `location`, and the venue serialiser
+`archiveChoreographerToJson` writes `email` and `location`, and the venue serialiser
 writes the address block and both contact blocks. A local backup *should*
 contain them.
 
@@ -628,7 +629,7 @@ and it must never be adopted. `sync_id` is `storeAddress`, because it names
 | `sync_device_id` (`protocolIdentifier`) | Travels as a routing key, but is never *adopted*: two devices sharing an ID collide in the manifest namespace. |
 | `sync_wifi_only` | A per-device network policy; a laptop and a phone want different answers. |
 | `sync_exclude_imports` | Governs what *this* device uploads. |
-| `sync_last_synced_at` | Local state. |
+| `sync_last_success_at` | Local state. |
 | `sync_last_used_fingerprint` | Salted, slow verifiers used only to distinguish a previously used sync ID after detach. Salted and slow so the marker cannot be turned back into the address it stands for. Device-scoped, never transmitted or adopted, and excluded from backups. |
 
 The rule is simple enough to state as one: **sync configuration is never itself
@@ -914,11 +915,11 @@ design collapsed the first two, which broke both:
 
 `deletedAt` cannot serve as the ordering value because it is a **retention**
 timestamp with two real consumers: `purgeDeleted` hard-deletes on
-`deletedAt <= now - retention`, and the Recently Deleted screen renders a
+`deletedAt <= now - retention`, and the Recently deleted screen renders a
 countdown from `deletedAt.add(retention)`. An earlier draft claimed these fields
 were "never displayed or used for retention" — that was simply false, and the
 consequence was severe: causally stamping `deletedAt` forward could pin it in the
-future, after which the purge never fires and the record sits in Recently Deleted
+future, after which the purge never fires and the record sits in Recently deleted
 for ever, showing a nonsense countdown. Since a tombstoned choreographer still
 carries a name, that also quietly defeats the retention the privacy posture
 leans on.
@@ -1758,7 +1759,7 @@ both directions:
 - **Deletion** — every user-initiated soft delete, including the deferred one
   applied when a pending hold's last citation goes.
 - **Revival** — cancelling a pending tombstone by editing the record, and an
-  explicit restore from Recently Deleted.
+  explicit restore from Recently deleted.
 - **Quarantine repair** — the one writer that is not a transition. It rebuilds a
   poisoned ordering value from observed peer values without changing whether the
   record exists, and it is listed here because this is the section an implementer
@@ -2031,7 +2032,7 @@ re-marks the tombstone pending, rather than writing a join row against a
 tombstoned parent.
 
 Every kind counts live owners only, difficulty levels included: a dance in
-Recently Deleted holds nothing back, so a level tombstone is held pending only
+Recently deleted holds nothing back, so a level tombstone is held pending only
 while a live dance uses it. Levels used to be the exception, counting tombstoned
 dances too; the maintainer's trash-policy decision (2026-10-29, option b) removed
 it, and sync-spec §6.8 was amended on 2026-10-30 to match.
@@ -2183,7 +2184,7 @@ The cost is bounded by the per-kind blob cap rather than being small in absolute
 terms. An earlier draft called a tombstone "a few hundred bytes"; that
 understates it, because soft delete only stamps `deletedAt` and `updatedAt` and
 leaves every other column intact — which this design depends on elsewhere, since
-it is the same soft delete that backs the Recently Deleted screen. A tombstoned
+it is the same soft delete that backs the Recently deleted screen. A tombstoned
 choreographer or venue therefore still carries its full notes, URL and address
 content. The retention decision is unchanged, since the count is bounded by
 currently-pending items and each entry by the existing cap, but the justification
@@ -3797,7 +3798,7 @@ including a change made on this device and already synced. It returns this
 device to the backup, then sync returns everything newer.
 
 A user who genuinely wants the restored version to win can delete and re-enter
-the record, or restore it from Recently Deleted once the deletion applies — both
+the record, or restore it from Recently deleted once the deletion applies — both
 of which stamp `existenceAt` and carry the intent explicitly. That is the same
 sticky-deletion trade made everywhere else here, applied consistently rather than
 re-litigated at the restore boundary.
@@ -3808,7 +3809,7 @@ A record present in the baseline and absent from a peer's manifest means that
 peer never had it, or has not synced since. It is **never** a deletion.
 
 Deletions travel only as tombstones — a blob with `deletedAt` set. The schema
-already carries `deletedAt` and the Recently Deleted screen already surfaces it,
+already carries `deletedAt` and the Recently deleted screen already surfaces it,
 so this reuses the existing soft-delete rather than inventing a parallel one.
 
 The invariant, stated so it can be tested: **a device honours a deletion only
@@ -4045,8 +4046,8 @@ republishes and converges.
   consequence), so on the default server the user is told their changes are
   safe and will sync once the server is updated, and on a self-hosted one they
   are asked to update it.
-- `507` → surface it as needing the user, with the *exclude imported dances*
-  toggle described in the advice, since imports are usually the bulk and that
+- `507` → surface it as needing the user, with the *Skip unused imported
+  dances* toggle described in the advice, since imports are usually the bulk and that
   setting is the lever. Before it gets that far, the store's `quota` (§5.2)
   raises an "almost full" warning at 80% that offers the toggle directly. The
   size breakdown by category once planned here is not built.

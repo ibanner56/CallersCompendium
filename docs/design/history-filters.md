@@ -1,7 +1,7 @@
 # Design: History filters (venue and recency)
 
 *Design note N1 for audit finding FIND-1 · 2026-10-29, decisions recorded
-2026-10-30 · **decided, not built.** The maintainer chose "Design note now" for
+2026-10-30 · **decided; H1 and H2 built, H3 not (see the updates below).** The maintainer chose "Design note now" for
 `design-history-filters` on 2026-10-29, and answered all nine of this note's
 questions on 2026-10-29/30 (N1-1 … N1-9 in
 `docs/dev/audits/2026-10-behavior/maintainer-decisions-2026-10-30.md`).

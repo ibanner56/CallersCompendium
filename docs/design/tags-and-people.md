@@ -572,7 +572,7 @@ One shared list screen, used three times: **Tags**, **Authors**, **Sources**.
 
 **Placement.** The options:
 
-- (a) **Settings → General → Library** (`docs/user/settings.md`, "Dances", which was "Library" when this note was written) gains three
+- (a) **Settings → General → Library** (`docs/user/settings.md`, "Dances", which was "Library" when this note was written; the group is now Settings ▸ Collection ▸ Dances) gains three
   entries. **Settings → Appearance → Tag colours** (`docs/user/settings.md`, "Tag colors",
   the `appearance-tag-colours` row in `appearance_section.dart`) opens the
   Tags manager, so existing users find colours where they left them. Venues set the precedent: their manager

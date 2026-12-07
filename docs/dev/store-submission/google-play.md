@@ -17,10 +17,10 @@ text and the exact Data-safety / content-rating answers are in
 > [Account type](#account-type-decision-read-first--one-time-gate).)
 
 > **Where we already are.** CI builds a **signed universal `.apk`** for
-> sideloading from GitHub Releases. Google Play needs an **`.aab` (Android App
-> Bundle)**, which is a small build change (Section 2). Everything else — the Play
-> Console account, listing, and policy forms — is **net-new**, because we have
-> never been on Play.
+> sideloading from GitHub Releases and a **signed `.aab`** for Play (Section 2).
+> The Play Console account, listing and policy forms are done (Sections 0–4), and
+> the app is in **closed testing** (Section 5b): the closed-testing gate is the
+> remaining work before open testing.
 
 Legend: **[Gate]** = blocks progress. **[One-time]** = account/setup. **[New]** =
 work we have not done before.
@@ -223,7 +223,8 @@ flowchart LR
   review** (usually hours to a few days for a new app).
 - [ ] Publish the opt-in URL in the beta guide, project site, and Discussions, and
   update [`docs/beta/beta-guide.md`](../../beta/beta-guide.md) and the README's
-  Android note (which currently says "sideload the APK / not on Play yet").
+  Android row (which currently names the Google Play closed test and the
+  signed `.apk`).
 
 ## 6. Production (public Play Store) — [later]
 

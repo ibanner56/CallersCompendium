@@ -359,7 +359,7 @@ by opening a PR adding a `Proposed` ADR.
 ### User documentation
 The guides under [docs/user/](docs/user/) are the source of truth **and** ship
 inside the app **and** are published as the hosted
-[user guide](https://ibanner56.github.io/CallersCompendium/guide/), so they are
+[user guide](https://callerscompendium.com/guide/), so they are
 code as much as prose. Two rules:
 
 - Follow the [user-docs style guide](docs/user/style-guide.md) — voice,

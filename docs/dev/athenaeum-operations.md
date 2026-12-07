@@ -645,4 +645,5 @@ as above.
 Before beta or public client distribution, deploy and smoke-test the compatible
 Athenaeum service first. Record the image digest, proxy probe results, alert
 exercise, retention result, break-glass audit result, and lost-ID support result
-in the release checklist. W16 is not complete until those live records exist.
+in the release checklist. W16 was closed on those live records; they are in
+`.github/tracking/adr-004/evidence/W16.md`.

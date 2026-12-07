@@ -44,9 +44,12 @@ targets:
   **Beta App Review** and the **public join link** is up at
   <https://testflight.apple.com/join/REgW311w> — see
   [`app-store.md`](app-store.md#4-open-beta--testflight-external-testing--done).
-- **Android** — CI already builds a **signed universal APK** for sideloading.
-  Google Play wants an **`.aab` (Android App Bundle)**, not an APK, so there is a
-  small build change to make (see the Play checklist).
+- **Android** — CI builds a **signed universal APK** for sideloading and, for
+  Google Play, a **signed `.aab` (Android App Bundle)** on every `v*` tag, which
+  it uploads to Play once the Play service-account secret is set (see the Play
+  checklist, section 2). The app is in **Google Play closed testing**; open
+  testing waits on the closed-testing gate
+  ([`google-play.md`](google-play.md#5b-closed-testing-the-mandatory-gate--gate-new-long-pole)).
 
 ### App facts you'll be asked for repeatedly
 
@@ -85,9 +88,10 @@ These are the things needed **regardless** of store. Knock them out first.
   [`listing-copy.md`](listing-copy.md). If the app's new base-language set is
   ready, plan to add matching **localized listings** later (both stores let you
   add locales incrementally — you do **not** need them for the first beta).
-- [ ] **Screenshots on real devices, at the sizes each store demands.** We have
-  app icons but **no store-sized screenshots yet**. You need them from Perform
-  mode, Collection, Programs, and Dialect. Capture on:
+- [ ] **Screenshots on real devices, at the sizes each store demands.** Play's
+  phone and tablet sets are done (the Play checklist, section 3); **Apple's
+  iPhone and iPad sets are still to do** ([`app-store.md`](app-store.md#screenshot-sizes-apple-current)).
+  You need them from Perform mode, Collection, Programs, and Dialect. Capture on:
   - iPhone (a 6.9"/6.7" class device) and iPad (12.9"/13" class) — Apple requires
     at least one set per device family you support.
   - A phone and a 7"/10" tablet for Play (Play wants phone shots and encourages
@@ -97,13 +101,14 @@ These are the things needed **regardless** of store. Knock them out first.
 - [ ] **A 512×512 (Play) and 1024×1024 (Apple) app icon** with no alpha/rounded
   corners baked in. Confirm the existing `AppIcon.appiconset` / `mipmap` icons
   export cleanly at these sizes.
-- [ ] **A feature graphic (1024×500 PNG/JPG)** for Google Play — Play requires
-  this; Apple does not.
+- [x] **A feature graphic (1024×500 PNG/JPG)** for Google Play — Play requires
+  this; Apple does not. Done (the Play checklist, section 3).
 - [ ] **Decide the developer/publisher identity shown publicly.** Apple shows the
   legal entity/individual name; Play shows a developer name + (for the account
   type) verified contact details. See the account-type note below.
-- [ ] **Resolve the AGPL-vs-App-Store licensing question** (below) before the
-  first Apple submission.
+- [x] **Resolve the AGPL-vs-App-Store licensing question** (below) before the
+  first Apple submission. **Done:** the store-distribution exception is in
+  [`LICENSE-EXCEPTION.md`](../../../LICENSE-EXCEPTION.md) (#534).
 
 ## Two policy landmines to resolve before you submit
 
@@ -126,7 +131,9 @@ block us, but the **copyright holder must act**:
 - Google Play does **not** have the same conflict, but keep the app's source link
   and license visible in the listing regardless.
 
-Track this as a real to-do; don't submit to Apple until it's decided. (Not legal
+**Resolved:** the copyright holder took the first route, an additional
+permission under AGPL §7 for managed-marketplace distribution, in
+[`LICENSE-EXCEPTION.md`](../../../LICENSE-EXCEPTION.md) (#534). (Not legal
 advice — confirm the exact wording you're comfortable with.)
 
 ### 2. Export compliance
@@ -170,14 +177,14 @@ flowchart TD
     B1 --> B2[Fill App Store Connect metadata + App Privacy]
     B2 --> B3[Upload build - CI already does this]
     B3 --> B4[TestFlight internal - already live]
-    B4 --> B5[Create external group + Beta App Review]
-    B5 --> B6[Enable public link = OPEN BETA]
+    B4 --> B5[Create external group + Beta App Review - done]
+    B5 --> B6[Enable public link = OPEN BETA - live]
     B6 --> B7[Later: submit for full App Review -> public App Store]
 
-    C --> C1[Create + verify Play Console account]
-    C1 --> C2[Build signed .aab]
-    C2 --> C3[Complete listing + Data safety + content rating + target audience]
-    C3 --> C4[Closed test: 12+ testers, 14 continuous days - REQUIRED for new personal accounts]
+    C --> C1[Create + verify Play Console account - done]
+    C1 --> C2[Build signed .aab - CI does this]
+    C2 --> C3[Complete listing + Data safety + content rating + target audience - done]
+    C3 --> C4[Closed test: 12+ testers, 14 continuous days - REQUIRED for new personal accounts - in progress]
     C4 --> C5[Apply for production access]
     C5 --> C6[Open testing = OPEN BETA]
     C6 --> C7[Later: promote to production -> public Play Store]
