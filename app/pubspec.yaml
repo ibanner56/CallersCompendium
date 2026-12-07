@@ -47,11 +47,12 @@ dependencies:
   sqlite3: ^3.9.2
   pdf: ^3.13.1
   # QR encoder for "Show code" (#2334): `lib/src/export/dance_code.dart` draws a
-  # dance's share link as a QR code through `Barcode.qrCode`. Already resolved
-  # transitively through `pdf`; promoted to a direct dependency because app/lib
-  # imports it (approved in #2334; `qr_flutter` was rejected). The range's
-  # floor is the version already in the root lock.
-  barcode: ^2.2.9
+  # dance link as a QR code with a byte segment for its prefix and a numeric
+  # segment for its digits, which `barcode` (byte mode only) cannot. Already
+  # resolved transitively through `pdf`; a direct dependency because app/lib
+  # imports it (approved by the maintainer for the version 2 link). The
+  # range's floor is the version already in the root lock.
+  qr: ^3.0.3
   printing: ^5.15.1
   # window_manager 0.6+ and screen_retriever 0.3+ are rewrites on the
   # nativeapi C++ core (compiled into every build, mobile included unless
