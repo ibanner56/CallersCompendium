@@ -3,9 +3,12 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:compendium_app/src/export/dance_code.dart';
+import 'package:compendium_app/src/export/dance_link_dictionary.dart';
 import 'package:compendium_app/src/export/dance_share_bundle.dart';
 import 'package:compendium_core/compendium_core.dart';
+import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:qr/qr.dart';
 
 final _now = DateTime.utc(2026, 11, 22);
 
@@ -77,16 +80,63 @@ String _prose(int length) {
   return out.toString().substring(0, length);
 }
 
-/// A link whose payload is [length] bytes long overall. Not decodable; the
-/// planner only measures it.
-String _linkOfLength(int length) =>
-    danceLinkPrefix + 'A' * (length - danceLinkPrefix.length);
+/// A version 2 link with [digits] pseudo-random digits after the prefix. Not
+/// decodable; the planner only measures it.
+String _linkOfDigits(int digits) {
+  var state = 24680;
+  final body = String.fromCharCodes([
+    for (var i = 0; i < digits; i++)
+      0x30 +
+          (() {
+            state = (state * 1103515245 + 12345) & 0x7fffffff;
+            return (state >> 8) % 10;
+          })(),
+  ]);
+  return '$danceLinkPrefix$body';
+}
+
+/// The version 1 prefix: 0.11 wrote these links, and they must still read.
+const _v1 = 'ccdance://1/';
 
 Uint8List _deflate(List<int> bytes) =>
     Uint8List.fromList(ZLibCodec(raw: true, level: 9).encode(bytes));
 
+/// A version 1 link to raw DEFLATE bytes, as 0.11 wrote it.
 String _linkFor(List<int> deflated) =>
-    '$danceLinkPrefix${base64Url.encode(deflated).replaceAll('=', '')}';
+    '$_v1${base64Url.encode(deflated).replaceAll('=', '')}';
+
+/// A version 1 link to [json], exactly as 0.11's encoder wrote it.
+String _v1LinkOf(String json) => _linkFor(_deflate(utf8.encode(json)));
+
+/// [bytes] as version 2 digits: a second implementation of the format, so the
+/// codec's own cannot agree with itself.
+String _digitsOfBytes(List<int> bytes) {
+  const tail = [0, 3, 5, 8, 10, 13, 15];
+  final out = StringBuffer();
+  for (var i = 0; i < bytes.length; i += 7) {
+    final group = bytes.sublist(i, i + 7 > bytes.length ? bytes.length : i + 7);
+    var value = BigInt.zero;
+    for (final b in group) {
+      value = (value << 8) + BigInt.from(b);
+    }
+    final width = group.length == 7 ? 17 : tail[group.length];
+    out.write(value.toString().padLeft(width, '0'));
+  }
+  return out.toString();
+}
+
+const _qrLevel = {
+  DanceCodeLevel.high: QrErrorCorrectLevel.H,
+  DanceCodeLevel.quartile: QrErrorCorrectLevel.Q,
+  DanceCodeLevel.medium: QrErrorCorrectLevel.M,
+  DanceCodeLevel.low: QrErrorCorrectLevel.L,
+};
+
+/// The digits after the prefix of a version 2 link.
+String _digitsOf(String link) {
+  expect(link, startsWith(danceLinkPrefix));
+  return link.substring(danceLinkPrefix.length);
+}
 
 DanceLinkFailure _failureOf(String link, {int? cap, int? maxLinkLength}) {
   try {
@@ -117,21 +167,175 @@ void main() {
       expect(decodeDanceLink(encodeDanceLink(json)), json);
     });
 
-    test('is the versioned prefix and unpadded Base64url, nothing else', () {
-      expect(encodeDanceLink(_bundle()), startsWith('ccdance://1/'));
-      // Padding only appears when the compressed length is not a multiple of
-      // three, so sweep inputs until every remainder has been seen; a
-      // single input can pass for a padded encoder by luck.
-      final remainders = <int>{};
-      for (var extra = 0; extra < 12; extra++) {
+    test('is the version 2 prefix and digits, nothing else', () {
+      expect(danceLinkPrefix, 'ccdance://2/');
+      expect(encodeDanceLink(_bundle()), startsWith('ccdance://2/'));
+      // The last group of the payload is 0 to 6 bytes, each with its own
+      // digit count, so sweep inputs until every one has been seen; a single
+      // input exercises one.
+      final tails = <int>{};
+      for (var extra = 0; extra < 40; extra++) {
         final json = '{"a":"${'x' * extra}${_prose(extra * 7)}"}';
         final link = encodeDanceLink(json);
-        final payload = link.substring(danceLinkPrefix.length);
-        remainders.add(_deflate(utf8.encode(json)).length % 3);
-        expect(payload, matches(r'^[A-Za-z0-9_-]+$'), reason: json);
+        final digits = _digitsOf(link);
+        expect(digits, matches(r'^[0-9]+$'), reason: json);
+        tails.add(digits.length % 17);
         expect(decodeDanceLink(link), json);
       }
-      expect(remainders, {0, 1, 2}, reason: 'the sweep must reach each case');
+      expect(tails, {
+        0,
+        3,
+        5,
+        8,
+        10,
+        13,
+        15,
+      }, reason: 'the sweep must reach every length of last group');
+    });
+
+    test('a link read in upper case still opens', () {
+      // A scheme is case-insensitive, and the payload is digits.
+      final json = _bundle();
+      expect(decodeDanceLink(encodeDanceLink(json).toUpperCase()), json);
+    });
+  });
+
+  group('version 1 links, as 0.11 wrote them', () {
+    test('still decode to exactly the bundle JSON', () {
+      final json = _bundle(title: 'Æblegrød 薔薇の舞 🌹 café');
+      expect(decodeDanceLink(_v1LinkOf(json)), json);
+    });
+
+    test(
+      'a version 2 link is far shorter than the same dance in version 1',
+      () {
+        final json = _bundle();
+        final v1 = _v1LinkOf(json).length;
+        final v2 = encodeDanceLink(json);
+        // Measured on the seed dance: 780 characters in version 1. Compare
+        // what a code spends: version 1 is all bytes, version 2's digits cost
+        // 10 bits for three.
+        final v1Bits = 8 * v1;
+        final v2Bits = danceLinkBits(40, _digitsOf(v2).length);
+        expect(v2Bits, lessThan(v1Bits * 0.5), reason: '$v2Bits vs $v1Bits');
+      },
+    );
+  });
+
+  group('the version 2 dictionary', () {
+    test('is frozen: every version 2 link depends on these exact bytes', () {
+      // Changing the dictionary makes every version 2 link ever shown
+      // unreadable. A better dictionary is a new link version.
+      expect(danceLinkDictionaryV2.length, 22776);
+      expect(
+        sha256.convert(utf8.encode(danceLinkDictionaryV2)).toString(),
+        '77249b5721a7f97a05b4c4374d2610361b40e414a28bdca189a95aa859d808a0',
+      );
+      expect(danceLinkDictionaryV2.codeUnits.every((c) => c < 0x80), isTrue);
+    });
+  });
+
+  group('version 2 payload checks', () {
+    test('a changed digit never reads as a different dance', () {
+      // The Adler-32 checksum the link keeps from the zlib stream, checked
+      // when the stream ends. Every position, changed to the next digit.
+      final json = _bundle();
+      final link = encodeDanceLink(json);
+      final start = danceLinkPrefix.length;
+      var refused = 0;
+      for (var i = start; i < link.length; i++) {
+        final d = (link.codeUnitAt(i) - 0x30 + 1) % 10;
+        final changed = '${link.substring(0, i)}$d${link.substring(i + 1)}';
+        try {
+          final read = decodeDanceLink(changed);
+          fail('digit $i: read as ${read.length} characters');
+        } on DanceLinkException {
+          refused++;
+        }
+      }
+      expect(refused, link.length - start);
+    });
+
+    test('digits that are not whole groups, or a group too large for its '
+        'bytes, are malformed', () {
+      final digits = _digitsOf(encodeDanceLink(_bundle()));
+      // 17 digits a 7-byte group; a last group of 1 to 6 bytes takes 3, 5, 8,
+      // 10, 13 or 15. Any other remainder is no length a link can have.
+      for (final remainder in [1, 2, 4, 6, 7, 9, 11, 12, 14, 16]) {
+        final cut = digits.substring(
+          0,
+          (digits.length ~/ 17 - 1) * 17 + remainder,
+        );
+        expect(
+          _failureOf('$danceLinkPrefix$cut'),
+          DanceLinkFailure.malformedPayload,
+          reason: 'remainder $remainder',
+        );
+      }
+      // Three digits hold one byte: 255 is the most.
+      expect(
+        _failureOf('${danceLinkPrefix}256'),
+        DanceLinkFailure.malformedPayload,
+      );
+      // Seventeen digits hold seven bytes: 2^56 - 1 is the most.
+      expect(
+        _failureOf('$danceLinkPrefix${(1 << 56).toString().padLeft(17, '0')}'),
+        DanceLinkFailure.malformedPayload,
+      );
+      expect(
+        _failureOf('${danceLinkPrefix}12a'),
+        DanceLinkFailure.malformedPayload,
+      );
+      expect(
+        _failureOf('${danceLinkPrefix}1 2'),
+        DanceLinkFailure.malformedPayload,
+      );
+      expect(_failureOf(danceLinkPrefix), DanceLinkFailure.empty);
+    });
+
+    test('a truncated link is never returned as a shorter dance', () {
+      // `dart:io` checks the checksum only when the stream ends, so a cut
+      // inside the last few digits, after the compressed data but before the
+      // whole checksum, can still read: as the whole dance. Every other cut
+      // must be refused.
+      final json = _bundle(walkthrough: _prose(3000));
+      final digits = _digitsOf(encodeDanceLink(json));
+      var refused = 0;
+      for (var cut = 0; cut < digits.length; cut++) {
+        try {
+          expect(
+            decodeDanceLink('$danceLinkPrefix${digits.substring(0, cut)}'),
+            json,
+            reason: 'cut $cut',
+          );
+        } on DanceLinkException {
+          refused++;
+        }
+      }
+      expect(refused, greaterThan(digits.length - 17));
+    });
+
+    test('a version 2 inflate bomb is refused at the cap', () {
+      final bomb = ZLibCodec(
+        level: 9,
+        dictionary: utf8.encode(danceLinkDictionaryV2),
+      ).encode(Uint8List(5 * 1024 * 1024));
+      // The link format drops the six-byte header the encoder writes.
+      final link = '$danceLinkPrefix${_digitsOfBytes(bomb.sublist(6))}';
+      var inflated = 0;
+      Object? thrown;
+      try {
+        decodeDanceLink(
+          link,
+          maxLinkLength: 1 << 20,
+          onInflated: (total) => inflated = total,
+        );
+      } on DanceLinkException catch (e) {
+        thrown = e.failure;
+      }
+      expect(thrown, DanceLinkFailure.tooLarge);
+      expect(inflated, greaterThan(kMaxDanceInflatedBytes));
+      expect(inflated, lessThan(4 * kMaxDanceInflatedBytes));
     });
   });
 
@@ -147,14 +351,24 @@ void main() {
       expect(plan.link, encodeDanceLink(_bundle()));
     });
 
+    test('a dance too long for the mark in version 1 keeps it now', () {
+      // The seed with a walkthrough of 900 characters: its version 1 link
+      // is past the 983 bytes a version 35 code holds at H.
+      final json = _bundle(walkthrough: _prose(900));
+      expect(_v1LinkOf(json).length, greaterThan(983));
+      final plan = planDanceCode(json) as DanceCodeShown;
+      expect(plan.level, DanceCodeLevel.high);
+      expect(plan.withMark, isTrue);
+    });
+
     test(
       'a dance over the H limit drops to a lower level, without the mark',
       () {
-        final json = _bundle(walkthrough: _prose(1450));
-        final bytes = encodeDanceLink(json).length;
-        // The fixture must really sit between the H and Q limits.
-        // Well inside the H..Q band, not at an edge of it.
-        expect(bytes, inInclusiveRange(1324, 1613));
+        final json = _bundle(walkthrough: _prose(4800));
+        final digits = _digitsOf(encodeDanceLink(json)).length;
+        // The fixture must really sit between the H and Q limits at version
+        // 40 (3,022 and 3,958 digits), well inside the band.
+        expect(digits, inInclusiveRange(3150, 3850));
         // Past the shipped cap's own limits too, so lift the cap to the QR
         // maximum: this test is about the level ladder.
         final plan = planDanceCode(json, maxVersion: 40);
@@ -166,20 +380,32 @@ void main() {
     );
 
     test('a dance over every limit is too long', () {
-      final json = _bundle(walkthrough: _prose(20000));
+      final json = _bundle(walkthrough: _prose(40000));
       final plan = planDanceCode(json);
       expect(plan, isA<DanceCodeTooLong>());
       expect(
         (plan as DanceCodeTooLong).linkBytes,
-        greaterThan(DanceCodeLevel.low.byteCapacity),
+        greaterThan(danceLinkPrefix.length + 5494),
       );
+    });
+
+    test('anything but a version 2 link is not planned', () {
+      for (final link in [
+        _v1LinkOf('{}'),
+        danceLinkPrefix,
+        '${danceLinkPrefix}12a',
+        'ccdance://3/123',
+      ]) {
+        expect(() => planDanceLink(link), throwsArgumentError, reason: link);
+      }
     });
   });
 
   group('the shipped version cap', () {
-    // Literals, from the capacity table at each version: a code of version 35
-    // holds 983 bytes at H, 1,283 at Q, 1,809 at M and 2,303 at L. Not derived
-    // from the constant under test.
+    // Literals, derived from the ISO/IEC 18004 data codewords at version 35
+    // (986 at H, 1,286 at Q, 1,812 at M, 2,306 at L) less the prefix's byte
+    // segment and the numeric segment's header. Not derived from the code
+    // under test.
     test('is 35, the largest version the maintainer saw read', () {
       expect(kMaxDanceCodeVersion, 35);
     });
@@ -192,26 +418,26 @@ void main() {
 
     test('a link takes the strongest level that fits version 35', () {
       const fits = {
-        983: DanceCodeLevel.high,
-        984: DanceCodeLevel.quartile,
-        1283: DanceCodeLevel.quartile,
-        1284: DanceCodeLevel.medium,
-        1809: DanceCodeLevel.medium,
-        1810: DanceCodeLevel.low,
-        2303: DanceCodeLevel.low,
+        2326: DanceCodeLevel.high,
+        2327: DanceCodeLevel.quartile,
+        3046: DanceCodeLevel.quartile,
+        3047: DanceCodeLevel.medium,
+        4308: DanceCodeLevel.medium,
+        4309: DanceCodeLevel.low,
+        5494: DanceCodeLevel.low,
       };
       for (final e in fits.entries) {
-        final plan = planDanceLink(_linkOfLength(e.key)) as DanceCodeShown;
-        expect(plan.level, e.value, reason: '${e.key} bytes');
-        expect(plan.version, lessThanOrEqualTo(35), reason: '${e.key} bytes');
+        final plan = planDanceLink(_linkOfDigits(e.key)) as DanceCodeShown;
+        expect(plan.level, e.value, reason: '${e.key} digits');
+        expect(plan.version, lessThanOrEqualTo(35), reason: '${e.key} digits');
       }
     });
 
     test('a link past what version 35 holds at L is too long', () {
-      // It would fit a version 40 code (2,953 bytes at L), which no longer
+      // It would fit a version 40 code (7,054 digits at L), which no longer
       // draws.
-      expect(planDanceLink(_linkOfLength(2304)), isA<DanceCodeTooLong>());
-      expect(planDanceLink(_linkOfLength(2953)), isA<DanceCodeTooLong>());
+      expect(planDanceLink(_linkOfDigits(5495)), isA<DanceCodeTooLong>());
+      expect(planDanceLink(_linkOfDigits(7054)), isA<DanceCodeTooLong>());
     });
   });
 
@@ -225,8 +451,8 @@ void main() {
       'a bundle past the inflate cap is too long, however small its link',
       () {
         final json = repetitive(kMaxDanceInflatedBytes + 1);
-        // The link is tiny, so the byte-capacity check alone would show it.
-        expect(encodeDanceLink(json).length, lessThan(2000));
+        // The link is tiny, so the capacity check alone would show it.
+        expect(encodeDanceLink(json).length, lessThan(5000));
         expect(planDanceCode(json), isA<DanceCodeTooLong>());
       },
     );
@@ -240,19 +466,49 @@ void main() {
   });
 
   group('capacity', () {
-    test('each level takes a link of exactly its capacity and no more', () {
-      // ISO/IEC 18004, version 40, byte mode. Literals, not the enum's own
-      // numbers, so a wrong constant cannot agree with itself.
+    test('the bit count agrees with the QR encoder at every version and '
+        'level', () {
+      for (final level in DanceCodeLevel.values) {
+        for (var version = 1; version <= 40; version++) {
+          var most = 0;
+          while (danceLinkBits(version, most + 1) <= level.dataBits(version)) {
+            most++;
+          }
+          QrCode code(int digits) => QrCode(version, _qrLevel[level]!)
+            ..addData(danceLinkPrefix)
+            ..addNumeric(_digitsOf(_linkOfDigits(digits)));
+          // One digit more than the count allows does not fit; the count
+          // itself does (or, at the smallest versions, not even the prefix
+          // fits).
+          expect(
+            () => QrImage(code(most + 1)),
+            throwsA(isA<InputTooLongException>()),
+            reason: '$level v$version: ${most + 1} digits',
+          );
+          if (most > 0) {
+            expect(
+              QrImage(code(most)).moduleCount,
+              version * 4 + 17,
+              reason: '$level v$version: $most digits',
+            );
+          }
+        }
+      }
+    });
+
+    test('each level at version 40 takes exactly its capacity and no more', () {
+      // ISO/IEC 18004 data codewords at version 40 (1,276 at H, 1,666 at Q,
+      // 2,334 at M, 2,956 at L), less the segment overheads. Literals, not the
+      // enum's own numbers, so a wrong constant cannot agree with itself.
       const capacity = {
-        DanceCodeLevel.high: 1273,
-        DanceCodeLevel.quartile: 1663,
-        DanceCodeLevel.medium: 2331,
-        DanceCodeLevel.low: 2953,
+        DanceCodeLevel.high: 3022,
+        DanceCodeLevel.quartile: 3958,
+        DanceCodeLevel.medium: 5561,
+        DanceCodeLevel.low: 7054,
       };
       for (final level in DanceCodeLevel.values) {
-        expect(level.byteCapacity, capacity[level], reason: '$level');
         final atCap = planDanceLink(
-          _linkOfLength(capacity[level]!),
+          _linkOfDigits(capacity[level]!),
           maxVersion: 40,
         );
         expect(atCap, isA<DanceCodeShown>(), reason: '$level at capacity');
@@ -261,7 +517,7 @@ void main() {
         expect((atCap as DanceCodeShown).level, level);
         expect(atCap.version, 40);
         final over = planDanceLink(
-          _linkOfLength(capacity[level]! + 1),
+          _linkOfDigits(capacity[level]! + 1),
           maxVersion: 40,
         );
         if (level == DanceCodeLevel.low) {
@@ -270,7 +526,7 @@ void main() {
           expect(
             (over as DanceCodeShown).level.index,
             greaterThan(level.index),
-            reason: 'one byte over $level moves to a weaker level',
+            reason: 'one digit over $level moves to a weaker level',
           );
         }
       }
@@ -279,7 +535,6 @@ void main() {
     test('a version cap moves a code to a lower level, never over the cap', () {
       final json = _bundle();
       final unlimited = planDanceCode(json, maxVersion: 40) as DanceCodeShown;
-      // The seed needs version 31 at H.
       expect(unlimited.version, greaterThan(1));
       final capped = planDanceCode(json, maxVersion: unlimited.version);
       expect((capped as DanceCodeShown).level, DanceCodeLevel.high);
@@ -295,13 +550,14 @@ void main() {
     });
 
     test('the module grid has the finder and timing patterns of a QR code', () {
-      for (final length in [100, 778, 1201, 1273, 1663, 2331, 2953]) {
+      for (final digits in [100, 778, 2326, 3022, 3958, 5561, 7054]) {
         final plan =
-            planDanceLink(_linkOfLength(length), maxVersion: 40)
+            planDanceLink(_linkOfDigits(digits), maxVersion: 40)
                 as DanceCodeShown;
         final n = plan.moduleCount;
+        expect(n, plan.version * 4 + 17);
         // Timing patterns alternate along row 6 and column 6, dark first,
-        // between the finder patterns. A grid rebuilt with the wrong module
+        // between the finder patterns. A grid read with the wrong module
         // size or offset would not alternate.
         for (var i = 8; i < n - 8; i++) {
           expect(plan.isDark(6, i), i.isEven, reason: 'row 6, col $i, n=$n');
@@ -343,12 +599,19 @@ void main() {
       DanceCodeLevel.quartile: 3,
       DanceCodeLevel.high: 2,
     };
+    // The most each level holds at version 40.
+    const atCapacity = {
+      DanceCodeLevel.high: 3022,
+      DanceCodeLevel.quartile: 3958,
+      DanceCodeLevel.medium: 5561,
+      DanceCodeLevel.low: 7054,
+    };
 
     for (final level in DanceCodeLevel.values) {
       test('${level.name}: both format-information copies read back, '
           'and the dark module is in place', () {
         final plan =
-            planDanceLink(_linkOfLength(level.byteCapacity), maxVersion: 40)
+            planDanceLink(_linkOfDigits(atCapacity[level]!), maxVersion: 40)
                 as DanceCodeShown;
         expect(plan.level, level);
         final n = plan.moduleCount;
@@ -373,6 +636,7 @@ void main() {
 
   group('decodeDanceLink refuses', () {
     final good = encodeDanceLink(_bundle());
+    final goodV1 = _v1LinkOf(_bundle());
 
     test('anything that is not a dance link', () {
       for (final link in [
@@ -390,7 +654,7 @@ void main() {
 
     test('a later version is one this build does not read', () {
       final payload = good.substring(danceLinkPrefix.length);
-      for (final version in ['2', '10', '99999999999999999999']) {
+      for (final version in ['3', '10', '99999999999999999999']) {
         expect(
           _failureOf('ccdance://$version/$payload'),
           DanceLinkFailure.unknownVersion,
@@ -426,26 +690,28 @@ void main() {
       }
     });
 
-    test('a payload that is not unpadded Base64url', () {
-      final payload = good.substring(danceLinkPrefix.length);
-      expect(
-        _failureOf('$danceLinkPrefix$payload='),
-        DanceLinkFailure.malformedBase64,
-      );
-      expect(
-        _failureOf('${danceLinkPrefix}ab+/'),
-        DanceLinkFailure.malformedBase64,
-      );
-      expect(
-        _failureOf('${danceLinkPrefix}ab cd'),
-        DanceLinkFailure.malformedBase64,
-      );
+    test('a version 1 payload that is not unpadded Base64url', () {
+      final payload = goodV1.substring(_v1.length);
+      expect(_failureOf('$_v1$payload='), DanceLinkFailure.malformedPayload);
+      expect(_failureOf('${_v1}ab+/'), DanceLinkFailure.malformedPayload);
+      expect(_failureOf('${_v1}ab cd'), DanceLinkFailure.malformedPayload);
       // Five characters is not a whole number of bytes in any padding.
+      expect(_failureOf('${_v1}abcde'), DanceLinkFailure.malformedPayload);
+      expect(_failureOf(_v1), DanceLinkFailure.empty);
+    });
+
+    test("one version's payload under the other's prefix", () {
+      final v2Digits = good.substring(danceLinkPrefix.length);
+      // Digits are Base64url characters, so they decode as bytes, which are
+      // not a DEFLATE stream that ends in a JSON object.
       expect(
-        _failureOf('${danceLinkPrefix}abcde'),
-        DanceLinkFailure.malformedBase64,
+        () => decodeDanceLink('$_v1$v2Digits'),
+        throwsA(isA<DanceLinkException>()),
       );
-      expect(_failureOf(danceLinkPrefix), DanceLinkFailure.empty);
+      expect(
+        _failureOf('$danceLinkPrefix${goodV1.substring(_v1.length)}'),
+        DanceLinkFailure.malformedPayload,
+      );
     });
 
     test('bytes that are not a DEFLATE stream', () {

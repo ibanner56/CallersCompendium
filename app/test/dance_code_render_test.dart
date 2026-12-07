@@ -34,21 +34,18 @@ String _seedBundle() {
   );
 }
 
-/// A pseudo-random link of exactly [length] characters, so a code fills a
-/// version (a repeated character would compress nothing but also look like
-/// nothing a scanner sees in a real dance).
-DanceCodeShown _planOfLength(int length, {int maxVersion = 35}) {
+/// A pseudo-random version 2 link of [digits] digits after the prefix, so a
+/// code fills a version (a repeated digit would compress nothing but also look
+/// like nothing a scanner sees in a real dance).
+DanceCodeShown _planOfDigits(int digits, {int maxVersion = 35}) {
   var state = 13579;
-  const alphabet =
-      'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
   final body = String.fromCharCodes([
-    for (var i = 0; i < length - danceLinkPrefix.length; i++)
-      alphabet.codeUnitAt(
-        (() {
-          state = (state * 1103515245 + 12345) & 0x7fffffff;
-          return (state >> 8) % alphabet.length;
-        })(),
-      ),
+    for (var i = 0; i < digits; i++)
+      0x30 +
+          (() {
+            state = (state * 1103515245 + 12345) & 0x7fffffff;
+            return (state >> 8) % 10;
+          })(),
   ]);
   return planDanceLink('$danceLinkPrefix$body', maxVersion: maxVersion)
       as DanceCodeShown;
@@ -176,9 +173,11 @@ void main() {
   setUp(installFakeWakelock);
 
   final seed = planDanceCode(_seedBundle()) as DanceCodeShown;
-  // The same dance held to a lower version: a lower level, no mark.
+  // The same dance held to one version below what it needs at level H: a
+  // lower level, no mark.
   final unbranded =
-      planDanceCode(_seedBundle(), maxVersion: 30) as DanceCodeShown;
+      planDanceCode(_seedBundle(), maxVersion: seed.version - 1)
+          as DanceCodeShown;
 
   testWidgets('a code without the mark reads back as its link (control)', (
     tester,
@@ -199,7 +198,7 @@ void main() {
     expect(seed.withMark, isTrue);
     final seen = await _look(tester, seed);
     expect(seen.text, seed.link);
-    // Measured on this render: about 7,700 floor and 5,500 art pixels.
+    // Measured on this render: about 7,300 floor and 5,000 art pixels.
     expect(seen.floorPixels, greaterThan(3000), reason: 'the badge painted');
     expect(
       seen.artPixels,
@@ -219,8 +218,8 @@ void main() {
   testWidgets('the densest code the app shows with the mark reads back', (
     tester,
   ) async {
-    // The shipped cap is version 35, which holds 983 bytes at level H.
-    final densest = _planOfLength(983);
+    // The shipped cap is version 35, which holds 2,326 digits at level H.
+    final densest = _planOfDigits(2326);
     expect(densest.withMark, isTrue);
     expect(densest.version, 35);
     final seen = await _look(tester, densest);
@@ -235,10 +234,8 @@ void main() {
     // Not a code the app shows (the cap is 35); it keeps the mark's size
     // honest against the densest code the encoder can make, which is what a
     // raised cap would meet.
-    final densest = _planOfLength(
-      DanceCodeLevel.high.byteCapacity,
-      maxVersion: 40,
-    );
+    // Version 40 holds 3,022 digits at level H.
+    final densest = _planOfDigits(3022, maxVersion: 40);
     expect(densest.withMark, isTrue);
     expect(densest.version, 40);
     final seen = await _look(tester, densest);

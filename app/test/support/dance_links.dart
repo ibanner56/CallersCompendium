@@ -48,8 +48,11 @@ String danceLinkBundleJson({int? schemaVersion, bool withDance = true}) {
 List<int> _deflate(List<int> bytes) =>
     ZLibCodec(raw: true, level: 9).encode(bytes);
 
+/// A version 1 link, the format 0.11 wrote, to raw DEFLATE bytes. The hostile
+/// links below are version 1: its payload is any bytes, where a version 2
+/// payload must also pass its checksum.
 String _linkFor(List<int> deflated) =>
-    '$danceLinkPrefix${base64Url.encode(deflated).replaceAll('=', '')}';
+    'ccdance://1/${base64Url.encode(deflated).replaceAll('=', '')}';
 
 /// A link that opens, carrying [danceLinkTitle].
 String goodDanceLink() => encodeDanceLink(danceLinkBundleJson());
@@ -72,7 +75,7 @@ String overLengthDanceLink() =>
 
 /// A good link, but of a format version this build does not read.
 String unknownVersionDanceLink() =>
-    goodDanceLink().replaceFirst(danceLinkPrefix, 'ccdance://2/');
+    goodDanceLink().replaceFirst(danceLinkPrefix, 'ccdance://3/');
 
 /// A good link's compressed payload cut in half, as a code read only in part
 /// would give.

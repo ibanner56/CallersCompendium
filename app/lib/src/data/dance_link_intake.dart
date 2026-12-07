@@ -6,7 +6,7 @@
 ///
 /// 1. [decodeDanceLink] caps its length, then inflates it with an output cap
 ///    well below the cap on an opened file, and refuses anything that is not a
-///    version-1 link to a JSON object, with a [DanceLinkException].
+///    version 1 or 2 link to a JSON object, with a [DanceLinkException].
 /// 2. The JSON is then checked exactly as an opened file's bytes are, by
 ///    [ArchiveIntakeService.validateBytes]. Like a file, an archive from a
 ///    newer schema is not refused there.
@@ -107,7 +107,7 @@ String danceLinkRefusalMessage(
   DanceLinkFailure.unknownVersion => l10n.danceLinkRefusedNewerVersion,
   DanceLinkFailure.tooLong ||
   DanceLinkFailure.notADanceLink ||
-  DanceLinkFailure.malformedBase64 ||
+  DanceLinkFailure.malformedPayload ||
   DanceLinkFailure.inflateFailed ||
   DanceLinkFailure.tooLarge ||
   DanceLinkFailure.empty ||
