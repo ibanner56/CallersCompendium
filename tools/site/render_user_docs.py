@@ -5,7 +5,7 @@
 two consumers — GitHub's Markdown renderer, and the **offline in-app reader**
 (mirrored into ``app/assets/docs/`` by ``tools/ci/sync_user_docs.py``). This
 script adds the third: static HTML under ``guide/`` on the public Pages site
-(https://ibanner56.github.io/CallersCompendium/guide/).
+(https://callerscompendium.com/guide/).
 
 **Why pre-rendered.** ``gh-pages`` carries a ``.nojekyll`` marker so the update
 manifests (``stable.json`` / ``beta.json``) are served verbatim — which also
@@ -96,7 +96,7 @@ USER_DOCS_REPO_DIR = "docs/user"
 # The guide that becomes the section's landing page.
 HUB_DOC = "README.md"
 
-SITE_URL = "https://ibanner56.github.io/CallersCompendium/"
+SITE_URL = "https://callerscompendium.com/"
 REPO_URL = "https://github.com/ibanner56/CallersCompendium"
 REPO_BLOB_BASE = f"{REPO_URL}/blob/main"
 REPO_TREE_BASE = f"{REPO_URL}/tree/main"
