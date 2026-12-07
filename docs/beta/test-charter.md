@@ -126,8 +126,9 @@ your charter — and **General feedback** afterward is exactly for this.
 > **Explore** bringing dances in from a source, then exporting and restoring a
 > backup to make sure nothing is lost.
 >
-> **With** the **Import** flow (The Caller's Box, ContraDB, Caller's Companion, or
-> a Caller's Compendium file) and, in **Settings › General**, **Export a backup**
+> **With** the **Import** flow (The Caller's Box, ContraDB, Caller's Companion, a
+> Caller's Compendium file, or your own spreadsheet) and, in **Settings ›
+> General**, **Export a backup**
 > and **Restore from a backup**.
 >
 > **To discover:** During import, is the review-and-commit queue clear about what

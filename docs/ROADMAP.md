@@ -115,6 +115,9 @@ implementation notes and deviations against each item — is in
     their descriptive alt text; it now bundles and renders the same PNGs
     (#1897), falling back to the alt text if one cannot load. Guides remain
     complete without images so the offline reader is fully usable.
+  - **Delivered — second accuracy pass (#2696):** the guides were re-verified
+    against the app again, and two guides were added: **Device Sync** and
+    **Glossary & Custom Figures**.
   - **Delivered — per-platform installation:** the [Installation guide](user/installation.md) has a section per platform (Linux, macOS, Windows, Android, iPhone/iPad) covering first-launch steps, and the public landing page ([site/](../site/), #408) surfaces per-platform downloads. No separate install page or OS auto-detection is planned: readers know their own platform.
   - **Remaining**
     - Beta-program page — tracked under 7.3.
@@ -164,7 +167,9 @@ implementation notes and deviations against each item — is in
   - **Delivered (#709):** notes on built-in figures, and the user's own
     compound figures behind a nested **Custom Figures** setting — added,
     edited and deleted in the Glossary, kept in backups (maintainer decisions
-    recorded in #709's consolidated spec, 2026-10-14). Own terms followed with
+    recorded in #709's consolidated spec, 2026-10-14). **Custom Figures** is
+    now its own switch in **Settings ▸ Glossary & custom figures** (#2698),
+    with its own screen, and no longer needs the Glossary. Own terms followed with
     #1023, which closed with #1876. All of these sync, with the Custom Figures
     setting and compound shorthands, as the `glossaryEntry` and `figureNote`
     record kinds behind the sync capability gates `glossary.v1` (compound

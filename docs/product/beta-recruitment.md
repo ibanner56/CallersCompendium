@@ -160,9 +160,10 @@ Fill in the bracketed bits. Keep links intact. Trim to fit each venue's norms.
 
 > **Community call: help test a free, open-source app for dance callers**
 >
-> **Caller's Compendium** is a free, open-source tool for contra-dance callers —
-> for keeping a collection of dances, building programs for events, and calling
-> live from a large-print, accessible **Perform mode**. It's built in the spirit of
+> **Caller's Compendium** is a free, open-source tool for contra, English country
+> and square dance callers — for keeping a collection of dances, building
+> programs for events, and calling live from a large-print, accessible
+> **Perform mode**. It's built in the spirit of
 > the dance community: **local-first, no accounts, and no data collection of any
 > kind**, released under the AGPL so it stays free and open for everyone.
 >
