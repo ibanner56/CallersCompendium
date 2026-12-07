@@ -85,7 +85,7 @@ stay up to date.
   app goes online only for actions you start — an import, an update check, or
   Device Sync — and automatic update checks and the startup calendar import are
   **off by default**. See the
-  [privacy policy](https://ibanner56.github.io/CallersCompendium/privacy/).
+  [privacy policy](https://callerscompendium.com/privacy/).
 - **Verified updates** — The optional in-app update check reads a
   **cryptographically signed** manifest and only accepts downloads from
   GitHub-hosted addresses. On desktop, the assisted installer **verifies each

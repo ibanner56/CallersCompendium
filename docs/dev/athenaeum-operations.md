@@ -225,7 +225,9 @@ curl --max-time 10 --include https://sync.example.invalid/v1/store
 ```
 
 The encoded sync ID must be new and belong to a disposable test store; the script
-deletes stores it creates. If cleanup is rate-limited after the failure-budget
+deletes stores it creates. It checks the Apache configuration with
+`apachectl -t`; set `ATHENAEUM_APACHECTL` to the command's path when it is not
+`apachectl` on the `PATH`. If cleanup is rate-limited after the failure-budget
 probe, it retries after the rolling 60-second window before reporting failure.
 The first request must be a refusal (not 3xx and not an Athenaeum response).
 The script refuses a vhost whose TLS vhost lacks `ProxyAddHeaders Off`, then

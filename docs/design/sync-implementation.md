@@ -1609,6 +1609,10 @@ cannot fail is not a checkpoint.
 | **C6** | W9, W13, **C4 and C5** | **Beta.** Off by default with the no-network-call property proven; quarantine, repair and restore working; WiFi-only default honoured; backup offered but never automatic; first-time missing and previously used missing collections distinguished; expiry/removal explained and replacement confirmed before creation, with cancellation network-silent. **W15 must have landed**, *and the policy's effective date must be bumped*, if any real user's content moves (S7) — the amendment text and the date that puts it in force are one prerequisite, not two. Exit is an explicit qualitative maintainer judgment after ordinary low-volume use and repair, with no numeric user or duration threshold. |
 | **C7** | W15, W16, **C6** | **Ship gate.** Privacy policy amended in both files with the date bumped; ops prerequisites met; **server deployed ahead of the client release** (S3). |
 
+The tracking record also lists W4 under C2 (`.github/tracking/adr-004/project.json`
+and `units/W4.json`), while the table above does not. W4 is complete either
+way; the two have not been reconciled.
+
 C2 is the checkpoint most likely to be skipped and least advisable to skip. It
 is the first moment the two halves of the programme touch, and every defect it
 catches is a contract defect — the class that is cheapest now and most expensive

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Publish ONE channel's update manifest (`stable.json` / `beta.json`) to the
 # persistent `gh-pages` branch so it serves at the site root
-# (`https://ibanner56.github.io/CallersCompendium/<channel>.json`, the fixed URL
+# (`https://callerscompendium.com/<channel>.json`, the fixed URL
 # the in-app update client reads — see app/lib/src/update/update_config.dart and
 # docs/adr/002-distribution-and-update-channels.md §1/§2).
 #
@@ -138,7 +138,7 @@ attempt=0
 while :; do
   if git -C "$worktree" push "$remote" "HEAD:$branch"; then
     echo "Published $dest to $remote/$branch for $tag."
-    echo "Live at https://ibanner56.github.io/CallersCompendium/$dest once Pages is enabled."
+    echo "Live at https://callerscompendium.com/$dest once Pages is enabled."
     break
   fi
   attempt=$((attempt + 1))
