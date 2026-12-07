@@ -25,20 +25,73 @@ abstract interface class SyncNetworkClassifier {
   Future<SyncNetworkKind> current();
 }
 
+/// How long the platform gets to classify the connection before sync stops
+/// waiting and treats it as [SyncNetworkKind.unknown].
+///
+/// Every sync attempt, pairing's first pass included, waits on this check, so
+/// a platform call that never answers would otherwise hold sync forever. On
+/// Linux the check asks NetworkManager over the system D-Bus, which some
+/// systems do not have at all (containers, minimal installs, systemd-networkd,
+/// some WSL setups); with `dbus` 0.8.0 that call never completed.
+const Duration kSyncNetworkCheckTimeout = Duration(seconds: 3);
+
+/// The platform's connectivity query; `Connectivity().checkConnectivity()` in
+/// the app.
+typedef SyncConnectivityCheck = Future<List<ConnectivityResult>> Function();
+
 /// Classifies through `connectivity_plus`.
 final class ConnectivityPlusNetworkClassifier implements SyncNetworkClassifier {
-  const ConnectivityPlusNetworkClassifier();
+  /// [check] and [timeout] are for tests: a fake platform call, and a shorter
+  /// wait for it.
+  const ConnectivityPlusNetworkClassifier({
+    this._check = _platformCheck,
+    this._timeout = kSyncNetworkCheckTimeout,
+  });
+
+  final SyncConnectivityCheck _check;
+  final Duration _timeout;
+
+  static Future<List<ConnectivityResult>> _platformCheck() =>
+      Connectivity().checkConnectivity();
 
   @override
   Future<SyncNetworkKind> current() async {
     try {
-      return classifyConnectivity(await Connectivity().checkConnectivity());
+      final results = await _isolated(_check).timeout(_timeout);
+      return classifyConnectivity(results);
     } on Object {
-      // diagnostics: silent — a classifier failure degrades to "unknown",
-      // which does not suppress sync.
+      // diagnostics: silent — a classifier failure, or a check that does not
+      // answer within the timeout, degrades to "unknown", which does not
+      // suppress sync.
       return SyncNetworkKind.unknown;
     }
   }
+}
+
+/// Runs [check] in its own error zone and returns its result.
+///
+/// A platform call can fail somewhere other than the future it returns: on a
+/// Linux system with no system D-Bus, `dbus` reports the failed connection on
+/// a signal stream that `nm` listens to without an error handler, so the same
+/// `SocketException` the returned future fails with is also raised as an
+/// uncaught error. Left in the app's zone it would reach the crash log on every
+/// sync attempt, and the log is size-capped, so it would push real crashes out.
+/// The call's result, success or failure, still reaches the caller.
+Future<T> _isolated<T>(Future<T> Function() check) {
+  final result = Completer<T>();
+  runZonedGuarded(
+    () {
+      Future<T>.sync(
+        check,
+      ).then(result.complete, onError: result.completeError);
+    },
+    (error, stack) {
+      // diagnostics: silent — a stray error from the platform call is the
+      // failure [ConnectivityPlusNetworkClassifier.current] already degrades
+      // to "unknown"; recording it would log one crash per sync attempt.
+    },
+  );
+  return result.future;
 }
 
 /// Maps the platform's connectivity results onto [SyncNetworkKind]. Any
