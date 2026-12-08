@@ -43,7 +43,7 @@ final _halfNelson = {
 };
 
 /// Riding the Waves (Caller's Box #15963): its "N2 women allemande left
-/// 1 & 1/2" is danced within the hands four.
+/// 1 & 1/2" comes before any figure Rubric can progress on.
 final _ridingTheWaves = {
   'ID': '15963',
   'Name': 'Riding the Waves {contradb.com version}',
@@ -120,10 +120,13 @@ void main() {
   );
 
   test(
-    'a 1 1/2 turn pairs within the hands four: Riding the Waves compiles',
+    'a 1 1/2 turn before the progression is refused: Riding the Waves',
     () async {
+      // Hudson (2026-12-08): next neighbours are counted from the start on a
+      // 1½ turn too, so its robins are not the ones in the hands four.
       final run = await _run(_ridingTheWaves);
-      expect(run.outcome, DanceOutcome.compiled, reason: '${run.detail}');
+      expect(run.outcome, DanceOutcome.figureRefused, reason: '${run.detail}');
+      expect(run.detail, contains('figure 9 (allemande) whoMismatch'));
     },
   );
 
@@ -158,6 +161,36 @@ void main() {
     test('an odd distance on a 3/4 turn reaches one grouping', () {
       expect(next.reachAfter(0), 1);
       expect(plain.reachAfter(0), 0);
+    });
+
+    for (final turn in [0.5, 1.0, 1.5]) {
+      final even = Allemande(
+        who: WhoSet.role1s,
+        turn: turn,
+        amongNeighbours: 1,
+      );
+      final plainEven = Allemande(who: WhoSet.role1s, turn: turn);
+      test('a $turn turn is refused until the progression covers it', () {
+        final before = even.apply(start, progressions: 0);
+        expect(before, isA<Err<Formation, OpError>>());
+        expect(
+          (before as Err<Formation, OpError>).error.kind,
+          ErrorKind.whoMismatch,
+        );
+        expect(
+          '${even.apply(start, progressions: 1)}',
+          '${plainEven.apply(start, progressions: 1)}',
+        );
+        expect(even.reachAfter(0), plainEven.reachAfter(0));
+      });
+    }
+
+    test('a previous neighbour after a progression is refused', () {
+      const prev = Allemande(who: WhoSet.role1s, amongNeighbours: -1);
+      expect(
+        prev.apply(start, progressions: 1),
+        isA<Err<Formation, OpError>>(),
+      );
     });
   });
 }

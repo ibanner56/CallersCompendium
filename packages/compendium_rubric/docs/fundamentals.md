@@ -1958,8 +1958,12 @@ token was read as the plain role, pairing the robins within their own hands four
 - **Distance.** `Allemande.amongNeighbours` holds how many groupings from the start the pair
   stands: 1 for `next…`, -1 for `prev…`. After the dance's progressions so far it stands that
   many less. An **odd** distance on an **odd number of quarter turns** (¼, ¾, 1¼) is danced one
-  grouping over; anything else pairs within the hands four, as before *(agent's call: whole and
-  1½ turns read this way cost Riding the Waves and gained nothing)*.
+  grouping over *(agent's call: whole and 1½ turns read this way lost eight dances and gained one)*. Any other
+  distance not yet covered (a ½, whole or 1½ turn before the progression) is refused
+  (`whoMismatch`), so the dance is read with its progression earlier; once covered, the
+  allemande pairs within the hands four *(Hudson, 2026-12-08, from his positions for The Equal
+  Turn, Last Hey, Straighten Up and Slide Right and In the Firefly Light: "R1A and R2D **are**
+  nextRole2s ... it's measured from where dancers start, not where they currently are")*.
 - **Danced one grouping over.** The turning role turns as the set stands in the other band phase
   (`toggleBandPhase`), and only its dancers move. Each keeps her own row and takes only the
   column the turn gives her, unless the side column she would settle into from it is held by a
@@ -2009,6 +2013,13 @@ to 5,075, 3 lost (Half Nelson, Joseph {Dream Dances version}, Kiss the Groom). E
 whose B1 "N2 women allemande" now pairs within the hands four, so its B2 partner swing finds
 dancers who are not partners. No dance in the corpus now uses the "one allemande for each
 progression" placement (**The progression**, above). Whether those records should name N3 there is Hudson's call.*
+
+*Measured 2026-12-08 against `rubric` at `a06dd727`, once a ½, whole or 1½ turn before its
+progression was refused: 5,075 to 5,073, 2 lost (both Riding the Waves records, whose B2 "N2
+women allemande left 1 & 1/2" comes before any figure Rubric can progress on), none gained, no
+placement moved. The in-scope count grew by 2 (to 5,867): Fall Back and Reel Me In, which landed elsewhere and
+were left out of scope as holding a deferred figure, now refuse at an N2 role allemande of a ½
+turn, and a refusal before a deferred figure counts in scope (`DanceRun.inScope`). In the Firefly Light already progressed on its star, as Hudson's positions do.*
 
 ## 11. Worked Example — 8 dancers at the standard start (2 h4, 4 couples ⇒ 4×5)
 

@@ -438,6 +438,16 @@
 > Nelson in the core set, Chain of Fools, Joseph {Dream Dances version},
 > Kiss the Groom, Infinity Continued), none lost, 11 placements moved.
 >
+> **Next neighbours on other turns (2026-12-08)**: an allemande with the
+> next or previous neighbours' of a ½, whole or 1½ turn is refused until the
+> progressions have brought those neighbours into the hands four, instead of
+> pairing whoever stands there (`fundamentals.md` §10.14, from Hudson's
+> positions for The Equal Turn and In the Firefly Light). Against `rubric` at
+> `a06dd727`: 5,075 of 5,865 to 5,073 of 5,867 compiled in scope, none
+> gained, 2 lost (both Riding the Waves records), no placement moved; Fall
+> Back and Reel Me In, left out of scope before as holding a deferred figure,
+> now refuse at an N2 allemande, so they count in scope.
+>
 > **Next and previous counted from the start (2026-12-06)**: the Caller's
 > Box bridge no longer counts a Double's second "N2" role allemande from
 > where the set stands; "next" and "previous", like N2 and N3, count from the

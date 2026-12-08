@@ -99,11 +99,15 @@ final class Allemande extends Operation {
   ///
   /// After `progressions` the pair stands `amongNeighbours - progressions`
   /// groupings apart. An odd distance on an odd number of quarter turns is
-  /// danced one grouping over ([apply]); every other allemande pairs within
-  /// the hands four, as a plain role allemande does. *(User-ruled
-  /// 2026-12-06: "Those allemandes should be specifying next role1s and next
-  /// role2s". Limiting it to odd quarter turns is the agent's call: a whole or
-  /// 1½ turn read this way cost Riding the Waves and gained nothing.)*
+  /// danced one grouping over ([apply]). Any other distance the progressions
+  /// have not covered is refused, since the dancers in the hands four are
+  /// not the ones named; once covered, the allemande pairs within the hands
+  /// four, as a plain role allemande does. *(User-ruled 2026-12-06: "Those
+  /// allemandes should be specifying next role1s and next role2s", and
+  /// 2026-12-08, from his positions for The Equal Turn and In the Firefly
+  /// Light: a 1½ turn's next neighbours are counted from the start too.
+  /// Reaching one grouping over only on odd quarter turns is the agent's
+  /// call: whole and 1½ turns read that way lost eight dances and gained one.)*
   final int? amongNeighbours;
 
   /// Whether this allemande is danced one grouping over after
@@ -141,6 +145,17 @@ final class Allemande extends Operation {
     Formation formation, {
     int progressions = 0,
   }) {
+    final among = amongNeighbours;
+    if (among != null && among != progressions && !reachesOver(progressions)) {
+      return Err(
+        OpError(
+          ErrorKind.whoMismatch,
+          'allemande names ${who.key}, who started ${among.abs()} '
+          'grouping(s) along the set, but $progressions progression(s) '
+          'have been danced',
+        ),
+      );
+    }
     if (!reachesOver(progressions)) {
       return super.apply(formation, progressions: progressions);
     }

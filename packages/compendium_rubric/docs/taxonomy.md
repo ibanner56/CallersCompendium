@@ -1236,7 +1236,8 @@ To be defined later with worked examples.
   allemande with the next or previous neighbours' (`who: nextRole1s`, `nextRole2s`, `prevRole1s`,
   `prevRole2s`) of an odd number of quarter turns standing an odd number of groupings away, which is
   danced one grouping over (fundamentals §10.14; user-ruled 2026-12-06, limits the agent's calls).
-  Its neighbours are counted from the dancers' starting places.
+  Its neighbours are counted from the dancers' starting places; one of any other turn whose
+  neighbours the progressions have not yet reached is refused (`whoMismatch`, user-ruled 2026-12-08).
 - **h4 contribution** (D7): 0.
 - **progression-eligible:** yes.
 - **vs. `do_si_do`:** do_si_do preserves facing (dancers slide without turning); allemande turns
