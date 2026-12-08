@@ -194,10 +194,11 @@ squares' formations don't change (ADR-006 §9.1 point 2, ADR-007 §8.1).
 | --- | --- |
 | longways, many, minor 2 | `dupleMinor` |
 | longways, many, minor 3 | `tripleMinor` |
-| longways, many, minor none or unspecified | `dupleMinor` (D8) |
+| longways, many, minor none (ECDDB's blank) | `dupleMinor` (D8) |
+| longways, many, minor `unspecified` | `longways` |
 | longways, set of 2 | `twoCoupleSet` |
 | longways, set of 3 to 6 | three- to six-couple longways |
-| longways, any other set | `longways` |
+| longways, any other set size | `longways` |
 | circle with `sicilian` | `sicilianCircle` |
 | circle | `circle` |
 | square | `square` |
@@ -209,7 +210,9 @@ arrangement is `improperUnstated`.
 ### D7. Projections into the fields
 
 **From the shapes English dances have today**, a one-time migration.
-Nothing is lost, and nothing is stated that the shape did not state:
+Nothing is lost, and nothing is stated that the shape did not state. Each
+row derives back (D6) to the shape it came from, so the migration leaves
+every existing English dance's `formation_shape` unchanged:
 
 | Stored today | Fields |
 | --- | --- |
@@ -236,7 +239,7 @@ whatever it said beyond the words a projection read.
 | --- | --- |
 | Duple Minor, Proper | longways, many, couple, minor 2 |
 | Duple Minor, Improper | the same, 1s improper |
-| Duple Minor, Becket | the same, Becket (direction `unspecified`) |
+| Duple Minor, Becket | the same, Becket counterclockwise when `Direction` is CCW, else clockwise; direction `unspecified` from the text export, which has no `Direction` |
 | Triple Minor | longways, many, couple, minor 3 |
 | Triplet / Quadruplet | longways, 3 / 4, couple, minor none |
 | … Improper (on anything but a duple minor) | the same, `improperUnstated` |
@@ -258,7 +261,8 @@ many-couple longways with no minor set is the convention for a duple
 minor, "assumed unless otherwise stated". The field is **stored** as ECDDB
 gives it (blank is `none`), and the app **reads** it as a duple minor in
 the derived shape (D6) and the display. If ECDDB's answer differs, only the
-reading changes, not stored data.
+reading changes, not stored data. Only `none` reads this way: a minor set
+that is `unspecified` says nothing, and derives `longways`.
 
 ### D9. When sources disagree
 
