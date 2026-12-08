@@ -88,16 +88,44 @@ void main() {
     // Hudson's note on Moments of Transition (2026-12-08): a couple out at
     // an end may stand changed over or not, since it changes over there
     // while it waits.
-    test('a couple alone at an end, changed over, compiles', () {
+    final outAtEnds = withWaiting.withUpdates({
+      for (final MapEntry(:key, :value) in withWaiting.dancers.entries)
+        if (key.coupleIndex !=
+            withWaiting.dancerAt(const Position(1, 0))!.coupleIndex)
+          key: value.copyWith(waitingOut: true),
+    });
+
+    test('a couple waiting out at an end, changed over, compiles as a near '
+        'miss', () {
       for (final ends in [
-        ['R2-A . . . L2-A', 'L2-B . . . R2-B', 'L1-C . . . R1-C'],
-        ['L1-A . . . R1-A', 'L2-B . . . R2-B', 'R2-C . . . L2-C'],
-        ['R2-A . . . L2-A', 'L2-B . . . R2-B', 'R2-C . . . L2-C'],
+        ['R1-A . . . L1-A', 'L2-B . . . R2-B', 'L1-C . . . R1-C'],
+        ['L1-A . . . R1-A', 'L2-B . . . R2-B', 'R1-C . . . L1-C'],
+        ['R1-A . . . L1-A', 'L2-B . . . R2-B', 'R1-C . . . L1-C'],
       ]) {
-        final result = judgeEnd(set(ends), withWaiting);
+        final result = judgeEnd(set(ends), outAtEnds);
         expect(result, isA<Compiled>(), reason: '$ends');
-        expect(result.warnings, isEmpty);
+        expect(result.warnings.single.kind, WarningKind.endCoupleChangedOver);
       }
+    });
+
+    test('a couple changed over at an end is a mismatch when it is not '
+        'waiting out', () {
+      final ends = set([
+        'R1-A . . . L1-A',
+        'L2-B . . . R2-B',
+        'L1-C . . . R1-C',
+      ]);
+      expect(judgeEnd(ends, withWaiting), isA<Mismatch>());
+    });
+
+    test('a couple changed over at an end with the wrong numbers is a '
+        'mismatch', () {
+      final ends = set([
+        'R2-A . . . L2-A',
+        'L2-B . . . R2-B',
+        'L1-C . . . R1-C',
+      ]);
+      expect(judgeEnd(ends, outAtEnds), isA<Mismatch>());
     });
 
     test('a couple changed over away from the ends is a mismatch', () {
@@ -106,7 +134,7 @@ void main() {
         'R1-B . . . L1-B',
         'L1-C . . . R1-C',
       ]);
-      expect(judgeEnd(middle, withWaiting), isA<Mismatch>());
+      expect(judgeEnd(middle, outAtEnds), isA<Mismatch>());
     });
 
     test('another couple at an end is a mismatch', () {
@@ -115,7 +143,7 @@ void main() {
         'L1-A . . . R1-A',
         'L1-C . . . R1-C',
       ]);
-      expect(judgeEnd(traded, withWaiting), isA<Mismatch>());
+      expect(judgeEnd(traded, outAtEnds), isA<Mismatch>());
     });
   });
 }

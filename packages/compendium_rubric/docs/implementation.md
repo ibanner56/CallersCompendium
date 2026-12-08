@@ -212,7 +212,7 @@ behind §3.5's equality rule.
                         : endsWithinOneColumn(settled, expected)   // right rows, numbers and order, ≤1 column off
                           ? Compiled(state) + endedColumnOffset warning
                         : an end couple out, its partners traded (architecture §3.5)
-                          ? Compiled(state)
+                          ? Compiled(state) + endCoupleChangedOver
                           : Mismatch(actual: state, expected: expected)
                       on anything but Compiled, re-fold from the figure after each
                       remembered figure, from each of its readings, and return the
@@ -830,9 +830,11 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 > forward to N2", imported as a `pass_through` noted `to n2`, however the walkers or annotations are
 > written) *(agent's call,
 > 2026-12-05, from Hudson's note on Mountains in Sunny Windows)*. A weave the
-> line whose pass list ends with the next neighbours ("Weave the line with
-> partner (R;L to N2; L)", a `zig_zag` noted `to N2`) is the progression
-> itself, before any other test *(Hudson's note on Ebb and Flow, 2026-12-08:
+> line that takes the hands four to the next neighbours ("Weave the line with
+> partner (R;L to N2; L)", a `zig_zag` with a note clause `to N2` that speaks
+> of the whole hands four, or such a weave inside a container) is the
+> progression itself, before any other test, also in the alternating
+> reading's first half *(Hudson's note on Ebb and Flow, 2026-12-08:
 > "Progression is on figure 1"; every such weave is the agent's call)*. A note-only mention followed later by a figure
 > naming plain `neighbors` is an excursion out of the minor set and back, so it
 > is skipped and the scan goes on; a param mention is never skipped. A note

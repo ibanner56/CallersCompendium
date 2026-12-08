@@ -2165,6 +2165,26 @@ void main() {
       expect(nextNeighborsProgressionIndex(dance), 0);
     });
 
+    test(
+      'a weave whose N2 clause speaks of one role is not the progression',
+      () {
+        final dance = _shapedLike(
+          shape: core.FormationShape.dupleImproper,
+          figures: [
+            core_test.testFigure(
+              move: 'zig_zag',
+              params: {'who': 'partners', 'slide': 'right'},
+              note: 'R;L to N2 W1; R',
+            ),
+            figure('star_promenade', {'who': 'partners'}),
+            figure('hey', {'pass2': 'nextNeighbors'}),
+            figure('swing', {'who': 'partners'}),
+          ],
+        );
+        expect(nextNeighborsProgressionIndex(dance), isNot(0));
+      },
+    );
+
     /// Ebb and Flow (Caller's Box #10408, permission `full`), verbatim.
     test('Ebb and Flow compiles, progressing on its weave', () async {
       final runs = await runCallersBoxPayload(

@@ -727,7 +727,10 @@ typedef _Attempt = ({
 });
 
 /// Whether a reading that ended in [outcome], with [warnings], compiled only
-/// as a near miss: one column off ([WarningKind.endedColumnOffset]). A dance
+/// as a near miss: one column off ([WarningKind.endedColumnOffset]), or with
+/// a couple waiting out at an end changed over
+/// ([WarningKind.endCoupleChangedOver], agent's call from review,
+/// 2026-12-08, so that a later reading matching exactly wins). A dance
 /// that compiles once an allemande (or a shoulder round or hey) is read as
 /// leaving short waves ([WarningKind.allemandeWaveRetry]) is a plain pass,
 /// not a near miss *(user-ruled 2026-11-25; the shoulder round and hey are
@@ -737,7 +740,11 @@ typedef _Attempt = ({
 /// the agent's call, 2026-12-03).
 bool _isNearMiss(DanceOutcome outcome, List<Warning> warnings) =>
     outcome == DanceOutcome.compiled &&
-    warnings.any((w) => w.kind == WarningKind.endedColumnOffset);
+    warnings.any(
+      (w) =>
+          w.kind == WarningKind.endedColumnOffset ||
+          w.kind == WarningKind.endCoupleChangedOver,
+    );
 
 /// Whether [runCoreDance] tries the record's next placement after a reading
 /// that ended in [outcome], with [warnings]: when it did not compile, or
@@ -1736,14 +1743,19 @@ bool _walksToNextNeighbours(core.Figure figure) =>
             .any((clause) => _walkToNextNeighbours.hasMatch(clause.trim()))) ||
     figure.subFigures.any(_walksToNextNeighbours);
 
-/// Whether [figure] is a weave the line that ends with the next neighbours:
-/// "Weave the line with partner (R;L to N2; L)", whose pass list the import
-/// keeps in the note. The weave is the progression *(Hudson's failure-sheet
-/// note on Ebb and Flow, Caller's Box #10408, 2026-12-08: "Progression is on
-/// figure 1"; reading every such weave this way is the agent's call)*.
+/// Whether [figure], or a figure inside it, is a weave the line that takes
+/// the whole hands four to the next neighbours: "Weave the line with partner
+/// (R;L to N2; L)", whose pass list the import keeps in the note, with a
+/// clause "to N2" that speaks of no one dancer or other neighbours
+/// ([_partialMention]). The weave is the progression *(Hudson's
+/// failure-sheet note on Ebb and Flow, Caller's Box #10408, 2026-12-08:
+/// "Progression is on figure 1"; reading every such weave this way is the
+/// agent's call)*.
 bool _weavesToNextNeighbours(core.Figure figure) =>
-    figure.move == 'zig_zag' &&
-    RegExp(r'\bto\s+N2\b', caseSensitive: false).hasMatch(figure.note ?? '');
+    (figure.move == 'zig_zag' && _noteSays(figure, _toNextNeighbours)) ||
+    figure.subFigures.any(_weavesToNextNeighbours);
+
+final _toNextNeighbours = RegExp(r'\bto\s+N2\b', caseSensitive: false);
 
 /// The note clause the import writes for "Walk forward to N2".
 final _walkToNextNeighbours = RegExp(

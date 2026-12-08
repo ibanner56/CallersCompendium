@@ -350,6 +350,18 @@ enum WarningKind {
     'endedColumnOffset',
     'the dance ended with every dancer in the expected row, but some up to '
         'one column off their expected place; accepted as a match',
+  ),
+
+  /// The dance ended as the oracle expects except that a couple waiting out
+  /// alone at an end stands with the partners in each other's places, which
+  /// that couple changes over while it waits, so it compiled (Hudson's
+  /// failure-sheet note on Moments of Transition, 2026-12-08). Like
+  /// [endedColumnOffset] it is a near miss: a later reading that matches
+  /// exactly is preferred. Raised by the engine on the comparison.
+  endCoupleChangedOver(
+    'endCoupleChangedOver',
+    'the dance ended as expected except that a couple waiting out at an end '
+        'stands with the partners in each other\'s places; accepted as a match',
   );
 
   const WarningKind(this.key, this.description);
