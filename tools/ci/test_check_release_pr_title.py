@@ -11,6 +11,7 @@ title from the environment only exist in that integration.
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -130,6 +131,16 @@ def main() -> int:
         check("e2e: missing base argument is exit 2", res.returncode == 2)
         res = run(root, GOOD, base, "no-such-ref")
         check("e2e: unresolvable head is exit 2", res.returncode == 2, res.stdout + res.stderr)
+
+    # Only a PR into main prepares a release; a sync of main into a topic
+    # branch carries main's bump and must not be judged as one.
+    workflow = (HERE.parent.parent / ".github" / "workflows" / "release-pr-title.yml").read_text(encoding="utf-8")
+    trigger = workflow.split("\njobs:", 1)[0]
+    check(
+        "workflow: judges only PRs into main",
+        re.search(r"^  pull_request:\n(?:    .*\n)*?    branches: \[main\]\n", trigger, re.MULTILINE) is not None,
+        "release-pr-title.yml's pull_request trigger must say `branches: [main]`",
+    )
 
     if FAILURES:
         print(f"\n{len(FAILURES)} check(s) failed")
