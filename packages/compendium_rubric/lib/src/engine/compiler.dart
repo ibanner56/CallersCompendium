@@ -828,7 +828,41 @@ CompileResult judgeEnd(
       ],
     );
   }
+  // A couple alone at an end, the same couple the oracle expects there, may
+  // stand changed over or not: it is waiting out, and changes over there
+  // while it waits *(Hudson's failure-sheet note on Moments of Transition,
+  // Caller's Box #10596, 2026-12-08: "they're *out*, that's *fine*")*.
+  final atEnds = _endCouplesAsExpected(settled, expected);
+  if (atEnds != null && atEnds == expected) {
+    return Compiled(state, warnings: warnings);
+  }
   return Mismatch(actual: state, expected: expected, warnings: warnings);
+}
+
+/// [actual] with each end row that holds one couple alone, the same couple
+/// [expected] holds alone there with the partners in each other's places,
+/// given [expected]'s places, numbers and facings for it; `null` when no
+/// end row differs that way. Accepting it only at an end, whatever its
+/// number and facing, is the agent's call.
+Formation? _endCouplesAsExpected(Formation actual, Formation expected) {
+  if (actual.rowCount != expected.rowCount) return null;
+  final updates = <DancerId, DancerState>{};
+  for (final row in {0, actual.lastRow}) {
+    final here = actual.dancersInRow(row).toSet();
+    final there = expected.dancersInRow(row).toSet();
+    if (here.length != 2 || here.length != there.length) continue;
+    if (!here.containsAll(there)) continue;
+    final [a, b] = here.toList();
+    if (a.coupleIndex != b.coupleIndex) continue;
+    // Only the change-over itself: each partner in the other's place.
+    if (actual.stateOf(a).position != expected.stateOf(b).position ||
+        actual.stateOf(b).position != expected.stateOf(a).position) {
+      continue;
+    }
+    updates[a] = expected.stateOf(a);
+    updates[b] = expected.stateOf(b);
+  }
+  return updates.isEmpty ? null : actual.withUpdates(updates);
 }
 
 /// Whether [dance] opens by forming short waves and ends by forming them

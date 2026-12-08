@@ -211,6 +211,8 @@ behind §3.5's equality rule.
                         ? Compiled(state)      // note: the RAW state, offsets and all
                         : endsWithinOneColumn(settled, expected)   // right rows, numbers and order, ≤1 column off
                           ? Compiled(state) + endedColumnOffset warning
+                        : an end couple out, its partners traded (architecture §3.5)
+                          ? Compiled(state)
                           : Mismatch(actual: state, expected: expected)
                       on anything but Compiled, re-fold from the figure after each
                       remembered figure, from each of its readings, and return the

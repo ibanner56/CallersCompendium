@@ -84,5 +84,38 @@ void main() {
       ]);
       expect(judgeEnd(far, withWaiting), isA<Mismatch>());
     });
+
+    // Hudson's note on Moments of Transition (2026-12-08): a couple out at
+    // an end may stand changed over or not, since it changes over there
+    // while it waits.
+    test('a couple alone at an end, changed over, compiles', () {
+      for (final ends in [
+        ['R2-A . . . L2-A', 'L2-B . . . R2-B', 'L1-C . . . R1-C'],
+        ['L1-A . . . R1-A', 'L2-B . . . R2-B', 'R2-C . . . L2-C'],
+        ['R2-A . . . L2-A', 'L2-B . . . R2-B', 'R2-C . . . L2-C'],
+      ]) {
+        final result = judgeEnd(set(ends), withWaiting);
+        expect(result, isA<Compiled>(), reason: '$ends');
+        expect(result.warnings, isEmpty);
+      }
+    });
+
+    test('a couple changed over away from the ends is a mismatch', () {
+      final middle = set([
+        'L1-A . . . R1-A',
+        'R1-B . . . L1-B',
+        'L1-C . . . R1-C',
+      ]);
+      expect(judgeEnd(middle, withWaiting), isA<Mismatch>());
+    });
+
+    test('another couple at an end is a mismatch', () {
+      final traded = set([
+        'L2-B . . . R2-B',
+        'L1-A . . . R1-A',
+        'L1-C . . . R1-C',
+      ]);
+      expect(judgeEnd(traded, withWaiting), isA<Mismatch>());
+    });
   });
 }

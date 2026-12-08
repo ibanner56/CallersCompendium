@@ -861,26 +861,26 @@ void main() {
           'CallingNotes': <Object?>[],
         });
 
-    /// Rowdy Rendezvous (Caller's Box #18981, permission `full`). It flags no
+    /// A Dance for Stan (Caller's Box #131, permission `full`). It flags no
     /// progression, and neither the positional nor the next-neighbours
-    /// reading compiles it.
-    String rowdy({bool tilde = true}) => payload('18981', 'CCW', [
-      ['(6) Circle left 3/4', '(10) Neighbor swing'],
+    /// reading compiles it. (Rowdy Rendezvous, #18981, served here until its
+    /// positional reading compiled with an end couple changed over,
+    /// 2026-12-08.)
+    String stan({bool tilde = true}) => payload('131', 'CW', [
+      ['(2) Shift left', '(6) Circle left 3/4', '(8) Neighbor swing'],
+      ['(16) Hey (ML;PR;WL;NR;ML;PR;WL;NR${tilde ? '~' : ''})'],
       [
-        '(8) In long lines, go forward and back',
-        '(8) On right diagonal, right and left through with neighbor',
-      ],
-      [
-        '(8) On right diagonal, ladies chain to shadow',
-        '(8) Hey 1/2 (WR;NL;MR${tilde ? '~' : ''})',
+        '(6) Men allemande left 1 & 1/4',
+        '(6) Hands-across star left 3/4 (women behind neighbor)',
+        '(4) Shadow allemande right 1',
       ],
       ['(4) Partner balance', '(12) Partner swing'],
     ]);
 
     test('it compiles a dance progressing on its marked hey', () async {
-      final runs = await runCallersBoxPayload(rowdy(), label: '18981');
+      final runs = await runCallersBoxPayload(stan(), label: '131');
       expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
-      expect(runs.single.assumedProgressionAt, 5);
+      expect(runs.single.assumedProgressionAt, 3);
       expect(
         runs.single.warnings.map((w) => w.detail),
         contains(contains('marks partial ("~")')),
@@ -888,10 +888,7 @@ void main() {
     });
 
     test('without the "~" the same dance does not compile', () async {
-      final runs = await runCallersBoxPayload(
-        rowdy(tilde: false),
-        label: '18981',
-      );
+      final runs = await runCallersBoxPayload(stan(tilde: false), label: '131');
       expect(runs.single.outcome, isNot(DanceOutcome.compiled));
     });
 

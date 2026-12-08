@@ -65,6 +65,7 @@ supplied: inputFormationType, successCondition, [op0, op1, … opK]
   ┌─ 3.5 VERIFY ─────────────────────────────────────────────────┐
   │ actual == expected ?  → Compiled (success)                     │
   │ same but ≤1 column off? → Compiled + endedColumnOffset warning │
+  │ end couple out, changed over or not? → Compiled               │
   │                else   → Did-not-compile (mismatch)             │
   └───────────────────────────────────────────────────────────────┘
 ```
@@ -192,6 +193,12 @@ comparison would call a correct dance a mismatch purely because it had not yet s
 the formation it ends in. The success oracle walks a **settled** set, so `actual` is projected
 through the same §8.5.4 normalization the next figure would have applied to it, and the two are
 compared on that footing. *(User-ruled.)*
+
+**A couple out at an end may stand changed over** *(Hudson's note on Moments of Transition,
+2026-12-08: "they're *out*, that's *fine*")*. When the only difference is an end row holding one
+couple alone, the couple `expected` holds alone there, with the partners in each other's places
+(whatever their number or facing), the dance compiles with no warning: that couple changes over
+while it waits. Only the end rows, and only the partners' trade, are the agent's calls.
 
 **A dance one column off still passes** *(user-ruled 2026-11-24)*. If the settled state is not
 equal to `expected`, but every dancer has the expected couple number, is in the row `expected`

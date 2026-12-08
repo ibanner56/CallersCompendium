@@ -438,6 +438,14 @@
 > Nelson in the core set, Chain of Fools, Joseph {Dream Dances version},
 > Kiss the Groom, Infinity Continued), none lost, 11 placements moved.
 >
+> **An end couple out may stand changed over (2026-12-08)**: a dance whose
+> end differs from the oracle's only in a couple alone in an end row with the
+> partners in each other's places compiles, since that couple changes over
+> while it waits (`architecture.md` §3.5, Hudson's note on Moments of
+> Transition). Against the weave change above: 5,084 to 5,098 compiled in
+> scope (of 5,865), 14 gained (both Moments of Transition records among
+> them), none lost, 14 placements moved, as readings tried earlier now pass.
+>
 > **A weave to N2 is the progression (2026-12-08)**: a weave the line whose
 > pass list ends with the next neighbours ("(R;L to N2; L)") carries the
 > progression itself when the source flags none (`implementation.md` §10.1,
