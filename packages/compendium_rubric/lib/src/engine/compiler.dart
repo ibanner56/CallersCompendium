@@ -209,7 +209,95 @@ CompileResult compile(Dance dance) {
     final home = withNeighboursHome(() => withEarlierEndTrades(run));
     if (home is Compiled) return home;
   }
+  // Last of all, a pair's turn a quarter past a whole or half that refuses
+  // to land in a wave, straight after one role's turn, danced as the nearest
+  // whole turn (extraQuarterWholeTurn).
+  final rounded = _withExtraQuarterWhole(dance, result);
+  if (rounded is Compiled) return rounded;
   return result;
+}
+
+/// [dance] compiled again with the turn [result] refused at danced as the
+/// nearest whole turn, or `null` when that reading does not apply: the
+/// refusal is a quarter-past turn (`allemande`, `shoulder_round` or
+/// `two_hand_turn`, of a pair that is not one role) that cannot land in a
+/// wave, and the figure straight before it is a turn of one role. The role's
+/// turn is then read as leaving its dancers a quarter in, which the next
+/// turn's extra quarter takes back to the sides. *(Agent's call, 2026-12-08,
+/// from Hudson's Wave Turns sheet: A Circle of Friends, The Mad Gypsy, The
+/// Joy of Eighteen and Lost and Hopefully Found, where Caller's Box "is just
+/// being over-literal about quarter turns".)*
+CompileResult? _withExtraQuarterWhole(Dance dance, CompileResult result) {
+  if (result is! CompileError) return null;
+  final index = result.opIndex;
+  if (index == null || index == 0) return null;
+  if (result.kind != ErrorKind.unsupportedParam ||
+      !(result.error.detail ?? '').contains('lands in a wave')) {
+    return null;
+  }
+  bool oneRole(WhoSet who) => who == WhoSet.role1s || who == WhoSet.role2s;
+  final before = dance.figures[index - 1].operation;
+  final roleTurn = switch (before) {
+    Allemande(:final who) => oneRole(who),
+    ShoulderRound(:final who) => oneRole(who),
+    TwoHandTurn(:final who) => oneRole(who),
+    _ => false,
+  };
+  if (!roleTurn) return null;
+  double whole(double turn) => (turn + 0.25).floorToDouble();
+  final figure = dance.figures[index];
+  final Operation? replaced = switch (figure.operation) {
+    Allemande(:final who, :final hand, :final turn, :final amongNeighbours)
+        when !oneRole(who) =>
+      Allemande(
+        who: who,
+        hand: hand,
+        turn: whole(turn),
+        amongNeighbours: amongNeighbours,
+      ),
+    ShoulderRound(:final who, :final shoulder, :final turn)
+        when !oneRole(who) =>
+      ShoulderRound(who: who, shoulder: shoulder, turn: whole(turn)),
+    TwoHandTurn(:final who, :final turn) when !oneRole(who) =>
+      TwoHandTurn(who: who, turn: whole(turn)),
+    _ => null,
+  };
+  if (replaced == null) return null;
+  final retried = compile(
+    Dance(
+      formation: dance.formation,
+      success: dance.success,
+      name: dance.name,
+      warnings: dance.warnings,
+      figures: [
+        for (var i = 0; i < dance.figures.length; i++)
+          i == index
+              ? OperationInvocation(
+                  replaced,
+                  progression: figure.progression,
+                )
+              : dance.figures[i],
+      ],
+    ),
+  );
+  if (retried is! Compiled) return null;
+  return Compiled(
+    retried.finalFormation,
+    warnings: [
+      ...retried.warnings,
+      Warning(
+        WarningKind.extraQuarterWholeTurn,
+        opIndex: index,
+        detail:
+            '${figure.operation.name} ${switch (figure.operation) {
+              Allemande(:final turn) => turn,
+              ShoulderRound(:final turn) => turn,
+              TwoHandTurn(:final turn) => turn,
+              _ => ''
+            }} danced as ${replaced is TwoHandTurn ? replaced.turn : replaced is ShoulderRound ? replaced.turn : (replaced as Allemande).turn}',
+      ),
+    ],
+  );
 }
 
 /// [run] (the plain fold), then, for a dance that reaches and where they are

@@ -762,16 +762,43 @@ final class ShoulderRound extends Operation {
     // (§8.5.7); every other pair leaves the wave first and is held to the
     // along-the-set rule from the settled cells.
     final settled = normalizeWaveOffsets(formation, alsoOutsideBands: true);
-    return _requireAlongTheSet(
-      settled,
-      name,
-      'turn',
-      turn,
-      pairs: [
-        for (final pair in whoPairsInSet(formation, who))
-          if (!_heldFor(formation, pair)) pair,
-      ],
-    );
+    final pairs = [
+      for (final pair in whoPairsInSet(formation, who))
+        if (!_heldFor(formation, pair)) pair,
+    ];
+    // Read before settling: settling would send the centre dancer back to
+    // the side line it left (§8.5.4).
+    if (_ontoSides(formation, pairs) != null) return null;
+    return _requireAlongTheSet(settled, name, 'turn', turn, pairs: pairs);
+  }
+
+  /// Where every pair of [pairs] lands when each stands across the set with
+  /// one dancer on a side line and the other in the centre column
+  /// ([quarterTurnAcrossOntoSide]), or `null` when one does not, or two would
+  /// share a cell, or one would land on a dancer who stays put.
+  Map<DancerId, DancerState>? _ontoSides(
+    Formation formation,
+    List<DancerPair> pairs,
+  ) {
+    if (pairs.isEmpty) return null;
+    final changes = <DancerId, DancerState>{};
+    for (final pair in pairs) {
+      final landing = quarterTurnAcrossOntoSide(
+        formation,
+        pair,
+        hand: shoulder,
+        threeQuarters: rotationAmountOf(turn) == RotationAmount.threeQuarter,
+      );
+      if (landing == null) return null;
+      changes.addAll(landing);
+    }
+    final cells = <Position>{};
+    for (final state in changes.values) {
+      if (!cells.add(state.position)) return null;
+      final there = formation.dancerAt(state.position);
+      if (there != null && !changes.containsKey(there)) return null;
+    }
+    return changes;
   }
 
   /// Whether [pair] stands in a wave joined by this [shoulder]'s hand, and so
@@ -793,6 +820,13 @@ final class ShoulderRound extends Operation {
     final amount = rotationAmountOf(turn);
     if (amount.landsInWave) {
       final pairs = whoPairsInSet(formation, who);
+      final onto = _ontoSides(formation, [
+        for (final pair in pairs)
+          if (!_heldFor(formation, pair)) pair,
+      ]);
+      if (onto != null && pairs.every((p) => !_heldFor(formation, p))) {
+        return Ok(formation.withUpdates(onto));
+      }
       final held = [
         for (final pair in pairs)
           if (_heldFor(formation, pair)) pair,
@@ -875,18 +909,56 @@ final class MadRobin extends Operation {
   @override
   Iterable<WhoSet?> get dancerSets => [who, whom];
 
+  /// A quarter or three quarters with a stated [direction] lands each pair of
+  /// column-mates offset as a short wave would place them, without changing
+  /// rows, every dancer facing across into the set: clockwise, three quarters
+  /// lands the left-hand wave's cells and a quarter (or 1¼) the right-hand
+  /// wave's; counter-clockwise mirrors that. *(Agent's call, 2026-12-08, from
+  /// Hudson's positions on the Wave Turns sheet for It's 3 am, and I'm Coming
+  /// Home (19531, ¾) and For All, There Exists, Such That (15817, 1¼).)*
+  /// With no direction the landing is unknown, and the turn is deferred.
   @override
-  OpError? checkPreconditions(Formation formation) =>
-      _requireWholeOrHalf(turn, name, 'turn');
+  OpError? checkPreconditions(Formation formation) => direction == null
+      ? _requireWholeOrHalf(turn, name, 'turn')
+      : null;
 
   @override
-  Result<Formation, OpError> perform(Formation formation) => Ok(
-    reflectBands(
-      formation,
-      rows: rotationAmountOf(turn) == RotationAmount.half,
-      facing: (before, after, band) => acrossFacingInto(after.col),
-    ),
-  );
+  Result<Formation, OpError> perform(Formation formation) {
+    final amount = rotationAmountOf(turn);
+    if (amount.landsInWave) {
+      final settled = normalizeWaveOffsets(formation, alsoOutsideBands: true);
+      final threeQuarters = amount == RotationAmount.threeQuarter;
+      final clockwise = direction == SpinDirection.clockwise;
+      final hand = threeQuarters == clockwise ? Hand.left : Hand.right;
+      final changes = <DancerId, DancerState>{};
+      for (final band in handsFourBands(settled)) {
+        for (final col in const [0, kColumnCount - 1]) {
+          final top = settled.dancerAt(Position(band.topRow, col));
+          final bottom = settled.dancerAt(Position(band.bottomRow, col));
+          if (top == null || bottom == null) continue;
+          for (final (id, row) in [(top, band.topRow), (bottom, band.bottomRow)]) {
+            final state = settled.stateOf(id);
+            final rowFacing = row == band.topRow ? Facing.down : Facing.up;
+            changes[id] = state.copyWith(
+              position: Position(
+                row,
+                waveOffsetColumn(col: col, facing: rowFacing, hand: hand),
+              ),
+              facing: acrossFacingInto(col),
+            );
+          }
+        }
+      }
+      return Ok(settled.withUpdates(changes));
+    }
+    return Ok(
+      reflectBands(
+        formation,
+        rows: amount == RotationAmount.half,
+        facing: (before, after, band) => acrossFacingInto(after.col),
+      ),
+    );
+  }
 
   @override
   bool operator ==(Object other) =>

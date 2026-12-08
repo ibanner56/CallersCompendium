@@ -923,6 +923,58 @@ Formation mapBandFacing(
   return formation.withUpdates(changes);
 }
 
+/// Where an across-the-set quarter turn lands [pair] when one of the two
+/// stands on a side line (c0 or c4) and the other in the centre column, as
+/// after a centre long wave (§8.5.5): along **that side line**, in the band's
+/// two rows, the dancer the rotation carries north in the top row, each
+/// facing across with the other on the side of [hand], a side long-wave pair.
+/// `null` for any other shape. *(Agent's call, 2026-12-08, from Hudson's
+/// positions on the Wave Turns sheet for Trip to Joy, 18413: after the women's
+/// long wave in the centre, "Partner right shoulder round 3/4" ends with each
+/// couple in its own side line, robin above lark.)* The caller checks that
+/// the cells are free.
+Map<DancerId, DancerState>? quarterTurnAcrossOntoSide(
+  Formation formation,
+  DancerPair pair, {
+  required Hand hand,
+  required bool threeQuarters,
+}) {
+  final a = formation.stateOf(pair.a);
+  final b = formation.stateOf(pair.b);
+  if (a.row != b.row) return null;
+  const centre = kColumnCount ~/ 2;
+  const east = kColumnCount - 1;
+  final int side;
+  if ({a.col, b.col}.containsAll(const [0, centre])) {
+    side = 0;
+  } else if ({a.col, b.col}.containsAll(const [east, centre])) {
+    side = east;
+  } else {
+    return null;
+  }
+  final band = handsFourBands(formation)
+      .where((band) => a.row == band.topRow || a.row == band.bottomRow)
+      .firstOrNull;
+  if (band == null) return null;
+  final eastGoesSouth = (hand == Hand.right) != threeQuarters;
+  final (eastId, westId) = a.col > b.col ? (pair.a, pair.b) : (pair.b, pair.a);
+  final (north, south) = eastGoesSouth ? (westId, eastId) : (eastId, westId);
+  final northFacing = hand == Hand.right
+      ? Facing.acrossEast
+      : Facing.acrossWest;
+  return {
+    north: formation
+        .stateOf(north)
+        .copyWith(position: Position(band.topRow, side), facing: northFacing),
+    south: formation
+        .stateOf(south)
+        .copyWith(
+          position: Position(band.bottomRow, side),
+          facing: northFacing.reversed,
+        ),
+  };
+}
+
 /// Where an across-the-set quarter turn lands [pair], or `null` when it cannot.
 ///
 /// A pair standing across the set (whichever way they face: the landing sets
