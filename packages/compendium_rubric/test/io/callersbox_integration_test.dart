@@ -2255,6 +2255,29 @@ void main() {
       expect(nextNeighborsProgressionIndex(dance), 1);
     });
 
+    test('a weave to N2 inside a container counts', () {
+      final dance = _shapedLike(
+        shape: core.FormationShape.dupleImproper,
+        figures: [
+          figure('circle'),
+          core.Figure.meanwhile(
+            beats: 8,
+            figures: [
+              core_test.testFigure(
+                move: 'zig_zag',
+                params: {'who': 'partners', 'slide': 'right'},
+                note: 'R;L to N2; L',
+              ),
+              figure('stand_still'),
+            ],
+          ),
+          figure('star_promenade', {'who': 'partners'}),
+          figure('swing', {'who': 'partners'}),
+        ],
+      );
+      expect(nextNeighborsProgressionIndex(dance), 1);
+    });
+
     test('a walk forward to other neighbours is not a mention', () {
       for (final note in ['to n1', 'to n3', 'to shadow']) {
         final dance = _shapedLike(

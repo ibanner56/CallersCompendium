@@ -800,8 +800,11 @@ Formation? _intoOpeningWaves(Dance dance, Formation expected) =>
 ///
 /// An exact match after [normalizeWaveOffsets] is [Compiled]. So is a near
 /// miss [endsWithinOneColumn] accepts, with an added
-/// [WarningKind.endedColumnOffset] naming the dancers off their column.
-/// Anything else is a [Mismatch].
+/// [WarningKind.endedColumnOffset] naming the dancers off their column. So
+/// is an end where the only difference is a couple waiting out alone at an
+/// end with its partners in each other's places ([_endCouplesAsExpected]),
+/// with an added [WarningKind.endCoupleChangedOver]. Anything else is a
+/// [Mismatch].
 CompileResult judgeEnd(
   Formation state,
   Formation expected, {
@@ -902,9 +905,10 @@ bool _endsInOpeningWaves(Dance dance) =>
 /// west to east: the near miss [compile] accepts, with
 /// [WarningKind.endedColumnOffset].
 ///
-/// Only the column is relaxed. A wrong number (a couple at an end whose
+/// Only the column is relaxed. Here a wrong number (a couple at an end whose
 /// change-over never ran) or two dancers trading places in a row is still a
-/// mismatch.
+/// mismatch; [judgeEnd] accepts the trade separately for a couple waiting
+/// out at an end.
 bool endsWithinOneColumn(Formation actual, Formation expected) {
   if (actual.rowCount != expected.rowCount) return false;
   if (actual.dancers.length != expected.dancers.length) return false;

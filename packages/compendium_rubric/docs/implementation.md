@@ -543,6 +543,7 @@ index.
 | `passThroughSettledRetry` | engine (`compile`) | the dance was danced on from a pass through out of short waves read on the side lines instead of in short waves with the couple beyond, after the next figure or one further on refused, or the dance landed elsewhere, and then compiled *(the pass through landing in short waves user-ruled 2026-12-04; this retry and its warning are the agent's calls)* |
 | `spinOrbitRetry` | engine (`compile`) | the dance was danced on with a centre same-role swing ended with each pair in the other's place (the Spin Orbit Decoupler), after the next figure or one further on refused, or the dance landed elsewhere, and then compiled *(retry user-ruled 2026-12-03; the warning, and the retry on a dance that lands elsewhere, are the agent's calls)* |
 | `endedColumnOffset` | engine (comparison) | the dance compiled with every dancer in the expected row but some one column off *(user-ruled 2026-11-24)* |
+| `endCoupleChangedOver` | engine (comparison) | the dance compiled with a couple waiting out alone at an end standing with its partners in each other's places *(Hudson's note on Moments of Transition, 2026-12-08; the waiting-out and number limits and the near miss are the agent's calls)* |
 
 Three rules about warnings:
 

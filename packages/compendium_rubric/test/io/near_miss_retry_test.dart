@@ -16,6 +16,11 @@ void main() {
       expect(triesAnotherReading(DanceOutcome.compiled, offset), isTrue);
     });
 
+    test('after a compile with an end couple changed over', () {
+      const changed = [Warning(WarningKind.endCoupleChangedOver, detail: 'x')];
+      expect(triesAnotherReading(DanceOutcome.compiled, changed), isTrue);
+    });
+
     test('not after an exact compile', () {
       expect(triesAnotherReading(DanceOutcome.compiled, none), isFalse);
     });
@@ -36,6 +41,17 @@ void main() {
       expect(
         retryReplaces(
           current: (DanceOutcome.compiled, offset),
+          retry: (DanceOutcome.compiled, none),
+        ),
+        isTrue,
+      );
+    });
+
+    test('an exact retry replaces an end couple changed over', () {
+      const changed = [Warning(WarningKind.endCoupleChangedOver, detail: 'x')];
+      expect(
+        retryReplaces(
+          current: (DanceOutcome.compiled, changed),
           retry: (DanceOutcome.compiled, none),
         ),
         isTrue,
