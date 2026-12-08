@@ -457,6 +457,23 @@
 > dances, and Kathy's Smile, Lucky in Love and Zig Zag Contra now progress on
 > their weave.
 >
+> **Synced with `main` (2026-12-08)**: `rubric` took `main` at `fc33db13`,
+> with the Caller's Box import changes merged there since `ab6ff70f` (more
+> figure wordings read instead of kept as text, an English dance's Improper
+> kept on every shape, a Sicilian Circle type, links, status and other
+> titles). The importer files now match `main`'s exactly, since every
+> importer change made here had already been ported. Five changelog
+> fragments that `main` had already released were removed. Against `rubric`
+> at `1e83df85`: 5,100 of 5,866 to 5,122 of 5,987 compiled in scope (86.9% to
+> 85.6%), 22 gained, none lost. All 22, and the 317 newly failing dances,
+> were free text before the sync. 99 of those are in scope: 64 have a
+> progression this compiler does not read ("None" doublets, triplets'
+> "231" and "312", "Swap sides"), which it already reported for 59 others,
+> 29 refuse at a figure and 6 mismatch. In the core set (`core-ids.txt`),
+> Bound States and Autumn Joy now compile, and Diagonal Discovery and Going
+> Out to Denver now import and fail (a `nextNeighbors` swing and pass
+> through each name dancers who are not in position).
+>
 > **Next neighbours, whoever they are (2026-12-08)**: an allemande with the
 > next or previous neighbours' pairs the dancers the token names, told from
 > their original places, on every turn: within the hands four or one
