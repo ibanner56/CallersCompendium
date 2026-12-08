@@ -648,7 +648,8 @@ lost none.
 > is retried "from short waves instead", and the retry runs on a dance that lands elsewhere too,
 > not only on a refusal.
 
-An allemande that is not a quarter or three quarters (§8.5.6) settles back to the side lines.
+An allemande that is not a quarter or three quarters (§8.5.6) settles back to the side lines,
+unless its pairs already hold that hand in short waves (§8.5.15).
 Often that is what the hall does, but sometimes the dancers finish it holding on in a short wave,
 ready for what comes next, and the source does not say which. Jerry Goes to Camp (Caller's Box
 10518) is the example: the Larks' left 1½ in the centre, then the neighbours' right 1¾, lands in
@@ -671,7 +672,8 @@ The **short-wave reading** of an allemande (`allemandeWaveReading`,
 Across or along is read from where the pairs **started**, since a flagged allemande's change-over
 may already have crossed the end couples. A quarter or three-quarter allemande already lands in
 a wave and has no reading; neither does a set whose turning pairs are some across and some along,
-or a centre allemande whose turners are not on the side lines.
+or a centre allemande whose turners are not on the side lines, nor a half or 1½ turn that kept
+the short waves it was danced in (§8.5.15).
 
 The compiler uses the reading as a **retry**, in four places (`compile`):
 
