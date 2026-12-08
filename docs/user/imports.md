@@ -874,6 +874,10 @@ typed Circle Mixer becomes a circle marked as a mixer,
 and one typed Scatter Mixer a formation described as "Scatter mixer", marked
 as a mixer. A dance typed Longways becomes a longways set, and a Becket one a
 longways set described as "Becket" ("Becket CCW" for counterclockwise).
+A dance typed Sicilian Circle becomes a Sicilian circle. A formation stated
+Improper comes across with **Starts improper** whatever its shape, unless it
+is a circle or scatter mixer, where Improper is Caller's Companion's default,
+or a Proper, Becket or Indecent start is stated.
 A dance typed English is read the same way whichever you answer, so one with a
 Square formation is an English dance in a square set. Choose **No, read their
 types** and each dance comes across by its Type: a dance whose Type is
