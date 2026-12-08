@@ -1596,7 +1596,9 @@ int _slidesIn(core.Figure figure) =>
 ///   forward to them ("Walk forward to N2", [_walksToNextNeighbours]) does
 ///   the same;
 /// - a weave the line to them ("R;L to N2; L", [_weavesToNextNeighbours]) is
-///   the progression itself, before any other test of its figure.
+///   the progression itself, unless the figure also names `nextNeighbors`
+///   in a param, which places the progression before it as above; it is
+///   never skipped as an excursion.
 ///
 /// A dance that names the next neighbours and later names plain `neighbors`
 /// again has left its minor set and come back, so that N2 is not a

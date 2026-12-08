@@ -835,7 +835,9 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 > line that takes the hands four to the next neighbours ("Weave the line with
 > partner (R;L to N2; L)", a `zig_zag` with a note clause `to N2` that speaks
 > of the whole hands four, or such a weave inside a container) is the
-> progression itself, before any other test, also in the alternating
+> progression itself (unless the figure also names `nextNeighbors` in a
+> param, which places the progression before it) and is never skipped as an
+> excursion, also in the alternating
 > reading's first half *(Hudson's note on Ebb and Flow, 2026-12-08:
 > "Progression is on figure 1"; every such weave is the agent's call)*. A note-only mention followed later by a figure
 > naming plain `neighbors` is an excursion out of the minor set and back, so it
