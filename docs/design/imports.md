@@ -2057,8 +2057,10 @@ shared reading", "becomes an unrecognized figure") over the bare verb.
 
 Which is which, derived from the code rather than from memory:
 
-- `tcbFigureFrontEnd` registers **thirty-one** pre-recognizers:
-  `_amountAlternativeAnnotation`, `_eighthHey`, `_hey`, `_tcbNumberedRolePair`,
+- `tcbFigureFrontEnd` registers **thirty-six** pre-recognizers:
+  `_amountAlternativeAnnotation`, `_tcbDiagonalPrefix`, `_tcbNumberedCorner`,
+  `_tcbGroupForwardAndBack`, `_tcbMoveUpOrDown`, `_tcbCouplePassThrough`,
+  `_eighthHey`, `_hey`, `_tcbNumberedRolePair`,
   `_tcbBracketedRolePair`, `_passTheOceanToWave`, `_asCouplesDoSiDo`,
   `_jerseyTwirl`, `_circulate`,
   `_waveBalanceCirculate`, `_circulateCrossBracket`,
@@ -2102,7 +2104,22 @@ Which is which, derived from the code rather than from memory:
   with the note `Jersey twirl`) re-read the same way, and fall through unless
   the re-read gives that move. `_eighthHey` reads `Hey 1/8 (WR)` as one pass by
   (`pass_by`, note `1/8 hey`) and falls through on anything but a single cell
-  it decodes.
+  it decodes. The five after `_amountAlternativeAnnotation` (2026-12-08,
+  from a run of the importer over the full-permission Caller's Box corpus) are
+  the falls-through kind too, and none makes a `custom` result itself:
+  `_tcbGroupForwardAndBack` reads `In lines of three, go forward and back`
+  (and `In a big ring`, `As couples`, `Heads`, …) as `forward_and_back` with
+  that `formation`; `_tcbMoveUpOrDown` reads `Twos move up` / `Ones sashay
+  down` as `shift` (a sashay noted `sashay`); `_tcbCouplePassThrough` reads
+  `Ones pass through across (1R)` as a `pass_through` by the ones, only when
+  the code names the subject's own couple or role; `_tcbNumberedCorner` reads
+  `C1 corner swing` and `… corner C2` as `Corner 1` / `Corner 2` are read; and
+  `_tcbDiagonalPrefix` notes `on right diagonal` before a move with no
+  diagonal `where`, and otherwise sets that diagonal as the `where` (looked up
+  through an alias, so `pass_by` takes `pass_through`'s), adding the note
+  `slight right diagonal` for a slight one; a line the shared grammar already
+  read with a diagonal comes out as the same figure. `In a square`, a ring
+  with a size, `In a line of two` and `Others move up` stay `custom`.
 - `contraDbHtmlFigureFrontEnd` registers its **entire grammar** as
   pre-recognizers, **and** supplies a veto. Both halves matter, and they pull in
   opposite directions, which is why this front end is the one most likely to be
