@@ -2149,6 +2149,77 @@ void main() {
       }
     });
 
+    test('a weave the line to N2 is the progression itself', () {
+      // Hudson's note on Ebb and Flow (Caller's Box #10408, 2026-12-08):
+      // "Progression is on figure 1", its weave "(R;L to N2; L)".
+      final dance = _shapedLike(
+        shape: core.FormationShape.dupleImproper,
+        figures: [
+          core_test.testFigure(
+            move: 'zig_zag',
+            params: {'who': 'partners', 'slide': 'right'},
+            note: 'R;L to N2; L; form two-faced line',
+          ),
+          figure('star_promenade', {'who': 'partners'}),
+          figure('hey', {'pass2': 'nextNeighbors'}),
+          figure('swing', {'who': 'partners'}),
+        ],
+      );
+      expect(nextNeighborsProgressionIndex(dance), 0);
+    });
+
+    /// Ebb and Flow (Caller's Box #10408, permission `full`), verbatim.
+    test('Ebb and Flow compiles, progressing on its weave', () async {
+      final runs = await runCallersBoxPayload(
+        jsonEncode({
+          'ID': '10408',
+          'Name': 'Ebb and Flow',
+          'Permission': 'full',
+          'FormationBase': 'Duple Minor - Improper',
+          'FormationDetail': '',
+          'Progression': 'Single',
+          'phrases': [
+            {
+              'name': 'A1',
+              'figures': [
+                '(6) Weave the line with partner (R;L to N2; L); '
+                    'form two-faced line',
+                '(4) Partner star promenade 1/2 (WR)',
+                '(6) Partner butterfly whirl clockwise',
+              ],
+            },
+            {
+              'name': 'A2',
+              'figures': ['(8) Hey 1/2 (ML;N2R;WL)', '(8) Partner swing'],
+            },
+            {
+              'name': 'B1',
+              'figures': [
+                '(6) Circle left 3/4 [with N2]',
+                '(10) N2 neighbor swing',
+              ],
+            },
+            {
+              'name': 'B2',
+              'figures': [
+                '(8) In long lines, go forward and back while N2 neighbor '
+                    'roll away (W roll L, M side-step R)',
+                '(8) Circle right 1 [with N2]',
+              ],
+            },
+          ],
+        }),
+      );
+      expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+      expect(
+        [
+          for (final w in runs.single.warnings)
+            if (w.kind == WarningKind.assumedProgression) w.opIndex,
+        ],
+        [0],
+      );
+    });
+
     test('a walk forward to N2 inside a container counts', () {
       final dance = _shapedLike(
         shape: core.FormationShape.dupleImproper,

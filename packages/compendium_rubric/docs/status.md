@@ -438,6 +438,16 @@
 > Nelson in the core set, Chain of Fools, Joseph {Dream Dances version},
 > Kiss the Groom, Infinity Continued), none lost, 11 placements moved.
 >
+> **A weave to N2 is the progression (2026-12-08)**: a weave the line whose
+> pass list ends with the next neighbours ("(R;L to N2; L)") carries the
+> progression itself when the source flags none (`implementation.md` §10.1,
+> Hudson's note on Ebb and Flow; reading every such weave this way is the
+> agent's call). Against `rubric` at `a06dd727`: 5,075 to 5,084 compiled in
+> scope (of 5,865), 9 gained (Ebb and Flow, five Woven Road records, Sling
+> Shot and two Cows are Watching dances), none lost, 3
+> placements moved (Kathy's Smile, Lucky in Love, Zig Zag Contra, each now on
+> its weave).
+>
 > **Next neighbours, whoever they are (2026-12-08)**: an allemande with the
 > next or previous neighbours' pairs the dancers the token names, told from
 > their original places, on every turn: within the hands four or one

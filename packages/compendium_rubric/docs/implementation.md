@@ -827,7 +827,11 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 > since it must be done by then, and so does a walk forward to them ("Walk
 > forward to N2", imported as a `pass_through` noted `to n2`, however the walkers or annotations are
 > written) *(agent's call,
-> 2026-12-05, from Hudson's note on Mountains in Sunny Windows)*. A note-only mention followed later by a figure
+> 2026-12-05, from Hudson's note on Mountains in Sunny Windows)*. A weave the
+> line whose pass list ends with the next neighbours ("Weave the line with
+> partner (R;L to N2; L)", a `zig_zag` noted `to N2`) is the progression
+> itself, before any other test *(Hudson's note on Ebb and Flow, 2026-12-08:
+> "Progression is on figure 1"; every such weave is the agent's call)*. A note-only mention followed later by a figure
 > naming plain `neighbors` is an excursion out of the minor set and back, so it
 > is skipped and the scan goes on; a param mention is never skipped. A note
 > clause that speaks of only some dancers or of other neighbours too ("M1 with

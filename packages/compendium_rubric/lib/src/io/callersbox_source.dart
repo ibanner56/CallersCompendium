@@ -1610,6 +1610,7 @@ int? nextNeighborsProgressionIndex(core.Dance dance) {
     final figure = figures[index];
     if (_namesNextNeighbors(figure)) return index == 0 ? null : index - 1;
     final reaches = _noteReaches(figure);
+    if (_weavesToNextNeighbours(figure)) return index;
     final faces = _noteFaces(figure) || _walksToNextNeighbours(figure);
     if (!reaches && !faces) continue;
     if (figures.skip(index + 1).any(_namesNeighbors)) continue;
@@ -1734,6 +1735,15 @@ bool _walksToNextNeighbours(core.Figure figure) =>
             .split(';')
             .any((clause) => _walkToNextNeighbours.hasMatch(clause.trim()))) ||
     figure.subFigures.any(_walksToNextNeighbours);
+
+/// Whether [figure] is a weave the line that ends with the next neighbours:
+/// "Weave the line with partner (R;L to N2; L)", whose pass list the import
+/// keeps in the note. The weave is the progression *(Hudson's failure-sheet
+/// note on Ebb and Flow, Caller's Box #10408, 2026-12-08: "Progression is on
+/// figure 1"; reading every such weave this way is the agent's call)*.
+bool _weavesToNextNeighbours(core.Figure figure) =>
+    figure.move == 'zig_zag' &&
+    RegExp(r'\bto\s+N2\b', caseSensitive: false).hasMatch(figure.note ?? '');
 
 /// The note clause the import writes for "Walk forward to N2".
 final _walkToNextNeighbours = RegExp(
