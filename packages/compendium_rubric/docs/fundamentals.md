@@ -422,7 +422,7 @@ slides (normalizing first would delete it), `stand_still`, and an `allemande` of
 three-quarter amount, which turns a pair from the wave it is holding (§8.5.7). A
 `pass_through` along the set keeps the offsets only when the set stands in short waves, as it
 walks forward out of them (§8.5.11). An `allemande` half by the two centre dancers of a two-faced line keeps the line
-(§8.5.12), which also settles differently from a wave; an `allemande` half by pairs already
+(§8.5.12), which also settles differently from a wave; an `allemande` whole or half by pairs already
 holding that hand in short waves keeps the waves (§8.5.15); and a `circle` of an odd number of eighths
 from centre long waves reads them before it settles them (§8.5.13). The test is
 the figure's premise, not its effect: moving nobody is not enough. `balance_the_ring` needs a ring of four with hands
