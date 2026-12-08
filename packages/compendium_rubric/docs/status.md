@@ -438,6 +438,20 @@
 > Nelson in the core set, Chain of Fools, Joseph {Dream Dances version},
 > Kiss the Groom, Infinity Continued), none lost, 11 placements moved.
 >
+> **Quarter turns that land in a wave (2026-12-08)**: three readings from
+> Hudson's positions on the Wave Turns sheet, each the agent's call
+> (`fundamentals.md` §8.5.6). A `mad_robin` a quarter past a whole or half
+> with a stated direction lands in short-wave cells without changing rows,
+> facing across. A `shoulder_round` quarter of a pair across the set, one
+> dancer on a side line and one in the centre, lands on that side line. A
+> mixed pair's turn a quarter past a whole that refuses straight after a turn
+> of one role is danced, as a last resort, as the nearest whole turn
+> (`extraQuarterWholeTurn`). Against `rubric` at `1e83df85`: 5,100 of 5,866
+> to 5,112 of 5,878 compiled in scope, 12 gained (Trip to Joy in the core
+> set, It's 3 am and I'm coming home, A Circle of Friends, The Mad Gypsy,
+> Lost and Hopefully Found among them), none lost. The long line down the
+> centre that star promenades and ¾ turns from the sides form is not built.
+>
 > **A half or whole allemande in short waves keeps the wave (2026-12-08)**:
 > a half (or one-and-a-half) `allemande` whose every named pair already
 > holds that hand in a short wave, as a side pair or the centre pair, trades

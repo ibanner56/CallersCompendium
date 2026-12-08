@@ -477,8 +477,9 @@ rule**, and the model should encode the rule.
 a whole or half turn leaves its pair a quarter of a rotation off square, and that quarter is
 exactly the §8.5.1 offset — so the pair lands in a wave rather than anywhere the matrix
 cannot express. This is ruled for **`do_si_do`, `allemande` and `shoulder_round`** — the three
-turns that carry a usable direction token; every other member of the turn family still refuses
-a quarter, each for its own reason (see `taxonomy.md`).
+turns that carry a usable direction token — and for a `mad_robin` whose `direction` is stated
+(the end of this section); every other member of the turn family still refuses a quarter, each
+for its own reason (see `taxonomy.md`).
 
 Five things define the short-wave landing of a pair facing each other along the set. An
 `allemande` pair across the set lands in the centre column instead, as the end of this section
@@ -490,7 +491,7 @@ and facing do not apply.
 column-mates (facing each other along a line). An across-the-set pair already sits on the two
 grid edges with nowhere to step, so `do_si_do` and `shoulder_round` refuse it
 (`unsupportedParam`). An `allemande` across the set has a landing of its own instead, at the
-end of this section.
+end of this section, and so does a `shoulder_round` pair with one dancer in the centre.
 
 **The direction token picks the wave.** `allemande`'s `hand` and the `shoulder` of `do_si_do`
 and `shoulder_round` play the same part: `right` builds the canonical wave of §8.5.1, `left`
@@ -544,6 +545,55 @@ the Robins on a diagonal, after long lines:       Robins allemande right 3/4:
 L1-A  .    .    .   R1-A                          L1-A  .   R1-A  .    .    (R1-A faces →)
 R2-B  .    .    .   L2-B                           .    .   R2-B  .   L2-B  (R2-B faces ←)
 ```
+
+**A shoulder round across the set onto a side line.** *(Agent's call, 2026-12-08, from
+Hudson's positions for Trip to Joy, Caller's Box 18413, on the Wave Turns sheet.)* A
+`shoulder_round` pair standing in one row, one dancer on a side line (c0 or c4) and the other in
+c2, that turns a quarter or three quarters ends on **that side line**, one dancer in each of the
+band's rows: a long wave along the side (§8.5.5), the two joined at `shoulder`. A right shoulder
+carries the eastern dancer south on a quarter and north on three quarters, and the northern
+dancer faces east for a right shoulder, west for a left. Every pair of the figure must land so,
+in cells nobody else stands in, or the turn falls back to the rules above and refuses as an
+across-the-set quarter. The pair is read where it stands, before §8.5.4 would settle the centre
+dancer back to a side. An `allemande` pair in the same place still refuses: its landing is not
+known.
+
+```
+partners after Trip to Joy's long-wave balances:   partners shoulder round right 3/4:
+
+L1-A  .   R1-A  .    .                            R1-A  .    .    .   L2-B   (R1-A faces →)
+ .    .   R2-B  .   L2-B                          L1-A  .    .    .   R2-B   (L1-A faces ←)
+```
+
+**A mad robin with a stated direction.** *(Agent's call, 2026-12-08, from Hudson's positions for
+It's 3 am, and I'm Coming Home (19531, clockwise ¾) and For All, There Exists, Such That (15817,
+1¼) on the Wave Turns sheet.)* A `mad_robin` a quarter past a whole or half turn, with its
+`direction` stated, lands each pair of column-mates on a side line in **short-wave cells without
+changing rows**: the column each dancer takes is the §8.5.1 offset for its row's resting facing,
+and every dancer faces across into the set. Clockwise, three quarters takes the left-hand
+wave's cells and a quarter or 1¼ the right-hand wave's; counter-clockwise mirrors that. With no
+direction the landing is not known, and the quarter is still refused.
+
+```
+from the standard duple-improper start:
+
+mad robin clockwise 3/4               mad robin clockwise 1/4 (or counter-clockwise 3/4)
+R1-A  .    .   L1-A  .                 .   R1-A  .    .   L1-A
+ .   L2-B  .    .   R2-B              L2-B  .    .   R2-B  .
+```
+
+**A turn a quarter past whole, after a turn of one role, as a whole turn.** *(Agent's call,
+2026-12-08, from Hudson's notes on A Circle of Friends (72), The Mad Gypsy (11166), Lost and
+Hopefully Found (19746) and For All, There Exists, Such That, where Caller's Box "is just being
+over-literal about quarter turns".)* When a mixed pair's `allemande`, `shoulder_round` or
+`two_hand_turn` a quarter past a whole or half refuses because it cannot land in a wave, and the
+figure straight before it is a turn of `role1s` or `role2s`, the compiler tries the dance once
+more as a last resort with that turn danced as the **nearest whole turn** (¼ and 1¼ round
+down, ¾ and 1¾ up). The role's turn is read as having left its dancers a quarter in, which the
+turn's odd quarter takes back out to the side lines. A dance that compiles that way carries the warning `extraQuarterWholeTurn` at the turn.
+Measured with the two rules above on the Caller's Box mirror (rubric `1e83df85`), the three
+compile 12 dances that were deferred before and lose none: 5,100 of 5,866 to 5,112 of 5,878 in
+scope. Four of the twelve compile through this last resort.
 
 ### 8.5.7 A quarter turn from a wave
 

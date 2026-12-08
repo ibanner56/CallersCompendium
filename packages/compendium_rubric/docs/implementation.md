@@ -241,7 +241,14 @@ behind §3.5's equality rule.
                       neighbors: steps 4-6 inside withNeighboursHome and
                       withEarlierEndTrades, kept only if it Compiles; no
                       warning (fundamentals §10.12)
-   Steps 7 to 12 are skipped inside withoutWholeDanceRetries, which the
+13. extra quarter  <- on anything but Compiled, if the plain fold refused at a
+                      mixed pair's allemande, shoulder_round or two_hand_turn
+                      a quarter past a whole or half that cannot land in a
+                      wave, straight after a role1s or role2s turn: the dance
+                      compiled again with that turn danced as the nearest
+                      whole turn, kept only if it Compiles, with an
+                      extraQuarterWholeTurn warning (fundamentals §8.5.6)
+   Steps 7 to 13 are skipped inside withoutWholeDanceRetries, which the
    Caller's Box import uses to try every reading without them first.
    Inside withSwinglineStapler, step 3's start is first taken through the
    dance's last swing, facing the starting line's way (Swing.staplerStart),
@@ -542,6 +549,7 @@ index.
 | `allemandeWaveRetry` | engine (`compile`) | the dance was danced on from the short waves an allemande can leave, after the next figure or one further on refused, or the dance landed elsewhere, and then compiled *(user-ruled 2026-11-24)* |
 | `passThroughSettledRetry` | engine (`compile`) | the dance was danced on from a pass through out of short waves read on the side lines instead of in short waves with the couple beyond, after the next figure or one further on refused, or the dance landed elsewhere, and then compiled *(the pass through landing in short waves user-ruled 2026-12-04; this retry and its warning are the agent's calls)* |
 | `spinOrbitRetry` | engine (`compile`) | the dance was danced on with a centre same-role swing ended with each pair in the other's place (the Spin Orbit Decoupler), after the next figure or one further on refused, or the dance landed elsewhere, and then compiled *(retry user-ruled 2026-12-03; the warning, and the retry on a dance that lands elsewhere, are the agent's calls)* |
+| `extraQuarterWholeTurn` | engine (`compile`) | a mixed pair's turn a quarter past a whole or half that could not land in a wave, straight after a one-role turn, was danced as the nearest whole turn, and the dance then compiled *(agent's call, 2026-12-08, from Hudson's Wave Turns sheet notes)* |
 | `endedColumnOffset` | engine (comparison) | the dance compiled with every dancer in the expected row but some one column off *(user-ruled 2026-11-24)* |
 | `endCoupleChangedOver` | engine (comparison) | the dance compiled with a couple waiting out alone at an end standing with its partners in each other's places *(Hudson's note on Moments of Transition, 2026-12-08; the waiting-out and number limits and the near miss are the agent's calls)* |
 

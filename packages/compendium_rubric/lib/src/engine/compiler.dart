@@ -136,7 +136,10 @@ class Dance {
 /// (`withFacedOutRings`, §10.11), and last of all a dance with a figure
 /// naming `neighbors` with such a figure, handed the set one grouping over
 /// before any progression, danced back in the starting grouping
-/// (`withNeighboursHome`, §10.12, with the earlier end trades too); each is
+/// (`withNeighboursHome`, §10.12, with the earlier end trades too), and
+/// after all of those a mixed pair's turn a quarter past a whole or half
+/// that refuses straight after a turn of one role, danced as the nearest
+/// whole turn (§8.5.6, `extraQuarterWholeTurn`); each is
 /// kept only if the whole dance then compiles. Under the
 /// Swingline Stapler (`withSwinglineStapler`, §10.10) the fold starts from
 /// the line the dance's last swing leaves rather than the plain start.
@@ -217,6 +220,14 @@ CompileResult compile(Dance dance) {
   return result;
 }
 
+/// The turn amount of a mixed-pair turn [_withExtraQuarterWhole] rewrites.
+double? _turnOf(Operation operation) => switch (operation) {
+  Allemande(:final turn) => turn,
+  ShoulderRound(:final turn) => turn,
+  TwoHandTurn(:final turn) => turn,
+  _ => null,
+};
+
 /// [dance] compiled again with the turn [result] refused at danced as the
 /// nearest whole turn, or `null` when that reading does not apply: the
 /// refusal is a quarter-past turn (`allemande`, `shoulder_round` or
@@ -258,8 +269,10 @@ CompileResult? _withExtraQuarterWhole(Dance dance, CompileResult result) {
     ShoulderRound(:final who, :final shoulder, :final turn)
         when !oneRole(who) =>
       ShoulderRound(who: who, shoulder: shoulder, turn: whole(turn)),
-    TwoHandTurn(:final who, :final turn) when !oneRole(who) =>
-      TwoHandTurn(who: who, turn: whole(turn)),
+    TwoHandTurn(:final who, :final turn) when !oneRole(who) => TwoHandTurn(
+      who: who,
+      turn: whole(turn),
+    ),
     _ => null,
   };
   if (replaced == null) return null;
@@ -272,10 +285,7 @@ CompileResult? _withExtraQuarterWhole(Dance dance, CompileResult result) {
       figures: [
         for (var i = 0; i < dance.figures.length; i++)
           i == index
-              ? OperationInvocation(
-                  replaced,
-                  progression: figure.progression,
-                )
+              ? OperationInvocation(replaced, progression: figure.progression)
               : dance.figures[i],
       ],
     ),
@@ -289,12 +299,8 @@ CompileResult? _withExtraQuarterWhole(Dance dance, CompileResult result) {
         WarningKind.extraQuarterWholeTurn,
         opIndex: index,
         detail:
-            '${figure.operation.name} ${switch (figure.operation) {
-              Allemande(:final turn) => turn,
-              ShoulderRound(:final turn) => turn,
-              TwoHandTurn(:final turn) => turn,
-              _ => ''
-            }} danced as ${replaced is TwoHandTurn ? replaced.turn : replaced is ShoulderRound ? replaced.turn : (replaced as Allemande).turn}',
+            '${figure.operation.name} ${_turnOf(figure.operation)} '
+            'danced as ${_turnOf(replaced)}',
       ),
     ],
   );

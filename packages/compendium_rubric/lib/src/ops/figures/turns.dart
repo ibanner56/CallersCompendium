@@ -820,12 +820,12 @@ final class ShoulderRound extends Operation {
     final amount = rotationAmountOf(turn);
     if (amount.landsInWave) {
       final pairs = whoPairsInSet(formation, who);
-      final onto = _ontoSides(formation, [
-        for (final pair in pairs)
-          if (!_heldFor(formation, pair)) pair,
-      ]);
-      if (onto != null && pairs.every((p) => !_heldFor(formation, p))) {
-        return Ok(formation.withUpdates(onto));
+      // A pair across the set, one dancer on a side line and one in the
+      // centre column, lands on that side line (§8.5.6); read before
+      // settling, as in checkPreconditions.
+      if (pairs.every((pair) => !_heldFor(formation, pair))) {
+        final onto = _ontoSides(formation, pairs);
+        if (onto != null) return Ok(formation.withUpdates(onto));
       }
       final held = [
         for (final pair in pairs)
@@ -918,9 +918,8 @@ final class MadRobin extends Operation {
   /// Home (19531, ¾) and For All, There Exists, Such That (15817, 1¼).)*
   /// With no direction the landing is unknown, and the turn is deferred.
   @override
-  OpError? checkPreconditions(Formation formation) => direction == null
-      ? _requireWholeOrHalf(turn, name, 'turn')
-      : null;
+  OpError? checkPreconditions(Formation formation) =>
+      direction == null ? _requireWholeOrHalf(turn, name, 'turn') : null;
 
   @override
   Result<Formation, OpError> perform(Formation formation) {
@@ -936,7 +935,10 @@ final class MadRobin extends Operation {
           final top = settled.dancerAt(Position(band.topRow, col));
           final bottom = settled.dancerAt(Position(band.bottomRow, col));
           if (top == null || bottom == null) continue;
-          for (final (id, row) in [(top, band.topRow), (bottom, band.bottomRow)]) {
+          for (final (id, row) in [
+            (top, band.topRow),
+            (bottom, band.bottomRow),
+          ]) {
             final state = settled.stateOf(id);
             final rowFacing = row == band.topRow ? Facing.down : Facing.up;
             changes[id] = state.copyWith(
