@@ -306,17 +306,46 @@ final class Allemande extends Operation {
 
   /// A quarter or three-quarter turn reads the wave it may start from, so it
   /// keeps the offsets: a pair already holding hands in a wave turns from
-  /// there (§8.5.7). Whole and half turns settle them as before.
+  /// there (§8.5.7). Whole and half turns settle them, except as
+  /// [keepsWaveOffsetsIn] says.
   @override
   bool get preservesWaveOffsets => rotationAmountOf(turn).landsInWave;
 
   /// A half turn by the centre pair of a two-faced line is danced where they
   /// stand, so the line keeps its shape (`docs/fundamentals.md` §8.5.12).
+  /// So is a whole, half or one-and-a-half turn by pairs already holding
+  /// this hand in a short wave: each pair trades places, or comes back to
+  /// its own, and the wave stays (§8.5.15).
   @override
   bool keepsWaveOffsetsIn(Formation formation) =>
       preservesWaveOffsets ||
       (rotationAmountOf(turn) == RotationAmount.half &&
-          _twoFacedCentres(formation));
+          _twoFacedCentres(formation)) ||
+      turnsInShortWaves(formation);
+
+  /// Whether this whole, half or one-and-a-half turn is danced in the short
+  /// waves it stands in, keeping them (§8.5.15): every pair it names holds this hand in
+  /// a short wave, as a side pair or a centre pair, and there is at least
+  /// one. Never for a
+  /// set named by distance (`nextNeighbors`, ...): the set is re-banded before
+  /// that figure is danced, so the pairs read here are not the ones that turn
+  /// *(agent's call, from review)*.
+  bool turnsInShortWaves(Formation formation) {
+    final amount = rotationAmountOf(turn);
+    if (amount != RotationAmount.half && amount != RotationAmount.whole) {
+      return false;
+    }
+    if (who.isCrossHandsFour) return false;
+    final pairs = whoPairsInSet(formation, who);
+    return pairs.isNotEmpty &&
+        pairs.every((pair) {
+          final hold = waveHoldOf(formation, pair);
+          return hold != null &&
+              hold.hand == hand &&
+              (hold.shape == WaveHoldShape.short ||
+                  hold.shape == WaveHoldShape.shortCentre);
+        });
+  }
 
   /// Whether every pair this allemande names is the centre pair of a
   /// two-faced line, and there is at least one.
