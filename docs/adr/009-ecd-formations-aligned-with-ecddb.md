@@ -1,0 +1,349 @@
+# ADR-009: English Country Dance formations, aligned with ECDDB
+
+- **Status**: Proposed (8 December 2026). Revises ADR-006 §12.1 F2 and
+  §9.2 points 1, 2, 5 and 6 for English dances only.
+- **Roadmap item**: "ECD and Squares support" (Later milestones in
+  [ROADMAP.md](../ROADMAP.md))
+- **Deciders**: Maintainers, with review by ECDDB contributors
+
+## How to read this record
+
+Each decision says who made it:
+
+- **The maintainer decided** marks a direction the maintainer gave on
+  8 December 2026, in the discussion that commissioned this record.
+- **Author's call** marks a choice the author of this record made, with the
+  alternative it rejected. The maintainer reviews these in the pull request.
+- **To confirm with ECDDB** marks a reading of ECDDB that its team has not
+  yet confirmed. §6 lists them as questions.
+
+## 1. Context
+
+### 1.1 ECDDB
+
+ECDDB, the English Country Dance Database, is a community database of
+English country, ceilidh and barn dances. At the time of writing it is in
+an invitation-only alpha. Its team asks that testers "not distribute
+anything they obtain from the database" until it launches, so this record
+describes the **shape** of its data, which is what alignment needs, and
+reproduces none of its records. The maintainer reviewed it with tester
+access on 8 December 2026.
+
+ECDDB records a dance's starting formation as six structured fields plus
+free text, and a dance may have more than one starting formation ("variant
+formations"):
+
+| Field | Values |
+| --- | --- |
+| Shape | Longways, Circle, Square, Other |
+| Set size | Many, or a number from 1 to 12, or 13+ |
+| Unit | Couple, Person, Trio |
+| Minor set size | blank, 2, 3, 4 |
+| Arrangement (any number of) | 1s improper … 12s improper, Becket, Sicilian |
+| Progression | Single, Double, Triple, Quadruple, None, Reverse, Mixer, Other |
+| Additional formation information | free text, one per dance |
+
+A duple minor is Longways, Many, Couple, minor set 2. A Sicilian circle is
+Circle with the Sicilian arrangement. Which couples start improper is
+recorded couple by couple.
+
+ECDDB records instructions as text, phrase by phrase, with bars and steps
+for each line. A structured list of the figures in each dance is on its
+roadmap but not built. ADR-006 §2 had assumed otherwise; its text is
+corrected alongside this record.
+
+### 1.2 The app today
+
+A dance's formation is a `FormationShape`, a yes/no `improper`, and a
+free-text `detail` (`dances.formation_shape`, `formation_improper` and
+`formation_detail`). For English dances ADR-006 §12.1 F2 added the shapes
+duple minor, triple minor, two-couple set, three- to six-couple longways,
+longways, circle, square, Sicilian circle and other, with Becket kept in
+the detail. `Dance.progression` (none, single, double, triple, quadruple,
+other) and `Dance.mixer` sit on the dance, not the formation. Contra's
+shapes did not change, by the maintainer's answer to ADR-006 §9.1 point 2.
+
+Two things this model can't hold that ECDDB can: **which** couples are
+improper, and a formation's set size, unit and minor set as separate facts
+(a trio Sicilian circle, a two-couple Becket set, a longways set with no
+progression).
+
+### 1.3 What the Caller's Companion import does with English formations
+
+Measured on the maintainer's Caller's Companion library (data only, not
+committed) on 8 December 2026: 222 English dances. Caller's Companion
+records a formation family (Duple Minor, Triple Minor, Triplet,
+Quadruplet, Square, Other), a start (Proper, Improper, Becket) and a Type.
+The import today:
+
+- **drops "Improper" silently** on triplets, quadruplets and formation
+  Other: 12 dances (8 triplets, a quadruplet and 3 of formation Other),
+  with no import note. A square keeps the word in its detail. The 4
+  circle mixers marked Improper are left aside here: the word there looks
+  like Caller's Companion's default rather than a statement;
+- **reads a Type of "Sicilian Circle" as a duple minor**: 3 dances, the
+  Type kept only as a "Type: Sicilian Circle" note.
+
+Caller's Companion has no way to say **which** couples are improper. Six
+of its triplets, quadruplets and squares marked Improper were checked
+against their ECDDB records: one had the 1s improper, one the 2s, one the
+1s and 3s, and three none. Callers using Caller's Companion for English
+dances bent a contra tool to fit, and the word did not mean the same thing
+each time.
+
+## 2. Decision
+
+### D1. ECDDB is the reference model for English dance data
+
+**The maintainer decided:**
+
+- **Align with ECDDB where it already has functionality**, and be at least
+  forward-compatible with it: an ECDDB record must come into Compendium
+  without loss.
+- **Keep the app's own designs where they go beyond ECDDB**, such as
+  structured figures (ADR-006). That ECDDB cannot hold all of a
+  Compendium record is acceptable; the app never writes to ECDDB, as it
+  never writes to The Caller's Box or ContraDB.
+- **No import may lose information**, as for the Caller's Companion, Caller's
+  Box and ContraDB imports.
+- **The usage and expertise of the ECD community, Dilip Sequeira's and
+  ECDDB's in particular, guide the figure grammar.** Where the app wants
+  to differ from ECDDB, the maintainer proposes the change to ECDDB rather
+  than diverging silently (§6).
+- **ECDDB outranks Caller's Companion** in functionality and data shape.
+  In the maintainer's words: Caller's Companion "never had true ECD
+  support, so the folks using it for that purpose have made do with the
+  limited tools available"; users "had to manipulate their data to fit the
+  tool in the case of CC, rather than building the tool to fit their data
+  in the case of ECDDB".
+
+### D2. An English dance's formation has ECDDB's fields
+
+**The maintainer decided** to expand the formation to the way ECDDB tracks
+it, while keeping a projection from Caller's Companion's English records
+into it. The fields, as stored values (camelCase, ADR-006 F1):
+
+| Field | Values | Beyond ECDDB |
+| --- | --- | --- |
+| `shape` | `longways`, `circle`, `square`, `other` | `unspecified` |
+| `setSize` | `many`, or a whole number from 1 | `unspecified`; no 13+ cap (13+ maps to the number when stated, else `many`) |
+| `unit` | `couple`, `person`, `trio` | `unspecified` |
+| `minorSetSize` | `none`, 2, 3, 4 | `unspecified` |
+| `arrangement` | improper couples (a set of couple numbers), `becket`, `sicilian` | `improperUnstated`; Becket direction (D4) |
+| `progression` | `single`, `double`, `triple`, `quadruple`, `none`, `reverse`, `mixer`, `other` | `unspecified` |
+| `detail` | free text | one per formation, not one per dance |
+| `permutation` | none | the order couples end in, such as `3142` (D4) |
+
+`unspecified` exists on every field because an import must never state what
+its source did not (ADR-006 R2, §5.3). It is the value a field has when
+nothing set it. It is the app's addition: ECDDB's editors always choose.
+
+**Author's call:** `arrangement` is stored as one structured value rather
+than a list of words, so that "1s and 3s improper" is two couple numbers,
+and searchable as such.
+
+### D3. A dance may have variant formations
+
+**Author's call**, following ECDDB: an English dance keeps an ordered list
+of formations, the first being the primary one. A dance with one formation,
+which is nearly all of them, stores a list of one. Rejected: one formation
+plus a free-text "also danced as", which an ECDDB record with variants
+could not come into losslessly (D1).
+
+### D4. Where the app records more than ECDDB
+
+Each of these is the app's addition, and **to propose to ECDDB** (§6):
+
+- **`improperUnstated`**: some couples start improper and the source does
+  not say which. It exists for Caller's Companion's "Improper" on
+  anything but a duple minor (§1.3, D7), and for any source that says
+  only "improper".
+- **Becket direction** (`clockwise`, `counterclockwise`, `unspecified`) on
+  the Becket arrangement. English dances record it today as "Becket CCW"
+  in the detail (ADR-006 F2, amended 27 November 2026); it moves to this
+  field.
+- **`permutation`**: the order the couples finish in, for set dances that
+  progress by permutation. The UpaDouble records, ADR-006 §3, state these.
+- **`unspecified` values** (D2).
+
+### D5. Progression and mixer
+
+**Author's call:**
+
+- The primary formation's progression **is** `Dance.progression`; the
+  dance does not carry a second copy. `Progression` gains `reverse`,
+  `mixer` and `unspecified`. For a contra or square dance nothing changes:
+  its formation has no fields, and its progression is read and written as
+  today.
+- `Dance.mixer` stays. A dance can be a mixer and progress by a single
+  place; ECDDB records only one of the two. Going to ECDDB's shape, a
+  mixer is `Mixer`; coming from it, `Mixer` is `mixer = true` with the
+  progression `unspecified`. Rejected: dropping the flag for the
+  progression value, which would lose what a Caller's Companion or
+  Compendium record states.
+
+### D6. `FormationShape` stays, derived for English dances
+
+**Author's call.** English dances keep writing `formation_shape` and
+`formation_improper`, now **derived** from the fields, so that contra and
+square code, search, sync with older builds and the archive keep working.
+The fields are the record; the shape is a projection of them. Contra's and
+squares' formations don't change (ADR-006 §9.1 point 2, ADR-007 §8.1).
+
+| Fields | Derived shape |
+| --- | --- |
+| longways, many, minor 2 | `dupleMinor` |
+| longways, many, minor 3 | `tripleMinor` |
+| longways, many, minor none or unspecified | `dupleMinor` (D8) |
+| longways, set of 2 | `twoCoupleSet` |
+| longways, set of 3 to 6 | three- to six-couple longways |
+| longways, any other set | `longways` |
+| circle with `sicilian` | `sicilianCircle` |
+| circle | `circle` |
+| square | `square` |
+| anything else, or unit `trio` or `person` | `other` |
+
+`formation_improper` is true when any couple is improper or the
+arrangement is `improperUnstated`.
+
+### D7. Projections into the fields
+
+**From the shapes English dances have today**, a one-time migration.
+Nothing is lost, and nothing is stated that the shape did not state:
+
+| Stored today | Fields |
+| --- | --- |
+| `dupleMinor` | longways, many, couple, minor 2 |
+| `dupleMinor`, improper | the same, 1s improper |
+| `tripleMinor` | longways, many, couple, minor 3 |
+| `tripleMinor`, improper | the same, `improperUnstated` |
+| `twoCoupleSet` … `sixCoupleLongways` | longways, set of 2 to 6, couple, minor none |
+| … improper | the same, `improperUnstated` |
+| `longways` | longways, many, couple, minor `unspecified` |
+| `longways`, detail "Becket" / "Becket CCW" | the same, Becket clockwise / counterclockwise |
+| `circle` | circle, set `unspecified`, couple |
+| `sicilianCircle` | circle, many, couple, minor 2, Sicilian |
+| `square` | square, 4, couple, minor none |
+| `other` | other, the rest `unspecified` |
+
+"1s improper" for an improper duple minor is the English convention, and
+the only reading a duple minor's improper flag has had. A detail keeps
+whatever it said beyond the words a projection read.
+
+**From Caller's Companion**, on import:
+
+| Caller's Companion | Fields |
+| --- | --- |
+| Duple Minor, Proper | longways, many, couple, minor 2 |
+| Duple Minor, Improper | the same, 1s improper |
+| Duple Minor, Becket | the same, Becket (direction `unspecified`) |
+| Triple Minor | longways, many, couple, minor 3 |
+| Triplet / Quadruplet | longways, 3 / 4, couple, minor none |
+| … Improper (on anything but a duple minor) | the same, `improperUnstated` |
+| Square | square, 4, couple, minor none |
+| Type "Sicilian Circle" | circle, many, couple, minor 2, Sicilian |
+| Type "Circle Mixer" | circle, `mixer = true` |
+| Other | other, the source's words as the detail |
+
+This fixes both losses in §1.3.
+
+**From ECDDB**, on import: field for field. Its 13+ is `many` unless the
+instructions state a number; its additional formation information is the
+primary formation's detail.
+
+### D8. A blank minor set reads as a duple minor
+
+**The maintainer's assumption, to confirm with ECDDB.** In ECDDB a
+many-couple longways with no minor set is the convention for a duple
+minor, "assumed unless otherwise stated". The field is **stored** as ECDDB
+gives it (blank is `none`), and the app **reads** it as a duple minor in
+the derived shape (D6) and the display. If ECDDB's answer differs, only the
+reading changes, not stored data.
+
+### D9. When sources disagree
+
+- **A value imported from Caller's Companion gives way to ECDDB** (D1): a
+  dance linked to its ECDDB record takes ECDDB's formation without a
+  "Variation?" prompt. **The maintainer decided.**
+- **A value the person entered by hand** still goes through the variation
+  prompt (#686), as today. **The maintainer decided.**
+- **ECDDB stating less is not a disagreement.** `unspecified` never
+  overwrites a stated value.
+
+**Author's call:** to know which case applies, each formation records
+where it came from: `ccImport`, `ecddb`, another import, or `entered`.
+Editing a formation by hand makes it `entered`.
+
+## 3. Rationale
+
+- **Fields, not more shapes.** Every combination ECDDB can express would
+  otherwise need its own `FormationShape` value: shape × set size × unit ×
+  minor set × arrangement. The F2 list already spells out three- to
+  six-couple longways one by one. Fields keep every combination
+  expressible and make each fact searchable on its own, which ECDDB's own
+  roadmap wants ("search by … formation").
+- **English only, for now.** The maintainer ruled that contra's shapes do
+  not change (ADR-006 §9.1 point 2), and ECDDB does not cover contra.
+  Rejected: one formation model for every form, which reopens that ruling
+  and migrates every contra dance for no contra gain. §7 says when to
+  revisit.
+- **Derive the shape rather than drop it.** Older builds, Device Sync,
+  the archive and contra-oriented code all read `formation_shape`.
+  Writing it from the fields costs one function and keeps them working.
+  Rejected: a new formation column that replaces the shape for English
+  dances, which an older build would read as an unknown shape and skip.
+- **Store the blank, read it as duple minor.** Storing "duple minor" would
+  state something ECDDB did not, and be wrong for good if ECDDB's answer is
+  different.
+
+## 4. Consequences
+
+- **Storage.** New columns on `dances` for the variant formation list and
+  its fields, and a schema version. `Progression` gains three values; a
+  build that predates one skips a dance that carries it, with a warning,
+  as for formation shapes today.
+- **Privacy registry.** Each new column is classified in the same PR,
+  as the existing formation columns are: non-personal, about no one,
+  shareable (`_choreography`).
+- **Archive, `.ccshare` and Device Sync** carry the fields; the sync
+  allow-list and archive key versions change with them.
+- **Editor.** An English dance's formation is chosen field by field,
+  starting from the common cases (duple minor, triple minor, a numbered
+  longways set), with a way to add a variant formation.
+- **Numbered places** (ADR-006 §6.4) come from the set size and minor set,
+  not the shape.
+- **Imports.** The Caller's Companion import changes as D7 says; that
+  change fixes data loss and can ship before the rest.
+- **Debt accepted.** Two representations of an English formation exist,
+  the fields and the derived shape, until contra adopts the fields or the
+  shape is retired.
+
+## 5. Out of scope
+
+- Figures. Dilip Sequeira's review of ADR-006's figure registry is a
+  separate revision of ADR-006.
+- Importing from ECDDB. This record defines where its formations go; the
+  importer waits for ECDDB's data export.
+- Contra and square formations.
+
+## 6. Questions for ECDDB
+
+1. **A blank minor set.** Is a many-couple longways with no minor set a
+   duple minor by convention (D8)? If so, how does ECDDB record a longways
+   dance for as many as will that has no minor set at all?
+2. **Improper couples not stated.** Would ECDDB take a value for "some
+   couples improper, which not stated" (D4)? It is what most older sources
+   and Caller's Companion libraries say.
+3. **Becket direction, permutations and `unspecified`** (D4). Are these
+   worth fields in ECDDB, or better left to the free text?
+4. **Progression per variant formation.** Does a variant formation keep
+   its own progression, as ECDDB's form allows?
+5. **Mixers.** Is a mixer a progression in ECDDB's model, or would ECDDB
+   record it beside the progression, as the app does (D5)?
+
+## 7. Revisit triggers
+
+- ECDDB answers any question in §6 differently from this record's reading.
+- ECDDB publishes its data export or changes its formation fields.
+- Contra or square dances need a formation the shape list can't express,
+  which would argue for one model for every form.
