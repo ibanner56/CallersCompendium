@@ -1217,7 +1217,9 @@ To be defined later with worked examples.
     dancer the rotation carries north in the band's top row, both facing across; the ends of the
     short wave stay where they stand.
 - **normalization:** none — not a normalizing figure. A whole or half turn settles wave offsets
-  first (§8.5.4); a quarter or three-quarter keeps them, because it may start from the wave.
+  first (§8.5.4); a quarter or three-quarter keeps them, because it may start from the wave, and
+  so does a half (or one and a half) turn whose every pair holds that hand in a short wave,
+  which trades their places in the wave (§8.5.15).
 - **facing (output):** per the rotation-facing principle (CallersCompendium `gate_facing`): a
   turn-in-place figure ends **unchanged on a full turn, opposite on a half turn**. On a quarter
   the **wave owns the facing** — every dancer takes the wave's resting facing for the row they

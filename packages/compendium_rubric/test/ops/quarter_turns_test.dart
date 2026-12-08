@@ -462,16 +462,40 @@ void _fromAWave() {
       );
     });
 
-    test('a whole or half turn still leaves the wave first', () {
+    test('a whole turn still leaves the wave first', () {
+      expect(
+        applyOk(
+          const Allemande(who: WhoSet.neighbors, turn: 1.0),
+          wave,
+        ).toRolesNotation(),
+        applyOk(
+          const Allemande(who: WhoSet.neighbors, turn: 1.0),
+          start,
+        ).toRolesNotation(),
+      );
+    });
+
+    test('a half or one and a half turn trades places in the wave '
+        '(§8.5.15)', () {
+      final half = applyOk(
+        const Allemande(who: WhoSet.neighbors, turn: 0.5),
+        wave,
+      );
+      expect(
+        half.toRolesNotation(),
+        isNot(
+          applyOk(
+            const Allemande(who: WhoSet.neighbors, turn: 0.5),
+            start,
+          ).toRolesNotation(),
+        ),
+      );
       expect(
         applyOk(
           const Allemande(who: WhoSet.neighbors, turn: 1.5),
           wave,
         ).toRolesNotation(),
-        applyOk(
-          const Allemande(who: WhoSet.neighbors, turn: 1.5),
-          start,
-        ).toRolesNotation(),
+        half.toRolesNotation(),
       );
     });
 

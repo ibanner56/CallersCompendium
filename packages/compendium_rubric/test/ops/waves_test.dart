@@ -132,6 +132,60 @@ void main() {
     });
   });
 
+  group('a half allemande by pairs holding hands in short waves keeps the '
+      'wave (Hudson\'s positions for Passing Through, 2026-12-08)', () {
+    test('each side pair trades places, facing the way the wave faced', () {
+      final wave = applyOk(rightHandWave, start);
+
+      final after = applyOk(const Allemande(turn: 0.5), wave);
+
+      expect(after.toRolesNotation(), [
+        '. L2-B . . R2-B',
+        'R1-A . . L1-A .',
+        '. L2-D . . R2-D',
+        'R1-C . . L1-C .',
+      ]);
+      expect(standsInShortWaves(after), isTrue);
+      expect(
+        after.stateOf(after.dancerAt(const Position(0, 1))!).facing,
+        Facing.down,
+      );
+      expect(
+        after.stateOf(after.dancerAt(const Position(1, 0))!).facing,
+        Facing.up,
+      );
+    });
+
+    test('and so does the centre pair after it', () {
+      final wave = applyOk(rightHandWave, start);
+      final traded = applyOk(const Allemande(turn: 0.5), wave);
+
+      final after = applyOk(
+        const Allemande(who: WhoSet.role1s, hand: Hand.left, turn: 0.5),
+        traded,
+      );
+
+      expect(after.toRolesNotation(), [
+        '. L1-A . . R2-B',
+        'R1-A . . L2-B .',
+        '. L1-C . . R2-D',
+        'R1-C . . L2-D .',
+      ]);
+      expect(standsInShortWaves(after), isTrue);
+    });
+
+    test('a pair not holding that hand settles the wave first', () {
+      final wave = applyOk(rightHandWave, start);
+
+      final after = applyOk(const Allemande(hand: Hand.left, turn: 0.5), wave);
+
+      expect(standsInShortWaves(after), isFalse);
+      for (final state in after.dancers.values) {
+        expect([0, 4], contains(state.position.col));
+      }
+    });
+  });
+
   group('form_short_waves: the one bit of geometry', () {
     test('an absent centerHand is derived from the centre pair named', () {
       // No hand stated, and Robins named in the middle: only the right-hand

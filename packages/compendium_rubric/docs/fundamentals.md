@@ -422,7 +422,8 @@ slides (normalizing first would delete it), `stand_still`, and an `allemande` of
 three-quarter amount, which turns a pair from the wave it is holding (§8.5.7). A
 `pass_through` along the set keeps the offsets only when the set stands in short waves, as it
 walks forward out of them (§8.5.11). An `allemande` half by the two centre dancers of a two-faced line keeps the line
-(§8.5.12), which also settles differently from a wave, and a `circle` of an odd number of eighths
+(§8.5.12), an `allemande` half by pairs already holding that hand in short waves keeps the waves
+(§8.5.15), which also settles differently from a wave, and a `circle` of an odd number of eighths
 from centre long waves reads them before it settles them (§8.5.13). The test is
 the figure's premise, not its effect: moving nobody is not enough. `balance_the_ring` needs a ring of four with hands
 joined all the way round and `long_lines` is danced in the two side lines; neither shape is a
@@ -626,7 +627,7 @@ R1-A  .    .   L1-A   .                              R1-A  .   L1-A  .    .
 always (§8.5.2). A pair whose hold is the *other* hand — an allemande left from a right-hand
 wave — is not turning from a hold it has, so it leaves the wave and turns from facing each
 other, exactly as before this ruling. So does every pair that is not one of the four shapes
-above. Whole and half turns still settle the wave first.
+above. A whole turn still settles the wave first; a half turn from a short wave is §8.5.15.
 
 **A shoulder round turns the same way.** It holds no hands, but a pair standing in one of the
 four shapes with the other dancer on the side of its `shoulder` is placed exactly as a pair
@@ -1013,6 +1014,35 @@ every Becket weave instead, it gained the same dance and lost four that compile 
 Times Around the Sun, Sobremesa, Around the Whirled, Love), each of which weaves to a shadow or to
 the next neighbours rather than back to a partner; the import does not keep whom the weave ends
 with, so the rule cannot tell those apart.*
+
+### 8.5.15 A half allemande in short waves keeps the wave
+
+> **Status:** from Hudson's positions for Passing Through (Caller's Box 10637, 2026-12-08),
+> where "Pass the ocean (to wave of four (NR,WL))" is followed by "Neighbor allemande right 1/2"
+> and "Men allemande left 1/2", and both turns leave the set in the same short waves with each
+> pair traded. The agent's calls: a one-and-a-half turn, which ends where a half turn does, is
+> read the same way, and a whole turn still settles first, as no dance has shown otherwise.
+
+A half `allemande` (or one and a half) turns each pair half way round the hands it holds, so when the pair already
+holds that hand in a short wave, as a side pair (`WaveHoldShape.short`) or as the centre pair
+(`WaveHoldShape.shortCentre`, §8.5.7), the two simply trade places and the wave is still there:
+each dancer takes the other's cell, facing the other way, which is the way the wave faces in
+that row. The figure therefore keeps the wave offsets (`keepsWaveOffsetsIn`) when every pair it
+names holds that hand in a short wave; the dancers it does not name stay where they stand in
+the wave. If any named pair is not holding that hand there (the other hand, a long wave, or no
+wave at all) the set settles first, as for any other figure (§8.5.4).
+
+```
+after pass the ocean (NR, WL)   neighbours allemande right 1/2   men allemande left 1/2
+. R2-B . . L2-B                  . L1-A . . R1-A                  . L2-B . . R1-A
+L1-A . . R1-A .                  R2-B . . L2-B .                  R2-B . . L1-A .
+```
+
+*Measured 2026-12-08 against `rubric` at `1e83df85`: 5,100 of 5,866 compiled in scope,
+unchanged, none gained or lost, no placement moved. 510 dances reach such a turn in some reading
+tried, 457 of them compiling, so only their positions between figures can change. Passing Through still does not
+compile: Hudson's note says the record leaves out the pass through that would take the
+dancers on to their next neighbours.*
 
 ## 9. Starting Formations
 

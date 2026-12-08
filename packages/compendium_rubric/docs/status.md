@@ -438,6 +438,16 @@
 > Nelson in the core set, Chain of Fools, Joseph {Dream Dances version},
 > Kiss the Groom, Infinity Continued), none lost, 11 placements moved.
 >
+> **A half allemande in short waves keeps the wave (2026-12-08)**: a half
+> (or one-and-a-half) `allemande` whose every named pair already holds that hand in a short
+> wave, as a side pair or the centre pair, trades each pair's places where
+> they stand, so the set stays in short waves (`fundamentals.md` §8.5.15).
+> From Hudson's positions for Passing Through; reading a one-and-a-half turn
+> the same way, and a whole turn still settling, are the agent's calls. Against `rubric` at `1e83df85`: 5,100 of 5,866
+> compiled in scope, unchanged, none gained or lost, no placement moved; 510
+> dances reach such a turn in some reading tried (457 of them compile), so
+> their positions between figures can change.
+>
 > **An end couple out may stand changed over (2026-12-08)**: a dance whose
 > end differs from the oracle's only in a couple waiting out alone in an end
 > row, with the partners in each other's places and the numbers expected,

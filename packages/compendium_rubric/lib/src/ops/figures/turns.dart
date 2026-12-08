@@ -306,17 +306,35 @@ final class Allemande extends Operation {
 
   /// A quarter or three-quarter turn reads the wave it may start from, so it
   /// keeps the offsets: a pair already holding hands in a wave turns from
-  /// there (§8.5.7). Whole and half turns settle them as before.
+  /// there (§8.5.7). Whole and half turns settle them, except as
+  /// [keepsWaveOffsetsIn] says.
   @override
   bool get preservesWaveOffsets => rotationAmountOf(turn).landsInWave;
 
   /// A half turn by the centre pair of a two-faced line is danced where they
   /// stand, so the line keeps its shape (`docs/fundamentals.md` §8.5.12).
+  /// So is a half (or one and a half) turn by pairs already holding this
+  /// hand in a short wave: each pair trades places and the wave stays
+  /// (§8.5.15).
   @override
   bool keepsWaveOffsetsIn(Formation formation) =>
       preservesWaveOffsets ||
       (rotationAmountOf(turn) == RotationAmount.half &&
-          _twoFacedCentres(formation));
+          (_twoFacedCentres(formation) || _heldInShortWaves(formation)));
+
+  /// Whether every pair this allemande names holds this hand in a short wave,
+  /// as a side pair or a centre pair, and there is at least one.
+  bool _heldInShortWaves(Formation formation) {
+    final pairs = whoPairsInSet(formation, who);
+    return pairs.isNotEmpty &&
+        pairs.every((pair) {
+          final hold = waveHoldOf(formation, pair);
+          return hold != null &&
+              hold.hand == hand &&
+              (hold.shape == WaveHoldShape.short ||
+                  hold.shape == WaveHoldShape.shortCentre);
+        });
+  }
 
   /// Whether every pair this allemande names is the centre pair of a
   /// two-faced line, and there is at least one.
