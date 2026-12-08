@@ -968,7 +968,7 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 > the first such allemande, and only an allemande, are the agent's calls too.
 > Since 2026-12-06 the allemande may also be a part of a `meanwhile` ("N2
 > allemande || men shift left"), and when it turns an odd number of quarters
-> (`Allemande.reachesOver`, `fundamentals.md` §10.14), this reading
+> (`fundamentals.md` §10.14), this reading
 > is tried **first**, before the positional one, and kept if it compiles
 > *(user-ruled for Half Nelson; trying it first is the agent's call)*. In a
 > dance with several progressions and exactly one such allemande for each,

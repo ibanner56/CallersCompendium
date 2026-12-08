@@ -1978,10 +1978,17 @@ token was read as the plain role, pairing the robins within their own hands four
   within the hands four, which would pair dancers the token does not name *(agent's call,
   2026-12-08)*. Unlike a figure reaching along the set (§10.3), it always hands the set back to
   its own phase, also under the Ring of Power (§10.9) *(agent's call; not measured separately)*.
-- **Reach and change-over, by arithmetic.** `Allemande.reachesOver` still counts: an odd
-  distance left after the progressions so far, on an odd number of quarter turns. It sizes the
-  allemande's reach and decides the change-over below, not who is paired *(agent's call:
-  dropping the turn limit there gained Gypsy O'More {alternate} and crashed Zag and Snag at the end check)*.
+- **Where it was danced decides what follows.** The fold reads whether the allemande was danced
+  one grouping over off the set it is handed (`Allemande.dancesOver`), not from the count of
+  progressions. A chain across or a hey straight after one danced over is danced there too
+  (§10.3.0), on any turn. Its change-over re-bands the set once more, as a figure reaching along
+  the set does (§10.3), only on a turn ending in a wave (an odd number of quarters), and the same
+  limit holds for the stays-in change-over below *(agent's calls from review, 2026-12-08: applied
+  to half and whole turns too, they lost Larry's Listening and crashed Zag and Snag)*. Danced
+  over, it has no short-wave reading (§8.5.8): the pairs that reading would take stand in the
+  hands four, not where the dancers turned *(agent's call)*. Only the size of the set still
+  counts by arithmetic (`Allemande.reachesOver`: an odd distance left on an odd number of
+  quarters), where a larger set than needed does no harm.
 - **Counted from the start.** "Next" and "previous", like N2 and N3, count from the dancers'
   starting places, however many progressions came before *(Hudson, 2026-12-06: "N2/3/etc measure
   from starting positions, along with next/prev role1s and role2s")*.
@@ -1991,8 +1998,8 @@ token was read as the plain role, pairing the robins within their own hands four
   call: an earlier build that tried it first for every role allemande with the next neighbours'
   lost ten dances.)* Dances that dance the allemande beside a shift ("N2 allemande || men shift
   left") now progress on that figure rather than on the first N2 mention before it.
-- **Nobody waits out when the other role stays put.** A flagged next-role allemande danced one
-  grouping over, on its own, with no shift in the figure before it, changes over without sending
+- **Nobody waits out when the other role stays put.** A flagged next-role allemande of an odd
+  number of quarters danced one grouping over, on its own, with no shift in the figure before it, changes over without sending
   anyone out: the couples it would newly mark waiting stay in, and a couple already out comes in
   as at any change-over
   (`OperationInvocation.applyHolding(staysIn:)`). The couple standing alone at each end, both its
@@ -2026,7 +2033,7 @@ gained: Half Nelson (core) and Joseph {Dream Dances version} and Kiss the Groom,
 named stand one grouping over; Mary Loo's Reel, Larry's Listening, Embrace {contradb.com
 version} and Wicked Brew. 2 lost: Riding the Waves {contradb.com version} (Hudson excludes
 it), whose robins named stand in neither grouping, and Star Light, after its diagonal ladies
-chain. 17 placements moved, most from the first N2 mention to the final swing, as the positional
+chain. 16 placements moved, most from the first N2 mention to the final swing, as the positional
 reading now compiles: In the Firefly Light now progresses on its final swing, not the star its
 positions show.*
 

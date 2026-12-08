@@ -107,16 +107,40 @@ final class Allemande extends Operation {
 
   /// Whether this allemande counts as reaching one grouping over after
   /// [progressions], by arithmetic: an odd distance left on an odd number of
-  /// quarter turns. It sizes the reach ([reachAfter]) and decides the
-  /// stays-in change-over (`FigureFold`), not who is paired, which [apply]
-  /// reads off the set. *(Agent's call, 2026-12-08: without the turn limit
+  /// quarter turns. It only sizes the set ([reachAfter]); who is paired,
+  /// and so what follows and how it changes over, are read off the set
+  /// ([dancesOver]). *(Agent's call, 2026-12-08: without the turn limit
   /// here Gypsy O'More {alternate} compiled and Zag and Snag crashed at
   /// the end check.)*
   bool reachesOver(int progressions) {
     final among = amongNeighbours;
-    return among != null &&
-        (among - progressions).isOdd &&
-        (turn * 4).round().isOdd;
+    return among != null && (among - progressions).isOdd && endsInWave;
+  }
+
+  /// Whether the turn ends in a wave: an odd number of quarters.
+  bool get endsInWave => (turn * 4).round().isOdd;
+
+  /// Whether [apply], handed [formation] after [progressions], dances this
+  /// allemande one grouping over: it names the next or previous neighbours'
+  /// of a role, and they do not stand together within the hands four. Where
+  /// no pair there can be told apart by number (two 2s standing together
+  /// after a diagonal chain), the count of progressions decides. The fold
+  /// reads its stays-in change-over and what follows the reach from this,
+  /// so they go where the dancers actually turned (§10.14).
+  bool dancesOver(Formation formation, int progressions) {
+    final among = amongNeighbours;
+    if (among == null) return false;
+    return !(standsWithinHandsFour(formation) ?? among == progressions);
+  }
+
+  /// Whether the dancers this allemande names stand together within the
+  /// hands four of [formation], told from their original places; null when
+  /// it names no next or previous neighbours, or no pair there can be told
+  /// apart by number.
+  bool? standsWithinHandsFour(Formation formation) {
+    final among = amongNeighbours;
+    if (among == null) return null;
+    return _standsWithNamed(formation, formation, among);
   }
 
   @override
@@ -160,10 +184,7 @@ final class Allemande extends Operation {
     if (among == null) {
       return super.apply(formation, progressions: progressions);
     }
-    final here = _standsWithNamed(formation, formation, among);
-    // Where no pair here can be told apart by number (two 2s standing
-    // together after a diagonal chain), the count of progressions decides.
-    if (here ?? among == progressions) {
+    if (!dancesOver(formation, progressions)) {
       return super.apply(formation, progressions: progressions);
     }
     final over = toggleBandPhase(formation);
@@ -194,7 +215,7 @@ final class Allemande extends Operation {
         final crossed = back.stateOf(id).position;
         // Only a turn ending in a wave (an odd number of quarters) keeps
         // its row; a half or whole turn lands where it turned.
-        if ((turn * 4).round().isEven) return crossed;
+        if (!endsInWave) return crossed;
         final kept = Position(formation.stateOf(id).row, crossed.col);
         if (kept == crossed) return crossed;
         return sideFree(kept.row, kept.col) ? kept : crossed;

@@ -444,13 +444,14 @@
 > grouping over, wherever they stand, and refused where neither holds them
 > (`fundamentals.md` §10.14, Hudson's ruling). Where reaching one grouping
 > over fails it is refused, where it used to fall back to the hands four.
-> Other figures naming these tokens still pair within the hands four (not
-> built). Against `rubric` at `a06dd727`: 5,075 of 5,865 to 5,080 of 5,866
-> compiled in scope, 7 gained (Half Nelson in the core set, Joseph {Dream
-> Dances version}, Kiss the Groom, Mary Loo's Reel, Larry's Listening,
-> Embrace {contradb.com version}, Wicked Brew), 2 lost (Riding the Waves
-> {contradb.com version}, which Hudson excludes, and Star Light), 17
-> placements moved.
+> A chain across or hey after it, and its change-over, follow where it was
+> danced, not the count of progressions. Other figures naming these tokens
+> still pair within the hands four (not built). Against `rubric` at
+> `a06dd727`: 5,075 of 5,865 to 5,080 of 5,866 compiled in scope, 7 gained
+> (Half Nelson in the core set, Joseph {Dream Dances version}, Kiss the
+> Groom, Mary Loo's Reel, Larry's Listening, Embrace {contradb.com version},
+> Wicked Brew), 2 lost (Riding the Waves {contradb.com version}, which
+> Hudson excludes, and Star Light), 16 placements moved.
 >
 > **Next and previous counted from the start (2026-12-06)**: the Caller's
 > Box bridge no longer counts a Double's second "N2" role allemande from

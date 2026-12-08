@@ -2143,7 +2143,7 @@ T plainReadingsFirst<T>(
 
 /// Whether [dance]'s role-allemande reading ([roleAllemandeProgressionIndex])
 /// places its progression on an allemande of an odd number of quarter turns,
-/// the allemande danced one grouping over (fundamentals §10.14).
+/// which is tried before the positional reading (fundamentals §10.14).
 bool _oddRoleAllemande(core.Dance dance) {
   final at = roleAllemandeProgressionIndex(dance);
   if (at == null) return false;

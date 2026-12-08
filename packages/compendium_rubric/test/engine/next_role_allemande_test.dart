@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:compendium_core/compendium_core.dart' as core;
 import 'package:compendium_rubric/compendium_rubric.dart';
+import 'package:compendium_rubric/src/engine/allemande_waves.dart';
 import 'package:test/test.dart';
 
 /// Allemandes of one role with the next neighbours' dancers of that role
@@ -114,16 +115,14 @@ void main() {
     },
   );
 
-  test(
-    'a 1 1/2 turn before the progression is refused: Riding the Waves',
-    () async {
-      // Hudson (2026-12-08): next neighbours are told from the start on a
-      // 1½ turn too; neither grouping holds the robins named.
-      final run = await _run(_ridingTheWaves);
-      expect(run.outcome, DanceOutcome.figureRefused, reason: '${run.detail}');
-      expect(run.detail, contains('figure 9 (allemande) whoMismatch'));
-    },
-  );
+  test('a 1 1/2 turn naming robins who stand together in neither grouping is '
+      'refused: Riding the Waves', () async {
+    // Hudson (2026-12-08): next neighbours are told from the start on a
+    // 1½ turn too; neither grouping holds the robins named.
+    final run = await _run(_ridingTheWaves);
+    expect(run.outcome, DanceOutcome.figureRefused, reason: '${run.detail}');
+    expect(run.detail, contains('figure 9 (allemande) whoMismatch'));
+  });
 
   test(
     'the bridge flags both N2 allemandes, with no distance of its own',
@@ -202,6 +201,63 @@ void main() {
         ErrorKind.whoMismatch,
       );
     });
+
+    Formation fold(List<OperationInvocation> figures, Formation from) {
+      final steps = FigureFold();
+      var state = from;
+      for (final (i, figure) in figures.indexed) {
+        state = (steps.step(figure, state, index: i) as Ok<Formation, OpError>)
+            .value;
+      }
+      return state;
+    }
+
+    const chain = OperationInvocation(Chain(who: WhoSet.role2s));
+
+    test('danced within the hands four, its change-over and the chain after '
+        'it are those of a plain role allemande', () {
+      // The fold reads where it was danced, not the arithmetic of its turn
+      // and the count (from review, 2026-12-08).
+      const next = Allemande(
+        who: WhoSet.role1s,
+        turn: 0.75,
+        amongNeighbours: 1,
+      );
+      const plain = Allemande(who: WhoSet.role1s, turn: 0.75);
+      expect(
+        fold(const [
+          OperationInvocation(next, progression: true),
+          chain,
+        ], over).toRolesNotation(),
+        fold(const [
+          OperationInvocation(plain, progression: true),
+          chain,
+        ], over).toRolesNotation(),
+      );
+    });
+
+    test('a chain across straight after a half turn danced one grouping '
+        'over is danced there too', () {
+      const next = Allemande(who: WhoSet.role1s, turn: 0.5, amongNeighbours: 1);
+      final turned = fold(const [OperationInvocation(next)], start);
+      final chained =
+          (const Chain(who: WhoSet.role2s).apply(toggleBandPhase(turned))
+                  as Ok<Formation, OpError>)
+              .value;
+      expect(
+        fold(const [OperationInvocation(next), chain], start).toRolesNotation(),
+        toggleBandPhase(chained).toRolesNotation(),
+      );
+    });
+
+    test(
+      'danced one grouping over, a whole turn has no short-wave reading',
+      () {
+        const next = Allemande(who: WhoSet.role1s, amongNeighbours: 1);
+        final danced = (next.apply(start) as Ok<Formation, OpError>).value;
+        expect(allemandeWaveReading(start, danced, next), isNull);
+      },
+    );
 
     test('reach is sized by arithmetic on odd quarter turns only', () {
       const threeQuarter = Allemande(
