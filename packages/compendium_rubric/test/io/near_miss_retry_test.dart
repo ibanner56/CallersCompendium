@@ -2,7 +2,9 @@ import 'package:compendium_rubric/compendium_rubric.dart';
 import 'package:test/test.dart';
 
 /// How the Caller's Box bridge treats a near miss, a reading that compiled
-/// only one column off ([WarningKind.endedColumnOffset]): it tries the
+/// only one column off ([WarningKind.endedColumnOffset]) or with a couple
+/// waiting out at an end changed over ([WarningKind.endCoupleChangedOver]):
+/// it tries the
 /// record's next placement, and takes that placement only if it compiles and
 /// is not a near miss too (agent's call). A compile from an allemande's short
 /// waves ([WarningKind.allemandeWaveRetry]) is a plain pass *(user-ruled

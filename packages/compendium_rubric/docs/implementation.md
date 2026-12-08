@@ -807,7 +807,8 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 >
 > **One retry by the next neighbours** *(user-ruled)*. When the positional placement does
 > not compile, or compiles only as a near miss (one column off,
-> `endedColumnOffset`; a retry then replaces it only if it matches exactly;
+> `endedColumnOffset`, or with a couple waiting out at an end changed over,
+> `endCoupleChangedOver`; a retry then replaces it only if it matches exactly;
 > extending the retries to near misses is the agent's call, 2026-11-24; a
 > compile from an allemande's short waves is a plain pass, user-ruled
 > 2026-11-25),

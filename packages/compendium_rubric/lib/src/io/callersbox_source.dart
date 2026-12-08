@@ -536,7 +536,9 @@ DanceRun runCoreDance(core.StructuredDraft draft, {String label = '<draft>'}) {
   // A crash is never retried. The compiler throwing is a defect here, and a
   // second placement that happens to land would bury it.
   //
-  // A near miss (compiled one column off, [WarningKind.endedColumnOffset]) is
+  // A near miss (compiled one column off, [WarningKind.endedColumnOffset],
+  // or with a couple waiting out at an end changed over,
+  // [WarningKind.endCoupleChangedOver]) is
   // retried too, and gives way to a retry that matches exactly: an exact
   // match on the record's own alternative is the better reading (agent's
   // call). A compile from an allemande's short waves is a plain pass
