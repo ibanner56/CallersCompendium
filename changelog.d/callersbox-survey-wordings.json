@@ -1,0 +1,14 @@
+{
+  "id": "callersbox-survey-wordings",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "More Caller's Box figures now import as figures instead of plain text: a forward and back in lines of three or four, in a big ring, as couples, or by the heads or sides; \"Twos move up\" and \"Ones sashay down\"; \"Ones pass through across (1R)\"; a square's numbered corners, as in \"C1 corner swing\"; and a figure after \"On right diagonal\", which is kept as a note when the figure has no diagonal of its own."
+    ]
+  },
+  "core": {
+    "fixed": [
+      "The Caller's Box front end reads five more wordings: a forward and back in a named formation, a group moving or sashaying up or down as a shift, a couple passing through each other with its own pass code, `C1`–`C3 corner` as the subject, and an `On (slight) right/left diagonal` prefix before any move that reads on its own."
+    ]
+  }
+}

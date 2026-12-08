@@ -555,13 +555,14 @@ void main() {
       // line. A non-leading "line of four" (an unattested trailing form) is not
       // stripped, so leftover tokens keep the line custom.
       'go down the hall in a line of four',
-      // The leading "In a line of four" hall prefix IS consumed now, but the
-      // "forward and back" formation variants are DELIBERATELY excluded: a big
-      // ring and lines-of-four are distinct formations from long lines, so
-      // folding them into `long_lines` would assert a formation the source did
-      // not state. They stay custom pending a source-justified model.
-      'In a big ring, go forward and back',
-      'In lines of four, go forward and back',
+      // The leading "In a line of four" hall prefix IS consumed now. A big
+      // ring and lines of four are distinct formations from long lines, and
+      // are never folded into `long_lines`: The Caller's Box front end reads
+      // them as `forward_and_back` with that `formation` (taxonomy v39;
+      // `callersbox_survey_wordings_test.dart`). A formation no token holds
+      // stays custom.
+      'In a ring of six, go forward and back',
+      'In a line of two, go forward and back',
       // "Rory O'More" IS recognised now, but trailing structure (a second move)
       // or an out-of-domain dancer set forces custom:
       "Rory O'More and swing",

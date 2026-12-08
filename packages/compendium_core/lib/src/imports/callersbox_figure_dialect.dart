@@ -43,17 +43,22 @@ import 'while_container.dart';
 ///
 /// **Pre-recognizer ordering.** `_amountAlternativeAnnotation` is first: it
 /// writes a `(1 or 2)` line's first amount into the line and reads the result
-/// through every other entry. The next twenty-five entries (through
+/// through every other entry. The next thirty entries (through
 /// `_singleFileCircleRecognizer`) all anchor on a move keyword (or, for
-/// `_tcbNumberedRolePair`, `_tcbBracketedRolePair` and `_asCouplesDoSiDo`, a
-/// fixed prefix or suffix around one), and all but two require a successful
-/// resolution to their own move, so in most cases order is not
-/// correctness-critical. The exceptions are `_tcbNumberedRolePair` and
-/// `_tcbBracketedRolePair`, which return whatever their re-read of the rest
-/// of the line finds. The first claims only lines that open `N0`–`N4
-/// role1s|role2s`, which no other entry anchors on; the second only lines
-/// that open `role1s|role2s` and end in a lone `[with N0]`–`[with N4]`, which
-/// `_bracketAnnotation` would also claim, so it must stay before that one.
+/// `_tcbNumberedRolePair`, `_tcbBracketedRolePair`, `_asCouplesDoSiDo`,
+/// `_tcbDiagonalPrefix`, `_tcbNumberedCorner` and `_tcbGroupForwardAndBack`,
+/// a fixed prefix, suffix or phrase around one), and all but four require a
+/// successful resolution to their own move, so in most cases order is not
+/// correctness-critical. The exceptions are `_tcbNumberedRolePair`,
+/// `_tcbBracketedRolePair`, `_tcbDiagonalPrefix` and `_tcbNumberedCorner`,
+/// which return whatever their re-read of the rest of the line finds. The
+/// first claims only lines that open `N0`–`N4 role1s|role2s`, which no other
+/// entry anchors on; the second only lines that open `role1s|role2s` and end in
+/// a lone `[with N0]`–`[with N4]`, which `_bracketAnnotation` would also claim,
+/// so it must stay before that one. The last two re-read their rewritten line
+/// through every other entry, so an entry that anchors on the same move still
+/// sees it; `_tcbDiagonalPrefix` also steps aside (null) for a move that
+/// already reads a diagonal `where`, so those lines read as they did before it.
 /// `_eighthHey` and `_hey` share the `hey` anchor: `_eighthHey` is listed
 /// first and claims only a `1/8` hey, which `_hey` declines. Four further overlapping anchor groups each resolve
 /// safely:
@@ -97,6 +102,16 @@ final FigureFrontEnd tcbFigureFrontEnd = FigureFrontEnd(
     // #2331 follow-up: `(1 or 2)` writes the first amount into the line and
     // reads the result through every other entry here, so it is listed first.
     _amountAlternativeAnnotation,
+    // Five wordings measured on the 2026-12-08 corpus survey. Each anchors on
+    // its own whole-line shape; the three that rewrite or strip part of the
+    // line read the rest through every other entry here, so they are listed
+    // early. `_tcbDiagonalPrefix` returns null for a move that already reads a
+    // diagonal, so those lines take the path they took before.
+    _tcbDiagonalPrefix,
+    _tcbNumberedCorner,
+    _tcbGroupForwardAndBack,
+    _tcbMoveUpOrDown,
+    _tcbCouplePassThrough,
     // `Hey 1/8 (WR)` is one pass by, so it must claim the line before [_hey].
     _eighthHey,
     _hey,
@@ -1717,6 +1732,215 @@ FigureMatch? _asCouplesDoSiDo(String scrubbed) {
 
 final RegExp _asCouplesRe = RegExp(
   r'^as\s+couples,\s+(\S.{0,200})$',
+  caseSensitive: false,
+);
+
+// --- Five Caller's Box wordings the shared grammar did not read --------------
+//
+// Each was measured on the full-permission Caller's Box corpus (11,499 dances,
+// 2026-12-08) as a line shape whose move and values the contra taxonomy
+// already holds, so reading it needs no taxonomy change. Which wordings to take
+// and the readings below are the agent's call in the session that wrote them;
+// each says what it leaves custom and why.
+
+/// The Caller's Box's `In lines of three, go forward and back`: a forward and
+/// back in a named formation, `forward_and_back.formation` (taxonomy v39). The
+/// shared grammar reads only long lines, so every other formation the corpus
+/// writes stayed custom.
+///
+/// The leading phrase must be one of [_tcbForwardAndBackFormations] and the
+/// rest exactly `[go] forward and back`, so a partial phrase (`go forward`) or
+/// any other word keeps the line custom. Trailing `(…)`/`[…]` annotations
+/// (`(along the set)`, `(facing neighbor)`, `[with square #2]`) are kept as the
+/// note in the source's words, as [_proseAnnotation] keeps them elsewhere.
+///
+/// Left custom on purpose: `In a square` (the taxonomy's `inSquares` may not
+/// name the same formation), a ring with a size (`In a ring of six`: no param
+/// holds it), `In a line of two` (no token), and every `… while …` line, which
+/// only [modifierFromWhile] reads.
+FigureMatch? _tcbGroupForwardAndBack(String scrubbed) {
+  final m = _tcbGroupForwardAndBackRe.firstMatch(scrubbed.trim());
+  if (m == null) return null;
+  final phrase = m[1]!.toLowerCase().replaceAll(_castWhitespaceRe, ' ');
+  final formation = _tcbForwardAndBackFormations[phrase];
+  if (formation == null) return null;
+  final kept = [
+    for (final a in _annotationRe.allMatches(m[2] ?? ''))
+      (a[1] ?? a[2])!.trim(),
+  ].where((s) => s.isNotEmpty).toList();
+  return FigureMatch(
+    'forward_and_back',
+    params: {'formation': formation},
+    note: _joinAnnotations(kept),
+  );
+}
+
+/// The formation phrases [_tcbGroupForwardAndBack] reads, lowercased with
+/// single spaces. `In a big ring` is the whole set in one ring, which is what
+/// `inARing` says.
+const Map<String, String> _tcbForwardAndBackFormations = {
+  'in lines of three': 'linesOfThree',
+  'in lines of four': 'linesOfFour',
+  'in lines of five': 'linesOfFive',
+  'in lines of six': 'linesOfSix',
+  'in a big ring': 'inARing',
+  'in a ring': 'inARing',
+  'in lines at sides': 'inLinesAtSides',
+  'in lines at heads': 'inLinesAtHeads',
+  'as couples': 'asCouples',
+  'heads': 'headCouples',
+  'sides': 'sideCouples',
+};
+
+/// Group 1 the formation phrase (looked up in [_tcbForwardAndBackFormations]),
+/// group 2 the trailing annotations. Each annotation body is capped at 120
+/// characters, as [_annotationRe]'s is.
+final RegExp _tcbGroupForwardAndBackRe = RegExp(
+  r'^((?:in\s+)?[a-z]+(?:\s+[a-z]+){0,3}?)\s*,?\s+(?:go\s+)?forward\s+and\s+back'
+  r'((?:\s*(?:\([^()]{1,120}\)|\[[^\[\]]{1,120}\]))*)$',
+  caseSensitive: false,
+);
+
+/// The Caller's Box's `Twos move up` and `Ones sashay down`: one group moving
+/// up or down the set while the others stay, which is `shift` with a direction
+/// of `up` or `down` (taxonomy v40, "Twos shift up"). The line is read as the
+/// same line with `shift` in place of the verb, so the shift grammar's own
+/// destination notes (`to bottom`, `behind ones`) and every annotation reader
+/// apply unchanged; anything that does not read as a `shift` stays custom.
+///
+/// `sashay` names the step, which `shift` does not, so a sashay keeps the note
+/// `sashay`; `move` adds nothing a shift does not say and takes no note.
+/// `Others move up` stays custom: `others` is no dancer token.
+FigureMatch? _tcbMoveUpOrDown(String scrubbed) {
+  final m = _tcbMoveUpOrDownRe.firstMatch(scrubbed.trim());
+  if (m == null) return null;
+  final inner = _tcbReadWithout(
+    '${m[1]} shift ${m[3]}${m[4] ?? ''}',
+    _tcbMoveUpOrDown,
+  );
+  if (inner == null || inner.forceCustom || inner.moveId != 'shift') {
+    return null;
+  }
+  return m[2]!.toLowerCase() == 'sashay'
+      ? _withLeadingNote(inner, 'sashay')
+      : inner;
+}
+
+/// Group 1 the subject (one word, which the shift grammar then reads), group 2
+/// the verb, group 3 the direction, group 4 the rest of the line.
+final RegExp _tcbMoveUpOrDownRe = RegExp(
+  r'^(\S+)\s+(move|sashay)\s+(up|down)\b(.{0,200})$',
+  caseSensitive: false,
+);
+
+/// The Caller's Box's `Ones pass through across (1R)`: the two dancers of one
+/// couple (or the two of one role) pass each other across or along the set,
+/// and the pass code names that same couple or role with the shoulder. The
+/// shared grammar reads no subject on a pass through, so these stayed custom.
+///
+/// Read only when the code names the subject's own couple or role (`Ones …
+/// (1R)`, `Role2s … (WR)`), so `who` is exactly the pair passing. A code
+/// naming anyone else (`Ones pass through across (NR)`: who passes the
+/// neighbours?) keeps the line custom.
+FigureMatch? _tcbCouplePassThrough(String scrubbed) {
+  final m = _tcbCouplePassThroughRe.firstMatch(scrubbed.trim());
+  if (m == null) return null;
+  final who = _tcbPassThroughSubjects[m[1]!.toLowerCase()];
+  if (who == null || who.$2 != m[3]!.toLowerCase()) return null;
+  return FigureMatch(
+    'pass_through',
+    params: {
+      'who': who.$1,
+      'where': m[2]!.toLowerCase(),
+      'shoulder': m[4]!.toLowerCase() == 'r' ? 'right' : 'left',
+    },
+  );
+}
+
+/// Each subject [_tcbCouplePassThrough] reads, with its token and the pass
+/// code that names the same dancers.
+const Map<String, (String, String)> _tcbPassThroughSubjects = {
+  'ones': ('ones', '1'),
+  'twos': ('twos', '2'),
+  'threes': ('threes', '3'),
+  'fours': ('fours', '4'),
+  'role1s': ('role1s', 'm'),
+  'role2s': ('role2s', 'w'),
+};
+
+final RegExp _tcbCouplePassThroughRe = RegExp(
+  r'^(\S+)\s+pass\s+through\s+(across|along)\s*\(\s*([1-4mw])([rl])\s*\)$',
+  caseSensitive: false,
+);
+
+/// The Caller's Box's `C1 corner swing` and `… chain to corner C2`: a square's
+/// numbered corner named in words, where the shared grammar reads `Corner 1`
+/// (`#corner1` → `firstCorners`; `C2` is the `opposites`, `C3` the
+/// `thirdCorners`, as [tcbPassPeople] maps them since taxonomy v38). The line
+/// is read with `corner <n>` in place of the code; a line that does not read
+/// that way stays custom.
+FigureMatch? _tcbNumberedCorner(String scrubbed) {
+  if (!_tcbNumberedCornerRe.hasMatch(scrubbed)) return null;
+  final text = scrubbed.replaceAllMapped(
+    _tcbNumberedCornerRe,
+    (m) => 'corner ${m[1] ?? m[2]}',
+  );
+  final inner = _tcbReadWithout(text, _tcbNumberedCorner);
+  if (inner == null || inner.forceCustom) return null;
+  return inner;
+}
+
+/// `C1 corner` (group 1) or `corner C1` (group 2), for corners 1 to 3.
+final RegExp _tcbNumberedCornerRe = RegExp(
+  r'\bc([1-3])\s+corners?\b|\bcorners?\s+c([1-3])\b',
+  caseSensitive: false,
+);
+
+/// The Caller's Box's `On right diagonal, …` before a move that holds no
+/// diagonal, or the `slight` diagonal no reader took.
+///
+/// The moves with a diagonal `where` (chain, right and left through, pull by,
+/// hey, …) already read `On left diagonal, …` in the shared grammar; this entry
+/// returns null for them, so their lines read exactly as before, unless the
+/// line says `slight`, which the shared grammar does not read. Then the
+/// diagonal is the `where` and the note says `slight right diagonal`.
+///
+/// A move with no diagonal `where` (allemande, do si do, swing, balance) keeps
+/// the move and notes `on right diagonal`: nothing is dropped and nothing is
+/// asserted the line did not say. The rest of the line must read on its own,
+/// or the line stays custom. `On right diagonal within minor set, …` is not
+/// read.
+FigureMatch? _tcbDiagonalPrefix(String scrubbed) {
+  final m = _tcbDiagonalPrefixRe.firstMatch(scrubbed.trim());
+  if (m == null) return null;
+  final slight = m[1] != null;
+  final side = m[2]!.toLowerCase();
+  final inner = _tcbReadWithout(m[3]!, _tcbDiagonalPrefix);
+  if (inner == null || inner.forceCustom) return null;
+  final where = contraTaxonomy.moves[inner.moveId]?.params['where'];
+  final diagonal = '${side}Diagonal';
+  final takesDiagonal =
+      where != null &&
+      (where.choices == null || where.choices!.contains(diagonal));
+  if (!takesDiagonal) {
+    return _withLeadingNote(
+      inner,
+      'on ${slight ? 'slight ' : ''}$side diagonal',
+    );
+  }
+  if (!slight) return null;
+  final stated = inner.params['where'];
+  if (stated != null && stated != ParamVocab.unspecified) return null;
+  return _withAnnotationNote(
+    inner,
+    'slight $side diagonal',
+    extraParams: {'where': diagonal},
+  );
+}
+
+/// Group 1 `slight`, group 2 the side, group 3 the rest of the line.
+final RegExp _tcbDiagonalPrefixRe = RegExp(
+  r'^on\s+(?:the\s+)?(slight\s+)?(right|left)\s+diagonal\s*,\s*(\S.{0,200})$',
   caseSensitive: false,
 );
 
