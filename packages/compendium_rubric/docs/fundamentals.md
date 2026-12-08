@@ -1959,16 +1959,15 @@ token was read as the plain role, pairing the robins within their own hands four
   stands: 1 for `next…`, -1 for `prev…`. After the dance's progressions so far it stands that
   many less. An **odd** distance on an **odd number of quarter turns** (¼, ¾, 1¼) is danced one
   grouping over *(agent's call: whole and 1½ turns read this way, measured 2026-12-08, lost eight
-  dances and gained one)*. A distance of 0 pairs within the hands four. Any other distance is
-  refused (`whoMismatch`), so a reading with the progression elsewhere is tried: a ½, whole or 1½
+  dances and gained one)*. A distance of 0 pairs within the hands four *(Hudson, 2026-12-08, from his positions for The Equal
+  Turn, Last Hey, Straighten Up and Slide Right and In the Firefly Light: "R1A and R2D **are**
+  nextRole2s ... it's measured from where dancers start, not where they currently are")*. Any other distance is refused (`whoMismatch`), so a reading with the progression elsewhere is tried: a ½, whole or 1½
   turn before the progression, a previous neighbour after one progression (which no placement
   can bring into the hands four), or a next neighbour after two. Flagged as the progression
   itself, a ½, whole or 1½ turn is danced before its own progression and is always refused. The
   check counts progressions and does not read the set: under the Ring of Power (§10.9), where an
   earlier figure may leave the set grouped one over, it would still refuse *(agent's call; not measured
-  separately)* *(Hudson, 2026-12-08, from his positions for The Equal
-  Turn, Last Hey, Straighten Up and Slide Right and In the Firefly Light: "R1A and R2D **are**
-  nextRole2s ... it's measured from where dancers start, not where they currently are")*.
+  separately)*.
 - **Danced one grouping over.** The turning role turns as the set stands in the other band phase
   (`toggleBandPhase`), and only its dancers move. Each keeps her own row and takes only the
   column the turn gives her, unless the side column she would settle into from it is held by a
