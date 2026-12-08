@@ -3,7 +3,7 @@
   "user_visible": true,
   "app": {
     "fixed": [
-      "More Caller's Box figures now import as figures instead of plain text: a forward and back in lines of three or four, in a big ring, as couples, or by the heads or sides; \"Twos move up\" and \"Ones sashay down\"; \"Ones pass through across (1R)\"; a square's numbered corners, as in \"C1 corner swing\"; and a figure after \"On right diagonal\", which is kept as a note when the figure has no diagonal of its own."
+      "More Caller's Box figures now import as figures instead of plain text: a forward and back in lines of three or four, in a big ring, as couples, or by the heads or sides; \"Twos move up\" and \"Ones sashay down\"; \"Ones pass through across (1R)\"; a square's numbered corners, as in \"C1 corner swing\"; and a figure after \"On right diagonal\", which is kept as a note when the figure has no diagonal of its own. The same wordings read as figures when you type them in the Move box."
     ]
   },
   "core": {

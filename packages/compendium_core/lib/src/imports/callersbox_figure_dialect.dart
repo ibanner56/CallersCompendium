@@ -57,8 +57,8 @@ import 'while_container.dart';
 /// a lone `[with N0]`–`[with N4]`, which `_bracketAnnotation` would also claim,
 /// so it must stay before that one. The last two re-read their rewritten line
 /// through every other entry, so an entry that anchors on the same move still
-/// sees it; `_tcbDiagonalPrefix` also steps aside (null) for a move that
-/// already reads a diagonal `where`, so those lines read as they did before it.
+/// sees it, and `_tcbDiagonalPrefix` gives the lines the shared grammar
+/// already read with a diagonal the same figure that reading did.
 /// `_eighthHey` and `_hey` share the `hey` anchor: `_eighthHey` is listed
 /// first and claims only a `1/8` hey, which `_hey` declines. Four further overlapping anchor groups each resolve
 /// safely:
@@ -105,8 +105,8 @@ final FigureFrontEnd tcbFigureFrontEnd = FigureFrontEnd(
     // Five wordings measured on the 2026-12-08 corpus survey. Each anchors on
     // its own whole-line shape; the three that rewrite or strip part of the
     // line read the rest through every other entry here, so they are listed
-    // early. `_tcbDiagonalPrefix` returns null for a move that already reads a
-    // diagonal, so those lines take the path they took before.
+    // early. `_tcbDiagonalPrefix` gives a move the shared grammar already read
+    // with a diagonal the same figure that reading did.
     _tcbDiagonalPrefix,
     _tcbNumberedCorner,
     _tcbGroupForwardAndBack,
@@ -1896,14 +1896,17 @@ final RegExp _tcbNumberedCornerRe = RegExp(
   caseSensitive: false,
 );
 
-/// The Caller's Box's `On right diagonal, …` before a move that holds no
-/// diagonal, or the `slight` diagonal no reader took.
+/// The Caller's Box's `On right diagonal, …` before any move that reads on its
+/// own.
 ///
-/// The moves with a diagonal `where` (chain, right and left through, pull by,
-/// hey, …) already read `On left diagonal, …` in the shared grammar; this entry
-/// returns null for them, so their lines read exactly as before, unless the
-/// line says `slight`, which the shared grammar does not read. Then the
-/// diagonal is the `where` and the note says `slight right diagonal`.
+/// A move with a diagonal `where` — looked up through its alias, so a
+/// `pass_by` takes `pass_through`'s — gets the diagonal as its `where`. The
+/// shared grammar already read `On left diagonal, …` for some of these
+/// (chain, right and left through, pull by, hey, the last through `_hey`);
+/// this entry steps aside for those lines, so they read byte for byte as
+/// before. `slight`, which no reader took, adds the note `slight
+/// right diagonal`. A rest that states a different `where` is not this
+/// entry's (null), so the shared reading decides.
 ///
 /// A move with no diagonal `where` (allemande, do si do, swing, balance) keeps
 /// the move and notes `on right diagonal`: nothing is dropped and nothing is
@@ -1917,7 +1920,7 @@ FigureMatch? _tcbDiagonalPrefix(String scrubbed) {
   final side = m[2]!.toLowerCase();
   final inner = _tcbReadWithout(m[3]!, _tcbDiagonalPrefix);
   if (inner == null || inner.forceCustom) return null;
-  final where = contraTaxonomy.moves[inner.moveId]?.params['where'];
+  final where = contraTaxonomy.resolve(inner.moveId)?.params['where'];
   final diagonal = '${side}Diagonal';
   final takesDiagonal =
       where != null &&
@@ -1928,12 +1931,21 @@ FigureMatch? _tcbDiagonalPrefix(String scrubbed) {
       'on ${slight ? 'slight ' : ''}$side diagonal',
     );
   }
-  if (!slight) return null;
   final stated = inner.params['where'];
-  if (stated != null && stated != ParamVocab.unspecified) return null;
+  if (stated != null &&
+      stated != ParamVocab.unspecified &&
+      stated != diagonal) {
+    return null;
+  }
+  // A line another entry or the shared grammar reads whole, diagonal and all,
+  // keeps that reading byte for byte (its params' order included).
+  if (!slight) {
+    final whole = _tcbReadWithout(scrubbed, _tcbDiagonalPrefix);
+    if (whole != null && !whole.forceCustom) return null;
+  }
   return _withAnnotationNote(
     inner,
-    'slight $side diagonal',
+    slight ? 'slight $side diagonal' : null,
     extraParams: {'where': diagonal},
   );
 }

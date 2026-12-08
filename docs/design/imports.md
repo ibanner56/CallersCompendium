@@ -2112,9 +2112,10 @@ Which is which, derived from the code rather than from memory:
   the code names the subject's own couple or role; `_tcbNumberedCorner` reads
   `C1 corner swing` and `… corner C2` as `Corner 1` / `Corner 2` are read; and
   `_tcbDiagonalPrefix` notes `on right diagonal` before a move with no
-  diagonal `where`, reads `on slight right diagonal` as that diagonal with the
-  note `slight right diagonal`, and steps aside for every other line, which the
-  shared grammar's own diagonal reading takes as before. `In a square`, a ring
+  diagonal `where`, and otherwise sets that diagonal as the `where` (looked up
+  through an alias, so `pass_by` takes `pass_through`'s), adding the note
+  `slight right diagonal` for a slight one; a line the shared grammar already
+  read with a diagonal comes out as the same figure. `In a square`, a ring
   with a size, `In a line of two` and `Others move up` stay `custom`.
 - `contraDbHtmlFigureFrontEnd` registers its **entire grammar** as
   pre-recognizers, **and** supplies a veto. Both halves matter, and they pull in

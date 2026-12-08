@@ -193,6 +193,22 @@ void main() {
       expect(f.note, isNull);
     });
 
+    test('a move named by an alias takes its target\'s where', () {
+      // Not corpus wording. `pass_by` is an alias of `pass_through`, whose
+      // `where` holds the diagonals.
+      final f = _parse('On right diagonal, men pass left');
+      expect(f.move, 'pass_by');
+      expect(f.params['where'], 'rightDiagonal');
+      expect(f.note, isNull);
+    });
+
+    test('a slight diagonal on an alias is the where too', () {
+      final f = _parse('On slight left diagonal, men pass left');
+      expect(f.move, 'pass_by');
+      expect(f.params['where'], 'leftDiagonal');
+      expect(f.note, 'slight left diagonal');
+    });
+
     test('a rest that does not read stays custom', () {
       expect(_parse('On right diagonal, set to neighbor').isCustom, isTrue);
     });
