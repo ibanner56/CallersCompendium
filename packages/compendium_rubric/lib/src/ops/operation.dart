@@ -270,7 +270,8 @@ sealed class Operation {
   /// columns, so it lands in short waves with the next couple (see
   /// [PassThrough]); a half `allemande` by the centres of a two-faced line
   /// turns where they stand (see [Allemande], `docs/fundamentals.md`
-  /// §8.5.12); and a `circle` of an odd number of eighths from centre long
+  /// §8.5.12), as do pairs already holding hands in short waves (§8.5.15);
+  /// and a `circle` of an odd number of eighths from centre long
   /// waves counts from them, settling them itself (see [Circle], §8.5.13).
   bool keepsWaveOffsetsIn(Formation formation) => preservesWaveOffsets;
 
