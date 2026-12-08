@@ -489,6 +489,25 @@ void main() {
         isFalse,
       );
     });
+
+    test('a start named in the formation text wins too', () {
+      // The text export's single formation string.
+      expect(
+        mapCallersCompanionDance(
+          CcDanceRecord(name: 'D', formation: 'Becket, improper'),
+          englishDances: true,
+        ).dance.formation.improper,
+        isFalse,
+      );
+      // A .USR dance whose start is only in FormationOther.
+      expect(
+        english({
+          'Type': 'Contra',
+          'FormationOther': 'Becket, 2s improper',
+        }).improper,
+        isFalse,
+      );
+    });
   });
 
   test('the text export keeps its single formation string and Type note', () {

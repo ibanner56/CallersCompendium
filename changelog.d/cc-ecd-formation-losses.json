@@ -9,7 +9,7 @@
   },
   "core": {
     "fixed": [
-      "`mapCallersCompanionDance` keeps a stated Improper on every English formation shape, and reads a `.USR` Type of \"Sicilian Circle\" as `FormationShape.sicilianCircle`."
+      "`mapCallersCompanionDance` keeps a stated Improper on every English formation shape but a circle or scatter mixer, and reads a `.USR` Type of \"Sicilian Circle\" as `FormationShape.sicilianCircle`."
     ]
   }
 }

@@ -1575,7 +1575,8 @@ Formation _mapFormationColumns(CcDanceRecord r, List<ImportIssue> issues) {
 /// square set (or the circle of a big circle), which a square dance takes
 /// too.
 ///
-/// Improper when, and only when, the source says so, whatever the shape:
+/// Improper when, and only when, the source says so, on every shape but a
+/// circle or scatter mixer, whose Improper is Caller's Companion's default:
 /// contra reads a formation that states no start as improper, but an ECD
 /// dance's improper flag defaults to proper (ADR-006 §9.2 point 2), so an
 /// unstated start is left proper. A square set keeps a stated start in its

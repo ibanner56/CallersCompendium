@@ -3151,7 +3151,8 @@ string still takes any "square"), so an unknown family is kept as its `cc_unmapp
   conversion and in free-text entry, which takes the formation detail too.
   A Becket starts with partners side by side, neither proper nor improper, so
   its **Starts improper** stays off (implementer's call). A stated
-  "Improper" turns **Starts improper** on whatever the shape: until
+  "Improper" turns **Starts improper** on every shape but a circle or
+  scatter mixer, whose Improper is Caller's Companion's default: until
   8 December 2026 only a duple minor kept it, and a triplet, quadruplet or
   Other formation marked Improper lost the word, with no warning (#2786).
   A start the source states otherwise (a `ContraForm` of Proper, Becket or
