@@ -397,7 +397,7 @@ void main() {
   });
 
   group('an English dance keeps a stated Improper on any shape '
-      '(ADR-009 §1.3)', () {
+      '(#2786)', () {
     Formation english(Map<String, String> columns) => mapCallersCompanionDance(
       CcDanceRecord(
         name: 'D',
@@ -456,6 +456,37 @@ void main() {
           'ContraForm': 'Proper',
         }),
         const Formation(FormationShape.threeCoupleLongways),
+      );
+    });
+
+    test('a stated Proper or Becket start wins over "improper" in the '
+        'description', () {
+      expect(
+        english({
+          'Type': 'Contra',
+          'Formation': 'Duple Minor',
+          'ContraForm': 'Proper',
+          'FormationOther': '2s improper',
+        }).improper,
+        isFalse,
+      );
+      expect(
+        english({
+          'Type': 'Contra',
+          'Formation': 'Triplet',
+          'ContraForm': 'Proper',
+          'FormationOther': '2s improper',
+        }).improper,
+        isFalse,
+      );
+      expect(
+        english({
+          'Type': 'Contra',
+          'Formation': 'Duple Minor',
+          'ContraForm': 'Becket',
+          'FormationOther': 'improper',
+        }).improper,
+        isFalse,
       );
     });
   });

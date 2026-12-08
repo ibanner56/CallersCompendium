@@ -3153,9 +3153,11 @@ string still takes any "square"), so an unknown family is kept as its `cc_unmapp
   its **Starts improper** stays off (implementer's call). A stated
   "Improper" turns **Starts improper** on whatever the shape: until
   8 December 2026 only a duple minor kept it, and a triplet, quadruplet or
-  Other formation marked Improper lost the word, with no warning (ADR-009
-  §1.3). Caller's Companion does not say which couples are improper, and
-  the flag says no more than that. These formation rules belong to the English
+  Other formation marked Improper lost the word, with no warning (#2786).
+  A start the source states otherwise (a `ContraForm` of Proper, Becket or
+  Indecent) wins over "improper" in its description. Caller's Companion
+  does not say which couples are improper, and the flag says no more than
+  that. These formation rules belong to the English
   reading, so they hold for a dance typed English whatever the answer. Closing the question
   plans nothing. The answer is held per file bytes in an `Expando`, so
   trying a file again after a failed plan does not ask again, and the

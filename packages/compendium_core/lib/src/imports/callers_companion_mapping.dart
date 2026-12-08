@@ -1778,11 +1778,31 @@ Formation _mapEcdShape(
   // A stated "Improper" is kept on every shape, not only a duple minor's:
   // a triplet, a quadruplet or an Other formation marked Improper lost it,
   // since only a duple shape carries a start. Which couples are improper is
-  // not said, and the flag says no more than that (ADR-009 §1.3, D7).
-  if (statesImproper && !mapped.improper) {
+  // not said, and the flag says no more than that (#2786, from comparing a
+  // library with ECDDB). A start the source states otherwise (Proper,
+  // Becket, Indecent) wins over the word in its description.
+  if (statesImproper &&
+      !mapped.improper &&
+      !_statesOtherStart(record, usr, source)) {
     return mapped.copyWith(improper: true);
   }
   return mapped;
+}
+
+/// Whether [record] states a start other than improper: a `.USR`
+/// `ContraForm` that is not empty or "Improper", or a shape that carries its
+/// own start.
+bool _statesOtherStart(CcDanceRecord record, bool usr, Formation source) {
+  if (usr) {
+    final stated = record.contraForm?.trim().toLowerCase() ?? '';
+    if (stated.isNotEmpty && stated != 'improper') return true;
+  }
+  return const {
+    FormationShape.dupleProper,
+    FormationShape.dupleIndecent,
+    FormationShape.becketCw,
+    FormationShape.becketCcw,
+  }.contains(source.shape);
 }
 
 Formation _mapFormation(String? raw, List<ImportIssue> issues) {
