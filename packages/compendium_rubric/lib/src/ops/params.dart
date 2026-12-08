@@ -152,8 +152,9 @@ enum WhoSet {
   /// the next-neighbours placement in `callersbox_source.dart`, as the note did.
   /// An `allemande` alone also reads the neighbours the token names
   /// (`Allemande.amongNeighbours`, `docs/fundamentals.md` §10.14): it is
-  /// danced one grouping over on an odd number of quarter turns, and refused
-  /// when the progressions so far leave any other distance than 0; for every
+  /// danced within the hands four or one grouping over, wherever the dancers
+  /// it names (told from their original places) stand, and refused where
+  /// neither grouping holds them; for every
   /// other figure, checking that the pair really are each other's next
   /// neighbours' larks or robins is not built. *(Agent's call, 2026-12-01,
   /// kept to what the dances did before the sync; the alternative, deferring

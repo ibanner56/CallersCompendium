@@ -1955,30 +1955,33 @@ Caller's Box writes "N2 women allemande left 3/4" as `allemande` with `who: next
 turn with the robin of the next neighbours, one grouping along the set. Until this section the
 token was read as the plain role, pairing the robins within their own hands four.
 
-- **Distance.** `Allemande.amongNeighbours` holds how many groupings from the start the pair
-  stands: 1 for `next…`, -1 for `prev…`. After the dance's progressions so far it stands that
-  many less. An **odd** distance on an **odd number of quarter turns** (¼, ¾, 1¼) is danced one
-  grouping over *(agent's call: whole and 1½ turns read this way, measured 2026-12-08, lost eight
-  dances and gained one)*. A distance of 0 pairs within the hands four *(Hudson, 2026-12-08, from his positions for The Equal
-  Turn, Last Hey, Straighten Up and Slide Right and In the Firefly Light: "R1A and R2D **are**
-  nextRole2s ... it's measured from where dancers start, not where they currently are")*. Any other distance is refused (`whoMismatch`), so a reading with the progression elsewhere is tried: a ½, whole or 1½
-  turn before the progression, a previous neighbour after one progression (which no placement
-  can bring into the hands four), or a next neighbour after two. Flagged as the progression
-  itself, a ½, whole or 1½ turn is danced before its own progression and is always refused. The
-  check counts progressions and does not read the set: under the Ring of Power (§10.9), where an
-  earlier figure may leave the set grouped one over, it would still refuse *(agent's call; not measured
-  separately)*.
+- **Who is paired.** Whatever the turn, the allemande pairs the dancers the token names, told
+  from their original places as the neighbour sets are (§10.3, `crossHandsFourRefusal`).
+  `Allemande.amongNeighbours` holds how many groupings along the set they started apart: 1 for
+  `next…`, -1 for `prev…`. The pairs of the turning role are looked for within the hands four,
+  then one grouping over; a grouping holds them when every pair of the role there of different
+  numbers started that many groupings apart in the direction of travel. Where neither does, the
+  allemande is refused (`whoMismatch`) and a reading with the progression elsewhere is tried.
+  Where no pair within the hands four can be told apart by number (two 2s together after a
+  diagonal ladies chain, Star Light), it is danced there when the progressions have covered the
+  distance *(Hudson, 2026-12-08: "you check based on who you know nextNeighbors should be, based
+  on starting positions", replacing the agent's earlier limit to odd quarter turns; the
+  number-less case is the agent's call)*.
 - **Danced one grouping over.** The turning role turns as the set stands in the other band phase
-  (`toggleBandPhase`), and only its dancers move. Each keeps her own row and takes only the
-  column the turn gives her, unless the side column she would settle into from it is held by a
-  dancer who is not turning, when she takes the row the turn crossed her into *(Hudson's Mary Cay
-  positions keep each robin in her own row; the free-side test is the agent's call, as keeping
-  the row always cost Waffle Two)*. If the other phase has no bands, the turn there refuses, or two
-  dancers would share a cell, it is refused rather than danced within the hands four, which
-  would pair dancers the token does not name *(agent's call, 2026-12-08: it replaced that
-  fallback and changed no corpus outcome or placement)*. Unlike a
-  figure reaching along the set (§10.3), it always hands the set back to its own phase, also
-  under the Ring of Power (§10.9) *(agent's call; not measured separately)*.
+  (`toggleBandPhase`), and only its dancers move. On an odd number of quarters each keeps her
+  own row and takes only the column the turn gives her, unless the side column she would settle
+  into from it is held by a dancer who is not turning, when she takes the row the turn crossed
+  her into *(Hudson's Mary Cay positions keep each robin in her own row; the free-side test is
+  the agent's call, as keeping the row always cost Waffle Two)*. A half or whole turn lands
+  where it turned *(agent's call: keeping the row crashed the "Boys from Urbana" dances)*. If
+  the turn there refuses or two dancers would share a cell, it is refused rather than danced
+  within the hands four, which would pair dancers the token does not name *(agent's call,
+  2026-12-08)*. Unlike a figure reaching along the set (§10.3), it always hands the set back to
+  its own phase, also under the Ring of Power (§10.9) *(agent's call; not measured separately)*.
+- **Reach and change-over, by arithmetic.** `Allemande.reachesOver` still counts: an odd
+  distance left after the progressions so far, on an odd number of quarter turns. It sizes the
+  allemande's reach and decides the change-over below, not who is paired *(agent's call:
+  dropping the turn limit there gained Gypsy O'More {alternate} and crashed Zag and Snag at the end check)*.
 - **Counted from the start.** "Next" and "previous", like N2 and N3, count from the dancers'
   starting places, however many progressions came before *(Hudson, 2026-12-06: "N2/3/etc measure
   from starting positions, along with next/prev role1s and role2s")*.
@@ -2017,12 +2020,15 @@ whose B1 "N2 women allemande" now pairs within the hands four, so its B2 partner
 dancers who are not partners. No dance in the corpus now uses the "one allemande for each
 progression" placement (**The progression**, above). Whether those records should name N3 there is Hudson's call.*
 
-*Measured 2026-12-08 against `rubric` at `a06dd727`, once a ½, whole or 1½ turn before its
-progression was refused: 5,075 to 5,073, 2 lost (both Riding the Waves records, whose B2 "N2
-women allemande left 1 & 1/2" comes before any figure Rubric can progress on), none gained, no
-placement moved. The in-scope count grew by 2 (to 5,867): Fall Back and Reel Me In, which landed elsewhere and
-were left out of scope as holding a deferred figure, now refuse at an N2 role allemande of a ½
-turn, and a refusal before a deferred figure counts in scope (`DanceRun.inScope`). In the Firefly Light already progressed on its star, as Hudson's positions do.*
+*Measured 2026-12-08 against `rubric` at `a06dd727`, once the allemande paired the dancers named
+from their original places on every turn: 5,075 of 5,865 to 5,080 of 5,866 compiled in scope. 7
+gained: Half Nelson (core) and Joseph {Dream Dances version} and Kiss the Groom, whose B1 robins
+named stand one grouping over; Mary Loo's Reel, Larry's Listening, Embrace {contradb.com
+version} and Wicked Brew. 2 lost: Riding the Waves {contradb.com version} (Hudson excludes
+it), whose robins named stand in neither grouping, and Star Light, after its diagonal ladies
+chain. 17 placements moved, most from the first N2 mention to the final swing, as the positional
+reading now compiles: In the Firefly Light now progresses on its final swing, not the star its
+positions show.*
 
 ## 11. Worked Example — 8 dancers at the standard start (2 h4, 4 couples ⇒ 4×5)
 

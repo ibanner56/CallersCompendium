@@ -235,8 +235,8 @@ neighbour they name. An open chain whose first allemande names one is still an o
 to write `role1s` with the note "with N2" (when the two of that role do the figure together;
 a turn alone keeps the note); a `nextRole…` token still marks the progression the
 way that note did (`nextNeighborsProgressionIndex`). An `allemande` alone reads the neighbours
-the token names (fundamentals §10.14) and is refused when the progressions so far leave them
-neither in the hands four nor one grouping over; for every other figure, checking that the pair
+the token names, told from their original places (fundamentals §10.14): within the hands four
+or one grouping over, wherever they stand, and refused where neither holds them; for every other figure, checking that the pair
 really are each other's next neighbours' larks or robins is not built. *(Agent's call, 2026-12-01, keeping
 what those dances compiled to before the token.)*
 
@@ -1236,11 +1236,9 @@ To be defined later with worked examples.
   *(agent's call)*. No Caller's Box dance changed outcome.
 - **interaction scope:** within the current hands four (like `do_si_do`), except a role
   allemande with the next or previous neighbours' (`who: nextRole1s`, `nextRole2s`, `prevRole1s`,
-  `prevRole2s`) of an odd number of quarter turns standing an odd number of groupings away, which is
-  danced one grouping over (fundamentals §10.14; user-ruled 2026-12-06, limits the agent's calls).
-  Its neighbours are counted from the dancers' starting places; one that is neither danced one
-  grouping over nor standing with the neighbours it names after the progressions so far is
-  refused (`whoMismatch`, user-ruled 2026-12-08).
+  `prevRole2s`), of any turn, which pairs the dancers it names, told from their original places:
+  within the hands four when they stand there, one grouping over when they stand there, and
+  refused (`whoMismatch`) otherwise (fundamentals §10.14; user-ruled 2026-12-06 and 2026-12-08).
 - **h4 contribution** (D7): 0.
 - **progression-eligible:** yes.
 - **vs. `do_si_do`:** do_si_do preserves facing (dancers slide without turning); allemande turns
