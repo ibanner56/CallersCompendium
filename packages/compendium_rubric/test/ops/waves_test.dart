@@ -172,6 +172,38 @@ void main() {
         'R1-C . . L2-D .',
       ]);
       expect(standsInShortWaves(after), isTrue);
+      expect(
+        after.stateOf(after.dancerAt(const Position(0, 1))!).facing,
+        Facing.down,
+      );
+      expect(
+        after.stateOf(after.dancerAt(const Position(1, 3))!).facing,
+        Facing.up,
+      );
+    });
+
+    test('a long wave is not a short wave: a half turn settles first', () {
+      final long = applyOk(const FormLongWaves(who: WhoSet.role2s), start);
+      const half = Allemande(turn: 0.5);
+      expect(half.tradesInShortWaves(long), isFalse);
+      expect(half.keepsWaveOffsetsIn(long), isFalse);
+    });
+
+    test('a pair named by distance is re-banded first, so never trades '
+        'in the wave it is handed (from review)', () {
+      final six = di(const [
+        'R1-A . . . L1-A',
+        'L2-B . . . R2-B',
+        'R1-C . . . L1-C',
+        'L2-D . . . R2-D',
+        'R1-E . . . L1-E',
+        'L2-F . . . R2-F',
+      ]);
+      final wave = applyOk(rightHandWave, six);
+      const prev = Allemande(who: WhoSet.prevNeighbors, turn: 0.5);
+      expect(const Allemande(turn: 0.5).tradesInShortWaves(wave), isTrue);
+      expect(prev.tradesInShortWaves(wave), isFalse);
+      expect(prev.keepsWaveOffsetsIn(wave), isFalse);
     });
 
     test('a pair not holding that hand settles the wave first', () {

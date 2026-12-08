@@ -320,11 +320,19 @@ final class Allemande extends Operation {
   bool keepsWaveOffsetsIn(Formation formation) =>
       preservesWaveOffsets ||
       (rotationAmountOf(turn) == RotationAmount.half &&
-          (_twoFacedCentres(formation) || _heldInShortWaves(formation)));
+          _twoFacedCentres(formation)) ||
+      tradesInShortWaves(formation);
 
-  /// Whether every pair this allemande names holds this hand in a short wave,
-  /// as a side pair or a centre pair, and there is at least one.
-  bool _heldInShortWaves(Formation formation) {
+  /// Whether this half (or one and a half) turn trades places in the short
+  /// waves it is danced in (§8.5.15): every pair it names holds this hand in
+  /// a short wave, as a side pair or a centre pair, and there is at least
+  /// one. Never for a
+  /// set named by distance (`nextNeighbors`, ...): the set is re-banded before
+  /// that figure is danced, so the pairs read here are not the ones that turn
+  /// *(agent's call, from review)*.
+  bool tradesInShortWaves(Formation formation) {
+    if (rotationAmountOf(turn) != RotationAmount.half) return false;
+    if (who.isCrossHandsFour) return false;
     final pairs = whoPairsInSet(formation, who);
     return pairs.isNotEmpty &&
         pairs.every((pair) {

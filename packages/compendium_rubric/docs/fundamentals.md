@@ -422,8 +422,8 @@ slides (normalizing first would delete it), `stand_still`, and an `allemande` of
 three-quarter amount, which turns a pair from the wave it is holding (§8.5.7). A
 `pass_through` along the set keeps the offsets only when the set stands in short waves, as it
 walks forward out of them (§8.5.11). An `allemande` half by the two centre dancers of a two-faced line keeps the line
-(§8.5.12), an `allemande` half by pairs already holding that hand in short waves keeps the waves
-(§8.5.15), which also settles differently from a wave, and a `circle` of an odd number of eighths
+(§8.5.12), which also settles differently from a wave; an `allemande` half by pairs already
+holding that hand in short waves keeps the waves (§8.5.15); and a `circle` of an odd number of eighths
 from centre long waves reads them before it settles them (§8.5.13). The test is
 the figure's premise, not its effect: moving nobody is not enough. `balance_the_ring` needs a ring of four with hands
 joined all the way round and `long_lines` is danced in the two side lines; neither shape is a
@@ -627,7 +627,9 @@ R1-A  .    .   L1-A   .                              R1-A  .   L1-A  .    .
 always (§8.5.2). A pair whose hold is the *other* hand — an allemande left from a right-hand
 wave — is not turning from a hold it has, so it leaves the wave and turns from facing each
 other, exactly as before this ruling. So does every pair that is not one of the four shapes
-above. A whole turn still settles the wave first; a half turn from a short wave is §8.5.15.
+above. A whole turn still settles the wave first, and so does a half turn, except by pairs
+holding that hand in a short wave (§8.5.15); a shoulder round of a whole or half turn always
+settles first.
 
 **A shoulder round turns the same way.** It holds no hands, but a pair standing in one of the
 four shapes with the other dancer on the side of its `shoulder` is placed exactly as a pair
@@ -1030,7 +1032,13 @@ each dancer takes the other's cell, facing the other way, which is the way the w
 that row. The figure therefore keeps the wave offsets (`keepsWaveOffsetsIn`) when every pair it
 names holds that hand in a short wave; the dancers it does not name stay where they stand in
 the wave. If any named pair is not holding that hand there (the other hand, a long wave, or no
-wave at all) the set settles first, as for any other figure (§8.5.4).
+wave at all) the set settles first, as for any other figure (§8.5.4), unless the pairs are the
+centres of a two-faced line (§8.5.12). The *agent's calls*, from review: an allemande named by
+distance (`nextNeighbors`, `prevNeighbors`, ...) always settles first, since the set is re-banded
+before it is danced and the pairs it would read here are not the ones that turn; inside a
+`meanwhile` the turn settles first too, as every part of one does unless all of them keep
+offsets; and the compile-time short-wave retry (§8.5.8) offers no reading for a turn that kept
+its wave, since it already stands in one.
 
 ```
 after pass the ocean (NR, WL)   neighbours allemande right 1/2   men allemande left 1/2

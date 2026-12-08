@@ -34,7 +34,8 @@ import 'result.dart';
 /// row faces down and bottom row up, as a short wave stands (§8.5.1). The
 /// side case takes the positions and facings `form_short_waves` gives
 /// outright. A quarter or three-quarter allemande already lands in a wave and
-/// is not read again, and a set whose turning pairs are some across and some
+/// is not read again, nor is a half turn that kept the short waves it was
+/// danced in (§8.5.15, [Allemande.tradesInShortWaves]), and a set whose turning pairs are some across and some
 /// along, or whose centre turners are not on the side lines, has no reading.
 ///
 /// An allemande of the next or previous neighbours' of a role has a reading
@@ -48,8 +49,9 @@ Formation? allemandeWaveReading(
   Formation state,
   Allemande allemande,
 ) =>
-    allemande.amongNeighbours != null &&
-        allemande.standsWithinHandsFour(handed) != true
+    (allemande.amongNeighbours != null &&
+            allemande.standsWithinHandsFour(handed) != true) ||
+        allemande.tradesInShortWaves(handed)
     ? null
     : _turnWaveReading(
         handed,
@@ -100,7 +102,8 @@ Formation? _turnWaveReading(
 }) {
   if (rotationAmountOf(turn).landsInWave) return null;
   // Read from the set as the turn itself saw it: a whole or half turn
-  // settles any wave offsets first (§8.5.4), and a pair in a wave's offset
+  // settles any wave offsets first (§8.5.4; one that kept them has no
+  // reading, see [allemandeWaveReading]), and a pair in a wave's offset
   // columns would otherwise read as across the set (from review).
   final settled = normalizeWaveOffsets(handed);
   final pairs = whoPairsInSet(settled, who);
