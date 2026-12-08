@@ -250,6 +250,29 @@ void main() {
       );
     });
 
+    test('in a meanwhile, the chain after it follows where it was danced', () {
+      const next = Allemande(who: WhoSet.role1s, turn: 0.5, amongNeighbours: 1);
+      expect(
+        fold(const [
+          OperationInvocation(Meanwhile([next])),
+          chain,
+        ], start).toRolesNotation(),
+        fold(const [OperationInvocation(next), chain], start).toRolesNotation(),
+      );
+    });
+
+    test('danced within the hands four, a whole turn reads as a plain one', () {
+      const next = Allemande(who: WhoSet.role1s, amongNeighbours: 1);
+      const plain = Allemande(who: WhoSet.role1s);
+      final danced = (plain.apply(over) as Ok<Formation, OpError>).value;
+      final reading = allemandeWaveReading(over, danced, plain);
+      expect(reading, isNotNull);
+      expect(
+        allemandeWaveReading(over, danced, next)?.toRolesNotation(),
+        reading!.toRolesNotation(),
+      );
+    });
+
     test(
       'danced one grouping over, a whole turn has no short-wave reading',
       () {

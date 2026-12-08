@@ -37,15 +37,19 @@ import 'result.dart';
 /// is not read again, and a set whose turning pairs are some across and some
 /// along, or whose centre turners are not on the side lines, has no reading.
 ///
-/// An allemande of the next or previous neighbours' of a role danced one
-/// grouping over has no reading: the pairs it would read stand in the
-/// hands four, not where the dancers turned *(agent's call from review,
+/// An allemande of the next or previous neighbours' of a role has a reading
+/// only where the dancers it names are seen standing together within the
+/// hands four: danced one grouping over, the pairs it would read are not
+/// where the dancers turned, and where no pair there can be told apart by
+/// number it may have been danced either way *(agent's calls from review,
 /// 2026-12-08)*.
 Formation? allemandeWaveReading(
   Formation handed,
   Formation state,
   Allemande allemande,
-) => allemande.standsWithinHandsFour(handed) == false
+) =>
+    allemande.amongNeighbours != null &&
+        allemande.standsWithinHandsFour(handed) != true
     ? null
     : _turnWaveReading(
         handed,

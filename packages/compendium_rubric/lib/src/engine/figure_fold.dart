@@ -109,14 +109,29 @@ class FigureFold {
   }
 
   /// Whether [operation], handed [state], is danced one grouping over: an
-  /// allemande naming the next or previous neighbours' of a role when
-  /// [Allemande.dancesOver] says it is, any other figure when its reach
+  /// allemande naming the next or previous neighbours' of a role, alone or
+  /// in a [Meanwhile], when [Allemande.dancesOver] says it is, any other
+  /// figure when its reach
   /// ([Operation.reachAfter]) is odd. *(Reading the allemande off the set,
   /// not its arithmetic, is the agent's call from review, 2026-12-08.)*
   bool _dancedOver(Operation operation, Formation state) =>
-      operation is Allemande && operation.amongNeighbours != null
-      ? operation.dancesOver(state, progressions)
-      : operation.reachAfter(progressions).isOdd;
+      switch (_namingAllemande(operation)) {
+        final allemande? => allemande.dancesOver(state, progressions),
+        null => operation.reachAfter(progressions).isOdd,
+      };
+
+  /// The allemande naming the next or previous neighbours' of a role that
+  /// [operation] dances from the set it is handed: the figure itself, or a
+  /// part of a [Meanwhile] ("N2 allemande || men shift left"), whose parts
+  /// all start from that set. Null for any other figure, which reads its
+  /// reach by arithmetic.
+  static Allemande? _namingAllemande(Operation operation) =>
+      switch (operation) {
+        final Allemande a when a.amongNeighbours != null => a,
+        Meanwhile(:final figures) =>
+          figures.map(_namingAllemande).whereType<Allemande>().firstOrNull,
+        _ => null,
+      };
 
   /// An independent copy of this fold's bookkeeping, so a retry can resume
   /// from the same point without disturbing the original.
@@ -380,10 +395,8 @@ class FigureFold {
     // no distance set, so it never sets [_followReach].
     final home = !follows && _neighboursHome(figure, state);
     final staysIn = _staysIn(figure, state);
-    final op = figure.operation;
-    final reached = op is Allemande && op.amongNeighbours != null
-        ? steppedOut && op.endsInWave
-        : null;
+    final named = _namingAllemande(figure.operation);
+    final reached = named == null ? null : steppedOut && named.endsInWave;
     _lastShifted = _hasShift(figure.operation);
     final outcome = home
         ? figure.applyHolding(

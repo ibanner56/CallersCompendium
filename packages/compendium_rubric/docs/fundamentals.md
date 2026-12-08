@@ -1980,13 +1980,15 @@ token was read as the plain role, pairing the robins within their own hands four
   its own phase, also under the Ring of Power (§10.9) *(agent's call; not measured separately)*.
 - **Where it was danced decides what follows.** The fold reads whether the allemande was danced
   one grouping over off the set it is handed (`Allemande.dancesOver`), not from the count of
-  progressions. A chain across or a hey straight after one danced over is danced there too
+  progressions, also when it is a part of a `meanwhile` ("N2 allemande || men shift left"). A chain across or a hey straight after one danced over is danced there too
   (§10.3.0), on any turn. Its change-over re-bands the set once more, as a figure reaching along
   the set does (§10.3), only on a turn ending in a wave (an odd number of quarters), and the same
   limit holds for the stays-in change-over below *(agent's calls from review, 2026-12-08: applied
-  to half and whole turns too, they lost Larry's Listening and crashed Zag and Snag)*. Danced
-  over, it has no short-wave reading (§8.5.8): the pairs that reading would take stand in the
-  hands four, not where the dancers turned *(agent's call)*. Only the size of the set still
+  to half and whole turns too, they lost Larry's Listening and crashed Zag and Snag)*. It has a
+  short-wave reading (§8.5.8) only where the dancers it names are seen together within the hands
+  four: danced over, the pairs that reading would take are not where the dancers turned, and
+  where no pair can be told apart by number it may have been danced either way *(agent's
+  calls)*. Only the size of the set still
   counts by arithmetic (`Allemande.reachesOver`: an odd distance left on an odd number of
   quarters), where a larger set than needed does no harm.
 - **Counted from the start.** "Next" and "previous", like N2 and N3, count from the dancers'
