@@ -1594,12 +1594,14 @@ int _slidesIn(core.Figure figure) =>
 /// - a note that ends *facing* them ("face N2") says the progression is done by
 ///   the end of that figure, so the figure itself is the placement; a walk
 ///   forward to them ("Walk forward to N2", [_walksToNextNeighbours]) does
-///   the same.
+///   the same;
+/// - a weave the line to them ("R;L to N2; L", [_weavesToNextNeighbours]) is
+///   the progression itself, before any other test of its figure.
 ///
 /// A dance that names the next neighbours and later names plain `neighbors`
 /// again has left its minor set and come back, so that N2 is not a
-/// progression marker: a note-only mention followed by such a figure is
-/// skipped, and the scan goes on to the next mention. A mention carried in a
+/// progression marker: a note-only mention other than a weave to N2 followed
+/// by such a figure is skipped, and the scan goes on to the next mention. A mention carried in a
 /// param keeps its earlier ruling and is never skipped. A note clause that
 /// speaks of only some dancers or of other neighbours too is not a mention
 /// (see [_partialMention]).
