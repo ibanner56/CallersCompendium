@@ -5,7 +5,9 @@ Run directly: ``python3 tools/ci/test_check_release_pr_title.py``.
 
 ``judge`` is pure and holds the policy table. The rest drive the real script in
 a throwaway repository, because reading the pubspec at two refs and taking the
-title from the environment only exist in that integration.
+title from the environment only exist in that integration. A last check reads
+``release-pr-title.yml`` and requires its ``pull_request`` trigger to be limited
+to PRs into ``main``.
 """
 
 from __future__ import annotations

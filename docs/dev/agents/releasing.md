@@ -25,10 +25,10 @@ step-by-step does not prevent on its own.
   `docs(release): prepare vX.Y.Z-beta` for beta releases in both the
   preparation commit subject and pull request title, with X.Y.Z equal to
   `app/pubspec.yaml`'s version (`docs(release): prepare v0.10.0-beta` for the
-  `v0.10.0-beta` tag). When a PR into `main` changes the pubspec version, CI checks the
-  PR title only (`tools/ci/check_release_pr_title.py`); a stable promotion of an
-  existing beta changes no version and is not checked. That check is not a
-  required status and does not stop a merge: do not auto-merge a
+  `v0.10.0-beta` tag). When a PR into `main` changes the pubspec version, CI
+  checks the PR title only (`tools/ci/check_release_pr_title.py`); a stable
+  promotion of an existing beta changes no version and is not checked. That
+  check is not a required status and does not stop a merge: do not auto-merge a
   release-preparation PR, and fix a wrong title as
   [releasing.md](../releasing.md) step 3 says. Do not substitute
   `chore(release)` unless a maintainer explicitly overrides the convention,
