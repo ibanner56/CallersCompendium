@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:test/test.dart';
 import '../figures_support.dart';
+import '../storage/test_database.dart';
 
 /// Fixtures + tests for [CallersBoxAdapter].
 ///
@@ -919,10 +920,122 @@ void main() {
             ),
           ),
         );
-        expect(draft.dance.callingNotes, contains('Nice Combo'));
+        expect(draft.dance.alternateTitles, ['Nice Combo']);
         expect(draft.dance.callingNotes, contains('reels'));
         expect(draft.dance.callingNotes, contains('Dizzy Dances (p. 6)'));
         expect(tunesOf(draft.dance), ['Tune A', 'Tune B']);
+      });
+
+      test('OtherNames become other titles, not notes', () async {
+        final draft = await _importOne(
+          jsonEncode(
+            _dance(
+              name: 'Test Dance',
+              otherNames: [
+                'Früh am Abend',
+                'test  dance',
+                'The Test-Dance',
+                'Second\u202E Name',
+                'Früh am Abend',
+              ],
+            ),
+          ),
+        );
+        // The title's own repeat is left out; the Dance drops the other.
+        expect(draft.dance.alternateTitles, ['Früh am Abend', 'Second Name']);
+        expect(draft.dance.callingNotes, isNot(contains('Other names')));
+        expect(draft.dance.callingNotes, isNot(contains('Früh am Abend')));
+      });
+
+      test('InterpretedBy becomes interpreter names, split like authors, '
+          'not notes', () async {
+        final draft = await _importOne(
+          jsonEncode(
+            _dance(
+              authors: ['Traditional'],
+              interpretedBy: ['Kate Van Winkle Keller and George Fogg'],
+            ),
+          ),
+        );
+        expect(draft.interpreterNames, [
+          'Kate Van Winkle Keller',
+          'George Fogg',
+        ]);
+        expect(draft.dance.callingNotes, isNot(contains('Interpreted by')));
+        expect(draft.dance.callingNotes, isNot(contains('Fogg')));
+      });
+
+      test('interpreters and other titles survive the pipeline', () async {
+        final db = openTestDatabase();
+        addTearDown(db.close);
+        final dances = DanceRepository(db, contraTaxonomy);
+        final choreographers = ChoreographerRepository(db);
+        final pipeline = ImportPipeline(dances, choreographers);
+        final batch = await pipeline.plan(
+          CallersBoxAdapter(),
+          ImportRequest(
+            payload: jsonEncode(
+              _dance(
+                interpretedBy: ['Ralph Sweet'],
+                otherNames: ['Nice Combo'],
+              ),
+            ),
+          ),
+        );
+        var n = 0;
+        final session = await pipeline.commit(
+          batch,
+          now: DateTime.utc(2026, 12, 4),
+          newId: () => 'id-${++n}',
+        );
+        final stored = await dances.getById(session.insertedDanceIds.single);
+        expect(stored!.alternateTitles, ['Nice Combo']);
+        final names = [
+          for (final id in stored.interpreterIds)
+            (await choreographers.getById(id))!.name,
+        ];
+        expect(names, ['Ralph Sweet']);
+      });
+
+      test('BasedOn and the rest of each appearance reach the notes', () async {
+        final draft = await _importOne(
+          jsonEncode({
+            ..._dance(
+              appearances: [
+                {
+                  'source': 'American Dance Circle',
+                  'vol': '1999',
+                  'no': 'Mar',
+                  'p': '35',
+                  'lo': '199903nmi.pdf#page=46',
+                },
+                {
+                  'source': 'Stockton Dance Camp Syllabus',
+                  'p': '58',
+                  'altnames': ['Northern Vermont Variant'],
+                },
+                {
+                  'source': 'SharedWeight',
+                  'date': '6/30/2025',
+                  'notes': ['Garbled'],
+                },
+              ],
+            ),
+            'BasedOn': ['"Banjo Contra" by Jerry Helt'],
+          }),
+        );
+        expect(
+          draft.dance.callingNotes,
+          contains('Based on: "Banjo Contra" by Jerry Helt'),
+        );
+        expect(
+          draft.dance.callingNotes,
+          contains(
+            'Appears in: American Dance Circle 1999 Mar (p. 35); '
+            'Stockton Dance Camp Syllabus (p. 58; as "Northern Vermont '
+            'Variant"); SharedWeight (6/30/2025; Garbled)',
+          ),
+        );
       });
 
       test('id but no Name is still importable as a stub', () async {
@@ -930,6 +1043,287 @@ void main() {
           jsonEncode(_dance(id: '55', name: null)),
         );
         expect(draft.dance.title, contains('55'));
+      });
+    });
+
+    group('parse — status', () {
+      Future<Dance> withStatus(String status) async =>
+          (await _importOne(jsonEncode({..._dance(), 'Status': status}))).dance;
+
+      test('Deprecated and Broken map to the matching DanceStatus', () async {
+        expect((await withStatus('deprecated')).status, DanceStatus.deprecated);
+        expect((await withStatus('Broken')).status, DanceStatus.broken);
+      });
+
+      test('blank is active, with nothing added to the notes', () async {
+        final dance = await withStatus('');
+        expect(dance.status, DanceStatus.active);
+        expect(dance.callingNotes, isNot(contains('Status:')));
+      });
+
+      test('an unknown value is active and kept in the notes', () async {
+        final dance = await withStatus('Retired');
+        expect(dance.status, DanceStatus.active);
+        expect(dance.callingNotes, contains('Status: Retired'));
+      });
+    });
+
+    group('parse — links', () {
+      const page =
+          'https://ibiblio.org/contradance/thecallersbox/dance.php?id=42';
+
+      Future<List<DanceLink>> linksOf(Map<String, Object?> extra) async =>
+          (await _importOne(jsonEncode({..._dance(), ...extra}))).dance.links;
+
+      List<(LinkKind, String?, String?)> shape(List<DanceLink> links) => [
+        for (final l in links) (l.kind, l.url, l.label),
+      ];
+
+      test('every dance links its Caller\'s Box page first', () async {
+        expect(shape(await linksOf({})), [
+          (LinkKind.source, page, "The Caller's Box"),
+        ]);
+      });
+
+      test('an id that is not a number gives no page link', () async {
+        final draft = await _importOne(jsonEncode(_dance(id: 'abc')));
+        expect(draft.dance.links, isEmpty);
+      });
+
+      test('a metadata-only dance still carries its links', () async {
+        final links = await linksOf({
+          'Permission': 'search',
+          'Videos': ['https://www.youtube.com/watch?v=a'],
+        });
+        expect(shape(links), [
+          (LinkKind.source, page, "The Caller's Box"),
+          (LinkKind.video, 'https://www.youtube.com/watch?v=a', null),
+        ]);
+      });
+
+      test('the four video lists become labelled video links', () async {
+        final links = await linksOf({
+          'Videos': [
+            'https://www.youtube.com/watch?v=a',
+            'https://www.youtube.com/watch?v=b <note> with walkthrough',
+            'http://www.youtube.com/watch?v=c <r> +',
+            'https://www.youtube.com/watch?v=d <r> s <note> walkthrough',
+          ],
+          'VirtualVideos': ['https://www.youtube.com/watch?v=e'],
+          'VariantVideos': [
+            'https://www.youtube.com/watch?v=f {A2: Promenade}',
+            'https://www.youtube.com/watch?v=g {B1 no cast} <note> with '
+                'walkthrough',
+          ],
+          'VariantVirtualVideos': [
+            'https://www.youtube.com/watch?v=h&t=6m4s {A1: No shift left}',
+          ],
+        });
+        expect(shape(links).skip(1), [
+          (LinkKind.video, 'https://www.youtube.com/watch?v=a', null),
+          (
+            LinkKind.video,
+            'https://www.youtube.com/watch?v=b',
+            'with walkthrough',
+          ),
+          (LinkKind.video, 'http://www.youtube.com/watch?v=c', null),
+          (LinkKind.video, 'https://www.youtube.com/watch?v=d', 'walkthrough'),
+          (LinkKind.video, 'https://www.youtube.com/watch?v=e', 'Virtual'),
+          (
+            LinkKind.video,
+            'https://www.youtube.com/watch?v=f',
+            'Variant: A2: Promenade',
+          ),
+          (
+            LinkKind.video,
+            'https://www.youtube.com/watch?v=g',
+            'Variant: B1 no cast (with walkthrough)',
+          ),
+          (
+            LinkKind.video,
+            'https://www.youtube.com/watch?v=h&t=6m4s',
+            'Virtual variant: A1: No shift left',
+          ),
+        ]);
+      });
+
+      test('appearances with an address the export carries are linked; '
+          'relative ones stay in the notes only', () async {
+        final draft = await _importOne(
+          jsonEncode({
+            ..._dance(
+              appearances: [
+                {'source': 'website contradb.com', 'lo': '2443'},
+                {
+                  'source': 'Free and Open Dancing for All Vol. 2',
+                  'p': '32',
+                  'lo': '#page=37',
+                },
+                {
+                  'source': 'Facebook',
+                  'link': 'http://www.facebook.com/someone/posts/1',
+                },
+                {
+                  'source': 'website Example',
+                  'p': '3',
+                  'lo': 'https://example.org/dances.pdf#page=3',
+                },
+                {'source': 'website ACDOL', 'lo': 'dance/acd_267.html'},
+                {'source': 'website contradb.com', 'lo': 'dances/12'},
+              ],
+            ),
+          }),
+        );
+        expect(shape(draft.dance.links).skip(1), [
+          (
+            LinkKind.source,
+            'https://contradb.com/dances/2443',
+            'website contradb.com',
+          ),
+          (
+            LinkKind.source,
+            'http://www.facebook.com/someone/posts/1',
+            'Facebook',
+          ),
+          (
+            LinkKind.source,
+            'https://example.org/dances.pdf#page=3',
+            'website Example (p. 3)',
+          ),
+        ]);
+        // Every appearance is still cited in the notes, linked or not.
+        expect(
+          draft.dance.callingNotes,
+          contains(
+            'Appears in: website contradb.com; Free and Open Dancing for All '
+            'Vol. 2 (p. 32); Facebook; website Example (p. 3); website ACDOL; '
+            'website contradb.com',
+          ),
+        );
+      });
+
+      test('a URL is linked once, at its first occurrence', () async {
+        final links = await linksOf({
+          'Videos': [
+            'https://www.youtube.com/watch?v=a',
+            'https://www.youtube.com/watch?v=a <note> again',
+          ],
+          'VariantVideos': ['https://www.youtube.com/watch?v=a {A1: x}'],
+          'Appearances': [
+            {'source': 'website YouTube', 'link': page},
+          ],
+        });
+        expect(shape(links), [
+          (LinkKind.source, page, "The Caller's Box"),
+          (LinkKind.video, 'https://www.youtube.com/watch?v=a', null),
+        ]);
+      });
+
+      test('http and https are one URL, and the video keeps it', () async {
+        final links = await linksOf({
+          'Appearances': [
+            {
+              'source': 'website YouTube',
+              'link': 'http://www.youtube.com/watch?v=a',
+            },
+          ],
+          'Videos': ['https://www.youtube.com/watch?v=a'],
+        });
+        expect(shape(links), [
+          (LinkKind.source, page, "The Caller's Box"),
+          (LinkKind.video, 'https://www.youtube.com/watch?v=a', null),
+        ]);
+      });
+
+      test('an appearance\'s link wins over its lo', () async {
+        final links = await linksOf({
+          'Appearances': [
+            {
+              'source': 'website contradb.com',
+              'link': 'https://example.org/a',
+              'lo': '2443',
+            },
+          ],
+        });
+        expect(shape(links).skip(1), [
+          (LinkKind.source, 'https://example.org/a', 'website contradb.com'),
+        ]);
+      });
+
+      test('a numeric ID and lo still give links', () async {
+        final draft = await _importOne(
+          jsonEncode({
+            ..._dance(id: 42),
+            'Appearances': [
+              {'source': 'website contradb.com', 'lo': 2443},
+            ],
+          }),
+        );
+        expect(shape(draft.dance.links), [
+          (LinkKind.source, page, "The Caller's Box"),
+          (
+            LinkKind.source,
+            'https://contradb.com/dances/2443',
+            'website contradb.com',
+          ),
+        ]);
+      });
+
+      test('anything that is not a clean http(s) URL gives no link', () async {
+        const rlo = '\u202E';
+        final links = await linksOf({
+          'Videos': [
+            'javascript:alert(1)',
+            'not a url',
+            'https://www.you${rlo}tube.com/watch?v=x',
+            'ftp://example.org/v.mp4',
+            '',
+          ],
+          'Appearances': [
+            {'source': 'X', 'link': 'mailto:someone@example.org'},
+            {'source': 'website contradb.com', 'lo': '12$rlo'},
+          ],
+        });
+        expect(shape(links), [(LinkKind.source, page, "The Caller's Box")]);
+      });
+
+      test('labels are stripped of control and bidi characters', () async {
+        const rlo = '\u202E';
+        final links = await linksOf({
+          'VariantVideos': ['https://www.youtube.com/watch?v=a {A1:$rlo x}'],
+        });
+        expect(links.last.label, 'Variant: A1: x');
+      });
+
+      test('the links survive the pipeline into the stored dance', () async {
+        final db = openTestDatabase();
+        addTearDown(db.close);
+        final dances = DanceRepository(db, contraTaxonomy);
+        final pipeline = ImportPipeline(dances, ChoreographerRepository(db));
+        final batch = await pipeline.plan(
+          CallersBoxAdapter(),
+          ImportRequest(
+            payload: jsonEncode({
+              ..._dance(),
+              'Status': 'deprecated',
+              'Videos': [
+                'https://www.youtube.com/watch?v=a <note> walkthrough',
+              ],
+            }),
+          ),
+        );
+        var n = 0;
+        final session = await pipeline.commit(
+          batch,
+          now: DateTime.utc(2026, 12, 4),
+          newId: () => 'id-${++n}',
+        );
+        final stored = await dances.getById(session.insertedDanceIds.single);
+        expect(stored!.status, DanceStatus.deprecated);
+        expect(shape(stored.links), [
+          (LinkKind.source, page, "The Caller's Box"),
+          (LinkKind.video, 'https://www.youtube.com/watch?v=a', 'walkthrough'),
+        ]);
       });
     });
 
@@ -970,7 +1364,7 @@ void main() {
           jsonEncode(
             _dance(
               phrases: [
-                _phrase('A2', ['(6) In a big ring, go forward and back']),
+                _phrase('A2', ['(6) In a ring of six, go forward and back']),
                 _phrase('B2', ['(2) Bend the line', '(8) Star left 1']),
               ],
             ),
@@ -979,7 +1373,7 @@ void main() {
         expect(figuresOf(draft.dance)[0].isCustom, isTrue);
         expect(
           _text(figuresOf(draft.dance)[0]),
-          'In a big ring, go forward and back',
+          'In a ring of six, go forward and back',
         );
         expect(figuresOf(draft.dance)[1].isCustom, isTrue);
         expect(_text(figuresOf(draft.dance)[1]), 'Bend the line');

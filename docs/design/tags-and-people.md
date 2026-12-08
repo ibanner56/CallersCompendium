@@ -2,9 +2,7 @@
 
 *Design note N2 for audit findings FIND-3 and LIFE-5. Written 2026-10-29
 against `origin/main` at `acacb05`, and re-checked after merging `main` at
-`296b594`. Every `file:line` below is for `296b594`, except those into the
-audit record in `docs/dev/audits/2026-10-behavior/`, which was brought onto
-`main` unchanged. Of the files cited, only `ux.md` moved between the two.*
+`296b594`. The line numbers this note first cited were for `296b594`; each now names a symbol or heading. The audit record in `docs/dev/audits/2026-10-behavior/` was brought onto `main` unchanged. Of the files cited, `ux.md` and `docs/user/settings.md` moved between the two pins.*
 
 **Status: decided; T1–T4 built 2026-10-30.** The maintainer asked for this note (below), and
 on 2026-10-29/30 answered all seven of its questions, each as the note
@@ -23,13 +21,13 @@ there:
 
 | Decision | Where | What it means here |
 | --- | --- | --- |
-| design-tags-people = (a) "Design note now" | `:322-325` | This note. |
-| D-3 = (a): "people are 'author'" | `:24-27` | User-facing text says **author**, never "choreographer". The code and tables keep `choreographers`. Renaming existing strings belongs to U4, not to this work. |
-| trash-policy = (b) "Trash doesn't protect" | `:127-130` | A dance in Recently deleted never blocks or changes a rename, merge or delete. |
-| design-duplicates (FIND-9) = (c) "Drop it" | `:327-330` | This note does not propose a duplicate *dance* finder. Merging duplicate *sources* is in scope, because LIFE-5 names sources. |
+| design-tags-people = (a) "Design note now" | `design-tags-people (FIND-3, LIFE-5)` heading | This note. |
+| D-3 = (a): "people are 'author'" | `D-3 (UX3-2, UX3-5)` heading | User-facing text says **author**, never "choreographer". The code and tables keep `choreographers`. Renaming existing strings belongs to U4, not to this work. |
+| trash-policy = (b) "Trash doesn't protect" | `trash-policy (LIFE-9, LIFE-4, GIG-17)` heading | A dance in Recently deleted never blocks or changes a rename, merge or delete. |
+| design-duplicates (FIND-9) = (c) "Drop it" | `design-duplicates (FIND-9)` heading | This note does not propose a duplicate *dance* finder. Merging duplicate *sources* is in scope, because LIFE-5 names sources. |
 
-The work plan's section for this note (`decided-work-plan.md:823-840` in the
-same directory) lists the questions, and `:787-796` sets the constraints common to
+The work plan's section for this note (`decided-work-plan.md`, "N2 Tags, choreographers and sources (FIND-3, LIFE-5)", in the
+same directory) lists the questions, and the section `Design notes (design group, "Design note now")` sets the constraints common to
 all five notes. Each question has its own section below.
 
 **Out of scope.** D-11 is still open, so nothing here places a Save or New
@@ -45,7 +43,7 @@ they write immediately with Undo, and they create nothing.
 | Join | `dance_tags` (`DanceTags`) | `dance_authors`, ordered (`DanceAuthors`) | `dance_sources`, ordered, with `page` and `number` (`DanceSources`) |
 | Rename in the app | nowhere | the author details dialog (`_editChoreographer` in `dance_editor_screen.dart`); a name another live author holds is offered as a merge (T3) | the source details dialog (`_editSource` in `dance_editor_screen.dart`) |
 | Delete in the app | only an Undo of batch tagging removes an *unused* tag it created (`dance_list_screen.dart`, the batch-tag Undo) | nowhere | nowhere |
-| Merge in the app | only the sync review queue (`settings.md:1200-1225`) | the same | nowhere |
+| Merge in the app | only the sync review queue (`docs/user/device-sync.md`, "Sync decisions") | the same | nowhere |
 | Purge GC | erased with the last dance, unless it holds a detail (`_garbageCollectOrphanedRefs`) | the same | the same |
 
 Four details shape every proposal below.
@@ -145,7 +143,7 @@ already handles normalisation and sync stamping (`TagRepository.upsert`,
   - The smaller-UUID rule still picks the surviving *id*, across all of
     them.
   - This is a question, not a destructive-action confirm. The user may not
-    know the name is taken. `ux.md:201-202` limits *confirms* to actions with
+    know the name is taken. `ux.md`'s "Cross-cutting UX rules" limits *confirms* to actions with
     no Undo, and a merge has an Undo (below).
   - Button order follows D-1's pattern for the discard dialog.
 - **Undo** writes the old name back. A snackbar through `showUndoSnackBar`
@@ -168,7 +166,7 @@ holds. The user does not choose which *id* survives:
 
 - **The surviving id is the lexicographically smaller UUID.** sync-spec §6.6
   requires this of "every 'which record survives' decision"
-  (`sync-spec.md:3230-3232`), because a rule based on "this one" versus "that
+  (`sync-spec.md`, "6.6 Collision reconciliation"), because a rule based on "this one" versus "that
   one" does not converge.
 - This matters for a user merge too. If device A merges L into S while
   device B, offline, merges S into L, each device's alias would rewrite the
@@ -188,7 +186,7 @@ The steps run in one transaction:
 1. **Free the loser's name.** The loser is renamed to `<name>_<suffix>`, where
    `<suffix>` is the first eight hex digits of its UUID, with hyphens
    removed. If that name is taken, the suffix becomes all 32 digits, as
-   §6.6's custom-field rule does (`sync-spec.md:3377-3392`).
+   §6.6's custom-field rule does (`sync-spec.md`, "6.6 Collision reconciliation", the paragraph beginning "The renamed key MUST be").
    - Only this device derives the name, so it need not be deterministic the
      way the custom-field rule must be. The rule is borrowed for its shape,
      not for its convergence argument.
@@ -208,7 +206,7 @@ The steps run in one transaction:
      survivor.
    - **A peer's own record gets queued.** A peer that created the name on its
      own would put the pair in the review queue as "a device deleted
-     something another device still has" (`settings.md:1203-1210`).
+     something another device still has" (`docs/user/device-sync.md`, "Sync decisions").
 2. **Re-point the joins.** Every `dance_tags`, `dance_authors` or
    `dance_sources` row that names the loser moves to the survivor. Where a
    dance already cites both, the loser's row is dropped. Dances in Recently
@@ -231,11 +229,11 @@ The steps run in one transaction:
    and the per-kind rules below.
 5. **Tombstone the loser.** Do not erase it:
    - An erase leaves peers holding the loser live. With no tombstone, the next
-     pass downloads it back (§3.1, `sync-spec.md:148-153`), and the alias
+     pass downloads it back (§3.1, `sync-spec.md`, "3.1 Schema migration", the paragraph beginning "A hard delete is permitted"), and the alias
      would then apply that live copy to the survivor.
    - A tombstone is ordinary deletion evidence. A peer whose dances still cite
      the loser holds the deletion pending until the last citation goes
-     (§6.8, `sync-spec.md:3724-3734`).
+     (§6.8, `sync-spec.md`, "6.8 Deletion and pending tombstones").
    - Sync's reconciliation erases its loser (`_migrateLocalIdentity` in `sync_storage.dart`),
      and can afford to, because every device reaches the same decision. A
      user merge is made on one device, so its peers learn of it only through
@@ -244,7 +242,7 @@ The steps run in one transaction:
    `SyncLocalRepository.remapIdentity` (`sync_local_repository.dart`).
    Use that, not the bare `upsertAlias`: it also collapses alias chains,
    moves retained sync fields, and unions publication markers, as §6.6
-   requires (`sync-spec.md:3433-3440`).
+   requires (`sync-spec.md`, "6.6 Collision reconciliation", the paragraph beginning "`published_records` is a local reference").
    - Sync rewrites each inbound record through the aliases before applying it:
      both its references and its **own** id (`_rewriteCandidate`,
      `sync_storage.dart`; `rewriteSyncInboundReferences`,
@@ -302,7 +300,7 @@ The steps run in one transaction:
      (`SyncLocalRepository.moveRetainedSyncFields` deletes
      the loser's and may copy them to the survivor);
    - the survivor's `published_records` marker **stays**. §6.6 says a marker
-     is never dropped (`sync-spec.md:3433-3440`), and a pass between the
+     is never dropped (`sync-spec.md`, "6.6 Collision reconciliation", the paragraph beginning "`published_records` is a local reference"), and a pass between the
      merge and the Undo may have published the survivor in its own right.
      Over-marking costs only that the purge GC never erases the survivor;
 5. the import-tags setting is restored;
@@ -313,24 +311,24 @@ The steps run in one transaction:
 7. every touched dance is bumped again.
 
 If a sync pass ran in between, the revival stamps above the tombstone (§6.4,
-`sync-spec.md:3036-3040`), so peers converge on the undone state as ordinary
+`sync-spec.md`, "6.4 Existence"), so peers converge on the undone state as ordinary
 edits. Sync itself removes aliases only by retirement (`retireAliases` in
 `sync_local_repository.dart`) and by clearing the baseline.
 Reversing `remapIdentity` is new; T1 adds it.
 
 **This needs no wire change and no capability.** A merge adds no record kind
-and no settings key, so §6.15's gate (`sync-spec.md:4417`) does not apply. It
+and no settings key, so §6.15's gate (`sync-spec.md`, "6.15 Capability gate") does not apply. It
 uses only edits, tombstones and local aliases, which every build since sync
 shipped already applies.
 
 It does need a dated amendment to §6.6's "The remap"
-(`sync-spec.md:3427-3443`). Today two things write aliases: reconciliation,
-and the fresh-attach dance merge (§6.10, `sync-spec.md:4084-4088`). The
+(`sync-spec.md`, "6.6 Collision reconciliation"). Today two things write aliases: reconciliation,
+and the fresh-attach dance merge (§6.10, `sync-spec.md`, "6.10 Fresh-attach dedupe"). The
 amendment adds the user merge, together with the rules above. The maintainer
 approved the amendment (D-N2-1 = N2-1 (a), 2026-10-30); T1 writes it.
 
 **What the alias does not cover.** An alias is retired once no current peer
-manifest lists the losing id (`sync-spec.md:3430-3431`), and every alias is
+manifest lists the losing id (`sync-spec.md`, "6.6 Collision reconciliation", the "The remap." paragraph), and every alias is
 dropped when the baseline is cleared at an epoch reset. Suppose a peer has
 been offline since before the merge and syncs after either of those. Its old
 citations of the loser then arrive as citations of a local tombstone, and are
@@ -346,13 +344,13 @@ the spec. I did not run them.
   survivor on A, and the tombstone should win on B (§6.4: a rename is an
   edit, not a revival).
 - **The open risk: a peer that holds the deletion pending.** §6.8 keeps a
-  held row live, under its old name (`sync-spec.md:3730`), so the suffixed
+  held row live, under its old name (`sync-spec.md`, "6.8 Deletion and pending tombstones"), so the suffixed
   name never reaches that peer's row.
   - When the survivor arrives renamed onto that name, the peer queues it as
     "renamed onto a name this device already uses" (§6.6 step 1,
-    `sync-spec.md:3246-3262`).
+    `sync-spec.md`, "6.6 Collision reconciliation", the paragraph beginning "Step-1 rows MUST be resolvable").
   - While that row stands, the peer skips the survivor's update on every
-    pass (`sync-spec.md:3263-3264`). That lasts as long as the peer's own
+    pass (`sync-spec.md`, "6.6 Collision reconciliation", the paragraph beginning "Leaving these rows unresolvable"). That lasts as long as the peer's own
     citations of the loser do, which is exactly the offline-citation case
     the alias exists for.
   - The same happens briefly, on any peer, if the survivor's rename is
@@ -471,9 +469,9 @@ too.
 **How long Undo lasts.** The snackbar is the only Undo. Recently deleted lists
 only dances and programs (`danceRecentlyDeletedConfig` and `programRecentlyDeletedConfig` in
 `recently_deleted_screen.dart`), and a venue
-delete is already permanent (`settings.md:128-133`).
+delete is already permanent (`docs/user/settings.md`, "Venues").
 
-- `ux.md:201`'s "restore within 30 days" would need tags in Recently deleted.
+- `ux.md`'s "restore within 30 days" ("Cross-cutting UX rules") would need tags in Recently deleted.
 - Restoring a tag weeks later onto dances edited since would be a merge of
   its own.
 - **Decided:** snackbar Undo only (D-N2-5 = N2-5 (a), 2026-10-30, as
@@ -513,18 +511,18 @@ this app:
 
 | Field | Egress (`field_registry.dart`) |
 | --- | --- |
-| `website` | shareable, `:467-472` |
-| `notes` | shareable, `:473` (`_freeformNote`, `:296-305`) |
-| `email` | deviceLocal, `:474-481` |
-| `location` | deviceLocal, `:482-487` |
-| `deceased` | deviceLocal, `:488-493` |
+| `website` | shareable, `fieldClassifications['choreographers.website']` |
+| `notes` | shareable, `fieldClassifications['choreographers.notes']` (`_freeformNote`) |
+| `email` | deviceLocal, `fieldClassifications['choreographers.email']` |
+| `location` | deviceLocal, `fieldClassifications['choreographers.location']` |
+| `deceased` | deviceLocal, `fieldClassifications['choreographers.deceased']` |
 
 When the user merges "Gene Hurbert" into "Gene Hubert", the losing row's
 details have to go somewhere or be discarded. The options:
 
 | Option | What happens | For | Against |
 | --- | --- | --- | --- |
-| (a) The survivor's details win whole | The loser's details are discarded. This is what the sync **Merge** does (`sync-spec.md:3253-3257`). | Simplest; matches sync | Loses an email typed only on the misspelled row, which is the usual case for a typo |
+| (a) The survivor's details win whole | The loser's details are discarded. This is what the sync **Merge** does (`sync-spec.md`, "6.6 Collision reconciliation", the **Merge** item under "Step-1 rows MUST be resolvable"). | Simplest; matches sync | Loses an email typed only on the misspelled row, which is the usual case for a typo |
 | (b) **Fill the blanks** | Each empty field on the survivor takes the loser's value. Where both hold different values, the survivor's wins, and the merge dialog lists what will be discarded. `deceased` is set if either row sets it. | Keeps everything that doesn't conflict, and shows the rest before it goes | A longer dialog when the rows conflict |
 | (c) Choose per field | Where both hold values, the dialog asks which to keep for each field | Full control | The most UI, and on a phone it is a form inside a dialog |
 
@@ -546,7 +544,7 @@ own private details for the loser stay on that device's tombstoned loser row,
 out of sight, and are not moved onto its survivor. Moving them would need a
 wire change.
 
-- This matches the sync merge's existing warning (`settings.md:1220-1223`).
+- This matches the sync merge's existing warning (`docs/user/device-sync.md`, "Sync decisions").
 - The user docs must say it in the same words.
 
 ### Sources
@@ -554,7 +552,7 @@ wire change.
 - **Rename** is a plain edit: no natural key, no collision.
 - **Merge** is the only way to join duplicates such as "Zesty Contras" and
   "Zesty Contras (2nd ed.)". The app never detects them, because sources
-  insert without reconciliation (`sync-spec.md:3449-3450`).
+  insert without reconciliation (`sync-spec.md`, "6.6 Collision reconciliation", the paragraph beginning "`venues` and `published_sources` have no `UNIQUE` key").
   - The survivor keeps its own `author`, `year`, `url` and `notes`. Empty
     ones take the loser's, as for authors (b).
   - A dance that cites both keeps the survivor's citation. **Recommendation:**
@@ -574,11 +572,11 @@ One shared list screen, used three times: **Tags**, **Authors**, **Sources**.
 
 **Placement.** The options:
 
-- (a) **Settings → General → Library** (`settings.md:45-57`) gains three
-  entries. **Settings → Appearance → Tag colours** (`settings.md:272-279`,
+- (a) **Settings → General → Library** (`docs/user/settings.md`, "Dances", which was "Library" when this note was written; the group is now Settings ▸ Collection ▸ Dances) gains three
+  entries. **Settings → Appearance → Tag colours** (`docs/user/settings.md`, "Tag colors",
   the `appearance-tag-colours` row in `appearance_section.dart`) opens the
   Tags manager, so existing users find colours where they left them. Venues set the precedent: their manager
-  is in Settings (`settings.md:128-133`).
+  is in Settings (`docs/user/settings.md`, "Venues").
 - (b) The same three entries in Collection's ⋮ menu.
 - (c) Both.
 
@@ -746,7 +744,7 @@ should drop the name.
   rejected alternative: the setting would gain nothing, and two packages
   would gain a coupling.
 - **Delete drops the name.** Today a name with no live tag is ignored at
-  import (`settings.md:432-434`). Leaving it would make a future tag created
+  import (`docs/user/settings.md`, "Import defaults"). Leaving it would make a future tag created
   under that name join imports without the user choosing it. Undo puts the
   name back.
 - **Sync.** The setting is `shareable` and travels as an ordinary settings
@@ -798,12 +796,12 @@ unchanged. The registry's note on `choreographers.email`
 **No new record kind, no new key, no capability.** (The saved searches a merge
 rewrites are ordinary values under a key and capability that already exist,
 `saved_search:` and `savedSearches.v1`.) The commonly-applied
-constraint "§6.6 aliases and §6.15" (`decided-work-plan.md:794`) is met by
+constraint "§6.6 aliases and §6.15" (`decided-work-plan.md`, "Design notes (design group, "Design note now")") is met by
 reusing §6.6's alias table and needing nothing from §6.15. The sync "Merge"
-choice (`settings.md:1212-1218`) keeps working as it does. Because the loser's
+choice (`docs/user/device-sync.md`, "Sync decisions") keeps working as it does. Because the loser's
 tombstone gives up its name, a peer that created that name on its own gets no
 "deleted something this device still has" review row
-(`settings.md:1203-1210`). A step-1 collision can still arise on a peer that
+(`docs/user/device-sync.md`, "Sync decisions"). A step-1 collision can still arise on a peer that
 holds the loser's deletion pending. That is the open risk described under
 [Merge](#merge).
 
@@ -811,18 +809,18 @@ holds the loser's deletion pending. That is the open risk described under
 
 Each implementation branch updates these in the same PR:
 
-- `docs/user/collection.md:81-90`: tags can be renamed, merged and deleted,
+- `docs/user/collection.md`, "Group by category (a dance's "vibe")": tags can be renamed, merged and deleted,
   and where.
 - `docs/user/settings.md`:
-  - `:45-57`: the new Library entries;
-  - `:272-279`: Tag colours now opens the Tags manager;
-  - `:432-434`: "imports simply skip it" becomes "the name is removed";
-  - `:1220-1223`: the private-details limit, worded the same way for a user
+  - `### Dances` (under `## Collection`): the new entries;
+  - `### Tag colors` (under `## Appearance`): Tag colours now opens the Tags manager;
+  - `### Import defaults` (under `## Defaults`): "imports simply skip it" became "deleting one there removes it" in #2696;
+  - `### Dances` (under `## Collection`): the private-details limit, worded the same way for a user
     merge.
-- `docs/user/authoring.md:582-597`: a rename onto an existing author offers a
+- `docs/user/authoring.md`, "Author and source details are shared": a rename onto an existing author offers a
   merge.
 - `docs/design/sync-spec.md` §6.6: the dated amendment (D-N2-1).
-- `docs/design/storage.md:847-849`: the GC rule (D-N2-6).
+- `docs/design/storage.md`, "The delete model": the GC rule (D-N2-6).
 - The code comments listed under [How it works today](#how-it-works-today).
 
 ## Decisions
@@ -874,10 +872,10 @@ implementing branch should confirm them with the maintainer in its PR:
   "Show dances (built)" under the manager screens).
 
 **Where the brief's line numbers differ.** The work plan cites
-`settings.md:1158-1168` for the sync **Merge** choice and `ux.md:186-187` for
-the undo rule. Those sections are at `settings.md:1200-1225` and
-`ux.md:192-193` on `acacb05`, and at `ux.md:201-202` on `296b594`. This note
-cites the current lines. The plan's B8 constraint applies
+`settings.md` and `ux.md` by line number for the sync **Merge** choice and the
+undo rule, and its numbers do not land on those sections. This note cites them
+by heading instead: `docs/user/device-sync.md`, "Sync decisions" (the
+**Merge** choice) and `ux.md`, "Cross-cutting UX rules" (the undo rule). The plan's B8 constraint applies
 through trash-policy (b): T1 waits for B8, and nothing here counts a trashed
 dance as protecting a row.
 
@@ -947,8 +945,7 @@ merged; B7 is in flight; B8 and B13 have not started). In the audit record's
   - the `default_import_tag_names` rewrite in the app controller.
 - **UI text:** keys in all six ARBs, beside the existing tag-colour keys. A
   `changelog.d/<id>.json` fragment.
-- **Docs:** `collection.md:81-90`, `settings.md:45-57`, `:272-279` and
-  `:432-434`.
+- **Docs:** `collection.md`, "Group by category (a dance's "vibe")"; `settings.md`, "Dances", "Tag colors" and "Import defaults".
 - **Hot files:** the six ARBs and `settings.md` (many branches).
 
 ### T3 `feat/author-and-source-managers`
@@ -962,7 +959,7 @@ merged; B7 is in flight; B8 and B13 have not started). In the audit record's
 - **UI text:** ARB keys, and a changelog fragment. The new strings say
   "author" (D-3). The existing "Choreographer details" title was renamed
   to "Author details" by U4.
-- **Docs:** `authoring.md:582-597`, `settings.md:1220-1223`.
+- **Docs:** `authoring.md`, "Author and source details are shared"; `device-sync.md`, "Sync decisions".
 - **Hot files:** `dance_editor_screen.dart`, which B23 edited (merged, #2035)
   and N4-S6 also edits; the ARBs.
 
@@ -973,6 +970,6 @@ merged; B7 is in flight; B8 and B13 have not started). In the audit record's
   holds any detail in the table under [The purge GC](#the-purge-gc-life-5-option-c).
 - **Tests:** the existing `dance_hard_delete_test.dart` watcher guard still
   passes, and a new test shows a coloured tag surviving the purge.
-- **Docs:** `storage.md:847-849`, and the method's doc comment.
+- **Docs:** `storage.md`, "The delete model", and the method's doc comment.
 - **No UI text,** so no ARB keys. Add a changelog fragment only if the
   maintainer treats a spared row as user-visible.

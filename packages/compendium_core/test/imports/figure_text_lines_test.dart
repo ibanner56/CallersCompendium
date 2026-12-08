@@ -157,14 +157,18 @@ void main() {
         FigureTextLine(text: 'c1 corners swing'),
         FigureTextLine(text: '(8) corner swing', label: 'C1'),
       ]);
-      // The Move box keeps the line as text, because no dancer set holds a
-      // numbered corner; read without its code it would be the FIRST corners.
-      for (final line in result.lines.take(2)) {
+      // The Move box reads the code: read without it, either line would be
+      // the FIRST corners. `C2` is the opposites and `C1` the first corners,
+      // as The Caller's Box's codes have mapped since taxonomy v38.
+      for (final (line, who) in [
+        (result.lines[0], 'opposites'),
+        (result.lines[1], 'firstCorners'),
+      ]) {
         final typed = parseFreeTextFigureEntry(
           line.text,
           taxonomy: shippedTaxonomies.forForm(DanceForm.contra),
         );
-        expect(typed.single.isCustom, isTrue, reason: line.text);
+        expect(typed.single.params['who'], who, reason: line.text);
       }
     });
 

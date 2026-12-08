@@ -44,9 +44,11 @@ void main() {
           isEmpty,
           reason:
               'Add each to syncUserVisibleFields (and to the conflict '
-              "comparison's labels in app/lib/src/screens/"
-              'sync_conflict_details.dart) if anything in the app shows it, or '
-              'to syncUserHiddenFields with the reason if nothing does.',
+              "comparison's labels: a dance field's in "
+              'app/lib/src/utils/dance_field_labels.dart, any other in '
+              'app/lib/src/screens/sync_conflict_details.dart) if anything in '
+              'the app shows it, or to syncUserHiddenFields with the reason if '
+              'nothing does.',
         );
       });
 

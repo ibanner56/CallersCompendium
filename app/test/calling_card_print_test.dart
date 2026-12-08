@@ -16,7 +16,9 @@ import 'support/l10n_harness.dart';
 import 'support/pdf_probe.dart';
 
 /// Settings › Experimental › Calling cards adds a print action to the dance
-/// and program Export menus, which prints one card-sized page per dance.
+/// and program Export menus. A dance prints as the setting says; a program
+/// first asks whether to tile its cards several to a page or print one per
+/// page.
 
 final _now = DateTime.utc(2026, 11, 6);
 
@@ -262,22 +264,150 @@ void main() {
       );
     });
 
-    testWidgets('one card per dance, alternates included', (tester) async {
-      final capture = _Capture();
-      final p = program([
-        ProgramSlot(id: 's1', position: 0, danceId: 'd1'),
-        ProgramSlot(id: 's2', position: 1, danceId: 'd2', isAlt: true),
-        ProgramSlot(id: 's3', position: 2, danceId: 'd3'),
-        ProgramSlot(id: 's4', position: 3, text: 'Waltz'),
-      ]);
-      await tester.pumpWidget(_app(menu(p, capture), _on));
+    final threeDances = [
+      ProgramSlot(id: 's1', position: 0, danceId: 'd1'),
+      ProgramSlot(id: 's2', position: 1, danceId: 'd2', isAlt: true),
+      ProgramSlot(id: 's3', position: 2, danceId: 'd3'),
+      ProgramSlot(id: 's4', position: 3, text: 'Waltz'),
+    ];
+
+    /// Chooses Print calling cards from the menu, which opens the prompt.
+    Future<void> printCards(WidgetTester tester) async {
       await _open(tester, 'program-export-menu');
       await tester.tap(find.text('Print calling cards'));
       await tester.pumpAndSettle();
+    }
+
+    Future<void> confirm(WidgetTester tester) async {
+      await tester.tap(
+        find.byKey(const ValueKey('calling-card-sheets-prompt-confirm')),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    /// Whether the prompt has [key]'s choice selected.
+    bool chosen(WidgetTester tester, String key) {
+      final tile = tester.widget<RadioListTile<bool>>(
+        find.byKey(ValueKey(key)),
+      );
+      final group = tester.widget<RadioGroup<bool>>(
+        find.ancestor(
+          of: find.byKey(ValueKey(key)),
+          matching: find.byType(RadioGroup<bool>),
+        ),
+      );
+      return group.groupValue == tile.value;
+    }
+
+    testWidgets('one card per dance, alternates included', (tester) async {
+      final capture = _Capture();
+      await tester.pumpWidget(_app(menu(program(threeDances), capture), _on));
+      await printCards(tester);
+      expect(capture.onLayout, isNull, reason: 'the prompt comes first');
+      await confirm(tester);
 
       final pdf = await capture.letter(tester);
       expect(pdfPageCount(pdf), 3);
       expect(pdfMediaBox(pdf), (360, 216));
+    });
+
+    testWidgets('the prompt starts on the setting: one card per page', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(menu(program(threeDances), _Capture()), _on),
+      );
+      await printCards(tester);
+      expect(chosen(tester, 'calling-card-sheets-prompt-one-per-page'), true);
+      expect(chosen(tester, 'calling-card-sheets-prompt-tiled'), false);
+    });
+
+    testWidgets('the prompt starts on the setting: several to a page', (
+      tester,
+    ) async {
+      final capture = _Capture();
+      await tester.pumpWidget(
+        _app(
+          menu(program(threeDances), capture),
+          const CallingCardSettings(enabled: true, onSheets: true),
+        ),
+      );
+      await printCards(tester);
+      expect(chosen(tester, 'calling-card-sheets-prompt-tiled'), true);
+      await confirm(tester);
+      final pdf = await capture.letter(tester);
+      expect(pdfMediaBox(pdf), (612, 792));
+      expect(pdfPageCount(pdf), 1, reason: 'three 3 × 5 cards fit one page');
+    });
+
+    testWidgets('choosing several to a page tiles the cards on the paper', (
+      tester,
+    ) async {
+      final capture = _Capture();
+      final notifier = ValueNotifier(_on);
+      addTearDown(notifier.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          home: CallingCardSettingsScope(
+            notifier: notifier,
+            child: Scaffold(
+              appBar: AppBar(actions: [menu(program(threeDances), capture)]),
+            ),
+          ),
+        ),
+      );
+      await printCards(tester);
+      await tester.tap(
+        find.byKey(const ValueKey('calling-card-sheets-prompt-tiled')),
+      );
+      await tester.pumpAndSettle();
+      await confirm(tester);
+
+      final pdf = await capture.letter(tester);
+      expect(pdfMediaBox(pdf), (612, 792));
+      expect(pdfPageCount(pdf), 1);
+      expect(
+        notifier.value.onSheets,
+        isFalse,
+        reason: 'the answer is for this print only, not the setting',
+      );
+    });
+
+    testWidgets('choosing one card per page prints at the card size', (
+      tester,
+    ) async {
+      final capture = _Capture();
+      await tester.pumpWidget(
+        _app(
+          menu(program(threeDances), capture),
+          const CallingCardSettings(enabled: true, onSheets: true),
+        ),
+      );
+      await printCards(tester);
+      await tester.tap(
+        find.byKey(const ValueKey('calling-card-sheets-prompt-one-per-page')),
+      );
+      await tester.pumpAndSettle();
+      await confirm(tester);
+
+      final pdf = await capture.letter(tester);
+      expect(pdfMediaBox(pdf), (360, 216));
+      expect(pdfPageCount(pdf), 3);
+    });
+
+    testWidgets('cancelling the prompt prints nothing', (tester) async {
+      final capture = _Capture();
+      await tester.pumpWidget(_app(menu(program(threeDances), capture), _on));
+      await printCards(tester);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(capture.onLayout, isNull);
+      expect(
+        find.byKey(const ValueKey('calling-card-sheets-prompt')),
+        findsNothing,
+      );
     });
 
     testWidgets('is unavailable while the program has no dance', (

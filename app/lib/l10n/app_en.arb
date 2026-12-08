@@ -46,7 +46,7 @@
   },
   "navGlossary": "Glossary",
   "@navGlossary": {
-    "description": "Bottom/rail navigation label for the Glossary destination (shown only when Settings > Experimental > Show glossary is on)."
+    "description": "Bottom/rail navigation label for the Glossary destination (shown only when Settings > Glossary & custom figures > Show glossary is on)."
   },
   "navGuide": "Guide",
   "@navGuide": {
@@ -861,9 +861,9 @@
   "@glossaryAlsoKnownAs": {
     "description": "Heading above other names for a figure, on a Glossary figure's detail."
   },
-  "settingsExperimentalGlossaryHeader": "Glossary and Custom Figures",
-  "@settingsExperimentalGlossaryHeader": {
-    "description": "Header of the Glossary group in the Experimental settings section."
+  "settingsGlossaryTitle": "Glossary & custom figures",
+  "@settingsGlossaryTitle": {
+    "description": "Label of the Settings section that holds the Show glossary and Custom Figures switches, and its page header."
   },
   "settingsExperimentalShowGlossaryTitle": "Show glossary",
   "@settingsExperimentalShowGlossaryTitle": {
@@ -871,7 +871,7 @@
   },
   "settingsExperimentalShowGlossarySubtitle": "Adds a Glossary of the built-in figures to the navigation, between Programs and Settings.",
   "@settingsExperimentalShowGlossarySubtitle": {
-    "description": "Subtitle of the Show glossary switch in the Experimental settings section."
+    "description": "Subtitle of the Show glossary switch in the Glossary & custom figures settings section."
   },
   "settingsSyncHeader": "Device Sync",
   "@settingsSyncHeader": {
@@ -10766,7 +10766,7 @@
   },
   "archiveIntakeRejectedBackup": "That file is a backup, not a share file. To bring it into this device, go to Settings ▸ General and choose Restore from a backup.",
   "@archiveIntakeRejectedBackup": {
-    "description": "Snackbar shown when a full backup file is opened with the app (Open with, AirDrop, or a tap in Files) instead of being restored. Names the Settings path to Restore from a backup."
+    "description": "Snackbar shown when a full backup file is opened with the app (Open with, AirDrop, or a tap in Files), or chosen with Choose file… on the Import dances screen, instead of being restored. The same message is also shown inline on the Import dances screen, under the text box when a backup is pasted there and under the URL field when one is fetched. Names the Settings path to Restore from a backup."
   },
   "importErrorInsecureScheme": "Imports must use a secure https:// URL.",
   "@importErrorInsecureScheme": {
@@ -15951,19 +15951,69 @@
   "@publishedCollectionUnsupported": {
     "description": "Message shown for a signed collection requiring an unsupported capability."
   },
-  "publishedCollectionImportedVersion": "Imported version: {version}",
-  "@publishedCollectionImportedVersion": {
-    "description": "Catalog metadata showing the version of a collection already imported.",
+  "publishedCollectionNoCoveredFields": "none",
+  "@publishedCollectionNoCoveredFields": {
+    "description": "Value shown when a published collection permission declaration has no covered fields."
+  },
+  "publishedCollectionSummary": "{count, plural, =1{{count} dance} other{{count} dances}} · version {version}",
+  "@publishedCollectionSummary": {
+    "description": "Line under a published collection's title giving its dance count and its version number.",
     "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "116"
+      },
       "version": {
         "type": "String",
-        "example": "1.1"
+        "example": "2.0.0"
       }
     }
   },
-  "publishedCollectionHeldCount": "{held} of {total} dances held",
-  "@publishedCollectionHeldCount": {
-    "description": "Catalog metadata showing currently held versus published dance count.",
+  "publishedCollectionRightsLine": "{label}: {value}",
+  "@publishedCollectionRightsLine": {
+    "description": "One of a published collection's rights lines: {label} is one of the publishedCollection*Label strings (License, Permission from, Granted to, Basis, Covers) and {value} is the publisher's text for it. The label, and any text between it and a value that follows it, is shown in bold, so put only punctuation there. Put them in the order and with the punctuation the language uses.",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "License"
+      },
+      "value": {
+        "type": "String",
+        "example": "CC0-1.0"
+      }
+    }
+  },
+  "publishedCollectionLicenseLabel": "License",
+  "@publishedCollectionLicenseLabel": {
+    "description": "Label for the licence a published collection is released under, such as CC0-1.0."
+  },
+  "licenseNone": "No license",
+  "@licenseNone": {
+    "description": "A licence shown as the SPDX keyword NONE, meaning no licence is granted: on a published collection in the catalog, and in a dance's source line. Must not read as 'no restrictions'."
+  },
+  "publishedCollectionGrantorLabel": "Permission from",
+  "@publishedCollectionGrantorLabel": {
+    "description": "Label for who gave permission to publish a collection; the value is a name supplied by the publisher."
+  },
+  "publishedCollectionHolderLabel": "Granted to",
+  "@publishedCollectionHolderLabel": {
+    "description": "Label for who a published collection's permission was given to, when that differs from who gave it; the value is supplied by the publisher."
+  },
+  "publishedCollectionBasisLabel": "Basis",
+  "@publishedCollectionBasisLabel": {
+    "description": "Label for the grounds on which permission to publish a collection was given, such as authorship; the value is supplied by the publisher."
+  },
+  "publishedCollectionCoversLabel": "Covers",
+  "@publishedCollectionCoversLabel": {
+    "description": "Label for the dance fields, such as calling notes or walkthrough, that a published collection's permission covers."
+  },
+  "publishedCollectionNotImported": "Not in your library yet",
+  "@publishedCollectionNotImported": {
+    "description": "Status of a published collection none of whose dances have been imported."
+  },
+  "publishedCollectionInLibrary": "{total, plural, =1{{held} of {total} dance in your library} other{{held} of {total} dances in your library}}",
+  "@publishedCollectionInLibrary": {
+    "description": "Status of an imported published collection: how many of its dances are in the user's library now. The noun agrees with {total}, the collection's size.",
     "placeholders": {
       "held": {
         "type": "int",
@@ -15975,61 +16025,23 @@
       }
     }
   },
-  "publishedCollectionDetails": "{id} · {version} · {count} dances",
-  "@publishedCollectionDetails": {
-    "description": "Catalog metadata showing a collection identifier, version, and published dance count.",
-    "placeholders": {
-      "id": {
-        "type": "String",
-        "example": "foda-1-1"
-      },
-      "version": {
-        "type": "String",
-        "example": "1.1.0"
-      },
-      "count": {
-        "type": "int",
-        "example": "50"
-      }
-    }
-  },
-  "publishedCollectionPermission": "License: {license}\nPermission: {grantor} grants {holder} permission under {basis}. Covered fields: {fields}",
-  "@publishedCollectionPermission": {
-    "description": "Catalog metadata showing the signed collection license and permission declaration before import.",
-    "placeholders": {
-      "license": {
-        "type": "String",
-        "example": "CC0-1.0"
-      },
-      "grantor": {
-        "type": "String",
-        "example": "Example Foundation"
-      },
-      "holder": {
-        "type": "String",
-        "example": "Caller's Compendium users"
-      },
-      "basis": {
-        "type": "String",
-        "example": "written permission"
-      },
-      "fields": {
-        "type": "String",
-        "example": "figures, titles"
-      }
-    }
-  },
-  "publishedCollectionNoCoveredFields": "none",
-  "@publishedCollectionNoCoveredFields": {
-    "description": "Value shown when a published collection permission declaration has no covered fields."
-  },
-  "publishedCollectionSupersedes": "Supersedes version {version}",
-  "@publishedCollectionSupersedes": {
-    "description": "Catalog metadata showing that this collection version replaces an older version.",
+  "publishedCollectionUpdateAvailable": "Update available: you have version {version}",
+  "@publishedCollectionUpdateAvailable": {
+    "description": "Status of a published collection when an older version of it was imported; {version} is that older version number.",
     "placeholders": {
       "version": {
         "type": "String",
-        "example": "1.0"
+        "example": "1.0.0"
+      }
+    }
+  },
+  "publishedCollectionNewerImported": "You already have a newer version ({version}), so this one can't be imported",
+  "@publishedCollectionNewerImported": {
+    "description": "Status of a published collection when a newer version of it was already imported, which is why its Import button is disabled; {version} is that newer version number.",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "2.1.0"
       }
     }
   },
@@ -16218,7 +16230,7 @@
   },
   "settingsExperimentalCustomFiguresManageTitle": "Custom Figures",
   "@settingsExperimentalCustomFiguresManageTitle": {
-    "description": "Title of the row in the Experimental settings that opens the Custom Figures screen, where the user's own figures are added and edited."
+    "description": "Title of the row in the Glossary & custom figures settings that opens the Custom Figures screen, where the user's own figures are added and edited."
   },
   "settingsExperimentalCustomFiguresManageSubtitle": "Add, edit and delete your own figures.",
   "@settingsExperimentalCustomFiguresManageSubtitle": {
@@ -18048,13 +18060,53 @@
   "@settingsCallingCardsSheetsTitle": {
     "description": "Switch title: print calling cards on ordinary paper, several to a page, instead of one per card-sized page."
   },
-  "settingsCallingCardsSheetsSubtitle": "Print on ordinary paper, as many cards to a page as fit, with marks to cut along. The paper is the one you choose when you print.",
+  "settingsCallingCardsSheetsSubtitle": "Print on ordinary paper, as many cards to a page as fit, with marks to cut along. The paper is the one you choose when you print. A single dance prints this way; for a program or selected dances you choose each time, starting from this.",
   "@settingsCallingCardsSheetsSubtitle": {
-    "description": "Subtitle of the several-cards-to-a-page switch."
+    "description": "Subtitle of the several-cards-to-a-page switch. The switch decides how one dance's card prints, and which choice the print prompt starts on when several dances print (a program, or dances selected in the Collection)."
   },
   "exportCallingCardsBiggerThanPaper": "These cards are bigger than the paper, so each was printed smaller, one to a page.",
   "@exportCallingCardsBiggerThanPaper": {
     "description": "Snack bar after printing calling cards several to a page when the card size does not fit on the chosen paper."
+  },
+  "callingCardsPrintPromptTitle": "Print calling cards",
+  "@callingCardsPrintPromptTitle": {
+    "description": "Title of the dialog shown before printing several calling cards (a program's dances, or dances selected in the Collection): it asks how to lay the cards out on paper."
+  },
+  "callingCardsPrintPromptSheets": "Several cards to a page",
+  "@callingCardsPrintPromptSheets": {
+    "description": "Choice in the print-calling-cards dialog: tile as many cards as fit onto each page of ordinary paper."
+  },
+  "callingCardsPrintPromptSheetsDetail": "On ordinary paper, with marks to cut along",
+  "@callingCardsPrintPromptSheetsDetail": {
+    "description": "Second line under the several-cards-to-a-page choice in the print-calling-cards dialog."
+  },
+  "callingCardsPrintPromptOnePerPage": "One card per page",
+  "@callingCardsPrintPromptOnePerPage": {
+    "description": "Choice in the print-calling-cards dialog: print each card on its own page, the card's own size."
+  },
+  "callingCardsPrintPromptOnePerPageDetail": "Each page is the card's own size, for card stock",
+  "@callingCardsPrintPromptOnePerPageDetail": {
+    "description": "Second line under the one-card-per-page choice in the print-calling-cards dialog."
+  },
+  "callingCardsPrintPromptConfirm": "Print",
+  "@callingCardsPrintPromptConfirm": {
+    "description": "Confirm button of the print-calling-cards dialog: opens the system print dialog."
+  },
+  "collectionPrintCallingCards": "Print calling cards",
+  "@collectionPrintCallingCards": {
+    "description": "Collection selection-mode overflow menu item, above Export as CSV: prints one calling card for each selected dance. Shown only while Settings > Experimental > Calling cards is on."
+  },
+  "callingCardsPrintJobName": "Calling cards",
+  "@callingCardsPrintJobName": {
+    "description": "Name of the print job, and of the PDF if the user saves one, when calling cards for several dances selected in the Collection print. A noun, not a command."
+  },
+  "collectionPrintCallingCardsNoneLeft": "None of these dances is in your collection any more, so there's nothing to print.",
+  "@collectionPrintCallingCardsNoneLeft": {
+    "description": "Snack bar after Print calling cards in Collection selection mode when every selected dance was deleted (for example on another device) before the cards printed."
+  },
+  "collectionPrintCallingCardsError": "Couldn't print these calling cards. Your dances are unchanged. Try again.",
+  "@collectionPrintCallingCardsError": {
+    "description": "Snack bar shown when printing calling cards for the dances selected in the Collection fails."
   },
   "settingsProgramTemplatesTitle": "Program templates",
   "@settingsProgramTemplatesTitle": {
@@ -18217,7 +18269,7 @@
   "@suggestionFactorFormationBalanceTitle": {
     "description": "Name of the suggestion factor that avoids repeating formations."
   },
-  "suggestionFactorFormationBalanceHelp": "Avoid the formation of the dance before, and formations the program already has many of.",
+  "suggestionFactorFormationBalanceHelp": "Keep a contra evening near the usual mix: about two thirds improper, a third Becket, and any other formation once or twice at most.",
   "@suggestionFactorFormationBalanceHelp": {
     "description": "Explanation under the Formation balance factor in the suggestions editor."
   },
@@ -18333,7 +18385,7 @@
   },
   "suggestionReasonFormationCommon": "Already {count} {formation} dances tonight",
   "@suggestionReasonFormationCommon": {
-    "description": "Suggestion reason: the program already has many dances in this formation. {count} is at least 3.",
+    "description": "Suggestion reason: the program already has more dances in this formation than a typical evening. {count} is at least 2.",
     "placeholders": {
       "count": {
         "type": "int"
@@ -18345,8 +18397,38 @@
   },
   "suggestionReasonFirstFormation": "{formation}: the first tonight",
   "@suggestionReasonFirstFormation": {
-    "description": "Suggestion reason: no other dance in the program is in this formation.",
+    "description": "Suggestion reason: no other dance in the program is in this formation, which a typical evening has some of (duple improper or Becket).",
     "placeholders": {
+      "formation": {
+        "type": "String"
+      }
+    }
+  },
+  "suggestionReasonFormationBelowShare": "Fewer {formation} dances tonight than usual",
+  "@suggestionReasonFormationBelowShare": {
+    "description": "Suggestion reason: the program has fewer dances in this formation (duple improper or Becket) than a typical evening, so this one would bring it closer.",
+    "placeholders": {
+      "formation": {
+        "type": "String"
+      }
+    }
+  },
+  "suggestionReasonUncommonFormations": "{count, plural, =1{Already one dance tonight in a less common formation} other{Already {count} dances tonight in less common formations}}",
+  "@suggestionReasonUncommonFormations": {
+    "description": "Suggestion reason: the program already has {count} dances in a less common formation (anything other than duple improper or Becket); an evening usually has one or two at most. {count} is at least 1.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "suggestionReasonFormationRun": "Would make {count} {formation} dances in a row",
+  "@suggestionReasonFormationRun": {
+    "description": "Suggestion reason: adding this dance here would put {count} dances in the same formation (Becket, or a less common one) next to each other. {count} is at least 3.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
       "formation": {
         "type": "String"
       }

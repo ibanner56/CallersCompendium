@@ -172,7 +172,7 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get navSettings;
 
-  /// Bottom/rail navigation label for the Glossary destination (shown only when Settings > Experimental > Show glossary is on).
+  /// Bottom/rail navigation label for the Glossary destination (shown only when Settings > Glossary & custom figures > Show glossary is on).
   ///
   /// In en, this message translates to:
   /// **'Glossary'**
@@ -1028,11 +1028,11 @@ abstract class AppLocalizations {
   /// **'Also known as'**
   String get glossaryAlsoKnownAs;
 
-  /// Header of the Glossary group in the Experimental settings section.
+  /// Label of the Settings section that holds the Show glossary and Custom Figures switches, and its page header.
   ///
   /// In en, this message translates to:
-  /// **'Glossary and Custom Figures'**
-  String get settingsExperimentalGlossaryHeader;
+  /// **'Glossary & custom figures'**
+  String get settingsGlossaryTitle;
 
   /// Title of the switch that adds the Glossary destination to the app's navigation.
   ///
@@ -1040,7 +1040,7 @@ abstract class AppLocalizations {
   /// **'Show glossary'**
   String get settingsExperimentalShowGlossaryTitle;
 
-  /// Subtitle of the Show glossary switch in the Experimental settings section.
+  /// Subtitle of the Show glossary switch in the Glossary & custom figures settings section.
   ///
   /// In en, this message translates to:
   /// **'Adds a Glossary of the built-in figures to the navigation, between Programs and Settings.'**
@@ -12148,7 +12148,7 @@ abstract class AppLocalizations {
   /// **'That file didn\'t contain any dances or programs.'**
   String get archiveIntakeRejectedNoContent;
 
-  /// Snackbar shown when a full backup file is opened with the app (Open with, AirDrop, or a tap in Files) instead of being restored. Names the Settings path to Restore from a backup.
+  /// Snackbar shown when a full backup file is opened with the app (Open with, AirDrop, or a tap in Files), or chosen with Choose file… on the Import dances screen, instead of being restored. The same message is also shown inline on the Import dances screen, under the text box when a backup is pasted there and under the URL field when one is fetched. Names the Settings path to Restore from a backup.
   ///
   /// In en, this message translates to:
   /// **'That file is a backup, not a share file. To bring it into this device, go to Settings ▸ General and choose Restore from a backup.'**
@@ -17609,47 +17609,83 @@ abstract class AppLocalizations {
   /// **'This collection needs a newer app version.'**
   String get publishedCollectionUnsupported;
 
-  /// Catalog metadata showing the version of a collection already imported.
-  ///
-  /// In en, this message translates to:
-  /// **'Imported version: {version}'**
-  String publishedCollectionImportedVersion(String version);
-
-  /// Catalog metadata showing currently held versus published dance count.
-  ///
-  /// In en, this message translates to:
-  /// **'{held} of {total} dances held'**
-  String publishedCollectionHeldCount(int held, int total);
-
-  /// Catalog metadata showing a collection identifier, version, and published dance count.
-  ///
-  /// In en, this message translates to:
-  /// **'{id} · {version} · {count} dances'**
-  String publishedCollectionDetails(String id, String version, int count);
-
-  /// Catalog metadata showing the signed collection license and permission declaration before import.
-  ///
-  /// In en, this message translates to:
-  /// **'License: {license}\nPermission: {grantor} grants {holder} permission under {basis}. Covered fields: {fields}'**
-  String publishedCollectionPermission(
-    String license,
-    String grantor,
-    String holder,
-    String basis,
-    String fields,
-  );
-
   /// Value shown when a published collection permission declaration has no covered fields.
   ///
   /// In en, this message translates to:
   /// **'none'**
   String get publishedCollectionNoCoveredFields;
 
-  /// Catalog metadata showing that this collection version replaces an older version.
+  /// Line under a published collection's title giving its dance count and its version number.
   ///
   /// In en, this message translates to:
-  /// **'Supersedes version {version}'**
-  String publishedCollectionSupersedes(String version);
+  /// **'{count, plural, =1{{count} dance} other{{count} dances}} · version {version}'**
+  String publishedCollectionSummary(int count, String version);
+
+  /// One of a published collection's rights lines: {label} is one of the publishedCollection*Label strings (License, Permission from, Granted to, Basis, Covers) and {value} is the publisher's text for it. The label, and any text between it and a value that follows it, is shown in bold, so put only punctuation there. Put them in the order and with the punctuation the language uses.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: {value}'**
+  String publishedCollectionRightsLine(String label, String value);
+
+  /// Label for the licence a published collection is released under, such as CC0-1.0.
+  ///
+  /// In en, this message translates to:
+  /// **'License'**
+  String get publishedCollectionLicenseLabel;
+
+  /// A licence shown as the SPDX keyword NONE, meaning no licence is granted: on a published collection in the catalog, and in a dance's source line. Must not read as 'no restrictions'.
+  ///
+  /// In en, this message translates to:
+  /// **'No license'**
+  String get licenseNone;
+
+  /// Label for who gave permission to publish a collection; the value is a name supplied by the publisher.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission from'**
+  String get publishedCollectionGrantorLabel;
+
+  /// Label for who a published collection's permission was given to, when that differs from who gave it; the value is supplied by the publisher.
+  ///
+  /// In en, this message translates to:
+  /// **'Granted to'**
+  String get publishedCollectionHolderLabel;
+
+  /// Label for the grounds on which permission to publish a collection was given, such as authorship; the value is supplied by the publisher.
+  ///
+  /// In en, this message translates to:
+  /// **'Basis'**
+  String get publishedCollectionBasisLabel;
+
+  /// Label for the dance fields, such as calling notes or walkthrough, that a published collection's permission covers.
+  ///
+  /// In en, this message translates to:
+  /// **'Covers'**
+  String get publishedCollectionCoversLabel;
+
+  /// Status of a published collection none of whose dances have been imported.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in your library yet'**
+  String get publishedCollectionNotImported;
+
+  /// Status of an imported published collection: how many of its dances are in the user's library now. The noun agrees with {total}, the collection's size.
+  ///
+  /// In en, this message translates to:
+  /// **'{total, plural, =1{{held} of {total} dance in your library} other{{held} of {total} dances in your library}}'**
+  String publishedCollectionInLibrary(int held, int total);
+
+  /// Status of a published collection when an older version of it was imported; {version} is that older version number.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available: you have version {version}'**
+  String publishedCollectionUpdateAvailable(String version);
+
+  /// Status of a published collection when a newer version of it was already imported, which is why its Import button is disabled; {version} is that newer version number.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have a newer version ({version}), so this one can\'t be imported'**
+  String publishedCollectionNewerImported(String version);
 
   /// Dialect editor section header for display-only per-move wording templates.
   ///
@@ -17837,7 +17873,7 @@ abstract class AppLocalizations {
   /// **'Lets you add and edit your own figures, and offers them when you edit a dance. It doesn\'t need the Glossary. Turning this off hides them; it doesn\'t delete them.'**
   String get settingsExperimentalShowCustomFiguresSubtitle;
 
-  /// Title of the row in the Experimental settings that opens the Custom Figures screen, where the user's own figures are added and edited.
+  /// Title of the row in the Glossary & custom figures settings that opens the Custom Figures screen, where the user's own figures are added and edited.
   ///
   /// In en, this message translates to:
   /// **'Custom Figures'**
@@ -19480,10 +19516,10 @@ abstract class AppLocalizations {
   /// **'Several cards to a page'**
   String get settingsCallingCardsSheetsTitle;
 
-  /// Subtitle of the several-cards-to-a-page switch.
+  /// Subtitle of the several-cards-to-a-page switch. The switch decides how one dance's card prints, and which choice the print prompt starts on when several dances print (a program, or dances selected in the Collection).
   ///
   /// In en, this message translates to:
-  /// **'Print on ordinary paper, as many cards to a page as fit, with marks to cut along. The paper is the one you choose when you print.'**
+  /// **'Print on ordinary paper, as many cards to a page as fit, with marks to cut along. The paper is the one you choose when you print. A single dance prints this way; for a program or selected dances you choose each time, starting from this.'**
   String get settingsCallingCardsSheetsSubtitle;
 
   /// Snack bar after printing calling cards several to a page when the card size does not fit on the chosen paper.
@@ -19491,6 +19527,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'These cards are bigger than the paper, so each was printed smaller, one to a page.'**
   String get exportCallingCardsBiggerThanPaper;
+
+  /// Title of the dialog shown before printing several calling cards (a program's dances, or dances selected in the Collection): it asks how to lay the cards out on paper.
+  ///
+  /// In en, this message translates to:
+  /// **'Print calling cards'**
+  String get callingCardsPrintPromptTitle;
+
+  /// Choice in the print-calling-cards dialog: tile as many cards as fit onto each page of ordinary paper.
+  ///
+  /// In en, this message translates to:
+  /// **'Several cards to a page'**
+  String get callingCardsPrintPromptSheets;
+
+  /// Second line under the several-cards-to-a-page choice in the print-calling-cards dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'On ordinary paper, with marks to cut along'**
+  String get callingCardsPrintPromptSheetsDetail;
+
+  /// Choice in the print-calling-cards dialog: print each card on its own page, the card's own size.
+  ///
+  /// In en, this message translates to:
+  /// **'One card per page'**
+  String get callingCardsPrintPromptOnePerPage;
+
+  /// Second line under the one-card-per-page choice in the print-calling-cards dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Each page is the card\'s own size, for card stock'**
+  String get callingCardsPrintPromptOnePerPageDetail;
+
+  /// Confirm button of the print-calling-cards dialog: opens the system print dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Print'**
+  String get callingCardsPrintPromptConfirm;
+
+  /// Collection selection-mode overflow menu item, above Export as CSV: prints one calling card for each selected dance. Shown only while Settings > Experimental > Calling cards is on.
+  ///
+  /// In en, this message translates to:
+  /// **'Print calling cards'**
+  String get collectionPrintCallingCards;
+
+  /// Name of the print job, and of the PDF if the user saves one, when calling cards for several dances selected in the Collection print. A noun, not a command.
+  ///
+  /// In en, this message translates to:
+  /// **'Calling cards'**
+  String get callingCardsPrintJobName;
+
+  /// Snack bar after Print calling cards in Collection selection mode when every selected dance was deleted (for example on another device) before the cards printed.
+  ///
+  /// In en, this message translates to:
+  /// **'None of these dances is in your collection any more, so there\'s nothing to print.'**
+  String get collectionPrintCallingCardsNoneLeft;
+
+  /// Snack bar shown when printing calling cards for the dances selected in the Collection fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t print these calling cards. Your dances are unchanged. Try again.'**
+  String get collectionPrintCallingCardsError;
 
   /// Settings ▸ Defaults ▸ Program defaults row and manager screen title for the list of program templates.
   ///
@@ -19699,7 +19795,7 @@ abstract class AppLocalizations {
   /// Explanation under the Formation balance factor in the suggestions editor.
   ///
   /// In en, this message translates to:
-  /// **'Avoid the formation of the dance before, and formations the program already has many of.'**
+  /// **'Keep a contra evening near the usual mix: about two thirds improper, a third Becket, and any other formation once or twice at most.'**
   String get suggestionFactorFormationBalanceHelp;
 
   /// Name of the suggestion factor that fits dance difficulty to a chosen shape over the evening.
@@ -19822,17 +19918,35 @@ abstract class AppLocalizations {
   /// **'{formation}, like the next dance'**
   String suggestionReasonSameFormationNext(String formation);
 
-  /// Suggestion reason: the program already has many dances in this formation. {count} is at least 3.
+  /// Suggestion reason: the program already has more dances in this formation than a typical evening. {count} is at least 2.
   ///
   /// In en, this message translates to:
   /// **'Already {count} {formation} dances tonight'**
   String suggestionReasonFormationCommon(int count, String formation);
 
-  /// Suggestion reason: no other dance in the program is in this formation.
+  /// Suggestion reason: no other dance in the program is in this formation, which a typical evening has some of (duple improper or Becket).
   ///
   /// In en, this message translates to:
   /// **'{formation}: the first tonight'**
   String suggestionReasonFirstFormation(String formation);
+
+  /// Suggestion reason: the program has fewer dances in this formation (duple improper or Becket) than a typical evening, so this one would bring it closer.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer {formation} dances tonight than usual'**
+  String suggestionReasonFormationBelowShare(String formation);
+
+  /// Suggestion reason: the program already has {count} dances in a less common formation (anything other than duple improper or Becket); an evening usually has one or two at most. {count} is at least 1.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Already one dance tonight in a less common formation} other{Already {count} dances tonight in less common formations}}'**
+  String suggestionReasonUncommonFormations(int count);
+
+  /// Suggestion reason: adding this dance here would put {count} dances in the same formation (Becket, or a less common one) next to each other. {count} is at least 3.
+  ///
+  /// In en, this message translates to:
+  /// **'Would make {count} {formation} dances in a row'**
+  String suggestionReasonFormationRun(int count, String formation);
 
   /// Suggestion reason: the dance's level fits the chosen difficulty curve at this point of the program.
   ///

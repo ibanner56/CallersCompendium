@@ -110,7 +110,8 @@ Fill in the bracketed bits. Keep links intact. Trim to fit each venue's norms.
 >
 > - **It's yours.** Local-first — your collection lives on your own device, works
 >   fully offline, no account to create, and **no telemetry or tracking of any
->   kind**. Nothing phones home.
+>   kind**. It goes online only when you ask it to: an import, an update check,
+>   or Device Sync if you turn it on.
 > - **Your data is portable.** One-file backup and restore is built in, so you're
 >   never locked in, and you can move between devices freely.
 > - **It speaks your language.** Role names and wording are configurable
@@ -148,7 +149,7 @@ Fill in the bracketed bits. Keep links intact. Trim to fit each venue's norms.
 > first stable release.
 >
 > It's **local-first with no accounts and no tracking** — your dances stay on your
-> device, and there's built-in backup so nothing's ever locked in. It even imports
+> device unless you turn on Device Sync, and there's built-in backup so nothing's ever locked in. It even imports
 > from The Caller's Box, ContraDB, and Caller's Companion.
 >
 > If you'd try it at your own dances and share honest feedback, I'd love your help.
@@ -160,9 +161,10 @@ Fill in the bracketed bits. Keep links intact. Trim to fit each venue's norms.
 
 > **Community call: help test a free, open-source app for dance callers**
 >
-> **Caller's Compendium** is a free, open-source tool for contra-dance callers —
-> for keeping a collection of dances, building programs for events, and calling
-> live from a large-print, accessible **Perform mode**. It's built in the spirit of
+> **Caller's Compendium** is a free, open-source tool for contra, English country
+> and square dance callers — for keeping a collection of dances, building
+> programs for events, and calling live from a large-print, accessible
+> **Perform mode**. It's built in the spirit of
 > the dance community: **local-first, no accounts, and no data collection of any
 > kind**, released under the AGPL so it stays free and open for everyone.
 >

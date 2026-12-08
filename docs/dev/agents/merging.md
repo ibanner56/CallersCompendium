@@ -40,10 +40,11 @@ reasoning below when a gate fails, or when you are checking by hand.
 
 - **CI green on the commit being merged.** Re-check after any push; a green run
   on a superseded commit proves nothing about the current head. "Every check on
-  the head is green" is not enough on its own: a `pull_request_target` workflow
-  such as "Claude review status" reports on a head that CI has not reached, so
-  bookkeeping checks alone read as green: on a conflicted PR (#2421's body
-  records three such heads) and on a fresh head before CI starts. The `ci` gate
+  the head is green" is not enough on its own: a bookkeeping workflow such as
+  "Claude review status", whose `status` job finishes in seconds, reports on a
+  head that CI has not reached, so bookkeeping checks alone read as green: on a
+  fresh head before CI starts, and, while it ran on `pull_request_target`, on a
+  conflicted PR (#2421's body records three such heads). The `ci` gate
   therefore also requires the check the `official` ruleset requires, `Merge
   gate` (below), to have run on the head and finished `success`; any other
   check may also be `neutral` or `skipped`.

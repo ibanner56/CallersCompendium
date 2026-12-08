@@ -199,7 +199,7 @@ Documentation drift is this repo's most persistent defect class.
     considering a core package bump at release time, so a missing entry
     silently suppresses the bump as well as the note.
   - **A core entry does not substitute for an app entry.** If a core change has
-    a user-visible outcome in the app, require an entry in         both audience objects and `user_visible: true`:
+    a user-visible outcome in the app, require an entry in both audience objects and `user_visible: true`:
     the core entry records the core package version, while the app entry is what
     `tools/release/gen_release_notes.py` publishes. Flag a PR that has only the
     core entry for that outcome.
@@ -278,17 +278,20 @@ mechanical; a diff that violates one is a hard fail, not an opinion:
   `tools/ci/stale_comment_refs_ceiling.json` (above it fails; below it fails
   until the ceiling is lowered in the same change).
 - **doc-line-citations** — `docs/**/*.md` (not `docs/dev/audits/`) cites Dart
-  code by symbol or file, not by a backticked `file.dart:N` line; the count of
-  line citations must equal `tools/ci/doc_line_citations_ceiling.json`, which
-  is 0 (above it fails; below it fails until the ceiling is lowered in the same
-  change).
+  code by symbol or file, and other docs by section heading or file, not by a
+  backticked `file.dart:N` or `doc.md:N` line, nor by a bare `` `:N` `` after a
+  file named earlier (a lone `` `:80` `` or `` `:443` ``, not a range, with no
+  backticked `.dart` or `.md` path before it on the line is a port, not a
+  line); the count of line citations must equal
+  `tools/ci/doc_line_citations_ceiling.json` (above it fails; below it fails
+  until the ceiling is lowered in the same change).
 - **caught-errors** — every caught user-facing error must reach the diagnostic
   log. (Note the redactor preserves `https` URLs, so logging an exception that
   embeds a URL can leak it into exported diagnostics.)
 - **schema-gate / version-history** — a schema or taxonomy bump must ship its
   required entries and never ride a PATCH release; the version ledger must gain
-  the matching entry (schema, contra and ECD taxonomy, and sync wire version
-  each have one). A released schema version's dump may change only to
+  the matching entry (schema, contra, ECD and square taxonomy, and sync wire
+  version each have one). A released schema version's dump may change only to
   semantically equal JSON, and its schema class not at all; it cannot see an
   edit to a released `if (from < N)` step.
 - **changelog-gate** — pending fragments must be compiled and consumed at release.

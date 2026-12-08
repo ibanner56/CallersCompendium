@@ -256,10 +256,12 @@ void main() {
       'carries', () {
     // A stored date is UTC midnight; a late local time must not roll into the
     // next day, nor an early UTC one into the previous. A test cannot change
-    // the process's time zone, so on a UTC machine this cannot catch a
-    // `toLocal()` slipped into the writer: it was run by hand under
-    // TZ=Pacific/Kiritimati (+14) and TZ=Pacific/Pago_Pago (-11), and the
-    // `toLocal()` mutation fails it under Pago_Pago (#2333).
+    // the process's time zone; CI and preflight run the suite at UTC-10
+    // (`test_zone_test.dart`), where a `toLocal()` slipped into the writer
+    // moves row C to 4 January and fails this. A by-hand run in UTC cannot
+    // catch it. It was also run by hand under TZ=Pacific/Kiritimati (+14) and
+    // TZ=Pacific/Pago_Pago (-11), and the `toLocal()` mutation fails it under
+    // Pago_Pago (#2333).
     final rows = csvRecords(
       build([
         program(id: 'a', title: 'A', eventDate: DateTime.utc(2026, 1, 5)),

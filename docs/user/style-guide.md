@@ -13,19 +13,41 @@ and the accessibility practices it describes.
 
 ## Voice and tone
 
-- **Friendly and plain.** Write the way you would explain something to a caller
-  at a dance weekend: warm, direct, and unhurried. Prefer short sentences.
-- **Second person, active voice.** Address the reader as "you." Say "Tap **Import**
-  to bring in dances," not "Dances may be imported by the user."
+Write like a good instructor at a dance event: warm, patient and friendly, and
+above all clear. The reader should come away knowing what a feature is for, how
+to use it, and what to expect when they do. The maintainer set this voice on
+2026-12-04: instructional writing with a warm, patient, friendly tone.
+
+- **Clear first, then warm.** Lead with the information the reader came for.
+  Warmth comes from patience and plain words, not from exclamation marks, jokes
+  or chatty asides.
+- **Explain, then instruct.** Open a topic with a sentence or two on what the
+  feature does and why a caller would use it, then give the steps. Close with
+  what the reader will see when it worked, or what to do if it didn't.
+- **Second person, present tense, active voice.** Address the reader as "you."
+  Say "Select **Import** to bring in dances," not "Dances may be imported by the
+  user" or "The Import button will open…".
+- **Short sentences, one idea each.** Prefer short paragraphs and lists. Put
+  conditions before instructions ("If the dance is already in your collection,
+  choose **Replace**").
+- **Describe what the app does today.** Never describe history ("now",
+  "used to", "since version…"), plans, or how a feature was decided. Release
+  notes say what changed; the guides say what is. The one exception is a
+  compatibility fact a reader needs to act on, such as which versions can open
+  a backup: name the version plainly.
 - **Non-technical.** Avoid jargon from the codebase (repositories, ASTs, FTS,
-  drift, enums, canonical vocabulary as an implementation detail). If a technical
-  idea genuinely helps, translate it into everyday terms first.
+  SQLite, drift, enums, schemas, canonical vocabulary as an implementation
+  detail). If a technical idea genuinely helps, translate it into everyday
+  terms first.
 - **Respectful and inclusive.** This is a community project for a diverse dance
   community. Use role-neutral language by default (see terminology below) and
   never assume a reader's experience level.
 - **Encouraging, never condescending.** Assume the reader is capable and busy.
-  Skip filler like "simply," "just," and "obviously" — what is obvious to one
-  person is a wall to another.
+  Skip filler like "simply," "just," "easily" and "obviously": what is obvious
+  to one person is a wall to another.
+- **Precise about defaults and limits.** Say whether a setting is on or off by
+  default, and name the exact on-screen label. A reader on stage should be able
+  to trust every sentence.
 
 ## How these guides are organized
 
@@ -44,7 +66,15 @@ in-app. Keep it working hard:
   that is a signal the groups need rethinking — raise it rather than bolting on
   a seventh.
 - **Don't add status columns or progress markers.** The hub describes what the
-  app does today; anything unfinished simply is not documented yet.
+  app does today; anything unfinished is not documented yet.
+- **Document a feature where the reader uses it, not where it is switched on.**
+  A feature that sits behind a switch in **Settings ▸ Experimental** gets its
+  how-to in the task guide it belongs to (Device Sync has a guide of its own;
+  Suggestions, Event rules, and Weekends and series live
+  in Programs; Repertoire in Collection; Calling cards in Share, print and
+  export). That how-to starts by saying how to turn the feature on. The
+  [Settings](./settings.md) guide is a reference: one short entry per setting,
+  saying what it does and its default, linking to the how-to.
 
 ## Structure of a guide
 
@@ -381,7 +411,7 @@ alternative: straight marks are the easiest to type and to search for.
 2. **The app** ships it offline — `tools/ci/sync_user_docs.py` mirrors the
    guides into the app bundle.
 3. **The website** serves it at
-   [/guide/](https://ibanner56.github.io/CallersCompendium/guide/) —
+   [/guide/](https://callerscompendium.com/guide/) —
    `tools/site/render_user_docs.py` pre-renders each guide to static HTML at
    publish time (the pages are generated, never committed).
 

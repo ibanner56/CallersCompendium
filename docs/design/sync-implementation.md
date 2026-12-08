@@ -524,10 +524,11 @@ because a crash in the gap is otherwise permanent rather than transient: the
 marker would assert the scan is done, every later pass writes nothing, and "a
 pass that wrote nothing MUST NOT rebuild" then forbids the repair — leaving
 full-text and substring search silently not matching the rows the pass just
-fixed. `repositories.dart` already does exactly this (`:991`, `:1006`, `:1021`,
-with the owed-rebuild check at `:467`–`:491`); the two-step sweeps in the same
-file (`:557`, `:569`) are the ones with no derived data to rebuild, and copying
-those here is the mistake.
+fixed. `repositories.dart` already does exactly this (`_backfillChainHandIfNeeded`,
+with the owed-rebuild check at the top of `_runMigration`); the sweeps
+`_runMigration` calls that run no derived rebuild, such as
+`_repairPurgeCorruptionIfNeeded`, are the ones with no derived data to rebuild,
+and copying those here is the mistake.
 
 Two details of that shape are easy to drop and carry the whole guarantee. The
 flag must be **the existing `derivedRebuildRequiredKey`**, not one private to
@@ -538,9 +539,10 @@ obligation is on **any pass that writes a row, retry included**, not on the
 one-time pass: retry never writes the completion marker, so a rule shaped around
 step 3 would skip it, while retry is the path that runs forever and is therefore
 the likelier one to be interrupted. The reference implementation keys the flag
-off `rewroteAny` (`:985`) rather than off a lifecycle for exactly this reason,
-and says so at `:986`–`:990`. The same applies to the *clear*: it goes with the
-rebuild (`:1011`–`:1016`), not with the marker, or retry rebuilds and then
+off `rewroteAny` (in `_backfillChainHandIfNeeded`) rather than off a lifecycle
+for exactly this reason, and says so in a comment there. The same applies to
+the *clear*: it goes with the rebuild (in `_backfillChainHandIfNeeded`), not
+with the marker, or retry rebuilds and then
 leaves the flag standing for the next open to honour with a second
 whole-library recomputation.
 
@@ -1510,13 +1512,10 @@ bind what W6 may do without gating when W6 starts. The **Inherits** and
 **Unblocks** fields on each unit are authoritative; where they and this picture
 disagree, they win.
 
-**The dependency path is W0 → W18 → W1 → W3 → W5 → W6 → W7 → W8**, with the
-caveat that W18's implementation is already delivered and only its separate
-repository-backed completion decision remains. For future implementation work,
-the active critical-path candidate therefore starts at W1. W2 also gates W3,
-and no remaining unit carries a duration estimate, so nothing in this document
-proves the W1 leg is longer than W2. If W2 turns out to be the longer leg, the
-future path runs through it instead and nothing else about the plan changes.
+**The dependency path is W0 → W18 → W1 → W3 → W5 → W6 → W7 → W8.** Every unit
+on it has now landed (§1), so it records what gated what rather than scheduling
+work. W2 also gated W3, and no unit carried a duration estimate, so nothing in
+this document proved the W1 leg longer than W2's.
 
 Everything else has slack, and the slack is worth spending deliberately:
 
@@ -1609,6 +1608,10 @@ cannot fail is not a checkpoint.
 | **C5** | W11, W12 | **Server hardened.** §9 *Server* green; **`422` exercised over a blob carrying a non-`shareable` key, and an unknown `v` accepted**; limits rejected before allocation; grace window honoured and `DELETE` exempt from it. |
 | **C6** | W9, W13, **C4 and C5** | **Beta.** Off by default with the no-network-call property proven; quarantine, repair and restore working; WiFi-only default honoured; backup offered but never automatic; first-time missing and previously used missing collections distinguished; expiry/removal explained and replacement confirmed before creation, with cancellation network-silent. **W15 must have landed**, *and the policy's effective date must be bumped*, if any real user's content moves (S7) — the amendment text and the date that puts it in force are one prerequisite, not two. Exit is an explicit qualitative maintainer judgment after ordinary low-volume use and repair, with no numeric user or duration threshold. |
 | **C7** | W15, W16, **C6** | **Ship gate.** Privacy policy amended in both files with the date bumped; ops prerequisites met; **server deployed ahead of the client release** (S3). |
+
+The tracking record also lists W4 under C2 (`.github/tracking/adr-004/project.json`
+and `units/W4.json`), while the table above does not. W4 is complete either
+way; the two have not been reconciled.
 
 C2 is the checkpoint most likely to be skipped and least advisable to skip. It
 is the first moment the two halves of the programme touch, and every defect it

@@ -139,6 +139,15 @@ void main() {
       _top(tester, 'collection-search-scope'),
       _top(tester, 'collection-search-field'),
     );
+    // As tall as the search box, too, on touch as on a desktop.
+    expect(
+      tester
+          .getSize(find.byKey(const ValueKey('collection-search-scope')))
+          .height,
+      tester
+          .getSize(find.byKey(const ValueKey('collection-search-field')))
+          .height,
+    );
     final toolsTop = _top(tester, 'filters-panel');
     expect(_top(tester, 'by-phrase-panel'), toolsTop);
     expect(_top(tester, 'advanced-panel'), toolsTop);

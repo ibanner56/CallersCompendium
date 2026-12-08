@@ -1,4 +1,5 @@
 // The Device Sync pairing flow (spec §6.2, §6.14 items 1, 2, 3, 5, 6).
+import 'package:clock/clock.dart';
 import 'package:compendium_core/compendium_core.dart'
     show SyncCapabilityPolicy, SyncId, generateSyncId;
 import 'package:flutter/material.dart';
@@ -132,15 +133,13 @@ class _SyncPairingScreenState extends State<SyncPairingScreen> {
       final messenger = ScaffoldMessenger.of(context);
       final l10n = AppLocalizations.of(context);
       try {
-        final service = BackupService(repos);
-        final now = DateTime.now();
-        final json = await service.exportToJson(createdAt: now);
-        final saver = widget.backupSaver ?? saveBackupToFile;
-        final delivered = await saver(
-          json,
-          'callers-compendium-backup-${now.toUtc().toIso8601String().substring(0, 10)}.json',
+        // The same export as Settings › General, so this backup is named by
+        // the local date like every other (#2700).
+        await exportBackupNow(
+          repos,
+          widget.backupSaver ?? saveBackupToFile,
+          clock.now(),
         );
-        if (delivered) await service.recordBackup(now);
       } on Object catch (e, st) {
         logCaughtError(e, st, source: 'sync_pairing_screen._offerBackup');
         if (mounted) {

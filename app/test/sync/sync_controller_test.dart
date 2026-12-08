@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:compendium_app/src/diagnostics/crash_reporter.dart';
+import 'package:compendium_app/src/diagnostics/error_log.dart';
 import 'package:compendium_app/src/screens/settings/settings_keys.dart';
 import 'package:compendium_app/src/sync/sync_controller.dart';
 import 'package:compendium_app/src/sync/sync_coordinator.dart';
@@ -16,6 +18,14 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/controllable_sync_transport.dart';
 import '../support/noop_sync_transport.dart';
 import '../support/test_repositories.dart';
+
+final class _RecordingCrashSink implements CrashLogSink {
+  final List<({Object error, String source})> records = [];
+
+  @override
+  void record(Object error, StackTrace? stack, {required String source}) =>
+      records.add((error: error, source: source));
+}
 
 final class _FixedNetwork implements SyncNetworkClassifier {
   _FixedNetwork(this.kind);
@@ -1002,6 +1012,101 @@ void main() {
         SyncNetworkKind.unknown,
       );
     });
+
+    test('a platform check that answers is still classified', () async {
+      final classifier = ConnectivityPlusNetworkClassifier(
+        check: () async => [ConnectivityResult.mobile],
+      );
+      expect(await classifier.current(), SyncNetworkKind.metered);
+    });
+
+    // A Linux system with no system D-Bus: with `dbus` 0.8.0 the platform
+    // call never completed, so every sync attempt waited on it forever. (0.8.1
+    // fails it instead; this guards any call that hangs.)
+    test('a platform check that never answers degrades to unknown', () async {
+      final classifier = ConnectivityPlusNetworkClassifier(
+        check: () => Completer<List<ConnectivityResult>>().future,
+        timeout: Duration.zero,
+      );
+      expect(await classifier.current(), SyncNetworkKind.unknown);
+    });
+
+    // Without a system D-Bus, `dbus` also reports the failed connection on a
+    // signal stream `nm` listens to without an error handler, so the
+    // platform call raises it as an uncaught error besides whatever its
+    // future does. In the app that reached the crash log once per attempt.
+    //
+    // The failing check gets a timeout no test would wait out, so it passes
+    // only if the failure itself reaches the classifier.
+    for (final (name, answer, timeout)
+        in <(String, SyncConnectivityCheck, Duration)>[
+          (
+            'never answers',
+            () => Completer<List<ConnectivityResult>>().future,
+            Duration.zero,
+          ),
+          (
+            'fails',
+            () => Future.error(const SocketException('Connection failed')),
+            const Duration(days: 1),
+          ),
+        ]) {
+      test('an uncaught error from a platform check that $name stays in the '
+          'classifier', () async {
+        final classifier = ConnectivityPlusNetworkClassifier(
+          check: () {
+            StreamController<void>()
+              ..stream.listen((_) {})
+              ..addError(const SocketException('Connection failed'));
+            return answer();
+          },
+          timeout: timeout,
+        );
+        final escaped = <Object>[];
+        final kind = Completer<SyncNetworkKind>();
+        runZonedGuarded(
+          () => classifier.current().then(kind.complete),
+          (error, _) => escaped.add(error),
+        );
+        expect(await kind.future, SyncNetworkKind.unknown);
+        await pumpEventQueue();
+        expect(escaped, isEmpty);
+      });
+    }
+
+    // A check that times out lets the pass through even with *Sync only on
+    // Wi-Fi* on, so it leaves a record. A check that fails as it does on Linux
+    // without a system D-Bus -- its future and a stray uncaught error both --
+    // fails on every attempt there, so it leaves none.
+    test('a check that times out is logged, by type only', () async {
+      final sink = _RecordingCrashSink();
+      installCaughtErrorLog(sink);
+      addTearDown(resetCaughtErrorLogForTesting);
+
+      await ConnectivityPlusNetworkClassifier(
+        check: () {
+          StreamController<void>()
+            ..stream.listen((_) {})
+            ..addError(const SocketException('Connection failed'));
+          return Future.error(const SocketException('Connection failed'));
+        },
+        timeout: const Duration(days: 1),
+      ).current();
+      await pumpEventQueue();
+      expect(sink.records, isEmpty);
+
+      await ConnectivityPlusNetworkClassifier(
+        check: () => Completer<List<ConnectivityResult>>().future,
+        timeout: Duration.zero,
+      ).current();
+      expect(sink.records, hasLength(1));
+      expect(sink.records.single.source, 'sync_network.current');
+      expect(sink.records.single.error, isNot(isA<TimeoutException>()));
+      expect(
+        '${sink.records.single.error}',
+        contains('original type was TimeoutException'),
+      );
+    });
   });
 
   group('pairing (spec §6.2, §6.14 items 1, 2, 5)', () {
@@ -1316,6 +1421,47 @@ void main() {
           Uri.parse(kDefaultSyncEndpoint),
         ),
         SyncGateOutcome.suppressedOffline,
+      );
+    });
+
+    // The Connect Device Sync screen spun forever after Continue on a Linux
+    // system without a system D-Bus: the gate waited on a platform check that
+    // never answered, whatever *Sync only on Wi-Fi* was set to.
+    test('completePairing is not held by a connectivity check that never '
+        'answers', () async {
+      coordinator = SyncCoordinator(
+        syncId: 'configured',
+        deviceId: 'device',
+        store: CompendiumSyncCoordinatorStore(repos),
+        transport: NoopSyncCoordinatorTransport(),
+        passOperation: ({initialStore}) async =>
+            const SyncPassResult(SyncPassStatus.completed),
+      );
+      addTearDown(() => coordinator?.dispose());
+      final controller = SyncController(
+        settings: repos.settings,
+        syncLocal: repos.syncLocal,
+        coordinator: () => coordinator,
+        reconfigure: ({bool startPass = true}) async {},
+        classifier: ConnectivityPlusNetworkClassifier(
+          check: () => Completer<List<ConnectivityResult>>().future,
+          timeout: Duration.zero,
+        ),
+        now: () => clock,
+      );
+      addTearDown(controller.dispose);
+      await controller.load();
+      await controller.setEnabled(true);
+
+      expect(
+        await controller.completePairing(
+          'correct horse battery staple',
+          Uri.parse(kDefaultSyncEndpoint),
+        ),
+        SyncGateOutcome.ran,
+        reason:
+            'an unclassified connection does not suppress sync, even with '
+            'Sync only on Wi-Fi on (its default)',
       );
     });
 

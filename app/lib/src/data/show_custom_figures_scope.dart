@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
-/// Persisted-settings key for the Experimental "Custom Figures" toggle (#709).
+/// Persisted-settings key for the "Custom Figures" toggle in Settings ▸
+/// Glossary & custom figures (#709).
 /// Stored as a `bool`; unset means off (the default).
 const String kShowCustomFiguresKey = 'show_custom_figures';
 
@@ -8,7 +9,7 @@ const String kShowCustomFiguresKey = 'show_custom_figures';
 /// widget tree.
 ///
 /// When `true` the user's own figures can be added and edited from the Custom
-/// Figures screen in the Experimental settings, and from the Glossary while it
+/// Figures screen in Settings ▸ Glossary & custom figures, and from the Glossary while it
 /// is shown, and the dance editor offers them as a figure's move. It does not
 /// depend on "Show glossary". When `false`
 /// they are hidden, never deleted: turning it back on shows them again. A

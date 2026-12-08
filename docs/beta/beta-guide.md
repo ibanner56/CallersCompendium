@@ -1,8 +1,9 @@
 # Caller's Compendium Beta Guide
 
 Thanks for helping test **Caller's Compendium** — a free, open-source dance
-organizer for contra-dance callers. This guide explains what the beta is, how to
-join, what to expect, and how to send feedback that actually helps. It is written
+organizer for contra, English country and square dance callers. This guide
+explains what the beta is, how to join, what to expect, and how to send
+feedback that actually helps. It is written
 for callers and dancers, not developers, so you do not need to know anything about
 code to take part.
 
@@ -36,13 +37,13 @@ Every part of the app is ready for you to rely on, including:
   **Larks/Robins** by default, with **Leads/Follows** ready to pick) and move
   wording, switchable on the fly.
 - **Imports** — bring dances in from **The Caller's Box**, **ContraDB**,
-  **Caller's Companion**, or a **Caller's Compendium** file, through a
-  review-and-commit queue.
+  **Caller's Companion**, a **Caller's Compendium** file, a spreadsheet, or a
+  text file of dances you typed up, through a review-and-commit queue.
 - **Backup & restore** — save your whole collection to a single file and load it
   back (see [Your data is safe](#your-data-is-safe) below).
 - **Device Sync** *(experimental)* — keep your library in step across your own
   devices. It is off until you turn it on, under **Settings › Experimental**; see
-  the [Device Sync section](../user/settings.md#device-sync) of the Settings guide.
+  the [Device Sync guide](../user/device-sync.md).
 
 ## What to expect
 
@@ -129,7 +130,9 @@ will help.
 
 All feedback is voluntary and goes through GitHub, where it stays public and
 searchable so others can benefit. Nothing is collected automatically — **the app
-has no telemetry** and never phones home. You choose what to send and when.
+has no telemetry**, and it goes online only for things you start or turn on,
+such as an import, an update check or Device Sync. You choose what to send and
+when.
 
 Pick the channel that fits:
 

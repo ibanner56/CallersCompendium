@@ -518,6 +518,17 @@ A model-agnostic pipeline with three subcommands:
   characters, no bidirectional-override characters — the Trojan-Source vectors
   — and no `javascript:`/`vbscript:`/`data:text/html` URIs). Non-fatal warnings
   cover HTML-looking tags, non-NFC text, and unusually long expansions.
+  A plural's singular branch must print the count: gen-l10n compiles `=1{...}`
+  to intl's `one:`, which intl takes for exactly 1 *and* for whatever the
+  locale's rule calls `one`, so French `=1{1 danse}` printed "1 danse" for 0.
+  Write `=1{{count} danse}`, or whatever placeholder the `other` branch
+  prints the count with (French bars print `{bars}`); a singular worded
+  without a number ("une fois") needs an `=0` branch, which intl takes for 0
+  first. The rule is waived for
+  locales whose `one` is exactly 1 and, for the `=0` form, accepts it only
+  where `one` adds just 0 (`ONE_MEANS_ONLY_ONE` and `ONE_ALSO_ZERO` in
+  `arb_translate.py`, from intl's rules); a new locale is checked until its
+  rule has been read. `selectordinal` is not checked: its `one` is "1st".
 
 CI runs `validate --all` (and the tool's own `test_arb_translate.py`) in
 [`_checks.yml`](../../.github/workflows/_checks.yml) before the Flutter build,

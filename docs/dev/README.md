@@ -23,7 +23,7 @@ rendering.
 | What does the data model look like? | [`docs/design/domain-model.md`](../design/domain-model.md), [`docs/design/storage.md`](../design/storage.md) |
 | How do imports work? | [`docs/design/imports.md`](../design/imports.md) (large; read the section index at its head) |
 | What is a figure, formally? | [`docs/design/figure-taxonomy.md`](../design/figure-taxonomy.md), [`docs/design/dialect.md`](../design/dialect.md) |
-| What changed in taxonomy vN / schema vN / wire vN? | the version histories in [`figure-taxonomy.md`](../design/figure-taxonomy.md#taxonomy-version-history) (contra, and ECD under it), [`storage.md`](../design/storage.md#schema-version-history) and [`sync-spec.md`](../design/sync-spec.md#wire-version-history) — a bump appends its entry there in the same PR |
+| What changed in taxonomy vN / schema vN / wire vN? | the version histories in [`figure-taxonomy.md`](../design/figure-taxonomy.md#taxonomy-version-history) (contra, and ECD and square under it), [`storage.md`](../design/storage.md#schema-version-history) and [`sync-spec.md`](../design/sync-spec.md#wire-version-history) — a bump appends its entry there in the same PR |
 | How does search work? | [`docs/design/search.md`](../design/search.md) |
 | What may a field do — can it be exported? | the registry: `packages/compendium_core/lib/src/privacy/field_registry.dart` |
 | How do I cut a release? | [`releasing.md`](releasing.md) (steps), [agents/releasing.md](agents/releasing.md) (hazards), [`release-checklist.md`](release-checklist.md) |
@@ -59,19 +59,24 @@ whose only record is on a branch loses its provenance with it. So:
   (an audit report, a decision log), bring the record onto `main` in the same
   PR and cite its path there. Copy it byte-for-byte if anything cites it by
   `file:line`.
-- A `file.dart:N` line citation in `docs/**/*.md` goes stale whenever lines are
-  added above it, usually by sliding onto another line of code, which nothing
-  can tell from the right one. Cite a symbol (`` `_tagsForMany` in
-  `dance_repository.dart` ``) or the file instead.
+- A `file.dart:N` or `doc.md:N` line citation in `docs/**/*.md` goes stale
+  whenever lines are added above it, usually by sliding onto another line,
+  which nothing can tell from the right one. Cite a symbol (`` `_tagsForMany`
+  in `dance_repository.dart` ``), a section heading (`` `settings.md`,
+  "Venues" ``) or the file instead.
+  A bare `` `:N` `` or `` `:N-M` `` that leans on a file named earlier drifts
+  the same way.
   `python3 tools/ci/check_doc_line_citations.py` counts every backticked
-  `file.dart:N` citation against `tools/ci/doc_line_citations_ceiling.json`,
-  which is 0 (`docs/dev/audits/` is excluded: dated records). The ceiling is
-  exact: a new line citation fails, and so would a cleanup that did not lower
-  the ceiling in the same PR. It runs in
+  `file.dart:N`, `doc.md:N` and bare `` `:N` `` citation against
+  `tools/ci/doc_line_citations_ceiling.json` (`docs/dev/audits/` is excluded:
+  dated records). `` `:80` `` and `` `:443` `` with no backticked `.dart` or
+  `.md` path before them on the line are read as web ports and not counted;
+  after a path they count. Backticked `file.dart:N` and `doc.md:N` citations are down to 0;
+  the bare ones are down to 0 too, so the ceiling is 0 and any new citation fails the check. It runs in
   `_checks.yml` and in its own `.github/workflows/doc-line-citations.yml`
   (`ci.yml` skips `_checks.yml` for a Markdown-only PR); the latter is not a
   required check. Since every citation counts, only a Markdown change can move
-  the count; the workflows' comments still describe the older rule.
+  the count.
 - To say where work was done, cite the merged PR (`#N`) or a commit SHA that
   is on `main`, not the branch it was built on. A GitHub link pins such a SHA
   or `main`, never a branch. A SHA that exists only on a branch is a branch
@@ -101,6 +106,12 @@ name the session branches its work was built on and must stay byte-for-byte,
 and, for the decision-sheet check only, the November decisions record itself
 (`maintainer-decisions.md`).
 
+`python3 tools/ci/check_conflict_markers.py` fails on a leftover merge-conflict
+marker (seven `<`, `>` or `|` at the start of a line) in any tracked text file.
+It runs on every pull request in its own workflow, Markdown-only ones included,
+since a conflict resolved in a hurry most often leaves its markers in a doc
+that no compiler reads. Its docstring lists what it knowingly misses.
+
 ## Generated files: read the source, not the rendering
 
 Generated Markdown carries a `<!-- generated-by: ... -->` marker on its first
@@ -108,7 +119,8 @@ line naming the tool and the source. Generated Dart carries its generator's own
 header instead (`// GENERATED CODE - DO NOT MODIFY BY HAND` from drift;
 `flutter gen-l10n` emits no marker at all), so `grep -rl 'generated-by:'` finds
 only the Markdown — the table below is the authoritative list. Never hand-edit
-one; a gate will fail, and the edit is lost at the next regeneration.
+one: the edit is lost at the next regeneration, and for most committed rows a
+gate fails first (the brand PNGs are not checked).
 
 | Generated | From | By |
 | --- | --- | --- |
@@ -119,6 +131,7 @@ one; a gate will fail, and the edit is lost at the next regeneration.
 | `packages/compendium_core/lib/src/storage/database.g.dart` | `tables.dart` | `build_runner` (drift) |
 | `packages/compendium_core/lib/src/sync/generated_sync_allow_list.dart` | `privacy/field_registry.dart` and `sync/wire_mapping.dart` | `packages/compendium_core/tool/generate_sync_allow_list.dart` (`test/sync/wire_mapping_test.dart` fails when it is stale) |
 | `packages/compendium_core/drift_schemas/generated/*.json` and `packages/compendium_core/test/storage/generated/*.dart` | a database written by `tool/write_head_database.dart` at each schema version | `drift_dev` — see [`drift_schemas/README.md`](../../packages/compendium_core/drift_schemas/README.md) |
+| launcher icons, launch marks, `app/assets/brand/mark-raised.png` and the macOS DMG background (committed PNGs) | the SVGs in `app/assets/brand/` | the scripts in `tools/brand/` — local only, not run or checked in CI; see [`app/assets/brand/README.md`](../../app/assets/brand/README.md) |
 
 `app/assets/docs/` is a byte-for-byte mirror, gated by
 `python3 tools/ci/sync_user_docs.py --check`; it deliberately carries **no**

@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:compendium_app/src/data/archive_intake_service.dart'
     show kMaxIncomingArchiveBytes;
+import 'package:compendium_app/src/data/backup_io.dart'
+    show kMaxBackupFileBytes;
 import 'package:compendium_app/src/data/incoming_file_channel.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -435,15 +437,28 @@ void main() {
       ]);
     });
 
-    test('a file over the cap arrives as a tooLarge rejection', () async {
-      final big = shareFile('big.ccshare', bytes: kMaxIncomingArchiveBytes + 1);
-      final channel = IncomingFileChannel(initialDesktopPath: big.path);
+    // The check stops at the backup cap: a file between the two caps is
+    // intake's to judge, which names a backup a backup.
+    test('a file over the share-file cap goes on to intake', () async {
+      final mid = shareFile('mid.ccshare', bytes: kMaxIncomingArchiveBytes + 1);
+      final channel = IncomingFileChannel(initialDesktopPath: mid.path);
       addTearDown(channel.dispose);
 
-      expect(
-        await channel.initialFile(),
-        const IncomingFile.rejected(IncomingFileRejection.tooLarge),
-      );
+      expect((await channel.initialFile())?.path, mid.path);
     });
+
+    test(
+      'a file over the backup cap arrives as a tooLarge rejection',
+      () async {
+        final big = shareFile('big.ccshare', bytes: kMaxBackupFileBytes + 1);
+        final channel = IncomingFileChannel(initialDesktopPath: big.path);
+        addTearDown(channel.dispose);
+
+        expect(
+          await channel.initialFile(),
+          const IncomingFile.rejected(IncomingFileRejection.tooLarge),
+        );
+      },
+    );
   });
 }

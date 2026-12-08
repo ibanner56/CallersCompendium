@@ -16,7 +16,7 @@ import '../data/canonical_discouraged_terms_scope.dart';
 import '../data/dance_share_fields_scope.dart';
 import '../data/set_list_share_scope.dart';
 import '../export/calling_card_pdf.dart';
-import '../export/dance_source_lines.dart';
+import '../export/dance_card_labels.dart';
 import '../export/export_labels_l10n.dart';
 import '../export/program_calendar_export.dart';
 import '../export/program_pdf.dart';
@@ -28,6 +28,7 @@ import '../search/facet_labels.dart';
 import '../utils/safe_name.dart';
 import '../utils/slot_dance_title.dart';
 import 'calling_card_print.dart';
+import 'calling_card_sheets_prompt_dialog.dart';
 import 'export_guard.dart';
 import 'program_figures_prompt_dialog.dart';
 import 'venue_contact_share_dialog.dart';
@@ -74,7 +75,9 @@ typedef PdfLayouter =
 /// - **Print calling cards** — only while Settings › Experimental › Calling
 ///   cards is on, and gated on [danceFor] like the file actions: one small
 ///   card per dance, in output order, each alternate after its primary, and
-///   numbered as the set list numbers them ([callingCardPlaces]).
+///   numbered as the set list numbers them ([callingCardPlaces]). It first
+///   asks whether to tile the cards several to a page or print one per page
+///   ([CallingCardSheetsPromptDialog]).
 ///
 /// The two file actions are gated on [danceFor]: without a dance resolver there
 /// is nothing to embed.
@@ -367,53 +370,26 @@ class ProgramExportMenu extends StatelessWidget {
     return ProgramFiguresPromptDialog.show(context);
   }
 
-  /// Resolves the display strings for [dance]'s card that both the
-  /// text-path appended card and the PDF appendix card need (issue #1434):
-  /// author names (via [_authorNamesFor]), interpreter names (via
-  /// [_interpreterNamesFor]), formation/level/status labels and source lines.
-  /// Shared so the two rendering paths can't drift on how a label is derived
-  /// — level label mirrors the dance_detail_screen pattern.
+  /// Resolves the display strings for [dance]'s card ([resolveDanceCardLabels])
+  /// with this menu's resolvers: author names via [_authorNamesFor],
+  /// interpreter names via [_interpreterNamesFor], the level via
+  /// [difficultyLevelFor] and sources via [publishedSourceFor].
   DanceCardLabels _cardLabelsFor(
     BuildContext context,
     Dance dance, {
     required Dialect dialect,
     required FigureRenderer renderer,
-  }) {
-    final l10n = AppLocalizations.of(context);
-    final String? levelLabel;
-    final difficultyLevel =
-        difficultyLevelFor?.call(dance.id) ??
-        DifficultyLevel.knownForId(dance.difficultyLevelId);
-    if (difficultyLevel != null) {
-      final base = danceLevelLabel(l10n, difficultyLevel);
-      levelLabel = dance.mixedLevel ? l10n.exportLevelWithMixed(base) : base;
-    } else {
-      levelLabel = dance.mixedLevel ? l10n.exportLevelMixedOnly : null;
-    }
-    final authorNames = _authorNamesFor(dance.id);
-    return (
-      authorNames: authorNames,
-      interpreterNames: _interpreterNamesFor(dance),
-      formationLabel: formationDisplayLabel(
-        l10n,
-        dance.formation,
-        renderer,
-        // The card's figures and notes take the same dialect, in
-        // `DanceCardContent.build`.
-        dialectForDance(dialect, title: dance.title, authorNames: authorNames),
-        canonicalizeDiscouragedTerms: CanonicalDiscouragedTermsScope.of(
-          context,
-        ),
-      ),
-      levelLabel: levelLabel,
-      statusLabel: danceStatusLabel(l10n, dance.status),
-      sourceLines: danceSourceLines(
-        l10n,
-        dance,
-        (id) => publishedSourceFor?.call(id),
-      ),
-    );
-  }
+  }) => resolveDanceCardLabels(
+    AppLocalizations.of(context),
+    dance,
+    authorNames: _authorNamesFor(dance.id),
+    interpreterNames: _interpreterNamesFor(dance),
+    difficultyLevel: difficultyLevelFor?.call(dance.id),
+    dialect: dialect,
+    renderer: renderer,
+    canonicalizeDiscouragedTerms: CanonicalDiscouragedTermsScope.of(context),
+    sourceFor: (id) => publishedSourceFor?.call(id),
+  );
 
   /// The set-list text with full dance cards appended — one [danceToPlainText]
   /// card per dance (primary then alternates, deduped), each preceded by a
@@ -724,12 +700,15 @@ class ProgramExportMenu extends StatelessWidget {
 
   /// One calling card per dance [_orderedExportDances] yields, numbered as
   /// the set list numbers it ([callingCardPlaces]); an alternate is labelled
-  /// "Alternate" instead. Resolves every context-dependent value before the
-  /// print dialog's await, as [_exportPdf] does.
+  /// "Alternate" instead. [onSheets] is the answer to
+  /// [CallingCardSheetsPromptDialog]: whether the cards tile several to a page.
+  /// Resolves every context-dependent value before the print dialog's await,
+  /// as [_exportPdf] does.
   Future<void> _printCallingCards(
     BuildContext context,
-    ScaffoldMessengerState messenger,
-  ) {
+    ScaffoldMessengerState messenger, {
+    required bool onSheets,
+  }) {
     final l10n = AppLocalizations.of(context);
     final dialects = _dialects(context);
     final renderer = UserFiguresScope.rendererOf(context);
@@ -759,7 +738,9 @@ class ProgramExportMenu extends StatelessWidget {
         eventDate: program.eventDate,
       ),
       entries: entries,
-      settings: CallingCardSettingsScope.of(context),
+      settings: CallingCardSettingsScope.of(
+        context,
+      ).copyWith(onSheets: onSheets),
       dialects: dialects,
       renderer: renderer,
       fields: DanceShareFieldsScope.of(context),
@@ -830,7 +811,14 @@ class ProgramExportMenu extends StatelessWidget {
           source: 'program_export_menu._guard',
         );
       case _ExportAction.callingCards:
-        await _printCallingCards(context, messenger);
+        // Asked each time: tiled on ordinary paper, or one card per page.
+        // Cancelling prints nothing.
+        final onSheets = await CallingCardSheetsPromptDialog.show(
+          context,
+          initialOnSheets: CallingCardSettingsScope.of(context).onSheets,
+        );
+        if (onSheets == null || !context.mounted) return;
+        await _printCallingCards(context, messenger, onSheets: onSheets);
     }
   }
 

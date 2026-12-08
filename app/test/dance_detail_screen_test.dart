@@ -1701,6 +1701,27 @@ void main() {
     expect(find.textContaining('CC BY-NC'), findsOneWidget);
   });
 
+  testWidgets('a NONE licence reads as No license in the provenance line', (
+    tester,
+  ) async {
+    final repos = openTestRepositories();
+    await repos.dances.create(
+      _dance(
+        id: 'd1',
+        provenance: Provenance(
+          source: ProvenanceSource.publishedCollection,
+          importedAt: _now,
+          license: 'NONE',
+        ),
+      ),
+    );
+
+    await _pumpDetail(tester, repos, 'd1');
+
+    expect(find.text('via Published collections · No license'), findsOneWidget);
+    expect(find.textContaining('NONE'), findsNothing);
+  });
+
   testWidgets('Edit action opens the editor', (tester) async {
     final repos = openTestRepositories();
     await repos.dances.create(_dance(id: 'd1', title: 'Editable'));
