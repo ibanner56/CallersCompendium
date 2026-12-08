@@ -99,15 +99,17 @@ final class Allemande extends Operation {
   ///
   /// After `progressions` the pair stands `amongNeighbours - progressions`
   /// groupings apart. An odd distance on an odd number of quarter turns is
-  /// danced one grouping over ([apply]). Any other distance the progressions
-  /// have not covered is refused, since the dancers in the hands four are
-  /// not the ones named; once covered, the allemande pairs within the hands
-  /// four, as a plain role allemande does. *(User-ruled 2026-12-06: "Those
+  /// danced one grouping over ([apply]); a distance of 0 pairs within the
+  /// hands four, as a plain role allemande does. Any other distance is
+  /// refused, since the dancers in the hands four are not the ones named:
+  /// a ½, whole or 1½ turn before the progression, a previous neighbour
+  /// after one, or a next neighbour after two. *(User-ruled 2026-12-06: "Those
   /// allemandes should be specifying next role1s and next role2s", and
   /// 2026-12-08, from his positions for The Equal Turn and In the Firefly
   /// Light: a 1½ turn's next neighbours are counted from the start too.
   /// Reaching one grouping over only on odd quarter turns is the agent's
-  /// call: whole and 1½ turns read that way lost eight dances and gained one.)*
+  /// call: whole and 1½ turns read that way, measured 2026-12-08, lost eight
+  /// dances and gained one.)*
   final int? amongNeighbours;
 
   /// Whether this allemande is danced one grouping over after
@@ -137,9 +139,11 @@ final class Allemande extends Operation {
   /// her own row; the free-side test is the agent's call: keeping the row
   /// always cost Waffle Two.)*
   ///
-  /// The reading is given up, for the allemande within the hands four, when
-  /// the set has no bands in the other grouping or the turn there refuses,
-  /// or when two dancers would land in one cell.
+  /// It is refused when the set has no bands in the other grouping, the
+  /// turn there refuses, or two dancers would land in one cell: dancing it
+  /// within the hands four instead would pair dancers the token does not
+  /// name. *(Agent's call, 2026-12-08; it replaced that fallback and
+  /// changed no corpus outcome or placement.)*
   @override
   Result<Formation, OpError> apply(
     Formation formation, {
@@ -150,9 +154,10 @@ final class Allemande extends Operation {
       return Err(
         OpError(
           ErrorKind.whoMismatch,
-          'allemande names ${who.key}, who started ${among.abs()} '
-          'grouping(s) along the set, but $progressions progression(s) '
-          'have been danced',
+          'allemande names the ${among > 0 ? 'next' : 'previous'} '
+          "neighbours' ${who.key}, who started ${among.abs()} grouping(s) "
+          'along the set, but $progressions progression(s) have been '
+          'danced',
         ),
       );
     }
@@ -160,9 +165,7 @@ final class Allemande extends Operation {
       return super.apply(formation, progressions: progressions);
     }
     final over = toggleBandPhase(formation);
-    if (handsFourBands(over).isEmpty) {
-      return super.apply(formation, progressions: progressions);
-    }
+    if (handsFourBands(over).isEmpty) return _notOver('no hands fours');
     final landed = super.apply(over, progressions: progressions).map((danced) {
       final back = toggleBandPhase(danced);
       bool sideFree(int row, int col) {
@@ -198,9 +201,18 @@ final class Allemande extends Operation {
     });
     return switch (landed) {
       Ok(value: final Formation f) => Ok(f),
-      _ => super.apply(formation, progressions: progressions),
+      Ok() => _notOver('two dancers would land in one cell'),
+      Err(:final error) => _notOver(error.detail ?? error.kind.name),
     };
   }
+
+  Err<Formation, OpError> _notOver(String why) => Err(
+    OpError(
+      ErrorKind.whoMismatch,
+      'allemande with the ${amongNeighbours! > 0 ? 'next' : 'previous'} '
+      "neighbours' ${who.key} cannot be danced one grouping over: $why",
+    ),
+  );
 
   /// The turning pair. A precondition in the relaxed `do_si_do` sense: the
   /// named dancer may be in a different column.

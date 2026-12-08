@@ -1958,10 +1958,12 @@ token was read as the plain role, pairing the robins within their own hands four
 - **Distance.** `Allemande.amongNeighbours` holds how many groupings from the start the pair
   stands: 1 for `next…`, -1 for `prev…`. After the dance's progressions so far it stands that
   many less. An **odd** distance on an **odd number of quarter turns** (¼, ¾, 1¼) is danced one
-  grouping over *(agent's call: whole and 1½ turns read this way lost eight dances and gained one)*. Any other
-  distance not yet covered (a ½, whole or 1½ turn before the progression) is refused
-  (`whoMismatch`), so the dance is read with its progression earlier; once covered, the
-  allemande pairs within the hands four *(Hudson, 2026-12-08, from his positions for The Equal
+  grouping over *(agent's call: whole and 1½ turns read this way, measured 2026-12-08, lost eight
+  dances and gained one)*. A distance of 0 pairs within the hands four. Any other distance is
+  refused (`whoMismatch`), so a reading with the progression elsewhere is tried: a ½, whole or 1½
+  turn before the progression, a previous neighbour after one progression (which no placement
+  can bring into the hands four), or a next neighbour after two. Flagged as the progression
+  itself, a ½, whole or 1½ turn is danced before its own progression and is always refused *(Hudson, 2026-12-08, from his positions for The Equal
   Turn, Last Hey, Straighten Up and Slide Right and In the Firefly Light: "R1A and R2D **are**
   nextRole2s ... it's measured from where dancers start, not where they currently are")*.
 - **Danced one grouping over.** The turning role turns as the set stands in the other band phase
@@ -1970,10 +1972,9 @@ token was read as the plain role, pairing the robins within their own hands four
   dancer who is not turning, when she takes the row the turn crossed her into *(Hudson's Mary Cay
   positions keep each robin in her own row; the free-side test is the agent's call, as keeping
   the row always cost Waffle Two)*. If the other phase has no bands, the turn there refuses, or two
-  dancers would share a cell, the allemande is danced within the hands four instead. Such a
-  fallback still counts as one grouping over for what follows it: its reach (a chain or hey after
-  it is danced one grouping over) and its change-over below *(agent's call: telling the fallback
-  apart would mean reading the set in `reachAfter`, which sees only the progressions)*. Unlike a
+  dancers would share a cell, it is refused rather than danced within the hands four, which
+  would pair dancers the token does not name *(agent's call, 2026-12-08: it replaced that
+  fallback and changed no corpus outcome or placement)*. Unlike a
   figure reaching along the set (§10.3), it always hands the set back to its own phase, also
   under the Ring of Power (§10.9) *(agent's call; not measured separately)*.
 - **Counted from the start.** "Next" and "previous", like N2 and N3, count from the dancers'

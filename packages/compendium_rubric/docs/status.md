@@ -439,9 +439,13 @@
 > Kiss the Groom, Infinity Continued), none lost, 11 placements moved.
 >
 > **Next neighbours on other turns (2026-12-08)**: an allemande with the
-> next or previous neighbours' of a ½, whole or 1½ turn is refused until the
-> progressions have brought those neighbours into the hands four, instead of
-> pairing whoever stands there (`fundamentals.md` §10.14, from Hudson's
+> next or previous neighbours' that the progressions so far have not brought
+> into the hands four, and that is not danced one grouping over, is refused
+> instead of pairing whoever stands there (a ½, whole or 1½ turn before the
+> progression; a previous neighbour after one). Where reaching one grouping
+> over fails, it is refused too, where it used to fall back to the hands four.
+> Other figures naming these tokens still pair within the hands four (not
+> built) (`fundamentals.md` §10.14, from Hudson's
 > positions for The Equal Turn and In the Firefly Light). Against `rubric` at
 > `a06dd727`: 5,075 of 5,865 to 5,073 of 5,867 compiled in scope, none
 > gained, 2 lost (both Riding the Waves records), no placement moved; Fall

@@ -94,8 +94,7 @@ class FigureFold {
   /// over ([Allemande.reachesOver]), on its own while the other role stays put,
   /// with no shift in the figure before it either (§10.14). One danced
   /// beside a shift is a [Meanwhile], not an [Allemande], and changes over
-  /// as usual. An allemande that [Allemande.apply] fell back to dancing
-  /// within the hands four still counts (`docs/fundamentals.md` §10.14). *(User-ruled 2026-12-06 for
+  /// as usual. *(User-ruled 2026-12-06 for
   /// Half Nelson: "they stay put - that's the key indicator that a couple
   /// isn't shifting out of the set"; reading the figure before as well,
   /// where Mary Cay's shift is danced beside the allemande, is the agent's

@@ -151,8 +151,9 @@ enum WhoSet {
   /// N2 itself still marks the progression, through
   /// the next-neighbours placement in `callersbox_source.dart`, as the note did.
   /// An `allemande` alone also reads the neighbours the token names
-  /// (`Allemande.amongNeighbours`, `docs/fundamentals.md` §10.14), and is
-  /// danced one grouping over on an odd number of quarter turns; for every
+  /// (`Allemande.amongNeighbours`, `docs/fundamentals.md` §10.14): it is
+  /// danced one grouping over on an odd number of quarter turns, and refused
+  /// where the neighbours named are not in the hands four; for every
   /// other figure, checking that the pair really are each other's next
   /// neighbours' larks or robins is not built. *(Agent's call, 2026-12-01,
   /// kept to what the dances did before the sync; the alternative, deferring

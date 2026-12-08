@@ -181,16 +181,34 @@ void main() {
           '${even.apply(start, progressions: 1)}',
           '${plainEven.apply(start, progressions: 1)}',
         );
-        expect(even.reachAfter(0), plainEven.reachAfter(0));
       });
     }
 
+    ErrorKind? refusal(Allemande a, int progressions) =>
+        switch (a.apply(start, progressions: progressions)) {
+          Err(:final error) => error.kind,
+          Ok() => null,
+        };
+
     test('a previous neighbour after a progression is refused', () {
       const prev = Allemande(who: WhoSet.role1s, amongNeighbours: -1);
-      expect(
-        prev.apply(start, progressions: 1),
-        isA<Err<Formation, OpError>>(),
+      expect(refusal(prev, 1), ErrorKind.whoMismatch);
+      // Two groupings away on a 3/4 turn: neither over nor within.
+      const prevThreeQuarter = Allemande(
+        who: WhoSet.role1s,
+        turn: 0.75,
+        amongNeighbours: -1,
       );
+      expect(prevThreeQuarter.reachesOver(1), isFalse);
+      expect(refusal(prevThreeQuarter, 1), ErrorKind.whoMismatch);
     });
+
+    test(
+      'a next neighbour on a whole turn after two progressions is refused',
+      () {
+        const next = Allemande(who: WhoSet.role1s, amongNeighbours: 1);
+        expect(refusal(next, 2), ErrorKind.whoMismatch);
+      },
+    );
   });
 }
