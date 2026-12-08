@@ -313,25 +313,28 @@ final class Allemande extends Operation {
 
   /// A half turn by the centre pair of a two-faced line is danced where they
   /// stand, so the line keeps its shape (`docs/fundamentals.md` §8.5.12).
-  /// So is a half (or one and a half) turn by pairs already holding this
-  /// hand in a short wave: each pair trades places and the wave stays
-  /// (§8.5.15).
+  /// So is a whole, half or one-and-a-half turn by pairs already holding
+  /// this hand in a short wave: each pair trades places, or comes back to
+  /// its own, and the wave stays (§8.5.15).
   @override
   bool keepsWaveOffsetsIn(Formation formation) =>
       preservesWaveOffsets ||
       (rotationAmountOf(turn) == RotationAmount.half &&
           _twoFacedCentres(formation)) ||
-      tradesInShortWaves(formation);
+      turnsInShortWaves(formation);
 
-  /// Whether this half (or one and a half) turn trades places in the short
-  /// waves it is danced in (§8.5.15): every pair it names holds this hand in
+  /// Whether this whole, half or one-and-a-half turn is danced in the short
+  /// waves it stands in, keeping them (§8.5.15): every pair it names holds this hand in
   /// a short wave, as a side pair or a centre pair, and there is at least
   /// one. Never for a
   /// set named by distance (`nextNeighbors`, ...): the set is re-banded before
   /// that figure is danced, so the pairs read here are not the ones that turn
   /// *(agent's call, from review)*.
-  bool tradesInShortWaves(Formation formation) {
-    if (rotationAmountOf(turn) != RotationAmount.half) return false;
+  bool turnsInShortWaves(Formation formation) {
+    final amount = rotationAmountOf(turn);
+    if (amount != RotationAmount.half && amount != RotationAmount.whole) {
+      return false;
+    }
     if (who.isCrossHandsFour) return false;
     final pairs = whoPairsInSet(formation, who);
     return pairs.isNotEmpty &&

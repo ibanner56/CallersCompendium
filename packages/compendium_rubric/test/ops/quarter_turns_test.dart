@@ -462,14 +462,30 @@ void _fromAWave() {
       );
     });
 
-    test('a whole turn still leaves the wave first', () {
+    test('a whole turn leaves the pair where it stood in the wave '
+        '(§8.5.15)', () {
+      final whole = applyOk(
+        const Allemande(who: WhoSet.neighbors, turn: 1.0),
+        wave,
+      );
+      expect(whole.toRolesNotation(), wave.toRolesNotation());
+      for (final id in whole.dancers.keys) {
+        expect(
+          whole.stateOf(id).facing,
+          wave.stateOf(id).facing,
+          reason: '$id',
+        );
+      }
+    });
+
+    test('a whole turn by a pair not holding that hand settles first', () {
       expect(
         applyOk(
-          const Allemande(who: WhoSet.neighbors, turn: 1.0),
+          const Allemande(who: WhoSet.neighbors, hand: Hand.left, turn: 1.0),
           wave,
         ).toRolesNotation(),
         applyOk(
-          const Allemande(who: WhoSet.neighbors, turn: 1.0),
+          const Allemande(who: WhoSet.neighbors, hand: Hand.left, turn: 1.0),
           start,
         ).toRolesNotation(),
       );

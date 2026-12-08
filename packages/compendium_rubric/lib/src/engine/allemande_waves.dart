@@ -34,8 +34,8 @@ import 'result.dart';
 /// row faces down and bottom row up, as a short wave stands (§8.5.1). The
 /// side case takes the positions and facings `form_short_waves` gives
 /// outright. A quarter or three-quarter allemande already lands in a wave and
-/// is not read again, nor is a half turn that kept the short waves it was
-/// danced in (§8.5.15, [Allemande.tradesInShortWaves]), and a set whose turning pairs are some across and some
+/// is not read again, nor is a whole or half turn that kept the short waves it was
+/// danced in (§8.5.15, [Allemande.turnsInShortWaves]), and a set whose turning pairs are some across and some
 /// along, or whose centre turners are not on the side lines, has no reading.
 ///
 /// An allemande of the next or previous neighbours' of a role has a reading
@@ -51,7 +51,7 @@ Formation? allemandeWaveReading(
 ) =>
     (allemande.amongNeighbours != null &&
             allemande.standsWithinHandsFour(handed) != true) ||
-        allemande.tradesInShortWaves(handed)
+        allemande.turnsInShortWaves(handed)
     ? null
     : _turnWaveReading(
         handed,

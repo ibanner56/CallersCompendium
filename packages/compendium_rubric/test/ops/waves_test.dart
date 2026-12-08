@@ -185,7 +185,7 @@ void main() {
     test('a long wave is not a short wave: a half turn settles first', () {
       final long = applyOk(const FormLongWaves(who: WhoSet.role2s), start);
       const half = Allemande(turn: 0.5);
-      expect(half.tradesInShortWaves(long), isFalse);
+      expect(half.turnsInShortWaves(long), isFalse);
       expect(half.keepsWaveOffsetsIn(long), isFalse);
     });
 
@@ -201,8 +201,8 @@ void main() {
       ]);
       final wave = applyOk(rightHandWave, six);
       const prev = Allemande(who: WhoSet.prevNeighbors, turn: 0.5);
-      expect(const Allemande(turn: 0.5).tradesInShortWaves(wave), isTrue);
-      expect(prev.tradesInShortWaves(wave), isFalse);
+      expect(const Allemande(turn: 0.5).turnsInShortWaves(wave), isTrue);
+      expect(prev.turnsInShortWaves(wave), isFalse);
       expect(prev.keepsWaveOffsetsIn(wave), isFalse);
     });
 
