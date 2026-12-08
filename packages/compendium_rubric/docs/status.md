@@ -442,16 +442,16 @@
 > end differs from the oracle's only in a couple alone in an end row with the
 > partners in each other's places compiles, since that couple changes over
 > while it waits (`architecture.md` §3.5, Hudson's note on Moments of
-> Transition). Against the weave change above: 5,084 to 5,098 compiled in
-> scope (of 5,865), 14 gained (both Moments of Transition records among
+> Transition). Against the weave change above: 5,089 to 5,103 compiled in
+> scope (of 5,866), 14 gained (both Moments of Transition records among
 > them), none lost, 14 placements moved, as readings tried earlier now pass.
 >
 > **A weave to N2 is the progression (2026-12-08)**: a weave the line whose
 > pass list ends with the next neighbours ("(R;L to N2; L)") carries the
 > progression itself when the source flags none (`implementation.md` §10.1,
 > Hudson's note on Ebb and Flow; reading every such weave this way is the
-> agent's call). Against `rubric` at `a06dd727`: 5,075 to 5,084 compiled in
-> scope (of 5,865), 9 gained (Ebb and Flow, five Woven Road records, Sling
+> agent's call). Against `rubric` at `d0bc665c`: 5,080 to 5,089 compiled in
+> scope (of 5,866), 9 gained (Ebb and Flow, five Woven Road records, Sling
 > Shot and two Cows are Watching dances), none lost, 3
 > placements moved (Kathy's Smile, Lucky in Love, Zig Zag Contra, each now on
 > its weave).
