@@ -1963,7 +1963,10 @@ token was read as the plain role, pairing the robins within their own hands four
   refused (`whoMismatch`), so a reading with the progression elsewhere is tried: a ½, whole or 1½
   turn before the progression, a previous neighbour after one progression (which no placement
   can bring into the hands four), or a next neighbour after two. Flagged as the progression
-  itself, a ½, whole or 1½ turn is danced before its own progression and is always refused *(Hudson, 2026-12-08, from his positions for The Equal
+  itself, a ½, whole or 1½ turn is danced before its own progression and is always refused. The
+  check counts progressions and does not read the set: under the Ring of Power (§10.9), where an
+  earlier figure may leave the set grouped one over, it would still refuse *(agent's call; not measured
+  separately)* *(Hudson, 2026-12-08, from his positions for The Equal
   Turn, Last Hey, Straighten Up and Slide Right and In the Firefly Light: "R1A and R2D **are**
   nextRole2s ... it's measured from where dancers start, not where they currently are")*.
 - **Danced one grouping over.** The turning role turns as the set stands in the other band phase

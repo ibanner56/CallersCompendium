@@ -153,7 +153,7 @@ enum WhoSet {
   /// An `allemande` alone also reads the neighbours the token names
   /// (`Allemande.amongNeighbours`, `docs/fundamentals.md` §10.14): it is
   /// danced one grouping over on an odd number of quarter turns, and refused
-  /// where the neighbours named are not in the hands four; for every
+  /// when the progressions so far leave any other distance than 0; for every
   /// other figure, checking that the pair really are each other's next
   /// neighbours' larks or robins is not built. *(Agent's call, 2026-12-01,
   /// kept to what the dances did before the sync; the alternative, deferring

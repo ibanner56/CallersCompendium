@@ -234,8 +234,10 @@ import writes them only in `who` and reading them as a plain role elsewhere woul
 neighbour they name. An open chain whose first allemande names one is still an open chain. The Caller's Box import writes `N2 Men allemande left` as `nextRole1s` where it used
 to write `role1s` with the note "with N2" (when the two of that role do the figure together;
 a turn alone keeps the note); a `nextRole…` token still marks the progression the
-way that note did (`nextNeighborsProgressionIndex`). Checking that the pair really are each
-other's next neighbours' larks or robins is not built. *(Agent's call, 2026-12-01, keeping
+way that note did (`nextNeighborsProgressionIndex`). An `allemande` alone reads the neighbours
+the token names (fundamentals §10.14) and is refused when the progressions so far leave them
+neither in the hands four nor one grouping over; for every other figure, checking that the pair
+really are each other's next neighbours' larks or robins is not built. *(Agent's call, 2026-12-01, keeping
 what those dances compiled to before the token.)*
 
 Aliases are resolved **at the JSON parse boundary**, so the pure core only ever sees canonical
