@@ -385,7 +385,10 @@ void main() {
       'Formation': 'Duple Minor',
       'ContraForm': 'Improper',
     }, FormationShape.sicilianCircle);
-    final draft = parse({'Type': 'Sicilian Circle', 'Formation': 'Duple Minor'});
+    final draft = parse({
+      'Type': 'Sicilian Circle',
+      'Formation': 'Duple Minor',
+    });
     expect(draft.dance.callingNotes, isNot(contains('Type:')));
     expect(
       draft.issues.map((i) => i.code),
