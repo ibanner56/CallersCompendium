@@ -438,6 +438,21 @@
 > Nelson in the core set, Chain of Fools, Joseph {Dream Dances version},
 > Kiss the Groom, Infinity Continued), none lost, 11 placements moved.
 >
+> **Next neighbours, whoever they are (2026-12-08)**: an allemande with the
+> next or previous neighbours' pairs the dancers the token names, told from
+> their original places, on every turn: within the hands four or one
+> grouping over, wherever they stand, and refused where neither holds them
+> (`fundamentals.md` §10.14, Hudson's ruling). Where reaching one grouping
+> over fails it is refused, where it used to fall back to the hands four.
+> A chain across or hey after it, and its change-over, follow where it was
+> danced, not the count of progressions. Other figures naming these tokens
+> still pair within the hands four (not built). Against `rubric` at
+> `a06dd727`: 5,075 of 5,865 to 5,080 of 5,866 compiled in scope, 7 gained
+> (Half Nelson in the core set, Joseph {Dream Dances version}, Kiss the
+> Groom, Mary Loo's Reel, Larry's Listening, Embrace {contradb.com version},
+> Wicked Brew), 2 lost (Riding the Waves {contradb.com version}, which
+> Hudson excludes, and Star Light), 16 placements moved.
+>
 > **Next and previous counted from the start (2026-12-06)**: the Caller's
 > Box bridge no longer counts a Double's second "N2" role allemande from
 > where the set stands; "next" and "previous", like N2 and N3, count from the

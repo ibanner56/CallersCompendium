@@ -164,7 +164,11 @@ class OperationInvocation {
     Set<int> notServed = const {},
     // A change-over that sends nobody out (fundamentals §10.14).
     bool staysIn = false,
+    // Whether the figure is danced one grouping over, where the caller read
+    // that off the set rather than from its reach (fundamentals §10.14).
+    bool? reached,
   }) {
+    final reaches = reached ?? _reached(progressions);
     if (_steps case final steps?) {
       return _applySteps(
         steps,
@@ -184,7 +188,7 @@ class OperationInvocation {
     bool holds(Formation next) =>
         progression &&
         !operation.isItsOwnProgression &&
-        !_reached(progressions) &&
+        !reaches &&
         !endHasWholeCouple(next) &&
         !(_endPairs &&
             changesOverBecketEndPair(next, exempt: waitingCouples(formation)));
@@ -202,6 +206,7 @@ class OperationInvocation {
             progressions,
             notServed: notServed,
             staysIn: staysIn,
+            reached: reaches,
           ),
           held: false,
         ),
@@ -220,21 +225,22 @@ class OperationInvocation {
     int progressions, {
     Set<int> notServed = const {},
     bool staysIn = false,
+    bool? reached,
   }) {
     if (!progression) return next;
     // A figure that reached along the set re-bands it once more after the
     // change-over ([toggleBandPhase]), which would clear the re-marked
     // couples again and bring them in; there the couples stay exempt, as
     // before, and the toggle keeps the end rows out (agent's call).
-    final reached = _reached(progressions);
+    final reaches = reached ?? _reached(progressions);
     final normalized = applyEndNormalization(
       next,
-      servedRound: reached
+      servedRound: reaches
           ? waitingCouples(before)
           : waitingCouples(before).difference(notServed),
       endPairs: _endPairs,
     );
-    final finished = reached ? toggleBandPhase(normalized) : normalized;
+    final finished = reaches ? toggleBandPhase(normalized) : normalized;
     if (!staysIn) return finished;
     // Only the couples this change-over newly marked are brought back in.
     // A couple waiting out before it is treated as at any change-over by the
@@ -260,8 +266,12 @@ class OperationInvocation {
   /// [progressions] earlier ones, re-marks the couples passed as
   /// `notServed`: not when it reached along the set, nor when it is danced
   /// in several progression steps (`docs/fundamentals.md` §10.3.2).
-  bool reMarksNotServed(int progressions) =>
-      _steps == null && !_reached(progressions);
+  ///
+  /// [reached], when given, says whether it was danced one grouping over, in
+  /// place of reading that from its reach (an allemande naming the next or
+  /// previous neighbours' of a role, read off the set: [Allemande.dancesOver]).
+  bool reMarksNotServed(int progressions, {bool? reached}) =>
+      _steps == null && !(reached ?? _reached(progressions));
 
   /// Whether the figure names dancers a distance along the set, and so has
   /// already moved the set once before the flag asks for more.

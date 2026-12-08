@@ -91,22 +91,47 @@ class FigureFold {
 
   /// Whether [figure]'s change-over sends nobody out: a flagged allemande of
   /// one role with the next (or previous) neighbours' danced one grouping
-  /// over ([Allemande.reachesOver]), on its own while the other role stays put,
+  /// over ([Allemande.dancesOver]), on its own while the other role stays put,
   /// with no shift in the figure before it either (§10.14). One danced
   /// beside a shift is a [Meanwhile], not an [Allemande], and changes over
-  /// as usual. An allemande that [Allemande.apply] fell back to dancing
-  /// within the hands four still counts (`docs/fundamentals.md` §10.14). *(User-ruled 2026-12-06 for
+  /// as usual. *(User-ruled 2026-12-06 for
   /// Half Nelson: "they stay put - that's the key indicator that a couple
   /// isn't shifting out of the set"; reading the figure before as well,
   /// where Mary Cay's shift is danced beside the allemande, is the agent's
   /// call.)*
-  bool _staysIn(OperationInvocation figure) {
+  bool _staysIn(OperationInvocation figure, Formation state) {
     final op = figure.operation;
     return figure.progression &&
         op is Allemande &&
-        op.reachesOver(_progressions) &&
+        _dancedOver(op, state) &&
+        op.endsInWave &&
         !_lastShifted;
   }
+
+  /// Whether [operation], handed [state], is danced one grouping over: an
+  /// allemande naming the next or previous neighbours' of a role, alone or
+  /// in a [Meanwhile], when [Allemande.dancesOver] says it is, any other
+  /// figure when its reach
+  /// ([Operation.reachAfter]) is odd. *(Reading the allemande off the set,
+  /// not its arithmetic, is the agent's call from review, 2026-12-08.)*
+  bool _dancedOver(Operation operation, Formation state) =>
+      switch (_namingAllemande(operation)) {
+        final allemande? => allemande.dancesOver(state, progressions),
+        null => operation.reachAfter(progressions).isOdd,
+      };
+
+  /// The allemande naming the next or previous neighbours' of a role that
+  /// [operation] dances from the set it is handed: the figure itself, or a
+  /// part of a [Meanwhile] ("N2 allemande || men shift left"), whose parts
+  /// all start from that set. Null for any other figure, which reads its
+  /// reach by arithmetic.
+  static Allemande? _namingAllemande(Operation operation) =>
+      switch (operation) {
+        final Allemande a when a.amongNeighbours != null => a,
+        Meanwhile(:final figures) =>
+          figures.map(_namingAllemande).whereType<Allemande>().firstOrNull,
+        _ => null,
+      };
 
   /// An independent copy of this fold's bookkeeping, so a retry can resume
   /// from the same point without disturbing the original.
@@ -191,7 +216,7 @@ class FigureFold {
     final operation = figure.operation;
     return _followReach &&
         !ringOfPowerActive &&
-        !operation.reachAfter(progressions).isOdd &&
+        !_dancedOver(operation, state) &&
         !figure.progression &&
         ((operation is Chain && operation.dir == ChainDirection.across) ||
             (operation is HeyForFour &&
@@ -349,7 +374,7 @@ class FigureFold {
     // swing is with that couple. The other limits are the agent's calls too:
     // only unflagged, and only straight after; see `docs/fundamentals.md`
     // §10.3.0.)*
-    final steppedOut = figure.operation.reachAfter(progressions).isOdd;
+    final steppedOut = _dancedOver(figure.operation, state);
     final facesOut = _ringFacesOut(figure, state);
     if (facesOut) _ringFacedOut = true;
     final follows = _follows(figure, state) || facesOut;
@@ -369,7 +394,9 @@ class FigureFold {
     // A figure danced back home carries nothing after it (§10.12): it names
     // no distance set, so it never sets [_followReach].
     final home = !follows && _neighboursHome(figure, state);
-    final staysIn = _staysIn(figure);
+    final staysIn = _staysIn(figure, state);
+    final named = _namingAllemande(figure.operation);
+    final reached = named == null ? null : steppedOut && named.endsInWave;
     _lastShifted = _hasShift(figure.operation);
     final outcome = home
         ? figure.applyHolding(
@@ -377,6 +404,7 @@ class FigureFold {
             progressions: progressions,
             notServed: notServed,
             staysIn: staysIn,
+            reached: reached,
           )
         : follows
         ? figure
@@ -385,6 +413,7 @@ class FigureFold {
                 progressions: progressions,
                 notServed: notServed,
                 staysIn: staysIn,
+                reached: reached,
               )
               .map(
                 (value) => (
@@ -397,6 +426,7 @@ class FigureFold {
             progressions: progressions,
             notServed: notServed,
             staysIn: staysIn,
+            reached: reached,
           );
     // Whether this step ran a progression's change-over: the flagged figure
     // itself unless it was held, or a held one finishing here.
@@ -416,7 +446,9 @@ class FigureFold {
         next = _endsCrossOver(state, next);
       }
       changedOver = figure.progression && !value.held;
-      reMarked = changedOver && figure.reMarksNotServed(progressions);
+      reMarked =
+          changedOver &&
+          figure.reMarksNotServed(progressions, reached: reached);
       // The couple alone at each end turns around there without waiting
       // out, taking that end's number by the end of the dance (§10.14).
       if (staysIn && changedOver) {

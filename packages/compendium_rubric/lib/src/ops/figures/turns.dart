@@ -97,22 +97,50 @@ final class Allemande extends Operation {
   /// of the dance: 1 for next, -1 for previous (`docs/fundamentals.md`
   /// §10.14). Null for a plain role, or any other [who].
   ///
-  /// After `progressions` the pair stands `amongNeighbours - progressions`
-  /// groupings apart. An odd distance on an odd number of quarter turns is
-  /// danced one grouping over ([apply]); every other allemande pairs within
-  /// the hands four, as a plain role allemande does. *(User-ruled
-  /// 2026-12-06: "Those allemandes should be specifying next role1s and next
-  /// role2s". Limiting it to odd quarter turns is the agent's call: a whole or
-  /// 1½ turn read this way cost Riding the Waves and gained nothing.)*
+  /// Whatever the turn, [apply] pairs the dancers the token names, told from
+  /// their original places: within the hands four when they stand there,
+  /// one grouping over when they stand there, and refused otherwise.
+  /// *(User-ruled 2026-12-06: "Those allemandes should be specifying next
+  /// role1s and next role2s"; 2026-12-08: "you check based on who you know
+  /// nextNeighbors should be, based on starting positions", not by the turn.)*
   final int? amongNeighbours;
 
-  /// Whether this allemande is danced one grouping over after
-  /// [progressions] (see [amongNeighbours]).
+  /// Whether this allemande counts as reaching one grouping over after
+  /// [progressions], by arithmetic: an odd distance left on an odd number of
+  /// quarter turns. It only sizes the set ([reachAfter]); who is paired,
+  /// and so what follows and how it changes over, are read off the set
+  /// ([dancesOver]). *(Agent's call, 2026-12-08: without the turn limit
+  /// here Gypsy O'More {alternate} compiled and Zag and Snag crashed at
+  /// the end check.)*
   bool reachesOver(int progressions) {
     final among = amongNeighbours;
-    return among != null &&
-        (among - progressions).isOdd &&
-        (turn * 4).round().isOdd;
+    return among != null && (among - progressions).isOdd && endsInWave;
+  }
+
+  /// Whether the turn ends in a wave: an odd number of quarters.
+  bool get endsInWave => (turn * 4).round().isOdd;
+
+  /// Whether [apply], handed [formation] after [progressions], dances this
+  /// allemande one grouping over: it names the next or previous neighbours'
+  /// of a role, and they do not stand together within the hands four. Where
+  /// no pair there can be told apart by number (two 2s standing together
+  /// after a diagonal chain), the count of progressions decides. The fold
+  /// reads its stays-in change-over and what follows the reach from this,
+  /// so they go where the dancers actually turned (§10.14).
+  bool dancesOver(Formation formation, int progressions) {
+    final among = amongNeighbours;
+    if (among == null) return false;
+    return !(standsWithinHandsFour(formation) ?? among == progressions);
+  }
+
+  /// Whether the dancers this allemande names stand together within the
+  /// hands four of [formation], told from their original places; null when
+  /// it names no next or previous neighbours, or no pair there can be told
+  /// apart by number.
+  bool? standsWithinHandsFour(Formation formation) {
+    final among = amongNeighbours;
+    if (among == null) return null;
+    return _standsWithNamed(formation, formation, among);
   }
 
   @override
@@ -122,31 +150,54 @@ final class Allemande extends Operation {
     return math.max(own, (amongNeighbours! - progressions).abs());
   }
 
-  /// Danced one grouping over when [reachesOver] (§10.14): the turning
-  /// role's dancers turn as the set stands in the other grouping, and only
-  /// they move; everyone else stays exactly where they stood.
+  /// Pairs the dancers the token names (§10.14). Their pairs are looked for
+  /// within the hands four first, then one grouping over; a grouping counts
+  /// when every pair of the role there of different numbers started
+  /// [amongNeighbours] groupings apart along the set ([_standsWithNamed]).
+  /// Where no such pair stands within the hands four (two 2s together after
+  /// a diagonal chain), it is danced there when the progressions have
+  /// covered the distance. Where neither grouping holds them, it is refused.
   ///
-  /// Each turner then keeps her own row and takes only the column the turn
+  /// Danced one grouping over, the turning role's dancers turn as the set
+  /// stands in the other grouping, and only they move; everyone else stays
+  /// exactly where they stood.
+  ///
+  /// On an odd number of quarters each turner then keeps her own row and
+  /// takes only the column the turn
   /// gives her, unless the side column she would settle into from it holds
   /// a dancer who is not turning, when she takes the row the turn crossed
   /// her into. *(Hudson's positions for Mary Cay's Reel keep each robin in
   /// her own row; the free-side test is the agent's call: keeping the row
-  /// always cost Waffle Two.)*
+  /// always cost Waffle Two.)* A half or whole turn lands where it turned
+  /// *(agent's call, 2026-12-08: keeping the row crashed the "Boys from
+  /// Urbana" dances' half turn from a two-faced line)*.
   ///
-  /// The reading is given up, for the allemande within the hands four, when
-  /// the set has no bands in the other grouping or the turn there refuses,
-  /// or when two dancers would land in one cell.
+  /// It is refused when the turn one grouping over refuses or two dancers
+  /// would land in one cell: dancing it within the hands four instead would
+  /// pair dancers the token does not name *(agent's call, 2026-12-08)*.
   @override
   Result<Formation, OpError> apply(
     Formation formation, {
     int progressions = 0,
   }) {
-    if (!reachesOver(progressions)) {
+    final among = amongNeighbours;
+    if (among == null) {
+      return super.apply(formation, progressions: progressions);
+    }
+    if (!dancesOver(formation, progressions)) {
       return super.apply(formation, progressions: progressions);
     }
     final over = toggleBandPhase(formation);
-    if (handsFourBands(over).isEmpty) {
-      return super.apply(formation, progressions: progressions);
+    if (_standsWithNamed(formation, over, among) != true) {
+      return Err(
+        OpError(
+          ErrorKind.whoMismatch,
+          'allemande names the ${among > 0 ? 'next' : 'previous'} '
+          "neighbours' ${who.key}, who started ${among.abs()} grouping(s) "
+          'along the set, but they stand together neither in the hands four '
+          'nor one grouping over',
+        ),
+      );
     }
     final landed = super.apply(over, progressions: progressions).map((danced) {
       final back = toggleBandPhase(danced);
@@ -162,6 +213,9 @@ final class Allemande extends Operation {
 
       Position landing(DancerId id) {
         final crossed = back.stateOf(id).position;
+        // Only a turn ending in a wave (an odd number of quarters) keeps
+        // its row; a half or whole turn lands where it turned.
+        if (!endsInWave) return crossed;
         final kept = Position(formation.stateOf(id).row, crossed.col);
         if (kept == crossed) return crossed;
         return sideFree(kept.row, kept.col) ? kept : crossed;
@@ -183,9 +237,49 @@ final class Allemande extends Operation {
     });
     return switch (landed) {
       Ok(value: final Formation f) => Ok(f),
-      _ => super.apply(formation, progressions: progressions),
+      Ok() => _notOver('two dancers would land in one cell'),
+      Err(:final error) => _notOver(error.detail ?? error.kind.name),
     };
   }
+
+  /// Whether, with the set grouped as [grouped], every pair of [who] the
+  /// hands fours hold started [among] groupings apart along the set, counted
+  /// from their original places (`homeGrouping`), as `crossHandsFourRefusal`
+  /// checks the neighbour sets. Only pairs of different numbers are checked,
+  /// since next and previous are told by number and direction of travel;
+  /// nor are dancers waiting out in [formation]. With no pair to check it is
+  /// null.
+  bool? _standsWithNamed(Formation formation, Formation grouped, int among) {
+    var checked = false;
+    for (final band in handsFourBands(grouped)) {
+      final pairs = resolveWhoPairs(
+        grouped,
+        who,
+        topRow: band.topRow,
+        bottomRow: band.bottomRow,
+      );
+      for (final pair in pairs) {
+        if (formation.stateOf(pair.a).waitingOut ||
+            formation.stateOf(pair.b).waitingOut ||
+            formation.stateOf(pair.a).number ==
+                formation.stateOf(pair.b).number) {
+          continue;
+        }
+        final actual = homeGrouping(pair.b) - homeGrouping(pair.a);
+        if (actual != among * travelDirection(formation, pair.a)) return false;
+        checked = true;
+      }
+    }
+    return checked ? true : null;
+  }
+
+  Err<Formation, OpError> _notOver(String why) => Err(
+    OpError(
+      ErrorKind.whoMismatch,
+      'allemande with the ${amongNeighbours! > 0 ? 'next' : 'previous'} '
+      "neighbours' ${who.key} cannot be danced one grouping over: $why",
+    ),
+  );
 
   /// The turning pair. A precondition in the relaxed `do_si_do` sense: the
   /// named dancer may be in a different column.

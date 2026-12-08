@@ -36,17 +36,28 @@ import 'result.dart';
 /// outright. A quarter or three-quarter allemande already lands in a wave and
 /// is not read again, and a set whose turning pairs are some across and some
 /// along, or whose centre turners are not on the side lines, has no reading.
+///
+/// An allemande of the next or previous neighbours' of a role has a reading
+/// only where the dancers it names are seen standing together within the
+/// hands four: danced one grouping over, the pairs it would read are not
+/// where the dancers turned, and where no pair there can be told apart by
+/// number it may have been danced either way *(agent's calls from review,
+/// 2026-12-08)*.
 Formation? allemandeWaveReading(
   Formation handed,
   Formation state,
   Allemande allemande,
-) => _turnWaveReading(
-  handed,
-  state,
-  who: allemande.who,
-  hand: allemande.hand,
-  turn: allemande.turn,
-);
+) =>
+    allemande.amongNeighbours != null &&
+        allemande.standsWithinHandsFour(handed) != true
+    ? null
+    : _turnWaveReading(
+        handed,
+        state,
+        who: allemande.who,
+        hand: allemande.hand,
+        turn: allemande.turn,
+      );
 
 /// The short-wave reading of the set [state] that [operation], danced from
 /// [handed], left, for the compiler's retry (`docs/fundamentals.md` §8.5.8);

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:compendium_core/compendium_core.dart' as core;
 import 'package:compendium_rubric/compendium_rubric.dart';
+import 'package:compendium_rubric/src/engine/allemande_waves.dart';
 import 'package:test/test.dart';
 
 /// Allemandes of one role with the next neighbours' dancers of that role
@@ -42,8 +43,9 @@ final _halfNelson = {
   ],
 };
 
-/// Riding the Waves (Caller's Box #15963): its "N2 women allemande left
-/// 1 & 1/2" is danced within the hands four.
+/// Riding the Waves (Caller's Box #15963): the robins its "N2 women
+/// allemande left 1 & 1/2" names stand neither in the hands four nor one
+/// grouping over (Hudson excludes this record).
 final _ridingTheWaves = {
   'ID': '15963',
   'Name': 'Riding the Waves {contradb.com version}',
@@ -93,39 +95,34 @@ Future<Map<String, Object?>> _roleAllemandeRecord(
   ).record;
 }
 
-Future<Dance> _roleAllemandeReading(Map<String, Object?> record) async =>
-    (parseDance(await _roleAllemandeRecord(record))
-            as Ok<Dance, DanceParseError>)
-        .value;
-
 Future<DanceRun> _run(Map<String, Object?> record) async =>
     (await runCallersBoxPayload(jsonEncode(record))).single;
 
 void main() {
   test(
-    "Half Nelson counts B1's N2 from the start, so its partner swing refuses",
+    'Half Nelson compiles, both N2 allemandes pairing who they name',
     () async {
-      // Hudson (2026-12-06): "N2/3/etc measure from starting positions,
-      // along with next/prev role1s and role2s." After the A1 progression
-      // B1's robins' allemande pairs within the hands four, and the B2
-      // partner swing finds dancers who are not partners. Whether the
-      // record should name N3 in B1 is Hudson's call.
-      final result = compile(await _roleAllemandeReading(_halfNelson));
-      expect(result, isA<CompileError>(), reason: '$result');
-      final error = result as CompileError;
-      expect(error.opIndex, 7, reason: '$error');
-      expect(error.opName, 'swing');
-      expect('${error.error}', contains('are not partners'));
+      // Hudson (2026-12-08): "you check based on who you know nextNeighbors
+      // should be, based on starting positions". B1's robins named stand one
+      // grouping over, though the dance has progressed once.
+      final run = await _run(_halfNelson);
+      expect(run.outcome, DanceOutcome.compiled, reason: '${run.detail}');
+      final placed = [
+        for (final w in run.warnings)
+          if (w.kind == WarningKind.assumedProgression) w.opIndex,
+      ];
+      expect(placed, [2, 6]);
     },
   );
 
-  test(
-    'a 1 1/2 turn pairs within the hands four: Riding the Waves compiles',
-    () async {
-      final run = await _run(_ridingTheWaves);
-      expect(run.outcome, DanceOutcome.compiled, reason: '${run.detail}');
-    },
-  );
+  test('a 1 1/2 turn naming robins who stand together in neither grouping is '
+      'refused: Riding the Waves', () async {
+    // Hudson (2026-12-08): next neighbours are told from the start on a
+    // 1½ turn too; neither grouping holds the robins named.
+    final run = await _run(_ridingTheWaves);
+    expect(run.outcome, DanceOutcome.figureRefused, reason: '${run.detail}');
+    expect(run.detail, contains('figure 9 (allemande) whoMismatch'));
+  });
 
   test(
     'the bridge flags both N2 allemandes, with no distance of its own',
@@ -144,20 +141,157 @@ void main() {
 
   group('Allemande.amongNeighbours', () {
     final start = startingFormation(FormationType.becketCw, handsFour: 3);
-    const plain = Allemande(who: WhoSet.role1s, turn: 0.75);
-    const next = Allemande(who: WhoSet.role1s, turn: 0.75, amongNeighbours: 1);
+    final over = toggleBandPhase(start);
 
-    test('a distance the progressions have covered is danced within it', () {
-      expect(
-        '${next.apply(start, progressions: 1)}',
-        '${plain.apply(start, progressions: 1)}',
+    String apply(Allemande a, Formation f) => '${a.apply(f)}';
+
+    for (final turn in [0.5, 0.75, 1.0, 1.5]) {
+      final next = Allemande(
+        who: WhoSet.role1s,
+        turn: turn,
+        amongNeighbours: 1,
       );
-      expect(next.reachAfter(1), plain.reachAfter(1));
+      final plain = Allemande(who: WhoSet.role1s, turn: turn);
+
+      test('from the start a $turn turn pairs one grouping over', () {
+        expect(next.apply(start), isA<Ok<Formation, OpError>>());
+        // A whole turn lands every dancer back in place either way.
+        if (turn != 1.0) {
+          expect(apply(next, start), isNot(apply(plain, start)));
+        }
+      });
+
+      test('a $turn turn pairs within a hands four holding the named', () {
+        // Grouped one over, the larks standing together started one
+        // grouping apart, whatever the count of progressions.
+        expect(apply(next, over), apply(plain, over));
+        expect('${next.apply(over, progressions: 1)}', apply(plain, over));
+      });
+    }
+
+    test('a half turn one grouping over swaps the two larks', () {
+      const next = Allemande(who: WhoSet.role1s, turn: 0.5, amongNeighbours: 1);
+      final danced = (next.apply(start) as Ok<Formation, OpError>).value;
+      final larkCells = {
+        for (final id in start.dancers.keys)
+          if (id.role == Role.lark) start.stateOf(id).position,
+      };
+      var moved = 0;
+      for (final id in start.dancers.keys) {
+        final from = start.stateOf(id).position;
+        final to = danced.stateOf(id).position;
+        if (id.role != Role.lark) {
+          expect(to, from);
+        } else {
+          // Each lark takes another lark's place.
+          expect(larkCells, contains(to));
+          if (to != from) moved++;
+        }
+      }
+      expect(moved, greaterThan(0));
     });
 
-    test('an odd distance on a 3/4 turn reaches one grouping', () {
-      expect(next.reachAfter(0), 1);
-      expect(plain.reachAfter(0), 0);
+    test('previous neighbours, never standing together from the start, '
+        'are refused', () {
+      const prev = Allemande(who: WhoSet.role1s, amongNeighbours: -1);
+      final result = prev.apply(start);
+      expect(result, isA<Err<Formation, OpError>>());
+      expect(
+        (result as Err<Formation, OpError>).error.kind,
+        ErrorKind.whoMismatch,
+      );
+    });
+
+    Formation fold(List<OperationInvocation> figures, Formation from) {
+      final steps = FigureFold();
+      var state = from;
+      for (final (i, figure) in figures.indexed) {
+        state = (steps.step(figure, state, index: i) as Ok<Formation, OpError>)
+            .value;
+      }
+      return state;
+    }
+
+    const chain = OperationInvocation(Chain(who: WhoSet.role2s));
+
+    test('danced within the hands four, its change-over and the chain after '
+        'it are those of a plain role allemande', () {
+      // The fold reads where it was danced, not the arithmetic of its turn
+      // and the count (from review, 2026-12-08).
+      const next = Allemande(
+        who: WhoSet.role1s,
+        turn: 0.75,
+        amongNeighbours: 1,
+      );
+      const plain = Allemande(who: WhoSet.role1s, turn: 0.75);
+      expect(
+        fold(const [
+          OperationInvocation(next, progression: true),
+          chain,
+        ], over).toRolesNotation(),
+        fold(const [
+          OperationInvocation(plain, progression: true),
+          chain,
+        ], over).toRolesNotation(),
+      );
+    });
+
+    test('a chain across straight after a half turn danced one grouping '
+        'over is danced there too', () {
+      const next = Allemande(who: WhoSet.role1s, turn: 0.5, amongNeighbours: 1);
+      final turned = fold(const [OperationInvocation(next)], start);
+      final chained =
+          (const Chain(who: WhoSet.role2s).apply(toggleBandPhase(turned))
+                  as Ok<Formation, OpError>)
+              .value;
+      expect(
+        fold(const [OperationInvocation(next), chain], start).toRolesNotation(),
+        toggleBandPhase(chained).toRolesNotation(),
+      );
+    });
+
+    test('in a meanwhile, the chain after it follows where it was danced', () {
+      const next = Allemande(who: WhoSet.role1s, turn: 0.5, amongNeighbours: 1);
+      expect(
+        fold(const [
+          OperationInvocation(Meanwhile([next])),
+          chain,
+        ], start).toRolesNotation(),
+        fold(const [OperationInvocation(next), chain], start).toRolesNotation(),
+      );
+    });
+
+    test('danced within the hands four, a whole turn reads as a plain one', () {
+      const next = Allemande(who: WhoSet.role1s, amongNeighbours: 1);
+      const plain = Allemande(who: WhoSet.role1s);
+      final danced = (plain.apply(over) as Ok<Formation, OpError>).value;
+      final reading = allemandeWaveReading(over, danced, plain);
+      expect(reading, isNotNull);
+      expect(
+        allemandeWaveReading(over, danced, next)?.toRolesNotation(),
+        reading!.toRolesNotation(),
+      );
+    });
+
+    test(
+      'danced one grouping over, a whole turn has no short-wave reading',
+      () {
+        const next = Allemande(who: WhoSet.role1s, amongNeighbours: 1);
+        final danced = (next.apply(start) as Ok<Formation, OpError>).value;
+        expect(allemandeWaveReading(start, danced, next), isNull);
+      },
+    );
+
+    test('reach is sized by arithmetic on odd quarter turns only', () {
+      const threeQuarter = Allemande(
+        who: WhoSet.role1s,
+        turn: 0.75,
+        amongNeighbours: 1,
+      );
+      const whole = Allemande(who: WhoSet.role1s, amongNeighbours: 1);
+      expect(threeQuarter.reachAfter(0), 1);
+      expect(threeQuarter.reachAfter(1), 0);
+      expect(whole.reachAfter(0), 0);
     });
   });
 }
