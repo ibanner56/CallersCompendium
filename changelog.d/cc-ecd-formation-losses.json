@@ -1,0 +1,15 @@
+{
+  "id": "cc-ecd-formation-losses",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "Importing English dances from a Caller's Companion library now keeps \"Improper\" on a triplet, a quadruplet or an Other formation; before, only a duple minor kept it.",
+      "A Caller's Companion dance typed \"Sicilian Circle\" now imports as a Sicilian circle instead of a duple minor."
+    ]
+  },
+  "core": {
+    "fixed": [
+      "`mapCallersCompanionDance` keeps a stated Improper on every English formation shape, and reads a `.USR` Type of \"Sicilian Circle\" as `FormationShape.sicilianCircle`."
+    ]
+  }
+}

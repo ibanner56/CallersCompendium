@@ -1452,6 +1452,7 @@ const Set<String> _ccFormationTypes = {
   'circle mixer',
   'scatter mixer',
   'longways',
+  'sicilian circle',
 };
 
 /// The repeat order a Caller's Companion square `SubType` names, such as
@@ -1513,6 +1514,12 @@ Formation _mapFormationColumns(CcDanceRecord r, List<ImportIssue> issues) {
   if (type == 'longways') {
     return Formation(FormationShape.longways, detail: detail);
   }
+  // Caller's Companion has no Sicilian circle family: a library gives one
+  // the Sicilian Circle Type, beside the Duple Minor family it fills in by
+  // default, so the Type names the shape.
+  if (type == 'sicilian circle') {
+    return Formation(FormationShape.sicilianCircle, detail: detail);
+  }
   switch (family) {
     case 'four facing four':
       return Formation(FormationShape.fourFaceFour, detail: detail);
@@ -1568,9 +1575,11 @@ Formation _mapFormationColumns(CcDanceRecord r, List<ImportIssue> issues) {
 /// square set (or the circle of a big circle), which a square dance takes
 /// too.
 ///
-/// Improper only when the source says so: contra reads a formation that
-/// states no start as improper, but an ECD dance's improper flag defaults to
-/// proper (ADR-006 §9.2 point 2), so an unstated start is left proper. A text
+/// Improper when, and only when, the source says so, whatever the shape:
+/// contra reads a formation that states no start as improper, but an ECD
+/// dance's improper flag defaults to proper (ADR-006 §9.2 point 2), so an
+/// unstated start is left proper. A square set keeps a stated start in its
+/// detail instead, as it keeps the rest of what the source said. A text
 /// export's "Duple Minor", which names no contra shape, is ECD's duple minor.
 Formation _mapEcdFormation(
   CcDanceRecord record,
@@ -1765,6 +1774,13 @@ Formation _mapEcdShape(
   }
   if (source.shape == FormationShape.dupleImproper && !statesImproper) {
     return mapped.copyWith(improper: false);
+  }
+  // A stated "Improper" is kept on every shape, not only a duple minor's:
+  // a triplet, a quadruplet or an Other formation marked Improper lost it,
+  // since only a duple shape carries a start. Which couples are improper is
+  // not said, and the flag says no more than that (ADR-009 §1.3, D7).
+  if (statesImproper && !mapped.improper) {
+    return mapped.copyWith(improper: true);
   }
   return mapped;
 }

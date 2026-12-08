@@ -706,8 +706,11 @@ declines the collapse.
   Sets → Programs; user fields → typed custom fields (below).
 - **Formation (#1972).** A `.USR` states the formation in separate `Dance`
   columns, and they are read together rather than taking the first non-empty
-  one. `Type` "Circle Mixer"/"Scatter Mixer"/"Longways" gives that shape (the
-  two mixers with `mixer: true`). Otherwise the `Formation` family decides: Four
+  one. `Type` "Circle Mixer"/"Scatter Mixer"/"Longways"/"Sicilian Circle"
+  gives that shape (the two mixers with `mixer: true`). CC has no Sicilian
+  circle family, so a library types one "Sicilian Circle" beside the Duple
+  Minor family it fills in by default; the Type names the shape (until
+  8 December 2026 the dance read as a duple minor, with a "Type:" note). Otherwise the `Formation` family decides: Four
   Facing Four, Triplet, Triple Minor (its `ContraForm` start as the detail),
   Square (`other`, detail "Square"; the dance form comes from `Type`; a
   square dance's formation is then one of a square's shapes,
@@ -3147,7 +3150,12 @@ string still takes any "square"), so an unknown family is kept as its `cc_unmapp
   starts "Becket" as four, so "half way" is two places on import, in the
   conversion and in free-text entry, which takes the formation detail too.
   A Becket starts with partners side by side, neither proper nor improper, so
-  its **Starts improper** stays off (implementer's call). These formation rules belong to the English
+  its **Starts improper** stays off (implementer's call). A stated
+  "Improper" turns **Starts improper** on whatever the shape: until
+  8 December 2026 only a duple minor kept it, and a triplet, quadruplet or
+  Other formation marked Improper lost the word, with no warning (ADR-009
+  §1.3). Caller's Companion does not say which couples are improper, and
+  the flag says no more than that. These formation rules belong to the English
   reading, so they hold for a dance typed English whatever the answer. Closing the question
   plans nothing. The answer is held per file bytes in an `Expando`, so
   trying a file again after a failed plan does not ask again, and the
