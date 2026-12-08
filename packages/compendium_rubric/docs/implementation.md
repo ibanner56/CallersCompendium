@@ -211,6 +211,8 @@ behind §3.5's equality rule.
                         ? Compiled(state)      // note: the RAW state, offsets and all
                         : endsWithinOneColumn(settled, expected)   // right rows, numbers and order, ≤1 column off
                           ? Compiled(state) + endedColumnOffset warning
+                        : an end couple out, its partners traded (architecture §3.5)
+                          ? Compiled(state) + endCoupleChangedOver
                           : Mismatch(actual: state, expected: expected)
                       on anything but Compiled, re-fold from the figure after each
                       remembered figure, from each of its readings, and return the
@@ -541,6 +543,7 @@ index.
 | `passThroughSettledRetry` | engine (`compile`) | the dance was danced on from a pass through out of short waves read on the side lines instead of in short waves with the couple beyond, after the next figure or one further on refused, or the dance landed elsewhere, and then compiled *(the pass through landing in short waves user-ruled 2026-12-04; this retry and its warning are the agent's calls)* |
 | `spinOrbitRetry` | engine (`compile`) | the dance was danced on with a centre same-role swing ended with each pair in the other's place (the Spin Orbit Decoupler), after the next figure or one further on refused, or the dance landed elsewhere, and then compiled *(retry user-ruled 2026-12-03; the warning, and the retry on a dance that lands elsewhere, are the agent's calls)* |
 | `endedColumnOffset` | engine (comparison) | the dance compiled with every dancer in the expected row but some one column off *(user-ruled 2026-11-24)* |
+| `endCoupleChangedOver` | engine (comparison) | the dance compiled with a couple waiting out alone at an end standing with its partners in each other's places *(Hudson's note on Moments of Transition, 2026-12-08; the waiting-out and number limits and the near miss are the agent's calls)* |
 
 Three rules about warnings:
 
@@ -804,7 +807,8 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 >
 > **One retry by the next neighbours** *(user-ruled)*. When the positional placement does
 > not compile, or compiles only as a near miss (one column off,
-> `endedColumnOffset`; a retry then replaces it only if it matches exactly;
+> `endedColumnOffset`, or with a couple waiting out at an end changed over,
+> `endCoupleChangedOver`; a retry then replaces it only if it matches exactly;
 > extending the retries to near misses is the agent's call, 2026-11-24; a
 > compile from an allemande's short waves is a plain pass, user-ruled
 > 2026-11-25),
@@ -827,7 +831,15 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 > since it must be done by then, and so does a walk forward to them ("Walk
 > forward to N2", imported as a `pass_through` noted `to n2`, however the walkers or annotations are
 > written) *(agent's call,
-> 2026-12-05, from Hudson's note on Mountains in Sunny Windows)*. A note-only mention followed later by a figure
+> 2026-12-05, from Hudson's note on Mountains in Sunny Windows)*. A weave the
+> line that takes the hands four to the next neighbours ("Weave the line with
+> partner (R;L to N2; L)", a `zig_zag` with a note clause `to N2` that speaks
+> of the whole hands four, or such a weave inside a container) is the
+> progression itself (unless the figure also names `nextNeighbors` in a
+> param, which places the progression before it) and is never skipped as an
+> excursion, also in the alternating
+> reading's first half *(Hudson's note on Ebb and Flow, 2026-12-08:
+> "Progression is on figure 1"; every such weave is the agent's call)*. A note-only mention followed later by a figure
 > naming plain `neighbors` is an excursion out of the minor set and back, so it
 > is skipped and the scan goes on; a param mention is never skipped. A note
 > clause that speaks of only some dancers or of other neighbours too ("M1 with

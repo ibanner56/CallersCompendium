@@ -800,8 +800,11 @@ Formation? _intoOpeningWaves(Dance dance, Formation expected) =>
 ///
 /// An exact match after [normalizeWaveOffsets] is [Compiled]. So is a near
 /// miss [endsWithinOneColumn] accepts, with an added
-/// [WarningKind.endedColumnOffset] naming the dancers off their column.
-/// Anything else is a [Mismatch].
+/// [WarningKind.endedColumnOffset] naming the dancers off their column. So
+/// is an end where the only difference is a couple waiting out alone at an
+/// end with its partners in each other's places ([_endCouplesAsExpected]),
+/// with an added [WarningKind.endCoupleChangedOver]. Anything else is a
+/// [Mismatch].
 CompileResult judgeEnd(
   Formation state,
   Formation expected, {
@@ -828,7 +831,66 @@ CompileResult judgeEnd(
       ],
     );
   }
+  // A couple alone at an end, the same couple the oracle expects there, may
+  // stand changed over or not: it is waiting out, and changes over there
+  // while it waits *(Hudson's failure-sheet note on Moments of Transition,
+  // Caller's Box #10596, 2026-12-08: "they're *out*, that's *fine*")*.
+  final atEnds = _endCouplesAsExpected(settled, expected);
+  if (atEnds != null && atEnds.formation == expected) {
+    return Compiled(
+      state,
+      warnings: [
+        ...warnings,
+        Warning(
+          WarningKind.endCoupleChangedOver,
+          detail: 'changed over at an end: ${atEnds.dancers.join(', ')}',
+        ),
+      ],
+    );
+  }
   return Mismatch(actual: state, expected: expected, warnings: warnings);
+}
+
+/// [actual] with each end row that holds one couple alone, the same couple
+/// [expected] holds alone there waiting out, with the partners in each
+/// other's places and each with the number [expected] gives it, moved to
+/// [expected]'s places and facings; with the dancers moved. `null` when no
+/// end row differs that way. Accepting it only for a couple waiting out at
+/// an end, with its numbers as expected, is the agent's call (from review).
+({Formation formation, List<DancerId> dancers})? _endCouplesAsExpected(
+  Formation actual,
+  Formation expected,
+) {
+  if (actual.rowCount != expected.rowCount) return null;
+  final updates = <DancerId, DancerState>{};
+  for (final row in {0, actual.lastRow}) {
+    final here = actual.dancersInRow(row).toSet();
+    final there = expected.dancersInRow(row).toSet();
+    if (here.length != 2 || here.length != there.length) continue;
+    if (!here.containsAll(there)) continue;
+    final [a, b] = here.toList();
+    if (a.coupleIndex != b.coupleIndex) continue;
+    // Only a couple the oracle has waiting out at that end.
+    if (!expected.stateOf(a).waitingOut || !expected.stateOf(b).waitingOut) {
+      continue;
+    }
+    // Only the change-over itself: each partner in the other's place, with
+    // the number expected.
+    if (actual.stateOf(a).position != expected.stateOf(b).position ||
+        actual.stateOf(b).position != expected.stateOf(a).position ||
+        actual.stateOf(a).number != expected.stateOf(a).number ||
+        actual.stateOf(b).number != expected.stateOf(b).number) {
+      continue;
+    }
+    updates[a] = expected.stateOf(a);
+    updates[b] = expected.stateOf(b);
+  }
+  return updates.isEmpty
+      ? null
+      : (
+          formation: actual.withUpdates(updates),
+          dancers: updates.keys.toList(),
+        );
 }
 
 /// Whether [dance] opens by forming short waves and ends by forming them
@@ -843,9 +905,10 @@ bool _endsInOpeningWaves(Dance dance) =>
 /// west to east: the near miss [compile] accepts, with
 /// [WarningKind.endedColumnOffset].
 ///
-/// Only the column is relaxed. A wrong number (a couple at an end whose
+/// Only the column is relaxed. Here a wrong number (a couple at an end whose
 /// change-over never ran) or two dancers trading places in a row is still a
-/// mismatch.
+/// mismatch; [judgeEnd] accepts the trade separately for a couple waiting
+/// out at an end.
 bool endsWithinOneColumn(Formation actual, Formation expected) {
   if (actual.rowCount != expected.rowCount) return false;
   if (actual.dancers.length != expected.dancers.length) return false;

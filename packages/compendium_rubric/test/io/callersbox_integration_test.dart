@@ -861,26 +861,26 @@ void main() {
           'CallingNotes': <Object?>[],
         });
 
-    /// Rowdy Rendezvous (Caller's Box #18981, permission `full`). It flags no
+    /// A Dance for Stan (Caller's Box #131, permission `full`). It flags no
     /// progression, and neither the positional nor the next-neighbours
-    /// reading compiles it.
-    String rowdy({bool tilde = true}) => payload('18981', 'CCW', [
-      ['(6) Circle left 3/4', '(10) Neighbor swing'],
+    /// reading compiles it. (Rowdy Rendezvous, #18981, served here until its
+    /// positional reading compiled with an end couple changed over,
+    /// 2026-12-08.)
+    String stan({bool tilde = true}) => payload('131', 'CW', [
+      ['(2) Shift left', '(6) Circle left 3/4', '(8) Neighbor swing'],
+      ['(16) Hey (ML;PR;WL;NR;ML;PR;WL;NR${tilde ? '~' : ''})'],
       [
-        '(8) In long lines, go forward and back',
-        '(8) On right diagonal, right and left through with neighbor',
-      ],
-      [
-        '(8) On right diagonal, ladies chain to shadow',
-        '(8) Hey 1/2 (WR;NL;MR${tilde ? '~' : ''})',
+        '(6) Men allemande left 1 & 1/4',
+        '(6) Hands-across star left 3/4 (women behind neighbor)',
+        '(4) Shadow allemande right 1',
       ],
       ['(4) Partner balance', '(12) Partner swing'],
     ]);
 
     test('it compiles a dance progressing on its marked hey', () async {
-      final runs = await runCallersBoxPayload(rowdy(), label: '18981');
+      final runs = await runCallersBoxPayload(stan(), label: '131');
       expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
-      expect(runs.single.assumedProgressionAt, 5);
+      expect(runs.single.assumedProgressionAt, 3);
       expect(
         runs.single.warnings.map((w) => w.detail),
         contains(contains('marks partial ("~")')),
@@ -888,10 +888,7 @@ void main() {
     });
 
     test('without the "~" the same dance does not compile', () async {
-      final runs = await runCallersBoxPayload(
-        rowdy(tilde: false),
-        label: '18981',
-      );
+      final runs = await runCallersBoxPayload(stan(tilde: false), label: '131');
       expect(runs.single.outcome, isNot(DanceOutcome.compiled));
     });
 
@@ -2149,6 +2146,97 @@ void main() {
       }
     });
 
+    test('a weave the line to N2 is the progression itself', () {
+      // Hudson's note on Ebb and Flow (Caller's Box #10408, 2026-12-08):
+      // "Progression is on figure 1", its weave "(R;L to N2; L)".
+      final dance = _shapedLike(
+        shape: core.FormationShape.dupleImproper,
+        figures: [
+          core_test.testFigure(
+            move: 'zig_zag',
+            params: {'who': 'partners', 'slide': 'right'},
+            note: 'R;L to N2; L; form two-faced line',
+          ),
+          figure('star_promenade', {'who': 'partners'}),
+          figure('hey', {'pass2': 'nextNeighbors'}),
+          figure('swing', {'who': 'partners'}),
+        ],
+      );
+      expect(nextNeighborsProgressionIndex(dance), 0);
+    });
+
+    test(
+      'a weave whose N2 clause speaks of one role is not the progression',
+      () {
+        final dance = _shapedLike(
+          shape: core.FormationShape.dupleImproper,
+          figures: [
+            core_test.testFigure(
+              move: 'zig_zag',
+              params: {'who': 'partners', 'slide': 'right'},
+              note: 'R;L to N2 W1; R',
+            ),
+            figure('star_promenade', {'who': 'partners'}),
+            figure('hey', {'pass2': 'nextNeighbors'}),
+            figure('swing', {'who': 'partners'}),
+          ],
+        );
+        expect(nextNeighborsProgressionIndex(dance), isNot(0));
+      },
+    );
+
+    /// Ebb and Flow (Caller's Box #10408, permission `full`), verbatim.
+    test('Ebb and Flow compiles, progressing on its weave', () async {
+      final runs = await runCallersBoxPayload(
+        jsonEncode({
+          'ID': '10408',
+          'Name': 'Ebb and Flow',
+          'Permission': 'full',
+          'FormationBase': 'Duple Minor - Improper',
+          'FormationDetail': '',
+          'Progression': 'Single',
+          'phrases': [
+            {
+              'name': 'A1',
+              'figures': [
+                '(6) Weave the line with partner (R;L to N2; L); '
+                    'form two-faced line',
+                '(4) Partner star promenade 1/2 (WR)',
+                '(6) Partner butterfly whirl clockwise',
+              ],
+            },
+            {
+              'name': 'A2',
+              'figures': ['(8) Hey 1/2 (ML;N2R;WL)', '(8) Partner swing'],
+            },
+            {
+              'name': 'B1',
+              'figures': [
+                '(6) Circle left 3/4 [with N2]',
+                '(10) N2 neighbor swing',
+              ],
+            },
+            {
+              'name': 'B2',
+              'figures': [
+                '(8) In long lines, go forward and back while N2 neighbor '
+                    'roll away (W roll L, M side-step R)',
+                '(8) Circle right 1 [with N2]',
+              ],
+            },
+          ],
+        }),
+      );
+      expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+      expect(
+        [
+          for (final w in runs.single.warnings)
+            if (w.kind == WarningKind.assumedProgression) w.opIndex,
+        ],
+        [0],
+      );
+    });
+
     test('a walk forward to N2 inside a container counts', () {
       final dance = _shapedLike(
         shape: core.FormationShape.dupleImproper,
@@ -2161,6 +2249,29 @@ void main() {
               figure('stand_still'),
             ],
           ),
+          figure('swing', {'who': 'partners'}),
+        ],
+      );
+      expect(nextNeighborsProgressionIndex(dance), 1);
+    });
+
+    test('a weave to N2 inside a container counts', () {
+      final dance = _shapedLike(
+        shape: core.FormationShape.dupleImproper,
+        figures: [
+          figure('circle'),
+          core.Figure.meanwhile(
+            beats: 8,
+            figures: [
+              core_test.testFigure(
+                move: 'zig_zag',
+                params: {'who': 'partners', 'slide': 'right'},
+                note: 'R;L to N2; L',
+              ),
+              figure('stand_still'),
+            ],
+          ),
+          figure('star_promenade', {'who': 'partners'}),
           figure('swing', {'who': 'partners'}),
         ],
       );

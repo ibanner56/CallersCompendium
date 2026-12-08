@@ -65,6 +65,7 @@ supplied: inputFormationType, successCondition, [op0, op1, … opK]
   ┌─ 3.5 VERIFY ─────────────────────────────────────────────────┐
   │ actual == expected ?  → Compiled (success)                     │
   │ same but ≤1 column off? → Compiled + endedColumnOffset warning │
+  │ end couple out, changed over? → Compiled + endCoupleChangedOver│
   │                else   → Did-not-compile (mismatch)             │
   └───────────────────────────────────────────────────────────────┘
 ```
@@ -192,6 +193,16 @@ comparison would call a correct dance a mismatch purely because it had not yet s
 the formation it ends in. The success oracle walks a **settled** set, so `actual` is projected
 through the same §8.5.4 normalization the next figure would have applied to it, and the two are
 compared on that footing. *(User-ruled.)*
+
+**A couple out at an end may stand changed over** *(Hudson's note on Moments of Transition,
+2026-12-08: "they're *out*, that's *fine*")*. When the only difference is an end row holding one
+couple alone, the couple `expected` holds alone there waiting out, with the partners in each
+other's places and each with the number `expected` gives it, the dance compiles, with an
+`endCoupleChangedOver` warning: that couple changes over while it waits. The Caller's Box import
+treats that warning as a near miss, as it does `endedColumnOffset`, so a later reading that matches
+exactly wins. Only the end rows, only a couple waiting out, only the partners' trade with numbers
+as expected, and the near miss are the agent's calls (the waiting-out and number limits from
+review: without them a Double whose end couples finish on the wrong sides would pass).
 
 **A dance one column off still passes** *(user-ruled 2026-11-24)*. If the settled state is not
 equal to `expected`, but every dancer has the expected couple number, is in the row `expected`

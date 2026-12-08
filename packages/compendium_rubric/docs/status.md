@@ -438,6 +438,25 @@
 > Nelson in the core set, Chain of Fools, Joseph {Dream Dances version},
 > Kiss the Groom, Infinity Continued), none lost, 11 placements moved.
 >
+> **An end couple out may stand changed over (2026-12-08)**: a dance whose
+> end differs from the oracle's only in a couple waiting out alone in an end
+> row, with the partners in each other's places and the numbers expected,
+> compiles as a near miss (`endCoupleChangedOver`), since that couple
+> changes over while it waits (`architecture.md` §3.5, Hudson's note on
+> Moments of Transition). With the weave change below, against `rubric` at
+> `d0bc665c`: 5,080 to 5,100 compiled in scope (of 5,866), 20 gained (both
+> Moments of Transition records and Ebb and Flow among them), none lost, 3
+> placements moved, all onto a weave.
+>
+> **A weave to N2 is the progression (2026-12-08)**: a weave the line that
+> takes the hands four to the next neighbours ("(R;L to N2; L)") carries the
+> progression itself when the source flags none (`implementation.md` §10.1,
+> Hudson's note on Ebb and Flow; reading every such weave this way is the
+> agent's call). Measured with the end change above: its 9 gains are Ebb and
+> Flow, five Woven Road records, Sling Shot and two Cows are Watching
+> dances, and Kathy's Smile, Lucky in Love and Zig Zag Contra now progress on
+> their weave.
+>
 > **Next neighbours, whoever they are (2026-12-08)**: an allemande with the
 > next or previous neighbours' pairs the dancers the token names, told from
 > their original places, on every turn: within the hands four or one
