@@ -3334,12 +3334,28 @@ void main() {
       );
     });
 
-    test('without its "face next" note Spare Parts does not compile', () async {
+    test('without its "face next" note Spare Parts compiles only as a near '
+        'miss from the shadows\' grouping, progressing on the chain', () async {
+      // Before the shadows' grouping last resort (fundamentals §10.15) it did
+      // not compile at all. It now does, only as a near miss
+      // (endCoupleChangedOver), from the shadow California twirl's grouping,
+      // with its progression on the diagonal chain, which is not where
+      // Hudson's note puts it: the note is what puts it on the petronella,
+      // with no retry.
       final runs = await runCallersBoxPayload(
         spareParts(faceNext: ''),
         label: '12030',
       );
-      expect(runs.single.outcome, isNot(DanceOutcome.compiled));
+      final run = runs.single;
+      expect(run.outcome, DanceOutcome.compiled, reason: '${run.detail}');
+      expect(
+        [for (final w in run.warnings) '${w.kind.key}@${w.opIndex}'],
+        [
+          'assumedProgression@2',
+          'shadowPhaseRetry@5',
+          'endCoupleChangedOver@null',
+        ],
+      );
     });
   });
 

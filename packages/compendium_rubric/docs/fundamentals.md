@@ -2239,7 +2239,8 @@ from where it leaves the set. Not read this way: a flagged figure, a container (
 reaches, §10.3.0), a figure after a progression, or a figure under the Ring of
 Power (§10.9). Lints, the readings after the figure (§8.5.8) and the next figure's end trades read
 the set the figure was danced from, crossed couple included. It raises no warning, is kept only if the whole dance
-then compiles, and runs after every other last resort.
+then compiles, and runs after every other last resort but the extra quarter turn (§8.5.6) and the
+shadows' grouping (§10.15).
 
 Song in the Night now ends where Hudson's positions do, except that Rubric's change-over crosses
 the couple waiting at the bottom over too (§10.3.2), where his grid leaves it on its side.
@@ -2375,6 +2376,52 @@ it), whose robins named stand in neither grouping, and Star Light, after its dia
 chain. 16 placements moved, most from the first N2 mention to the final swing, as the positional
 reading now compiles: In the Firefly Light now progresses on its final swing, not the star its
 positions show.*
+
+### 10.15 The shadows' grouping kept — a figure naming shadows read one hands four along
+
+> **Status:** from Hudson's notes on Another Slice of Pinewoods (Caller's Box 10263), Hidebehind
+> Reel (10497) and Petro Swing (14062), 2026-12-09. "Like `neighbors`, `shadows` can mean either
+> 'the shadow currently in this hands-four' or 'the shadow one offset away from my partner'."
+> In Hidebehind Reel the ladies chain after the shadow allemande "should be with hands-four
+> starting at row 1"; in Petro Swing, from the shadow swing to the end of figure 5, "there is a
+> couple standing out at the top and bottom", and the second and third petronellas leave out row
+> 0 and the last row; in Another Slice of Pinewoods, after the double slice, the pass through
+> with the first shadows passes "someone other than the dancer they starred with". The two
+> readings below, the figures they cover and making them a last resort are the agent's calls.
+
+When a dance with a top-level figure naming shadows does not compile any other way, `compile`
+runs it once more (`withShadowPhaseKept`, together with the earlier end trades of §10.7) with one
+more reading after each such figure among the readings §8.5.8 retries from
+(`shadowPhaseReadingAfter`):
+
+- **A figure that dances its shadows one band phase over** (a `shadows` set among its dancer
+  sets and no distance set, the shadows standing together only one phase over, or in both with
+  the remembered shadows picking that one; see `taxonomy.md`, "Shadows") hands the set back
+  afterwards, unless it keeps the shadows' phase (a roll away). Read instead, the set stays one
+  band phase over after it (`Operation.handsBackShadowPhase`), so the figures after it are
+  danced in the shadows' hands fours, with a couple standing out at each end, until a figure's
+  own grouping moves the set on (a partner swing finds partners where they stand, §10.3). A
+  figure that danced its shadows where it was handed the set has nothing to keep and no
+  reading. The test is on the top-level figure: a container holding such a figure is read as a
+  whole, and a pass through naming shadows inside one is not read.
+- **An unflagged `pass_through` along or across the set naming shadows**, whose `who` is
+  descriptive and which passes in the grouping it is handed, is read instead as danced one band phase over, and
+  the set stays there. Caller's Box writes the first and second shadows as `S1` and `S2`, and
+  the import keeps "[with shadow S2]" on a star only as a note, so after a star with the second
+  shadows the pass through with the first ones is in the other phase.
+
+The retry follows §8.5.8's: a refusal straight after the figure is re-run from the next figure
+with the set in that reading, a refusal further on or a dance landing elsewhere from the figure
+after each earlier figure with a reading, each kept only if the whole dance then compiles, with a
+`shadowPhaseRetry` warning. It runs after every other last resort. Tried among the ordinary
+readings instead, it compiled three more dances but changed how eight that already compile get
+there, three of them moving their assumed
+progression.
+
+*Measured 2026-12-09 against `rubric` at `d76b9dd4`: 5,156 to 5,167 of 6,012 compiled in scope, 11
+gained (the three dances of the notes, Mad Slice, NEFFA Mind, Retrograde Motion, both versions of
+Will Ye No Come Back, The Ultimate Reunion and both versions of The Birds are the Words), none
+lost, no placement moved, and no compiling dance's warnings changed.*
 
 ## 11. Worked Example — 8 dancers at the standard start (2 h4, 4 couples ⇒ 4×5)
 

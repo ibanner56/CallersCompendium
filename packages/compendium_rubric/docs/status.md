@@ -450,6 +450,18 @@
 > none lost; four variants of To Mike, from Jennifer, already failing, now
 > end as mismatches rather than refusing their swing.
 >
+> **The shadows' grouping kept (2026-12-09)**: when a dance with a figure
+> naming shadows does not compile any other way, it is run once more with
+> the set kept one band phase over after such a figure, or a pass through
+> naming shadows danced there, as a reading the retries try
+> (`fundamentals.md` §10.15, a `shadowPhaseRetry` warning). From Hudson's
+> notes on Another Slice of Pinewoods, Hidebehind Reel and Petro Swing
+> ("`shadows` can mean either 'the shadow currently in this hands-four' or
+> 'the shadow one offset away from my partner'"); the readings and making
+> them a last resort are the agent's calls. Against `rubric` at `d76b9dd4`:
+> 5,156 to 5,167 compiled in scope (of 6,012), 11 gained, none lost, no
+> placement moved.
+>
 > **New Be Do Be Do (2026-12-09)**: the pair sliding two places in a
 > `rory_o_more` now keeps their rows and trades columns (Hudson: "larks
 > don't trade completely, they retain their rows and only trade columns"),
