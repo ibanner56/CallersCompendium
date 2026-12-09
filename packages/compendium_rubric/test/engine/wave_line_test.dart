@@ -220,6 +220,16 @@ void main() {
       }
     });
 
+    test('flagged as the progression, the entry is refused: the change-over '
+        'would re-band the set under the wave', () {
+      final result = const OperationInvocation(
+        _partnersRight,
+        progression: true,
+      ).apply(_across);
+      expect(result, isA<Err<Formation, OpError>>(), reason: '$result');
+      expect('$result', contains('as the progression into the long wave'));
+    });
+
     test(
       'Pinehurst Road compiles, progressing on its last allemande',
       () async {
@@ -238,27 +248,65 @@ void main() {
   });
 
   group('a shoulder round ¾ of a pair across a band', () {
-    test('lands in its centre column, as Hudson drew For Brinda', () {
-      final set = _set(const [
-        'L2-B . . . R2-B',
-        'R1-A . . . L1-A',
-        'L2-D . . . R2-D',
-        'R1-C . . . L1-C',
-      ]);
-      final turned = _ok(
-        const ShoulderRound(
-          who: WhoSet.role2s,
-          shoulder: Hand.right,
-          turn: 0.75,
+    // For Brinda after its neighbour swing, everyone facing across.
+    final swung = _set(const [
+      'L2-B . . . R2-B',
+      'R1-A . . . L1-A',
+      'L2-D . . . R2-D',
+      'R1-C . . . L1-C',
+    ]);
+    final set = swung.withUpdates({
+      for (final entry in swung.dancers.entries)
+        entry.key: entry.value.copyWith(
+          facing: entry.value.col == 0 ? Facing.acrossEast : Facing.acrossWest,
         ),
+    });
+    const robinsRound = ShoulderRound(
+      who: WhoSet.role2s,
+      shoulder: Hand.right,
+      turn: 0.75,
+    );
+
+    test('while the other role shifts, lands in the centre column, as '
+        'Hudson drew For Brinda', () {
+      final turned = _ok(
+        const Meanwhile([
+          robinsRound,
+          Shift(who: WhoSet.role1s, direction: 'right'),
+        ]),
         set,
       );
       expect(turned.toRolesNotation(), const [
-        'L2-B . R2-B . .',
-        '. . R1-A . L1-A',
-        'L2-D . R2-D . .',
-        '. . R1-C . L1-C',
+        '. . R2-B . L1-A',
+        'L2-B . R1-A . .',
+        '. . R2-D . L1-C',
+        'L2-D . R1-C . .',
       ]);
+    });
+
+    test('a half or whole turn while the other role shifts is not moved '
+        'into the centre column', () {
+      for (final turn in const [0.5, 1.5]) {
+        final result = Meanwhile([
+          ShoulderRound(who: WhoSet.role2s, shoulder: Hand.right, turn: turn),
+          const Shift(who: WhoSet.role1s, direction: 'right'),
+        ]).apply(set);
+        if (result case Ok(:final value)) {
+          expect(
+            [
+              for (final row in [0, 1]) value.dancerAt(Position(row, 2)),
+            ],
+            everyElement(isNull),
+            reason: 'turn $turn: ${value.toRolesNotation()}',
+          );
+        }
+      }
+    });
+
+    test('on its own is still refused: Hudson drew the pair beside the other '
+        'role there (One for Larry)', () {
+      final result = robinsRound.apply(set);
+      expect(result, isA<Err<Formation, OpError>>(), reason: '$result');
     });
 
     test('For Brinda compiles', () async {

@@ -799,7 +799,6 @@ final class ShoulderRound extends Operation {
     // along-the-set rule from the settled cells.
     final settled = normalizeWaveOffsets(formation, alsoOutsideBands: true);
     if (_ontoSides(formation) != null) return null;
-    if (_intoCentre(formation) != null) return null;
     return _requireAlongTheSet(
       settled,
       name,
@@ -852,7 +851,10 @@ final class ShoulderRound extends Operation {
   /// hands four's band, turns into the centre column where an `allemande`
   /// joined by this [shoulder]'s hand lands ([quarterTurnAcrossIntoCentre],
   /// §8.5.6); `null` when a pair does not stand so, two would share a cell,
-  /// or one would land on a dancer who stays put. Each pair must stand on
+  /// or one would land on a dancer who stays put. Danced only inside a
+  /// `meanwhile` while the other role shifts ([_ShoulderRoundIntoCentre]):
+  /// Hudson drew One for Larry, where the other role stays put, with the
+  /// pair beside them in c1 and c3 instead, so that case stays deferred. Each pair must stand on
   /// the two side columns as handed (not in a wave's offsets or the centre
   /// column); the landing is then read from the settled set, as the
   /// allemande's is. *(Agent's call, 2026-12-09, from
@@ -860,6 +862,7 @@ final class ShoulderRound extends Operation {
   /// the two sides of a band ends with them in the band's centre cells,
   /// where the allemande's ratified landing puts them.)*
   Formation? _intoCentre(Formation formation) {
+    if (!rotationAmountOf(turn).landsInWave) return null;
     final settled = normalizeWaveOffsets(formation, alsoOutsideBands: true);
     final pairs = whoPairsInSet(settled, who);
     if (pairs.isEmpty) return null;
@@ -911,7 +914,7 @@ final class ShoulderRound extends Operation {
   Result<Formation, OpError> perform(Formation formation) {
     final amount = rotationAmountOf(turn);
     if (amount.landsInWave) {
-      final onto = _ontoSides(formation) ?? _intoCentre(formation);
+      final onto = _ontoSides(formation);
       if (onto != null) return Ok(onto);
       final pairs = whoPairsInSet(formation, who);
       final held = [
@@ -1271,4 +1274,62 @@ final class StarPromenade extends Operation {
       'star_promenade(${who.key}, $turn'
       '${centre == null ? '' : ', centre ${centre!.key}'}'
       '${centreHand == null ? '' : ', ${centreHand!.key} hand'})';
+}
+
+/// A `shoulder_round` of one role, across a band, danced into the centre
+/// column ([ShoulderRound._intoCentre], §8.5.6) as part of a `meanwhile`
+/// whose other part shifts the other role. *(Agent's call, 2026-12-09, from
+/// Hudson's grid for For Brinda: "Women right shoulder round ¾ || Men shift
+/// right".)*
+final class _ShoulderRoundIntoCentre extends Operation {
+  const _ShoulderRoundIntoCentre(this.round);
+
+  final ShoulderRound round;
+
+  @override
+  String get name => round.name;
+
+  @override
+  Iterable<WhoSet?> get dancerSets => round.dancerSets;
+
+  @override
+  bool get preservesWaveOffsets => round.preservesWaveOffsets;
+
+  @override
+  Result<Formation, OpError> perform(Formation formation) =>
+      switch (round._intoCentre(formation)) {
+        final landed? => Ok(landed),
+        null => Err(
+          OpError(
+            ErrorKind.unsupportedParam,
+            '$name turn: ${round.turn} into the centre column refused',
+          ),
+        ),
+      };
+
+  @override
+  String toString() => '$round (into the centre column)';
+}
+
+/// [figures] with a one-role `shoulder_round` across a band danced into the
+/// centre column, when the only other part shifts the other role and every
+/// pair lands there ([_ShoulderRoundIntoCentre]); otherwise [figures].
+List<Operation> _withShoulderRoundIntoCentre(
+  Formation formation,
+  List<Operation> figures,
+) {
+  if (figures.length != 2) return figures;
+  final round = figures.whereType<ShoulderRound>().firstOrNull;
+  final shift = figures.whereType<Shift>().firstOrNull;
+  if (round == null || shift == null) return figures;
+  final turning = _roleOf(round.who);
+  final shifting = _roleOf(shift.who);
+  if (turning == null || shifting == null || turning == shifting) {
+    return figures;
+  }
+  if (round._intoCentre(formation) == null) return figures;
+  return [
+    for (final figure in figures)
+      identical(figure, round) ? _ShoulderRoundIntoCentre(round) : figure,
+  ];
 }

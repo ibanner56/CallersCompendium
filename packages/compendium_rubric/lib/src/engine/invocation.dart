@@ -73,16 +73,30 @@ class OperationInvocation {
 
   /// [_danced], refused when the figure is flagged and leaves a gate's
   /// two-faced line standing: its change-over would re-group the set under
-  /// the line (`docs/fundamentals.md` §8.5.12). *(Agent's call.)*
+  /// the line (`docs/fundamentals.md` §8.5.12). *(Agent's call.)* So is one
+  /// that leaves the long wave down the centre standing (§8.5.17).
   Result<Formation, OpError> _dancedToChangeOver(
     Formation formation,
     int progressions,
   ) => _danced(formation, progressions).flatMap(
-    (next) => progression && standsInTwoFacedLine(next)
+    (next) => !progression
+        ? Ok<Formation, OpError>(next)
+        : standsInTwoFacedLine(next)
         ? Err<Formation, OpError>(
             twoFacedLineRegrouped(
               operation.name,
               'the progression changes the set over',
+            ),
+          )
+        // The change-over would re-band the set under the long wave down
+        // the centre, whose cells are read from the bands it was formed in
+        // (§8.5.17). *(Agent's call, from review.)*
+        : standsInWaveLine(next)
+        ? Err<Formation, OpError>(
+            OpError(
+              ErrorKind.unsupportedParam,
+              '${operation.name} as the progression into the long wave down '
+              'the centre (§8.5.17) is deferred',
             ),
           )
         : Ok<Formation, OpError>(next),

@@ -560,15 +560,16 @@ across-the-set quarter. The pair is read where it stands, before §8.5.4 would s
 dancer back to a side. An `allemande` pair in the same place still refuses: its landing is not
 known.
 
-**A shoulder round across a band into the centre column.** *(Agent's call, 2026-12-09, from
-Hudson's grid for For Brinda, Caller's Box 15221.)* A `shoulder_round` pair standing across the
-set within one band, a dancer on each side line, that turns a quarter or three quarters lands
-where an `allemande` pair joined by that hand would (the centre column above): "Women right
-shoulder round ¾ || Men shift right" leaves the robins in c2, the eastern one in the band's top
-row. Every pair must land so, in cells nobody else stands in; otherwise the turn refuses as
-before. Hudson drew One for Larry {Lynn Ackerson variant} (4860), where the larks stay on the
-sides, with the robins beside them in c1 and c3 instead; that dance still refuses, now at its
-short waves.
+**A shoulder round across a band into the centre column, while the other role shifts.**
+*(Agent's call, 2026-12-09, from Hudson's grid for For Brinda, Caller's Box 15221.)* In a
+`meanwhile` whose only other part shifts the other role, a one-role `shoulder_round` whose pairs
+each stand across the set within one band, a dancer on each side line, and turn a quarter or
+three quarters land where an `allemande` pair joined by that hand would (the centre column
+above): "Women right shoulder round ¾ || Men shift right" leaves the robins in c2, the eastern
+one in the band's top row. Every pair must land so, in cells nobody else stands in. On its own
+the turn still refuses: Hudson drew One for Larry {Lynn Ackerson variant} (4860), where the
+larks stay on the sides, with the robins beside them in c1 and c3 instead, a drawing this does
+not build.
 
 ```
 partners after Trip to Joy's long-wave balances:   partners shoulder round right 3/4:
@@ -1179,8 +1180,8 @@ Peace is Still the Way, Millennium, Old Time Elixir #7), none lost, no placement
 Morning Glory (whose `meanwhile` is danced in the line) moves from a refusal to deferred. Not
 built: a figure danced in the line, such as Beckler's Lament's butterfly whirl "in center" or
 Morning Glory's `meanwhile`; a star promenade from a set that is neither on the sides as
-couples nor in the line (Joined at the Hip); and the line entered by a partner allemande ¾ or a
-shoulder round ¾ from the sides (the partner allemande is §8.5.17, the shoulder round §8.5.6).
+couples nor in the line (Joined at the Hip); and a line entered by a shoulder round ¾ from the
+sides. (A partner allemande ¾ from across every row enters the long wave of §8.5.17.)
 
 ### 8.5.17 The long wave down the centre — pairs across every row turning a quarter past
 
@@ -1207,8 +1208,9 @@ Reading the order from the rotation puts in the middle of each band the role eac
 turns there: the women in Pinehurst Road (right hands in), the men in Blue Persuasion (left
 hands in), where Hudson's grid repeats Pinehurst Road's.
 
-Three figures are danced in the line; every other one is refused there, and a dance that ends in
-it is deferred, as in §8.5.16:
+Two figures are danced in the line; every other one is refused there, a dance that ends in it
+is deferred, as in §8.5.16, and so is a flagged entry (its change-over would re-band the set
+under the wave) or a held progression finishing while it stands:
 
 - a `meanwhile` of the middle role's allemande ½ or 1½, holding the hand it stands holding, and
   the other role's orbit ½: each band's two rows trade their dancers cell for cell, and everyone

@@ -202,12 +202,14 @@ final class Meanwhile extends _Container {
     Formation formation, {
     int progressions = 0,
   }) {
-    // Refused in the centre line before settling, which would break it up
-    // and hand the parts a set with dancers stranded in c2 (§8.5.16).
-    if (waveLineCentreTrade(formation, figures) case final traded?) {
+    // The long wave's middle-role trade is danced in the wave (§8.5.17).
+    if (waveLineCentreTrade(formation, this.figures) case final traded?) {
       return Ok(traded);
     }
+    // Refused in the centre line before settling, which would break it up
+    // and hand the parts a set with dancers stranded in c2 (§8.5.16).
     if (_refusedInCentreLine(formation) case final refused?) return refused;
+    final figures = _withShoulderRoundIntoCentre(formation, this.figures);
     // Settle any wave offsets once, up front, so every part starts from the
     // same cells and none is blamed for dancers that settling moved.
     final start = figures.every((figure) => figure.preservesWaveOffsets)

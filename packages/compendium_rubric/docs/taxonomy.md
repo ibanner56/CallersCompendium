@@ -1199,8 +1199,9 @@ To be defined later with worked examples.
     right ¾ north). Two pairs of one band needing the same centre cells, a pair whose centre
     cells are taken, or one landing where a pair of the same figure turning from its hold ends,
     are still **deferred** (`unsupportedParam`), as is every across-the-set
-    quarter of `do_si_do`. A `shoulder_round` pair across a band lands where an allemande
-    joined by that hand would (agent's call, 2026-12-09).
+    quarter of `do_si_do`. A one-role `shoulder_round` pair across a band, in a `meanwhile`
+    whose other part shifts the other role, lands where an allemande joined by that hand
+    would (agent's call, 2026-12-09); on its own it still refuses.
   - **quarter across every row** (fundamentals §8.5.17; Hudson's drawing, agent's call
     2026-12-09) ⇒ when every row of the set holds one pair alone, one dancer in c0 and the other
     in c4, the pairs turn into the **long wave down the centre**, each pair in its own row (c1-c2
