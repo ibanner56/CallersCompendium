@@ -446,7 +446,8 @@
 > hands (`fundamentals.md` §8.5.17; Hudson's grids, the moves the agent's
 > reading of them). Against `rubric` at `527784c2` with the mirrored knot:
 > Spin Your Top compiles, none lost, no placement moved. New Be Do Be Do
-> still fails: its two-place Rory O'More lands where Hudson's grid does not.
+> is still refused at its meanwhile: Rubric's two-place Rory O'More before
+> it leaves the set in other cells than Hudson's grid.
 >
 > **The Celtic knot mirrored (2026-12-09)**: every right-shoulder knot
 > move is now the mirror image of the left-shoulder one, the line across

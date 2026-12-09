@@ -277,8 +277,10 @@ sealed class Operation {
   /// §8.5.12), as do pairs already holding hands in short waves (§8.5.15);
   /// a `circle` of an odd number of eighths from centre long
   /// waves counts from them, settling them itself (see [Circle], §8.5.13);
-  /// and an odd-quarter `star_promenade` keeps the centre line it stands in
-  /// (see [StarPromenade], §8.5.16).
+  /// an odd-quarter `star_promenade` keeps the centre line it stands in
+  /// (see [StarPromenade], §8.5.16); and a `right_left_through` across
+  /// reads the long wave down the centre it stands in (see
+  /// [RightLeftThrough], §8.5.17).
   bool keepsWaveOffsetsIn(Formation formation) => preservesWaveOffsets;
 
   /// Whether this figure is danced from the long line down the centre
@@ -286,8 +288,9 @@ sealed class Operation {
   /// (§8.5.17) when the set stands in it. Only an odd-quarter
   /// [StarPromenade] from the line, and an odd-quarter [Allemande] by the
   /// wave's row pairs and a [RightLeftThrough] across when they hold right
-  /// hands, are (a [Meanwhile] trading the wave's middle role is handled in
-  /// its own [apply]); every other figure is refused there,
+  /// hands, are (a [Meanwhile] trading the wave's middle role, or turning
+  /// each hands four into the wave, is handled in its own [apply]); every
+  /// other figure is refused there,
   /// since settling would read the line as wave offsets and strand the
   /// dancers in c2.
   bool readsCentreLine(Formation formation) => false;

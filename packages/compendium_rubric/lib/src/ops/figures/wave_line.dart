@@ -197,7 +197,9 @@ Formation? waveLineCentreTrade(Formation formation, List<Operation> parts) {
 typedef _BandPoint = ({double x, double y, double dx, double dy});
 
 /// [point] turned a quarter [quarters] times about the middle of its hands
-/// four, clockwise or not.
+/// four, clockwise or not. A dancer starting in a band row (y = ±½) lands
+/// half a cell either side of c2 after an odd number of quarters, so the
+/// line down the centre is reached when the four land at different y.
 _BandPoint _turnedQuarters(_BandPoint point, int quarters, bool clockwise) {
   var p = point;
   for (var i = 0; i < quarters; i++) {
@@ -299,6 +301,9 @@ Formation? waveLineQuarterEntry(Formation formation, List<Operation> parts) {
       ];
       if (pair[0].x != -pair[1].x || pair[0].y != -pair[1].y) return null;
     }
+    // Four different places along the line: two landing level would stand
+    // side by side across the set, not in it.
+    if ({for (final (_, point, _) in landed) point.y}.length != 4) return null;
     landed.sort((a, b) => b.$2.y.compareTo(a.$2.y));
     // On the line down the centre, the turners in its middle, all across.
     final order = [for (final (_, _, isTurner) in landed) isTurner];
@@ -309,8 +314,11 @@ Formation? waveLineQuarterEntry(Formation formation, List<Operation> parts) {
       Position(band.bottomRow, 2),
       Position(band.bottomRow, 3),
     ];
+    // The turners must end holding the allemande's hand: the northern one,
+    // in the top row's c2, faces east holding right hands.
+    final heldEast = (allemande.hand == Hand.right) == (landed[1].$2.dx == 1);
+    if (!heldEast) return null;
     for (final (i, (id, point, _)) in landed.indexed) {
-      if (point.x.abs() > 0.5) return null;
       final facing = _waveFacingOf(point.dx, point.dy);
       if (facing == null || !facing.isAcross) return null;
       changes[id] = formation
@@ -327,7 +335,8 @@ Formation? waveLineQuarterEntry(Formation formation, List<Operation> parts) {
 /// row's pair holding right hands (its northern dancer facing east).
 ///
 /// Every dancer pulls by the row-mate holding their right hand, out to the
-/// side they face, and each side's two courtesy-turn as a couple to face
+/// side they face, whoever the line's pairs are (partners in the wave a
+/// partner allemande ¾ leaves, larks and robins in Spin Your Top's), and each side's two courtesy-turn as a couple to face
 /// back in: the two of a side wheel round, so the one that was further
 /// north along the line ends in the band's bottom row. The band's rows
 /// trade: the top row's middle dancer ends in the bottom row's c0 or c4,

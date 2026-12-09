@@ -1225,14 +1225,16 @@ under the wave) or a held progression finishing while it stands:
   courtesy-turn to face back in, so the one further north along the line ends in the band's bottom
   row. The band's rows trade: the top row's middle dancer ends in the bottom row's c0 or c4, and
   the bottom row's middle dancer in the top row's *(agent's call, from Hudson's grids for Spin Your
-  Top, 2026-12-09)*.
+  Top, 2026-12-09; it is danced the same from any right-hand line, such as a partner
+  allemande ¾ leaves, which no grid shows)*.
 
 The line is also entered from short waves: a `meanwhile` of one role's `allemande` ¾ and the other
 role's `orbit` ¼ the other way round, with each band's turning pair one in each of its rows and
 the same distance either side of c2, and its orbiting pair so too. Each dancer is turned about the
 middle of the hands four as a rigid wheel would turn them, the turners three quarters and the
 orbiters a quarter; the four must land on the line down the centre, the turners in its middle and
-the orbiters at its ends, facing across, and are drawn in the line's cells north first. In Spin
+the orbiters at its ends, facing across, at four different places along it, and the turners
+holding the allemande's hand; they are drawn in the line's cells north first. In Spin
 Your Top the robins in the centres of the short waves allemande left ¾ while the larks orbit
 clockwise ¼:
 

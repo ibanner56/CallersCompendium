@@ -377,6 +377,86 @@ void main() {
       expect('$result', contains('long line down the centre'));
     });
 
+    test('an allemande with the other hand than the centres hold is not '
+        'read so', () {
+      final result = const Meanwhile([
+        Allemande(who: WhoSet.role2s, hand: Hand.right, turn: 0.75),
+        Orbit(
+          who: WhoSet.role1s,
+          turn: SpinDirection.counterclockwise,
+          amount: 0.25,
+        ),
+      ]).apply(_spinYourTopWaves);
+      expect(result, isA<Err<Formation, OpError>>(), reason: '$result');
+    });
+
+    test('turners that would land level, side by side across the set, are '
+        'not read so', () {
+      final level = _faced(
+        _set(const [
+          '. . R1-A . L2-B',
+          'L1-A . R2-B . .',
+          '. . R1-C . L2-D',
+          'L1-C . R2-D . .',
+        ]),
+        {
+          for (final c in 'ABCD'.split('')) ...{
+            'R-$c': 'AC'.contains(c) ? Facing.down : Facing.up,
+            'L-$c': 'AC'.contains(c) ? Facing.up : Facing.down,
+          },
+        },
+      );
+      final result = _robinsLeftLarksOrbit.apply(level);
+      expect(result, isA<Err<Formation, OpError>>(), reason: '$result');
+    });
+
+    test('the right hand is the same move turned the other way: the rows '
+        'then hold left hands', () {
+      final mirrored = _faced(
+        _set(const [
+          'L2-B . . R1-A .',
+          '. R2-B . . L1-A',
+          'L2-D . . R1-C .',
+          '. R2-D . . L1-C',
+        ]),
+        {
+          for (final c in 'ABCD'.split('')) ...{
+            'R-$c': 'AC'.contains(c) ? Facing.down : Facing.up,
+            'L-$c': 'AC'.contains(c) ? Facing.up : Facing.down,
+          },
+        },
+      );
+      final line = _ok(
+        const Meanwhile([
+          Allemande(who: WhoSet.role2s, hand: Hand.right, turn: 0.75),
+          Orbit(
+            who: WhoSet.role1s,
+            turn: SpinDirection.counterclockwise,
+            amount: 0.25,
+          ),
+        ]),
+        mirrored,
+      );
+      expect(standsInWaveLine(line), isTrue);
+      expect(
+        line.stateOf(line.dancersInRow(0).first).facing,
+        Facing.acrossWest,
+      );
+      final result = const RightLeftThrough().apply(line);
+      expect(result, isA<Err<Formation, OpError>>(), reason: '$result');
+    });
+
+    test('a right and left through is danced the same from the wave a '
+        'partner allemande ¾ leaves', () {
+      final out = _ok(const RightLeftThrough(), _ok(_partnersRight, _across));
+      expect(out.toRolesNotation(), const [
+        'L2-B . . . R2-B',
+        'R1-A . . . L1-A',
+        'L2-D . . . R2-D',
+        'R1-C . . . L1-C',
+      ]);
+    });
+
     test('Spin Your Top compiles', () async {
       final run = await _run(_spinYourTop);
       expect(run.outcome, DanceOutcome.compiled, reason: '${run.detail}');
