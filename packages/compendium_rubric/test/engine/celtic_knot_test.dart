@@ -220,6 +220,12 @@ void main() {
         expect(_facing(across, 'R-A'), Facing.acrossEast);
         expect(_facing(across, 'L-A'), Facing.acrossWest);
         final passed = _ok(_pass, across);
+        expect(passed.toRolesNotation(), const [
+          'L1-A . . R2-B .',
+          '. R1-A . . L2-B',
+          'L1-C . . R2-D .',
+          '. R1-C . . L2-D',
+        ]);
         expect(_ok(_robinsQuarter, passed).toRolesNotation(), const [
           '. . R2-B L2-B .',
           '. L1-A R1-A . .',
@@ -289,6 +295,10 @@ void main() {
       expect(
         settleCelticKnot(right)!.toRolesNotation(),
         sides.toRolesNotation(),
+      );
+      expect(
+        settleCelticKnot(mirrored)!.toRolesNotation(),
+        _mirror(sides).toRolesNotation(),
       );
     });
 

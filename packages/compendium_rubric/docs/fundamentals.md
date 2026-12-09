@@ -1269,23 +1269,23 @@ L1D  .   .   .  R1D    L1D  .   .   .  R1D    L1D  .   .   .  R1D    L1D  .   . 
   in the line across, each half's two (c0 with c1, c3 with c4).
 - **From the line down the set, back to back**, with the middle dancers the role now turning: the
   line turns to lie across the set. For a left shoulder the top row's orbiter goes to c4 and its
-  turner to c3, the bottom row's turner to c1 and its orbiter to c0, and c1 and c4 are in the
-  band's top row; for a right shoulder all mirrored (the top row's two go to c0 and c1,
-  and c0 and c3 are in the top row). c0 and c3 face east, c1 and c4 west, each half's pair facing each other: the
+  turner to c3, the bottom row's turner to c1 and its orbiter to c0, and c1 and c4 are in the band's
+  top row; for a right shoulder all mirrored (the top row's two go to c0 and c1, and c0 and c3 are
+  in the top row). c0 and c3 face east, c1 and c4 west, each half's pair facing each other: the
   **line across the set**.
 - **From the line across the set, back to back**, with c1 and c3 the role now turning: the line
   turns back down the set, for a left shoulder the west half (c0, c1) taking the top row and the
-  east half the bottom (mirrored for a right), each turner in c2 facing its orbiter in the row's outer cell (c1 of the top row and c3 of the
-  bottom for a left shoulder, mirrored for a right).
+  east half the bottom (mirrored for a right), each turner in c2 facing its orbiter in the row's
+  outer cell (c1 of the top row and c3 of the bottom for a left shoulder, mirrored for a right).
 
 Any other figure from the line across the set settles it onto the sides first, each dancer keeping
-their row and going to the side of their half of the line, everyone facing across into the set,
-so the couples of Knit the Knot swing where they began, as Hudson drew. Every
-figure but a pass by is refused from the line down the set, and a pass by there or in the line
-across passes the line's facing pairs where they stand, refused when they are not a pair of its
-`who` (partners one couple, a role both of that role, a neighbour set two couples). A dance that
-ends in either line is deferred, as is a flagged figure whose change-over is not held and leaves
-the set in one, or a held progression finishing while one stands.
+their row and going to the side of their half of the line, everyone facing across into the set, so
+the couples of Knit the Knot swing where they began, as Hudson drew. Every figure but a pass by is
+refused from the line down the set, and a pass by there or in the line across passes the line's
+facing pairs where they stand, refused when they are not a pair of its `who` (partners one couple, a
+role both of that role, a neighbour set two couples). A dance that ends in either line is deferred,
+as is a flagged figure whose change-over is not held and leaves the set in one, or a held
+progression finishing while one stands.
 
 A set in the long wave down the centre (§8.5.17) is read as that wave, never as the knot: a
 left-shoulder line down the set with nobody waiting out is drawn in the same cells and facings
