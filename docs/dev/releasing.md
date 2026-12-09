@@ -1112,11 +1112,12 @@ What does **not** auto-update is the **editorial copy**. As part of cutting a
 release (see the [Release Checklist](release-checklist.md) §4), skim `site/` and
 refresh anything the release changed:
 
-- **Status** — the "Project status" list and the hero eyebrow, if the
-  shipped/in-flight picture moved (keep it in step with `README.md` and
-  `docs/ROADMAP.md`).
-- **Features** — add/adjust cards for any newly shipped capability.
-- **Screenshots** — replace or add captures for changed UI (see
+- **Features** — the workflow steps, the Perform mode spotlight and the "More
+  in the box" cards, for any newly shipped capability. Drop an *Experimental*
+  chip once the feature it marks is no longer experimental, and the "planned"
+  sentence under Downloads once a store or Flathub listing exists (keep both in
+  step with `README.md` and `docs/ROADMAP.md`).
+- **Screenshots** — replace captures for changed UI (see
   [`site/README.md`](../../site/README.md#updating-screenshots) for the capture
   procedure).
 - **Version fallbacks** — nothing to do. The hero version pill and the downloads

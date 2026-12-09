@@ -11,12 +11,59 @@ gets served. The **user guides** at `/guide/` are generated (see below).
 ```
 site/
 ├── index.html      # the page
-├── styles.css      # styling (dark-mode aware, responsive, a11y-minded)
+├── styles.css      # styling for every page (dark-mode aware, responsive, a11y-minded)
 ├── app.js          # fetches beta.json and renders the download cards
 ├── CNAME           # the custom domain
 ├── privacy/        # the privacy policy page
-└── assets/         # logo, favicon, social card, screenshots
+└── assets/         # logo, favicon, social card, screenshots, fonts/
 ```
+
+## The look is the app's
+
+The site wears the app's own theme, so a visitor sees the same product on the
+web as on their device:
+
+- **Colours** are the app's "Blue Hour" palette, copied from
+  [`app/lib/src/theme/color_schemes.dart`](../app/lib/src/theme/color_schemes.dart)
+  into the custom properties at the top of `styles.css` (light scheme by
+  default, dark scheme under `prefers-color-scheme: dark`). The hero and the
+  Perform mode band are always the dark scheme, on the same petrol tile as the
+  app icon. When the app palette changes, change those tokens to match.
+- **Type** is the app's pairing from
+  [`app_typography.dart`](../app/lib/src/theme/app_typography.dart): Fraunces
+  for headings, Atkinson Hyperlegible for everything else.
+- **The mark** in `assets/logo.svg` and `assets/favicon.svg` is the app icon
+  from [`app/assets/brand/`](../app/assets/brand/).
+
+The fonts are self-hosted (the site loads nothing from a third party) as Latin
+subsets of the app's bundled fonts in `app/assets/fonts/`, with their SIL Open
+Font License texts beside them in `assets/fonts/`. Fraunces is cut to the
+weights the site uses (400–700) with its `SOFT` and `WONK` axes pinned at their
+defaults. To rebuild them, with `fonttools` and `brotli` installed in a
+throwaway virtualenv (they are not dependencies of this repository):
+
+```sh
+U="U+0000-024F,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212,U+25BE"
+fonttools varLib.instancer app/assets/fonts/Fraunces-VariableFont.ttf \
+  wght=400:700 SOFT=0 WONK=0 -o /tmp/fraunces.ttf
+pyftsubset /tmp/fraunces.ttf --unicodes="$U" --flavor=woff2 --layout-features='*' \
+  --output-file=site/assets/fonts/Fraunces-VariableFont-Latin.woff2
+for w in Regular Bold Italic; do
+  pyftsubset app/assets/fonts/AtkinsonHyperlegible-$w.ttf --unicodes="$U" \
+    --flavor=woff2 --layout-features='*' \
+    --output-file=site/assets/fonts/AtkinsonHyperlegible-$w-Latin.woff2
+done
+```
+
+## What the landing page says
+
+The app is feature-complete for its first stable release, so the page is a
+product page, not a progress report: hero, the Collect → Program → Perform
+workflow, a Perform mode spotlight, "More in the box", privacy principles,
+downloads, the user guides, and a feedback call for the open beta. There is no
+per-feature status list to keep current; a feature that is not finished
+carries an *Experimental* chip (`<span class="chip">`), and what is planned
+but not shipped (store listings, Flathub) is one sentence under Downloads.
 
 ## The user guides are generated
 
@@ -79,16 +126,18 @@ and the [release checklist](../docs/dev/release-checklist.md).
 
 ## Updating screenshots
 
-The Screenshots section uses real captures stored in `assets/`. The current
-assets are:
+The page uses real captures stored in `assets/`:
 
-| File | Surface |
+| File | Where it appears |
 |------|---------|
-| `assets/laptop-collection-view.png` | Desktop – collection browser |
-| `assets/ipad-performance-view.jpeg` | Tablet – Perform mode |
-| `assets/phone-program-editor.png` | Phone – program editor |
+| `assets/laptop-collection-view.png` | Hero showcase — desktop collection browser |
+| `assets/phone-program-editor.png` | Hero showcase — the phone resting on the desktop's corner |
+| `assets/ipad-performance-view.jpeg` | Perform mode spotlight — tablet |
 
-To replace or add a screenshot:
+All three are of the app's dark scheme, which is what the dark hero and
+spotlight bands are designed around; keep replacements in the dark scheme.
+
+To replace one:
 
 1. **Capture** on the target surface (source of truth — a real build of the
    tagged commit):
@@ -99,23 +148,11 @@ To replace or add a screenshot:
    - **iOS/iPadOS:** simulator `⌘S` (saves to Desktop) or device side+volume-up.
 2. **Optimize & normalize:** export/downscale to a sensible width (≈1600px max),
    compress (PNG or WebP), and drop the file in `assets/`.
-3. **Wire it in:** in `index.html`, each screenshot is a `<figure class="shot">`
-   containing a `<div class="shot-frame">` (add `contain` for portrait/phone
-   shots) with a badge and the `<img>`:
-
-   ```html
-   <figure class="shot">
-     <div class="shot-frame">
-       <span class="shot-badge">Desktop</span>
-       <img src="assets/laptop-collection-view.png" loading="lazy"
-            alt="The collection browser on desktop, showing a searchable list of dances" />
-     </div>
-     <figcaption>Browse and search your collection</figcaption>
-   </figure>
-   ```
-
-   Write a **descriptive `alt`** for each (accessibility matters — it's a value of
-   the app itself).
+3. **Wire it in:** update the `<img>` in `index.html` (`.showcase-desktop`,
+   `.showcase-phone`, or the `.device` figure), including its `width` and
+   `height` attributes so the page does not shift while it loads, and a
+   **descriptive `alt`** (accessibility matters — it's a value of the app
+   itself).
 
 ## Local preview
 

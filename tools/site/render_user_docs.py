@@ -432,11 +432,10 @@ _HEADER = f"""  <header class="site-header">
       </a>
       <nav class="site-nav" aria-label="Primary">
         <a href="../#features">Features</a>
-        <a href="../#screenshots">Screenshots</a>
-        <a href="../#downloads">Download</a>
-        <a href="../#beta">Beta</a>
         <a href="./">User guide</a>
+        <a href="../#feedback">Feedback</a>
         <a href="{REPO_URL}" rel="noopener">GitHub</a>
+        <a class="nav-cta" href="../#downloads">Download</a>
       </nav>
     </div>
   </header>"""

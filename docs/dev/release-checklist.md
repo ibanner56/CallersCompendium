@@ -204,8 +204,8 @@ the next release's preparation lands.
  **Actions → gh-pages signature gate**.
 - [ ] In-app update check resolves against the manifest (or is knowingly disabled
  for beta — record which).
-- [ ] **Landing page aligned:** the `site/` editorial copy (status list, feature
- cards, screenshots) reflects what this release ships — version strings are NOT
+- [ ] **Landing page aligned:** the `site/` editorial copy (feature
+ cards, *Experimental* chips, the planned-listings note, screenshots) reflects what this release ships — version strings are NOT
  editorial and need no bump; leave `site/index.html` alone unless the copy
  actually changed (editing it triggers the full build matrix) — see
  [releasing.md → Keeping the landing page aligned](releasing.md#keeping-the-landing-page-aligned).
