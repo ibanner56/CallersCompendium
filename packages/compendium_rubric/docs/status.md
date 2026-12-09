@@ -438,6 +438,20 @@
 > Nelson in the core set, Chain of Fools, Joseph {Dream Dances version},
 > Kiss the Groom, Infinity Continued), none lost, 11 placements moved.
 >
+> **Quarter turns that land in a wave (2026-12-08)**: three readings from
+> Hudson's positions on the Wave Turns sheet, each the agent's call
+> (`fundamentals.md` §8.5.6). A `mad_robin` a quarter past a whole or half
+> with a stated direction lands in short-wave cells without changing rows,
+> facing across. A `shoulder_round` quarter of a pair across the set, one
+> dancer on a side line and one in the centre, lands on that side line. A
+> mixed pair's turn a quarter past a whole that refuses straight after a turn
+> of one role is danced, as a last resort, as the nearest whole turn
+> (`extraQuarterWholeTurn`). Against `rubric` at `4aa59427`: 5,100 of 5,866
+> to 5,112 of 5,878 compiled in scope, 12 gained (Trip to Joy in the core
+> set, It's 3 am and I'm coming home, A Circle of Friends, The Mad Gypsy,
+> Lost and Hopefully Found among them), none lost, no placement moved. The long line down the
+> centre that star promenades and ¾ turns from the sides form is not built.
+>
 > **A half or whole allemande in short waves keeps the wave (2026-12-08)**:
 > a half (or one-and-a-half) `allemande` whose every named pair already
 > holds that hand in a short wave, as a side pair or the centre pair, trades
@@ -1427,7 +1441,8 @@ from this table because the compiler never ran against them. **Pass rate** is
 
 - `do_si_do` and `shoulder_round` defer across-the-set quarter-turn landings
   (a `shoulder_round` from a wave on its shoulder side turns from there,
-  §8.5.7).
+  §8.5.7, and one whose pair stands in one row with a dancer in the centre
+  column lands on that side line, §8.5.6).
   An `allemande` across the set turns into the centre column (fundamentals
   §8.5.6), and defers only when two pairs claim the same centre cells, the
   cells are taken, or a pair turning from its hold lands there; turning the
@@ -1435,8 +1450,12 @@ from this table because the compiler never ran against them. **Pass rate** is
   (§8.5.7).
 - `shift` defers a `left` or `right` step by a dancer facing up, down or
   Flexible.
-- `two_hand_turn`, `mad_robin`, `orbit`, and `star_promenade` defer quarter and
-  three-quarter amounts entirely.
+- `two_hand_turn`, `orbit`, and `star_promenade` defer quarter and
+  three-quarter amounts entirely, and `mad_robin` does unless its direction
+  is stated and every hands four stands as column-mates on the side lines
+  (§8.5.6). A mixed pair's `two_hand_turn`, `allemande` or `shoulder_round`
+  quarter that refuses straight after one role's turn may still compile, as
+  a last resort, as the nearest whole turn (`extraQuarterWholeTurn`).
 
 ### Direction and axis
 

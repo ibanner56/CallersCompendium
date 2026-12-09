@@ -198,6 +198,7 @@ Precondition/error kinds accumulated as figures are defined:
 | `allemandeWaveRetry` | the dance was danced on from the short waves an allemande, a shoulder round or a hey can leave, rather than from the side lines it settles to, and then compiled: either the figure straight after it (or after a whole-turn allemande after it) refused, a figure further on refused, or the whole dance landed elsewhere than its expected end (`fundamentals.md` §8.5.8). The source never states the wave; the warning says the engine read one in. Raised by the engine at the figure after the one read (two after it, past a whole-turn allemande), whichever figure refused. The name is kept from when only an allemande was read. *(User-ruled retry, 2026-11-24, on refusals and on a dance that lands elsewhere; the warning is the agent's call.)* |
 | `passThroughSettledRetry` | the dance was danced on from a `pass_through` along the set out of short waves read with every dancer settled on the side lines, rather than in short waves with the couple beyond, and then compiled: either the figure straight after it or one further on refused, or the whole dance landed elsewhere than its expected end (`fundamentals.md` §8.5.11). Raised by the engine at the figure after the pass through. *(The pass through landing in short waves is user-ruled, 2026-12-04; this retry and its warning are the agent's calls.)* |
 | `spinOrbitRetry` | the dance was danced on with a centre `role1s` or `role2s` swing ended with the two of each pair in each other's place, rather than each dancer back in their own, and then compiled: either the figure straight after the swing or one further on refused, or the whole dance landed elsewhere than its expected end (the Spin Orbit Decoupler, `fundamentals.md` §8.5.9). Raised by the engine at the figure after the swing. *(User-ruled retry, 2026-12-03; the warning, and trying it on a dance that lands elsewhere as the short-wave retry does, are the agent's calls.)* |
+| `extraQuarterWholeTurn` | a mixed pair's `allemande`, `shoulder_round` or `two_hand_turn` a quarter past a whole or half refused because it cannot land in a wave, straight after a turn of `role1s` or `role2s`, and the dance compiled when that turn was danced as the nearest whole turn (¼ and 1¼ round down, ¾ and 1¾ up): the role's turn is read as having left its dancers a quarter in (`fundamentals.md` §8.5.6). Raised by the engine at the rounded turn, as a last resort after every other retry. *(Agent's call, 2026-12-08, from Hudson's Wave Turns sheet notes: "this is just Chris being over-literal about quarter turns".)* |
 | `endedColumnOffset` | the dance ended with every dancer in the row the oracle expects, with the expected number and in the row's expected order, but some up to one column to the side, for instance in a wave rather than on the side lines; it compiles, and this says it was a near miss rather than an exact match. Raised by the engine on the final comparison (`architecture.md` §3.5). *(User-ruled 2026-11-24, from Hudson's note on Chuck the Budgie; the warning is the agent's call.)* |
 | `endCoupleChangedOver` | the dance ended as the oracle expects except that a couple waiting out alone at an end stands with its partners in each other's places, each with the number expected; that couple changes over while it waits, so it compiles, and this says it was a near miss: the Caller's Box import tries the next reading for an exact match. Raised by the engine on the final comparison (`architecture.md` §3.5). *(Hudson's failure-sheet note on Moments of Transition, 2026-12-08: "they're *out*, that's *fine*"; limiting it to a couple waiting out with the expected numbers, the near miss and the warning are the agent's calls.)* |
 
@@ -1751,7 +1752,10 @@ To be defined later with worked examples.
   - **quarter `turn`** — **along the set only**; forms a **wave of four** exactly as
     `do_si_do`'s quarter does, with `shoulder` fixing the handedness — `right` builds the
     canonical wave, `left` its mirror, and ¾ is a half turn followed by the same handed
-    quarter. Across-the-set quarters are **deferred**.
+    quarter. Across-the-set quarters are **deferred**, except a pair in one row with one dancer
+    on a side line and the other in c2: it lands on that side line as a long wave along the side,
+    joined at `shoulder` (fundamentals §8.5.6; agent's call, 2026-12-08, from Hudson's positions
+    for Trip to Joy).
   - **quarter from a wave** (fundamentals §8.5.7; user-ruled 2026-12-02, from Hudson's notes
     on New Suspect Reel and Cha Cha Chatham) ⇒ a pair standing in a wave with the other dancer
     on its `shoulder` side turns **rigidly from where it stands**, exactly as an `allemande`
@@ -2002,7 +2006,12 @@ To be defined later with worked examples.
   set** / column-mates):
   - **whole** (integer, incl. default 1.0) → **no net position change** (orbit back to place).
   - **half** (half-integer) → swap each column-mate pair `(r0,c)↔(r1,c)` (verifier `SwapRowsSameCol`).
-  - **quarter** → **deferred** (mad robins don't normally resolve to a wave; define later if needed).
+  - **quarter** (¼, ¾, 1¼…) with a stated `direction` → each dancer stays in its row and steps to
+    the short-wave cell the §8.5.1 offset gives its row, facing across into the set: clockwise ¾
+    takes the left-hand wave's cells, clockwise ¼ or 1¼ the right-hand wave's, and
+    counter-clockwise mirrors that (fundamentals §8.5.6; agent's call, 2026-12-08, from Hudson's
+    positions for 19531 and 15817). With no `direction` a quarter is **deferred**
+    (`unsupportedParam`).
   Role/number/couple-identity travel with each dancer.
 - **normalization:** none (facing is set directly — see below).
 - **facing (output):** **across the set** (determinate, per user) — each dancer faces the opposite

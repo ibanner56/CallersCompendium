@@ -314,6 +314,19 @@ enum WarningKind {
         'refused, or the dance landed elsewhere',
   ),
 
+  /// A turn of a quarter past a whole or half (1¼, 1¾, ¾) that could not
+  /// land in a wave was danced as the nearest whole turn, because the turn
+  /// before it, of one role, was read as leaving its dancers a quarter in.
+  /// Raised by the engine at the turn, only when the dance then compiles.
+  /// *(Agent's call, 2026-12-08, from Hudson's notes on the Wave Turns sheet:
+  /// Caller's Box counts that quarter in "if you assume figure 4 ends in a
+  /// short wave with the role2s closer to the center".)*
+  extraQuarterWholeTurn(
+    'extraQuarterWholeTurn',
+    'a turn a quarter past a whole or half was danced as the nearest whole '
+        'turn, counting the quarter the turn before it left its dancers in',
+  ),
+
   /// A same-role swing danced in the centre was re-read with the two of each
   /// pair ending in each other's place (the Spin Orbit Decoupler, `docs/fundamentals.md`
   /// §8.5.9), after the figure that followed it or one further on refused, or

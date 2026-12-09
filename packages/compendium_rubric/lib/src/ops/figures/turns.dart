@@ -23,9 +23,9 @@ part of '../operation.dart';
 
 /// Refuses a quarter-turn amount on behalf of the figures with no wave landing.
 ///
-/// `do_si_do`, `allemande` and `shoulder_round` have one and do not use this;
-/// everything else in the family still refuses, and refuses **both** quarter
-/// cases together.
+/// `do_si_do`, `allemande` and `shoulder_round` have one and do not use this,
+/// nor does a `mad_robin` with a stated direction; everything else in the
+/// family still refuses, and refuses **both** quarter cases together.
 OpError? _requireWholeOrHalf(num amount, String moveName, String param) {
   if (!rotationAmountOf(amount).landsInWave) return null;
   return OpError(
@@ -38,9 +38,10 @@ OpError? _requireWholeOrHalf(num amount, String moveName, String param) {
 /// Refuses a quarter-turn amount whose pair is standing **across** the set.
 ///
 /// The wave landing of §8.5.1 is defined over an along-the-set pair; an
-/// across-the-set quarter is a separate figure with its own geometry. Only
-/// `allemande` has it (§8.5.6), and only where [quarterTurnAcrossIntoCentre]
-/// lands the pair; every other across pair is refused here. Shared by
+/// across-the-set quarter is a separate figure with its own geometry.
+/// `allemande` has one where [quarterTurnAcrossIntoCentre] lands the pair,
+/// and `shoulder_round` one where [quarterTurnAcrossOntoSide] does (§8.5.6),
+/// each checked before this; every other across pair is refused here. Shared by
 /// `do_si_do`, `allemande` and `shoulder_round` so they all refuse alike.
 OpError? _requireAlongTheSet(
   Formation formation,
@@ -714,7 +715,9 @@ final class TwoHandTurn extends Operation {
 /// **carries a determinate facing**, keyed off which shoulder passes: see
 /// [focusFacing].
 ///
-/// The exception is a **quarter**, where the pair lands in a short wave and
+/// The exception is a **quarter**, where the pair lands in a short wave (or,
+/// standing across the set with one dancer in the centre column, in a long
+/// wave on that side line) and
 /// §8.5.6's rule that the wave owns the facing overrides the focus rule — a
 /// wave whose dancers did not alternate would not be a wave. `shoulder` then
 /// plays the part `allemande`'s `hand` plays, fixing the wave's handedness,
@@ -762,6 +765,7 @@ final class ShoulderRound extends Operation {
     // (§8.5.7); every other pair leaves the wave first and is held to the
     // along-the-set rule from the settled cells.
     final settled = normalizeWaveOffsets(formation, alsoOutsideBands: true);
+    if (_ontoSides(formation) != null) return null;
     return _requireAlongTheSet(
       settled,
       name,
@@ -772,6 +776,42 @@ final class ShoulderRound extends Operation {
           if (!_heldFor(formation, pair)) pair,
       ],
     );
+  }
+
+  /// The set after every pair turns onto a side line, when each stands
+  /// across the set in one row with one dancer on a side line and the other
+  /// in the centre column ([quarterTurnAcrossOntoSide], §8.5.6); `null` when
+  /// a pair does not stand so, or two would share a cell, or one would land
+  /// on a dancer who stays put. Every pair must stand so: a set where some
+  /// pairs do and others (a pair held in a wave, §8.5.7, whose two stand in
+  /// adjacent rows, included) do not keeps the old refusal. The pairs
+  /// are read before settling, which would send the centre dancer back to
+  /// the side line it left (§8.5.4); everyone else settles as on the other
+  /// quarter landings, waiting couples included.
+  Formation? _ontoSides(Formation formation) {
+    final pairs = whoPairsInSet(formation, who);
+    if (pairs.isEmpty) return null;
+    final changes = <DancerId, DancerState>{};
+    for (final pair in pairs) {
+      final landing = quarterTurnAcrossOntoSide(
+        formation,
+        pair,
+        hand: shoulder,
+        threeQuarters: rotationAmountOf(turn) == RotationAmount.threeQuarter,
+      );
+      if (landing == null) return null;
+      changes.addAll(landing);
+    }
+    final settled = normalizeWaveOffsets(formation, alsoOutsideBands: true);
+    final cells = <Position>{};
+    for (final state in changes.values) {
+      if (!cells.add(state.position)) return null;
+      for (final set in [formation, settled]) {
+        final there = set.dancerAt(state.position);
+        if (there != null && !changes.containsKey(there)) return null;
+      }
+    }
+    return settled.withUpdates(changes);
   }
 
   /// Whether [pair] stands in a wave joined by this [shoulder]'s hand, and so
@@ -792,6 +832,8 @@ final class ShoulderRound extends Operation {
   Result<Formation, OpError> perform(Formation formation) {
     final amount = rotationAmountOf(turn);
     if (amount.landsInWave) {
+      final onto = _ontoSides(formation);
+      if (onto != null) return Ok(onto);
       final pairs = whoPairsInSet(formation, who);
       final held = [
         for (final pair in pairs)
@@ -875,18 +917,82 @@ final class MadRobin extends Operation {
   @override
   Iterable<WhoSet?> get dancerSets => [who, whom];
 
+  /// A quarter or three quarters with a stated [direction] lands each pair of
+  /// column-mates offset as a short wave would place them, without changing
+  /// rows, every dancer facing across into the set: clockwise, three quarters
+  /// lands the left-hand wave's cells and a quarter (or 1¼) the right-hand
+  /// wave's; counter-clockwise mirrors that. *(Agent's call, 2026-12-08, from
+  /// Hudson's positions on the Wave Turns sheet for It's 3 am, and I'm Coming
+  /// Home (19531, ¾) and For All, There Exists, Such That (15817, 1¼).)*
+  /// With no direction the landing is unknown, and the turn is deferred; so
+  /// is a quarter in a hands four whose dancers are not all column-mates on
+  /// the side lines, where no worked example says where they go.
   @override
-  OpError? checkPreconditions(Formation formation) =>
-      _requireWholeOrHalf(turn, name, 'turn');
+  OpError? checkPreconditions(Formation formation) {
+    if (!rotationAmountOf(turn).landsInWave) return null;
+    if (direction == null) return _requireWholeOrHalf(turn, name, 'turn');
+    if (_waveLanding(formation) != null) return null;
+    return OpError(
+      ErrorKind.unsupportedParam,
+      '$name turn: $turn lands in a wave only from column-mates on the side '
+      'lines; a hands four standing otherwise is deferred',
+    );
+  }
+
+  /// The set after a quarter with a stated [direction], or `null` when a
+  /// hands four has a dancer who is not one of a pair of column-mates on a
+  /// side line.
+  Formation? _waveLanding(Formation formation) {
+    final settled = normalizeWaveOffsets(formation, alsoOutsideBands: true);
+    final threeQuarters = rotationAmountOf(turn) == RotationAmount.threeQuarter;
+    final clockwise = direction == SpinDirection.clockwise;
+    final hand = threeQuarters == clockwise ? Hand.left : Hand.right;
+    final changes = <DancerId, DancerState>{};
+    for (final band in handsFourBands(settled)) {
+      for (final col in const [0, kColumnCount - 1]) {
+        final top = settled.dancerAt(Position(band.topRow, col));
+        final bottom = settled.dancerAt(Position(band.bottomRow, col));
+        if (top == null || bottom == null) continue;
+        for (final (id, row) in [
+          (top, band.topRow),
+          (bottom, band.bottomRow),
+        ]) {
+          final state = settled.stateOf(id);
+          final rowFacing = row == band.topRow ? Facing.down : Facing.up;
+          changes[id] = state.copyWith(
+            position: Position(
+              row,
+              waveOffsetColumn(col: col, facing: rowFacing, hand: hand),
+            ),
+            facing: acrossFacingInto(col),
+          );
+        }
+      }
+      for (final row in [band.topRow, band.bottomRow]) {
+        for (final id in settled.dancersInRow(row)) {
+          if (!changes.containsKey(id)) return null;
+        }
+      }
+    }
+    return settled.withUpdates(changes);
+  }
 
   @override
-  Result<Formation, OpError> perform(Formation formation) => Ok(
-    reflectBands(
-      formation,
-      rows: rotationAmountOf(turn) == RotationAmount.half,
-      facing: (before, after, band) => acrossFacingInto(after.col),
-    ),
-  );
+  Result<Formation, OpError> perform(Formation formation) {
+    final amount = rotationAmountOf(turn);
+    if (amount.landsInWave) {
+      final refused = checkPreconditions(formation);
+      if (refused != null) return Err(refused);
+      return Ok(_waveLanding(formation)!);
+    }
+    return Ok(
+      reflectBands(
+        formation,
+        rows: amount == RotationAmount.half,
+        facing: (before, after, band) => acrossFacingInto(after.col),
+      ),
+    );
+  }
 
   @override
   bool operator ==(Object other) =>
