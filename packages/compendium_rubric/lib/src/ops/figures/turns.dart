@@ -199,8 +199,7 @@ final class Allemande extends Operation {
   /// note reads its "N2 men allemande left ¾ || Women shift left" like Maid
   /// Marian's Fancy's women's ¾ beside the men's shift)*. On the same turns, a
   /// turner at an end with no one to turn with stays where she stood, so
-  /// the shifters can step around her *(agent's call, the same dance,
-  /// user-ratified 2026-12-09)*.
+  /// the shifters can step around her *(agent's call, the same dance)*.
   Result<Formation, OpError> _applyBesideShift(
     Formation formation, {
     int progressions = 0,

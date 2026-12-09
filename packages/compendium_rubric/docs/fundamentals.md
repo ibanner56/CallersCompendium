@@ -2264,10 +2264,10 @@ token was read as the plain role, pairing the robins within their own hands four
   the agent's call, as keeping the row always cost Waffle Two)*. As a part of a `meanwhile`
   beside a `shift` ("N2 men allemande left 3/4 || Women shift left"), each turner takes the
   row the turn crossed her into whatever stands beside it, since the shifting dancers step into
-  the rows the turners leave, and a turner at an end with no one to turn with stays where she
-  stood, so the shifters can step around her *(agent's calls from Hudson's note on The Country
-  of Marriage, which reads it like Maid Marian's Fancy with the roles swapped; user-ratified
-  2026-12-09)*. A half or whole turn lands
+  the rows the turners leave *(agent's call from Hudson's note on The Country of Marriage, which
+  reads it like Maid Marian's Fancy with the roles swapped; user-ratified 2026-12-09)*. A turner
+  at an end with no one to turn with stays where she stood, so the shifters can step around her
+  *(agent's call, 2026-12-09, the same dance)*. A half or whole turn lands
   where it turned *(agent's call: keeping the row crashed the "Boys from Urbana" dances)*. If
   the turn there refuses or two dancers would share a cell, it is refused rather than danced
   within the hands four, which would pair dancers the token does not name *(agent's call,
