@@ -447,7 +447,9 @@ convention, how to add a string, and the full translation steps.
 
 The app is a Flutter [pub workspace](pubspec.yaml): the `app/` Flutter app, a
 pure-Dart domain core in `packages/compendium_core/` (which must not import
-Flutter — ADR-001, enforced in CI), and the pure-Dart Athenaeum server for
+Flutter — ADR-001, enforced in CI), the pure-Dart Rubric choreography compiler
+in [`packages/compendium_rubric/`](packages/compendium_rubric/README.md)
+([ADR-008](docs/adr/008-rubric-choreography-assistance.md)), and the pure-Dart Athenaeum server for
 Device Sync in [`server/`](server/README.md). Flutter is pinned to the version in
 [`.fvmrc`](.fvmrc), which is the **single source of truth** for the Flutter
 version: [FVM](https://fvm.app/) reads it to keep everyone on that exact SDK

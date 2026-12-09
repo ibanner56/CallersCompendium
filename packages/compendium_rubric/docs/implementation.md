@@ -1199,7 +1199,7 @@ The Carousel's half-hey substitution now asserts a `Mismatch` like Last Hey's.)*
 - **The repository's gates are Python** (`python3 tools/preflight.py` from the
   repository root runs this package's analyzer and suite among them).
 - **This package lives inside the CallersCompendium repository** — the pub
-  workspace at `packages/compendium_rubric`, on branch `rubric`. Run `analyze`,
+  workspace at `packages/compendium_rubric`; work on it branches from `main`. Run `analyze`,
   `format` and `test` from **inside the package directory**, not the repo root.
   Ask before pushing (§13 rule 8), and never `git stash`: worktrees share one
   stash stack.
