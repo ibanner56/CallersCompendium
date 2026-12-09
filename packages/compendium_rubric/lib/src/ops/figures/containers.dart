@@ -240,7 +240,9 @@ final class Meanwhile extends _Container {
     ];
     for (final figure in figures) {
       if (figure is Shift) continue;
-      final result = figure.apply(start, progressions: progressions);
+      final result = figure is Allemande && _shiftsBesideRoleTurn(figures)
+          ? figure._applyBesideShift(start, progressions: progressions)
+          : figure.apply(start, progressions: progressions);
       final Formation danced;
       switch (result) {
         case Err():
@@ -329,6 +331,14 @@ final class Meanwhile extends _Container {
   @override
   int get hashCode => Object.hash(name, Object.hashAll(figures));
 }
+
+/// Whether [figures] are a role's allemande with the next or previous
+/// neighbours' of that role beside a shift (see [Allemande._applyBesideShift]).
+bool _shiftsBesideRoleTurn(List<Operation> figures) =>
+    figures.any((figure) => figure is Shift) &&
+    figures.any(
+      (figure) => figure is Allemande && figure.amongNeighbours != null,
+    );
 
 bool _sameFigures(List<Operation> a, List<Operation> b) {
   if (a.length != b.length) return false;

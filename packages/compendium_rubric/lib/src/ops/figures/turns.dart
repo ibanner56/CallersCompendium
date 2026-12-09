@@ -184,6 +184,32 @@ final class Allemande extends Operation {
   Result<Formation, OpError> apply(
     Formation formation, {
     int progressions = 0,
+  }) => _applyAllemande(
+    formation,
+    progressions: progressions,
+    besideShift: false,
+  );
+
+  /// [apply] as a part of a `meanwhile` whose other role shifts at the same
+  /// time ([Meanwhile]). Danced one grouping over on an odd number of
+  /// quarters, each turner takes the row the turn crossed her into: the
+  /// shifting dancers step into the rows the turners leave, so the side cell
+  /// beside her own row is not hers to settle into *(agent's call,
+  /// 2026-12-09, from The Country of Marriage, where Hudson's note reads its
+  /// "N2 men allemande left ¾ || Women shift left" like Maid Marian's
+  /// Fancy's women's ¾ beside the men's shift)*. On the same turns, a
+  /// turner at an end with no one to turn with stays where she stood, so
+  /// the shifters can step around her *(agent's call, the same dance)*.
+  Result<Formation, OpError> _applyBesideShift(
+    Formation formation, {
+    int progressions = 0,
+  }) =>
+      _applyAllemande(formation, progressions: progressions, besideShift: true);
+
+  Result<Formation, OpError> _applyAllemande(
+    Formation formation, {
+    required int progressions,
+    required bool besideShift,
   }) {
     final among = amongNeighbours;
     if (among == null) {
@@ -224,9 +250,16 @@ final class Allemande extends Operation {
 
       Position landing(DancerId id) {
         final crossed = back.stateOf(id).position;
+        // On an odd number of quarters beside a shift, a turner with no
+        // one to turn with, at an end, stays where she stood.
+        if (besideShift &&
+            endsInWave &&
+            handsFourBandContaining(over, over.stateOf(id).row) == null) {
+          return formation.stateOf(id).position;
+        }
         // Only a turn ending in a wave (an odd number of quarters) keeps
         // its row; a half or whole turn lands where it turned.
-        if (!endsInWave) return crossed;
+        if (!endsInWave || besideShift) return crossed;
         final kept = Position(formation.stateOf(id).row, crossed.col);
         if (kept == crossed) return crossed;
         return sideFree(kept.row, kept.col) ? kept : crossed;
