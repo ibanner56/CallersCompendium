@@ -47,8 +47,9 @@ OpError? _requireTravelAxis(Direction dir, String moveName) {
 /// and ending faced out of the set ([_diagonalCoupleTrade]). The corpus calls
 /// it as the first half of a "modified right and left through", with a
 /// California twirl after, which together land where the diagonal right and
-/// left through does *(agent's call, 2026-12-09, from Going Out to Denver;
-/// Hudson ruled a diagonal right and left through travels two places)*. The
+/// left through does *(agent's call from Going Out to Denver, user-ratified
+/// 2026-12-09; Hudson ruled a diagonal right and left through travels two
+/// places)*. The
 /// diagonal itself reaches the next grouping, so its [who] (the N2 the
 /// source annotates) is descriptive, as a diagonal hey's pass list is.
 final class PassThrough extends Operation {
