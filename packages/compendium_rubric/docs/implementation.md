@@ -181,12 +181,15 @@ behind §3.5's equality rule.
                                    round, hey; then a centre same-role swing ended with
                                    each pair in the other's place, spinOrbitReadingAfter;
                                    then a pass through out of short waves settled on the
-                                   side lines, settledReadingAfter),
+                                   side lines, settledReadingAfter; then, only inside
+                                   withShadowPhaseKept (step 14), the shadows' grouping a
+                                   figure naming shadows can leave, shadowPhaseReadingAfter),
                                    if this figure
                                    has not been retried on this path, re-fold from
                                    here with the set in that reading; keep the first that
-                                   Compiles, with an allemandeWaveRetry, spinOrbitRetry or
-                                   passThroughSettledRetry warning (§8.5.8, §8.5.9, §8.5.11)
+                                   Compiles, with an allemandeWaveRetry, spinOrbitRetry,
+                                   passThroughSettledRetry or shadowPhaseRetry warning
+                                   (§8.5.8, §8.5.9, §8.5.11, §10.15)
                                    else, past a whole-turn allemande, re-fold from the
                                    allemande with the short waves of the figure before it
                                    else, for each remembered reading of an earlier figure
@@ -216,9 +219,9 @@ behind §3.5's equality rule.
                           : Mismatch(actual: state, expected: expected)
                       on anything but Compiled, re-fold from the figure after each
                       remembered figure, from each of its readings, and return the
-                      first that Compiles, with an allemandeWaveRetry, spinOrbitRetry or
-                      passThroughSettledRetry warning (fundamentals §8.5.8, §8.5.9,
-                      §8.5.11; not inside a fold that is
+                      first that Compiles, with an allemandeWaveRetry, spinOrbitRetry,
+                      passThroughSettledRetry or shadowPhaseRetry warning (fundamentals
+                      §8.5.8, §8.5.9, §8.5.11, §10.15; not inside a fold that is
                       itself such a retry)
 7. end crossing    <- on anything but Compiled, if a figure names N2, N3 or N4: steps 4-6
                       again inside withEndCrossing, kept only if it Compiles; no
@@ -248,7 +251,14 @@ behind §3.5's equality rule.
                       compiled again with that turn danced as the nearest
                       whole turn, kept only if it Compiles, with an
                       extraQuarterWholeTurn warning (fundamentals §8.5.6)
-   Steps 7 to 13 are skipped inside withoutWholeDanceRetries, which the
+14. shadows' grouping <- on anything but Compiled, if a top-level figure names
+                      shadows (in its dancer sets, or a pass_through along or across
+                      naming them): steps 4-6 inside withShadowPhaseKept and
+                      withEarlierEndTrades, kept only if it Compiles; the reading
+                      raises a shadowPhaseRetry warning (fundamentals §10.15). Step
+                      13's own compile runs this step too, so a turn rounded there
+                      with the shadows' grouping is tried before this step alone
+   Steps 7 to 14 are skipped inside withoutWholeDanceRetries, which the
    Caller's Box import uses to try every reading without them first.
    Inside withSwinglineStapler, step 3's start is first taken through the
    dance's last swing, facing the starting line's way (Swing.staplerStart),
@@ -308,11 +318,12 @@ exception: `FigureFold` does not run the end-effect retry (`fundamentals.md`
 side-line retry (§8.5.11), end crossing (§10.8),
 the Ring of Power (§10.9) or the earlier end trades last resort (§10.7), and follows the other
 last resorts (weaves sending the ends out, §8.5.14; faced-out ring figures, §10.11; neighbours back
-home, §10.12) only when their zones are set, so a
+home, §10.12) only when their zones are set, and never makes the shadows' grouping retry (§10.15), so a
 dance that compiled only after a waiting pair traded places (an `endEffectSwap` warning), from
 an allemande's, shoulder round's or hey's short waves (an `allemandeWaveRetry` warning), from a
 centre swing ended with each pair in the other's place (a `spinOrbitRetry` warning), from a pass
-through out of short waves settled on the side lines (a `passThroughSettledRetry` warning), or with end crossing, the Ring of
+through out of short waves settled on the side lines (a `passThroughSettledRetry` warning), from
+the shadows' grouping a figure naming shadows can leave (a `shadowPhaseRetry` warning), or with end crossing, the Ring of
 Power or a weave, faced-out ring or neighbours-home last resort (which raise no warning), traces as refusing or
 mismatching where `compile` retried.
 
@@ -548,6 +559,7 @@ index.
 | `endEffectSwap` | engine (`compile`) | a pair waiting at an end traded places so a refused figure could be danced, and the dance then compiled |
 | `allemandeWaveRetry` | engine (`compile`) | the dance was danced on from the short waves an allemande can leave, after the next figure or one further on refused, or the dance landed elsewhere, and then compiled *(user-ruled 2026-11-24)* |
 | `passThroughSettledRetry` | engine (`compile`) | the dance was danced on from a pass through out of short waves read on the side lines instead of in short waves with the couple beyond, after the next figure or one further on refused, or the dance landed elsewhere, and then compiled *(the pass through landing in short waves user-ruled 2026-12-04; this retry and its warning are the agent's calls)* |
+| `shadowPhaseRetry` | engine (`compile`) | the dance was danced on from the shadows' grouping a figure naming shadows can leave (the set kept one band phase over after it, or a pass through naming shadows danced there), after the next figure or one further on refused, or the dance landed elsewhere, and then compiled; only in the last resort of §10.15 *(from Hudson's notes on three dances, 2026-12-09; the readings, the last-resort placement and the warning are the agent's calls)* |
 | `spinOrbitRetry` | engine (`compile`) | the dance was danced on with a centre same-role swing ended with each pair in the other's place (the Spin Orbit Decoupler), after the next figure or one further on refused, or the dance landed elsewhere, and then compiled *(retry user-ruled 2026-12-03; the warning, and the retry on a dance that lands elsewhere, are the agent's calls)* |
 | `extraQuarterWholeTurn` | engine (`compile`) | a mixed pair's turn a quarter past a whole or half that could not land in a wave, straight after a one-role turn, was danced as the nearest whole turn, and the dance then compiled *(agent's call, 2026-12-08, from Hudson's Wave Turns sheet notes)* |
 | `endedColumnOffset` | engine (comparison) | the dance compiled with every dancer in the expected row but some one column off *(user-ruled 2026-11-24)* |

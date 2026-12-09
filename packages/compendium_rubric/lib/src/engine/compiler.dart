@@ -16,6 +16,7 @@ import 'end_effects.dart';
 import 'figure_fold.dart';
 import 'invocation.dart';
 import 'result.dart';
+import 'shadow_phase.dart';
 import 'sizing.dart';
 import 'spin_orbit.dart';
 import 'success_criterion.dart';
@@ -133,14 +134,16 @@ class Dance {
 /// ones included, sending the end couples out (`withWeavesSendingOut`,
 /// §8.5.14), then a dance with a ring figure with ring figures where the
 /// couples face out of their rings danced one grouping over
-/// (`withFacedOutRings`, §10.11), and last of all a dance with a figure
+/// (`withFacedOutRings`, §10.11), then a dance with a figure
 /// naming `neighbors` with such a figure, handed the set one grouping over
 /// before any progression, danced back in the starting grouping
 /// (`withNeighboursHome`, §10.12, with the earlier end trades too), and
 /// after all of those a mixed pair's turn a quarter past a whole or half
 /// that refuses straight after a turn of one role, danced as the nearest
-/// whole turn (§8.5.6, `extraQuarterWholeTurn`); each is
-/// kept only if the whole dance then compiles. Under the
+/// whole turn (§8.5.6, `extraQuarterWholeTurn`), and last a
+/// dance with a figure naming shadows with the shadows' grouping kept after
+/// it (`withShadowPhaseKept`, §10.15, with the earlier end trades too); each
+/// is kept only if the whole dance then compiles. Under the
 /// Swingline Stapler (`withSwinglineStapler`, §10.10) the fold starts from
 /// the line the dance's last swing leaves rather than the plain start.
 ///
@@ -212,11 +215,20 @@ CompileResult compile(Dance dance) {
     final home = withNeighboursHome(() => withEarlierEndTrades(run));
     if (home is Compiled) return home;
   }
-  // Last of all, a pair's turn a quarter past a whole or half that refuses
+  // Then a pair's turn a quarter past a whole or half that refuses
   // to land in a wave, straight after one role's turn, danced as the nearest
   // whole turn (extraQuarterWholeTurn).
   final rounded = _withExtraQuarterWhole(dance, result);
   if (rounded is Compiled) return rounded;
+  // After all of those, a dance with a figure naming shadows with the
+  // shadows' grouping kept after it (§10.15, the agent's call from Hudson's
+  // notes on Another Slice of Pinewoods, Hidebehind Reel and Petro Swing),
+  // with the earlier end trades too: tried among the ordinary readings it
+  // changed how eight dances that compile without it get there.
+  if (dance.figures.any((f) => namesShadows(f.operation))) {
+    final kept = withShadowPhaseKept(() => withEarlierEndTrades(run));
+    if (kept is Compiled) return kept;
+  }
   return result;
 }
 
@@ -418,16 +430,25 @@ typedef _Reading = ({
 /// [state], in the order the retries try them: the short waves an
 /// allemande, shoulder round or hey can leave ([waveReadingAfter]), a
 /// centre same-role swing ended with each pair in the other's place
-/// ([spinOrbitReadingAfter]), and a `pass_through` out of short waves read
-/// on the side lines ([settledReadingAfter]).
+/// ([spinOrbitReadingAfter]), a `pass_through` out of short waves read
+/// on the side lines ([settledReadingAfter]), and, under
+/// `withShadowPhaseKept`, the shadows' grouping a figure naming shadows can
+/// leave ([shadowPhaseReadingAfter], §10.15).
 List<_Reading> _readingsAfter(
   Operation operation,
   Formation handed,
-  Formation state,
-) {
+  Formation state, {
+  required bool flagged,
+}) {
   final waves = waveReadingAfter(operation, handed, state);
   final flipped = spinOrbitReadingAfter(operation, handed, state);
   final settled = settledReadingAfter(operation, handed, state);
+  final shadowPhase = shadowPhaseReadingAfter(
+    operation,
+    handed,
+    state,
+    flagged: flagged,
+  );
   return [
     if (waves != null)
       (
@@ -446,6 +467,12 @@ List<_Reading> _readingsAfter(
         state: settled,
         kind: WarningKind.passThroughSettledRetry,
         what: (figure) => 'the side lines $figure can leave',
+      ),
+    if (shadowPhase != null)
+      (
+        state: shadowPhase,
+        kind: WarningKind.shadowPhaseRetry,
+        what: (figure) => 'the shadows\' grouping $figure can leave',
       ),
   ];
 }
@@ -562,6 +589,7 @@ CompileResult _foldFrom(
             figure.operation,
             handed,
             value,
+            flagged: figure.progression,
           )) {
             readings.add((
               index: index,
@@ -610,7 +638,12 @@ CompileResult _foldFrom(
         if (before != null &&
             previousState != null &&
             !waveRetried.contains(index)) {
-          for (final reading in _readingsAfter(before, previousState, state)) {
+          for (final reading in _readingsAfter(
+            before,
+            previousState,
+            state,
+            flagged: dance.figures[index - 1].progression,
+          )) {
             final retry = _foldFrom(
               dance,
               input: input,

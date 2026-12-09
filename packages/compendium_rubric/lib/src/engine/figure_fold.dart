@@ -25,7 +25,7 @@ import 'result.dart';
 /// (§10.9), and the earlier end trades last resort (§10.7). The other
 /// last resorts, weaves sending the ends out (§8.5.14), faced-out ring
 /// figures (§10.11) and neighbours back home (§10.12), it follows when their
-/// zones are set. A dance that compiled only through one of the first three says so
+/// zones are set; the shadows' grouping retry (§10.15) it never makes. A dance that compiled only through one of the first three says so
 /// with an `endEffectSwap`, `allemandeWaveRetry` or `spinOrbitRetry` warning;
 /// end crossing raises none *(user-ruled 2026-12-02)*, nor does the Ring of
 /// Power *(agent's call)*. A plain step-through of such a dance refuses or
