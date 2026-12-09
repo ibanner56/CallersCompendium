@@ -1440,6 +1440,55 @@ void main() {
       );
     }
 
+    // A prompt the user let go, timing out or closed, that is still going
+    // out when the next prompt comes: the next one does not carry its Undo.
+    for (final timedOut in [true, false]) {
+      testWidgets('an Undo that is the only way back, '
+          '${timedOut ? 'timed out' : 'closed by the user'}, is not carried by '
+          'a prompt shown as it goes', (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: testLocalizationsDelegates,
+            supportedLocales: testSupportedLocales,
+            builder: (context, child) => AppScaffoldMessenger(child: child!),
+            home: Scaffold(body: SizedBox.expand(key: body)),
+          ),
+        );
+        final messenger = ScaffoldMessenger.of(body.currentContext!);
+        final ran = <String>[];
+        var gone = 0;
+        show(
+          messenger,
+          'A',
+          onUndo: () => ran.add('A'),
+          onlyWayBack: true,
+          accessibleNavigation: !timedOut,
+          onGone: () => gone++,
+        );
+        await tester.pumpAndSettle();
+        if (timedOut) {
+          // As in the test above: it times out three seconds after the
+          // frame it came in on.
+          await tester.pump(const Duration(seconds: 3));
+        } else {
+          // What its close button does.
+          messenger.hideCurrentSnackBar(reason: SnackBarClosedReason.dismiss);
+          await tester.pump();
+        }
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(find.text('A deleted.'), findsOneWidget, reason: 'going out');
+
+        show(messenger, 'B', onUndo: () => ran.add('B'));
+        await tester.pumpAndSettle();
+        expect(find.text('B deleted.'), findsOneWidget);
+        expect(find.textContaining('earlier change'), findsNothing);
+        expect(gone, 1);
+        await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));
+        await tester.pumpAndSettle();
+        expect(ran, ['B']);
+      });
+    }
+
     // With a time limit (no screen reader, and not "Until I close it"), the
     // Undo gives way the same, then comes in and times out.
     testWidgets('the Undo a clear brought back, with a time limit, gives way '
@@ -1844,6 +1893,9 @@ void main() {
           await tester.pump(const Duration(milliseconds: 50));
           if (clears) messenger.clearSnackBars();
           messenger.showSnackBar(const SnackBar(content: Text('Saved.')));
+          // Left to finish going out, not cut off by the message.
+          await tester.pump();
+          expect(find.text('A deleted.'), findsOneWidget, reason: 'going out');
           await tester.pumpAndSettle();
           expect(find.text('Saved.'), findsOneWidget);
           await tester.pump(const Duration(seconds: 5));

@@ -162,9 +162,10 @@ class AppScaffoldMessengerState extends ScaffoldMessengerState {
   /// the snackbar at the front is an Undo prompt offered again that has not
   /// come in, it may give way to the snackbars waiting behind it
   /// ([undoPromptsQueueChanged]). A front snackbar still going out is not
-  /// looked at: taking it out now would count as the app closing it, so an
-  /// Undo prompt the user closed would be offered again. This looks again
-  /// once it has gone.
+  /// looked at. It is left to finish going out, not cut off; and from the
+  /// frame it has gone until its `closed` future settles a microtask later,
+  /// the messenger is already on the next one, which taking out its current
+  /// snackbar would remove instead. This looks again once it has gone.
   void _queueChanged() {
     if (!mounted || _shown.length < 2 || _shown.first.leaving) return;
     undoPromptsQueueChanged(

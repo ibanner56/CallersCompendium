@@ -4,10 +4,10 @@
   "app": {
     "fixed": [
       "When the app brings back an Undo message for something nothing else can reverse, a message without an Undo that goes away by itself, shown before that Undo has finished coming back, now goes first even if another message was ahead of the Undo. Before, it went first only if no other message was ahead of the Undo; otherwise it waited behind it, and with a screen reader running the Undo stays until you act on it or close it. It still waits if it would have to wait for you to close another message anyway, or if going first would make an Undo that would otherwise go away by itself wait for you to close one.",
-      "An Undo message for something nothing else can reverse no longer comes back after you close it, or after it runs out of time, if another message appears while it is going away."
+      "An Undo message for something nothing else can reverse no longer comes back after you close it, or after it runs out of time, if another message, or another Undo message, appears while it is going away."
     ],
     "changed": [
-      "An Undo message the app is bringing back no longer steps aside just for a message with a button, such as the new-events message with Review."
+      "An Undo message the app is bringing back no longer steps aside just for a message that stays until you act on it or close it, such as the new-events message with Review."
     ]
   }
 }
