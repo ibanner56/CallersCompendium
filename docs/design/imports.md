@@ -3463,7 +3463,8 @@ anything more, and straight after a figure that forms a wave or a custom line
 that leads with `form` and names a wave: the source already states a forming
 there (dance 2463 *Gypsy Star* B1). A walk-forward line before it (`Walk
 forward; form interlocking long waves in center`, or the same in a `||`
-branch) does not stop it, so the step in is stated by both figures there.
+branch) does not stop it, so the step in is stated by both figures there
+(maintainer decision, 2026-12-09, on #2815: keep `in: true` there).
 
 **Diagonal waves of four** (same ruling). `Balance right diagonal wave of four
 (…)` and `Balance left diagonal wave of four (…)` read as `Balance wave of four

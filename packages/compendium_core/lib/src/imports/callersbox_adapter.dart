@@ -2517,7 +2517,8 @@ class CallersBoxAdapter implements SourceAdapter {
   /// interlocking long waves`), does not stop it: TCB writes the walk before
   /// nearly every interlocking balance, and the ruling's `in: true` is that
   /// step in. The walk's own line stays as it was, so the stepping in is
-  /// stated twice there.
+  /// stated twice there; the maintainer chose to keep `in: true` there
+  /// (2026-12-09, on #2815).
   static Figure? _interlockingLongWavesBalance(Figure f, Figure? previous) {
     if (!f.isCustom) return null;
     if (previous != null &&
