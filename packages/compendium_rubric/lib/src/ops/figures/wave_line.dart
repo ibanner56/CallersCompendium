@@ -229,6 +229,19 @@ Facing? _waveFacingOf(double dx, double dy) => switch ((dx, dy)) {
   Facing.flexible => null,
 };
 
+/// The way an orbiter faces where their orbit leaves them: along the way
+/// they were walking round. Clockwise, that is east at the north end of the
+/// line down the centre and west at its south end; up on the west side line
+/// and down on the east one. *(Agent's call, from Hudson's grids for Spin
+/// Your Top and New Be Do Be Do, 2026-12-09, where the orbiters end so
+/// however they started.)*
+Facing _orbitFacing({required bool clockwise, bool? north, bool? west}) {
+  if (north != null) {
+    return north == clockwise ? Facing.acrossEast : Facing.acrossWest;
+  }
+  return west! == clockwise ? Facing.up : Facing.down;
+}
+
 /// The set after a `meanwhile` of one role's allemande three quarters and
 /// the other role's orbit a quarter the other way round turns each hands
 /// four into the long wave down the centre (§8.5.17); `null` when [parts]
@@ -240,7 +253,8 @@ Facing? _waveFacingOf(double dx, double dy) => switch ((dx, dy)) {
 /// hands four and the orbiters a quarter the other way: each dancer is
 /// turned about that middle as a rigid wheel would turn them, and the four
 /// must land on the line down the centre, the turners in its middle and
-/// the orbiters at its ends, all facing across. They are then drawn in the
+/// the orbiters at its ends. The turners face as the wheel turned them; the
+/// orbiters face the way they were walking ([_orbitFacing]). They are then drawn in the
 /// wave line's cells, north first. *(Agent's call, from Hudson's grids for
 /// Spin Your Top, 2026-12-09, where the robins' left-hand allemande turns
 /// counterclockwise while the larks orbit clockwise; the other hand is the
@@ -320,8 +334,10 @@ Formation? waveLineQuarterEntry(Formation formation, List<Operation> parts) {
     // in the top row's c2, faces east holding right hands.
     final heldEast = (allemande.hand == Hand.right) == (landed[1].$2.dx == 1);
     if (!heldEast) return null;
-    for (final (i, (id, point, _)) in landed.indexed) {
-      final facing = _waveFacingOf(point.dx, point.dy);
+    for (final (i, (id, point, isTurner)) in landed.indexed) {
+      final facing = isTurner
+          ? _waveFacingOf(point.dx, point.dy)
+          : _orbitFacing(clockwise: !turnsClockwise, north: point.y > 0);
       if (facing == null || !facing.isAcross) return null;
       changes[id] = formation
           .stateOf(id)
@@ -330,6 +346,121 @@ Formation? waveLineQuarterEntry(Formation formation, List<Operation> parts) {
   }
   final entered = formation.withUpdates(changes);
   return standsInWaveLine(entered) ? entered : null;
+}
+
+/// The one role's allemande three quarters and the other's orbit a quarter
+/// the other way round, as [parts] name them: the turning role, the
+/// allemande's hand and whether it turns clockwise, and the orbiting role;
+/// `null` when they are not.
+({Role turning, Role orbiting, Hand hand, bool turnsClockwise})?
+_quarterAndOrbit(List<Operation> parts) {
+  if (parts.length != 2) return null;
+  final allemande = parts.whereType<Allemande>().firstOrNull;
+  final orbit = parts.whereType<Orbit>().firstOrNull;
+  if (allemande == null || orbit == null) return null;
+  if (allemande.amongNeighbours != null) return null;
+  if (rotationAmountOf(allemande.turn) != RotationAmount.threeQuarter ||
+      rotationAmountOf(orbit.amount) != RotationAmount.quarter) {
+    return null;
+  }
+  final turning = _roleOf(allemande.who);
+  final orbiting = _roleOf(orbit.who);
+  if (turning == null || orbiting == null || turning == orbiting) return null;
+  // A right hand turns clockwise, so its orbit goes counterclockwise.
+  final turnsClockwise = allemande.hand == Hand.right;
+  if ((orbit.turn == SpinDirection.clockwise) == turnsClockwise) return null;
+  return (
+    turning: turning,
+    orbiting: orbiting,
+    hand: allemande.hand,
+    turnsClockwise: turnsClockwise,
+  );
+}
+
+/// The set after the same `meanwhile` that turns each hands four into the
+/// long wave down the centre ([waveLineQuarterEntry]) is danced again from
+/// it, turning the four back out across the band (§8.5.17); `null` when
+/// [parts] are not that meanwhile or the set does not stand in the wave
+/// with the turning role in its middle, holding the allemande's hand.
+///
+/// The turners go three quarters more round the middle of the hands four
+/// as a rigid wheel, so each lands one cell from c2 in the row across from
+/// the one they started the entry in. Where a turner stands in the line
+/// east or west of the middle is read from their facing, as the wheel left
+/// it: a turner facing west stands just east of it. Each orbiter goes on a
+/// quarter round the outside to the side line, into the row of the turner
+/// beside them in the line, facing the way they walk ([_orbitFacing]), and
+/// each turner ends facing that orbiter, as Hudson drew them ready to swing.
+/// *(Agent's call, from Hudson's grids for New Be Do Be Do, 2026-12-09.)*
+Formation? waveLineQuarterExit(Formation formation, List<Operation> parts) {
+  final quarter = _quarterAndOrbit(parts);
+  if (quarter == null) return null;
+  final rowPairs = _waveLineRowPairs(formation);
+  if (rowPairs == null) return null;
+  final changes = <DancerId, DancerState>{};
+  for (final band in handsFourBands(formation)) {
+    final (northEnd, northMiddle) = rowPairs[band.topRow];
+    final (southMiddle, southEnd) = rowPairs[band.bottomRow];
+    if (northMiddle.role != quarter.turning ||
+        southMiddle.role != quarter.turning ||
+        northEnd.role != quarter.orbiting ||
+        southEnd.role != quarter.orbiting) {
+      return null;
+    }
+    // The northern turner faces east holding right hands.
+    final northFacing = formation.stateOf(northMiddle).facing;
+    if ((northFacing == Facing.acrossEast) != (quarter.hand == Hand.right)) {
+      return null;
+    }
+    Position? cellOf(_BandPoint point) {
+      if (point.y.abs() != 0.5) return null;
+      return Position(
+        point.y > 0 ? band.topRow : band.bottomRow,
+        (point.x + 2).round(),
+      );
+    }
+
+    for (final (middle, end, y) in [
+      (northMiddle, northEnd, 1.0),
+      (southMiddle, southEnd, -1.0),
+    ]) {
+      final direction = _waveDirectionOf(formation.stateOf(middle).facing)!;
+      final x = -0.5 * direction.$1;
+      final turned = _turnedQuarters(
+        (x: x, y: y, dx: direction.$1, dy: direction.$2),
+        3,
+        quarter.turnsClockwise,
+      );
+      final orbited = _turnedQuarters(
+        (x: x, y: 2 * y, dx: 0, dy: 0),
+        1,
+        !quarter.turnsClockwise,
+      );
+      final turnerCell = cellOf(turned);
+      final orbiterCell = cellOf(orbited);
+      if (turnerCell == null || orbiterCell == null) return null;
+      if (turnerCell.row != orbiterCell.row) return null;
+      // The turner ends facing the orbiter beside them in the row.
+      final turnerFacing = orbiterCell.col < turnerCell.col
+          ? Facing.acrossWest
+          : Facing.acrossEast;
+      changes[middle] = formation
+          .stateOf(middle)
+          .copyWith(position: turnerCell, facing: turnerFacing);
+      changes[end] = formation
+          .stateOf(end)
+          .copyWith(
+            position: orbiterCell,
+            facing: _orbitFacing(
+              clockwise: !quarter.turnsClockwise,
+              west: orbited.x < 0,
+            ),
+          );
+    }
+  }
+  final out = formation.withUpdates(changes);
+  final cells = {for (final state in out.dancers.values) state.position};
+  return cells.length == out.dancers.length ? out : null;
 }
 
 /// The set after a right and left through danced from the long wave down

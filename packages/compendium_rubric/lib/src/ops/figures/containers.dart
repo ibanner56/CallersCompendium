@@ -207,6 +207,10 @@ final class Meanwhile extends _Container {
     if (waveLineQuarterEntry(formation, this.figures) case final entered?) {
       return Ok(entered);
     }
+    // Danced again from the wave, it turns each hands four back out.
+    if (waveLineQuarterExit(formation, this.figures) case final out?) {
+      return Ok(out);
+    }
     // The long wave's middle-role trade is danced in the wave (§8.5.17).
     if (waveLineCentreTrade(formation, this.figures) case final traded?) {
       return Ok(traded);

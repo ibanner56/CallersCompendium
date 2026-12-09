@@ -623,8 +623,8 @@ authority. Implementation notes:
   read it (`readsCentreLine`: such a star promenade, an odd-quarter
   `allemande` out of the wave, or a `right_left_through` across out of a
   right-hand wave; `meanwhile` handles the wave's middle-role trade itself,
-  and turns each hands four into the wave from short waves when one role
-  allemandes ¾ while the other orbits ¼). From the Celtic knot's line down the set (§8.5.18) only a
+  and turns each hands four into the wave from short waves, and back out
+  of it, when one role allemandes ¾ while the other orbits ¼). From the Celtic knot's line down the set (§8.5.18) only a
   `pass_by` is danced, and `meanwhile` turns the knot's quarters itself;
   any other figure settles the knot's line across the set onto the sides
   first (`settleCelticKnot`). The test is the figure's *premise* (is it danceable while

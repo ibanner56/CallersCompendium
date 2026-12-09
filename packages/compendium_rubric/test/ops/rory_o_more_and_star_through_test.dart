@@ -245,10 +245,11 @@ void main() {
     // of the wave into its centre; then the two of them pass each other.
     const larksTwice = RoryOMore(twoPlaces: WhoSet.role1s);
 
-    test('the named pair trades centre cells after the one-place slide', () {
+    test('the named pair trades columns after the one-place slide, each '
+        'keeping its row (Hudson, 2026-12-09)', () {
       expect(ok(larksTwice, shortWave()).toRolesNotation(), const [
-        'R1-A . . L2-B .',
-        '. L1-A . . R2-B',
+        'R1-A L1-A . . .',
+        '. . . L2-B R2-B',
       ]);
     });
 
@@ -295,7 +296,10 @@ void main() {
                 (other) => other.role == Role.robin && other != id,
               )
             : id;
-        expect(after.stateOf(id).position, wave.stateOf(traded).position);
+        expect(
+          after.stateOf(id).position,
+          Position(wave.stateOf(id).row, wave.stateOf(traded).col),
+        );
         expect(after.stateOf(id).facing, wave.stateOf(id).facing);
       }
     });
@@ -382,31 +386,39 @@ void main() {
     // Caller's Box "Women slide right (past W)" after "Balance wave of four
     // (NL,WR)": the women, the centres of the wave joining the hand they
     // slide toward, slide past each other and the men stay put (Hudson's
-    // note on Renewal; recorded as `who`, his choice 2026-12-03).
+    // note on Renewal; recorded as `who`, his choice 2026-12-03). Passing
+    // along the line, each keeps their row and takes the other's column,
+    // as the pair sliding two places does (Hudson, 2026-12-09).
     Formation traded(Formation wave, Role role) => wave.withUpdates({
       for (final id in wave.dancers.keys)
         if (id.role == role)
           id: wave
               .stateOf(id)
               .copyWith(
-                position: wave
-                    .stateOf(
-                      wave.dancers.keys.singleWhere(
-                        (other) => other.role == role && other != id,
-                      ),
-                    )
-                    .position,
+                position: Position(
+                  wave.stateOf(id).row,
+                  wave
+                      .stateOf(
+                        wave.dancers.keys.singleWhere(
+                          (other) => other.role == role && other != id,
+                        ),
+                      )
+                      .col,
+                ),
               ),
     });
 
-    test('the role\'s two centres pass and trade cells; nobody else moves', () {
-      // The canonical wave's Robins are its centres, joining left.
-      final after = ok(
-        const RoryOMore(who: WhoSet.role2s, slide: Hand.left),
-        shortWave(),
-      );
-      expect(after, traded(shortWave(), Role.robin));
-    });
+    test(
+      'the role\'s two centres pass and trade columns; nobody else moves',
+      () {
+        // The canonical wave's Robins are its centres, joining left.
+        final after = ok(
+          const RoryOMore(who: WhoSet.role2s, slide: Hand.left),
+          shortWave(),
+        );
+        expect(after, traded(shortWave(), Role.robin));
+      },
+    );
 
     test('the role\'s wave trades rows to seat the role in the centre', () {
       // From the side lines a right-hand centre puts the Larks there; both

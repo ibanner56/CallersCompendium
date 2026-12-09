@@ -186,6 +186,67 @@ final _spinYourTop = {
   ],
 };
 
+/// New Be Do Be Do after its slide right, the larks sliding two places, as
+/// Hudson drew it: the larks in the centres of the short waves.
+final _newBeDoWaves = _faced(
+  _set(const [
+    'R2-B L2-B . . .',
+    '. . . L1-A R1-A',
+    'R2-D L2-D . . .',
+    '. . . L1-C R1-C',
+  ]),
+  {
+    for (final c in 'ABCD'.split('')) ...{
+      'R-$c': 'AC'.contains(c) ? Facing.up : Facing.down,
+      'L-$c': 'AC'.contains(c) ? Facing.up : Facing.down,
+    },
+  },
+);
+
+const _larksLeftRobinsOrbit = Meanwhile([
+  Allemande(who: WhoSet.role1s, hand: Hand.left, turn: 0.75),
+  Orbit(who: WhoSet.role2s, turn: SpinDirection.clockwise, amount: 0.25),
+]);
+
+final _newBeDoBeDo = {
+  'ID': '12358',
+  'Name': 'New Be Do Be Do',
+  'Permission': 'full',
+  'FormationBase': 'Duple Minor - Improper',
+  'FormationDetail': '',
+  'Progression': 'Single',
+  'phrases': [
+    {
+      'name': 'A1',
+      'figures': ['(4) Neighbor balance', '(12) Neighbor swing'],
+    },
+    {
+      'name': 'A2',
+      'figures': [
+        '(4) Pass the ocean',
+        '(4) Balance wave of four (NR,WL)',
+        '(4) Slide right, men slide two places (W past N, M past (N;M))',
+        '(4) Men allemande left 3/4 || Women orbit clockwise 1/4',
+      ],
+    },
+    {
+      'name': 'B1',
+      'figures': [
+        '(4) Men allemande left 3/4 || Women orbit clockwise 1/4',
+        '(12) Partner swing',
+      ],
+    },
+    {
+      'name': 'B2',
+      'figures': [
+        '(8) Circle left 3/4',
+        '(4) Balance ring',
+        '(4) Partner California twirl',
+      ],
+    },
+  ],
+};
+
 Future<DanceRun> _run(Map<String, Object?> record) async {
   final adapter = core.CallersBoxAdapter();
   final records = await adapter.discover(
@@ -466,6 +527,51 @@ void main() {
         'L2-D . . . R2-D',
         'R1-C . . . L1-C',
       ]);
+    });
+
+    test('orbiters face the way they walked, however they started: New Be '
+        'Do Be Do, as Hudson drew it', () {
+      final line = _ok(_larksLeftRobinsOrbit, _newBeDoWaves);
+      expect(line.toRolesNotation(), const [
+        '. R2-B L2-B . .',
+        '. . L1-A R1-A .',
+        '. R2-D L2-D . .',
+        '. . L1-C R1-C .',
+      ]);
+      expect(_facings(line)['R-B'], Facing.acrossEast);
+      expect(_facings(line)['L-B'], Facing.acrossWest);
+      expect(_facings(line)['L-A'], Facing.acrossEast);
+      expect(_facings(line)['R-A'], Facing.acrossWest);
+    });
+
+    test('danced again from the wave, it turns each hands four back out, '
+        'the turners facing their orbiters, as Hudson drew it', () {
+      final out = _ok(
+        _larksLeftRobinsOrbit,
+        _ok(_larksLeftRobinsOrbit, _newBeDoWaves),
+      );
+      expect(out.toRolesNotation(), const [
+        'R1-A L1-A . . .',
+        '. . . L2-B R2-B',
+        'R1-C L1-C . . .',
+        '. . . L2-D R2-D',
+      ]);
+      expect(_facings(out)['R-A'], Facing.up);
+      expect(_facings(out)['L-A'], Facing.acrossWest);
+      expect(_facings(out)['L-B'], Facing.acrossEast);
+      expect(_facings(out)['R-B'], Facing.down);
+    });
+
+    test('the exit is refused when the role in the middle is not the one '
+        'turning', () {
+      final line = _ok(_larksLeftRobinsOrbit, _newBeDoWaves);
+      final result = _robinsLeftLarksOrbit.apply(line);
+      expect(result, isA<Err<Formation, OpError>>(), reason: '$result');
+    });
+
+    test('New Be Do Be Do compiles', () async {
+      final run = await _run(_newBeDoBeDo);
+      expect(run.outcome, DanceOutcome.compiled, reason: '${run.detail}');
     });
 
     test('Spin Your Top compiles', () async {
