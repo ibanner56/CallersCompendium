@@ -450,9 +450,10 @@
 > not compile so is compiled once more the old way (`turnIntoCentre`). A
 > `swing` walks a dancer in c2 forward to the side line it faces when the
 > settled set refuses. A `Triple` dance's one diagonal couples trade is two
-> of its progressions (`fundamentals.md` §8.5.6, §8.5.19, §10.16; the
-> rows following the turning hand were ruled by Hudson on 2026-12-09; the rest of the
-> layout, the conditions and the Triple reading are the agent's calls). Against
+> of its progressions (`fundamentals.md` §8.5.6, §8.5.19, §10.16; Hudson
+> ruled on 2026-12-09 that the rows follow the turning hand; the rest of
+> the layout, the conditions and the Triple reading are the agent's calls).
+> Against
 > `rubric` at `e0367f3b`: 5,168/6,012 to 5,176/6,011 in scope (one dance
 > now refuses on a deferred figure), 8 gained (The Chinese Shoe Breakdown,
 > Sail the Breakers, Steam Train, Barbara's Cascade, You got your nutella in
