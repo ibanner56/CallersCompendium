@@ -33,7 +33,7 @@ This is the operator runbook for cutting a desktop release. It documents the
 
 - [What the pipeline produces](#what-the-pipeline-produces) — 57 lines
 - [Safety model](#safety-model) — 25 lines
-- [Cutting a release](#cutting-a-release) — 288 lines
+- [Cutting a release](#cutting-a-release) — 289 lines
 - [Release cadence](#release-cadence) — 31 lines
 - [Deploying the Athenaeum server](#deploying-the-athenaeum-server) — 62 lines
 - [CHANGELOG-driven release notes](#changelog-driven-release-notes) — 46 lines
@@ -41,12 +41,12 @@ This is the operator runbook for cutting a desktop release. It documents the
 - [Publishing the update manifest (GitHub Pages)](#publishing-the-update-manifest-github-pages) — 179 lines
 - [Signing the update manifest (Ed25519, issue #431)](#signing-the-update-manifest-ed25519-issue-431) — 141 lines
 - [Signing the published-collection catalog (Ed25519, issue #2161)](#signing-the-published-collection-catalog-ed25519-issue-2161) — 84 lines
-- [Landing page and user guides (GitHub Pages)](#landing-page-and-user-guides-github-pages) — 74 lines
+- [Landing page and user guides (GitHub Pages)](#landing-page-and-user-guides-github-pages) — 77 lines
 - [Dry run (no release created)](#dry-run-no-release-created) — 46 lines
 - [Windows (Azure Trusted Signing)](#windows-azure-trusted-signing) — 71 lines
 - [macOS (Developer ID signed + notarized)](#macos-developer-id-signed--notarized) — 85 lines
 - [Android (signed APK)](#android-signed-apk) — 281 lines
-- [iOS (TestFlight via App Store Connect API)](#ios-testflight-via-app-store-connect-api) — 125 lines
+- [iOS (TestFlight via App Store Connect API)](#ios-testflight-via-app-store-connect-api) — 129 lines
 - [Packaging tooling notes](#packaging-tooling-notes) — 102 lines
 - [Pinned native dependencies](#pinned-native-dependencies) — 83 lines
 - [Transient download failures in CI and release builds](#transient-download-failures-in-ci-and-release-builds) — 45 lines
@@ -357,8 +357,9 @@ and produces no Android artifact.
    Tagging a pre-merge SHA points the release at a tree with pending fragments,
    so the `meta` gate fails before builds. If the tag is already pushed, delete
    and re-push it at the right commit before the draft is published.
-4. Choose the release codename. Starting with the next minor release, every new
-   tag carries either the previous release's codename or a new one. The codename
+4. Choose the release codename. Every new tag carries either the previous
+   release's codename or a new one; the `meta` job fails a tag from v0.4.0 on
+   that is not annotated with exactly one `Release codename:` line. The codename
    is stored in the annotated tag, so it survives workflow retries and can be
    carried forward without relying on a local prompt or a mutable release title.
    Use a short title (80 characters or fewer, with no control characters), then
@@ -368,7 +369,7 @@ and produces no Android artifact.
    which is the release branch if you never switched off it:
 
    ```sh
-   release_version=0.4.0 # next minor after the current 0.3.x line
+   release_version=X.Y.Z # the version being released
    tag="v$release_version"
    codename="Ashokan Hello"
    printf 'Release %s\n\nRelease codename: %s\n' "$tag" "$codename" |
@@ -379,14 +380,14 @@ and produces no Android artifact.
    To carry the prior codename, read it from the prior annotated tag with
    `git for-each-ref --format='%(contents)' refs/tags/<previous-tag> |
    python3 tools/release/resolve_release_codename.py --tag-message` and reuse
-   that value. Legacy tags without an annotation remain recoverable, but new
-   release tags should always include one.
+   that value. Legacy tags before v0.4.0 without an annotation remain
+   recoverable, with the tag as their title.
 5. Watch the run under **Actions → Release**. It resolves + validates metadata
    (pending fragments or a direct compatibility-queue edit fail here, fast; schema changes also require a
    current Data / Migrations range), gates on the reusable checks, then **waits
    for the `release-signing` environment approval** (every `build` leg is in
    that environment, so nothing is built until a maintainer approves), builds +
-   packages on all three OSes, creates the **draft** release (`publish`), then
+   packages on all three OSes, creates the **draft** release (`publish_draft`), then
    **verifies each artifact's SLSA provenance and SBOM attestation** (`verify`).
 6. Review the draft under **Releases**: confirm its title is the selected
    codename, then confirm the desktop binaries and, when
@@ -626,7 +627,7 @@ python3 tools/release/test_gen_sbom.py            # assert-based unit tests
 Generating provenance proves nothing unless it's **verified**, so verification
 runs in two places (#300):
 
-- **Automatically, as a required release gate.** After `publish` mints the
+- **Automatically, as a required release gate.** After `publish_draft` mints the
   attestations, the **`verify` job** re-downloads every `CallersCompendium-*`
   binary and runs `gh attestation verify` against both the build provenance and
   the SBOM attestation, pinned to this repo (`--repo ibanner56/CallersCompendium`).
@@ -681,7 +682,7 @@ generated), verifies each manifest/signature pair with
 `tools/release/check_pages_signature_files.py` **before** publishing, and
 calls `tools/release/publish_pages_manifest.sh` to commit it to the persistent
 **`gh-pages`** branch at the site **root**. For a project Pages site the branch
-root maps 1:1 to the base URL (root `stable.json` → `…/CallersCompendium/stable.json`),
+root maps 1:1 to the base URL (root `stable.json` → `https://callerscompendium.com/stable.json`),
 so no subdirectory math is needed. A `.nojekyll` marker is kept so the JSON is
 served verbatim.
 
@@ -698,7 +699,7 @@ by `tools/release/test_publish_pages_manifest.py`.
 
 **Least privilege.** The `pages` job has `permissions: contents: write` **only**
 (no `id-token`/`attestations`), and it reuses the same canonical-repo + release
-guard as `publish`, so forks, PRs, and build-only manual runs can never publish
+guard as `publish_draft`, so forks, PRs, and build-only manual runs can never publish
 the site. An explicit existing-tag recovery is a release operation and does
 refresh the selected channel.
 
@@ -1060,7 +1061,8 @@ next key pinned at all times is what keeps that cohort small.
 
 ## Landing page and user guides (GitHub Pages)
 
-The public site at <https://ibanner56.github.io/CallersCompendium/> has two
+The public site at <https://callerscompendium.com/> (the Pages custom domain in
+`site/CNAME`; `ibanner56.github.io/CallersCompendium/` redirects there) has two
 parts, published together to the **same `gh-pages` branch** as the update
 manifests by `.github/workflows/pages-site.yml`:
 
@@ -1072,7 +1074,9 @@ manifests by `.github/workflows/pages-site.yml`:
 The workflow renders the guides, stages a complete site into `build/site`
 (the contents of `site/` plus `guide/`), and hands that directory to
 `tools/release/publish_pages_site.sh --site build/site`. It runs on any push to
-`main` under `site/**`, `docs/user/**` or `tools/site/**`, or on manual dispatch.
+`main` under `site/**`, `docs/user/**` or `tools/site/**` (or to its own
+publisher, `sync_user_docs.py` or the workflow file: its `paths:` list), or on
+manual dispatch.
 
 Guides are **pre-rendered** because `.nojekyll` (which makes the JSON manifests
 serve verbatim) also stops Jekyll rendering Markdown for us. The renderer is
@@ -1627,14 +1631,18 @@ and never appears in `SHA256SUMS` / the channel manifest / the SLSA subject glob
 it is uploaded only to App Store Connect (plus a `ios-ipa` workflow artifact for
 debugging).
 
-> **Status.** On a `v*` tag the `build` matrix's iOS leg (`macos-latest`), when
-> its App Store Connect API key, Apple Distribution certificate, and both
-> provisioning-profile secret sets are present, builds an unsigned archive and
-> exports a manually signed App Store `.ipa`. The protected `publish_mobile` job,
-> which requires `release-publication` environment approval, then uploads that
-> artifact to TestFlight with `xcrun altool --upload-app`. An `always()` step
-> removes the build runner's key material, profiles, ephemeral keychain, and
-> injected team.
+> **Status.** On a `v*` tag the `build` matrix's iOS leg (GitHub's `xcode-27`
+> image, not `macos-latest`, whose default Xcode ships the iOS 26 SDK that App
+> Store Connect stops accepting in April 2027, ITMS-90725;
+> `tools/ci/check_ios_sdk_floor.py` fails the leg below the iOS 27 SDK, and
+> `tools/ci/check_ios_build_runner.py` keeps `ci.yml`'s iOS leg on the same
+> image), when its App Store Connect API key, Apple Distribution certificate,
+> and both provisioning-profile secret sets are present, builds an unsigned
+> archive and exports a manually signed App Store `.ipa`. The protected
+> `publish_mobile` job, which requires `release-publication` environment
+> approval, then uploads that artifact to TestFlight with
+> `xcrun altool --upload-app`. An `always()` step removes the build runner's key
+> material, profiles, ephemeral keychain, and injected team.
 >
 > **Gated exactly like macOS/Android:** the `Determine iOS signing availability`
 > step sets `signing=configured` **only** when `APPLE_API_KEY_P8`,

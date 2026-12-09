@@ -1554,8 +1554,8 @@ makes self-hosting materially harder, which constraint 4 forbids.
   with equal confidence and a reader deserves to see which way the decision went.
   Its one residue is operational and disclosed: a device that stops syncing
   without being removed pins its aliases indefinitely, so pruning depends in
-  practice on dead devices being removed. Settings ▸ Device Sync ▸ *Other
-  devices* is where a user does that, issuing `DELETE /v1/manifests/{deviceId}`
+  practice on dead devices being removed. Settings ▸ Experimental ▸ Device
+  Sync ▸ *Other devices* is where a user does that, issuing `DELETE /v1/manifests/{deviceId}`
   for the peer they pick (issue #1360).
 - **Applying an inbound record must not erase what it omits.** A blob correctly
   omits `deviceLocal` fields — and the repositories' `upsert` methods write

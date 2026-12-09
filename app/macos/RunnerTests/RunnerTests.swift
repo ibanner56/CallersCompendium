@@ -110,9 +110,75 @@ final class IncomingFileStagerTests: XCTestCase {
     XCTAssertEqual(outcome, .failed)
   }
 
-  /// The cap in the stager is the same 25 MiB Dart enforces.
+  /// The caps in the stager are the 25 MiB Dart enforces, and its 50 MiB
+  /// backup cap.
   func testDefaultCapIs25MiB() {
     XCTAssertEqual(IncomingFileStager.maxBytes, 25 * 1024 * 1024)
+    XCTAssertEqual(IncomingFileStager.backupMaxBytes, 50 * 1024 * 1024)
+  }
+
+  /// `text` grown with trailing spaces to `size` bytes.
+  private func makeSource(text: String, size: Int) throws -> URL {
+    let url = workDirectory.appendingPathComponent("source-\(UUID().uuidString).json")
+    var data = Data(text.utf8)
+    data.append(Data(repeating: 0x20, count: size - data.count))
+    try data.write(to: url)
+    return url
+  }
+
+  func testBackupOverTheCapIsStagedUpToTheBackupCap() throws {
+    let source = try makeSource(
+      text: " {\"backupContainer\": 1, \"payload\": \"\"}", size: 200)
+
+    let outcome = IncomingFileStager.stage(
+      source, into: stagingDirectory, maxBytes: 100, backupMaxBytes: 200)
+
+    guard case .copied(let path) = outcome else {
+      return XCTFail("expected .copied, got \(outcome)")
+    }
+    XCTAssertEqual(try Data(contentsOf: URL(fileURLWithPath: path)).count, 200)
+  }
+
+  func testBackupOverTheBackupCapIsRefused() throws {
+    let source = try makeSource(text: "{\"backupContainer\":1}", size: 201)
+
+    let outcome = IncomingFileStager.stage(
+      source, into: stagingDirectory, maxBytes: 100, backupMaxBytes: 200)
+
+    XCTAssertEqual(outcome, .tooLarge)
+    XCTAssertTrue(stagedFiles().isEmpty)
+  }
+
+  /// The counted copy, past the size pre-check: a source whose size attribute
+  /// is missing or wrong is still bounded at the backup cap. Over 64 KiB, so
+  /// the copy crosses chunks.
+  func testCountedCopyStopsAtTheBackupCap() throws {
+    try FileManager.default.createDirectory(
+      at: stagingDirectory, withIntermediateDirectories: true)
+    let destination = stagingDirectory.appendingPathComponent("copy.json")
+    let backup = try makeSource(text: "{\"backupContainer\":1}", size: 200_001)
+    XCTAssertFalse(
+      try IncomingFileStager.copyBounded(
+        from: backup, to: destination, maxBytes: 100_000, backupMaxBytes: 200_000))
+    let within = try makeSource(text: "{\"backupContainer\":1}", size: 200_000)
+    XCTAssertTrue(
+      try IncomingFileStager.copyBounded(
+        from: within, to: destination, maxBytes: 100_000, backupMaxBytes: 200_000))
+    let other = try makeSource(text: "{\"dances\":[]}", size: 100_001)
+    XCTAssertFalse(
+      try IncomingFileStager.copyBounded(
+        from: other, to: destination, maxBytes: 100_000, backupMaxBytes: 200_000))
+  }
+
+  func testFileThatOnlyMentionsTheEnvelopeIsRefusedAtTheCap() throws {
+    let source = try makeSource(
+      text: "{\"note\": \"backupContainer\", \"backupContainer\": 1}", size: 150)
+
+    let outcome = IncomingFileStager.stage(
+      source, into: stagingDirectory, maxBytes: 100, backupMaxBytes: 200)
+
+    XCTAssertEqual(outcome, .tooLarge)
+    XCTAssertTrue(stagedFiles().isEmpty)
   }
 }
 

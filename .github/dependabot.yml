@@ -14,6 +14,18 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
+    # Held on purpose; see the comments on these entries in app/pubspec.yaml.
+    # window_manager 0.6+ and screen_retriever 0.3+ move to the nativeapi C++
+    # core, and flutter_slidable 5 needs package:material_ui. For a 0.x
+    # package a 0.5 -> 0.6 bump counts as minor, so without these the grouped
+    # minor/patch PR would undo the hold.
+    ignore:
+      - dependency-name: "window_manager"
+        versions: [">=0.6.0"]
+      - dependency-name: "screen_retriever"
+        versions: [">=0.3.0"]
+      - dependency-name: "flutter_slidable"
+        versions: [">=5.0.0"]
     groups:
       pub-minor-and-patch:
         update-types:

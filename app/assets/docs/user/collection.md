@@ -76,7 +76,7 @@ When the toolbar runs out of room — on a narrow screen, or beside a long
 **Collection** title — the import, sort, arrow and group-by buttons move, one at
 a time, into the **More actions** (**⋮**) menu instead.
 
-If you use [Device Sync](./settings.md#device-sync) and have connected a store,
+If you use [Device Sync](./device-sync.md) and have connected a store,
 a **Sync now** button also sits in the **Collection** toolbar, so you can pull in
 a change from another device without leaving the page. It shows a spinner while
 a sync is running, and it is hidden while Device Sync is off.
@@ -94,9 +94,8 @@ give a dance one or more tags for its vibe or category, and they are ready to
 filter and group by.
 
 You can also give a tag its own color, so a category stands out on dance
-cards and in dance detail. Tags start with no color and look exactly as they
-always have until you pick one, and the tag's name is always shown beside the
-color, so nothing depends on being able to tell the colors apart.
+cards and in dance detail. Tags start with no color until you pick one, and
+the tag's name is always shown beside the color, so nothing depends on being able to tell the colors apart.
 
 Colors, and everything else about your tags, are in the **Tags** manager:
 **Settings ▸ Collection ▸ Dances ▸ Tags** (**Settings ▸ Appearance ▸ Tag
@@ -236,7 +235,7 @@ equivalent for, or any other filter is not sent; you see a message explaining
 this, rather than results that quietly ignore that condition. Remove those
 conditions to search ContraDB. Tags are your own and ContraDB has none, so
 choosing ContraDB takes any **Has tag** conditions out of the Advanced query
-and **Has tag** is greyed out in the **Add** menu while ContraDB is the source.
+and **Has tag** is grayed out in the **Add** menu while ContraDB is the source.
 They go back where they were, with the tag you picked, when you return to your
 own library. Clearing the search while on ContraDB forgets them.
 
@@ -330,8 +329,8 @@ them and two more choices narrow what counts as a call:
 
 **Not called** at a venue means "never called there", even if you called the
 dance somewhere else. **Not called** at any venue, with the window left on **Never called**,
-lists the dances you have never called at all, the same as **Not called** has
-always done; **Any time** is the same choice with **Called**.
+lists the dances you have never called at all; **Any time** is the same choice
+with **Called**.
 
 If you clear **Called** and **Not called**, or choose both, the venue and window
 stay as you set them but do nothing, and the panel says
@@ -481,15 +480,14 @@ it once and choose it from then on.
 - **Use it from the search box.** Tap the search box and your saved searches
   drop down under it; type to narrow them by name. While you've typed
   something, the first row is **Search for "…"**: that row, **Enter**, or
-  tapping elsewhere just searches for what you typed, as the box always has.
+  tapping elsewhere searches for what you typed.
   Choose a saved search to fill in the search box and the panels as they were
   saved and run it against your collection as it is now: a dance you tag later
   shows up in it. The settings under Settings ▸ Program ▸ Calling history are the ones in
   force when you use it. Choosing one doesn't change the sort the Collection
   opens in. With a keyboard, the arrow keys move through the list and
   **Enter** chooses the highlighted row; **Escape** closes the list. With the
-  list closed, Escape does what it always has: it goes back, or closes the
-  sheet the dance list is in.
+  list closed, Escape goes back, or closes the sheet the dance list is in.
 - **While a saved search is in use**, the ⋮ menu also offers **Update "…"**
   (once you've changed the search) to save the change into it, **Save as a new
   search…** to keep the changed search as another one, **Rename "…"…** and
@@ -512,7 +510,7 @@ it once and choose it from then on.
   or delete. One that this version of the app can't read (saved by a newer
   version, or damaged) is listed there under **Needs attention**, and nowhere
   else; it is never used, and you can delete it. A saved search that one of
-  your [event rules](./settings.md#event-rules) uses can't be deleted: the app
+  your [event rules](./programs.md#check-your-program-against-your-rules) uses can't be deleted: the app
   lists the rules that use it, so change or delete those rules first.
   **Manage rules** in that message opens your rules, even while Event rules
   is off.
@@ -522,9 +520,10 @@ it once and choose it from then on.
 - **In the program builder too.** Tap the search box of the dance list you add
   dances from to choose a saved search there. Saving and managing them is done
   from the Collection and Settings.
-- **On your other devices.** With [Device Sync](./settings.md) on, saved
+- **On your other devices.** With [Device Sync](./device-sync.md) on, saved
   searches travel to your other devices once every device connected to your
-  store has an up-to-date app (see "New kinds of data wait for every device").
+  store has an up-to-date app (see
+  [New kinds of data wait for every device](./device-sync.md#new-kinds-of-data-wait-for-every-device)).
 
 ## Read a dance in detail
 
@@ -614,7 +613,7 @@ From the detail view you can:
   the large-print calling view, to call it on its own.
 - **Delete dance** — see [Keep your collection tidy](#keep-your-collection-tidy).
 
-On a tablet or computer, **Perform** (a labelled button), **Share** and **Add to
+On a tablet or computer, **Perform** (a labeled button), **Share** and **Add to
 program** sit in the title bar; the dialect choice, **Duplicate**, **Re-import**
 and **Delete** are in the **⋮** menu beside them, with **Delete** last. On a
 phone, the same actions are in the **⋮** menu except Perform and Add to program.
@@ -632,10 +631,13 @@ in as free text — it is still recorded as a figure. With **Free-text entry** o
 you can type a whole line at once; see
 [Free-text entry](./authoring.md#free-text-entry).
 
-When you save, the dance is immediately selected in the detail pane so you can
-review it without having to find it in the list — on a tablet or desktop, where
-the list and detail pane are side by side. On a phone the editor closes and
-returns you to the list.
+When you save, the new dance opens so you can review it without having to find
+it in the list. Where the list and detail pane are side by side, on a wide enough
+screen or window, it is selected in the detail pane and the list scrolls to its
+row (unless your search or filters leave it out); where they are not, as on
+a phone, it opens on its own page, and **Back** returns you to the
+list. Saving changes to a dance you opened with
+**Edit** returns you to that dance.
 
 **[Write & edit dances](./authoring.md)** is the full guide to the editor:
 figures, meanwhile groups, walkthroughs, credits, drafts, and undo. The
@@ -679,7 +681,7 @@ field in use. A dance in **Recently deleted** doesn't count: it doesn't lock a
 field's type or keep you from removing a choice it uses. If you change the type,
 or remove that choice, the deleted dance loses its value for the field unless
 the value still fits, and restoring the dance won't bring it back. With
-[Device Sync](./settings.md#device-sync), a change made on another device does
+[Device Sync](./device-sync.md), a change made on another device does
 the same to the deleted dances on this one. It doesn't
 keep you from deleting the whole field either; if you do, restoring the dance
 brings the field back with its value.
@@ -692,7 +694,9 @@ undone.
 - **Duplicate** a dance to spin off a variation without disturbing the original.
   The copy is titled "(copy)" and is related to the same dances as the original
   (and joins its group of related dances, if it is in one), with those dances
-  linking back to it.
+  linking back to it. **Duplicate** on the dance itself opens the copy; where
+  the list sits beside it, the list also scrolls to the copy's row, unless
+  your search or filters leave the copy out.
 - **Add tags** to a single dance from the actions menu on its row (the three
   vertical dots), without entering selection mode. You can pick existing
   tags or create new ones, and the change can be undone. The same menu also
@@ -708,8 +712,8 @@ undone.
   it permanently when you are sure. Anything left there is purged automatically
   after 30 days; you can choose a longer window, or never, in
   [Settings](./settings.md#recently-deleted).
-  - If you use [Device Sync](./settings.md#device-sync), a dance it has already
-    shared can't simply vanish, or your other devices would send it back. When
+  - If you use [Device Sync](./device-sync.md), a dance it has already
+    shared can't disappear outright, or your other devices would send it back. When
     you delete one permanently, its title, notes, figures and everything else
     are erased, here and on your other devices when they next sync, and it
     leaves Recently deleted. Only a small deletion record is kept, with no
@@ -743,7 +747,8 @@ or long-press
 a row on a touchscreen. Tick as many dances as you like, then apply one change
 across all of them. Tags and level are on the toolbar; the rest are under
 **More batch actions**, grouped as details (rating, status), other (tunes,
-custom field) and export (**Export as CSV**), with **Delete** on its own at the
+custom field) and export (**Print calling cards**, when calling cards are on,
+and **Export as CSV**), with **Delete** on its own at the
 bottom.
 
 The bar at the top counts how many dances you have selected. **Select all**
@@ -780,6 +785,12 @@ The changes:
 - **Edit custom field** — set one of your fields to a value, or choose **Clear
   this field**. For a choice field, the **+** button beside the list adds a new
   option on the spot, just as it does when editing a single dance.
+- **Print calling cards** — prints one calling card for each selected dance,
+  shown or not, in title order, after asking whether to print several cards to
+  a page or one per page. It is there only while **Print calling cards** is on
+  in Settings ▸ Experimental ▸ Calling cards, and it changes nothing, so
+  selection mode stays open. See
+  [Print calling cards](./sharing.md#print-calling-cards).
 - **Export as CSV** — saves or shares the selected dances, shown or not, as a
   spreadsheet. It changes nothing, so selection mode stays open. See
   [Export dances as a spreadsheet](./sharing.md#export-dances-as-a-spreadsheet-csv).
@@ -810,18 +821,28 @@ so the selection is clear however you are reading the screen.
 
 ## See your repertoire at a glance
 
-**Repertoire** is an experimental, read-only summary of what you call. Turn it
-on in [Settings ▸ Experimental ▸ Repertoire](./settings.md#repertoire); then
-choose **Repertoire** from the **More actions** (⋮) menu in the Collection
-toolbar. It opens as its own page, and **Back** returns to the Collection.
+*Experimental.* **Repertoire** is a read-only summary of what you call: your
+most and least called dances, what you have never called, the moves and
+authors you lean on, and the dances you repeat at a venue. It helps you spot a
+dance you have worn out, or a good one you have forgotten. It stores nothing:
+the numbers are worked out from your programs each time you open the page.
+
+Repertoire is off by default. To turn it on and open it:
+
+1. Open **Settings ▸ Experimental**, select **Repertoire** to open its section,
+   and turn on **Repertoire** (see [Repertoire](./settings.md#repertoire)).
+2. In the Collection, open the **More actions** (⋮) menu and choose
+   **Repertoire**.
+
+It opens as its own page, and **Back** returns to the Collection.
 
 At the top, choose a **Period**: **All time**, **Last month**, **Last 3
 months**, **Last 6 months**, or **Since a date…** for a longer season. These
 are the same windows as **Within** in
 [Filter by calling history](#filter-by-calling-history). If your collection has
-more than one type of dance, **Dance type** narrows the page to **Contra**,
-**English (ECD)** or **Square**. Neither choice is saved: the page opens on
-**All time** and every type each time.
+more than one type of dance, **Dance type** narrows the page to one type, such
+as **Contra**, or shows **All types**. Neither choice is saved: the page opens
+on **All time** and **All types** each time.
 
 The page has these sections:
 
@@ -835,7 +856,7 @@ The page has these sections:
 - **Figure frequency**: for each move, how many dances of that type contain it,
   and how many calls in the period were of such a dance. A dance counts once
   per move, however often the move appears in it. Each type is listed
-  separately, and **Show all** lists every move.
+  separately, and **Show all** (with the number of moves) lists every move.
 - **Authors you call**: how many authors' dances you called in the
   period, and each author's calls with their share of all calls. A dance with
   two authors counts for both.
@@ -870,7 +891,9 @@ finds programs only. With a keyboard attached, **Ctrl-K** (**Cmd-K**) still
 searches both.
 
 It searches titles across your collection and your programs, so it is the fastest
-way to reach a dance you can name. Accents are ignored (typing `ecole` finds
+way to reach a dance you can name. A program is also found by the types of
+dance in it: typing `english` lists the programs that have English dances,
+after any program whose title matches. Accents are ignored (typing `ecole` finds
 "École"), and a title that is exactly what you typed, then one that starts with
 it, is listed ahead of titles that only contain it, so `hey` shows "Hey" before
 "Cheyenne". Within each, titles are alphabetical, and a leading "The", "A" or

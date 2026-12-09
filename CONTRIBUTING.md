@@ -305,8 +305,9 @@ narrowing the detection pattern.
 
 ### Caught errors must reach the diagnostic log (or say why not)
 
-Every `catch (...)`, `on Type { ... }`, `.catchError(...)`, and `onError:`
-callback in `app/lib` must either call `logCaughtError`/`logCaughtErrorTypeOnly`
+Every `catch (...)`, `on Type { ... }`, `.catchError(...)`, `.onError(...)`,
+`.handleError(...)`, `onError:` callback, and `runZonedGuarded` handler in
+`app/lib` must either call `logCaughtError`/`logCaughtErrorTypeOnly`
 (`app/lib/src/diagnostics/error_log.dart`) or carry a
 `// diagnostics: silent — <reason>` comment. This is enforced by
 `tools/ci/check_caught_error_logged.py` and its test
@@ -335,10 +336,15 @@ catches it` rather than logging twice for the same user-visible failure.
 Like the settings-marker ratchet above, this walks balanced parens/braces over
 a masked copy of the source rather than matching on lines, so a multi-line
 catch body or a stray brace inside a string can't mis-count. Its `catch`/
-`on Type { }` detection is exact; its `.catchError`/`onError:` detection walks
-to the first unnested comma or closing bracket, which is correct for every
-shape in this codebase today but is a narrower guarantee — see the script's own
-docstring before assuming it can't be fooled by an unusual call shape. Each
+`on Type { }` detection is exact, and `.catchError`/`.onError`/`.handleError`
+are checked over their whole argument list. Its `onError:` detection walks to
+the first unnested comma or closing bracket, and a `runZonedGuarded` handler is
+found by splitting the argument list at unnested commas (a marker in the zone's
+body, or in a block statement before the call, does not count for the
+handler; only the handler and the comment lines directly above or trailing the
+call do); both are correct for every shape in this
+codebase today but are a narrower guarantee — see the script's own docstring
+before assuming it can't be fooled by an unusual call shape. Each
 `catch`/`on` clause is checked on its own: a log call in the `try` body, or the
 marker of an earlier clause, does not cover a later one.
 
@@ -359,7 +365,7 @@ by opening a PR adding a `Proposed` ADR.
 ### User documentation
 The guides under [docs/user/](docs/user/) are the source of truth **and** ship
 inside the app **and** are published as the hosted
-[user guide](https://ibanner56.github.io/CallersCompendium/guide/), so they are
+[user guide](https://callerscompendium.com/guide/), so they are
 code as much as prose. Two rules:
 
 - Follow the [user-docs style guide](docs/user/style-guide.md) — voice,
@@ -505,10 +511,19 @@ symlink you can point your editor/PATH at — see the FVM docs.)
    ```sh
    fvm dart format .                                   # format (CI fails on diffs)
    fvm flutter analyze --fatal-infos                   # lint (CI treats infos as errors)
-   (cd packages/compendium_core && fvm dart test)      # core unit tests
-   (cd app && fvm flutter test)                        # app / widget tests
-   fvm dart analyze server && fvm dart test server/test # Athenaeum server
+   (cd packages/compendium_core && TZ=Pacific/Honolulu fvm dart test) # core unit tests
+   (cd app && TZ=Pacific/Honolulu fvm flutter test)    # app / widget tests
+   fvm dart analyze server && TZ=Pacific/Honolulu fvm dart test server/test # Athenaeum server
    ```
+
+   CI and preflight run the core, app and server tests in a zone behind UTC
+   (`APP_TEST_TZ` in `tools/ci/run_app_tests_with_coverage.py` says why), so
+   the commands above set the same `TZ`. Without it, a test of a local date
+   passes on a UTC+0 machine whether or not the code uses the UTC date. On
+   Windows, Dart ignores `TZ` and takes the system's zone, so preflight there
+   runs in the machine's own zone. Elsewhere, each suite's
+   `test/test_zone_test.dart` checks the zone took effect wherever `TZ` names
+   it; on Windows it is skipped.
 
    The native Swift tests (`app/ios/RunnerTests`, `app/macos/RunnerTests`)
    need a macOS host with Xcode and are not part of `preflight.py`. CI's

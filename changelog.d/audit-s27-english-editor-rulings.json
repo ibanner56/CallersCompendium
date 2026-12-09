@@ -1,9 +1,0 @@
-{
-  "id": "audit-s27-english-editor-rulings",
-  "user_visible": false,
-  "core": {
-    "changed": [
-      "danceCardMusicLines prints the Barnes reference as typed; its render callback now applies to the meter and key only."
-    ]
-  }
-}

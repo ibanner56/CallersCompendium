@@ -555,10 +555,11 @@ def _check_runs(fetcher: Any, head: str) -> tuple[list[dict[str, Any]], int | No
 # The checks the `official` ruleset requires on `main`: only `Merge gate`, the
 # `merge-gate` job in .github/workflows/ci.yml, which reads every other CI job's
 # result (docs/dev/agents/merging.md#merging-as-an-agent). Without it, "every
-# check on the head is green" can be true of bookkeeping checks alone: a
-# `pull_request_target` workflow still reports on a conflicted PR, or on a
-# fresh head before CI has started. #2421's body records three heads on which,
-# while it conflicted with main, GitHub ran neither CI nor the Claude review.
+# check on the head is green" can be true of bookkeeping checks alone: "Claude
+# review status" reports on a fresh head before CI has started, and while it ran
+# on `pull_request_target` it also reported on a conflicted PR. #2421's body
+# records three heads on which, while it conflicted with main, GitHub ran
+# neither CI nor the Claude review.
 REQUIRED_CHECKS = ("Merge gate",)
 
 
@@ -604,7 +605,7 @@ def gate_ci(fetcher: Any, pr: int) -> tuple[bool, list[str]]:
                 f"required check `{name}` has not run on head {head[:8]} "
                 f"({len(runs)} other check(s) on it) -- has CI started? A "
                 "conflicted PR, or a head CI has not reached yet, carries only "
-                "bookkeeping checks such as `pull_request_target` workflows"
+                "bookkeeping checks such as the `status` job of Claude review status"
             ]
         # `skipped` passes for any other check, but a skipped `Merge gate`
         # means the job that reads every CI result never ran.

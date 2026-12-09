@@ -6,6 +6,7 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:compendium_app/l10n/app_localizations.dart';
 import 'package:compendium_app/src/diagnostics/crash_reporter.dart';
 import 'package:compendium_app/src/diagnostics/error_log.dart';
 import 'package:compendium_app/src/published_collections/published_collection_config.dart';
@@ -102,12 +103,10 @@ void main() {
       statusRequests,
       containsAll(<String>['foda-1-1/1.0.0', 'foda-2/2.0.0']),
     );
-    expect(find.textContaining('License: CC0-1.0'), findsNWidgets(2));
-    expect(
-      find.textContaining('Permission: Grantor grants Holder'),
-      findsNWidgets(2),
-    );
-    expect(find.textContaining('Covered fields: none'), findsNWidgets(2));
+    expect(find.text('License: CC0-1.0'), findsNWidgets(2));
+    expect(find.text('Permission from: Grantor'), findsNWidgets(2));
+    expect(find.text('Granted to: Holder'), findsNWidgets(2));
+    expect(find.text('Covers: none'), findsNWidgets(2));
 
     await tester.tap(find.text('Import collection').first);
     await tester.pumpAndSettle();
@@ -276,6 +275,274 @@ void main() {
       );
       expect(button.onPressed, isNull);
       expect(imported, isEmpty);
+    });
+  });
+
+  group('catalog card text', () {
+    final archiveBytes = utf8.encode('{}');
+    final digest = sha256.convert(archiveBytes).toString();
+    String manifest({
+      String license = 'CC0-1.0',
+      String holder = 'Ada Author',
+      List<String> fields = const [
+        'callingNotes',
+        'walkthrough',
+        'hook',
+        'newField',
+      ],
+    }) => jsonEncode({
+      'manifestSchema': {'major': 1, 'minor': 0},
+      'minReaderVersion': '0.0.1',
+      'collections': [
+        {
+          'id': 'foda-1',
+          'version': '2.0.0',
+          'title': 'FODA',
+          'archiveUrl':
+              'https://analect.callerscompendium.com/collections/foda.json',
+          'archiveBytes': archiveBytes.length,
+          'sha256': digest,
+          'danceCount': 50,
+          'license': license,
+          'permission': {
+            'grantor': 'Ada Author',
+            'holder': holder,
+            'basis': 'author',
+            'license': license,
+            'fields': fields,
+          },
+          'supersedes': 'foda-1-1',
+          'requiredCapabilities': <String>[],
+        },
+      ],
+    });
+
+    Future<void> pump(
+      WidgetTester tester, {
+      String? source,
+      PublishedCollectionStatus? status,
+      Locale? locale,
+    }) async {
+      final body = source ?? manifest();
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: locale,
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          home: PublishedCollectionCatalogScreen(
+            service: PublishedCollectionService(
+              bytesFetcher: (uri, _) async =>
+                  uri.toString() == kPublishedCollectionManifestUrl
+                  ? utf8.encode(body)
+                  : utf8.encode('signature'),
+              signatureVerifier: (_, _) async => true,
+            ),
+            statusLoader: status == null ? null : (_, _) async => status,
+            onImport: (_, _) async {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('shows a plain summary and labelled rights lines', (
+      tester,
+    ) async {
+      await pump(tester);
+
+      expect(find.text('50 dances · version 2.0.0'), findsOneWidget);
+      expect(find.text('License: CC0-1.0'), findsOneWidget);
+      expect(find.text('Permission from: Ada Author'), findsOneWidget);
+      // The recipient repeats the grantor, so it is not shown twice.
+      expect(find.textContaining('Granted to'), findsNothing);
+      expect(find.text('Basis: author'), findsOneWidget);
+      // Known field ids are named; an unknown one is shown as written.
+      expect(
+        find.text('Covers: Calling notes, Walkthrough, Hook, newField'),
+        findsOneWidget,
+      );
+      // The label, with its punctuation, is the bold part of the line.
+      final line = tester.widget<Text>(find.text('Basis: author'));
+      final spans = (line.textSpan! as TextSpan).children!.cast<TextSpan>();
+      expect(spans.map((s) => s.text), ['Basis: ', 'author']);
+      expect(spans.first.style?.fontWeight, FontWeight.bold);
+      expect(spans.last.style, isNull);
+      // Internal identifiers are not shown.
+      expect(find.textContaining('foda-1'), findsNothing);
+      expect(find.textContaining('Supersedes'), findsNothing);
+    });
+
+    testWidgets('a list and a label use the language\'s punctuation', (
+      tester,
+    ) async {
+      await pump(tester, locale: const Locale('ja'));
+
+      expect(find.text('対象: コーリングノート、ウォークスルー、フック、newField'), findsOneWidget);
+    });
+
+    testWidgets('a NONE licence reads as No license', (tester) async {
+      await pump(
+        tester,
+        source: manifest(license: 'NONE', fields: []),
+      );
+
+      expect(find.text('License: No license'), findsOneWidget);
+      expect(find.text('Covers: none'), findsOneWidget);
+    });
+
+    testWidgets('a collection not yet imported says so', (tester) async {
+      await pump(
+        tester,
+        status: const PublishedCollectionStatus(
+          heldCount: 0,
+          importedVersion: null,
+        ),
+      );
+
+      expect(find.text('Not in your library yet'), findsOneWidget);
+      expect(find.textContaining('of 50'), findsNothing);
+    });
+
+    testWidgets('the imported version shows how many dances are held', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        status: const PublishedCollectionStatus(
+          heldCount: 42,
+          importedVersion: '2.0.0',
+        ),
+      );
+
+      expect(find.text('42 of 50 dances in your library'), findsOneWidget);
+    });
+
+    testWidgets('a one-dance collection says dance, not dances', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        source: manifest().replaceFirst('"danceCount":50', '"danceCount":1'),
+        status: const PublishedCollectionStatus(
+          heldCount: 1,
+          importedVersion: '2.0.0',
+        ),
+      );
+
+      expect(find.text('1 of 1 dance in your library'), findsOneWidget);
+    });
+
+    testWidgets('an older imported version offers an update', (tester) async {
+      await pump(
+        tester,
+        status: const PublishedCollectionStatus(
+          heldCount: 0,
+          importedVersion: '1.0.0',
+        ),
+      );
+
+      expect(
+        find.text('Update available: you have version 1.0.0'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('in your library'), findsNothing);
+    });
+
+    testWidgets('a newer imported version explains the disabled button', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        status: const PublishedCollectionStatus(
+          heldCount: 0,
+          importedVersion: '3.0.0',
+        ),
+      );
+
+      expect(
+        find.text(
+          "You already have a newer version (3.0.0), so this one can't be "
+          'imported',
+        ),
+        findsOneWidget,
+      );
+    });
+  });
+
+  test('the library count agrees with the collection size', () {
+    final fr = lookupAppLocalizations(const Locale('fr'));
+    // French treats 0 as singular, so the singular branch must not assume 1.
+    expect(
+      fr.publishedCollectionInLibrary(0, 0),
+      '0 sur 0 danse dans votre bibliothèque',
+    );
+    expect(
+      fr.publishedCollectionInLibrary(1, 1),
+      '1 sur 1 danse dans votre bibliothèque',
+    );
+    expect(
+      fr.publishedCollectionSummary(0, '1.0.0'),
+      '0 danse · version 1.0.0',
+    );
+    expect(
+      fr.publishedCollectionSummary(1, '1.0.0'),
+      '1 danse · version 1.0.0',
+    );
+    expect(
+      fr.publishedCollectionInLibrary(3, 50),
+      '3 sur 50 danses dans votre bibliothèque',
+    );
+  });
+
+  group('labelledLine bolds the label the translation placed', () {
+    List<(String, bool)> runs(Widget widget) {
+      final text = widget as Text;
+      final span = text.textSpan;
+      if (span == null) return [(text.data!, false)];
+      return [
+        for (final child in (span as TextSpan).children!.cast<TextSpan>())
+          (child.text!, child.style?.fontWeight == FontWeight.bold),
+      ];
+    }
+
+    test('label first, with the punctuation after it', () {
+      expect(runs(labelledLine((l, v) => '$l: $v', 'Basis', 'author')), [
+        ('Basis: ', true),
+        ('author', false),
+      ]);
+    });
+
+    test('a narrow no-break space before the colon stays in the bold run', () {
+      expect(
+        runs(labelledLine((l, v) => '$l\u202f: $v', 'Licence', 'CC0-1.0')),
+        [('Licence\u202f: ', true), ('CC0-1.0', false)],
+      );
+    });
+
+    test('a translation that puts the value first bolds only the label', () {
+      expect(
+        runs(labelledLine((l, v) => 'Von $v ($l)', 'Lizenz', 'Keine Lizenz')),
+        [
+          ('Von Keine Lizenz', false),
+          (' (', false),
+          ('Lizenz', true),
+          (')', false),
+        ],
+      );
+    });
+
+    test('French keeps its narrow space and colon in the bold run', () {
+      final fr = lookupAppLocalizations(const Locale('fr'));
+      expect(
+        runs(labelledLine(fr.publishedCollectionRightsLine, 'Licence', 'CC0')),
+        [('Licence\u202f: ', true), ('CC0', false)],
+      );
+    });
+
+    test('a format that drops an argument is shown plain', () {
+      expect(runs(labelledLine((l, v) => v, 'License', 'CC0-1.0')), [
+        ('CC0-1.0', false),
+      ]);
     });
   });
 

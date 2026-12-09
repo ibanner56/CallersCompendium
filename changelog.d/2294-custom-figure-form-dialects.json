@@ -1,9 +1,0 @@
-{
-  "id": "2294-custom-figure-form-dialects",
-  "user_visible": false,
-  "core": {
-    "added": [
-      "glossaryEntryDanceForm reads the dance form an entry's payload names, contra for one that names none or an unknown one; UserFigureView.form carries it."
-    ]
-  }
-}

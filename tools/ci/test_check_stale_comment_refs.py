@@ -26,8 +26,13 @@ sys.path.insert(0, str(HERE))
 import check_stale_comment_refs as checker  # noqa: E402
 
 
+# Every directory the tests make goes under this one, which is removed when
+# the tests end, however they end short of the process being killed.
+SCRATCH = tempfile.TemporaryDirectory(prefix="stale_refs_")
+
+
 def make_tree(files: dict[str, str], arb: dict[str, str] | None = None) -> Path:
-    root = Path(tempfile.mkdtemp(prefix="stale_refs_"))
+    root = Path(tempfile.mkdtemp(dir=SCRATCH.name))
     for rel, text in files.items():
         path = root / rel
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -167,7 +172,7 @@ def test_ceiling_fails_when_exceeded() -> None:
 
 def test_ceiling_file_is_read_and_valid() -> None:
     assert checker.read_ceiling() >= 0
-    bad = Path(tempfile.mkdtemp()) / "c.json"
+    bad = Path(tempfile.mkdtemp(dir=SCRATCH.name)) / "c.json"
     for text in ('{"ceiling": -1}', '{"ceiling": "5"}', '{"ceiling": true}', "{}"):
         bad.write_text(text)
         try:
@@ -178,7 +183,7 @@ def test_ceiling_file_is_read_and_valid() -> None:
 
 
 def test_empty_tree_is_bad_input() -> None:
-    root = Path(tempfile.mkdtemp())
+    root = Path(tempfile.mkdtemp(dir=SCRATCH.name))
     assert run_main(root, "--ceiling", "0")[0] == 2
 
 

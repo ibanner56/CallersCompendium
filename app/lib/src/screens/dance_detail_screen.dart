@@ -31,6 +31,7 @@ import '../theme/app_theme_extension.dart';
 import '../theme/app_spacing.dart';
 import '../utils/confirm_delete.dart';
 import '../utils/launch_external_url.dart';
+import '../utils/license_label.dart';
 import '../utils/undo_snack_bar.dart';
 import '../widgets/add_to_program_sheet.dart';
 import '../widgets/command_palette.dart';
@@ -1847,7 +1848,7 @@ class _ProvenanceLine extends StatelessWidget {
     final license = provenance.license;
     final text = [
       l10n.danceProvenanceVia(provenanceSourceLabel(l10n, provenance.source)),
-      if (license != null && license.isNotEmpty) license,
+      if (license != null && license.isNotEmpty) licenseLabel(l10n, license),
     ].join(' · ');
     return Row(
       children: [

@@ -1,9 +1,0 @@
-{
-  "id": "0-audit-programs-csv-export-double-tap",
-  "user_visible": true,
-  "app": {
-    "fixed": [
-      "A second tap on Export programs as CSV while the spreadsheet is being made is ignored, instead of making it twice."
-    ]
-  }
-}

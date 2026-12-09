@@ -312,7 +312,12 @@ jobs:
           # bundle (iPhone + iPad).
           - platform: ios
             arch: universal
-            os: macos-latest
+            # GitHub's Xcode 27 image, not macos-latest: from April 2027 App
+            # Store Connect rejects uploads built with an iOS SDK older than 27
+            # (ITMS-90725), and macos-latest's default Xcode ships the iOS 26
+            # SDK. tools/ci/check_ios_build_runner.py requires ci.yml's iOS
+            # build leg to use the same label.
+            os: xcode-27
           # Windows signs with Azure Trusted Signing over GitHub OIDC (see the
           # release-signing environment and `id-token: write` below).
           - platform: windows
@@ -939,7 +944,7 @@ jobs:
           # manual against this pre-provisioned profile + the imported cert. The
           # profile is a CMS-signed plist; decode it to read its UUID and install
           # under the file name Xcode expects. Xcode 16 and later (including the
-          # Xcode 26 on GitHub's macOS runners) reads profiles from
+          # Xcode 27 of the xcode-27 runner image) reads profiles from
           # ~/Library/Developer/Xcode/UserData/Provisioning Profiles; also drop a
           # copy in the classic ~/Library/MobileDevice location for safety.
           prof_raw="$RUNNER_TEMP/cc_appstore.mobileprovision"
@@ -1028,6 +1033,15 @@ jobs:
             -c "Add :uploadSymbols bool true" \
             -c "Add :manageAppVersionAndBuildNumber bool false" \
             "$plist"
+
+      # Fail before archiving rather than at App Store Connect: the SDK comes
+      # from the runner image's selected Xcode, so a runner-label change can
+      # lower it without any diff that mentions Xcode.
+      - name: Guard the iOS SDK floor (App Store Connect, ITMS-90725)
+        if: matrix.platform == 'ios' && steps.ios_signing.outputs.signing == 'configured'
+        run: |
+          xcodebuild -version
+          python3 tools/ci/check_ios_sdk_floor.py
 
       - name: Build signed iOS .ipa (App Store archive)
         if: matrix.platform == 'ios' && steps.ios_signing.outputs.signing == 'configured'

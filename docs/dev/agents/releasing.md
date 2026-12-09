@@ -25,10 +25,10 @@ step-by-step does not prevent on its own.
   `docs(release): prepare vX.Y.Z-beta` for beta releases in both the
   preparation commit subject and pull request title, with X.Y.Z equal to
   `app/pubspec.yaml`'s version (`docs(release): prepare v0.10.0-beta` for the
-  `v0.10.0-beta` tag). When the PR changes the pubspec version, CI checks the
-  PR title only (`tools/ci/check_release_pr_title.py`); a stable promotion of an
-  existing beta changes no version and is not checked. That check is not a
-  required status and does not stop a merge: do not auto-merge a
+  `v0.10.0-beta` tag). When a PR into `main` changes the pubspec version, CI
+  checks the PR title only (`tools/ci/check_release_pr_title.py`); a stable
+  promotion of an existing beta changes no version and is not checked. That
+  check is not a required status and does not stop a merge: do not auto-merge a
   release-preparation PR, and fix a wrong title as
   [releasing.md](../releasing.md) step 3 says. Do not substitute
   `chore(release)` unless a maintainer explicitly overrides the convention,
@@ -71,10 +71,11 @@ step-by-step does not prevent on its own.
   only `vX.Y.Z-beta` and `vX.Y.Z` are valid. A beta establishes the shared
   section, and stable refreshes both signed update channels while beta refreshes
   beta only.
-- **Release codenames live on annotated tags.** Starting with the next minor
-  release, carry the prior codename forward or choose a new one by adding one
-  `Release codename: <name>` line to the tag message. The workflow uses it as
-  the GitHub Release title; legacy tags without the line fall back to the tag.
+- **Release codenames live on annotated tags.** Carry the prior codename
+  forward or choose a new one by adding one `Release codename: <name>` line to
+  the tag message. The workflow uses it as the GitHub Release title and fails a
+  tag from v0.4.0 on that lacks the line; only older legacy tags fall back to
+  the tag.
 - **Guard concurrency mechanically, not by agreement.** Two agents able to tag
   is a real hazard, but deference between them fails silently the moment one
   stops existing. Compare the candidate commit against the newest release tag,

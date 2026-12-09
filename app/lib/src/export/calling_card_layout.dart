@@ -756,7 +756,9 @@ class CallingCardSettings {
 
   /// Whether cards print several to a page on the paper the print dialog
   /// chooses, with marks to cut along, instead of one per page at the card's
-  /// own size.
+  /// own size. A single dance's card prints as this says; a program or a
+  /// Collection selection asks each time (`CallingCardSheetsPromptDialog`),
+  /// starting on this value, and the answer does not change it.
   final bool onSheets;
 
   /// The user's layout, or `null` for [kDefaultCallingCardLayout]. Kept `null`

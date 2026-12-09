@@ -30,7 +30,9 @@ list — or collect it under a terse "Internal" footer. Group the rest as:
 - **Data / Migrations** — ANY schema change gets called out explicitly, with a
  one-line "what happens to your existing data on upgrade" (it should be
  automatic + lossless; say so). This section is mandatory whenever
- kCompendiumSchemaVersion moved.
+ kCompendiumSchemaVersion or contraTaxonomyVersion moved, or a new one-time
+ repair marker appeared (`check_changelog_promoted.py` enforces all three; see
+ [releasing.md](releasing.md#cutting-a-release), step 2).
 - **Known issues** — carried-forward + newly discovered limitations.
 
 Rewrite each kept item from the user's POV. Example transform:
@@ -53,8 +55,8 @@ Rewrite each kept item from the user's POV. Example transform:
 - Version, date, and a 1–2 line theme ("This beta focuses on import fidelity and
  program planning").
 - For betas: keep the "pre-release / expect rough edges + feedback channel" banner.
-- Starting with the next minor release, select either the previous codename or a
- new codename. The release workflow uses the codename from the annotated tag as
+- Select either the previous codename or a new codename (the release workflow
+ requires one on every tag from v0.4.0 on). The release workflow uses the codename from the annotated tag as
  the GitHub Release title.
 
 ## EXTRA sections for STABLE (1.0.0+) releases

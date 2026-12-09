@@ -148,9 +148,11 @@ Internal testing (≤100 teammates, instant) is already live. "Open beta" is
 
 - [x] **Broken/placeholder content** — make sure the seeded "Baby Rose" dance and
   all tabs work on a clean install.
-- [ ] **Reviewer can't reach a feature** — spell out that everything is offline and
-  login-free; give steps to trigger an import (paste a ContraDB link) so the one
-  network feature is demonstrable.
+- [ ] **Reviewer can't reach a feature** — spell out that everything works offline and
+  login-free; give steps to trigger an import (paste a ContraDB link) so a
+  network feature is demonstrable. The others are user-started or off by
+  default: published collections, the update check, the calendar import and
+  Device Sync.
 - [ ] **Privacy string / permission mismatch** — the one runtime permission is
   the **camera** (#2328): **Take a photo** in **Add figures from text**, and
   **Scan a dance code** in **Import…** (#2336), open the system camera through
@@ -194,8 +196,9 @@ Internal testing (≤100 teammates, instant) is already live. "Open beta" is
 
 Open beta does not require full App Review; the public store does. When ready:
 
-- [ ] Resolve the **AGPL-vs-App-Store licensing** decision (README landmine #1) —
-  do this before public submission if not before beta.
+- [x] Resolve the **AGPL-vs-App-Store licensing** decision (README landmine #1) —
+  done: the store-distribution exception is in
+  [`LICENSE-EXCEPTION.md`](../../../LICENSE-EXCEPTION.md) (#534).
 - [ ] In the version's **App Store** tab, set **"Version Release"** (manual or
   automatic) and complete any remaining metadata.
 - [ ] Answer **"Sign-in required?" = No**, **"Uses IDFA / advertising?" = No**.

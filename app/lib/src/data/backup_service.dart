@@ -1119,8 +1119,9 @@ String backupFileName(DateTime when) {
 }
 
 /// Builds the whole-app backup, hands it to [saver], and stamps the last-backup
-/// time on success. Shared by Settings › General and the overdue-backup
-/// reminder banner so both run the identical export.
+/// time on success. Shared by Settings › General, the overdue-backup reminder
+/// banner and the Device Sync pairing offer so all three run the identical
+/// export.
 ///
 /// Returns `false` (nothing stamped) when the user cancelled the save dialog or
 /// dismissed the share sheet. Throws on failure

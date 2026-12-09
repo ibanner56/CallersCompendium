@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:compendium_app/src/data/archive_intake_service.dart';
+import 'package:compendium_app/src/data/backup_io.dart'
+    show kMaxBackupFileBytes;
 import 'package:compendium_app/src/data/import_io.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -20,24 +22,42 @@ void main() {
     return int.parse(match!.group(1)!.replaceAll('_', ''));
   }
 
-  group('incoming archive byte cap', () {
-    test('Android IncomingFileStager matches kMaxIncomingArchiveBytes', () {
-      final source = read(
-        'android/app/src/main/kotlin/org/callerscompendium/compendiumApp/'
-        'IncomingFileStager.kt',
-      );
-      expect(literal(source, 'MAX_INCOMING_BYTES'), kMaxIncomingArchiveBytes);
-    });
-
-    test('iOS IncomingFileStager matches kMaxIncomingArchiveBytes', () {
-      final source = read('ios/Runner/IncomingFilesPlugin.swift');
-      expect(literal(source, 'static let maxBytes'), kMaxIncomingArchiveBytes);
-    });
-
-    test('macOS IncomingFileStager matches kMaxIncomingArchiveBytes', () {
-      final source = read('macos/Runner/IncomingFilesBridge.swift');
-      expect(literal(source, 'static let maxBytes'), kMaxIncomingArchiveBytes);
-    });
+  // Native staging stops at the share-file cap, except for a file whose first
+  // bytes open a full backup's envelope, which is staged up to the backup cap
+  // so Dart can name it a backup.
+  final stagers = {
+    'Android': (
+      path:
+          'android/app/src/main/kotlin/org/callerscompendium/compendiumApp/'
+          'IncomingFileStager.kt',
+      cap: 'MAX_INCOMING_BYTES',
+      backupCap: 'MAX_BACKUP_BYTES',
+      sniff: 'BACKUP_SNIFF_BYTES',
+    ),
+    'iOS': (
+      path: 'ios/Runner/IncomingFilesPlugin.swift',
+      cap: 'static let maxBytes',
+      backupCap: 'static let backupMaxBytes',
+      sniff: 'static let backupSniffBytes',
+    ),
+    'macOS': (
+      path: 'macos/Runner/IncomingFilesBridge.swift',
+      cap: 'static let maxBytes',
+      backupCap: 'static let backupMaxBytes',
+      sniff: 'static let backupSniffBytes',
+    ),
+  };
+  group('incoming file staging byte caps', () {
+    for (final MapEntry(key: platform, value: s) in stagers.entries) {
+      test('$platform IncomingFileStager matches the Dart caps', () {
+        final source = read(s.path);
+        expect(literal(source, s.cap), kMaxIncomingArchiveBytes);
+        expect(literal(source, s.backupCap), kMaxBackupFileBytes);
+        expect(literal(source, s.sniff), kBackupEnvelopeSniffBytes);
+        // The envelope the stager looks for is the one Dart looks for.
+        expect(source, contains(r'backupContainer\"'));
+      });
+    }
   });
 
   group('shared text byte cap', () {

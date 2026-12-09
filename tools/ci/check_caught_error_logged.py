@@ -16,7 +16,8 @@ either logs or says why not" mechanical rather than a convention that erodes the
 next time someone adds a `catch` block under time pressure.
 
 Every catch clause, ``.catchError(...)`` / ``.onError(...)`` /
-``.handleError(...)`` call, and ``onError:`` callback in ``app/lib`` must
+``.handleError(...)`` / ``runZonedGuarded(...)`` call, and ``onError:``
+callback in ``app/lib`` must
 contain, within its own body:
 
 * a call to ``logCaughtError(`` or ``logCaughtErrorTypeOnly(``, or
@@ -36,11 +37,18 @@ docstring's "must contain" claim above, by design, not by omission: this was
 found and fixed as a real false positive against
 ``app/lib/src/theme/color_schemes.dart`` while building this ratchet.
 
-**Exception — ``runZonedGuarded``.** Its second argument is an error handler
-with a body, but it is not walked: the one site in ``app/lib``
-(``crash_reporter.dart``) *is* the global log writer that every
-``logCaughtError`` call ultimately feeds, so asking it to log to itself would
-be circular. If a second ``runZonedGuarded`` ever appears, add the walk then.
+**``runZonedGuarded``.** Its second argument is an error handler that receives
+every uncaught error raised in the zone. It was exempt while the only site in
+``app/lib`` was ``crash_reporter.dart``'s, which *is* the global log writer
+every ``logCaughtError`` call ultimately feeds; that site now carries a
+``diagnostics: silent`` marker saying so. Only the handler is checked, plus
+comments above the statement or trailing it: the first argument is the zone's
+body, often a whole subsystem, and a log call or marker on some catch inside
+it says nothing about the handler. "Above" means the ``//`` comment lines
+directly above the call's line, so a marker in an earlier block statement does
+not count either. Other zone and global error hooks
+(``runZoned`` with a ``ZoneSpecification``, ``Zone.fork``,
+``PlatformDispatcher.onError``, ``FlutterError.onError``) are not walked.
 
 ``.onError(...)`` and ``.handleError(...)`` were added after an audit found
 them unwalked: ``future.onError`` is the post-2.12 idiom that replaced
@@ -61,14 +69,16 @@ mis-count).
 
 **Known, documented gap — not silent.** This ratchet's ``catch`` and
 ``on Type { … }`` detection walks balanced parens/braces, so it is reliable
-regardless of how a catch body is formatted. Its ``.catchError(...)`` and
-``onError:`` detection instead walks to the first *unnested* comma or closing
-bracket, which is the correct extent for every shape found in this codebase
-(a single callback argument, braced or arrow) but is a narrower guarantee than
-the lexical `catch` walk: an unusual, deeply-parenthesized call-argument
-expression around a callback could in principle confuse the "first unnested
-comma" boundary. If that ever proves wrong in practice, fix the walker — do not
-narrow this docstring's claim to match a bug instead of fixing it.
+regardless of how a catch body is formatted. ``.catchError(...)``,
+``.onError(...)`` and ``.handleError(...)`` are checked over their whole
+balanced argument list. ``onError:`` detection instead walks to the first
+*unnested* comma or closing bracket, and ``runZonedGuarded``'s handler is
+found by splitting its argument list at unnested commas; both are the correct
+extent for every shape found in this codebase but are a narrower guarantee than
+the lexical `catch` walk, because a comma inside generic type arguments
+(``<String, int>``) is not nested in any bracket the walk tracks. If that ever
+proves wrong in practice, fix the walker — do not narrow this docstring's claim
+to match a bug instead of fixing it.
 
 Exit codes: 0 = every site marked, 1 = at least one unmarked site, 2 = bad input.
 """
@@ -112,6 +122,7 @@ _CATCHERROR_RE = re.compile(r"\.catchError\s*\(")
 # disjoint, so a site is never counted under both.
 _ONERROR_METHOD_RE = re.compile(r"\.onError\s*(?:<[^{;()]*?>)?\s*\(")
 _HANDLEERROR_RE = re.compile(r"\.handleError\s*\(")
+_RUNZONEDGUARDED_RE = re.compile(r"\brunZonedGuarded\s*(?:<[^{;()]*?>)?\s*\(")
 _ONERROR_RE = re.compile(r"\bonError\s*:")
 
 _LOG_CALL_RE = re.compile(r"\blogCaughtError\w*\s*\(")
@@ -123,6 +134,7 @@ _KINDS = {
     "catchError": ".catchError(...)",
     "onError-method": ".onError(...)",
     "handleError": ".handleError(...)",
+    "runZonedGuarded": "runZonedGuarded(..., handler)",
     "onError": "onError: ...",
 }
 
@@ -133,6 +145,8 @@ _ARGUMENT_LIST_SITES = (
     (_ONERROR_METHOD_RE, "onError-method"),
     (_HANDLEERROR_RE, "handleError"),
 )
+
+_NAMED_ARGUMENT_RE = re.compile(r"\s*[A-Za-z_]\w*\s*:(?!:)")
 
 
 def _fail(msg: str, code: int = 2) -> None:
@@ -284,6 +298,37 @@ def _argument_extent(masked: str, start: int) -> int:
             return i
         i += 1
     return n
+
+
+def _last_positional_argument(
+    masked: str, open_paren: int, close_paren: int
+) -> tuple[int, int] | None:
+    """`[start, end)` of the last positional argument in the argument list
+    between [open_paren] and its matching [close_paren], or None.
+
+    Splits at commas outside any bracket and drops empty (trailing-comma) and
+    `name: value` arguments. Used for `runZonedGuarded`, whose handler is its
+    last positional argument; counting from the end keeps a comma inside the
+    body closure from shifting it.
+    """
+    spans: list[tuple[int, int]] = []
+    depth = 0
+    start = open_paren + 1
+    for i in range(open_paren + 1, close_paren + 1):
+        c = masked[i]
+        if i == close_paren or (c == "," and depth == 0):
+            spans.append((start, i))
+            start = i + 1
+        elif c in "([{":
+            depth += 1
+        elif c in ")]}":
+            depth -= 1
+    positional = [
+        (a, b)
+        for a, b in spans
+        if masked[a:b].strip() and not _NAMED_ARGUMENT_RE.match(masked[a:b])
+    ]
+    return positional[-1] if positional else None
 
 
 def _line_of(text: str, offset: int) -> int:
@@ -469,9 +514,28 @@ def _clause_lookback_start(text: str, masked: str, clause_start: int) -> int:
     return line_start
 
 
+def _comment_lines_above(text: str, pos: int) -> int:
+    """Start offset of the line holding [pos], extended upward over the
+    `//` comment-only lines directly above it.
+
+    The marker search for a `runZonedGuarded` statement. [_lookback_start]
+    skips whole bracketed spans, so before a statement that follows a block
+    (`try { } catch { }`, `if (...) { }`) it would take in that block's body
+    and count a marker that belongs to it.
+    """
+    line_start = text.rfind("\n", 0, pos) + 1
+    while line_start > 0:
+        prev_start = text.rfind("\n", 0, line_start - 1) + 1
+        if text[prev_start : line_start - 1].strip().startswith("//"):
+            line_start = prev_start
+        else:
+            break
+    return line_start
+
+
 def find_unmarked(text: str) -> list[tuple[int, str, str]]:
-    """`(line_no, kind, snippet)` for each catch/catchError/onError site in
-    [text] that contains neither a `logCaughtError`/`logCaughtErrorTypeOnly`
+    """`(line_no, kind, snippet)` for each catch/`on`/catchError/onError/
+    handleError/runZonedGuarded site in [text] that contains neither a `logCaughtError`/`logCaughtErrorTypeOnly`
     call nor a `diagnostics: silent` comment within its own body or on an
     immediately preceding comment-only line (see [_clause_lookback_start] for
     catch/`on` clauses and [_lookback_start] for callback arguments).
@@ -534,6 +598,25 @@ def find_unmarked(text: str) -> list[tuple[int, str, str]]:
                     (m.start(), _line_of(text, m.start()), kind, snippet(m.start()))
                 )
 
+    for m in _RUNZONEDGUARDED_RE.finditer(masked):
+        open_paren = m.end() - 1
+        close_paren = _match_paren(masked, open_paren)
+        if close_paren is None:
+            continue
+        handler = _last_positional_argument(masked, open_paren, close_paren)
+        if handler is None:
+            continue
+        before = text[_comment_lines_above(text, m.start()) : m.start()]
+        after = text[close_paren + 1 : _lookforward_end(text, close_paren + 1)]
+        if not (
+            _has_marker(text, masked, handler[0], handler[1])
+            or _SILENT_RE.search(before)
+            or _SILENT_RE.search(after)
+        ):
+            findings.append(
+                (m.start(), _line_of(text, m.start()), "runZonedGuarded", snippet(m.start()))
+            )
+
     for m in _ONERROR_RE.finditer(masked):
         start = m.end()
         if not _onerror_is_callback(masked, start):
@@ -563,6 +646,7 @@ def main() -> int:
             or "catchError" in text
             or "onError" in text
             or "handleError" in text
+            or "runZonedGuarded" in text
             or " on " in text
         ):
             continue
@@ -578,13 +662,15 @@ def main() -> int:
             f"::error::{len(offenders)} caught-error site(s) neither log via "
             "logCaughtError()/logCaughtErrorTypeOnly() nor carry a "
             "`// diagnostics: silent — <reason>` comment (issue #963). Every "
-            "catch/catchError/onError/handleError in app/lib must do one or "
+            "catch/catchError/onError/handleError/runZonedGuarded in app/lib "
+            "must do one or "
             "the other.",
         )
         return 1
 
     print(
-        f"OK: every catch/catchError/onError/handleError site across "
+        f"OK: every catch/catchError/onError/handleError/runZonedGuarded site "
+        f"across "
         f"{len(files)} file(s) in app/lib logs the caught error or is "
         "explicitly marked silent.",
     )

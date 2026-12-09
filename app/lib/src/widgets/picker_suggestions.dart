@@ -344,6 +344,14 @@ class SuggestionReasonLabels {
         l10n.suggestionReasonFormationCommon(reason.count ?? 0, formation),
       SuggestionReasonKind.firstFormationTonight =>
         l10n.suggestionReasonFirstFormation(formation),
+      SuggestionReasonKind.formationBelowTypicalShare =>
+        l10n.suggestionReasonFormationBelowShare(formation),
+      SuggestionReasonKind.uncommonFormationsTonight =>
+        l10n.suggestionReasonUncommonFormations(reason.count ?? 1),
+      SuggestionReasonKind.formationRun => l10n.suggestionReasonFormationRun(
+        reason.count ?? 3,
+        formation,
+      ),
       SuggestionReasonKind.fitsCurve => l10n.suggestionReasonFitsCurve,
       SuggestionReasonKind.harderThanCurve =>
         l10n.suggestionReasonHarderThanCurve,

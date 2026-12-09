@@ -67,9 +67,9 @@ implementation notes and deviations against each item — is in
     - Android release signing **complete**: Gradle `release` `signingConfig` from `key.properties` in `app/android/app/build.gradle.kts` — with **no** debug fallback (a release build without `key.properties` fails loudly rather than silently debug-signing, #450) (#244) + a `release.yml` build+sign+stage universal-APK leg (#251). The upload keystore and all four `ANDROID_*` CI secrets are now configured, and a release run built + signed `CallersCompendium-<ver>-android-universal.apk` end-to-end (the JDK-21 fix in #265 keeps release lint enabled). Users can sideload the signed APK from GitHub Releases — no Play Store required.
     - iOS release signing + TestFlight leg **wired** (gated on the App Store
       Connect API-key, Apple Distribution certificate, and provisioning-profile
-      secrets): a `release.yml` iOS leg (`macos-latest`) archives unsigned, then
-      manually exports a signed App Store `.ipa`, which the approval-gated
-      `publish_mobile` job uploads to **TestFlight** via
+      secrets): a `release.yml` iOS leg (the `xcode-27` runner image) archives
+      unsigned, then manually exports a signed App Store `.ipa`, which the
+      approval-gated `publish_mobile` job uploads to **TestFlight** via
       `xcrun altool --upload-app`. Its `CFBundleVersion` is the bounded
       SemVer-derived code for the tag, shared with Android's `versionCode`; the
       visible `pubspec.yaml` version remains `X.Y.Z`. Upload is gated to **real
@@ -96,7 +96,7 @@ implementation notes and deviations against each item — is in
     - Windows Authenticode/Store (MSIX) signing — Azure Trusted Signing is wired for the Windows installer and portable bundle when configured; the Linux half is decided in ADR-003 and tracked in #491. (macOS is now signed + notarized and iOS is distributed via TestFlight — see **Delivered** above.)
     - Store distribution (Google Play, F-Droid, Flathub). **Google Play is in closed testing:** a release-workflow leg builds and stages a **signed Android App Bundle (`.aab`)** for Play (#535) and uploads it to Play when the Play service-account secret is configured (#1762); the closed-testing track exists and Android testers are pointed at it (#1082; [google-play.md](dev/store-submission/google-play.md#5b-closed-testing-the-mandatory-gate--gate-new-long-pole) has the tester count). A store-distribution **license exception** to the AGPL was added so managed marketplaces are permitted (#534), and **App Store & Google Play submission guides** plus listing copy, a privacy policy, and a contact address landed under [docs/dev/store-submission/](dev/store-submission/) (#532, #534). Open testing and a public store listing are still pending. For Linux, the post-beta channel evaluation is decided in [ADR-003](adr/003-linux-native-distribution-channel.md): **Flathub-first** (auto-update + desktop integration + trusted-publisher signing, no self-run infra), with Snap/Launchpad PPA secondary and a self-hosted apt repo only on clear demand.
     - Reconcile the bundle-id mismatch — **done**: all platforms now unify on the Apple form `org.callerscompendium.compendiumApp` (Android `applicationId`/namespace + Linux `APPLICATION_ID` updated to match; Apple was already the target and is the source of truth, since Apple bundle IDs disallow underscores).
-- [ ] 7.2 User documentation
+- [x] 7.2 User documentation
   - **Delivered** — the [user-guide hub](user/README.md) + [style guide](user/style-guide.md), and the guides: Getting Started, Installation, Collection & search, Write & edit dances, Programs & matrix, Perform mode, Dialect (flagship), Settings, Accessibility, Imports & migration, Share/print & export, Backup & portability, FAQ & troubleshooting, and Glossary; plus an offline **in-app User Guide** (#233). (#219/#222/#223/#224/#229/#233/#239/#240/#243)
   - **Delivered — accuracy + structure pass:** the whole guide set was re-verified against shipped behaviour and reorganised into an intent-based hub (task index, six guide groups, no status column), with two new guides (**Write & edit dances**, **Share, print & export**). The in-app reader now titles a guide from its own H1 and honours same-page `#anchor` links.
   - **Delivered — hosted docs site:** the guides are now rendered as a browsable
@@ -115,9 +115,12 @@ implementation notes and deviations against each item — is in
     their descriptive alt text; it now bundles and renders the same PNGs
     (#1897), falling back to the alt text if one cannot load. Guides remain
     complete without images so the offline reader is fully usable.
+  - **Delivered — second accuracy pass (#2696):** the guides were re-verified
+    against the app again, and two guides were added: **Device Sync** and
+    **Glossary & Custom Figures**.
   - **Delivered — per-platform installation:** the [Installation guide](user/installation.md) has a section per platform (Linux, macOS, Windows, Android, iPhone/iPad) covering first-launch steps, and the public landing page ([site/](../site/), #408) surfaces per-platform downloads. No separate install page or OS auto-detection is planned: readers know their own platform.
-  - **Remaining**
-    - Beta-program page — tracked under 7.3.
+  - The beta-program pages (the beta guide, the signup form and the landing
+    page's beta section) are delivered under 7.3.
 - [ ] 7.3 Beta program with real callers; feedback triage
   - **Delivered**
     - Triage label taxonomy (`.github/labels.yml` + `label-sync.yml`) and structured issue forms — general feedback, a **beta signup / "Join the beta"** form (#413), plus revised bug/feature reports — with a Discussions + private-email contact config (#221).
@@ -145,7 +148,8 @@ implementation notes and deviations against each item — is in
   reference of caller terminology, dialect-aware. **Tracked in #695** (closed as
   completed 2026-10-14).
   - **Delivered:** a read-only **Glossary** navigation destination, off by
-    default behind **Settings ▸ Experimental ▸ Show glossary**, listing the
+    default behind **Settings ▸ Glossary & custom figures ▸ Show glossary** (first
+    under Experimental), listing the
     taxonomy's built-in figures in the active dialect. Its built-in entries
     are derived from the taxonomy at runtime, so they are never stored or
     synced.
@@ -163,7 +167,9 @@ implementation notes and deviations against each item — is in
   - **Delivered (#709):** notes on built-in figures, and the user's own
     compound figures behind a nested **Custom Figures** setting — added,
     edited and deleted in the Glossary, kept in backups (maintainer decisions
-    recorded in #709's consolidated spec, 2026-10-14). Own terms followed with
+    recorded in #709's consolidated spec, 2026-10-14). **Custom Figures** is
+    now its own switch in **Settings ▸ Glossary & custom figures** (#2698),
+    with its own screen, and no longer needs the Glossary. Own terms followed with
     #1023, which closed with #1876. All of these sync, with the Custom Figures
     setting and compound shorthands, as the `glossaryEntry` and `figureNote`
     record kinds behind the sync capability gates `glossary.v1` (compound

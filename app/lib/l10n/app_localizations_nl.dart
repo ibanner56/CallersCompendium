@@ -664,8 +664,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get glossaryAlsoKnownAs => 'Ook bekend als';
 
   @override
-  String get settingsExperimentalGlossaryHeader =>
-      'Woordenlijst en eigen figuren';
+  String get settingsGlossaryTitle => 'Woordenlijst en eigen figuren';
 
   @override
   String get settingsExperimentalShowGlossaryTitle => 'Woordenlijst tonen';
@@ -12172,37 +12171,64 @@ class AppLocalizationsNl extends AppLocalizations {
       'Voor deze collectie is een nieuwere appversie nodig.';
 
   @override
-  String publishedCollectionImportedVersion(String version) {
-    return 'Geïmporteerde versie: $version';
-  }
-
-  @override
-  String publishedCollectionHeldCount(int held, int total) {
-    return '$held van $total dansen in bezit';
-  }
-
-  @override
-  String publishedCollectionDetails(String id, String version, int count) {
-    return '$id · $version · $count dansen';
-  }
-
-  @override
-  String publishedCollectionPermission(
-    String license,
-    String grantor,
-    String holder,
-    String basis,
-    String fields,
-  ) {
-    return 'Licentie: $license\nToestemming: $grantor verleent $holder toestemming op basis van $basis. Gedekte velden: $fields';
-  }
-
-  @override
   String get publishedCollectionNoCoveredFields => 'geen';
 
   @override
-  String publishedCollectionSupersedes(String version) {
-    return 'Vervangt versie $version';
+  String publishedCollectionSummary(int count, String version) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dansen',
+      one: '$count dans',
+    );
+    return '$_temp0 · versie $version';
+  }
+
+  @override
+  String publishedCollectionRightsLine(String label, String value) {
+    return '$label: $value';
+  }
+
+  @override
+  String get publishedCollectionLicenseLabel => 'Licentie';
+
+  @override
+  String get licenseNone => 'Geen licentie';
+
+  @override
+  String get publishedCollectionGrantorLabel => 'Toestemming van';
+
+  @override
+  String get publishedCollectionHolderLabel => 'Verleend aan';
+
+  @override
+  String get publishedCollectionBasisLabel => 'Grondslag';
+
+  @override
+  String get publishedCollectionCoversLabel => 'Omvat';
+
+  @override
+  String get publishedCollectionNotImported => 'Nog niet in je bibliotheek';
+
+  @override
+  String publishedCollectionInLibrary(int held, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$held van $total dansen in je bibliotheek',
+      one: '$held van $total dans in je bibliotheek',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String publishedCollectionUpdateAvailable(String version) {
+    return 'Update beschikbaar: je hebt versie $version';
+  }
+
+  @override
+  String publishedCollectionNewerImported(String version) {
+    return 'Je hebt al een nieuwere versie ($version), dus deze kan niet worden geïmporteerd';
   }
 
   @override
@@ -13457,11 +13483,45 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settingsCallingCardsSheetsSubtitle =>
-      'Afdrukken op gewoon papier, zoveel kaarten per pagina als er passen, met snijtekens. Het papier is het papier dat je kiest bij het afdrukken.';
+      'Afdrukken op gewoon papier, zoveel kaarten per pagina als er passen, met snijtekens. Het papier is het papier dat je kiest bij het afdrukken. Eén dans wordt zo afgedrukt; voor een programma of geselecteerde dansen kies je elke keer opnieuw, met dit als uitgangspunt.';
 
   @override
   String get exportCallingCardsBiggerThanPaper =>
       'Deze kaarten zijn groter dan het papier, dus elke kaart is kleiner afgedrukt, één per pagina.';
+
+  @override
+  String get callingCardsPrintPromptTitle => 'Callkaarten afdrukken';
+
+  @override
+  String get callingCardsPrintPromptSheets => 'Meerdere kaarten per pagina';
+
+  @override
+  String get callingCardsPrintPromptSheetsDetail =>
+      'Op gewoon papier, met snijtekens';
+
+  @override
+  String get callingCardsPrintPromptOnePerPage => 'Eén kaart per pagina';
+
+  @override
+  String get callingCardsPrintPromptOnePerPageDetail =>
+      'Elke pagina heeft het formaat van de kaart, voor karton';
+
+  @override
+  String get callingCardsPrintPromptConfirm => 'Afdrukken';
+
+  @override
+  String get collectionPrintCallingCards => 'Callkaarten afdrukken';
+
+  @override
+  String get callingCardsPrintJobName => 'Callkaarten';
+
+  @override
+  String get collectionPrintCallingCardsNoneLeft =>
+      'Geen van deze dansen staat nog in je collectie, dus er valt niets af te drukken.';
+
+  @override
+  String get collectionPrintCallingCardsError =>
+      'Deze callkaarten konden niet worden afgedrukt. Je dansen zijn ongewijzigd. Probeer het opnieuw.';
 
   @override
   String get settingsProgramTemplatesTitle => 'Programmasjablonen';
@@ -13601,7 +13661,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get suggestionFactorFormationBalanceHelp =>
-      'Vermijdt de formatie van de dans ervoor en formaties waarvan het programma er al veel heeft.';
+      'Houdt een contra-avond dicht bij de gebruikelijke mix: ongeveer twee derde improper, een derde Becket en elke andere formatie hooguit een of twee keer.';
 
   @override
   String get suggestionFactorDifficultyCurveTitle => 'Moeilijkheidscurve';
@@ -13693,6 +13753,27 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String suggestionReasonFirstFormation(String formation) {
     return '$formation: de eerste vanavond';
+  }
+
+  @override
+  String suggestionReasonFormationBelowShare(String formation) {
+    return 'Vanavond minder dansen in $formation dan gebruikelijk';
+  }
+
+  @override
+  String suggestionReasonUncommonFormations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Vanavond al $count dansen in minder gangbare formaties',
+      one: 'Vanavond al één dans in een minder gangbare formatie',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String suggestionReasonFormationRun(int count, String formation) {
+    return 'Zou $count dansen in $formation achter elkaar geven';
   }
 
   @override

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:flutter/material.dart';
 
+import '../utils/dance_field_labels.dart';
 import '../utils/slot_display_text.dart';
 import '../widgets/calendar_flag_label.dart' show calendarFlagLabel;
 import '../../l10n/app_localizations.dart';
@@ -224,44 +225,7 @@ String syncConflictWhen(BuildContext context, DateTime when) =>
 /// user is choosing between.
 Map<String, String> _fieldLabels(AppLocalizations l10n, SyncRecordKind kind) =>
     switch (kind) {
-      SyncRecordKind.dance => {
-        'title': l10n.programsTitleLabel,
-        'authorIds': l10n.danceEditorAuthorsLabel,
-        'form': l10n.danceEditorFormLabel,
-        'formation': l10n.danceEditorFormationLabel,
-        'progression': l10n.commonProgression,
-        'phraseStructure': l10n.danceEditorPhraseStructureLabel,
-        'figures': l10n.danceSectionFigures,
-        'hook': l10n.danceEditorHookLabel,
-        'callingNotes': l10n.danceEditorCallingNotesLabel,
-        'walkthrough': l10n.danceEditorWalkthroughLabel,
-        'meter': l10n.danceEditorMeterLabel,
-        'musicalKey': l10n.danceEditorMusicalKeyLabel,
-        'alternateTitles': l10n.danceEditorAlternateTitlesLabel,
-        'barnesReference': l10n.danceEditorBarnesReferenceLabel,
-        'squareKind': l10n.danceEditorSquareKindLabel,
-        'repeatOrder': l10n.danceEditorRepeatOrderLabel,
-        'repeatOrderText': l10n.danceEditorRepeatOrderOtherLabel,
-        'newPartner': l10n.danceEditorNewPartnerLabel,
-        'newPartnerText': l10n.danceEditorNewPartnerOtherLabel,
-        'singing': l10n.danceEditorSingingLabel,
-        'freeForm': l10n.danceEditorFreeFormLabel,
-        'difficultyLevelId': l10n.danceEditorLevelLabel,
-        'mixedLevel': l10n.commonMixedLevel,
-        'mixer': l10n.commonMixer,
-        'status': l10n.danceEditorStatusLabel,
-        'rating': l10n.danceEditorRatingLabel,
-        'tunes': l10n.danceEditorTunesLabel,
-        'tagIds': l10n.danceEditorTagsLabel,
-        'customFields': l10n.danceEditorCustomFieldsLabel,
-        'links': l10n.danceEditorLinksLabel,
-        'sourceCitations': l10n.danceEditorPublishedSourcesLabel,
-        'composedOn': l10n.danceEditorComposedLabel,
-        'interpreterIds': l10n.danceEditorInterpretedByLabel,
-        'interpretedOn': l10n.danceEditorInterpretedOnLabel,
-        'revisedOn': l10n.danceEditorRevisedLabel,
-        'provenance': l10n.syncConflictFieldProvenance,
-      },
+      SyncRecordKind.dance => danceFieldLabels(l10n),
       SyncRecordKind.program => {
         'title': l10n.programsTitleLabel,
         'eventDate': l10n.programsEventDateLabel,

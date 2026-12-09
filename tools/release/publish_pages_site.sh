@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Publish the static landing page (`site/`) to the persistent `gh-pages` branch
 # that also hosts the in-app update manifests
-# (`https://ibanner56.github.io/CallersCompendium/`).
+# (`https://callerscompendium.com/`, the custom domain in site/CNAME).
 #
 # WHY a branch (not actions/deploy-pages): the GitHub-Actions Pages flow replaces
 # the WHOLE site each deploy, which would clobber `beta.json` / `stable.json`
@@ -149,7 +149,7 @@ attempt=0
 while :; do
   if git -C "$worktree" push "$remote" "HEAD:$branch"; then
     echo "Published landing page to $remote/$branch (${source_ref})."
-    echo "Live at https://ibanner56.github.io/CallersCompendium/ once Pages is enabled."
+    echo "Live at https://callerscompendium.com/ once Pages is enabled."
     break
   fi
   attempt=$((attempt + 1))

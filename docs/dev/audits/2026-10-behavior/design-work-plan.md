@@ -255,7 +255,7 @@ Two facts from that state change the notes' dependencies, and the docs PR record
 - **Size:** M (~300). **Model:** Sonnet.
 - **Depends on:** B14 → B15 (same file).
 - **Guard tests:** a search that hides a selected row keeps it and counts it "not shown" (mutation: count against `_results` only, or prune on search); Select all is disabled while a search is pending (mutation: enabled); a synced-away dance leaves the count (mutation: no prune); online mode ends selection (mutation: selection kept).
-- **Docs:** `collection.md:388-410`, `ux.md:58-60`. Measure a 5,000-dance Select all then Add tags on the lowest-end target and quote it after the final rebase (the note's risk).
+- **Docs:** `collection.md:388-410`, `ux.md:58-60`. Measure a 5,000-dance Select all then Add tags on the lowest-end target and quote it, taken on the final head or naming the tree it was taken on and still holding (the note's risk).
 - **Privacy:** none; selection is widget state.
 
 ### N4-S2 `claude/selection-keeps-groups`

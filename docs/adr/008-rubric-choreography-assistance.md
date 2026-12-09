@@ -1,9 +1,9 @@
 # ADR-008: Rubric, from checking contra choreography to helping write it
 
-- **Status**: Accepted on merge. Written 22 November 2026. The repository's
+- **Status**: Accepted on merge (#2322). Written 22 November 2026. The repository's
   usual path is to open an ADR as `Proposed` (CONTRIBUTING.md); for this one
   the maintainer chose to treat his merge of the pull request that adds it as
-  the acceptance vote. Decisions he changes in review are changed here before
+  the acceptance vote. Decisions he changed in review were changed here before
   the merge.
 - **Roadmap item**: "Choreography validation integration" (Later milestones
   in [ROADMAP.md](../ROADMAP.md)); issue

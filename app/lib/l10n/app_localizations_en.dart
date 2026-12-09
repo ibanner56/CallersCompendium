@@ -657,8 +657,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get glossaryAlsoKnownAs => 'Also known as';
 
   @override
-  String get settingsExperimentalGlossaryHeader =>
-      'Glossary and Custom Figures';
+  String get settingsGlossaryTitle => 'Glossary & custom figures';
 
   @override
   String get settingsExperimentalShowGlossaryTitle => 'Show glossary';
@@ -12055,37 +12054,64 @@ class AppLocalizationsEn extends AppLocalizations {
       'This collection needs a newer app version.';
 
   @override
-  String publishedCollectionImportedVersion(String version) {
-    return 'Imported version: $version';
-  }
-
-  @override
-  String publishedCollectionHeldCount(int held, int total) {
-    return '$held of $total dances held';
-  }
-
-  @override
-  String publishedCollectionDetails(String id, String version, int count) {
-    return '$id · $version · $count dances';
-  }
-
-  @override
-  String publishedCollectionPermission(
-    String license,
-    String grantor,
-    String holder,
-    String basis,
-    String fields,
-  ) {
-    return 'License: $license\nPermission: $grantor grants $holder permission under $basis. Covered fields: $fields';
-  }
-
-  @override
   String get publishedCollectionNoCoveredFields => 'none';
 
   @override
-  String publishedCollectionSupersedes(String version) {
-    return 'Supersedes version $version';
+  String publishedCollectionSummary(int count, String version) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dances',
+      one: '$count dance',
+    );
+    return '$_temp0 · version $version';
+  }
+
+  @override
+  String publishedCollectionRightsLine(String label, String value) {
+    return '$label: $value';
+  }
+
+  @override
+  String get publishedCollectionLicenseLabel => 'License';
+
+  @override
+  String get licenseNone => 'No license';
+
+  @override
+  String get publishedCollectionGrantorLabel => 'Permission from';
+
+  @override
+  String get publishedCollectionHolderLabel => 'Granted to';
+
+  @override
+  String get publishedCollectionBasisLabel => 'Basis';
+
+  @override
+  String get publishedCollectionCoversLabel => 'Covers';
+
+  @override
+  String get publishedCollectionNotImported => 'Not in your library yet';
+
+  @override
+  String publishedCollectionInLibrary(int held, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$held of $total dances in your library',
+      one: '$held of $total dance in your library',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String publishedCollectionUpdateAvailable(String version) {
+    return 'Update available: you have version $version';
+  }
+
+  @override
+  String publishedCollectionNewerImported(String version) {
+    return 'You already have a newer version ($version), so this one can\'t be imported';
   }
 
   @override
@@ -13327,11 +13353,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsCallingCardsSheetsSubtitle =>
-      'Print on ordinary paper, as many cards to a page as fit, with marks to cut along. The paper is the one you choose when you print.';
+      'Print on ordinary paper, as many cards to a page as fit, with marks to cut along. The paper is the one you choose when you print. A single dance prints this way; for a program or selected dances you choose each time, starting from this.';
 
   @override
   String get exportCallingCardsBiggerThanPaper =>
       'These cards are bigger than the paper, so each was printed smaller, one to a page.';
+
+  @override
+  String get callingCardsPrintPromptTitle => 'Print calling cards';
+
+  @override
+  String get callingCardsPrintPromptSheets => 'Several cards to a page';
+
+  @override
+  String get callingCardsPrintPromptSheetsDetail =>
+      'On ordinary paper, with marks to cut along';
+
+  @override
+  String get callingCardsPrintPromptOnePerPage => 'One card per page';
+
+  @override
+  String get callingCardsPrintPromptOnePerPageDetail =>
+      'Each page is the card\'s own size, for card stock';
+
+  @override
+  String get callingCardsPrintPromptConfirm => 'Print';
+
+  @override
+  String get collectionPrintCallingCards => 'Print calling cards';
+
+  @override
+  String get callingCardsPrintJobName => 'Calling cards';
+
+  @override
+  String get collectionPrintCallingCardsNoneLeft =>
+      'None of these dances is in your collection any more, so there\'s nothing to print.';
+
+  @override
+  String get collectionPrintCallingCardsError =>
+      'Couldn\'t print these calling cards. Your dances are unchanged. Try again.';
 
   @override
   String get settingsProgramTemplatesTitle => 'Program templates';
@@ -13471,7 +13531,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get suggestionFactorFormationBalanceHelp =>
-      'Avoid the formation of the dance before, and formations the program already has many of.';
+      'Keep a contra evening near the usual mix: about two thirds improper, a third Becket, and any other formation once or twice at most.';
 
   @override
   String get suggestionFactorDifficultyCurveTitle => 'Difficulty curve';
@@ -13563,6 +13623,27 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String suggestionReasonFirstFormation(String formation) {
     return '$formation: the first tonight';
+  }
+
+  @override
+  String suggestionReasonFormationBelowShare(String formation) {
+    return 'Fewer $formation dances tonight than usual';
+  }
+
+  @override
+  String suggestionReasonUncommonFormations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Already $count dances tonight in less common formations',
+      one: 'Already one dance tonight in a less common formation',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String suggestionReasonFormationRun(int count, String formation) {
+    return 'Would make $count $formation dances in a row';
   }
 
   @override

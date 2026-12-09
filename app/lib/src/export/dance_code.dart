@@ -1,10 +1,25 @@
 /// A dance as a link, and as a QR code to show in person (#2334).
 ///
 /// The link carries exactly what a shared dance file carries: the output of
-/// `buildDanceShareBundle`, compressed with raw DEFLATE, Base64url-encoded
-/// without padding, behind `ccdance://<version>/`. This file never builds or
-/// filters that JSON; whatever privacy filtering `buildDanceShareBundle`
-/// applies is therefore inherited, and there is no second serialiser.
+/// `buildDanceShareBundle`. This file never builds or filters that JSON;
+/// whatever privacy filtering `buildDanceShareBundle` applies is therefore
+/// inherited, and there is no second serialiser.
+///
+/// Two formats, told apart by the version after the scheme:
+///
+/// * **Version 2**, the one [encodeDanceLink] writes: `ccdance://2/` then
+///   decimal digits. The bundle is compressed by zlib against a preset
+///   dictionary of what every bundle repeats ([danceLinkDictionaryV2]). The
+///   zlib stream's first six bytes are always the same, so the link leaves
+///   them out and the reader puts them back; its last four, an Adler-32
+///   checksum of the bundle, stay. Each seven bytes become seventeen digits,
+///   and a last group of 1 to 6 bytes becomes 3, 5, 8, 10, 13 or 15. The code
+///   holds the scheme as bytes and the digits in the QR code's numeric mode,
+///   which spends 10 bits on three digits: about 57 bits for every 56 of
+///   payload, where version 1's Base64 text spent 8 bits on every 6.
+/// * **Version 1**, written by 0.11: `ccdance://1/` then the bundle compressed
+///   with raw DEFLATE and Base64url-encoded without padding. Still read, never
+///   written.
 ///
 /// The payload lives in the URL *path*, never the host: an operating system
 /// lowercases a URL's host, and Base64url is case-sensitive.
@@ -17,16 +32,16 @@
 /// * [decodeDanceLink]: the inverse, for the receiving side (#2335). It treats
 ///   its input as hostile and answers with a [DanceLinkException], never an
 ///   `Error`: it refuses a link past [kMaxDanceLinkLength], anything that is
-///   not a version-1 dance link, a payload that inflates past
+///   not a version 1 or 2 dance link, a payload that inflates past
 ///   [kMaxDanceInflatedBytes], and one that inflates to nothing, to bytes that
-///   are not UTF-8, or to text that is not a JSON object. A truncated raw
-///   DEFLATE stream is *not* an error to `dart:io`: it returns whatever it
+///   are not UTF-8, or to text that is not a JSON object. A truncated
+///   compressed stream is *not* an error to `dart:io`: it returns whatever it
 ///   has, possibly nothing. What turns that into a refusal is the JSON-object
-///   check, since no proper prefix of a JSON object is itself one. Bytes after
-///   the end of the DEFLATE stream are ignored. There is no checksum, so a
-///   link changed in one character can still read, as a different dance;
-///   a scanned code has the QR code's own error correction. Whether the JSON
-///   is a well-formed archive is the importer's question, not this file's.
+///   check, since no proper prefix of a JSON object is itself one. A version 2
+///   link's checksum is checked when the stream ends; a version 1 link has
+///   none, so one changed in a character can still read, as a different
+///   dance. Whether the JSON is a well-formed archive is the importer's
+///   question, not this file's.
 ///
 /// No network is involved in either half.
 library;
@@ -35,14 +50,18 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:barcode/barcode.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:qr/qr.dart';
 
-/// The text every dance link starts with, scheme and format version.
-const String danceLinkPrefix = 'ccdance://1/';
+import 'dance_link_dictionary.dart';
 
-/// The only format version [decodeDanceLink] reads.
-const int danceLinkVersion = 1;
+/// The text every dance link [encodeDanceLink] writes starts with: scheme and
+/// format version.
+const String danceLinkPrefix = 'ccdance://2/';
+
+/// The format version [encodeDanceLink] writes, and the latest
+/// [decodeDanceLink] reads. It also reads version 1.
+const int danceLinkVersion = 2;
 
 const String _danceLinkScheme = 'ccdance://';
 
@@ -53,51 +72,170 @@ const String _danceLinkScheme = 'ccdance://';
 /// 35 code read, and a version 40 one (177 by 177) was uncertain. 35 is the
 /// largest version known to read, not a measured edge, so versions 36 to 39
 /// may read too; raising the cap needs the same scan. At this cap a level H
-/// code with the mark holds a link of up to 983 bytes, so the seed dance
-/// (version 31 at H) keeps the mark, and a link past 2,303 bytes is
+/// code with the mark holds a link of up to 2,326 digits after the prefix
+/// (957 bytes of link payload), and one past 5,494 digits is
 /// [DanceCodeTooLong] even at level L.
 const int kMaxDanceCodeVersion = 35;
 
 /// The longest link [decodeDanceLink] reads, in characters. A bound on hostile
-/// input, with slack over the longest link a code can hold: the code's payload
-/// is the whole link, and a code at [kMaxDanceCodeVersion] holds at most 2,303
-/// bytes (level L; a version 40 code would hold 2,953).
+/// input, with slack over the longest link a code can hold: a version 40 code
+/// at level L holds a version 2 link of 7,066 characters (5,506 at the
+/// [kMaxDanceCodeVersion] cap), and a version 1 link of at most 2,953.
 /// [encodeDanceLink] on its own can return a longer link for a large dance;
 /// [planDanceCode] reports such a dance as [DanceCodeTooLong].
-const int kMaxDanceLinkLength = 4096;
+const int kMaxDanceLinkLength = 8192;
 
 /// The most a payload may inflate to, in bytes. A real dance's bundle is a few
-/// KiB, and a link of [kMaxDanceLinkLength] characters carries about 3 KiB of
-/// compressed data. The cap bounds more than the inflated bytes: validating
+/// KiB, and a link of [kMaxDanceLinkLength] characters carries about 6 KiB of
+/// compressed data in version 1, or 3.3 KiB in version 2. The cap bounds more than the inflated bytes: validating
 /// them parses the JSON, which costs tens of times their size in memory when
 /// it is deeply nested (an 8 MiB payload cost about 370 MiB). Far below the
 /// 25 MiB an opened file may be (`kMaxIncomingArchiveBytes`).
 const int kMaxDanceInflatedBytes = 512 * 1024;
 
-/// QR error-correction levels, strongest first, with how many bytes a version
-/// 40 code holds in byte mode at that level (ISO/IEC 18004).
+/// QR error-correction levels, strongest first, with how many data codewords
+/// (bytes) a code of each version holds at that level (ISO/IEC 18004).
 enum DanceCodeLevel {
   /// Recovers about 30% of the code: the only level safe to put the brand
   /// mark over.
-  high(BarcodeQRCorrectionLevel.high, 1273),
-  quartile(BarcodeQRCorrectionLevel.quartile, 1663),
-  medium(BarcodeQRCorrectionLevel.medium, 2331),
-  low(BarcodeQRCorrectionLevel.low, 2953);
+  high(QrErrorCorrectLevel.H, [
+    9, 16, 26, 36, 46, 60, 66, 86, 100, 122, 140, 158, 180, 197, 223, 253, //
+    283, 313, 341, 385, 406, 442, 464, 514, 538, 596, 628, 661, 701, 745, //
+    793, 845, 901, 961, 986, 1054, 1096, 1142, 1222, 1276,
+  ]),
+  quartile(QrErrorCorrectLevel.Q, [
+    13, 22, 34, 48, 62, 76, 88, 110, 132, 154, 180, 206, 244, 261, 295, //
+    325, 367, 397, 445, 485, 512, 568, 614, 664, 718, 754, 808, 871, 911, //
+    985, 1033, 1115, 1171, 1231, 1286, 1354, 1426, 1502, 1582, 1666,
+  ]),
+  medium(QrErrorCorrectLevel.M, [
+    16, 28, 44, 64, 86, 108, 124, 154, 182, 216, 254, 290, 334, 365, 415, //
+    453, 507, 563, 627, 669, 714, 782, 860, 914, 1000, 1062, 1128, 1193, //
+    1267, 1373, 1455, 1541, 1631, 1725, 1812, 1914, 1992, 2102, 2216, 2334,
+  ]),
+  low(QrErrorCorrectLevel.L, [
+    19, 34, 55, 80, 108, 136, 156, 194, 232, 274, 324, 370, 428, 461, 523, //
+    589, 647, 721, 795, 861, 932, 1006, 1094, 1174, 1276, 1370, 1468, 1531, //
+    1631, 1735, 1843, 1955, 2071, 2191, 2306, 2434, 2566, 2702, 2812, 2956,
+  ]);
 
-  const DanceCodeLevel(this._barcodeLevel, this.byteCapacity);
+  const DanceCodeLevel(this._qrLevel, this._dataCodewords);
 
-  final BarcodeQRCorrectionLevel _barcodeLevel;
+  final int _qrLevel;
+  final List<int> _dataCodewords;
 
-  /// Bytes a version 40 code holds at this level.
-  final int byteCapacity;
+  /// Data bits a code of [version] (1 to 40) holds at this level.
+  int dataBits(int version) => _dataCodewords[version - 1] * 8;
 }
 
-/// Turns a share bundle's JSON into a dance link.
+/// The dictionary's bytes. ASCII, so its code units are its UTF-8 bytes.
+final Uint8List _dictionary = Uint8List.fromList(
+  danceLinkDictionaryV2.codeUnits,
+);
+
+/// The six bytes every version 2 zlib stream starts with, left out of the
+/// link: the method byte, the flags byte (preset dictionary, best
+/// compression), and the dictionary's Adler-32.
+final Uint8List _v2StreamHeader = Uint8List.fromList([
+  0x78,
+  0xF9,
+  ..._bigEndian32(_adler32(_dictionary)),
+]);
+
+List<int> _bigEndian32(int v) => [
+  (v >> 24) & 0xFF,
+  (v >> 16) & 0xFF,
+  (v >> 8) & 0xFF,
+  v & 0xFF,
+];
+
+int _adler32(List<int> bytes) {
+  var a = 1, b = 0;
+  for (final byte in bytes) {
+    a = (a + byte) % 65521;
+    b = (b + a) % 65521;
+  }
+  return (b << 16) | a;
+}
+
+/// Digits a last group of `index` bytes takes: the fewest that hold
+/// 256^index - 1. A full group of [_groupBytes] takes [_groupDigits]. No two
+/// differ by a multiple of [_groupDigits], so a link's length says how long
+/// its last group is.
+const List<int> _tailDigits = [0, 3, 5, 8, 10, 13, 15];
+const int _groupBytes = 7;
+const int _groupDigits = 17;
+
+String _digitsOf(List<int> bytes) {
+  final out = StringBuffer();
+  for (var i = 0; i < bytes.length; i += _groupBytes) {
+    final end = i + _groupBytes < bytes.length ? i + _groupBytes : bytes.length;
+    var value = 0;
+    for (var j = i; j < end; j++) {
+      value = (value << 8) | bytes[j];
+    }
+    final width = end - i == _groupBytes ? _groupDigits : _tailDigits[end - i];
+    out.write(value.toString().padLeft(width, '0'));
+  }
+  return out.toString();
+}
+
+/// The inverse of [_digitsOf], or null when [digits] are not a whole number of
+/// groups or a group holds more than its bytes can. [digits] are ASCII digits.
+Uint8List? _bytesOfDigits(String digits) {
+  final whole = digits.length ~/ _groupDigits;
+  final tail = _tailDigits.indexOf(digits.length % _groupDigits);
+  if (tail < 0) return null;
+  final out = Uint8List(whole * _groupBytes + tail);
+  var at = 0;
+  var o = 0;
+  for (var g = 0; g <= whole; g++) {
+    final bytes = g < whole ? _groupBytes : tail;
+    if (bytes == 0) break;
+    final width = g < whole ? _groupDigits : _tailDigits[tail];
+    var value = 0;
+    for (var i = at; i < at + width; i++) {
+      value = value * 10 + (digits.codeUnitAt(i) - 0x30);
+    }
+    at += width;
+    if (value >= 1 << (8 * bytes)) return null;
+    for (var k = bytes - 1; k >= 0; k--) {
+      out[o + k] = value & 0xFF;
+      value >>= 8;
+    }
+    o += bytes;
+  }
+  return out;
+}
+
+bool _isDigits(String text) {
+  for (var i = 0; i < text.length; i++) {
+    final c = text.codeUnitAt(i);
+    if (c < 0x30 || c > 0x39) return false;
+  }
+  return true;
+}
+
+/// Turns a share bundle's JSON into a version 2 dance link.
 String encodeDanceLink(String shareBundleJson) {
-  final inflated = utf8.encode(shareBundleJson);
-  final deflated = ZLibCodec(raw: true, level: 9).encode(inflated);
-  final payload = base64Url.encode(deflated).replaceAll('=', '');
-  return '$danceLinkPrefix$payload';
+  final stream = ZLibCodec(
+    level: 9,
+    dictionary: _dictionary,
+  ).encode(utf8.encode(shareBundleJson));
+  // The reader puts back its own copy of the header, so the header written
+  // must be one it would accept: zlib's method byte, the preset-dictionary
+  // flag, and this dictionary. (The compression-level bits are not checked
+  // by inflate, and do not matter.)
+  if (stream.length < _v2StreamHeader.length + 4 ||
+      stream[0] != _v2StreamHeader[0] ||
+      stream[1] & 0x20 == 0 ||
+      stream[2] != _v2StreamHeader[2] ||
+      stream[3] != _v2StreamHeader[3] ||
+      stream[4] != _v2StreamHeader[4] ||
+      stream[5] != _v2StreamHeader[5]) {
+    throw StateError('zlib wrote an unexpected stream header');
+  }
+  return '$danceLinkPrefix${_digitsOf(stream.sublist(_v2StreamHeader.length))}';
 }
 
 /// What to show for one dance.
@@ -139,7 +277,8 @@ final class DanceCodeShown extends DanceCodePlan {
 final class DanceCodeTooLong extends DanceCodePlan {
   const DanceCodeTooLong({required this.linkBytes});
 
-  /// How long the link would have been.
+  /// How long the link would have been, in bytes (it is ASCII, so also in
+  /// characters).
   final int linkBytes;
 }
 
@@ -162,65 +301,76 @@ DanceCodePlan planDanceCode(
   return planDanceLink(link, maxVersion: maxVersion);
 }
 
-/// [planDanceCode] for a link already built. Separate so a test can offer a
-/// link of an exact length, which compression makes hard to reach from JSON.
+/// The bits a code of [version] spends on a version 2 link with [digits]
+/// digits after [danceLinkPrefix]: the prefix as a byte segment, then the
+/// digits as a numeric segment, each with its 4-bit mode and its length field
+/// (ISO/IEC 18004).
+@visibleForTesting
+int danceLinkBits(int version, int digits) {
+  final byteLengthBits = version < 10 ? 8 : 16;
+  final numericLengthBits = version < 10
+      ? 10
+      : version < 27
+      ? 12
+      : 14;
+  return 4 +
+      byteLengthBits +
+      8 * danceLinkPrefix.length +
+      4 +
+      numericLengthBits +
+      10 * (digits ~/ 3) +
+      const [0, 4, 7][digits % 3];
+}
+
+/// [planDanceCode] for a version 2 link already built. Separate so a test can
+/// offer a link of an exact length, which compression makes hard to reach
+/// from JSON. Throws [ArgumentError] for anything else.
 @visibleForTesting
 DanceCodePlan planDanceLink(
   String link, {
   int maxVersion = kMaxDanceCodeVersion,
 }) {
   RangeError.checkValueInInterval(maxVersion, 1, 40, 'maxVersion');
-  // A fresh list, not a view: `barcode` reads the whole backing buffer on one
-  // of its code paths.
-  final bytes = Uint8List.fromList(ascii.encode(link));
+  final digits = link.startsWith(danceLinkPrefix)
+      ? link.substring(danceLinkPrefix.length)
+      : '';
+  if (digits.isEmpty || !_isDigits(digits)) {
+    throw ArgumentError.value(link, 'link', 'not a version 2 dance link');
+  }
   for (final level in DanceCodeLevel.values) {
-    // The encoder throws on input past a version-40 code, and `barcode` does
-    // not export the exception, so a link that cannot fit is never offered.
-    if (bytes.length > level.byteCapacity) continue;
-    final (moduleCount, modules) = _encode(bytes, level);
-    final version = (moduleCount - 17) ~/ 4;
-    if (version > maxVersion) continue;
-    return DanceCodeShown(
-      link: link,
-      level: level,
-      version: version,
-      moduleCount: moduleCount,
-      modules: modules,
-    );
-  }
-  return DanceCodeTooLong(linkBytes: bytes.length);
-}
-
-/// `barcode` exposes a QR code only as drawing rectangles. Draw it on a 1000
-/// unit square, read the module count off the height of one row, and rebuild
-/// the grid from the dark rectangles.
-(int, Uint8List) _encode(Uint8List bytes, DanceCodeLevel level) {
-  const canvas = 1000.0;
-  final bars = Barcode.qrCode(
-    errorCorrectLevel: level._barcodeLevel,
-  ).makeBytes(bytes, width: canvas, height: canvas).whereType<BarcodeBar>();
-  final list = bars.toList();
-  if (list.isEmpty) throw StateError('QR encoder produced no modules');
-  final n = (canvas / list.first.height).round();
-  if (n < 21 || n > 177 || (n - 17) % 4 != 0) {
-    throw StateError('QR encoder produced an impossible size: $n modules');
-  }
-  final modules = Uint8List(n * n);
-  for (final bar in list) {
-    if (!bar.black) continue;
-    final row = (bar.top * n / canvas).round();
-    final first = (bar.left * n / canvas).round();
-    final count = (bar.width * n / canvas).round();
-    for (var c = first; c < first + count; c++) {
-      modules[row * n + c] = 1;
+    for (var version = 1; version <= maxVersion; version++) {
+      if (danceLinkBits(version, digits.length) > level.dataBits(version)) {
+        continue;
+      }
+      final QrImage image;
+      try {
+        image = QrImage(
+          QrCode(version, level._qrLevel)
+            ..addData(danceLinkPrefix)
+            ..addNumeric(digits),
+        );
+      } on InputTooLongException {
+        // diagnostics: silent — the count above and the encoder disagree;
+        // a test holds them equal. Try the next version rather than fail.
+        continue;
+      }
+      final n = image.moduleCount;
+      final modules = Uint8List(n * n);
+      for (var row = 0; row < n; row++) {
+        for (var column = 0; column < n; column++) {
+          if (image.isDark(row, column)) modules[row * n + column] = 1;
+        }
+      }
+      return DanceCodeShown(
+        link: link,
+        level: level,
+        version: version,
+        moduleCount: n,
+        modules: modules,
+      );
     }
   }
-  // The three finder patterns start with a dark corner module. A wrong module
-  // count would not leave all three in place.
-  if (modules[0] != 1 || modules[n - 1] != 1 || modules[(n - 1) * n] != 1) {
-    throw StateError('QR encoder output is not a QR grid');
-  }
-  return (n, modules);
+  return DanceCodeTooLong(linkBytes: link.length);
 }
 
 /// Why a link was refused.
@@ -232,13 +382,16 @@ enum DanceLinkFailure {
   notADanceLink,
 
   /// A dance link of a later format version than this build reads. A version
-  /// no later build would write (0, 01, +2, letters) is [notADanceLink].
+  /// no later build would write (0, 01, +3, letters) is [notADanceLink].
   unknownVersion,
 
-  /// The payload is not unpadded Base64url.
-  malformedBase64,
+  /// The payload is not in its version's alphabet: unpadded Base64url for
+  /// version 1; for version 2, digits in whole groups, each no larger than its
+  /// bytes can hold.
+  malformedPayload,
 
-  /// The payload is not a valid DEFLATE stream.
+  /// The payload is not a valid compressed stream, or, in version 2, its
+  /// checksum does not match what it inflates to.
   inflateFailed,
 
   /// The payload inflates past the cap.
@@ -284,13 +437,15 @@ bool _isBase64Url(String text) {
 /// Reads the share bundle JSON out of [link]. Throws [DanceLinkException] when
 /// the link cannot be read as one.
 ///
-/// What is checked is the shape, not integrity: the link must be a version-1
-/// dance link whose payload inflates to a JSON object. A link cut short is
-/// refused, since no proper prefix of a JSON object is one. A link changed in
-/// a character or two is often not: the format carries no checksum (raw
-/// DEFLATE has none), and such a change can inflate to a different JSON
-/// object, which is returned. A scanned code is covered by the QR code's own
-/// error correction; a pasted or typed link is not.
+/// What is checked is the shape, and for version 2 a checksum: the link must
+/// be a version 1 or 2 dance link whose payload inflates to a JSON object. A
+/// link cut short is refused, since no proper prefix of a JSON object is one.
+/// A version 2 link changed in a digit is refused when its Adler-32 checksum
+/// no longer matches, which a 32-bit checksum catches all but rarely. A
+/// version 1 link changed in a character or two often is not: that format
+/// carries no checksum (raw DEFLATE has none), and such a change can inflate
+/// to a different JSON object, which is returned. A scanned code is also
+/// covered by the QR code's own error correction.
 ///
 /// A link longer than [maxLinkLength] is refused before it is looked at. The
 /// payload may inflate to at most [maxInflatedBytes]; the stream is read in
@@ -317,36 +472,32 @@ String decodeDanceLink(
     throw const DanceLinkException(DanceLinkFailure.notADanceLink);
   }
   final version = rest.substring(0, slash);
-  if (version != '$danceLinkVersion') {
-    throw DanceLinkException(
-      _isLaterVersion(version)
-          ? DanceLinkFailure.unknownVersion
-          : DanceLinkFailure.notADanceLink,
-    );
-  }
   final payload = rest.substring(slash + 1);
-  if (payload.isEmpty) {
-    throw const DanceLinkException(DanceLinkFailure.empty);
-  }
-  if (!_isBase64Url(payload) || payload.length % 4 == 1) {
-    throw const DanceLinkException(DanceLinkFailure.malformedBase64);
-  }
-  final Uint8List deflated;
-  try {
-    deflated = base64Url.decode(base64Url.normalize(payload));
-  } on FormatException {
-    // diagnostics: silent — hostile input is refused by returning a typed
-    // failure to the caller, which owns what to tell the user.
-    throw const DanceLinkException(DanceLinkFailure.malformedBase64);
+  final Uint8List compressed;
+  final ZLibDecoder decoder;
+  switch (version) {
+    case '1':
+      compressed = _version1Payload(payload);
+      decoder = ZLibDecoder(raw: true);
+    case '2':
+      compressed = _version2Payload(payload);
+      decoder = ZLibDecoder(dictionary: _dictionary);
+    default:
+      throw DanceLinkException(
+        _isLaterVersion(version)
+            ? DanceLinkFailure.unknownVersion
+            : DanceLinkFailure.notADanceLink,
+      );
   }
 
   final sink = _CappedSink(maxInflatedBytes, onInflated);
   try {
-    final conversion = ZLibDecoder(raw: true).startChunkedConversion(sink);
-    conversion.add(deflated);
+    final conversion = decoder.startChunkedConversion(sink);
+    conversion.add(compressed);
     conversion.close();
   } on _InflateCapExceeded {
-    // diagnostics: silent — see above.
+    // diagnostics: silent — hostile input is refused by returning a typed
+    // failure to the caller, which owns what to tell the user.
     throw const DanceLinkException(DanceLinkFailure.tooLarge);
   } on FormatException {
     // diagnostics: silent — see above.
@@ -381,6 +532,39 @@ String decodeDanceLink(
     throw const DanceLinkException(DanceLinkFailure.notAJsonObject);
   }
   return text;
+}
+
+/// A version 1 payload's raw DEFLATE bytes.
+Uint8List _version1Payload(String payload) {
+  if (payload.isEmpty) {
+    throw const DanceLinkException(DanceLinkFailure.empty);
+  }
+  if (!_isBase64Url(payload) || payload.length % 4 == 1) {
+    throw const DanceLinkException(DanceLinkFailure.malformedPayload);
+  }
+  try {
+    return base64Url.decode(base64Url.normalize(payload));
+  } on FormatException {
+    // diagnostics: silent — hostile input is refused by returning a typed
+    // failure to the caller, which owns what to tell the user.
+    throw const DanceLinkException(DanceLinkFailure.malformedPayload);
+  }
+}
+
+/// A version 2 payload as the whole zlib stream: the header the link leaves
+/// out, then its bytes.
+Uint8List _version2Payload(String payload) {
+  if (payload.isEmpty) {
+    throw const DanceLinkException(DanceLinkFailure.empty);
+  }
+  if (!_isDigits(payload)) {
+    throw const DanceLinkException(DanceLinkFailure.malformedPayload);
+  }
+  final bytes = _bytesOfDigits(payload);
+  if (bytes == null) {
+    throw const DanceLinkException(DanceLinkFailure.malformedPayload);
+  }
+  return Uint8List.fromList([..._v2StreamHeader, ...bytes]);
 }
 
 /// Whether [version] is a whole number later than [danceLinkVersion], written

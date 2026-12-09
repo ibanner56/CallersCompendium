@@ -13,6 +13,7 @@ import 'package:compendium_app/src/data/require_performed_for_history_scope.dart
 import 'package:compendium_app/src/data/show_glossary_scope.dart';
 import 'package:compendium_app/src/data/show_repertoire_scope.dart';
 import 'package:compendium_app/src/screens/app_shell.dart';
+import 'package:compendium_app/src/screens/collection_shell.dart';
 import 'package:compendium_app/src/screens/dance_list_screen.dart';
 import 'package:compendium_app/src/screens/programs_list_screen.dart';
 import 'package:compendium_app/src/theme/app_breakpoints.dart';
@@ -498,11 +499,15 @@ void main() {
         .controller
         .text;
     expect(searchText(), 'petro');
+    // The Collection's own State moves with the body, not just the list's:
+    // [CollectionCommands] relies on one shell holding them.
+    final collection = tester.state(find.byType(CollectionShell));
 
     await tester.binding.setSurfaceSize(const Size(844, 390));
     await tester.pumpAndSettle();
     expect(find.byType(NavigationRail), findsOneWidget);
     expect(searchText(), 'petro');
+    expect(tester.state(find.byType(CollectionShell)), same(collection));
 
     // The Settings section chosen on a wide window survives a narrowing too.
     await tester.binding.setSurfaceSize(const Size(1000, 844));

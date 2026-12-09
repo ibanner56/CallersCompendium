@@ -710,6 +710,52 @@ void main() {
     });
   });
 
+  group('a slight diagonal (agent\'s call, 2026-12-08)', () {
+    // The import reads "On slight left diagonal, right and left through" as
+    // `where: leftDiagonal` and keeps "slight left diagonal" only as the
+    // note; dancing it as a full diagonal trade is a guess, so it is deferred.
+    Future<core.StructuredDraft> withRltAt(int index, {String? note}) async {
+      final draft = await _draft();
+      final figures = [...decodedFigures(draft.dance)!];
+      figures[index] = core_test.testFigure(
+        move: 'right_left_through',
+        params: const {'where': 'leftDiagonal'},
+        note: note,
+      );
+      return core.StructuredDraft(
+        dance: draft.dance.copyWith(figures: figures),
+        raw: draft.raw,
+      );
+    }
+
+    for (final note in [
+      'slight left diagonal',
+      'with N2; Slight Right Diagonal',
+    ]) {
+      test('a note "$note" defers the dance', () async {
+        final run = runCoreDance(await withRltAt(2, note: note));
+        expect(run.outcome, DanceOutcome.unsupported);
+        expect(run.blockedByDeferral, isTrue);
+        expect(run.inScope, isFalse);
+        expect(
+          run.detail,
+          startsWith(
+            'figure 3 (right_left_through) unsupportedParam: '
+            'a slight diagonal is deferred',
+          ),
+        );
+      });
+    }
+
+    for (final note in [null, 'on slight left diagonal', 'slightly left']) {
+      test('a note ${note == null ? 'left out' : '"$note"'} is not deferred '
+          'as a slight diagonal', () async {
+        final run = runCoreDance(await withRltAt(2, note: note));
+        expect(run.detail ?? '', isNot(contains('slight diagonal')));
+      });
+    }
+  });
+
   group('a Caller\'s Box promenade that states no where', () {
     // Caller's Box writes every promenade across with `where: across`; the
     // lines it imports with no `where` are whole-set, counter-rotating,

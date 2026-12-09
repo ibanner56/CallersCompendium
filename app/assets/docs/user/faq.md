@@ -20,8 +20,9 @@ app works fully offline. It reaches the internet only when you ask it to — to
 [import](./glossary.md#import) dances from an online source such as
 [The Caller's Box](./glossary.md#the-callers-box) or
 [ContraDB](./glossary.md#contradb) or your own calendar, to check for updates,
-or to sync if you have turned on Device Sync. The automatic update check and the
-calendar import at startup are off until you turn them on.
+or to sync if you have turned on [Device Sync](./device-sync.md). The automatic
+update check, the calendar import at startup and Device Sync are all off until
+you turn them on.
 
 ### Where is my data stored?
 
@@ -76,7 +77,7 @@ Safety copies the app makes before updating the database go in a `db_backups`
 folder beside it.
 
 Nothing is uploaded anywhere unless you choose to turn on
-[Device Sync](./settings.md#device-sync) — an optional, experimental feature that
+[Device Sync](./device-sync.md) — an optional, experimental feature that
 keeps your library in step across your own devices. It is off until you turn it
 on. Because your library lives with you, *you* keep the safety copy; see
 [Backup & portability](./backup-portability.md) for how.
@@ -104,6 +105,35 @@ no invitation needed. See the
 Export a backup on the old device, move the file across, and restore it on the
 new one. It's a clean round trip — see
 [Backup & portability](./backup-portability.md).
+
+### How do I keep my phone and my laptop in step?
+
+Turn on [Device Sync](./device-sync.md) on each device and connect them with
+the same sync phrase. Your dances, programs and most settings then follow you
+from one device to the other. It's an experimental feature, off until you turn
+it on under **Settings ▸ Experimental ▸ Device Sync**. Sync is not a backup, so
+keep exporting backup files too.
+
+To move to a new device once, without keeping the old one in step, a backup file
+is simpler: see
+[How do I move everything to a new phone or computer?](#how-do-i-move-everything-to-a-new-phone-or-computer)
+
+### Where are the experimental features?
+
+Under **Settings ▸ Experimental**. Each one is off until you turn it on there:
+
+- **Repertoire**: see
+  [See your repertoire at a glance](./collection.md#see-your-repertoire-at-a-glance).
+- **Suggestions**: see
+  [Let the app suggest the next dance](./programs.md#let-the-app-suggest-the-next-dance).
+- **Event rules**: see
+  [Check your program against your rules](./programs.md#check-your-program-against-your-rules).
+- **Weekends and series**: see
+  [Check a weekend or series](./programs.md#check-a-weekend-or-series).
+- **Calling cards**: see [Print calling cards](./sharing.md#print-calling-cards).
+- **Device Sync**: see [Device Sync](./device-sync.md).
+
+**Developer options** sits at the end of the same page, with **Reset database**.
 
 ### How do I change the role names (Larks/Robins, Leads/Follows, and so on)?
 
@@ -321,18 +351,68 @@ while it's open, or change your active dialect under **Settings ▸ Dialect**. S
 Turn on **Reduce motion** under **Settings ▸ General** to dampen non-essential
 animation. More comfort options are covered in [Accessibility](./accessibility.md).
 
+### My changes aren't showing up on my other device.
+
+Device Sync shares a change about 30 seconds after you make it, and the other
+device picks it up when it next syncs: when it opens, when you come back to it,
+or when you choose **Sync now**. If a change still hasn't arrived, check these
+on both devices, under **Settings ▸ Experimental ▸ Device Sync**:
+
+- **Both are connected to the same store.** Compare **Your sync phrase** and
+  the server named under **Status**.
+- **Sync only on Wi-Fi.** On mobile data with this on, sync waits for Wi-Fi.
+- **The status line.** **Waiting to sync** sorts itself out; a warning says what
+  to do. See [Troubleshooting](./device-sync.md#troubleshooting).
+- **Notices and choices.** A **Needs you** notice, **Choose which version to
+  keep** or **Sync decisions** may be holding a change until you act. See
+  [When the same thing changes on two devices](./device-sync.md#when-the-same-thing-changes-on-two-devices).
+- **The app version.** Some kinds of data wait until every connected device is
+  up to date; see
+  [New kinds of data wait for every device](./device-sync.md#new-kinds-of-data-wait-for-every-device).
+
+Some things never sync, such as the app language, a venue's address and
+contacts, and an author's email address; see
+[What travels, and what stays on each device](./device-sync.md#what-travels-and-what-stays-on-each-device).
+
+### I've lost my sync phrase.
+
+If any device is still connected, open **Settings ▸ Experimental ▸ Device
+Sync** there and find **Your sync phrase** under **Status**. Choose **Show sync
+phrase** to read it, or **Copy sync phrase** to copy it.
+
+If no connected device is left, the phrase can't be recovered, and nor can the
+store it opens. Your library is still on each device. Set up a new store from one
+device and connect the others to it; see
+[Connect your first device](./device-sync.md#connect-your-first-device).
+
+### Device Sync turned itself off on my new phone.
+
+The app turns Device Sync off when it sees that a phone or tablet was set up
+from your device's own backup of another one, so the two don't sync as the same
+device. Turn it back on under **Settings ▸ Experimental ▸ Device Sync**, and
+this device connects as a device of its own. See
+[Device backups and restores](./device-sync.md#device-backups-and-restores).
+
 ### I want to start over, or something looks wrong after an update.
 
 Your data is safe across updates, and the app keeps its own recovery snapshot
-before major internal changes. If you need to reset a device deliberately,
-restoring a known-good backup replaces everything with that copy — see
-[Backup & portability](./backup-portability.md). (Restoring can't be undone, so
-export a fresh backup first if there's anything you haven't saved.)
+before major internal changes. If you want your library back as it was,
+restoring a known-good backup replaces everything with that copy; see
+[Backup & portability](./backup-portability.md). Restoring can't be undone, so
+export a fresh backup first if there's anything you haven't saved.
+
+To wipe the app and start again as if it were newly installed, use **Reset
+database** under **Settings ▸ Experimental ▸ Developer options**. It deletes your
+whole library on this device and can't be undone. If this device is connected to
+Device Sync, it removes itself from the store first, and anything it hasn't yet
+synced to your other devices is lost.
 
 ## Where to go next
 
 - [Getting started](./getting-started.md) — the first-time tour.
 - [Backup & portability](./backup-portability.md) — safety copies and moving
+  devices.
+- [Device Sync](./device-sync.md) — keep your library in step across your own
   devices.
 - [Settings](./settings.md) — every option, section by section.
 - [Accessibility](./accessibility.md) — text size, contrast, screen readers, and

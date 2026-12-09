@@ -43,6 +43,7 @@ import 'package:compendium_app/src/diagnostics/crash_reporter.dart';
 import 'package:compendium_app/src/diagnostics/error_log.dart';
 import 'package:compendium_app/src/screens/glossary/custom_figures_screen.dart';
 import 'package:compendium_app/src/screens/settings_screen.dart';
+import 'package:compendium_app/src/screens/settings/experimental_section.dart';
 import 'package:compendium_app/src/screens/settings/sync_notice_labels.dart'
     show kSyncNoticeNamedLimit;
 import 'package:compendium_app/src/screens/settings/sync_devices_screen.dart'
@@ -2220,12 +2221,14 @@ void main() {
     });
 
     testWidgets('the sidebar lists every section in its documented order, '
-        'Collection between General and Program (#2325)', (tester) async {
+        'Collection between General and Program (#2325), and Glossary & '
+        'custom figures after Program', (tester) async {
       await _pumpSettings(tester, surfaceSize: const Size(500, 1400));
       const order = [
         'general',
         'collection',
         'program',
+        'glossary',
         'appearance',
         'dialect',
         'regional',
@@ -2242,6 +2245,63 @@ void main() {
       for (var i = 1; i < tops.length; i++) {
         expect(tops[i], greaterThan(tops[i - 1]), reason: order[i]);
       }
+    });
+
+    testWidgets('Collection and Glossary rows use the navigation\'s icons: '
+        'Collection\'s card stack flipped vertically, Glossary\'s book', (
+      tester,
+    ) async {
+      await _pumpSettings(tester, surfaceSize: const Size(500, 1400));
+      final collection = find.byKey(const ValueKey('settings-nav-collection'));
+      final flipped = find.descendant(
+        of: collection,
+        matching: find.byWidgetPredicate(
+          (w) =>
+              w is Transform &&
+              w.transform.storage[5] == -1 &&
+              w.transform.storage[0] == 1,
+        ),
+      );
+      expect(flipped, findsOneWidget);
+      expect(
+        find.descendant(
+          of: flipped,
+          matching: find.byIcon(Icons.style_outlined),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('settings-nav-glossary')),
+          matching: find.byIcon(Icons.menu_book_outlined),
+        ),
+        findsOneWidget,
+      );
+      // In the side-by-side sidebar, selected, it is the filled stack, still
+      // flipped.
+      await tester.binding.setSurfaceSize(const Size(1000, 1400));
+      await tester.pumpAndSettle();
+      await tester.tap(collection);
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.descendant(
+            of: collection,
+            matching: find.byWidgetPredicate(
+              (w) => w is Transform && w.transform.storage[5] == -1,
+            ),
+          ),
+          matching: find.byIcon(Icons.style),
+        ),
+        findsOneWidget,
+      );
+      // No other row is flipped.
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is Transform && w.transform.storage[5] == -1,
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('navigation preserves section order, content, and icon pairs', (
@@ -2434,9 +2494,11 @@ void main() {
 
     testWidgets('every sidebar label fits on one line', (tester) async {
       // The test font draws every glyph as wide as the font size, so text is
-      // scaled down until "Language & region" fits within the sidebar's cap;
-      // a fixed 180 px sidebar still wraps it.
-      tester.platformDispatcher.textScaleFactorTestValue = 0.5;
+      // scaled down until the longest label, "Glossary & custom figures",
+      // fits within the sidebar's cap (at 0.5 its 25 glyphs plus the tile's
+      // chrome land exactly on the 280 px cap and wrap); a fixed 180 px
+      // sidebar still wraps it.
+      tester.platformDispatcher.textScaleFactorTestValue = 0.45;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await _pumpSettings(tester);
 
@@ -2452,6 +2514,7 @@ void main() {
       for (final section in [
         'collection',
         'program',
+        'glossary',
         'appearance',
         'dialect',
         'regional',
@@ -7088,37 +7151,23 @@ void main() {
     });
   });
 
-  group('SettingsScreen — Experimental ▸ Glossary (issue #695)', () {
+  group('SettingsScreen — Glossary & custom figures (issues #695, #709)', () {
     Future<void> openGlossarySection(WidgetTester tester) async {
-      await tester.tap(find.byKey(const ValueKey('settings-nav-experimental')));
+      await tester.tap(find.byKey(const ValueKey('settings-nav-glossary')));
       await tester.pumpAndSettle();
-      if (find
-          .byKey(const ValueKey('experimental-show-glossary'))
-          .evaluate()
-          .isEmpty) {
-        await tester.tap(find.byKey(const ValueKey('glossary-section')));
-        await tester.pumpAndSettle();
-      }
     }
 
-    testWidgets('is off by default and starts collapsed', (tester) async {
+    testWidgets('the Show glossary switch shows the setting off', (
+      tester,
+    ) async {
       final show = ValueNotifier<bool>(false);
       addTearDown(show.dispose);
       await _pumpSettings(tester, showGlossary: show);
-      await tester.tap(find.byKey(const ValueKey('settings-nav-experimental')));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Glossary and Custom Figures'), findsOneWidget);
-      expect(
-        find.byKey(const ValueKey('experimental-show-glossary')),
-        findsNothing,
-        reason: 'collapsed while the Glossary is hidden',
-      );
       await openGlossarySection(tester);
       expect(
         tester
             .widget<SwitchListTile>(
-              find.byKey(const ValueKey('experimental-show-glossary')),
+              find.byKey(const ValueKey('glossary-show-glossary')),
             )
             .value,
         isFalse,
@@ -7133,32 +7182,52 @@ void main() {
       final harness = await _pumpSettings(tester, showGlossary: show);
       await openGlossarySection(tester);
 
-      await tester.tap(
-        find.byKey(const ValueKey('experimental-show-glossary')),
-      );
+      await tester.tap(find.byKey(const ValueKey('glossary-show-glossary')));
       await tester.pumpAndSettle();
       expect(show.value, isTrue);
       expect(await harness.repos.settings.get(kShowGlossaryKey), isTrue);
 
-      await tester.tap(
-        find.byKey(const ValueKey('experimental-show-glossary')),
-      );
+      await tester.tap(find.byKey(const ValueKey('glossary-show-glossary')));
       await tester.pumpAndSettle();
       expect(show.value, isFalse);
       expect(await harness.repos.settings.get(kShowGlossaryKey), isFalse);
     });
 
-    testWidgets('the section is headed Glossary and Custom Figures (#709)', (
-      tester,
-    ) async {
+    testWidgets('has its own Settings section, and Experimental no longer '
+        'holds its switches', (tester) async {
       await _pumpSettings(tester);
+      await openGlossarySection(tester);
+      expect(
+        find.byKey(const ValueKey('glossary-show-glossary')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('glossary-show-custom-figures')),
+        findsOneWidget,
+      );
+
       await tester.tap(find.byKey(const ValueKey('settings-nav-experimental')));
       await tester.pumpAndSettle();
-      expect(find.text('Glossary and Custom Figures'), findsOneWidget);
+      // Scoped to the Experimental pane's own text, so a leftover group there
+      // is caught whatever its keys, open or collapsed (a collapsed group
+      // still shows its heading).
+      final pane = find.byType(ExperimentalSection);
+      expect(pane, findsOneWidget);
+      for (final text in [
+        'Show glossary',
+        'Glossary & custom figures',
+        'Glossary and Custom Figures',
+      ]) {
+        expect(
+          find.descendant(of: pane, matching: find.text(text)),
+          findsNothing,
+          reason: text,
+        );
+      }
     });
 
     testWidgets('Custom Figures is independent of Show glossary: switchable '
-        'with the Glossary off, and the section opens for it', (tester) async {
+        'with the Glossary off', (tester) async {
       final show = ValueNotifier<bool>(false);
       addTearDown(show.dispose);
       final custom = ValueNotifier<bool>(true);
@@ -7168,16 +7237,10 @@ void main() {
         showGlossary: show,
         showCustomFigures: custom,
       );
-      await tester.tap(find.byKey(const ValueKey('settings-nav-experimental')));
-      await tester.pumpAndSettle();
-      expect(
-        find.byKey(const ValueKey('experimental-show-custom-figures')),
-        findsOneWidget,
-        reason: 'starts open while Custom Figures is on, Glossary or not',
-      );
+      await openGlossarySection(tester);
 
       SwitchListTile tile() => tester.widget<SwitchListTile>(
-        find.byKey(const ValueKey('experimental-show-custom-figures')),
+        find.byKey(const ValueKey('glossary-show-custom-figures')),
       );
       expect(tile().onChanged, isNotNull, reason: 'not tied to the Glossary');
       expect(tile().value, isTrue);
@@ -7197,7 +7260,7 @@ void main() {
       );
       await openGlossarySection(tester);
 
-      const rowKey = ValueKey('experimental-custom-figures-open');
+      const rowKey = ValueKey('glossary-custom-figures-open');
       expect(tester.widget<ListTile>(find.byKey(rowKey)).onTap, isNull);
 
       custom.value = true;
@@ -7231,14 +7294,14 @@ void main() {
       await openGlossarySection(tester);
 
       await tester.tap(
-        find.byKey(const ValueKey('experimental-show-custom-figures')),
+        find.byKey(const ValueKey('glossary-show-custom-figures')),
       );
       await tester.pumpAndSettle();
       expect(custom.value, isTrue);
       expect(await harness.repos.settings.get(kShowCustomFiguresKey), isTrue);
 
       await tester.tap(
-        find.byKey(const ValueKey('experimental-show-custom-figures')),
+        find.byKey(const ValueKey('glossary-show-custom-figures')),
       );
       await tester.pumpAndSettle();
       expect(custom.value, isFalse);

@@ -191,8 +191,14 @@ jobs:
           - target: macos
             os: macos-latest
             build_args: macos --release
+          # iOS builds on GitHub's Xcode 27 image, not macos-latest: from
+          # April 2027 App Store Connect rejects uploads built with an iOS SDK
+          # older than 27 (ITMS-90725), and macos-latest's default Xcode ships
+          # the iOS 26 SDK. tools/ci/check_ios_build_runner.py requires this label
+          # to match release.yml's iOS leg; tools/ci/check_ios_sdk_floor.py
+          # fails the build below the floor.
           - target: ios
-            os: macos-latest
+            os: xcode-27
             build_args: ios --release --no-codesign
           - target: windows
             os: windows-latest
@@ -298,6 +304,11 @@ jobs:
         with:
           path: .dart_tool/hooks_runner/shared/sqlite3
           key: sqlite3-prebuilt-build-v1-${{ matrix.target }}-${{ runner.os }}-${{ runner.arch }}-${{ steps.sqlite3.outputs.version }}
+      - name: Guard the iOS SDK floor (App Store Connect, ITMS-90725)
+        if: matrix.target == 'ios'
+        run: |
+          xcodebuild -version
+          python3 tools/ci/check_ios_sdk_floor.py
       # retry_transient.sh re-runs the build only when its output ends with a
       # known message for a failed fetch of a prebuilt binary (sqlite3, pdfium,
       # the NDK, a Gradle plugin); other failures stop it at once (the script
@@ -409,7 +420,7 @@ jobs:
           set -e
           # Report the count whatever the outcome, then fail on xcodebuild's
           # own status, or if it "succeeded" without running a test (a
-          # testable unticked in the scheme, say). Xcode 26 prints
+          # testable unticked in the scheme, say). Xcode 26 and 27 print
           # "Test case '...' passed"; older Xcode "Test Case".
           log="$RUNNER_TEMP/xcodebuild-test.log"
           passed="$(grep -cE "^[[:space:]]*Test [Cc]ase '.*' passed" "$log" || true)"

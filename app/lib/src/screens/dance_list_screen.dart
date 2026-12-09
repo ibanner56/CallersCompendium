@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:flutter/foundation.dart' show listEquals, mapEquals;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart'
+    show RenderAbstractViewport, ScrollDirection;
 import 'package:flutter/semantics.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 
@@ -22,6 +24,7 @@ import '../data/related_dance_links.dart';
 import '../data/online_paging.dart';
 import '../data/online_search.dart';
 import '../data/require_event_date_for_history_scope.dart';
+import '../data/calling_card_settings_scope.dart';
 import '../data/calling_history_tracking_scope.dart';
 import '../data/require_performed_for_history_scope.dart';
 import '../data/repositories_scope.dart';
@@ -85,7 +88,9 @@ import 'dance_reimport_flow.dart';
 import 'published_collection_navigation.dart';
 import '../export/csv_export.dart';
 import '../widgets/adaptive_fab.dart';
+import '../widgets/dances_calling_cards_print_action.dart';
 import '../widgets/dances_csv_export_action.dart';
+import '../widgets/dance_export_actions.dart' show PdfLayouter;
 
 /// Collection screen: browse and search the dance library
 /// (`docs/design/ux.md` §1). A unified full-text search bar, a one-tap facet
@@ -131,6 +136,7 @@ class DanceListScreen extends StatefulWidget {
     this.callersBoxOnline,
     this.contraDbOnline,
     this.csvExportDelivery = const CsvExportDelivery(),
+    this.callingCardsPdfLayouter,
     this.clock = const SearchClock(),
     this.isActive = true,
   });
@@ -139,8 +145,11 @@ class DanceListScreen extends StatefulWidget {
   /// control navigation. Null ⇒ use the standard [Navigator.push] route.
   final void Function(String danceId)? onSelectDance;
 
-  /// Called with the id of a newly created dance after a successful save in
-  /// split-pane mode. Null ⇒ has no effect (narrow mode or standalone use).
+  /// Called with the id of a newly created dance after a successful save, so
+  /// the owning shell can make it the active dance as its layout expects
+  /// (selected in the split pane, or its detail page pushed). Null ⇒ the list
+  /// pushes the new dance's detail page itself, as a row tap does (standalone
+  /// use).
   final void Function(String danceId)? onNewDance;
 
   /// Id of the currently selected dance for row highlighting in split-pane
@@ -178,6 +187,10 @@ class DanceListScreen extends StatefulWidget {
 
   /// Delivers the selection's **Export as CSV** file (#2332); a test seam.
   final CsvExportDelivery csvExportDelivery;
+
+  /// Stands in for the print dialog when the selection's **Print calling
+  /// cards** runs; a test seam. Null opens the system print dialog.
+  final PdfLayouter? callingCardsPdfLayouter;
 
   /// Where "today" comes from, for a calling-history window ("Within 3
   /// months") and for saving one as a distance: the caller's own calendar day,
@@ -241,6 +254,7 @@ enum _BatchMoreAction {
   addTunes,
   clearTunes,
   editCustomField,
+  printCallingCards,
   exportCsv,
   delete,
 }
@@ -292,6 +306,19 @@ abstract interface class DanceListCommands {
   /// (`docs/design/search.md`, "Using saved searches"); applying any other state
   /// forgets which saved search was on screen.
   void applyPanelState(CollectionPanelState state);
+
+  /// Scrolls [danceId]'s row into view once the list holds it, so a dance the
+  /// shell has just landed in the detail pane (a new dance, or a copy made
+  /// with the pane's Duplicate) is found in the list without a search. A row
+  /// already in full view is left where it is.
+  ///
+  /// The request waits for the dance to be listed, through at most three
+  /// completed searches, and is dropped instead of firing later when: the
+  /// current search or filters leave the dance out, a search fails, the user
+  /// taps a row or scrolls the list, or a later request replaces it. While
+  /// the list shows online results there is no local row, and nothing
+  /// scrolls.
+  void revealDance(String danceId);
 }
 
 class _DanceListScreenState extends State<DanceListScreen>
@@ -963,8 +990,12 @@ class _DanceListScreenState extends State<DanceListScreen>
           for (final id in ids)
             if (data.dancesById[id] case final dance?) data.entryFor(dance),
         ];
+        _searchedData = data;
         _searching = false;
       });
+      // A dance to reveal that this search knew of and left out is filtered
+      // away: drop the request rather than scroll later to a stale target.
+      _onSearchCompletedForReveal();
     } catch (error, stackTrace) {
       if (!mounted || seq != _searchSeq) return;
       logCaughtError(error, stackTrace, source: 'dance_list_screen._runSearch');
@@ -973,8 +1004,12 @@ class _DanceListScreenState extends State<DanceListScreen>
         // Clear stale results so the live count matches the error state rather
         // than announcing the previous (now incorrect) count.
         _results = const [];
+        // No search completed, so nothing is known to be left out, nor
+        // where a dance to reveal is: drop the request.
+        _searchedData = null;
         _searching = false;
       });
+      _cancelReveal();
     }
   }
 
@@ -2221,6 +2256,20 @@ class _DanceListScreenState extends State<DanceListScreen>
     );
   }
 
+  /// Prints a calling card for each selected dance, shown or not, after
+  /// asking whether to tile them several to a page
+  /// ([printDancesCallingCards]). Selection mode stays open, since nothing
+  /// changed.
+  Future<void> _batchPrintCallingCards() {
+    if (_selection.isEmpty) return Future.value();
+    return printDancesCallingCards(
+      context,
+      danceIds: _selection.snapshot(),
+      source: 'dance_list_screen._batchPrintCallingCards',
+      pdfLayouter: widget.callingCardsPdfLayouter,
+    );
+  }
+
   /// Sets the star rating on the selected dances via the batched,
   /// single-transaction [DanceRepository.setRatingForMany] (parallel to
   /// [_batchSetLevel]). Captures prior per-dance ratings for Undo.
@@ -3041,6 +3090,7 @@ class _DanceListScreenState extends State<DanceListScreen>
         ? l10n.collectionDeselectAllTooltip(_results.length)
         : l10n.collectionSelectAllTooltip(_results.length);
     final selectAllEnabled = _canSelectAll;
+    final callingCards = CallingCardSettingsScope.of(context).enabled;
     return AppBar(
       leading: IconButton(
         key: const ValueKey('batch-exit'),
@@ -3099,6 +3149,8 @@ class _DanceListScreenState extends State<DanceListScreen>
                 _batchClearTunes();
               case _BatchMoreAction.editCustomField:
                 _batchCustomField();
+              case _BatchMoreAction.printCallingCards:
+                _batchPrintCallingCards();
               case _BatchMoreAction.exportCsv:
                 _batchExportCsv();
               case _BatchMoreAction.delete:
@@ -3149,8 +3201,17 @@ class _DanceListScreenState extends State<DanceListScreen>
               child: Text(l10n.collectionEditCustomField),
             ),
             // Export changes nothing, so it has its own group after the
-            // edits (`bulk-selection.md`, "Selection bar layout").
+            // edits (`bulk-selection.md`, "Selection bar layout"). Calling
+            // cards are offered only while their experimental setting is on,
+            // as in the Export menus.
             const PopupMenuDivider(),
+            if (callingCards)
+              PopupMenuItem(
+                key: const ValueKey('batch-print-calling-cards'),
+                value: _BatchMoreAction.printCallingCards,
+                enabled: canAct,
+                child: Text(l10n.collectionPrintCallingCards),
+              ),
             PopupMenuItem(
               key: const ValueKey('batch-export-csv'),
               value: _BatchMoreAction.exportCsv,
@@ -3178,6 +3239,209 @@ class _DanceListScreenState extends State<DanceListScreen>
   @override
   void openNewDance() => unawaited(_openNewDance());
 
+  /// The dance [revealDance] was asked to scroll to and has not reached yet.
+  String? _revealId;
+
+  /// Completed searches a request may still wait through for its dance to be
+  /// listed. The search after a save can be one that began before the save
+  /// (and is not yet replaced), so the first may miss it; past a few, the
+  /// dance is not coming (deleted, say, before it was ever listed) and the
+  /// request is dropped rather than left to fire much later.
+  int _revealSearchesLeft = 0;
+  static const _revealSearchBudget = 3;
+
+  /// Identifies the running scroll toward [_revealId], so a newer one (a later
+  /// search, a later request) replaces it rather than running beside it.
+  int _revealGen = 0;
+
+  /// Frames the running scroll may still spend moving toward a row not built
+  /// yet; see [_revealStep].
+  int _revealFramesLeft = 0;
+  static const _revealFrameBudget = 12;
+
+  /// The snapshot the last completed search ran against: a dance it holds
+  /// and [_results] lacks is one the search leaves out.
+  CollectionData? _searchedData;
+
+  @override
+  void revealDance(String danceId) {
+    // The search after a save can complete before the request arrives (the
+    // save is written before the editor closes), so a dance it already left
+    // out is dropped here; otherwise the next search would scroll to it.
+    _revealGen++;
+    _revealId = _leftOutBySearch(danceId) ? null : danceId;
+    _revealSearchesLeft = _revealSearchBudget;
+    _scheduleRevealIfListed();
+  }
+
+  /// Drops any pending reveal: the user picked a row, or the list cannot say
+  /// where the dance is.
+  void _cancelReveal() {
+    _revealId = null;
+    _revealGen++;
+  }
+
+  /// Whether the last completed search knew of [danceId] and left it out.
+  bool _leftOutBySearch(String danceId) =>
+      (_searchedData?.dancesById.containsKey(danceId) ?? false) &&
+      !_results.any((e) => e.dance.id == danceId);
+
+  /// Settles a pending reveal against the search that just completed: drops it
+  /// if the search left the dance out or the request has waited long enough,
+  /// and starts the scroll if the dance is listed.
+  void _onSearchCompletedForReveal() {
+    final id = _revealId;
+    if (id == null) return;
+    if (_leftOutBySearch(id)) {
+      _cancelReveal();
+      return;
+    }
+    if (_results.any((e) => e.dance.id == id)) {
+      _scheduleRevealIfListed();
+    } else if (--_revealSearchesLeft <= 0) {
+      _cancelReveal();
+    }
+  }
+
+  /// Starts the scroll once [_results] holds the dance to reveal. A
+  /// just-saved dance reaches [_results] only when the search that follows
+  /// the save completes, so this also runs after each completed search.
+  void _scheduleRevealIfListed() {
+    final id = _revealId;
+    if (id == null || !_results.any((e) => e.dance.id == id)) return;
+    final gen = ++_revealGen;
+    _revealFramesLeft = _revealFrameBudget;
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) => _revealStep(id, gen))
+      // A request on its own changes nothing on screen, so no frame may be
+      // coming to run the callback: ask for one.
+      ..ensureVisualUpdate();
+  }
+
+  /// Scrolls [id]'s row into view if it is built. If not (rows are built
+  /// lazily, only near the viewport), measures from the built row nearest it
+  /// in the list's order, jumps by that many rows of the built rows' average
+  /// height, and tries again next frame. Each jump lands nearer, since it
+  /// measures from where the list really is, whatever sits above the rows or
+  /// however the rows are grouped. A user scroll meanwhile cancels it (see
+  /// [_onUserScroll]).
+  void _revealStep(String id, int gen) {
+    if (!mounted || gen != _revealGen || _revealId != id) return;
+    final rows = _builtRows();
+    final row = rows[id];
+    if (row != null) {
+      _revealId = null;
+      if (_fullyInView(row)) return;
+      unawaited(
+        Scrollable.ensureVisible(
+          row,
+          alignment: 0.5,
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 250),
+        ),
+      );
+      return;
+    }
+    final order = _displayedDanceIds();
+    final target = order.indexOf(id);
+    if (target < 0 || rows.isEmpty || --_revealFramesLeft < 0) {
+      _cancelReveal();
+      return;
+    }
+    final position = Scrollable.of(rows.values.first).position;
+    // The built row nearest the target, by place in the list.
+    ({int index, double top})? nearest;
+    var heights = 0.0;
+    var measured = 0;
+    for (final MapEntry(key: rowId, value: element) in rows.entries) {
+      final box = element.findRenderObject();
+      final index = order.indexOf(rowId);
+      if (box is! RenderBox || !box.hasSize || index < 0) continue;
+      final viewport = RenderAbstractViewport.maybeOf(box);
+      if (viewport == null) continue;
+      heights += box.size.height;
+      measured++;
+      final top = viewport.getOffsetToReveal(box, 0).offset;
+      if (nearest == null ||
+          (index - target).abs() < (nearest.index - target).abs()) {
+        nearest = (index: index, top: top);
+      }
+    }
+    if (nearest == null) {
+      _cancelReveal();
+      return;
+    }
+    final average = heights / measured;
+    final estimate = nearest.top + (target - nearest.index) * average;
+    position.jumpTo(
+      estimate.clamp(position.minScrollExtent, position.maxScrollExtent),
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) => _revealStep(id, gen));
+  }
+
+  /// Whether [row] is wholly inside the list's viewport, clear of its pinned
+  /// headers: then revealing it would only move the list for nothing.
+  bool _fullyInView(Element row) {
+    final box = row.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return false;
+    final viewport = RenderAbstractViewport.maybeOf(box);
+    if (viewport == null) return false;
+    final pixels = Scrollable.of(row).position.pixels;
+    // The offsets that would put the row's top at the top of the free area,
+    // and its bottom at the bottom: between them, all of it shows.
+    final topAligned = viewport.getOffsetToReveal(box, 0).offset;
+    final bottomAligned = viewport.getOffsetToReveal(box, 1).offset;
+    return bottomAligned <= pixels && pixels <= topAligned;
+  }
+
+  /// A drag or a wheel turn on the list is the user taking it over: a reveal
+  /// still pending or under way stops, rather than jump the list away from
+  /// where they are scrolling. The reveal's own jumps and animation are not
+  /// user scrolls and send no such notification.
+  bool _onUserScroll(UserScrollNotification notification) {
+    if (notification.direction != ScrollDirection.idle) _cancelReveal();
+    return false;
+  }
+
+  /// Wraps the list's scroll view in the listener for [_onUserScroll].
+  Widget _cancelRevealOnUserScroll(Widget scrollView) =>
+      NotificationListener<UserScrollNotification>(
+        onNotification: _onUserScroll,
+        child: scrollView,
+      );
+
+  /// The ids of the dance rows in the order the list shows them: grouped into
+  /// sections when a category tag groups the list, else [_results]' order.
+  List<String> _displayedDanceIds() {
+    final grouped = _buildGroupedItems();
+    if (grouped == null) return [for (final e in _results) e.dance.id];
+    return [
+      for (final item in grouped)
+        if (item case _DanceRowItem(:final entry)) entry.dance.id,
+    ];
+  }
+
+  /// The built dance rows by dance id, found by the keys [_buildDanceRow]
+  /// gives every row, so no row carries a key only for this.
+  Map<String, Element> _builtRows() {
+    final rows = <String, Element>{};
+    void visit(Element element) {
+      if (element.widget.key case ValueKey<String>(:final value)) {
+        for (final prefix in const ['slidable-', 'row-']) {
+          if (value.startsWith(prefix)) {
+            rows[value.substring(prefix.length)] = element;
+            return;
+          }
+        }
+      }
+      element.visitChildElements(visit);
+    }
+
+    (context as Element).visitChildElements(visit);
+    return rows;
+  }
+
   @override
   bool focusSearch() {
     // The box is built only once the list has loaded, and not over a load
@@ -3191,15 +3455,45 @@ class _DanceListScreenState extends State<DanceListScreen>
     return true;
   }
 
+  /// Opens the new-dance editor and, once the dance is saved, makes it the
+  /// active dance: an owner's [onNewDance] decides how; without one
+  /// (standalone use) the list opens its detail page, as tapping its row
+  /// would. Cancelling the editor changes nothing.
+  ///
+  /// [onNewDance] is taken before the editor opens and called even if this
+  /// list has gone meanwhile, so the saved dance still lands. The owner decides
+  /// where, and can outlive the list: a split pane showing an embedded view
+  /// (custom fields, say) swaps the list out for that view when it narrows,
+  /// which can happen before the editor's route covers it.
   Future<void> _openNewDance() async {
+    final onNewDance = widget.onNewDance;
     // No explicit reload is needed here, and the reason is the stream rather
     // than the broadcast: a save writes `dances`, which this list watches, so
-    // the row and the derived author filter arrive on their own. The editor
+    // the row and the derived author filter arrive on their own.
     final id = await Navigator.of(context).push<String>(
       MaterialPageRoute(builder: (_) => const DanceEditorScreen()),
     );
-    if (!mounted || id == null) return;
-    widget.onNewDance?.call(id);
+    if (id == null) return;
+    if (onNewDance != null) {
+      onNewDance(id);
+    } else if (mounted) {
+      await _pushDanceDetail(id);
+    }
+  }
+
+  /// Pushes [danceId]'s detail page, as a row tap does outside the split pane.
+  /// The page pops with true when it deletes the dance, and the list then
+  /// loads again so the deleted row cannot linger.
+  Future<void> _pushDanceDetail(String danceId) async {
+    final deleted = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => DanceDetailScreen(
+          danceId: danceId,
+          onReimport: _beginReimportRoute,
+        ),
+      ),
+    );
+    if (mounted && deleted == true) await _boot();
   }
 
   Future<void> _openCustomFields() async {
@@ -3430,50 +3724,54 @@ class _DanceListScreenState extends State<DanceListScreen>
             child: _buildSearchPanels(
               data,
               collectionEmpty,
-              layout: (toggles, panel) => CustomScrollView(
-                keyboardDismissBehavior: textEntryKeyboardDismiss(),
-                slivers: [
-                  // The row of search tools and the result count stay pinned
-                  // while the list scrolls (each while there is room for it),
-                  // and the open tool's content scrolls between them. Which
-                  // tools appear in which mode is documented on
-                  // [_buildSearchPanels]. By-phrase maps onto TCB's own "search
-                  // by phrase" fields, so it's offered for the Caller's Box
-                  // source even with an empty local collection; for sources
-                  // without by-phrase support (ContraDB) it is greyed out, or
-                  // absent when the collection is empty.
-                  PinnedWhileRoomSliver(
-                    child: _pinnedBackground(_NotTheResultList(child: toggles)),
-                  ),
-                  SliverToBoxAdapter(child: _NotTheResultList(child: panel)),
-                  if (_onlineEnabled || !collectionEmpty)
+              layout: (toggles, panel) => _cancelRevealOnUserScroll(
+                CustomScrollView(
+                  keyboardDismissBehavior: textEntryKeyboardDismiss(),
+                  slivers: [
+                    // The row of search tools and the result count stay pinned
+                    // while the list scrolls (each while there is room for it),
+                    // and the open tool's content scrolls between them. Which
+                    // tools appear in which mode is documented on
+                    // [_buildSearchPanels]. By-phrase maps onto TCB's own "search
+                    // by phrase" fields, so it's offered for the Caller's Box
+                    // source even with an empty local collection; for sources
+                    // without by-phrase support (ContraDB) it is greyed out, or
+                    // absent when the collection is empty.
                     PinnedWhileRoomSliver(
                       child: _pinnedBackground(
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _buildResultCount(),
-                            const Divider(height: 1),
-                          ],
-                        ),
+                        _NotTheResultList(child: toggles),
                       ),
-                    )
-                  else
-                    const SliverToBoxAdapter(child: Divider(height: 1)),
-                  if (_onlineEnabled)
-                    _buildOnlineResultsSliver()
-                  else if (collectionEmpty)
-                    _buildEmptyCollectionSliver()
-                  else ...[
-                    if (_onlyTheSampleDance(data) && !_hasActiveQuery)
-                      _buildImportCardSliver(),
-                    _buildResultsSliver(),
+                    ),
+                    SliverToBoxAdapter(child: _NotTheResultList(child: panel)),
+                    if (_onlineEnabled || !collectionEmpty)
+                      PinnedWhileRoomSliver(
+                        child: _pinnedBackground(
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _buildResultCount(),
+                              const Divider(height: 1),
+                            ],
+                          ),
+                        ),
+                      )
+                    else
+                      const SliverToBoxAdapter(child: Divider(height: 1)),
+                    if (_onlineEnabled)
+                      _buildOnlineResultsSliver()
+                    else if (collectionEmpty)
+                      _buildEmptyCollectionSliver()
+                    else ...[
+                      if (_onlyTheSampleDance(data) && !_hasActiveQuery)
+                        _buildImportCardSliver(),
+                      _buildResultsSliver(),
+                    ],
+                    // Lets the last row scroll clear of the floating New dance.
+                    const SliverToBoxAdapter(
+                      child: SizedBox(height: AppSpacing.fabClearance),
+                    ),
                   ],
-                  // Lets the last row scroll clear of the floating New dance.
-                  const SliverToBoxAdapter(
-                    child: SizedBox(height: AppSpacing.fabClearance),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
@@ -4223,21 +4521,12 @@ class _DanceListScreenState extends State<DanceListScreen>
       onTap: _selectionMode
           ? () => _toggleSelected(entry.dance.id)
           : widget.onSelectDance != null
-          ? () => widget.onSelectDance!(entry.dance.id)
-          : () async {
-              // DanceDetailScreen pops with true when a dance is deleted
-              // so the Collection can reload and remove the stale row.
-              // The detail screen broadcasts the undo itself — but that
-              final deleted = await Navigator.of(context).push<bool>(
-                MaterialPageRoute(
-                  builder: (_) => DanceDetailScreen(
-                    danceId: entry.dance.id,
-                    onReimport: _beginReimportRoute,
-                  ),
-                ),
-              );
-              if (mounted && deleted == true) await _boot();
-            },
+          ? () {
+              // The user picked a row: a pending reveal no longer applies.
+              _cancelReveal();
+              widget.onSelectDance!(entry.dance.id);
+            }
+          : () => _pushDanceDetail(entry.dance.id),
     );
     // Swipe-to-delete is disabled while selecting to avoid gesture
     // conflicts with tap-to-toggle.

@@ -1,9 +1,0 @@
-{
-  "id": "who-picker-dropdown",
-  "user_visible": true,
-  "app": {
-    "added": [
-      "An English figure's Who is a drop-down list: the field reads the dancers you picked, in order, and opening it shows every group with a checkbox and a search box."
-    ]
-  }
-}

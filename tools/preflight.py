@@ -46,9 +46,19 @@ selector, CI's classifier). `--base REF` compares against another ref. `--only` 
 names whatever changed; a suite among them still runs in part when a default
 run would run it in part, unless `--all` is given too.
 
-Output is one line per step, written as the step finishes. On failure the first
-and last few lines of that step's output are shown, so both the cause at the
-start and the error at the end are on screen. When there is more than that, the
+The Python gates run several at a time, one per CPU up to eight
+(`PREFLIGHT_GATE_JOBS` overrides; 1 runs them one after another). The
+Dart/Flutter steps run one at a time, after every Python gate has finished.
+
+An interrupt, or a SIGTERM or SIGHUP sent to this process, stops the run: no
+further command is started, and each one in flight is killed. On Linux the
+processes that command started are killed with it; elsewhere they are left,
+as they always were.
+
+Output is one line per step, in the order `--list` gives: a step's line is
+written when it and every step listed before it have finished. On failure the
+first and last few lines of that step's output are shown, so both the cause at
+the start and the error at the end are on screen. When there is more than that, the
 whole output (stderr merged in the order it was written) goes to a log file
 whose path is printed with them. Nothing is retried: a red step is reported as
 it failed.
@@ -75,16 +85,20 @@ or a selected step failed / was unavailable under --require-available.
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import contextlib
 import dataclasses
 import importlib
 import os
 import posixpath
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
+import traceback
 from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path, PurePath
@@ -131,6 +145,71 @@ LOCK_POLL_SECONDS = 2.0
 MAX_TEST_JOBS = 4
 TEST_JOBS_ENV = "PREFLIGHT_TEST_JOBS"
 
+# How many Python gates run at once: one per CPU the host reports, capped at 8.
+#
+# Each gate is a process of its own, and none depends on what another writes.
+# A watch on every directory of a checkout, and a trace of the gates' file
+# calls, found nothing written that git tracks or would list as untracked,
+# and nothing in `.git`. What they do write is Python's bytecode caches under
+# `tools/`, each renamed into place whole, and files and directories under
+# names made for that run, in the temporary directory and in the ignored
+# `build/`. What the gates share is the CPUs, so each gets one.
+# When there were 48 of them, on a 4-CPU host they took 121-122s one at a
+# time, 60-64s at 2, 41-44s at 3 and 35-37s at 4; at 8, which is twice its
+# CPUs, 35-40s (incidents.md, "A full preflight took 47 minutes", has both
+# and the timings).
+#
+# The cap is where more could no longer pay, by arithmetic and not by
+# measurement: the longest gate, `sync-invariants`, took 20-24s of the runs
+# at up to 4, with its two commands one after the other as they are left, and
+# an eighth of all the gates' time is already less than that. No host with
+# more than 4 CPUs was measured.
+#
+# A step that runs this way has to keep to itself: see `Step.fast`.
+MAX_GATE_JOBS = 8
+GATE_JOBS_ENV = "PREFLIGHT_GATE_JOBS"
+
+# How long a wait for a gate, for a command's output or its end, or for the
+# toolchain lock goes on before it looks again at whether the run is being
+# stopped. In the main thread it is also how long a signal that asks the run
+# to stop can wait to be acted on (`stopped_by_signals`).
+STOP_POLL_SECONDS = 0.1
+
+# The signals, besides an interrupt, that stop a run: what `kill` sends unless
+# told otherwise, and what a terminal sends as it closes. Left alone, either
+# ends this process where it stands, and the commands it started run on.
+# (Windows has the first only, and nothing there sends it.)
+STOP_SIGNALS = tuple(
+    getattr(signal, name) for name in ("SIGTERM", "SIGHUP") if hasattr(signal, name)
+)
+
+# Where Linux lists its processes.
+PROC = Path("/proc")
+
+# The states a thread is listed in when it can start nothing: stopped (T, and
+# t by a debugger), and ended (Z, and X as it goes).
+ENDED = (b"Z", b"X")
+AT_REST = (b"T", b"t", *ENDED)
+
+# How many times a stopped command's processes are listed before the ones
+# found so far are killed as they stand. Each listing stops what the one
+# before it missed, so two or three is the rule; this is for a command that
+# starts processes faster than they can be stopped.
+TREE_LISTINGS = 100
+
+# And for how long they are listed. A hundred listings are over in a second
+# or so, unless each one waits `REST_SECONDS` for a process that does not
+# stop, or the machine has processes enough to make a listing slow.
+TREE_SECONDS = 10.0
+
+# How long a round of stopped processes is waited for to have stopped before
+# they are listed again. A process stops a moment after it is sent the signal;
+# this is for one that does not. Another user's is one. So is one waiting in
+# `vfork` for a child that was itself stopped before it had started its
+# program: it stops only when that child is let go, which here is when both
+# are killed.
+REST_SECONDS = 0.5
+
 # What a step answers for, and so which changes select it in a default run.
 # ALWAYS steps run on every invocation. Each of the others is named after the
 # `_checks.yml` job that runs the same command, and is selected by the classifier
@@ -153,6 +232,12 @@ CORE_PREFIX = b"packages/compendium_core/"
 # suites one path selects. It is no path of this repository, and selects none.
 NOT_MARKDOWN = b"<a change that is not Markdown>"
 DEFAULT_BASE = "origin/main"
+# The zone the core, app and server suites run in: `APP_TEST_TZ` in
+# `tools/ci/run_app_tests_with_coverage.py` says why. Copied rather than
+# imported, so neither coverage wrapper is one of SCOPING_TOOLS;
+# `tools/test_preflight.py` holds it equal to theirs and to the `TZ` that
+# `_checks.yml` sets for the server suite.
+TEST_TZ = "Pacific/Honolulu"
 # What decides which steps and test files a default run leaves out. A run
 # scoped by a changed one of these is no evidence for what it left out, so a
 # change to any of them runs every step, whole. The maintainer's rule is
@@ -213,6 +298,21 @@ class Step:
     # True when the step needs no Dart/Flutter toolchain, so `--fast` can run
     # it in seconds. Not the same as pure-stdlib: `release-tooling` is a fast
     # step that needs the `cryptography` wheel, and reports SKIP without it.
+    #
+    # These are also the steps that run several at a time (GATE_JOBS), in no
+    # fixed order, and two runs can be going in one checkout. So a gate
+    # writes nothing that git tracks or would list as untracked, and nothing
+    # in `.git`; whatever else it writes (in the temporary directory, or an
+    # ignored one such as `build/`) goes under a name made for that run, as
+    # `tempfile` and `mktemp` make them. The ignored directory itself a gate
+    # may make, and then leave, but neither remove nor empty: that takes
+    # another run's files with it. What a gate makes in the temporary
+    # directory it removes again: every run shares that one, for good.
+    # Python's own bytecode caches need no care.
+    # `tools/ci/check_gates_keep_to_themselves.py` checks this on Linux, in
+    # CI for a change under `tools/` or to a `.gitignore`, by running every
+    # gate under a watch; its docstring says what it cannot see.
+    # Not a step here: it runs the gates, this among them.
     fast: bool = True
     # Executable that must be on PATH, or an import that must resolve, for this
     # step to mean anything. A missing one is reported as SKIP with the reason,
@@ -230,31 +330,45 @@ class Step:
     # Set on a step that reads what the named suite step leaves behind when it
     # runs whole (its coverage report), and so means nothing after part of one.
     whole: str | None = None
+    # Variables set for every command the step runs, whole or in part, on top
+    # of preflight's own environment.
+    env: tuple[tuple[str, str], ...] = ()
 
 
-def test_jobs(environ: Mapping[str, str], cpu_count: int | None) -> int:
-    """Concurrency for the core and app test steps: see MAX_TEST_JOBS.
+def _jobs(environ: Mapping[str, str], name: str, cap: int, cpu_count: int | None) -> int:
+    """The override in the variable `name`, or one per CPU up to `cap`.
 
     A host that cannot say how many cores it has gets the cap.
 
     Raises ValueError for an unusable override rather than falling back to the
-    default: a typo in the variable that is there to bound memory should say so,
-    not silently restore the 8-process run it was set to prevent.
+    default: a typo in a variable that is there to bound what a run costs
+    should say so, not silently restore the run it was set to prevent.
     """
-    override = environ.get(TEST_JOBS_ENV)
+    override = environ.get(name)
     if override is not None:
         try:
             jobs = int(override)
         except ValueError:
-            raise ValueError(f"{TEST_JOBS_ENV}={override!r} is not an integer") from None
+            raise ValueError(f"{name}={override!r} is not an integer") from None
         if jobs < 1:
-            raise ValueError(f"{TEST_JOBS_ENV}={override!r} must be at least 1")
+            raise ValueError(f"{name}={override!r} must be at least 1")
         return jobs
-    return max(1, min(MAX_TEST_JOBS, cpu_count or MAX_TEST_JOBS))
+    return max(1, min(cap, cpu_count or cap))
+
+
+def test_jobs(environ: Mapping[str, str], cpu_count: int | None) -> int:
+    """Concurrency for the core and app test steps: see MAX_TEST_JOBS."""
+    return _jobs(environ, TEST_JOBS_ENV, MAX_TEST_JOBS, cpu_count)
+
+
+def gate_jobs(environ: Mapping[str, str], cpu_count: int | None) -> int:
+    """How many Python gates run at once: see MAX_GATE_JOBS."""
+    return _jobs(environ, GATE_JOBS_ENV, MAX_GATE_JOBS, cpu_count)
 
 
 try:
     TEST_JOBS = test_jobs(os.environ, os.cpu_count())
+    GATE_JOBS = gate_jobs(os.environ, os.cpu_count())
 except ValueError as error:
     sys.exit(f"preflight: {error}")
 
@@ -305,7 +419,12 @@ def toolchain_lock() -> Iterator[None]:
                         flush=True,
                     )
                     announced = True
-                time.sleep(LOCK_POLL_SECONDS)
+                # In turns of STOP_POLL_SECONDS, so that a stop asked for
+                # meanwhile is acted on as soon as it is in the other waits.
+                waited = time.monotonic() + LOCK_POLL_SECONDS
+                while time.monotonic() < waited:
+                    time.sleep(STOP_POLL_SECONDS)
+                    stop_if_asked()
         try:
             yield
         finally:
@@ -356,6 +475,14 @@ STEPS: tuple[Step, ...] = (
         ),
     ),
     Step(
+        "conflict-markers",
+        "no tracked text file holds a leftover merge-conflict marker",
+        (
+            py("tools/ci/test_check_conflict_markers.py"),
+            py("tools/ci/check_conflict_markers.py"),
+        ),
+    ),
+    Step(
         "branch-citations",
         "docs and code comments cite no git branch but main, and a decision-sheet "
         "citation in either common wording names a question recorded on main",
@@ -376,6 +503,12 @@ STEPS: tuple[Step, ...] = (
         "pr-gates",
         "the merge-readiness gate script itself still works",
         (py("tools/ci/test_check_pr_review_gates.py"),),
+    ),
+    Step(
+        "gate-isolation",
+        "the check that each Python gate keeps to itself still catches one that "
+        "does not (the check itself runs every gate four times, in CI, not here)",
+        (py("tools/ci/test_check_gates_keep_to_themselves.py"),),
     ),
     Step(
         "comment-weight",
@@ -484,7 +617,7 @@ STEPS: tuple[Step, ...] = (
     ),
     Step(
         "doc-line-citations",
-        "docs cite Dart code by symbol or file, not `file.dart:N` line (count ceiling)",
+        "docs cite by symbol, heading or file, not `file.dart:N`, `doc.md:N` or bare `:N` line (count ceiling)",
         (
             py("tools/ci/test_check_doc_line_citations.py"),
             py("tools/ci/check_doc_line_citations.py"),
@@ -695,6 +828,16 @@ STEPS: tuple[Step, ...] = (
         (py("tools/ci/test_check_flutter_version.py"),),
     ),
     Step(
+        "ios-sdk-floor-tests",
+        "the App Store iOS SDK floor guard's version parsing and verdict",
+        (py("tools/ci/test_check_ios_sdk_floor.py"),),
+    ),
+    Step(
+        "ios-build-runner",
+        "ci.yml and release.yml build iOS on the same runner image, and both run the SDK floor check",
+        (py("tools/ci/test_check_ios_build_runner.py"),),
+    ),
+    Step(
         "format",
         "dart format (resolves packages first, as CI does)",
         (
@@ -759,6 +902,8 @@ STEPS: tuple[Step, ...] = (
         fast=False,
         scope=CORE,
         needs_binary="fvm",
+        # As for app-tests below.
+        env=(("TZ", TEST_TZ),),
         suite=Suite(
             "packages/compendium_core",
             fvm("dart", "test", "-j", str(TEST_JOBS)),
@@ -802,6 +947,9 @@ STEPS: tuple[Step, ...] = (
         fast=False,
         scope=APP,
         needs_binary="fvm",
+        # The coverage wrapper sets it too, for CI; a run of part of the
+        # suite calls `flutter test` directly, so the step carries it as well.
+        env=(("TZ", TEST_TZ),),
         suite=Suite(
             "app",
             fvm("flutter", "test", f"--concurrency={TEST_JOBS}"),
@@ -828,6 +976,9 @@ STEPS: tuple[Step, ...] = (
         scope=SERVER,
         needs_binary="fvm",
         needs_path=ROOT / "server" / "pubspec.yaml",
+        # The suite has no wrapper script (CI sets `TZ` on its step), so this
+        # is where a preflight run, whole or in part, gets it.
+        env=(("TZ", TEST_TZ),),
         suite=Suite(
             "server",
             fvm("dart", "test"),
@@ -846,7 +997,7 @@ def _unavailable(step: Step) -> str | None:
     if step.needs_import:
         try:
             importlib.import_module(step.needs_import)
-        except (KeyboardInterrupt, SystemExit):
+        except (KeyboardInterrupt, SystemExit, Terminated):
             raise
         except ImportError:
             return f"python module {step.needs_import!r} is not installed"
@@ -1208,27 +1359,470 @@ def _spelled(command: Sequence[str]) -> str:
     return " ".join(shown)
 
 
-def run_step(step: Step) -> tuple[str, str]:
-    """Return (status, detail) where status is one of ok / FAIL / skip."""
-    unavailable = _unavailable(step)
-    if unavailable:
-        return "skip", unavailable
+class RunStopped(Exception):
+    """A command was not started, or was cut short, because its run is ending."""
 
-    started = time.monotonic()
-    for command in step.commands:
-        result = subprocess.run(
+
+class Terminated(BaseException):
+    """This process was sent a signal that asks it to end.
+
+    Not an Exception, for the reason KeyboardInterrupt is not one: nothing
+    that catches a step's own errors should take this for one of them.
+    """
+
+    def __init__(self, signum: int) -> None:
+        super().__init__(signum)
+        self.signum = signum
+
+
+def _listed_here() -> bool:
+    """Whether the processes around this one can be listed from `PROC`.
+
+    They can where there is such a directory, which is on Linux, and it is
+    the one for the process numbers this process is given. Where a process
+    sees another's `/proc`, as it can in a container handed its host's, the
+    numbers listed are other processes' numbers here, and a signal sent on
+    the strength of them would go to the wrong ones. So `self`, in it, has
+    to name this process, and give it the parent it has: one number can be
+    the same in two tables by chance, and two are not likely to be. Where
+    the processes cannot be listed, a stop kills the command it is on and
+    nothing that command started, which is what every stop did before.
+    """
+    try:
+        if os.readlink(PROC / "self") != str(os.getpid()):
+            return False
+        fields = _status((PROC / "self" / "stat").read_bytes())
+    except OSError:
+        return False
+    return len(fields) > 1 and fields[1] == str(os.getppid()).encode()
+
+
+def _status(stat: bytes) -> list[bytes]:
+    """The fields of a `stat` file from the process's state on: the state,
+    then its parent. The file is "number (name) state parent ...", and the
+    name is the process's own to set: it can hold spaces and brackets."""
+    return stat.rpartition(b")")[2].split()
+
+
+def _parents() -> dict[int, int]:
+    """Every live process `PROC` lists, and its parent."""
+    parents: dict[int, int] = {}
+    try:
+        entries = os.listdir(PROC)
+    except OSError:
+        return parents
+    for entry in entries:
+        if not entry.isdigit():
+            continue
+        try:
+            fields = _status((PROC / entry / "stat").read_bytes())
+        except OSError:
+            continue  # It ended between the listing and the read.
+        if len(fields) > 1 and (fields[0] != b"Z" or _runs_on(int(entry))):
+            parents[int(entry)] = int(fields[1])
+    return parents
+
+
+def _thread_states(pid: int) -> list[bytes]:
+    """The state of each thread of `pid` that is there to be read: of none,
+    if the process has gone."""
+    threads = PROC / str(pid) / "task"
+    try:
+        names = os.listdir(threads)
+    except OSError:
+        return []
+    states = []
+    for name in names:
+        try:
+            fields = _status((threads / name / "stat").read_bytes())
+        except OSError:
+            continue  # That thread has ended.
+        if fields:
+            states.append(fields[0])
+    return states
+
+
+def _runs_on(pid: int) -> bool:
+    """Whether `pid`, listed as ended, has a thread that has not.
+
+    A process is listed in the state of its first thread. A process all of
+    whose threads have ended starts nothing, and there is nothing of it to
+    kill. But the first thread can end and leave the others running, and
+    that process is as live as any, with everything it started under it.
+    """
+    return any(state not in ENDED for state in _thread_states(pid))
+
+
+def _at_rest(pid: int) -> bool:
+    """Whether `pid` can start nothing: it has stopped, or it has ended.
+
+    Stopped in every thread, since any of them can be the one that is in the
+    middle of starting a process.
+    """
+    return all(state in AT_REST for state in _thread_states(pid))
+
+
+def _rest(pids: Iterable[int]) -> bool:
+    """Wait until every one of `pids` is at rest; False if `REST_SECONDS`
+    pass with one that is not."""
+    waiting = set(pids)
+    deadline = time.monotonic() + REST_SECONDS
+    while True:
+        waiting = {pid for pid in waiting if not _at_rest(pid)}
+        if not waiting:
+            return True
+        if time.monotonic() > deadline:
+            return False
+        time.sleep(0.001)
+
+
+def _started_by(root: int, parents: Mapping[int, int]) -> list[int]:
+    """The processes in `parents` that `root` started, however indirectly,
+    each after the one that started it."""
+    children: dict[int, list[int]] = {}
+    for pid, parent in parents.items():
+        children.setdefault(parent, []).append(pid)
+    found: list[int] = []
+    seen = {root}
+    started = [root]
+    while started:
+        starting, started = started, []
+        for parent in starting:
+            for child in children.get(parent, ()):
+                if child not in seen:
+                    seen.add(child)
+                    found.append(child)
+                    started.append(child)
+    return found
+
+
+def _signal(pid: int, signum: int) -> None:
+    """Send `signum` to `pid`, if it is still there and this user's."""
+    try:
+        os.kill(pid, signum)
+    except (ProcessLookupError, PermissionError):
+        pass
+
+
+def _kill_tree(process: subprocess.Popen[str]) -> None:
+    """Kill `process` and, where they can be listed, every process it started.
+
+    Killing a command alone leaves what it started running behind a run that
+    has ended: a test runner's test processes, for one. They are found by
+    their parents, so a process whose parent ended before the stop is not
+    found, and nothing is where they cannot be listed (`_listed_here`).
+
+    Each one is stopped before any is killed. Killed as they were found, a
+    process could start another between the listing and its own end, and
+    that one would have no parent left to be found by. A process does not
+    stop the moment it is sent the signal, though, and one it was in the
+    middle of starting appears a moment later still. So each round of stops
+    is followed by a wait for those to have stopped (`_rest`), and the
+    search ends with a listing, taken after such a wait, that shows nothing
+    new. A process that cannot be stopped is waited for no longer than
+    `REST_SECONDS`, once, and the search goes on without that assurance.
+    The search is given up after `TREE_LISTINGS` listings or `TREE_SECONDS`,
+    whichever comes first: what has been seen stopped under the command is
+    killed with it, and the rest is left.
+
+    A listing taken after a process was stopped also shows that its number
+    is still its own. A number can pass to an unrelated process in the
+    moment between a listing and the signal; one that is no longer under
+    the command is let go again, and only those seen there after they were
+    stopped are killed.
+    """
+    if not _listed_here():
+        process.kill()
+        return
+    stopped: set[int] = set()  # Each stopped, then listed under the command.
+    unsure: set[int] = set()  # Stopped since the last listing.
+    order: list[int] = []  # That listing, each after the one that started it.
+    try:
+        # Stopped first, so that it starts nothing while it is listed.
+        process.send_signal(signal.SIGSTOP)
+        # Sending a signal first asks whether the command has ended. One
+        # that has leaves nothing under it, and its number is free for an
+        # unrelated process to be given: nothing is looked for under it.
+        listings = TREE_LISTINGS if process.returncode is None else 0
+        given_up = time.monotonic() + TREE_SECONDS
+        for listing in range(listings):
+            listed = _started_by(process.pid, _parents())
+            below = set(listed)
+            for pid in (stopped | unsure) - below:
+                _signal(pid, signal.SIGCONT)
+            confirmed = (stopped | unsure) & below
+            stopped, unsure, order = confirmed, below - confirmed, listed
+            # Nothing new, in a listing taken after a wait; or no time
+            # left for another, and what is new is left as it is.
+            if (listing and not unsure) or time.monotonic() > given_up:
+                break
+            for pid in unsure:
+                _signal(pid, signal.SIGSTOP)
+            # For those just sent the signal, and the first time for the
+            # command. One seen to have stopped stays stopped, and one
+            # that was not seen to is not waited for twice.
+            _rest(unsure if listing else (process.pid, *unsure))
+    finally:
+        # Empty unless the search was cut short or given up: not known
+        # to be the command's, so let go.
+        for pid in unsure:
+            _signal(pid, signal.SIGCONT)
+        # Each before the one that started it. A process that ends can
+        # leave a process group with no parent outside it in its session,
+        # and the kernel sets going whatever is stopped in such a group
+        # (SIGHUP, then SIGCONT). One already killed is past being set
+        # going by the end of the one that started it.
+        for pid in reversed(order):
+            if pid in stopped:
+                _signal(pid, signal.SIGKILL)
+        process.kill()
+
+
+class _Asked:
+    """The signals that have asked the run to stop, as `stopped_by_signals`'s
+    handler took them, and whether the run has acted on them."""
+
+    def __init__(self) -> None:
+        self.signals: list[int] = []
+        self.acted = False
+
+
+# Set for as long as `stopped_by_signals` is in force; None otherwise.
+_ASKED: _Asked | None = None
+
+
+def _stop_for(signum: int) -> BaseException:
+    if signum == signal.SIGINT:
+        return KeyboardInterrupt()
+    return Terminated(signum)
+
+
+def stop_if_asked() -> None:
+    """In the main thread, raise for the first signal that has asked the run
+    to stop, if one has and the run has not yet acted on it.
+
+    The handler only takes note of such a signal; it is raised here, or by
+    `stopped_by_signals` as the run ends if the run never looked again. The
+    main thread comes here between the turns of each of its waits (for the
+    gates, for a command's output and its end, for the toolchain lock), so a
+    stop is acted on `STOP_POLL_SECONDS` after it is asked for at most; and
+    before each command it starts, as each step ends, before its result is
+    reported, and before the next step begins. Anywhere else a signal is noted and waits.
+    """
+    asked = _ASKED
+    if (
+        asked is None
+        or asked.acted
+        or not asked.signals
+        or threading.current_thread() is not threading.main_thread()
+    ):
+        return
+    asked.acted = True
+    raise _stop_for(asked.signals[0])
+
+
+@contextlib.contextmanager
+def stopped_by_signals() -> Iterator[None]:
+    """Have a signal that asks this run to stop end it, at a point the run
+    chooses (`stop_if_asked`), and only once.
+
+    An interrupt ends it with KeyboardInterrupt, as it would anyway. One of
+    `STOP_SIGNALS`, left alone, ends this process where it stands and its
+    commands run on; here it ends the run with Terminated. Either is a stop:
+    `main` sets the flag the gate threads watch, and the command this thread
+    is on is killed on the way out.
+
+    The handler does nothing but note the signal. One that raised did so
+    wherever the main thread had got to, and each place that had to be kept
+    from it was one more to get wrong: inside the locks of Python's own
+    waiting, where a raise left a lock given back twice ("RuntimeError:
+    release unlocked lock") or held for good; while a command or a gate's
+    thread was being started, which left it running with no record of it;
+    half-way through killing a command's processes, which left them stopped
+    for good. Noted, a signal breaks into none of that, and needs no taking
+    care of. Appending to a list takes no lock, so the handler is safe
+    wherever it runs.
+
+    Only once: a signal that comes after the run has acted on one is noted
+    and nothing more, since the run is by then killing its commands (each
+    looked for no longer than about `TREE_SECONDS`, then waited for) and has
+    nothing else left to do. One that has been noted when the block ends
+    without having been acted on, from a run that had finished or that is
+    ending by an error of its own, is raised then, once the handlers have
+    been put back, so that the run still ends by it; the error, if any, is
+    its cause. A block already ending by a stop, KeyboardInterrupt or
+    Terminated from wherever it came, raises no second one.
+
+    Only in the main thread, which is where Python runs a handler, and only
+    for a signal that still does what it does by default, which for an
+    interrupt is Python's own handler: a process started with one ignored
+    (under `nohup`, for one) was meant to be left running, and a handler
+    someone else set is theirs. A block inside another leaves it all to the
+    outer one, whose handlers are the ones set.
+    """
+    global _ASKED
+    if threading.current_thread() is not threading.main_thread() or _ASKED is not None:
+        yield
+        return
+    asked = _Asked()
+
+    def note(signum: int, _frame: object) -> None:
+        asked.signals.append(signum)
+
+    ours = {
+        signum: handler
+        for signum in (signal.SIGINT, *STOP_SIGNALS)
+        if (handler := signal.getsignal(signum))
+        is (signal.default_int_handler if signum == signal.SIGINT else signal.SIG_DFL)
+    }
+    # An interrupt that comes before its handler here is set, or once Python's
+    # own is back, raises where it comes. So the handlers are set and put back
+    # inside the `try`, the interrupt's put back last: a raise there leaves
+    # neither a handler of this block nor its record behind, and with the
+    # record left, every later block would take itself for one nested in it.
+    stopping, error = False, None
+    try:
+        for signum in ours:
+            signal.signal(signum, note)
+        _ASKED = asked
+        yield
+    except (KeyboardInterrupt, Terminated):
+        stopping = True
+        raise
+    except BaseException as raised:
+        error = raised
+        raise
+    finally:
+        _ASKED = None
+        for signum, handler in reversed(ours.items()):
+            signal.signal(signum, handler)
+        if not stopping and asked.signals and not asked.acted:
+            asked.acted = True
+            # Its cause, if any, is the error the run was ending by, which
+            # `script` then says before the signal ends the process.
+            raise _stop_for(asked.signals[0]) from error
+
+
+def _output(process: subprocess.Popen[str]) -> concurrent.futures.Future[str]:
+    """Everything `process` writes, read to its end in a thread of its own.
+
+    A thread, so that whoever waits for the output can stop waiting: it ends
+    only when everything that was handed the pipe has let go of it, however
+    long ago the command was killed, and a stop does not find all of that to
+    kill (see `_kill_tree`). A daemon, so that a run does not wait for it
+    either; it closes the pipe when the end does come.
+    """
+    read: concurrent.futures.Future[str] = concurrent.futures.Future()
+
+    def drain() -> None:
+        try:
+            with process.stdout:
+                text = process.stdout.read()
+        except BaseException as error:  # noqa: BLE001 - raised where it is asked for
+            read.set_exception(error)
+        else:
+            read.set_result(text)
+
+    threading.Thread(target=drain, name="preflight-output", daemon=True).start()
+    return read
+
+
+def run_command(
+    command: Sequence[str],
+    cwd: Path,
+    stopped: threading.Event,
+    env: Mapping[str, str] | None = None,
+) -> tuple[int, str]:
+    """Exit code and output of `command`, stderr merged in write order.
+
+    `env`, when given, is laid over this process's environment for the command.
+
+    Raises RunStopped once `stopped` is set: at once for a command not yet
+    started, and for one that is running after killing it.
+
+    With one command at a time, an interrupt reached the thread that was
+    waiting for it, and `subprocess.run` killed the command on the way out. A
+    gate now waits in a thread of its own, where no interrupt arrives; left
+    alone it would finish its step behind a run that had already ended, and
+    the gates queued after it would start.
+    """
+    stop_if_asked()
+    if stopped.is_set():
+        raise RunStopped
+    process = None
+    try:
+        process = subprocess.Popen(
             command,
-            cwd=step.cwd,
-            check=False,
+            cwd=cwd,
+            env={**os.environ, **env} if env else None,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             encoding="utf-8",
             errors="replace",
         )
-        if result.returncode != 0:
-            detail = _failure_excerpt(step, result.stdout)
+        # Both waits are in turns, not once: a turn's end is where a stop is
+        # noticed, the run's own (`stopped`) and, in the main thread, a
+        # signal's (`stop_if_asked`). `Popen.communicate(timeout=...)` in
+        # turns would do for that, but on POSIX each turn that times out
+        # joins up everything read so far, ten times a second for as long as
+        # a command that has written a lot runs on. So the output is read
+        # once, by `_output`, as `subprocess.run` read it.
+        output = _output(process)
+        while not concurrent.futures.wait([output], timeout=STOP_POLL_SECONDS).done:
+            stop_if_asked()
+            if stopped.is_set():
+                raise RunStopped
+        text = output.result()
+        # A command can close its output and go on running.
+        while True:
+            try:
+                return process.wait(timeout=STOP_POLL_SECONDS), text
+            except subprocess.TimeoutExpired:
+                stop_if_asked()
+                if stopped.is_set():
+                    raise RunStopped from None
+    except BaseException:
+        # A stop, or an interrupt or a stop signal in this thread. The output
+        # is not waited for: see `_output`.
+        if process is not None:
+            try:
+                _kill_tree(process)
+            finally:
+                # Whatever became of that, the command itself is killed, and
+                # waited for.
+                process.kill()
+                process.wait()
+        raise
+
+
+def run_step(step: Step, stopped: threading.Event | None = None) -> tuple[str, str]:
+    """Return (status, detail) where status is one of ok / FAIL / skip.
+
+    `stopped` is set by the run this step is part of, when that run is ending
+    early; a step run on its own has nothing to stop it.
+    """
+    unavailable = _unavailable(step)
+    if unavailable:
+        return "skip", unavailable
+
+    stopped = stopped or threading.Event()
+    started = time.monotonic()
+    for command in step.commands:
+        returncode, output = run_command(command, step.cwd, stopped, dict(step.env))
+        if returncode != 0:
+            detail = _failure_excerpt(step, output)
             return "FAIL", f"{_spelled(command)}\n{detail}"
     return "ok", f"{time.monotonic() - started:.1f}s"
+
+
+def _finished(futures: Iterable[concurrent.futures.Future[tuple[str, str]]]) -> None:
+    """Wait until every one of `futures` is done, in turns, and act on a
+    signal that asks the run to stop between turns (`stop_if_asked`)."""
+    pending = set(futures)
+    while pending:
+        pending = concurrent.futures.wait(pending, timeout=STOP_POLL_SECONDS).not_done
+        if pending:
+            stop_if_asked()
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -1307,40 +1901,96 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     # Every line is flushed as it is written: into a pipe Python would otherwise
     # hold them all until exit, and a run stopped by a timeout would show none
-    # of the steps that had finished.
+    # of the steps that had finished. (It still shows none that finished behind
+    # a gate listed earlier and not yet done: the lines keep the steps' order.)
     failures: list[str] = []
     skipped = 0
     in_part = 0
-    with contextlib.ExitStack() as lock:
-        held = args.no_lock
-        for step in steps:
-            if step.name in omitted:
-                # Not a skip: `skip` is a gate that could not run, and
-                # --require-available fails on it. This one was not asked for.
-                print(f"omit {step.name:16} {omitted[step.name]}", flush=True)
-                continue
-            # Lazily, and only for a step that will really run: an unavailable
-            # Dart step costs no memory, and a run that took the lock to skip
-            # eleven of them would stall the run that needs it. Held from there
-            # to the end of the run rather than per step, so two runs do not
-            # trade the lock back and forth and pay both their compile costs.
-            if not held and not step.fast and _unavailable(step) is None:
-                lock.enter_context(toolchain_lock())
-                held = True
-            status, detail = run_step(scoped.narrowed.get(step.name, step))
-            in_part += status != "skip" and step.name in scoped.narrowed
-            if status == "ok":
-                print(f"ok   {step.name:16} {detail}", flush=True)
-            elif status == "skip":
-                if args.require_available:
-                    failures.append(step.name)
-                    print(f"FAIL {step.name:16} unavailable: {detail}", flush=True)
+    stopped = threading.Event()
+    gate_threads = concurrent.futures.ThreadPoolExecutor(
+        max_workers=GATE_JOBS, thread_name_prefix="preflight-gate"
+    )
+    gates: dict[str, concurrent.futures.Future[tuple[str, str]]] = {}
+    with contextlib.ExitStack() as lock, stopped_by_signals(), gate_threads as pool:
+        try:
+            # The Python gates start now, GATE_JOBS at a time, each in a
+            # thread that does nothing but wait for its commands. The loop
+            # below still goes through the steps in order, so the lines come
+            # out in the order they always have, each as soon as the steps
+            # before it are done. (Each is kept as it is handed over, so
+            # that a stop half-way through knows of those there are.)
+            for step in steps:
+                if step.fast and step.name not in omitted:
+                    gates[step.name] = pool.submit(
+                        run_step, scoped.narrowed.get(step.name, step), stopped
+                    )
+            held = args.no_lock
+            for step in steps:
+                # As well as at each step's end: a signal that comes as a
+                # step's line is printed is acted on before the next step is
+                # reported as omitted, or takes the toolchain lock.
+                stop_if_asked()
+                if step.name in omitted:
+                    # Not a skip: `skip` is a gate that could not run, and
+                    # --require-available fails on it. This one was not asked for.
+                    print(f"omit {step.name:16} {omitted[step.name]}", flush=True)
+                    continue
+                if step.name in gates:
+                    _finished([gates[step.name]])
+                    status, detail = gates[step.name].result()
                 else:
-                    skipped += 1
-                    print(f"skip {step.name:16} {detail}", flush=True)
-            else:
-                failures.append(step.name)
-                print(f"FAIL {step.name:16} {detail}", flush=True)
+                    # A Dart step shares the machine with nothing else in
+                    # this run: the lock below budgets its memory against the
+                    # whole host, and its suites run a test process per CPU.
+                    # So every gate is done first, wherever it is listed.
+                    # (Another run's Python gates take no lock and can be
+                    # running beside it, as they always could; they now use
+                    # GATE_JOBS CPUs while they last, not one.)
+                    _finished(gates.values())
+                    # Lazily, and only for a step that will really run: an
+                    # unavailable Dart step costs no memory, and a run that took
+                    # the lock to skip eleven of them would stall the run that
+                    # needs it. Held from there to the end of the run rather
+                    # than per step, so two runs do not trade the lock back and
+                    # forth and pay both their compile costs.
+                    if not held and _unavailable(step) is None:
+                        lock.enter_context(toolchain_lock())
+                        held = True
+                    status, detail = run_step(
+                        scoped.narrowed.get(step.name, step), stopped
+                    )
+                # A signal sent to the whole process group, as a terminal's
+                # Ctrl-C is, kills the step's command too, and the step ends
+                # by it as a failure before the run has looked: acted on
+                # first, it is not reported as one.
+                stop_if_asked()
+                in_part += status != "skip" and step.name in scoped.narrowed
+                if status == "ok":
+                    print(f"ok   {step.name:16} {detail}", flush=True)
+                elif status == "skip":
+                    if args.require_available:
+                        failures.append(step.name)
+                        print(f"FAIL {step.name:16} unavailable: {detail}", flush=True)
+                    else:
+                        skipped += 1
+                        print(f"skip {step.name:16} {detail}", flush=True)
+                else:
+                    failures.append(step.name)
+                    print(f"FAIL {step.name:16} {detail}", flush=True)
+        except BaseException:
+            # An interrupt, a stop signal, or an error of this run's own.
+            # The gate threads are left nothing to wait for: each kills the
+            # command it is on, and starts no other, and the pool waits for
+            # them on the way out of the `with`. A signal that comes
+            # meanwhile is noted and nothing more (`stopped_by_signals`). (A run
+            # ended by SIGKILL, which nothing can act on, never gets here.
+            # Its commands run on to their own end unless the signal reached
+            # them too, as it does where GNU `timeout`, without
+            # `--foreground`, signals the whole process group. If it came
+            # while an earlier stop had a command's processes stopped and
+            # not yet killed, those stay stopped.)
+            stopped.set()
+            raise
 
     ran = len(steps) - skipped - len(omitted) - len(failures)
     counts = f"{skipped} skipped"
@@ -1356,5 +2006,38 @@ def main(argv: Sequence[str] | None = None) -> int:
     return 0
 
 
+def script() -> None:
+    """Run as a command: `main`, then the end of this process.
+
+    A run stopped by a signal comes here once `main` has waited for its
+    commands to be killed. It then ends the way that signal ends a process
+    that does not handle it, so whoever sent it, or is waiting for this
+    process, is told the same.
+    """
+    try:
+        sys.exit(main())
+    except Terminated as ended:
+        # Every line of a run is written as it is printed. What is left is
+        # the error the run was ending by when the signal came, if it was:
+        # the signal ends this process before Python could say it.
+        # Said if it can be: where stderr has gone, as a closed terminal's
+        # has, the run still ends by the signal.
+        if ended.__cause__ is not None:
+            error = ended.__cause__
+            try:
+                traceback.print_exception(type(error), error, error.__traceback__)
+            except Exception:  # noqa: BLE001 - nowhere left to say it
+                pass
+        # The signal is put back to what it does by
+        # default, which leaving `main` has done already unless a handler
+        # was set since.
+        signal.signal(ended.signum, signal.SIG_DFL)
+        os.kill(os.getpid(), ended.signum)
+        # Reached only where the signal is held up, or does nothing to this
+        # process, as it does nothing to the first process of a container.
+        # This is how a shell reports a command the signal ended.
+        sys.exit(128 + ended.signum)
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    script()

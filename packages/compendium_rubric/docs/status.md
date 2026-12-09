@@ -483,6 +483,34 @@
 > dances, and Kathy's Smile, Lucky in Love and Zig Zag Contra now progress on
 > their weave.
 >
+> **Synced with `main` (2026-12-08)**: `rubric` took `main` at `fc33db13`,
+> with the Caller's Box import changes merged there since `ab6ff70f` (more
+> figure wordings read instead of kept as text, links, status and other
+> titles) and Caller's Companion ones (an English dance's Improper kept on
+> every shape, a Sicilian Circle type). The importer files now match
+> `main`'s exactly, since every importer change made here had already been
+> ported. Six changelog fragments that `main` had already released were
+> removed. Against `rubric` at `1e83df85`: 5,100 of 5,866 to 5,121 of 5,985
+> compiled in scope (86.9% to 85.6%), 21 gained, none lost. All 21 were free
+> text before the sync, and so were the 317 dances that now import and fail
+> where they used to stop at the import. 98 of those are in scope: 63 have a
+> progression this compiler does not read ("None" doublets, triplets'
+> "231" and "312", "Swap sides"), which it already reported for 59 others,
+> 29 refuse at a figure and 6 mismatch. In the core set (`core-ids.txt`),
+> Bound States and Autumn Joy now compile, and Diagonal Discovery and Going
+> Out to Denver now import and fail (a `nextNeighbors` swing and pass
+> through each name dancers who are not in position).
+> A figure the import reads from "On slight left diagonal, …" carries a
+> full diagonal `where` with "slight left diagonal" only as its note; the
+> bridge now defers the dance rather than dance it as a diagonal trade
+> with the next hands four (agent's call, awaiting Hudson's ruling). That
+> defers 9 dances, The Uphill Battle (2641) the only one that compiled.
+> Also the agent's calls, awaiting his ruling, and left as they are: the
+> import keeps "on right diagonal" as a note on moves whose `where` holds no
+> diagonal (an allemande, a do si do, a swing), and that note is ignored;
+> and a shift "to top" or "to bottom" moves one row. Most of the 21 gains
+> use one of these shapes or a sashay read as a shift.
+>
 > **Next neighbours, whoever they are (2026-12-08)**: an allemande with the
 > next or previous neighbours' pairs the dancers the token names, told from
 > their original places, on every turn: within the hands four or one
