@@ -2109,7 +2109,7 @@ The `Events` table, when the file has one, is read with the dances
 `buildDanceOrganiserPrograms` in
 `packages/compendium_core/lib/src/imports/dance_organiser_programs.dart`;
 `DanceOrganiserImporter` writes them after the dances and reverts them with
-them. The mapping table approved on #2807, as built:
+them. The mapping table Claude proposed on #2807 (a proposal, not a ruling recorded on the issue), as built:
 
 | column | goes to |
 |---|---|
@@ -2196,7 +2196,7 @@ no venue, and so no contact, is stored (the implementer's call; the
 alternative, always writing venue records, would store third-party contacts
 the caller has chosen not to keep as records). `planDanceOrganiserVenues`
 matches each venue by name and town (`danceOrganiserVenueKey`: trimmed,
-spaces collapsed, case ignored), as approved on #2807, against live venues:
+spaces collapsed, case ignored), as Claude proposed on #2807, against live venues:
 one match is linked and never written to; two or more are not guessed
 between, and the event gets a new venue; events sharing a name and town
 share one new venue. The contact fields keep their classification

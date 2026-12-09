@@ -12994,7 +12994,7 @@ abstract class AppLocalizations {
   /// **'Venue records are off, so each program keeps its venue as text, and venue contacts are not brought across.'**
   String get importDanceOrganiserVenuesAsText;
 
-  /// Dance Organiser review: imported event notes, and unread time or fee text, are ordinary program notes (maintainer decision on #2807).
+  /// Dance Organiser review: imported event notes (maintainer decision on #2807), and time or fee text the import could not read, are ordinary program notes.
   ///
   /// In en, this message translates to:
   /// **'Notes on these events, and any time or fee text that can\'t be read as one, become program notes, which sync to your devices and can appear in set lists and files you share.'**
