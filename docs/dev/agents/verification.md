@@ -152,12 +152,13 @@ suite step runs.
 - **A coverage floor is not checked after part of a suite.** `core-coverage`
   and `app-coverage` measure a whole run, so they print `omit` and the pull
   request's CI checks them.
-- **Which suites run is narrower than CI in one way.** The app and the server
-  depend on `compendium_core`, so CI runs their suites for a core change. A
+- **Which suites run is narrower than CI in one way.** The app, the server and
+  `compendium_rubric` depend on `compendium_core`, so CI runs their suites for
+  a core change. A
   default run
   follows a core change into core's own suite only; the workspace-wide
-  `analyze` still fails a core change that no longer compiles against either.
-  A core change that breaks the app or the server only in behaviour therefore
+  `analyze` still fails a core change that no longer compiles against any of
+  them. A core change that breaks one of them only in behaviour therefore
   fails on the pull request, not here. When a change touches both, the app's
   and the server's test files are chosen by their own packages' changes, and
   the step's line says so.
