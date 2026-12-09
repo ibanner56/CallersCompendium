@@ -427,7 +427,8 @@ three-quarter amount, which turns a pair from the wave it is holding (§8.5.7). 
 walks forward out of them (§8.5.11). An `allemande` half by the two centre dancers of a two-faced line keeps the line
 (§8.5.12), which also settles differently from a wave; an `allemande` whole or half by pairs already
 holding that hand in short waves keeps the waves (§8.5.15); and a `circle` of an odd number of eighths
-from centre long waves reads them before it settles them (§8.5.13). The test is
+from centre long waves reads them before it settles them (§8.5.13); a `swing` that refuses from
+the settled set walks a dancer in c2 forward to the side line it faces (§8.5.19). The test is
 the figure's premise, not its effect: moving nobody is not enough. `balance_the_ring` needs a ring of four with hands
 joined all the way round and `long_lines` is danced in the two side lines; neither shape is a
 wave, so the dancers must come out of one before either can begin, and both settle like any
@@ -534,7 +535,8 @@ carrying them north, and both face across holding `hand`, so a right-hand pair h
 dancer facing east. Rows can change here, and the facing is the long wave's, not the short
 wave's: the four rules above are for the along-the-set wave. As there, the facing the pair
 started with is not read; the landing sets it. The pair may stand straight across in one row or on a diagonal, as long as
-both are in one hands four's band. Two pairs of one band that would both need its centre cells
+both are in one hands four's band; a diagonal pair facing along the set turns to the corners
+instead (below). Two pairs of one band that would both need its centre cells
 (partners straight across in both couples), or a pair whose centre cells are taken, still refuse
 as an across-the-set quarter: which way that resolves is not known. So does a pair whose
 landing is a cell where a pair of the same figure turning from its hold (§8.5.7) ends, as the
@@ -548,6 +550,58 @@ the Robins on a diagonal, after long lines:       Robins allemande right 3/4:
 L1-A  .    .    .   R1-A                          L1-A  .   R1-A  .    .    (R1-A faces →)
 R2-B  .    .    .   L2-B                           .    .   R2-B  .   L2-B  (R2-B faces ←)
 ```
+
+**A diagonal pair facing along the set turns to the corners.** *(Hudson's positioning-sheet
+note on The Chinese Shoe Breakdown, Caller's Box 1012, 2026-12-09: "From the sides, a quarter
+turn either travels three columns forward, or wraps around a corner.")* An `allemande` pair
+standing on a diagonal of one hands four, one dancer on each side line (c0 and c4, before any
+settling) and one in each of the band's rows, with **everyone in the hands four facing into it
+along the set** (top row Down, bottom row Up, as neighbours face), turns a quarter or three
+quarters to the **corners** rather than into the centre column. Each dancer travels to the next
+corner of the hands four the way the turn goes (counter-clockwise for the left hand's quarter
+and the right hand's three quarters, clockwise for the others), where a dancer who is not
+turning already stands, and stops in the inner column on that side (c1 or c3): a quarter that
+carries a dancer along a side line keeps their side, one that carries them across the set takes
+them to the other side. The pair ends as the centres of the band's short waves, **holding the
+hand they turned by** (§8.5.2: the hand is the geometry), so a left-hand pair takes c1 in the
+top row and c3 in the bottom row, §8.5.1's right-hand wave, and a right-hand pair the other
+way round. The two who were not turning stay on their side lines as the waves' ends, each in
+the row its side's turner left free. Everyone faces as the wave rests (top row Down, bottom row
+Up).
+
+*Agent's calls, not ratified:*
+- Hudson's grid draws the larks of The Chinese Shoe Breakdown where this rule puts them
+  (L1-A from (0,4) to (0,1), L2-B to (1,3)), with each robin in her own row beside her partner.
+  The rule keeps §8.5.1's layout instead, one dancer on each side of each row, so the robins
+  each take the other row of their side line and the set settles (§8.5.4) as any short wave
+  does. After settling, both drawings put the same dancers on each side line.
+- The rows follow the hand, so a right-hand ¾ goes to the same sides as a left-hand ¼ but in
+  the other rows.
+- Only a pair facing along the set: turning every diagonal pair to the corners lost dances
+  whose pair faces across, Becket diagonals such as Half Nelson (Caller's Box 8039).
+- Only from the side lines: a pair already in a wave's offset columns, as §8.5.8's retry
+  leaves the centres of a hey, turns into the centre column as before.
+- The hands four's other two dancers must stand in its other two corners and not be turning
+  in the same figure; otherwise the pair turns into the centre column (so partners on both
+  diagonals of a band still refuse, as below).
+- Not for a pair named by distance (`nextNeighbors`, or a role with the next neighbours' role,
+  §10.14), and not inside a `meanwhile`, where the corners would move the hands four's other
+  two dancers, who belong to the other part: there the pair turns into the centre column.
+- A dance that does not compile with its diagonal pairs turning to the corners is compiled
+  once more with every such allemande turning into the centre column, as the very last
+  resort, and carries the warning `turnIntoCentre` at the first figure holding one (inside a
+  container too). It is tried only when some pair did turn to the corners, after every other
+  last resort (the nearest whole turn's own recompile does not try it), and it is all or
+  nothing: a dance needing one turn each way does not compile. Snake in the Hey (294) and
+  Zoroastrian Contra (2690) state their turns end "in center", and compile so.
+
+Measured on the Caller's Box mirror against `rubric` at `e0367f3b`, with the swing in §8.5.19
+and the Triple reading in §10.16 (all three together): 5,168 of 6,012 dances compiled in scope
+before, 5,176 of 6,011 after (Splashing in The Waves, 5771, now refuses later, on a deferred
+do-si-do 1¼ across the set, so it leaves the count). Eight dances were gained and none lost:
+1012, 12486, 14036, 14276, 16344, 17909, 4256 and 6950. Five compiling dances moved: 2644, 2690
+and 294 now compile through the `turnIntoCentre` last resort, and 12596 and 13568 take the
+Triple reading. The core set is unchanged.
 
 **A shoulder round across the set onto a side line.** *(Agent's call, 2026-12-08, from
 Hudson's positions for Trip to Joy, Caller's Box 18413, on the Wave Turns sheet.)* A
@@ -1337,6 +1391,24 @@ Measured on the Caller's Box mirror against `rubric` at `edf447b3`: The Evil Twi
 MacNugget's Reel and Winter in the Highlands compile, none lost, no placement moved. Not built: a
 knot entered from the other diagonal or from a line not reached by these moves, and a left-shoulder
 knot with nobody waiting out, which is read as the long wave and refused at its first pass.
+
+### 8.5.19 A swing walks a centre dancer forward to the side it faces
+
+*(Hudson's positioning-sheet note on Sail the Breakers, Caller's Box 14276, 2026-12-09: "A
+dancer in column 2 can travel to either column 0 or column 4 for a swing, ideally based on their
+facing immediately preceding the swing. In this case, role2s walk forward and swing their
+partners.")* A `swing` from a hands four where each row holds two dancers, one in c2 facing
+across toward the other on a side line, and the two side dancers on opposite sides, is danced
+with each centre dancer walking forward into the side dancer's place and the side dancer
+stepping into the other row of that side line. The swing then pairs those two in that side
+column, as it pairs any column. Every other band settles as §8.5.4 settles it.
+
+*Agent's calls, not ratified:* the walk is read only when the swing refuses from the set as
+§8.5.4 settles it and can be danced from the walked set (read first, it lost three dances that
+compile from the settled set), and only where the centre dancer faces the dancer on its own
+row's side line. In Sail the Breakers it gives Hudson's grid after the partner swing. Taken
+out, the change loses 12486, 16344 and 4256; Sail the Breakers also compiles without it,
+through §8.5.8's retry.
 
 ## 9. Starting Formations
 
@@ -2422,6 +2494,17 @@ progression.
 gained (the three dances of the notes, Mad Slice, NEFFA Mind, Retrograde Motion, both versions of
 Will Ye No Come Back, The Ultimate Reunion and both versions of The Birds are the Words), none
 lost, no placement moved, and no compiling dance's warnings changed.*
+
+### 10.16 A Triple dance's diagonal couples trade carries two progressions
+
+A couples trade on the diagonal carries two progressions (user-ruled 2026-12-05 for a Double
+dance; `implementation.md` §10.1). *(Agent's call, 2026-12-09, from Hudson's positioning-sheet
+grids for Sail the Breakers, Caller's Box 14276: the diagonal right and left through and the
+N3 swing.)* A `Triple` dance that flags nothing and has exactly one such figure takes it as
+two of its progressions, and places the third as a multiple progression's last one is placed:
+by the first mention of the fourth neighbours after it, or else the last hey marked "~" or the
+last figure (`lastProgressionIndex`). It is the same reading as the Double one, tried at the
+same point and kept only if the dance compiles.
 
 ## 11. Worked Example — 8 dancers at the standard start (2 h4, 4 couples ⇒ 4×5)
 

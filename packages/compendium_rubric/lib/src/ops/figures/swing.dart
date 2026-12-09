@@ -104,8 +104,92 @@ final class Swing extends Operation {
     return pairs;
   }
 
+  /// A swing from a band whose robins or larks stand in the centre column,
+  /// each facing the dancer on a side line in its own row, keeps the centre
+  /// dancers where they are until it walks them forward ([_walkedForward]).
+  ///
+  /// A set named by distance or shadows may be re-banded, or read one band
+  /// phase over, before the swing is danced: [checkPreconditions] and
+  /// [perform] read the walk again from the set they are handed, and settle
+  /// it as any figure would when it has none there.
+  @override
+  bool keepsWaveOffsetsIn(Formation formation) =>
+      _walkingForward(formation) != null;
+
+  /// [_walkedForward] of [formation], when the swing refuses from the set as
+  /// any figure settles it (§8.5.4) and can be danced from the walked set;
+  /// `null` otherwise. Reading the walk only then is the agent's call: read
+  /// first, it lost three dances that compile from the settled set.
+  Formation? _walkingForward(Formation formation) {
+    final walked = _walkedForward(formation);
+    if (walked == null) return null;
+    if (_checkPreconditions(normalizeWaveOffsets(formation)) == null) {
+      return null;
+    }
+    return _checkPreconditions(walked) == null ? walked : null;
+  }
+
+  /// [formation] with each band where one dancer of each row stands in the
+  /// centre column (c2), facing the one other dancer of that row, on a side
+  /// line, and the two side dancers on opposite sides, walked forward into
+  /// swing position: the centre dancer steps into the side dancer's place,
+  /// and the side dancer into the other row of that side line. Every other
+  /// band is settled as any figure settles it (§8.5.4). `null` when no band
+  /// stands that way.
+  ///
+  /// *(Hudson's note on Sail the Breakers, Caller's Box 14276, 2026-12-09:
+  /// "A dancer in column 2 can travel to either column 0 or column 4 for a
+  /// swing, ideally based on their facing immediately preceding the swing.
+  /// In this case, role2s walk forward and swing their partners.")* Reading
+  /// it only where the centre dancer faces the dancer on its own row's side
+  /// line, and the side dancer stepping into the other row, are the agent's
+  /// calls: the swing then pairs those two in that side column, as it pairs
+  /// any column.
+  Formation? _walkedForward(Formation formation) {
+    const east = kColumnCount - 1;
+    final changes = <DancerId, DancerState>{};
+    for (final band in handsFourBands(formation)) {
+      final walks = <(DancerId, DancerId, int, int)>[];
+      for (final (row, other) in [
+        (band.topRow, band.bottomRow),
+        (band.bottomRow, band.topRow),
+      ]) {
+        final ids = formation.dancersInRow(row);
+        if (ids.length != 2) break;
+        final centre = ids
+            .where((id) => formation.stateOf(id).col == 2)
+            .singleOrNull;
+        if (centre == null) break;
+        final side = ids.firstWhere((id) => id != centre);
+        final sideCol = formation.stateOf(side).col;
+        if (sideCol != 0 && sideCol != east) break;
+        final toward = sideCol == 0 ? Facing.acrossWest : Facing.acrossEast;
+        if (formation.stateOf(centre).facing != toward) break;
+        walks.add((centre, side, sideCol, other));
+      }
+      if (walks.length != 2 || walks[0].$3 == walks[1].$3) continue;
+      for (final (centre, side, sideCol, other) in walks) {
+        final row = formation.stateOf(side).row;
+        changes[centre] = formation
+            .stateOf(centre)
+            .movedTo(Position(row, sideCol));
+        changes[side] = formation
+            .stateOf(side)
+            .movedTo(Position(other, sideCol));
+      }
+    }
+    if (changes.isEmpty) return null;
+    return normalizeWaveOffsets(formation.withUpdates(changes));
+  }
+
   @override
   OpError? checkPreconditions(Formation formation) {
+    if (_walkingForward(formation) != null) return null;
+    // A set handed over unsettled settles as any figure's would (§8.5.4).
+    return _checkPreconditions(normalizeWaveOffsets(formation));
+  }
+
+  OpError? _checkPreconditions(Formation formation) {
     if (where != SwingWhere.sides) {
       return const OpError(
         ErrorKind.unsupportedParam,
@@ -371,7 +455,10 @@ final class Swing extends Operation {
   }
 
   @override
-  Result<Formation, OpError> perform(Formation formation) {
+  Result<Formation, OpError> perform(Formation formation) =>
+      _perform(_walkingForward(formation) ?? normalizeWaveOffsets(formation));
+
+  Result<Formation, OpError> _perform(Formation formation) {
     final ownRow = _ownRowSwing(formation);
     if (ownRow != null) return Ok(formation.withUpdates(ownRow));
     final centre = centrePairs(formation);

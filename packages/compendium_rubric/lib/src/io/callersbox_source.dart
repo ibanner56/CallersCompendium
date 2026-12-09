@@ -390,9 +390,10 @@ List<int>? alternatingProgressionIndexes(core.Dance dance) {
   return [first, first + half];
 }
 
-/// The figure of a Double dance that trades couples on the diagonal: a
-/// right and left through on a diagonal, or a couples' slice that falls back
-/// on the other diagonal. Null unless the dance is a Double, the source flags
+/// The figure of a Double or Triple dance that trades couples on the
+/// diagonal: a right and left through on a diagonal, or a couples' slice
+/// that falls back on the other diagonal. Null unless the dance is a Double
+/// or a Triple, the source flags
 /// no figure, no single-file promenade around the major set takes the
 /// progression ([_aroundTheSetIndex]), and exactly one figure is such a
 /// trade. An alternating dance is read as Double ([danceAsDanced]), so it can
@@ -411,12 +412,16 @@ List<int>? alternatingProgressionIndexes(core.Dance dance) {
 /// dances as the diagonal right and left through (user-ruled 2026-12-05),
 /// and a diagonal pass through (agent's call, 2026-12-09); this places the
 /// flag. Reading it
-/// only in a Double dance, only when one figure qualifies, and trying it
-/// right after the alternating reading, kept only if it compiles, are the
-/// agent's calls.
+/// only in a Double or Triple dance, only when one figure qualifies, and
+/// trying it right after the alternating reading, kept only if it compiles,
+/// are the agent's calls. In a Triple dance the trade is two of the three
+/// progressions and [bridgeCoreDance] places the third (from Hudson's
+/// positioning-sheet grids for Sail the Breakers, #14276, 2026-12-09;
+/// `docs/fundamentals.md` §10.16).
 @visibleForTesting
 int? diagonalTradeProgressionIndex(core.Dance dance) {
-  if (_progressionRounds(dance) != 2) return null;
+  final rounds = _progressionRounds(dance);
+  if (rounds != 2 && rounds != 3) return null;
   final figures = _requireDecoded(dance);
   if (figures.any((figure) => figure.progression)) return null;
   if (_aroundTheSetIndex(figures) != null) return null;
@@ -549,7 +554,7 @@ DanceRun runCoreDance(core.StructuredDraft draft, {String label = '<draft>'}) {
   // with the next neighbours (below). A dance may try a reading first: its
   // "face next" figures, one per progression; a multiple progression may
   // also try an alternating dance's same figure each time through, a Double
-  // dance its one couples trade on the diagonal, or the N2 reading when that
+  // or Triple dance its one couples trade on the diagonal, or the N2 reading when that
   // places every progression (below); and a dance whose role allemande with
   // the next neighbours turns an odd number of quarters tries that one
   // first. The retries are deliberately not a search: each
@@ -617,7 +622,8 @@ DanceRun runCoreDance(core.StructuredDraft draft, {String label = '<draft>'}) {
       }
     }
     // A Double dance's one couples trade on the diagonal carries both its
-    // progressions (Hudson, 2026-12-05), tried next and kept if it compiles
+    // progressions (Hudson, 2026-12-05), and a Triple dance's two of its
+    // three (agent's call), tried next and kept if it compiles
     // ([diagonalTradeProgressionIndex]).
     if (diagonalTradeProgressionIndex(dance) != null) {
       final first = _attempt(
@@ -1012,6 +1018,9 @@ bool retryPlacesDifferently(BridgedDance attempt, BridgedDance fallback) =>
 /// Set [useDiagonalTradeReading] to place both progressions of a Double
 /// dance on its one couples trade on the diagonal
 /// ([diagonalTradeProgressionIndex]), which [runCoreDance] tries after that.
+/// A Triple dance's trade takes two, and its third is placed by the first
+/// mention of the fourth neighbours after it, or else by
+/// [lastProgressionIndex].
 BridgedDance bridgeCoreDance(
   core.Dance dance, {
   bool useNextNeighborsFallback = false,
@@ -1074,6 +1083,33 @@ BridgedDance bridgeCoreDance(
           : 'the source ends this figure "face next" too, as it ends one for '
                 'each progression',
   ];
+  // A Triple dance's diagonal couples trade carries two of its progressions;
+  // the third is placed as a multiple progression's last one is: by the
+  // first mention of the fourth neighbours after it, or else the "~" hey or
+  // the last figure ([lastProgressionIndex]) *(agent's call, 2026-12-09,
+  // from Hudson's positioning-sheet grids for Sail the Breakers, Caller's
+  // Box 14276)*.
+  if (diagonalAt != null && rounds == 3) {
+    final byN4 = laterNeighborsProgressionIndex(dance, n: 4, after: diagonalAt);
+    final last = byN4 == null
+        ? lastProgressionIndex(dance, after: diagonalAt)
+        : null;
+    if (byN4 != null) {
+      laterAt.add(byN4);
+      laterWhy.add(
+        'the couples trade on the diagonal carries two progressions of this '
+        'Triple dance, and this is where the first mention of '
+        '${_laterNeighbours[4]!.label} (${_laterNeighbours[4]!.key}) puts '
+        'the third',
+      );
+    } else if (last != null) {
+      laterAt.add(last.at);
+      laterWhy.add(
+        'the couples trade on the diagonal carries two progressions of this '
+        'Triple dance, and ${last.why}',
+      );
+    }
+  }
   // A dance with several progressions and one such allemande for each
   // progresses on every one of them (user-ruled 2026-12-06 for Half Nelson,
   // which no longer compiles now that "next" counts from the start;
@@ -1132,7 +1168,7 @@ BridgedDance bridgeCoreDance(
             '${alternatingAt != null ? ', because the dance goes through the tune twice and '
                       'progresses once each time, on the same figure' : ''}'
             '${diagonalAt != null ? ', because it trades couples on the diagonal, which '
-                      'carries both progressions of a Double dance' : ''}'
+                      '${rounds == 3 ? 'carries two progressions of a Triple dance' : 'carries both progressions of a Double dance'}' : ''}'
             '${usePartialPassFallback && aroundAt == null ? ', because the earlier placements '
                       'did not compile and this is the last hey whose final '
                       'pass the source marks partial ("~")' : ''}',
@@ -1144,7 +1180,7 @@ BridgedDance bridgeCoreDance(
         detail:
             'the source flagged no figure as the progression, so figure '
             '${at + 1} (${figures[at].move}) was assumed to be progression '
-            '${step + 2}, because ${laterWhy[step]}',
+            '${step + (diagonalAt != null ? 3 : 2)}, because ${laterWhy[step]}',
       ),
   ];
 

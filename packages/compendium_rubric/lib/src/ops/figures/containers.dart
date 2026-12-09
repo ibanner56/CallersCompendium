@@ -24,6 +24,18 @@ sealed class _Container extends Operation {
   /// The children, in the order the source lists them.
   final List<Operation> figures;
 
+  /// This container with [children] in place of [figures].
+  _Container _with(List<Operation> children);
+
+  @override
+  Operation? get turnedIntoCentre {
+    final turned = [for (final figure in figures) figure.turnedIntoCentre];
+    if (turned.every((figure) => figure == null)) return null;
+    return _with([
+      for (var i = 0; i < figures.length; i++) turned[i] ?? figures[i],
+    ]);
+  }
+
   @override
   int get hands4Contribution =>
       figures.fold(0, (sum, figure) => sum + figure.hands4Contribution);
@@ -81,6 +93,10 @@ sealed class _Container extends Operation {
 final class FiguresInOrder extends _Container {
   const FiguresInOrder(super.figures, {required this.name})
     : assert(name == 'modifier' || name == 'sequence');
+
+  @override
+  FiguresInOrder _with(List<Operation> children) =>
+      FiguresInOrder(children, name: name);
 
   @override
   final String name;
@@ -176,6 +192,9 @@ final class Meanwhile extends _Container {
   const Meanwhile(super.figures);
 
   @override
+  Meanwhile _with(List<Operation> children) => Meanwhile(children);
+
+  @override
   String get name => 'meanwhile';
 
   @override
@@ -242,8 +261,13 @@ final class Meanwhile extends _Container {
       for (final figure in figures)
         if (figure is Shift) figure,
     ];
-    for (final figure in figures) {
-      if (figure is Shift) continue;
+    for (final part in figures) {
+      if (part is Shift) continue;
+      // A diagonal allemande turning to the corners would move the hands
+      // four's other two dancers too, who belong to the other part here, so
+      // inside a meanwhile it turns into the centre column (§8.5.6; agent's
+      // call, from review).
+      final figure = part is Allemande ? part.turnedIntoCentre ?? part : part;
       final result = figure is Allemande && _shiftsBesideRoleTurn(figures)
           ? figure._applyBesideShift(start, progressions: progressions)
           : figure.apply(start, progressions: progressions);

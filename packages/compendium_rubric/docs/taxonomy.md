@@ -200,6 +200,7 @@ Precondition/error kinds accumulated as figures are defined:
 | `spinOrbitRetry` | the dance was danced on with a centre `role1s` or `role2s` swing ended with the two of each pair in each other's place, rather than each dancer back in their own, and then compiled: either the figure straight after the swing or one further on refused, or the whole dance landed elsewhere than its expected end (the Spin Orbit Decoupler, `fundamentals.md` §8.5.9). Raised by the engine at the figure after the swing. *(User-ruled retry, 2026-12-03; the warning, and trying it on a dance that lands elsewhere as the short-wave retry does, are the agent's calls.)* |
 | `shadowPhaseRetry` | the dance was danced on from the shadows' grouping a figure naming shadows can leave: the set kept one band phase over after a figure that danced its shadows there and handed the set back, or an unflagged `pass_through` along or across naming shadows danced one band phase over and left there, and then compiled: either the figure straight after it or one further on refused, or the whole dance landed elsewhere than its expected end (`fundamentals.md` §10.15). Raised by the engine at the figure after the one read, only in a last resort after every other retry. *(Agent's call, 2026-12-09, from Hudson's notes on Another Slice of Pinewoods, Hidebehind Reel and Petro Swing: "`shadows` can mean either 'the shadow currently in this hands-four' or 'the shadow one offset away from my partner'".)* |
 | `extraQuarterWholeTurn` | a mixed pair's `allemande`, `shoulder_round` or `two_hand_turn` a quarter past a whole or half refused because it cannot land in a wave, straight after a turn of `role1s` or `role2s`, and the dance compiled when that turn was danced as the nearest whole turn (¼ and 1¼ round down, ¾ and 1¾ up): the role's turn is read as having left its dancers a quarter in (`fundamentals.md` §8.5.6). Raised by the engine at the rounded turn, as a last resort after every other retry but the shadows' grouping (`fundamentals.md` §10.15). *(Agent's call, 2026-12-08, from Hudson's Wave Turns sheet notes: "this is just Chris being over-literal about quarter turns".)* |
+| `turnIntoCentre` | a dance that did not compile with its diagonal pairs' quarter or three-quarter `allemande` turning to the corners (`fundamentals.md` §8.5.6) compiled when every such allemande turned into the centre column instead, as it did before. Raised by the engine at the first such allemande, as the very last resort, after every other one. *(Agent's call, 2026-12-09: Snake in the Hey and Zoroastrian Contra state that theirs end "in center".)* |
 | `endedColumnOffset` | the dance ended with every dancer in the row the oracle expects, with the expected number and in the row's expected order, but some up to one column to the side, for instance in a wave rather than on the side lines; it compiles, and this says it was a near miss rather than an exact match. Raised by the engine on the final comparison (`architecture.md` §3.5). *(User-ruled 2026-11-24, from Hudson's note on Chuck the Budgie; the warning is the agent's call.)* |
 | `endCoupleChangedOver` | the dance ended as the oracle expects except that a couple waiting out alone at an end stands with its partners in each other's places, each with the number expected; that couple changes over while it waits, so it compiles, and this says it was a near miss: the Caller's Box import tries the next reading for an exact match. Raised by the engine on the final comparison (`architecture.md` §3.5). *(Hudson's failure-sheet note on Moments of Transition, 2026-12-08: "they're *out*, that's *fine*"; limiting it to a couple waiting out with the expected numbers, the near miss and the warning are the agent's calls.)* |
 
@@ -1004,6 +1005,13 @@ To be defined later with worked examples.
 - **preconditions — `who` is a precondition (not the pairing):** the swing pairs whoever is
   physically in swing position; `who` validates their relationship, else
   `CompileError(whoMismatch)`.
+  - **from the centre column** (fundamentals §8.5.19; Hudson's note on Sail the Breakers,
+    2026-12-09: "A dancer in column 2 can travel to either column 0 or column 4 for a swing,
+    ideally based on their facing") ⇒ when each row of a hands four holds one dancer in c2
+    facing across toward the other dancer of the row on a side line, those two on opposite
+    sides, each c2 dancer walks forward into that side line and the side dancer steps into the
+    other row, and they swing in that column. Read only when the swing refuses from the
+    settled set and passes from the walked one *(agent's call)*.
   - **`where:sides`:** each dancer must already be **on the same side (column) as their `who`
     dancer** (its column-mate is the `who`-relation). Ex: with column-mates = neighbors,
     `who:partner` **fails**, `who:neighbor` passes — unless the partners are column-mates one
@@ -1220,8 +1228,17 @@ To be defined later with worked examples.
     cells are taken, or one landing where a pair of the same figure turning from its hold ends,
     are still **deferred** (`unsupportedParam`), as is every across-the-set
     quarter of `do_si_do`. A one-role `shoulder_round` pair across a band, in a `meanwhile`
-    whose other part shifts the other role, lands where an allemande joined by that hand
-    would (agent's call, 2026-12-09); on its own it still refuses.
+    whose other part shifts the other role, lands in the centre column as an allemande
+    across the set joined by that hand would (agent's call, 2026-12-09); on its own it still
+    refuses.
+  - **quarter on a diagonal, facing along** (fundamentals §8.5.6; Hudson's note on The Chinese
+    Shoe Breakdown, 2026-12-09) ⇒ a pair on a diagonal of one hands four, both on the side
+    lines, with everyone in the hands four facing into it along the set, turns to the
+    **corners**: each dancer goes to the next corner the turn reaches and stops in the inner
+    column (c1, c3) on that side, as the centres of the band's short waves holding `hand`; the
+    other two stay on their side lines as the ends, in the rows the turners left free. The layout,
+    the facing condition and the rest are the agent's calls; a dance that does not compile so
+    is compiled again with these pairs turning into the centre column (`turnIntoCentre`).
   - **quarter across every row** (fundamentals §8.5.17; Hudson's drawing, agent's call
     2026-12-09) ⇒ when every row of the set holds one pair alone, one dancer in c0 and the other
     in c4, the pairs turn into the **long wave down the centre**, each pair in its own row (c1-c2

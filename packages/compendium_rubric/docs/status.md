@@ -441,6 +441,23 @@
 > Nelson in the core set, Chain of Fools, Joseph {Dream Dances version},
 > Kiss the Groom, Infinity Continued), none lost, 11 placements moved.
 >
+> **Quarter turns to the corners, a swing from the centre column, and Triple
+> diagonal trades (2026-12-09)**, from Hudson's positioning-sheet notes on
+> The Chinese Shoe Breakdown and Sail the Breakers. An `allemande` pair on a
+> diagonal, on the side lines with everyone in the hands four facing along
+> the set, turns a quarter or three quarters to the corners, as the centres
+> of the band's short waves, not into the centre column; a dance that does
+> not compile so is compiled once more the old way (`turnIntoCentre`). A
+> `swing` walks a dancer in c2 forward to the side line it faces when the
+> settled set refuses. A `Triple` dance's one diagonal couples trade is two
+> of its progressions (`fundamentals.md` §8.5.6, §8.5.19, §10.16; the
+> layout, conditions and the Triple reading are the agent's calls). Against
+> `rubric` at `e0367f3b`: 5,168/6,012 to 5,176/6,011 in scope (one dance
+> now refuses on a deferred figure), 8 gained (The Chinese Shoe Breakdown,
+> Sail the Breakers, Steam Train, Barbara's Cascade, You got your nutella in
+> my petronella, Tides of Love, Embrace {Dream Dances version}, Cottonwood
+> Contra), none lost, 5 placements moved; the core set is unchanged.
+>
 > **Temporal Insanity's diagonal chain (2026-12-09)**: in a diagonal
 > `chain` the dancer who courtesy turns stays where they stand, and the
 > chained dancer ends beside them on the pull-by side, a row outside the
