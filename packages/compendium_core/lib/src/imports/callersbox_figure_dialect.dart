@@ -336,8 +336,9 @@ final RegExp _amountAlternativeParenRe = RegExp(
 ///   pre-#591 whole-custom behaviour only for a malformed/degenerate `||` run
 ///   or a hostile over-separated line (see [meanwhileFromDoublePipe]).
 /// - **`while` folds into a `modifier` only for a core + modifier pair (#1415).**
-///   A top-level `while` line whose sides are a `long_lines`/`slice` core and a
-///   `roll_away`/`give_and_take` modifier becomes a [Figure.modifier] — see
+///   A top-level `while` line whose sides are a `long_lines`,
+///   `forward_and_back` or `slice` core and a `roll_away`/`give_and_take`
+///   modifier becomes a [Figure.modifier] — see
 ///   [modifierFromWhile]. Any other `while` line is left exactly as before
 ///   (custom), unlike `||`, which always builds a meanwhile.
 /// - **Lossless beats.** [deriveSections] sums each figure's `beats`
@@ -1745,46 +1746,73 @@ final RegExp _asCouplesRe = RegExp(
 
 /// The Caller's Box's `In lines of three, go forward and back`: a forward and
 /// back in a named formation, `forward_and_back.formation` (taxonomy v39). The
-/// shared grammar reads only long lines, so every other formation the corpus
-/// writes stayed custom.
+/// shared grammar reads only long lines going forward and back, so every other
+/// formation the corpus writes stayed custom, and so did every line that goes
+/// forward without coming back.
 ///
-/// The leading phrase must be one of [_tcbForwardAndBackFormations] and the
-/// rest exactly `[go] forward and back`, so a partial phrase (`go forward`) or
-/// any other word keeps the line custom. Trailing `(…)`/`[…]` annotations
+/// The leading phrase must be one of [_tcbForwardAndBackFormations] or a sized
+/// ring (`In a ring of six`), and the rest exactly `[go] forward [and back]`;
+/// any other word keeps the line custom. `[go] forward` alone is the figure
+/// with `goBack: false`, as the app shows it ("in a ring forward"). A sized
+/// ring is `inARing`, with `ring of six` kept as the note: no param holds a
+/// ring's size, and the note keeps it. Trailing `(…)`/`[…]` annotations
 /// (`(along the set)`, `(facing neighbor)`, `[with square #2]`) are kept as the
 /// note in the source's words, as [_proseAnnotation] keeps them elsewhere.
 ///
-/// Left custom on purpose: `In a square` (the taxonomy's `inSquares` may not
-/// name the same formation), a ring with a size (`In a ring of six`: no param
-/// holds it), `In a line of two` (no token), and every `… while …` line, which
-/// only [modifierFromWhile] reads.
+/// Long lines going forward and back is left to the shared grammar, which
+/// already reads it as `long_lines`; going forward only, it is read here, under
+/// the same `long_lines` id with `goBack: false`.
+///
+/// Left custom on purpose: `In a line of two` and `In lines of eight` (no
+/// token), `In a double square`, a subject with no formation (`Ones go forward
+/// and back`, `Individually, …`), and every `… while …` line, which only
+/// [modifierFromWhile] reads (it reads this figure as the core of one).
 FigureMatch? _tcbGroupForwardAndBack(String scrubbed) {
   final m = _tcbGroupForwardAndBackRe.firstMatch(scrubbed.trim());
   if (m == null) return null;
   final phrase = m[1]!.toLowerCase().replaceAll(_castWhitespaceRe, ' ');
-  final formation = _tcbForwardAndBackFormations[phrase];
+  final goBack = m[2] != null;
+  final ring = _tcbSizedRingRe.firstMatch(phrase);
+  final formation = ring != null
+      ? 'inARing'
+      : _tcbForwardAndBackFormations[phrase];
   if (formation == null) return null;
   final kept = [
-    for (final a in _annotationRe.allMatches(m[2] ?? ''))
+    if (ring != null) 'ring of ${ring[1]}',
+    for (final a in _annotationRe.allMatches(m[3] ?? ''))
       (a[1] ?? a[2])!.trim(),
   ].where((s) => s.isNotEmpty).toList();
+  if (formation == 'longLines') {
+    // Forward and back is the shared grammar's `long_lines` reading, kept.
+    if (goBack) return null;
+    return FigureMatch(
+      'long_lines',
+      params: {'goBack': false},
+      note: _joinAnnotations(kept),
+    );
+  }
   return FigureMatch(
     'forward_and_back',
-    params: {'formation': formation},
+    params: {'formation': formation, if (!goBack) 'goBack': false},
     note: _joinAnnotations(kept),
   );
 }
 
 /// The formation phrases [_tcbGroupForwardAndBack] reads, lowercased with
 /// single spaces. `In a big ring` is the whole set in one ring, which is what
-/// `inARing` says.
+/// `inARing` says; `In a square` and `As a square` are `inSquares`, which the
+/// app shows as "in squares".
 const Map<String, String> _tcbForwardAndBackFormations = {
+  'in long lines': 'longLines',
+  'long lines': 'longLines',
   'in lines of three': 'linesOfThree',
   'in lines of four': 'linesOfFour',
   'in lines of five': 'linesOfFive',
   'in lines of six': 'linesOfSix',
   'in a big ring': 'inARing',
   'in a ring': 'inARing',
+  'in a square': 'inSquares',
+  'as a square': 'inSquares',
   'in lines at sides': 'inLinesAtSides',
   'in lines at heads': 'inLinesAtHeads',
   'as couples': 'asCouples',
@@ -1792,11 +1820,19 @@ const Map<String, String> _tcbForwardAndBackFormations = {
   'sides': 'sideCouples',
 };
 
-/// Group 1 the formation phrase (looked up in [_tcbForwardAndBackFormations]),
-/// group 2 the trailing annotations. Each annotation body is capped at 120
+/// A ring with its size (`in a ring of six`, `in a big ring of eight`), group 1
+/// the size as written. Only an even count of four to twelve dancers, in words
+/// or digits, is a size.
+final RegExp _tcbSizedRingRe = RegExp(
+  r'^in a (?:big )?ring of (four|six|eight|ten|twelve|4|6|8|10|12)$',
+);
+
+/// Group 1 the formation phrase (looked up in [_tcbForwardAndBackFormations],
+/// or a [_tcbSizedRingRe] ring), group 2 `and back` when the dancers come back,
+/// group 3 the trailing annotations. Each annotation body is capped at 120
 /// characters, as [_annotationRe]'s is.
 final RegExp _tcbGroupForwardAndBackRe = RegExp(
-  r'^((?:in\s+)?[a-z]+(?:\s+[a-z]+){0,3}?)\s*,?\s+(?:go\s+)?forward\s+and\s+back'
+  r'^((?:in\s+)?[a-z]+(?:\s+[a-z]+){0,4}?)\s*,?\s+(?:go\s+)?forward(\s+and\s+back)?'
   r'((?:\s*(?:\([^()]{1,120}\)|\[[^\[\]]{1,120}\]))*)$',
   caseSensitive: false,
 );

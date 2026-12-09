@@ -2108,8 +2108,10 @@ Which is which, derived from the code rather than from memory:
   from a run of the importer over the full-permission Caller's Box corpus) are
   the falls-through kind too, and none makes a `custom` result itself:
   `_tcbGroupForwardAndBack` reads `In lines of three, go forward and back`
-  (and `In a big ring`, `As couples`, `Heads`, …) as `forward_and_back` with
-  that `formation`; `_tcbMoveUpOrDown` reads `Twos move up` / `Ones sashay
+  (and `In a big ring`, `In a square`, `As couples`, `Heads`, …) as
+  `forward_and_back` with that `formation`, `[go] forward` alone as the same
+  figure with `goBack: false` (long lines too, as `long_lines`), and `In a ring
+  of six` as `inARing` noted `ring of six` (2026-12-09); `_tcbMoveUpOrDown` reads `Twos move up` / `Ones sashay
   down` as `shift` (a sashay noted `sashay`); `_tcbCouplePassThrough` reads
   `Ones pass through across (1R)` as a `pass_through` by the ones, only when
   the code names the subject's own couple or role; `_tcbNumberedCorner` reads
@@ -2118,8 +2120,11 @@ Which is which, derived from the code rather than from memory:
   diagonal `where`, and otherwise sets that diagonal as the `where` (looked up
   through an alias, so `pass_by` takes `pass_through`'s), adding the note
   `slight right diagonal` for a slight one; a line the shared grammar already
-  read with a diagonal comes out as the same figure. `In a square`, a ring
-  with a size, `In a line of two` and `Others move up` stay `custom`.
+  read with a diagonal comes out as the same figure. `In a line of two`,
+  `In lines of eight` and `Others move up` stay `custom`. A forward and back
+  in any formation is also a core `whileModifierContainer` takes, so `In
+  lines of four, go forward and back while partner roll away (…)` is a
+  `modifier`, as the long-lines line always was.
 - `contraDbHtmlFigureFrontEnd` registers its **entire grammar** as
   pre-recognizers, **and** supplies a veto. Both halves matter, and they pull in
   opposite directions, which is why this front end is the one most likely to be

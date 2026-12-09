@@ -39,20 +39,80 @@ void main() {
     });
 
     test('long lines still read as long lines', () {
-      expect(_parse('In long lines, go forward and back').move, 'long_lines');
+      final f = _parse('In long lines, go forward and back');
+      expect(f.move, 'long_lines');
+      expect(f.params.containsKey('goBack'), isFalse);
+    });
+
+    for (final (line, formation) in const [
+      ('In a square, go forward and back', 'inSquares'),
+      ('As a square, go forward and back', 'inSquares'),
+    ]) {
+      test('"$line" is $formation', () {
+        final f = _parse(line);
+        expect(f.move, 'forward_and_back');
+        expect(f.params['formation'], formation);
+        expect(f.note, isNull);
+      });
+    }
+
+    test('a square\'s annotation is kept as the note', () {
+      final f = _parse('In a square, go forward and back [with square #2]');
+      expect(f.params['formation'], 'inSquares');
+      expect(f.note, 'with square #2');
+    });
+
+    for (final (line, size) in const [
+      ('In a ring of six, go forward and back', 'six'),
+      ('In a ring of eight, go forward and back', 'eight'),
+      ('In a ring of four, go forward and back', 'four'),
+    ]) {
+      test('"$line" is a ring, its size in the note', () {
+        final f = _parse(line);
+        expect(f.move, 'forward_and_back');
+        expect(f.params['formation'], 'inARing');
+        expect(f.note, 'ring of $size');
+      });
+    }
+
+    for (final (line, move, formation) in const [
+      ('In long lines, go forward', 'long_lines', null),
+      // Not corpus wording: the app's own long-lines spelling, forward only.
+      ('Long lines forward', 'long_lines', null),
+      ('In a big ring, go forward', 'forward_and_back', 'inARing'),
+      ('In lines of three, go forward', 'forward_and_back', 'linesOfThree'),
+      ('In lines of four, go forward', 'forward_and_back', 'linesOfFour'),
+      // Not corpus wording.
+      ('Heads go forward', 'forward_and_back', 'headCouples'),
+    ]) {
+      test('"$line" goes forward without coming back', () {
+        final f = _parse(line);
+        expect(f.move, move);
+        expect(f.params['formation'], formation);
+        expect(f.params['goBack'], isFalse);
+      });
+    }
+
+    test('forward only keeps its annotation', () {
+      final f = _parse('As couples, go forward (along the set)');
+      expect(f.params['formation'], 'asCouples');
+      expect(f.params['goBack'], isFalse);
+      expect(f.note, 'along the set');
     });
 
     for (final line in const [
-      // `inSquares` may not name the same formation.
-      'In a square, go forward and back',
-      // No param holds the ring's size.
-      'In a ring of six, go forward and back',
-      // No token for a line of two.
+      // No token for a line of two, or lines of eight.
       'In a line of two, go forward and back',
-      // Not corpus wording: half the phrase.
-      'In lines of three, go forward',
+      'In a line of two, go forward',
+      'In lines of eight, go forward and back',
+      'In a double square, go forward and back',
+      // Not corpus wording: a ring of an odd size is no set's ring.
+      'In a ring of five, go forward and back',
       // Not corpus wording: a formation the map does not hold.
       'In lines of seven, go forward and back',
+      // A subject, not a formation.
+      'Ones go forward and back',
+      'Individually, go forward and back (facing partner)',
     ]) {
       test('"$line" stays custom', () => expect(_parse(line).isCustom, isTrue));
     }
@@ -248,6 +308,42 @@ void main() {
       'shift',
     ]);
     expect(figures.map((f) => f.beats), [8, 4, 4]);
+    expect(draft.quality.customFigures, 0);
+  });
+
+  test('through the importer, a forward and back is the core of a while', () {
+    final draft = CallersBoxAdapter().parse(
+      RawRecord(
+        source: ProvenanceSource.callersbox,
+        externalId: '2',
+        permission: 'full',
+        payload: jsonEncode({
+          'ID': '2',
+          'Name': 'Not corpus',
+          'Permission': 'full',
+          'FormationBase': 'Improper',
+          'phrases': [
+            {
+              'name': 'A1',
+              'figures': [
+                '(8) In lines of four, go forward and back while partner '
+                    'roll away (W roll L, M side-step R)',
+              ],
+            },
+          ],
+        }),
+      ),
+    );
+    final figures = switch (draft.dance.figuresSource) {
+      DecodedFigures(:final figures) => figures,
+      UnreadableFigures() => const <Figure>[],
+    };
+    expect(figures, hasLength(1));
+    final f = figures.single;
+    expect(f.isModifier, isTrue);
+    expect(f.beats, 8);
+    expect(f.subFigures.map((s) => s.move), ['forward_and_back', 'roll_away']);
+    expect(f.subFigures.first.params['formation'], 'linesOfFour');
     expect(draft.quality.customFigures, 0);
   });
 }

@@ -1,8 +1,9 @@
 import '../model/figure.dart';
 
 /// Moves that can be the CORE of a `while` modifier: whole-set moves whose
-/// dancing another group can change without becoming a separate group.
-const Set<String> _whileCoreMoves = {'long_lines', 'slice'};
+/// dancing another group can change without becoming a separate group. A
+/// forward and back in any formation is one, as long lines (its alias) is.
+const Set<String> _whileCoreMoves = {'long_lines', 'forward_and_back', 'slice'};
 
 /// Moves that MODIFY a [_whileCoreMoves] core when written after `while`, and
 /// the figure before them on a Caller's Companion comma line (#1975).
@@ -21,7 +22,7 @@ final RegExp whileConnective = RegExp(r'\bwhiles?\b', caseSensitive: false);
 ///
 /// The one place both front-ends make this call, so they cannot drift apart. A
 /// line is a modifier only when it is exactly two structured sides in
-/// core-first order: `long_lines` or `slice`, then `roll_away` or
+/// core-first order: `long_lines`, `forward_and_back` or `slice`, then `roll_away` or
 /// `give_and_take` (ContraDB's take-only `give: false` included; `give` is not
 /// inspected). A custom side, a container side, a reversed order and any other
 /// pairing all decline: the reversed line does not say which side is the core,
