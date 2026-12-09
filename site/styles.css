@@ -178,7 +178,7 @@ code { font-family: var(--mono); font-size: .9em; }
 
 /* ---------- Hero ---------- */
 .hero { padding: 76px 0 0; overflow: hidden; }
-/* As wide as the showcase below it, so the hero copy and the screenshots share an edge. */
+/* The same width as the showcase below it (1000px). */
 .hero-inner { max-width: 1000px; }
 .eyebrow {
   display: inline-flex; align-items: center; gap: 10px; margin: 0 0 20px;
