@@ -120,6 +120,10 @@ void main() {
     'badParamKey',
     // A local sentinel map key in the Caller's Companion program importer.
     'setCallerKey',
+    // The key of the custom field a Dance Organiser import keeps levels in
+    // (#2806): a `custom_field_defs.key` value, classified with custom field
+    // definitions, not a settings key.
+    'kDanceOrganiserLevelFieldKey',
   };
 
   /// Non-constant expressions passed as the key to a settings call, each with

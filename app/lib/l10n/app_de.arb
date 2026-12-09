@@ -7774,6 +7774,10 @@
   "@fileDialogTypeCompanionUsr": {
     "x-sourceSha256": "b2ce336e9fe2cae14103c5a112ba0b9e0779fde39bbef3608debdc9a484ca7f7"
   },
+  "fileDialogTypeDanceOrganiser": "Dance-Organiser-Datenbank",
+  "@fileDialogTypeDanceOrganiser": {
+    "x-sourceSha256": "bb73ba587c0caeb94fdec95df3bbe10112ccc40459964706ac8fbb3dce5279d7"
+  },
   "fileDialogTypeDiagnosticsLog": "Diagnoseprotokoll",
   "@fileDialogTypeDiagnosticsLog": {
     "x-sourceSha256": "b360224c51bbe0794b72d16f15a777cf23c2ee71a7978f68f81b4173411d7ecf"
@@ -7797,6 +7801,10 @@
   "importSourceLabelCallersCompanionUsr": "einer Caller's Companion .USR-Datei",
   "@importSourceLabelCallersCompanionUsr": {
     "x-sourceSha256": "fe3368658bcbd481f1c13d3444c3ca896705dcef767e6479502bc90435e81988"
+  },
+  "importSourceLabelDanceOrganiser": "einer Dance-Organiser-Datenbank",
+  "@importSourceLabelDanceOrganiser": {
+    "x-sourceSha256": "538d615fae43bf8b716ea85cc8911cd9c62c3d640ace53b5a3af1329c3b88587"
   },
   "importSourceLabelTitleList": "einer Liste von Titeln",
   "@importSourceLabelTitleList": {
@@ -8318,6 +8326,14 @@
   "@importIssueUnmappedType": {
     "x-sourceSha256": "845eca2d00487b37f677dfd37b12132d108d17c2ad7805c7945b02388a64d06e"
   },
+  "importIssueDanceOrganiserFormUndecided": "Der Stil sagt nicht, ob es ein Contra, ein englischer Tanz oder ein Square ist. Der Tanz wird als Contra importiert, Stil und Format stehen in den Notizen; ändere den Typ beim Bearbeiten.",
+  "@importIssueDanceOrganiserFormUndecided": {
+    "x-sourceSha256": "447f8473c0e69553f8b4f88afdef4df81cde218c16edd0ac98859f1661475cc0"
+  },
+  "importIssueDanceOrganiserInstructionsIncomplete": "Die Anleitung konnte nicht vollständig gelesen werden; was gelesen wurde, bleibt erhalten.",
+  "@importIssueDanceOrganiserInstructionsIncomplete": {
+    "x-sourceSha256": "c1537b9c470f67691e171d23a18d71488281710318a68d3ed7df8d8e22cbda2d"
+  },
   "importIssueUnparsedDate": "Das Datum ({field}) konnte nicht gelesen werden; nicht gesetzt.",
   "@importIssueUnparsedDate": {
     "x-sourceSha256": "db2976559bc7a91166b1bad756bd6c1e906372bfd313dca6838581059d945134"
@@ -8410,6 +8426,18 @@
   "@importRecordErrorNotUsrDatabase": {
     "x-sourceSha256": "d4272b4389663e1af9b75ebbbb40f07bb22d6bee653a3b8e6a1c8043351dd256"
   },
+  "importRecordErrorNotAccessDatabase": "Das ist keine Dance-Organiser-Datenbank. Wähle DanceOrg.mdb aus dem Dance-Organiser-Ordner.",
+  "@importRecordErrorNotAccessDatabase": {
+    "x-sourceSha256": "3bcc230469c9a0b9da7f952955dd9b9c0833487290e7bbf677bfa2f89faaf01b"
+  },
+  "importRecordErrorEncryptedDatabase": "Diese Datenbank ist verschlüsselt, und Caller's Compendium kann keine verschlüsselte Datenbank lesen.",
+  "@importRecordErrorEncryptedDatabase": {
+    "x-sourceSha256": "6be856a47020df41f87a7da3605ddec71b2dee17f2f4da4d92df4cd04f97818f"
+  },
+  "importRecordErrorNotDanceOrganiserDatabase": "Diese Datenbank enthält keine Dance-Organiser-Tänze. Wähle DanceOrg.mdb aus dem Dance-Organiser-Ordner.",
+  "@importRecordErrorNotDanceOrganiserDatabase": {
+    "x-sourceSha256": "0456ad59597f38c54735551cba7671c7dc85dbb5889e8a7ff6715b5de0aa1c98"
+  },
   "importRecordErrorFileTooLarge": "Diese Datei ist zu groß für den Import. Wähle eine kleinere Datei oder teile sie in mehrere Teile auf.",
   "@importRecordErrorFileTooLarge": {
     "x-sourceSha256": "79a5829b484be175af4b564873c42fe35b20fbd232e786d533b1c3d0dc782bb4"
@@ -8441,6 +8469,58 @@
   "importReviewChooseUsr": ".USR-Datei auswählen…",
   "@importReviewChooseUsr": {
     "x-sourceSha256": "2bae3b7c6b8f6d179dcc3a27d7c40e9f4041c8d0dcc992bdbec620dc342642a7"
+  },
+  "importDanceOrganiserHint": "Wähle deine Dance-Organiser-Datenbank DanceOrg.mdb aus, um ihre Tänze zu übernehmen. Die Datenbank enthält neben deinen Tänzen auch das Repertoire von Colin Hume, deshalb ist anfangs nichts ausgewählt: Wähle die Tänze bei der Prüfung aus. Deiner Bibliothek wird nichts hinzugefügt, bis du bestätigst.",
+  "@importDanceOrganiserHint": {
+    "x-sourceSha256": "ddd607c399534b29798a2f7e8f40fa8260b987baca2162c34bfa38c76eb220eb"
+  },
+  "importDanceOrganiserPickFile": "DanceOrg.mdb auswählen …",
+  "@importDanceOrganiserPickFile": {
+    "x-sourceSha256": "3412f1a374477fc7a0d76a4a83fbed8b43b1fe8030da75feeb4f58f4c7f4ec4e"
+  },
+  "importDanceOrganiserFiltersTitle": "Tänze auswählen",
+  "@importDanceOrganiserFiltersTitle": {
+    "x-sourceSha256": "6699a246dd74379e3b1d27ba2bbb0fabcf60435df2e1d81c527f77d1d2f4715d"
+  },
+  "importDanceOrganiserFiltersHint": "Noch ist nichts ausgewählt. Lege einen dieser Filter fest und wähle die passenden Tänze aus, oder wähle unten einzelne Tänze.",
+  "@importDanceOrganiserFiltersHint": {
+    "x-sourceSha256": "6cbc13be878494bbdccd188ceacbb29de7b08dca293064dcf9d8e9ecfb2ae019"
+  },
+  "importDanceOrganiserFilterHasInstructions": "Nur Tänze mit Anleitung",
+  "@importDanceOrganiserFilterHasInstructions": {
+    "x-sourceSha256": "d3c07cca21153fd42468f91ccfa5542011554423d8dadcd0bf7b114857d90e82"
+  },
+  "importDanceOrganiserFilterMinCalled": "Mindestens so oft gecallt",
+  "@importDanceOrganiserFilterMinCalled": {
+    "x-sourceSha256": "04df1adbc477070d58fde24168c2264ef427ba5826387eec0e74d5e54541aafc"
+  },
+  "importDanceOrganiserFilterMinCalledHelp": "Wie oft gecallt, nach der Zählung von Dance Organiser",
+  "@importDanceOrganiserFilterMinCalledHelp": {
+    "x-sourceSha256": "d39a94f252fc26c4d60428608663da5ee181981d4751f982cbb6b83cebc7b5c3"
+  },
+  "importDanceOrganiserFilterFormat": "Format",
+  "@importDanceOrganiserFilterFormat": {
+    "x-sourceSha256": "2f343666aaa88c44430b12e6ab8a29591a069de76541125e83ff1b5acc367bf2"
+  },
+  "importDanceOrganiserFilterStyle": "Stil",
+  "@importDanceOrganiserFilterStyle": {
+    "x-sourceSha256": "7e744141b40ea5501412e42c8b40fd0b05f1608aa2e4073944ccccbd82f24ee8"
+  },
+  "importDanceOrganiserFilterAny": "Alle",
+  "@importDanceOrganiserFilterAny": {
+    "x-sourceSha256": "2b505597daa736f13c2910c260e8deb1af3b20ffe375eb5e01a003e92f541db9"
+  },
+  "importDanceOrganiserSelectMatching": "Passende Tänze auswählen",
+  "@importDanceOrganiserSelectMatching": {
+    "x-sourceSha256": "c341f553a67715ce620f45eb670dd1a3acfbde19602272f38fdb9a365c2b013c"
+  },
+  "importDanceOrganiserSelectNone": "Keine auswählen",
+  "@importDanceOrganiserSelectNone": {
+    "x-sourceSha256": "41afe0e7041c05e62d93d5f31e084e21d9b399adfdcbccc73521611ba6042ba7"
+  },
+  "importDanceOrganiserSelectedCount": "{selected} von {total} ausgewählt",
+  "@importDanceOrganiserSelectedCount": {
+    "x-sourceSha256": "73ffb823f5889bf19ae15483067d49f127a0fdfde057f4828fd4027065c9681b"
   },
   "importReviewFileReady": "Datei bereit.",
   "@importReviewFileReady": {

@@ -7581,6 +7581,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get fileDialogTypeCompanionUsr => 'Caller’s Companion .USR';
 
   @override
+  String get fileDialogTypeDanceOrganiser => 'Dance Organiser データベース';
+
+  @override
   String get fileDialogTypeDiagnosticsLog => '診断ログ';
 
   @override
@@ -7598,6 +7601,9 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get importSourceLabelCallersCompanionUsr =>
       'Caller\'s Companion .USRファイル';
+
+  @override
+  String get importSourceLabelDanceOrganiser => 'Dance Organiser データベース';
 
   @override
   String get importSourceLabelTitleList => 'タイトルのリスト';
@@ -8165,6 +8171,14 @@ class AppLocalizationsJa extends AppLocalizations {
       'ダンスの種類を認識できませんでした。コントラとしてインポートし、ノートに保持しました。';
 
   @override
+  String get importIssueDanceOrganiserFormUndecided =>
+      'スタイルからは、コントラ・イングリッシュ・スクエアのどれかが分かりません。コントラとして取り込み、スタイルとフォーマットはメモに残します。編集時に種類を変更してください。';
+
+  @override
+  String get importIssueDanceOrganiserInstructionsIncomplete =>
+      '説明を最後まで読み込めませんでした。読み込めた部分は残してあります。';
+
+  @override
   String importIssueUnparsedDate(String field) {
     return '$fieldの日付を読み取れませんでした。未設定のままです。';
   }
@@ -8254,6 +8268,18 @@ class AppLocalizationsJa extends AppLocalizations {
       'これはCaller\'s Companionのデータファイル（.USR）ではありません。Caller\'s Companionのデータフォルダー内にある.USRファイルを探してください。';
 
   @override
+  String get importRecordErrorNotAccessDatabase =>
+      'これは Dance Organiser のデータベースではありません。Dance Organiser のフォルダーにある DanceOrg.mdb を選んでください。';
+
+  @override
+  String get importRecordErrorEncryptedDatabase =>
+      'このデータベースは暗号化されています。Caller\'s Compendium は暗号化されたデータベースを読み込めません。';
+
+  @override
+  String get importRecordErrorNotDanceOrganiserDatabase =>
+      'このデータベースには Dance Organiser のダンスがありません。Dance Organiser のフォルダーにある DanceOrg.mdb を選んでください。';
+
+  @override
   String get importRecordErrorFileTooLarge =>
       'ファイルが大きすぎてインポートできません。より小さいファイルを選ぶか、いくつかに分割してください。';
 
@@ -8279,6 +8305,50 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get importReviewChooseUsr => '.USRファイルを選択…';
+
+  @override
+  String get importDanceOrganiserHint =>
+      'Dance Organiser のデータベース DanceOrg.mdb を選んで、ダンスを取り込みます。あなたのダンスに加えて Colin Hume のレパートリーも入っているため、最初は何も選択されていません。確認画面で取り込むダンスを選んでください。確定するまでライブラリには何も追加されません。';
+
+  @override
+  String get importDanceOrganiserPickFile => 'DanceOrg.mdb を選ぶ…';
+
+  @override
+  String get importDanceOrganiserFiltersTitle => 'ダンスを選ぶ';
+
+  @override
+  String get importDanceOrganiserFiltersHint =>
+      'まだ何も選択されていません。いずれかの条件を設定して一致するダンスを選択するか、下で一つずつ選んでください。';
+
+  @override
+  String get importDanceOrganiserFilterHasInstructions => '説明のあるダンスのみ';
+
+  @override
+  String get importDanceOrganiserFilterMinCalled => 'コールした回数（以上）';
+
+  @override
+  String get importDanceOrganiserFilterMinCalledHelp =>
+      'Dance Organiser が数えたコール回数';
+
+  @override
+  String get importDanceOrganiserFilterFormat => 'フォーマット';
+
+  @override
+  String get importDanceOrganiserFilterStyle => 'スタイル';
+
+  @override
+  String get importDanceOrganiserFilterAny => 'すべて';
+
+  @override
+  String get importDanceOrganiserSelectMatching => '一致するダンスを選択';
+
+  @override
+  String get importDanceOrganiserSelectNone => '選択を解除';
+
+  @override
+  String importDanceOrganiserSelectedCount(int selected, int total) {
+    return '$total 件中 $selected 件を選択';
+  }
 
   @override
   String get importReviewFileReady => 'ファイルの準備ができました。';

@@ -7953,6 +7953,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get fileDialogTypeCompanionUsr => 'Caller’s Companion .USR';
 
   @override
+  String get fileDialogTypeDanceOrganiser => 'Dance Organiser-database';
+
+  @override
   String get fileDialogTypeDiagnosticsLog => 'Diagnoselogboek';
 
   @override
@@ -7970,6 +7973,9 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get importSourceLabelCallersCompanionUsr =>
       'een Caller\'s Companion .USR-bestand';
+
+  @override
+  String get importSourceLabelDanceOrganiser => 'een Dance Organiser-database';
 
   @override
   String get importSourceLabelTitleList => 'een lijst met titels';
@@ -8558,6 +8564,14 @@ class AppLocalizationsNl extends AppLocalizations {
       'Een danstype werd niet herkend; geïmporteerd als contra en bewaard in de notities.';
 
   @override
+  String get importIssueDanceOrganiserFormUndecided =>
+      'De stijl zegt niet of het een contra, een Engelse dans of een square is. Hij wordt als contra geïmporteerd, met stijl en formatie in de notities; wijzig het type als je hem bewerkt.';
+
+  @override
+  String get importIssueDanceOrganiserInstructionsIncomplete =>
+      'De instructies konden niet volledig worden gelezen; wat gelezen is, blijft bewaard.';
+
+  @override
   String importIssueUnparsedDate(String field) {
     return 'De datum ($field) kon niet worden gelezen; niet ingesteld.';
   }
@@ -8652,6 +8666,18 @@ class AppLocalizationsNl extends AppLocalizations {
       'Dit is geen Caller\'s Companion-gegevensbestand (.USR). Zoek in Caller\'s Companion het .USR-bestand in de gegevensmap.';
 
   @override
+  String get importRecordErrorNotAccessDatabase =>
+      'Dit is geen Dance Organiser-database. Kies DanceOrg.mdb in de map van Dance Organiser.';
+
+  @override
+  String get importRecordErrorEncryptedDatabase =>
+      'Deze database is versleuteld, en Caller\'s Compendium kan geen versleutelde database lezen.';
+
+  @override
+  String get importRecordErrorNotDanceOrganiserDatabase =>
+      'Deze database bevat geen Dance Organiser-dansen. Kies DanceOrg.mdb in de map van Dance Organiser.';
+
+  @override
   String get importRecordErrorFileTooLarge =>
       'Dit bestand is te groot om te importeren. Kies een kleiner bestand of splits het in delen.';
 
@@ -8678,6 +8704,51 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get importReviewChooseUsr => 'Kies .USR-bestand…';
+
+  @override
+  String get importDanceOrganiserHint =>
+      'Kies je Dance Organiser-database, DanceOrg.mdb, om de dansen ervan over te nemen. Die bevat naast de jouwe ook het repertoire van Colin Hume, dus in het begin is niets geselecteerd: kies tijdens de controle welke dansen je importeert. Er wordt niets aan je bibliotheek toegevoegd tot je bevestigt.';
+
+  @override
+  String get importDanceOrganiserPickFile => 'DanceOrg.mdb kiezen…';
+
+  @override
+  String get importDanceOrganiserFiltersTitle => 'Dansen kiezen';
+
+  @override
+  String get importDanceOrganiserFiltersHint =>
+      'Er is nog niets geselecteerd. Stel een van deze filters in en selecteer de dansen die erbij passen, of kies hieronder dansen één voor één.';
+
+  @override
+  String get importDanceOrganiserFilterHasInstructions =>
+      'Alleen dansen met instructies';
+
+  @override
+  String get importDanceOrganiserFilterMinCalled => 'Minstens zo vaak gecalld';
+
+  @override
+  String get importDanceOrganiserFilterMinCalledHelp =>
+      'Aantal keer gecalld, zoals Dance Organiser het telt';
+
+  @override
+  String get importDanceOrganiserFilterFormat => 'Formatie';
+
+  @override
+  String get importDanceOrganiserFilterStyle => 'Stijl';
+
+  @override
+  String get importDanceOrganiserFilterAny => 'Alle';
+
+  @override
+  String get importDanceOrganiserSelectMatching => 'Passende dansen selecteren';
+
+  @override
+  String get importDanceOrganiserSelectNone => 'Niets selecteren';
+
+  @override
+  String importDanceOrganiserSelectedCount(int selected, int total) {
+    return '$selected van $total geselecteerd';
+  }
 
   @override
   String get importReviewFileReady => 'Bestand klaar.';

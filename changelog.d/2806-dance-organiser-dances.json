@@ -1,0 +1,17 @@
+{
+  "id": "2806-dance-organiser-dances",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "You can bring your dances across from Dance Organiser: choose **a Dance Organiser database** under **Import dances** and pick your DanceOrg.mdb. Its titles, authors, formats, keys, tunes, notes, collections and instructions come across, and each dance's level goes into a **Dance Organiser level** custom field. Because the file also holds Colin Hume's own repertoire, the review starts with nothing selected and offers filters (dances with instructions, called at least a number of times, format and style) to choose quickly."
+    ],
+    "fixed": [
+      "In the import review, a dance from your own text or Markdown file now names that file as its source instead of a spreadsheet."
+    ]
+  },
+  "core": {
+    "added": [
+      "Add the Dance Organiser import: `DanceOrganiserAdapter` and `mapDanceOrganiserDance` over a `DanceOrganiserDatabase` of `Dances` rows, `DanceOrganiserImporter` for the level custom field and published sources, the review filter helpers, a bounded RTF-to-text reader (`rtfToPlainText`), and the `notAccessDatabase`, `encryptedDatabase` and `notDanceOrganiserDatabase` import error codes."
+    ]
+  }
+}

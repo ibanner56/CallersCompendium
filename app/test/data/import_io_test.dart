@@ -878,9 +878,9 @@ void main() {
 
   group('defaultImportSources', () {
     test('returns the canonical [TitleList, CallersBox, ContraDB, GenericJson, '
-        'CC .USR, CSV, text document] list', () {
+        'CC .USR, Dance Organiser, CSV, text document] list', () {
       final sources = defaultImportSources();
-      expect(sources, hasLength(7));
+      expect(sources, hasLength(8));
       expect(sources[0].kind, ImportSourceKind.titleList);
       expect(sources[1].kind, ImportSourceKind.callersBox);
       expect(sources[2].kind, ImportSourceKind.contraDb);
@@ -899,15 +899,22 @@ void main() {
       expect(sources[0].urlBuilder, isNull);
       expect(sources[0].matchesUrl, isNull);
       expect(sources[0].bytePicker, isNull);
-      // The CC .USR, the spreadsheet (#2329) and the text document (#2330)
-      // are the byte-based sources (file pickers); none has URL affordances.
-      for (final byteSource in [sources[4], sources[5], sources[6]]) {
+      // The CC .USR, a Dance Organiser database (#2806), the spreadsheet
+      // (#2329) and the text document (#2330) are the byte-based sources
+      // (file pickers); none has URL affordances.
+      for (final byteSource in [
+        sources[4],
+        sources[5],
+        sources[6],
+        sources[7],
+      ]) {
         expect(byteSource.bytePicker, isNotNull);
         expect(byteSource.urlBuilder, isNull);
         expect(byteSource.matchesUrl, isNull);
       }
-      expect(sources[5].kind, ImportSourceKind.csv);
-      expect(sources[6].kind, ImportSourceKind.textDocument);
+      expect(sources[5].kind, ImportSourceKind.danceOrganiser);
+      expect(sources[6].kind, ImportSourceKind.csv);
+      expect(sources[7].kind, ImportSourceKind.textDocument);
     });
 
     test('order and default selection are separate: The Caller\'s Box is '

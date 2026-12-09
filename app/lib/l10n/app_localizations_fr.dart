@@ -8017,6 +8017,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get fileDialogTypeCompanionUsr => 'Caller’s Companion .USR';
 
   @override
+  String get fileDialogTypeDanceOrganiser => 'Base de données Dance Organiser';
+
+  @override
   String get fileDialogTypeDiagnosticsLog => 'Journal de diagnostic';
 
   @override
@@ -8034,6 +8037,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get importSourceLabelCallersCompanionUsr =>
       'un fichier .USR de Caller\'s Companion';
+
+  @override
+  String get importSourceLabelDanceOrganiser =>
+      'une base de données Dance Organiser';
 
   @override
   String get importSourceLabelTitleList => 'une liste de titres';
@@ -8623,6 +8630,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Un type de danse n’a pas été reconnu ; importé comme contra et conservé dans les notes.';
 
   @override
+  String get importIssueDanceOrganiserFormUndecided =>
+      'Son style ne dit pas s’il s’agit d’une contredanse, d’une danse anglaise ou d’un square. Elle sera importée comme contredanse, avec son style et son format dans les notes ; changez le type en la modifiant.';
+
+  @override
+  String get importIssueDanceOrganiserInstructionsIncomplete =>
+      'Ses instructions n’ont pas pu être lues en entier ; ce qui a été lu est conservé.';
+
+  @override
   String importIssueUnparsedDate(String field) {
     return 'La date $field n’a pas pu être lue ; non définie.';
   }
@@ -8716,6 +8731,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ce n’est pas un fichier de données Caller\'s Companion (.USR). Dans Caller\'s Companion, cherchez le fichier .USR dans son dossier de données.';
 
   @override
+  String get importRecordErrorNotAccessDatabase =>
+      'Ce n’est pas une base de données Dance Organiser. Choisissez DanceOrg.mdb dans le dossier de Dance Organiser.';
+
+  @override
+  String get importRecordErrorEncryptedDatabase =>
+      'Cette base de données est chiffrée, et Caller’s Compendium ne peut pas lire une base chiffrée.';
+
+  @override
+  String get importRecordErrorNotDanceOrganiserDatabase =>
+      'Cette base de données ne contient aucune danse Dance Organiser. Choisissez DanceOrg.mdb dans le dossier de Dance Organiser.';
+
+  @override
   String get importRecordErrorFileTooLarge =>
       'Ce fichier est trop volumineux pour être importé. Choisissez un fichier plus petit, ou découpez-le en plusieurs parties.';
 
@@ -8744,6 +8771,52 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get importReviewChooseUsr => 'Choisir un fichier .USR…';
+
+  @override
+  String get importDanceOrganiserHint =>
+      'Choisissez votre base de données Dance Organiser, DanceOrg.mdb, pour en reprendre les danses. Elle contient le répertoire de Colin Hume en plus du vôtre : rien n’est donc sélectionné au départ, choisissez les danses à importer pendant la vérification. Rien n’est ajouté à votre bibliothèque avant votre confirmation.';
+
+  @override
+  String get importDanceOrganiserPickFile => 'Choisir DanceOrg.mdb…';
+
+  @override
+  String get importDanceOrganiserFiltersTitle => 'Choisir des danses';
+
+  @override
+  String get importDanceOrganiserFiltersHint =>
+      'Rien n’est encore sélectionné. Réglez un de ces filtres et sélectionnez les danses qui y correspondent, ou choisissez les danses une par une ci-dessous.';
+
+  @override
+  String get importDanceOrganiserFilterHasInstructions =>
+      'Seulement les danses avec des instructions';
+
+  @override
+  String get importDanceOrganiserFilterMinCalled => 'Annoncée au moins';
+
+  @override
+  String get importDanceOrganiserFilterMinCalledHelp =>
+      'Nombre de fois annoncée, tel que Dance Organiser le compte';
+
+  @override
+  String get importDanceOrganiserFilterFormat => 'Format';
+
+  @override
+  String get importDanceOrganiserFilterStyle => 'Style';
+
+  @override
+  String get importDanceOrganiserFilterAny => 'Tous';
+
+  @override
+  String get importDanceOrganiserSelectMatching =>
+      'Sélectionner les danses correspondantes';
+
+  @override
+  String get importDanceOrganiserSelectNone => 'Ne rien sélectionner';
+
+  @override
+  String importDanceOrganiserSelectedCount(int selected, int total) {
+    return '$selected sur $total sélectionnées';
+  }
 
   @override
   String get importReviewFileReady => 'Fichier prêt.';

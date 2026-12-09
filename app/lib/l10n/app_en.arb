@@ -10428,6 +10428,10 @@
   "@fileDialogTypeCompanionUsr": {
     "description": "Name of the Caller's Companion .USR filter in the native import file dialog. Product and file-type names; not translated."
   },
+  "fileDialogTypeDanceOrganiser": "Dance Organiser database",
+  "@fileDialogTypeDanceOrganiser": {
+    "description": "Name of the Dance Organiser database (.mdb) filter in the native import file dialog (#2806). Dance Organiser is a product name; not translated."
+  },
   "fileDialogTypeDiagnosticsLog": "Diagnostics log",
   "@fileDialogTypeDiagnosticsLog": {
     "description": "Name of the diagnostics-log filter in the native save dialog."
@@ -10451,6 +10455,10 @@
   "importSourceLabelCallersCompanionUsr": "a Caller's Companion .USR file",
   "@importSourceLabelCallersCompanionUsr": {
     "description": "Name of the Caller's Companion .USR binary import source, shown in the import-source dropdown and headings."
+  },
+  "importSourceLabelDanceOrganiser": "a Dance Organiser database",
+  "@importSourceLabelDanceOrganiser": {
+    "description": "Import source: a Dance Organiser database file (DanceOrg.mdb, #2806). Fills \"Import from {source}.\" and the source dropdown. Dance Organiser is a product name."
   },
   "importSourceLabelTitleList": "a list of titles",
   "@importSourceLabelTitleList": {
@@ -11160,6 +11168,14 @@
   "@importIssueUnmappedType": {
     "description": "Import note: a dance-type string wasn't recognized; the dance was imported as a contra with the original value kept in the notes."
   },
+  "importIssueDanceOrganiserFormUndecided": "Its style doesn't say whether it's a contra, English or square dance. It will be imported as a contra, with its style and format in the notes; change the type when you edit it.",
+  "@importIssueDanceOrganiserFormUndecided": {
+    "description": "Import note on a Dance Organiser dance whose Style names no form (#2806). The caller decides: the note is never a silent guess."
+  },
+  "importIssueDanceOrganiserInstructionsIncomplete": "Its instructions couldn't be read in full; what was read is kept.",
+  "@importIssueDanceOrganiserInstructionsIncomplete": {
+    "description": "Import note: a Dance Organiser dance's RTF instructions were damaged or over a size limit (#2806)."
+  },
   "importIssueUnparsedDate": "The {field} date couldn't be read; left unset.",
   "@importIssueUnparsedDate": {
     "description": "Import note: a date value couldn't be parsed and was left unset. {field} is the localized date-field name (composed/revised).",
@@ -11280,6 +11296,18 @@
   "@importRecordErrorNotUsrDatabase": {
     "description": "Import review: the file is not a readable Caller's Companion .USR database (ImportErrorCode.notUsrDatabase). Typed; raw error detail is not shown (CWE-209)."
   },
+  "importRecordErrorNotAccessDatabase": "This isn't a Dance Organiser database. Choose DanceOrg.mdb from the Dance Organiser folder.",
+  "@importRecordErrorNotAccessDatabase": {
+    "description": "Import review: the file is not a readable Microsoft Access database (ImportErrorCode.notAccessDatabase, #2806). Typed; raw error detail is not shown (CWE-209)."
+  },
+  "importRecordErrorEncryptedDatabase": "This database is encrypted, and Caller's Compendium can't read an encrypted database.",
+  "@importRecordErrorEncryptedDatabase": {
+    "description": "Import review: the Access database is encrypted (ImportErrorCode.encryptedDatabase, #2806)."
+  },
+  "importRecordErrorNotDanceOrganiserDatabase": "This database has no Dance Organiser dances. Choose DanceOrg.mdb from the Dance Organiser folder.",
+  "@importRecordErrorNotDanceOrganiserDatabase": {
+    "description": "Import review: an Access database with no Dances table (ImportErrorCode.notDanceOrganiserDatabase, #2806)."
+  },
   "importRecordErrorFileTooLarge": "That file is too large to import. Choose a smaller file, or split it into parts.",
   "@importRecordErrorFileTooLarge": {
     "description": "Import review: the file exceeds the import size or structure limits (ImportErrorCode.fileTooLarge). Typed; raw error detail is not shown (CWE-209)."
@@ -11311,6 +11339,66 @@
   "importReviewChooseUsr": "Choose .USR file…",
   "@importReviewChooseUsr": {
     "description": "Button to pick a Caller's Companion .USR file."
+  },
+  "importDanceOrganiserHint": "Choose your Dance Organiser database, DanceOrg.mdb, to bring its dances across. It holds Colin Hume's repertoire as well as yours, so nothing is selected at first: choose the dances to import in the review. Nothing is added to your library until you confirm.",
+  "@importDanceOrganiserHint": {
+    "description": "Subtitle of the Dance Organiser import input step (#2806). DanceOrg.mdb is a file name; Colin Hume is the program's author."
+  },
+  "importDanceOrganiserPickFile": "Choose DanceOrg.mdb…",
+  "@importDanceOrganiserPickFile": {
+    "description": "Button that opens the file picker for a Dance Organiser database (#2806). DanceOrg.mdb is a file name."
+  },
+  "importDanceOrganiserFiltersTitle": "Choose dances",
+  "@importDanceOrganiserFiltersTitle": {
+    "description": "Heading of the Dance Organiser review's filter card (#2806)."
+  },
+  "importDanceOrganiserFiltersHint": "Nothing is selected yet. Set any of these and select the dances that match, or choose dances one by one below.",
+  "@importDanceOrganiserFiltersHint": {
+    "description": "Explains the Dance Organiser review's filters: the review opens with nothing selected (#2806)."
+  },
+  "importDanceOrganiserFilterHasInstructions": "Only dances with instructions",
+  "@importDanceOrganiserFilterHasInstructions": {
+    "description": "Filter checkbox in the Dance Organiser review: only dances whose instructions are filled in (#2806)."
+  },
+  "importDanceOrganiserFilterMinCalled": "Called at least",
+  "@importDanceOrganiserFilterMinCalled": {
+    "description": "Label of the number field filtering Dance Organiser dances by how many times they were called (#2806)."
+  },
+  "importDanceOrganiserFilterMinCalledHelp": "Times called, as Dance Organiser counts them",
+  "@importDanceOrganiserFilterMinCalledHelp": {
+    "description": "Helper under the \"Called at least\" field: the count is Dance Organiser's own, which is not imported (#2806)."
+  },
+  "importDanceOrganiserFilterFormat": "Format",
+  "@importDanceOrganiserFilterFormat": {
+    "description": "Label of the Dance Organiser review's format filter, Dance Organiser's name for the formation (#2806)."
+  },
+  "importDanceOrganiserFilterStyle": "Style",
+  "@importDanceOrganiserFilterStyle": {
+    "description": "Label of the Dance Organiser review's style filter, Dance Organiser's name for the kind of dance (#2806)."
+  },
+  "importDanceOrganiserFilterAny": "Any",
+  "@importDanceOrganiserFilterAny": {
+    "description": "The first choice of the format and style filters: no filter (#2806)."
+  },
+  "importDanceOrganiserSelectMatching": "Select matching dances",
+  "@importDanceOrganiserSelectMatching": {
+    "description": "Button that selects the Dance Organiser dances the filters match, and unselects the rest (#2806)."
+  },
+  "importDanceOrganiserSelectNone": "Select none",
+  "@importDanceOrganiserSelectNone": {
+    "description": "Button that unselects every Dance Organiser dance (#2806)."
+  },
+  "importDanceOrganiserSelectedCount": "{selected} of {total} selected",
+  "@importDanceOrganiserSelectedCount": {
+    "description": "Count of Dance Organiser dances selected for import (#2806).",
+    "placeholders": {
+      "selected": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   },
   "importReviewFileReady": "File ready.",
   "@importReviewFileReady": {
