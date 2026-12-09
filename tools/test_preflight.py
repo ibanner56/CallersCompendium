@@ -137,7 +137,7 @@ def test_require_available_fails_unavailable_gate() -> None:
 
 def test_toolchain_steps_use_pinned_fvm_commands() -> None:
     toolchain_steps = [step for step in preflight.STEPS if not step.fast]
-    assert len(toolchain_steps) == 12
+    assert len(toolchain_steps) == 13
     for step in toolchain_steps:
         assert step.needs_binary == "fvm", step.name
         assert all(command[0] == "fvm" for command in step.commands), step.name
@@ -2860,8 +2860,8 @@ def test_scopes_follow_ci_routing_narrowed_to_a_suites_own_inputs() -> None:
             CORE_CHANGE + (b"pubspec.lock",), {V, C, A, S}, set()),
         "the generated classification document is core's test input": (
             (b"docs/dev/data-classification.md",), {V, C}, set()),
-        "the third-party notices are an app test input": (
-            (b"THIRD_PARTY_NOTICES.md",), {V, A}, set()),
+        "the third-party notices are validate's input, not the app suite's": (
+            (b"THIRD_PARTY_NOTICES.md",), {V}, set()),
         "Markdown under the app beside a core change is the app suite's input": (
             CORE_CHANGE + (b"app/assets/docs/user/settings.md",), {V, C, A}, {S}),
         "Markdown outside the packages beside a core change is no suite's": (
@@ -3439,7 +3439,6 @@ def test_inputs_are_the_paths_ci_routes_to_a_suite() -> None:
         "app/README.md",
         "app/assets/docs/user/settings.md",
         "pubspec.lock",
-        "THIRD_PARTY_NOTICES.md",
     }, preflight.inputs_of(A, change)
     assert preflight.inputs_of(S, change) == ("pubspec.lock",)
     assert preflight.inputs_of(A, CORE_CHANGE) == ()
