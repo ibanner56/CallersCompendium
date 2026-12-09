@@ -560,6 +560,13 @@ across-the-set quarter. The pair is read where it stands, before §8.5.4 would s
 dancer back to a side. An `allemande` pair in the same place still refuses: its landing is not
 known.
 
+```
+partners after Trip to Joy's long-wave balances:   partners shoulder round right 3/4:
+
+L1-A  .   R1-A  .    .                            R1-A  .    .    .   L2-B   (R1-A faces →)
+ .    .   R2-B  .   L2-B                          L1-A  .    .    .   R2-B   (L1-A faces ←)
+```
+
 **A shoulder round across a band into the centre column, while the other role shifts.**
 *(Agent's call, 2026-12-09, from Hudson's grid for For Brinda, Caller's Box 15221.)* In a
 `meanwhile` whose only other part shifts the other role, a one-role `shoulder_round` whose pairs
@@ -570,13 +577,6 @@ one in the band's top row. Every pair must land so, in cells nobody else stands 
 the turn still refuses: Hudson drew One for Larry {Lynn Ackerson variant} (4860), where the
 larks stay on the sides, with the robins beside them in c1 and c3 instead, a drawing this does
 not build.
-
-```
-partners after Trip to Joy's long-wave balances:   partners shoulder round right 3/4:
-
-L1-A  .   R1-A  .    .                            R1-A  .    .    .   L2-B   (R1-A faces →)
- .    .   R2-B  .   L2-B                          L1-A  .    .    .   R2-B   (L1-A faces ←)
-```
 
 **A mad robin with a stated direction.** *(Agent's call, 2026-12-08, from Hudson's positions for
 It's 3 am, and I'm Coming Home (19531, clockwise ¾) and For All, There Exists, Such That (15817,
