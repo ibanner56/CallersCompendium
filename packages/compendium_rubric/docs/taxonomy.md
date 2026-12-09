@@ -3474,15 +3474,19 @@ To be defined later with worked examples.
   - `twoPlaces` — dancer set (taxonomy v40), optional: the dancers who slide **two** places
     rather than one. Caller's Box writes it "Slide right, men slide two places (W past N, M past
     (N;M))": the named pair slides past their neighbour as everyone does, then past each other.
-    So after the one-place slide the two of them in each hands four **trade cells**, keeping their
-    facing *(user-asked 2026-12-02; reading the second place as that trade is the agent's call)*.
+    So after the one-place slide the two of them in each hands four pass along the line: each
+    **keeps their row and takes the other's column**, keeping their facing *(user-asked
+    2026-12-02; Hudson, 2026-12-09, on New Be Do Be Do: "larks don't trade completely, they retain
+    their rows and only trade columns")*. From a short wave facing in, that leaves each row's
+    two side by side facing the same way, a two-faced line, and the checks on a two-faced line
+    apply after it (a flagged Rory O'More is refused, as any figure leaving one standing is).
     They can pass only as the wave's **two centre dancers** after the one-place slide, so a pair
     the slide leaves at the ends of the wave, a hands four in which other than exactly two of them
     slid, and a set in long waves (whose second place would reach into the next hands four) are
     refused (`unresolvableDancerSet`) *(agent's calls)*. A hands four nobody slid in is left alone.
     Only `role1s` and `role2s` are read; `ends`, which has no `WhoSet`, and any other set are
     deferred. Where a one-place slide would step a dancer off the grid, a `twoPlaces` Rory O'More
-    is read as the group's slide alone: the named pair trade cells, and nobody else moves. This
+    is read as the group's slide alone: the named pair trade columns, and nobody else moves. This
     reading is taken only when `who` is everyone, every active dancer has a settled facing, the
     pair are the short wave's two centres in each hands four, and each of them slides toward the
     other; otherwise the slide's refusal stands. It is chosen for the whole set, not per hands
@@ -3492,7 +3496,9 @@ To be defined later with worked examples.
   - **one role's slide** (`who` is `role1s` or `role2s`, no `twoPlaces`): Caller's Box "Women
     slide right (past W)" after "Balance wave of four (NL,WR)" (Renewal, 10679). The women, the
     short wave's centres joining the hand they slide toward, slide past each other and **trade
-    cells**, keeping their facing; everyone else stays where they are *(Hudson's note on Renewal;
+    columns**, each keeping their row and facing, as the pair sliding two places does
+    *(agent's call, 2026-12-09, extending Hudson's two-place ruling: before then they traded
+    rows too)*; everyone else stays where they are *(Hudson's note on Renewal;
     he chose on 2026-12-03 to record the line as the role's Rory O'More)*. The evidence for
     reading the role as the centres: in the Caller's Box snapshot of 2026-03-04 (24,107 records,
     counted 2026-12-03), every one of the 65 lines "Men/Women slide left/right (past M/W)" that

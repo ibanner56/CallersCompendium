@@ -1209,7 +1209,7 @@ Reading the order from the rotation puts in the middle of each band the role eac
 turns there: the women in Pinehurst Road (right hands in), the men in Blue Persuasion (left
 hands in), where Hudson's grid repeats Pinehurst Road's.
 
-Three figures are danced in the line; every other one is refused there, a dance that ends in it
+Four figures are danced in the line; every other one is refused there, a dance that ends in it
 is deferred, as in §8.5.16, and so is a flagged entry (its change-over would re-band the set
 under the wave) or a held progression finishing while it stands:
 
@@ -1226,15 +1226,28 @@ under the wave) or a held progression finishing while it stands:
   row. The band's rows trade: the top row's middle dancer ends in the bottom row's c0 or c4, and
   the bottom row's middle dancer in the top row's *(agent's call, from Hudson's grids for Spin Your
   Top, 2026-12-09; it is danced the same from any right-hand line, such as a partner
-  allemande ¾ leaves, which no grid shows)*.
+  allemande ¾ leaves, which no grid shows)*;
+- the `meanwhile` that enters the line from short waves (below), danced again from it, with the
+  turning role in the middle holding the allemande's hand: the turners go on three quarters as a
+  rigid wheel, each ending one cell from c2 in a band row (where a turner stands east or west of
+  the middle is read from their facing: one facing west stands just east of it; in New Be Do Be Do
+  they end in the rows across from the ones they began the entry in), and each orbiter goes on a quarter round the outside to the side line,
+  into the row of the turner beside them in the line. The orbiters face the way they walk (up on
+  the west side line, clockwise), and each turner faces the orbiter beside them, as Hudson drew
+  them ready to swing *(agent's call, from Hudson's grids for New Be Do Be Do, 2026-12-09)*. It
+  is danced from any wave line with the turning role in its middle and the two turners facing
+  opposite ways, whichever figure formed it; only a swing after it has been drawn.
 
 The line is also entered from short waves: a `meanwhile` of one role's `allemande` ¾ and the other
 role's `orbit` ¼ the other way round, with each band's turning pair one in each of its rows and
 the same distance either side of c2, and its orbiting pair so too. Each dancer is turned about the
 middle of the hands four as a rigid wheel would turn them, the turners three quarters and the
 orbiters a quarter; the four must land on the line down the centre, the turners in its middle and
-the orbiters at its ends, facing across, at four different places along it, and the turners
-holding the allemande's hand; they are drawn in the line's cells north first. In Spin
+the orbiters at its ends, at four different places along it, and the turners holding the
+allemande's hand; they are drawn in the line's cells north first. The turners face as the wheel
+turned them; the orbiters face the way they were walking (east at the north end of the line,
+clockwise), however they started along the set: in New Be Do Be Do the robins start facing away
+from their orbit *(agent's call, from Hudson's grids)*. Everyone must start facing along the set. In Spin
 Your Top the robins in the centres of the short waves allemande left ¾ while the larks orbit
 clockwise ¼:
 
@@ -1253,7 +1266,8 @@ cells, and the two face opposite ways across the set.
 Measured on the Caller's Box mirror against `rubric` at `02ff09d5`, together with §8.5.6's
 shoulder round: Pinehurst Road and Blue Persuasion compile, progressing on the last allemande.
 Spin Your Top compiles from the short-wave entry and the right and left through (measured against
-`rubric` at `d6b0d1f1`: +1, none lost, no placement moved).
+`rubric` at `d6b0d1f1`: +1, none lost, no placement moved), and New Be Do Be Do from the entry
+and the exit (against `79b28a7d`: +1, none lost, no placement moved).
 Not built: spin the top from the line (Matt's Maelstrom), a chain or other figure from it, and a
 shadow allemande ¾ whose two pairs share a band's centre (Robert's Progression, Bouncing Back
 Again). A one-role shoulder round ¾ while the other role orbits ¼, the Celtic knot, is §8.5.18.
@@ -1321,10 +1335,8 @@ left-shoulder line down the set with nobody waiting out is drawn in the same cel
 
 Measured on the Caller's Box mirror against `rubric` at `edf447b3`: The Evil Twin, Knit the Knot,
 MacNugget's Reel and Winter in the Highlands compile, none lost, no placement moved. Not built: a
-one-role allemande ¾ while the other orbits ¼ from where New Be Do Be Do dances it (Spin Your Top's
-is §8.5.17), a knot entered from the other diagonal or from a line not reached by these moves, and a
-left-shoulder knot with nobody waiting out, which is read as the long wave and refused at its first
-pass.
+knot entered from the other diagonal or from a line not reached by these moves, and a left-shoulder
+knot with nobody waiting out, which is read as the long wave and refused at its first pass.
 
 ## 9. Starting Formations
 

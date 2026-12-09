@@ -438,6 +438,17 @@
 > Nelson in the core set, Chain of Fools, Joseph {Dream Dances version},
 > Kiss the Groom, Infinity Continued), none lost, 11 placements moved.
 >
+> **New Be Do Be Do (2026-12-09)**: the pair sliding two places in a
+> `rory_o_more` now keeps their rows and trades columns (Hudson: "larks
+> don't trade completely, they retain their rows and only trade columns"),
+> and so does one role's slide past each other (the agent's call, to
+> match). The `meanwhile` of one role's allemande ¾ and the other's orbit
+> ¼ is danced a second time out of the long wave down the centre, and an
+> orbiter entering the wave faces the way they walked (`fundamentals.md`
+> §8.5.17; the agent's reading of Hudson's grids). Against `rubric` at
+> `79b28a7d`: New Be Do Be Do compiles, none lost, no placement moved; the
+> Rory change alone moves nothing.
+>
 > **Spin Your Top's spin the top (2026-12-09)**: a `meanwhile` of one
 > role's allemande ¾ and the other role's orbit ¼ the other way round,
 > from short waves with the turning pair in their centres, turns each

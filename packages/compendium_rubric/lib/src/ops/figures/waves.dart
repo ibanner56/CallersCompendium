@@ -1007,8 +1007,9 @@ final class RoryOMore extends Operation {
   /// it "Slide right, men slide two places (W past N, M past (N;M))": the
   /// named pair slides past their neighbour as everyone does, and then past
   /// each other. So after the one-place slide the two of them in each hands
-  /// four trade cells, keeping their facing *(user-asked 2026-12-02; reading
-  /// the second place as that trade is the agent's call)*.
+  /// four pass along the line: each keeps their row and takes the other's
+  /// column, keeping their facing *(user-asked 2026-12-02; Hudson,
+  /// 2026-12-09: "they retain their rows and only trade columns")*.
   final WhoSet? twoPlaces;
 
   /// The dancers who slide. Defaults to the whole wave.
@@ -1033,7 +1034,8 @@ final class RoryOMore extends Operation {
   bool get preservesWaveOffsets => true;
 
   /// [landings] with each hands four's two [twoPlaces] dancers trading the
-  /// cells they slid into, or the reason they cannot.
+  /// columns they slid into, each keeping their row, or the reason they
+  /// cannot.
   ///
   /// The second place is a pass of the two of them, so it is danced only
   /// where they can pass: in a short wave across the set, as its **two centre
@@ -1053,7 +1055,7 @@ final class RoryOMore extends Operation {
   }
 
   /// [landings] with each hands four's two [group] dancers, standing as the
-  /// centres of a short wave across the set, trading cells; the checks
+  /// centres of a short wave across the set, trading columns; the checks
   /// [_secondPlace] describes.
   Result<Map<DancerId, Position>, OpError> _trade(
     Formation formation,
@@ -1109,8 +1111,11 @@ final class RoryOMore extends Operation {
           'no one left to pass',
         );
       }
-      traded[pair[0]] = landings[pair[1]]!;
-      traded[pair[1]] = landings[pair[0]]!;
+      // They pass along the line, so each keeps the row it slid into and
+      // takes the other's column (Hudson, 2026-12-09).
+      final (a, b) = (landings[pair[0]]!, landings[pair[1]]!);
+      traded[pair[0]] = Position(a.row, b.col);
+      traded[pair[1]] = Position(b.row, a.col);
     }
     return Ok<Map<DancerId, Position>, OpError>(traded);
   }
@@ -1307,7 +1312,8 @@ final class RoryOMore extends Operation {
 
   /// A role's slide alone ([_rolePass]): in every hands four where [who]
   /// dances, its two dancers are the short wave's centres and each slides
-  /// toward the other, so they pass and trade cells, keeping their facing.
+  /// toward the other, so they pass and trade columns, keeping their rows
+  /// and facing.
   /// Everyone else stays where they are. `null` when any hands four does not
   /// stand that way, and [_landings] refuses the figure
   /// (`unresolvableDancerSet`) rather than stepping it.
@@ -1344,7 +1350,7 @@ final class RoryOMore extends Operation {
   /// When everyone slides ([who] is everyone), a group slides two places, and
   /// the one-place slide would step a dancer off the grid, the line is read
   /// as that group's slide **alone**, as one role's slide is: the group
-  /// trades cells as the second place does ([_secondPlace]: the wave's two
+  /// trades columns as the second place does ([_secondPlace]: the wave's two
   /// centres in each hands four), from where they stand, and only when each
   /// of them slides toward the other. The choice is made for the whole set,
   /// not per hands four. The reading of "Slide right, men slide two places

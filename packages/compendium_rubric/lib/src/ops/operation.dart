@@ -289,7 +289,8 @@ sealed class Operation {
   /// [StarPromenade] from the line, and an odd-quarter [Allemande] by the
   /// wave's row pairs and a [RightLeftThrough] across when they hold right
   /// hands, are (a [Meanwhile] trading the wave's middle role, or turning
-  /// each hands four into the wave, is handled in its own [apply]); every
+  /// each hands four into the wave or back out of it, is handled in its own
+  /// [apply]); every
   /// other figure is refused there,
   /// since settling would read the line as wave offsets and strand the
   /// dancers in c2.
