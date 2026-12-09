@@ -8179,6 +8179,18 @@ class AppLocalizationsJa extends AppLocalizations {
       '説明を最後まで読み込めませんでした。読み込めた部分は残してあります。';
 
   @override
+  String get importIssueDanceOrganiserProgrammeIncomplete =>
+      '一部のイベントのプログラムが長すぎて最後まで読み込めませんでした。読み込めた部分は残してあります。';
+
+  @override
+  String get importIssueDanceOrganiserEventsSkipped =>
+      'ファイルのイベントが一度に取り込める数を超えています。残りは取り込みませんでした。';
+
+  @override
+  String get importIssueDanceOrganiserEventsUnreadable =>
+      'このファイルのイベントを読み込めなかったため、ダンスだけを取り込めます。';
+
+  @override
   String importIssueUnparsedDate(String field) {
     return '$fieldの日付を読み取れませんでした。未設定のままです。';
   }
@@ -8349,6 +8361,61 @@ class AppLocalizationsJa extends AppLocalizations {
   String importDanceOrganiserSelectedCount(int selected, int total) {
     return '$total 件中 $selected 件を選択';
   }
+
+  @override
+  String get importDanceOrganiserEventsTitle => 'イベント';
+
+  @override
+  String importDanceOrganiserEventsImport(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件のイベントをプログラムとして取り込む',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importDanceOrganiserEventsSummary(int performed, int drafts) {
+    return '開催済み（実施済みとして）: $performed 件。今後（下書きとして）: $drafts 件。';
+  }
+
+  @override
+  String importDanceOrganiserVenuesNew(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '新しい会場 $count 件: $names',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importDanceOrganiserVenuesMatched(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '登録済みの会場 $count 件: $names',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importDanceOrganiserVenuesAsText =>
+      '会場の記録がオフのため、各プログラムは会場をテキストで保持し、会場の連絡先は取り込みません。';
+
+  @override
+  String get importDanceOrganiserEventsNotes =>
+      'これらのイベントのメモと、時刻や報酬として読み取れなかったテキストはプログラムのメモになり、あなたの端末に同期され、共有するセットリストやファイルにも含まれることがあります。';
+
+  @override
+  String get importDanceOrganiserEventTimeLabel => '時刻';
+
+  @override
+  String get importDanceOrganiserEventFeeLabel => '報酬';
+
+  @override
+  String get importDanceOrganiserEventUntitled => 'Dance Organiser のイベント';
 
   @override
   String get importReviewFileReady => 'ファイルの準備ができました。';

@@ -475,6 +475,27 @@ void main() {
       });
     }
 
+    test('events left out or unreadable are whole-file warnings; the dances '
+        'are still read', () async {
+      final adapter = DanceOrganiserAdapter(
+        reader: (_) async => DanceOrganiserDatabase(
+          dances: [_row()],
+          eventsLeftOut: 7,
+          eventsUnreadable: true,
+        ),
+      );
+      final found = await adapter.discover(request());
+      expect(found, hasLength(1));
+      expect(adapter.batchWarnings.map((w) => w.code), [
+        DanceOrganiserIssueCodes.eventsSkipped,
+        DanceOrganiserIssueCodes.eventsUnreadable,
+      ]);
+      // A clean file raises none, and a later discover clears the last.
+      final clean = DanceOrganiserAdapter(reader: reader([_row()]));
+      await clean.discover(request());
+      expect(clean.batchWarnings, isEmpty);
+    });
+
     test('no bytes is an empty file', () async {
       final adapter = DanceOrganiserAdapter(reader: reader([]));
       expect(

@@ -8488,6 +8488,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Its instructions couldn\'t be read in full; what was read is kept.';
 
   @override
+  String get importIssueDanceOrganiserProgrammeIncomplete =>
+      'Some events\' programs were too long to read in full; what was read is kept.';
+
+  @override
+  String get importIssueDanceOrganiserEventsSkipped =>
+      'The file has more events than can be imported at once; the rest were left out.';
+
+  @override
+  String get importIssueDanceOrganiserEventsUnreadable =>
+      'The events in this file couldn\'t be read, so only its dances can be imported.';
+
+  @override
   String importIssueUnparsedDate(String field) {
     return 'The $field date couldn\'t be read; left unset.';
   }
@@ -8663,6 +8675,64 @@ class AppLocalizationsEn extends AppLocalizations {
   String importDanceOrganiserSelectedCount(int selected, int total) {
     return '$selected of $total selected';
   }
+
+  @override
+  String get importDanceOrganiserEventsTitle => 'Events';
+
+  @override
+  String importDanceOrganiserEventsImport(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bring its $count events across as programs',
+      one: 'Bring its 1 event across as a program',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importDanceOrganiserEventsSummary(int performed, int drafts) {
+    return 'Already held, marked performed: $performed. Still to come, as drafts: $drafts.';
+  }
+
+  @override
+  String importDanceOrganiserVenuesNew(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new venues: $names',
+      one: 'New venue: $names',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importDanceOrganiserVenuesMatched(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count venues you already have: $names',
+      one: 'Venue you already have: $names',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importDanceOrganiserVenuesAsText =>
+      'Venue records are off, so each program keeps its venue as text, and venue contacts are not brought across.';
+
+  @override
+  String get importDanceOrganiserEventsNotes =>
+      'Notes on these events, and any time or fee text that can\'t be read as one, become program notes, which sync to your devices and can appear in set lists and files you share.';
+
+  @override
+  String get importDanceOrganiserEventTimeLabel => 'Time';
+
+  @override
+  String get importDanceOrganiserEventFeeLabel => 'Fee';
+
+  @override
+  String get importDanceOrganiserEventUntitled => 'Dance Organiser event';
 
   @override
   String get importReviewFileReady => 'File ready.';

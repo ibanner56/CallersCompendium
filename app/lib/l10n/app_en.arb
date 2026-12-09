@@ -11176,6 +11176,18 @@
   "@importIssueDanceOrganiserInstructionsIncomplete": {
     "description": "Import note: a Dance Organiser dance's RTF instructions were damaged or over a size limit (#2806)."
   },
+  "importIssueDanceOrganiserProgrammeIncomplete": "Some events' programs were too long to read in full; what was read is kept.",
+  "@importIssueDanceOrganiserProgrammeIncomplete": {
+    "description": "Import note: a Dance Organiser event programme was over a size bound (#2807)."
+  },
+  "importIssueDanceOrganiserEventsSkipped": "The file has more events than can be imported at once; the rest were left out.",
+  "@importIssueDanceOrganiserEventsSkipped": {
+    "description": "Import note: a Dance Organiser file had more events than the import reads (#2807)."
+  },
+  "importIssueDanceOrganiserEventsUnreadable": "The events in this file couldn't be read, so only its dances can be imported.",
+  "@importIssueDanceOrganiserEventsUnreadable": {
+    "description": "Whole-file warning: a Dance Organiser file's Events table is damaged; its dances still import (#2807)."
+  },
   "importIssueUnparsedDate": "The {field} date couldn't be read; left unset.",
   "@importIssueUnparsedDate": {
     "description": "Import note: a date value couldn't be parsed and was left unset. {field} is the localized date-field name (composed/revised).",
@@ -11399,6 +11411,75 @@
         "type": "int"
       }
     }
+  },
+  "importDanceOrganiserEventsTitle": "Events",
+  "@importDanceOrganiserEventsTitle": {
+    "description": "Heading of the Dance Organiser review card for the file's events, which become programs (#2807)."
+  },
+  "importDanceOrganiserEventsImport": "{count, plural, =1{Bring its 1 event across as a program} other{Bring its {count} events across as programs}}",
+  "@importDanceOrganiserEventsImport": {
+    "description": "Checkbox in the Dance Organiser review: import the file's events as programs (#2807).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importDanceOrganiserEventsSummary": "Already held, marked performed: {performed}. Still to come, as drafts: {drafts}.",
+  "@importDanceOrganiserEventsSummary": {
+    "description": "Under the events checkbox: past events become performed programs (calling history), later ones drafts (#2807).",
+    "placeholders": {
+      "performed": {
+        "type": "int"
+      },
+      "drafts": {
+        "type": "int"
+      }
+    }
+  },
+  "importDanceOrganiserVenuesNew": "{count, plural, =1{New venue: {names}} other{{count} new venues: {names}}}",
+  "@importDanceOrganiserVenuesNew": {
+    "description": "Dance Organiser review: venues the import will create, by name (#2807).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "importDanceOrganiserVenuesMatched": "{count, plural, =1{Venue you already have: {names}} other{{count} venues you already have: {names}}}",
+  "@importDanceOrganiserVenuesMatched": {
+    "description": "Dance Organiser review: existing venues (same name and town) the programs will link to (#2807).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "importDanceOrganiserVenuesAsText": "Venue records are off, so each program keeps its venue as text, and venue contacts are not brought across.",
+  "@importDanceOrganiserVenuesAsText": {
+    "description": "Dance Organiser review: venue-entity mode is off (#2807)."
+  },
+  "importDanceOrganiserEventsNotes": "Notes on these events, and any time or fee text that can't be read as one, become program notes, which sync to your devices and can appear in set lists and files you share.",
+  "@importDanceOrganiserEventsNotes": {
+    "description": "Dance Organiser review: imported event notes, and unread time or fee text, are ordinary program notes (maintainer decision on #2807)."
+  },
+  "importDanceOrganiserEventTimeLabel": "Time",
+  "@importDanceOrganiserEventTimeLabel": {
+    "description": "Written before an imported event's time that is not read as one, in the program notes (\"Time: after tea\") (#2807)."
+  },
+  "importDanceOrganiserEventFeeLabel": "Fee",
+  "@importDanceOrganiserEventFeeLabel": {
+    "description": "Written before an imported event's fee that is not read as an amount, in the program notes (\"Fee: £80 + travel\") (#2807)."
+  },
+  "importDanceOrganiserEventUntitled": "Dance Organiser event",
+  "@importDanceOrganiserEventUntitled": {
+    "description": "Title of an imported event with no organisation, event name or venue (#2807). Dance Organiser is a product name."
   },
   "importReviewFileReady": "File ready.",
   "@importReviewFileReady": {

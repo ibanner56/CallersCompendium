@@ -8334,6 +8334,18 @@
   "@importIssueDanceOrganiserInstructionsIncomplete": {
     "x-sourceSha256": "c1537b9c470f67691e171d23a18d71488281710318a68d3ed7df8d8e22cbda2d"
   },
+  "importIssueDanceOrganiserProgrammeIncomplete": "一部のイベントのプログラムが長すぎて最後まで読み込めませんでした。読み込めた部分は残してあります。",
+  "@importIssueDanceOrganiserProgrammeIncomplete": {
+    "x-sourceSha256": "e312e20c621a559983070a9aa575c54194b5a6ae76588e20f471932c92e3ae4f"
+  },
+  "importIssueDanceOrganiserEventsSkipped": "ファイルのイベントが一度に取り込める数を超えています。残りは取り込みませんでした。",
+  "@importIssueDanceOrganiserEventsSkipped": {
+    "x-sourceSha256": "986ad24f61b31f54f4dc95dbc6670f2d8e28cccd4651cb4bdd52402501986186"
+  },
+  "importIssueDanceOrganiserEventsUnreadable": "このファイルのイベントを読み込めなかったため、ダンスだけを取り込めます。",
+  "@importIssueDanceOrganiserEventsUnreadable": {
+    "x-sourceSha256": "0e56bb258eda0ac8ec42c8060cd4c77e70082ae93a254327e1089ec2d583b23a"
+  },
   "importIssueUnparsedDate": "{field}の日付を読み取れませんでした。未設定のままです。",
   "@importIssueUnparsedDate": {
     "x-sourceSha256": "db2976559bc7a91166b1bad756bd6c1e906372bfd313dca6838581059d945134"
@@ -8521,6 +8533,46 @@
   "importDanceOrganiserSelectedCount": "{total} 件中 {selected} 件を選択",
   "@importDanceOrganiserSelectedCount": {
     "x-sourceSha256": "73ffb823f5889bf19ae15483067d49f127a0fdfde057f4828fd4027065c9681b"
+  },
+  "importDanceOrganiserEventsTitle": "イベント",
+  "@importDanceOrganiserEventsTitle": {
+    "x-sourceSha256": "8d14f6e72de8f18ab1ee5c5330f00653c0c3ce099e63024454f80af97e72d333"
+  },
+  "importDanceOrganiserEventsImport": "{count, plural, other{{count} 件のイベントをプログラムとして取り込む}}",
+  "@importDanceOrganiserEventsImport": {
+    "x-sourceSha256": "33af5acfd634afa73a5695bbbd44400a926f7f2529e68dfcd4004c7a6c882d81"
+  },
+  "importDanceOrganiserEventsSummary": "開催済み（実施済みとして）: {performed} 件。今後（下書きとして）: {drafts} 件。",
+  "@importDanceOrganiserEventsSummary": {
+    "x-sourceSha256": "aee899ee56035e024a57742d3816c25a0357fbe00d38f2275def52974a19554d"
+  },
+  "importDanceOrganiserVenuesNew": "{count, plural, other{新しい会場 {count} 件: {names}}}",
+  "@importDanceOrganiserVenuesNew": {
+    "x-sourceSha256": "e77c0e36f9122c28c8e360a3753686e4513779798a0ebb88f9a89938adc6545a"
+  },
+  "importDanceOrganiserVenuesMatched": "{count, plural, other{登録済みの会場 {count} 件: {names}}}",
+  "@importDanceOrganiserVenuesMatched": {
+    "x-sourceSha256": "466b8238b9617e09a5a6db7a63fb6626cbfbbfaa0c7923141bf0fc32684d1bfb"
+  },
+  "importDanceOrganiserVenuesAsText": "会場の記録がオフのため、各プログラムは会場をテキストで保持し、会場の連絡先は取り込みません。",
+  "@importDanceOrganiserVenuesAsText": {
+    "x-sourceSha256": "dde083fda6442ce07e9125a6f283770a8a9afc7eae2ad33d0dbe2a308b19f183"
+  },
+  "importDanceOrganiserEventsNotes": "これらのイベントのメモと、時刻や報酬として読み取れなかったテキストはプログラムのメモになり、あなたの端末に同期され、共有するセットリストやファイルにも含まれることがあります。",
+  "@importDanceOrganiserEventsNotes": {
+    "x-sourceSha256": "8d239a5a4423b99e304a4fbe7941d15c290d10f61e9f5f834ffae1f1b691c4f1"
+  },
+  "importDanceOrganiserEventTimeLabel": "時刻",
+  "@importDanceOrganiserEventTimeLabel": {
+    "x-sourceSha256": "33b93476cf597a3330653b66a658983d892ac264b5d6029a2dc642b9b1f30870"
+  },
+  "importDanceOrganiserEventFeeLabel": "報酬",
+  "@importDanceOrganiserEventFeeLabel": {
+    "x-sourceSha256": "f842c3e1858df8c85794efacd06871f806afab04e0458c44488d2ffb3f071075"
+  },
+  "importDanceOrganiserEventUntitled": "Dance Organiser のイベント",
+  "@importDanceOrganiserEventUntitled": {
+    "x-sourceSha256": "3fab154e49b3e28d43c6c54c4d85a6f1312aac6143404bac451686eb9198d7b7"
   },
   "importReviewFileReady": "ファイルの準備ができました。",
   "@importReviewFileReady": {

@@ -1343,8 +1343,9 @@ enum ImportSourceKind {
   textDocument,
 
   /// A Dance Organiser database, `DanceOrg.mdb` (#2806). A byte source: the
-  /// Access file is read with `mdb_reader` on a background isolate and its
-  /// `Dances` rows are reviewed with nothing selected.
+  /// Access file is read with `mdb_reader` on a background isolate, its
+  /// `Dances` rows are reviewed with nothing selected, and its `Events` become
+  /// programs and venues at commit (#2807).
   danceOrganiser,
 }
 

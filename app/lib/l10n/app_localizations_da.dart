@@ -8529,6 +8529,18 @@ class AppLocalizationsDa extends AppLocalizations {
       'Instruktionerne kunne ikke læses helt; det, der blev læst, er bevaret.';
 
   @override
+  String get importIssueDanceOrganiserProgrammeIncomplete =>
+      'Nogle arrangementers programmer var for lange til at blive læst helt; det, der blev læst, er bevaret.';
+
+  @override
+  String get importIssueDanceOrganiserEventsSkipped =>
+      'Filen har flere arrangementer, end der kan importeres på én gang; resten blev udeladt.';
+
+  @override
+  String get importIssueDanceOrganiserEventsUnreadable =>
+      'Arrangementerne i filen kunne ikke læses, så kun dens danse kan importeres.';
+
+  @override
   String importIssueUnparsedDate(String field) {
     return 'Datoen ($field) kunne ikke læses; ikke angivet.';
   }
@@ -8704,6 +8716,64 @@ class AppLocalizationsDa extends AppLocalizations {
   String importDanceOrganiserSelectedCount(int selected, int total) {
     return '$selected af $total valgt';
   }
+
+  @override
+  String get importDanceOrganiserEventsTitle => 'Arrangementer';
+
+  @override
+  String importDanceOrganiserEventsImport(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hent dens $count arrangementer som programmer',
+      one: 'Hent dens 1 arrangement som program',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importDanceOrganiserEventsSummary(int performed, int drafts) {
+    return 'Allerede afholdt, markeret som udført: $performed. Endnu ikke afholdt, som kladder: $drafts.';
+  }
+
+  @override
+  String importDanceOrganiserVenuesNew(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nye steder: $names',
+      one: 'Nyt sted: $names',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importDanceOrganiserVenuesMatched(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count steder, du allerede har: $names',
+      one: 'Sted, du allerede har: $names',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importDanceOrganiserVenuesAsText =>
+      'Steder som poster er slået fra, så hvert program beholder sit sted som tekst, og stedernes kontakter hentes ikke.';
+
+  @override
+  String get importDanceOrganiserEventsNotes =>
+      'Noter om disse arrangementer og tids- eller honorartekst, der ikke kan læses som sådan, bliver programnoter, som synkroniseres til dine enheder og kan stå i programlister og filer, du deler.';
+
+  @override
+  String get importDanceOrganiserEventTimeLabel => 'Tid';
+
+  @override
+  String get importDanceOrganiserEventFeeLabel => 'Honorar';
+
+  @override
+  String get importDanceOrganiserEventUntitled => 'Dance Organiser-arrangement';
 
   @override
   String get importReviewFileReady => 'Filen er klar.';

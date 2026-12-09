@@ -8572,6 +8572,18 @@ class AppLocalizationsNl extends AppLocalizations {
       'De instructies konden niet volledig worden gelezen; wat gelezen is, blijft bewaard.';
 
   @override
+  String get importIssueDanceOrganiserProgrammeIncomplete =>
+      'Sommige programma’s van evenementen waren te lang om volledig te lezen; wat gelezen is, blijft bewaard.';
+
+  @override
+  String get importIssueDanceOrganiserEventsSkipped =>
+      'Het bestand bevat meer evenementen dan in één keer geïmporteerd kunnen worden; de rest is weggelaten.';
+
+  @override
+  String get importIssueDanceOrganiserEventsUnreadable =>
+      'De evenementen in dit bestand konden niet worden gelezen, dus alleen de dansen kunnen worden geïmporteerd.';
+
+  @override
   String importIssueUnparsedDate(String field) {
     return 'De datum ($field) kon niet worden gelezen; niet ingesteld.';
   }
@@ -8749,6 +8761,64 @@ class AppLocalizationsNl extends AppLocalizations {
   String importDanceOrganiserSelectedCount(int selected, int total) {
     return '$selected van $total geselecteerd';
   }
+
+  @override
+  String get importDanceOrganiserEventsTitle => 'Evenementen';
+
+  @override
+  String importDanceOrganiserEventsImport(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'De $count evenementen als programma’s overnemen',
+      one: 'Het ene evenement als programma overnemen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importDanceOrganiserEventsSummary(int performed, int drafts) {
+    return 'Al gehouden, als uitgevoerd gemarkeerd: $performed. Nog te komen, als concept: $drafts.';
+  }
+
+  @override
+  String importDanceOrganiserVenuesNew(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nieuwe locaties: $names',
+      one: 'Nieuwe locatie: $names',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importDanceOrganiserVenuesMatched(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count locaties die je al hebt: $names',
+      one: 'Locatie die je al hebt: $names',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importDanceOrganiserVenuesAsText =>
+      'Locaties als records staan uit, dus elk programma houdt zijn locatie als tekst, en de contactpersonen van locaties worden niet overgenomen.';
+
+  @override
+  String get importDanceOrganiserEventsNotes =>
+      'Notities bij deze evenementen, en tijd- of honorariumtekst die niet als zodanig te lezen is, worden programmanotities, die naar je apparaten synchroniseren en in setlijsten en bestanden kunnen staan die je deelt.';
+
+  @override
+  String get importDanceOrganiserEventTimeLabel => 'Tijd';
+
+  @override
+  String get importDanceOrganiserEventFeeLabel => 'Honorarium';
+
+  @override
+  String get importDanceOrganiserEventUntitled => 'Dance Organiser-evenement';
 
   @override
   String get importReviewFileReady => 'Bestand klaar.';

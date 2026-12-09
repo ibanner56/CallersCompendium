@@ -28,6 +28,7 @@ import '../export/dance_code.dart' show DanceLinkException;
 import '../data/import_diagnostic_labels.dart';
 import '../data/import_error_labels.dart';
 import '../data/import_io.dart';
+import '../editor/pay_currency.dart' show payLocaleTag;
 import '../data/online_search.dart';
 import '../data/photo_capture.dart';
 import '../data/program_ambiguous_review.dart';
@@ -121,9 +122,11 @@ class PublishedCollectionSeed {
 /// on open), the [ContraDbHtmlAdapter] ("ContraDB"), the generic
 /// [GenericJsonAdapter] ("Caller's Compendium JSON"), and the byte-based
 /// [CallersCompanionUsrAdapter] ("a Caller's Companion .USR file"). The `.USR`
-/// source picks a binary file (bytes, not text) and — uniquely — commits and
-/// undoes **programs** alongside dances via [CallersCompanionUsrImporter]; every
-/// other source is dance-only. The title-list source is the only one whose
+/// source picks a binary file (bytes, not text) and commits and undoes
+/// **programs** alongside dances via [CallersCompanionUsrImporter], as a Dance
+/// Organiser database does its events via [DanceOrganiserImporter] (#2807) and
+/// a shared bundle its programs via the archive importer; every other source
+/// is dance-only. The title-list source is the only one whose
 /// payload is typed rather than picked or fetched, and the only one that plans
 /// through [resolveTitleList] instead of an adapter — but it still commits
 /// through the same review/consent step as everything else, so nothing it
@@ -616,6 +619,22 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   /// file's sets and related dances still name those dances instead of
   /// recording them as not imported.
   final Map<String, String> _editCommittedCcDanceIds = <String, String>{};
+
+  /// Dances a Dance Organiser review's **Import and edit** wrote, by their
+  /// Dance Organiser identity, so the batch Import links event slots to them
+  /// (#2807).
+  final Map<DanceOrganiserDanceKey, String> _editCommittedDoDanceIds = {};
+
+  /// The Dance Organiser file the review was planned from: its events become
+  /// programs at commit (#2807). Null for any other source.
+  DanceOrganiserDatabase? _doDatabase;
+
+  /// Whether a Dance Organiser commit brings the file's events across.
+  bool _doImportEvents = true;
+
+  /// What the file's events will become, worked out at plan time for the
+  /// review's events card (#2807).
+  _DanceOrganiserEventsPreview? _doEventsPreview;
 
   /// The keys of [_editCommittedCcDanceIds] whose dance the per-row **Edit**
   /// re-imported. The batch [_commit] adds none of the file's related-dance
@@ -1312,6 +1331,10 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
         englishDances = answer;
       }
     }
+    // Read before the async gaps below: the events preview of a Dance
+    // Organiser file needs both (#2807).
+    final venueRecords = VenueEntityModeScope.of(context);
+    final locale = payLocaleTag(Localizations.localeOf(context));
     setState(() {
       _phase = _Phase.planning;
       _planError = null;
@@ -1377,6 +1400,15 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       _usrArchive = planAdapter is CallersCompanionUsrAdapter
           ? planAdapter.discoveredArchive
           : null;
+      _doDatabase = planAdapter is DanceOrganiserAdapter
+          ? planAdapter.discoveredDatabase
+          : null;
+      _doImportEvents = true;
+      _doEventsPreview = await _previewDanceOrganiserEvents(
+        _doDatabase,
+        venueRecords: venueRecords,
+        locale: locale,
+      );
       // A shared file's custom field that differs from the caller's goes in
       // under a new key; say so here, before anything is written (INTAKE-2).
       final bundle = _effectiveSharedBundle;
@@ -1666,6 +1698,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       }
       _committed.clear();
       _editCommittedCcDanceIds.clear();
+      _editCommittedDoDanceIds.clear();
       _editReimportedCcDanceIds.clear();
       _titleListProgress = null;
       _phase = _Phase.review;
@@ -1727,6 +1760,9 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     }
     _phase = _Phase.input;
     _doFacts = const [];
+    _doDatabase = null;
+    _doEventsPreview = null;
+    _doImportEvents = true;
     _clearDanceOrganiserFilters();
     _csvMapping = null;
     _csvText = null;
@@ -2498,6 +2534,17 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       setState(() {
         _phase = _Phase.review;
         _committed.add(i);
+        final doIdentity = isDanceOrganiser
+            ? danceOrganiserIdentityOf(plan.draft.raw)
+            : null;
+        if (doIdentity != null) {
+          _editCommittedDoDanceIds[DanceOrganiserDanceKey(
+                doIdentity.title,
+                doIdentity.format,
+                doIdentity.style,
+              )] =
+              danceId;
+        }
         if (isUsr && ccDanceId != null && ccDanceId.isNotEmpty) {
           _editCommittedCcDanceIds[ccDanceId] = danceId;
           if (committed.first.action == CommitAction.reimport) {
@@ -2547,7 +2594,193 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
         pipeline,
         _repos.customFieldDefs,
         _repos.publishedSources,
+        programStore: _repos.programs,
+        venueStore: _repos.venues,
       );
+
+  /// The words an imported event's notes and fallback title are written in:
+  /// the app's language (#2807).
+  static DanceOrganiserEventLabels _danceOrganiserLabels(
+    AppLocalizations l10n,
+  ) => DanceOrganiserEventLabels(
+    time: l10n.importDanceOrganiserEventTimeLabel,
+    fee: l10n.importDanceOrganiserEventFeeLabel,
+    untitled: l10n.importDanceOrganiserEventUntitled,
+  );
+
+  /// The dances already in the collection that the rows left at Skip match,
+  /// by Dance Organiser identity: a row whose one candidate is confident
+  /// (same title and author), or, for a row that names no author, has the
+  /// row's title, names it. So a file imported again for its events, with its dances
+  /// already in, still links each slot (and its calling history) to the
+  /// dance (#2807). Rows written by this commit or an earlier **Import and
+  /// edit** are not here: those wrote their own dance.
+  Map<DanceOrganiserDanceKey, String> _doMatchedDanceIds() {
+    final batch = _batch;
+    if (batch == null) return const {};
+    final result = <DanceOrganiserDanceKey, String>{};
+    for (var i = 0; i < batch.records.length && i < _choices.length; i++) {
+      if (_committed.contains(i) || _choices[i].kind != _ActionKind.skip) {
+        continue;
+      }
+      final record = batch.records[i];
+      // The one candidate, when it is confident (title and an author) or,
+      // since a Dance Organiser dance often names no author, when its title
+      // is the row's under dedupe's own title keys. Two candidates are never
+      // guessed between.
+      final candidates = record.verdict.candidates;
+      final only = candidates.length == 1 ? candidates.single : null;
+      final existingTitle = only == null ? null : _titlesById[only.danceId];
+      // The title alone only when the row names no author to compare: a row
+      // that names one is linked only through a confident (same author)
+      // candidate, so another choreographer's dance of the same name never
+      // gains this file's calling history.
+      final sameTitle =
+          record.draft.authorNames.isEmpty &&
+          existingTitle != null &&
+          dedupeTitleKeys(
+            existingTitle,
+          ).intersection(dedupeTitleKeys(record.draft.dance.title)).isNotEmpty;
+      final target = record.verdict.kind == DedupeKind.reimport
+          ? record.verdict.targetDanceId
+          : only != null && (only.confident || sameTitle)
+          ? only.danceId
+          : null;
+      final who = danceOrganiserIdentityOf(record.draft.raw);
+      if (target == null || who == null) continue;
+      result[DanceOrganiserDanceKey(who.title, who.format, who.style)] = target;
+    }
+    return result;
+  }
+
+  /// The caller's local calendar date, as the UTC midnight a program's event
+  /// date is stored at: an imported event before it is Performed (#2807).
+  static DateTime _localToday() {
+    final now = DateTime.now();
+    return DateTime.utc(now.year, now.month, now.day);
+  }
+
+  /// What a Dance Organiser file's events will become, for the review's
+  /// events card: how many programs, how many Performed, and which venues
+  /// will be created or matched. Built with no dance links, which do not
+  /// change these counts. Null when the file has no events.
+  Future<_DanceOrganiserEventsPreview?> _previewDanceOrganiserEvents(
+    DanceOrganiserDatabase? database, {
+    required bool venueRecords,
+    required String locale,
+  }) async {
+    final rows = database?.events ?? const [];
+    if (rows.isEmpty) return null;
+    var n = 0;
+    final built = buildDanceOrganiserPrograms(
+      rows,
+      danceIdByKey: const {},
+      today: _localToday(),
+      locale: locale,
+      now: DateTime.now().toUtc(),
+      newId: () => 'preview-${n++}',
+    );
+    final performed = built.events
+        .where((e) => e.program.status == ProgramStatus.performed)
+        .length;
+    if (!venueRecords) {
+      return _DanceOrganiserEventsPreview(
+        events: built.events.length,
+        performed: performed,
+        venueRecords: false,
+      );
+    }
+    final existing = await _repos.venues.listAll();
+    final plan = planDanceOrganiserVenues(built.events, existing);
+    // With the town, so two halls of one name read as two.
+    String named(Venue v) =>
+        (v.city ?? '').isEmpty ? v.name : '${v.name} (${v.city})';
+    final names = {for (final v in existing) v.id: named(v)};
+    return _DanceOrganiserEventsPreview(
+      events: built.events.length,
+      performed: performed,
+      venueRecords: true,
+      newVenues: [for (final v in plan.toCreate) named(v)],
+      matchedVenues: [for (final id in plan.matchedIds) ?names[id]]..sort(),
+    );
+  }
+
+  /// The review's events card (#2807): what the file's events become, the
+  /// venues they create or match, and the choice to leave them out.
+  Widget _buildDanceOrganiserEvents(
+    BuildContext context,
+    _DanceOrganiserEventsPreview preview,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    final small = Theme.of(context).textTheme.bodySmall;
+    String list(List<String> names) => names.join(', ');
+    return Card(
+      key: const ValueKey('do-events'),
+      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.sm),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.importDanceOrganiserEventsTitle,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            CheckboxListTile(
+              key: const ValueKey('do-events-import'),
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              value: _doImportEvents,
+              title: Text(
+                l10n.importDanceOrganiserEventsImport(preview.events),
+              ),
+              subtitle: Text(
+                l10n.importDanceOrganiserEventsSummary(
+                  preview.performed,
+                  preview.events - preview.performed,
+                ),
+              ),
+              onChanged: (v) => setState(() => _doImportEvents = v ?? false),
+            ),
+            if (_doImportEvents) ...[
+              if (!preview.venueRecords)
+                Text(
+                  l10n.importDanceOrganiserVenuesAsText,
+                  key: const ValueKey('do-events-venues-as-text'),
+                  style: small,
+                )
+              else ...[
+                if (preview.newVenues.isNotEmpty)
+                  Text(
+                    l10n.importDanceOrganiserVenuesNew(
+                      preview.newVenues.length,
+                      list(preview.newVenues),
+                    ),
+                    key: const ValueKey('do-events-venues-new'),
+                    style: small,
+                  ),
+                if (preview.matchedVenues.isNotEmpty)
+                  Text(
+                    l10n.importDanceOrganiserVenuesMatched(
+                      preview.matchedVenues.length,
+                      list(preview.matchedVenues),
+                    ),
+                    key: const ValueKey('do-events-venues-matched'),
+                    style: small,
+                  ),
+              ],
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                l10n.importDanceOrganiserEventsNotes,
+                key: const ValueKey('do-events-notes'),
+                style: small,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
 
   /// Import and edit's commit of one spreadsheet row.
   Future<CsvImportSession> _commitCsvForEdit(
@@ -2619,9 +2852,10 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       difficultyLevels: _repos.difficultyLevels,
     );
     // Commit/undo routing is gated on the concrete adapter type — NOT on
-    // `_isByteSource` — so only Caller's Companion `.USR` persists/undoes
-    // programs. A hypothetical future dance-only byte source would fall through
-    // to the shared dance path and never touch programs.
+    // `_isByteSource` — so only the sources that carry programs (a Caller's
+    // Companion `.USR`, a Dance Organiser database's events, a shared bundle)
+    // persist/undo them. A hypothetical future dance-only byte source would
+    // fall through to the shared dance path and never touch programs.
     try {
       final publishedEntry = _publishedEntry;
       final publishedBytes = _publishedArchiveBytes;
@@ -2745,6 +2979,11 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
         );
       } else if (adapter is DanceOrganiserAdapter) {
         final importer = _danceOrganiserImporter(pipeline);
+        // Read up front: a BuildContext must not be used across an async gap.
+        final venueRecords = VenueEntityModeScope.of(context);
+        final locale = payLocaleTag(Localizations.localeOf(context));
+        final labels = _danceOrganiserLabels(AppLocalizations.of(context));
+        final eventRows = _doDatabase?.events ?? const [];
         final result = await importer.commit(
           commitBatch,
           now: DateTime.now().toUtc(),
@@ -2752,6 +2991,17 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
           resolutions: resolutions,
           defaultTagIds: await resolveDefaultImportTagIds(_repos),
           onProgress: _onCommitProgress,
+          events: _doImportEvents && eventRows.isNotEmpty
+              ? DanceOrganiserEvents(
+                  rows: eventRows,
+                  today: _localToday(),
+                  locale: locale,
+                  venueRecords: venueRecords,
+                  earlierDanceIds: Map.of(_editCommittedDoDanceIds),
+                  matchedDanceIds: _doMatchedDanceIds(),
+                  labels: labels,
+                )
+              : null,
         );
         if (!mounted) return;
         setState(() => _phase = _Phase.review);
@@ -2761,6 +3011,13 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
           session: result.session,
           skipped: skipped,
           onUndo: () => importer.undo(result),
+          programOutcome: result.programs.isEmpty
+              ? null
+              : (
+                  programs: result.programs,
+                  updated: 0,
+                  issues: result.programIssues,
+                ),
         );
       } else if (adapter is PublishedCollectionAdapter) {
         final metadata = adapter.metadata;
@@ -4232,6 +4489,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     final programCount =
         effectiveBundle?.archive.programs.length ??
         _usrArchive?.sets.length ??
+        (_doImportEvents ? _doEventsPreview?.events : null) ??
         0;
     final hasPrograms = programCount > 0;
     // How many *distinct* existing local dances a commit would overwrite (issue
@@ -4301,6 +4559,8 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
               if (unreadable.isNotEmpty) _buildBatchErrors(context, unreadable),
               if (_doFacts.any((f) => f != null))
                 _buildDanceOrganiserFilters(context, batch),
+              if (_doEventsPreview case final preview? when preview.events > 0)
+                _buildDanceOrganiserEvents(context, preview),
               if (_hasBulkTargets(batch)) _buildBulkControls(context, batch),
               if (titleList != null) _buildTitleListSummary(context, titleList),
               if (titleList != null && titleList.stoppedAfterConnectionFailure)
@@ -5407,6 +5667,23 @@ class _Option {
   final String label;
   final _ActionKind kind;
   final String? targetId;
+}
+
+/// What a Dance Organiser file's events will become (#2807), for the review.
+class _DanceOrganiserEventsPreview {
+  const _DanceOrganiserEventsPreview({
+    required this.events,
+    required this.performed,
+    required this.venueRecords,
+    this.newVenues = const [],
+    this.matchedVenues = const [],
+  });
+
+  final int events;
+  final int performed;
+  final bool venueRecords;
+  final List<String> newVenues;
+  final List<String> matchedVenues;
 }
 
 /// What a program-carrying import did with its programs, for the result

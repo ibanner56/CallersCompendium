@@ -4,14 +4,14 @@
 (6.1) and per-source plans (6.2–6.6).*
 
 <!-- section-index -->
-> **Section index.** This document is ~258 KB — read the section you
+> **Section index.** This document is ~265 KB — read the section you
 > need rather than the whole file. Line counts indicate size, not position;
 > follow the anchor. Keep this index current when you add or retitle a
 > section.
 
 - [Pipeline](#pipeline) — 21 lines
 - [Author resolution (resolve-or-create seam)](#author-resolution-resolve-or-create-seam) — 404 lines
-- [Sources](#sources) — 3194 lines
+- [Sources](#sources) — 3336 lines
   - [1. CallersBox — by link (primary)](#1-callersbox--by-link-primary) — 211 lines
   - [2. Caller's Companion migration (6.5)](#2-callers-companion-migration-65) — 417 lines
   - [3. ContraDB (6.4)](#3-contradb-64) — 47 lines
@@ -21,10 +21,10 @@
   - [5. A list of titles (#823)](#5-a-list-of-titles-823) — 99 lines
   - [6. A spreadsheet (CSV) (#2329)](#6-a-spreadsheet-csv-2329) — 232 lines
   - [7. A text or Markdown file (#2330)](#7-a-text-or-markdown-file-2330) — 85 lines
-  - [8. A Dance Organiser database (#2806)](#8-a-dance-organiser-database-2806) — 158 lines
+  - [8. A Dance Organiser database (#2806)](#8-a-dance-organiser-database-2806) — 270 lines
   - [Simultaneous-action fan-out (`meanwhile`) (#591/#572)](#simultaneous-action-fan-out-meanwhile-591572) — 61 lines
-  - [Shared free-text figure parser (cross-cutting)](#shared-free-text-figure-parser-cross-cutting) — 1293 lines
-  - [Balance-a-wave lines (CallersBox, #295 / taxonomy v21)](#balance-a-wave-lines-callersbox-295--taxonomy-v21) — 179 lines
+  - [Shared free-text figure parser (cross-cutting)](#shared-free-text-figure-parser-cross-cutting) — 1298 lines
+  - [Balance-a-wave lines (CallersBox, #295 / taxonomy v21)](#balance-a-wave-lines-callersbox-295--taxonomy-v21) — 204 lines
 - [Error handling & testing](#error-handling--testing) — 16 lines
 <!-- /section-index -->
 
@@ -1960,9 +1960,9 @@ spreadsheet, the dances record no provenance.
 
 Colin Hume's **Dance Organiser** keeps its data in one Microsoft Access
 database, `DanceOrg.mdb`, and has no general export, so the import reads the
-database itself (maintainer, 2026-11-26). Only the `Dances` table is read;
-`Events` is #2807's, and `OldDances` (undocumented, and as large again) is
-ruled out.
+database itself (maintainer, 2026-11-26). The `Dances` and `Events` tables are
+read (events from #2807, below); `OldDances` (undocumented, and as large
+again) is ruled out.
 
 | piece | where |
 |---|---|
@@ -2102,6 +2102,117 @@ title-and-author tier, and a re-imported file's dances surface as possible
 matches at **Skip**. The review row names the source it was chosen under
 (`importSourceLabel`), as a spreadsheet's does.
 
+#### Events become programs and venues (#2807)
+
+The `Events` table, when the file has one, is read with the dances
+(`DanceOrganiserDatabase.events`) and built into programs at commit by
+`buildDanceOrganiserPrograms` in
+`packages/compendium_core/lib/src/imports/dance_organiser_programs.dart`;
+`DanceOrganiserImporter` writes them after the dances and reverts them with
+them. The mapping table approved on #2807, as built:
+
+| column | goes to |
+|---|---|
+| `Org`, `Event` | the title, `Org: Event` (the implementer's format) |
+| `EDate` | `eventDate`, its calendar date at UTC midnight (the stored wall-clock date; no time zone) |
+| `Venue`, `Town`, `Postcode`, `WebSite`, `Contact`, `Phone`, `Email`, and `Org` as `sponsor` | a venue (below); the program's `venue` text is `Venue` alone, since `programs.venue` is shareable and the town is device-local on a venue (`venues.city`) |
+| `ETime` | `startMinute`/`endMinute` when `parseDanceOrganiserTime` reads it; otherwise `Time: …` in the notes, always (a venue may be text only, matched and not written to, or shared by events), and the new venue's `time` too |
+| `Fee` | `payMinorUnits`/`payCurrency` when `parseDanceOrganiserFee` reads it; otherwise `Fee: …` in the notes |
+| `Band` | `band` |
+| `Programme` | slots and notes (below) |
+| `Prv`, `Acknowledged`, `Updated` | not read: the help file confirms them as a private-event flag, the band's acknowledgement and the called counts' update, none of which a program holds |
+
+**`Programme`.** `parseDanceOrganiserProgramme` splits the value at the
+separator it starts with: the middle dot, or the euro sign and the corrupted
+pair the help file names (so a note holding a euro sign is not split when
+the dot separates). Each item is a code letter and `|`-separated fields:
+
+- `D|Title|Format|Style` is a slot linked to the dance this commit wrote with
+  that Dance Organiser identity (`DanceOrganiserDanceKey`, compared ignoring
+  case and spacing; the help file says the `Dances` table is keyed on Format,
+  Style and Title), then to the one dance with that title alone, and
+  otherwise a free-text slot holding the title, its article fronted. The
+  identities come from the committed records' payloads
+  (`danceOrganiserIdentityOf`) and from dances an earlier **Import and edit**
+  wrote, and from dances already in the collection that a row left at Skip
+  matches (`matchedDanceIds`: the row's one candidate, when it is confident,
+  or, for a row that names no author, when it has the row's title under
+  `dedupeTitleKeys`; a row naming an author never links through another
+  author's dance of the same title), each kept only while it still exists. So a
+  file imported again for its events, with its dances already in, still
+  links its slots and its calling history; this was found in review.
+- `N|text` goes into the program's notes, every one, in order, with no
+  question in review (maintainer decision 1 on #2807). The review's events
+  card and the user guide say that they become ordinary, shareable program
+  notes.
+- Any other letter (`O` among them, which the help file does not define)
+  and text with no code are free-text slots as written.
+
+It is bounded: 1,000 items, 5,000 characters a field and 200,000 a programme
+(`DanceOrganiserProgrammeLimits`), and 20,000 events a file
+(`kDanceOrganiserMaxEvents`). Past a programme bound the rest is left out
+with a `dance_organiser_programme_incomplete` note. The app's reader reads
+the first 20,000 events (`getData(rowLimit:)`) and counts the rest
+(`DanceOrganiserDatabase.eventsLeftOut`); a table `mdb_reader` cannot read
+is `eventsUnreadable` (an `MdbException` from the `Events` table; anything
+else `mdb_reader` throws is not one of its documented exceptions and still
+fails the read loudly, so a reader bug is not mistaken for a damaged file).
+Neither stops the dances: the adapter reports them as
+whole-file warnings (`dance_organiser_events_skipped`,
+`dance_organiser_events_unreadable`) above the review. The notes' `Time:`
+and `Fee:` labels and the fallback title are the app's, in its language
+(`DanceOrganiserEventLabels`).
+
+**Times and fees.** `parseDanceOrganiserTime` reads the forms the help file
+shows (`7.30-11pm`, `20:00 to 23:00`, `4-5pm`, `21.30 — 21:50`, a single
+time). A start with no am/pm takes the end's when that keeps it before the
+end, else the other half of the day; with no am/pm anywhere it reads only an
+unambiguous 24-hour time, so `8-11` stays text. An end with no am/pm after
+a start with one takes the start's half of the day when that keeps it after
+the start, else the other half (`8pm-11` is 20:00–23:00, `11am-2`
+11:00–14:00), unless it reads as a 24-hour time by itself. It does not depend on the
+locale. A range ending at twelve whose start names no half of the day
+(`9-12pm`) is not read either: it is written for nine to midnight as often
+as nine to noon. `parseDanceOrganiserFee` reads one symbol or ISO code with
+one plain amount; a code must be one of `kDanceOrganiserFeeCurrencies`, so
+`80 tbc` stays text. The locale settles the two things a fee leaves to its
+writer: `$` is the region's dollar (US, Canada, Australia, New Zealand) and
+otherwise not read, and for a currency not always written with a decimal
+point (`€`, not `£` or `$`), a language that writes a decimal comma reads
+`25,50` as twenty-five fifty. The app passes `payLocaleTag`: its language
+with the region from the platform locale when that speaks the same language,
+as the program editor's default currency is found, since the app's own
+locales name no region. These readings are the implementer's.
+
+**Status.** An event dated before the caller's local date (`today`, injected)
+is Performed and every other one a Draft (maintainer decision 2 on #2807).
+Saving a Performed program stamps its dance slots performed
+(`ProgramRepository`, #356), so the event counts in calling history either
+way history is counted.
+
+**Venues.** Venues are written only in venue-entity mode, as the `.USR`
+import writes them; with the mode off a program keeps its venue as text and
+no venue, and so no contact, is stored (the implementer's call; the
+alternative, always writing venue records, would store third-party contacts
+the caller has chosen not to keep as records). `planDanceOrganiserVenues`
+matches each venue by name and town (`danceOrganiserVenueKey`: trimmed,
+spaces collapsed, case ignored), as approved on #2807, against live venues:
+one match is linked and never written to; two or more are not guessed
+between, and the event gets a new venue; events sharing a name and town
+share one new venue. The contact fields keep their classification
+(`venues.contact*`, third party, device-local): sync bodies leave them out and
+a shared program carries them only when the user ticks them.
+
+**Undo** hard-deletes the programs, then the venues this import created
+(`VenueRepository.hardDelete` leaves one a surviving program still names),
+then the dances; venues it matched are untouched. A failed commit does the
+same before rethrowing.
+
+**No provenance, so no re-import.** Programs record no provenance, as the
+dances record none (#2806), so importing a file again creates its programs
+again. The review's events card has a box to leave the events out; it is on
+by default.
+
 #### Fixtures are synthetic
 
 No real Dance Organiser database may be used, read or committed: the one in
@@ -2109,7 +2220,8 @@ Hume's installer holds his notes about named people, and a caller's own holds
 their private data. `tools/dance_organiser_fixture/` writes two small Access
 files with Jackcess (Apache-2.0, a developer tool whose licence notice sits
 beside it, not in the app's notices; maintainer decision 3 on #2806):
-`synthetic_danceorg.mdb`, six invented dances covering the mapping, and
+`synthetic_danceorg.mdb`, six invented dances covering the mapping and three
+invented events (#2807), and
 `synthetic_not_danceorg.mdb`, an Access file with no `Dances` table. The
 encrypted case is the first with one bit of its masked encoding key (offset
 `0x3E`) flipped, which is what marks a Jet 4 file as encoded.

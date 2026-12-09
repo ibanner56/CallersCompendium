@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:compendium_app/src/data/dance_organiser_mdb_reader.dart';
 import 'package:compendium_app/src/data/import_io.dart';
+import 'package:compendium_app/src/export/program_share_bundle.dart';
 
 /// The Dance Organiser import end to end (#2806): a real Access file read by
 /// `mdb_reader`, through the real adapter, into the review plan and the
@@ -35,6 +36,8 @@ void main() {
     pipeline,
     CustomFieldDefRepository(db),
     PublishedSourceRepository(db),
+    programStore: ProgramRepository(db),
+    venueStore: VenueRepository(db),
     adapter: DanceOrganiserAdapter(
       reader: (bytes) async => readDanceOrganiserDatabase(bytes),
     ),
@@ -141,6 +144,108 @@ void main() {
       again.records.where((r) => r.verdict.kind == DedupeKind.isNew),
       isEmpty,
     );
+  });
+
+  group('events (#2807)', () {
+    Future<DanceOrganiserImportResult> commitWithEvents({
+      bool venueRecords = true,
+    }) async {
+      final imp = importer();
+      final bytes = _read(_fixture);
+      final batch = await imp.plan(bytes);
+      final events = readDanceOrganiserDatabase(bytes).events;
+      return imp.commit(
+        batch,
+        now: DateTime.utc(2026, 12, 9),
+        newId: uuidV4,
+        events: DanceOrganiserEvents(
+          rows: events,
+          // Injected, so the past and future events stay so whatever today
+          // is.
+          today: DateTime.utc(2026, 12, 9),
+          locale: 'en_GB',
+          venueRecords: venueRecords,
+        ),
+      );
+    }
+
+    test('the fixture\'s events read through the real reader', () {
+      final events = readDanceOrganiserDatabase(_read(_fixture)).events;
+      expect(events, hasLength(3));
+      expect(events.first['EDate'], DateTime.utc(2025, 3, 14));
+      expect(events.first['Programme'], startsWith('\u00B7N|Hall was cold'));
+    });
+
+    test(
+      'become programs linked to the imported dances, with one venue',
+      () async {
+        final r = await commitWithEvents();
+        final programs = await ProgramRepository(db).listAll();
+        expect(programs, hasLength(3));
+        final club = programs.firstWhere(
+          (p) => p.title == 'Example Folk Club: Club Night',
+        );
+        expect(club.status, ProgramStatus.performed);
+        expect(club.notes, 'Hall was cold\n\nSecond note');
+        expect((club.startMinute, club.endMinute), (19 * 60 + 30, 23 * 60));
+        expect((club.payMinorUnits, club.payCurrency), (8000, 'GBP'));
+        expect(club.band, 'The Example Band');
+        final byTitle = {for (final d in await dances.listAll()) d.id: d.title};
+        expect(club.slots.map((s) => byTitle[s.danceId] ?? s.text), [
+          'The Example Phoenix',
+          'Example Square',
+          'Interval',
+          'Not In This File',
+        ]);
+        final summer = programs.firstWhere(
+          (p) => p.title == 'Example Folk Club: Summer Dance',
+        );
+        expect(summer.status, ProgramStatus.draft);
+        final workshop = programs.firstWhere(
+          (p) => p.title == 'Sample Society: Workshop',
+        );
+        expect(workshop.venueId, isNull);
+        expect(workshop.notes, 'Time: after tea\n\nFee: Expenses');
+        final venue = (await VenueRepository(db).listAll()).single;
+        expect(r.insertedVenueIds, [venue.id]);
+        expect({club.venueId, summer.venueId}, {venue.id});
+        expect(venue.contact1Email, 'pat@example.com');
+      },
+    );
+
+    test(
+      'a venue contact is left out of a shared program by default',
+      () async {
+        await commitWithEvents();
+        final program = (await ProgramRepository(
+          db,
+        ).listAll()).firstWhere((p) => p.venueId != null);
+        final venue = (await VenueRepository(db).listAll()).single;
+        final json = buildProgramShareBundle(
+          program,
+          danceFor: (_) => null,
+          blankedDanceSlotText: 'Deleted dance',
+          choreographerFor: (_) => null,
+          venueFor: (id) => id == venue.id ? venue : null,
+          tagFor: (_) => null,
+          publishedSourceFor: (_) => null,
+          customFieldFor: (_) => null,
+        );
+        // Positive control: the venue itself travels.
+        expect(json, contains('Example Hall'));
+        for (final value in ['Pat Sample', '01234 567890', 'pat@example.com']) {
+          expect(json, isNot(contains(value)), reason: value);
+        }
+      },
+    );
+
+    test('undo removes the programs and the venue it created', () async {
+      final r = await commitWithEvents();
+      await importer().undo(r);
+      expect(await ProgramRepository(db).listAll(), isEmpty);
+      expect(await VenueRepository(db).listAll(), isEmpty);
+      expect(await dances.listAll(), isEmpty);
+    });
   });
 
   test('the background-isolate reader reads the same rows', () async {

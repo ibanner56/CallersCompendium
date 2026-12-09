@@ -72,6 +72,23 @@ String defaultPayCurrency(Locale locale, {Locale? platformLocale}) {
   return _kCurrencyByLanguage[locale.languageCode] ?? 'USD';
 }
 
+/// A locale tag (`en_US`) for reading a written amount: [locale]'s language
+/// with the caller's region, found as [defaultPayCurrency] finds it, from
+/// [locale] or else from the platform locale when its language agrees. The
+/// app's own locales name no region, so without this a `$` could never be
+/// told apart (#2807). Just the language when no region is known.
+String payLocaleTag(Locale locale, {Locale? platformLocale}) {
+  final platform = platformLocale ?? PlatformDispatcher.instance.locale;
+  final region = (locale.countryCode ?? '').isNotEmpty
+      ? locale.countryCode
+      : platform.languageCode == locale.languageCode
+      ? platform.countryCode
+      : null;
+  return region == null || region.isEmpty
+      ? locale.languageCode
+      : '${locale.languageCode}_$region';
+}
+
 /// [kPayCurrencyChoices] plus [current] when it is not already listed.
 List<String> payCurrencyChoices(String current) => [
   ...kPayCurrencyChoices,
