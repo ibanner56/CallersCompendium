@@ -108,6 +108,8 @@ void main() {
       'In a double square, go forward and back',
       // Not corpus wording: a ring of an odd size is no set's ring.
       'In a ring of five, go forward and back',
+      // Not corpus wording: the corpus writes a ring's size in words only.
+      'In a ring of 6, go forward and back',
       // Not corpus wording: a formation the map does not hold.
       'In lines of seven, go forward and back',
       // A subject, not a formation.

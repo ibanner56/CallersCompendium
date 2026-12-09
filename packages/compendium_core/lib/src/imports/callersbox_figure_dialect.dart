@@ -1821,10 +1821,12 @@ const Map<String, String> _tcbForwardAndBackFormations = {
 };
 
 /// A ring with its size (`in a ring of six`, `in a big ring of eight`), group 1
-/// the size as written. Only an even count of four to twelve dancers, in words
-/// or digits, is a size.
+/// the size as written. Only an even count of four to twelve dancers, in
+/// words, is a size: the corpus never writes one in digits, and
+/// [_tcbGroupForwardAndBackRe]'s phrase is letters only, so `In a ring of 6`
+/// stays custom.
 final RegExp _tcbSizedRingRe = RegExp(
-  r'^in a (?:big )?ring of (four|six|eight|ten|twelve|4|6|8|10|12)$',
+  r'^in a (?:big )?ring of (four|six|eight|ten|twelve)$',
 );
 
 /// Group 1 the formation phrase (looked up in [_tcbForwardAndBackFormations],
