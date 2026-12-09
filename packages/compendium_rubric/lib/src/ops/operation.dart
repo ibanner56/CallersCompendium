@@ -49,6 +49,7 @@ part 'figures/stationary.dart';
 part 'figures/swing.dart';
 part 'figures/turns.dart';
 part 'figures/waves.dart';
+part 'figures/wave_line.dart';
 
 final Object _endCrossingKey = Object();
 
@@ -280,8 +281,11 @@ sealed class Operation {
   bool keepsWaveOffsetsIn(Formation formation) => preservesWaveOffsets;
 
   /// Whether this figure is danced from the long line down the centre
-  /// (`docs/fundamentals.md` §8.5.16) when the set stands in it. Only an
-  /// odd-quarter [StarPromenade] is; every other figure is refused there,
+  /// (`docs/fundamentals.md` §8.5.16) or the long wave down the centre
+  /// (§8.5.17) when the set stands in it. Only an odd-quarter
+  /// [StarPromenade] from the line and an odd-quarter [Allemande] by the
+  /// wave's row pairs are (a [Meanwhile] trading the wave's middle role is
+  /// handled in its own [apply]); every other figure is refused there,
   /// since settling would read the line as wave offsets and strand the
   /// dancers in c2.
   bool readsCentreLine(Formation formation) => false;
@@ -404,15 +408,16 @@ sealed class Operation {
       );
 
   /// The refusal of a figure danced while the set stands in the long line
-  /// down the centre (§8.5.16), or `null` when it may run: settling would
+  /// or wave down the centre (§8.5.16, §8.5.17), or `null` when it may run: settling would
   /// read the line as wave offsets and strand dancers in c2. Every override
   /// of [apply] that does not reach [_apply] before settling must ask it.
   Err<Formation, OpError>? _refusedInCentreLine(Formation formation) =>
-      !readsCentreLine(formation) && standsInCentreLine(formation)
+      !readsCentreLine(formation) &&
+          (standsInCentreLine(formation) || standsInWaveLine(formation))
       ? Err<Formation, OpError>(
           OpError(
             ErrorKind.unsupportedParam,
-            '$name from the long line down the centre (§8.5.16) is deferred',
+            '$name from the long line down the centre (§8.5.16, §8.5.17) is deferred',
           ),
         )
       : null;

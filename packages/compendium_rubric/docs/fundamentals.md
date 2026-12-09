@@ -567,6 +567,17 @@ L1-A  .   R1-A  .    .                            R1-A  .    .    .   L2-B   (R1
  .    .   R2-B  .   L2-B                          L1-A  .    .    .   R2-B   (L1-A faces ←)
 ```
 
+**A shoulder round across a band into the centre column, while the other role shifts.**
+*(Agent's call, 2026-12-09, from Hudson's grid for For Brinda, Caller's Box 15221.)* In a
+`meanwhile` whose only other part shifts the other role, a one-role `shoulder_round` whose pairs
+each stand across the set within one band, a dancer on each side line, and turn a quarter or
+three quarters land where an `allemande` pair joined by that hand would (the centre column
+above): "Women right shoulder round ¾ || Men shift right" leaves the robins in c2, the eastern
+one in the band's top row. Every pair must land so, in cells nobody else stands in. On its own
+the turn still refuses: Hudson drew One for Larry {Lynn Ackerson variant} (4860), where the
+larks stay on the sides, with the robins beside them in c1 and c3 instead, a drawing this does
+not build.
+
 **A mad robin with a stated direction.** *(Agent's call, 2026-12-08, from Hudson's positions for
 It's 3 am, and I'm Coming Home (19531, clockwise ¾) and For All, There Exists, Such That (15817,
 1¼) on the Wave Turns sheet.)* A `mad_robin` a quarter past a whole or half turn, with its
@@ -1169,8 +1180,54 @@ Peace is Still the Way, Millennium, Old Time Elixir #7), none lost, no placement
 Morning Glory (whose `meanwhile` is danced in the line) moves from a refusal to deferred. Not
 built: a figure danced in the line, such as Beckler's Lament's butterfly whirl "in center" or
 Morning Glory's `meanwhile`; a star promenade from a set that is neither on the sides as
-couples nor in the line (Joined at the Hip); and the line entered by a partner allemande ¾ or a
-shoulder round ¾ from the sides.
+couples nor in the line (Joined at the Hip); and a line entered by a shoulder round ¾ from the
+sides. (A partner allemande ¾ from across every row enters the long wave of §8.5.17.)
+
+### 8.5.17 The long wave down the centre — pairs across every row turning a quarter past
+
+> **Status:** the drawing is Hudson's (Wave Turns sheet, 2026-12-08, Pinehurst Road 14037 and
+> Blue Persuasion 6217: "dancers really stand in a long wavy line of all dancers"). Reading the
+> order along the line from each pair's rotation is the agent's call (2026-12-09).
+
+When **every row** of the set holds one pair of an `allemande`, alone, one dancer in c0 and the
+other in c4, and the pairs turn an odd number of quarters, they do not land in the centre column
+one pair per band (§8.5.6 for a single pair): all of them end in one long wave down the centre of
+the set. Drawn compressed, each pair stays in **its own row**, the dancer the rotation carries
+nearer the top of the set on the left: in c1 and c2 in a band's top row, in c2 and c3 in its
+bottom row, so the two dancers in the middle of each band's four both stand in c2. The rotation is
+the single pair's (clockwise for a right hand's quarter carries the eastern dancer south), and the
+two of a pair face opposite ways across the set, the northern one east when holding right hands.
+
+```
+Pinehurst Road, after its star right ¾:      Partner allemande right ¾:    Women allemande left 1½ || Men orbit ½:
+R1A  .   .   .   L1A                          .   L1A> R1A<  .    .         .   L2B> R2B<  .    .
+L2B  .   .   .   R2B                          .    .   R2B> L2B<  .         .    .   R1A> L1A<  .
+```
+
+Reading the order from the rotation puts in the middle of each band the role each dance then
+turns there: the women in Pinehurst Road (right hands in), the men in Blue Persuasion (left
+hands in), where Hudson's grid repeats Pinehurst Road's.
+
+Two figures are danced in the line; every other one is refused there, a dance that ends in it
+is deferred, as in §8.5.16, and so is a flagged entry (its change-over would re-band the set
+under the wave) or a held progression finishing while it stands:
+
+- a `meanwhile` of the middle role's allemande ½ or 1½, holding the hand it stands holding, and
+  the other role's orbit ½: each band's two rows trade their dancers cell for cell, and everyone
+  faces the other way;
+- an odd-quarter `allemande` by the pairs of the rows, holding the hand they stand holding, turns
+  each pair back across its own row (clockwise, a quarter carries the northern dancer east and
+  three quarters west), facing each other. As the progression, the fold changes the end couples
+  over as for any figure.
+
+The set stands in the line when every row is in a band, holds exactly two dancers in its row's
+cells, and the two face opposite ways across the set.
+
+Measured on the Caller's Box mirror against `rubric` at `02ff09d5`, together with §8.5.6's
+shoulder round: Pinehurst Road and Blue Persuasion compile, progressing on the last allemande.
+Not built: spin the top from the line (Matt's Maelstrom), a chain or other figure from it, a
+shadow allemande ¾ whose two pairs share a band's centre (Robert's Progression, Bouncing Back
+Again), and a one-role turn ¾ while the other orbits ¼ (the Celtic knot).
 
 ## 9. Starting Formations
 

@@ -617,8 +617,11 @@ authority. Implementation notes:
   `rory_o_more`, `shift` and a quarter or three-quarter `allemande`
   (fundamentals §8.5.7), and those whose `keepsWaveOffsetsIn` reads the set
   they are handed (an odd-quarter `star_promenade` keeps the centre line it
-  stands in, §8.5.16). A set standing in that line refuses every figure but
-  such a star promenade (`readsCentreLine`). The test is the figure's *premise* (is it danceable while
+  stands in, §8.5.16). A set standing in that line, or in the long wave
+  down the centre (§8.5.17), refuses every figure but the ones that read it
+  (`readsCentreLine`: such a star promenade, or an odd-quarter `allemande`
+  out of the wave, and `meanwhile` handles the wave's middle-role trade
+  itself). The test is the figure's *premise* (is it danceable while
   standing in a wave?), **not** whether it happens to move anybody.
   `balance_the_ring` and `long_lines` move nobody and still settle, because
   neither shape is a wave.

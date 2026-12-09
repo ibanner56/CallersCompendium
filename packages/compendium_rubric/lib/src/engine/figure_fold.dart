@@ -475,11 +475,13 @@ class FigureFold {
         // one hold is hand-authored, and no import produces it.)*
         _abandoned.addAll(_held);
         _held.clear();
-      } else if (_held.isNotEmpty && !standsInTwoFacedLine(next)) {
+      } else if (_held.isNotEmpty &&
+          !standsInTwoFacedLine(next) &&
+          !standsInWaveLine(next)) {
         // A held progression finishes on the first later unflagged figure
         // that leaves a whole couple at an end, but not while a two-faced
-        // line stands, which the change-over cannot re-group (§8.5.12,
-        // agent's call).
+        // line or the long wave down the centre stands, which the
+        // change-over cannot re-group (§8.5.12, §8.5.17, agent's calls).
         final finished = finishHeldProgression(
           next,
           servedRound: waitingCouples(state).difference(notServed),

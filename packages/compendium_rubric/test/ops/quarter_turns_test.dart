@@ -253,9 +253,16 @@ void main() {
 
   group('a quarter is defined along the set only', () {
     test('an across-the-set pair is refused', () {
+      // Across only in one band: across every row the pairs would go into
+      // the long wave down the centre (§8.5.17).
       final error = applyErr(
         const Allemande(who: WhoSet.partners, turn: 1.25),
-        start,
+        di(const [
+          'R1-A . . . L1-A',
+          'L2-B . . . R2-B',
+          'L1-C . . . L2-D',
+          'R1-C . . . R2-D',
+        ]),
       );
       expect(error.kind, ErrorKind.unsupportedParam);
       expect(error.message, contains('across'));

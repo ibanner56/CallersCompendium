@@ -820,14 +820,14 @@ CompileResult _foldFrom(
   // (§8.5.16) is deferred, like any figure danced from it: the end check
   // settles wave offsets first, and settling would read the line's centre
   // couples as offsets from the sides.
-  if (standsInCentreLine(state)) {
+  if (standsInCentreLine(state) || standsInWaveLine(state)) {
     final last = dance.figures.length - 1;
     return CompileError(
       opIndex: last,
       opName: dance.figures[last].name,
       error: const OpError(
         ErrorKind.unsupportedParam,
-        'ending in the long line down the centre (§8.5.16) is deferred',
+        'ending in the long line down the centre (§8.5.16, §8.5.17) is deferred',
       ),
       warnings: warnings,
     );

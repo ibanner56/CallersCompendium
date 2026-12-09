@@ -438,6 +438,18 @@
 > Nelson in the core set, Chain of Fools, Joseph {Dream Dances version},
 > Kiss the Groom, Infinity Continued), none lost, 11 placements moved.
 >
+> **The long wave down the centre (2026-12-09)**: pairs standing across
+> every row that allemande an odd number of quarters go into a long wave
+> down the centre, drawn compressed with each pair in its own row; the
+> middle role's allemande 1½ while the other orbits ½ trades each band's
+> rows, and a second odd-quarter allemande turns them back across
+> (`fundamentals.md` §8.5.17; Hudson's drawing, the order along the line
+> the agent's call). A one-role shoulder round ¾ across a band, while the
+> other role shifts, lands in the centre column where the allemande's does
+> (§8.5.6, agent's call). Against `rubric` at `02ff09d5`: 4 more dances
+> compile (Pinehurst Road, Blue Persuasion, For Brinda, Are You 'Most
+> Done? {Lisa Greenleaf alternate}), none lost, no placement moved.
+>
 > **The long line down the centre (2026-12-09)**: a partner star promenade
 > of an odd number of quarters, with its centre pair stated in the record
 > (Caller's Box "(WR)", read from the note), goes into a long line down the
@@ -1483,11 +1495,15 @@ from this table because the compiler never ran against them. **Pass rate** is
 
 - `do_si_do` and `shoulder_round` defer across-the-set quarter-turn landings
   (a `shoulder_round` from a wave on its shoulder side turns from there,
-  §8.5.7, and one whose pair stands in one row with a dancer in the centre
-  column lands on that side line, §8.5.6).
+  §8.5.7, one whose pair stands in one row with a dancer in the centre
+  column lands on that side line, §8.5.6, and a one-role one across a band
+  in a `meanwhile` whose other part shifts the other role lands in the
+  centre column, §8.5.6).
   An `allemande` across the set turns into the centre column (fundamentals
-  §8.5.6), and defers only when two pairs claim the same centre cells, the
-  cells are taken, or a pair turning from its hold lands there; turning the
+  §8.5.6), or, when every row holds such a pair, into the long wave down
+  the centre (§8.5.17), and defers only when two pairs claim the same centre
+  cells, the cells are taken, or a pair turning from its hold lands there;
+  turning the
   centre pair of a centre long wave out into a short wave is built too
   (§8.5.7).
 - `shift` defers a `left` or `right` step by a dancer facing up, down or

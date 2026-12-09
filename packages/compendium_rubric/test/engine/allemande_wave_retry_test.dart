@@ -328,9 +328,10 @@ void main() {
 
     test('a reading the next figure refuses from too is not kept', () {
       // Partners' allemande 1 1/2 is read in one row (user-ruled
-      // 2026-11-25), but the Larks' shoulder round 3/4 across the set
-      // refuses from that reading too, so the refusal stands exactly as it
-      // did before.
+      // 2026-11-25), but the Larks' do-si-do 3/4 across the set refuses
+      // from that reading too, so the refusal stands exactly as it did
+      // before. (A shoulder round 3/4 here used to refuse as well; it now
+      // lands in the centre column, §8.5.6.)
       final record = {
         ..._jerryGoesToCamp,
         'figures': [
@@ -344,13 +345,8 @@ void main() {
             },
           },
           {
-            'move': 'shoulder_round',
-            'params': {
-              'who': 'role1s',
-              'shoulder': 'left',
-              'travel': 0.75,
-              'beats': 8,
-            },
+            'move': 'do_si_do',
+            'params': {'who': 'role1s', 'travel': 0.75, 'beats': 8},
             'progression': true,
           },
         ],
@@ -359,6 +355,7 @@ void main() {
       expect(result, isA<CompileError>(), reason: '$result');
       expect((result as CompileError).opIndex, 1);
       expect(result.error.kind, ErrorKind.unsupportedParam);
+      expect(result.error.detail, contains('across-the-set quarter'));
       expect(_retried(result), isFalse);
     });
 

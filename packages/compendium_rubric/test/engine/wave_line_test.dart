@@ -1,0 +1,317 @@
+import 'dart:convert';
+
+import 'package:compendium_core/compendium_core.dart' as core;
+import 'package:compendium_rubric/compendium_rubric.dart';
+import 'package:test/test.dart';
+
+/// The long wave down the centre that pairs standing across each row leave
+/// when they turn an odd number of quarters (`docs/fundamentals.md`
+/// §8.5.17), from Hudson's grids on the Wave Turns sheet for Pinehurst Road
+/// (Caller's Box 14037), and a single pair's shoulder round three quarters
+/// into the centre column, from his grid for For Brinda (15221). Reading the
+/// order along the line from the rotation is the agent's call.
+
+Formation _set(List<String> rows) =>
+    parseRolesNotation(rows, type: FormationType.becketCw);
+
+Formation _ok(Operation op, Formation input) {
+  final result = op.apply(input);
+  expect(result, isA<Ok<Formation, OpError>>(), reason: '$op: $result');
+  return (result as Ok<Formation, OpError>).value;
+}
+
+Map<String, Facing> _facings(Formation state) => {
+  for (final entry in state.dancers.entries) '${entry.key}': entry.value.facing,
+};
+
+/// Pinehurst Road after its star right ¾: partners across each row.
+final _across = _set(const [
+  'R1-A . . . L1-A',
+  'L2-B . . . R2-B',
+  'R1-C . . . L1-C',
+  'L2-D . . . R2-D',
+]);
+
+const _partnersRight = Allemande(
+  who: WhoSet.partners,
+  hand: Hand.right,
+  turn: 0.75,
+);
+
+const _robinsTradeLarksOrbit = Meanwhile([
+  Allemande(who: WhoSet.role2s, hand: Hand.left, turn: 1.5),
+  Orbit(who: WhoSet.role1s, turn: SpinDirection.clockwise, amount: 0.5),
+]);
+
+final _pinehurstRoad = {
+  'ID': '14037',
+  'Name': 'Pinehurst Road',
+  'Permission': 'full',
+  'FormationBase': 'Duple Minor - Improper',
+  'FormationDetail': '',
+  'Progression': 'Single',
+  'phrases': [
+    {
+      'name': 'A1',
+      'figures': [
+        '(4) Men allemande left 1',
+        '(4) Neighbor balance',
+        '(8) Neighbor swing',
+      ],
+    },
+    {
+      'name': 'A2',
+      'figures': ['(6) Circle left 3/4', '(10) Partner swing'],
+    },
+    {
+      'name': 'B1',
+      'figures': [
+        '(8) In long lines, go forward and back',
+        '(8) Star right 3/4',
+      ],
+    },
+    {
+      'name': 'B2',
+      'figures': [
+        '(4) Partner allemande right 3/4',
+        '(8) Women allemande left 1 & 1/2 || Men orbit clockwise 1/2',
+        '(4) Partner allemande right 3/4',
+      ],
+    },
+  ],
+};
+
+final _forBrinda = {
+  'ID': '15221',
+  'Name': 'For Brinda',
+  'Permission': 'full',
+  'FormationBase': 'Duple Minor - Improper',
+  'FormationDetail': '',
+  'Progression': 'Single',
+  'phrases': [
+    {
+      'name': 'A1',
+      'figures': ['(4) Neighbor balance', '(12) Neighbor swing'],
+    },
+    {
+      'name': 'A2',
+      'figures': [
+        '(4) Women right shoulder round 3/4 || Men shift right',
+        '(12) Shadow swing',
+      ],
+    },
+    {
+      'name': 'B1',
+      'figures': ['(16) Partner swing'],
+    },
+    {
+      'name': 'B2',
+      'figures': [
+        '(8) In long lines, go forward and back',
+        '(8) Ladies chain to neighbor',
+      ],
+    },
+  ],
+};
+
+Future<DanceRun> _run(Map<String, Object?> record) async {
+  final adapter = core.CallersBoxAdapter();
+  final records = await adapter.discover(
+    core.ImportRequest(payload: jsonEncode(record)),
+  );
+  return runCoreDance(adapter.parse(await adapter.fetch(records.single)));
+}
+
+void main() {
+  group('the long wave down the centre', () {
+    test('partners across each row turning ¾ go into it as Hudson drew '
+        'Pinehurst Road', () {
+      final line = _ok(_partnersRight, _across);
+      expect(line.toRolesNotation(), const [
+        '. L1-A R1-A . .',
+        '. . R2-B L2-B .',
+        '. L1-C R1-C . .',
+        '. . R2-D L2-D .',
+      ]);
+      expect(_facings(line), {
+        'L-A': Facing.acrossEast,
+        'R-A': Facing.acrossWest,
+        'R-B': Facing.acrossEast,
+        'L-B': Facing.acrossWest,
+        'L-C': Facing.acrossEast,
+        'R-C': Facing.acrossWest,
+        'R-D': Facing.acrossEast,
+        'L-D': Facing.acrossWest,
+      });
+    });
+
+    test('a left hand puts the other dancer of each row nearer the top', () {
+      final line = _ok(
+        const Allemande(who: WhoSet.partners, hand: Hand.left, turn: 0.75),
+        _across,
+      );
+      expect(line.toRolesNotation(), const [
+        '. R1-A L1-A . .',
+        '. . L2-B R2-B .',
+        '. R1-C L1-C . .',
+        '. . L2-D R2-D .',
+      ]);
+      expect(
+        line.stateOf(line.dancersInRow(0).first).facing,
+        Facing.acrossWest,
+      );
+    });
+
+    test('the middle role turning 1½ while the ends orbit ½ trades the '
+        "band's rows, as Hudson drew it", () {
+      final traded = _ok(_robinsTradeLarksOrbit, _ok(_partnersRight, _across));
+      expect(traded.toRolesNotation(), const [
+        '. L2-B R2-B . .',
+        '. . R1-A L1-A .',
+        '. L2-D R2-D . .',
+        '. . R1-C L1-C .',
+      ]);
+      expect(_facings(traded)['L-B'], Facing.acrossEast);
+      expect(_facings(traded)['R-B'], Facing.acrossWest);
+    });
+
+    test('the trade is refused when the role in the middle is not the one '
+        'turning', () {
+      final line = _ok(_partnersRight, _across);
+      final result = const Meanwhile([
+        Allemande(who: WhoSet.role1s, hand: Hand.left, turn: 1.5),
+        Orbit(who: WhoSet.role2s, turn: SpinDirection.clockwise, amount: 0.5),
+      ]).apply(line);
+      expect(result, isA<Err<Formation, OpError>>(), reason: '$result');
+    });
+
+    test('partners turning ¾ come out across their own rows', () {
+      final out = _ok(
+        _partnersRight,
+        _ok(_robinsTradeLarksOrbit, _ok(_partnersRight, _across)),
+      );
+      // Rows 1 and 2 are Hudson's; the end rows change over at the
+      // progression, which the fold does, not the figure.
+      expect(out.toRolesNotation(), const [
+        'L2-B . . . R2-B',
+        'R1-A . . . L1-A',
+        'L2-D . . . R2-D',
+        'R1-C . . . L1-C',
+      ]);
+      expect(_facings(out)['R-A'], Facing.acrossEast);
+      expect(_facings(out)['L-A'], Facing.acrossWest);
+    });
+
+    test('every other figure is refused while the set stands in it', () {
+      final line = _ok(_partnersRight, _across);
+      expect(standsInWaveLine(line), isTrue);
+      for (final op in const [
+        Swing(who: WhoSet.partners),
+        Allemande(who: WhoSet.partners, hand: Hand.left, turn: 0.75),
+        Meanwhile([Swing(who: WhoSet.partners)]),
+      ]) {
+        final result = op.apply(line);
+        expect(result, isA<Err<Formation, OpError>>(), reason: '$op: $result');
+        expect(
+          '$result',
+          contains('long line down the centre'),
+          reason: '$op refused for another reason',
+        );
+      }
+    });
+
+    test('flagged as the progression, the entry is refused: the change-over '
+        'would re-band the set under the wave', () {
+      final result = const OperationInvocation(
+        _partnersRight,
+        progression: true,
+      ).apply(_across);
+      expect(result, isA<Err<Formation, OpError>>(), reason: '$result');
+      expect('$result', contains('as the progression into the long wave'));
+    });
+
+    test(
+      'Pinehurst Road compiles, progressing on its last allemande',
+      () async {
+        final run = await _run(_pinehurstRoad);
+        expect(run.outcome, DanceOutcome.compiled, reason: '${run.detail}');
+        expect(
+          run.warnings
+              .where(
+                (warning) => warning.kind == WarningKind.assumedProgression,
+              )
+              .map((warning) => warning.opIndex),
+          [8],
+        );
+      },
+    );
+  });
+
+  group('a shoulder round ¾ of a pair across a band', () {
+    // For Brinda after its neighbour swing, everyone facing across.
+    final swung = _set(const [
+      'L2-B . . . R2-B',
+      'R1-A . . . L1-A',
+      'L2-D . . . R2-D',
+      'R1-C . . . L1-C',
+    ]);
+    final set = swung.withUpdates({
+      for (final entry in swung.dancers.entries)
+        entry.key: entry.value.copyWith(
+          facing: entry.value.col == 0 ? Facing.acrossEast : Facing.acrossWest,
+        ),
+    });
+    const robinsRound = ShoulderRound(
+      who: WhoSet.role2s,
+      shoulder: Hand.right,
+      turn: 0.75,
+    );
+
+    test('while the other role shifts, lands in the centre column, as '
+        'Hudson drew For Brinda', () {
+      final turned = _ok(
+        const Meanwhile([
+          robinsRound,
+          Shift(who: WhoSet.role1s, direction: 'right'),
+        ]),
+        set,
+      );
+      expect(turned.toRolesNotation(), const [
+        '. . R2-B . L1-A',
+        'L2-B . R1-A . .',
+        '. . R2-D . L1-C',
+        'L2-D . R1-C . .',
+      ]);
+    });
+
+    test('a half or whole turn while the other role shifts is not moved '
+        'into the centre column', () {
+      for (final turn in const [0.5, 1.5]) {
+        final result = Meanwhile([
+          ShoulderRound(who: WhoSet.role2s, shoulder: Hand.right, turn: turn),
+          const Shift(who: WhoSet.role1s, direction: 'right'),
+        ]).apply(set);
+        if (result case Ok(:final value)) {
+          expect(
+            [
+              for (final row in [0, 1]) value.dancerAt(Position(row, 2)),
+            ],
+            everyElement(isNull),
+            reason: 'turn $turn: ${value.toRolesNotation()}',
+          );
+        }
+      }
+    });
+
+    test('on its own is still refused: Hudson drew the pair beside the other '
+        'role there (One for Larry)', () {
+      final result = robinsRound.apply(set);
+      expect(result, isA<Err<Formation, OpError>>(), reason: '$result');
+    });
+
+    test('For Brinda compiles', () async {
+      final run = await _run(_forBrinda);
+      expect(run.outcome, DanceOutcome.compiled, reason: '${run.detail}');
+    });
+  });
+}

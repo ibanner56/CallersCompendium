@@ -84,14 +84,31 @@ void main() {
 
   group('what the across-the-set quarter does not cover', () {
     test('two pairs of one band claiming its centre cells still refuse', () {
-      // Partners straight across in both couples would both need the band's
-      // two centre cells; which way that resolves is not known.
+      // Partners straight across in both couples of the first band would
+      // both need its two centre cells; which way that resolves is not
+      // known. (When every row of the set holds such a pair they go into
+      // the long wave down the centre instead, §8.5.17; here the second
+      // band's partners stand along the set, so they do not.)
       final error = applyErr(
         const Allemande(who: WhoSet.partners, turn: 0.75),
-        di(['L1-A . . . R1-A', 'R2-B . . . L2-B']),
+        di([
+          'L1-A . . . R1-A',
+          'R2-B . . . L2-B',
+          'L1-C . . . L2-D',
+          'R1-C . . . R2-D',
+        ]),
       );
       expect(error.kind, ErrorKind.unsupportedParam);
       expect(error.detail, contains('across-the-set quarter'));
+    });
+
+    test('pairs across every row go into the long wave down the centre', () {
+      final line = applyOk(
+        const Allemande(who: WhoSet.partners, turn: 0.75),
+        di(['L1-A . . . R1-A', 'R2-B . . . L2-B']),
+      );
+      expect(line.toRolesNotation(), ['. R1-A L1-A . .', '. . L2-B R2-B .']);
+      expect(standsInWaveLine(line), isTrue);
     });
 
     test('a pair whose centre cells are taken still refuses', () {
