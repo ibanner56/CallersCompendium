@@ -621,7 +621,10 @@ authority. Implementation notes:
   down the centre (§8.5.17), refuses every figure but the ones that read it
   (`readsCentreLine`: such a star promenade, or an odd-quarter `allemande`
   out of the wave, and `meanwhile` handles the wave's middle-role trade
-  itself). The test is the figure's *premise* (is it danceable while
+  itself). From the Celtic knot's line down the set (§8.5.18) only a
+  `pass_by` is danced, and `meanwhile` turns the knot's quarters itself;
+  any other figure settles the knot's line across the set onto the sides
+  first (`settleCelticKnot`, mirrored for a right shoulder). The test is the figure's *premise* (is it danceable while
   standing in a wave?), **not** whether it happens to move anybody.
   `balance_the_ring` and `long_lines` move nobody and still settle, because
   neither shape is a wave.

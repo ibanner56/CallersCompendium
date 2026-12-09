@@ -21,6 +21,7 @@ part 'figures/arch_and_dive.dart';
 part 'figures/axis_swaps.dart';
 part 'figures/butterfly_whirl.dart';
 part 'figures/cast.dart';
+part 'figures/celtic_knot.dart';
 part 'figures/circle.dart';
 part 'figures/containers.dart';
 part 'figures/circular_hey.dart';
@@ -422,10 +423,27 @@ sealed class Operation {
         )
       : null;
 
+  /// A refusal for any figure but a `pass_by` danced from the Celtic knot's
+  /// line down the set (§8.5.18), which no rule settles; `null` otherwise.
+  /// The knot's quarters are read in [Meanwhile.apply], and its line across
+  /// the set settles onto the sides ([settleCelticKnot]).
+  Err<Formation, OpError>? _inCelticKnot(Formation formation) =>
+      this is! PassBy && standsInCelticKnotDown(formation)
+      ? Err<Formation, OpError>(
+          OpError(
+            ErrorKind.unsupportedParam,
+            '$name from the Celtic knot line down the set (§8.5.18) is '
+            'deferred',
+          ),
+        )
+      : null;
+
   Result<Formation, OpError> _apply(
     Formation formation, {
     required int progressions,
   }) {
+    if (_inCelticKnot(formation) case final refused?) return refused;
+    if (this is! PassBy) formation = settleCelticKnot(formation) ?? formation;
     if (_refusedInCentreLine(formation) case final refused?) return refused;
     final settled = keepsWaveOffsetsIn(formation)
         ? formation

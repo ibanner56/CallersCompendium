@@ -819,15 +819,20 @@ CompileResult _foldFrom(
   // A dance that ends in the compressed long line down the centre
   // (§8.5.16) is deferred, like any figure danced from it: the end check
   // settles wave offsets first, and settling would read the line's centre
-  // couples as offsets from the sides.
-  if (standsInCentreLine(state) || standsInWaveLine(state)) {
+  // couples as offsets from the sides. So is one that ends in a Celtic
+  // knot line (§8.5.18), which settling would also misread, and whose line
+  // across the set is drawn mirrored for a right shoulder.
+  if (standsInCentreLine(state) ||
+      standsInWaveLine(state) ||
+      standsInCelticKnot(state)) {
     final last = dance.figures.length - 1;
     return CompileError(
       opIndex: last,
       opName: dance.figures[last].name,
       error: const OpError(
         ErrorKind.unsupportedParam,
-        'ending in the long line down the centre (§8.5.16, §8.5.17) is deferred',
+        'ending in the long line down the centre or a Celtic knot line '
+        '(§8.5.16, §8.5.17, §8.5.18) is deferred',
       ),
       warnings: warnings,
     );

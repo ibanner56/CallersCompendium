@@ -137,9 +137,30 @@ final class PassBy extends Operation {
   @override
   bool get progressionEligible => true;
 
+  /// The Celtic knot's lines are passed by where they stand (§8.5.18).
   @override
-  Result<Formation, OpError> perform(Formation formation) =>
-      Ok(swapPairs(formation, whoPairsInSet(formation, who)));
+  bool keepsWaveOffsetsIn(Formation formation) => standsInCelticKnot(formation);
+
+  @override
+  bool readsCentreLine(Formation formation) => standsInCelticKnot(formation);
+
+  @override
+  Result<Formation, OpError> perform(Formation formation) {
+    final pairs = whoPairsInSet(formation, who);
+    if (standsInCelticKnot(formation)) {
+      return switch (celticKnotPass(formation, pairs)) {
+        final passed? => Ok(passed),
+        null => Err(
+          OpError(
+            ErrorKind.whoMismatch,
+            'pass_by from a Celtic knot line needs each ${who.key} pair '
+            'facing each other in it (§8.5.18)',
+          ),
+        ),
+      };
+    }
+    return Ok(swapPairs(formation, pairs));
+  }
 
   @override
   bool operator ==(Object other) =>
