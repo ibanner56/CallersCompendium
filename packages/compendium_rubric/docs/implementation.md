@@ -729,13 +729,21 @@ typed.
 
 ### 10.1 The Caller's Box import boundary
 
-`io/callersbox_source.dart` is the *second* IO surface, and the only one that
-touches `compendium_core`. It turns a Caller's Box JSON payload into a
+`io/callersbox_source.dart` is the *second* IO surface, and with
+`io/verification.dart` (below) the only one that touches `compendium_core`.
+It turns a Caller's Box JSON payload into a
 `DanceRun` by way of `core.CallersBoxAdapter`, and it exists so that real
 choreography can be compiled without hand-authoring fixtures (§12).
 
 The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
-`parseDance` → `compile`, and each stage has one job:
+`parseDance` → `compile`, and each stage has one job. A dance already stored
+in the app takes the same path from `runStoredDance` instead of
+`runCoreDance`, and `verifyDance` (`io/verification.dart`) maps the resulting
+`DanceRun` onto ADR-008 §3.1's five states for the app: see that file and the
+package README. A stored dance skips the alternating reading (it keeps no
+phrase names), and its Caller's Box-only stops (a promenade with no `where`,
+a "slight diagonal" note) apply only when its provenance is The Caller's Box
+*(agent's call, 2026-12-09)*.
 
 - **`runCoreDance`** sorts a dance into a `DanceOutcome` before anything else
   gets a chance to. It rejects an empty dance, then rejects any dance with a
