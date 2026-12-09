@@ -1144,6 +1144,8 @@ Since #2677, when the app takes away an Undo that is the only way back (a delete
 
 **Decision:** (a) Fix it: when a revived Undo reaches the front of the queue, check again, and let a plain message waiting behind it go first. Answered 2026-12-09 17:40 UTC.
 
+*Done in #2822. Two conditions in that fix, and a further fix it makes, were the implementer's choices, not this answer's; F-04's outcome in `findings.md` records them.*
+
 ## Question 84: The App Store Connect key is written to the iOS build machine, where nothing reads it
 
 In the release workflow, the iOS build job's "Prepare iOS signing" step decodes the App Store Connect API key and writes it to two folders on the build machine. Nothing in that job reads it: the archive is unsigned, the export signs with the distribution certificate, and no step passes the key. The TestFlight upload, which does need it, runs in the later publish job, which waits for your approval and writes its own copy. A clean-up step deletes the key when the build job ends. Until then, any later step in that job could read it, the build's own CocoaPods and plugin scripts included. The key has the App Manager role, which the upload needs.
@@ -1154,6 +1156,8 @@ In the release workflow, the iOS build job's "Prepare iOS signing" step decodes 
 - (b) Leave it. It has worked for two releases.
 
 **Decision:** (a) Stop writing the key in the build job. Leave the check that decides whether to sign as it is. Answered 2026-12-09 17:40 UTC.
+
+*The change is in #2819.*
 
 ## Question 85: Question 81's step counter: start it now?
 
@@ -1166,7 +1170,7 @@ On 1 December you chose to replace the time limits in `wording_conditions_test.d
 
 **Decision:** (a) Start it now: one session adds the counter and replaces all four limits. Answered 2026-12-09 17:40 UTC.
 
-*Question 81 was answered (a) on 2026-11-30 at 22:37 UTC. On 2026-12-01 the maintainer asked in chat whether there was any reason to hold the step counter until after the tag; the audit lead leaned towards after the tag, and the maintainer answered "Sure, fine, we can postpone it". That is the choice the sheet dates to 1 December.*
+*Question 81 was answered (a) on 2026-11-30 at 22:37 UTC. On 2026-12-01 the maintainer asked in chat whether there was any reason to hold the step counter until after the tag; the audit lead leaned towards after the tag, and the maintainer answered "Sure, fine, we can postpone it". That is the choice the sheet dates to 1 December. The counter was added in #2820.*
 
 ## Question 86: Real-device checks: which before the next release
 
