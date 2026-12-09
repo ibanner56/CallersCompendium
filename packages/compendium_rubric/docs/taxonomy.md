@@ -2037,24 +2037,35 @@ To be defined later with worked examples.
     center pair while rendering as though it qualified `who`. We accept `hand` only as an ignored
     legacy key, never as a determinant of the effect.)*
   - `beats` — int, default 4 (baseline good=[4]).
-- **preconditions:** four dancers present in the h4.
+  - `centre`, `centreHand` — **Rubric only, not Compendium params**: the role whose dancers join
+    hands in the centre and the hand they join, which the Caller's Box bridge reads from the
+    note the import keeps for "(WR)", "(ML)" and the like ("role2s by the right in the
+    center"). Absent unless the record states them. *(Agent's call, 2026-12-09.)*
+- **preconditions:** four dancers present in the h4; a quarter needs `centre` and `centreHand`, a
+  partner `who`, and the couples on the side lines as column-mates or in the centre line.
 - **effect:** by `turn` amount (ring O = `[(topRow,c0),(topRow,c4),(botRow,c4),(botRow,c0)]`):
   - **whole** (integer) → **no net position change**.
   - **half** (half-integer, incl. default 0.5) → **diagonal swap** `(r0,c0)↔(r1,c4)` and
     `(r0,c4)↔(r1,c0)` (180° rotation; direction-irrelevant). Verifier-confirmed.
-  - **quarter** → **deferred** (a 1-place rotation whose *direction* is undetermined — the
-    Compendium removed the `hand` param at v26 and the move carries no other direction token;
-    uncommon, so define later with the box_circulate chirality convention if needed).
+  - **quarter** (¼, ¾, 1¼…) → with `centre` and `centreHand` stated, into or out of the long line
+    down the centre, drawn compressed with each couple in one row (fundamentals §8.5.16, agent's
+    calls from Hudson's Wave Turns sheet). Without them **deferred** (a 1-place rotation whose
+    *direction* is undetermined: the Compendium removed the `hand` param at v26).
   Role/number/couple-identity travel with each dancer.
-- **normalization:** none.
-- **facing (output):** **flexible** (a promenade faces its direction of travel; left undetermined
-  for now, to be refined if a determinate rule is needed).
-- **interaction scope:** within the hands four.
+- **normalization:** none, except that a quarter out of the centre line bands the set one
+  grouping over when its stars stand one row down, marking the couples left at the ends
+  waiting out (§8.5.16).
+- **facing (output):** **flexible** for a whole or half (a promenade faces its direction of travel;
+  left undetermined). A quarter sets it: into the line, the way the couple travels; out of it,
+  facing in.
+- **interaction scope:** within the hands four; out of the centre line, with the couple in the
+  adjacent row the facing pairs it with, which may be one grouping over.
 - **h4 contribution** (D7): 0.
 - **progression-eligible:** no (baseline not progression-capable).
 - **sources:** ContraDanceVerifier `TryStarPromenade` (4 dancers rotate around a star; half =
   diagonal/opposite-corner swap, whole = no-op, FigureSimulator.cs:3793); user (implement
-  whole=no-op, half=diagonal swap, quarter deferred, facing flexible); CallersCompendium taxonomy
+  whole=no-op, half=diagonal swap, facing flexible); Hudson's Wave Turns sheet grids for the
+  quarter (2026-12-08); CallersCompendium taxonomy
   `star_promenade` MoveDef.
 
 ### `arch_and_dive`
@@ -2429,7 +2440,7 @@ To be defined later with worked examples.
   - `half:full` (1.0) → **no‑op** (couples orbit fully and return home).
   - `half:half` (0.5) → **swap the two couples** = **row swap** `(r0,c) ↔ (r1,c)` for all four
     dancers (columns preserved; same net permutation as `pass_through` `dir:along`).
-  - **Quarter / ¾ turns are deferred** (like `star_promenade`).
+  - **Quarter / ¾ turns are deferred** (like `star_promenade` without a stated centre).
   - Role/number/couple-identity travel with each dancer.
 - **normalization:** none — a half lands the couples swapped end‑for‑end.
 - **facing (output):** **flexible** (excluded from equality per D4).

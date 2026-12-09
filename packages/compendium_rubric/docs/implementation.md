@@ -615,7 +615,10 @@ authority. Implementation notes:
 - `Operation.apply` **settles offsets before every figure** except those with
   `preservesWaveOffsets` — which is exactly `balance`, `stand_still`,
   `rory_o_more`, `shift` and a quarter or three-quarter `allemande`
-  (fundamentals §8.5.7). The test is the figure's *premise* (is it danceable while
+  (fundamentals §8.5.7), and those whose `keepsWaveOffsetsIn` reads the set
+  they are handed (an odd-quarter `star_promenade` keeps the centre line it
+  stands in, §8.5.16). A set standing in that line refuses every figure but
+  such a star promenade (`readsCentreLine`). The test is the figure's *premise* (is it danceable while
   standing in a wave?), **not** whether it happens to move anybody.
   `balance_the_ring` and `long_lines` move nobody and still settle, because
   neither shape is a wave.

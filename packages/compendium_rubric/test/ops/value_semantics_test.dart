@@ -303,6 +303,8 @@ void main() {
   checkValueSemantics(const StarPromenade(), const StarPromenade(), {
     'who': const StarPromenade(who: WhoSet.role2s),
     'turn': const StarPromenade(turn: 1),
+    'centre': const StarPromenade(centre: WhoSet.role2s),
+    'centreHand': const StarPromenade(centreHand: Hand.right),
   });
 
   test('the turn family does not collapse across move names', () {

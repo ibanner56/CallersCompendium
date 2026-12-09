@@ -41,6 +41,7 @@ part 'figures/right_left_through.dart';
 part 'figures/rings.dart';
 part 'figures/shift.dart';
 part 'figures/slice.dart';
+part 'figures/star_promenade_line.dart';
 part 'figures/slide_along_set.dart';
 part 'figures/stand_still.dart';
 part 'figures/star.dart';
@@ -251,7 +252,8 @@ sealed class Operation {
   /// `stand_still`, `rory_o_more`, which has no meaning outside a wave at
   /// all, and an `allemande` or `shoulder_round` of a quarter or
   /// three-quarter amount, which turns a pair from the wave it stands in
-  /// (§8.5.7); and only them.
+  /// (§8.5.7); and only them. Others decide from the set they are handed
+  /// ([keepsWaveOffsetsIn]).
   ///
   /// Moving nobody is not sufficient. `balance_the_ring` needs a ring of four
   /// with hands joined all the way round and `long_lines` is danced in the two
@@ -271,9 +273,18 @@ sealed class Operation {
   /// [PassThrough]); a half `allemande` by the centres of a two-faced line
   /// turns where they stand (see [Allemande], `docs/fundamentals.md`
   /// §8.5.12), as do pairs already holding hands in short waves (§8.5.15);
-  /// and a `circle` of an odd number of eighths from centre long
-  /// waves counts from them, settling them itself (see [Circle], §8.5.13).
+  /// a `circle` of an odd number of eighths from centre long
+  /// waves counts from them, settling them itself (see [Circle], §8.5.13);
+  /// and an odd-quarter `star_promenade` keeps the centre line it stands in
+  /// (see [StarPromenade], §8.5.16).
   bool keepsWaveOffsetsIn(Formation formation) => preservesWaveOffsets;
+
+  /// Whether this figure is danced from the long line down the centre
+  /// (`docs/fundamentals.md` §8.5.16) when the set stands in it. Only an
+  /// odd-quarter [StarPromenade] is; every other figure is refused there,
+  /// since settling would read the line as wave offsets and strand the
+  /// dancers in c2.
+  bool readsCentreLine(Formation formation) => false;
 
   /// Whether the set stays grouped as this figure found the shadows, when it
   /// is danced with them one band phase over, rather than being handed back
@@ -392,10 +403,25 @@ sealed class Operation {
         () => _apply(formation, progressions: progressions),
       );
 
+  /// The refusal of a figure danced while the set stands in the long line
+  /// down the centre (§8.5.16), or `null` when it may run: settling would
+  /// read the line as wave offsets and strand dancers in c2. Every override
+  /// of [apply] that does not reach [_apply] before settling must ask it.
+  Err<Formation, OpError>? _refusedInCentreLine(Formation formation) =>
+      !readsCentreLine(formation) && standsInCentreLine(formation)
+      ? Err<Formation, OpError>(
+          OpError(
+            ErrorKind.unsupportedParam,
+            '$name from the long line down the centre (§8.5.16) is deferred',
+          ),
+        )
+      : null;
+
   Result<Formation, OpError> _apply(
     Formation formation, {
     required int progressions,
   }) {
+    if (_refusedInCentreLine(formation) case final refused?) return refused;
     final settled = keepsWaveOffsetsIn(formation)
         ? formation
         : normalizeWaveOffsets(formation);

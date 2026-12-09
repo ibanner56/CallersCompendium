@@ -1161,6 +1161,8 @@ BridgedDance bridgeCoreDance(
                 : {
                     ..._recordParams(figures[index].params),
                     'eighths': ?_circleEighths(figures[index]),
+                    if (figures[index].move == 'star_promenade')
+                      ..._starCentre(figures[index]),
                     if (figures[index].move == 'zig_zag' &&
                         _noteSays(figures[index], _twoFacedLine))
                       'ender': 'allemande',
@@ -1692,6 +1694,24 @@ int? _circleEighths(core.Figure figure) {
   if (places is! int || places != (eighths + 1) ~/ 2) return null;
   return eighths;
 }
+
+/// The centre pair a `star_promenade`'s note states ("role2s by the right in
+/// the center", Caller's Box's "(WR)"), as the record's `centre` and
+/// `centreHand`, or nothing when it states none (§8.5.16).
+Map<String, String> _starCentre(core.Figure figure) {
+  final stated = {
+    for (final match in _starCentreNote.allMatches(figure.note ?? ''))
+      (match.group(1)!, match.group(2)!),
+  };
+  // Two different centres in one note say nothing usable.
+  if (stated.length != 1) return const {};
+  final (centre, hand) = stated.single;
+  return {'centre': centre, 'centreHand': hand};
+}
+
+final _starCentreNote = RegExp(
+  r'\b(role1s|role2s) by the (right|left) in the center\b',
+);
 
 /// A note that is only an amount in eighths: "3/8", "1 & 3/8".
 final _eighthsNote = RegExp(r'^(?:([0-9]+)\s*(?:&|and)\s*)?([0-9]+)\s*/\s*8$');
