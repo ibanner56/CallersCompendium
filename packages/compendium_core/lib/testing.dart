@@ -31,11 +31,20 @@
 /// The ratchet enforces exactly this: every `Figure(` in the suites is either
 /// literal-and-valid, routed through here, or carries an
 /// `// invalid-fixture:` marker. Nothing can be silently omitted.
+///
+/// ## Counting a wording's reading
+///
+/// [countWordingSteps] counts the work reading a move wording takes, so a
+/// test can bound how that work grows with the text without timing it. It
+/// counts only what the reader's scanning helpers do (`wording_steps.dart`
+/// says which), so a bound on it catches a slowdown only there.
 library;
 
 import 'src/model/figure.dart';
 import 'src/taxonomy/taxonomy_registry.dart';
 import 'src/validation/validation.dart';
+
+export 'src/dialect/wording_steps.dart' show countWordingSteps;
 
 /// Builds a [Figure] and asserts it is valid under the shipped taxonomies
 /// (`shippedTaxonomies.anyForm`): contra's, ECD's `ecd_` moves and the

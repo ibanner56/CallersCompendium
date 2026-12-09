@@ -1,6 +1,6 @@
-# Maintainer decisions, pre-release audit (2026-11-26 to 2026-11-30)
+# Maintainer decisions, pre-release audit (2026-11-26 to 2026-12-09)
 
-The maintainer (ibanner56) answered these questions on the pre-release audit's decision sheet, a private page in the audit lead's session, between 2026-11-26 22:07 UTC and 2026-11-30 23:26 UTC. Code comments, tests and documents on `main` cite them as "decision sheet question N"; each has a heading below.
+The maintainer (ibanner56) answered these questions on the pre-release audit's decision sheet, a private page in the audit lead's session, between 2026-11-26 22:07 UTC and 2026-12-09 17:41 UTC. Questions 83 to 89, the last seven, came after v0.11.0-beta and v0.11.1-beta and settle the follow-ups the audit left. Code comments, tests and documents on `main` cite them as "decision sheet question N"; each has a heading below.
 
 Each entry gives the question as the sheet put it, the options it offered, the option the maintainer chose (or says that none was chosen), and the maintainer's own note verbatim where they left one. A paragraph in italics is the audit lead's, not the maintainer's. *(differs from the recommendation)* marks a choice other than the one the sheet recommended. The recommendations, and the wording of every question, were the audit lead's (an agent's), not the maintainer's. "S" numbers (S18, S26, ...) name the audit's fix sessions.
 
@@ -1112,7 +1112,7 @@ Two tests in `packages/compendium_core/test/dialect/wording_conditions_test.dart
 
 **Decision:** (a) Add the step counter and replace all four time limits with a count. Answered 2026-11-30 22:37 UTC.
 
-*The question did not ask when. The audit lead recommended doing it after the release, because the tests had not failed at normal load, and asked the maintainer to confirm the timing.*
+*The question did not ask when. The audit lead recommended doing it after the release, because the tests had not failed at normal load, and asked the maintainer to confirm the timing. Question 85 settled it: on 2026-12-09 the maintainer chose to start it then.*
 
 ## Question 82: How should the calendar import's address and startup run follow you to your other devices?
 
@@ -1130,3 +1130,96 @@ Your answer to question 80 was that settings related to syncing a calendar shoul
 **Decision:** (d) Leave it as it is: each device sets up its own calendar. *(differs from the recommendation, (b))* Answered 2026-11-30 23:26 UTC.
 
 *In chat, shortly after, the maintainer added: "Given your write up, I'd opt to take my request back and leave them device local". This withdraws the request in the answer to question 80: the calendar import's address, startup run and startup mode stay device-local, so none of them syncs, and the address is also left out of backups, as before. Nothing changes.*
+
+## Question 83: A message can wait behind a revived Undo until a screen reader user closes it
+
+**Findings:** F-04
+
+Since #2677, when the app takes away an Undo that is the only way back (a delete, rename or merge), it offers that Undo again behind whatever message shows then. A plain message shown while that Undo is first in line, and has not appeared yet, goes ahead of it. One case is not covered: if the Undo is still waiting behind another message, a further message queues behind the Undo, and nothing checks again when the Undo reaches the front. With a screen reader on, an Undo prompt does not time out, so that message waits until the user closes the Undo. It is not lost. Without a screen reader the Undo should time out as usual and the message then shows late; that part is not tested.
+
+**Options:**
+
+- (a) Fix it: when a revived Undo reaches the front of the queue, check again, and let a plain message waiting behind it go first.
+- (b) Leave it. The docs describe it.
+
+**Decision:** (a) Fix it: when a revived Undo reaches the front of the queue, check again, and let a plain message waiting behind it go first. Answered 2026-12-09 17:40 UTC.
+
+## Question 84: The App Store Connect key is written to the iOS build machine, where nothing reads it
+
+In the release workflow, the iOS build job's "Prepare iOS signing" step decodes the App Store Connect API key and writes it to two folders on the build machine. Nothing in that job reads it: the archive is unsigned, the export signs with the distribution certificate, and no step passes the key. The TestFlight upload, which does need it, runs in the later publish job, which waits for your approval and writes its own copy. A clean-up step deletes the key when the build job ends. Until then, any later step in that job could read it, the build's own CocoaPods and plugin scripts included. The key has the App Manager role, which the upload needs.
+
+**Options:**
+
+- (a) Stop writing the key in the build job. Leave the check that decides whether to sign as it is.
+- (b) Leave it. It has worked for two releases.
+
+**Decision:** (a) Stop writing the key in the build job. Leave the check that decides whether to sign as it is. Answered 2026-12-09 17:40 UTC.
+
+## Question 85: Question 81's step counter: start it now?
+
+On 1 December you chose to replace the time limits in `wording_conditions_test.dart` with a count of parser steps, after the tag (question 81, answer a). Both betas are out. The limits are still there on main at 7a628b6c: one of 2 seconds and three of 1 second, in two tests that check the dialect parser's worst cases finish quickly. On an overloaded machine S37 saw 3 of 4 runs fail. Your rules say tests must not depend on timing.
+
+**Options:**
+
+- (a) Start it now: one session adds the counter and replaces all four limits.
+- (b) Not yet.
+
+**Decision:** (a) Start it now: one session adds the counter and replaces all four limits. Answered 2026-12-09 17:40 UTC.
+
+*Question 81 was answered (a) on 2026-11-30 at 22:37 UTC. On 2026-12-01 the maintainer asked in chat whether there was any reason to hold the step counter until after the tag; the audit lead leaned towards after the tag, and the maintainer answered "Sure, fine, we can postpone it". That is the choice the sheet dates to 1 December.*
+
+## Question 86: Real-device checks: which before the next release
+
+**Findings:** E2-04, E2-03, F-07, F-08, D2-06
+
+Your note on question 5 was that the real-device tests come after the release. Both betas are out, and none of these has been recorded since. E2-04: does a phone's camera app open a dance code? Issue #2335 asked for iPhone Camera, two Android makers' camera apps and Google Lens. E2-03: does Scan a dance code read a real photo? Simulated photos missed about one time in five. F-07 (#2603): can VoiceOver, Voice Control and Switch Control on iOS, and TalkBack, Switch Access and Voice Access on Android, open a choose-only drop-down? F-08: do the new launch screens look right? D2-06: how much room a rule gets in Manage rules on a phone. Two changes since make E2-04 and F-07 weigh more. #2781 (7 December, not in either beta) changed what a dance code holds: a version 2 link, a short text part and then a long number part, which makes codes much smaller. Its PR says the one check it would ask for before release is whether camera apps open that. And #2697 and #2706 (in v0.11.1-beta) made more drop-downs choose-only on phones: a figure's choices (such as a swing's who), a custom figure's arguments, Level, a date's month and day, and a custom field's choices. They join F-07's set.
+
+**Options:**
+
+- (a) Before the next tag, E2-04 with a version 2 code: iPhone Camera, one Android camera app, Google Lens. The rest when you can. I write a step list you can follow on the phone.
+- (b) All five before the next tag.
+- (c) Leave them to beta testers, and list them as unchecked in the release notes.
+
+**Decision:** (c) Leave them to beta testers, and list them as unchecked in the release notes. *(differs from the recommendation, (a))* Answered 2026-12-09 17:41 UTC.
+
+*Asked in chat where the release notes should list these checks (the notes are built only from changelog fragments, whose categories are Added, Changed, Fixed, Removed and Data/Migrations), the maintainer answered: "Just skip it - my testers will let me know if something is broken." Nothing was added to the release notes.*
+
+## Question 87: H-09: make the release-PR title check stop a merge?
+
+**Findings:** H-09
+
+The "Release PR title" check reports a wrong title on a release PR but does not stop it merging: the ruleset on main requires only "Merge gate". #2792 (8 December) made the check run only on PRs into main; whether it blocks is unchanged. It cannot simply be made required, because it runs only when a PR changes `app/pubspec.yaml`: every other PR would wait for a check that never starts. Since the audit, #2630 made the docs say a release PR is not auto-merged, and how to fix a wrong title.
+
+**Options:**
+
+- (a) Make it block: run the check on every PR into main (it passes at once when the version doesn't change), and require it in the ruleset.
+- (b) Leave it. The docs, and merging release PRs by hand, are the guard.
+
+**Decision:** (b) Leave it. The docs, and merging release PRs by hand, are the guard. Answered 2026-12-09 17:41 UTC.
+
+## Question 88: The coverage step's "(112) Service has disappeared" crash
+
+During the audit, local preflight's core-tests step failed six times (26 to 29 November) while gathering coverage, after thousands of tests had passed and with none failing. Each re-run passed. One of the two messages, "Service connection disposed", was a race in the coverage package that version 1.16.2 fixed; #2628 moved to it on 30 November. The other, "getVM: (112) Service has disappeared", has no known cause. It may come from the same race; that is not confirmed.
+
+**Options:**
+
+- (a) Investigate now: one session runs core-tests with coverage repeatedly under load, tries fewer parallel test jobs, and reports a cause or that it can't reproduce it.
+- (b) Watch for it: if it happens again, keep the run's log and investigate then.
+- (c) Drop it.
+
+**Decision:** (b) Watch for it: if it happens again, keep the run's log and investigate then. Answered 2026-12-09 17:41 UTC.
+
+## Question 89: S40's two edge cases (you answered: don't file them)
+
+**Findings:** F-04, E1-09
+
+You said on 3 December not to file these. Listed so the set is complete. First: an Undo offered again in a message area that has no Scaffold would never show, and its clean-up would never run. No screen reaches this today: only the split-view panes' message areas go away, and the area above them has Scaffolds. A fix would mean reading a private Flutter field, a small hack. Second: the startup message held while Perform is open keeps the screen-reader setting from when it was made. If a screen reader is turned on during a long Perform, the message times out after 10 seconds instead of waiting. A fix is small: read the setting again when it is shown.
+
+**Options:**
+
+- (a) Keep your answer: no issue and no fix.
+- (b) Fix the second one in question 83's session, if you choose 83 a.
+
+**Decision:** (a) Keep your answer: no issue and no fix. Answered 2026-12-09 17:41 UTC.
+
+*The maintainer had already answered this in chat on 2026-12-03 ("No", to filing them); the sheet listed it so the set was complete.*

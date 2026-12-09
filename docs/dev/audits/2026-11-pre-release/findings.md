@@ -724,7 +724,7 @@ EventRuleRepository.create throws EventRuleInvalid('limit') once the device hold
 
 **User impact:** On a phone a rule row is an estimated five to seven lines tall at default text size and far taller at large text, so a caller with a handful of rules scrolls to see them. Nothing is cut off or unreachable. Tablets and desktops are unaffected.
 
-**Outcome:** Device check after the release: question 5, with the maintainer's note that real-device tests come after the release.
+**Outcome:** Device check after the release: question 5, with the maintainer's note that real-device tests come after the release. On 2026-12-09 the maintainer left it to beta testers (question 86), and it is not listed in the release notes.
 
 ## D2-07: Two wordings in a template's rules are wrong for the case they cover: the picker's help says 'this program', and the Rules row calls a rule that isn't on the device 'Removed'
 
@@ -1156,7 +1156,7 @@ The scanner takes one still photo and runs zxing2 once on it (plain, then invert
 
 **User impact:** The in-app scanner is the fallback the docs point to when a camera app will not open the link. If it misses often on real photos, in-person sharing fails at the moment it is used, with a message that blames the code. Likelihood unknown until someone scans with a phone.
 
-**Outcome:** Device check after the release: question 5, with the maintainer's note that real-device tests come after the release.
+**Outcome:** Device check after the release: question 5, with the maintainer's note that real-device tests come after the release. On 2026-12-09 the maintainer left it to beta testers (question 86), and it is not listed in the release notes.
 
 ## E2-04: Whether a phone's camera app actually opens a dance code was never recorded, although issue #2335 required it
 
@@ -1168,7 +1168,7 @@ Issue #2335's acceptance criteria require a real iPhone Camera scan, the same on
 
 **User impact:** This is the primary way a dance code is received (docs/user/sharing.md:141-145). If a common Android camera app does not open the link, those users fall to the paste workaround or the in-app scanner (see E2-03).
 
-**Outcome:** Device check after the release: question 5, with the maintainer's note that real-device tests come after the release.
+**Outcome:** Device check after the release: question 5, with the maintainer's note that real-device tests come after the release. On 2026-12-09 the maintainer left it to beta testers (question 86), and it is not listed in the release notes.
 
 ## E2-05: On Android, a dance link (or shared URL) that launched the app is likely handled again whenever Android recreates the activity
 
@@ -1288,7 +1288,7 @@ showUndoSnackBar clears the queue before showing, so prompts replace each other.
 
 **User impact:** Tidying a list by deleting several venues or dialects in a row leaves Undo for the last one only; a mis-tap among the earlier ones is permanent, where before this release each delete asked first. A dialect or custom theme can represent real work.
 
-**Outcome:** Fixed in #2629 (S34), on the maintainer's answer to question 71 ("Fix all of them now."), and its follow-ups in #2677 (S40), which the maintainer asked for in chat on 2026-12-03: a prompt in a split view's pane is offered again in the messenger above when the pane goes; a prompt offered again gives way to a message (not another Undo prompt) shown while it is at the front of the queue and has not yet come in, though not to one shown while it still waits behind another snackbar; and library renames and merges (the dance editor's author merge among them) are carried like deletes, under a line that now reads "Undo also reverses 1 earlier change."
+**Outcome:** Fixed in #2629 (S34), on the maintainer's answer to question 71 ("Fix all of them now."), and its follow-ups in #2677 (S40), which the maintainer asked for in chat on 2026-12-03: a prompt in a split view's pane is offered again in the messenger above when the pane goes; a prompt offered again gives way to a message (not another Undo prompt) shown while it is at the front of the queue and has not yet come in, though not to one shown while it still waits behind another snackbar; and library renames and merges (the dance editor's author merge among them) are carried like deletes, under a line that now reads "Undo also reverses 1 earlier change." On 2026-12-09 the maintainer chose to fix that last case too (question 83).
 
 ## F-05: The Event rules manager (Experimental) uses none of the shared patterns: its New rule button does not fold on a landscape phone, its empty state is a bare line, and its failures are silent
 
@@ -1324,7 +1324,7 @@ Every drop-down in the app (61 AppDropdownField call sites, including all the Se
 
 **User impact:** If any of these tools cannot activate the node, a blind or switch user cannot change any select-only drop-down on a phone or tablet: language, date format, dance type, formation, program status and the rest. The same migration already lost mouse clicks once (#2315) for a reason its tests did not model.
 
-**Outcome:** Not fixed: #2581 (S16) fixed the sibling TESTS-06 and showed the tap action cannot be added from outside Flutter's DropdownMenu. The maintainer filed it upstream as flutter/flutter#197952 (questions 40 and 52), and issue #2603 tracks it (question 53). Checked on 2026-12-01 for the maintainer's answer to question 73 (b), on the iPad Air 11-inch simulator (iOS 26.5 runtime) with a debug build of `main` at 31429c4c: Accessibility Inspector lists **Activate** on the Settings ▸ General ▸ Undo prompt drop-down, and performing it opens the list, though the field's semantics still offer no tap action (probably iOS simulating a touch; not confirmed). No assistive tool was run, so whether VoiceOver, Voice Control and Switch Control on iOS, or TalkBack, Switch Access and Voice Access on Android, can open it is still unchecked. #2603 has these results. Also seen in the Inspector, not judged: the drop-down's own label is empty (its title reads "10 seconds, Button, Collapsed"), so its name, "Undo prompt", is only in the separate text element before it.
+**Outcome:** Not fixed: #2581 (S16) fixed the sibling TESTS-06 and showed the tap action cannot be added from outside Flutter's DropdownMenu. The maintainer filed it upstream as flutter/flutter#197952 (questions 40 and 52), and issue #2603 tracks it (question 53). Checked on 2026-12-01 for the maintainer's answer to question 73 (b), on the iPad Air 11-inch simulator (iOS 26.5 runtime) with a debug build of `main` at 31429c4c: Accessibility Inspector lists **Activate** on the Settings ▸ General ▸ Undo prompt drop-down, and performing it opens the list, though the field's semantics still offer no tap action (probably iOS simulating a touch; not confirmed). No assistive tool was run, so whether VoiceOver, Voice Control and Switch Control on iOS, or TalkBack, Switch Access and Voice Access on Android, can open it is still unchecked. #2603 has these results. Also seen in the Inspector, not judged: the drop-down's own label is empty (its title reads "10 seconds, Button, Collapsed"), so its name, "Undo prompt", is only in the separate text element before it. On 2026-12-09 the maintainer left the device checks to beta testers (question 86), and they are not listed in the release notes.
 
 ## F-08: The new launch screens have never been drawn on any device; three things may look wrong when they are
 
@@ -1336,7 +1336,7 @@ Every drop-down in the app (61 AppDropdownField call sites, including all the Se
 
 **User impact:** Cosmetic, but it is the first thing every user sees after updating, and the PR's aim was to remove exactly these flashes.
 
-**Outcome:** Device check after the release: question 5, with the maintainer's note that real-device tests come after the release.
+**Outcome:** Device check after the release: question 5, with the maintainer's note that real-device tests come after the release. On 2026-12-09 the maintainer left it to beta testers (question 86), and it is not listed in the release notes.
 
 ## F-09: "Your caller's box, in the palm of your hand" is described as referring to no other project, but The Caller's Box is the third-party archive the app imports from
 
@@ -1636,7 +1636,7 @@ Three things, the first two by design and stated in #2295. (1) 'Release PR title
 
 **User impact:** On the next release PR only if its title is wrong at some point. The correct form is easy to get right, and the last four release PRs did. If it goes wrong: either a mis-titled commit on main (auto-merge path), or a blocked merge script and an extra push and review round (direct path).
 
-**Outcome:** Fixed in the process docs in #2630 (S35), on the maintainer's answer to question 71 ("Fix all of them now."): merging.md and the release guides now say a release-preparation PR is not auto-merged, and how to correct a wrong title. The title check itself still does not stop a merge; #2630 left that sturdier fix, a workflow or ruleset change, to the maintainer. It edits docs/dev/agents/merging.md, so the audit lead held it for the maintainer, who merged it.
+**Outcome:** Fixed in the process docs in #2630 (S35), on the maintainer's answer to question 71 ("Fix all of them now."): merging.md and the release guides now say a release-preparation PR is not auto-merged, and how to correct a wrong title. The title check itself still does not stop a merge; #2630 left that sturdier fix, a workflow or ruleset change, to the maintainer. It edits docs/dev/agents/merging.md, so the audit lead held it for the maintainer, who merged it. On 2026-12-09 the maintainer chose to leave the check as it is (question 87): the docs, and merging release PRs by hand, are the guard.
 
 ## H-10: The screenshot rule's fallback for contributors without a device names a golden-test command, and the repository has no golden tests
 

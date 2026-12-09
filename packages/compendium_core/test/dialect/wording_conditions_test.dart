@@ -607,35 +607,38 @@ void main() {
         '(s is in (rock and roll))',
       ).join(' and ');
       final plain = List.filled(20, 's is rock and roll').join(' and ');
-      final watch = Stopwatch()..start();
-      final stored = checkWording('[if $explicit then x]', mine).stored!;
-      expect(wordingForEditing(stored, mine), contains('rock and roll'));
-      expect(
-        checkWording('[if $plain then x]', mine).error?.code,
-        WordingIssueCode.ambiguous,
-      );
-      // Nested in parentheses, as deep as a template allows.
-      // Two readings of "s is rock and roll" reach each "(": unless each is
-      // read once, every level doubles the work.
-      var nested = 'roll';
-      for (var i = 0; i < 25; i++) {
-        nested = 's is rock and roll and ($nested)';
-      }
-      expect(
-        checkWording('[if $nested then x]', mine).error?.code,
-        WordingIssueCode.ambiguous,
-      );
-      // And one that stores, shown again in words as an editor does.
-      var explicitNest = 'roll';
-      for (var i = 0; i < 25; i++) {
-        explicitNest = '(s is in (rock and roll)) and ($explicitNest)';
-      }
-      final nestedStored = checkWording(
-        '[if $explicitNest then x]',
-        mine,
-      ).stored!;
-      expect(wordingForEditing(nestedStored, mine), contains('roll'));
-      expect(watch.elapsedMilliseconds, lessThan(2000));
+      // Counted, not timed. Keeping more than two readings at a place, or
+      // reading a unit again for each reading that reaches it, passes this
+      // limit.
+      countWordingSteps(() {
+        final stored = checkWording('[if $explicit then x]', mine).stored!;
+        expect(wordingForEditing(stored, mine), contains('rock and roll'));
+        expect(
+          checkWording('[if $plain then x]', mine).error?.code,
+          WordingIssueCode.ambiguous,
+        );
+        // Nested in parentheses, as deep as a template allows.
+        // Two readings of "s is rock and roll" reach each "(": unless each is
+        // read once, every level doubles the work.
+        var nested = 'roll';
+        for (var i = 0; i < 25; i++) {
+          nested = 's is rock and roll and ($nested)';
+        }
+        expect(
+          checkWording('[if $nested then x]', mine).error?.code,
+          WordingIssueCode.ambiguous,
+        );
+        // And one that stores, shown again in words as an editor does.
+        var explicitNest = 'roll';
+        for (var i = 0; i < 25; i++) {
+          explicitNest = '(s is in (rock and roll)) and ($explicitNest)';
+        }
+        final nestedStored = checkWording(
+          '[if $explicitNest then x]',
+          mine,
+        ).stored!;
+        expect(wordingForEditing(nestedStored, mine), contains('roll'));
+      }, limit: 400000);
     });
 
     test('a list whose words read two ways is refused, duplicates aside', () {
@@ -732,13 +735,22 @@ void main() {
         ),
         larks,
       );
-      final watch = Stopwatch()..start();
-      final long = checkWording(
-        '[if style is ${'rocks ' * (wordingTypedLimit(big) ~/ 6 - 10)}then x]',
-        big,
+      // Each check below is counted, not timed, and stays within a fixed
+      // number of steps per character typed. Working out "Did you mean"
+      // against every option, searching on from every brace for where it
+      // closes, or keying readings by their whole chain passes it. The
+      // count sees only work done through the reader's counted helpers
+      // (`wording_steps.dart`): a slowdown in an uncounted loop, or in a new
+      // `indexOf` or regular expression, does not fail it.
+      int perCharacter(String text) => 20 * text.length;
+      final longText =
+          '[if style is ${'rocks ' * (wordingTypedLimit(big) ~/ 6 - 10)}then x]';
+      late final WordingCheck long;
+      countWordingSteps(
+        () => long = checkWording(longText, big),
+        limit: perCharacter(longText),
       );
       expect(long.error?.code, WordingIssueCode.unknownValue);
-      expect(watch.elapsedMilliseconds, lessThan(1000));
 
       // A run of `not`s nests as deep as parentheses do.
       expect(
@@ -767,18 +779,23 @@ void main() {
         ).error?.code,
         WordingIssueCode.tooManyNots,
       );
-      // Braces that aren't slots are counted in one pass.
-      watch.reset();
-      checkWording('${'{' * (wordingTypedLimit(big) - 2)}}', big);
-      expect(watch.elapsedMilliseconds, lessThan(1000));
+      // Braces that aren't slots are read in one pass. The count sees the
+      // reader's search for where each brace closes, not the regular
+      // expression the depth check tries at each brace.
+      final openBraces = '${'{' * (wordingTypedLimit(big) - 2)}}';
+      countWordingSteps(
+        () => checkWording(openBraces, big),
+        limit: perCharacter(openBraces),
+      );
       // A long chain is read in one pass, however long typing allows.
-      watch.reset();
-      final chain = checkWording(
-        '[if ${'style or ' * (wordingTypedLimit(big) ~/ 9 - 10)}style then x]',
-        big,
+      final chainText =
+          '[if ${'style or ' * (wordingTypedLimit(big) ~/ 9 - 10)}style then x]';
+      late final WordingCheck chain;
+      countWordingSteps(
+        () => chain = checkWording(chainText, big),
+        limit: perCharacter(chainText),
       );
       expect(chain.error?.code, WordingIssueCode.tooLongStored);
-      expect(watch.elapsedMilliseconds, lessThan(1000));
       // Parentheses can't hide behind braces that aren't a slot.
       final braces = renderer.userFigureWordingVocabulary(
         UserFigureDefinition(

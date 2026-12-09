@@ -1,5 +1,6 @@
 import '../taxonomy/param_types.dart';
 import 'dialect.dart';
+import 'wording_steps.dart';
 
 /// Conditional wording: `[if … then … else …]` in a wording template, both a
 /// dialect's move wording and a figure of your own's.
@@ -1053,7 +1054,9 @@ const int maxWordingNesting = 64;
 int _nestingDepth(String text) {
   var depth = 0;
   var deepest = 0;
+  var looked = 0;
   for (var i = 0; i < text.length; i++) {
+    looked++;
     final char = text[i];
     if (char == '{') {
       // A slot, as the reader takes one; any other brace is counted through.
@@ -1066,6 +1069,7 @@ int _nestingDepth(String text) {
       depth--;
     }
   }
+  addWordingSteps(looked);
   return deepest;
 }
 
@@ -1394,7 +1398,16 @@ final class _DisplayReader {
     while (j < text.length && _isSpace(text[j])) {
       j++;
     }
+    addWordingSteps(1 + j - at);
     return j;
+  }
+
+  /// Where [pattern] next starts in the text from [from], or -1, counting
+  /// the characters searched as steps ([addWordingSteps]).
+  int _find(String pattern, int from) {
+    final found = text.indexOf(pattern, from);
+    addWordingSteps(1 + (found < 0 ? text.length : found) - from);
+    return found;
   }
 
   bool _boundaryAfter(int at) => at >= text.length || !_isWordChar(text[at]);
@@ -1405,6 +1418,7 @@ final class _DisplayReader {
   /// [word] matching any run in the text, or null. A [word] ending in a word
   /// character must end where a word does.
   int? _matchWords(int at, String word) {
+    addWordingSteps(1 + word.length);
     var j = at;
     var k = 0;
     while (k < word.length) {
@@ -1440,6 +1454,7 @@ final class _DisplayReader {
     while (j < text.length && _isWordChar(text[j])) {
       j++;
     }
+    addWordingSteps(1 + j - at);
     return j == at ? text[at] : text.substring(at, j);
   }
 
@@ -1466,6 +1481,7 @@ final class _DisplayReader {
       if (!_isSpace(char)) lastWordEnd = j + 1;
       j++;
     }
+    addWordingSteps(1 + j - at);
     final run = text.substring(at, lastWordEnd).trim();
     return run.isEmpty ? _wordAt(at) : run;
   }
@@ -1535,8 +1551,8 @@ final class _DisplayReader {
         return null;
       }
       if (char == '{') {
-        final close = text.indexOf('}', i + 1);
-        final nextOpen = text.indexOf('{', i + 1);
+        final close = _find('}', i + 1);
+        final nextOpen = _find('{', i + 1);
         if (close < 0 || (nextOpen >= 0 && nextOpen < close)) {
           _fail(WordingIssueCode.unclosedSlot, i, i + 1, {
             'context': _context(i),
@@ -1972,12 +1988,12 @@ final class _DisplayReader {
       List<(int, int)> spans,
       int end,
     ) {
-      final id = ids.putIfAbsent(
-        '$previous|${parts.last.stored}',
-        () => ids.length + 1,
-      );
+      final key = '$previous|${parts.last.stored}';
+      final id = ids.putIfAbsent(key, () => ids.length + 1);
       final place = '$end|${ops.toSet().join(',')}';
-      if (!seen.add('$place|$id')) return;
+      final mark = '$place|$id';
+      addWordingSteps(key.length + mark.length);
+      if (!seen.add(mark)) return;
       final count = atPlace.update(place, (n) => n + 1, ifAbsent: () => 1);
       if (count > 2) return;
       frontier.add((parts: parts, ops: ops, spans: spans, end: end, id: id));
@@ -2213,7 +2229,7 @@ final class _DisplayReader {
       return const [];
     }
     if (text[k] == '{') {
-      final close = text.indexOf('}', k);
+      final close = _find('}', k);
       final inner = close < 0 ? '' : text.substring(k + 1, close);
       final bare = inner.startsWith('!') ? inner.substring(1) : inner;
       if (close >= 0 && vocabulary[bare] != null) {
@@ -2369,6 +2385,7 @@ final class _DisplayReader {
       }
       j++;
     }
+    addWordingSteps(1 + j - at);
     return text.substring(at, j).trim();
   }
 
@@ -2601,7 +2618,7 @@ final class _DisplayReader {
     if (quotes.contains(text[k])) {
       if (listOpen != null) {
         // The whole list, its quotes taken out.
-        final close = text.indexOf(')', listOpen);
+        final close = _find(')', listOpen);
         final end = close < 0 ? text.length : close;
         final inner = unquote(text.substring(listOpen + 1, end));
         final shownEnd = close < 0 ? end : end + 1;
@@ -2966,6 +2983,7 @@ String? _suggest(String found, Iterable<String> candidates) {
 /// The edits between [a] and [b], counting two swapped neighbours ("hnad"
 /// for "hand") as one.
 int _editDistance(String a, String b) {
+  addWordingSteps(1 + a.length * b.length);
   final d = [
     for (var x = 0; x <= a.length; x++)
       [for (var y = 0; y <= b.length; y++) x == 0 ? y : (y == 0 ? x : 0)],
