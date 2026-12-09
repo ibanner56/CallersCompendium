@@ -306,7 +306,8 @@ another where there is not.
   *Pat Shaw (1951)* and *Interpreted by Cecil Sharp (1916)*; they show only
   the year of a date that has a month and day.
 - **Type** — **Contra**, **English (ECD)**, or **Square**. It sets the icon on
-  the dance's row in your collection and what the **Type** filter finds. A new
+  the dance's row in your collection and in Quick search, and what the **Type**
+  filter finds. A new
   dance starts with your default type (see
   [Start new dances the way you work](#start-new-dances-the-way-you-work)); change
   it here for any one dance.

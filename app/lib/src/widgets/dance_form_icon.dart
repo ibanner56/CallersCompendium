@@ -12,9 +12,11 @@ import 'package:flutter/widgets.dart';
 /// never carried by the glyph alone (`docs/design/iconography.md`).
 ///
 /// Drawn rather than taken from the Material icon font, which has no glyph for
-/// any of the three sets. Behaves like an [Icon]: [size] and [color] default to
-/// the ambient [IconTheme] (so a [CircleAvatar]'s or a selected [ListTile]'s
-/// foreground colour applies), and the theme's opacity is honoured. Like an
+/// any of the three sets. Takes its size, colour and opacity as an [Icon] does:
+/// [size] and [color] default to the ambient [IconTheme] (so a [CircleAvatar]'s
+/// or a selected [ListTile]'s foreground colour applies), and the theme's
+/// opacity is honoured. It does not apply [IconThemeData.applyTextScaling] or
+/// shadows, which the app does not set. Like an
 /// [Icon] without a label it adds nothing to the semantics tree; its paired
 /// label (the Collection avatar's tooltip, the palette row's subtitle) is what
 /// a screen reader reads.

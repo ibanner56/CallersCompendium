@@ -53,11 +53,12 @@ If a glyph has **no** outlined counterpart in the Material Icons set, it is
 acceptable to keep the filled glyph rather than substitute a mismatched one that
 hurts recognizability. Document any such exception here.
 
-- **Dance form glyphs** (`DanceFormIcon`): the contra and square glyphs are
-  solid dots, one per dancer. An outlined ring is too faint to read at the
-  Collection avatar's 20 px, so the dots stay filled whatever the state.
-  Every other idle inline marker in the normalized surfaces has a real
-  outlined variant.
+- **Dance form glyphs** (`DanceFormIcon`) are painted, not Material glyphs, and
+  do not follow the outlined/filled pair: the contra and square glyphs are
+  solid dots, one per dancer, while the ECD figure eight is a stroked line. The
+  maintainer chose this set from mock-ups that also showed the dots as outlined
+  rings, which were faint at the Collection avatar's 20 px. The dots stay filled
+  whatever the state, since the glyph is never a toggle.
 
 Note: many line-based glyphs (e.g. `search`, `add`, `close`, `sort`,
 `more_vert`, `link`) expose an `_outlined` alias that is visually identical to
