@@ -202,6 +202,9 @@ final class Meanwhile extends _Container {
     Formation formation, {
     int progressions = 0,
   }) {
+    // Refused in the centre line before settling, which would break it up
+    // and hand the parts a set with dancers stranded in c2 (§8.5.16).
+    if (_refusedInCentreLine(formation) case final refused?) return refused;
     // Settle any wave offsets once, up front, so every part starts from the
     // same cells and none is blamed for dancers that settling moved.
     final start = figures.every((figure) => figure.preservesWaveOffsets)

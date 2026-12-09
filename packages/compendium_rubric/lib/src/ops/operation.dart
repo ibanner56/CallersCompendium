@@ -403,18 +403,25 @@ sealed class Operation {
         () => _apply(formation, progressions: progressions),
       );
 
+  /// The refusal of a figure danced while the set stands in the long line
+  /// down the centre (§8.5.16), or `null` when it may run: settling would
+  /// read the line as wave offsets and strand dancers in c2. Every override
+  /// of [apply] that does not reach [_apply] before settling must ask it.
+  Err<Formation, OpError>? _refusedInCentreLine(Formation formation) =>
+      !readsCentreLine(formation) && standsInCentreLine(formation)
+      ? Err<Formation, OpError>(
+          OpError(
+            ErrorKind.unsupportedParam,
+            '$name from the long line down the centre (§8.5.16) is deferred',
+          ),
+        )
+      : null;
+
   Result<Formation, OpError> _apply(
     Formation formation, {
     required int progressions,
   }) {
-    if (!readsCentreLine(formation) && standsInCentreLine(formation)) {
-      return Err<Formation, OpError>(
-        OpError(
-          ErrorKind.unsupportedParam,
-          '$name from the long line down the centre (§8.5.16) is deferred',
-        ),
-      );
-    }
+    if (_refusedInCentreLine(formation) case final refused?) return refused;
     final settled = keepsWaveOffsetsIn(formation)
         ? formation
         : normalizeWaveOffsets(formation);

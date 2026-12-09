@@ -1165,7 +1165,8 @@ to c3, facing the same way across the set.
 
 Measured on the Caller's Box mirror against `rubric` at `f751f63d` (with §8.5.6's quarter turns):
 5 dances that were deferred compile (There is no Way to Peace in the core set, Whipped Butter,
-Peace is Still the Way, Millennium, Old Time Elixir #7), none lost, no placement moved. Not
+Peace is Still the Way, Millennium, Old Time Elixir #7), none lost, no placement moved, and
+Morning Glory (whose `meanwhile` is danced in the line) moves from a refusal to deferred. Not
 built: a figure danced in the line, such as Beckler's Lament's butterfly whirl "in center" or
 Morning Glory's `meanwhile`; a star promenade from a set that is neither on the sides as
 couples nor in the line (Joined at the Hip); and the line entered by a partner allemande ¾ or a

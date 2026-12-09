@@ -202,9 +202,16 @@ void main() {
         Swing(who: WhoSet.partners),
         ButterflyWhirl(),
         StarPromenade(who: WhoSet.partners, turn: 0.5),
+        Meanwhile([Swing(who: WhoSet.partners)]),
+        Allemande(who: WhoSet.role2s, turn: 0.5, amongNeighbours: 1),
       ]) {
         final result = op.apply(line);
         expect(result, isA<Err<Formation, OpError>>(), reason: '$op: $result');
+        expect(
+          '$result',
+          contains('long line down the centre'),
+          reason: '$op refused for another reason',
+        );
       }
     });
 

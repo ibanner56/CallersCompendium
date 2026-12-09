@@ -185,6 +185,8 @@ final class Allemande extends Operation {
     if (among == null) {
       return super.apply(formation, progressions: progressions);
     }
+    // Re-banding below would meet the line before the base guard (§8.5.16).
+    if (_refusedInCentreLine(formation) case final refused?) return refused;
     if (!dancesOver(formation, progressions)) {
       return super.apply(formation, progressions: progressions);
     }

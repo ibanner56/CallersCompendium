@@ -448,7 +448,8 @@
 > agent's calls). Every other figure is refused while the set stands in
 > the line, and a dance that ends in it is deferred. Against `rubric` at `f751f63d`, with the quarter turns below: 5
 > more deferred dances compile (There is no Way to Peace in the core set),
-> none lost, no placement moved. Other figures in the line, and entering it
+> none lost, no placement moved; Morning Glory moves from a refusal to
+> deferred. Other figures in the line, and entering it
 > by an allemande or shoulder round ¾, are not built.
 >
 > **Quarter turns that land in a wave (2026-12-08)**: three readings from
