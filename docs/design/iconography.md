@@ -34,11 +34,15 @@ Concept glyphs live in one place so the same idea always reads the same way:
   the dialect quick-switch (dance view and Perform). Perform has no separate
   canonical-terms toggle: two identical glyphs side by side in one toolbar could
   not be told apart, and Canonical is already a choice in the quick-switch.
-- **ECD dance form** = `Icons.diversity_3_outlined` (`danceFormIcon`) and
-  **dancer level** = `Icons.signal_cellular_alt_outlined` (the same glyph the
-  dance-list level facet and Perform header use). Neither reuses the Dialect
-  pair above, so a form or level marker is never mistaken for the dialect
-  quick-switch.
+- **Dance form** = `DanceFormIcon` (`app/lib/src/widgets/dance_form_icon.dart`),
+  each form's set drawn as callers sketch it: contra is two long lines of
+  dancers, ECD a figure eight, square a couple on each side of the square. The
+  Material font has no glyph for any of the three sets, so these are painted;
+  they take their size and colour from the ambient `IconTheme`, as an `Icon`
+  does. **Dancer level** = `Icons.signal_cellular_alt_outlined` (the same glyph
+  the dance-list level facet and Perform header use). Neither reuses the
+  Dialect pair above, so a form or level marker is never mistaken for the
+  dialect quick-switch.
 - **Language & region (app locale)** = `Icons.translate_outlined` /
   `Icons.translate`. `Icons.translate` is reserved for app-language/locale only
   and must **not** be reused for dialect selection (they are different concepts).
@@ -49,8 +53,11 @@ If a glyph has **no** outlined counterpart in the Material Icons set, it is
 acceptable to keep the filled glyph rather than substitute a mismatched one that
 hurts recognizability. Document any such exception here.
 
-- *(none at present — every idle inline marker in the normalized surfaces has a
-  real outlined variant, so no filled exceptions were required.)*
+- **Dance form glyphs** (`DanceFormIcon`): the contra and square glyphs are
+  solid dots, one per dancer. An outlined ring is too faint to read at the
+  Collection avatar's 20 px, so the dots stay filled whatever the state.
+  Every other idle inline marker in the normalized surfaces has a real
+  outlined variant.
 
 Note: many line-based glyphs (e.g. `search`, `add`, `close`, `sort`,
 `more_vert`, `link`) expose an `_outlined` alias that is visually identical to

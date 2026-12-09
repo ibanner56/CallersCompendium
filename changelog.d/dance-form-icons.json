@@ -1,0 +1,9 @@
+{
+  "id": "dance-form-icons",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "Each dance form now has an icon of its own shape in your collection and in search: two long lines of dancers for a contra, a figure eight for an English country dance, and a couple on each side of a square for a square dance."
+    ]
+  }
+}
