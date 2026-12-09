@@ -617,11 +617,14 @@ authority. Implementation notes:
   `rory_o_more`, `shift` and a quarter or three-quarter `allemande`
   (fundamentals §8.5.7), and those whose `keepsWaveOffsetsIn` reads the set
   they are handed (an odd-quarter `star_promenade` keeps the centre line it
-  stands in, §8.5.16). A set standing in that line, or in the long wave
-  down the centre (§8.5.17), refuses every figure but the ones that read it
-  (`readsCentreLine`: such a star promenade, or an odd-quarter `allemande`
-  out of the wave, and `meanwhile` handles the wave's middle-role trade
-  itself). From the Celtic knot's line down the set (§8.5.18) only a
+  stands in, §8.5.16, and a `right_left_through` across reads the long wave
+  down the centre, §8.5.17). A set standing in that line, or in the long
+  wave down the centre (§8.5.17), refuses every figure but the ones that
+  read it (`readsCentreLine`: such a star promenade, an odd-quarter
+  `allemande` out of the wave, or a `right_left_through` across out of a
+  right-hand wave; `meanwhile` handles the wave's middle-role trade itself,
+  and turns each hands four into the wave from short waves when one role
+  allemandes ¾ while the other orbits ¼). From the Celtic knot's line down the set (§8.5.18) only a
   `pass_by` is danced, and `meanwhile` turns the knot's quarters itself;
   any other figure settles the knot's line across the set onto the sides
   first (`settleCelticKnot`). The test is the figure's *premise* (is it danceable while

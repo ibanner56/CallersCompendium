@@ -410,6 +410,17 @@ void main() {
       expect(result, isA<Err<Formation, OpError>>(), reason: '$result');
     });
 
+    test('turners facing the same way, a two-faced line, are not read so', () {
+      final twoFaced = _faced(_spinYourTopWaves, {
+        for (final c in 'ABCD'.split('')) ...{
+          'R-$c': Facing.down,
+          'L-$c': Facing.up,
+        },
+      });
+      final result = _robinsLeftLarksOrbit.apply(twoFaced);
+      expect(result, isA<Err<Formation, OpError>>(), reason: '$result');
+    });
+
     test('the right hand is the same move turned the other way: the rows '
         'then hold left hands', () {
       final mirrored = _faced(

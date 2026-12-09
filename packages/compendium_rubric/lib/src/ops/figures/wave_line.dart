@@ -293,13 +293,15 @@ Formation? waveLineQuarterEntry(Formation formation, List<Operation> parts) {
       }
     }
     // Each pair turns about the middle of the hands four: its two stand
-    // the same distance either side of c2.
+    // the same distance either side of c2, facing each other's way back:
+    // the turners face each other, and so do the orbiters.
     for (final turner in [true, false]) {
       final pair = [
         for (final (_, point, isTurner) in landed)
           if (isTurner == turner) point,
       ];
       if (pair[0].x != -pair[1].x || pair[0].y != -pair[1].y) return null;
+      if (pair[0].dx != -pair[1].dx || pair[0].dy != -pair[1].dy) return null;
     }
     // Four different places along the line: two landing level would stand
     // side by side across the set, not in it.
