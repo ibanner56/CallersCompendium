@@ -310,9 +310,11 @@ A few smaller settings and behaviors round out the experience:
   reverses 1 earlier change.", and its **Undo** reverses both. If the app
   takes its message away itself, or the message is in one of two
   side-by-side panes and the window narrows to one, its **Undo** comes back
-  after whatever message shows then. A message without an **Undo** that the
-  app shows before that **Undo** has finished coming back goes first too,
-  as long as no message waiting stays until you close it.
+  after whatever message shows then. A message without an **Undo** that
+  goes away by itself, shown before that **Undo** has finished coming back,
+  goes first too, unless it would still have to wait for you to close
+  another message, or going first would make an **Undo** that would
+  otherwise go by itself wait for you to close one.
 - **Meaning is never carried by color alone.** Statuses and special slots — like
   an [alt](./glossary.md#alt) — always include an icon and a text label as well as
   color, so nothing depends on being able to distinguish hues. That holds for the
