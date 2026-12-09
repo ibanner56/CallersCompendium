@@ -38,14 +38,16 @@ web as on their device:
 The fonts are self-hosted (the site loads nothing from a third party) as Latin
 subsets of the app's bundled fonts in `app/assets/fonts/`, with their SIL Open
 Font License texts beside them in `assets/fonts/`. Fraunces is cut to the
-weights the site uses (400–700) with its `SOFT` and `WONK` axes pinned at their
-defaults. To rebuild them, with `fonttools` and `brotli` installed in a
+weights the site uses (400–700), with its other axes pinned where the app draws
+them: the app asks for no font variations, so it gets the font's defaults
+(`opsz` 9, `SOFT` 0, `WONK` 1). Pinning `opsz` matters: a browser would otherwise
+apply optical sizing by font size, which Flutter does not. To rebuild them, with `fonttools` and `brotli` installed in a
 throwaway virtualenv (they are not dependencies of this repository):
 
 ```sh
 U="U+0000-024F,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212,U+25BE"
 fonttools varLib.instancer app/assets/fonts/Fraunces-VariableFont.ttf \
-  wght=400:700 SOFT=0 WONK=0 -o /tmp/fraunces.ttf
+  wght=400:700 opsz=9 SOFT=0 WONK=1 -o /tmp/fraunces.ttf
 pyftsubset /tmp/fraunces.ttf --unicodes="$U" --flavor=woff2 --layout-features='*' \
   --output-file=site/assets/fonts/Fraunces-VariableFont-Latin.woff2
 for w in Regular Bold Italic; do
@@ -57,8 +59,7 @@ done
 
 ## What the landing page says
 
-The app is feature-complete for its first stable release, so the page is a
-product page, not a progress report: hero, the Collect → Program → Perform
+The page presents the app as a product, not a progress report: hero, the Collect → Program → Perform
 workflow, a Perform mode spotlight, "More in the box", privacy principles,
 downloads, the user guides, and a feedback call for the open beta. There is no
 per-feature status list to keep current; a feature that is not finished
@@ -119,8 +120,8 @@ refreshes on every tagged release. So version, codename, links, sizes, and
 checksums track each release automatically, with no edits to this page. If the
 fetch fails, the section falls back to a link to the Releases page.
 
-What is **not** automatic is the editorial copy (status blurb, roadmap phase,
-feature list, screenshots). Keep that aligned each release — see the
+What is **not** automatic is the editorial copy (the feature copy, the
+*Experimental* chips, the planned-listings note under Downloads, screenshots). Keep that aligned each release — see the
 [release runbook](../docs/dev/releasing.md#keeping-the-landing-page-aligned)
 and the [release checklist](../docs/dev/release-checklist.md).
 
@@ -134,8 +135,10 @@ The page uses real captures stored in `assets/`:
 | `assets/phone-program-editor.png` | Hero showcase — the phone resting on the desktop's corner |
 | `assets/ipad-performance-view.jpeg` | Perform mode spotlight — tablet |
 
-All three are of the app's dark scheme, which is what the dark hero and
-spotlight bands are designed around; keep replacements in the dark scheme.
+The desktop and phone captures are the app's dark scheme, and the tablet
+capture is Perform mode's high-contrast Stage theme; the dark hero and
+spotlight bands are designed around those, so keep replacements in the same
+schemes.
 
 To replace one:
 

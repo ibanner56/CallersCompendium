@@ -84,7 +84,7 @@
     --surface-hi: #253241;
     --ink: #E7ECF1;
     --ink-soft: #B4C1CE;
-    --ink-faint: #94A1AE;
+    --ink-faint: #94A1AE;  /* between onSurfaceVariant and outline: 5.8:1 on --surface */
     --line: #384654;
     --brand: #FFB784;
     --on-brand: #4A2400;
@@ -180,6 +180,13 @@ code { font-family: var(--mono); font-size: .9em; }
     radial-gradient(900px 480px at 92% -8%, rgba(255,183,132,.13), transparent 60%),
     radial-gradient(760px 420px at 0% 105%, rgba(228,169,160,.10), transparent 60%),
     linear-gradient(160deg, var(--night) 0%, var(--night-2) 100%);
+  --bg: var(--night);
+  --bg-alt: #17202B;
+  --surface: #1C2632;
+  --surface-hi: #253241;
+  --honey-soft: #4F461F;
+  --on-honey-soft: #F5E7A8;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 32px rgba(0,0,0,.35);
   --brand: var(--amber);
   --on-brand: var(--on-amber);
   --brand-ink: var(--amber);
@@ -201,7 +208,8 @@ code { font-family: var(--mono); font-size: .9em; }
 }
 .eyebrow .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 4px rgba(255,183,132,.22); }
 .hero h1 { font-size: clamp(2.3rem, 5.6vw, 3.9rem); line-height: 1.06; margin: 0 0 20px; letter-spacing: -.02em; }
-.hero h1 em { font-style: italic; font-weight: 500; color: var(--amber); }
+/* Upright: no Fraunces italic is bundled, here or in the app. */
+.hero h1 em { font-style: normal; color: var(--amber); }
 .lede { font-size: clamp(1.08rem, 2.2vw, 1.27rem); color: var(--ink-soft); margin: 0; max-width: 60ch; }
 .hero-meta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 26px 0 0; color: var(--ink-faint); font-size: .92rem; }
 .hero-meta .meta-item + .meta-item::before { content: "·"; margin-right: 10px; color: var(--ink-faint); }
