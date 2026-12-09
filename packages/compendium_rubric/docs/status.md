@@ -446,10 +446,10 @@
 > dancer on a side line and one in the centre, lands on that side line. A
 > mixed pair's turn a quarter past a whole that refuses straight after a turn
 > of one role is danced, as a last resort, as the nearest whole turn
-> (`extraQuarterWholeTurn`). Against `rubric` at `1e83df85`: 5,100 of 5,866
+> (`extraQuarterWholeTurn`). Against `rubric` at `4aa59427`: 5,100 of 5,866
 > to 5,112 of 5,878 compiled in scope, 12 gained (Trip to Joy in the core
 > set, It's 3 am and I'm coming home, A Circle of Friends, The Mad Gypsy,
-> Lost and Hopefully Found among them), none lost. The long line down the
+> Lost and Hopefully Found among them), none lost, no placement moved. The long line down the
 > centre that star promenades and ¾ turns from the sides form is not built.
 >
 > **A half or whole allemande in short waves keeps the wave (2026-12-08)**:

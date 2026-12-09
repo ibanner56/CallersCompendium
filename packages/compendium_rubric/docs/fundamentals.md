@@ -592,7 +592,7 @@ figure straight before it is a turn of `role1s` or `role2s`, the compiler tries 
 more as a last resort with that turn danced as the **nearest whole turn** (¼ and 1¼ round
 down, ¾ and 1¾ up). The role's turn is read as having left its dancers a quarter in, which the
 turn's odd quarter takes back out to the side lines. A dance that compiles that way carries the warning `extraQuarterWholeTurn` at the turn.
-Measured with the two rules above on the Caller's Box mirror (rubric `1e83df85`), the three
+Measured with the two rules above on the Caller's Box mirror (rubric `4aa59427`), the three
 compile 12 dances that were deferred before and lose none: 5,100 of 5,866 to 5,112 of 5,878 in
 scope. Four of the twelve compile through this last resort.
 
