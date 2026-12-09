@@ -820,8 +820,7 @@ CompileResult _foldFrom(
   // (§8.5.16) is deferred, like any figure danced from it: the end check
   // settles wave offsets first, and settling would read the line's centre
   // couples as offsets from the sides. So is one that ends in a Celtic
-  // knot line (§8.5.18), which settling would also misread, and whose line
-  // across the set is drawn mirrored for a right shoulder.
+  // knot line (§8.5.18), which settling would also misread.
   if (standsInCentreLine(state) ||
       standsInWaveLine(state) ||
       standsInCelticKnot(state)) {
