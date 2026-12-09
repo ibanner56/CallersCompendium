@@ -1989,10 +1989,11 @@ final class _DisplayReader {
       int end,
     ) {
       final key = '$previous|${parts.last.stored}';
-      addWordingSteps(key.length);
       final id = ids.putIfAbsent(key, () => ids.length + 1);
       final place = '$end|${ops.toSet().join(',')}';
-      if (!seen.add('$place|$id')) return;
+      final mark = '$place|$id';
+      addWordingSteps(key.length + mark.length);
+      if (!seen.add(mark)) return;
       final count = atPlace.update(place, (n) => n + 1, ifAbsent: () => 1);
       if (count > 2) return;
       frontier.add((parts: parts, ops: ops, spans: spans, end: end, id: id));

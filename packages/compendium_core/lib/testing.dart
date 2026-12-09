@@ -35,7 +35,9 @@
 /// ## Counting a wording's reading
 ///
 /// [countWordingSteps] counts the work reading a move wording takes, so a
-/// test can bound how that work grows with the text without timing it.
+/// test can bound how that work grows with the text without timing it. It
+/// counts only what the reader's scanning helpers do (`wording_steps.dart`
+/// says which), so a bound on it catches a slowdown only there.
 library;
 
 import 'src/model/figure.dart';

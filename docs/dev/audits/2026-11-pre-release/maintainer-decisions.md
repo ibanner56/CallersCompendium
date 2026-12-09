@@ -1112,7 +1112,7 @@ Two tests in `packages/compendium_core/test/dialect/wording_conditions_test.dart
 
 **Decision:** (a) Add the step counter and replace all four time limits with a count. Answered 2026-11-30 22:37 UTC.
 
-*The question did not ask when. The audit lead recommended doing it after the release, because the tests had not failed at normal load, and asked the maintainer to confirm the timing.*
+*The question did not ask when. The audit lead recommended doing it after the release, because the tests had not failed at normal load, and asked the maintainer to confirm the timing. Question 85 settled it: on 2026-12-09 the maintainer chose to start it then.*
 
 ## Question 82: How should the calendar import's address and startup run follow you to your other devices?
 

@@ -737,8 +737,11 @@ void main() {
       );
       // Each check below is counted, not timed, and stays within a fixed
       // number of steps per character typed. Working out "Did you mean"
-      // against every option, searching from every brace for where it
-      // closes, or telling readings apart by their whole chain passes it.
+      // against every option, searching on from every brace for where it
+      // closes, or keying readings by their whole chain passes it. The
+      // count sees only work done through the reader's counted helpers
+      // (`wording_steps.dart`): a slowdown in an uncounted loop, or in a new
+      // `indexOf` or regular expression, does not fail it.
       int perCharacter(String text) => 20 * text.length;
       final longText =
           '[if style is ${'rocks ' * (wordingTypedLimit(big) ~/ 6 - 10)}then x]';
@@ -776,7 +779,9 @@ void main() {
         ).error?.code,
         WordingIssueCode.tooManyNots,
       );
-      // Braces that aren't slots are counted in one pass.
+      // Braces that aren't slots are read in one pass. The count sees the
+      // reader's search for where each brace closes, not the regular
+      // expression the depth check tries at each brace.
       final openBraces = '${'{' * (wordingTypedLimit(big) - 2)}}';
       countWordingSteps(
         () => checkWording(openBraces, big),
