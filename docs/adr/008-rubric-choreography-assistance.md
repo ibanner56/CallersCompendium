@@ -29,10 +29,12 @@ Each decision is labelled with who made it:
 - **Author's call** marks a choice the author of this record made, with the
   alternative it rejected. The maintainer reviews these in the pull request.
 
-Rubric's own design documents (its domain model, execution model, figure
-catalogue, implementation guide and corpus status) live inside the
-`compendium_rubric` package and reach `main` with it. Until then this record
-names them without linking them.
+Rubric's own design documents live inside the `compendium_rubric` package:
+its [domain model](../../packages/compendium_rubric/docs/fundamentals.md),
+[execution model](../../packages/compendium_rubric/docs/architecture.md),
+[figure catalogue](../../packages/compendium_rubric/docs/taxonomy.md),
+[implementation guide](../../packages/compendium_rubric/docs/implementation.md)
+and [corpus status](../../packages/compendium_rubric/docs/status.md).
 
 ## 1. Context
 

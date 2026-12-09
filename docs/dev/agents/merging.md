@@ -284,7 +284,8 @@ before concluding anything.
 
 ## Branch-sync PRs
 
-`main` is the only long-lived branch; `athenaeum`, the last other one, is gone.
+`main` is the only long-lived branch. The last two others are gone: `athenaeum`,
+and `rubric`, squash-merged in #2816 and kept only as the `rubric-archive` tag.
 A PR that brings another branch into `main` is squash-merged like any other
 (the `official` ruleset allows nothing else), and the gates above, auto-merge
 included, apply to it unchanged.

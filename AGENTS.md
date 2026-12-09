@@ -38,7 +38,7 @@ suites at all.
 
 A default run is scoped to the branch's changes: a suite runs the test files
 they reach, a step left out prints `omit` and why, and a core change leaves
-the app and server suites to the PR's CI. The Dart steps peak above 5 GB, so
+the suites that depend on it to the PR's CI. The Dart steps peak above 5 GB, so
 they take a machine-wide lock and a second run queues. Subagents verify their
 own edits with `--fast` or `--only`; the session that owns the change runs
 preflight once, on the final tree.

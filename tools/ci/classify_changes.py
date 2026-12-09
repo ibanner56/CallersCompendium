@@ -73,18 +73,26 @@ GENERATED_MARKDOWN_PATHS = {
 }
 
 # Files that are INPUTS to an app test rather than code, so they route to the
-# suite that reads them. THIRD_PARTY_NOTICES.md is Markdown and alone used to
-# set nothing at all -- app/test/licenses_notice_test.dart, the one guard that
-# the fmptools notice is still carried in full, never ran for the PR that
-# trimmed it, and ci.yml's push filter ignores '**.md' so main never checked
-# it either; it failed on the next unrelated PR to set app_tests_changed.
-# .github/workflows/release.yml is read by app/test/application_name_test.dart:
-# not Markdown, so validation already ran for it, but the app suite did not.
-# Same shape as GENERATED_MARKDOWN_PATHS. Neither can break a platform build,
-# so they reach app_tests_changed without builds_changed (see classify()).
+# suite that reads them. .github/workflows/release.yml is read by
+# app/test/application_name_test.dart: not Markdown, so validation already ran
+# for it, but the app suite did not. It cannot break a platform build, so it
+# reaches app_tests_changed without builds_changed (see classify()).
 TEST_INPUT_PATHS = {
-    b"THIRD_PARTY_NOTICES.md",
     b".github/workflows/release.yml",
+}
+
+# Markdown that is an input to a check the validate job runs itself, so it
+# needs validation_changed and nothing more. THIRD_PARTY_NOTICES.md is read by
+# app/test/licenses_notice_test.dart, the one guard that the fmptools notice is
+# still carried in full. As Markdown it alone used to set nothing at all: that
+# test never ran for the PR that trimmed the notice, and ci.yml's push filter
+# ignores '**.md', so main never checked it either; it failed on the next
+# unrelated PR to set app_tests_changed. It then routed to the whole app suite
+# (about 30 minutes) for a 12-second test, so _checks.yml's validate job now
+# runs that one test file on every run, and this path only has to reach
+# validate (the maintainer's call, #2818).
+VALIDATE_INPUT_PATHS = {
+    b"THIRD_PARTY_NOTICES.md",
 }
 
 # Mirrors docs-bundle-check.yml's path filter exactly. That workflow is the
@@ -137,6 +145,7 @@ APPLE_NATIVE_EXACT_PATHS = {b".fvmrc"}
 OUTPUT_KEYS = (
     "validation_changed",
     "core_tests_changed",
+    "rubric_tests_changed",
     "app_tests_changed",
     "server_tests_changed",
     "builds_changed",
@@ -159,6 +168,7 @@ def classify(paths):
         not path.endswith(b".md")
         or path in GENERATED_MARKDOWN_PATHS
         or path in TEST_INPUT_PATHS
+        or path in VALIDATE_INPUT_PATHS
         for path in paths
     )
     core_tests_changed = validation_changed and any(
@@ -166,6 +176,15 @@ def classify(paths):
         or path in SHARED_RUNTIME_PATHS
         or path in CORE_TEST_DRIVER_PATHS
         or path in GENERATED_MARKDOWN_PATHS
+        for path in paths
+    )
+    # compendium_rubric depends on compendium_core (its taxonomy and the
+    # Caller's Box adapter), so a core change has to re-run the rubric suite
+    # as well as its own.
+    rubric_tests_changed = validation_changed and any(
+        path.startswith(b"packages/compendium_rubric/")
+        or path.startswith(b"packages/compendium_core/")
+        or path in SHARED_RUNTIME_PATHS
         for path in paths
     )
     # The app's source closure: what the app suite and the platform builds
@@ -244,6 +263,7 @@ def classify(paths):
     return {
         "validation_changed": validation_changed,
         "core_tests_changed": core_tests_changed,
+        "rubric_tests_changed": rubric_tests_changed,
         "app_tests_changed": app_tests_changed,
         "server_tests_changed": server_tests_changed,
         "builds_changed": builds_changed,

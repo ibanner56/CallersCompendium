@@ -415,6 +415,17 @@ absent from the squash is only correct if the branch deleted it on purpose
 `SyncWriterLifecycleScope`, and older than the merge base, so its absence was
 intent and not loss).
 
+The pinned base also hides release tags. `rubric` accepts squash merges
+only, so after its main sync #2791 squashed, `v0.11.1-beta` stopped being an
+ancestor of `rubric`. `check_changelog_promoted.py --release-prep` picks the
+previous release from the tags HEAD can reach, so it judged the unchanged
+`0.11.1` against `v0.10.0-beta` as a release preparation and failed CHANGELOG
+validation on every PR into `rubric` (#2794 needed its own `-s ours` merge of
+`5440676f`). The repair is the same merge on `rubric`. #2795 tried it but
+was squash-merged, which dropped the second parent, so the repair was opened
+again (#2797) and landed with "Create a merge commit" while merge commits
+were enabled for it.
+
 Rule: [merging.md](merging.md#branch-sync-prs).
 
 ## #2222: a relabelled review left `ci` red

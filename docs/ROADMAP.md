@@ -21,8 +21,9 @@ ordered; each phase gates the next. Status: `[ ]` todo · `[~]` in progress · `
 | Migration | Seamless out-of-the-box import from Caller's Companion exports |
 | License | AGPL-3.0-only |
 
-Non-goals for v1: user accounts, choreography validation (developed
-separately; planned for a later milestone), authoring/publishing back to online sources.
+Non-goals for v1: user accounts, choreography validation (the Rubric
+compiler in `packages/compendium_rubric/`, [ADR-008](adr/008-rubric-choreography-assistance.md);
+in-app use planned for a later milestone), authoring/publishing back to online sources.
 
 Cloud sync was a v1 non-goal and is now **designed and built** — see
 [ADR-004](adr/004-device-sync-and-athenaeum.md), which specifies **Device Sync** and the

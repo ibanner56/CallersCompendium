@@ -9,7 +9,8 @@ The tooling that validated these files and projected them onto a GitHub Project
 historical records, and the GitHub Project is no longer synchronised from them.
 The rules below describe how the records were kept; nothing enforces them now.
 
-Device Sync is tracked under `adr-004/`:
+Device Sync is tracked under `adr-004/` (the Rubric compiler's historical
+records are under `rubric/`):
 
 - `project.json` defines the Project, phases, checkpoints, expected work units,
   and maintainer decisions that alter scheduling.
