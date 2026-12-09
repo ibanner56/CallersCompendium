@@ -108,9 +108,11 @@ suite step runs.
 - **Each Dart/Flutter step runs when the change routes to the CI job that runs
   it**, by CI's own table, `classify()` in
   [`tools/ci/classify_changes.py`](../../../tools/ci/classify_changes.py):
-  `format`, `flutter-version`, `analyze`, `l10n-drift` and `fixtures` (the
-  `validate` job) for any change that is not Markdown-only, and a package's
-  suite when CI would run it for that package's own inputs. A path added to the
+  `format`, `flutter-version`, `analyze`, `l10n-drift`, `fixtures` and
+  `licence-notices` (the `validate` job) for any change that is not
+  Markdown-only, or that touches Markdown the job reads
+  (`THIRD_PARTY_NOTICES.md`, for one), and a package's suite when CI would run
+  it for that package's own inputs. A path added to the
   classifier therefore reaches the local selection in the same change, and
   `tools/test_preflight.py` fails if a step is scoped to a different job from
   the one `_checks.yml` runs it in.
