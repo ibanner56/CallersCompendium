@@ -30,7 +30,8 @@ import '../theme/app_spacing.dart';
 ///   else in the app can reverse keeps its Undo however many prompts follow
 ///   it (pre-release audit finding F-04). A carried undo is carried on again
 ///   by the next prompt, until the user lets one time out, closes it, or
-///   presses Undo (even if the next prompt comes while that one goes out). A prompt holding undos marked [onlyWayBack] (its own or
+///   presses Undo, even if the next prompt comes while that one is still
+///   going out. A prompt holding undos marked [onlyWayBack] (its own or
 ///   carried) that the app closes instead (for example its owner closing it,
 ///   or a plain message clearing the queue, even while it waits there:
 ///   [undoPromptsQueueCleared]) is followed by a new prompt that offers them
@@ -43,11 +44,11 @@ import '../theme/app_spacing.dart';
 ///   message that closes by itself would then go first, with nothing ahead
 ///   of it waiting for the user, and, for a prompt with a time limit, none
 ///   of them waits for the user to close it: the prompt is offered again at
-///   the back of the queue ([undoPromptsQueueChanged]). A prompt the user
-///   closed, or that timed out, is not offered again, even if the app hides
-///   it again or clears the queue as it goes out
-///   ([undoPromptsSnackBarLeaves]), or carries it on. A prompt not marked
-///   [onlyWayBack] is
+///   the back of the queue ([undoPromptsQueueChanged]). What a prompt the
+///   user closed, or that timed out, held is not offered again or carried,
+///   even if the app hides it again, clears the queue, shows another prompt
+///   or takes its messenger away while it goes out
+///   ([undoPromptsSnackBarLeaves]). A prompt not marked [onlyWayBack] is
 ///   replaced as before: what it undid has another way back.
 /// - with [replace] false, the prompt waits behind any snackbar already
 ///   showing instead of clearing it, for a message nobody asked for at that
@@ -357,7 +358,8 @@ class _UndoPrompt {
 
   /// Going out because the user let it go (it timed out, or they closed it
   /// or pressed Undo), not because the app closed it: nothing it holds is
-  /// offered again or carried.
+  /// offered again ([_passOn], [undoPromptsMessengerGone]) or carried
+  /// ([_ShownUndoPrompts.takeAll]).
   bool get _letGo => switch (_leftFor) {
     null || SnackBarClosedReason.hide || SnackBarClosedReason.remove => false,
     _ => true,
@@ -443,9 +445,10 @@ void undoPromptsQueueCleared(ScaffoldMessengerState messenger) {
 /// An undo that is the only way back ([showUndoSnackBar]'s `onlyWayBack`)
 /// and has not run is offered again in [outer], the nearest messenger above
 /// this one, queued behind whatever shows there, once the frame that took
-/// this one away has ended. Every other undo can no longer run, and has
-/// gone: its `onGone` runs now. So does an only-way-back undo's, if there is
-/// no [outer] or it has gone too by then.
+/// this one away has ended, unless its prompt was going out because the
+/// user let it go (it timed out, or they closed it). Every other undo can
+/// no longer run, and has gone: its `onGone` runs now. So does an
+/// only-way-back undo's, if there is no [outer] or it has gone too by then.
 void undoPromptsMessengerGone(
   ScaffoldMessengerState messenger, {
   ScaffoldMessengerState? outer,
@@ -460,7 +463,9 @@ void undoPromptsMessengerGone(
   for (final prompt in prompts) {
     for (final undo in prompt.pending) {
       if (undo.taken || again.contains(undo)) continue;
-      if (undo.onlyWayBack && outer != null) {
+      // One the user let go, still going out with the messenger, is not
+      // offered again.
+      if (undo.onlyWayBack && outer != null && !prompt._letGo) {
         again.add(undo);
       } else {
         undo.taken = true;
@@ -647,10 +652,16 @@ class _ShownUndoPrompts {
   ({List<_PendingUndo> carried, List<_UndoPrompt> waiting}) takeAll() {
     final carried = <_PendingUndo>[];
     final waiting = <_UndoPrompt>[];
+    final goingOut = <_UndoPrompt>[];
     for (final prompt in _prompts) {
-      // Timed out or closed by the user, and still going out: what it held
-      // has gone with it ([_UndoPrompt._passOn]).
-      if (prompt._letGo) continue;
+      // Timed out or closed by the user, and still going out: not carried,
+      // and kept, so that what it held is settled when it has gone
+      // ([_UndoPrompt._passOn]) or its messenger goes
+      // ([undoPromptsMessengerGone]).
+      if (prompt._letGo) {
+        goingOut.add(prompt);
+        continue;
+      }
       for (final undo in prompt.pending) {
         if (undo.onlyWayBack && !undo.taken && !carried.contains(undo)) {
           carried.add(undo);
@@ -660,7 +671,9 @@ class _ShownUndoPrompts {
         waiting.add(prompt);
       }
     }
-    _prompts.clear();
+    _prompts
+      ..clear()
+      ..addAll(goingOut);
     return (carried: carried, waiting: waiting);
   }
 }

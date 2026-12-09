@@ -1256,6 +1256,43 @@ void main() {
         expect(gone, 0, reason: 'it ran');
       });
 
+      // A prompt the user let go is still going out when the pane goes,
+      // with or without a later prompt shown in the pane meanwhile: it is
+      // not offered again in the outer messenger, and its onGone runs.
+      for (final replaced in [false, true]) {
+        testWidgets(
+          'a delete with no other way back that timed out is not offered '
+          'again when the window narrows as it goes out'
+          '${replaced ? ', after another prompt replaced it' : ''}',
+          (tester) async {
+            final messenger = await pumpSplit(tester);
+            var gone = 0;
+            show(
+              messenger,
+              'A',
+              onUndo: () {},
+              onlyWayBack: true,
+              onGone: () => gone++,
+            );
+            await tester.pumpAndSettle();
+            // It times out three seconds after the frame it came in on.
+            await tester.pump(const Duration(seconds: 3));
+            await tester.pump(const Duration(milliseconds: 100));
+            expect(
+              find.text('A deleted.'),
+              findsOneWidget,
+              reason: 'going out',
+            );
+            if (replaced) show(messenger, 'B', onUndo: () {});
+            await narrow(tester);
+
+            expect(find.text('A deleted.'), findsNothing);
+            expect(find.text('B deleted.'), findsNothing);
+            expect(gone, 1);
+          },
+        );
+      }
+
       testWidgets('its onGone runs once the prompt offering it again times '
           'out, not when the pane goes; an Undo with another way back goes '
           'with the pane', (tester) async {
