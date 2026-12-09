@@ -108,6 +108,12 @@ final FigureFrontEnd tcbFigureFrontEnd = FigureFrontEnd(
     // early. `_tcbDiagonalPrefix` gives a move the shared grammar already read
     // with a diagonal the same figure that reading did.
     _tcbDiagonalPrefix,
+    // Two more measured on the 2026-12-09 re-survey. `_tcbToNumberedTarget`
+    // strips a trailer and reads the rest through every other entry here, so
+    // it is listed before `_tcbNumberedCorner`, which would rewrite the
+    // corner and then fail on the trailer.
+    _tcbToNumberedTarget,
+    _tcbStandStill,
     _tcbNumberedCorner,
     _tcbGroupForwardAndBack,
     _tcbMoveUpOrDown,
@@ -297,6 +303,13 @@ final RegExp _amountAlternativeParenRe = RegExp(
   r'\((\s*((?:\d+\s*&\s*)?\d+(?:/\d+)?)\s+or\s+(?:\d+\s*&\s*)?\d+(?:/\d+)?\s*(?:[,;][^()]{0,100})?)\)',
 );
 
+/// Group 1 a figure, group 2 a whole trailing `<group> shift <direction>`
+/// after a comma. Bounded, no nesting.
+final RegExp _tcbCommaShiftRe = RegExp(
+  r'^(.{1,200}?),\s+((?:role[12]s|men|women|ones|twos|threes)\s+shift\s+(?:left|right|up|down))$',
+  caseSensitive: false,
+);
+
 /// Parses a compound figure line, splitting it on TOP-LEVEL `;` separators and
 /// returning one [Figure] per clause. This is how CallersBox writes "do A; then
 /// do B" compounds (e.g. `Pass through across (PR); turn alone`). A line with no
@@ -388,6 +401,35 @@ List<Figure> parseFigureLines(
   List<Figure> wholeAsList() {
     final f = whole();
     return f == null ? const [] : [f];
+  }
+
+  // The Caller's Box's `Men allemande left 1 & 1/2, women shift right`: a
+  // group shifting while the others dance is a meanwhile, as the same line
+  // written with `||` reads (the maintainer, 2026-12-09). Only a whole second
+  // half `<group> shift <direction>`, only for this front end, only on a line
+  // with no other top-level separator, and only when both halves read.
+  if (identical(frontEnd, tcbFigureFrontEnd) &&
+      !hasTopLevelSeparator(rawText, '||') &&
+      !hasTopLevelSeparator(rawText, ';')) {
+    final shift = _tcbCommaShiftRe.firstMatch(rawText.trim());
+    if (shift != null) {
+      final meanwhile = meanwhileFromDoublePipe(
+        '${shift[1]!} || ${shift[2]!}',
+        beats: beats,
+        progression: progression,
+        taxonomy: taxonomy,
+        scrub: scrub,
+        frontEnd: frontEnd,
+      );
+      // Both halves must read: `Circulate 1/2: men walk forward, women shift
+      // right` names the whole figure first, and splitting it would leave
+      // the name on one half.
+      if (meanwhile != null &&
+          !meanwhile.isCustom &&
+          meanwhile.subFigures.every((half) => !half.isCustom)) {
+        return [meanwhile];
+      }
+    }
   }
 
   // Simultaneity (#591/#572): fan a top-level `||` line out into a
@@ -1285,13 +1327,16 @@ final RegExp _promenadeMajorSetTail = RegExp(
 /// fills `places` and the text is kept as a note (the maintainer's call,
 /// 2026-11-19), on top of whatever the rest of this front end makes of the line.
 ///
-/// Read only when every `;`-separated item is one dancer or group the notation
-/// uses ([_castPastItemRe]: `twos`, `N2`, `W1`, `N2 twos`, `shadow S1`, …), so
-/// the count is the number of items. Anything else keeps the line custom rather
-/// than guessing a count: `(past ones and threes)`, `(past twos, threes)`,
-/// `(past S; to partner)` (an endpoint, not a dancer passed), `(past top
-/// couple)`, a second `(past …)` in the same clause, or a count that disagrees
-/// with one the line states (`cast off 2 (past twos)`).
+/// Read only when every item, separated by `;` or `and`, is one dancer or group
+/// the notation uses ([_castPastItemRe]: `twos`, `N2`, `W1`, `N2 twos`,
+/// `shadow S1`, …) or a number of couples (`top couple`, `top two couples`), so
+/// the count is the number of places those items make (`(past ones and
+/// threes)` is 2; read since the 2026-12-09 re-survey, with the maintainer's
+/// go-ahead). Anything else keeps the line custom rather than guessing a count:
+/// `(past twos, threes)`, `(past S; to partner)` (an endpoint, not a dancer
+/// passed), `(past two role2s)` (dancers, not couples), a second `(past …)` in
+/// the same clause, or a count that disagrees with one the line states (`cast
+/// off 2 (past twos)`). A trailing `, inverting lines` is kept as the note.
 ///
 /// The run is removed and the remainder read through every other
 /// pre-recognizer of [tcbFigureFrontEnd], then the shared recognizers, so a
@@ -1307,14 +1352,18 @@ final RegExp _promenadeMajorSetTail = RegExp(
 /// remainder is not a cast.
 FigureMatch? _tcbCast(String scrubbed) {
   if (!_castWordRe.hasMatch(scrubbed)) return null;
-  final runs = _castPastRe.allMatches(scrubbed).take(2).toList();
-  final spins = _castSpinRe.allMatches(scrubbed).take(2).toList();
-  if (runs.isEmpty && spins.isEmpty) return null;
+  final inverting = _castInvertingRe.firstMatch(scrubbed);
+  final line = inverting == null
+      ? scrubbed
+      : scrubbed.substring(0, inverting.start);
+  final runs = _castPastRe.allMatches(line).take(2).toList();
+  final spins = _castSpinRe.allMatches(line).take(2).toList();
+  if (runs.isEmpty && spins.isEmpty && inverting == null) return null;
 
   // Remove the runs this reads, back to front so earlier offsets hold.
   final removed = [...runs.take(1), ...spins.take(1)]
     ..sort((a, b) => b.start.compareTo(a.start));
-  var text = scrubbed;
+  var text = line;
   for (final run in removed) {
     text = '${text.substring(0, run.start)} ${text.substring(run.end)}';
   }
@@ -1352,16 +1401,26 @@ FigureMatch? _tcbCast(String scrubbed) {
   }
   if (runs.isNotEmpty) {
     final body = runs.first.group(1)!.trim();
-    final items = body.split(';').map((item) => item.trim()).toList();
+    final items = body
+        .split(_castPastSeparatorRe)
+        .map((item) => item.trim())
+        .toList();
+    final counts = items.map(_castPastItemCount).toList();
     final stated = params['places'];
+    final places = counts.every((c) => c != null)
+        ? counts.fold<int>(0, (sum, c) => sum + c!)
+        : null;
     if (runs.length > 1 ||
         items.length > 10 ||
-        !items.every(_castPastItemRe.hasMatch) ||
-        (stated is int && stated != items.length)) {
+        places == null ||
+        (stated is int && stated != places)) {
       return const FigureMatch.customFallback();
     }
-    params['places'] = items.length;
+    params['places'] = places;
     note = combineFigureNotes(note, 'past $body');
+  }
+  if (inverting != null) {
+    note = combineFigureNotes(note, inverting.group(1)!.trim());
   }
   return FigureMatch(
     'cast',
@@ -1763,6 +1822,11 @@ final RegExp _asCouplesRe = RegExp(
 /// already reads it as `long_lines`; going forward only, it is read here, under
 /// the same `long_lines` id with `goBack: false`.
 ///
+/// `In a line of three` is `linesOfThree` (a scatter mixer's groups of three),
+/// `In lines of four at sides` is `inLinesAtSides`, and a quoted `"heads"` is
+/// read as heads. `with two-step` is kept as the note, as `(two-step)` is, and
+/// on long lines going forward and back the line is read here for it.
+///
 /// Left custom on purpose: `In a line of two` and `In lines of eight` (no
 /// token), `In a double square`, a subject with no formation (`Ones go forward
 /// and back`, `Individually, …`), and every `… while …` line, which only
@@ -1770,8 +1834,12 @@ final RegExp _asCouplesRe = RegExp(
 FigureMatch? _tcbGroupForwardAndBack(String scrubbed) {
   final m = _tcbGroupForwardAndBackRe.firstMatch(scrubbed.trim());
   if (m == null) return null;
-  final phrase = m[1]!.toLowerCase().replaceAll(_castWhitespaceRe, ' ');
+  final phrase = m[1]!
+      .toLowerCase()
+      .replaceAll('"', '')
+      .replaceAll(_castWhitespaceRe, ' ');
   final goBack = m[2] != null;
+  final twoStep = m[3] != null;
   final ring = _tcbSizedRingRe.firstMatch(phrase);
   final formation = ring != null
       ? 'inARing'
@@ -1779,12 +1847,16 @@ FigureMatch? _tcbGroupForwardAndBack(String scrubbed) {
   if (formation == null) return null;
   final kept = [
     if (ring != null) 'ring of ${ring[1]}',
-    for (final a in _annotationRe.allMatches(m[3] ?? ''))
+    if (twoStep) 'two-step',
+    for (final a in _annotationRe.allMatches(m[4] ?? ''))
       (a[1] ?? a[2])!.trim(),
   ].where((s) => s.isNotEmpty).toList();
   if (formation == 'longLines') {
     // Forward and back is the shared grammar's `long_lines` reading, kept.
-    if (goBack) return null;
+    // `with two-step` is not its words, so that line is read here, as the
+    // shared grammar reads `(two-step)`: the step is the note.
+    if (goBack && !twoStep) return null;
+    if (goBack) return FigureMatch('long_lines', note: _joinAnnotations(kept));
     return FigureMatch(
       'long_lines',
       params: {'goBack': false},
@@ -1806,6 +1878,7 @@ const Map<String, String> _tcbForwardAndBackFormations = {
   'in long lines': 'longLines',
   'long lines': 'longLines',
   'in lines of three': 'linesOfThree',
+  'in a line of three': 'linesOfThree',
   'in lines of four': 'linesOfFour',
   'in lines of five': 'linesOfFive',
   'in lines of six': 'linesOfSix',
@@ -1815,6 +1888,8 @@ const Map<String, String> _tcbForwardAndBackFormations = {
   'as a square': 'inSquares',
   'in lines at sides': 'inLinesAtSides',
   'in lines at heads': 'inLinesAtHeads',
+  'in lines of four at sides': 'inLinesAtSides',
+  'in lines of four at heads': 'inLinesAtHeads',
   'as couples': 'asCouples',
   'heads': 'headCouples',
   'sides': 'sideCouples',
@@ -1834,7 +1909,8 @@ final RegExp _tcbSizedRingRe = RegExp(
 /// group 3 the trailing annotations. Each annotation body is capped at 120
 /// characters, as [_annotationRe]'s is.
 final RegExp _tcbGroupForwardAndBackRe = RegExp(
-  r'^((?:in\s+)?[a-z]+(?:\s+[a-z]+){0,4}?)\s*,?\s+(?:go\s+)?forward(\s+and\s+back)?'
+  r'^((?:in\s+)?[a-z]+(?:\s+"?[a-z]+"?){0,5}?)\s*,?\s+(?:go\s+)?forward(\s+and\s+back)?'
+  r'(\s+with\s+two-step)?'
   r'((?:\s*(?:\([^()]{1,120}\)|\[[^\[\]]{1,120}\]))*)$',
   caseSensitive: false,
 );
@@ -1911,7 +1987,55 @@ final RegExp _tcbCouplePassThroughRe = RegExp(
   caseSensitive: false,
 );
 
-/// The Caller's Box's `C1 corner swing` and `… chain to corner C2`: a square's
+/// The Caller's Box's `Role2s chain to shadow S2` and `role1s orbit … to
+/// corner C1`: a chain or an orbit whose target is a numbered shadow or a
+/// square's numbered corner. The shared grammar keeps a chain's `to neighbor
+/// N2` as its note, but not a shadow or corner number, and an orbit has no
+/// target at all, so these stayed custom.
+///
+/// The trailer is taken out and the rest read through every other entry of
+/// [tcbFigureFrontEnd]; if that is a `chain` or an `orbit`, the trailer leads
+/// its note in the source's words (`to shadow S2; across the set`), as `to
+/// partner` does on a chain. No param holds a chain's or an orbit's target.
+/// Any other move stays as it read before: a promenade's `to …` is its
+/// destination, which has no numbered shadow.
+FigureMatch? _tcbToNumberedTarget(String scrubbed) {
+  final m = _tcbToNumberedTargetRe.firstMatch(scrubbed.trim());
+  if (m == null) return null;
+  final rest = '${m[1]!} ${m[3]!}'.replaceAll(_castWhitespaceRe, ' ').trim();
+  final inner = _tcbReadWithout(rest, _tcbToNumberedTarget);
+  if (inner == null || inner.forceCustom) return null;
+  if (inner.moveId != 'chain' && inner.moveId != 'orbit') return null;
+  final target = m[2]!.replaceAll(_castWhitespaceRe, ' ');
+  return FigureMatch(
+    inner.moveId,
+    params: inner.params,
+    note: combineFigureNotes('to $target', inner.note),
+    assumedSubject: inner.assumedSubject,
+  );
+}
+
+/// Group 1 the line before `to`, group 2 the target (`shadow S2`, `shadow
+/// S-1`, `corner C1`), group 3 what follows it, which must be annotations only.
+final RegExp _tcbToNumberedTargetRe = RegExp(
+  r'^(.{1,200}?)\s+to\s+(shadow\s+S-?\d|corner\s+C[1-3])\b'
+  r'((?:\s*(?:\([^()]{1,120}\)|\[[^\[\]]{1,120}\]))*)$',
+  caseSensitive: false,
+);
+
+/// The Caller's Box's `Do nothing`, and a bare `Stand still`: the contra
+/// `stand_still`, which no Caller's Box reader produced.
+FigureMatch? _tcbStandStill(String scrubbed) =>
+    _tcbStandStillRe.hasMatch(scrubbed.trim())
+    ? const FigureMatch('stand_still')
+    : null;
+
+final RegExp _tcbStandStillRe = RegExp(
+  r'^(?:do\s+nothing|stand\s+still)$',
+  caseSensitive: false,
+);
+
+/// The Caller's Box's `C1 corner swing` and `C2 corner promenade`: a square's
 /// numbered corner named in words, where the shared grammar reads `Corner 1`
 /// (`#corner1` → `firstCorners`; `C2` is the `opposites`, `C3` the
 /// `thirdCorners`, as [tcbPassPeople] maps them since taxonomy v38). The line
@@ -2103,6 +2227,47 @@ final RegExp _castPastRe = RegExp(
 /// `neighbor`), or a code and a group together in either order (`N2 twos`,
 /// `shadow S1`). Every form the 1,563 public dances that mention a cast write,
 /// except the ones [_tcbCast] deliberately leaves custom.
+/// How many places one `(past …)` item counts for: one for a dancer or group
+/// ([_castPastItemRe]), or the number of couples a `top couple` / `top two
+/// couples` item names. `null` for anything else, which keeps the line custom.
+int? _castPastItemCount(String item) {
+  if (_castPastItemRe.hasMatch(item)) return 1;
+  final couples = _castPastCouplesRe.firstMatch(item);
+  if (couples == null) return null;
+  final count = couples.group(1);
+  return count == null ? 1 : _castCoupleCounts[count.toLowerCase()];
+}
+
+/// `top couple`, `top two couples`, `two couples`: group 1 the count, if any.
+final RegExp _castPastCouplesRe = RegExp(
+  r'^(?:top\s+)?(?:(one|two|three|four|1|2|3|4)\s+)?couples?$',
+  caseSensitive: false,
+);
+
+const Map<String, int> _castCoupleCounts = {
+  'one': 1,
+  'two': 2,
+  'three': 3,
+  'four': 4,
+  '1': 1,
+  '2': 2,
+  '3': 3,
+  '4': 4,
+};
+
+/// A `(past …)` list's separators: `;`, or `and` between two items (`past
+/// twos and threes`).
+final RegExp _castPastSeparatorRe = RegExp(
+  r';|\s+and\s+',
+  caseSensitive: false,
+);
+
+/// A cast line's trailing `, inverting lines` (group 1), kept as its note.
+final RegExp _castInvertingRe = RegExp(
+  r',\s*(inverting\s+lines)\s*$',
+  caseSensitive: false,
+);
+
 final RegExp _castPastItemRe = RegExp(
   r'^(?:(?:[mwnpsc]\d\s+)?(?:ones|twos|threes|fours|fives|partners?|shadows?|neighbors?)(?:\s+[mwnpsc]\d)?|[mwnpsc]\d)$',
   caseSensitive: false,
@@ -4468,6 +4633,8 @@ const Map<String, String> _heyLength = {
   '1/4': 'lessThanHalf',
   '1/2': 'half',
   '3/4': 'betweenHalfAndFull',
+  // `Hey 1 (WR;N2L;MR;PL)`: once through, as a fraction of a whole hey.
+  '1': 'full',
   'full': 'full',
   'whole': 'full',
 };

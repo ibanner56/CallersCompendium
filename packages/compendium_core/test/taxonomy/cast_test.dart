@@ -382,15 +382,19 @@ void main() {
 
     test('a (past …) list that is not a list of dancers stays custom', () {
       for (final line in [
-        'Twos cast up (past ones and threes)',
         'Women cast up (past S; to partner)',
         'Ones cast down (past twos, threes)',
-        'Ones cast down (past 2 couples)',
-        'Ones cast down (past top couple)',
         'Ones cast down (past twos) (past threes)',
+        // Not a count of couples: two dancers of one role.
+        'role1s cast up to place (past two role2s)',
       ]) {
         expect(tcb(line).isCustom, isTrue, reason: line);
       }
+      // Read since the 2026-12-09 re-survey, which the maintainer approved:
+      // `and` separates items, and a number of couples is that many places.
+      expect(tcb('Twos cast up (past ones and threes)').params['places'], 2);
+      expect(tcb('Ones cast down (past top couple)').params['places'], 1);
+      expect(tcb('Ones cast down (past 2 couples)').params['places'], 2);
       expect(
         tcb('Ones cast down (past N2 twos; N1 threes)').params['places'],
         2,

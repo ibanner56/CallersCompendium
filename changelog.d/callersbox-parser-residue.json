@@ -1,0 +1,14 @@
+{
+  "id": "callersbox-parser-residue",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "More Caller's Box figures now import as figures instead of plain text: a chain to a numbered shadow or corner (\"On right diagonal, ladies chain to shadow S2\") and an orbit to a corner, which keep the target as a note; \"Do nothing\" as a stand still; a cast past couples (\"past twos and threes\", \"past top couple\"), and \"inverting lines\" as a cast's note; a whole hey written \"Hey 1\"; forward and back in a line of three, in lines of four at the sides or heads, or with a two-step; and \"Men allemande left 1 & 1/2, women shift right\", which imports as the two at once, as it does when written with ||."
+    ]
+  },
+  "core": {
+    "fixed": [
+      "The Caller's Box front end gains `_tcbToNumberedTarget` (a chain's or orbit's `to shadow S2` / `to corner C1` becomes its note) and `_tcbStandStill` (`Do nothing`, `Stand still`). `_tcbCast` splits a `(past …)` list on `and` as well as `;`, counts `top couple` / `top two couples` as that many places, and keeps a trailing `, inverting lines` as the note. `Hey 1` is a full hey. `_tcbGroupForwardAndBack` reads `In a line of three`, `In lines of four at sides/heads` (a quoted `\"heads\"` too) and `with two-step`. `parseFigureLines` reads a Caller's Box line ending `, <group> shift <direction>` as a `meanwhile`, as the same line with `||`."
+    ]
+  }
+}
