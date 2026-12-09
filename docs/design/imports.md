@@ -2287,7 +2287,8 @@ Which is which, derived from the code rather than from memory:
   read as before; `_tcbStandStill` reads `Do nothing` and a bare `Stand
   still` as `stand_still`; and a whole `Hey 1 (…)` is a full hey, its pass
   list decoded as for `Hey (…)` (so `(WR;N2L;MR;PL)` is `pass1: role2s`,
-  `pass2: nextNeighbors`, as the maintainer read it). `parseFigureLines`
+  `pass2: nextNeighbors`, as the maintainer read it), and a hey's trailing
+  `, straightening out` is kept as its note. `parseFigureLines`
   also reads a Caller's Box line ending `, <group> shift <direction>` as the
   same line written with `||`, a `meanwhile` (the maintainer's reading). The
   sashay lines with a destination (`Ones sashay down center`) stay `custom`

@@ -130,6 +130,17 @@ void main() {
       expect(f.params['where'], 'leftDiagonal');
     });
 
+    test('a trailing straightening out is kept as the note', () {
+      final f = _parse(
+        'On left diagonal, hey (MR;N2L;WR;PL;MR;N2L;WR), straightening out',
+      );
+      expect(f.move, 'hey');
+      expect(f.params['pass1'], 'role1s');
+      expect(f.params['pass2'], 'nextNeighbors');
+      expect(f.params['where'], 'leftDiagonal');
+      expect(f.note, 'straightening out');
+    });
+
     test('N0 is the previous neighbours', () {
       final f = _parse('On right diagonal, hey 1 (WR;N0L;MR;PL;WR;N0L;MR)');
       expect(f.params['length'], 'full');

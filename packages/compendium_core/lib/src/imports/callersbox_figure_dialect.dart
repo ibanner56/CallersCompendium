@@ -5367,6 +5367,17 @@ FigureMatch? _hey(String scrubbed) {
     }
   }
 
+  // A trailing `, straightening out` (`Hey (MR;N2L;WR;PL), straightening
+  // out`) says how the dancers finish, which no hey param holds: it is kept as
+  // the note. Only those two words, last on the line.
+  var straightening = false;
+  if (outWords.length >= 2 &&
+      outWords[outWords.length - 2] == 'straightening' &&
+      outWords.last == 'out') {
+    straightening = true;
+    outWords.removeRange(outWords.length - 2, outWords.length);
+  }
+
   var sawHey = false;
   var length = 'full';
   var sawFraction = false;
@@ -5461,8 +5472,11 @@ FigureMatch? _hey(String scrubbed) {
     'hey',
     params: params,
     note: combineFigureNotes(
-      combineFigureNotes(withHands ? 'with hands' : null, bracketNote),
-      cells.last.trim().endsWith('~') ? _partialLastPassNote : null,
+      combineFigureNotes(
+        combineFigureNotes(withHands ? 'with hands' : null, bracketNote),
+        cells.last.trim().endsWith('~') ? _partialLastPassNote : null,
+      ),
+      straightening ? 'straightening out' : null,
     ),
   );
 }
