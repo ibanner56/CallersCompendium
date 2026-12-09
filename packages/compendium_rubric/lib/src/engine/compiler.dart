@@ -134,13 +134,13 @@ class Dance {
 /// ones included, sending the end couples out (`withWeavesSendingOut`,
 /// §8.5.14), then a dance with a ring figure with ring figures where the
 /// couples face out of their rings danced one grouping over
-/// (`withFacedOutRings`, §10.11), and last of all a dance with a figure
+/// (`withFacedOutRings`, §10.11), then a dance with a figure
 /// naming `neighbors` with such a figure, handed the set one grouping over
 /// before any progression, danced back in the starting grouping
 /// (`withNeighboursHome`, §10.12, with the earlier end trades too), and
 /// after all of those a mixed pair's turn a quarter past a whole or half
 /// that refuses straight after a turn of one role, danced as the nearest
-/// whole turn (§8.5.6, `extraQuarterWholeTurn`), and after all of those a
+/// whole turn (§8.5.6, `extraQuarterWholeTurn`), and last a
 /// dance with a figure naming shadows with the shadows' grouping kept after
 /// it (`withShadowPhaseKept`, §10.15, with the earlier end trades too); each
 /// is kept only if the whole dance then compiles. Under the
@@ -215,7 +215,7 @@ CompileResult compile(Dance dance) {
     final home = withNeighboursHome(() => withEarlierEndTrades(run));
     if (home is Compiled) return home;
   }
-  // Last of all, a pair's turn a quarter past a whole or half that refuses
+  // Then a pair's turn a quarter past a whole or half that refuses
   // to land in a wave, straight after one role's turn, danced as the nearest
   // whole turn (extraQuarterWholeTurn).
   final rounded = _withExtraQuarterWhole(dance, result);

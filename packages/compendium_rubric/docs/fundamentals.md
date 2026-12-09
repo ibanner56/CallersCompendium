@@ -2239,7 +2239,8 @@ from where it leaves the set. Not read this way: a flagged figure, a container (
 reaches, §10.3.0), a figure after a progression, or a figure under the Ring of
 Power (§10.9). Lints, the readings after the figure (§8.5.8) and the next figure's end trades read
 the set the figure was danced from, crossed couple included. It raises no warning, is kept only if the whole dance
-then compiles, and runs after every other last resort.
+then compiles, and runs after every other last resort but the extra quarter turn (§8.5.6) and the
+shadows' grouping (§10.15).
 
 Song in the Night now ends where Hudson's positions do, except that Rubric's change-over crosses
 the couple waiting at the bottom over too (§10.3.2), where his grid leaves it on its side.

@@ -141,7 +141,9 @@ final Object _neighboursHomeKey = Object();
 /// Runs [body] with a figure naming `neighbors`, danced while the set stands
 /// one grouping over before any progression, read back in the grouping the
 /// dance started in (`docs/fundamentals.md` §10.12). `compile` runs a dance
-/// with a top-level figure naming `neighbors` this way last of all, together
+/// with a top-level figure naming `neighbors` this way after its other last
+/// resorts but the extra quarter turn (§8.5.6) and the shadows' grouping
+/// (§10.15), together
 /// with the earlier end trades (§10.7), and keeps it only if the whole dance
 /// then compiles.
 T withNeighboursHome<T>(T Function() body) =>
