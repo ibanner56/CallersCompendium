@@ -1715,10 +1715,6 @@ final _partialMention = RegExp(
   caseSensitive: false,
 );
 
-/// Whether a `;`-separated clause of [figure]'s note, or of a note inside it,
-/// matches [pattern] and speaks of the whole hands four. A container's
-/// children are danced in its slot, as for [_namesNextNeighbors] *(agent's
-/// call, 2026-11-23)*.
 /// The note clause the import adds to a figure read from "On slight left
 /// diagonal, …": `slight left diagonal` (or right).
 final RegExp _slightDiagonal = RegExp(
@@ -1726,6 +1722,10 @@ final RegExp _slightDiagonal = RegExp(
   caseSensitive: false,
 );
 
+/// Whether a `;`-separated clause of [figure]'s note, or of a note inside it,
+/// matches [pattern] and speaks of the whole hands four. A container's
+/// children are danced in its slot, as for [_namesNextNeighbors] *(agent's
+/// call, 2026-11-23)*.
 bool _noteSays(core.Figure figure, RegExp pattern, {RegExp? partial}) =>
     (figure.note ?? '')
         .split(';')
