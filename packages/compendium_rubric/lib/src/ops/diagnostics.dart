@@ -353,6 +353,19 @@ enum WarningKind {
         'refused, or the dance landed elsewhere',
   ),
 
+  /// The dance was danced on from the shadows' grouping a figure naming
+  /// shadows can leave (`docs/fundamentals.md` §10.15): the set kept one band
+  /// phase over after it, or a pass through naming shadows danced there,
+  /// after the figure that followed it or one further on refused, or the
+  /// dance landed elsewhere. Raised by the engine at the figure after the
+  /// figure naming shadows, only when the dance then compiles.
+  shadowPhaseRetry(
+    'shadowPhaseRetry',
+    'the dance was danced on from the shadows\' grouping a figure naming '
+        'shadows can leave, after the figure that followed it or one further '
+        'on refused, or the dance landed elsewhere',
+  ),
+
   /// The dance ended with every dancer in the row the oracle expects, with the
   /// expected number and in the row's expected order, but some up to one
   /// column to the side of it, so it compiled without matching

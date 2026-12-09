@@ -522,7 +522,9 @@ how `swing` already treats every set.)
 
 **After the figure.** The phase the figure was handed is handed back, as a reach hands it back,
 except after a `roll_away` with the shadows, which leaves the set grouped with the couples it
-made (see `roll_away`; Hudson's note on Roadkill, the scope the agent's call).
+made (see `roll_away`; Hudson's note on Roadkill, the scope the agent's call). A dance that
+compiles no other way is also tried with the set kept in the shadows' grouping after such a
+figure, as a last resort (`fundamentals.md` §10.15).
 
 **Your shadow is the same dancer all dance.** *(User-ruled 2026-11-23: once a dance names a
 shadow, it is the same dancer for the whole dance, every time through and across progressions;

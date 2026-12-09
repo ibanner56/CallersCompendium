@@ -3334,12 +3334,27 @@ void main() {
       );
     });
 
-    test('without its "face next" note Spare Parts does not compile', () async {
+    test('without its "face next" note Spare Parts compiles only from the '
+        'shadows\' grouping, progressing elsewhere', () async {
+      // Before the shadows' grouping last resort (fundamentals §10.15) it
+      // did not compile at all; the note is still what puts the
+      // progression on the petronella and needs no retry.
       final runs = await runCallersBoxPayload(
         spareParts(faceNext: ''),
         label: '12030',
       );
-      expect(runs.single.outcome, isNot(DanceOutcome.compiled));
+      final run = runs.single;
+      expect(run.outcome, DanceOutcome.compiled, reason: '${run.detail}');
+      expect(
+        run.warnings.map((w) => w.kind),
+        contains(WarningKind.shadowPhaseRetry),
+      );
+      expect(
+        run.warnings
+            .where((w) => w.kind == WarningKind.assumedProgression)
+            .map((w) => w.opIndex),
+        isNot([6]),
+      );
     });
   });
 

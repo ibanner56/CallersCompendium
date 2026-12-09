@@ -16,6 +16,7 @@ import 'end_effects.dart';
 import 'figure_fold.dart';
 import 'invocation.dart';
 import 'result.dart';
+import 'shadow_phase.dart';
 import 'sizing.dart';
 import 'spin_orbit.dart';
 import 'success_criterion.dart';
@@ -139,8 +140,10 @@ class Dance {
 /// (`withNeighboursHome`, §10.12, with the earlier end trades too), and
 /// after all of those a mixed pair's turn a quarter past a whole or half
 /// that refuses straight after a turn of one role, danced as the nearest
-/// whole turn (§8.5.6, `extraQuarterWholeTurn`); each is
-/// kept only if the whole dance then compiles. Under the
+/// whole turn (§8.5.6, `extraQuarterWholeTurn`), and after all of those a
+/// dance with a figure naming shadows with the shadows' grouping kept after
+/// it (`withShadowPhaseKept`, §10.15, with the earlier end trades too); each
+/// is kept only if the whole dance then compiles. Under the
 /// Swingline Stapler (`withSwinglineStapler`, §10.10) the fold starts from
 /// the line the dance's last swing leaves rather than the plain start.
 ///
@@ -217,6 +220,15 @@ CompileResult compile(Dance dance) {
   // whole turn (extraQuarterWholeTurn).
   final rounded = _withExtraQuarterWhole(dance, result);
   if (rounded is Compiled) return rounded;
+  // After all of those, a dance with a figure naming shadows with the
+  // shadows' grouping kept after it (§10.15, the agent's call from Hudson's
+  // notes on Another Slice of Pinewoods, Hidebehind Reel and Petro Swing),
+  // with the earlier end trades too: tried any sooner it changed how six
+  // dances that compile without it get there.
+  if (dance.figures.any((f) => namesShadows(f.operation))) {
+    final kept = withShadowPhaseKept(() => withEarlierEndTrades(run));
+    if (kept is Compiled) return kept;
+  }
   return result;
 }
 
@@ -418,8 +430,10 @@ typedef _Reading = ({
 /// [state], in the order the retries try them: the short waves an
 /// allemande, shoulder round or hey can leave ([waveReadingAfter]), a
 /// centre same-role swing ended with each pair in the other's place
-/// ([spinOrbitReadingAfter]), and a `pass_through` out of short waves read
-/// on the side lines ([settledReadingAfter]).
+/// ([spinOrbitReadingAfter]), a `pass_through` out of short waves read
+/// on the side lines ([settledReadingAfter]), and, under
+/// `withShadowPhaseKept`, the shadows' grouping a figure naming shadows can
+/// leave ([shadowPhaseReadingAfter], §10.15).
 List<_Reading> _readingsAfter(
   Operation operation,
   Formation handed,
@@ -428,6 +442,7 @@ List<_Reading> _readingsAfter(
   final waves = waveReadingAfter(operation, handed, state);
   final flipped = spinOrbitReadingAfter(operation, handed, state);
   final settled = settledReadingAfter(operation, handed, state);
+  final shadowPhase = shadowPhaseReadingAfter(operation, handed, state);
   return [
     if (waves != null)
       (
@@ -446,6 +461,12 @@ List<_Reading> _readingsAfter(
         state: settled,
         kind: WarningKind.passThroughSettledRetry,
         what: (figure) => 'the side lines $figure can leave',
+      ),
+    if (shadowPhase != null)
+      (
+        state: shadowPhase,
+        kind: WarningKind.shadowPhaseRetry,
+        what: (figure) => 'the shadows\' grouping $figure can leave',
       ),
   ];
 }

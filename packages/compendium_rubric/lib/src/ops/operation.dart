@@ -101,7 +101,8 @@ final Object _earlierEndTradesKey = Object();
 /// refusal names. `compile` runs a dance through this once every other way
 /// to compile it has failed, before its weave (§8.5.14) and faced-out ring
 /// (§10.11) last resorts, then again with the neighbours-home reading
-/// (§10.12), and keeps it only if the whole dance then compiles.
+/// (§10.12) and with the shadows' grouping kept (§10.15), and keeps it only
+/// if the whole dance then compiles.
 T withEarlierEndTrades<T>(T Function() body) =>
     runZoned(body, zoneValues: {_earlierEndTradesKey: true});
 
@@ -149,13 +150,29 @@ T withNeighboursHome<T>(T Function() body) =>
 /// Whether `neighbors` figures are read in the starting grouping (§10.12).
 bool get neighboursHomeActive => Zone.current[_neighboursHomeKey] == true;
 
+final Object _shadowPhaseKey = Object();
+
+/// Runs [body] with the shadows' grouping reading on
+/// (`docs/fundamentals.md` §10.15): after a figure naming shadows, the
+/// retries `compile` makes from a figure's readings also try the set kept in
+/// the shadows' grouping (`shadowPhaseReadingAfter`). `compile` runs a dance
+/// with such a figure this way after every other last resort, together with
+/// the earlier end trades (§10.7), and keeps it only if the whole dance then
+/// compiles.
+T withShadowPhaseKept<T>(T Function() body) =>
+    runZoned(body, zoneValues: {_shadowPhaseKey: true});
+
+/// Whether the shadows' grouping reading is on (§10.15).
+bool get shadowPhaseKeptActive => Zone.current[_shadowPhaseKey] == true;
+
 final Object _noWholeDanceRetriesKey = Object();
 
 /// Runs [body] with `compile` making neither of its whole-dance retries, end
 /// crossing (§10.8) and the Ring of Power (§10.9), nor its last resorts, an
 /// end trade before an earlier figure than the one that refused (§10.7), a
 /// Becket weave sending its ends out (§8.5.14), the faced-out ring
-/// reading (§10.11) and the neighbours-home reading (§10.12): the Caller's
+/// reading (§10.11), the neighbours-home reading (§10.12) and the shadows'
+/// grouping reading (§10.15): the Caller's
 /// Box import
 /// tries every reading of a dance without them first.
 T withoutWholeDanceRetries<T>(T Function() body) =>
