@@ -1161,7 +1161,7 @@ strand the dancers in c2, and what other figures do there is not known. The set 
 line while some couple, in the set, stands alone in a row, side by side in adjacent cells of c1
 to c3, facing the same way across the set.
 
-Measured on the Caller's Box mirror against `rubric` at `4aa59427` with §8.5.6's quarter turns:
+Measured on the Caller's Box mirror against `rubric` at `1b9c18e1` (with §8.5.6's quarter turns):
 5 dances that were deferred compile (There is no Way to Peace in the core set, Whipped Butter,
 Peace is Still the Way, Millennium, Old Time Elixir #7), none lost, no placement moved. Not
 built: a figure danced in the line, such as Beckler's Lament's butterfly whirl "in center" or

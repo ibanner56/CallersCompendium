@@ -446,7 +446,7 @@
 > neighbours forms one grouping over and the end couples wait out
 > (`fundamentals.md` §8.5.16; Hudson chose the drawing, the rules are the
 > agent's calls). Every other figure is refused while the set stands in
-> the line. Against `rubric` at `4aa59427` with the quarter turns below: 5
+> the line. Against `rubric` at `1b9c18e1`, with the quarter turns below: 5
 > more deferred dances compile (There is no Way to Peace in the core set),
 > none lost, no placement moved. Other figures in the line, and entering it
 > by an allemande or shoulder round ¾, are not built.
