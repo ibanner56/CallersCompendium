@@ -1642,8 +1642,9 @@ debugging).
 > archive and exports a manually signed App Store `.ipa`. The protected
 > `publish_mobile` job, which requires `release-publication` environment
 > approval, then uploads that artifact to TestFlight with
-> `xcrun altool --upload-app`. An `always()` step removes the build runner's key
-> material, profiles, ephemeral keychain, and injected team.
+> `xcrun altool --upload-app`. The iOS build leg never writes the App Store
+> Connect API key to disk; an `always()` step removes its profiles, ephemeral
+> keychain, and injected team.
 >
 > **Gated exactly like macOS/Android:** the `Determine iOS signing availability`
 > step sets `signing=configured` **only** when `APPLE_API_KEY_P8`,
@@ -1723,9 +1724,11 @@ your Apple **Team ID**.
 > Manager) can upload builds and manage the app. Keep it secret and backed up
 > **outside** the repo, never commit it, and store it **only** as the CI secret
 > below. If exposed, **revoke** the key in App Store Connect and rotate the secret.
-> The workflow decodes it to `~/.appstoreconnect/private_keys` /
-> `~/.private_keys`, never echoes it, and **deletes it in an `always()` cleanup
-> step** so nothing persists on the runner.
+> Only two steps decode it, and neither echoes it: the macOS leg's signing step
+> writes it to `$RUNNER_TEMP` for `notarytool`, and an `always()` cleanup step
+> deletes it; `publish_mobile`'s TestFlight upload writes it to
+> `~/.appstoreconnect/private_keys` for `altool` and deletes it when the step
+> exits. The iOS build leg never writes it.
 
 ### Maintainer: GitHub Actions secrets (the last step to enable iOS)
 

@@ -864,27 +864,25 @@ jobs:
       # export: the distribution cert is not Apple-managed, so cloud signing
       # fails with "Cloud signing permission error / no profiles found". The App
       # Store Connect API key is used ONLY by the TestFlight upload, which runs
-      # in the approval-gated `publish_mobile` job with its own copy of the key
+      # in the approval-gated `publish_mobile` job and decodes the key itself
       # (the archive used to consume it too, which is what leaked a certificate
       # per run — #758); it needs the App Manager role (Developer is not
-      # enough).
+      # enough). The iOS leg never writes the key to disk or passes it to a
+      # step after the availability check, so nothing the build runs
+      # (CocoaPods, plugin scripts) can read it.
       #
       # Secrets arrive via `env:` and are only ever decoded to files with
-      # `base64 -D` (never echoed); `set -x` is deliberately NOT used. The .p8 is
-      # written to the two dirs altool auto-searches
-      # (~/.appstoreconnect/private_keys and ~/.private_keys) as
-      # AuthKey_<KEYID>.p8; the .p12 is imported into an ephemeral keychain under
+      # `base64 -D` (never echoed); `set -x` is deliberately NOT used. The .p12
+      # is imported into an ephemeral keychain under
       # $RUNNER_TEMP; the provisioning profiles are installed under
       # ~/Library/Developer/Xcode/UserData/Provisioning Profiles (+ the classic
       # MobileDevice dir). DEVELOPMENT_TEAM (absent from the checked-in project)
       # is injected into Release.xcconfig so signing has a team. The always()
-      # cleanup step removes the key material, deletes the keychain + both
-      # profiles, and reverts the xcconfig.
-      - name: Prepare iOS signing (App Store Connect API key)
+      # cleanup step deletes the keychain + both profiles and reverts the
+      # xcconfig.
+      - name: Prepare iOS signing (distribution certificate and profiles)
         if: matrix.platform == 'ios' && steps.ios_signing.outputs.signing == 'configured'
         env:
-          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
-          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           APPLE_DISTRIBUTION_CERT_P12: ${{ secrets.APPLE_DISTRIBUTION_CERT_P12 }}
           APPLE_DISTRIBUTION_CERT_PASSWORD: ${{ secrets.APPLE_DISTRIBUTION_CERT_PASSWORD }}
@@ -892,19 +890,6 @@ jobs:
           APPLE_SHAREEXT_DISTRIBUTION_PROFILE: ${{ secrets.APPLE_SHAREEXT_DISTRIBUTION_PROFILE }}
         run: |
           set -euo pipefail
-          # App Store Connect API key, in BOTH well-known locations altool
-          # auto-discovers. No step in this leg reads it or uploads to App Store
-          # Connect: the archive is unsigned, the export signs manually, and
-          # `publish_mobile` writes its own copy for its TestFlight upload.
-          asc_dir="$HOME/.appstoreconnect/private_keys"
-          alt_dir="$HOME/.private_keys"
-          mkdir -p "$asc_dir" "$alt_dir"
-          # macOS runners ship BSD base64; `-D` (decode) is the portable flag.
-          printf '%s' "$APPLE_API_KEY_P8" | base64 -D > "$asc_dir/AuthKey_${APPLE_API_KEY_ID}.p8"
-          cp "$asc_dir/AuthKey_${APPLE_API_KEY_ID}.p8" "$alt_dir/AuthKey_${APPLE_API_KEY_ID}.p8"
-          chmod 600 "$asc_dir/AuthKey_${APPLE_API_KEY_ID}.p8" \
-                    "$alt_dir/AuthKey_${APPLE_API_KEY_ID}.p8"
-
           # Import the Apple Distribution certificate (+ its private key) from the
           # base64 .p12 secret into an ephemeral keychain, so xcodebuild signs the
           # App Store build with this LOCAL identity instead of failing over to
@@ -1048,10 +1033,8 @@ jobs:
         working-directory: app
         # No App Store Connect API key in this step's env on purpose: it no
         # longer talks to the portal (see the archive comment below), and no
-        # -authenticationKey flag is passed. The .p8 the prepare step wrote
-        # stays on disk until the cleanup step, which runs after this one.
-        # The TestFlight upload, which needs the key, runs in `publish_mobile`
-        # with its own copy.
+        # -authenticationKey flag is passed. The TestFlight upload, which needs
+        # the key, runs in `publish_mobile` and decodes it there.
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
@@ -1119,8 +1102,8 @@ jobs:
           # 2) Archive WITHOUT signing. No -allowProvisioningUpdates (that flag
           #    is what authorizes Xcode to create portal resources) and no API
           #    key: the archive needs neither, because it no longer signs. The
-          #    prepare step still writes the App Store Connect key; the altool
-          #    upload that needs one is in `publish_mobile`, which writes its own.
+          #    App Store Connect key is not on this runner; the altool upload
+          #    that needs it is in `publish_mobile`, which decodes it there.
           xcodebuild archive \
             -workspace ios/Runner.xcworkspace \
             -scheme Runner \
@@ -1172,18 +1155,12 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      # Always tear down the decoded API key material + revert the injected
-      # DEVELOPMENT_TEAM, even if the build failed. A no-op on the skip path
-      # (nothing was written). The key id may be empty on that path, so the rm
-      # targets are guarded with a default.
+      # Always tear down the signing keychain and installed profiles + revert
+      # the injected DEVELOPMENT_TEAM, even if the build failed. A no-op on the
+      # skip path (nothing was written).
       - name: Clean up iOS signing material
         if: always() && matrix.platform == 'ios'
-        env:
-          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
         run: |
-          key_id="${APPLE_API_KEY_ID:-__none__}"
-          rm -f "$HOME/.appstoreconnect/private_keys/AuthKey_${key_id}.p8" \
-                "$HOME/.private_keys/AuthKey_${key_id}.p8" 2>/dev/null || true
           security delete-keychain "$RUNNER_TEMP/cc-ios.keychain-db" 2>/dev/null || true
           # Remove ONLY the profiles this workflow installed (both, by UUID:
           # the app's and the ShareExtension's), never a blanket wipe that could
@@ -2237,9 +2214,10 @@ jobs:
           key_file="$HOME/.appstoreconnect/private_keys/AuthKey_${key_id}.p8"
           mkdir -p "$(dirname "$key_file")"
           umask 077
+          # Set before decoding, so a failed decode leaves no partial key.
+          trap 'rm -f "$key_file"' EXIT
           printf '%s' "${APPLE_API_KEY_P8:?missing App Store Connect API key}" \
             | base64 -D > "$key_file"
-          trap 'rm -f "$key_file"' EXIT
 
           shopt -s nullglob
           ipas=(ios-ipa/*.ipa)

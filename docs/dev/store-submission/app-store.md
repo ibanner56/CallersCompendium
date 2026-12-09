@@ -231,7 +231,7 @@ Open beta does not require full App Review; the public store does. When ready:
 | SKU | `CallersCompendiumApp` |
 | Program | Apple Developer Program ($99/yr, active) |
 | Upload path | CI: unsigned `xcodebuild archive`, manually signed `xcodebuild -exportArchive`, then `xcrun altool --upload-app` on a release tag |
-| Signing | Manual export with the App Store Connect API key (App Manager role), Apple Distribution certificate, and app/Share Extension provisioning profiles |
+| Signing | Manual export with the Apple Distribution certificate and app/Share Extension provisioning profiles; the App Store Connect API key (App Manager role) is used only by the TestFlight upload |
 | Export compliance | `ITSAppUsesNonExemptEncryption=false` — exempt (signatures + SHA-256 checksum only, no confidentiality crypto) |
 | Open beta = | TestFlight **external** testing + **public link** — **live**: <https://testflight.apple.com/join/REgW311w> |
 | Internal testers | ≤100, no review (already live) |
