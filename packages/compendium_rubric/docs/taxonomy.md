@@ -3477,7 +3477,9 @@ To be defined later with worked examples.
     So after the one-place slide the two of them in each hands four pass along the line: each
     **keeps their row and takes the other's column**, keeping their facing *(user-asked
     2026-12-02; Hudson, 2026-12-09, on New Be Do Be Do: "larks don't trade completely, they retain
-    their rows and only trade columns")*.
+    their rows and only trade columns")*. From a short wave facing in, that leaves each row's
+    two side by side facing the same way, a two-faced line, and the checks on a two-faced line
+    apply after it (a flagged Rory O'More is refused, as any figure leaving one standing is).
     They can pass only as the wave's **two centre dancers** after the one-place slide, so a pair
     the slide leaves at the ends of the wave, a hands four in which other than exactly two of them
     slid, and a set in long waves (whose second place would reach into the next hands four) are

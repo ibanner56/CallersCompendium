@@ -1350,7 +1350,7 @@ final class RoryOMore extends Operation {
   /// When everyone slides ([who] is everyone), a group slides two places, and
   /// the one-place slide would step a dancer off the grid, the line is read
   /// as that group's slide **alone**, as one role's slide is: the group
-  /// trades cells as the second place does ([_secondPlace]: the wave's two
+  /// trades columns as the second place does ([_secondPlace]: the wave's two
   /// centres in each hands four), from where they stand, and only when each
   /// of them slides toward the other. The choice is made for the whole set,
   /// not per hands four. The reading of "Slide right, men slide two places

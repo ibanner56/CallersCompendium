@@ -291,6 +291,9 @@ Formation? waveLineQuarterEntry(Formation formation, List<Operation> parts) {
         final direction = _waveDirectionOf(state.facing);
         if (direction == null) return null;
         final turner = id.role == turning;
+        // Everyone starts in the short waves facing along the set, as both
+        // of Hudson's grids drew it.
+        if (!state.facing.isAlongHall) return null;
         final point = (
           x: (state.col - 2).toDouble(),
           y: y,
@@ -384,13 +387,16 @@ _quarterAndOrbit(List<Operation> parts) {
 /// with the turning role in its middle, holding the allemande's hand.
 ///
 /// The turners go three quarters more round the middle of the hands four
-/// as a rigid wheel, so each lands one cell from c2 in the row across from
-/// the one they started the entry in. Where a turner stands in the line
+/// as a rigid wheel, so each lands one cell from c2 in a band row. Where a
+/// turner stands in the line
 /// east or west of the middle is read from their facing, as the wheel left
 /// it: a turner facing west stands just east of it. Each orbiter goes on a
 /// quarter round the outside to the side line, into the row of the turner
 /// beside them in the line, facing the way they walk ([_orbitFacing]), and
 /// each turner ends facing that orbiter, as Hudson drew them ready to swing.
+/// It is danced from any wave line with the turning role in its middle,
+/// whichever figure formed it; a figure other than a swing after it would
+/// see the turners facing across on the side lines, which no grid shows.
 /// *(Agent's call, from Hudson's grids for New Be Do Be Do, 2026-12-09.)*
 Formation? waveLineQuarterExit(Formation formation, List<Operation> parts) {
   final quarter = _quarterAndOrbit(parts);
@@ -410,6 +416,10 @@ Formation? waveLineQuarterExit(Formation formation, List<Operation> parts) {
     // The northern turner faces east holding right hands.
     final northFacing = formation.stateOf(northMiddle).facing;
     if ((northFacing == Facing.acrossEast) != (quarter.hand == Hand.right)) {
+      return null;
+    }
+    // The two turners hold hands across the middle, facing opposite ways.
+    if (formation.stateOf(southMiddle).facing != northFacing.reversed) {
       return null;
     }
     Position? cellOf(_BandPoint point) {

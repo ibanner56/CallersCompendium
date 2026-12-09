@@ -1229,12 +1229,14 @@ under the wave) or a held progression finishing while it stands:
   allemande ¾ leaves, which no grid shows)*;
 - the `meanwhile` that enters the line from short waves (below), danced again from it, with the
   turning role in the middle holding the allemande's hand: the turners go on three quarters as a
-  rigid wheel, each ending one cell from c2 in the row across from the one they began the entry
-  in (where a turner stands east or west of the middle is read from their facing: one facing west
-  stands just east of it), and each orbiter goes on a quarter round the outside to the side line,
+  rigid wheel, each ending one cell from c2 in a band row (where a turner stands east or west of
+  the middle is read from their facing: one facing west stands just east of it; in New Be Do Be Do
+  they end in the rows across from the ones they began the entry in), and each orbiter goes on a quarter round the outside to the side line,
   into the row of the turner beside them in the line. The orbiters face the way they walk (up on
   the west side line, clockwise), and each turner faces the orbiter beside them, as Hudson drew
-  them ready to swing *(agent's call, from Hudson's grids for New Be Do Be Do, 2026-12-09)*.
+  them ready to swing *(agent's call, from Hudson's grids for New Be Do Be Do, 2026-12-09)*. It
+  is danced from any wave line with the turning role in its middle and the two turners facing
+  opposite ways, whichever figure formed it; only a swing after it has been drawn.
 
 The line is also entered from short waves: a `meanwhile` of one role's `allemande` ¾ and the other
 role's `orbit` ¼ the other way round, with each band's turning pair one in each of its rows and
@@ -1244,8 +1246,8 @@ orbiters a quarter; the four must land on the line down the centre, the turners 
 the orbiters at its ends, at four different places along it, and the turners holding the
 allemande's hand; they are drawn in the line's cells north first. The turners face as the wheel
 turned them; the orbiters face the way they were walking (east at the north end of the line,
-clockwise), however they started: in New Be Do Be Do the robins start facing away from their
-orbit *(agent's call, from Hudson's grids)*. In Spin
+clockwise), however they started along the set: in New Be Do Be Do the robins start facing away
+from their orbit *(agent's call, from Hudson's grids)*. Everyone must start facing along the set. In Spin
 Your Top the robins in the centres of the short waves allemande left ¾ while the larks orbit
 clockwise ¼:
 

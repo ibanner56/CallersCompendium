@@ -562,6 +562,61 @@ void main() {
       expect(_facings(out)['R-B'], Facing.down);
     });
 
+    test('the right hand is the same exit turned the other way', () {
+      final line = _faced(_set(const ['. L1-A R1-A . .', '. . R2-B L2-B .']), {
+        'L-A': Facing.acrossWest,
+        'R-A': Facing.acrossEast,
+        'R-B': Facing.acrossWest,
+        'L-B': Facing.acrossEast,
+      });
+      expect(standsInWaveLine(line), isTrue);
+      final out = _ok(
+        const Meanwhile([
+          Allemande(who: WhoSet.role2s, hand: Hand.right, turn: 0.75),
+          Orbit(
+            who: WhoSet.role1s,
+            turn: SpinDirection.counterclockwise,
+            amount: 0.25,
+          ),
+        ]),
+        line,
+      );
+      // Counterclockwise, the robins come out across the band from where
+      // a left hand takes them, each lark beside the robin next to them.
+      expect(out.toRolesNotation(), const [
+        '. . . R2-B L2-B',
+        'L1-A R1-A . . .',
+      ]);
+      // Counterclockwise, the orbiters walk down the west side and up the
+      // east one.
+      expect(_facings(out)['L-A'], Facing.down);
+      expect(_facings(out)['R-A'], Facing.acrossWest);
+      expect(_facings(out)['R-B'], Facing.acrossEast);
+      expect(_facings(out)['L-B'], Facing.up);
+    });
+
+    test('the exit is refused when the turners face the same way', () {
+      final line = _ok(_larksLeftRobinsOrbit, _newBeDoWaves);
+      final askew = _faced(line, {'L-A': Facing.acrossWest});
+      expect(standsInWaveLine(askew), isFalse);
+      final bothWest = _faced(line, {
+        'L-A': Facing.acrossWest,
+        'R-A': Facing.acrossEast,
+      });
+      expect(standsInWaveLine(bothWest), isTrue);
+      final result = _larksLeftRobinsOrbit.apply(bothWest);
+      expect(result, isA<Err<Formation, OpError>>(), reason: '$result');
+    });
+
+    test('the entry is refused when the orbiters start facing across', () {
+      final across = _faced(_newBeDoWaves, {
+        for (final c in 'ABCD'.split(''))
+          'R-$c': 'AC'.contains(c) ? Facing.acrossEast : Facing.acrossWest,
+      });
+      final result = _larksLeftRobinsOrbit.apply(across);
+      expect(result, isA<Err<Formation, OpError>>(), reason: '$result');
+    });
+
     test('the exit is refused when the role in the middle is not the one '
         'turning', () {
       final line = _ok(_larksLeftRobinsOrbit, _newBeDoWaves);

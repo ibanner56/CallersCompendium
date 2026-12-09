@@ -1,5 +1,7 @@
 import 'package:compendium_rubric/compendium_rubric.dart';
 import 'package:test/test.dart';
+import 'package:compendium_rubric/src/ops/transforms.dart'
+    show standsInTwoFacedLine;
 
 /// A settled Duple Improper set of [handsFour] hands four — 1s facing down the
 /// hall, 2s facing up, everyone on the side lines.
@@ -251,6 +253,11 @@ void main() {
         'R1-A L1-A . . .',
         '. . . L2-B R2-B',
       ]);
+    });
+
+    test('from a wave facing in, that leaves a two-faced line standing', () {
+      expect(standsInTwoFacedLine(shortWave()), isFalse);
+      expect(standsInTwoFacedLine(ok(larksTwice, shortWave())), isTrue);
     });
 
     test('nobody else moves further, and nobody turns', () {
