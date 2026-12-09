@@ -408,8 +408,9 @@ band in **one** row and leaves the other empty (§8.1), while a wave leaves **tw
 band holding a line is skipped untouched, and so is any single row holding four dancers even
 when the band's other row is occupied: a wave never puts more than two in a row (three for a
 centre wave), and a line formed beside a still-occupied row, as at an end of the set in Garden
-Gate (Caller's Box #18216), must not be collapsed. `c2` is never used by a line, so a centre dancer is
-unambiguously a long wave — and they return to **the side column their rank has left free**,
+Gate (Caller's Box #18216), must not be collapsed. `c2` is never used by a line of four, so a centre dancer is
+a long wave — or a couple of the compressed long line down the centre (§8.5.16), which no figure
+but a star promenade a quarter past is danced from, so settling never meets it — and they return to **the side column their rank has left free**,
 which is well defined precisely because a centre wave is role-scoped (§8.5.5).
 
 **The wave figures normalize too.** They are defined over settled side columns, so letting
@@ -1137,8 +1138,10 @@ it faces the way a couple there travels (clockwise: east at the top, west at the
 faces the way a couple at the top of a star turning the stated way travels (east for a
 right-hand star). So which rows pair up is read from the facing: the second star of "Partner
 star promenade ¾ (WR); Partner star promenade ¾ (ML) [with N2]" pairs each couple with the
-next neighbours, one grouping over, and a couple left alone at an end of the set waits out
-there, facing in with its lark on its left; one already waiting out stays. Each couple of a star
+next neighbours, one grouping over, and a couple left alone in an end row of the set waits out
+there, facing in with its lark on its left; one already waiting out stays. Stars in line with
+row 0 leave nobody out, so a set that would (a couple alone inside the set, or one left at an
+end beside couples already waiting out) is refused. Each couple of a star
 turns to the side line it reaches, in the star's two rows, facing in, the dancer outside the
 star in the row the couple is heading toward. The set is then banded one grouping over when the
 first star stands one row down, as after `slide_along_set`.
@@ -1152,13 +1155,19 @@ L1C>  .    .    .   R2D<               .    .   L2D> R2D>  .                    
 R1C>  .    .    .   L2D<              L2C  .    .    .   R2C   (out)                        L2C  .  .  .  R2C (out)
 ```
 
+Only a **partner** star promenade does this. **Every other figure is refused while the set
+stands in the line** (`unsupportedParam`): settling would read the line as wave offsets and
+strand the dancers in c2, and what other figures do there is not known. The set stands in the
+line while some couple, in the set, stands alone in a row, side by side in adjacent cells of c1
+to c3, facing the same way across the set.
+
 Measured on the Caller's Box mirror against `rubric` at `4aa59427` with §8.5.6's quarter turns:
-6 dances that were deferred compile (There is no Way to Peace in the core set, Whipped Butter,
-Peace is Still the Way, Millennium, Beckler's Lament, Old Time Elixir #7), none lost, no
-placement moved. Not built: a `meanwhile` danced in the line (Morning Glory), a star promenade
-from a set that is neither on the sides as couples nor in the line (Joined at the Hip), the
-line entered by a partner allemande ¾ or a shoulder round ¾ from the sides, and other figures
-danced in the line.
+5 dances that were deferred compile (There is no Way to Peace in the core set, Whipped Butter,
+Peace is Still the Way, Millennium, Old Time Elixir #7), none lost, no placement moved. Not
+built: a figure danced in the line, such as Beckler's Lament's butterfly whirl "in center" or
+Morning Glory's `meanwhile`; a star promenade from a set that is neither on the sides as
+couples nor in the line (Joined at the Hip); and the line entered by a partner allemande ¾ or a
+shoulder round ¾ from the sides.
 
 ## 9. Starting Formations
 

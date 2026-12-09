@@ -445,10 +445,11 @@
 > out of it, pairing the couples by their facing, so a star with the next
 > neighbours forms one grouping over and the end couples wait out
 > (`fundamentals.md` §8.5.16; Hudson chose the drawing, the rules are the
-> agent's calls). Against `rubric` at `4aa59427` with the quarter turns
-> below: 6 more deferred dances compile (There is no Way to Peace in the
-> core set), none lost, no placement moved. Other figures in the line, and
-> entering it by an allemande or shoulder round ¾, are not built.
+> agent's calls). Every other figure is refused while the set stands in
+> the line. Against `rubric` at `4aa59427` with the quarter turns below: 5
+> more deferred dances compile (There is no Way to Peace in the core set),
+> none lost, no placement moved. Other figures in the line, and entering it
+> by an allemande or shoulder round ¾, are not built.
 >
 > **Quarter turns that land in a wave (2026-12-08)**: three readings from
 > Hudson's positions on the Wave Turns sheet, each the agent's call
@@ -462,7 +463,7 @@
 > to 5,112 of 5,878 compiled in scope, 12 gained (Trip to Joy in the core
 > set, It's 3 am and I'm coming home, A Circle of Friends, The Mad Gypsy,
 > Lost and Hopefully Found among them), none lost, no placement moved. The long line down the
-> centre that star promenades and ¾ turns from the sides form is not built.
+> centre is the entry above.
 >
 > **A half or whole allemande in short waves keeps the wave (2026-12-08)**:
 > a half (or one-and-a-half) `allemande` whose every named pair already

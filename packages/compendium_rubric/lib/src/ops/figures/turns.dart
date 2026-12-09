@@ -1110,10 +1110,15 @@ final class StarPromenade extends Operation {
   /// star turns clockwise.
   final Hand? centreHand;
 
-  /// An odd quarter reads the centre line where it stands, so the set is not
-  /// settled first (§8.5.16).
+  /// An odd quarter is danced from the centre line, where it stands: the
+  /// set is not settled first (§8.5.16).
   @override
-  bool get preservesWaveOffsets => rotationAmountOf(turn).landsInWave;
+  bool readsCentreLine(Formation formation) =>
+      rotationAmountOf(turn).landsInWave;
+
+  @override
+  bool keepsWaveOffsetsIn(Formation formation) =>
+      readsCentreLine(formation) && standsInCentreLine(formation);
 
   /// The dancer you pick up on the side. Descriptive; no positional effect at
   /// whole or half turns.
@@ -1141,7 +1146,7 @@ final class StarPromenade extends Operation {
   Formation? _line(Formation formation) {
     final role = _roleOf(centre);
     final hand = centreHand;
-    if (role == null || hand == null) return null;
+    if (role == null || hand == null || who != WhoSet.partners) return null;
     final quarters = rotationAmountOf(turn) == RotationAmount.quarter ? 1 : 3;
     final clockwise = hand == Hand.right;
     return starPromenadeIntoLine(
@@ -1185,5 +1190,6 @@ final class StarPromenade extends Operation {
   @override
   String toString() =>
       'star_promenade(${who.key}, $turn'
-      '${centre == null ? '' : ', ${centre!.key} ${centreHand?.key}'})';
+      '${centre == null ? '' : ', centre ${centre!.key}'}'
+      '${centreHand == null ? '' : ', ${centreHand!.key} hand'})';
 }

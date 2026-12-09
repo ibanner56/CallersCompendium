@@ -8,6 +8,32 @@ part of '../operation.dart';
 /// are the agent's reading of his grids for "There is no Way to Peace",
 /// Whipped Butter, Beckler's Lament and Morning Glory.)*
 
+/// Whether some couple of [formation] stands in the centre line: the two
+/// partners alone in a row, in the set, side by side in two adjacent cells
+/// of c1 to c3, facing the same way across the set (§8.5.16). No other
+/// figure leaves partners so.
+bool standsInCentreLine(Formation formation) {
+  for (var row = 0; row < formation.rowCount; row++) {
+    final ids = formation.dancersInRow(row).toList();
+    if (ids.length == 2 && _lineCouple(formation, ids)) return true;
+  }
+  return false;
+}
+
+bool _lineCouple(Formation formation, List<DancerId> ids) {
+  final [a, b] = ids;
+  final sa = formation.stateOf(a);
+  final sb = formation.stateOf(b);
+  return a.coupleIndex == b.coupleIndex &&
+      a.role != b.role &&
+      !sa.waitingOut &&
+      !sb.waitingOut &&
+      sa.facing == sb.facing &&
+      sa.facing.isAcross &&
+      (sa.col - sb.col).abs() == 1 &&
+      [sa.col, sb.col].every((col) => col >= 1 && col <= 3);
+}
+
 /// The four places of a star of two couples, clockwise from the top of the
 /// band.
 enum _Compass {
@@ -105,9 +131,10 @@ Formation? starPromenadeIntoLine(
 /// with the next neighbours forms one grouping over. Each couple turns
 /// [quarters] quarters to a side line, in the star's two rows, facing in, the
 /// dancer outside the star (not of [centre]) in the row it is heading
-/// toward. A couple left without a star at an end of the set waits out there,
-/// facing in with its lark on its left (§8.5.16); one already waiting out
-/// stays where it stands.
+/// toward. A couple left without a star in an end row of the set waits out
+/// there, facing in with its lark on its left (§8.5.16); one already waiting
+/// out stays where it stands. Stars in line with row 0 leave nobody out, and
+/// a set that would is refused, as is a couple left alone inside the set.
 Formation? starPromenadeOutOfLine(
   Formation formation, {
   required int quarters,
@@ -119,21 +146,7 @@ Formation? starPromenadeOutOfLine(
     final ids = formation.dancersInRow(row).toList();
     // A couple already waiting out at an end stays where it stands.
     if (ids.every((id) => formation.stateOf(id).waitingOut)) continue;
-    if (ids.length != 2) return null;
-    final [a, b] = ids;
-    final sa = formation.stateOf(a);
-    final sb = formation.stateOf(b);
-    if (a.coupleIndex != b.coupleIndex ||
-        a.role == b.role ||
-        sa.facing != sb.facing ||
-        !sa.facing.isAcross ||
-        (sa.col - sb.col).abs() != 1 ||
-        sa.col == Position.westColumn ||
-        sb.col == Position.westColumn ||
-        sa.col == Position.eastColumn ||
-        sb.col == Position.eastColumn) {
-      return null;
-    }
+    if (ids.length != 2 || !_lineCouple(formation, ids)) return null;
     coupleInRow[row] = ids;
   }
   if (coupleInRow.isEmpty) return null;
@@ -172,9 +185,13 @@ Formation? starPromenadeOutOfLine(
   if (firstStarRow == null) return null;
   for (final row in rows) {
     if (starred.contains(row)) continue;
-    // Only a couple alone at an end of the set can be left out of a star.
-    if (row != rows.first && row != rows.last) return null;
-    final top = row == rows.first;
+    // Only a couple alone in an end row of the set can be left out of a
+    // star, and only when the stars stand one row down, so that it waits
+    // out there; stars in line with row 0 leave nobody out.
+    if ((row != 0 && row != formation.lastRow) || firstStarRow.isEven) {
+      return null;
+    }
+    final top = row == 0;
     for (final id in coupleInRow[row]!) {
       // Facing into the set, the lark on the left.
       final larkCol = top ? Position.eastColumn : Position.westColumn;
@@ -193,5 +210,11 @@ Formation? starPromenadeOutOfLine(
     }
   }
   final landed = formation.withUpdates(changes);
-  return firstStarRow.isOdd ? landed : clearWaitingOut(landed);
+  // Stars one row down band the set one grouping over, as `slide_along_set`
+  // does; in line with row 0, nobody can still be waiting out.
+  if (firstStarRow.isEven &&
+      landed.dancers.values.any((state) => state.waitingOut)) {
+    return null;
+  }
+  return landed;
 }

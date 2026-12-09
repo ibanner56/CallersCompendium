@@ -1680,9 +1680,14 @@ int? _circleEighths(core.Figure figure) {
 /// the center", Caller's Box's "(WR)"), as the record's `centre` and
 /// `centreHand`, or nothing when it states none (§8.5.16).
 Map<String, String> _starCentre(core.Figure figure) {
-  final match = _starCentreNote.firstMatch(figure.note ?? '');
-  if (match == null) return const {};
-  return {'centre': match.group(1)!, 'centreHand': match.group(2)!};
+  final stated = {
+    for (final match in _starCentreNote.allMatches(figure.note ?? ''))
+      (match.group(1)!, match.group(2)!),
+  };
+  // Two different centres in one note say nothing usable.
+  if (stated.length != 1) return const {};
+  final (centre, hand) = stated.single;
+  return {'centre': centre, 'centreHand': hand};
 }
 
 final _starCentreNote = RegExp(
