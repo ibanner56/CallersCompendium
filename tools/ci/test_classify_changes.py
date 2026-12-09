@@ -14,6 +14,7 @@ real git history because its gate reads file contents at two refs).
 
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -221,37 +222,173 @@ def test_non_markdown_paths_route_to_their_suites() -> None:
 
 def test_test_input_paths_reach_the_suite_that_reads_them() -> None:
     print("files that are inputs to an app test route to the app suite:")
-    # THIRD_PARTY_NOTICES.md is Markdown, so alone it used to set nothing at
-    # all -- and app/test/licenses_notice_test.dart, the only guard that the
-    # fmptools notice is still carried in full, never ran for the PR that
-    # trimmed it. Worse, ci.yml's push path filter ignores '**.md', so the
-    # trimmed notice was never checked on main either: it failed on the next
-    # unrelated PR that happened to set app_tests_changed. Same shape as
-    # GENERATED_MARKDOWN_PATHS: Markdown that is really an input to code.
-    expect(
-        "THIRD_PARTY_NOTICES.md alone",
-        (b"THIRD_PARTY_NOTICES.md",),
-        validation_changed=True,
-        app_tests_changed=True,
-    )
     # release.yml is read by app/test/application_name_test.dart. Not
     # Markdown, so validation already ran for it; the app suite did not.
+    # expect() asserts every unnamed output is False, so this also pins
+    # builds_changed=False: a test input cannot break a platform build.
     expect(
         "release.yml alone",
         (b".github/workflows/release.yml",),
         validation_changed=True,
         app_tests_changed=True,
     )
-    # A test input cannot break a platform build, so it does not light up
-    # builds_changed -- unlike an app/ path, where the two move together.
-    # (expect() asserts every unnamed output is False, so both cases above
-    # already pin builds_changed=False; this one adds the Markdown sibling.)
+
+
+def test_validate_input_paths_reach_validate_alone() -> None:
+    print("Markdown read by a check in the validate job routes to validate only:")
+    # THIRD_PARTY_NOTICES.md is Markdown, so alone it used to set nothing at
+    # all -- and app/test/licenses_notice_test.dart, the only guard that the
+    # fmptools notice is still carried in full, never ran for the PR that
+    # trimmed it. Worse, ci.yml's push path filter ignores '**.md', so the
+    # trimmed notice was never checked on main either: it failed on the next
+    # unrelated PR that happened to set app_tests_changed. The validate job
+    # now runs that test file itself (see the next test), so the notices need
+    # validation_changed and not the whole app suite.
     expect(
-        "a test input plus an unrelated markdown file still skips builds",
+        "THIRD_PARTY_NOTICES.md alone",
+        (b"THIRD_PARTY_NOTICES.md",),
+        validation_changed=True,
+    )
+    expect(
+        "the notices plus an unrelated markdown file",
         (b"THIRD_PARTY_NOTICES.md", b"README.md"),
         validation_changed=True,
-        app_tests_changed=True,
     )
+
+
+# The test file that reads each VALIDATE_INPUT_PATHS entry, relative to app/.
+VALIDATE_INPUT_READERS = {
+    b"THIRD_PARTY_NOTICES.md": "test/licenses_notice_test.dart",
+}
+
+
+def _validate_job_runs(workflow: str) -> str:
+    """The `validate` job's block of _checks.yml: from its key to the next
+    key at the same two-space indent."""
+    lines = workflow.splitlines()
+    start = lines.index("  validate:")
+    end = next(
+        (
+            i
+            for i in range(start + 1, len(lines))
+            if lines[i].startswith("  ") and not lines[i].startswith("   ")
+            and lines[i].strip() and not lines[i].lstrip().startswith("#")
+        ),
+        len(lines),
+    )
+    return "\n".join(line for line in lines[start:end]
+                     if not line.lstrip().startswith("#"))
+
+
+def test_validate_runs_the_reader_of_each_validate_input() -> None:
+    print("the validate job runs the test that reads each validate input:")
+    # Routing THIRD_PARTY_NOTICES.md to validate alone is only safe while
+    # validate runs licenses_notice_test.dart; drop that step and a notices
+    # change would again reach no test at all.
+    import classify_changes
+
+    workflow = (
+        Path(__file__).resolve().parents[2] / ".github" / "workflows" / "_checks.yml"
+    ).read_text(encoding="utf-8")
+    block = _validate_job_runs(workflow)
+    readers = set(VALIDATE_INPUT_READERS)
+    if readers != classify_changes.VALIDATE_INPUT_PATHS:
+        FAILURES.append(
+            "VALIDATE_INPUT_READERS names "
+            f"{sorted(readers)}, VALIDATE_INPUT_PATHS {sorted(classify_changes.VALIDATE_INPUT_PATHS)}"
+        )
+        print("  FAIL readers table out of step with VALIDATE_INPUT_PATHS")
+        return
+    for path, reader in VALIDATE_INPUT_READERS.items():
+        command = f"flutter test {reader}"
+        if _runs_unconditionally(block, reader):
+            print(f"  ok   validate runs `{command}` for {path.decode()}")
+        else:
+            FAILURES.append(f"_checks.yml validate job does not run `{command}` in app/")
+            print(f"  FAIL validate does not run `{command}`")
+
+
+def _steps(block: str) -> list[dict[str, str]]:
+    """Each step of a job block as a mapping of its own top-level keys to
+    their one-line values. A step runs from its `- ` line to the next line
+    indented no deeper than that dash, so a key written in any order -- before
+    or after `run:` -- is part of it."""
+    steps: list[dict[str, str]] = []
+    lines = block.splitlines()
+    i = 0
+    while i < len(lines):
+        dash = re.match(r"^(\s*)- ", lines[i])
+        if dash:
+            indent = len(dash.group(1))
+            body = [" " * (indent + 2) + lines[i][indent + 2:]]
+            i += 1
+            while i < len(lines) and (
+                not lines[i].strip()
+                or len(lines[i]) - len(lines[i].lstrip()) > indent
+            ):
+                body.append(lines[i])
+                i += 1
+            keys: dict[str, str] = {}
+            for line in body:
+                key = re.match(r"^ {%d}([A-Za-z][\w-]*):\s*(.*)$" % (indent + 2), line)
+                if key:
+                    keys[key.group(1)] = key.group(2).strip()
+            steps.append(keys)
+        else:
+            i += 1
+    return steps
+
+
+def _runs_unconditionally(block: str, reader: str) -> bool:
+    """Whether some step of `block` runs `flutter test ... <reader>` in app/
+    (optionally through retry_transient.sh), with no `if:` and no
+    `continue-on-error:` anywhere on that step."""
+    run = re.compile(
+        r"^(?:bash\s+\S*tools/ci/retry_transient\.sh\s+)?"
+        r"flutter test(?:\s+-\S+)*\s+" + re.escape(reader) + r"$"
+    )
+    return any(
+        step.get("working-directory") == "app"
+        and run.match(step.get("run", ""))
+        and "if" not in step
+        and "continue-on-error" not in step
+        for step in _steps(block)
+    )
+
+
+def test_the_step_guard_reads_the_whole_step() -> None:
+    print("the validate step guard reads every key of the step, in any order:")
+    reader = "test/licenses_notice_test.dart"
+    step = (
+        "  validate:\n"
+        "    steps:\n"
+        "      - run: flutter pub get\n"
+        "      - name: Guard\n"
+        "        working-directory: app\n"
+        "        run: bash ../tools/ci/retry_transient.sh flutter test"
+        " --concurrency=4 test/licenses_notice_test.dart\n"
+    )
+    after = "      - run: echo next\n"
+    cases = {
+        "the step as written": (step + after, True),
+        "`if:` after run:": (step + "        if: false\n" + after, False),
+        "`continue-on-error:` after run:": (
+            step + "        continue-on-error: true\n" + after, False),
+        "`if:` before run:": (step.replace(
+            "        working-directory: app\n",
+            "        if: false\n        working-directory: app\n"), False),
+        "another directory": (step.replace("working-directory: app",
+                                           "working-directory: server"), False),
+        "the next step's `if:` does not count": (
+            step + after + "        if: false\n", True),
+    }
+    for name, (text, want) in cases.items():
+        got = _runs_unconditionally(text, reader)
+        if got == want:
+            print(f"  ok   {name}")
+        else:
+            FAILURES.append(f"step guard on {name}: got {got}, want {want}")
+            print(f"  FAIL {name}: got {got}, want {want}")
 
 
 def test_packaging_paths_trigger_builds_independently() -> None:
@@ -423,6 +560,9 @@ def main() -> int:
     test_generated_classification_doc_forces_core_tests()
     test_non_markdown_paths_route_to_their_suites()
     test_test_input_paths_reach_the_suite_that_reads_them()
+    test_validate_input_paths_reach_validate_alone()
+    test_validate_runs_the_reader_of_each_validate_input()
+    test_the_step_guard_reads_the_whole_step()
     test_packaging_paths_trigger_builds_independently()
     test_apple_native_paths_run_the_swift_tests()
     test_docs_bundle_and_changelog_gates_run_on_markdown_only_diffs()
