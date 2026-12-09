@@ -137,10 +137,64 @@ def test_require_available_fails_unavailable_gate() -> None:
 
 def test_toolchain_steps_use_pinned_fvm_commands() -> None:
     toolchain_steps = [step for step in preflight.STEPS if not step.fast]
-    assert len(toolchain_steps) == 12
+    assert len(toolchain_steps) == 13
     for step in toolchain_steps:
         assert step.needs_binary == "fvm", step.name
         assert all(command[0] == "fvm" for command in step.commands), step.name
+
+
+def test_rubric_tests_are_wired_end_to_end() -> None:
+    """compendium_rubric's suite runs locally, is routed by the PR classifier,
+    and reaches the reusable checks workflow: dropping any link leaves every
+    other test green while the rubric suite silently stops running."""
+    rubric = next(step for step in preflight.STEPS if step.name == "rubric-tests")
+    assert rubric.cwd == preflight.ROOT / "packages" / "compendium_rubric"
+    assert rubric.commands == (
+        preflight.fvm("dart", "analyze"),
+        preflight.fvm("dart", "test", "-j", str(preflight.TEST_JOBS)),
+    )
+
+    classifier = _classify_changes()
+    assert "rubric_tests_changed" in classifier.OUTPUT_KEYS
+    for path in (
+        b"packages/compendium_rubric/lib/src/engine/compiler.dart",
+        b"packages/compendium_core/lib/src/taxonomy/contra_taxonomy.dart",
+        b"pubspec.lock",
+    ):
+        assert classifier.classify((path,))["rubric_tests_changed"], path
+    assert not classifier.classify((b"app/lib/main.dart",))["rubric_tests_changed"]
+
+    ci = (preflight.ROOT / ".github" / "workflows" / "ci.yml").read_text()
+    checks = (
+        preflight.ROOT / ".github" / "workflows" / "_checks.yml"
+    ).read_text()
+    assert (
+        "rubric_tests_changed: "
+        "${{ steps.classify.outputs.rubric_tests_changed }}"
+    ) in ci
+    assert "echo 'rubric_tests_changed=true'" in ci
+    assert (
+        "run_rubric_tests: "
+        "${{ needs.classify.outputs.rubric_tests_changed == 'true' }}"
+    ) in ci
+
+    assert "run_rubric_tests:" in checks
+    rubric_job = checks.split("\n  rubric-tests:\n", 1)[1]
+    rubric_job = rubric_job.split("\n  app-tests:\n", 1)[0]
+    assert "if: inputs.run_rubric_tests" in rubric_job
+    assert "working-directory: packages/compendium_rubric" in rubric_job
+    assert "run: dart analyze" in rubric_job
+    assert re.search(r"run: bash \.\./\.\./tools/ci/retry_transient\.sh dart test -j \d+", rubric_job)
+
+
+def _classify_changes():
+    spec = importlib.util.spec_from_file_location(
+        "classify_changes",
+        Path(__file__).resolve().parent / "ci" / "classify_changes.py",
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def test_format_resolves_packages_before_formatting() -> None:
@@ -2839,7 +2893,10 @@ def test_no_lock_runs_a_toolchain_step_while_the_lock_is_held() -> None:
 
 def test_scopes_follow_ci_routing_narrowed_to_a_suites_own_inputs() -> None:
     V, C, A, S = preflight.VALIDATE, preflight.CORE, preflight.APP, preflight.SERVER
+    R = preflight.RUBRIC
     cases = {
+        "a rubric change runs the rubric suite only": (
+            (b"packages/compendium_rubric/lib/src/engine/compiler.dart",), {V, R}, set()),
         "an app change runs the app suite, not core's or the server's": (
             APP_CHANGE, {V, A}, set()),
         "an app test alone still runs the app suite": (
@@ -2847,25 +2904,25 @@ def test_scopes_follow_ci_routing_narrowed_to_a_suites_own_inputs() -> None:
         "a server change runs the server suite": (
             (b"server/lib/src/athenaeum_app.dart",), {V, S}, set()),
         "a core change runs core's suite and leaves its dependents to CI": (
-            CORE_CHANGE, {V, C}, {A, S}),
+            CORE_CHANGE, {V, C}, {A, S, R}),
         "core and app together run both, and only the server is left to CI": (
-            CORE_CHANGE + APP_CHANGE, {V, C, A}, {S}),
+            CORE_CHANGE + APP_CHANGE, {V, C, A}, {S, R}),
         "a tool-only change runs the validate steps and no suite": (
             (b"tools/ci/check_debug_print.py",), {V}, set()),
         "Markdown alone selects no Dart step": (
             (b"docs/design/search.md", b"README.md"), set(), set()),
         "the lockfile reaches every suite, as in CI": (
-            (b"pubspec.lock",), {V, C, A, S}, set()),
+            (b"pubspec.lock",), {V, C, A, S, R}, set()),
         "a core change beside the lockfile leaves nothing to CI": (
-            CORE_CHANGE + (b"pubspec.lock",), {V, C, A, S}, set()),
+            CORE_CHANGE + (b"pubspec.lock",), {V, C, A, S, R}, set()),
         "the generated classification document is core's test input": (
             (b"docs/dev/data-classification.md",), {V, C}, set()),
         "the third-party notices are an app test input": (
             (b"THIRD_PARTY_NOTICES.md",), {V, A}, set()),
         "Markdown under the app beside a core change is the app suite's input": (
-            CORE_CHANGE + (b"app/assets/docs/user/settings.md",), {V, C, A}, {S}),
+            CORE_CHANGE + (b"app/assets/docs/user/settings.md",), {V, C, A}, {S, R}),
         "Markdown outside the packages beside a core change is no suite's": (
-            CORE_CHANGE + (b"docs/user/settings.md",), {V, C}, {A, S}),
+            CORE_CHANGE + (b"docs/user/settings.md",), {V, C}, {A, S, R}),
     }
     for name, (paths, here, ci_only) in cases.items():
         assert preflight.scopes_for(paths) == (here, ci_only), (
@@ -2879,7 +2936,12 @@ def test_what_is_left_to_ci_is_what_ci_selects() -> None:
     above: if `classify` stopped doing that, nothing would run them at all."""
     routed = preflight.classify(CORE_CHANGE)
     assert routed["app_tests_changed"] and routed["server_tests_changed"], routed
-    here, ci_only = preflight.scopes_for(CORE_CHANGE + APP_CHANGE + (b"server/bin/a.dart",))
+    assert routed["rubric_tests_changed"], routed
+    here, ci_only = preflight.scopes_for(
+        CORE_CHANGE
+        + APP_CHANGE
+        + (b"server/bin/a.dart", b"packages/compendium_rubric/lib/a.dart")
+    )
     assert ci_only == set(), "a suite whose own inputs changed is run here"
     assert here == set(preflight.SCOPE_CI_OUTPUT), here
 
@@ -3453,7 +3515,7 @@ def test_the_path_inputs_are_asked_beside_selects_nothing_itself() -> None:
         if scope != preflight.VALIDATE
     }
     assert routed["validation_changed"], routed
-    assert len(suites) == 3 and not any(routed[output] for output in suites), routed
+    assert len(suites) == 4 and not any(routed[output] for output in suites), routed
 
 
 def test_a_suite_selected_by_no_one_path_runs_whole() -> None:
@@ -3549,6 +3611,9 @@ def test_package_directories_are_the_workspace_s() -> None:
     listed = re.search(r"^workspace:\n((?:[ \t]+-[^\n]*\n)+)", pubspec, re.MULTILINE)
     assert listed, "the root pubspec lists no workspace"
     members = tuple(re.findall(r"-\s*(\S+)", listed.group(1)))
+    # compendium_rubric: its preflight step runs its suite whole, so
+    # no test files are chosen from its import graph.
+    members = tuple(m for m in members if m != "packages/compendium_rubric")
     assert members == preflight.PACKAGE_DIRECTORIES, members
 
 
@@ -4025,6 +4090,7 @@ def ci_probes(step) -> set[str]:
 JOB_SCOPE = {
     "validate": preflight.VALIDATE,
     "core-tests": preflight.CORE,
+    "rubric-tests": preflight.RUBRIC,
     "app-tests": preflight.APP,
     "server-tests": preflight.SERVER,
 }
@@ -4033,6 +4099,20 @@ JOB_SCOPE = {
 def scopes_running(step, checks_jobs: dict[str, str]) -> set[str]:
     commands = {
         job: "\n".join(run_commands_from_text(text)) for job, text in checks_jobs.items()
+    }
+    # The rubric job's commands ("dart analyze", "dart test") are the server
+    # job's too. The rubric job places only the step run in its package, and
+    # only it places that step.
+    rubric = ROOT / "packages" / "compendium_rubric"
+    in_rubric = {
+        job
+        for job in commands
+        if "working-directory: packages/compendium_rubric" in checks_jobs[job]
+    }
+    commands = {
+        job: text
+        for job, text in commands.items()
+        if (job in in_rubric) == (Path(step.cwd) == rubric)
     }
     found: set[str] = set()
     for probe in ci_probes(step):

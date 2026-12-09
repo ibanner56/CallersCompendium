@@ -1,0 +1,1827 @@
+# Implementation status
+
+> Commits cited below as "`rubric` at `<sha>`" are on the retired `rubric`
+> branch, kept reachable by the `rubric-archive` tag (#2816).
+
+> Measured on September 15, 2026, from branch `rubric` after merging
+> `origin/main` at `8f180a9` and applying taxonomy-v35 compatibility.
+> The corpus is the 24,107-file local Caller's Box mirror described in
+> [`implementation.md`](implementation.md). These numbers are a snapshot:
+> re-run the corpus harness after figure, parser, or `compendium_core` changes.
+>
+> **Stale since the taxonomy-v40 sync.** `main` was merged again at `a5281105`
+> (taxonomy v40), which changed what an omitted parameter means for eleven
+> moves (v37's `courtesy_turn` and v38's ten; `arch_and_dive` among them was not
+> implemented then), made `long_lines` an alias of `forward_and_back` (v39),
+> added `hand_cast` as an alias of `gate` (v40), and added five moves this
+> compiler then deferred (`circular_hey`, `trade_the_wave`, `starburst`,
+> `hey_for_three`, `cast`), on top of many Caller's Box adapter changes. The
+> figures below have not been re-measured since; see `implementation.md` §15
+> for the current vocabulary.
+>
+> **Added since (2026-11-22):** `slice`, `butterfly_whirl` and `revolving_door`
+> are built on user rulings (`taxonomy.md` has each entry). Measured on the
+> same mirror against `rubric` at `eb52b309`, they took the in-scope count
+> from 2,517 to 2,759 compiled, and Hudson's Seattle core set from 360 to 391,
+> with no previously compiling dance lost. `arch_and_dive` and
+> `contra_corners` followed, also on rulings: against `rubric` at `11b1860a`
+> they took the count from 2,759 to 2,795 and the core set from 391 to 397,
+> again losing nothing. The tables below count all six figures added since
+> (with `circular_hey`, below) in their new rows but keep the September
+> per-figure numbers.
+>
+> **Becket progressions (2026-11-23):** the Caller's Box bridge now places a
+> Becket dance's progression on its first diagonal `chain` or `pass_through`
+> along the set, and a Becket progression with no whole couple at an end is
+> held until one gets there (both user-ruled). Measured against `rubric` at
+> `e88bc9ce`: 2,795 to 2,843 compiled in scope (49 gained, 1 lost: *More
+> Summer Haze*, whose pass through along goes to the previous neighbours), and
+> the core set from 397 to 410. Holding was then extended to every formation
+> (user-ruled the same day). Against `rubric` at `ee39d32f` that changed no
+> dance's outcome (3,031 compiled in scope, core set 435): 21 dances that
+> already mismatched gain a `heldProgressionUnfinished` warning.
+>
+> **Diagonal `chain` (2026-11-23)** pairs the dancers who stand on the
+> diagonal rather than pairing by couple number (user-ruled). Against
+> `rubric` at `64c2803e`, together with an across chain falling back to
+> pairing by line when the numbers name no pair (the agent's call), it took
+> the count from 3,298 to 3,352 compiled in scope (36 refused and 18
+> mismatched dances now compile), and the core set from 473 to 485, with no
+> previously compiling dance lost. 8 dances that refused now mismatch and 3
+> that mismatched now refuse.
+>
+> **Your shadow is the same dancer all dance (2026-11-24)**: the first
+> figure naming shadows remembers who danced together, and a later one that
+> finds shadow pairs in both band phases is danced in the phase that keeps
+> those pairs together, instead of being refused (user-ruled 2026-11-23).
+> Against `rubric` at `bf4b4c06` it took the count from 4,064 of 5,258 to
+> 4,072 of 5,257 compiled in scope (77.3% to 77.5%), losing nothing; the core
+> set is unchanged at 532. 8 dances now compile, among them Shadow Boxing
+> (7967) and Needle and Thread (18914), and one now reaches a deferred
+> allemande and leaves the scope. Dances refused because both phases fit went
+> from 36 to 18; 12 of those first meet their shadow in a diagonal "chain to
+> shadow", which does not name the set.
+>
+> **The hands fours follow the dancers (2026-11-24)**: a figure naming
+> partners who are not together in the set's current grouping is danced one
+> band phase over, and the set stays grouped that way; nobody is moved to
+> make a pair. An end couple with no next neighbours swings each other. Both
+> are user-ruled; the limits in `taxonomy.md` ("The hands fours follow the
+> dancers") are the agent's calls. Against `rubric` at `0ea6dbc8` they took
+> the count from 3,962 of 5,149 to 3,973 of 5,146 compiled in scope (76.9% to
+> 77.2%), and the core set from 530 to 531, losing nothing: 11 dances now
+> compile, among them Prince of Hales (16691) and Bees in a Becket (7978).
+> Five that were refused now run to the end and mismatch (10098, 10738,
+> 14639, 15271, 7529), and three now reach a deferred figure and leave the
+> scope.
+>
+> **A waiting couple swings on any distance swing (2026-11-24)**: the
+> waiting-couple swing built for N0 below now applies to every distance set
+> (N0, N2, N3, ...), on Hudson's go-ahead. Against `rubric` at `5dced3a5` it
+> took the count from 4,316 to 4,318 of 5,426 compiled in scope (79.5% to
+> 79.6%), core set unchanged at 556, losing nothing: Pull a Fast One (6910)
+> and Swing the Next One, Too (947) now compile. Measured before the
+> end-effect retry it lost Dynamic Appeal (10404) and Composition 88 (14633),
+> whose top couple must cross back before the N1 swing; the retry now does
+> that, with an `endEffectSwap` warning.
+>
+> **A pair waiting at an end trades places when a refused figure needs it
+> (2026-11-24)**: when a figure refuses and names one of two dancers standing
+> alone in an end row who stood out of the figure before, the compile re-runs
+> from that figure with the two traded in place, and keeps the retry only if
+> the whole dance compiles (`fundamentals.md` §10.7; user-ruled, partners or
+> not, and a dance that runs but lands elsewhere is not retried). Against
+> `rubric` at `c610d077` it took the count from 4,303 of 5,423 to 4,316 of
+> 5,426 compiled in scope (79.3% to 79.5%), and the core set from 554 to 556,
+> losing nothing: Jam Doodle (10513) and Some Pig (16666) are the core
+> dances, and Kimberley's Here (15249), Swing to Sian (16771) and Redwood Reel
+> (8077) compile through a pair that is not a couple. Trading the waiting pair
+> ahead of time, whenever every active couple crossed the set, was measured at
+> +10 / −687 and not built.
+>
+> **A waiting couple swings on an N0 swing, and "~" places a progression
+> (2026-11-24)**: a couple waiting out at an end when a swing names the
+> previous neighbours now swings each other and faces into the set, and when
+> neither the positional nor the N2 reading compiles a dance, the last hey
+> whose final pass Caller's Box marks "~" is tried as its progression (both
+> user-ruled; the core import now keeps that "~" as the note "last pass
+> partial"). Against `rubric` at `6e39e4e1` they took the count from 4,298 to
+> 4,303 of 5,423 compiled in scope (79.3%), with the core set unchanged at 554
+> and nothing lost: Haven't We Met Before? (10129), Be
+> Careful What You Wish For (12608) and Reverberations (2630) compile through
+> the swing, Rowdy Rendezvous (18981) and Joel and Louise 30th Anniversary
+> (4343) through the "~". Two that were refused now run to the end and
+> mismatch (14543, 1761).
+>
+> **Duple Proper starts proper (2026-11-24)**: Caller's Box's "Duple Minor -
+> Proper" was read as Duple Improper, with a warning. It now has its own start,
+> every lark in c0, with the 1s facing down crossed, so their first swing
+> leaves them improper (user-ruled, from Heather's Hop Redux). The bridge also
+> reads a swing noted "face up" or "finish proper" as finishing facing up, which
+> is how several of them bring the 1s back proper (agent's call). Against
+> `rubric` at `a1c3cf7b` the two took the count from 4,195 to 4,228 of 5,425
+> compiled in scope (77.3% to 77.9%), with the core set unchanged at 544: 35
+> dances now compile, among them Heather's Hop Redux (10172, 10173), Chorus
+> Jig (3418) and Festival Jig (3793). Two that compiled no longer do: Venetia
+> Burney's Planet (14847), whose neighbours along the side are the same role,
+> and the triple-minor Chorus Jig (11113), which no start models. One more that
+> was refused now runs to the end and mismatches (2018).
+>
+> **Progressed Improper starts with the 1s below the 2s (2026-11-24)**:
+> Caller's Box's "Duple Minor - Progressed improper" was read as Duple
+> Improper, with a warning. It now has its own start, Duple Improper with the
+> 1s below the 2s in each hands four (user-ruled). Against `rubric` at
+> `58b6d4e4` it took the count from 3,938 to 3,962 of 5,149 compiled in scope
+> (76.5% to 76.9%), and the core set from 528 to 530: 25 dances now compile,
+> among them Camden's Cap and Gown (10018) and Ice House (10035), and one that
+> compiled under the Duple Improper reading, Last Train to Chester (18653), no
+> longer does.
+>
+> **A balanced long wave and a slide is a Rory O'More (2026-11-24)**: Caller's
+> Box writes a Rory O'More as "Balance long wave" then "Slide right (past N)",
+> which the import reads as a wave and a slide along the set; the bridge now
+> records the slide as `rory_o_more` (user-ruled 2026-11-23). Against `rubric`
+> at `5e7cfac3` it took the count from 3,874 of 5,119 to 3,908 of 5,118
+> compiled in scope (75.7% to 76.4%), and the core set from 519 to 521: 41
+> dances now compile, among them Butterbump (10017) and Cards on the Table
+> (10019), and 7 that compiled before do not, including Missing Duck (2754,
+> core). Each of the 7 refuses on the Rory O'More's own geometry: a long-wave
+> slide at the end of the set, or into an occupied cell. One dance (7276) left
+> scope, because it now reaches a deferred across-the-set allemande.
+>
+> **A waiting couple chains on either diagonal (2026-11-23)**: a couple
+> waiting out at an end now takes part in a diagonal chain from whichever line
+> its chaining dancer stands on (user-ruled, on Ragtime Annie, 10098); a
+> dancer stays put only when no couple stands on that diagonal. Against
+> `rubric` at `c1f98f57` the count is unchanged at 3,874 of 5,119 compiled in
+> scope (75.7%) and the core set at 519; no dance changed status, and six
+> still-failing dances report different detail. Ragtime Annie itself still
+> fails, at its figure 5 swing.
+>
+> **Allemande out of a centre long wave (2026-11-24)**: the pair of one hands
+> four standing in a centre long wave turns a quarter or three quarters from
+> its hold into the centre of a short wave, and the band's side dancers join
+> as the ends (the agent's call, not yet ratified). Against `rubric` at
+> `3e525db2`, measured on `d8b81b20` (later commits on the PR change only
+> comments): 3,908 of 5,118 to 3,938 of 5,149 compiled in scope (76.5%), the
+> core set from 521 to 528. 30 refused dances now compile and 1
+> now mismatches; no previously compiling dance was lost. The denominator grows
+> by those 31 because a dance blocked by a deferral is counted outside it.
+>
+> **Diagonal right and left through (2026-11-24)**: the west-line couple of
+> each hands four trades with the east-line couple of the next hands four on
+> the diagonal, the couple left at each end coming back in as the other
+> number; a flagged trade is its own progression and spends two of the
+> distance count, and the Caller's Box bridge places an unflagged Becket
+> progression on it (all the agent's calls, not yet ratified). Against
+> `rubric` at `24d0358f`: 3,973 of 5,146 to 4,064 of 5,258 compiled in scope
+> (77.3%), the core set from 531 to 532. 91 refused dances now compile and 6
+> now mismatch; no previously compiling dance was lost.
+>
+> **A chain after an N2 figure chains with N2 (2026-11-24)**: an across chain
+> straight after a figure danced one grouping over is danced in that grouping
+> too, and an allemande half turn along a side line leaves each dancer facing
+> the way the turn carried them, so the robins face in after Heather's Hop
+> Redux's allemande left (both user-ruled on #10172; the limits are the
+> agent's calls). Against `rubric` at `064b4256`: 4,072 to 4,073 of 5,257
+> compiled in scope (77.5%), the core set unchanged at 532. Rerouted to
+> Tulsa (4959) now compiles; nothing else changed outcome. Heather's Hop
+> Redux and its alternate still mismatch, at their final half figure eight.
+>
+> **A single-file promenade around the major set (2026-11-24)**: "Single
+> file promenade clockwise around the major set to N2", which the Caller's
+> Box import reads as a single-file circle, is now bridged as a promenade
+> along the set, single file, in which every dancer walks one place around
+> the outside of the whole set, landing as a slide along the set does,
+> ending facing across toward the next neighbours, and progressing the dance
+> (user-ruled 2026-11-24 from Hudson's note on Honeymoon; counterclockwise as
+> the mirror, the import rewrite, and taking it as the progression on every
+> placement retry are the agent's calls). Against `rubric` at
+> `75190a5f`: 4,435 of 5,590 to 4,452 of 5,590 compiled in scope (79.6%),
+> the core set 568 to 573, no previously compiling dance lost. Honeymoon
+> (10500) now compiles, with 16 others.
+>
+> **Synced with `main` (2026-11-24)**: `rubric` took `main` at `75295d95`,
+> with its amended taxonomy v40 (`shift`, `rory_o_more.twoPlaces`, pass by
+> merged into pass through), the Caller's Box importer readings ported there
+> in #2501, and the shift and two-place Rory readings of #2512 (each
+> conflicting importer file taken from `main`, which already held the port).
+> Three v40 changes needed a reading here, all the agent's calls: `pass_by`
+> is now an alias of `pass_through` with `passType: by` and is built as
+> before, deferred when it states a direction or leaves `who` unstated; a
+> pass through's new `who` is kept as a description when it names a pairing
+> (it is not checked: checking it cost 19 compiling dances, mostly distance
+> sets naming whom the pass meets) and deferred when it names one role or
+> couple number; a bare "form long wave" now states `who: unspecified` and
+> reads as `role1s` facing in, as it did when it stated nothing (deferring it
+> cost 76); and a single-file promenade around the set to the next
+> neighbours, which the import now writes with that `destination`, is still
+> found by the bridge as the dance's progression in the import's new shape,
+> and the bridge drops the destination from the promenade it takes. Since the
+> import writes this promenade itself, one the bridge leaves alone (a count,
+> no "to N2", a dance with another figure flagged) would otherwise be danced
+> as an unflagged one-place slide, so a single-file promenade along the set
+> is now deferred unless it carries the progression flag, and a stated
+> destination is deferred. `shift` is not built yet. (Replaced on 2026-11-25
+> by Hudson's ruling above: the destination says how far it travels.)
+> Against `rubric` at `6527c9d7`: 4,532 of 5,623 to 4,556 of 5,691 compiled
+> in scope (80.6% to 80.1%), the core set 577 to 580. 29 dances now compile
+> and 5 no longer do: Spare Parts (12030, core) and Bloomingfoods Reel Food
+> (14488), whose pass through now names the next or third neighbours and so
+> moves the assumed progression; Mrs. Reilly's Daughter (3917), whose
+> single-file circle now imports as a promenade along the set; and All of a
+> Sudden (11888) and Enid's Other Delight (959), whose single-file circles
+> "around the major set" and back, without "to N2", now import as unflagged
+> promenades along the set and are deferred. In the core
+> set, 19 dances that were free text now import: 3 compile, 7 stop at
+> `shift`, 1 at a `whom: shadows` slot, and 8 refuse at a figure; Lost at Sea
+> (18113) moved from refusing to a `shadows` deferral. Pass Thru Two (1005)
+> still refuses where it did.
+>
+> **Hudson's rulings on the sync and the short waves (2026-11-25)**: a
+> single-file promenade along the set travels as far as its `destination`
+> says, whether or not it is the progression: to the next neighbours is one
+> place, and any other destination is deferred. One with no destination is
+> deferred too, its distance unknown (the agent's call). Partners after an
+> allemande 1½, who finish in one row, now get the short-wave reading like
+> any centre pair, and a dance that compiles from an allemande's short waves
+> is a plain pass, no longer a near miss that tries the record's next
+> progression placement. Against `rubric` at `71cda9a9`: 4,556 of 5,691
+> compiled in scope (80.1%) before and after, the core set unchanged at 580,
+> no dance gained or lost. Kaiser's Turnstyle (8017) now compiles on its
+> positional placement from the short waves rather than on the next
+> neighbours.
+>
+> **`shift` and the across-the-set quarter allemande (2026-11-25)**:
+> `shift` (taxonomy v40) is built, with fuzzy travel as Hudson asked on
+> 2026-11-24: a dancer whose place is taken, or who would step off an end,
+> stays where they are, two shifting into one cell both stay, dancers
+> waiting out do not shift, and in a `meanwhile` the shift is danced after
+> the other parts, from where they leave the set (all the agent's calls;
+> stepping one column inside a taken cell was tried first and gained
+> nothing). Built alone it gained no dance, because nearly every shift sits
+> beside an allemande ¾ across the set, which was deferred. So an
+> allemande ¼ or ¾ across the set now turns into the centre column as a
+> centre long wave (`fundamentals.md` §8.5.6; the agent's call). Against
+> `rubric` at `4b0ee2e6`: 4,556 of 5,691 to 4,573 of 5,792 compiled in
+> scope (80.1% to 79.0%), the core set 580 to 581 (Snake in the Hey, 294),
+> no previously compiling dance lost. The rate falls because of the 48
+> dances that stopped at `shift`, 9 compile and 39 now run on to a figure
+> that refuses (most often a partner swing whose partners are not side by
+> side) or land elsewhere, and so join the denominator; 7 of those are in the core set, Mary Cay's Reel (10579)
+> among them, which still refuses at its partner swing because "N2 women
+> allemande left 3/4" is imported as each hands four's own women. Of the 17
+> gained, 8 come from the across quarter alone, and in 5 of the 9 shift
+> dances gained the shift moves nobody.
+>
+> **End crossing (2026-12-01)**: in a figure with the next, third or fourth
+> neighbours, the dancers at the ends with nobody at that distance now dance
+> it with each other, and after a swing with the couples a distance on the end
+> couples go out (`fundamentals.md` §10.8; user-ruled from Hudson's
+> figure-by-figure positions for Vote With Your Feet). It runs as a retry over
+> the whole dance, kept only if the dance then compiles, after a refusal or a
+> dance that lands elsewhere. Measured against `rubric` at `b03408ee`: 4,582
+> to 4,592 compiled in scope (78.7% to 78.9%), the core set from 583 to 586,
+> 10 gained and none lost, including both versions of Vote With Your Feet,
+> Not So Fast!, Four Have Sprung and Epiphany.
+>
+> **Two-place Rory O'More (2026-12-02)**: a `rory_o_more` with `twoPlaces`
+> now slides that pair two places, as one place and then a pass of the two
+> of them, which must be the wave's centre dancers (`taxonomy.md`,
+> `rory_o_more`). Measured against `rubric` at `26375341`: 4,593 to 4,628
+> compiled in scope (78.9% to 79.5%), the core set from 587 to 592, 36
+> gained and one lost: I Do Like To Be Beside the Seaside (5803), which
+> compiled with its men sliding one place, against the source, and now
+> refuses at the partner swing after the men's ¾ allemande.
+>
+> **Mary Cay's Reel (2026-12-01)**: two behaviours from Hudson's positions
+> for it. Under end crossing a `shift` off an end crosses the dancer to the
+> other side, and the Caller's Box import has a fourth and last reading of the
+> progression, the first role allemande with the next neighbours
+> (`implementation.md` §10.1; user-ruled: "The nextRole2s allemande is the
+> progression"). Measured against `rubric` at `1950e21c`: 4,592 to 4,593
+> compiled in scope, the core set from 586 to 587, Mary Cay's Reel gained and
+> none lost. As the positional rule instead of the last retry, the role
+> allemande moved 69 placements and gained nothing.
+>
+> **End crossing is a plain pass (2026-12-02)**: the couples at the ends
+> dancing with each other is expected, so a dance compiled through end
+> crossing raises no warning (user-ruled; the `endCrossing` warning is
+> removed). The Caller's Box import still tries its other readings first:
+> every reading is compiled without end crossing or the Ring of Power before
+> any is compiled with them, so a plain N2 reading is never displaced (the
+> agent's call; letting each reading use them moved the progression of 190
+> compiling dances, nearly all from the N2 reading to the last figure).
+> The distance check also skips dancers who were waiting out, so a re-band
+> that stands them beside someone never refuses them (user-ruled; 0 compile
+> change, 10 refusals move on); three wider readings were measured and
+> rejected (`fundamentals.md` §10.8). Measured against `rubric` at
+> `26375341`: 4,593 compiled in scope before and after, 11 dances no longer
+> warn.
+>
+> **Pass throughs reach their numbered neighbours (2026-12-02)**: a
+> `pass_through` naming N2, N3 or N4 is danced with the couples that far on
+> (user-ruled: "always reach"), and under end crossing an end couple passes
+> through across the set and faces back in, a `box_the_gnat` trades an end
+> pair, so two couples at an end with nobody at the distance dance it with
+> each other (from Hudson's positions for Pass Thru Two). Measured against
+> `rubric` at `26375341` with the change above: 4,593 to 4,598 compiled in
+> scope (78.9% to 79.0%), the core set from 587 to 588, 14 gained (all three
+> Pass Thru Two versions, A Rare Bird and The Emptied Crack in the core set,
+> five Rainmaker versions) and 9 lost (The Hobbit in the core set, both Sure
+> Shots, Pass the Pie, Request and Receive B, A Moment in Time, Black Knights
+> and White Castles, Salutation {alternate}, Elevenses), which are on the
+> positioning sheet for Hudson's positions.
+>
+> **Alternating dances progress twice (2026-12-04)**: a Caller's Box record
+> marked `Single` whose phrases go through the tune twice (`2A1` to `2B2`)
+> is read as `Double`, and tries, right after any "face next" reading, one
+> with a progression on the same figure each time through
+> (`implementation.md` §10.1). User-ruled (Hudson on Alternating Corners);
+> reading "the same figure" as the same position in two halves that dance
+> the same moves is the agent's call. Against `rubric` at `6d514530`: 4,898 to 4,921 compiled in scope (of 5,816), 23 gained, none
+> lost, 6 in the core set (Alternating Corners, Labor of Love, Turning in
+> Turn, The Digital Divide, Across the Pond, Hey Man {alternating version}).
+>
+> **A single progression's "face next" figure (2026-12-04)**: a dance that
+> progresses once and ends exactly one figure "face next" progresses on that
+> figure, tried before every other reading, as a multiple progression already
+> did with one per progression (`implementation.md` §10.1). User-ruled
+> (Hudson's note on Spare Parts); it outranks the positional rule in any
+> formation, in a Becket dance the obvious-move rule. Against `rubric` at `7712cfd6`: 4,921 to 4,926 compiled
+> in scope (of 5,816), 5 gained (Spare Parts and Vallimont's Steamboat in the
+> core set, Dancing with a Pirate, Dragon's Blood, Lark and Found), none
+> lost. 21 dances that already compiled (17 Becket, 3 progressed improper,
+> 1 Indecent) now progress on their "Petronella turn; face next" instead of
+> the earlier chain or swing.
+>
+> **A single-file circle's bare number is times around (2026-12-04)**: the
+> Caller's Box import reads `Single file promenade counterclockwise 1` as
+> once around, four places, as `Circle left 1` already was (`1 & 1/4` is
+> five); `3 places` is still three. User-ruled (Hudson's note on Frannie's
+> Alarm Clock: "the 1 here means once around, not one place"); an importer
+> change in `compendium_core`, ported to `main` in its own PR. Against
+> `rubric` at `f51c68cf`: 4,926 to 4,932 compiled in scope (of 5,816), 6
+> gained (Frannie's Alarm Clock in the core set, Before the Alarm and its
+> alternate, Uffda, The Devil's Becket, The A&E Contradance), none lost, no
+> progression placement moved.
+>
+> **A weave into a two-faced line (2026-12-04)**: "Weave the line ...;
+> form two-faced line" is `zig_zag` with `ender: allemande`, which now stops
+> the couples side by side in a two-faced line; the centres can turn a half
+> there, and any other figure settles the line into a couple on each side
+> (`fundamentals.md` §8.5.12). User-ruled (Hudson's positions for Boys from
+> Brooklyn); applying it to every such weave, and reading the clause in the
+> bridge, are the agent's calls. Against `rubric` at `ff5fbf47`: 4,932 to
+> 4,942 compiled in scope (of 5,816), 10 gained, none lost, 3 in the core
+> set (Boys from Brooklyn, Birds from Urbana, The Boys From Urbana).
+>
+> **A circle of eighths from centre long waves (2026-12-05)**: a `circle`
+> of an odd number of eighths ("Single file promenade clockwise 3/8", which
+> imports rounded to 2 places) danced from centre long waves lands every
+> dancer on a corner, half a place less or more than the amount from where
+> the waves settle, by which way they settle (`fundamentals.md` §8.5.13).
+> User-ruled (Hudson's positions for A Gift to the Grange); the general rule
+> and reading the amount from the note are the agent's calls. Against `rubric` at `9c39dbac`: 4,954 to 4,955 compiled in
+> scope (of 5,816), 1 gained (A Gift to the Grange, in the core set), none
+> lost.
+>
+> **Couples a slide sent out change over (2026-12-05)**: a couple an
+> unflagged slide, slice or single-file promenade along the set sent out at
+> an end has not served a round when the next progression comes, so the
+> change-over re-marks it where it stands and gives it the end's number
+> (`fundamentals.md` §10.3.2). User-ruled (Hudson on Indifferential
+> Equations); limiting it to figures that re-band the set is the agent's
+> call. Against `rubric` at `9c39dbac`: 4,954 to 4,962 compiled in scope (of
+> 5,816), 8 gained (Indifferential Equations and Riding with Sarah in the
+> core set), none lost. 21 dances that already compiled now take another
+> reading, most often the circle "with N2" after a slide instead of the
+> slide. After review, a flagged figure that reaches along the set (an N2
+> swing after the shift, Wandering Soul) keeps the old exemption, and a
+> container never counts as the figure that sent a couple out (agent's
+> calls). Re-measured with those against `rubric` at `912a024c`: 4,955 to
+> 4,963, the same 8 gained, none lost, the same 21 placements moved.
+>
+> **A diagonal couples trade carries both progressions (2026-12-05)**: a
+> `Double` dance that flags nothing and has exactly one right and left
+> through on a diagonal, or one couples' slice falling back on the other
+> diagonal, tries that figure as both its progressions, right after the
+> alternating reading (`implementation.md` §10.1). User-ruled (Hudson on
+> Creme Fraiche and Warren's Roadhouse Reel); limiting it to one such figure
+> in a `Double` dance is the agent's call. Against `rubric` at `1e70c2be`:
+> 4,963 to 4,971 compiled in scope (of 5,816, now 5,817: one gained dance had
+> refused on a deferred figure), 8 gained (Creme Fraiche in the core set),
+> none lost. Devil's Fantasy, which compiled with the slice and the last
+> swing flagged, now progresses on the slice alone. Warren's Roadhouse Reel
+> still refuses as recorded: its neighbours after the slice are written N2
+> where the slice has carried every couple two places on (N3). Devil's
+> Fantasy writes its neighbours after the slice the same way and compiles
+> with them written either N2 or N3; without its circle ¾ the N2 version
+> refuses as Warren's does, so its new placement is worth Hudson's look.
+>
+> **A quarter gate from the ring makes a two-faced line (2026-12-06)**: a
+> same-sense fractional gate from the ring, whose two halves face opposite
+> ways, is no longer refused: the line is held staggered over the band's two
+> rows (`fundamentals.md` §8.5.12). Hudson ruled on 2026-12-06 to land it,
+> lifting his earlier ruling to keep these refused, from his positions for
+> Aiming for Phoenix; the form is the agent's call. A figure that would
+> re-group the set while the line stands is refused (agent's call). Against
+> `rubric` at `7172ae76`: 5,068 to 5,072 compiled in scope (of 5,865), 4
+> gained (Aiming for Phoenix, Circle of Love and Bingham's Pie in the core
+> set, and The Vowels of Matrimony), none lost, no placement moved.
+>
+> **Next-role allemandes (2026-12-06)**: an allemande of one role with the
+> next neighbours' (`who: nextRole1s` and the like) of an odd number of
+> quarter turns is danced one grouping over, and is tried first as the
+> progression; a change-over at one danced on its own, with no shift before
+> it, sends nobody out, and the couple alone at each end takes that end's
+> number (`fundamentals.md` §10.14, Hudson's rulings for Half Nelson and
+> Mary Cay's Reel; limits are the agent's calls). Against `rubric` at
+> `a6852d26`: 5,073 to 5,078 compiled in scope (of 5,865), 5 gained (Half
+> Nelson in the core set, Chain of Fools, Joseph {Dream Dances version},
+> Kiss the Groom, Infinity Continued), none lost, 11 placements moved.
+>
+> **Quarter turns to the corners, a swing from the centre column, and Triple
+> diagonal trades (2026-12-09)**, from Hudson's positioning-sheet notes on
+> The Chinese Shoe Breakdown and Sail the Breakers. An `allemande` pair on a
+> diagonal, on the side lines with everyone in the hands four facing along
+> the set, turns a quarter or three quarters to the corners, as the centres
+> of the band's short waves, not into the centre column; a dance that does
+> not compile so is compiled once more the old way (`turnIntoCentre`). A
+> `swing` walks a dancer in c2 forward to the side line it faces when the
+> settled set refuses. A `Triple` dance's one diagonal couples trade is two
+> of its progressions (`fundamentals.md` §8.5.6, §8.5.19, §10.16; the
+> layout, conditions and the Triple reading are the agent's calls). Against
+> `rubric` at `e0367f3b`: 5,168/6,012 to 5,176/6,011 in scope (one dance
+> now refuses on a deferred figure), 8 gained (The Chinese Shoe Breakdown,
+> Sail the Breakers, Steam Train, Barbara's Cascade, You got your nutella in
+> my petronella, Tides of Love, Embrace {Dream Dances version}, Cottonwood
+> Contra), none lost, 5 placements moved; the core set is unchanged.
+>
+> **Temporal Insanity's diagonal chain (2026-12-09)**: in a diagonal
+> `chain` the dancer who courtesy turns stays where they stand, and the
+> chained dancer ends beside them on the pull-by side, a row outside the
+> hands four in a Becket set whose robins stand on a diagonal of their own
+> hands four; an end robin with nobody on her diagonal whose cell is taken
+> crosses over, so her couple stands at the end (Hudson's positioning-sheet
+> grids for Temporal Insanity; applying it to every diagonal chain, and the
+> fall-backs, are the agent's calls). Against `rubric` at `0de6b01c`:
+> 5,167 to 5,168 compiled in scope (of 6,012), Temporal Insanity gained,
+> none lost; four variants of To Mike, from Jennifer, already failing, now
+> end as mismatches rather than refusing their swing.
+>
+> **The shadows' grouping kept (2026-12-09)**: when a dance with a figure
+> naming shadows does not compile any other way, it is run once more with
+> the set kept one band phase over after such a figure, or a pass through
+> naming shadows danced there, as a reading the retries try
+> (`fundamentals.md` §10.15, a `shadowPhaseRetry` warning). From Hudson's
+> notes on Another Slice of Pinewoods, Hidebehind Reel and Petro Swing
+> ("`shadows` can mean either 'the shadow currently in this hands-four' or
+> 'the shadow one offset away from my partner'"); the readings and making
+> them a last resort are the agent's calls. Against `rubric` at `d76b9dd4`:
+> 5,156 to 5,167 compiled in scope (of 6,012), 11 gained, none lost, no
+> placement moved.
+>
+> **New Be Do Be Do (2026-12-09)**: the pair sliding two places in a
+> `rory_o_more` now keeps their rows and trades columns (Hudson: "larks
+> don't trade completely, they retain their rows and only trade columns"),
+> and so does one role's slide past each other (the agent's call, to
+> match). The `meanwhile` of one role's allemande ¾ and the other's orbit
+> ¼ is danced a second time out of the long wave down the centre, and an
+> orbiter entering the wave faces the way they walked (`fundamentals.md`
+> §8.5.17; the agent's reading of Hudson's grids). Against `rubric` at
+> `79b28a7d`: New Be Do Be Do compiles, none lost, no placement moved; the
+> Rory change alone moves nothing.
+>
+> **Spin Your Top's spin the top (2026-12-09)**: a `meanwhile` of one
+> role's allemande ¾ and the other role's orbit ¼ the other way round,
+> from short waves with the turning pair in their centres, turns each
+> hands four into the long wave down the centre, and a right and left
+> through across is danced out of that wave when its rows hold right
+> hands (`fundamentals.md` §8.5.17; Hudson's grids, the moves the agent's
+> reading of them). Against `rubric` at `d6b0d1f1`:
+> Spin Your Top compiles, none lost, no placement moved. New Be Do Be Do
+> is still refused at its meanwhile: Rubric's two-place Rory O'More before
+> it leaves the set in other cells than Hudson's grid.
+>
+> **Diagonal pass through and the N2 allemande beside a shift
+> (2026-12-09)**: a `pass_through` on a diagonal now trades couples with
+> the next hands four, as the diagonal `right_left_through` does but faced
+> out, so the California twirl Caller's Box writes after it in a "modified
+> right and left through" lands where the right and left through does
+> (`taxonomy.md`, `pass_through`; Hudson's note on Going Out to Denver).
+> Like the other couples trades on the diagonal, the bridge places a
+> Double dance's progressions on it. A next or previous neighbours' role
+> allemande on an odd quarter beside a `shift` in a `meanwhile` takes each
+> turner into the row the turn crossed her into (`fundamentals.md` §10.14;
+> Hudson's note on The Country of Marriage). The details are the agent's
+> calls. Against `rubric` at `57cb13b0`: 5,146 to 5,154 of 6,010 in scope,
+> 8 gained (Going Out to Denver and The Country of Marriage in the core
+> set, its Lawn Variation, Meander, Return Engagement, Sneaker Reel, Trip
+> to Becket and I'll Meet You There), none lost, no placement moved.
+>
+> **The Celtic knot mirrored (2026-12-09)**: every right-shoulder knot
+> move is now the mirror image of the left-shoulder one, the line across
+> the set included, and settling it puts each half on its own side
+> (`fundamentals.md` §8.5.18, user-ruled). Knit the Knot's line across is
+> drawn mirrored from Hudson's first grid. Against `rubric` at
+> `527784c2`: no dance changes outcome (still 5,146/6,010 in scope), no
+> placement moved.
+>
+> **The Celtic knot (2026-12-09)**: a `meanwhile` of one role's shoulder
+> round ¾ and the other role's orbit ¼ the other way round turns each
+> band's four into a line through the centre of its hands four, down the
+> set and then across it, with a `pass_by` of the line's facing pairs
+> between quarters; any other figure from the line across settles it onto
+> the sides, the other side for a right shoulder as Hudson drew it
+> (`fundamentals.md` §8.5.18; Hudson's drawing, the moves the agent's
+> reading of his grids). Against `rubric` at `edf447b3`: 4 more dances
+> compile (The Evil Twin, Knit the Knot, MacNugget's Reel, Winter in the
+> Highlands), none lost, no placement moved.
+>
+> **The long wave down the centre (2026-12-09)**: pairs standing across
+> every row that allemande an odd number of quarters go into a long wave
+> down the centre, drawn compressed with each pair in its own row; the
+> middle role's allemande 1½ while the other orbits ½ trades each band's
+> rows, and a second odd-quarter allemande turns them back across
+> (`fundamentals.md` §8.5.17; Hudson's drawing, the order along the line
+> the agent's call). A one-role shoulder round ¾ across a band, while the
+> other role shifts, lands in the centre column where the allemande's does
+> (§8.5.6, agent's call). Against `rubric` at `02ff09d5`: 4 more dances
+> compile (Pinehurst Road, Blue Persuasion, For Brinda, Are You 'Most
+> Done? {Lisa Greenleaf alternate}), none lost, no placement moved.
+>
+> **The long line down the centre (2026-12-09)**: a partner star promenade
+> of an odd number of quarters, with its centre pair stated in the record
+> (Caller's Box "(WR)", read from the note), goes into a long line down the
+> centre drawn compressed, each couple in one row, and a second one comes
+> out of it, pairing the couples by their facing, so a star with the next
+> neighbours forms one grouping over and the end couples wait out
+> (`fundamentals.md` §8.5.16; Hudson chose the drawing, the rules are the
+> agent's calls). Every other figure is refused while the set stands in
+> the line, and a dance that ends in it is deferred. Against `rubric` at `f751f63d`, with the quarter turns below: 5
+> more deferred dances compile (There is no Way to Peace in the core set),
+> none lost, no placement moved; Morning Glory moves from a refusal to
+> deferred. Other figures in the line, and entering it
+> by an allemande or shoulder round ¾, are not built.
+>
+> **Quarter turns that land in a wave (2026-12-08)**: three readings from
+> Hudson's positions on the Wave Turns sheet, each the agent's call
+> (`fundamentals.md` §8.5.6). A `mad_robin` a quarter past a whole or half
+> with a stated direction lands in short-wave cells without changing rows,
+> facing across. A `shoulder_round` quarter of a pair across the set, one
+> dancer on a side line and one in the centre, lands on that side line. A
+> mixed pair's turn a quarter past a whole that refuses straight after a turn
+> of one role is danced, as a last resort, as the nearest whole turn
+> (`extraQuarterWholeTurn`). Against `rubric` at `4aa59427`: 5,100 of 5,866
+> to 5,112 of 5,878 compiled in scope, 12 gained (Trip to Joy in the core
+> set, It's 3 am and I'm coming home, A Circle of Friends, The Mad Gypsy,
+> Lost and Hopefully Found among them), none lost, no placement moved. The long line down the
+> centre is the entry above.
+>
+> **A half or whole allemande in short waves keeps the wave (2026-12-08)**:
+> a half (or one-and-a-half) `allemande` whose every named pair already
+> holds that hand in a short wave, as a side pair or the centre pair, trades
+> each pair's places where they stand, so the set stays in short waves; a
+> whole turn leaves them in it (`fundamentals.md` §8.5.15). From Hudson's
+> positions for Passing Through; he confirmed the one-and-a-half turn and
+> asked for the whole turn to be tried (adopting it is the agent's call). Against `rubric` at `1e83df85`: 5,100 of 5,866
+> compiled in scope, unchanged, none gained or lost, no placement moved; 510
+> dances reach such a turn in some reading tried (457 of them compile), so
+> their positions between figures can change. With whole turns kept too:
+> unchanged again; 141 dances reach such a whole turn (111 compile).
+>
+> **An end couple out may stand changed over (2026-12-08)**: a dance whose
+> end differs from the oracle's only in a couple waiting out alone in an end
+> row, with the partners in each other's places and the numbers expected,
+> compiles as a near miss (`endCoupleChangedOver`), since that couple
+> changes over while it waits (`architecture.md` §3.5, Hudson's note on
+> Moments of Transition). With the weave change below, against `rubric` at
+> `d0bc665c`: 5,080 to 5,100 compiled in scope (of 5,866), 20 gained (both
+> Moments of Transition records and Ebb and Flow among them), none lost, 3
+> placements moved, all onto a weave.
+>
+> **A weave to N2 is the progression (2026-12-08)**: a weave the line that
+> takes the hands four to the next neighbours ("(R;L to N2; L)") carries the
+> progression itself when the source flags none (`implementation.md` §10.1,
+> Hudson's note on Ebb and Flow; reading every such weave this way is the
+> agent's call). Measured with the end change above: its 9 gains are Ebb and
+> Flow, five Woven Road records, Sling Shot and two Cows are Watching
+> dances, and Kathy's Smile, Lucky in Love and Zig Zag Contra now progress on
+> their weave.
+>
+> **Synced with `main` (2026-12-08)**: `rubric` took `main` at `fc33db13`,
+> with the Caller's Box import changes merged there since `ab6ff70f` (more
+> figure wordings read instead of kept as text, links, status and other
+> titles) and Caller's Companion ones (an English dance's Improper kept on
+> every shape, a Sicilian Circle type). The importer files now match
+> `main`'s exactly, since every importer change made here had already been
+> ported. Six changelog fragments that `main` had already released were
+> removed. Against `rubric` at `1e83df85`: 5,100 of 5,866 to 5,121 of 5,985
+> compiled in scope (86.9% to 85.6%), 21 gained, none lost. All 21 were free
+> text before the sync, and so were the 317 dances that now import and fail
+> where they used to stop at the import. 98 of those are in scope: 63 have a
+> progression this compiler does not read ("None" doublets, triplets'
+> "231" and "312", "Swap sides"), which it already reported for 59 others,
+> 29 refuse at a figure and 6 mismatch. In the core set (`core-ids.txt`),
+> Bound States and Autumn Joy now compile, and Diagonal Discovery and Going
+> Out to Denver now import and fail (a `nextNeighbors` swing and pass
+> through each name dancers who are not in position).
+> A figure the import reads from "On slight left diagonal, …" carries a
+> full diagonal `where` with "slight left diagonal" only as its note; the
+> bridge now defers the dance rather than dance it as a diagonal trade
+> with the next hands four (agent's call, awaiting Hudson's ruling). That
+> defers 9 dances, The Uphill Battle (2641) the only one that compiled.
+> Also the agent's calls, awaiting his ruling, and left as they are: the
+> import keeps "on right diagonal" as a note on moves whose `where` holds no
+> diagonal (an allemande, a do si do, a swing), and that note is ignored;
+> and a shift "to top" or "to bottom" moves one row. Most of the 21 gains
+> use one of these shapes or a sashay read as a shift.
+>
+> **Next neighbours, whoever they are (2026-12-08)**: an allemande with the
+> next or previous neighbours' pairs the dancers the token names, told from
+> their original places, on every turn: within the hands four or one
+> grouping over, wherever they stand, and refused where neither holds them
+> (`fundamentals.md` §10.14, Hudson's ruling). Where reaching one grouping
+> over fails it is refused, where it used to fall back to the hands four.
+> A chain across or hey after it, and its change-over, follow where it was
+> danced, not the count of progressions. Other figures naming these tokens
+> still pair within the hands four (not built). Against `rubric` at
+> `a06dd727`: 5,075 of 5,865 to 5,080 of 5,866 compiled in scope, 7 gained
+> (Half Nelson in the core set, Joseph {Dream Dances version}, Kiss the
+> Groom, Mary Loo's Reel, Larry's Listening, Embrace {contradb.com version},
+> Wicked Brew), 2 lost (Riding the Waves {contradb.com version}, which
+> Hudson excludes, and Star Light), 16 placements moved.
+>
+> **Next and previous counted from the start (2026-12-06)**: the Caller's
+> Box bridge no longer counts a Double's second "N2" role allemande from
+> where the set stands; "next" and "previous", like N2 and N3, count from the
+> dancers' starting places (`fundamentals.md` §10.14, Hudson's ruling).
+> Against `rubric` at `7821c141`: 5,078 to 5,075 compiled in scope (of
+> 5,865), none gained, 3 lost (Half Nelson in the core set, Joseph {Dream
+> Dances version}, Kiss the Groom: each a Double whose B1 "N2 women
+> allemande" now pairs within the hands four), no placement moved.
+>
+> **A twirl from a ring, and end couples crossing over (2026-12-06)**: a
+> California twirl from a ring, where facing is unknown, now ends facing
+> away from the ring when the couple is across the set and back in when it is
+> on the sides (`taxonomy.md` `california_twirl`, Hudson's ruling). Under the
+> faced-out ring reading, an end couple still facing out of the set at an
+> unflagged pass through crosses over and faces back in (`fundamentals.md`
+> §10.11, from Hudson's positions for Pass the Pie; agent's call). Against
+> `rubric` at `9485342e`: 5,072 to 5,073 compiled in scope (of 5,865), 1
+> gained (Pass the Pie), none lost, no placement moved.
+>
+> **Ending in the opening waves (2026-12-06)**: a dance whose first and
+> last figures both form short waves is also judged against its expected
+> end taken into the opening waves (`fundamentals.md` §10.13). From Hudson's
+> note on Ad Vielle; the limit to first and last figures is the agent's
+> call. Against `rubric` at `57516b50`: 5,066 to 5,068 compiled in scope (of
+> 5,862), 2 gained (Ad Vielle, in the core set, and Soul Reversal), none
+> lost, no placement moved.
+>
+> **Neighbours back home (2026-12-06)**: when a dance with a figure naming
+> plain neighbours does not compile any other way, it is run once more with
+> such a figure, handed the set one grouping over (as a shift leaves it)
+> before any progression, danced back in the grouping the dance started in,
+> a couple waiting out at an end crossing over to come back in if the figure
+> needs it (`fundamentals.md` §10.12). From Hudson's positions for Song in
+> the Night, whose "N1 neighbor swing" after a shift and a star "[with N2]"
+> is with the original neighbours; making it a last resort, its limits and
+> the end crossing are the agent's calls. Against `rubric` at `c1529562`:
+> 5,057 to 5,066 compiled in scope (of 5,862), 9 gained (Song in the Night
+> in the core set), none lost, no placement moved.
+>
+> **Facing out of the ring (2026-12-06)**: when a dance does not compile
+> any other way, it is run once more with a ring figure (circle, balance the
+> ring, star) danced one grouping over, with the couple each faces, when
+> every couple faces out of its ring, as a California twirl leaves them
+> (`fundamentals.md` §10.11).
+> From Hudson's positions for Sure Shot; reading it from the facing, the
+> figures it covers and making it a last resort are the agent's calls.
+> Against `rubric` at `0efe0360`: 5,055 to 5,057 compiled in scope (of
+> 5,862), 2 gained (both versions of Sure Shot), none lost, no placement
+> moved. Pass the Pie, whose twirl then left the facing unknown, still
+> refused (it compiles since the twirl entry above).
+>
+> **A Becket weave can send the end couples out (2026-12-05)**: when a
+> dance with a weave does not compile any other way, it is run once more
+> with each plain Becket `zig_zag` (no `ender`) re-banding the set as a
+> slide does, a couple left alone at an end turning back in and waiting out
+> (`fundamentals.md` §8.5.14). From Hudson's positions for Sleepy Sam's Late
+> Night Jam; the rule's shape and making it a last resort are the agent's
+> calls. Against `rubric` at `31d6ce0c`: 5,054 to 5,055 compiled in scope
+> (of 5,862), 1 gained (Sleepy Sam's Late Night Jam, in the core set), none
+> lost, no placement moved. Read on every weave it lost four dances.
+>
+> **Stranded partners rejoin at the ends (2026-12-05)**: when a figure that
+> mixes the couples leaves each end row holding two waiting dancers of
+> different couples, each with their partner straight along the column from
+> the other, a dance that otherwise refuses is run again with those pairs
+> trading places to stand beside their partners and nobody left waiting
+> out (`fundamentals.md` §10.7.2). User-ruled from Hudson's positions for
+> The Law Firm of Rob and Sue; trying it before every figure as a last
+> resort, only when every waiting end row is such a pair, clearing every
+> waiting mark, and leaving Becket sets out are the agent's calls. Against `rubric` at `19f9f9f2`: 5,051 to
+> 5,054 compiled in scope (of 5,862), 3 gained (The Law Firm of Rob and Sue,
+> in the core set, and its two alternates), none lost, no progression
+> placement moved.
+>
+> **Reverse Progression Improper (2026-12-05)**: Caller's Box "Duple Minor -
+> Reverse progression improper" is now its own formation instead of being
+> read as Duple Improper. It starts in the Duple Improper matrix, but the 1s
+> travel up and the 2s down, so couple B and the next hands four's couple C
+> are next neighbours; a couple waits out at either end crossed, lark on the
+> right, as in Indecent, and takes #2 at the top and #1 at the bottom. B
+> and C as next neighbours and the crossed ends are user-ruled (Hudson's
+> note on Galena: "B and C are next neighbors. Couples wait out on the ends
+> Indecent, with the lark on the right and the robin on the left"); the
+> Duple Improper start, the 1s travelling up and the end numbers are the
+> agent's calls that follow from it, as is the progression oracle's second
+> round:
+> since couples travel away from their own hands four, a couple that waited
+> out comes back in by trading with the couple arriving at its end, so the
+> oracle moves the waiting couples too and a round that brings them back
+> marks nobody new (`fundamentals.md` §10.3.2, which notes the one shape
+> the figures could still disagree with it on). Against `rubric` at
+> `62d5bb17`: 5,042 to 5,051 compiled in scope (of 5,862), 10 gained
+> (Galena in the core set; Retrograde Rotunda is the one Double), 1 lost:
+> Balance and Pass Out (6414), which compiled only as Duple Improper: its
+> ricochet hey "[with N2]; face N2" lands each couple with its Duple
+> Improper next neighbours, so it is for Hudson's look. Two placements moved
+> (Frog Mouth Retro to its arch and dive, Flippin' Stars to its star), and
+> two dances that refused now reach a deferred hey (Juicy Themes and its
+> alternate), so the in-scope count falls by two.
+>
+> **A revolving door follows its own steps (2026-12-05)**: the Caller's Box
+> import now reads a `Revolving door:` from the steps written under it, the
+> centre allemande naming who leads and by which hand and the star promenade
+> whom they carry, instead of leaving it at the taxonomy's defaults (role2s
+> by the right, dropping off partners). User-ruled (Hudson's note on For All,
+> There Exists, Such That: role1s, partners, right); reading each step on its
+> own is the agent's call. An importer change in `compendium_core`, ported to
+> `main` in its own PR. Against `rubric` at `5231eb35`: 5,031 to 5,041
+> compiled in scope (of 5,864), 11 gained (For All, There Exists, Such That
+> in the core set), 1 lost: Five Threes Walk into a Bar (19802), whose
+> "N1 neighbor star promenade 1/2 (N1R)" then "Men allemande right 1/2" now
+> reads as the role1s carrying neighbours, and lands elsewhere; it compiled
+> only with the defaults; it is the one corpus door whose centre annotation
+> (N1R) does not name the role its allemande does, so it is for Hudson's
+> look. No progression placement moved.
+>
+> **A dolphin hey is a no-op (2026-12-05)**: user-ruled (Hudson: "a full
+> dolphin hey is a no-op"); the taxonomy gives it no length, so every one is
+> read as full. His ruling for a half dolphin hey (it "swaps the two dancers
+> not specified as the who pair") is kept as a comment for a future
+> structured figure, at his request. No corpus dance reaches it.
+>
+> **Diagonal heys (2026-12-05)**: a half hey on a diagonal now dances as the
+> diagonal right and left through on that diagonal (landing, progression and
+> count), and a full one leaves everyone where they stood, both user-ruled
+> (Hudson: "Diagonal half heys work like diagonal right and left throughs.
+> Diagonal full heys are (almost always) no-ops"). The Caller's Box
+> diagonal-trade reading counts a diagonal half hey as a couples trade on the
+> diagonal, carrying both progressions of a Double dance, as Hudson ruled for
+> Creme Fraiche. Reading every diagonal full hey as a no-op, and keeping a
+> ricochet or another length on a diagonal deferred, are the agent's calls.
+> Since its passes are not walked, a diagonal hey's pass list chooses no
+> band phase or reach, it leaves no short-wave reading, it does not follow an
+> N2 figure one phase over, and the Becket default counts a half one as the
+> obvious move (agent's calls). Measured on top of the walk forward below:
+> 4,994 of 5,817 to 5,031 of 5,864 compiled in scope (85.9% to 85.8%: 47
+> dances that stopped at a diagonal hey are now in scope), 37 gained (Weave
+> Me the Sunshine 2537 and Twirling at the Altar 3282 in the core set), none
+> lost, no progression placement moved among dances that compiled before.
+>
+> **A walk forward to N2 places the progression (2026-12-05)**: in the N2
+> reading, "Walk forward to N2" (a `pass_through` the import notes `to n2`, inside a container too)
+> is read as "face N2" is: the walk ends facing the next neighbours, so it is
+> the progression. The agent's call, from Hudson's note on Mountains in Sunny
+> Windows (9935), whose swing after its pass through along is still with the
+> original neighbours. Measured on top of the end trade below: 4,993 to 4,994
+> compiled in scope (of 5,817), Mountains in Sunny Windows gained (core set),
+> none lost, no other placement moved.
+>
+> **An end pair trades before an earlier figure (2026-12-05)**: when a figure
+> refuses, the end-effect retry now also tries, from each earlier figure in
+> turn, trading a pair that stood out at an end there, whatever the error
+> names (`fundamentals.md` §10.7). The agent's call, from Hudson's note on
+> The Baby Jo (18736), whose end pairs must cross before the shadow
+> promenade. Measured on top of the courtesy turn below: 4,986 to 4,993
+> compiled in scope (of 5,817), 7 gained (The Baby Jo in the core set;
+> Surfing on the Waves 15322, Molly On The Shore 16120, Arborland 19255,
+> Carousel 2657, December Joy 2666, Swing and Shift Left 3245), none lost,
+> no progression placement moved, and no dance that compiled before gained
+> a trade. It is the last resort, made only once every other retry has
+> failed: made with the others, it moved Wave Goodby to Winter (7280) and
+> Good Omens (8171) from their N2 placement to the last figure, and gave Do
+> Re Mi Re Do (18913) two trades it does not need.
+>
+> **A courtesy turn ends facing in, the lark on the left (2026-12-05)**: a
+> standalone `courtesy_turn` no longer always swaps the couple and reverses
+> their facing. Each couple keeps its two cells and ends facing in, the
+> turner (the lark, unless `whom` says otherwise) on the left, so it trades
+> only when the turner started on the right. User-ruled (Hudson's note on The
+> Quilting Frolic). The agent's calls: reading "in" as `star_through` does; a
+> same-role couple faces in too, trading only when it began facing out; the
+> rigid wheel stays for a couple with no "in"; a clockwise turn is the
+> mirror, its turner the robin, on the right, so the lark still ends on the
+> left by default. Measured on top of the retry below: 4,980 to 4,986 compiled in scope
+> (of 5,817), 6 gained (The Quilting Frolic in the core set), none lost, no
+> progression placement moved.
+>
+> **A refusal further on is retried from an earlier short wave (2026-12-05)**:
+> when a figure refuses, the compiler now also dances on from the reading of
+> each earlier figure that has one (an allemande's or shoulder round's short
+> waves, a hey's, a centre swing's Spin Orbit flip, a pass through's side
+> lines), in order, as it already did when a dance lands elsewhere; before,
+> only the figure straight before the refusal was read. Hudson's note on
+> Missing Duck asked that its women's allemande ½ get the same short-wave
+> retry as 1 and 1½; that allemande's reading is needed two figures later, at
+> the slide, so reaching past the figure straight after is the agent's call.
+> Against `rubric` at `423a2d65`: 4,972 to 4,980 compiled in scope (of
+> 5,817), 8 gained (Missing Duck in the core set), none lost. Three compiling
+> dances now place their progression elsewhere, because a placement the
+> Caller's Box bridge tries earlier now compiles: Castle Novo (15054), from
+> the allemande to the do-si-do after it; Joel and Louise 30th Anniversary
+> (4343), from the hey to the slide, so it no longer needs the "~" reading;
+> and Sweet and Sour (6396), from one allemande to the next.
+>
+> **A comma pass list counts its passes too (2026-12-05)**: the Caller's
+> Companion form `Square through (NR, PL, NR)`, with no count, reads as the
+> `;` list does: a square through three with the listed dancers and hands and
+> no balance. User-ruled (Hudson, answering the Out of Bounds follow-up); a
+> comma list with no count that does not decode is kept as the note but not
+> counted, and `without hands` still needs a count (agent's calls). An
+> importer change in `compendium_core`, ported to `main` in its own PR.
+> Against `rubric` at `7273833b`: 4,972 compiled in scope (of 5,817), none
+> gained, none lost, no progression placement moved; the corpus has no such
+> line, since Caller's Box writes its lists with `;`.
+>
+> **A square through's pass list counts its passes (2026-12-05)**: the
+> Caller's Box import reads `Square through (NR;PL;NR)`, which states no
+> count, as a square through three with the listed dancers and hands and no
+> balance, instead of the default square through two with a balance.
+> User-ruled (Hudson's note on Out of Bounds); only a list with hands is
+> read so (agent's call); an importer change in `compendium_core`, to be
+> ported to `main` in its own PR. Against `rubric` at `b1467648`: 4,971 to
+> 4,972 compiled in scope (of 5,817), 1 gained (Out of Bounds, in the core
+> set), none lost, no progression placement moved. Outside the Box, whose
+> `(6) Square through (N0L;PR;N0L)` now reads as three passes with the
+> previous neighbours and partner, compiled before and still does.
+>
+> **The end robin joins the centre wave at a change-over (2026-12-05)**: in
+> a role allemande ending in a wave (¼, ¾, 1¼, …) that turns pairs across into a centre wave, and is
+> (or is part of) the figure flagged as the progression, a dancer of that
+> role waiting out at an end steps into the centre of their row beside the
+> wave, so the change-over brings them back in there, and a `shift` never
+> steps a dancer into a row where anyone waits out (`fundamentals.md`
+> §10.2.4). User-ruled (Hudson's positions for One Fish, Two Fish, Right and
+> Left Through Fish: the end robins join, "like Mary Cay's Reel or Maid
+> Marian's Fancy", and the larks stay out of the end rows); limiting it to the flagged figure is the agent's call
+> (on every figure, Cut to the Jack's out lark joined the men's 1¼ wave and
+> never left it). Against `rubric` at `e752b2c9`: 5,041 to 5,042 compiled
+> in scope (of 5,864), 1 gained (One Fish, Two Fish, in the core set), none
+> lost, no progression placement moved; the shift rule alone changes no
+> dance's outcome or placement.
+>
+> **A shadow roll away keeps the shadows' grouping (2026-12-04)**: a
+> `roll_away` with the shadows, danced one band phase over because that is
+> where they stand, leaves the set in that phase, so the next figures are
+> danced with the couples it made (`taxonomy.md` `roll_away`). From Hudson's
+> note on Roadkill; limiting it to the roll away is the agent's call.
+> Against `rubric` at `dd068262`: 4,885 to 4,898 compiled in scope (of
+> 5,816), 13 gained (Roadkill and its alternate, Where Will I Be and its 2010
+> alternate, six Dar Trek Voyager versions, Whitewater, Whitewater Roll,
+> Janet's Journey A), none lost, 2 in the core set.
+>
+> **Short waves: the Gravitational Wave Detector, and a pass through out of
+> short waves (2026-12-04)**: `form_short_waves` whose stated centre the set
+> does not give re-checks each hands four with one side of the set, or both,
+> trading rows, every dancer keeping their side and moving one row; and a
+> `pass_through` along the set from short waves keeps the wave's columns, so
+> it lands in short waves with the couple beyond, the compiler retrying the
+> side-line reading when that fails (`fundamentals.md` §8.5.10, §8.5.11).
+> Both user-ruled (Hudson on Summer of '94 and Serendipity), as is trading
+> rows for every short wave and for a one-role slide's own wave (Hudson,
+> 2026-12-04); the other details are the agent's calls. On `7f6e3804` against `rubric` at `ac36ed41`: 4,843 to
+> 4,885 compiled in scope (of 5,820; 5,816 after), 42 gained, none lost, 7 in
+> the core set.
+>
+> **Same-role swings in the centre, and the Spin Orbit Decoupler
+> (2026-12-03)**: a `role1s` or `role2s` swing is danced in the centre of the
+> set, from one side, across or diagonally, each dancer returning to their
+> own place; when the next figure refuses or the dance lands elsewhere, the
+> compiler retries with the two of each pair in each other's place
+> (`fundamentals.md` §8.5.9, `taxonomy.md` `swing`). Both are user-ruled
+> (Hudson on Fool Around for Lori); the details are the agent's calls.
+> Against `rubric` at `e02ca3dc`: 4,811 to 4,824 compiled in scope (of
+> 5,821), 13 gained, none lost, the core set unchanged; 8 from the centre
+> swing alone and 5 needing the Decoupler. No compiling dance changed.
+>
+> **A group's slide alone, and a full hey's wave (2026-12-03)**: a
+> `rory_o_more` whose `twoPlaces` group is named, where everyone sliding
+> would step a dancer off the grid, is danced as that group's slide alone,
+> the wave's centre pair passing each other ("Men slide right (past M)"),
+> when everyone slides, every facing is settled and the pair slide toward
+> each other;
+> and a centre-opening full `hey` now has a short-wave reading, its inner
+> pair as the centres (`taxonomy.md` `rory_o_more`, `fundamentals.md`
+> §8.5.8). Both are the agent's calls, from Hudson's go-ahead on "slide
+> right (past X)"; the user-ruled Rory reading is still tried first.
+> Against `rubric` at `8866d1ee`: 4,784 to 4,800 compiled in scope (82.2%
+> to 82.5%), 16 gained (three in the core set: Rick O'Shay's Hay, The Queen
+> Bee and Catch Me if you Can), none lost; 13 from the Rory reading, 3
+> (Rick O'Shay's Hay and both Queen Bees) needing both. One compiling
+> dance, Pull a Fast One (6910), moved its assumed progression from the
+> hey marked "~" to the next-neighbour placement, through the full hey's
+> reading.
+>
+> **One role's slide (2026-12-03)**: Hudson's note on Renewal (10679):
+> "Women slide right (past W)" after a balanced wave is the women passing
+> in the centre while the men stay put. He chose to record it as the role's
+> Rory O'More (`who: role2s`) rather than `twoPlaces`, so the import now
+> writes `who`. `rory_o_more` with a role `who` trades the role's two
+> centres and refuses otherwise, and forms that role's wave from the side
+> lines (`taxonomy.md` `rory_o_more`). The import now carries a balance's
+> hands back to a short wave formed at the end of the previous phrase
+> (Hudson, 2026-12-03: read the stated hands rather than guess), and a
+> refusal after a whole-turn allemande is retried from the reading of the figure before it
+> (`fundamentals.md` §8.5.8); these are the agent's calls. Against
+> `rubric` at `b85777f9`: 4,825 to 4,826 compiled in scope (of 5,821), 3
+> gained (Renewal, in the core set, Angle of Incidence and The See Saw
+> Surfer) and 2 lost (Kindred Spirits {no neighbor swing} and Sliding
+> Waves). Both lost dances form their wave in the phrase before its
+> balance, and Rubric's wave there disagrees with the hands the balance
+> states; they compiled only while those hands were dropped Hudson chose
+> (2026-12-03) to carry the hands for every wave anyway.
+>
+> **A shift in a meanwhile reads its starting facing (2026-12-03)**: in a
+> `meanwhile`, a `shift` part's `left` and `right` are now read from the way
+> each shifter faced when the meanwhile began, not from a facing another part
+> gave them. Hudson's note on Maid Marian's Fancy asked why its "N2 women
+> allemande left 3/4 || Men shift left" failed where Mary Cay's Reel's did
+> not: the women's ¾ turn from their hold re-faced the men beside them along
+> the set, and the shift then had no reading for "left" (Mary Cay's shift
+> shares a meanwhile with the women's first allemande instead). Reading the
+> starting facing is the agent's call. Against `rubric` at `dfcb6ad4`: 4,777
+> to 4,784 compiled in scope (of 5,820), 7 gained (Maid Marian's Fancy, The
+> Handmaid's Tale, For David, Triptoflurry, David K's Reel, Reeling Him In,
+> One-Third Century Reel, every one an N2 allemande beside a shift), none
+> lost. In Maid Marian's Fancy the men still stay where they are, by fuzzy
+> travel, because they stand beside the women's wave.
+>
+> **Multiple progressions placed in full (2026-12-03)**, from Hudson's
+> positioning-sheet answers on three Double dances. The N2 reading now
+> places a Double dance's last progression, when no farther neighbour marks
+> it, on the hey marked "~" or else the last figure; a multiple progression
+> tries the N2 reading first when it places every progression; a multiple
+> progression with one "face next" figure per progression progresses on
+> those figures; and a flagged Becket `petronella` sends an end pair of two
+> couples' dancers out where it stands, to come back traded beside their
+> partners (`fundamentals.md` §10.2.3). All four were the agent's calls
+> (ratified by Hudson 2026-12-03) generalising Hudson's positions for A Dance for Rose 2, Rory O'Most and
+> Pigtown Petronella (`implementation.md` §10.1). Against `rubric` at
+> `8866d1ee`: 4,784 to 4,793 compiled in scope (of 5,820), the core set
+> from 595 to 597 (`diagnostics/core-ids.txt`), 9 gained (Pigtown Petronella
+> in the core set and its variant, 500 Miles, One Step at a Time in the core
+> set, Passers By, Midsummer Nightmare, The Teaser, A Rock in the Storm,
+> California Star Boxing Flea, Airdance), none lost. The placements of 206
+> compiling Double and Quadruple dances moved or gained a later flag. The
+> Second Ring and its blues variant, and Pigtown Breakdown, have two "face
+> next" petronellas too and still fail.
+>
+> **A ricochet hey's second pass stays on its own side (2026-12-02)**: a
+> centre-opening `hey` whose first centre meeting ricochets (`rico1`) is now
+> checked as passing the end dancer on each centre dancer's own side, not the
+> far one, when its `pass2` anchor is linted. Warnings only; the weave is
+> unchanged. Hudson asked for the ricochet hey's placement to be inspected;
+> the placement itself held up (dancing the Caller's Box's three-pass
+> ricochet, stopping at the ricochet, lost 34 dances and gained none;
+> swapping which pair each flag suppresses lost 20 and gained 1), so the
+> change is to the lint only, and it is the agent's call. Against `rubric`
+> at `46aa9c5b`: 4,777 compiled in scope before and after; the
+> misdescribed-second-pass warning falls from 104 to 42 across the corpus,
+> cleared from 59 dances and newly raised on 1 (Bobbing for Isaacs); Chili
+> Rubbed Contra keeps its one warning, now naming a different pair.
+>
+> **Shoulder rounds and heys leave short waves too (2026-12-02)**: the
+> short-wave retry (`fundamentals.md` §8.5.8) now also reads a
+> `shoulder_round` that is not a quarter, and a `hey` whose last pass is in
+> the centre, counting a centre-opening half hey as the Caller's Box's three
+> passes ("WR;PL;MR"); and a shoulder round ¼ or ¾ from a wave on its
+> shoulder side turns rigidly from there, as an allemande does (§8.5.7).
+> From Hudson's notes on New Suspect Reel, Cha Cha Chatham and The Two
+> Gypsies. Hudson ratified the shoulder round's turn (always on) and a
+> moved-on hey having no reading; the ricochet walk and reading from the
+> settled set are the agent's calls. Against `rubric` at `261af727`: 4,753 to 4,777 compiled in
+> scope (81.7% to 82.1%), 24 gained (one, Coppertunity Knocks, through a
+> ricochet hey's reading), none lost, the core set unchanged. Two
+> compiling dances moved their assumed progression to the last figure: A
+> Dance for Rose 2 (12615) and Rory O'Most (17848).
+>
+> **N2, N3 and N4 counted from original places (2026-12-02)**: after a
+> progression a distance figure travels the distance left, but the couples
+> it meets must have started the named distance apart (user-ruled; the
+> check used to compare the distance left). Measured against `rubric` at
+> `3a64ef83`: 4,660 to 4,678 compiled in scope (80.0% to 80.4%), the core
+> set from 597 to 599, 18 gained (The Round Trip, Do Re Mi Re Do, the three
+> Touch and Go versions among them) and none lost. Two dances now reach a
+> deferred diagonal hey and leave scope. Ten compiling dances changed their
+> assumed progression, most back to the N2 reading they had before end
+> crossing became a plain pass (Alex is an Aries, Epiphany, both Four Have
+> Sprung versions, Not So Fast!). Also checking figures with nothing left to
+> travel lost 83 and was not taken (agent's call).
+>
+> **The Ring of Power (2026-12-02)**: a reach leaves the dancers in the
+> ring it found, and a pass through along the set walks them into the
+> other one, so the figures between are danced there (`fundamentals.md`
+> §10.9; user-ruled from Hudson's positions for The Hobbit and Elevenses,
+> and named by him). A retry over the whole dance, like end crossing. Under
+> it an across chain or hey after a reach is not moved one phase over, and a
+> fold refuses a progression that leaves a hands four holding two 1s or two
+> 2s couples (both the agent's calls, from review: Paper Lantern and three
+> more had compiled that way). Measured against `rubric` at `986c7571` for
+> the whole change (end crossing as a plain pass, the waiting-out skip,
+> reaching pass throughs and the ring): 4,628 to 4,660 compiled in scope
+> (79.5% to 80.0%), the core set from 592 to 597, 38 gained and 6 lost (both
+> Sure Shots, Pass the Pie, Request and Receive B, A Moment in Time,
+> Salutation {alternate}, all on the positioning sheet), no crashes. The two
+> whole-dance retries gain 43 and lose none against the same code with both
+> off. Four compiling dances moved their assumed progression: three through
+> the reaching pass throughs (Air Dance {double progression version}; Dance
+> One, Pass Two; Right & Left Reel) and one, Not So Fast!, through the
+> retries, from the hey marked "~" to the last figure.
+>
+> **Indecent starts with the 2s improper, and a turn alone before an N2
+> right and left through progresses (2026-12-02)**: two of Hudson's
+> failure-sheet notes of 2026-11-25. Caller's Box's "Duple Minor - Indecent"
+> was read as Duple Improper, with a warning. It now has its own start, the
+> 1s proper and the 2s improper (Circular Logic note), each couple crossed
+> for its Duple Improper facing, and an end couple stands crossed at either
+> end as that start does (the agent's calls). Of the corpus's 136 Indecent
+> dances, the in-scope failures went from 69 to 16. The `compendium_core`
+> import read "Right and left through with neighbor N2" as a plain
+> `right_left_through` and dropped the N2; it now keeps it as the note
+> `with N2` (the agent's call), so the next-neighbours reading places the
+> progression on the figure before, the turn alone in Portland Reel and The
+> Eighteenth of January (Hudson's notes on 11179 and 11480). Measured
+> against `rubric` at `83600a24`: 4,678 to 4,747 compiled in scope (80.4% to
+> 81.6%), in-scope core failures 78 to 76 (Rhyme or Rhythm, Slam Poetry), 71
+> gained (55 from the start, 16 from the note, Contra Madness among them) and
+> two Indecent dances lost, which had compiled from the Duple Improper start:
+> Passing Through (10637, now lands elsewhere) and Epiphany (18953, now
+> refused at its partner swing).
+> **A chain's courtesy turn ends on the side of the pull-by hand
+> (2026-12-02)**: from Hudson's Summer Time Reel note (11551) of 2026-11-25.
+> A chain used to swap the chaining dancers and leave the turners where they
+> stood. Now each chained dancer ends beside whoever courtesy turns them, on
+> the right after a right-hand chain and on the left after a left-hand one,
+> both facing into the set. Measured against `rubric` at `01ed9dca`: 4,747
+> to 4,753 compiled in scope (81.6% to 81.7%), 20 gained (Summer Time Reel,
+> four Weathervanes, three Merry Dance versions, Jackson Four and more) and
+> 14 lost. Thirteen of the lost dances have a Caller's Box "Ladies chain ...
+> (along the set)", which the import reads as an across chain (most are
+> Sicilian circles, read as Duple Improper); they had compiled through that
+> misreading. The fourteenth is Carried Away (214), a Becket diagonal chain
+> to the shadow, now refused at a later next-neighbours swing.
+>
+> **Shadows pair alike at both ends of the set (2026-12-03)**: a figure
+> naming shadows now pairs as many dancers as it can, and among those
+> pairings takes the one with the most pairs by couple number rather than
+> by the end wrap (agent's call, from Hudson's report note on In Cahoots).
+> When a couple comes back in at an end, the end hands four holds it and the
+> set's last hands four together, and both pairings match there. Taken in
+> order, the couple was paired first at the top, where its row is listed
+> first, but at the bottom the last hands four's two dancers took each other
+> and left the couple out, and the wrong pair was then remembered as shadows
+> for the rest of the dance. Measured against `rubric` at `8866d1ee`: 4,784
+> of 5,820 to 4,786 of 5,821 compiled in scope, core in-scope failures 74 to
+> 73, no previously compiling dance lost. Now compiling: In Cahoots (10508,
+> core) and Moving Day (15858). Maybe You Should Write an Easy Dance (634)
+> gets past a deferred shoulder round and now refuses at the partner swing
+> after it. `swing` and `promenade` still pair by side column first. A
+> remembered shadow pair that would leave more dancers unpaired now gives way
+> to this largest pairing rather than to first match, so it gives way in more
+> bands; the measurement above includes that.
+>
+> **Lines of four from a swing, and the Swingline Stapler (2026-12-04)**,
+> from Hudson's positioning-sheet answers on Kindred Spirits and Ups and
+> Downs. A swing finishing across, danced from a line of four, takes the
+> line's halves as its pairs and returns each to its own side
+> (`fundamentals.md` §8.1; agent's call generalised from Hudson's Kindred
+> Spirits grid). The Swingline Stapler, named by Hudson, starts a dance whose
+> Caller's Box record begins in a line of four facing up or down and which
+> ends with a swing from where that swing leaves the improper start, the
+> ones or twos in the centre when they swing; the import tries it as a last
+> retry and keeps it only if it compiles (§10.10). Measured against `rubric`
+> at `cba2fa12`: 4,942 to 4,953 of 5,816 compiled in scope, 11 gained and
+> none lost, core unchanged (43 in-scope failures). The swing out of a line
+> gained 7 (Kindred Spirits among them) and the Stapler 4 (The Uphill Train,
+> Footloose Contra, Pizza Shop, Lazy Sunday). Then, under the Stapler, the
+> expected end became the progressed lines of four, the end hands fours
+> included (user-ruled 2026-12-04, Hudson), which compiles Ups and Downs
+> (19710, core): measured against `rubric` at `734e42e5`, 1 gained (core),
+> none lost.
+>
+> **A couple sent out mirrors the circle ½ (2026-12-02)**: a couple waiting
+> out at an end because a figure other than a progression sent it out (a
+> pass through along under the Ring of Power) trades sides when a circle
+> takes everyone in the set across (`fundamentals.md` §10.7.1; user-ruled
+> from Hudson's positions for Elevenses, whose figures 4 to 10 now match
+> them). Limiting it to circles and to couples sent out mid-dance is the
+> agent's call, as is counting a swap made without a progression (end
+> crossing's swing with the couples a distance on) as a change-over.
+> Measured against `rubric` at `0787eb9a`: no dance gained or lost (4,777 of
+> 5,820 in scope, core set 601, no crashes), and no compiling dance changed
+> its assumed progression (the same at `83600a24`, 4,678). Mirroring the same couples after any figure that
+> takes everyone across lost 10; mirroring every couple out lost 29 in
+> circles alone and 368 after any such figure.
+>
+> **Hudson ratified the `shift` and across-quarter calls (2026-12-01)**:
+> staying put when the place is taken, two shifting into one cell both
+> staying, a `meanwhile`'s shift danced after its other parts, and an
+> allemande ¼ or ¾ across the set landing in the centre column are now
+> user-ruled. The other `shift` calls (dancers waiting out, the settle
+> fallback beside a wave, deferring a dancer facing along the set) remain
+> the agent's.
+>
+> **Synced with `main` (2026-12-01)**: `rubric` took `main` at `31429c4c`.
+> Its taxonomy v40 adds four dancer sets, the role1s and role2s among the
+> previous and next neighbours (`prevRole1s` … `nextRole2s`), which the
+> Caller's Box import now writes for `N2 Men allemande left` where it wrote
+> `role1s` with the note "with N2". Unread, they deferred 178 dances, 69 of
+> which had compiled. In a figure's own `who` they are now read as the plain
+> role (deferred in any other slot), an open chain whose first allemande
+> names one is still an open chain, and a `nextRole…` token marks the
+> progression as the note did (`taxonomy.md`, "The `who` vocabulary"; the
+> agent's calls). Not matched to the old reading: the same import change
+> turns `N2 Men roll away neighbor` into `whom: nextNeighbors` and `N2 Men
+> cross trails` into `who: nextNeighbors`, which were a skippable note and
+> are now param mentions of the next neighbours. The import also reads "men turn around" as
+> a `turn_alone` figure of its own rather than a note. Against `rubric` at
+> `4d0d0f90`: 4,573 of 5,792 to 4,582 of 5,822 compiled in scope (79.0% to
+> 78.7%), the core set 581 to 583. 10 dances now compile and 1 no longer
+> does: All Summer (16600), whose "[with N3]" now sits on the split-off
+> `turn_alone` and so moves its second progression one figure on. 27 dances
+> that were free text now import and refuse at a figure (4 more compile, and
+> are among the 10), which is most of the fall in the rate. Mary Cay's Reel (10579) still refuses: its "N2 women
+> allemande left 3/4" is now `nextRole2s`, but this reading pairs whichever
+> women stand together, as before.
+>
+> **A dance can go on from the short waves an allemande leaves (2026-11-24)**:
+> when the figure straight after an allemande refuses, or the whole dance
+> lands somewhere other than its expected end, the compiler dances on again
+> from the allemande's short-wave reading: an allemande in the centre steps
+> its pairs one column in, and one on the side forms the short wave whose
+> centre joins the other hand (user-ruled 2026-11-24, both triggers;
+> `fundamentals.md` §8.5.8). The centre pair of a short wave now also turns
+> rigidly into a centre long wave (§8.5.7; the agent's call, which Hudson
+> said was worth keeping). Against `rubric` at `4cc6c406`: 4,484 of 5,617 to
+> 4,532 of 5,623 compiled in scope (79.8% to 80.6%), the core set 573 to 577,
+> no previously compiling dance lost. 48 dances now compile, among them
+> Jerry Goes to Camp (10518) and Top Spin (11211); 44 of them through the
+> retry after a mismatch. The First Fling of Fall (2983) went from refusing
+> to mismatching.
+>
+> **A Progressed Improper end is the Duple Improper end, swapped (2026-11-24)**:
+> the oracle now takes the Duple Improper end state for the same number of
+> progressions and swaps the 1s and 2s within each hands four (user-ruled
+> 2026-11-24 for a double; applying it at every count is the agent's call).
+> It replaces the entry below, whose rule matches this one at an odd count
+> and differed at an even one. Against `rubric` at `3051da0f`: 4,479 of 5,617
+> to 4,481 of 5,617 compiled in scope (79.8%), the core set unchanged at 573,
+> no previously compiling dance lost. A Rose by Another Name (519) and The
+> Last Wednesday (18654) now compile.
+>
+> **A couple waiting out at an end passes the next one in (2026-11-24)**: in
+> a Double or Triple Progressed Improper dance the oracle's second round put
+> the arriving couple on top of the one already waiting out at each end, and
+> the compile crashed. That couple now passes the arriving one, travelling on
+> its new number, so Progressed Improper after `n` rounds lands where Duple
+> Improper does after `n + 1` (agent's call from Hudson's note on Men at
+> Work, whose triple ends with D at the top and B beside F; `fundamentals.md`
+> §10.3.2). The failure report's next-round reading, which asks the oracle
+> for one round more, no longer throws on a mismatching single Progressed
+> Improper dance either. Against `rubric` at `0bc7a3cc`: 4,452 of 5,590 to
+> 4,454 of 5,590 compiled in scope (79.7%), the core set unchanged at 573,
+> no previously compiling dance lost. Men at Work (14689) and Morland Magic
+> (14692) now compile; A Rose by Another Name (519) now mismatches instead of
+> crashing, in its end rows only, where its two assumed progressions fall on
+> the wrong figures.
+>
+> **"Hey 1/2 (…); face N2" stops after three passes (2026-11-24)**: the
+> Caller's Box bridge reads that half hey as a less-than-half hey meeting the
+> next neighbours, and the hey dances it as its first three passes, stopping
+> where the last pass would begin (user-ruled
+> 2026-11-24 for that wording only; leaving ricochet and "~" heys alone, and
+> the side-opening walk, are the agent's calls; `taxonomy.md` `hey`).
+> Against `rubric` at `62ff7198`: 4,481 of 5,617 to 4,484 of 5,617 compiled
+> in scope (79.8%), the core set unchanged at 573. The Girls of Saint Louis
+> (10023, 6067), The King's Reel (11282) and Mary Mary (1182) now compile;
+> Roll Reversal (10697), which compiled only with the fourth pass, now
+> refuses, and shipping with that loss was Hudson's call.
+>
+> **A dance one column off still compiles (2026-11-24)**: a dance whose
+> final state has every dancer in the expected row, with the expected number
+> and in the row's expected order, but some up to one column to the side
+> (ending in a wave rather than on the side lines), now compiles with an
+> `endedColumnOffset` warning instead of mismatching (user-ruled 2026-11-24
+> from Hudson's note on Chuck the Budgie; the number and order guards and the
+> warning are the agent's calls). The Caller's Box bridge retries its
+> alternative progression placement on such a near miss and prefers an exact
+> match. Against `rubric` at `f628f80b`: unchanged at 4,435 of 5,590 compiled
+> in scope (79.3%), the core set unchanged at 568; no corpus dance ends as
+> such a near miss today. Chuck the Budgie (10345) still
+> mismatches: its couples end a row out, which Hudson ruled an input issue
+> (the source should record it as progressed improper).
+>
+> **An open chain closes with a full allemande (2026-11-24)**: where Caller's
+> Box writes an open chain as a titled line over the chainers' allemande half
+> and a courtesy allemande "3/4", the bridge now dances that courtesy
+> allemande once around in full (Hudson's report note on Every Second Counts:
+> it should be a full allemande, and the source uses quarter allemandes
+> inconsistently; reading every open chain that way, and its limits, are the
+> agent's calls). Against `rubric` at `cc543ed3`:
+> 4,277 of 5,423 to 4,298 of 5,423 compiled in scope (79.3%), the core set
+> 551 to 554, no previously compiling dance lost. Every Second Counts (10417)
+> now compiles, with 20 others. The Prodigal Daughter (84) still fails, now
+> refused at an allemande with the next neighbours rather than mismatching
+> at the end.
+>
+> **A Becket dance's only slide is a progression move (2026-11-24)**: in a
+> single-progression Becket dance (including one whose source states no
+> tier) whose only slide or slice, counting those inside containers but not a
+> Rory O'More's slide, is a `slide_along_set` or a straight slice by couple,
+> the import now treats that slide as a progression move in either direction
+> and wherever it falls, alongside the diagonal chain, right and left through
+> and pass through along the set; the first of them progresses (Hudson's
+> report note on Apogee: the slide right is the progression; applying it to
+> every such dance, and those limits, are the agent's calls). Against
+> `rubric` at `75e4e565` (whose corpus result matches `253f56db`'s): 4,240 of
+> 5,425 to 4,277 of 5,423 compiled in scope (78.9%), the core set 547 to
+> 551, no previously compiling dance lost. Apogee (10265) now compiles, with
+> 36 others. Two failing dances now get further and stop at a deferred
+> figure, so they leave the denominator: More New-mown Hay (3115, at a hey
+> stopping mid-pass) and Salute to Dave Colestock (14148, at an
+> across-the-set quarter allemande).
+>
+> **Refused when keeping remembered shadows would strand a couple
+> (2026-11-24)**: where a remembered shadow pair stand beside each other and
+> keeping them would leave dancers in the hands four unpaired who could all
+> have been paired, a figure that asks for shadow pairs is now refused instead
+> of falling back to first match (user-ruled 2026-11-24, for that pair with
+> partners across; testing against the largest pairing, and leaving a pair
+> across the set to pair as before, are the agent's calls). Against `rubric`
+> at `253f56db`: 4,240 of 5,425 compiled in scope (78.2%) before and after,
+> the core set unchanged at 547, and no dance changes outcome: no corpus dance
+> reaches the case ruled on.
+>
+> **Shadows who remember each other dance together (2026-11-24)**: within a
+> hands four, a figure naming shadows pairs two dancers who remember each
+> other as shadows first, then the rest as before (the user's 2026-11-23
+> ruling that your shadow is the same dancer all dance; pairing only a mutual
+> memory is the agent's call; where the remembered pairs strand dancers it
+> falls back to first match, except in the case refused in the entry above). At an end with nobody out the shadow wraps to
+> the neighbour, and the first match had been taking one of a remembered
+> pair. Against `rubric` at `9680f588`: 4,228 of 5,425 to 4,240 of 5,425
+> compiled in scope (78.2%), the core set 544 to 547, no previously compiling
+> dance lost. Now compiling: Lauren's Lagniappe (10025, 6086, 6087), Sawdust
+> Liquor (10027, 6126), Chaos Pie (10338), Spare Parts (12030), Train Delay
+> (14841), Head of the Bed (4528), Salute to Denice Reese (5437), Moonshadow
+> (7966) and Honeyville (7969).
+>
+> **A diagonal chain from beside a neighbour is to a shadow (2026-11-24)**:
+> each robin who stood beside a neighbour before a diagonal chain remembers
+> the lark she ends beside as her shadow (user-ruled: the pairing comes from
+> where the dancers stand, not from Caller's Box's "to shadow"). A shadow
+> promenade across now reads each side column for its own pair, so at an end
+> where the shadow wraps to the neighbour a dancer who also matches someone
+> across the set no longer hides the pair beside them (agent's call). Against
+> `rubric` at `fd6083a1`: 4,194 of 5,426 to 4,195 of 5,425 compiled in scope
+> (77.3%), the core set unchanged at 544, no previously compiling dance lost. South
+> Carolina Education Lottery (2411) now compiles. Lauren's Lagniappe (10025)
+> and Sawdust Liquor (10027) get past the shadow figures and still refuse at
+> the B2 partner swing, in the top hands four. One refused dance (15111) now
+> reaches a deferred allemande and leaves the scope.
+>
+> **An arch and dive from a line of four bends it first (2026-11-24)**: "in
+> a line of four, go up the hall; ones arch, twos dive" bends the line into a
+> ring before the couples trade, and the Caller's Box bridge takes an arch and
+> dive straight after a hall figure as the progression (both user-ruled). The
+> bridge also reads a hall figure noted "backwards" as a line backing along the
+> hall. The bend geometry, that reading and the progression rule's scope are
+> the agent's calls. Against `rubric` at `fd3447ef`: 4,073 to 4,090 of 5,257
+> compiled in scope (77.5% to 77.8%), the core set unchanged at 532, no
+> previously compiling dance lost. 17 dances now compile, among them Peekaboo
+> Street (14834) and Ends Turn in Contra (11511). Contra Madness (1013) still
+> refuses, at its N3 swing: it needs a second progression. Three refused
+> dances now mismatch (2012, 5397, 16963).
+>
+> **A hey after an N2 figure follows it too (2026-11-24)**: a hey straight
+> after a figure danced one grouping over is danced there, like the chain
+> (the agent's call, from the maintainer's notes on Haven't We Met Before?
+> and Hey-ja Vu). Against `rubric` at `db0f6537`: 4,090 of 5,257 to 4,092 of
+> 5,254 compiled in scope (77.9%), the core set from 532 to 533, losing none.
+> Blue and Green Candles (16101) and Waylaid in Tulsa (4960) now compile, four
+> refused dances now run to the end and mismatch, and three now stop at a
+> deferred figure past the hey and leave the scope (945, 946, 18296).
+>
+> **N3 and N4 place later progressions (2026-11-23)**: on the N2 retry, a
+> Double dance flags its second progression by the first N3 mention and a
+> Triple its third by the first N4 (user-ruled). Against `rubric` at
+> `52009f35` it took the count from 3,835 to 3,874 of 5,119 compiled in scope
+> (74.9% to 75.7%), and the core set from 515 to 519, with no previously
+> compiling dance lost; 30 refused and 9 mismatched dances now compile.
+> Mallomars (10095) now progresses where the maintainer reads it: after the
+> ones' swing and at the allemande that faces N3.
+>
+> **The swung couple walks into the line (2026-11-23)**: a hall figure's
+> gather now walks a couple facing the other along the hall into the middle
+> of that couple's row (the maintainer's choice of a positional guess, since
+> the import drops the stated order). Against `rubric` at `1d5a62bd` it took
+> the count from 3,779 to 3,835 of 5,119 compiled in scope (73.8% to 74.9%),
+> and the core set from 512 to 515; 10095 Mallomars, which the maintainer
+> flagged, now compiles. Six dances that compiled no longer do. Three were
+> expected: 3475 and 13043 (Merry Dance, whose opening line wants the ones on
+> the ends) and 7387 Jackson Four, which now progresses at its bend the line,
+> ahead of the assumed progression. Three are not yet explained: 17577
+> Topsy-Turvy and 5502 The New Flow (a hand cast follows the line) and 2109
+> Penguin Quits (its bend the line leaves the twos below the ones, where the
+> next figure's "[with N2]" wants them above). A line formed in one row of a
+> band whose other row is still occupied is no longer collapsed as a wave (it
+> crashed Garden Gate).
+>
+> **"Twos swing" (2026-11-23)**: the twos swing in their own row and finish
+> facing up, toward the ones (user-ruled). Against `rubric` at `080d9f1c` it
+> took the count from 3,761 to 3,779 of 5,119 compiled in scope (73.5% to
+> 73.8%), and the core set from 511 to 512, with no previously compiling dance
+> lost; 10 dances that refused now get further and mismatch.
+>
+> **An unstated short-wave pairing warns (2026-11-23)**: `form_short_waves`
+> and `pass_the_ocean` with no stated `sides` or `center` form with whoever is
+> in position and raise `unstatedPairing` instead of refusing (user-ruled).
+> Against `rubric` at `dfc97ef5` it took the count from 3,729/5,122 to
+> 3,761/5,119 compiled in scope (72.8% to 73.5%), and the core set from 507
+> to 511, with no previously compiling dance lost; 10 dances that refused now
+> get further and mismatch. The in-scope denominator fell by 3 because 159,
+> 11216 and 13801 now get as far as a partial `hey`, which is an agreed
+> exclusion.
+>
+> **N2 notes place the progression (2026-11-23)**: when the positional
+> placement does not compile, the retry now also reads a figure's note, so
+> "[with N2]" and "face N2" place an unflagged progression (user-ruled).
+> Against `rubric` at `9c32153f` it took the count from 3,547 to 3,729
+> compiled in scope (69.3% to 72.8%), and the core set from 488 to 507
+> (`core-set-seattle.txt` with the core-set decisions applied). One dance that
+> compiled now mismatches: 16101 Blue and Green Candles, whose first "[with
+> N2]" note comes before the param reach that used to place it. Letting
+> params win instead saves it but loses 85 others. The excursion skip on its
+> own is net +1 (it keeps 14072 and 14858 and costs 13597).
+>
+> **"Ones swing" (2026-11-23)**: the ones swing in their own row and finish
+> facing down, toward the twos (user-ruled). Against `rubric` at `59dfdd15`
+> it took the count from 3,352 to 3,536 compiled in scope (65.6% to 69.4%),
+> and the core set from 485 to 487, with no previously compiling dance lost;
+> 65 dances that refused now get further and mismatch, and 15 now reach a
+> deferred figure, which takes the in-scope count from 5,108 to 5,093 (on the
+> old count the rate would be 69.2%). Most of the new mismatches gather the
+> swung ones into the outside of a line of four, which needs a ruling. Five
+> of the compiled dances write "Ones swing; face up", a facing the import
+> keeps as a note, so they compile with the ruled `down`.
+>
+> **`circular_hey` (2026-11-23)** is built on the agent's reading of the core
+> definition, not yet ruled. Against `rubric` at `5f683503` it took the count
+> from 2,843 to 2,849 compiled in scope, with the core set unchanged at 410 and
+> nothing lost.
+>
+> **`cast` (2026-11-23)** is built on Hudson's ruling for up and down casts,
+> one place only. Against `rubric` at `2bf7a0e1` it compiles no new dance yet:
+> 147 of the 202 dances it unblocked first stop at a `down_the_hall` led by part
+> of the set (mostly "ones lead down"), which was then deferred (built since;
+> see below). The count stays
+> at 2,849 (the in-scope denominator grows from 4,506 to 4,539), the core set at
+> 410, and nothing is lost.
+>
+> **`modifier` and `meanwhile` (2026-11-23)** are built on user rulings
+> (`taxonomy.md`, "Containers"). Against `rubric` at `14ada564` they took the
+> count from 2,849 to 3,031 compiled in scope (the denominator grew too, from
+> 4,539 to 4,824, as dances these had blocked now reach a verdict), and the
+> core set from 410 to 435, with no previously compiling dance lost. No
+> corpus dance has two meanwhile parts moving the same dancer.
+>
+> **Hall figures led by part of the set (2026-11-23)** are built on Hudson's
+> rulings ("ones lead down/up" and "go down/up the outside" move the set like a
+> cast). Against `rubric` at `ee39d32f` they took the count from 3,031 to
+> 3,116 compiled in scope (the denominator grew from 4,824 to 4,970), with the
+> core set unchanged at 435 and no previously compiling dance lost. Of the 85
+> new passes, 36 are triple-minor dances, which this compiler reads as Duple
+> Improper (with its existing warning). Five of the 85 (two duple, three
+> triple) lead past two couples in their text, which the import drops, and
+> compile on a one-place reading. Five dances that refused now mismatch.
+>
+> **Side-opening half heys (2026-11-23)** are built on Hudson's ruling: they
+> end like a centre-opening half hey, each pair exchanging. Against `rubric` at
+> `f18e1b68` they took the count from 3,116 to 3,236 compiled in scope (the
+> denominator grew from 4,970 to 5,104), and the core set from 435 to 458, with
+> no previously compiling dance lost. All 120 new passes are duple improper or
+> Becket; 17 dances that refused now mismatch.
+>
+> **Hall round trips (2026-11-23)** follow Hudson's ruling that a lead out
+> immediately followed by a lead back moves nobody else. Against `rubric` at
+> `29402576` they took the count from 3,245 to 3,253 compiled in scope (the
+> denominator grew from 5,102 to 5,111), with the core set unchanged at 459
+> and no previously compiling dance lost or changed.
+>
+> **Three Caller's Box line shapes that stayed free text (2026-11-24)** now
+> import, on Hudson's rulings: `N2 Men allemande left 3/4` reads as the two
+> larks allemanding with a `with N2` note (never as next neighbours), a hey
+> pass list may name same-role neighbours (`SRN`), with `with hands` and a
+> trailing `[with N1]` kept as notes, and `Pass the ocean (to wave of four
+> (NR,WL))` reads its nested wave. The change is in `compendium_core`'s
+> Caller's Box dialect. Against `rubric` at `fd3447ef` it took 232 dances out
+> of the free-text group and the count from 4,073 to 4,176 compiled in scope
+> (the denominator grew from 5,257 to 5,430, so the rate fell from 77.5% to
+> 76.9%), and the core set from 532 to 543 (`core-set-seattle.txt` with the
+> core-set decisions applied), with no previously compiling dance lost. Of the other 129, the largest group (about 25) is a same-role
+> allemande across the set landing in a wave, which is deferred.
+>
+> **Four more Caller's Box line shapes (2026-11-24)** now import, on Hudson's
+> rulings of what each means (accepting the double slice's neighbour spellings
+> is the agent's call): `Hey 1/8 (WR)` is one pass by (`pass_by`, the robins by the right
+> shoulder, note `1/8 hey`); `As couples, neighbor do si do` is the neighbour
+> do si do with the note `as couples`; `Partner Jersey twirl` is a California
+> twirl with the note `Jersey twirl`; and a double slice whose diagonals meet
+> a neighbour and then the next one (`N1` then `N2`, `N2` then `N3`) is the
+> diagonal-return slice, as the `S1`/`S2` spelling already was. Against
+> `rubric` at `a657a6b0` it took 169 dances out of the free-text group and the
+> count from 4,318 to 4,435 compiled in scope (the denominator grew from 5,426
+> to 5,590, so the rate fell from 79.6% to 79.3%), and the core set from 556 to
+> 568 (`core-set-seattle.txt` with the core-set decisions applied), with no
+> previously compiling dance lost. Of the other 52, 32 refuse, 16 mismatch, 3
+> reach unsupported figures, and one, A Rose by Another Name (519), now reaches
+> a `gate` in a progressed-improper start that crashes the compiler (see
+> Known crashes).
+>
+> **Two more Caller's Box line shapes (2026-11-24)** now import, on Hudson's
+> "try it and see" (each reading is the agent's call): `Men go forward` then
+> `Men bring back partner` (or `neighbor`) folds into one `give_and_take`, and
+> `Men balance long wave in center` on its own line, if nothing else claimed
+> it, is a `balance` of that role with the note `long wave in center` (nothing
+> checks that a wave is standing; a balance moves nobody).
+> Against `rubric` at `f628f80b`, and again at `75190a5f` with the same
+> result, they took 37 dances out of the free-text
+> group and the count from 4,435 to 4,460 compiled in scope (the denominator
+> grew from 5,590 to 5,617, so the rate went from 79.3% to 79.4%), with the
+> core set unchanged at 568 and no previously compiling dance lost. All 25
+> new compiles are give and takes. The 12 new refusals are dances whose wave
+> balance now imports: 9 then refuse at a same-role allemande across the set
+> that lands in a wave, which is deferred, one at a diagonal hey, one at a
+> wave of four and one at a swing whose pair are not partners. A role's wave
+> balance straight after a `form_a_long_wave`, even across a phrase boundary,
+> stays custom.
+
+The compiler implements 54 canonical figures. Twenty-eight have no
+deliberately deferred parameter values, 26 have an implemented core with
+explicit deferrals, and none of the figures this table has tracked since
+September remains entirely deferred (`dolphin_hey`, the last, was built as a
+no-op 2026-12-05; taxonomy v36 to v40 added five more, of which
+`circular_hey` and `cast` are now built, and v40 also added `shift`, built
+2026-11-25; see `implementation.md` §15). The
+`meanwhile` and `modifier` structural containers are built too, but they are
+not normal taxonomy moves and are therefore counted separately. A top-level
+`sequence` container is danced as the figures it holds (`implementation.md`
+§10.1), and one nested in a container is danced in order (`taxonomy.md`,
+"Containers").
+
+The current headline result is **2,035 of 3,254 in-scope dances compiled
+(62.5%)**. "In scope" means the dance parsed without a custom/free-text figure
+and was not stopped by a deliberately deferred move, vocabulary value, or
+parameter value.
+
+## Implementation summary
+
+"Full parameter surface" means the accepted parameter surface contains no
+deliberate `unsupportedParam` branch. It does not mean every dance containing
+the figure compiles: another figure may fail, the final state may mismatch, or
+the implementation may have a defect.
+
+| Status | Count | Figures |
+| --- | ---: | --- |
+| **Full parameter surface** | 28 | `arch_and_dive`, `balance`, `balance_the_ring`, `box_circulate`, `box_the_gnat`, `butterfly_whirl`, `california_twirl`, `circle`, `contra_corners`, `courtesy_turn`, `dolphin_hey` (a no-op, user-ruled 2026-12-05), `facing_star`, `form_a_long_wave`, `form_long_waves`, `give_and_take`*, `pass_the_ocean`, `petronella`, `revolving_door`, `roll_away`, `rory_o_more`, `slide_along_set`, `square_through`, `stand_still`, `star`, `star_through`, `turn_alone`, `turn_as_couples`, `zig_zag` |
+| **Implemented with explicit deferrals** | 26 | `allemande`, `cast`, `chain`, `circular_hey`, `cross_trails`, `do_si_do`, `down_the_hall`, `figure_8`, `form_short_waves`, `gate`, `hey`, `long_lines`, `mad_robin`, `orbit`, `pass_through`, `poussette`, `promenade`, `pull_by`, `right_left_through`, `shift`, `shoulder_round`, `slice`, `star_promenade`, `swing`, `two_hand_turn`, `up_the_hall` |
+| **Structural containers** | 3 | `meanwhile` (simultaneous figures by different dancers), `modifier` (a main figure changed by ordered modifier figures) and a nested `sequence`; none is an ordinary taxonomy move. Built 2026-11-23 |
+
+The external vocabulary (`supportedMoves`) reports 65 supported names: the 54
+canonical implementations, the three containers, and eight aliases that resolve
+onto the canonical figures:
+
+- `meltdown_swing` resolves to `swing`;
+- `pull_by_dancers` and `pull_by_direction` resolve to `pull_by`;
+- `see_saw` resolves to `do_si_do`;
+- `swat_the_flea` resolves to `box_the_gnat`;
+- `hand_cast` resolves to `gate`;
+- `pass_by` resolves to `pass_through` with `passType: by` (taxonomy v40); a
+  pass by that states a direction, or leaves `who` unstated, is deferred;
+- `long_lines` resolves to `forward_and_back`, which the table above lists as
+  `long_lines` because only its long-lines formation is built.
+
+\* `give_and_take` has no deliberate parameter deferral, but it refuses a
+hands four whose two takers stand on the same side of the set; see
+[Known crashes](#known-crashes).
+
+## Corpus results by implemented figure
+
+Each dance is counted once for every canonical figure it contains. **Pass**
+means the complete dance compiled to its claimed progression. **Mismatch**,
+**refused**, and **crash** are also whole-dance outcomes, so those columns show
+correlation rather than necessarily blaming the listed figure.
+
+**At figure** is the directly attributable subset: the listed figure was the
+first operation to refuse. Unsupported and unstructured records are excluded
+from this table because the compiler never ran against them. **Pass rate** is
+`pass / (pass + mismatch + refused + crash)`.
+
+| Figure | Status | Pass | Mismatch | Refused | Crash | At figure | Pass rate |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `allemande` | Partial | 1,239 | 144 | 745 | 2 | 96 | 58.2% |
+| `balance` | Full | 92 | 6 | 44 | 0 | 4 | 64.8% |
+| `balance_the_ring` | Full | 403 | 22 | 146 | 0 | 0 | 70.6% |
+| `box_circulate` | Full | 44 | 6 | 17 | 0 | 0 | 65.7% |
+| `box_the_gnat` | Full | 165 | 18 | 71 | 0 | 15 | 65.0% |
+| `california_twirl` | Full | 255 | 12 | 72 | 0 | 0 | 75.2% |
+| `chain` | Partial | 995 | 85 | 504 | 2 | 0 | 62.7% |
+| `circle` | Full | 1,376 | 142 | 846 | 1 | 0 | 58.2% |
+| `courtesy_turn` | Full | 6 | 4 | 19 | 0 | 1 | 20.7% |
+| `cross_trails` | Partial | 28 | 2 | 14 | 0 | 0 | 63.6% |
+| `do_si_do` | Partial | 629 | 56 | 415 | 0 | 53 | 57.2% |
+| `down_the_hall` | Partial | 146 | 23 | 147 | 0 | 14 | 46.2% |
+| `facing_star` | Full | 25 | 3 | 4 | 0 | 0 | 78.1% |
+| `figure_8` | Partial | 7 | 6 | 39 | 0 | 1 | 13.5% |
+| `form_a_long_wave` | Full | 51 | 10 | 76 | 1 | 1 | 37.0% |
+| `form_long_waves` | Full | 88 | 15 | 86 | 0 | 0 | 46.6% |
+| `form_short_waves` | Partial | 151 | 16 | 210 | 1 | 62 | 39.9% |
+| `gate` | Partial | 14 | 1 | 15 | 0 | 8 | 46.7% |
+| `give_and_take` | Full* | 118 | 13 | 51 | 2 | 0 | 64.1% |
+| `hey` | Partial | 687 | 103 | 492 | 0 | 211 | 53.6% |
+| `long_lines` | Partial | 753 | 72 | 454 | 3 | 0 | 58.7% |
+| `mad_robin` | Partial | 128 | 11 | 54 | 0 | 11 | 66.3% |
+| `orbit` | Partial | 0 | 0 | 0 | 0 | 0 | - |
+| `pass_by` | Partial | 137 | 20 | 77 | 0 | 0 | 58.5% |
+| `pass_the_ocean` | Full | 44 | 8 | 46 | 0 | 11 | 44.9% |
+| `pass_through` | Partial | 468 | 52 | 297 | 1 | 0 | 57.2% |
+| `petronella` | Full | 281 | 36 | 113 | 0 | 0 | 65.3% |
+| `poussette` | Partial | 34 | 5 | 15 | 0 | 0 | 63.0% |
+| `pull_by` | Partial | 112 | 20 | 96 | 1 | 7 | 48.9% |
+| `right_left_through` | Partial | 384 | 47 | 252 | 0 | 76 | 56.2% |
+| `roll_away` | Full | 201 | 19 | 87 | 0 | 10 | 65.5% |
+| `rory_o_more` | Full | 4 | 0 | 70 | 0 | 55 | 5.4% |
+| `shoulder_round` | Partial | 154 | 37 | 121 | 0 | 29 | 49.4% |
+| `slide_along_set` | Full | 163 | 45 | 154 | 1 | 2 | 44.9% |
+| `square_through` | Full | 114 | 16 | 53 | 1 | 6 | 62.0% |
+| `stand_still` | Full | 0 | 0 | 0 | 0 | 0 | - |
+| `star` | Full | 721 | 83 | 354 | 0 | 0 | 62.3% |
+| `star_promenade` | Partial | 17 | 2 | 12 | 0 | 1 | 54.8% |
+| `star_through` | Full | 60 | 2 | 17 | 0 | 1 | 75.9% |
+| `swing` | Partial | 2,004 | 229 | 1,239 | 3 | **584** | 57.7% |
+| `turn_alone` | Full | 58 | 16 | 45 | 0 | 0 | 48.7% |
+| `turn_as_couples` | Full | 1 | 0 | 0 | 0 | 0 | 100.0% |
+| `two_hand_turn` | Partial | 0 | 0 | 0 | 0 | 0 | - |
+| `up_the_hall` | Partial | 146 | 23 | 146 | 0 | 0 | 46.3% |
+| `zig_zag` | Full | 37 | 12 | 47 | 0 | 0 | 38.5% |
+
+## Explicit deferrals inside implemented figures
+
+### Rotation and wave landings
+
+- `do_si_do` and `shoulder_round` defer across-the-set quarter-turn landings
+  (a `shoulder_round` from a wave on its shoulder side turns from there,
+  §8.5.7, one whose pair stands in one row with a dancer in the centre
+  column lands on that side line, §8.5.6, and a one-role one across a band
+  in a `meanwhile` whose other part shifts the other role lands in the
+  centre column, §8.5.6).
+  An `allemande` across the set turns into the centre column (fundamentals
+  §8.5.6), or, when every row holds such a pair, into the long wave down
+  the centre (§8.5.17), and defers only when two pairs claim the same centre
+  cells, the cells are taken, or a pair turning from its hold lands there;
+  turning the
+  centre pair of a centre long wave out into a short wave is built too
+  (§8.5.7).
+- `shift` defers a `left` or `right` step by a dancer facing up, down or
+  Flexible.
+- `two_hand_turn` and `orbit` defer quarter and three-quarter amounts
+  entirely, apart from an orbit ¼ in a Celtic knot quarter (§8.5.18), `star_promenade` does unless the record states its centre pair
+  (§8.5.16), and `mad_robin` does unless its direction
+  is stated and every hands four stands as column-mates on the side lines
+  (§8.5.6). A mixed pair's `two_hand_turn`, `allemande` or `shoulder_round`
+  quarter that refuses straight after one role's turn may still compile, as
+  a last resort, as the nearest whole turn (`extraQuarterWholeTurn`).
+
+### Direction and axis
+
+- The direction-selected form of `pull_by` supports the along/across axes
+  only; `pass_through` supports them and the diagonals, the diagonals only
+  with no couples waiting out.
+- `cross_trails` and `form_short_waves` support across only;
+  `right_left_through` supports across and the diagonals, the diagonals only
+  with no couples waiting out.
+- `chain dir:along` is deferred as four-facing-four choreography.
+- `promenade` supports `where: across` for side-by-side pairs, and single file
+  `where: along` the set to the next neighbours. Other single-file
+  promenades (one along the set to anyone else, or to no one stated), other
+  stated destinations, every other `where`, and a `direction` stated
+  `unspecified` are deferred. (A Caller's Box promenade that imports
+  with no `where` is not a deferral: see "Entirely deferred impact".)
+- Diagonal `hey`: a half hey dances as the diagonal `right_left_through`
+  and a full one is a no-op (user-ruled 2026-12-05); a ricochet or another
+  length on a diagonal is deferred. Its pass list chooses no band phase or
+  reach, is not linted, and leaves no short-wave reading.
+
+### Dancer sets
+
+- `shadows` is modelled (`taxonomy.md`, "Shadows"). `secondShadows` and the
+  corner sets are still refused at parse time as unmodelled vocabulary values.
+
+### Amounts and fractions
+
+- `poussette` and `figure_8` support half and full amounts only.
+- `hey` defers mid-pass lengths and late ricochets that cannot occur at the
+  stated length. A side-opening half hey is built (user-ruled 2026-11-23).
+
+### Hall figures
+
+- A whole-hands-four `down_the_hall` or `up_the_hall` requires `moving:all`.
+- Led by part of the set (`who:ones`, `twos`, `role1s` or `role2s`; user-ruled
+  2026-11-23), the leaders move one place and the dancers they pass step back
+  one. They take `moving:center` or `outsides`, `facing:forward`, and the
+  `none` or `turnAlone` enders; leads by `partners`, a single lead ending
+  `turnCouple`, and the rest stay deferred.
+- A lead out immediately followed by the same leaders' lead back is a round
+  trip (user-ruled 2026-11-23): nobody else moves, and the leaders end where
+  they started, or in their partner's place after a `turnCouple`. Role-set
+  leaders cannot trade, so their `turnCouple` stays deferred.
+- The `cozy`, `cloverleaf`, `threadNeedle`, and `rightHandHigh` enders remain
+  deferred.
+
+### Other boundaries
+
+- `slice` supports `by: couple` with a straight or diagonal return; `by: dancer`
+  and `return: none` are deferred.
+- `gate` turns a fractional amount (¼, ¾, 1¼) only between a complete hands
+  four and a line of four, or into the two-faced line a same-sense gate from
+  the ring makes; a figure that would re-group the set while that line stands
+  is deferred. An unstated turn is
+  refused except for a bare hand cast closing a line of four, which lands as
+  `bendTheLine` does. `face:along` is refused.
+- `long_lines` requires `goBack:true`.
+- `swing` supports side-column landings but not `where:center`; a `role1s` or
+  `role2s` swing is danced in the centre from where the pair stand
+  (`fundamentals.md` §8.5.9).
+- Couple-`who` `orbit` executes under the existing ruling, but its true
+  compound `meanwhile` interaction remains unresolved. It is less strongly
+  grounded than the same-role case.
+
+## Failure hotspots
+
+The largest directly attributable first-refusal populations are:
+
+| Figure | First refusals |
+| --- | ---: |
+| `swing` | **584** |
+| `hey` | **211** |
+| `allemande` | **96** |
+| `right_left_through` | **76** |
+| `form_short_waves` | **62** |
+| `rory_o_more` | **55** |
+| `do_si_do` | **53** |
+
+`swing` is the largest genuine gap in the active denominator. Most of its
+refusals are `whoMismatch`: the named relationship does not match the dancers
+physically standing in swing position.
+
+The largest mismatch associations are `swing` 229, `allemande` 144, `circle`
+142, `hey` 103, `chain` 85, `star` 83, and `long_lines` 72. These are
+not causally attributed. A mismatch is detected only after the entire dance
+runs.
+
+## Entirely deferred impact
+
+"Dances mentioning it" includes dances already blocked elsewhere or rejected
+as unstructured. "First unsupported blocker" is the direct coverage
+opportunity.
+
+The table is empty: `dolphin_hey`, its last row, left it when it was built
+as a no-op (2026-12-05; no corpus dance reaches it).
+
+`promenade` left this table when its `across` form was built, and
+`butterfly_whirl`, `slice`, `revolving_door`, `arch_and_dive` and
+`contra_corners` when they were (2026-11-22), and `meanwhile` when it was
+(2026-11-23).
+On the Caller's Box mirror, 98 more dances hold a promenade that imports with no `where`
+(whole-set, counter-rotating, around-a-dancer and mixer promenades). They are
+reported as `unstructured`, an import-pipeline problem, not as a deferral.
+
+## Overall corpus state
+
+| Outcome | Count |
+| --- | ---: |
+| Compiled | 2,035 |
+| Final-state mismatch | 241 |
+| Figure refused | 1,259 |
+| Compiler crashed | 3 |
+| Unsupported before compilation | 1,430 |
+| Custom/free-text figure present | 6,531 |
+| No figures supplied | 9,017 |
+| Adapter failed | 3,591 |
+| **Total** | **24,107** |
+
+- **In-scope success:** 2,035 / 3,254, **62.5%**.
+- **All-attempted success:** 2,035 / 3,538, **57.5%**.
+- **Deferred exclusions:** 1,714 dances.
+- The in-scope rate is a conservative floor. A genuine early refusal may hide
+  a later deferred figure, leaving the dance in the denominator.
+- The upstream source ceiling remains material: 6,531 records contain at least
+  one figure left as `custom`. Standing policy rejects the whole dance rather
+  than compiling around unknown choreography.
+
+## Known crashes
+
+The tables and headline above were measured before the changes below, so they
+still count three crashes.
+
+Three dances escaped the operation error channel, all with `Bad state: Cell
+collision at (r0,c0): L-D and R-B` at a figure the bridge assumed to be the
+progression: *Men at Work* (14689) and *Morland Magic* (14692) at a
+`box_the_gnat`, and *A Rose by Another Name* (519), a progressed-improper
+dance, at a `gate`. The collision was in the oracle's Progressed Improper
+end, and all three now compile (see the two Progressed Improper entries
+above).
+
+*Gypsy for Chris & Sara* (9779) used to collide at `r0,c2`. It opens with a
+slide left, which leaves a couple standing out in each end row, and
+`form_a_long_wave` stepped the standing-out dancers into the centre too. The
+next settle does not cover those rows, so the other role's step-in landed on
+them. `form_a_long_wave` now steps in only the dancers of active hands fours,
+as `fundamentals.md` §10.3.2 already required of every figure. Measured on the
+Caller's Box mirror against `rubric` at `f18e1b68`: the dance now refuses at
+its later allemande, 9 dances that refused or mismatched now compile (1 in the
+core set: *Toward Your Partner*), and none is lost.
+
+*The Digital Divide* (12771) and *Road to Rochester* (4292) used to collide at
+`r0,c0` inside `give_and_take`: both takers of one hands four stood on the same
+side of the set, so each slid along that column into the cell the other's
+taken partner was entering. `give_and_take` now refuses that state as an
+`unresolvableDancerSet` before moving anyone. *(Proposed as the agent's call on
+2026-11-22; user-ruled 2026-11-23: a refusal rather than a crash.)* Measured in a local corpus
+sweep on 2026-11-22: both dances now end `FIGUREREFUSED` at their
+`give_and_take`. The evidence so far points at an earlier wrong position rather
+than at the permutation: both dances progress mid-dance (*The Digital Divide*
+repeats its 64 beats with N2; *Road to Rochester* walks forward to N2 in A1),
+the importer places the progression on a late figure, and a step trace of *The
+Digital Divide* shows that after the N2 swing the original band phase is handed
+back, so its first hands four holds two 2s couples when the second
+`give_and_take` runs. Neither dance is checked in as a regression case, because the
+committed Caller's Box corpus is deliberately one dance.
+
+## Coverage blind spots
+
+- `orbit`, `stand_still`, and `two_hand_turn` have no compiler-attempted corpus
+  dances.
+- `orbit` appears in four source records, but none reaches compilation: one is
+  unsupported and three are unstructured. (September figures. Since
+  2026-11-23 an orbit inside a `meanwhile` is compiled, as in *Binary System*
+  (Caller's Box #10296), so this no longer holds; not re-counted.)
+- `turn_as_couples` has one attempted example, so its nominal 100% rate is not
+  meaningful.
+- `rory_o_more` is now recognized in 74 attempted dances. Only four compile;
+  its 55 direct refusals are a newly visible implementation hotspot. (Since
+  2026-11-23 a Rory O'More danced from the side lines first forms the wave its
+  slide implies, *user-ruled*. Measured on the Caller's Box mirror against
+  `rubric` at `29402576`, together with the figure no longer sliding a couple
+  standing out (§10.3.2): 45 dances that refused now compile (14 in the core
+  set), 2 that refused now mismatch (*Mistletoe*, 15972, and *Mongoose
+  Stomp*, 18142, both with the progression assumed at a later figure), and
+  none is lost. The table above is not re-counted.)
+
+## Validation and refresh
+
+At this snapshot:
+
+- `fvm dart analyze` is clean;
+- `fvm dart test` passes **1,019 tests**, with one skipped corpus test.
+
+The headline corpus report can be refreshed with:
+
+```powershell
+fvm dart run bin\callersbox_harness.dart --quiet $env:RUBRIC_TCB_CORPUS
+```
+
+Add `--report <dir>` (and optionally `--core-ids <file>`) to also write a
+failure report: each failing dance traced figure by figure, mismatches
+classified, failures grouped by cause, and a page to browse them in
+(`docs/implementation.md`, the harness paragraph in §12).
+
+The per-figure table uses the same `DanceRun` results, canonicalizes aliases
+through `compendium_core`'s contra taxonomy, and counts each dance once for
+each canonical figure it contains. It additionally parses the first
+`figureRefused` result to populate the **At figure** attribution column.

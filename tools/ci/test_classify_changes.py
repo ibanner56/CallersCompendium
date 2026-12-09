@@ -26,6 +26,7 @@ FAILURES: list[str] = []
 ALL_FALSE = {
     "validation_changed": False,
     "core_tests_changed": False,
+    "rubric_tests_changed": False,
     "app_tests_changed": False,
     "server_tests_changed": False,
     "builds_changed": False,
@@ -157,6 +158,7 @@ def test_non_markdown_paths_route_to_their_suites() -> None:
         (b"packages/compendium_core/lib/src/privacy/field_registry.dart",),
         validation_changed=True,
         core_tests_changed=True,
+        rubric_tests_changed=True,
         app_tests_changed=True,
         server_tests_changed=True,
         builds_changed=True,
@@ -172,6 +174,7 @@ def test_non_markdown_paths_route_to_their_suites() -> None:
         (b".fvmrc",),
         validation_changed=True,
         core_tests_changed=True,
+        rubric_tests_changed=True,
         app_tests_changed=True,
         server_tests_changed=True,
         builds_changed=True,
@@ -185,9 +188,16 @@ def test_non_markdown_paths_route_to_their_suites() -> None:
         (b"tools/ci/retry_transient.sh",),
         validation_changed=True,
         core_tests_changed=True,
+        rubric_tests_changed=True,
         app_tests_changed=True,
         server_tests_changed=True,
         builds_changed=True,
+    )
+    expect(
+        "packages/compendium_rubric/ path reaches only the rubric suite",
+        (b"packages/compendium_rubric/lib/src/engine/compiler.dart",),
+        validation_changed=True,
+        rubric_tests_changed=True,
     )
     expect(
         "core test driver path reaches only core",
@@ -377,6 +387,7 @@ def test_docs_bundle_and_changelog_gates_run_on_markdown_only_diffs() -> None:
         (b"packages/compendium_core/pubspec.yaml",),
         validation_changed=True,
         core_tests_changed=True,
+        rubric_tests_changed=True,
         app_tests_changed=True,
         server_tests_changed=True,
         builds_changed=True,

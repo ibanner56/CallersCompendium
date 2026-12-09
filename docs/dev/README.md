@@ -82,6 +82,11 @@ whose only record is on a branch loses its provenance with it. So:
   or `main`, never a branch. A SHA that exists only on a branch is a branch
   citation in disguise: it stops resolving once the branch is deleted, and
   the check below cannot tell (CI checks out a single commit).
+  The one exception is Rubric's own docs under `packages/compendium_rubric/docs/`,
+  written on the retired `rubric` branch before it was squash-merged (#2816):
+  the commits they cite as "`rubric` at `<sha>`" are kept reachable by the
+  `rubric-archive` tag on that branch's last commit. New citations follow the
+  rule above.
 - Naming the branch a *planned* piece of work will be built on, in a plan
   table, is fine: that names work, not a place where a record lives.
 - A decision recorded only on a private page or in a session has no record on
@@ -156,6 +161,7 @@ reproducible generated files.
 | Schema and migrations | `packages/compendium_core/lib/src/storage/` |
 | Device Sync (client side) | `packages/compendium_core/lib/src/sync/` |
 | Athenaeum sync server (pure Dart, a workspace member) | `server/` |
+| Rubric choreography compiler (pure Dart, a workspace member — ADR-008) | `packages/compendium_rubric/` |
 | UI | `app/lib/src/screens/`, `app/lib/src/widgets/` |
 | Android share intake (size cap, staging, cold vs warm) | `app/android/app/src/main/kotlin/.../IncomingFileStager.kt`; JVM tests in `app/android/app/src/test/` |
 | CI ratchets | `tools/ci/` (each `check_*.py` / `report_*.py` should have a matching `test_*.py`; `check_l10n_drift.py`, a thin wrapper, has none. `tools/ci/check_doc_gate_references.py` fails when a developer doc cites a `tools/` script that does not exist, or a cited `check_*.py` / `tools/release/*.py` with no sibling test, so renaming a gate means updating the docs that name it. `tools/test_preflight.py` asserts every `test_*.py` under `tools/` is run by a workflow and by preflight. `select_dart_tests.py` is not a gate: preflight asks it which test files a change reaches) |

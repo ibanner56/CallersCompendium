@@ -137,6 +137,7 @@ APPLE_NATIVE_EXACT_PATHS = {b".fvmrc"}
 OUTPUT_KEYS = (
     "validation_changed",
     "core_tests_changed",
+    "rubric_tests_changed",
     "app_tests_changed",
     "server_tests_changed",
     "builds_changed",
@@ -166,6 +167,15 @@ def classify(paths):
         or path in SHARED_RUNTIME_PATHS
         or path in CORE_TEST_DRIVER_PATHS
         or path in GENERATED_MARKDOWN_PATHS
+        for path in paths
+    )
+    # compendium_rubric depends on compendium_core (its taxonomy and the
+    # Caller's Box adapter), so a core change has to re-run the rubric suite
+    # as well as its own.
+    rubric_tests_changed = validation_changed and any(
+        path.startswith(b"packages/compendium_rubric/")
+        or path.startswith(b"packages/compendium_core/")
+        or path in SHARED_RUNTIME_PATHS
         for path in paths
     )
     # The app's source closure: what the app suite and the platform builds
@@ -244,6 +254,7 @@ def classify(paths):
     return {
         "validation_changed": validation_changed,
         "core_tests_changed": core_tests_changed,
+        "rubric_tests_changed": rubric_tests_changed,
         "app_tests_changed": app_tests_changed,
         "server_tests_changed": server_tests_changed,
         "builds_changed": builds_changed,

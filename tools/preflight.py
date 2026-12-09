@@ -33,9 +33,9 @@ does a change that every test file imports. A coverage floor is measured over
 a whole suite, so it is left to CI when part of one ran.
 
 Which suites run is narrower than CI in one way, on purpose: a change to
-compendium_core is followed into compendium_core's suite only. The app and the
-server depend on it, and CI runs both their suites on the pull request; here
-they run for their own inputs.
+compendium_core is followed into compendium_core's suite only. The app, the
+server and compendium_rubric depend on it, and CI runs all three suites on the
+pull request; here they run for their own inputs.
 
 A step left out prints `omit` and its reason, and counts as neither passed nor
 skipped; a suite run in part says how many of its test files ran. `--all` turns
@@ -217,11 +217,13 @@ REST_SECONDS = 0.5
 ALWAYS = "always"
 VALIDATE = "validate"
 CORE = "core"
+RUBRIC = "rubric"
 APP = "app"
 SERVER = "server"
 SCOPE_CI_OUTPUT = {
     VALIDATE: "validation_changed",
     CORE: "core_tests_changed",
+    RUBRIC: "rubric_tests_changed",
     APP: "app_tests_changed",
     SERVER: "server_tests_changed",
 }
@@ -251,8 +253,9 @@ SCOPING_TOOLS = frozenset(
     }
 )
 
-# The workspace's packages (the root pubspec's `workspace:` list, which
-# test_preflight.py holds this to). Their Dart files are the import graph a
+# The workspace's packages (the root pubspec's `workspace:` list less
+# packages/compendium_rubric, whose step runs its suite whole; test_preflight.py
+# holds this to that). Their Dart files are the import graph a
 # suite's test files are chosen from.
 PACKAGE_DIRECTORIES = ("packages/compendium_core", "app", "server")
 
@@ -918,6 +921,18 @@ STEPS: tuple[Step, ...] = (
         whole="core-tests",
     ),
     Step(
+        "rubric-tests",
+        "compendium_rubric analyzer and suite",
+        (
+            fvm("dart", "analyze"),
+            fvm("dart", "test", "-j", str(TEST_JOBS)),
+        ),
+        cwd=ROOT / "packages" / "compendium_rubric",
+        fast=False,
+        scope=RUBRIC,
+        needs_binary="fvm",
+    ),
+    Step(
         "benchmark",
         "compendium_core search benchmark",
         (fvm("dart", "run", "benchmark/search_benchmark.dart"),),
@@ -1120,11 +1135,11 @@ def scopes_for(paths: Iterable[bytes]) -> tuple[frozenset[str], frozenset[str]]:
     that job's steps here. `validate` and `core` are selected exactly when
     `ci.yml` would run those jobs for the same paths.
 
-    The app and server suites are narrower. CI also runs them for a change to
-    compendium_core, because both depend on it. Here each runs for its own
+    The app, server and rubric suites are narrower. CI also runs them for a change to
+    compendium_core, because all three depend on it. Here each runs for its own
     inputs only, which is CI's rule applied to the change with its
     compendium_core paths left out: the workspace-wide `analyze` still fails a
-    core change that no longer compiles against either, and a behavioural break
+    core change that no longer compiles against any of them, and a behavioural break
     costs one CI run rather than most of the app suite on every core edit: that
     is how many of the app's test files import a typical compendium_core
     library. The second set returned is those suites, so the run can say what
