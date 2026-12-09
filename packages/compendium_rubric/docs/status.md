@@ -443,7 +443,7 @@
 > band's four into a line through the centre of its hands four, down the
 > set and then across it, with a `pass_by` of the line's facing pairs
 > between quarters; any other figure from the line across settles it onto
-> the sides, mirrored for a right shoulder as Hudson drew it
+> the sides, the other side for a right shoulder as Hudson drew it
 > (`fundamentals.md` §8.5.18; Hudson's drawing, the moves the agent's
 > reading of his grids). Against `rubric` at `edf447b3`: 4 more dances
 > compile (The Evil Twin, Knit the Knot, MacNugget's Reel, Winter in the

@@ -443,7 +443,13 @@ sealed class Operation {
     required int progressions,
   }) {
     if (_inCelticKnot(formation) case final refused?) return refused;
-    if (this is! PassBy) formation = settleCelticKnot(formation) ?? formation;
+    // A pass by in a knot line passes the line's own pairs where they stand
+    // (§8.5.18): no reach, shadow grouping or retry one band phase over,
+    // which would hand it the set in a phase where the line is not read.
+    if (this is PassBy && standsInCelticKnot(formation)) {
+      return perform(formation);
+    }
+    formation = settleCelticKnot(formation) ?? formation;
     if (_refusedInCentreLine(formation) case final refused?) return refused;
     final settled = keepsWaveOffsetsIn(formation)
         ? formation

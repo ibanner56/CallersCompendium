@@ -146,9 +146,8 @@ final class PassBy extends Operation {
 
   @override
   Result<Formation, OpError> perform(Formation formation) {
-    final pairs = whoPairsInSet(formation, who);
     if (standsInCelticKnot(formation)) {
-      return switch (celticKnotPass(formation, pairs)) {
+      return switch (celticKnotPass(formation, who)) {
         final passed? => Ok(passed),
         null => Err(
           OpError(
@@ -159,7 +158,7 @@ final class PassBy extends Operation {
         ),
       };
     }
-    return Ok(swapPairs(formation, pairs));
+    return Ok(swapPairs(formation, whoPairsInSet(formation, who)));
   }
 
   @override

@@ -19,10 +19,12 @@ part of '../operation.dart';
 ///   west. For a left shoulder c1 and c4 are in the top row; for a right
 ///   one c0 and c3.
 ///
-/// Every right-shoulder drawing is the mirror image of the left-shoulder
-/// one, so the line across is drawn mirrored for a right shoulder: its
-/// couples come out of it onto the sides opposite the columns they are drawn
-/// in ([settleCelticKnot]). *(Hudson chose the compressed drawing; the
+/// For a right shoulder Hudson drew the line down the set as the mirror
+/// image of the left-shoulder one, but the line across in the same cells,
+/// so for a right shoulder its couples come out of it onto the sides
+/// opposite the columns they are drawn in ([settleCelticKnot]). The moves
+/// are therefore not mirror images of each other between the shoulders;
+/// no compile in the corpus depends on that (§8.5.18's open question). *(Hudson chose the compressed drawing; the
 /// moves below are the agent's reading of his three grids, which agree with
 /// each other. The quarter from the line across back down the set is read
 /// from Knit the Knot alone, and assumed the same for a left shoulder.)*
@@ -347,11 +349,29 @@ Formation? celticKnotQuarter(Formation formation, List<Operation> parts) {
   return formation.withUpdates(changes);
 }
 
+/// Whether [a] and [b], a facing pair of a knot line, are a pair of [who].
+/// Read from the two dancers alone, since the line is read in the band
+/// phase it stands in and a distance set would be resolved in another:
+/// partners share a couple, a named role is both of them, and any
+/// neighbour set pairs two couples. Any other set is refused. *(Agent's
+/// call.)*
+bool _knotPairIs(WhoSet who, DancerId a, DancerId b) => switch (who) {
+  WhoSet.partners => a.coupleIndex == b.coupleIndex,
+  WhoSet.role1s ||
+  WhoSet.role2s => a.role == _roleOf(who) && b.role == _roleOf(who),
+  WhoSet.neighbors ||
+  WhoSet.prevNeighbors ||
+  WhoSet.nextNeighbors ||
+  WhoSet.thirdNeighbors ||
+  WhoSet.fourthNeighbors => a.coupleIndex != b.coupleIndex,
+  _ => false,
+};
+
 /// The set after the pairs of a Celtic knot line, facing each other, pass by
 /// ([PassBy], §8.5.18): each pair trades cells, each dancer keeping the way
 /// they face; `null` when the set does not stand in a knot line with its
-/// pairs facing, or a pair is not one of [pairs].
-Formation? celticKnotPass(Formation formation, List<DancerPair> pairs) {
+/// pairs facing, or a pair is not a pair of [who] ([_knotPairIs]).
+Formation? celticKnotPass(Formation formation, WhoSet who) {
   final standing = _standsInKnot(formation);
   if (standing == null) return null;
   final bands = _knotBands(formation)!;
@@ -368,9 +388,8 @@ Formation? celticKnotPass(Formation formation, List<DancerPair> pairs) {
       bandPairs = [(line.$1, line.$2), (line.$3, line.$4)];
     }
     for (final (a, b) in bandPairs) {
-      final pair = pairs.where((pair) => _samePair(pair, a, b)).firstOrNull;
-      if (pair == null) return null;
-      traded.add(pair);
+      if (!_knotPairIs(who, a, b)) return null;
+      traded.add((a: a, b: b));
     }
   }
   return swapPairs(formation, traded);
@@ -378,8 +397,8 @@ Formation? celticKnotPass(Formation formation, List<DancerPair> pairs) {
 
 /// The set with a Celtic knot's line across the set settled onto the sides
 /// (§8.5.18), each dancer keeping their row and going to the side of their
-/// half of the line: as drawn for a left shoulder, and mirrored for a right
-/// one, whose drawing is the mirror image; `null` when the set does not
+/// half of the line: as drawn for a left shoulder, and the other side for a
+/// right one, as Hudson drew Knit the Knot; `null` when the set does not
 /// stand in the line across.
 ///
 /// Everyone faces across into the set. The figure that follows decides

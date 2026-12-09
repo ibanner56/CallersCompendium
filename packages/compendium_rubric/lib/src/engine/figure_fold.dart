@@ -214,7 +214,9 @@ class FigureFold {
   /// the figure out of it *(agent's call, 2026-12-02)*.
   bool _follows(OperationInvocation figure, Formation state) {
     final operation = figure.operation;
+    // A Celtic knot line is read in the band phase it stands in (§8.5.18).
     return _followReach &&
+        !standsInCelticKnot(state) &&
         !ringOfPowerActive &&
         !_dancedOver(operation, state) &&
         !figure.progression &&
@@ -252,6 +254,8 @@ class FigureFold {
     // Coming home re-groups the set, which a gate's two-faced line cannot
     // stand (§8.5.12). *(Agent's call.)*
     if (standsInTwoFacedLine(state)) return false;
+    // So does a Celtic knot line, read in its own phase (§8.5.18).
+    if (standsInCelticKnot(state)) return false;
     final sets = figure.operation.dancerSets;
     if (!sets.contains(WhoSet.neighbors)) return false;
     // Plain neighbours only: a figure that also names a distance set reaches,
@@ -322,6 +326,7 @@ class FigureFold {
     if (ringOfPowerActive || figure.progression) return false;
     if (!_isRingFigure(figure.operation)) return false;
     if (state.type.couplesShareColumn) return false;
+    if (standsInCelticKnot(state)) return false;
     return _bandsFace(state, inward: false) &&
         _bandsFace(toggleBandPhase(state), inward: true);
   }

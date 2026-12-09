@@ -215,7 +215,7 @@ void main() {
     });
 
     test('after the whole knot, partners swing on the sides they began on: '
-        'the line across is drawn mirrored for a right shoulder', () {
+        'the line across settles onto the other side for a right shoulder', () {
       var state = _knit;
       for (final op in const [
         _robinsQuarter,
@@ -260,13 +260,18 @@ void main() {
 
     test('a quarter whose orbit goes the same way round as the turners is '
         'not read as the knot', () {
-      final result = const Meanwhile([
-        ShoulderRound(who: WhoSet.role2s, shoulder: Hand.right, turn: 0.75),
-        Orbit(who: WhoSet.role1s, turn: SpinDirection.clockwise, amount: 0.25),
-      ]).apply(_knit);
-      if (result case Ok(:final value)) {
-        expect(standsInCelticKnot(value), isFalse, reason: '$value');
-      }
+      expect(celticKnotQuarter(_knit, _robinsQuarter.figures), isNotNull);
+      expect(
+        celticKnotQuarter(_knit, const [
+          ShoulderRound(who: WhoSet.role2s, shoulder: Hand.right, turn: 0.75),
+          Orbit(
+            who: WhoSet.role1s,
+            turn: SpinDirection.clockwise,
+            amount: 0.25,
+          ),
+        ]),
+        isNull,
+      );
     });
 
     test('a dance that ends in a knot line is deferred', () async {
@@ -343,6 +348,23 @@ void main() {
         'R1-C . . . L1-C',
         'L1-D . . . R1-D',
       ]);
+    });
+
+    test('with the end couples out, a pass by is only of the line\'s facing '
+        'pairs: it is not retried one band phase over, where the line is not '
+        'read', () {
+      final down = _ok(larksQuarter, sides);
+      for (final who in const [WhoSet.partners, WhoSet.shadows]) {
+        final result = PassBy(who: who).apply(down);
+        expect(result, isA<Err<Formation, OpError>>(), reason: '$who: $result');
+      }
+      final back = _ok(passRight, down);
+      final result = const PassBy(who: WhoSet.partners).apply(back);
+      expect(result, isA<Err<Formation, OpError>>(), reason: '$result');
+      expect(
+        _ok(const PassBy(who: WhoSet.nextNeighbors), down).toRolesNotation(),
+        _ok(passRight, down).toRolesNotation(),
+      );
     });
 
     test('Winter in the Highlands compiles', () async {
