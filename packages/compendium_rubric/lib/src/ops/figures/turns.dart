@@ -94,7 +94,38 @@ final class Allemande extends Operation {
     this.hand = Hand.right,
     this.turn = 1.0,
     this.amongNeighbours,
+    this.acrossIntoCentre = false,
   });
+
+  /// Whether a pair on a diagonal of its hands four, turning a quarter or
+  /// three quarters from the side lines, lands in the centre column
+  /// ([quarterTurnAcrossIntoCentre]) rather than beside the next corners
+  /// ([quarterTurnAcrossToCorners], `docs/fundamentals.md` §8.5.6). Set only
+  /// by the compiler's last resort ([turnedIntoCentre]): Snake in the Hey and
+  /// Zoroastrian Contra (Caller's Box 294 and 2690) state that theirs end in
+  /// the centre *(agent's call, 2026-12-09)*. A pair straight across in one
+  /// row lands in the centre column either way.
+  final bool acrossIntoCentre;
+
+  /// This allemande, landing a diagonal pair in the centre column, or `null`
+  /// when it already does or cannot turn a pair to the corners: only a
+  /// quarter or three-quarter turn by a pair named without a distance
+  /// (neither `nextNeighbors` and the like nor a role with the next
+  /// neighbours' role) does.
+  @override
+  Allemande? get turnedIntoCentre =>
+      acrossIntoCentre ||
+          amongNeighbours != null ||
+          who.isCrossHandsFour ||
+          !rotationAmountOf(turn).landsInWave
+      ? null
+      : Allemande(
+          who: who,
+          hand: hand,
+          turn: turn,
+          amongNeighbours: amongNeighbours,
+          acrossIntoCentre: true,
+        );
 
   /// For an allemande of one role with the next or previous neighbours' of
   /// that role (Caller's Box `nextRole1s`, `prevRole2s`, ...), how many
@@ -473,6 +504,7 @@ final class Allemande extends Operation {
       settled,
       unheld,
       reserved: _heldLandings(formation, pairs),
+      before: formation,
     );
     return _requireAlongTheSet(
       settled,
@@ -486,7 +518,10 @@ final class Allemande extends Operation {
     );
   }
 
-  /// Where each across-the-set pair of [pairs] lands in the centre column.
+  /// Where each across-the-set pair of [pairs] lands: beside the corners
+  /// for a diagonal pair on the side lines facing along the set
+  /// ([quarterTurnAcrossToCorners], unless [acrossIntoCentre]), otherwise in
+  /// the centre column ([quarterTurnAcrossIntoCentre]).
   ///
   /// A pair is left out when it has no landing, and so is every pair whose
   /// landing shares a cell with another's: two couples of one hands four
@@ -499,10 +534,38 @@ final class Allemande extends Operation {
     Formation settled,
     Iterable<DancerPair> pairs, {
     required Map<DancerId, DancerState> reserved,
+    required Formation before,
   }) {
     final landings = <DancerPair, Map<DancerId, DancerState>>{};
+    final turning = {
+      for (final pair in pairs) ...[pair.a, pair.b],
+      ...reserved.keys,
+    };
+    const east = kColumnCount - 1;
+    bool onSides(DancerPair pair) => [pair.a, pair.b].every((id) {
+      final col = before.stateOf(id).col;
+      return col == 0 || col == east;
+    });
     for (final pair in pairs) {
       if (settled.stateOf(pair.a).col == settled.stateOf(pair.b).col) continue;
+      final threeQuarters =
+          rotationAmountOf(turn) == RotationAmount.threeQuarter;
+      if (!acrossIntoCentre &&
+          amongNeighbours == null &&
+          !who.isCrossHandsFour &&
+          onSides(pair)) {
+        final corners = quarterTurnAcrossToCorners(
+          settled,
+          pair,
+          hand: hand,
+          threeQuarters: threeQuarters,
+          turning: turning,
+        );
+        if (corners != null) {
+          landings[pair] = corners;
+          continue;
+        }
+      }
       final landing = quarterTurnAcrossIntoCentre(
         settled,
         pair,
@@ -560,10 +623,20 @@ final class Allemande extends Operation {
         alsoOutsideBands: true,
       );
       final turnedFromHold = _heldLandings(formation, pairs);
-      final across = _acrossLandings(normalized, [
-        for (final pair in pairs)
-          if (!held.contains(pair)) pair,
-      ], reserved: turnedFromHold);
+      final across = _acrossLandings(
+        normalized,
+        [
+          for (final pair in pairs)
+            if (!held.contains(pair)) pair,
+        ],
+        reserved: turnedFromHold,
+        before: formation,
+      );
+      // A corner landing carries the hands four's other two with it (§8.5.6);
+      // a centre-column one only the pair.
+      if (across.values.any((landing) => landing.length > 2)) {
+        _noteCornerTurn();
+      }
       final settled = quarterTurnIntoWave(
         normalized,
         [
@@ -579,7 +652,7 @@ final class Allemande extends Operation {
       return Ok(
         turned.withUpdates(
           _endsJoiningTheWave(turned, {
-            for (final landing in across.values) ...landing.keys,
+            for (final pair in across.keys) ...[pair.a, pair.b],
           }),
         ),
       );
@@ -685,17 +758,20 @@ final class Allemande extends Operation {
   bool operator ==(Object other) =>
       other is Allemande &&
       other.amongNeighbours == amongNeighbours &&
+      other.acrossIntoCentre == acrossIntoCentre &&
       other.who == who &&
       other.hand == hand &&
       other.turn == turn;
 
   @override
-  int get hashCode => Object.hash(name, who, hand, turn, amongNeighbours);
+  int get hashCode =>
+      Object.hash(name, who, hand, turn, amongNeighbours, acrossIntoCentre);
 
   @override
   String toString() =>
       'allemande(${who.key}, ${hand.key}, $turn'
-      '${amongNeighbours == null ? '' : ', among $amongNeighbours'})';
+      '${amongNeighbours == null ? '' : ', among $amongNeighbours'}'
+      '${acrossIntoCentre ? ', into centre' : ''})';
 }
 
 /// `two_hand_turn` — the pair take **both** hands and turn around each other.
@@ -889,9 +965,10 @@ final class ShoulderRound extends Operation {
   }
 
   /// The set after every pair, each standing across the set within one
-  /// hands four's band, turns into the centre column where an `allemande`
-  /// joined by this [shoulder]'s hand lands ([quarterTurnAcrossIntoCentre],
-  /// §8.5.6); `null` when a pair does not stand so, two would share a cell,
+  /// hands four's band, turns into the centre column, where an `allemande`
+  /// joined by this [shoulder]'s hand lands a pair across the set
+  /// ([quarterTurnAcrossIntoCentre], §8.5.6; not the corners a diagonal
+  /// allemande facing along the set turns to); `null` when a pair does not stand so, two would share a cell,
   /// or one would land on a dancer who stays put. Danced only inside a
   /// `meanwhile` while the other role shifts ([_ShoulderRoundIntoCentre]):
   /// Hudson drew One for Larry, where the other role stays put, with the

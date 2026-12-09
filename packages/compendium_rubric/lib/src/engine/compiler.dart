@@ -140,10 +140,13 @@ class Dance {
 /// (`withNeighboursHome`, §10.12, with the earlier end trades too), and
 /// after all of those a mixed pair's turn a quarter past a whole or half
 /// that refuses straight after a turn of one role, danced as the nearest
-/// whole turn (§8.5.6, `extraQuarterWholeTurn`), and last a
+/// whole turn (§8.5.6, `extraQuarterWholeTurn`), then a
 /// dance with a figure naming shadows with the shadows' grouping kept after
-/// it (`withShadowPhaseKept`, §10.15, with the earlier end trades too); each
-/// is kept only if the whole dance then compiles. Under the
+/// it (`withShadowPhaseKept`, §10.15, with the earlier end trades too), and
+/// very last the dance with every diagonal pair's quarter allemande turning
+/// into the centre column rather than to the corners (§8.5.6,
+/// `turnIntoCentre`); each is kept only if the whole dance then compiles.
+/// Under the
 /// Swingline Stapler (`withSwinglineStapler`, §10.10) the fold starts from
 /// the line the dance's last swing leaves rather than the plain start.
 ///
@@ -176,6 +179,29 @@ CompileResult compile(Dance dance) {
     inherited: warnings,
     spentRows: const {},
   );
+  final (result, cornered) = watchCornerTurns(
+    () => _withLastResorts(dance, run),
+  );
+  if (result is Compiled ||
+      !cornered ||
+      !wholeDanceRetriesAllowed ||
+      !turnsIntoCentreAllowed) {
+    return result;
+  }
+  // After everything, the dance with every diagonal pair's quarter or
+  // three-quarter turn from the sides danced into the centre column, as it
+  // was before such a turn went to the corners (§8.5.6): Snake in the Hey
+  // says "form long wave in center" after its robins' allemande 3/4. Tried
+  // only when some pair did turn to the corners.
+  final centred = _withTurnsIntoCentre(dance);
+  if (centred is Compiled) return centred;
+  return result;
+}
+
+/// The plain fold [run], its whole-dance retries, and, where they are
+/// allowed and nothing has compiled, `compile`'s last resorts but the
+/// centre-column turns (see [compile]).
+CompileResult _withLastResorts(Dance dance, CompileResult Function() run) {
   final result = _withWholeDanceRetries(dance, run);
   if (result is Compiled || !wholeDanceRetriesAllowed) return result;
   // The last resorts, each kept only if the dance then compiles, so none
@@ -230,6 +256,54 @@ CompileResult compile(Dance dance) {
     if (kept is Compiled) return kept;
   }
   return result;
+}
+
+/// [dance] compiled again with every quarter or three-quarter allemande
+/// that could turn a diagonal pair to the corners
+/// ([quarterTurnAcrossToCorners]), containers' children included, landing it
+/// in the centre column instead ([Operation.turnedIntoCentre]), with a
+/// warning on the first figure holding one (which need not be the one that
+/// turned to the corners); `null` when it has no such allemande. *(Agent's call, 2026-12-09: Hudson's note on
+/// The Chinese Shoe Breakdown sends a quarter turn from the sides around the
+/// corners, but Snake in the Hey and Zoroastrian Contra state that theirs
+/// end in the centre, and compiled that way before.)*
+CompileResult? _withTurnsIntoCentre(Dance dance) {
+  int? first;
+  final figures = <OperationInvocation>[];
+  for (var i = 0; i < dance.figures.length; i++) {
+    final figure = dance.figures[i];
+    final centred = figure.operation.turnedIntoCentre;
+    if (centred == null) {
+      figures.add(figure);
+      continue;
+    }
+    first ??= i;
+    figures.add(OperationInvocation(centred, progression: figure.progression));
+  }
+  if (first == null) return null;
+  final retried = compile(
+    Dance(
+      formation: dance.formation,
+      success: dance.success,
+      name: dance.name,
+      warnings: dance.warnings,
+      figures: figures,
+    ),
+  );
+  if (retried is! Compiled) return null;
+  return Compiled(
+    retried.finalFormation,
+    warnings: [
+      ...retried.warnings,
+      Warning(
+        WarningKind.turnIntoCentre,
+        opIndex: first,
+        detail:
+            'a diagonal quarter or three-quarter allemande danced into the '
+            'centre column, not to the corners',
+      ),
+    ],
+  );
 }
 
 /// The turn amount of a mixed-pair turn [_withExtraQuarterWhole] rewrites.
@@ -293,18 +367,22 @@ CompileResult? _withExtraQuarterWhole(Dance dance, CompileResult result) {
     _ => null,
   };
   if (replaced == null) return null;
-  final retried = compile(
-    Dance(
-      formation: dance.formation,
-      success: dance.success,
-      name: dance.name,
-      warnings: dance.warnings,
-      figures: [
-        for (var i = 0; i < dance.figures.length; i++)
-          i == index
-              ? OperationInvocation(replaced, progression: figure.progression)
-              : dance.figures[i],
-      ],
+  // Without the centre-column last resort: `compile` tries that on the
+  // dance as written after this one.
+  final retried = withoutTurnsIntoCentre(
+    () => compile(
+      Dance(
+        formation: dance.formation,
+        success: dance.success,
+        name: dance.name,
+        warnings: dance.warnings,
+        figures: [
+          for (var i = 0; i < dance.figures.length; i++)
+            i == index
+                ? OperationInvocation(replaced, progression: figure.progression)
+                : dance.figures[i],
+        ],
+      ),
     ),
   );
   if (retried is! Compiled) return null;

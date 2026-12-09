@@ -109,6 +109,37 @@ T withEarlierEndTrades<T>(T Function() body) =>
 /// Whether this code runs with end trades before an earlier figure (§10.7).
 bool get earlierEndTradesActive => Zone.current[_earlierEndTradesKey] == true;
 
+final Object _cornerTurnsKey = Object();
+
+/// Runs [body] and says whether any `allemande` in it danced a diagonal pair
+/// to the corners (`docs/fundamentals.md` §8.5.6), so that `compile` retries
+/// the dance with those pairs turning into the centre column only when one
+/// did. A watch nested in another reports to it too.
+(T, bool) watchCornerTurns<T>(T Function() body) {
+  final seen = [false];
+  final result = runZoned(body, zoneValues: {_cornerTurnsKey: seen});
+  if (seen.first) _noteCornerTurn();
+  return (result, seen.first);
+}
+
+void _noteCornerTurn() {
+  if (Zone.current[_cornerTurnsKey] case final List<bool> seen) {
+    seen[0] = true;
+  }
+}
+
+final Object _noTurnsIntoCentreKey = Object();
+
+/// Runs [body] with `compile` not making its centre-column last resort
+/// (`turnIntoCentre`): the nearest-whole-turn last resort compiles the dance
+/// this way, so that the centre column alone is tried before it is tried
+/// with the rounded turn.
+T withoutTurnsIntoCentre<T>(T Function() body) =>
+    runZoned(body, zoneValues: {_noTurnsIntoCentreKey: true});
+
+/// Whether `compile` may make its centre-column last resort here.
+bool get turnsIntoCentreAllowed => Zone.current[_noTurnsIntoCentreKey] != true;
+
 final Object _weavesSendOutKey = Object();
 
 /// Runs [body] with a Becket weave the line sending the couples it leaves
@@ -173,10 +204,11 @@ final Object _noWholeDanceRetriesKey = Object();
 /// crossing (§10.8) and the Ring of Power (§10.9), nor its last resorts, an
 /// end trade before an earlier figure than the one that refused (§10.7), a
 /// Becket weave sending its ends out (§8.5.14), the faced-out ring
-/// reading (§10.11), the neighbours-home reading (§10.12) and the shadows'
-/// grouping reading (§10.15): the Caller's
-/// Box import
-/// tries every reading of a dance without them first.
+/// reading (§10.11), the neighbours-home reading (§10.12), the shadows'
+/// grouping reading (§10.15), the nearest whole turn
+/// (`extraQuarterWholeTurn`) and the turns into the centre column
+/// (`turnIntoCentre`): the Caller's Box import tries every reading of a
+/// dance without them first.
 T withoutWholeDanceRetries<T>(T Function() body) =>
     runZoned(body, zoneValues: {_noWholeDanceRetriesKey: true});
 
@@ -299,8 +331,17 @@ sealed class Operation {
   /// an odd-quarter `star_promenade` keeps the centre line it stands in
   /// (see [StarPromenade], §8.5.16); and a `right_left_through` across
   /// reads the long wave down the centre it stands in (see
-  /// [RightLeftThrough], §8.5.17).
+  /// [RightLeftThrough], §8.5.17); and a `swing` that refuses from the
+  /// settled set walks a dancer in the centre column forward to the side
+  /// line it faces (see [Swing], §8.5.19).
   bool keepsWaveOffsetsIn(Formation formation) => preservesWaveOffsets;
+
+  /// This figure with every quarter or three-quarter `allemande` in it that
+  /// could turn a diagonal pair to the corners turning it into the centre
+  /// column instead (`docs/fundamentals.md` §8.5.6), or `null` when it holds
+  /// none: [Allemande.acrossIntoCentre], read through containers. `compile`'s
+  /// last resort.
+  Operation? get turnedIntoCentre => null;
 
   /// Whether this figure is danced from the long line down the centre
   /// (`docs/fundamentals.md` §8.5.16) or the long wave down the centre
