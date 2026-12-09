@@ -63,7 +63,9 @@ enum ChainDirection {
 /// The closing courtesy turn places each chained dancer beside whoever turns
 /// them on the side of [hand], the pull-by hand: on the right after a
 /// right-hand chain, on the left after a left-hand one, whichever role pulls
-/// by (see [_courtesyTurned]).
+/// by (see [_courtesyTurned]) In a diagonal chain the turner stays where
+/// they stand, and an end dancer nobody traded with whose cell is taken
+/// crosses to the cell left free (see [_courtesyTurnedInPlace]).
 ///
 /// `along` is deferred — the taxonomy believes it occurs only in
 /// four-facing-four dances, which are out of scope.
@@ -281,11 +283,12 @@ final class Chain extends Operation {
         ..add(initiator)
         ..add(receiver);
     }
-    final chained = _courtesyTurned(
-      formation,
-      formation.withUpdates(changes),
-      swapped,
-    );
+    final traded = formation.withUpdates(changes);
+    final chained =
+        (dir.isDiagonal
+            ? _courtesyTurnedInPlace(formation, traded, swapped)
+            : null) ??
+        _courtesyTurned(formation, traded, swapped);
     return Ok(
       dir.isDiagonal ? _rememberShadows(formation, chained, swapped) : chained,
     );
@@ -338,6 +341,107 @@ final class Chain extends Operation {
           .copyWith(position: Position(turnerRow, at.col), facing: facing);
     }
     return changes.isEmpty ? after : after.withUpdates(changes);
+  }
+
+  /// [after] with each chained dancer of a diagonal chain courtesy turned by
+  /// a turner who **stays where they stand**, or `null` when the set does not
+  /// read that way *(Hudson's positioning-sheet grids for Temporal Insanity,
+  /// Caller's Box #1101, 2026-12-09)*.
+  ///
+  /// The turner is found as in [_courtesyTurned], but instead of both being
+  /// placed in the rows of the hands four the chain was danced in, the turner
+  /// keeps their cell and the chained dancer ends in the cell beside them on
+  /// the side of [hand]. Where a Becket set's chaining dancers stand on a
+  /// diagonal of their own hands four, that is a row outside it: the chain
+  /// re-bands the set, and the hands fours it leaves are one row on.
+  ///
+  /// A chaining dancer with nobody on her diagonal whose cell a chained
+  /// dancer lands in crosses to the one cell left free on the other line,
+  /// which leaves a whole couple in the end row (Hudson's grid: the end
+  /// robins cross over and their couples wait out). Every other dancer stays
+  /// put, as the taxonomy says.
+  ///
+  /// `null` (so [_courtesyTurned] applies) when any chained dancer has no
+  /// single turner, two share one, the cell beside a turner is off the set,
+  /// two chained dancers land in one cell, anyone but an unpaired chaining
+  /// dancer would be pushed out of their cell, or there is not exactly one
+  /// free cell for one who is. *(Agent's calls: the rule is applied to every
+  /// diagonal chain, not only a flagged one; measured against `rubric` at
+  /// `d76b9dd4` it changed only Temporal Insanity and four variants of To
+  /// Mike, from Jennifer among the dances that reach it.)*
+  Formation? _courtesyTurnedInPlace(
+    Formation before,
+    Formation after,
+    Set<DancerId> swapped,
+  ) {
+    final bands = handsFourBands(before);
+    final changes = <DancerId, DancerState>{};
+    final turners = <DancerId>{};
+    for (final id in swapped) {
+      final at = after.stateOf(id).position;
+      final band = bands
+          .where((b) => at.row == b.topRow || at.row == b.bottomRow)
+          .firstOrNull;
+      if (band == null) return null;
+      final found = [
+        for (final row in [band.topRow, band.bottomRow])
+          if (after.dancerAt(Position(row, at.col)) case final other?
+              when other != id && other.role != id.role)
+            other,
+      ];
+      if (found.length != 1) return null;
+      final turner = found.single;
+      if (!turners.add(turner)) return null;
+      final turnerAt = after.stateOf(turner).position;
+      final rightIsDown = at.col == 0;
+      final chainerDown = rightIsDown == (hand == Hand.right);
+      final row = turnerAt.row + (chainerDown ? 1 : -1);
+      if (row < 0 || row >= after.rowCount) return null;
+      changes[id] = after
+          .stateOf(id)
+          .copyWith(position: Position(row, at.col), facing: _facingIn(at.col));
+      changes[turner] = after
+          .stateOf(turner)
+          .copyWith(facing: _facingIn(at.col));
+    }
+    final landed = {
+      for (final MapEntry(:key, :value) in changes.entries)
+        if (swapped.contains(key)) value.position: key,
+    };
+    if (landed.length != swapped.length) return null;
+    // A chaining dancer nobody traded with, left in a cell a chained dancer
+    // landed in, crosses to the one cell left free on the other line.
+    final displaced = [
+      for (final id in after.dancers.keys)
+        if (!changes.containsKey(id) &&
+            landed.containsKey(after.stateOf(id).position))
+          id,
+    ];
+    for (final id in displaced) {
+      if (id.role != _chainingRole) return null;
+      final col = after.stateOf(id).position.col == 0 ? kColumnCount - 1 : 0;
+      final free = [
+        for (var row = 0; row < after.rowCount; row++)
+          if (!landed.containsKey(Position(row, col)) &&
+              !changes.values.any((s) => s.position == Position(row, col)) &&
+              (after.dancerAt(Position(row, col)) == null ||
+                  changes.containsKey(after.dancerAt(Position(row, col)))))
+            row,
+      ];
+      if (free.length != 1) return null;
+      changes[id] = after
+          .stateOf(id)
+          .copyWith(
+            position: Position(free.single, col),
+            facing: _facingIn(col),
+          );
+    }
+    final result = after.withUpdates(changes);
+    final cells = {
+      for (final id in result.dancers.keys) result.stateOf(id).position,
+    };
+    if (cells.length != result.dancers.length) return null;
+    return result;
   }
 
   /// [after] with the shadows a diagonal chain makes remembered.

@@ -4803,4 +4803,103 @@ void main() {
       },
     );
   });
+
+  group('a diagonal chain\'s turners stay where they stand '
+      '(Hudson\'s grids for Temporal Insanity, 2026-12-09)', () {
+    /// Temporal Insanity (Caller's Box #1101, permission `full`), verbatim.
+    String temporalInsanity() => jsonEncode({
+      'ID': '1101',
+      'Name': 'Temporal Insanity',
+      'Authors': ['Ted Hodapp'],
+      'Permission': 'full',
+      'FormationBase': 'Duple Minor - Becket',
+      'FormationDetail': '',
+      'Progression': 'Single',
+      'Direction': 'CW',
+      'Mixer?': '',
+      'phrases': [
+        {
+          'name': 'A1',
+          'figures': [
+            '(4) Circle left 1/2',
+            '(2) Pass through along (PR)',
+            '(10) Shadow swing',
+          ],
+        },
+        {
+          'name': 'A2',
+          'figures': [
+            '(8) On right diagonal, ladies chain to neighbor N2',
+            '(8) Right and left through with neighbor N2',
+          ],
+        },
+        {
+          'name': 'B1',
+          'figures': ['(16) Hey (WR;PL;MR;N2L;WR;PL;MR;N2L)'],
+        },
+        {
+          'name': 'B2',
+          'figures': ['(2) Hey 1/8 (WR)', '(14) Partner swing'],
+        },
+      ],
+      'CallingNotes': <Object?>[],
+    });
+
+    test('Temporal Insanity compiles', () async {
+      final runs = await runCallersBoxPayload(
+        temporalInsanity(),
+        label: '1101',
+      );
+      expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+    });
+
+    test(
+      'after the chain the larks have not moved, each robin stands '
+      'beside the lark who turned her, and the end robins cross over',
+      () async {
+        // Hudson's grid after "On right diagonal, ladies chain to neighbor N2":
+        // the robins pull by on the diagonal and end beside the lark who
+        // turns them, a row outside the hands four they chained in; the robin
+        // at each end with nobody on her diagonal crosses to the cell left
+        // free on the other line, so B and G stand at the ends as couples.
+        final adapter = core.CallersBoxAdapter();
+        final found = await adapter.discover(
+          core.ImportRequest(payload: temporalInsanity()),
+        );
+        final draft = adapter.parse(await adapter.fetch(found.single));
+        final bridged = bridgeCoreDance(danceAsDanced(draft));
+        final dance = (parseDance(bridged.record) as Ok<Dance, Object>).value;
+        expect(dance.figures[3].operation, isA<Chain>());
+        var state = dance.instantiate();
+        final fold = FigureFold();
+        for (var i = 0; i < 3; i++) {
+          state = fold.step(dance.figures[i], state, index: i).valueOrNull!;
+        }
+        final larkBefore = state.stateOf(const DancerId(0, Role.lark)).position;
+        state = fold.step(dance.figures[3], state, index: 3).valueOrNull!;
+        Position at(Role role, int couple) =>
+            state.stateOf(DancerId(couple, role)).position;
+        // Couples: A=0, B=1, D=3, G=6, H=7.
+        expect(at(Role.lark, 0), larkBefore, reason: 'L-A turned in place');
+        expect(at(Role.lark, 0), const Position(1, 0));
+        expect(at(Role.robin, 0), const Position(1, 4), reason: 'R-A by L-D');
+        expect(at(Role.lark, 3), const Position(2, 4));
+        expect(at(Role.robin, 3), const Position(2, 0), reason: 'R-D by L-A');
+        expect(at(Role.robin, 1), const Position(0, 0), reason: 'R-B crossed');
+        expect(at(Role.lark, 1), const Position(0, 4));
+        expect(at(Role.robin, 6), const Position(7, 4), reason: 'R-G crossed');
+        expect(at(Role.lark, 6), const Position(7, 0));
+        expect(at(Role.robin, 7), const Position(6, 0), reason: 'R-H by L-E');
+        for (final couple in [1, 6]) {
+          for (final role in Role.values) {
+            expect(
+              state.stateOf(DancerId(couple, role)).waitingOut,
+              isTrue,
+              reason: 'couple $couple waits out at its end',
+            );
+          }
+        }
+      },
+    );
+  });
 }

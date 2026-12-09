@@ -438,6 +438,18 @@
 > Nelson in the core set, Chain of Fools, Joseph {Dream Dances version},
 > Kiss the Groom, Infinity Continued), none lost, 11 placements moved.
 >
+> **Temporal Insanity's diagonal chain (2026-12-09)**: in a diagonal
+> `chain` the dancer who courtesy turns stays where they stand, and the
+> chained dancer ends beside them on the pull-by side, a row outside the
+> hands four in a Becket set whose robins stand on a diagonal of their own
+> hands four; an end robin with nobody on her diagonal whose cell is taken
+> crosses over, so her couple stands at the end (Hudson's positioning-sheet
+> grids for Temporal Insanity; applying it to every diagonal chain, and the
+> fall-backs, are the agent's calls). Against `rubric` at `d76b9dd4`:
+> 5,156 to 5,157 compiled in scope (of 6,012), Temporal Insanity gained,
+> none lost; four variants of To Mike, from Jennifer, already failing, now
+> end as mismatches rather than refusing their swing.
+>
 > **New Be Do Be Do (2026-12-09)**: the pair sliding two places in a
 > `rory_o_more` now keeps their rows and trades columns (Hudson: "larks
 > don't trade completely, they retain their rows and only trade columns"),

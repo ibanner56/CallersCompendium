@@ -860,7 +860,9 @@ To be defined later with worked examples.
   - Role, number, and couple-identity travel with each dancer. A dancer chains with nobody, and
     **stays put**, when no couple stands on the diagonal — the top grouping has nothing above
     (`leftDiagonal`), the bottom nothing below (`rightDiagonal`) — or the couple there has no
-    `who`-dancer. Non-`who` dancers and un-paired `who`-dancers stay in place.
+    `who`-dancer. Non-`who` dancers and un-paired `who`-dancers stay in place, except that on a
+    diagonal an un-paired `who`-dancer whose cell a chained dancer lands in crosses over (see
+    **normalization**).
   - **Each dancer is swapped at most once — vital.** Iterate the starting dancers only — the #2s
     across, the west-line dancers on a diagonal; a dancer already involved in a swap is never
     swapped again.
@@ -873,7 +875,8 @@ To be defined later with worked examples.
     pairing comes from where the dancers stand, not from the text. One who stood beside her
     partner chains to a neighbour and remembers nothing; a dancer who already has a shadow
     keeps the first one; a dancer with nobody on her diagonal stays put and remembers nothing
-    (user-ruled 2026-11-24: with no couple out at that end, she goes nowhere). *(Agent's
+    (user-ruled 2026-11-24: with no couple out at that end, she goes nowhere), unless a chained
+    dancer lands in her cell, when she crosses over (see **normalization**). *(Agent's
     calls: the same rule for larks chaining; "beside" is read in the hands fours the chain was
     danced in, so a dancer landing in a waiting couple's row, or beside her own partner or
     someone of her own role, remembers nobody. Inside a `meanwhile`, "beside" is read in the
@@ -897,7 +900,18 @@ To be defined later with worked examples.
   (robins chaining by the right), not the rule — a `who:larks` right-hand chain leaves the
   **larks on the right**. The turner is the one dancer of the other role standing in the crossing
   dancer's new column within its hands four; where there is not exactly one (a couple waiting out
-  in an end row), the trade stands as the cell swap left it *(agent's call)*. Measured against
+  in an end row), the trade stands as the cell swap left it *(agent's call)*.
+  **On a diagonal the turner stays where they stand** *(Hudson's positioning-sheet grids for
+  Temporal Insanity, Caller's Box #1101, 2026-12-09)*: the chained dancer ends in the cell beside
+  the turner on the pull-by side, which in a Becket set whose chaining dancers stand on a diagonal
+  of their own hands four is a row outside it, so the chain re-bands the set. A chaining dancer
+  at an end with nobody on her diagonal, whose cell a chained dancer lands in, crosses to the one
+  cell left free on the other line, leaving a whole couple in the end row (his grid: the end
+  robins cross over and their couples wait out). Where the set does not read that way (no single
+  turner, a shared turner, a landing off the set or shared, anyone else pushed out, no single free
+  cell), the hands-four placement above stands. *(Agent's calls: applied to every diagonal chain,
+  not only one flagged as the progression; measured in `status.md`.)* The hands-four placement
+  was measured against
   `rubric` at `01ed9dca`: 20 dances gained, 14 lost, 13 of them dances whose `(along the set)`
   chains the import reads as across chains (the Caller's Box Sicilian circles among them).
   - **Do not pair with a separate `courtesy_turn` op** — the turn is internal to this figure, and
