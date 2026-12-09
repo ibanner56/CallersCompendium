@@ -781,16 +781,16 @@ final class ShoulderRound extends Operation {
   /// The set after every pair turns onto a side line, when each stands
   /// across the set in one row with one dancer on a side line and the other
   /// in the centre column ([quarterTurnAcrossOntoSide], §8.5.6); `null` when
-  /// a pair is held in a wave (§8.5.7) or does not stand so, or two would
-  /// share a cell, or one would land on a dancer who stays put. The pairs
+  /// a pair does not stand so, or two would share a cell, or one would land
+  /// on a dancer who stays put. Every pair must stand so: a set where some
+  /// pairs do and others (a pair held in a wave, §8.5.7, whose two stand in
+  /// adjacent rows, included) do not keeps the old refusal. The pairs
   /// are read before settling, which would send the centre dancer back to
   /// the side line it left (§8.5.4); everyone else settles as on the other
   /// quarter landings, waiting couples included.
   Formation? _ontoSides(Formation formation) {
     final pairs = whoPairsInSet(formation, who);
-    if (pairs.isEmpty || pairs.any((pair) => _heldFor(formation, pair))) {
-      return null;
-    }
+    if (pairs.isEmpty) return null;
     final changes = <DancerId, DancerState>{};
     for (final pair in pairs) {
       final landing = quarterTurnAcrossOntoSide(

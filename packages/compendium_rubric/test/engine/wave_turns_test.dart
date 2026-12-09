@@ -234,8 +234,9 @@ void main() {
       expect(result, isA<Err<Formation, OpError>>(), reason: '$result');
     });
 
-    test('a pair held in a wave keeps the other from landing on a side', () {
-      // A holds a right-hand long wave on the west side; B stands across.
+    test('a pair not standing so keeps the other from landing on a side', () {
+      // A holds a right-hand long wave on the west side, so stands in two
+      // rows; B stands across in one row. Every pair must stand in one row.
       final mixed = _set(const ['L1-A . . . .', 'R1-A . R2-B . L2-B']);
       final held = mixed.withUpdates({
         for (final entry in mixed.dancers.entries)
