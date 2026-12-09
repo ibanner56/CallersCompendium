@@ -1,5 +1,8 @@
 # Implementation status
 
+> Commits cited below as "`rubric` at `<sha>`" are on the retired `rubric`
+> branch, kept reachable by the `rubric-archive` tag (#2816).
+
 > Measured on September 15, 2026, from branch `rubric` after merging
 > `origin/main` at `8f180a9` and applying taxonomy-v35 compatibility.
 > The corpus is the 24,107-file local Caller's Box mirror described in

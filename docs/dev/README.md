@@ -82,6 +82,11 @@ whose only record is on a branch loses its provenance with it. So:
   or `main`, never a branch. A SHA that exists only on a branch is a branch
   citation in disguise: it stops resolving once the branch is deleted, and
   the check below cannot tell (CI checks out a single commit).
+  The one exception is Rubric's own docs under `packages/compendium_rubric/docs/`,
+  written on the retired `rubric` branch before it was squash-merged (#2816):
+  the commits they cite as "`rubric` at `<sha>`" are kept reachable by the
+  `rubric-archive` tag on that branch's last commit. New citations follow the
+  rule above.
 - Naming the branch a *planned* piece of work will be built on, in a plan
   table, is fine: that names work, not a place where a record lives.
 - A decision recorded only on a private page or in a session has no record on
