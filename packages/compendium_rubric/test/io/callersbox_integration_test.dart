@@ -4360,6 +4360,48 @@ void main() {
       );
       expect(diagonalTradeProgressionIndex(twoTrades), isNull);
     });
+
+    test('a diagonal pass through is a couples trade on the diagonal: '
+        'Going Out to Denver', () async {
+      // Hudson (2026-12-09): "Couples B and C are next neighbors in this
+      // case (since it's a CCW becket) and are on each others left
+      // diagonal, so this diagonal pass through is valid."
+      final payload = record(
+        '4985',
+        'Going Out to Denver',
+        'Duple Minor - Becket',
+        'CCW',
+        [
+          (
+            'A1',
+            [
+              '(4) Partner roll away (W roll L, M side-step R)',
+              '(4) Pass through across (NR); turn alone',
+              '(4) Partner roll away (W roll L, M side-step R)',
+              '(4) Pass through across (NR); turn alone',
+            ],
+          ),
+          ('A2', ['(6) Circle left 3/4', '(10) Neighbor swing']),
+          ('B1', ['(8) Men allemande left 1 & 1/2', '(8) Partner swing']),
+          (
+            'B2',
+            [
+              '(8) Circle left 1',
+              '(8) On left diagonal, modified right and left through '
+                  'with partner:',
+              '     (4) On left diagonal, pass through (N2R)',
+              '     (4) Partner California twirl',
+            ],
+          ),
+        ],
+      );
+      final dance = await danceOf(payload);
+      final at = diagonalTradeProgressionIndex(dance);
+      expect(at, isNotNull);
+      expect(dancedFigures(dance)![at!].move, 'pass_through');
+      final runs = await runCallersBoxPayload(payload, label: '4985');
+      expect(runs.single.outcome, DanceOutcome.compiled);
+    });
   });
 
   group('the end robin joins the centre wave at a change-over', () {

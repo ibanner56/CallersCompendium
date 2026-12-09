@@ -408,8 +408,9 @@ List<int>? alternatingProgressionIndexes(core.Dance dance) {
 /// that slice carries both progressions". Both figures already spend two
 /// progressions when flagged ([RightLeftThrough.progressionsSpent],
 /// [Slice.progressionSteps]), as does a half hey on the diagonal, which
-/// dances as the diagonal right and left through (user-ruled 2026-12-05);
-/// this places the flag. Reading it
+/// dances as the diagonal right and left through (user-ruled 2026-12-05),
+/// and a diagonal pass through (agent's call, 2026-12-09); this places the
+/// flag. Reading it
 /// only in a Double dance, only when one figure qualifies, and trying it
 /// right after the alternating reading, kept only if it compiles, are the
 /// agent's calls.
@@ -434,6 +435,13 @@ bool _tradesCouplesOnTheDiagonal(core.Figure figure) => switch (figure.move) {
   'slice' =>
     figure.params['return'] == 'diagonal' &&
         (figure.params['by'] ?? 'couple') == 'couple',
+  // A diagonal pass through trades the same couples, faced out (`PassThrough`;
+  // Hudson's note on Going Out to Denver, 2026-12-09; reading it here is the
+  // agent's call, under "any other couples trade on the diagonal").
+  'pass_through' => const {
+    'leftDiagonal',
+    'rightDiagonal',
+  }.contains(figure.params['where']),
   // A diagonal half hey dances as the diagonal right and left through
   // (user-ruled 2026-12-05, `HeyForFour`); a ricochet keeps it deferred.
   'hey' =>
@@ -1454,7 +1462,8 @@ core.Figure? _roleAllemandeIn(core.Figure figure) {
 ///   it happens.
 /// - Otherwise its **first diagonal chain or pass through along the set**
 ///   progresses (user-ruled 2026-11-23), or its first diagonal right and left
-///   through (agent's call 2026-11-24).
+///   through (agent's call 2026-11-24), diagonal half hey or diagonal pass
+///   through (agent's call 2026-12-09).
 /// - In a **single-progression dance whose only slide or slice** (counting
 ///   those inside containers, but not a Rory O'More's slide) is one couple
 ///   sliding once along the set, a `slide_along_set` or a straight slice by
@@ -1564,7 +1573,7 @@ int? assumedProgressionIndex(core.Dance dance) {
 /// Whether [figure] is a Becket progression move: a `chain` or
 /// `right_left_through` on either diagonal, a half `hey` on either diagonal
 /// without a ricochet (danced as that right and left through, user-ruled
-/// 2026-12-05), or a `pass_through` along the set.
+/// 2026-12-05), or a `pass_through` along the set or on either diagonal.
 /// The direction is carried under `where` upstream; `pass_through` defaults to
 /// `along` (as the compiler's `PassThrough` does).
 bool _movesAlongTheSet(core.Figure figure) => switch (figure.move) {
@@ -1572,7 +1581,9 @@ bool _movesAlongTheSet(core.Figure figure) => switch (figure.move) {
     'leftDiagonal' || 'rightDiagonal' => true,
     _ => false,
   },
-  'pass_through' => (figure.params['where'] ?? 'along') == 'along',
+  'pass_through' =>
+    (figure.params['where'] ?? 'along') == 'along' ||
+        _tradesCouplesOnTheDiagonal(figure),
   'right_left_through' => switch (figure.params['where']) {
     'leftDiagonal' || 'rightDiagonal' => true,
     _ => false,

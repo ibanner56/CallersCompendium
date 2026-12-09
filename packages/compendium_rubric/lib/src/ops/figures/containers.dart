@@ -218,12 +218,7 @@ final class Meanwhile extends _Container {
     final figures = _withShoulderRoundIntoCentre(formation, this.figures);
     // Settle any wave offsets once, up front, so every part starts from the
     // same cells and none is blamed for dancers that settling moved.
-    final start =
-        figures.every(
-          (figure) =>
-              figure.preservesWaveOffsets ||
-              (figure is Shift && _shiftsBesideRoleTurn(figures)),
-        )
+    final start = figures.every((figure) => figure.preservesWaveOffsets)
         ? formation
         : normalizeWaveOffsets(formation);
     final movedBy = <DancerId, String>{};

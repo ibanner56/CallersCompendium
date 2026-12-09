@@ -2263,8 +2263,8 @@ token was read as the plain role, pairing the robins within their own hands four
   the agent's call, as keeping the row always cost Waffle Two)*. As a part of a `meanwhile`
   beside a `shift` ("N2 men allemande left 3/4 || Women shift left"), each turner takes the
   row the turn crossed her into whatever stands beside it, since the shifting dancers step into
-  the rows the turners leave; a turner at an end with no one to turn with stays where she stood,
-  and the set's offsets are left for the shift to settle *(agent's calls, 2026-12-09, from
+  the rows the turners leave, and a turner at an end with no one to turn with stays where she
+  stood, so the shifters can step around her *(agent's calls, 2026-12-09, from
   Hudson's note on The Country of Marriage, which reads it like Maid Marian's Fancy with the
   roles swapped)*. A half or whole turn lands
   where it turned *(agent's call: keeping the row crashed the "Boys from Urbana" dances)*. If
@@ -2307,8 +2307,9 @@ token was read as the plain role, pairing the robins within their own hands four
   B "not next neighbours" and refused. A shift beside the allemande, as in Mary Cay's "Men shift
   left", is what sends a couple out, and there the change-over is unchanged.
 
-The Country of Marriage still does not compile: after the men's centre-wave "N2 men allemande left
-3/4 || Women shift left" the set still lands elsewhere (not investigated further).
+The Country of Marriage did not compile then: after the men's centre-wave "N2 men allemande left
+3/4 || Women shift left" the set landed elsewhere. It compiles since the turners beside a shift
+cross rows (above, 2026-12-09).
 
 *Measured 2026-12-06 against `rubric` at `a6852d26`: 5,073 to 5,078 of 5,865 compiled in scope,
 5 gained (Half Nelson, in the core set; Chain of Fools; Joseph {Dream Dances version}; Kiss the

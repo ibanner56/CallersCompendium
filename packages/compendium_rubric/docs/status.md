@@ -443,15 +443,16 @@
 > the next hands four, as the diagonal `right_left_through` does but faced
 > out, so the California twirl Caller's Box writes after it in a "modified
 > right and left through" lands where the right and left through does
-> (`taxonomy.md`, `pass_through`; Hudson's note on Going Out to Denver). A
-> next or previous neighbours' role allemande on an odd quarter beside a
-> `shift` in a `meanwhile` takes each turner into the row the turn crossed
-> her into (`fundamentals.md` §10.14; Hudson's note on The Country of
-> Marriage). The details are the agent's calls. Against `rubric` at
-> `57cb13b0`: 5,146 to 5,152 of 6,010 in scope, 6 gained (Going Out to
-> Denver and The Country of Marriage in the core set, its Lawn Variation,
-> Meander, Trip to Becket and I'll Meet You There), none lost, no
-> placement moved.
+> (`taxonomy.md`, `pass_through`; Hudson's note on Going Out to Denver).
+> Like the other couples trades on the diagonal, the bridge places a
+> Double dance's progressions on it. A next or previous neighbours' role
+> allemande on an odd quarter beside a `shift` in a `meanwhile` takes each
+> turner into the row the turn crossed her into (`fundamentals.md` §10.14;
+> Hudson's note on The Country of Marriage). The details are the agent's
+> calls. Against `rubric` at `57cb13b0`: 5,146 to 5,154 of 6,010 in scope,
+> 8 gained (Going Out to Denver and The Country of Marriage in the core
+> set, its Lawn Variation, Meander, Return Engagement, Sneaker Reel, Trip
+> to Becket and I'll Meet You There), none lost, no placement moved.
 >
 > **The Celtic knot mirrored (2026-12-09)**: every right-shoulder knot
 > move is now the mirror image of the left-shoulder one, the line across
@@ -1552,8 +1553,9 @@ from this table because the compiler never ran against them. **Pass rate** is
 
 ### Direction and axis
 
-- `pass_through` and the direction-selected form of `pull_by` support the
-  along/across axes only.
+- The direction-selected form of `pull_by` supports the along/across axes
+  only; `pass_through` supports them and the diagonals, the diagonals only
+  with no couples waiting out.
 - `cross_trails` and `form_short_waves` support across only;
   `right_left_through` supports across and the diagonals, the diagonals only
   with no couples waiting out.

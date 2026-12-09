@@ -95,7 +95,7 @@ final class RightLeftThrough extends Operation {
   /// waiting couple would trade from is unruled.
   Result<Map<DancerId, DancerState>, OpError> _diagonalPlan(
     Formation formation,
-  ) => diagonalCoupleTrade(formation, dir: dir, moveName: name, wheel: true);
+  ) => _diagonalCoupleTrade(formation, dir: dir, moveName: name, wheel: true);
 
   @override
   bool operator ==(Object other) =>
@@ -124,10 +124,11 @@ final class RightLeftThrough extends Operation {
 /// back in as the other of its own number (fundamentals §10.2.2, the
 /// diagonal-trade exception): after the wheel it stays where it is, facing
 /// in; after a pass through it trades ends of its line and faces out, so
-/// the twirl after brings it back to where it stood. A set with couples already waiting out is
-/// refused as deferred: which line a waiting couple would trade from is
+/// the twirl after brings it back to where it stood. A set with couples
+/// already waiting out is refused as deferred: which line a waiting couple
+/// would trade from is
 /// unruled.
-Result<Map<DancerId, DancerState>, OpError> diagonalCoupleTrade(
+Result<Map<DancerId, DancerState>, OpError> _diagonalCoupleTrade(
   Formation formation, {
   required String dir,
   required String moveName,
@@ -189,8 +190,9 @@ Result<Map<DancerId, DancerState>, OpError> diagonalCoupleTrade(
   // The couple left at each end with no one on its diagonal has, for that
   // moment, stood out at the end. Everyone else in its hands four has
   // traded lines around it, so it comes back in as the other of its own
-  // number (facing as [_facingAfterTrade] says), and its hands four again holds one #1 and
-  // one #2 couple (fundamentals §10.2.2, the diagonal-trade exception).
+  // number (facing as [_facingAfterTrade] says), and its hands four again
+  // holds one #1 and one #2 couple (fundamentals §10.2.2, the diagonal-trade
+  // exception).
   // This happens flagged or not: the trade moves the couples either way.
   // *(Agent's call, 2026-11-24.)* A line that is not one couple keeps its
   // numbers, as an end row that is not one couple does (§10.2.1).

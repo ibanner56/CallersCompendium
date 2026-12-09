@@ -44,7 +44,7 @@ OpError? _requireTravelAxis(Direction dir, String moveName) {
 /// **On a diagonal** (`leftDiagonal`, `rightDiagonal`) each couple on a side
 /// line walks through to the other line of the grouping above or below, the
 /// couples a diagonal `right_left_through` trades, keeping their row order
-/// and ending faced out of the set ([diagonalCoupleTrade]). The corpus calls
+/// and ending faced out of the set ([_diagonalCoupleTrade]). The corpus calls
 /// it as the first half of a "modified right and left through", with a
 /// California twirl after, which together land where the diagonal right and
 /// left through does *(agent's call, 2026-12-09, from Going Out to Denver;
@@ -155,7 +155,7 @@ final class PassThrough extends Operation {
 
   Result<Map<DancerId, DancerState>, OpError> _diagonalPlan(
     Formation formation,
-  ) => diagonalCoupleTrade(
+  ) => _diagonalCoupleTrade(
     formation,
     dir: dir.key,
     moveName: name,
