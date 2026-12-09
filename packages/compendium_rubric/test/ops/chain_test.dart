@@ -370,6 +370,27 @@ void main() {
     });
   });
 
+  test('a diagonal chain whose turners stand in each other\'s way falls '
+      'back to the hands-four placement rather than throwing', () {
+    // From a fresh-eyes review: the middle hands four is the other way up,
+    // so turning in place would land R-D on L-C and R-C on L-D.
+    final result =
+        const Chain(
+          who: WhoSet.role2s,
+          dir: ChainDirection.rightDiagonal,
+        ).apply(
+          becket(const [
+            'R1-A . . . L2-B',
+            'L1-A . . . R2-B',
+            'L1-C . . . R2-D',
+            'R1-C . . . L2-D',
+            'R1-E . . . L2-F',
+            'L1-E . . . R2-F',
+          ]),
+        );
+    expect(result, isA<Ok<Formation, OpError>>(), reason: '$result');
+  });
+
   group('a diagonal chain from beside a neighbour is to a shadow '
       '(user-ruled 2026-11-24)', () {
     DancerId id(String cell) => DancerId(
@@ -489,6 +510,30 @@ void main() {
         after.dancers.values.map((state) => state.shadow),
         everyElement(isNull),
       );
+    });
+
+    test('a robin turned in place across a hands-four boundary remembers '
+        'the lark who turned her', () {
+      // From a fresh-eyes review of the Temporal Insanity change: each robin
+      // who chains stands beside a neighbour with no shadow yet, and ends
+      // beside her turner a row outside the hands four she chained in.
+      final after = applyOk(
+        const Chain(who: WhoSet.role2s, dir: ChainDirection.rightDiagonal),
+        becket(const [
+          'R2-A . . . L1-E',
+          'L1-B . . . R1-B',
+          'R1-C . . . L2-D',
+          'L2-A . . . R2-D',
+          'R1-E . . . L1-F',
+          'L2-C . . . R2-F',
+        ]),
+      );
+      expect(after.stateOf(id('R2-A')).position, const Position(1, 4));
+      expect(after.stateOf(id('L2-D')).position, const Position(2, 4));
+      expect(after.stateOf(id('R2-A')).shadow, id('L2-D'));
+      expect(after.stateOf(id('L2-D')).shadow, id('R2-A'));
+      expect(after.stateOf(id('R1-C')).shadow, id('L1-F'));
+      expect(after.stateOf(id('L1-F')).shadow, id('R1-C'));
     });
   });
 }
