@@ -1855,8 +1855,10 @@ To be defined later with worked examples.
     set. The end couple with no one on its diagonal trades ends of its line, faced out, and
     takes the other of its number (`fundamentals.md` §10.2.2). A California twirl after it lands
     where the diagonal right and left through does, which is how Caller's Box writes a "modified
-    right and left through" *(agent's call, 2026-12-09, from Going Out to Denver; Hudson's note
-    there: "Couples B and C are next neighbors in this case (since it's a CCW becket) and are on
+    right and left through" *(agent's call, user-ratified 2026-12-09, from Going Out to Denver.
+    The end couple's trade is, in Hudson's words, "more of a hack than what dancers actually do -
+    in reality they just stay put for both figures, but this implementation is sufficient for
+    now". Hudson's note there: "Couples B and C are next neighbors in this case (since it's a CCW becket) and are on
     each others left diagonal, so this diagonal pass through is valid")*. The diagonal reaches the
     next grouping itself, so a distance `who` on it (the N2 Caller's Box annotates) is
     descriptive, as a diagonal hey's pass list is.

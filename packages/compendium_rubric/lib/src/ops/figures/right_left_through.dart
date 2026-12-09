@@ -224,9 +224,11 @@ Result<Map<DancerId, DancerState>, OpError> _diagonalCoupleTrade(
     if (line[0].coupleIndex != line[1].coupleIndex) continue;
     // Walking straight through, the couple trade ends of their line as they
     // face out, so the twirl that follows brings each back to the place the
-    // diagonal right and left through leaves them in *(agent's call,
-    // 2026-12-09: Going Out to Denver's end couples, kept in place and
-    // faced out, finished swapped end for end)*.
+    // diagonal right and left through leaves them in *(agent's call from
+    // Going Out to Denver, whose end couples, kept in place and faced out,
+    // finished swapped end for end; user-ratified 2026-12-09 as a hack:
+    // real dancers "just stay put for both figures, but this implementation
+    // is sufficient for now")*.
     final rows = wheel
         ? [grouping.rows.first, grouping.rows.last]
         : [grouping.rows.last, grouping.rows.first];

@@ -195,9 +195,9 @@ final class Allemande extends Operation {
   /// quarters, each turner takes the row the turn crossed her into: the
   /// shifting dancers step into the rows the turners leave, so the side cell
   /// beside her own row is not hers to settle into *(agent's call,
-  /// 2026-12-09, from The Country of Marriage, where Hudson's note reads its
-  /// "N2 men allemande left ¾ || Women shift left" like Maid Marian's
-  /// Fancy's women's ¾ beside the men's shift)*. On the same turns, a
+  /// user-ratified 2026-12-09, from The Country of Marriage, where Hudson's
+  /// note reads its "N2 men allemande left ¾ || Women shift left" like Maid
+  /// Marian's Fancy's women's ¾ beside the men's shift)*. On the same turns, a
   /// turner at an end with no one to turn with stays where she stood, so
   /// the shifters can step around her *(agent's call, the same dance)*.
   Result<Formation, OpError> _applyBesideShift(
