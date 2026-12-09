@@ -2393,13 +2393,18 @@ runs it once more (`withShadowPhaseKept`, together with the earlier end trades o
 more reading after each such figure among the readings §8.5.8 retries from
 (`shadowPhaseReadingAfter`):
 
-- **A figure that chooses the shadows' band phase** (a `shadows` set among its dancer sets; see
-  `taxonomy.md`, "Shadows") is danced where the shadows stand and hands the set back. Read
-  instead, the set stays one band phase over after it, so the figures after it are danced in
-  the shadows' hands fours, with a couple standing out at each end, until a figure's own grouping
-  moves the set on (a partner swing finds partners where they stand, §10.3).
-- **A `pass_through` along or across the set naming shadows**, whose `who` is descriptive and
-  which passes in the grouping it is handed, is read instead as danced one band phase over, and
+- **A figure that dances its shadows one band phase over** (a `shadows` set among its dancer
+  sets and no distance set, the shadows standing together only one phase over, or in both with
+  the remembered shadows picking that one; see `taxonomy.md`, "Shadows") hands the set back
+  afterwards, unless it keeps the shadows' phase (a roll away). Read instead, the set stays one
+  band phase over after it (`Operation.handsBackShadowPhase`), so the figures after it are
+  danced in the shadows' hands fours, with a couple standing out at each end, until a figure's
+  own grouping moves the set on (a partner swing finds partners where they stand, §10.3). A
+  figure that danced its shadows where it was handed the set has nothing to keep and no
+  reading. The test is on the top-level figure: a container holding such a figure is read as a
+  whole, and a pass through naming shadows inside one is not read.
+- **An unflagged `pass_through` along or across the set naming shadows**, whose `who` is
+  descriptive and which passes in the grouping it is handed, is read instead as danced one band phase over, and
   the set stays there. Caller's Box writes the first and second shadows as `S1` and `S2`, and
   the import keeps "[with shadow S2]" on a star only as a note, so after a star with the second
   shadows the pass through with the first ones is in the other phase.

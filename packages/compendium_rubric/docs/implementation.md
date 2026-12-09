@@ -255,8 +255,10 @@ behind §3.5's equality rule.
                       shadows (in its dancer sets, or a pass_through along or across
                       naming them): steps 4-6 inside withShadowPhaseKept and
                       withEarlierEndTrades, kept only if it Compiles; the reading
-                      raises a shadowPhaseRetry warning (fundamentals §10.15)
-   Steps 7 to 13 are skipped inside withoutWholeDanceRetries, which the
+                      raises a shadowPhaseRetry warning (fundamentals §10.15). Step
+                      13's own compile runs this step too, so a turn rounded there
+                      with the shadows' grouping is tried before this step alone
+   Steps 7 to 14 are skipped inside withoutWholeDanceRetries, which the
    Caller's Box import uses to try every reading without them first.
    Inside withSwinglineStapler, step 3's start is first taken through the
    dance's last swing, facing the starting line's way (Swing.staplerStart),

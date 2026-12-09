@@ -3334,11 +3334,14 @@ void main() {
       );
     });
 
-    test('without its "face next" note Spare Parts compiles only from the '
-        'shadows\' grouping, progressing elsewhere', () async {
-      // Before the shadows' grouping last resort (fundamentals §10.15) it
-      // did not compile at all; the note is still what puts the
-      // progression on the petronella and needs no retry.
+    test('without its "face next" note Spare Parts compiles only as a near '
+        'miss from the shadows\' grouping, progressing on the chain', () async {
+      // Before the shadows' grouping last resort (fundamentals §10.15) it did
+      // not compile at all. It now does, only as a near miss
+      // (endCoupleChangedOver), from the shadow California twirl's grouping,
+      // with its progression on the diagonal chain, which is not where
+      // Hudson's note puts it: the note is what puts it on the petronella,
+      // with no retry.
       final runs = await runCallersBoxPayload(
         spareParts(faceNext: ''),
         label: '12030',
@@ -3346,14 +3349,12 @@ void main() {
       final run = runs.single;
       expect(run.outcome, DanceOutcome.compiled, reason: '${run.detail}');
       expect(
-        run.warnings.map((w) => w.kind),
-        contains(WarningKind.shadowPhaseRetry),
-      );
-      expect(
-        run.warnings
-            .where((w) => w.kind == WarningKind.assumedProgression)
-            .map((w) => w.opIndex),
-        isNot([6]),
+        [for (final w in run.warnings) '${w.kind.key}@${w.opIndex}'],
+        [
+          'assumedProgression@2',
+          'shadowPhaseRetry@5',
+          'endCoupleChangedOver@null',
+        ],
       );
     });
   });

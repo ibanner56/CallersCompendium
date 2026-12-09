@@ -818,6 +818,27 @@ sealed class Operation {
     return _danceShadows(here ? formation : over, handBack: !here);
   }
 
+  /// Whether this figure, handed [formation], dances its shadows one band
+  /// phase over and hands the set back ([_applyWithShadows]): it names
+  /// shadows and no distance set, does not keep the shadows' phase
+  /// ([keepsShadowPhase]), and the shadows stand together only one phase
+  /// over, or in both with the remembered shadows picking that one. Read by
+  /// the shadows' grouping retry (`docs/fundamentals.md` §10.15). Settled as
+  /// [apply] settles it, apart from a Celtic knot, which no shadows figure
+  /// dances from.
+  bool handsBackShadowPhase(Formation formation) {
+    if (!dancerSets.contains(WhoSet.shadows) || keepsShadowPhase) return false;
+    if (_reachingSets().isNotEmpty) return false;
+    final settled = keepsWaveOffsetsIn(formation)
+        ? formation
+        : normalizeWaveOffsets(formation);
+    final over = toggleBandPhase(settled);
+    final here = _shadowsStandTogether(settled);
+    final there = _shadowsStandTogether(over);
+    if (here && there) return _identityPicksCurrent(settled, over) == false;
+    return there && !here;
+  }
+
   /// Dances a shadows figure in [phase], remembering who danced as shadows,
   /// and toggles the phase back afterwards when [handBack].
   Result<Formation, OpError> _danceShadows(

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:compendium_core/compendium_core.dart' as core;
 import 'package:compendium_rubric/compendium_rubric.dart';
 import 'package:compendium_rubric/src/engine/shadow_phase.dart';
 import 'package:test/test.dart';
@@ -87,23 +88,47 @@ final _petroSwing = _payload('14062', 'Petro Swing', 'Duple Minor - Improper', [
 Formation _ok(Result<Formation, OpError> result) =>
     (result as Ok<Formation, OpError>).value;
 
+Future<Dance> _dance(Map<String, Object?> payload) async {
+  final adapter = core.CallersBoxAdapter();
+  final records = await adapter.discover(
+    core.ImportRequest(payload: jsonEncode(payload)),
+  );
+  final draft = adapter.parse(await adapter.fetch(records.single));
+  return (parseDance(bridgeCoreDance(danceAsDanced(draft)).record)
+          as Ok<Dance, DanceParseError>)
+      .value;
+}
+
+/// The warnings of [run] other than the import's, as `kind@opIndex`.
+List<String> _warnings(DanceRun run) => [
+  for (final w in run.warnings) '${w.kind.key}@${w.opIndex}',
+];
+
 void main() {
-  for (final (payload, retriedAt) in [
-    (_anotherSlice, 4),
-    (_hidebehindReel, 3),
-    (_petroSwing, 2),
+  for (final (payload, warnings) in [
+    (
+      _anotherSlice,
+      ['assumedProgression@6', 'shadowPhaseRetry@4', 'endEffectSwap@4'],
+    ),
+    (_hidebehindReel, ['assumedProgression@7', 'shadowPhaseRetry@3']),
+    (_petroSwing, ['assumedProgression@7', 'shadowPhaseRetry@2']),
   ]) {
     test('${payload['Name']} compiles from the shadows\' grouping', () async {
-      final runs = await runCallersBoxPayload(jsonEncode(payload));
-      final run = runs.single;
+      final run = (await runCallersBoxPayload(jsonEncode(payload))).single;
       expect(run.outcome, DanceOutcome.compiled, reason: '${run.detail}');
-      expect(
-        [
-          for (final w in run.warnings)
-            if (w.kind == WarningKind.shadowPhaseRetry) w.opIndex,
-        ],
-        [retriedAt],
-      );
+      expect(_warnings(run), warnings);
+    });
+
+    test('${payload['Name']} does not compile without the last resorts', () {
+      // The shadows' grouping is a last resort (§10.15): the Caller's Box
+      // import's first pass, without them, does not reach it.
+      return _dance(payload).then((dance) {
+        expect(
+          withoutWholeDanceRetries(() => compile(dance)),
+          isNot(isA<Compiled>()),
+        );
+        expect(compile(dance), isA<Compiled>());
+      });
     });
   }
 
@@ -112,57 +137,104 @@ void main() {
     const shadowSwing = Swing(who: WhoSet.shadows);
     const shadowPass = PassThrough(who: WhoSet.shadows);
 
-    test('is off outside withShadowPhaseKept', () {
-      final over = toggleBandPhase(start);
-      expect(shadowPhaseReadingAfter(shadowSwing, over, start), isNull);
-      expect(shadowPhaseReadingAfter(shadowPass, start, start), isNull);
-    });
-
-    test('keeps the set one band phase over after a figure that chooses '
-        'the shadows\' phase', () {
-      final reading = withShadowPhaseKept(
-        () => shadowPhaseReadingAfter(shadowSwing, start, start),
+    /// Petro Swing's shadow swing (figure 2), danced one band phase over
+    /// from where the petronella before it leaves the set.
+    Future<(Formation, Formation)> petroShadowSwing() async {
+      final dance = await _dance(_petroSwing);
+      expect(dance.figures[1].operation, isA<Swing>());
+      final fold = FigureFold();
+      final handed = _ok(
+        fold.step(dance.figures[0], dance.instantiate(), index: 0),
       );
-      expect(reading, toggleBandPhase(start));
+      final left = _ok(fold.step(dance.figures[1], handed, index: 1));
+      return (handed, left);
+    }
+
+    test('is off outside withShadowPhaseKept', () async {
+      final (handed, left) = await petroShadowSwing();
+      expect(
+        shadowPhaseReadingAfter(
+          const Swing(who: WhoSet.shadows),
+          handed,
+          left,
+          flagged: false,
+        ),
+        isNull,
+      );
+      expect(
+        shadowPhaseReadingAfter(shadowPass, start, start, flagged: false),
+        isNull,
+      );
     });
 
-    test('dances a pass through naming shadows one band phase over', () {
+    test('keeps the set one band phase over after a figure that danced its '
+        'shadows there and handed it back', () async {
+      final (handed, left) = await petroShadowSwing();
+      expect(shadowSwing.handsBackShadowPhase(handed), isTrue);
+      expect(isShiftedBandPhase(left), isShiftedBandPhase(handed));
+      final reading = withShadowPhaseKept(
+        () =>
+            shadowPhaseReadingAfter(shadowSwing, handed, left, flagged: false),
+      );
+      expect(reading, toggleBandPhase(left));
+      expect(isShiftedBandPhase(reading!), isNot(isShiftedBandPhase(handed)));
+    });
+
+    test('has no reading after a figure that danced its shadows where it '
+        'was handed the set', () {
+      // At the Becket start the shadows stand together one phase over, so
+      // handed that phase they stand together where they are.
+      final start = startingFormation(FormationType.becketCw, handsFour: 3);
+      expect(shadowSwing.handsBackShadowPhase(start), isTrue);
+      final becket = toggleBandPhase(start);
+      expect(shadowSwing.handsBackShadowPhase(becket), isFalse);
+      final left = _ok(shadowSwing.apply(becket));
+      expect(
+        withShadowPhaseKept(
+          () => shadowPhaseReadingAfter(
+            shadowSwing,
+            becket,
+            left,
+            flagged: false,
+          ),
+        ),
+        isNull,
+      );
+    });
+
+    test('dances an unflagged pass through naming shadows one band phase '
+        'over', () {
       final passed = _ok(shadowPass.apply(start));
       final reading = withShadowPhaseKept(
-        () => shadowPhaseReadingAfter(shadowPass, start, passed),
+        () =>
+            shadowPhaseReadingAfter(shadowPass, start, passed, flagged: false),
       );
       expect(reading, _ok(shadowPass.apply(toggleBandPhase(start))));
       expect(reading, isNot(passed));
       expect(isShiftedBandPhase(reading!), isTrue);
+      expect(
+        withShadowPhaseKept(
+          () =>
+              shadowPhaseReadingAfter(shadowPass, start, passed, flagged: true),
+        ),
+        isNull,
+      );
     });
 
     test('has no reading for a figure that names no shadows, or a diagonal '
         'pass through', () {
       withShadowPhaseKept(() {
-        expect(
-          shadowPhaseReadingAfter(
-            const Swing(who: WhoSet.partners),
-            start,
-            start,
-          ),
-          isNull,
-        );
-        expect(
-          shadowPhaseReadingAfter(
-            const PassThrough(dir: Direction.along),
-            start,
-            start,
-          ),
-          isNull,
-        );
-        expect(
-          shadowPhaseReadingAfter(
-            const PassThrough(dir: Direction.leftDiagonal, who: WhoSet.shadows),
-            start,
-            start,
-          ),
-          isNull,
-        );
+        for (final operation in const <Operation>[
+          Swing(who: WhoSet.partners),
+          PassThrough(),
+          PassThrough(dir: Direction.leftDiagonal, who: WhoSet.shadows),
+        ]) {
+          expect(
+            shadowPhaseReadingAfter(operation, start, start, flagged: false),
+            isNull,
+            reason: '$operation',
+          );
+        }
       });
     });
   });

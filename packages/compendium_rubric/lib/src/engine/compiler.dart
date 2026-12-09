@@ -223,8 +223,8 @@ CompileResult compile(Dance dance) {
   // After all of those, a dance with a figure naming shadows with the
   // shadows' grouping kept after it (§10.15, the agent's call from Hudson's
   // notes on Another Slice of Pinewoods, Hidebehind Reel and Petro Swing),
-  // with the earlier end trades too: tried any sooner it changed how six
-  // dances that compile without it get there.
+  // with the earlier end trades too: tried among the ordinary readings it
+  // changed how eight dances that compile without it get there.
   if (dance.figures.any((f) => namesShadows(f.operation))) {
     final kept = withShadowPhaseKept(() => withEarlierEndTrades(run));
     if (kept is Compiled) return kept;
@@ -437,12 +437,18 @@ typedef _Reading = ({
 List<_Reading> _readingsAfter(
   Operation operation,
   Formation handed,
-  Formation state,
-) {
+  Formation state, {
+  required bool flagged,
+}) {
   final waves = waveReadingAfter(operation, handed, state);
   final flipped = spinOrbitReadingAfter(operation, handed, state);
   final settled = settledReadingAfter(operation, handed, state);
-  final shadowPhase = shadowPhaseReadingAfter(operation, handed, state);
+  final shadowPhase = shadowPhaseReadingAfter(
+    operation,
+    handed,
+    state,
+    flagged: flagged,
+  );
   return [
     if (waves != null)
       (
@@ -583,6 +589,7 @@ CompileResult _foldFrom(
             figure.operation,
             handed,
             value,
+            flagged: figure.progression,
           )) {
             readings.add((
               index: index,
@@ -631,7 +638,12 @@ CompileResult _foldFrom(
         if (before != null &&
             previousState != null &&
             !waveRetried.contains(index)) {
-          for (final reading in _readingsAfter(before, previousState, state)) {
+          for (final reading in _readingsAfter(
+            before,
+            previousState,
+            state,
+            flagged: dance.figures[index - 1].progression,
+          )) {
             final retry = _foldFrom(
               dance,
               input: input,

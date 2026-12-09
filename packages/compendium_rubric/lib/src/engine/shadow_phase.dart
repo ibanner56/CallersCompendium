@@ -14,28 +14,33 @@ import 'result.dart';
 /// Pinewoods, Hidebehind Reel and Petro Swing, 2026-12-09)*. Two readings
 /// follow from that, and which applies is the agent's call:
 ///
-/// - a figure that chooses the shadows' band phase ([Operation.dancerSets]
-///   names `shadows`) is danced in that phase and hands the set back; read
-///   instead, the set stays in the shadows' grouping for the figures after
-///   it, as after Hidebehind Reel's shadow allemande, whose ladies chain is
+/// - a figure that danced its shadows one band phase over and handed the
+///   set back ([Operation.handsBackShadowPhase]) is read instead as leaving
+///   the set in the shadows' grouping for the figures after it, as after Hidebehind Reel's shadow allemande, whose ladies chain is
 ///   in the hands fours starting at row 1;
 /// - a `pass_through` naming shadows, which is descriptive and passes in the
 ///   current grouping, is read instead as danced one band phase over, and
 ///   the set stays there: Another Slice of Pinewoods passes its first
-///   shadows (S1), not the second shadows it starred with.
+///   shadows (S1), not the second shadows it starred with. A flagged pass
+///   through is not read: its change-over is the fold's.
 ///
 /// [handed] is the set the figure was danced from and [state] the set it
 /// left.
 Formation? shadowPhaseReadingAfter(
   Operation operation,
   Formation handed,
-  Formation state,
-) {
+  Formation state, {
+  required bool flagged,
+}) {
   if (!shadowPhaseKeptActive) return null;
   if (operation.dancerSets.contains(WhoSet.shadows)) {
-    return toggleBandPhase(state);
+    return operation.handsBackShadowPhase(handed)
+        ? toggleBandPhase(state)
+        : null;
   }
-  if (passesShadows(operation)) {
+  // A flagged pass through's change-over is the fold's, which this reading
+  // does not make, so only an unflagged one is read again.
+  if (passesShadows(operation) && !flagged) {
     return switch (operation.apply(toggleBandPhase(handed))) {
       Ok(:final value) when value != state => value,
       _ => null,
