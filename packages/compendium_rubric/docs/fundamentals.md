@@ -1253,7 +1253,7 @@ cells, and the two face opposite ways across the set.
 Measured on the Caller's Box mirror against `rubric` at `02ff09d5`, together with §8.5.6's
 shoulder round: Pinehurst Road and Blue Persuasion compile, progressing on the last allemande.
 Spin Your Top compiles from the short-wave entry and the right and left through (measured against
-`rubric` at `527784c2` with the right-shoulder knot mirrored: +1, none lost, no placement moved).
+`rubric` at `57cb13b0`: +1, none lost, no placement moved).
 Not built: spin the top from the line (Matt's Maelstrom), a chain or other figure from it, and a
 shadow allemande ¾ whose two pairs share a band's centre (Robert's Progression, Bouncing Back
 Again). A one-role shoulder round ¾ while the other role orbits ¼, the Celtic knot, is §8.5.18.

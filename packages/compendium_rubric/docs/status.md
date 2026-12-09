@@ -444,7 +444,7 @@
 > hands four into the long wave down the centre, and a right and left
 > through across is danced out of that wave when its rows hold right
 > hands (`fundamentals.md` §8.5.17; Hudson's grids, the moves the agent's
-> reading of them). Against `rubric` at `527784c2` with the mirrored knot:
+> reading of them). Against `rubric` at `57cb13b0`:
 > Spin Your Top compiles, none lost, no placement moved. New Be Do Be Do
 > is still refused at its meanwhile: Rubric's two-place Rory O'More before
 > it leaves the set in other cells than Hudson's grid.
