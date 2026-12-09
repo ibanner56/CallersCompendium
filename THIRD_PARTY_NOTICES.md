@@ -8,7 +8,9 @@ same texts ship in the app under **Settings ▸ About ▸ View licenses**.
 
 Fonts bundled with the app are covered separately: their SIL Open Font License
 texts live beside them in [`app/assets/fonts/`](app/assets/fonts/) and appear on
-the same in-app license page. Third-party Dart packages the app depends on
+the same in-app license page. The website serves subsets of two of them
+(Fraunces and Atkinson Hyperlegible), with the same license texts beside them in
+[`site/assets/fonts/`](site/assets/fonts/). Third-party Dart packages the app depends on
 carry their own licenses, which Flutter lists on that page automatically.
 Native libraries that do not come through pub are not listed automatically;
 their notices are bundled and registered by hand (see [pdfium](#pdfium) below).

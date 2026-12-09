@@ -5,7 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Caller's Compendium — a local-first dance organizer for callers</title>
   <meta name="description" content="Caller's Compendium is an open-source, local-first dance organizer for contra, English country and square dance callers — catalog dances, build programs, and call from a stage-ready view on desktop, tablet, and phone. Now in open beta." />
+  <meta name="theme-color" content="#121A24" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="assets/fonts/Fraunces-VariableFont-Latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/AtkinsonHyperlegible-Regular-Latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="styles.css" />
 
   <!-- Open Graph / social preview -->
@@ -27,170 +30,214 @@
       </a>
       <nav class="site-nav" aria-label="Primary">
         <a href="#features">Features</a>
-        <a href="#screenshots">Screenshots</a>
-        <a href="#downloads">Download</a>
-        <a href="#beta">Beta</a>
-        <a href="#guide">User guide</a>
+        <a href="guide/">User guide</a>
+        <a href="#feedback">Feedback</a>
         <a href="https://github.com/ibanner56/CallersCompendium" rel="noopener">GitHub</a>
+        <a class="nav-cta" href="#downloads">Download</a>
       </nav>
     </div>
   </header>
 
   <main id="main">
     <!-- HERO -->
-    <section class="hero" id="top">
-      <div class="wrap hero-inner">
-        <p class="eyebrow">
-          <span class="dot" aria-hidden="true"></span>
-          <span id="hero-status">Now in open beta</span>
-        </p>
-        <h1>Your caller's box,<br>in the palm of your hand</h1>
-        <p class="lede">
-          Caller's Compendium is a free, open-source, local-first dance
-          organizer for contra, English country and square dance callers.
-          Catalog your dances with structured, searchable figures, plan and
-          share programs, and call
-          from a large-print, stage-ready view — online or offline, on your
-          laptop, tablet, or phone.
-        </p>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="#downloads">Download the beta</a>
-          <a class="btn btn-ghost" href="#beta">Join the beta program</a>
+    <section class="hero night" id="top" aria-labelledby="hero-h">
+      <div class="wrap">
+        <div class="hero-inner">
+          <p class="eyebrow">
+            <span class="dot" aria-hidden="true"></span>
+            <span id="hero-status">Now in open beta</span>
+          </p>
+          <h1 id="hero-h">Your caller's box, <em>in the palm of your hand</em></h1>
+          <p class="lede">
+            A free, open-source dance organizer for contra, English country and
+            square dance callers. Keep every dance you call in one searchable
+            collection, plan your evening, and call it from a large-print,
+            stage-ready view — on your laptop, tablet, or phone, online or off.
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#downloads">Download for free</a>
+            <a class="btn btn-ghost" href="guide/getting-started.html">Getting started</a>
+          </div>
+          <p class="hero-meta">
+            <span class="pill" id="hero-version">Latest beta</span>
+            <span class="meta-item">No accounts</span>
+            <span class="meta-item">Works fully offline</span>
+            <span class="meta-item">Linux, macOS, Windows, Android, iPhone &amp; iPad</span>
+          </p>
         </div>
-        <p class="hero-meta">
-          <span class="pill" id="hero-version">Latest beta</span>
-          <span>Local-first</span><span aria-hidden="true">·</span>
-          <span>Private by default</span><span aria-hidden="true">·</span>
-          <span>Works fully offline</span><span aria-hidden="true">·</span>
-          <span>AGPL-3.0-only</span>
-        </p>
+        <div class="showcase">
+          <img class="showcase-desktop" src="assets/laptop-collection-view.png" width="3420" height="2144"
+               alt="The collection on desktop: a searchable list of dances beside one dance's figures, links and calling history" />
+          <img class="showcase-phone" src="assets/phone-program-editor.png" width="1179" height="2379"
+               alt="The program editor on a phone, with a numbered set list of dances and a break" />
+        </div>
       </div>
     </section>
 
-    <!-- STATUS -->
-    <section class="status" aria-labelledby="status-h">
+    <!-- WORKFLOW -->
+    <section id="features" aria-labelledby="features-h">
       <div class="wrap">
-        <h2 id="status-h" class="section-title">Project status</h2>
+        <p class="section-kicker">From the shelf to the stage</p>
+        <h2 id="features-h" class="section-title">Built around the way you call</h2>
         <p class="section-lede">
-          Caller's Compendium is in open beta. Everything below is available
-          today on Linux, macOS, Windows, Android, and iPhone and iPad, with
-          new releases shipping regularly.
+          Collect your dances once, plan each evening from them, and walk on
+          stage with everything you need on one screen.
         </p>
-        <ul class="status-grid">
-          <li><span class="tag ok">Available</span> Collection, search, programs &amp; Perform mode</li>
-          <li><span class="tag ok">Available</span> Contra dances, English country dances &amp; traditional square figures</li>
-          <li><span class="tag ok">Available</span> Imports — ContraDB, The Caller's Box, Caller's Companion, your own spreadsheets &amp; text files</li>
-          <li><span class="tag ok">Available</span> Saved searches &amp; program templates</li>
-          <li><span class="tag ok">Available</span> Calendar import &amp; export, spreadsheet export &amp; dance QR codes</li>
-          <li><span class="tag ok">Available</span> Program sharing (send &amp; receive)</li>
-          <li><span class="tag ok">Available</span> Named-dialect library &amp; per-gig switching</li>
-          <li><span class="tag ok">Available</span> Venues, free-text figure entry &amp; portable backups</li>
-          <li><span class="tag ok">Available</span> Per-dance walkthroughs &amp; a reusable snippet library</li>
-          <li><span class="tag ok">Available</span> Signed, integrity-checked updates</li>
-          <li><span class="tag ok">Available</span> Multilingual UI — English, German, French, Japanese, Danish &amp; Dutch</li>
-          <li><span class="tag ok">Available</span> Signed and notarized macOS builds, code-signed Windows builds</li>
-          <li><span class="tag work">Experimental</span> Device Sync across your own devices</li>
-          <li><span class="tag work">Planned</span> Signed Linux packages through Flathub</li>
-          <li><span class="tag work">Planned</span> App Store &amp; Google Play listings</li>
-        </ul>
-        <p class="section-note">
-          Detailed plans and progress are in the
-          <a href="https://github.com/ibanner56/CallersCompendium/blob/main/docs/ROADMAP.md" rel="noopener">roadmap</a>.
-        </p>
+        <ol class="steps">
+          <li class="step card">
+            <span class="step-num" aria-hidden="true">1</span>
+            <h3>Collect</h3>
+            <p>Catalog contra dances, English country dances and squares with
+              structured figures, each in its own vocabulary.</p>
+            <ul>
+              <li>Search by title, author, type, formation, level — even
+                “chain then swing in B2”</li>
+              <li>Your own custom fields, and saved searches for the ones you reuse</li>
+              <li>Walkthroughs per dance and a reusable snippet library</li>
+            </ul>
+          </li>
+          <li class="step card">
+            <span class="step-num" aria-hidden="true">2</span>
+            <h3>Program</h3>
+            <p>Build set lists with alternates, breaks and free-text slots, and
+              see a programming matrix computed from the choreography itself.</p>
+            <ul>
+              <li>Start from a template, a title list, a ContraDB event, or a gig in your calendar</li>
+              <li>Print, email or send a program to another caller</li>
+              <li>Keep track of venues and what you called where</li>
+            </ul>
+          </li>
+          <li class="step card">
+            <span class="step-num" aria-hidden="true">3</span>
+            <h3>Perform</h3>
+            <p>Call from Perform mode: large print, high contrast, and nothing
+              between you and the next figure.</p>
+            <ul>
+              <li>Step through the program slot by slot</li>
+              <li>Adjust on the fly without leaving the stage view</li>
+              <li>Your screen stays awake while you call</li>
+            </ul>
+          </li>
+        </ol>
       </div>
     </section>
 
-    <!-- FEATURES -->
-    <section class="features" id="features" aria-labelledby="features-h">
+    <!-- PERFORM SPOTLIGHT -->
+    <section class="spotlight night" aria-labelledby="perform-h">
+      <div class="wrap spotlight-inner">
+        <div>
+          <p class="section-kicker">Perform mode</p>
+          <h2 id="perform-h" class="section-title">Readable from arm's length, in a dark hall</h2>
+          <p class="section-lede">
+            A stage-ready calling view, set in Atkinson Hyperlegible — a
+            typeface the Braille Institute designed for low-vision legibility.
+          </p>
+          <ul class="check-list">
+            <li>High-contrast colours, with text size you control from the stage</li>
+            <li>Wake-lock, so the screen doesn't sleep mid-dance</li>
+            <li>Program navigation and a timer, a tap away</li>
+            <li>Screen-reader-friendly figure rendering</li>
+          </ul>
+          <div class="cta-row">
+            <a class="btn btn-ghost" href="guide/perform.html">Read the Perform mode guide</a>
+          </div>
+        </div>
+        <figure class="device">
+          <img src="assets/ipad-performance-view.jpeg" width="2360" height="1640" loading="lazy"
+               alt="Perform mode on a tablet: a dance's figures in large print on a near-black background, with program controls along the bottom" />
+          <figcaption>Perform mode on iPad</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- MORE IN THE BOX -->
+    <section class="alt" aria-labelledby="more-h">
       <div class="wrap">
-        <h2 id="features-h" class="section-title">What it does</h2>
-        <div class="feature-grid">
+        <p class="section-kicker">More in the box</p>
+        <h2 id="more-h" class="section-title">Everything else a caller reaches for</h2>
+        <div class="box-grid">
           <article class="card">
-            <h3>Collection</h3>
-            <p>Catalog contra dances, English country dances, and squares with
-              structured, searchable figures, each in its own vocabulary.
-              Search by title, author, type, formation, level — even
-              “chain then swing in B2” — plus your own custom fields, and save
-              the searches you use again.</p>
+            <h3>Dialects</h3>
+            <p>Role names, move and dancer-term substitutions, and
+              discouraged-term flags are presentation settings over a canonical
+              vocabulary — so search always works. Keep a library of named
+              dialects and switch per gig.</p>
           </article>
           <article class="card">
-            <h3>Programs</h3>
-            <p>Create, edit, duplicate, and print or email set lists, with
-              alternates, free-text slots, and a programming matrix computed from
-              the choreography itself. Start from one of your program templates,
-              a title list, a ContraDB event, or a gig in your online calendar,
-              and put your programs in your calendar app.</p>
-          </article>
-          <article class="card">
-            <h3>Perform mode</h3>
-            <p>A large-print, high-contrast, stage-ready calling view with
-              wake-lock, program navigation, on-the-fly adjustments, and
-              screen-reader-friendly figure rendering.</p>
-          </article>
-          <article class="card">
-            <h3>Dialect</h3>
-            <p>Your terms, your phrasing. Role names, move and dancer-term
-              substitutions, and discouraged-term flags are editable presentation
-              settings over a canonical vocabulary — so search always works and
-              your data stays portable.</p>
-          </article>
-          <article class="card">
-            <h3>Imports &amp; exports</h3>
+            <h3>Imports</h3>
             <p>Bring dances in from The Caller's Box and ContraDB by link or id,
-              from your own spreadsheet (CSV) or text file, or from a dance's
-              QR code, and migrate from Caller's Companion's binary
-              <code>.USR</code> library — all through a review-and-commit queue.
-              Export dances and programs as spreadsheets, or show a dance as a
-              QR code for another caller.</p>
+              from your own spreadsheet (CSV) or text file, or from a dance's QR
+              code, and migrate a Caller's Companion <code>.USR</code> library —
+              all through a review-and-commit queue.</p>
           </article>
           <article class="card">
-            <h3>Local-first &amp; cross-platform</h3>
-            <p>Everything is stored on your device and the app is fully usable
-              offline. No accounts, no tracking — your library stays on your device unless you
-              turn on Device Sync, or your device's own backup copies it (see the
-              <a href="privacy/">privacy policy</a>). One codebase across Linux,
-              macOS, Windows, Android, and iOS/iPadOS — with the interface
-              available in English, German, French, Japanese, Danish, and Dutch.</p>
+            <h3>Share &amp; export</h3>
+            <p>Export dances and programs as spreadsheets, print them, show a
+              dance as a QR code for another caller, and send or receive whole
+              programs.</p>
+          </article>
+          <article class="card">
+            <h3>Calendar</h3>
+            <p>Start a program from a gig in your online calendar, and put your
+              programs back into your calendar app.</p>
+          </article>
+          <article class="card">
+            <h3>Six languages</h3>
+            <p>The interface is available in English, German, French, Japanese,
+              Danish and Dutch.</p>
+          </article>
+          <article class="card">
+            <h3>Backups &amp; sync</h3>
+            <p>Make portable backups of your library. Or try Device Sync
+              <span class="chip">Experimental</span> to keep selected content in
+              step across your own devices.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- SCREENSHOTS -->
-    <section class="screenshots" id="screenshots" aria-labelledby="shots-h">
-      <div class="wrap">
-        <h2 id="shots-h" class="section-title">See it in action</h2>
-        <p class="section-lede">A look at Caller's Compendium across the surfaces callers actually use.</p>
-        <div class="shot-grid">
-          <figure class="shot">
-            <div class="shot-frame">
-              <span class="shot-badge">Desktop</span>
-              <img src="assets/laptop-collection-view.png" alt="The collection browser on desktop, showing a searchable list of dances" loading="lazy" />
-            </div>
-            <figcaption>Browse and search your collection</figcaption>
-          </figure>
-          <figure class="shot">
-            <div class="shot-frame">
-              <span class="shot-badge">Tablet</span>
-              <img src="assets/ipad-performance-view.jpeg" alt="Perform mode on a tablet, showing a dance in a large-print, stage-ready view" loading="lazy" />
-            </div>
-            <figcaption>Call from a large-print, stage-ready view</figcaption>
-          </figure>
-          <figure class="shot">
-            <div class="shot-frame contain">
-              <span class="shot-badge">Phone</span>
-              <img src="assets/phone-program-editor.png" alt="The program editor on a phone, showing a set list being built" loading="lazy" />
-            </div>
-            <figcaption>Build programs anywhere</figcaption>
-          </figure>
+    <!-- PRINCIPLES -->
+    <section aria-labelledby="principles-h">
+      <div class="wrap principles-inner">
+        <div>
+          <p class="section-kicker">Yours, on your device</p>
+          <h2 id="principles-h" class="section-title">Your library is yours</h2>
+          <p class="section-lede">
+            The details are in the <a href="privacy/">privacy policy</a>.
+          </p>
         </div>
+        <ul class="principle-list">
+          <li>
+            <h3>Local-first</h3>
+            <p>Everything is stored on your device and the app is fully usable
+              offline. Your library stays on your device unless you turn on
+              Device Sync, or your device's own backup copies it.</p>
+          </li>
+          <li>
+            <h3>No accounts, no tracking</h3>
+            <p>Download a build and start calling — there is nothing to sign up
+              for. Feedback is only ever what you choose to share.</p>
+          </li>
+          <li>
+            <h3>Signed, integrity-checked updates</h3>
+            <p>Signed and notarized macOS builds, code-signed Windows builds, and
+              in-app update checks that refuse a release they can't verify.</p>
+          </li>
+          <li>
+            <h3>Free and open source</h3>
+            <p>Licensed AGPL-3.0-only, with one codebase across Linux, macOS,
+              Windows, Android and iOS/iPadOS.
+              <a href="https://github.com/ibanner56/CallersCompendium" rel="noopener">Read the source</a>.</p>
+          </li>
+        </ul>
       </div>
     </section>
 
     <!-- DOWNLOADS -->
-    <section class="downloads" id="downloads" aria-labelledby="dl-h">
+    <section class="alt" id="downloads" aria-labelledby="dl-h">
       <div class="wrap">
-        <h2 id="dl-h" class="section-title">Download the beta</h2>
+        <p class="section-kicker">Download</p>
+        <h2 id="dl-h" class="section-title">Get Caller's Compendium</h2>
         <p class="section-lede">
           <span id="dl-version-line">Latest beta</span>. Pick your platform below.
           Not sure which file to grab, or hitting a first-launch security prompt?
@@ -204,70 +251,27 @@
 
         <div class="ios-note card">
           <h3>iPhone &amp; iPad</h3>
-          <p>iOS and iPadOS builds are delivered through <strong>TestFlight</strong>
-            rather than the Releases page. It's an <strong>open beta</strong> —
-            <a href="https://testflight.apple.com/join/REgW311w" rel="noopener">join directly</a>,
+          <p>Delivered through an open <strong>TestFlight</strong> beta —
             no invitation needed.</p>
+          <a class="btn btn-ghost" href="https://testflight.apple.com/join/REgW311w" rel="noopener">Join on TestFlight</a>
         </div>
 
         <p class="section-note">
-          Every download is checksummed. Compare the <code>sha256</code> shown here
+          Every download is checksummed: compare the <code>sha256</code> shown here
           against the file you downloaded (the full <code>SHA256SUMS</code> manifest
-          ships with each release). See all builds and notes on the
-          <a href="https://github.com/ibanner56/CallersCompendium/releases" rel="noopener">Releases page</a>.
+          ships with each release). App Store and Google Play listings, and signed
+          Linux packages through Flathub, are planned. See every build and its notes
+          on the <a href="https://github.com/ibanner56/CallersCompendium/releases" rel="noopener">Releases page</a>.
         </p>
       </div>
     </section>
 
-    <!-- BETA -->
-    <section class="beta" id="beta" aria-labelledby="beta-h">
-      <div class="wrap beta-inner">
-        <div>
-          <h2 id="beta-h" class="section-title">Join the beta program</h2>
-          <p class="section-lede">
-            We're looking for callers to put the app through real gigs. Taking part
-            is simple: install a build, use it for your calling, and tell us how it
-            held up — what worked, what got in the way, and what's missing.
-          </p>
-          <ul class="beta-list">
-            <li>No account or sign-in — download a build and start calling.</li>
-            <li><strong>Local-first &amp; private:</strong> no accounts, no tracking, and your library
-              stays on your device unless you turn on Device Sync, or your
-              device's own backup copies it — see the
-              <a href="privacy/">privacy policy</a>. Feedback is only ever what you choose to share.</li>
-            <li><strong>New?</strong> Sign up once so we know you're testing and can
-              line up the right builds.</li>
-            <li>Already testing? Share how it's going through a short
-              <strong>feedback</strong> form on GitHub, whenever suits you.</li>
-            <li>On iPhone or iPad? Skip the form — <a href="https://testflight.apple.com/join/REgW311w" rel="noopener">join the open TestFlight beta</a> directly.
-              On Android, signing up can add you to the Google Play closed test.</li>
-          </ul>
-          <div class="cta-row">
-            <a class="btn btn-primary" href="https://github.com/ibanner56/CallersCompendium/issues/new?template=beta_signup.yml" rel="noopener">Join the beta</a>
-            <a class="btn btn-ghost" href="https://github.com/ibanner56/CallersCompendium/issues/new?template=general_feedback.yml" rel="noopener">Send feedback</a>
-          </div>
-        </div>
-        <aside class="beta-card card" aria-label="How the beta program works">
-          <h3>How it works</h3>
-          <ol>
-            <li><strong>New tester?</strong> Click <em>Join the beta</em> and fill in the
-              short signup form.</li>
-            <li>Grab a build from <a href="#downloads">Downloads</a> and use it for your calling.</li>
-            <li>Every so often, click <em>Send feedback</em> to tell us how it held up.</li>
-            <li>Submit. It lands in triage and helps shape the next build.</li>
-          </ol>
-          <p class="tiny">Prefer to share privately? Email
-            <a href="mailto:compendium@contra.dance">compendium@contra.dance</a> — please leave out
-            personal or identifying data.</p>
-        </aside>
-      </div>
-    </section>
-
     <!-- USER GUIDE -->
-    <section class="guide" id="guide" aria-labelledby="guide-h">
+    <section id="guide" aria-labelledby="guide-h">
       <div class="wrap">
-        <h2 id="guide-h" class="section-title">User guide</h2>
-        <p class="section-lede">Everything you need to get going and get the most out of the app.</p>
+        <p class="section-kicker">User guide</p>
+        <h2 id="guide-h" class="section-title">Find your way around</h2>
+        <p class="section-lede">The same guides ship inside the app, so they work offline too.</p>
         <div class="guide-grid">
           <a class="guide-link card" href="guide/getting-started.html">
             <h3>Getting started</h3><p>Install, add your first dance, and find your way around.</p>
@@ -302,12 +306,40 @@
         </div>
       </div>
     </section>
+
+    <!-- FEEDBACK -->
+    <section id="feedback" aria-labelledby="feedback-h">
+      <div class="wrap">
+        <div class="feedback-inner" id="beta">
+          <div>
+            <p class="section-kicker">Open beta</p>
+            <h2 id="feedback-h" class="section-title">Tell us how it held up</h2>
+            <p class="section-lede">
+              Caller's Compendium is in open beta ahead of its first stable
+              release. Use it for your calling and tell us what worked, what got
+              in the way, and what's missing. New testers can sign up once so we
+              can line up the right builds — on Android, that can add you to the
+              Google Play closed test.
+            </p>
+          </div>
+          <div class="feedback-aside">
+            <div class="cta-row">
+              <a class="btn btn-primary" href="https://github.com/ibanner56/CallersCompendium/issues/new?template=general_feedback.yml" rel="noopener">Send feedback</a>
+              <a class="btn btn-ghost" href="https://github.com/ibanner56/CallersCompendium/issues/new?template=beta_signup.yml" rel="noopener">Sign up as a tester</a>
+            </div>
+            <p class="tiny">Both forms are on GitHub. Prefer to share privately? Email
+              <a href="mailto:compendium@contra.dance">compendium@contra.dance</a> — please leave out
+              personal or identifying data.</p>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
       <div class="footer-brand">
-        <img src="assets/logo.svg" alt="" width="28" height="28" />
+        <img src="assets/logo.svg" alt="" width="32" height="32" />
         <div>
           <p class="footer-name">Caller's Compendium</p>
           <p class="tiny">Open-source, local-first software for dance callers.</p>
