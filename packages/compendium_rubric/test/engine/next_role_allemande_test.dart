@@ -81,6 +81,83 @@ final _ridingTheWaves = {
   ],
 };
 
+/// The Country of Marriage (Caller's Box #5481): "N2 men allemande left 3/4
+/// || Women shift left" from the long line down the centre the men's ¾
+/// leaves, the roles of Maid Marian's Fancy swapped (Hudson's note,
+/// 2026-12-06).
+final _countryOfMarriage = {
+  'ID': '5481',
+  'Name': 'The Country of Marriage',
+  'Permission': 'full',
+  'FormationBase': 'Duple Minor - Becket',
+  'FormationDetail': '',
+  'Progression': 'Single',
+  'Direction': 'CW',
+  'phrases': [
+    {
+      'name': 'A1',
+      'figures': [
+        '(8) Circle left 3/4',
+        '(8) Neighbor do-si-do 1 & 1/4; form wave of four',
+      ],
+    },
+    {
+      'name': 'A2',
+      'figures': [
+        '(4) Balance wave of four (NR,WL)',
+        '(4) Women allemande left 1',
+        '(8) Neighbor swing',
+      ],
+    },
+    {
+      'name': 'B1',
+      'figures': [
+        '(8) Neighbor promenade across',
+        '(4) Men allemande right 3/4',
+        '(4) N2 men allemande left 3/4 || Women shift left',
+      ],
+    },
+    {
+      'name': 'B2',
+      'figures': ['(4) Partner balance', '(12) Partner swing'],
+    },
+  ],
+};
+
+/// Maid Marian's Fancy (Caller's Box #10574): the women's N2 ¾ beside the
+/// men's shift.
+final _maidMarian = {
+  'ID': '10574',
+  'Name': "Maid Marian's Fancy",
+  'Permission': 'full',
+  'FormationBase': 'Duple Minor - Becket',
+  'FormationDetail': '',
+  'Progression': 'Single',
+  'Direction': 'CW',
+  'phrases': [
+    {
+      'name': 'A1',
+      'figures': ['(6) Circle left 3/4', '(10) Neighbor swing'],
+    },
+    {
+      'name': 'A2',
+      'figures': [
+        '(8) In long lines, go forward and back',
+        '(4) Women allemande right 3/4',
+        '(4) N2 women allemande left 3/4 || Men shift left',
+      ],
+    },
+    {
+      'name': 'B1',
+      'figures': ['(16) Hey (PR;ML;N2R;WL;PR;ML;N2R;WL)'],
+    },
+    {
+      'name': 'B2',
+      'figures': ['(4) Partner balance', '(12) Partner swing'],
+    },
+  ],
+};
+
 Future<Map<String, Object?>> _roleAllemandeRecord(
   Map<String, Object?> record,
 ) async {
@@ -114,6 +191,19 @@ void main() {
       expect(placed, [2, 6]);
     },
   );
+
+  group('beside a shift, the turners cross into the rows the shifters '
+      'leave', () {
+    for (final (name, record) in [
+      ('The Country of Marriage (men turn, women shift)', _countryOfMarriage),
+      ("Maid Marian's Fancy (women turn, men shift)", _maidMarian),
+    ]) {
+      test('$name compiles', () async {
+        final run = await _run(record);
+        expect(run.outcome, DanceOutcome.compiled, reason: '${run.detail}');
+      });
+    }
+  });
 
   test('a 1 1/2 turn naming robins who stand together in neither grouping is '
       'refused: Riding the Waves', () async {

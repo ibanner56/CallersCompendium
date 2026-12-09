@@ -1493,7 +1493,12 @@ with no one on its diagonal stands still while everyone else in its hands four t
 around it. It is the one couple that has *not* crossed, so the line rule would give it the
 number of the couple now across from it. Instead it takes **the other of its own number**,
 in the figure's own transform, flagged or not (the trade moves the couples either way), and
-faces into the set: its hands four again holds one #1 and one #2 couple.
+faces into the set: its hands four again holds one #1 and one #2 couple. A diagonal
+`pass_through` trades the same couples without the wheel, so the end couple takes the other of
+its own number there too, but trades ends of its line and faces out, so that the California
+twirl Caller's Box calls after it ("modified right and left through") brings it back to the
+place the right and left through leaves it *(agent's call, 2026-12-09, from Going Out to
+Denver)*.
 
 A useful consequence, with one caveat: the canonical Duple Improper **starting** formation
 (§11) is already end-normalized in the **matrix** — position, number and facing all stand. Its
@@ -2255,7 +2260,13 @@ token was read as the plain role, pairing the robins within their own hands four
   own row and takes only the column the turn gives her, unless the side column she would settle
   into from it is held by a dancer who is not turning, when she takes the row the turn crossed
   her into *(Hudson's Mary Cay positions keep each robin in her own row; the free-side test is
-  the agent's call, as keeping the row always cost Waffle Two)*. A half or whole turn lands
+  the agent's call, as keeping the row always cost Waffle Two)*. As a part of a `meanwhile`
+  beside a `shift` ("N2 men allemande left 3/4 || Women shift left"), each turner takes the
+  row the turn crossed her into whatever stands beside it, since the shifting dancers step into
+  the rows the turners leave, and a turner at an end with no one to turn with stays where she
+  stood, so the shifters can step around her *(agent's calls, 2026-12-09, from
+  Hudson's note on The Country of Marriage, which reads it like Maid Marian's Fancy with the
+  roles swapped)*. A half or whole turn lands
   where it turned *(agent's call: keeping the row crashed the "Boys from Urbana" dances)*. If
   the turn there refuses or two dancers would share a cell, it is refused rather than danced
   within the hands four, which would pair dancers the token does not name *(agent's call,
@@ -2296,8 +2307,9 @@ token was read as the plain role, pairing the robins within their own hands four
   B "not next neighbours" and refused. A shift beside the allemande, as in Mary Cay's "Men shift
   left", is what sends a couple out, and there the change-over is unchanged.
 
-The Country of Marriage still does not compile: after the men's centre-wave "N2 men allemande left
-3/4 || Women shift left" the set still lands elsewhere (not investigated further).
+The Country of Marriage did not compile then: after the men's centre-wave "N2 men allemande left
+3/4 || Women shift left" the set landed elsewhere. It compiles since the turners beside a shift
+cross rows (above, 2026-12-09).
 
 *Measured 2026-12-06 against `rubric` at `a6852d26`: 5,073 to 5,078 of 5,865 compiled in scope,
 5 gained (Half Nelson, in the core set; Chain of Fools; Joseph {Dream Dances version}; Kiss the

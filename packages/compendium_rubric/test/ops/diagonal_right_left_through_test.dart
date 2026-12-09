@@ -221,4 +221,68 @@ void main() {
       expect(error.detail, contains('waiting out'));
     });
   });
+
+  group('a diagonal pass through walks each couple on to the next', () {
+    for (final dir in [Direction.leftDiagonal, Direction.rightDiagonal]) {
+      test('${dir.key}: then a California twirl lands where the diagonal '
+          'right and left through does', () {
+        // Going Out to Denver (Caller's Box #4985): "On left diagonal,
+        // modified right and left through with partner: pass through (N2R);
+        // partner California twirl".
+        final passed = applyOk(PassThrough(dir: dir), becketStart());
+        final twirled = applyOk(const CaliforniaTwirl(), passed);
+        final traded = applyOk(RightLeftThrough(dir: dir.key), becketStart());
+        expect(twirled.toRolesNotation(), traded.toRolesNotation());
+        for (final id in traded.dancers.keys) {
+          expect(
+            twirled.stateOf(id).facing,
+            traded.stateOf(id).facing,
+            reason: '$id faces as after the right and left through',
+          );
+          expect(
+            twirled.stateOf(id).number,
+            traded.stateOf(id).number,
+            reason: '$id has the number the right and left through gives',
+          );
+        }
+      });
+    }
+
+    test('left diagonal: each walks straight on, faced out of the set', () {
+      final after = applyOk(
+        const PassThrough(dir: Direction.leftDiagonal),
+        becketStart(),
+      );
+      // D and A, F and C trade lines keeping their row order. B and E, at
+      // the ends, trade ends of their own line, faced out, as the other of
+      // their number.
+      expect(after.toRolesNotation(), [
+        'R1-B . . . L2-D',
+        'L1-B . . . R2-D',
+        'R1-A . . . L2-F',
+        'L1-A . . . R2-F',
+        'R1-C . . . L2-E',
+        'L1-C . . . R2-E',
+      ]);
+      expect(
+        after.stateOf(const DancerId(0, Role.lark)).facing,
+        Facing.acrossWest,
+      );
+      expect(
+        after.stateOf(const DancerId(3, Role.lark)).facing,
+        Facing.acrossEast,
+      );
+    });
+
+    test('names no dancers to reach with, and reaches one hands four on', () {
+      const pass = PassThrough(
+        dir: Direction.leftDiagonal,
+        who: WhoSet.nextNeighbors,
+      );
+      expect(pass.dancerSets, isEmpty);
+      expect(pass.hands4Contribution, 1);
+      expect(pass.isItsOwnProgression, isTrue);
+      expect(pass.progressionsSpent, 2);
+    });
+  });
 }
