@@ -438,6 +438,17 @@
 > Nelson in the core set, Chain of Fools, Joseph {Dream Dances version},
 > Kiss the Groom, Infinity Continued), none lost, 11 placements moved.
 >
+> **Spin Your Top's spin the top (2026-12-09)**: a `meanwhile` of one
+> role's allemande ¾ and the other role's orbit ¼ the other way round,
+> from short waves with the turning pair in their centres, turns each
+> hands four into the long wave down the centre, and a right and left
+> through across is danced out of that wave when its rows hold right
+> hands (`fundamentals.md` §8.5.17; Hudson's grids, the moves the agent's
+> reading of them). Against `rubric` at `d6b0d1f1`:
+> Spin Your Top compiles, none lost, no placement moved. New Be Do Be Do
+> is still refused at its meanwhile: Rubric's two-place Rory O'More before
+> it leaves the set in other cells than Hudson's grid.
+>
 > **Diagonal pass through and the N2 allemande beside a shift
 > (2026-12-09)**: a `pass_through` on a diagonal now trades couples with
 > the next hands four, as the diagonal `right_left_through` does but faced

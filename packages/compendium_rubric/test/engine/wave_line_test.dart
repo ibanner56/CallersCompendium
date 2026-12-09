@@ -114,6 +114,78 @@ final _forBrinda = {
   ],
 };
 
+/// [state] with each dancer of [facings] turned to face that way.
+Formation _faced(Formation state, Map<String, Facing> facings) =>
+    state.withUpdates({
+      for (final entry in state.dancers.entries)
+        if (facings['${entry.key}'] case final facing?)
+          entry.key: entry.value.copyWith(facing: facing),
+    });
+
+/// Spin Your Top after its partner allemande ½, as Hudson drew it: the
+/// short waves the neighbours' do-si-do 1¼ formed, robins in their centres.
+final _spinYourTopWaves = _faced(
+  _set(const [
+    '. R1-A . . L2-B',
+    'L1-A . . R2-B .',
+    '. R1-C . . L2-D',
+    'L1-C . . R2-D .',
+  ]),
+  {
+    for (final c in 'ABCD'.split('')) ...{
+      'R-$c': 'AC'.contains(c) ? Facing.down : Facing.up,
+      'L-$c': 'AC'.contains(c) ? Facing.up : Facing.down,
+    },
+  },
+);
+
+const _robinsLeftLarksOrbit = Meanwhile([
+  Allemande(who: WhoSet.role2s, hand: Hand.left, turn: 0.75),
+  Orbit(who: WhoSet.role1s, turn: SpinDirection.clockwise, amount: 0.25),
+]);
+
+final _spinYourTop = {
+  'ID': '483',
+  'Name': 'Spin Your Top',
+  'Permission': 'full',
+  'FormationBase': 'Duple Minor - Improper',
+  'FormationDetail': '',
+  'Progression': 'Single',
+  'phrases': [
+    {
+      'name': 'A1',
+      'figures': [
+        '(8) Neighbor do-si-do 1 & 1/4; form wave of four',
+        '(4) Balance wave of four (NR,WL)',
+        '(2) Neighbor allemande right 1/2',
+        '(2) Men allemande left 1/2',
+      ],
+    },
+    {
+      'name': 'A2',
+      'figures': [
+        '(4) Balance wave of four (PR,ML)',
+        '(6) Spin the top:',
+        '     (2) Partner allemande right 1/2',
+        '     (4) Women allemande left 3/4 || Men orbit clockwise 1/4',
+        '(6) Right and left through with neighbor',
+      ],
+    },
+    {
+      'name': 'B1',
+      'figures': ['(2) Women pass right', '(14) Partner swing'],
+    },
+    {
+      'name': 'B2',
+      'figures': [
+        '(8) In long lines, go forward and back',
+        '(6) Circle left 3/4',
+        '(2) Pass through along (NR)',
+      ],
+    },
+  ],
+};
+
 Future<DanceRun> _run(Map<String, Object?> record) async {
   final adapter = core.CallersBoxAdapter();
   final records = await adapter.discover(
@@ -245,6 +317,161 @@ void main() {
         );
       },
     );
+  });
+
+  group("one role's allemande ¾ while the other orbits ¼", () {
+    test('turns each hands four from its short waves into the long wave, '
+        'as Hudson drew Spin Your Top', () {
+      final line = _ok(_robinsLeftLarksOrbit, _spinYourTopWaves);
+      expect(line.toRolesNotation(), const [
+        '. L1-A R1-A . .',
+        '. . R2-B L2-B .',
+        '. L1-C R1-C . .',
+        '. . R2-D L2-D .',
+      ]);
+      expect(standsInWaveLine(line), isTrue);
+      expect(_facings(line)['L-A'], Facing.acrossEast);
+      expect(_facings(line)['R-A'], Facing.acrossWest);
+      expect(_facings(line)['R-B'], Facing.acrossEast);
+      expect(_facings(line)['L-B'], Facing.acrossWest);
+    });
+
+    test('an orbit the same way round as the allemande is not read so', () {
+      final result = const Meanwhile([
+        Allemande(who: WhoSet.role2s, hand: Hand.left, turn: 0.75),
+        Orbit(
+          who: WhoSet.role1s,
+          turn: SpinDirection.counterclockwise,
+          amount: 0.25,
+        ),
+      ]).apply(_spinYourTopWaves);
+      expect(result, isA<Err<Formation, OpError>>(), reason: '$result');
+    });
+
+    test('a right and left through out of the wave trades the rows onto '
+        'the sides, as Hudson drew it', () {
+      final out = _ok(
+        const RightLeftThrough(),
+        _ok(_robinsLeftLarksOrbit, _spinYourTopWaves),
+      );
+      expect(out.toRolesNotation(), const [
+        'L2-B . . . R2-B',
+        'R1-A . . . L1-A',
+        'L2-D . . . R2-D',
+        'R1-C . . . L1-C',
+      ]);
+      expect(_facings(out)['L-B'], Facing.acrossEast);
+      expect(_facings(out)['R-B'], Facing.acrossWest);
+      expect(_facings(out)['R-A'], Facing.acrossEast);
+      expect(_facings(out)['L-A'], Facing.acrossWest);
+    });
+
+    test('a right and left through is refused from a wave whose rows hold '
+        'left hands', () {
+      final line = _ok(
+        const Allemande(who: WhoSet.partners, hand: Hand.left, turn: 0.75),
+        _across,
+      );
+      final result = const RightLeftThrough().apply(line);
+      expect(result, isA<Err<Formation, OpError>>(), reason: '$result');
+      expect('$result', contains('long line down the centre'));
+    });
+
+    test('an allemande with the other hand than the centres hold is not '
+        'read so', () {
+      final result = const Meanwhile([
+        Allemande(who: WhoSet.role2s, hand: Hand.right, turn: 0.75),
+        Orbit(
+          who: WhoSet.role1s,
+          turn: SpinDirection.counterclockwise,
+          amount: 0.25,
+        ),
+      ]).apply(_spinYourTopWaves);
+      expect(result, isA<Err<Formation, OpError>>(), reason: '$result');
+    });
+
+    test('turners that would land level, side by side across the set, are '
+        'not read so', () {
+      final level = _faced(
+        _set(const [
+          '. . R1-A . L2-B',
+          'L1-A . R2-B . .',
+          '. . R1-C . L2-D',
+          'L1-C . R2-D . .',
+        ]),
+        {
+          for (final c in 'ABCD'.split('')) ...{
+            'R-$c': 'AC'.contains(c) ? Facing.down : Facing.up,
+            'L-$c': 'AC'.contains(c) ? Facing.up : Facing.down,
+          },
+        },
+      );
+      final result = _robinsLeftLarksOrbit.apply(level);
+      expect(result, isA<Err<Formation, OpError>>(), reason: '$result');
+    });
+
+    test('turners facing the same way, a two-faced line, are not read so', () {
+      final twoFaced = _faced(_spinYourTopWaves, {
+        for (final c in 'ABCD'.split('')) ...{
+          'R-$c': Facing.down,
+          'L-$c': Facing.up,
+        },
+      });
+      final result = _robinsLeftLarksOrbit.apply(twoFaced);
+      expect(result, isA<Err<Formation, OpError>>(), reason: '$result');
+    });
+
+    test('the right hand is the same move turned the other way: the rows '
+        'then hold left hands', () {
+      final mirrored = _faced(
+        _set(const [
+          'L2-B . . R1-A .',
+          '. R2-B . . L1-A',
+          'L2-D . . R1-C .',
+          '. R2-D . . L1-C',
+        ]),
+        {
+          for (final c in 'ABCD'.split('')) ...{
+            'R-$c': 'AC'.contains(c) ? Facing.down : Facing.up,
+            'L-$c': 'AC'.contains(c) ? Facing.up : Facing.down,
+          },
+        },
+      );
+      final line = _ok(
+        const Meanwhile([
+          Allemande(who: WhoSet.role2s, hand: Hand.right, turn: 0.75),
+          Orbit(
+            who: WhoSet.role1s,
+            turn: SpinDirection.counterclockwise,
+            amount: 0.25,
+          ),
+        ]),
+        mirrored,
+      );
+      expect(standsInWaveLine(line), isTrue);
+      expect(
+        line.stateOf(line.dancersInRow(0).first).facing,
+        Facing.acrossWest,
+      );
+      final result = const RightLeftThrough().apply(line);
+      expect(result, isA<Err<Formation, OpError>>(), reason: '$result');
+    });
+
+    test('a right and left through is danced the same from the wave a '
+        'partner allemande ¾ leaves', () {
+      final out = _ok(const RightLeftThrough(), _ok(_partnersRight, _across));
+      expect(out.toRolesNotation(), const [
+        'L2-B . . . R2-B',
+        'R1-A . . . L1-A',
+        'L2-D . . . R2-D',
+        'R1-C . . . L1-C',
+      ]);
+    });
+
+    test('Spin Your Top compiles', () async {
+      final run = await _run(_spinYourTop);
+      expect(run.outcome, DanceOutcome.compiled, reason: '${run.detail}');
+    });
   });
 
   group('a shoulder round ¾ of a pair across a band', () {

@@ -56,6 +56,16 @@ final class RightLeftThrough extends Operation {
   @override
   int get progressionsSpent => _isDiagonal ? 2 : 1;
 
+  /// A right and left through across is danced from the long wave down the
+  /// centre when its row pairs hold right hands (§8.5.17).
+  @override
+  bool readsCentreLine(Formation formation) =>
+      dir == 'across' && rightLeftThroughOutOfWaveLine(formation) != null;
+
+  @override
+  bool keepsWaveOffsetsIn(Formation formation) =>
+      super.keepsWaveOffsetsIn(formation) || readsCentreLine(formation);
+
   @override
   OpError? checkPreconditions(Formation formation) {
     if (_isDiagonal) return _diagonalPlan(formation).errorOrNull;
@@ -71,7 +81,14 @@ final class RightLeftThrough extends Operation {
 
   @override
   Result<Formation, OpError> perform(Formation formation) {
-    if (!_isDiagonal) return Ok(_tradeDiagonallyFacingIn(formation));
+    if (!_isDiagonal) {
+      if (dir == 'across') {
+        if (rightLeftThroughOutOfWaveLine(formation) case final out?) {
+          return Ok(out);
+        }
+      }
+      return Ok(_tradeDiagonallyFacingIn(formation));
+    }
     return switch (_diagonalPlan(formation)) {
       Ok(:final value) => Ok(formation.withUpdates(value)),
       Err(:final error) => Err(error),

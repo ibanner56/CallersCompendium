@@ -190,3 +190,184 @@ Formation? waveLineCentreTrade(Formation formation, List<Operation> parts) {
   }
   return formation.withUpdates(changes);
 }
+
+/// A dancer's place and facing as a point and a direction about the middle
+/// of their hands four: x east of c2, y north of the band's middle (its
+/// top row at ½, its bottom row at -½).
+typedef _BandPoint = ({double x, double y, double dx, double dy});
+
+/// [point] turned a quarter [quarters] times about the middle of its hands
+/// four, clockwise or not. A dancer starting in a band row (y = ±½) lands
+/// half a cell either side of c2 after an odd number of quarters, so the
+/// line down the centre is reached when the four land at different y.
+_BandPoint _turnedQuarters(_BandPoint point, int quarters, bool clockwise) {
+  var p = point;
+  for (var i = 0; i < quarters; i++) {
+    p = clockwise
+        ? (x: p.y, y: -p.x, dx: p.dy, dy: -p.dx)
+        : (x: -p.y, y: p.x, dx: -p.dy, dy: p.dx);
+  }
+  return p;
+}
+
+/// The facing of the direction ([dx], [dy]); `null` when it is not one of
+/// the four.
+Facing? _waveFacingOf(double dx, double dy) => switch ((dx, dy)) {
+  (0, 1) => Facing.up,
+  (0, -1) => Facing.down,
+  (1, 0) => Facing.acrossEast,
+  (-1, 0) => Facing.acrossWest,
+  _ => null,
+};
+
+/// The direction of [facing]; `null` when it is not along or across.
+(double, double)? _waveDirectionOf(Facing facing) => switch (facing) {
+  Facing.up => (0, 1),
+  Facing.down => (0, -1),
+  Facing.acrossEast => (1, 0),
+  Facing.acrossWest => (-1, 0),
+  Facing.flexible => null,
+};
+
+/// The set after a `meanwhile` of one role's allemande three quarters and
+/// the other role's orbit a quarter the other way round turns each hands
+/// four into the long wave down the centre (§8.5.17); `null` when [parts]
+/// are not those two or the set does not stand so.
+///
+/// Each band's turning pair stands one in each of its rows, the two the
+/// same distance either side of c2, and so does its orbiting pair, nobody
+/// waiting out. The turners go three quarters round the middle of the
+/// hands four and the orbiters a quarter the other way: each dancer is
+/// turned about that middle as a rigid wheel would turn them, and the four
+/// must land on the line down the centre, the turners in its middle and
+/// the orbiters at its ends, all facing across. They are then drawn in the
+/// wave line's cells, north first. *(Agent's call, from Hudson's grids for
+/// Spin Your Top, 2026-12-09, where the robins' left-hand allemande turns
+/// counterclockwise while the larks orbit clockwise; the other hand is the
+/// same move turned the other way, which his grids do not show.)*
+Formation? waveLineQuarterEntry(Formation formation, List<Operation> parts) {
+  if (parts.length != 2) return null;
+  final allemande = parts.whereType<Allemande>().firstOrNull;
+  final orbit = parts.whereType<Orbit>().firstOrNull;
+  if (allemande == null || orbit == null) return null;
+  if (allemande.amongNeighbours != null) return null;
+  if (rotationAmountOf(allemande.turn) != RotationAmount.threeQuarter ||
+      rotationAmountOf(orbit.amount) != RotationAmount.quarter) {
+    return null;
+  }
+  final turning = _roleOf(allemande.who);
+  final orbiting = _roleOf(orbit.who);
+  if (turning == null || orbiting == null || turning == orbiting) return null;
+  // A right hand turns clockwise, so its orbit goes counterclockwise.
+  final turnsClockwise = allemande.hand == Hand.right;
+  if ((orbit.turn == SpinDirection.clockwise) == turnsClockwise) return null;
+  final rows = _waveLineRows(formation);
+  if (rows == null || formation.rowCount == 0) return null;
+  final changes = <DancerId, DancerState>{};
+  for (final band in handsFourBands(formation)) {
+    final landed = <(DancerId, _BandPoint, bool)>[];
+    for (final (row, y) in [(band.topRow, 0.5), (band.bottomRow, -0.5)]) {
+      final ids = formation.dancersInRow(row).toList();
+      if (ids.length != 2) return null;
+      final roles = {for (final id in ids) id.role};
+      if (!roles.containsAll({turning, orbiting})) return null;
+      for (final id in ids) {
+        final state = formation.stateOf(id);
+        if (state.waitingOut) return null;
+        final direction = _waveDirectionOf(state.facing);
+        if (direction == null) return null;
+        final turner = id.role == turning;
+        final point = (
+          x: (state.col - 2).toDouble(),
+          y: y,
+          dx: direction.$1,
+          dy: direction.$2,
+        );
+        landed.add((
+          id,
+          turner
+              ? _turnedQuarters(point, 3, turnsClockwise)
+              : _turnedQuarters(point, 1, !turnsClockwise),
+          turner,
+        ));
+      }
+    }
+    // Each pair turns about the middle of the hands four: its two stand
+    // the same distance either side of c2, facing each other's way back:
+    // the turners face each other, and so do the orbiters.
+    for (final turner in [true, false]) {
+      final pair = [
+        for (final (_, point, isTurner) in landed)
+          if (isTurner == turner) point,
+      ];
+      if (pair[0].x != -pair[1].x || pair[0].y != -pair[1].y) return null;
+      if (pair[0].dx != -pair[1].dx || pair[0].dy != -pair[1].dy) return null;
+    }
+    // Four different places along the line: two landing level would stand
+    // side by side across the set, not in it.
+    if ({for (final (_, point, _) in landed) point.y}.length != 4) return null;
+    landed.sort((a, b) => b.$2.y.compareTo(a.$2.y));
+    // On the line down the centre, the turners in its middle, all across.
+    final order = [for (final (_, _, isTurner) in landed) isTurner];
+    if (order.join() != [false, true, true, false].join()) return null;
+    final cells = [
+      Position(band.topRow, 1),
+      Position(band.topRow, 2),
+      Position(band.bottomRow, 2),
+      Position(band.bottomRow, 3),
+    ];
+    // The turners must end holding the allemande's hand: the northern one,
+    // in the top row's c2, faces east holding right hands.
+    final heldEast = (allemande.hand == Hand.right) == (landed[1].$2.dx == 1);
+    if (!heldEast) return null;
+    for (final (i, (id, point, _)) in landed.indexed) {
+      final facing = _waveFacingOf(point.dx, point.dy);
+      if (facing == null || !facing.isAcross) return null;
+      changes[id] = formation
+          .stateOf(id)
+          .copyWith(position: cells[i], facing: facing);
+    }
+  }
+  final entered = formation.withUpdates(changes);
+  return standsInWaveLine(entered) ? entered : null;
+}
+
+/// The set after a right and left through danced from the long wave down
+/// the centre (§8.5.17); `null` when the set does not stand in it with each
+/// row's pair holding right hands (its northern dancer facing east).
+///
+/// Every dancer pulls by the row-mate holding their right hand, out to the
+/// side they face, whoever the line's pairs are (partners in the wave a
+/// partner allemande ¾ leaves, larks and robins in Spin Your Top's), and each side's two courtesy-turn as a couple to face
+/// back in: the two of a side wheel round, so the one that was further
+/// north along the line ends in the band's bottom row. The band's rows
+/// trade: the top row's middle dancer ends in the bottom row's c0 or c4,
+/// and the bottom row's middle dancer in the top row's. *(Agent's call,
+/// from Hudson's grids for Spin Your Top, 2026-12-09.)*
+Formation? rightLeftThroughOutOfWaveLine(Formation formation) {
+  final rowPairs = _waveLineRowPairs(formation);
+  if (rowPairs == null) return null;
+  final changes = <DancerId, DancerState>{};
+  for (final band in handsFourBands(formation)) {
+    final (topNorth, topSouth) = rowPairs[band.topRow];
+    final (bottomNorth, bottomSouth) = rowPairs[band.bottomRow];
+    if (formation.stateOf(topNorth).facing != Facing.acrossEast ||
+        formation.stateOf(bottomNorth).facing != Facing.acrossEast) {
+      return null;
+    }
+    // North to south along the line, each walks out to the side they face;
+    // the wheel puts the northern one of each side in the bottom row.
+    for (final (north, south, col, facing) in [
+      (topNorth, bottomNorth, kColumnCount - 1, Facing.acrossWest),
+      (topSouth, bottomSouth, 0, Facing.acrossEast),
+    ]) {
+      changes[north] = formation
+          .stateOf(north)
+          .copyWith(position: Position(band.bottomRow, col), facing: facing);
+      changes[south] = formation
+          .stateOf(south)
+          .copyWith(position: Position(band.topRow, col), facing: facing);
+    }
+  }
+  return formation.withUpdates(changes);
+}
