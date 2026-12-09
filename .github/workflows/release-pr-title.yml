@@ -7,7 +7,10 @@
 # It lives in its own workflow, not in ci.yml, because the title is the thing
 # it reads and `edited` is the event that fixes a wrong one: ci.yml does not
 # run on `edited`, and re-running the whole build on every title edit would be
-# wasteful. Only a PR that touches app/pubspec.yaml (or this gate) starts it.
+# wasteful. Only a PR into `main` that touches app/pubspec.yaml (or this gate)
+# starts it: a release is prepared only against `main`, and a PR that merges
+# `main` into a topic branch carries `main`'s own version bump without
+# preparing a release, so judging it there would always fail.
 #
 # It is intentionally cheap (plain python3, no toolchain setup) and is not
 # marked a required status, so it never leaves a required check pending.
@@ -16,6 +19,7 @@ name: Release PR title
 on:
   pull_request:
     types: [opened, edited, synchronize, reopened]
+    branches: [main]
     paths:
       - 'app/pubspec.yaml'
       - 'tools/ci/check_release_pr_title.py'

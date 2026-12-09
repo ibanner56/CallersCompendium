@@ -10,7 +10,10 @@ vX.Y.Z-beta`` (beta), never ``chore(release)``. Nothing linted it (#1262 used
 What it checks, and what it deliberately does not:
 
 - It applies only to a PR whose head changes the app version relative to the
-  merge base with the PR base. Every other PR passes untouched.
+  merge base with the PR base. Every other PR passes untouched. Its workflow
+  (``release-pr-title.yml``) runs it only for PRs into ``main``: a PR merging
+  ``main`` into a topic branch carries ``main``'s bump without preparing a
+  release, and run by hand on one the script would still fail it.
 - It checks the **PR title only**. Commits are squash-merged, so the title
   becomes ``main``'s subject; intermediate commits legitimately differ, so their
   subjects are never read.
