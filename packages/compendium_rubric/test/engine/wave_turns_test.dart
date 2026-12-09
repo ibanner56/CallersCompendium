@@ -5,7 +5,7 @@ import 'package:compendium_rubric/compendium_rubric.dart';
 import 'package:test/test.dart';
 
 /// Quarter and three-quarter turns that land in a wave
-/// (`docs/fundamentals.md` §8.5.6, §8.5.9), from Hudson's positions on the
+/// (`docs/fundamentals.md` §8.5.6), from Hudson's positions on the
 /// Wave Turns sheet (2026-12-08). The three rules are the agent's reading of
 /// those positions.
 
@@ -135,6 +135,29 @@ void main() {
       );
     });
 
+    test('counterclockwise, a quarter takes the left-hand wave offsets', () {
+      expect(
+        _ok(
+          const MadRobin(turn: 0.25, direction: SpinDirection.counterclockwise),
+          start,
+        ).toRolesNotation(),
+        const ['R1-A . . L1-A .', '. L2-B . . R2-B'],
+      );
+    });
+
+    test('a hands four not standing as column-mates on the sides refuses', () {
+      final line = _set(const ['R1-A L1-A . L2-B R2-B', '. . . . .']);
+      final result = const MadRobin(
+        turn: 0.75,
+        direction: SpinDirection.clockwise,
+      ).apply(line);
+      expect(result, isA<Err<Formation, OpError>>(), reason: '$result');
+      expect(
+        (result as Err<Formation, OpError>).error.kind,
+        ErrorKind.unsupportedParam,
+      );
+    });
+
     test('with no direction the quarter is still refused', () {
       final result = const MadRobin(turn: 0.75).apply(start);
       expect(result, isA<Err<Formation, OpError>>());
@@ -185,6 +208,51 @@ void main() {
       );
     });
 
+    test('a quarter by the right lands the other way round, facing turned', () {
+      final after = _ok(
+        const ShoulderRound(who: WhoSet.partners, turn: 0.25),
+        across,
+      );
+      expect(after.toRolesNotation(), const [
+        'L1-A . . . R2-B',
+        'R1-A . . . L2-B',
+      ]);
+      expect(_facings(after), {
+        'L-A': Facing.acrossEast,
+        'R-A': Facing.acrossWest,
+        'R-B': Facing.acrossEast,
+        'L-B': Facing.acrossWest,
+      });
+    });
+
+    test('two pairs landing on one side line refuse', () {
+      final crowded = _set(const ['L1-A . R1-A . .', 'L2-B . R2-B . .']);
+      final result = const ShoulderRound(
+        who: WhoSet.partners,
+        turn: 0.75,
+      ).apply(crowded);
+      expect(result, isA<Err<Formation, OpError>>(), reason: '$result');
+    });
+
+    test('a pair held in a wave keeps the other from landing on a side', () {
+      // A holds a right-hand long wave on the west side; B stands across.
+      final mixed = _set(const ['L1-A . . . .', 'R1-A . R2-B . L2-B']);
+      final held = mixed.withUpdates({
+        for (final entry in mixed.dancers.entries)
+          if (entry.key.coupleIndex == mixed.dancers.keys.first.coupleIndex)
+            entry.key: entry.value.copyWith(
+              facing: entry.value.position.row == 0
+                  ? Facing.acrossEast
+                  : Facing.acrossWest,
+            ),
+      });
+      final result = const ShoulderRound(
+        who: WhoSet.partners,
+        turn: 0.75,
+      ).apply(held);
+      expect(result, isA<Err<Formation, OpError>>(), reason: '$result');
+    });
+
     test('an allemande from the same place is still refused', () {
       final result = const Allemande(
         who: WhoSet.partners,
@@ -199,10 +267,12 @@ void main() {
         'whole turn', () async {
       final run = await _run(_madGypsy());
       expect(run.outcome, DanceOutcome.compiled, reason: '${run.detail}');
-      expect(
-        run.warnings.map((warning) => warning.kind),
-        contains(WarningKind.extraQuarterWholeTurn),
+      final rounded = run.warnings.where(
+        (warning) => warning.kind == WarningKind.extraQuarterWholeTurn,
       );
+      expect(rounded.map((warning) => warning.detail), [
+        'two_hand_turn 1.25 danced as 1.0',
+      ]);
     });
 
     test(

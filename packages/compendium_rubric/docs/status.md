@@ -1441,7 +1441,8 @@ from this table because the compiler never ran against them. **Pass rate** is
 
 - `do_si_do` and `shoulder_round` defer across-the-set quarter-turn landings
   (a `shoulder_round` from a wave on its shoulder side turns from there,
-  §8.5.7).
+  §8.5.7, and one whose pair stands in one row with a dancer in the centre
+  column lands on that side line, §8.5.6).
   An `allemande` across the set turns into the centre column (fundamentals
   §8.5.6), and defers only when two pairs claim the same centre cells, the
   cells are taken, or a pair turning from its hold lands there; turning the
@@ -1449,8 +1450,12 @@ from this table because the compiler never ran against them. **Pass rate** is
   (§8.5.7).
 - `shift` defers a `left` or `right` step by a dancer facing up, down or
   Flexible.
-- `two_hand_turn`, `mad_robin`, `orbit`, and `star_promenade` defer quarter and
-  three-quarter amounts entirely.
+- `two_hand_turn`, `orbit`, and `star_promenade` defer quarter and
+  three-quarter amounts entirely, and `mad_robin` does unless its direction
+  is stated and every hands four stands as column-mates on the side lines
+  (§8.5.6). A mixed pair's `two_hand_turn`, `allemande` or `shoulder_round`
+  quarter that refuses straight after one role's turn may still compile, as
+  a last resort, as the nearest whole turn (`extraQuarterWholeTurn`).
 
 ### Direction and axis
 

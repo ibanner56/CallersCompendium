@@ -572,7 +572,8 @@ It's 3 am, and I'm Coming Home (19531, clockwise ¾) and For All, There Exists, 
 changing rows**: the column each dancer takes is the §8.5.1 offset for its row's resting facing,
 and every dancer faces across into the set. Clockwise, three quarters takes the left-hand
 wave's cells and a quarter or 1¼ the right-hand wave's; counter-clockwise mirrors that. With no
-direction the landing is not known, and the quarter is still refused.
+direction the landing is not known, and the quarter is still refused, as it is when any hands
+four has a dancer who is not one of a pair of column-mates on a side line.
 
 ```
 from the standard duple-improper start:
@@ -583,9 +584,9 @@ R1-A  .    .   L1-A  .                 .   R1-A  .    .   L1-A
 ```
 
 **A turn a quarter past whole, after a turn of one role, as a whole turn.** *(Agent's call,
-2026-12-08, from Hudson's notes on A Circle of Friends (72), The Mad Gypsy (11166), Lost and
-Hopefully Found (19746) and For All, There Exists, Such That, where Caller's Box "is just being
-over-literal about quarter turns".)* When a mixed pair's `allemande`, `shoulder_round` or
+2026-12-08, from Hudson's notes on A Circle of Friends (72), The Mad Gypsy (11166), The Joy of
+Eighteen (14063), Lost and Hopefully Found (19746) and For All, There Exists, Such That (15817):
+"this is just Chris being over-literal about quarter turns".)* When a mixed pair's `allemande`, `shoulder_round` or
 `two_hand_turn` a quarter past a whole or half refuses because it cannot land in a wave, and the
 figure straight before it is a turn of `role1s` or `role2s`, the compiler tries the dance once
 more as a last resort with that turn danced as the **nearest whole turn** (¼ and 1¼ round

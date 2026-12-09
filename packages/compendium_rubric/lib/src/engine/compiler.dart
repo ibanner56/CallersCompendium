@@ -235,9 +235,10 @@ double? _turnOf(Operation operation) => switch (operation) {
 /// wave, and the figure straight before it is a turn of one role. The role's
 /// turn is then read as leaving its dancers a quarter in, which the next
 /// turn's extra quarter takes back to the sides. *(Agent's call, 2026-12-08,
-/// from Hudson's Wave Turns sheet: A Circle of Friends, The Mad Gypsy, The
-/// Joy of Eighteen and Lost and Hopefully Found, where Caller's Box "is just
-/// being over-literal about quarter turns".)*
+/// from Hudson's Wave Turns sheet notes on A Circle of Friends, The Mad
+/// Gypsy, The Joy of Eighteen, Lost and Hopefully Found and For All, There
+/// Exists, Such That: "this is just Chris being over-literal about quarter
+/// turns".)*
 CompileResult? _withExtraQuarterWhole(Dance dance, CompileResult result) {
   if (result is! CompileError) return null;
   final index = result.opIndex;
@@ -255,7 +256,11 @@ CompileResult? _withExtraQuarterWhole(Dance dance, CompileResult result) {
     _ => false,
   };
   if (!roleTurn) return null;
-  double whole(double turn) => (turn + 0.25).floorToDouble();
+  // The nearest whole turn, read from the quarter count as rotationAmountOf
+  // reads it: one quarter past rounds down, three quarters past rounds up.
+  double whole(double turn) =>
+      turn.floorToDouble() +
+      (rotationAmountOf(turn) == RotationAmount.threeQuarter ? 1 : 0);
   final figure = dance.figures[index];
   final Operation? replaced = switch (figure.operation) {
     Allemande(:final who, :final hand, :final turn, :final amongNeighbours)
