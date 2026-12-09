@@ -409,8 +409,9 @@ band holding a line is skipped untouched, and so is any single row holding four 
 when the band's other row is occupied: a wave never puts more than two in a row (three for a
 centre wave), and a line formed beside a still-occupied row, as at an end of the set in Garden
 Gate (Caller's Box #18216), must not be collapsed. `c2` is never used by a line of four, so a centre dancer is
-a long wave — or a couple of the compressed long line down the centre (§8.5.16), which no figure
-but a star promenade a quarter past is danced from, so settling never meets it — and they return to **the side column their rank has left free**,
+a long wave — or a couple of the compressed long line down the centre (§8.5.16), which settling
+never meets: no figure but a star promenade a quarter past is danced from it, and a dance that ends
+in it is deferred before the end check settles anything — and they return to **the side column their rank has left free**,
 which is well defined precisely because a centre wave is role-scoped (§8.5.5).
 
 **The wave figures normalize too.** They are defined over settled side columns, so letting
@@ -1157,7 +1158,8 @@ R1C>  .    .    .   L2D<              L2C  .    .    .   R2C   (out)            
 
 Only a **partner** star promenade does this. **Every other figure is refused while the set
 stands in the line** (`unsupportedParam`): settling would read the line as wave offsets and
-strand the dancers in c2, and what other figures do there is not known. The set stands in the
+strand the dancers in c2, and what other figures do there is not known. For the same reason a
+dance that **ends** in the line is deferred before the end check, which settles first. The set stands in the
 line while some couple, in the set, stands alone in a row, side by side in adjacent cells of c1
 to c3, facing the same way across the set.
 

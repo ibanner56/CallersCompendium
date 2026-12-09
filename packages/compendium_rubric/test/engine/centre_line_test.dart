@@ -241,6 +241,24 @@ void main() {
       expect(result, isA<Err<Formation, OpError>>());
     });
 
+    test(
+      'a dance that ends in the line is deferred, not judged settled',
+      () async {
+        final phrases = [
+          for (final phrase in _noWayToPeace['phrases']! as List<Object?>)
+            Map<String, Object?>.of(phrase! as Map<String, Object?>),
+        ];
+        phrases.last['figures'] = ['(6) Partner star promenade 3/4 (WR)'];
+        final run = await _run({..._noWayToPeace, 'phrases': phrases});
+        expect(
+          run.outcome,
+          DanceOutcome.figureRefused,
+          reason: '${run.detail}',
+        );
+        expect('${run.detail}', contains('ending in the long line'));
+      },
+    );
+
     test('There is no Way to Peace compiles, progressing on its first star '
         'promenade', () async {
       final run = await _run(_noWayToPeace);

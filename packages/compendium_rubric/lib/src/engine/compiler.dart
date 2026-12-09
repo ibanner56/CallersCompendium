@@ -816,6 +816,22 @@ CompileResult _foldFrom(
     for (final index in fold.unfinished)
       Warning(WarningKind.heldProgressionUnfinished, opIndex: index),
   ]);
+  // A dance that ends in the compressed long line down the centre
+  // (§8.5.16) is deferred, like any figure danced from it: the end check
+  // settles wave offsets first, and settling would read the line's centre
+  // couples as offsets from the sides.
+  if (standsInCentreLine(state)) {
+    final last = dance.figures.length - 1;
+    return CompileError(
+      opIndex: last,
+      opName: dance.figures[last].name,
+      error: const OpError(
+        ErrorKind.unsupportedParam,
+        'ending in the long line down the centre (§8.5.16) is deferred',
+      ),
+      warnings: warnings,
+    );
+  }
 
   // Computed from the dance's start (the *input*, or under the Stapler the
   // plain start, see [_expectedEnd]), never from `state` — that independence
