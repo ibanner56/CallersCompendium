@@ -373,10 +373,9 @@ final class Chain extends Operation {
   /// two share one, the cell beside a turner is off the set, two dancers
   /// would end in one cell, anyone but an unpaired chaining dancer would be
   /// pushed out of their cell, or there is not exactly one free cell for one
-  /// who is. *(Agent's calls: the rule is applied to every
-  /// diagonal chain, not only a flagged one; measured against `rubric` at
-  /// `d76b9dd4` it changed only Temporal Insanity and four variants of To
-  /// Mike, from Jennifer among the dances that reach it.)*
+  /// who is. *(Agent's calls: the rule is applied to every diagonal chain,
+  /// not only a flagged one; see `docs/status.md` for what it changed in the
+  /// corpus.)*
   ({Formation formation, Map<DancerId, DancerId> turnedBy})?
   _courtesyTurnedInPlace(
     Formation before,

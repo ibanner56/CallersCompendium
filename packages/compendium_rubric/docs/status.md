@@ -445,8 +445,8 @@
 > hands four; an end robin with nobody on her diagonal whose cell is taken
 > crosses over, so her couple stands at the end (Hudson's positioning-sheet
 > grids for Temporal Insanity; applying it to every diagonal chain, and the
-> fall-backs, are the agent's calls). Against `rubric` at `d76b9dd4`:
-> 5,156 to 5,157 compiled in scope (of 6,012), Temporal Insanity gained,
+> fall-backs, are the agent's calls). Against `rubric` at `0de6b01c`:
+> 5,167 to 5,168 compiled in scope (of 6,012), Temporal Insanity gained,
 > none lost; four variants of To Mike, from Jennifer, already failing, now
 > end as mismatches rather than refusing their swing.
 >
