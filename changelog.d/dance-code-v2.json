@@ -1,0 +1,10 @@
+{
+  "id": "dance-code-v2",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "Show code packs a dance into a much smaller QR code, so a longer dance fits in a code and more dances keep the logo in the middle. A caller still on 0.11 can't open the new codes: their app usually asks them to update, though for a very long dance it says only that the code can't be read. This version still opens codes made by 0.11.",
+      "A dance link you paste now carries a check: if a character of it was changed on the way, it's almost always refused as damaged instead of sometimes opening as a slightly different dance."
+    ]
+  }
+}

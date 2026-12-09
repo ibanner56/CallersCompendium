@@ -56,6 +56,7 @@ const PLAN_GUIDANCE = [
     "Rules:",
     "- Preserve EVERY placeholder exactly: `{name}` tokens and ICU `{n, plural, ...}` / `{n, select, ...}` argument names must appear unchanged. You MAY change plural branch categories to fit the target language (e.g. add `zero`/`few`/`many`); always keep an `other` branch.",
     "- Do not drop or rename a placeholder, and add only one the item's `placeholders` declares that its `description` says your language may use (as French plurals bar counts on `wholeBars`) — the validator rejects any other.",
+    "- In a plural's `=1`/`one` branch, print the count (`{count} danse`, not `1 danse`): languages such as French also use that branch for 0. A singular worded without a number (`une fois`) needs an `=0` branch as well.",
     "- Copy items in `doNotTranslate` verbatim (brand/proper nouns).",
     "- Honor each item's `glossary` hints so dance jargon takes its dance meaning (e.g. `caller`, `set`, `figure`, `program`), not an everyday homograph.",
     "- Use the item `description` for tone/length/context; keep UI strings concise.",
@@ -184,7 +185,8 @@ const session = await joinSession({
             description:
                 "Validate one locale's ARB (or every app_*.arb with `all: true`) against the " +
                 "English template: key subset, ICU/placeholder parity (locale-specific plural " +
-                "categories allowed), @@locale agreement, metadata integrity, and OWASP content " +
+                "categories allowed), a plural singular branch that shows its count, @@locale " +
+                "agreement, metadata integrity, and OWASP content " +
                 "safety. Use before committing or when reviewing a contributed translation.",
             parameters: {
                 type: "object",

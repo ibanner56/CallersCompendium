@@ -608,14 +608,15 @@ void main() {
   // performedAt and programUpdatedAt are instants stored in UTC; eventDate is
   // a calendar date stored as UTC midnight. A row must show the local day of
   // an instant, or a dance called at 22:30 in New York (02:30Z) reads as the
-  // next day. The test host usually runs in UTC, where the two agree, so the
-  // conversion is swapped for New York's (UTC-4 in October) to make the row
-  // discriminate on any host.
+  // next day. A host in UTC (a by-hand run; CI and preflight run at UTC-10)
+  // would see the two agree, so the conversion is swapped for New York's
+  // (UTC-4 in October) to make the row discriminate on any host.
   // Status -> Performed stamps each slot with the program's event date, a
   // calendar date at UTC midnight (#356). It must render as that date, not
   // converted to the previous evening west of UTC (GIG-2). The conversion is
-  // swapped for New York's so the test discriminates on a UTC host; run with
-  // `TZ=America/New_York` it also exercises the real `toLocal`.
+  // swapped for New York's so the test discriminates on a UTC host; on a
+  // host behind UTC (CI and preflight run at UTC-10, or by hand with
+  // `TZ=America/New_York`) it also exercises the real `toLocal`.
   testWidgets('a stamp copied from the event date shows that calendar date', (
     tester,
   ) async {

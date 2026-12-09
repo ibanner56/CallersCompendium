@@ -160,8 +160,10 @@ class LevelDropdown extends StatelessWidget {
     return AppDropdownField<DifficultyLevel?>(
       key: const ValueKey('level-field'),
       value: value,
-      // Levels are the user's own: a list that grows.
-      filterable: true,
+      // Levels are the user's own: a list that grows, typed to narrow on a
+      // computer. On a phone or tablet it is picked, never typed: a tap
+      // opens the list, not the keyboard.
+      filterable: !appDropdownOnTouch(context),
       decoration: InputDecoration(labelText: l10n.danceEditorLevelLabel),
       entries: [
         AppDropdownEntry(value: null, label: l10n.danceEditorLevelUnspecified),
@@ -349,8 +351,9 @@ class _PartialDateFieldState extends State<PartialDateField> {
               child: AppDropdownField<int?>(
                 key: ValueKey('${widget.fieldKey}-month'),
                 value: _month,
-                // Thirteen entries: typing a month's first letters is quicker.
-                filterable: true,
+                // Thirteen entries: typing a month's first letters is quicker
+                // on a computer. Picked from the list on a phone or tablet.
+                filterable: !appDropdownOnTouch(context),
                 decoration: InputDecoration(
                   labelText: l10n.danceEditorMonthLabel,
                 ),
@@ -382,8 +385,9 @@ class _PartialDateFieldState extends State<PartialDateField> {
               child: AppDropdownField<int?>(
                 key: ValueKey('${widget.fieldKey}-day'),
                 value: _day,
-                // Up to thirty-two entries: typing the number is quicker.
-                filterable: true,
+                // Up to thirty-two entries: typing the number is quicker on
+                // a computer. Picked from the list on a phone or tablet.
+                filterable: !appDropdownOnTouch(context),
                 decoration: InputDecoration(
                   labelText: l10n.danceEditorDayLabel,
                 ),

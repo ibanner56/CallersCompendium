@@ -230,3 +230,77 @@ run (default: one per CPU the host reports, capped at 4) when a host has more
 or less memory to spare. `--no-lock`
 runs the toolchain steps without the machine-wide lock; use it when you know
 nothing else is running, not to jump a queue.
+
+The Python gates run several at a time: one per CPU the host reports, capped
+at 8, with `PREFLIGHT_GATE_JOBS` to override it (`1` runs them one after
+another). All of them finish before the first Dart/Flutter step starts, and
+the lines come out in the order `--list` gives, so a gate's line can wait for
+a slower gate listed before it. Four at a time took the 48 gates there were
+then from about two minutes to 35 to 37 seconds on a 4-CPU host
+([incidents.md](incidents.md#a-full-preflight-took-47-minutes)). A gate added
+to `tools/preflight.py` runs beside the others, and beside another run's in
+the same checkout, so it has to keep to itself: it writes nothing that git
+tracks or would list as untracked and nothing in `.git`, and whatever else it
+writes, in the temporary directory or an ignored one such as `build/`, goes
+under a name made for that run, as `tempfile` and `mktemp` make them. (The
+ignored directory itself it may make, and then leave, but neither remove nor
+empty: that takes another run's files with it.) What it makes in the temporary
+directory it removes again, since every run shares that one for good. On Linux,
+`tools/ci/check_gates_keep_to_themselves.py` checks it: in a clone of the
+checkout it runs every gate four times under an inotify watch, twice from a
+clean clone and twice with the ignored directories either of those left
+there, until nothing a run started is left. It fails on a write to a tracked or untracked
+path or in `.git`, and on a name both runs of a pair wrote in an ignored
+directory or at the top of the temporary directory, an ignored directory a
+run removed and made again among them, and on a write to a file put in those
+ignored directories (other than a bytecode cache), and at the top of the
+temporary directory, to stand for another run's, and on anything a run leaves
+at the top of the temporary directory. CI runs it for a change
+under `tools/` or to a `.gitignore`. It does not see a path spelled out under
+`/tmp` rather than taken from `TMPDIR`, a write through a hard link from
+outside the clone or through a memory map, the removing or emptying of an
+ignored directory no gate leaves behind, a removal of only some of what is in
+one that spares that file, a name that collides only some of
+the time (one made from the time or a process number), nor what a gate does
+only on some other host, only when it fails, or only when it is stopped
+or killed.
+
+An interrupt stops the run: it starts no more commands and kills each one in
+flight. So does a SIGTERM sent to the preflight process, which is what `kill`
+and `timeout --foreground` send, and a SIGHUP, which is what a closing
+terminal sends; the run then ends as that signal ends any process. (A run
+started with one of the two ignored, under `nohup` for one, leaves it ignored,
+and so do its commands.) The signal is only noted where it comes; the run acts
+on it where it looks for it, between the turns of its waits (for its gates,
+for a command's output and end, and for the toolchain lock), before each
+command a Dart step starts, as each step ends, before its result is reported
+(a Ctrl-C reaches the step's command too, and is not reported as its
+failure), and between steps, so up to 0.1 seconds after it comes, and never
+in the middle of starting or killing a command. (A gate, in a thread of its
+own, can start one in that time; it is killed with the rest.) The run stops
+once, on the first such signal: one that
+comes while it is stopping is noted and nothing more, so a run that is killing
+its commands goes on until it has. For each, that is about 10 seconds at most
+of finding its processes, then a wait for the command to end, which a killed
+command does unless it is stuck in the kernel. A run held up there, or in
+writing a line to a pipe that nothing reads, is ended only by SIGKILL. A
+signal that comes after the run last looked, as it prints its last line or as
+it ends by an error of its own, is acted on as the run ends, so the run still
+ends by it, having first printed the error, if any, where it still can. Once the run has put the
+signals back as it found them, on its way out, a signal does what it does to
+any process. On
+Linux a killed command takes with it the processes it had started. They are
+found by their parents, so one whose parent had already ended is not found,
+and runs on to its own end; and a command that starts processes faster than
+they can be stopped, or whose processes do not stop, is given up on after 100
+listings or 10 seconds: what had been stopped, and was then seen again under
+the command, is killed, and the rest is left running. On macOS and Windows,
+and in a container that is shown another's `/proc`, the command alone is
+killed and what it started is left, as it was everywhere before.
+
+A run ended by SIGKILL stops nothing: nothing can act on that signal. The
+commands in flight run on to their own end unless it reached them too, as it
+does when GNU `timeout -s KILL`, without `--foreground`, sends it to the
+whole process group. Sent to a run that is already stopping, it can find a
+command's processes stopped and not yet killed, and those stay stopped until
+something sends them SIGCONT or kills them.

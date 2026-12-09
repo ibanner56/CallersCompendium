@@ -37,7 +37,7 @@ It changes no stored data, adds no setting, and adds no record kind. It does
 not touch the sheet's Undo (F11 owns it), the Save/New/header conventions
 (D-11 is open), or the batch version of the sheet (N4).
 
-## 1. What the sheet does today
+## 1. What the sheet did before #2080 and #2071
 
 `showAddToProgramSheet` (`app/lib/src/widgets/add_to_program_sheet.dart`) has
 two callers: the Collection row's menu
@@ -48,14 +48,14 @@ title.
 
 | Behaviour | Where | Notes |
 | --- | --- | --- |
-| Loads every non-deleted program once, when the sheet opens. | `showAddToProgramSheet` (`add_to_program_sheet.dart`); `ProgramRepository.listAll` (`program_repository.dart`) excludes soft-deleted programs by default | A snapshot. It does not update if a sync lands while the sheet is open. |
-| Sorts by `updatedAt`, newest first. | `showAddToProgramSheet` | Edit time, not event time. A program edited yesterday for last month's gig ranks above next week's. |
-| Shows no status and no filter. | `:94-143` | The Programs list shows a status chip with icon and text (`programStatusPresentation` in `program_status_chip.dart`). The sheet does not. |
-| Subtitle is the event date plus `collectionDanceCount(program.slots.length)`. | `:107-117` | Counts every slot, including breaks and alternates. The Programs list counts `plannedDanceCount` (`program_list_tile.dart`; `Program.plannedDanceCount` in `program.dart`). F10 (GIG-10) owns this. |
-| Offers "Create a new program with this dance" only when there are no programs. | `:61-70`, `:147-191` | |
-| Tapping a row appends one slot at the end, closes the sheet and shows an Undo snackbar. | `:196-245` | Re-reads the program, then calls `programs.update`. |
-| The sheet is at most 70% of the screen height and has no text field. | `:44` | Nothing in it pads for the on-screen keyboard, because it has never needed to. |
-| New program: creates a draft titled `programsNewProgram`, with this dance as slot 0, then a snackbar with no Undo. | `:250-276` | |
+| Loaded every non-deleted program once, when the sheet opened, archived ones included. | `showAddToProgramSheet` (`add_to_program_sheet.dart`); `ProgramRepository.listAll` (`program_repository.dart`) excludes soft-deleted programs by default | A snapshot. It did not update if a sync landed while the sheet was open. #2080 leaves archived programs out. |
+| Sorted by `updatedAt`, newest first. | `showAddToProgramSheet` | Edit time, not event time: a program edited yesterday for last month's gig ranked above next week's. #2080 (`ba4241d1`) ordered the list open-first, soonest event first. |
+| Showed no status and no filter. | Changed by #2080, which added status, grouping and search to the sheet. | The Programs list shows a status chip with icon and text (`programStatusPresentation` in `program_status_chip.dart`). The sheet did not. |
+| Subtitle was the event date plus `collectionDanceCount(program.slots.length)`, until #2022 (F10) switched it to `plannedDanceCount`. | #2022 (F10) changed it; #2080 moved the subtitle into `_buildRow` (`add_to_program_list.dart`). | Counted every slot, including breaks and alternates. The Programs list counts `plannedDanceCount` (`program_list_tile.dart`; `Program.plannedDanceCount` in `program.dart`). F10 (GIG-10) owns this. |
+| Offered "Create a new program with this dance" only when there were no programs, until #2071 pinned it above the list. | Changed by #2071 (N3-A1). | |
+| Tapping a row appends one slot at the end, closes the sheet and shows an Undo snackbar, except that since #2071 a row that already holds the dance asks first. | `_selectProgram` (`add_to_program_sheet.dart`) | Re-reads the program, then calls `programs.update`. |
+| The sheet was at most 70% of the screen height and had no text field. | `showAddToProgramSheet` (`maxHeight`, `add_to_program_sheet.dart`) | Nothing in it padded for the on-screen keyboard, because it had never needed to; #2080 added the padding and the search field. |
+| New program: creates a draft titled `programsNewProgram`, with this dance as slot 0, then a snackbar with no Undo. | `_createProgramWith` (`add_to_program_sheet.dart`) | |
 
 For comparison, the editor's picker shows an in-program icon and a count for
 every dance already in the program being built
@@ -65,29 +65,28 @@ slot that has a dance id, alternates included**, and skips break and free-text
 slots.
 
 The user guide describes the sheet in one line: "drop it into a program you are
-building" (`docs/user/collection.md:306`).
+building" (`docs/user/collection.md`, "What you can do with a dance").
 
 ## 2. Constraints
 
 | Constraint | Source | What it means here |
 | --- | --- | --- |
-| Undo everywhere; confirm only where Undo is impossible. | `ux.md:192-193` (`:207-208` at `90fe5e8`) | A duplicate add is not destructive and has an Undo. The maintainer chose to ask first anyway (N3-4 = (b)), knowing the option text said it "breaks the rule" (§4.3). |
-| The sheet's Undo is fixed by F11 (GIG-19), which makes it compare-and-replace. | `batch-plan.md:256-263` (F11), `:263` (GIG-19) | This note must not redesign it. The sheet branch lands after F11, and takes F11's Undo as given. |
-| Counts use `plannedDanceCount`. | `batch-plan.md:238-247` (F10, GIG-10); `Program.plannedDanceCount` (`program.dart`) | The sheet's subtitle reads that getter. F10 edits the sheet's program-row subtitle in `add_to_program_sheet.dart`, so the sheet branch lands after F10. |
-| Phone layout follows U7. | `decided-work-plan.md:841-854` (N3) | U7 had not merged at `acacb05`. The sheet branch lands after it (§7). |
-| Touch targets are at least 24 px, and 44 pt preferred on touch surfaces. | `accessibility-baseline.md:29`, `:51` | The new rows and the search field follow the same sizing as the existing `ListTile`s. |
+| Undo everywhere; confirm only where Undo is impossible. | `ux.md`, "Cross-cutting UX rules" | A duplicate add is not destructive and has an Undo. The maintainer chose to ask first anyway (N3-4 = (b)), knowing the option text said it "breaks the rule" (§4.3). |
+| The sheet's Undo is fixed by F11 (GIG-19), which makes it compare-and-replace. | `batch-plan.md`, "F11 `fix/program-stale-state`: no stale program copy overwrites newer data" (F11), its GIG-19 bullet | This note must not redesign it. The sheet branch lands after F11, and takes F11's Undo as given. |
+| Counts use `plannedDanceCount`. | `batch-plan.md`, "F10 `fix/program-slot-resolution`: every program surface resolves a slot the same way" (F10, GIG-10); `Program.plannedDanceCount` (`program.dart`) | The sheet's subtitle reads that getter. F10 edits the sheet's program-row subtitle in `add_to_program_sheet.dart`, so the sheet branch lands after F10. |
+| Phone layout follows U7. | `decided-work-plan.md`, "N3 Add-to-program sheet (FIND-17)" (N3) | U7 had not merged at `acacb05`. The sheet branch lands after it (§7). |
+| Touch targets are at least 24 px, and 44 pt preferred on touch surfaces. | `accessibility-baseline.md`, "Operable" (under "Core requirements (all screens)") | The new rows and the search field follow the same sizing as the existing `ListTile`s. |
 | State is not colour-only. | `programStatusPresentation` (`program_status_chip.dart`); `ux.md` cross-cutting rules | The marker uses an icon and text, as the picker's does. |
-| Persisted state needs a registry entry on all three axes, in the same PR. | `AGENTS.md:86`; `.github/instructions/privacy-registry.instructions.md:29` | This design persists nothing (§4.6), so it adds no entry. |
-| A new record kind or merge goes through sync-spec §6.6 and §6.15. | `sync-spec.md:3197`, `:4417` | This design adds neither, so both are out of play (§4.7). |
-| D-11 (Save, New, header placement) is open. | `maintainer-decisions-2026-10-29.md:59` (D-11); the decision to write this note is `:352-355` | The pinned "New program" row is inside the sheet. It does not decide where New sits on any screen. |
-| A new string needs keys in all six ARBs, beside related keys, and a `changelog.d` fragment. | `decided-work-plan.md:11-16` (conventions) | Listed in each branch (§7). |
+| Persisted state needs a registry entry on all three axes, in the same PR. | `AGENTS.md`, "Every persisted field must be classified"; `.github/instructions/privacy-registry.instructions.md`, "What must be classified, and when" | This design persists nothing (§4.6), so it adds no entry. |
+| A new record kind or merge goes through sync-spec §6.6 and §6.15. | `sync-spec.md`, "6.6 Collision reconciliation" and "6.15 Capability gate" | This design adds neither, so both are out of play (§4.7). |
+| D-11 (Save, New, header placement) is open. | `maintainer-decisions-2026-10-29.md`, "D-11 (UX6-2)" (D-11); the decision to write this note is under "design-add-to-program (FIND-17)" | The pinned "New program" row is inside the sheet. It does not decide where New sits on any screen. |
+| A new string needs keys in all six ARBs, beside related keys, and a `changelog.d` fragment. | `decided-work-plan.md`, the "Format and conventions" list (conventions) | Listed in each branch (§7). |
 
 The `batch-plan.md`, `decided-work-plan.md`, `design-work-plan.md`,
 `maintainer-decisions-2026-10-29.md`, `maintainer-decisions-2026-10-30.md` and
 `reports/FIND.md` citations are to the audit record in
-`docs/dev/audits/2026-10-behavior/`. Their line numbers are into those files,
-which were brought onto `main` unchanged. Every other citation is against
-`main` at `acacb05`.
+`docs/dev/audits/2026-10-behavior/`, which was brought onto `main` unchanged. Code is
+cited by symbol, not line number; a document is cited by its section heading.
 
 ## 3. Questions in the audit's FIND-17, and short answers
 
@@ -147,7 +146,7 @@ closes. It is never persisted (§4.6).
 leaves the new slot unperformed: the performed stamp is applied only on the
 *transition* to Performed (`ProgramRepository._upsert`, `stampPerformedSlots` in `program_repository.dart`). Yet by default
 any program that contains a dance counts as calling it
-(`docs/user/programs.md:452-455`). So a mis-tap on last month's gig quietly
+(`docs/user/programs.md`, "Track what you have called"). So a mis-tap on last month's gig quietly
 adds a "called" entry to that dance's history. Nobody sees it until the history
 looks wrong.
 
@@ -215,7 +214,7 @@ visible text is a new ARB key).
 `_danceSlotCounts`' rule (`program_editor_screen.dart`), and it
 matches the question the marker answers: "will I duplicate this dance?" It is
 deliberately not the calling-history rule, under which an alternate counts only
-once performed (`docs/user/programs.md:459-463`). A dance that is already the
+once performed (`docs/user/programs.md`, "Track what you have called"). A dance that is already the
 fallback in a program is still one the caller may not want to add again.
 Free-text slots that name the dance but carry no dance id are not detected,
 exactly as in the picker.
@@ -231,7 +230,7 @@ today agree only because nobody has changed either.
 | | Option | Trade-off |
 | --- | --- | --- |
 | A | Add anyway, with the marker as the only warning. (This note's recommendation; not chosen.) | Matches the picker, which adds on every tap and shows the count. A repeated dance (a reprise, a second-half repeat) is legitimate. Undo is one tap. |
-| B | Add anyway but ask first ("Already in Friday dance. Add again?"). **(Decided, N3-4)** | Safer for a mis-tap. Violates "confirm only where Undo is impossible" (`ux.md:192-193`) and adds a step to a legitimate repeat. |
+| B | Add anyway but ask first ("Already in Friday dance. Add again?"). **(Decided, N3-4)** | Safer for a mis-tap. Violates "confirm only where Undo is impossible" (`ux.md`, "Cross-cutting UX rules") and adds a step to a legitimate repeat. |
 | C | Block the tap. | Removes a legitimate action. Rejected. |
 
 **Decided: B, ask first** (N3-4 = (b), 2026-10-30). *This differs from this
@@ -253,7 +252,7 @@ accepted by the maintainer 2026-10-30* (`design-work-plan.md` ambiguity 4):
 - An alternate-only match asks too, because N3-6 counts alternates.
 - No "don't ask again" box: that would be a settings key with a registry entry
   (§4.6), and nothing asked for one.
-- **The rule it bends.** `ux.md:192-193` limits *destructive* confirms to
+- **The rule it bends.** `ux.md`, "Cross-cutting UX rules", limits *destructive* confirms to
   actions with no Undo. Adding a dance is not destructive, so the rule is not
   broken word for word, but the option text treats this as an exception, and
   so should the docs: §5 adds a line to `ux.md` saying the sheet asks before
@@ -283,12 +282,12 @@ while they scan it.
 text and button; the pinned row simply shows in both states, so the empty state
 can drop its own button and reuse the pinned one. Behaviour is unchanged:
 creates a Draft titled `programsNewProgram` with this dance as slot 0, closes
-the sheet, shows the existing snackbar (`:250-276`).
+the sheet, shows the existing snackbar (`_createProgramWith`, `add_to_program_sheet.dart`).
 
 **Not in scope:** the create path has no Undo today
 (`_createProgramWith` in `add_to_program_sheet.dart` says the new program "can be deleted from
 the programs list"; deletion is soft and restorable for 30 days,
-`ux.md:192-193`). This note leaves that alone. It can be revisited with F11.
+`ux.md`, "Cross-cutting UX rules"). This note leaves that alone. It can be revisited with F11.
 
 ### 4.5 Layout on a phone
 
@@ -299,7 +298,7 @@ row, the search field and two or three rows would not fit.
 
 **Recommendation:** size the sheet from the *available* height, that is, the
 screen height minus `viewInsets.bottom`, and add the bottom inset as padding.
-`isScrollControlled: true` is already set (`:41`), which is what lets the sheet
+`isScrollControlled: true` is already set (in `showAddToProgramSheet`, `add_to_program_sheet.dart`), which is what lets the sheet
 use more than half the screen. Pin New above the list and the search field
 below it; the list is the only part that scrolls. The build must have a widget
 test at 360×640 with a simulated keyboard inset, and one at 200% text scale.
@@ -336,13 +335,13 @@ needs no entry, and the ratchets stay quiet.
 
 *Rejected alternative:* remember "Performed expanded" across opens. It needs a
 settings key, which needs a registry entry on all three axes in the same PR
-(`AGENTS.md:86`), and, if shareable, a
+(`AGENTS.md`, "Every persisted field must be classified"), and, if shareable, a
 capability-gate decision (§4.7). The gain is one tap for a habit nobody has
 asked for.
 
 The snapshot rule stays: the sheet reads programs once on open
 (`showAddToProgramSheet`). It is short-lived, and `_selectProgram`
-re-reads the program it is about to change (`:207`). Making the list live
+re-reads the program it is about to change. Making the list live
 (`ProgramRepository.watchAll`) would reorder rows under a finger
 and is not recommended.
 
@@ -350,8 +349,8 @@ and is not recommended.
 
 The only write is the one the sheet already makes: an ordinary program update,
 or a new program. No new record kind, no new merge, no new shareable setting.
-Sync-spec §6.6 (collision reconciliation, `sync-spec.md:3197`) and §6.15 (the
-capability gate, `sync-spec.md:4417`) therefore do not apply.
+Sync-spec §6.6 (collision reconciliation, `sync-spec.md`, "6.6 Collision reconciliation") and §6.15 (the
+capability gate, `sync-spec.md`, "6.15 Capability gate") therefore do not apply.
 
 One adjacent point for F11 rather than this note: the append is read, modify,
 write (`_selectProgram` in `add_to_program_sheet.dart`), not a compare-and-replace
@@ -381,11 +380,9 @@ does not share.
 
 ## 5. Docs the change touches
 
-- `docs/design/ux.md` §1 and §2 (`:59-60`, `:71`): one line each saying the sheet
-  groups, searches and marks, and that it asks before adding a dance a program
-  already holds (N3-4). That line also goes beside the cross-cutting confirm
-  rule (`:207-208` at `90fe5e8`) as a named exception. No other section changes.
-- `docs/user/collection.md:306`: describe the grouping, the marker and the
+- `docs/design/ux.md` §1 and §2 (headings "1. Collection (browse + search)" and "2. Dance detail / card"): one line each for the marker and the ask-first rule (N3-4). Both lines are on `main`: the marker and ask-first line, added by #2071 (N3-A1), and the grouping, order and search line, added by #2080 (N3-A2). That line also goes beside the cross-cutting confirm
+  rule ("Cross-cutting UX rules") as a named exception. No other section changes.
+- `docs/user/collection.md`, "What you can do with a dance": describe the grouping, the marker and the
   always-available "new program" row. `docs/user/` is the single source of the
   in-app bundle, so the `user-docs` gate covers it.
 - `docs/user/programs.md`: a sentence under the calling-history section that
@@ -395,7 +392,7 @@ does not share.
 
 ## 6. Tests the build must include
 
-A guard test must be shown to fail (`AGENTS.md:104`).
+A guard test must be shown to fail (`AGENTS.md`, "Tests must be shown to fail").
 For each, the mutation it must catch:
 
 | Test | Mutation it catches |
@@ -419,7 +416,7 @@ design note's own numbers, N3-1 and N3-2, collide with the decision IDs).
 
 | # | Branch | Items | Main files | Size | Model | Depends on |
 | --- | --- | --- | --- | --- | --- | --- |
-| N3-1 | `feat/add-to-program-contains-and-new` | Marker with alternates (§4.3, N3-6), the ask-first dialog for a marked program (N3-4), shared `Program` count getter, picker switched to it, pinned New row (§4.4, N3-5), subtitle on `plannedDanceCount` if F10 has not already moved it | `widgets/add_to_program_sheet.dart`, `widgets/collection_picker.dart` (the count source only), `program_editor_screen.dart` (`_danceSlotCounts`, `:2302` at `90fe5e8`, → the getter), `packages/compendium_core/lib/src/model/program.dart`, six ARBs, `docs/user/collection.md`, `docs/design/ux.md`, `changelog.d/` | M (~330) | Sonnet | F11 (#2040, edits the sheet's Undo). F10 (#2022) and U7 (#2033) have merged. |
+| N3-1 | `feat/add-to-program-contains-and-new` | Marker with alternates (§4.3, N3-6), the ask-first dialog for a marked program (N3-4), shared `Program` count getter, picker switched to it, pinned New row (§4.4, N3-5), subtitle on `plannedDanceCount` if F10 has not already moved it | `widgets/add_to_program_sheet.dart`, `widgets/collection_picker.dart` (the count source only), `program_editor_screen.dart` (`_danceSlotCounts`, → the getter), `packages/compendium_core/lib/src/model/program.dart`, six ARBs, `docs/user/collection.md`, `docs/design/ux.md`, `changelog.d/` | M (~330) | Sonnet | F11 (#2040, edits the sheet's Undo). F10 (#2022) and U7 (#2033) have merged. |
 | N3-2 | `feat/add-to-program-order-and-search` | Grouping (N3-1) and order (N3-2) (§4.2), status on rows, search above about 8 programs over titles and venues (§4.1, N3-3), available-height sizing (§4.5), extract the list widget (§4.8) | `widgets/add_to_program_sheet.dart`, a new list widget beside it, `program_status_chip.dart` (reuse only), six ARBs, `docs/user/collection.md`, `docs/user/programs.md`, `changelog.d/` | M (~350) | Sonnet | N3-1 (same file) |
 
 **Why two.** The first is a self-contained correctness improvement (a marker
@@ -427,11 +424,11 @@ that answers "will I duplicate this?", and a button that is always there). The
 second changes the list's shape and adds the layout work. Splitting keeps each
 diff reviewable.
 
-**Hot files.** `add_to_program_sheet.dart` is edited by F10 (`:107-116`, merged)
-and F11 (`:233-241`, open as #2040) first. Both N3 branches must merge after F11,
+**Hot files.** `add_to_program_sheet.dart` was edited by F10 (its subtitle, #2022, now `_buildRow` in `add_to_program_list.dart`)
+and F11 (its Undo in `_selectProgram`, #2040) first. Both N3 branches must merge after F11,
 and N3-2 after N3-1.
 `program_editor_screen.dart` is a hot file (F10, U7, F11): N3-1's edit there is
-a few lines at `:2220`, and should rebase last.
+a few lines in `_danceSlotCounts`, and should rebase last.
 
 **No registry, sync or schema work in either branch.**
 

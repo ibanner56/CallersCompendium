@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:compendium_core/compendium_core.dart';
 import 'package:flutter/material.dart';
 
@@ -48,7 +50,9 @@ import '../utils/app_scaffold_messenger.dart';
 /// Undo-restore (via [DanceDetailScreen.onRestored]) refreshes the list without
 /// clearing the selection so the restored dance is visible again.
 /// Duplication (via [DanceDetailScreen.onNavigateTo]) refreshes the list and
-/// switches the selection to the new copy's id.
+/// switches the selection to the new copy's id. Saving a new dance selects it
+/// in the detail pane; on the narrow layout its detail page is pushed instead
+/// (see [_CollectionShellState._onNewDance]).
 class CollectionShell extends StatefulWidget {
   const CollectionShell({
     super.key,
@@ -110,10 +114,12 @@ class CollectionShell extends StatefulWidget {
 /// The Collection's own commands, for callers above it: the app shell runs
 /// them for Ctrl/Cmd-N, Ctrl/Cmd-F and the macOS menu bar (PLAT-7, PLAT-8).
 ///
-/// Each returns whether a mounted Collection took it. The shell's layouts put
-/// the Collection at different tree positions, so a breakpoint crossing mounts
-/// a new [CollectionShell] before the old one goes; the newest one wins, and
-/// the old one's dispose leaves it attached.
+/// Each returns whether a mounted Collection took it. The app shell keeps one
+/// [CollectionShell] State across its layouts (it moves its body with a
+/// GlobalKey, so turning a phone across the rail width does not remount the
+/// Collection), and that State holds the commands. If they are handed to a
+/// newer shell, the newest one wins, and the old one's dispose leaves it
+/// attached.
 class CollectionCommands {
   _CollectionShellState? _shell;
 
@@ -167,12 +173,20 @@ class _CollectionShellState extends State<CollectionShell> {
     if (list != null) {
       list.openNewDance();
     } else {
-      // The narrow layout is showing an embedded view in place of the list.
-      Navigator.of(context).push<String>(
-        MaterialPageRoute(builder: (_) => const DanceEditorScreen()),
-      );
+      unawaited(_newDanceOverEmbeddedView());
     }
     return true;
+  }
+
+  /// The narrow layout is showing an embedded view in place of the list, so
+  /// the list cannot open the editor. Opens it here and lands the saved dance
+  /// as the list's own New dance does, through [_onNewDance].
+  Future<void> _newDanceOverEmbeddedView() async {
+    final id = await Navigator.of(context).push<String>(
+      MaterialPageRoute(builder: (_) => const DanceEditorScreen()),
+    );
+    if (!mounted || id == null) return;
+    await _onNewDance(id);
   }
 
   bool _importDances() {
@@ -278,13 +292,43 @@ class _CollectionShellState extends State<CollectionShell> {
     });
   }
 
-  /// Called after a successful new-dance save. Selects the new dance so the
-  /// detail pane shows it immediately. Delegates to [_onSelectDance]: creating
-  /// a dance is a local selection and carries the same contract — exits import
-  /// mode, clears any online preview. It broadcasts nothing and reloads
-  /// nothing: both panes read the database directly, so the save reaches them
-  /// on its own.
-  void _onNewDance(String danceId) => _onSelectDance(danceId);
+  /// Called after a successful new-dance save, in either layout, to make the
+  /// new dance the active one. Wide, it selects the dance so the detail pane
+  /// shows it, through [_onSelectDance]: creating a dance is a local selection
+  /// and carries the same contract — exits import mode, clears any online
+  /// preview. If the selection took, it then has the list scroll to the
+  /// dance's row ([DanceListCommands.revealDance]). Narrow, it pushes the dance's detail page, as a row tap and an
+  /// online import do. It broadcasts nothing and reloads nothing: the list and
+  /// the detail screen read the database directly, so the save reaches them on
+  /// its own.
+  ///
+  /// The layout is read only after a frame. The editor's result arrives as it
+  /// pops, while this shell, covered by the editor, has not been laid out since
+  /// it opened: a window resized across [AppBreakpoints.split] meanwhile would
+  /// otherwise land the dance the way the old layout expected.
+  Future<void> _onNewDance(String danceId) async {
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    if (_wide) {
+      _onSelectDance(danceId);
+      // Not while an import is committing, which refuses the selection.
+      if (_selectedDanceId == danceId) _list?.revealDance(danceId);
+      return;
+    }
+    await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => DanceDetailScreen(
+          danceId: danceId,
+          onReimport: (target) => DanceReimportCoordinator(
+            repos: RepositoriesScope.of(context),
+            callersBox: _callersBox,
+            contraDb: _contraDb,
+            picker: widget.importPicker ?? pickImportFile,
+          ).open(context, target),
+        ),
+      ),
+    );
+  }
 
   /// Wide layout: swap the detail pane over to the embedded import view.
   void _onImport() {
@@ -629,13 +673,15 @@ class _CollectionShellState extends State<CollectionShell> {
   void _onDetailRestored() {}
 
   /// Called by the embedded [DanceDetailScreen] after duplication.
-  /// Selects the new id; the copy reaches the list through its own stream.
+  /// Selects the new id and scrolls the list to it once the copy reaches the
+  /// list through its own stream.
   void _onNavigateTo(String danceId) {
     setState(() {
       _selectedDanceId = danceId;
       _detailMode = _DetailMode.none;
       _clearOnlinePreview();
     });
+    _list?.revealDance(danceId);
   }
 
   @override
@@ -661,6 +707,7 @@ class _CollectionShellState extends State<CollectionShell> {
         return DanceListScreen(
           key: _listKey,
           isActive: widget.isActive,
+          onNewDance: _onNewDance,
           onImport: _pushImportRoute,
           callersBoxOnline: _callersBox,
           contraDbOnline: _contraDb,

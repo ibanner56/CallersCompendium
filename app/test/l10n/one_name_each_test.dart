@@ -113,6 +113,7 @@ void main() {
   // text the user types. Everything else says "and". Keys kept, with why.
   const symbolAllowed = <String, String>{
     'settingsLanguageRegionTitle': 'fixed heading',
+    'settingsGlossaryTitle': 'fixed heading',
     'settingsGeneralBackupRestoreHeader': 'fixed heading',
     'settingsDialectDanceDetailsHeader': 'fixed heading',
     'themeEditorGroupSurfaceText': 'fixed heading',

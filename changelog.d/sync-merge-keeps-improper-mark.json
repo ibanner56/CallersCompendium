@@ -1,9 +1,0 @@
-{
-  "id": "sync-merge-keeps-improper-mark",
-  "user_visible": false,
-  "core": {
-    "fixed": [
-      "mergeDanceCandidates takes formation.improper only from a copy of the merged dance's form, as it already took barnesReference (formHasImproperFlag): a newer copy of another form leaves the survivor's mark alone (sync-spec §6.7)."
-    ]
-  }
-}

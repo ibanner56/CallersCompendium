@@ -12,7 +12,7 @@ contra, English country and square dance callers. Keep your collection of dances
 events, and call from a large-print, stage-ready view — on your computer,
 tablet, or phone, with or without an internet connection.
 
-**[Website](https://ibanner56.github.io/CallersCompendium/)** ·
+**[Website](https://callerscompendium.com/)** ·
 **[Download](https://github.com/ibanner56/CallersCompendium/releases)** ·
 **[User Guide](docs/user/README.md)** ·
 **[Join the beta](docs/beta/beta-guide.md)**
@@ -75,7 +75,7 @@ stay up to date.
   as a QR code for another caller to scan.
 - **Device Sync** *(experimental, opt-in)* — Keep your library in step across
   your own devices, with no account and no sign-in. It is off until you turn it
-  on; see [Device Sync](docs/user/settings.md#device-sync) in the Settings guide.
+  on; see the [Device Sync guide](docs/user/device-sync.md).
 - **Backup & portability** — Export your whole collection, programs, and
   settings to a single dated file, and restore it on any supported device. An
   optional reminder prompts you to take a fresh copy. See the
@@ -85,7 +85,7 @@ stay up to date.
   app goes online only for actions you start — an import, an update check, or
   Device Sync — and automatic update checks and the startup calendar import are
   **off by default**. See the
-  [privacy policy](https://ibanner56.github.io/CallersCompendium/privacy/).
+  [privacy policy](https://callerscompendium.com/privacy/).
 - **Verified updates** — The optional in-app update check reads a
   **cryptographically signed** manifest and only accepts downloads from
   GitHub-hosted addresses. On desktop, the assisted installer **verifies each
@@ -104,7 +104,7 @@ stay up to date.
 
 | For | Start here |
 |---|---|
-| Callers using the app | [User Guide](docs/user/README.md) — also inside the app and on the [website](https://ibanner56.github.io/CallersCompendium/guide/) |
+| Callers using the app | [User Guide](docs/user/README.md) — also inside the app and on the [website](https://callerscompendium.com/guide/) |
 | Beta testers | [Beta guide](docs/beta/beta-guide.md) and [test charter](docs/beta/test-charter.md) |
 | Contributors | [CONTRIBUTING.md](CONTRIBUTING.md) and the [developer docs map](docs/dev/README.md) |
 | What's planned | [Roadmap](docs/ROADMAP.md) |

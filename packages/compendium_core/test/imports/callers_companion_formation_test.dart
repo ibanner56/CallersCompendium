@@ -377,6 +377,139 @@ void main() {
     );
   });
 
+  test('a Sicilian Circle type is a Sicilian circle, not its duple minor '
+      'family', () {
+    // The Molly Andrew: CC fills in the Duple Minor family by default.
+    expectFormation({
+      'Type': 'Sicilian Circle',
+      'Formation': 'Duple Minor',
+      'ContraForm': 'Improper',
+    }, FormationShape.sicilianCircle);
+    final draft = parse({
+      'Type': 'Sicilian Circle',
+      'Formation': 'Duple Minor',
+    });
+    expect(draft.dance.callingNotes, isNot(contains('Type:')));
+    expect(
+      draft.issues.map((i) => i.code),
+      isNot(contains('cc_unmapped_type')),
+    );
+  });
+
+  group('an English dance keeps a stated Improper on any shape '
+      '(#2786)', () {
+    Formation english(Map<String, String> columns) => mapCallersCompanionDance(
+      CcDanceRecord(
+        name: 'D',
+        type: columns['Type'],
+        formationFamily: columns['Formation'],
+        contraForm: columns['ContraForm'],
+        formationOther: columns['FormationOther'],
+        fromUsrColumns: true,
+      ),
+      englishDances: true,
+    ).dance.formation;
+
+    test('a triplet, a quadruplet and an Other formation', () {
+      // Wooing Mairi; Land of Mist and Wonder; Polka Dot.
+      expect(
+        english({
+          'Type': 'Contra',
+          'Formation': 'Triplet',
+          'ContraForm': 'Improper',
+        }),
+        const Formation(FormationShape.threeCoupleLongways, improper: true),
+      );
+      expect(
+        english({
+          'Type': 'Contra',
+          'Formation': 'Quadruplet',
+          'ContraForm': 'Improper',
+        }),
+        const Formation(FormationShape.fourCoupleLongways, improper: true),
+      );
+      final other = english({
+        'Type': 'Contra',
+        'Formation': 'Other',
+        'ContraForm': 'Improper',
+      });
+      expect(other.shape, FormationShape.other);
+      expect(other.improper, isTrue);
+    });
+
+    test('a Sicilian circle', () {
+      expect(
+        english({
+          'Type': 'Sicilian Circle',
+          'Formation': 'Duple Minor',
+          'ContraForm': 'Improper',
+        }),
+        const Formation(FormationShape.sicilianCircle, improper: true),
+      );
+    });
+
+    test('and stays proper when the source says Proper', () {
+      expect(
+        english({
+          'Type': 'Contra',
+          'Formation': 'Triplet',
+          'ContraForm': 'Proper',
+        }),
+        const Formation(FormationShape.threeCoupleLongways),
+      );
+    });
+
+    test('a stated Proper or Becket start wins over "improper" in the '
+        'description', () {
+      expect(
+        english({
+          'Type': 'Contra',
+          'Formation': 'Duple Minor',
+          'ContraForm': 'Proper',
+          'FormationOther': '2s improper',
+        }).improper,
+        isFalse,
+      );
+      expect(
+        english({
+          'Type': 'Contra',
+          'Formation': 'Triplet',
+          'ContraForm': 'Proper',
+          'FormationOther': '2s improper',
+        }).improper,
+        isFalse,
+      );
+      expect(
+        english({
+          'Type': 'Contra',
+          'Formation': 'Duple Minor',
+          'ContraForm': 'Becket',
+          'FormationOther': 'improper',
+        }).improper,
+        isFalse,
+      );
+    });
+
+    test('a start named in the formation text wins too', () {
+      // The text export's single formation string.
+      expect(
+        mapCallersCompanionDance(
+          CcDanceRecord(name: 'D', formation: 'Becket, improper'),
+          englishDances: true,
+        ).dance.formation.improper,
+        isFalse,
+      );
+      // A .USR dance whose start is only in FormationOther.
+      expect(
+        english({
+          'Type': 'Contra',
+          'FormationOther': 'Becket, 2s improper',
+        }).improper,
+        isFalse,
+      );
+    });
+  });
+
   test('the text export keeps its single formation string and Type note', () {
     final mapping = mapCallersCompanionDance(
       CcDanceRecord(name: 'D', type: 'Circle Mixer', formation: 'Improper'),

@@ -1,15 +1,14 @@
 # Design: Bulk selection
 
 *Design note N4 for audit finding FIND-8 · v0.2 (2026-10-30) · **Status: decided;
-S1 (Select all, the not-shown count), S2 (grouping kept while selecting, section checkboxes) and S4 (Set status, the grouped ⋮ menu) built, the rest not.** The maintainer chose "design note now" for `design-bulk-select` in
+S1 (Select all, the not-shown count), S2 (grouping kept while selecting, section checkboxes), S3 (Delete) and S4 (Set status, the grouped ⋮ menu) built; S5 (Add to program) and S6 (Add source) not.** The maintainer chose "design note now" for `design-bulk-select` in
 `maintainer-decisions-2026-10-29.md`, and answered this note's six questions on
 2026-10-29/30 (N4-1 … N4-6 in `maintainer-decisions-2026-10-30.md`). Those are
 quoted under [Decisions](#decisions). One answer differs from the
 recommendation: N4-5 builds the batch actions together rather than deferring
 two, and its note drops two of them ("but not mixer or mixed level"). The text
 below follows the answers. Everything still marked as a recommendation is this
-note's, not the maintainer's, and says what it rejected. Line numbers are against `origin/main` at
-`acacb05`. The audit files cited by bare name (`reports/FIND.md`,
+note's, not the maintainer's, and says what it rejected. Code is cited by symbol, not line number; a document is cited by its section heading. The audit files cited by bare name (`reports/FIND.md`,
 `decided-work-plan.md`, `design-work-plan.md` and the maintainer-decision
 files) are in `docs/dev/audits/2026-10-behavior/`. Conforms to
 [ux.md](ux.md) §1 and its cross-cutting rules.*
@@ -40,75 +39,63 @@ management is N2.
 All paths are under `app/lib/src/` unless stated.
 
 **Selection state.** `screens/dance_list_screen.dart` keeps `_selectionMode` and
-`_selectedIds` (`:374-375`), a `Set<String>` that remembers tap order. A
-long-press on a row (`:3131-3133`) or *Select dances* in the ⋮ menu (`:2206-2207`,
-`:2222-2226`) enters the mode. `_exitSelectionMode` clears the set (`:1349-1354`).
+`_selectedIds` (the audit-time name of the set; now `_selection`, a `CollectionSelection` in `search/collection_selection.dart`), a `Set<String>` that remembers tap order. A long-press on a row (`_buildDanceRow`) or *Select dances* in the ⋮ menu (`_buildMoreActions`) enters the mode. `_exitSelectionMode` clears the set.
 Every batch handler exits selection mode when it succeeds.
 
-**The selection bar** (`_buildSelectionAppBar`, `:2330-2400`). A close button,
+**The selection bar** (`_buildSelectionAppBar`). A close button,
 a live-region title `"{count} selected"`, then Add tags, Remove tags and Set
 level as icons, and a ⋮ menu holding Set rating, Add tunes, Clear tunes and Edit
-custom field. The menu is `enum _BatchMoreAction` (`:159`). There is no *Select
-all* anywhere in `app/lib`: the audit grepped for `selectAll`, and this note
+custom field. The menu is `enum _BatchMoreAction`. Before S1 (#2069) there was no *Select all* anywhere in `app/lib`: the audit grepped for `selectAll`, and this note
 re-ran the grep and also searched `select_all`.
 
 **Batch writes.** Each handler captures the dances' prior values, writes in one
 transaction, announces the result to screen readers, then offers Undo through
 `showUndoSnackBar` (`utils/undo_snack_bar.dart`).
-- Tags: `_applyTags` (`:1385`) and `_undoBatchTag` (`:1516`), both inside
+- Tags: `_applyTags` and `_undoBatchTag`, both inside
   `_repos.transaction`.
 - Level, rating, tunes and custom fields call the core `*ForMany` methods.
   `setLevelForMany` is `DanceRepository.setLevelForMany` in `packages/compendium_core/lib/src/storage/repositories/dance_repository.dart`.
-  All of them funnel through `_updateMany` (`:2424`), which runs one
+  All of them funnel through `_updateMany`, which runs one
   transaction and writes each dance through `_upsert(..., localUserEdit: true)`.
-- Undo is a second transaction (`_undoBatchLevel`, `:1627`).
+- Undo is a second transaction (`_undoBatchLevel`).
 - **F14 has merged** (#1993). Every handler now has the failure path: the
-  `catch` calls `_reportBatchFailure` (`:1365`) and leaves selection mode open.
+  `catch` calls `_reportBatchFailure` and leaves selection mode open.
   The audit's FIND-11 describes the tree before that PR. This note builds on
   the merged state and does not redesign the Undo or the failure path.
 
 **Search never touches the selection.** The search field stays live in
-selection mode. `_runSearch` (`:814`) replaces `_results` (`:857-862`) and never
-reads `_selectedIds`. The data-change path (`_onCollectionData`, `:645`) does
-not either. A selected dance that a search hides stays selected, and every batch
-handler reads `_selectedIds`, not the visible rows. (The audit cites `:1230-1248`
-for this. The file has moved since; the lines above are current.)
+selection mode. `_runSearch` replaces `_results` and never reads `_selection`. The data-change path (`_onCollectionData`) reads the selection only to drop ids that no longer exist (`_selection.reconcile`, S1 #2069), never to prune hidden ones. A selected dance that a search hides stays selected, and every batch handler reads `_selection`, not the visible rows. (The audit's line citation for this points at `_enterSelectionMode`, `_exitSelectionMode` and `_toggleSelected`. The file has moved since; the selection set is now `_selection`, a `CollectionSelection`.)
 
-**Selection mode flattens the list.** `_selectionMode ? null : _buildGroupedItems()`
-(`:2994`) drops the *Group by category* sections whenever the mode is on. The
-code comment says this keeps the batch flow "a single flat, uninterrupted list".
-The audit cites `:2787-2793`; this is now `:2989-2994`. Grouping state
-(`_groupTagId`, `:275`) is session-only and is not cleared, so the sections come
-back on exit.
+**Selection mode used to flatten the list.** Before #2075, `_selectionMode ? null : _buildGroupedItems()`
+dropped the *Group by category* sections whenever the mode was on. The code comment said this kept the batch
+flow "a single flat, uninterrupted list". The audit cited that check by line. #2075 (N4-S2) removed the
+`_selectionMode ? null :`. Grouping state (`_groupTagId`) is session-only and was never cleared, so the
+sections came back on exit.
 
-**Online mode does not end selection.** Turning online search on
-(`_onOnlineToggled`, `:944`) swaps the body to online results but leaves
-`_selectionMode` and `_selectedIds` alone. The caller can then be looking at
-online results with a local selection behind them.
+**Online mode used to leave selection on.** Before S1 (#2069), turning online search on (`_onOnlineToggled`) swapped the body to online results but left `_selectionMode` and `_selectedIds` alone (the audit-time name; now `_selection`). The caller could then be looking at online results with a local selection behind them. S1 ends selection mode and clears `_selection` there.
 
-**Delete exists only per row.** `_softDeleteFromList` (`:2446`) is reached from
-the row's ⋮ menu (`:3108-3115`, gated by `confirmDeleteIfEnabled`
-(`utils/confirm_delete.dart`)) and from the swipe action (the row `Slidable` in `dance_list_screen.dart`). Selection
-mode turns the swipe off (`:3161-3165`). The function has no `try`/`catch`, and
-its Undo calls the full `_boot()` reload (`:2461`).
+**Delete exists only per row.** `_softDeleteFromList` is reached from
+the row's ⋮ menu (`_buildDanceRow`, gated by `confirmDeleteIfEnabled`
+(`utils/confirm_delete.dart`)) and from the swipe action (the row `Slidable` in `dance_list_screen.dart`). Selection mode turns the swipe off (`_buildDanceRow`). The function has no `try`/`catch`, and
+its Undo calls the full `_boot()` reload.
 
-**Line drift in the work plan.** `decided-work-plan.md` cites the undo rule as
-`ux.md:186-187`; on `acacb05` it is `ux.md:192-193`, and this note uses that.
+**Line drift in the work plan.** `decided-work-plan.md` cites the undo rule by a
+`ux.md` line number that had drifted. This note cites it by heading: `ux.md`, "Cross-cutting UX rules".
 
-**Clear tunes confirms even though Undo exists** (`_batchClearTunes`, `:1818-1840`).
-That is the one batch precedent that contradicts `ux.md:192-193`
+**Clear tunes confirms even though Undo exists** (`_batchClearTunes`).
+That is the one batch precedent that contradicts `ux.md`, "Cross-cutting UX rules"
 ("destructive confirms only where undo is impossible"). Question 4 returns to it.
 
 ## Q1. Select all, or select visible?
 
 **Finding.** The two only differ if "visible" means the part of the list on
 screen. Collection renders `_results` with a lazy `SliverList.builder`
-(`:3011-3014`), but `_results` is the whole result set, not a page. So the real
+(`_buildResultsSliver`), but `_results` is the whole result set, not a page. So the real
 choice is between two scopes:
 
 | Scope | Selects | Cost |
 | --- | --- | --- |
-| **Results** | Every dance in `_results`: the current search, facets, By phrase and Advanced filter | One scope, always what the caller sees counted in the result line (`:2854`) |
+| **Results** | Every dance in `_results`: the current search, facets, By phrase and Advanced filter | One scope, always what the caller sees counted in the result line (`_buildResultCount`) |
 | **Whole collection** | Every live dance, whatever is filtered | A second control; a one-tap path to a huge, invisible selection |
 
 **Decided: Results only** (N4-2 = (a), 2026-10-30, as recommended). One verb, *Select all*, whose scope is
@@ -123,13 +110,13 @@ control and a hidden scope for nothing.
   *Deselect all*, and it clears only the rows in `_results`. Hidden selections
   are Q2's concern.
 - It is disabled while `_searching` is true or the debounce timer
-  (`_debounceTimer`, `:377`) is pending, so it never selects a list that is
+  (`_debounceTimer`) is pending, so it never selects a list that is
   about to be replaced.
 - It is disabled in online mode. Entering online mode **ends selection mode**
   (see Q2); selection is a local-collection feature.
 - Placement is the selection bar's action row, with `Icons.select_all` and a
   tooltip that includes the count ("Select all 143"). The result-count line
-  (`_buildResultCount`, `:2854`) shows the same count, so the number the caller
+  (`_buildResultCount`) shows the same count, so the number the caller
   sees before tapping is the number they get.
 - **Desktop.** Ctrl/Cmd-A selects all, but only while keyboard focus is in the
   list, never in the search field, where it must keep selecting text. The
@@ -180,12 +167,9 @@ fixes the information, not the data. In detail:
   1. A selected id that is no longer in `CollectionData.dancesById` (deleted on
      another device and synced, or the caller deleted it from the row menu).
      Drop it in `_onCollectionData`. Without this the title says "14 selected"
-     while 13 dances exist, and the batch handlers silently `continue` past the
-     missing one (`:1417`, `:1562`).
-  2. Entering **online mode** ends selection mode, closing the gap above. The
-     toggle's handler is `_onOnlineToggled` (`:944`).
-- When `_searchError != null` the search failed and `_results` was set to empty
-  (`:871`). The "not shown" count must not read as "all 14 are hidden". The
+     while 13 dances exist, and the batch handlers silently `continue` past the missing one (`_applyTags`; `_batchSetLevel` reads its dances with one `getByIds`, which skips it).
+  2. Entering **online mode** ends selection mode, closing the gap above. The toggle's handler is `_onOnlineToggled`.
+- When `_searchError != null` the search failed and `_results` was set to empty (in `_runSearch`). The "not shown" count must not read as "all 14 are hidden". The
   batch actions are disabled while the error shows. *Built in S1 (implementer's
   call, not a maintainer decision):* the "not shown" suffix is hidden and the
   count line is kept, not replaced, because the error already renders in the
@@ -201,26 +185,25 @@ reconcile rule.
 
 ## Q3. Keep *Group by category* while selecting?
 
-**What goes wrong today.** The caller groups by *Contra Level*, long-presses a
-row to select, and the sections vanish. The row under their finger moves, and
-the list is a different shape from the one they started in (`:2994`).
+**Before #2075, selection mode hid the sections.** The caller groups by *Contra Level*, long-presses a
+row to select, and the sections vanish. The row under their finger moves, and the list is a different
+shape from the one they started in.
 
 **Does grouping need to be suppressed?** The code comment's reason ("a single flat
 list") is not a correctness argument. Grouping is a pure partition of
-`_results` (`_buildGroupedItems`, `:3023-3050`), and selection changes no tag,
+`_results` (`_buildGroupedItems`), and selection changes no tag,
 so no row moves between sections while the caller is selecting. The only moves
 come from an outside write, such as a sync, which would also move rows in the
 flat list when it re-sorts. The exception is the *batch tag* flow itself: if
 the caller adds the grouping tag to the selection, the rows move on exit. That
 is expected, and it already happens today because exit restores the sections.
 
-**Decided: keep grouping on** (N4-3 = (a), 2026-10-30, as recommended). Remove the `_selectionMode ? null :` at
-`:2994`. Give each section header a tri-state checkbox that selects or clears
+**Decided: keep grouping on** (N4-3 = (a), 2026-10-30, as recommended). The recommendation was to remove the `_selectionMode ? null :` from the grouping check; #2075 did that. Give each section header a tri-state checkbox that selects or clears
 that section's rows. This answers "batch-tag within a drawer" directly and costs
 no extra bar control.
 
 **What the PR has to get right.**
-- `_buildSectionHeader` (`:3055`) wraps its child in `ExcludeSemantics` under a
+- `_buildSectionHeader` wraps its child in `ExcludeSemantics` under a
   single header node. A checkbox needs its own semantics: one node whose label
   reads "{label}, {count} dances, {n} selected" with a toggle action. A test must
   show that a screen reader can reach it (`ux.md` §1 and `accessibility.md`).
@@ -247,7 +230,7 @@ core method or a dialog that does not exist yet.
 
 | Action | Fields written | Core call | Undo | Size of new work |
 | --- | --- | --- | --- | --- |
-| **Delete** | `deleted_at`, `existence_at` | New `softDeleteMany` over the existing `softDelete` (`:1882`) | New `restoreMany` over `restore` (`:1914`) | Core + dialog + snackbar |
+| **Delete** | `deleted_at`, `existence_at` | `softDeleteMany` (added by #2083, S3) over the existing `softDelete` | `restoreMany` (added by #2083, S3) over `restore` | Core + dialog + snackbar |
 | **Status** | `dances.status` | New `setStatusForMany` beside `setLevelForMany` | Per-dance prior status | Core + one dialog |
 | ~~Mixer~~ (not built, N4-5) | `dances.mixer` | — | — | — |
 | ~~Mixed level~~ (not built, N4-5) | `dances.mixed_level` | — | — | — |
@@ -260,7 +243,7 @@ transition (`_stampExistence` in `dance_repository.dart`), not a content
 edit, so `softDeleteMany` and `restoreMany` loop over `softDelete` and `restore`
 inside one transaction (as built, `restoreMany` runs `restore`'s own body over
 all of them at once; see *Built in S3*). They cannot use `_updateMany`, which only selects live
-rows (`deletedAt.isNull()`, `:2424-2458`) and would skip every dance a restore
+rows (`deletedAt.isNull()` in `_updateMany`) and would skip every dance a restore
 has to revive. Add to program writes programs, not dances. `Dance.copyWith`
 already carries `status` and `sourceCitations`
 (`packages/compendium_core/lib/src/model/dance.dart`).
@@ -269,8 +252,8 @@ already carries `status` and `sourceCitations`
 
 **What it must do.** Soft-delete every selected dance in one transaction, so a
 failure leaves the collection untouched, and restore them in one transaction on
-Undo (F14's pattern: `_undoBatchLevel`, `:1627`). The trash holds them for the
-retention window (30 days by default; `docs/user/collection.md:377-382`).
+Undo (F14's pattern: `_undoBatchLevel`). The trash holds them for the
+retention window (30 days by default; `docs/user/collection.md`, "Keep your collection tidy").
 
 **Why a core method, not a loop in the screen.** `restore` also rebuilds the
 dance's derived rows and clears a pending sync deletion (`restore`). B9 is
@@ -294,13 +277,13 @@ without a second change.
   [Decisions](#decisions), item 5 (no warning: the planner's reading,
   accepted by the maintainer 2026-10-30; `design-work-plan.md` ambiguity 6).
 
-**Confirmation.** `ux.md:192-193` says to confirm only where Undo is impossible,
+**Confirmation.** `ux.md`, "Cross-cutting UX rules" says to confirm only where Undo is impossible,
 and bulk delete has Undo and a trash. Options:
 
 | | Rule | Gains | Loses |
 | --- | --- | --- | --- |
-| **A. Follow the setting** | `confirmDeleteIfEnabled`, as the row menu does (`:3108`) | One rule for delete everywhere; `ux.md` stays true | A 200-dance delete with the setting off is one tap; the Undo snackbar is timed |
-| **B. Always confirm** | A count-bearing dialog every time | No accidental mass delete | Breaks `ux.md:192-193`; contradicts the *Confirm before delete* setting, which then means nothing for this path |
+| **A. Follow the setting** | `confirmDeleteIfEnabled`, as the row menu does (`_buildDanceRow`) | One rule for delete everywhere; `ux.md` stays true | A 200-dance delete with the setting off is one tap; the Undo snackbar is timed |
+| **B. Always confirm** | A count-bearing dialog every time | No accidental mass delete | Breaks `ux.md`, "Cross-cutting UX rules"; contradicts the *Confirm before delete* setting, which then means nothing for this path |
 | **C. Confirm above a size or when hidden dances are included** | Dialog only for large or partly hidden selections | Protects the case the audit worried about (a bad 200-dance import clean-up goes wrong) | A threshold nobody chose; two rules to document |
 
 **Decided: A** (N4-4 = (a), 2026-10-30, as recommended), **with the count and
@@ -310,8 +293,8 @@ at Recently deleted so the recovery path outlasts the snackbar. The
 `confirmDeleteIfEnabled` body (`confirmDeleteBody(itemLabel)`) gets a plural
 variant for N dances. We recommend A because the app already built the trash for
 exactly this and the cost of a mistake is one trip to Recently deleted.
-N4-4 does not mention `_batchClearTunes`'s unconditional confirm (`:1818`),
-which already bends `ux.md:192-193`. *My reading:* it stays as it is, and bulk
+N4-4 does not mention `_batchClearTunes`'s unconditional confirm,
+which already bends `ux.md`, "Cross-cutting UX rules". *My reading:* it stays as it is, and bulk
 delete does not copy it.
 
 **Other requirements.**
@@ -322,9 +305,7 @@ delete does not copy it.
   shown (menu leading icon, confirmation button), is the bin that decision D-10
   (part of U12) reserves for "delete"; the minus-circle means "remove from
   this list".
-- After the write, drop the rows from `_results` as `_softDeleteFromList` does
-  (`:2452`) if the `dances` stream is not fast enough in the widget test; do not
-  call `_boot()` from Undo as `:2461` does. The stream already carries a restore.
+- After the write, drop the rows from `_results` as `_softDeleteFromList` does if the `dances` stream is not fast enough in the widget test; do not call `_boot()` from Undo as `_softDeleteFromList` does. The stream already carries a restore.
   The PR's test settles which.
 - Sync. N dances become N tombstones in the next pass. §6.8 only holds back a
   tombstone for an entity that is still *cited*. Program slots cite dances
@@ -390,7 +371,7 @@ the "find, then fix" loop the audit describes.
   `updatedAt` only on those that change, return the count, and let the handler
   report "no changes" when it is zero (`collectionBatchNoChanges`).
 - Undo restores each dance's prior value, narrowed to the dances that changed,
-  exactly as `_batchSetLevel` does (`:1582-1585`).
+  exactly as `_batchSetLevel` does.
 - It sits in the menu's *Details* group beside Set rating (see "Selection bar
   layout"). With one field left, the combined *Edit details…* dialog this note
   weighed is moot. *Built in S4* (`setStatusForMany`, `widgets/batch_status_dialog.dart`;
@@ -429,7 +410,7 @@ N3 designs that sheet's search, "already contains" and past-program rules. N4
 must not redesign any of them.
 
 **What bulk adds.** The sheet takes a *list* of dances. Two questions are real:
-- **Order.** `_selectedIds` keeps tap order, but nothing on screen shows it (no
+- **Order.** `_selectedIds` (the audit-time name; now `_selection`) keeps tap order, but nothing on screen shows it (no
   numbers on rows), and *Select all* has no meaningful tap order.
   **Recommendation: insert in list order** (the order the caller sees, under the
   active sort), because the caller can predict it. The rejected alternative is
@@ -468,7 +449,7 @@ to this bar if they are.
 
 With these additions the bar would carry up to twelve actions, counting Select
 all (fourteen before N4-5 dropped mixer and mixed level). At the 48 dp
-slot width the file already assumes (`_actionSlotWidth`, `:2032`), a 360 dp
+slot width the file already assumes (`_actionSlotWidth`), a 360 dp
 phone fits the close button, a count, and about three icons.
 
 **Decided: the grouped ⋮ menu, with a Select all icon where it fits** (N4-6 =
@@ -478,12 +459,14 @@ menu becomes a grouped menu, with dividers between:
 1. *Details*: Set rating, Status.
 2. *Other*: Add tunes, Clear tunes, Edit custom field, Add source.
 3. *Programs*: Add to program.
-4. *Export*: Export as CSV (#2332, which named the menu; its own group before
-   Delete is the implementer's call, since it changes no dance).
+4. *Export*: Export as CSV (#2332, which named the menu; the group's place
+   before Delete is the implementer's call, since it changes no dance).
+   Print calling cards sits above Export as CSV in this group, offered only
+   while the experimental calling-cards setting is on.
 5. *Delete* (error colour).
 
 If *Select all* does not fit it moves to the top of the ⋮ menu. The width test
-follows `_glyphsThatFit` (`:2052`), which already moves bar glyphs into the menu
+follows `_glyphsThatFit`, which already moves bar glyphs into the menu
 when the width runs out, so the PR reuses that mechanism instead of inventing
 one.
 
@@ -500,9 +483,8 @@ the menu at 320 × 568 and at the largest text scale before it ships.
 ## Constraints
 
 **Sync (`sync-spec.md`).** None of the new actions adds a record kind, a column
-or a settings key, so **§6.15 (capability gate, `:4417`) and §6.6 (id aliases,
-`:3197`) are not engaged.** Each field edit (status, source) is an ordinary dance edit
-with `localUserEdit: true`, the provenance §6.8 (`:3722`) counts as a deliberate
+or a settings key, so **§6.15 (capability gate) and §6.6 (collision reconciliation) are not engaged.** Each field edit (status, source) is an ordinary dance edit
+with `localUserEdit: true`, the provenance §6.8 counts as a deliberate
 local edit. Delete and its Undo are not content edits: they are existence
 transitions stamped by `_stampExistence`, which §6.8 handles separately.
 `restoreMany` runs `restore`'s own body, which clears a pending deletion itself
@@ -512,7 +494,7 @@ through §6.6 and §6.15 first. Nothing here should.
 
 **Privacy registry (`AGENTS.md`; `field_registry.dart`).** No new persisted field
 is introduced. The selection, the hidden count and the grouping choice are
-session-only widget state, like `_groupTagId` (`:275`). The columns written
+session-only widget state, like `_groupTagId`. The columns written
 (`dances.status`, `dance_sources.*`, and `program_slots.*` for Add to program)
 are already
 classified (`field_registry.dart`). Persisting a selection or
@@ -523,16 +505,16 @@ them.
 
 **`ux.md`.**
 - *Undo/soft-delete everywhere, confirm only where Undo is impossible*
-  (`ux.md:192-193`): every action here has Undo. Delete's confirmation
+  (`ux.md`, "Cross-cutting UX rules"): every action here has Undo. Delete's confirmation
   follows *Confirm before delete* (N4-4).
 - *Phone first*: Question 4's layout section is the check. The note's tests
   include a 320 dp width and 2× text scale.
-- `ux.md:58-60` lists Collection's actions ("new dance, import, duplicate, batch
+- `ux.md`, "1. Collection (browse + search)", lists Collection's actions ("new dance, import, duplicate, batch
   tag") and must change in the implementing PRs.
 
 **F14 (merged, #1993).** Batch writes stay single-transaction with transactional
-Undo and a failure path. The new handlers copy `_batchSetLevel` and
-`_undoBatchLevel` (`:1545`, `:1627`) and `_finishBatch` (`:1646`).
+Undo and a failure path. The new handlers copy `_batchSetLevel`,
+`_undoBatchLevel` and `_finishBatch`.
 
 **B8 and B9.** Covered under Delete. `restoreMany` runs the single `restore`'s body
 inside one transaction.
@@ -548,10 +530,10 @@ the selection bar's count, whose wording and position this note leaves as they
 are.
 
 **Docs the implementing PRs must update in the same PR (`AGENTS.md`).**
-- `docs/user/collection.md:388-410` ("Change many dances at once") lists the
+- `docs/user/collection.md`, "Change many dances at once", lists the
   actions and says what happens to hidden rows.
-- `docs/user/collection.md:377-382` (Delete) gains the bulk path.
-- `docs/design/ux.md:58-60`.
+- `docs/user/collection.md`, "Keep your collection tidy" (its Delete bullet), gains the bulk path.
+- `docs/design/ux.md`, "1. Collection (browse + search)".
 - ARB keys in all six locales, each beside related keys, and a
   `changelog.d/<id>.json` fragment per user-visible PR.
 
@@ -605,12 +587,12 @@ guard tests, docs and waves.
 
 | # | Branch | Items | Main files | Size | Model | Depends on |
 | --- | --- | --- | --- | --- | --- | --- |
-| S1 | `feat/collection-select-all` | Select all; "N not shown" and *Deselect those not shown*; drop ids that no longer exist; end selection when online search turns on; `CollectionSelection` class | `search/collection_selection.dart` (new), `screens/dance_list_screen.dart` (`:374`, `:645`, `:814`, `:944`, `:2330`, `:2854`), ARBs, `docs/user/collection.md`, `docs/design/ux.md:58-60`, tests | M (~300) | Sonnet | B14 and B15 (same file) |
-| S2 | `feat/selection-keeps-groups` | Keep grouping while selecting; section checkbox with semantics | `screens/dance_list_screen.dart` (`:2994`, `:3055`), ARBs, tests | S–M (~200) | Sonnet | S1 |
-| S3 | `feat/batch-delete` | `softDeleteMany`, `restoreMany`, Delete in the menu, confirmation through *Confirm before delete*, snackbar, failure path | `dance_repository.dart` (`:1882`, `:1914`), `dance_list_screen.dart`, `utils/confirm_delete.dart`, ARBs, core and widget tests | M (~350) | Opus (transaction, sync tombstones, shares the restore path with B9) | S1, B9 |
-| S4 | `feat/batch-status` | Status: one core method, one dialog; the grouped ⋮ menu | `dance_repository.dart` (beside `:2482`), a new batch dialog, `dance_list_screen.dart` (`:159`, `:2330`), ARBs, tests | M (~220) | Sonnet | S1 |
+| S1 | `feat/collection-select-all` | Select all; "N not shown" and *Deselect those not shown*; drop ids that no longer exist; end selection when online search turns on; `CollectionSelection` class | `search/collection_selection.dart` (new), `screens/dance_list_screen.dart` (`_selectionMode`, `_onCollectionData`, `_runSearch`, `_onOnlineToggled`, `_buildSelectionAppBar`, `_buildResultCount`), ARBs, `docs/user/collection.md`, `docs/design/ux.md` ("1. Collection (browse + search)"), tests | M (~300) | Sonnet | B14 and B15 (same file) |
+| S2 | `feat/selection-keeps-groups` | Keep grouping while selecting; section checkbox with semantics | `screens/dance_list_screen.dart` (`_buildSectionHeader`; removes the grouping check's `_selectionMode ? null :` (#2075)), ARBs, tests | S–M (~200) | Sonnet | S1 |
+| S3 | `feat/batch-delete` | `softDeleteMany`, `restoreMany`, Delete in the menu, confirmation through *Confirm before delete*, snackbar, failure path | `dance_repository.dart` (`softDelete`, `restore`), `dance_list_screen.dart`, `utils/confirm_delete.dart`, ARBs, core and widget tests | M (~350) | Opus (transaction, sync tombstones, shares the restore path with B9) | S1, B9 |
+| S4 | `feat/batch-status` | Status: one core method, one dialog; the grouped ⋮ menu | `dance_repository.dart` (beside `setLevelForMany`), a new batch dialog, `dance_list_screen.dart` (`_BatchMoreAction`, `_buildSelectionAppBar`), ARBs, tests | M (~220) | Sonnet | S1 |
 | S5 | `feat/batch-add-to-program` | Add to program for a list of dances, in list order; the multi-dance "already contains" question | `widgets/add_to_program_sheet.dart` and N3's list widget, `dance_list_screen.dart`, ARBs, tests | M (~350) | Opus (a multi-slot append and its Undo) | S4 (the grouped menu), N3-A2 (the list widget), F11 |
-| S6 | `feat/batch-add-source` | Add source (add only); extract the editor's source picker | `screens/dance_editor_screen.dart` (`:801-840`), `dance_repository.dart`, new picker widget, ARBs, tests | M–L (~450) | Sonnet | S4; serialize with T3 on `dance_editor_screen.dart` |
+| S6 | `feat/batch-add-source` | Add source (add only); extract the editor's source picker | `screens/dance_editor_screen.dart` (`_createSource`, `_editSource`), `dance_repository.dart`, new picker widget, ARBs, tests | M–L (~450) | Sonnet | S4; serialize with T3 on `dance_editor_screen.dart` |
 
 S4 was `feat/batch-details` (status, mixer and mixed level, ~400), the name the
 decisions file's N4-6 entry still uses. With mixer and mixed level dropped, *my
@@ -632,14 +614,16 @@ list; for S3, a failure mid-batch must leave every dance live.
 
 ## Risks not measured
 
-- **Large selections.** The batch handlers read each dance with `getById` before
-  writing to capture priors (`:1560-1563`, `:1415-1417`). With *Select all* on a
-  collection of thousands, that is thousands of hydrations, each decoding
+- **Large selections.** Before the follow-ups described below, the batch handlers read each dance with
+  `getById` before writing to capture priors (`_batchSetLevel`, `_applyTags`). With *Select all* on a
+  collection of thousands, that was thousands of hydrations, each decoding
   `figures_json`, before the write begins. `CollectionData` already holds the
   hydrated dances (`data.dancesById`), so priors could come from there. Nobody
   has timed either path, and the S1 and S3 PRs must measure a 5,000-dance
   *Select all* then Add tags and Delete on the lowest-end target, and quote the
-  figures in the PR body after the final rebase.
+  figures in the PR body: taken on the final head, or naming the tree they
+  were taken on and still holding
+  ([the rule](../dev/agents/incidents.md#729-a-measurement-that-went-stale-before-merge)).
   S4 measured *Set status* on a 5,000-dance *Select all* in the widget-test harness
   (in-memory database, no device claim): the handler took about 5.6–6.1 s with a
   `getById` per dance and about 3.2–3.5 s with one `getByIds`; `setStatusForMany`

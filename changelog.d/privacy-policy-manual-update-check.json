@@ -1,0 +1,9 @@
+{
+  "id": "privacy-policy-manual-update-check",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "The privacy policy has changed. It now says the update check also runs when you choose Check for updates in Settings, and that only the automatic check is off until you turn it on. An app installed from an app store has no Check for updates button."
+    ]
+  }
+}

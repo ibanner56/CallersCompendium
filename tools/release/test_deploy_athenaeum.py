@@ -10,6 +10,7 @@ version before running anything.
 """
 
 import os
+import shlex
 import subprocess
 import tempfile
 from pathlib import Path
@@ -80,7 +81,7 @@ def _run(
     # context is a tar on stdin; any other is a directory.
     _write_stub(
         stubs / "docker",
-        f"""echo "docker $*" >> '{log}'
+        f"""echo "docker $*" >> {shlex.quote(str(log))}
 # A stdin reader must not swallow the rest of the script, so every call drains
 # stdin; `docker build -` drains it by reading the tar context from it.
 [ "$1" = build ] || cat > /dev/null
@@ -88,16 +89,16 @@ case "$1" in
   build)
     for last in "$@"; do :; done
     if [ "$last" = - ]; then
-      ctx=$(mktemp -d)
+      ctx=$(mktemp -d {shlex.quote(str(tmp))}/context.XXXXXX)
       tar -xf - -C "$ctx" || exit 1
     else
       cat > /dev/null
       ctx=$last
     fi
-    echo "tree=$(cat "$ctx/marker.txt")" >> '{log}'
-    echo "stable=$(cat "$ctx/stable.txt")" >> '{log}'
+    echo "tree=$(cat "$ctx/marker.txt")" >> {shlex.quote(str(log))}
+    echo "stable=$(cat "$ctx/stable.txt")" >> {shlex.quote(str(log))}
     for extra in untracked.txt ignored.txt; do
-      [ -e "$ctx/$extra" ] && echo "context has $extra" >> '{log}'
+      [ -e "$ctx/$extra" ] && echo "context has $extra" >> {shlex.quote(str(log))}
     done
     ;;
   container) [ "{int(existing_container)}" = 1 ] || exit 1 ;;
@@ -110,7 +111,7 @@ esac
 exit 0
 """,
     )
-    _write_stub(stubs / "curl", f'echo "curl $*" >> \'{log}\'\nexit {0 if heartbeat_ok else 22}\n')
+    _write_stub(stubs / "curl", f'echo "curl $*" >> {shlex.quote(str(log))}\nexit {0 if heartbeat_ok else 22}\n')
     _write_stub(stubs / "sleep", "exit 0\n")
     env = bash_environ()
     env["PATH"] = f"{stubs}{os.pathsep}{env['PATH']}"

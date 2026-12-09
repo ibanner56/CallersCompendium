@@ -79,7 +79,7 @@
                 <data android:mimeType="text/plain"/>
             </intent-filter>
             <!-- A dance link (issue #2335): a dance's QR code holds a
-                 ccdance://1/... link. A camera app, Google Lens or a browser
+                 ccdance://<version>/... link. A camera app, Google Lens or a browser
                  opens it with VIEW, so this filter must be BROWSABLE. That is
                  safe because the link carries the dance itself, never a
                  file: or content: URI to read with the app's identity

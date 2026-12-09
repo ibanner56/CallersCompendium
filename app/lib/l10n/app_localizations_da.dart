@@ -662,7 +662,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get glossaryAlsoKnownAs => 'Også kendt som';
 
   @override
-  String get settingsExperimentalGlossaryHeader => 'Ordliste og egne figurer';
+  String get settingsGlossaryTitle => 'Ordliste og egne figurer';
 
   @override
   String get settingsExperimentalShowGlossaryTitle => 'Vis ordliste';
@@ -12102,37 +12102,64 @@ class AppLocalizationsDa extends AppLocalizations {
       'Denne samling kræver en nyere appversion.';
 
   @override
-  String publishedCollectionImportedVersion(String version) {
-    return 'Importeret version: $version';
-  }
-
-  @override
-  String publishedCollectionHeldCount(int held, int total) {
-    return '$held af $total danse gemt';
-  }
-
-  @override
-  String publishedCollectionDetails(String id, String version, int count) {
-    return '$id · $version · $count danse';
-  }
-
-  @override
-  String publishedCollectionPermission(
-    String license,
-    String grantor,
-    String holder,
-    String basis,
-    String fields,
-  ) {
-    return 'Licens: $license\nTilladelse: $grantor giver $holder tilladelse på grundlag af $basis. Omfattede felter: $fields';
-  }
-
-  @override
   String get publishedCollectionNoCoveredFields => 'ingen';
 
   @override
-  String publishedCollectionSupersedes(String version) {
-    return 'Erstatter version $version';
+  String publishedCollectionSummary(int count, String version) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count danse',
+      one: '$count dans',
+    );
+    return '$_temp0 · version $version';
+  }
+
+  @override
+  String publishedCollectionRightsLine(String label, String value) {
+    return '$label: $value';
+  }
+
+  @override
+  String get publishedCollectionLicenseLabel => 'Licens';
+
+  @override
+  String get licenseNone => 'Ingen licens';
+
+  @override
+  String get publishedCollectionGrantorLabel => 'Tilladelse fra';
+
+  @override
+  String get publishedCollectionHolderLabel => 'Givet til';
+
+  @override
+  String get publishedCollectionBasisLabel => 'Grundlag';
+
+  @override
+  String get publishedCollectionCoversLabel => 'Omfatter';
+
+  @override
+  String get publishedCollectionNotImported => 'Endnu ikke i dit bibliotek';
+
+  @override
+  String publishedCollectionInLibrary(int held, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$held af $total danse i dit bibliotek',
+      one: '$held af $total dans i dit bibliotek',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String publishedCollectionUpdateAvailable(String version) {
+    return 'Opdatering tilgængelig: Du har version $version';
+  }
+
+  @override
+  String publishedCollectionNewerImported(String version) {
+    return 'Du har allerede en nyere version ($version), så denne kan ikke importeres';
   }
 
   @override
@@ -13381,11 +13408,45 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsCallingCardsSheetsSubtitle =>
-      'Udskriv på almindeligt papir, så mange kort pr. side som der er plads til, med mærker at skære efter. Papiret er det, du vælger, når du udskriver.';
+      'Udskriv på almindeligt papir, så mange kort pr. side som der er plads til, med mærker at skære efter. Papiret er det, du vælger, når du udskriver. En enkelt dans udskrives sådan; for et program eller valgte danse vælger du hver gang, med dette som udgangspunkt.';
 
   @override
   String get exportCallingCardsBiggerThanPaper =>
       'Disse kort er større end papiret, så hvert kort blev udskrevet mindre, ét pr. side.';
+
+  @override
+  String get callingCardsPrintPromptTitle => 'Udskriv kaldekort';
+
+  @override
+  String get callingCardsPrintPromptSheets => 'Flere kort pr. side';
+
+  @override
+  String get callingCardsPrintPromptSheetsDetail =>
+      'På almindeligt papir, med mærker at skære efter';
+
+  @override
+  String get callingCardsPrintPromptOnePerPage => 'Ét kort pr. side';
+
+  @override
+  String get callingCardsPrintPromptOnePerPageDetail =>
+      'Hver side har kortets egen størrelse, til karton';
+
+  @override
+  String get callingCardsPrintPromptConfirm => 'Udskriv';
+
+  @override
+  String get collectionPrintCallingCards => 'Udskriv kaldekort';
+
+  @override
+  String get callingCardsPrintJobName => 'Kaldekort';
+
+  @override
+  String get collectionPrintCallingCardsNoneLeft =>
+      'Ingen af disse danse er i din samling længere, så der er intet at udskrive.';
+
+  @override
+  String get collectionPrintCallingCardsError =>
+      'Kunne ikke udskrive disse kaldekort. Dine danse er uændrede. Prøv igen.';
 
   @override
   String get settingsProgramTemplatesTitle => 'Programskabeloner';
@@ -13525,7 +13586,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get suggestionFactorFormationBalanceHelp =>
-      'Undgå formationen fra dansen før og formationer, programmet allerede har mange af.';
+      'Hold en contra-aften tæt på den sædvanlige blanding: omkring to tredjedele improper, en tredjedel Becket og enhver anden formation højst en eller to gange.';
 
   @override
   String get suggestionFactorDifficultyCurveTitle => 'Sværhedskurve';
@@ -13618,6 +13679,27 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String suggestionReasonFirstFormation(String formation) {
     return '$formation: den første i aften';
+  }
+
+  @override
+  String suggestionReasonFormationBelowShare(String formation) {
+    return 'Færre danse i $formation end normalt i aften';
+  }
+
+  @override
+  String suggestionReasonUncommonFormations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Allerede $count danse i mindre almindelige formationer i aften',
+      one: 'Allerede én dans i en mindre almindelig formation i aften',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String suggestionReasonFormationRun(int count, String formation) {
+    return 'Ville give $count danse i $formation i træk';
   }
 
   @override

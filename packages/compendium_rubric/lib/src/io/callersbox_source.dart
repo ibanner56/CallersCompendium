@@ -516,6 +516,25 @@ DanceRun runCoreDance(core.StructuredDraft draft, {String label = '<draft>'}) {
     );
   }
 
+  final slightDiagonal = figures.indexWhere(
+    (figure) => _noteSays(figure, _slightDiagonal),
+  );
+  if (slightDiagonal >= 0) {
+    // The import writes "On slight left diagonal, …" as the plain diagonal
+    // `where` and keeps "slight left diagonal" only as the note. Danced as a
+    // full diagonal it would trade with the next hands four, which a slight
+    // diagonal may not mean, so the dance is deferred rather than read
+    // either way (agent's call, 2026-12-08, awaiting Hudson's ruling).
+    return finish(
+      DanceOutcome.unsupported,
+      detail:
+          'figure ${slightDiagonal + 1} (${figures[slightDiagonal].move}) '
+          'unsupportedParam: a slight diagonal is deferred: the import keeps '
+          '"slight" only as a note on a full diagonal where',
+      deferred: true,
+    );
+  }
+
   // One compile with the positional assumption. If the assumption is the only
   // thing in the way, try the alternative the record itself names: the N2
   // reading *(user-ruled)*, then the hey marked "~", then a role allemande
@@ -1713,6 +1732,13 @@ final _partialMention = RegExp(
   r'\b(N0|N1|N3|N4|phantoms?)\b'
   r'|\b(M|W|M1|M2|W1|W2|men|women|heads|sides|larks|robins)\s+with\b'
   r'|\bN2\s+[MW]\d',
+  caseSensitive: false,
+);
+
+/// The note clause the import adds to a figure read from "On slight left
+/// diagonal, …": `slight left diagonal` (or right).
+final RegExp _slightDiagonal = RegExp(
+  r'^\s*slight\s+(left|right)\s+diagonal\s*$',
   caseSensitive: false,
 );
 

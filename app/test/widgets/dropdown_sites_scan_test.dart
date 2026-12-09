@@ -21,7 +21,7 @@ const _sites = <String, List<(String, String)>>{
     ("const ValueKey('cf-type')", 'false'),
   ],
   'lib/src/screens/dance_editor/custom_field_editor.dart': [
-    (r"ValueKey('custom-${def.id}-choice')", 'true'),
+    (r"ValueKey('custom-${def.id}-choice')", '!appDropdownOnTouch(context)'),
   ],
   'lib/src/screens/dance_editor/dance_editor_form.dart': [
     ("const ValueKey('form-field')", 'false'),
@@ -32,9 +32,11 @@ const _sites = <String, List<(String, String)>>{
   ],
   'lib/src/screens/dance_editor/editor_fields.dart': [
     (r"ValueKey('$fieldKey-field')", 'false'),
-    ("const ValueKey('level-field')", 'true'),
-    (r"ValueKey('${widget.fieldKey}-month')", 'true'),
-    (r"ValueKey('${widget.fieldKey}-day')", 'true'),
+    // The dance editor's drop-downs are picked, never typed, on a phone or
+    // tablet; on a computer the long or growing ones filter.
+    ("const ValueKey('level-field')", '!appDropdownOnTouch(context)'),
+    (r"ValueKey('${widget.fieldKey}-month')", '!appDropdownOnTouch(context)'),
+    (r"ValueKey('${widget.fieldKey}-day')", '!appDropdownOnTouch(context)'),
   ],
   'lib/src/screens/dance_editor/links_editor.dart': [
     (r"ValueKey('link-kind-${draft.id}')", 'false'),
@@ -142,11 +144,21 @@ const _sites = <String, List<(String, String)>>{
   ],
   'lib/src/widgets/collection_search_controls.dart': [('fieldKey', 'false')],
   'lib/src/widgets/figure_param_editors.dart': [
-    ('ValueKey(_key)', 'selectable.length >= appDropdownFilterFrom'),
+    // A figure's parameters and a figure of your own's arguments are picked,
+    // never typed, on a phone or tablet, however long the list.
+    (
+      'ValueKey(_key)',
+      '!appDropdownOnTouch(context) && '
+          'selectable.length >= appDropdownFilterFrom',
+    ),
   ],
   'lib/src/widgets/user_figure_argument_editor.dart': [
-    ('ValueKey(_key)', 'true'),
-    ('ValueKey(_key)', 'values.length + 1 >= appDropdownFilterFrom'),
+    ('ValueKey(_key)', '!appDropdownOnTouch(context)'),
+    (
+      'ValueKey(_key)',
+      '!appDropdownOnTouch(context) && '
+          'values.length + 1 >= appDropdownFilterFrom',
+    ),
   ],
 };
 

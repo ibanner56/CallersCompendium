@@ -631,7 +631,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get glossaryAlsoKnownAs => '別名';
 
   @override
-  String get settingsExperimentalGlossaryHeader => '用語集とカスタムフィギュア';
+  String get settingsGlossaryTitle => '用語集とカスタムフィギュア';
 
   @override
   String get settingsExperimentalShowGlossaryTitle => '用語集を表示';
@@ -11616,37 +11616,62 @@ class AppLocalizationsJa extends AppLocalizations {
   String get publishedCollectionUnsupported => 'このコレクションには新しいアプリバージョンが必要です。';
 
   @override
-  String publishedCollectionImportedVersion(String version) {
-    return 'インポート済みバージョン: $version';
-  }
-
-  @override
-  String publishedCollectionHeldCount(int held, int total) {
-    return '$total 件中 $held 件のダンスを保持';
-  }
-
-  @override
-  String publishedCollectionDetails(String id, String version, int count) {
-    return '$id · $version · ダンス $count件';
-  }
-
-  @override
-  String publishedCollectionPermission(
-    String license,
-    String grantor,
-    String holder,
-    String basis,
-    String fields,
-  ) {
-    return 'ライセンス: $license\n許可: $grantor が $holder に $basis に基づく利用許可を付与。対象フィールド: $fields';
-  }
-
-  @override
   String get publishedCollectionNoCoveredFields => 'なし';
 
   @override
-  String publishedCollectionSupersedes(String version) {
-    return 'バージョン $version を置き換え';
+  String publishedCollectionSummary(int count, String version) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ダンス $count件',
+    );
+    return '$_temp0 · バージョン $version';
+  }
+
+  @override
+  String publishedCollectionRightsLine(String label, String value) {
+    return '$label: $value';
+  }
+
+  @override
+  String get publishedCollectionLicenseLabel => 'ライセンス';
+
+  @override
+  String get licenseNone => 'ライセンスなし';
+
+  @override
+  String get publishedCollectionGrantorLabel => '許可元';
+
+  @override
+  String get publishedCollectionHolderLabel => '許可先';
+
+  @override
+  String get publishedCollectionBasisLabel => '根拠';
+
+  @override
+  String get publishedCollectionCoversLabel => '対象';
+
+  @override
+  String get publishedCollectionNotImported => 'まだライブラリにありません';
+
+  @override
+  String publishedCollectionInLibrary(int held, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total 件中 $held 件のダンスがライブラリにあります',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String publishedCollectionUpdateAvailable(String version) {
+    return 'アップデートあり: お使いのバージョンは $version です';
+  }
+
+  @override
+  String publishedCollectionNewerImported(String version) {
+    return '新しいバージョン ($version) をすでにお持ちのため、このバージョンはインポートできません';
   }
 
   @override
@@ -12844,11 +12869,44 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsCallingCardsSheetsSubtitle =>
-      '普通紙に、入るだけの枚数を並べて、切り取り用の目印を付けて印刷します。用紙は印刷時に選んだものを使います。';
+      '普通紙に、入るだけの枚数を並べて、切り取り用の目印を付けて印刷します。用紙は印刷時に選んだものを使います。1つのダンスはこの設定で印刷されます。プログラムや選択したダンスを印刷するときは、この設定を初期値として毎回選べます。';
 
   @override
   String get exportCallingCardsBiggerThanPaper =>
       'カードが用紙より大きいため、1ページに1枚ずつ縮小して印刷しました。';
+
+  @override
+  String get callingCardsPrintPromptTitle => 'コーリングカードを印刷';
+
+  @override
+  String get callingCardsPrintPromptSheets => '1ページに複数枚';
+
+  @override
+  String get callingCardsPrintPromptSheetsDetail => '普通紙に、切り取り用の目印付きで';
+
+  @override
+  String get callingCardsPrintPromptOnePerPage => '1ページに1枚';
+
+  @override
+  String get callingCardsPrintPromptOnePerPageDetail =>
+      '各ページがカードと同じサイズ。カード用紙向け';
+
+  @override
+  String get callingCardsPrintPromptConfirm => '印刷';
+
+  @override
+  String get collectionPrintCallingCards => 'コーリングカードをまとめて印刷';
+
+  @override
+  String get callingCardsPrintJobName => 'コーリングカード';
+
+  @override
+  String get collectionPrintCallingCardsNoneLeft =>
+      '選択したダンスはどれもコレクションに残っていないため、印刷するものがありません。';
+
+  @override
+  String get collectionPrintCallingCardsError =>
+      'コーリングカードを印刷できませんでした。ダンスは変更されていません。もう一度お試しください。';
 
   @override
   String get settingsProgramTemplatesTitle => 'プログラムのテンプレート';
@@ -12984,7 +13042,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get suggestionFactorFormationBalanceHelp =>
-      '前のダンスと同じフォーメーションや、プログラムにすでに多いフォーメーションを避けます。';
+      'コントラの夜をいつもの配分に近づけます：およそ3分の2をインプロパー、3分の1をBecketにし、ほかのフォーメーションは多くても1〜2回に。';
 
   @override
   String get suggestionFactorDifficultyCurveTitle => '難易度の流れ';
@@ -13073,6 +13131,26 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String suggestionReasonFirstFormation(String formation) {
     return '$formation：今夜初めて';
+  }
+
+  @override
+  String suggestionReasonFormationBelowShare(String formation) {
+    return '今夜は$formationがいつもより少ない';
+  }
+
+  @override
+  String suggestionReasonUncommonFormations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '今夜はすでに珍しいフォーメーションのダンスが$count曲',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String suggestionReasonFormationRun(int count, String formation) {
+    return '$formationが$count曲続くことになります';
   }
 
   @override

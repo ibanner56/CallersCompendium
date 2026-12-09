@@ -2608,7 +2608,8 @@ const Set<String> _shiftDirectionWords = {'left', 'right', 'up', 'down'};
 /// Whether [w], the rest of a group shift after its direction, only says
 /// where the group goes, which [_groupShift] keeps as the note: "Women shift
 /// right to next woman's position", "Men shift right behind neighbor",
-/// "Women shift left a step until across from N3 women", "one step".
+/// "Women shift left a step until across from N3 women", "one step", "to
+/// bottom" (The Caller's Box's `Ones sashay down to bottom`).
 ///
 /// It must open with `to`, `behind`, `until`, `one step` or `a step`, and
 /// every word must be a place or dancer word ([_destinationWords], a dancer
@@ -2635,7 +2636,7 @@ const Set<String> _shiftTailStarts = {'to', 'behind', 'until'};
 const Set<String> _destinationWords = {
   'to', 'behind', 'until', 'across', 'from', 'one', 'a', 'step', 'the', //
   'next', 'new', 'original', 'place', 'position', 'ones', 'twos', //
-  'role1', 'role2', 'role1s', 'role2s', //
+  'role1', 'role2', 'role1s', 'role2s', 'top', 'bottom', //
 };
 
 /// A shift or slide line's tail as its note. The words are lowercased by

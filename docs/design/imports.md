@@ -4,27 +4,27 @@
 (6.1) and per-source plans (6.2–6.6).*
 
 <!-- section-index -->
-> **Section index.** This document is ~73 KB — read the section you
+> **Section index.** This document is ~246 KB — read the section you
 > need rather than the whole file. Line counts indicate size, not position;
 > follow the anchor. Keep this index current when you add or retitle a
 > section.
 
 - [Pipeline](#pipeline) — 21 lines
-- [Author resolution (resolve-or-create seam)](#author-resolution-resolve-or-create-seam) — 139 lines
-- [Sources](#sources) — 1119 lines
-  - [1. CallersBox — by link (primary)](#1-callersbox--by-link-primary) — 116 lines
-  - [2. Caller's Companion migration (6.5)](#2-callers-companion-migration-65) — 97 lines
-  - [3. ContraDB (6.4)](#3-contradb-64) — 33 lines
-  - [Compound-shorthand fan-out: grand right and left (#295)](#compound-shorthand-fan-out-grand-right-and-left-295) — 186 lines
-  - [4. Generic JSON (6.6)](#4-generic-json-66) — 27 lines
-  - [Signed published collections (#862)](#signed-published-collections-862) — 22 lines
-  - [5. A list of titles (#823)](#5-a-list-of-titles-823) — 72 lines
-  - [6. A spreadsheet (CSV) (#2329)](#6-a-spreadsheet-csv-2329) — 71 lines
+- [Author resolution (resolve-or-create seam)](#author-resolution-resolve-or-create-seam) — 404 lines
+- [Sources](#sources) — 3007 lines
+  - [1. CallersBox — by link (primary)](#1-callersbox--by-link-primary) — 211 lines
+  - [2. Caller's Companion migration (6.5)](#2-callers-companion-migration-65) — 414 lines
+  - [3. ContraDB (6.4)](#3-contradb-64) — 47 lines
+  - [Compound-shorthand fan-out: grand right and left (#295)](#compound-shorthand-fan-out-grand-right-and-left-295) — 244 lines
+  - [4. Generic JSON (6.6)](#4-generic-json-66) — 117 lines
+  - [Signed published collections (#862)](#signed-published-collections-862) — 49 lines
+  - [5. A list of titles (#823)](#5-a-list-of-titles-823) — 99 lines
+  - [6. A spreadsheet (CSV) (#2329)](#6-a-spreadsheet-csv-2329) — 232 lines
   - [7. A text or Markdown file (#2330)](#7-a-text-or-markdown-file-2330) — 85 lines
-  - [Simultaneous-action fan-out (`meanwhile`) (#591/#572)](#simultaneous-action-fan-out-meanwhile-591572) — 59 lines
-  - [Shared free-text figure parser (cross-cutting)](#shared-free-text-figure-parser-cross-cutting) — 299 lines
-  - [Balance-a-wave lines (CallersBox, #295 / taxonomy v21)](#balance-a-wave-lines-callersbox-295--taxonomy-v21) — 86 lines
-- [Error handling & testing](#error-handling--testing) — 14 lines
+  - [Simultaneous-action fan-out (`meanwhile`) (#591/#572)](#simultaneous-action-fan-out-meanwhile-591572) — 61 lines
+  - [Shared free-text figure parser (cross-cutting)](#shared-free-text-figure-parser-cross-cutting) — 1267 lines
+  - [Balance-a-wave lines (CallersBox, #295 / taxonomy v21)](#balance-a-wave-lines-callersbox-295--taxonomy-v21) — 179 lines
+- [Error handling & testing](#error-handling--testing) — 16 lines
 <!-- /section-index -->
 
 ## Pipeline
@@ -332,14 +332,15 @@ formation and progression, like the detail-page version") and then extended it
 to archives (*R2-intake7-native*, 2026-10-30: "Every source, archives included.
 Your own ratings, tags and notes are never overwritten by a re-import"). Before
 this, a re-import rebuilt the dance wholesale from the draft, and sources that
-carry no rating, tags or links (Caller's Box, ContraDB) erased them.
+carry no rating or tags (Caller's Box, ContraDB) erased them, as they did a
+dance's links, which neither source carried then.
 
 A **link** (`CommitAction.link`, a fuzzy match the caller chose to treat as the
 same dance) still replaces the dance's content wholesale, with these
 exceptions: it keeps the dance's **rating** whenever the incoming record
 carries none (*B19 follow-up*, maintainer decision of 2026-10-30, "Keep my
 rating"), and likewise its interpreters, interpretation date, other titles and
-Barnes reference (implementer's call, extending the rating rule to fields most
+Barnes reference (implementer's call, extending the rating rule to fields many
 sources never carry; the maintainer kept it on 23 November 2026), and its meter
 and key (an agent's call in the pre-release audit, finding A1-04, like the
 re-import, which keeps them too, though a re-import keeps a value the dance has
@@ -474,6 +475,57 @@ is.
   "Simultaneous-action fan-out (`meanwhile`)" below).
 - `Permission: search` stubs import as metadata-only with a link to TCB.
 - Attribution: TCB id + appearances retained; UI shows "via The Caller's Box".
+- **Links.** Every dance with a numeric `ID` gets a source link to its TCB
+  page, labelled "The Caller's Box" (the same link a `.USR` record's
+  `CallersBox_id` gives). Then, in this order: `Videos`, `VirtualVideos`,
+  `VariantVideos` and `VariantVirtualVideos`, as video links; then each
+  `Appearances` entry with an address the export carries, as a source link
+  labelled with the appearance as the notes write it. A video entry is
+  `URL [{variant}] [<note> text] [<r> mark]`: the label is the list's prefix
+  (none, "Virtual", "Variant", "Virtual variant"), the `{…}` text after a colon
+  and the `<note>` text, in parentheses when there is a prefix; any other tag
+  (`<r>`, whose `+`/`s`/`-` TCB's own page does not show) is dropped with its
+  text. Only a clean `http`/`https` URL (`ccLinkUrl`) is linked, and a URL is
+  linked once, at its first occurrence, `http` and `https` counting as the
+  same (TCB #16691 cites its own video as an `http` appearance and lists it
+  as an `https` video; the videos come first, so it stays a video).
+  An appearance's address is its `link`, or a `lo` that is a whole URL, or
+  `https://contradb.com/dances/<lo>` when the source is `website contradb.com`
+  and `lo` is a number. Any other `lo` (`#page=37`, `dance/acd_267.html`,
+  `message/13498`) is relative to an address TCB keeps on its server for the
+  source and does not export, so it gives no link. Of 273 appearances in a
+  172-dance sample of the live site (December 2026: every 97th id from 7,
+  plus ids 1, 8206 and 19001), 130 had a relative `lo` (30 of them ContraDB
+  ids, which are linked), 42 a bare fragment, 101 none, and none a whole URL;
+  6 entries carried a `link`. So 36 appearances were linked. Resolving the rest would mean fetching and
+  reading TCB's HTML page as well, which the by-link import does not do (the
+  implementer's call; a hand-kept table of TCB's source addresses was the
+  alternative, rejected as one more thing to drift from TCB).
+  The links are written on a new import and on a link (which replaces a
+  dance's links with the record's, as for every source), never on a re-import,
+  status likewise: a dance imported before this change gains neither by being
+  re-imported (INTAKE-7 above).
+  The label prefixes are English, as the calling-notes headings are.
+- **Status.** `Status` `deprecated` and `broken` (any case; the export writes
+  lower case) set `DanceStatus.deprecated` / `.broken`; blank is `active`. Any
+  other non-blank value is `active` with `Status: <value>` in the calling notes.
+- **Notes.** After the music and any phrase-structure note come `Based on:`
+  (each `BasedOn` entry, verbatim) and `Appears in:`, each appearance written
+  `source [vol no] (p. page; date; as "altname"; note)`, keeping every part the
+  entry has, linked or not.
+- **Other titles and interpreters.** `OtherNames` become `Dance.alternateTitles`
+  (sanitized; one that only repeats the title as `normalizeTitle` compares
+  titles is left out), and `InterpretedBy` becomes `StructuredDraft.interpreterNames`, split by
+  `splitAuthorNames` as `Authors` is (an element can join two people with
+  "and") and resolved at commit to `Dance.interpreterIds`, match-or-create.
+  Neither goes into the calling notes any longer. Before this, both were notes
+  lines, `Other names:` and `Interpreted by:`. Both fields are written on a new
+  import and on a link, where the record's replaces the dance's own when it
+  carries any (`_rebuildWithIdentity`), never on a re-import, even with
+  **Also update title and credit**: a dance imported before keeps those notes
+  lines and gains neither field. The maintainer decided the move on
+  2026-12-04, answering a question that said an interpreter not already in
+  the collection would be created as a choreographer.
 - **Mixer inference (issue #732).** `Dance.mixer` is set `true` when **either**
   the source `Mixer?` field reads `"Yes"` (trimmed, case-insensitive — the corpus
   contains only `""` and `"Yes"`, so the vocabulary is not widened to `"1"`/
@@ -654,8 +706,11 @@ declines the collapse.
   Sets → Programs; user fields → typed custom fields (below).
 - **Formation (#1972).** A `.USR` states the formation in separate `Dance`
   columns, and they are read together rather than taking the first non-empty
-  one. `Type` "Circle Mixer"/"Scatter Mixer"/"Longways" gives that shape (the
-  two mixers with `mixer: true`). Otherwise the `Formation` family decides: Four
+  one. `Type` "Circle Mixer"/"Scatter Mixer"/"Longways"/"Sicilian Circle"
+  gives that shape (the two mixers with `mixer: true`). CC has no Sicilian
+  circle family, so a library types one "Sicilian Circle" beside the Duple
+  Minor family it fills in by default; the Type names the shape (until
+  8 December 2026 the dance read as a duple minor, with a "Type:" note). Otherwise the `Formation` family decides: Four
   Facing Four, Triplet, Triple Minor (its `ContraForm` start as the detail),
   Square (`other`, detail "Square"; the dance form comes from `Type`; a
   square dance's formation is then one of a square's shapes,
@@ -1324,6 +1379,18 @@ PR that added this mapping).
   through explicit serialization modes: share mode omits custom fields marked
   `shareable = false`, while backup mode preserves every custom field and value.
   Versioned schema; forward-compatible reader.
+- **A full backup is not imported.** A backup (a JSON object whose envelope
+  key is `backupContainer`) opened as a share file, or chosen, pasted or
+  fetched by URL on Import dances, is refused and pointed to Restore
+  (`isBackupContainerJson` and `ArchiveIntakeRejectionReason.backup` in
+  `app/lib/src/data/archive_intake_service.dart`; #2725). A file or
+  response over its import cap but within `kMaxBackupFileBytes` (50 MiB),
+  and any text longer than `importMaxResponseBytes` (8 MiB of UTF-16
+  units, a close proxy for bytes) on any route, is judged from its opening bytes alone
+  (`startsWithBackupEnvelope`), never parsed (#2759); shorter text is
+  parsed to decide. A `.csv`, `.txt` or
+  `.md` file is sniffed the same way at any size (see the spreadsheet's
+  *Bounding untrusted input*).
 - Deleted tags (schema v7). Tags are soft-deleted and their `dance_tags` rows are
   kept, so restoring a tag brings its dances back; a dance's `tagIds` never lists a
   tombstoned tag. A **backup-mode** archive therefore carries a `deletedTags` array,
@@ -1795,6 +1862,14 @@ failure is a typed `CsvReadException` with its own localized message. More than
 500 rows (the shared-bundle soft cap) is allowed with a warning. The separator
 (`,`, `;` or tab) is detected from the header line and can be changed.
 
+Before any of that, the app's reader for a `.csv`, `.txt` or `.md` file
+(`readImportCsvTextBytesCapped`, `app/lib/src/data/import_io.dart`) checks
+the file's opening bytes for a full backup's envelope
+(`startsWithBackupEnvelope`), at any size up to `kMaxBackupFileBytes`
+(50 MiB): a backup saved under one of these names throws
+`ImportFileIsBackupException` and is sent to Restore rather than read as a
+spreadsheet or text document (#2755, #2764).
+
 ### 7. A text or Markdown file (#2330)
 
 The caller's own notes as a `.txt` or `.md` file, read into the spreadsheet
@@ -1982,8 +2057,10 @@ shared reading", "becomes an unrecognized figure") over the bare verb.
 
 Which is which, derived from the code rather than from memory:
 
-- `tcbFigureFrontEnd` registers **thirty-one** pre-recognizers:
-  `_amountAlternativeAnnotation`, `_eighthHey`, `_hey`, `_tcbNumberedRolePair`,
+- `tcbFigureFrontEnd` registers **thirty-six** pre-recognizers:
+  `_amountAlternativeAnnotation`, `_tcbDiagonalPrefix`, `_tcbNumberedCorner`,
+  `_tcbGroupForwardAndBack`, `_tcbMoveUpOrDown`, `_tcbCouplePassThrough`,
+  `_eighthHey`, `_hey`, `_tcbNumberedRolePair`,
   `_tcbBracketedRolePair`, `_passTheOceanToWave`, `_asCouplesDoSiDo`,
   `_jerseyTwirl`, `_circulate`,
   `_waveBalanceCirculate`, `_circulateCrossBracket`,
@@ -2027,7 +2104,22 @@ Which is which, derived from the code rather than from memory:
   with the note `Jersey twirl`) re-read the same way, and fall through unless
   the re-read gives that move. `_eighthHey` reads `Hey 1/8 (WR)` as one pass by
   (`pass_by`, note `1/8 hey`) and falls through on anything but a single cell
-  it decodes.
+  it decodes. The five after `_amountAlternativeAnnotation` (2026-12-08,
+  from a run of the importer over the full-permission Caller's Box corpus) are
+  the falls-through kind too, and none makes a `custom` result itself:
+  `_tcbGroupForwardAndBack` reads `In lines of three, go forward and back`
+  (and `In a big ring`, `As couples`, `Heads`, …) as `forward_and_back` with
+  that `formation`; `_tcbMoveUpOrDown` reads `Twos move up` / `Ones sashay
+  down` as `shift` (a sashay noted `sashay`); `_tcbCouplePassThrough` reads
+  `Ones pass through across (1R)` as a `pass_through` by the ones, only when
+  the code names the subject's own couple or role; `_tcbNumberedCorner` reads
+  `C1 corner swing` and `… corner C2` as `Corner 1` / `Corner 2` are read; and
+  `_tcbDiagonalPrefix` notes `on right diagonal` before a move with no
+  diagonal `where`, and otherwise sets that diagonal as the `where` (looked up
+  through an alias, so `pass_by` takes `pass_through`'s), adding the note
+  `slight right diagonal` for a slight one; a line the shared grammar already
+  read with a diagonal comes out as the same figure. `In a square`, a ring
+  with a size, `In a line of two` and `Others move up` stay `custom`.
 - `contraDbHtmlFigureFrontEnd` registers its **entire grammar** as
   pre-recognizers, **and** supplies a veto. Both halves matter, and they pull in
   opposite directions, which is why this front end is the one most likely to be
@@ -3075,7 +3167,16 @@ string still takes any "square"), so an unknown family is kept as its `cc_unmapp
   starts "Becket" as four, so "half way" is two places on import, in the
   conversion and in free-text entry, which takes the formation detail too.
   A Becket starts with partners side by side, neither proper nor improper, so
-  its **Starts improper** stays off (implementer's call). These formation rules belong to the English
+  its **Starts improper** stays off (implementer's call). A stated
+  "Improper" turns **Starts improper** on every shape but a square set,
+  which keeps the word in its detail, and a circle or scatter mixer, whose
+  Improper is Caller's Companion's default: until
+  8 December 2026 only a duple minor kept it, and a triplet, quadruplet or
+  Other formation marked Improper lost the word, with no warning (#2786).
+  A start the source states otherwise (a `ContraForm` of Proper, Becket or
+  Indecent) wins over "improper" in its description. Caller's Companion
+  does not say which couples are improper, and the flag says no more than
+  that. These formation rules belong to the English
   reading, so they hold for a dance typed English whatever the answer. Closing the question
   plans nothing. The answer is held per file bytes in an `Expando`, so
   trying a file again after a failed plan does not ask again, and the

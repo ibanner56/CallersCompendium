@@ -111,8 +111,10 @@ class CustomFieldEditor extends StatelessWidget {
         final dropdown = AppDropdownField<String?>(
           key: ValueKey('custom-${def.id}-choice'),
           value: currentValue as String?,
-          // Options the user typed: a list that grows.
-          filterable: true,
+          // Options the user typed: a list that grows, typed to narrow on a
+          // computer. On a phone or tablet it is picked, never typed: a tap
+          // opens the list, not the keyboard.
+          filterable: !appDropdownOnTouch(context),
           decoration: InputDecoration(labelText: def.label),
           entries: [
             const AppDropdownEntry<String?>(value: null, label: '—'),

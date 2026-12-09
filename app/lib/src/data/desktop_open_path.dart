@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path/path.dart' as p;
 
-import 'archive_intake_service.dart' show kMaxIncomingArchiveBytes;
+import 'backup_io.dart' show kMaxBackupFileBytes;
 
 /// The extension Windows and Linux register for the app (PLAT-3). The only
 /// files a desktop "open with" request may name.
@@ -41,7 +41,9 @@ enum DesktopOpenRejection {
   /// which Windows 10 and earlier open as the device.
   deviceName,
 
-  /// Larger than [kMaxIncomingArchiveBytes].
+  /// Larger than [kMaxBackupFileBytes], the largest file intake reads any of.
+  /// A smaller file over the share-file cap is intake's to judge: it names a
+  /// full backup a backup and refuses anything else as too large.
   tooLarge,
 }
 
@@ -78,7 +80,8 @@ class DesktopOpenCheck {
 /// - the last path component is a regular file, checked without following a
 ///   symlink or junction there (on Windows, another reparse point, such as a
 ///   OneDrive file, is followed);
-/// - at most [maxBytes].
+/// - at most [maxBytes] ([kMaxBackupFileBytes] by default: intake applies
+///   the share-file cap itself, and names a backup over it a backup).
 ///
 /// [context] decides the path rules (the platform's by default), so the
 /// Windows rules can be tested on any host. The file-system checks go through
@@ -93,7 +96,7 @@ class DesktopOpenCheck {
 /// cannot reach a network host the way a Windows directory symlink can).
 Future<DesktopOpenCheck> checkDesktopOpenPath(
   String raw, {
-  int maxBytes = kMaxIncomingArchiveBytes,
+  int maxBytes = kMaxBackupFileBytes,
   p.Context? context,
   @visibleForTesting DesktopFileProbe? probe,
 }) async {

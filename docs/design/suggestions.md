@@ -108,7 +108,7 @@ results. The UI shows no numbers.
 | Factor | Raises | Lowers |
 | --- | --- | --- |
 | Variety on the matrix | each move new to the program, +0.2 (at most +0.6) | each move colliding with a neighbour on the matrix, −0.6 (at most −1) |
-| Formation balance | the first dance of its formation in the program, +0.4 | same formation as a neighbour, −0.6; a formation that is already at least 3 and half of the program's dances, −0.4 |
+| Formation balance (contras) | duple improper or Becket short of its typical share, 0.25 × the shortfall (at most +0.4) | over its typical share, 0.25 × the excess (at most −0.6); a less common formation when the program has one already, −0.3, or two or more, −0.7; a Becket or less common formation next to the same family, −0.3, or making three or more in a row, −0.8 instead |
 | Difficulty curve | within a quarter of the level range of the curve's target, +0.5 | further off, −2 × the distance as a share of the range (at most −1) |
 | Recent calls at this venue | never called there, +0.3; last called there before the window, +0.3 | called there within the window, −1 |
 
@@ -127,8 +127,43 @@ results. The UI shows no numbers.
   beats, "Partner swing in the same phrase as *Chorus Jig*, after it" under
   the phrase rule; "before it" when the neighbour comes after. A neighbour the
   picker cannot name falls back to "the previous dance" / "the next dance".
-- **Formation** treats Becket clockwise and counter-clockwise as one family,
-  compares the same neighbours as Variety, and names the first that matches.
+- **Formation** treats Becket clockwise and counter-clockwise as one family.
+  It steers a contra evening toward the typical shares measured over 452
+  programs of two Seattle contra series, Lake City (195) and Emerald City
+  (257): duple improper 64.5% and Becket 33.0% of each program's dances on
+  average, every other formation together about 2.5% (progressed improper
+  0.7%, four facing four 0.6%, Sicilian circle 0.5%, the rest 0.2% or less).
+  Most programs hold no more than one or two dances outside improper and
+  Becket.
+  - *Shares.* For duple improper and Becket, the scorer takes the family's
+    share of the program's other contras plus the candidate
+    (share × (contras + 1)), less the family's count, less half a dance: the
+    shortfall the candidate would close. Within half a dance either way it
+    moves nothing; short, it raises the dance ("the first tonight" when the
+    program has none, else "fewer than usual"); over, and with at least two
+    already, it lowers it ("Already *n* … dances tonight").
+  - *Less common formations* have no share: a first one is not moved (new to
+    the program is not a reason by itself, which would put a rare formation
+    at the top of every slot), one already lowers it −0.3, two or more −0.7.
+  - *Neighbours.* Same neighbours as Variety, and it names the first that
+    matches. Duple improper next to duple improper is not marked: with two
+    thirds of an evening improper, most adjacent pairs are. A pair of
+    Beckets is lowered only a little: both usually end on a partner swing in
+    B2, which Variety already counts against the pair.
+  - *Runs.* A Becket or less common formation that would make three or more
+    in a row in its family is lowered −0.8, instead of the neighbour reason.
+    The run counts dance positions outward on both sides up to a break; an
+    alternate group is one position, and counts when any of its dances is in
+    the family, as a neighbour does.
+  - Only contras are moved, and only the program's contras are counted:
+    the shares are contra shares, and a square evening is all squares.
+
+  *Rejected:* the earlier rules (same formation as a neighbour −0.6, the
+  first of a formation +0.4, a formation at least 3 and half the program
+  −0.4). They lowered improper after improper and raised any formation new to
+  the program, so they pushed against the shares callers actually program.
+  The shares are hard-coded, not a setting; a caller whose scene differs can
+  turn the factor down or off.
 - **Difficulty curve** uses the shipped levels' positions. *Build up, then ease
   off* rises from the easiest level to the hardest at 70% of an evening of 12
   dances (or the program's planned length when longer), then eases to the

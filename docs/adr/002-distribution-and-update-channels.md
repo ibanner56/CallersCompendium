@@ -484,8 +484,8 @@ the public App Store. The unified Apple bundle id is
 
 > **Implemented (gated on secrets).** The iOS App Store archive + TestFlight
 > upload is wired into `.github/workflows/release.yml`: on a `v*` tag the iOS leg
-> (`macos-latest`) archives unsigned, then manually exports a signed `.ipa` with
-> the configured Apple Distribution certificate and per-target provisioning
+> (GitHub's `xcode-27` image, for the iOS 27 SDK) archives unsigned, then
+> manually exports a signed `.ipa` with the configured Apple Distribution certificate and per-target provisioning
 > profiles before uploading it via `xcrun altool --upload-app`. It is active only
 > when all App Store Connect, certificate, and profile secrets are present (the
 > key needs the **App Manager** role); otherwise the leg is a clean skip. Its

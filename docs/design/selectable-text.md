@@ -1,15 +1,14 @@
 # Design: Selectable text on desktop
 
-*Design note N5 · v0.2 (2026-10-30) · **Status: decided, not built.** Answers
+*Design note N5 · v0.2 (2026-10-30) · **Status: decided; S1 (dance detail, `SelectableContent`) and S3 (folded
+into B29) built, S2 (program summary) not.** Answers
 audit finding PLAT-17 ("Dance content cannot be selected or copied piecemeal")
 from the 2026-10 behavior audit. The maintainer answered its five questions on
 2026-10-29/30, each as this note recommended (N5-1 … N5-5 in
 `docs/dev/audits/2026-10-behavior/maintainer-decisions-2026-10-30.md`);
 [Decisions](#decisions) quotes them. Conforms to [ux.md](ux.md) "Cross-cutting
 UX rules". Docs-only: this note changes no app code and settles no D-11 question
-(Save, New and header placement). The Guide citations under "Problem" are for
-`main` at `281fce0`; every other line number dates from the note's first draft
-(2026-10-29) and may have moved since.*
+(Save, New and header placement).*
 
 ## Problem
 
@@ -23,7 +22,7 @@ The audit report says `SelectionArea` appears in the Guide. It does not. There
 is no `SelectionArea` and no `SelectableRegion` anywhere in `app/lib`. The
 Guide renders with `Markdown(selectable: true)`
 (`app/lib/src/screens/user_guide/user_guide_doc_view.dart`) and a
-`SelectableText` heading builder (`:244`). That makes each Markdown block its
+`SelectableText` heading builder (`_AnchoredHeadingBuilder`). That makes each Markdown block its
 own selection island: a drag cannot cross from one paragraph to the next. The
 Guide is a precedent for *whether* to allow selection, not for *how* to build
 it here.
@@ -61,7 +60,7 @@ match the screen (`DanceExportActions._plainText`).
 - **Perform: excluded.** The edge zones turn pages on tap
   (the `perform-edge-prev` and `perform-edge-next` zones in
   `perform_program_screen.dart`), the screen is entered on a
-  deliberate gesture and exits on a deliberate one (`ux.md:167-179`), and a
+  deliberate gesture and exits on a deliberate one (`ux.md`, "5. Performance mode"), and a
   stray drag mid-set must never change what is on stage. A caller who wants the
   text copies it from the detail or the summary. Decided: N5-5 = (a).
 - **Editors and sheets: out of scope.** Their text fields already select.
@@ -89,7 +88,7 @@ a label between lines. Wrap both in `SelectionContainer.disabled` so a copied
 figure is its text and its note. And the app owns no selection colours today,
 so the first implementation PR checks contrast of the default selection
 highlight on the dance-colour tint (`ColourDanceTheme`) and on the high-contrast
-theme, per the "no colour-only meaning" rule (`ux.md:196-199`).
+theme, per the "no colour-only meaning" rule (`ux.md`, "Cross-cutting UX rules").
 
 ### 3. What does a copy contain?
 
@@ -203,7 +202,7 @@ visible Copy. That is one more reason rule 1 should hold.
   automatic egress.
 - **Sync.** No new record kind and no merge, so sync-spec §6.6 and §6.15 do not
   apply.
-- **Undo.** Selection mutates nothing. `ux.md:192-193` (Undo everywhere,
+- **Undo.** Selection mutates nothing. `ux.md`, "Cross-cutting UX rules" (Undo everywhere,
   confirm only where Undo is impossible) is satisfied by having no destructive
   step.
 - **Phone-first layouts.** Option A in question 4 leaves phone layouts
@@ -232,8 +231,8 @@ islands with `SelectionContainer.disabled`.
   the child unchanged. Each guard must be shown to fail against a build that
   omits its `SelectionContainer.disabled` (`AGENTS.md` "Tests must be shown to
   fail").
-- **Docs.** `ux.md:62-72` (Dance detail) gets one sentence; `accessibility.md`
-  "Using the keyboard" (`:119`) gets Cmd/Ctrl-C and Cmd/Ctrl-A for selected
+- **Docs.** `ux.md`, "2. Dance detail / card", gets one sentence; `accessibility.md`
+  "Using the keyboard" section gets Cmd/Ctrl-C and Cmd/Ctrl-A for selected
   text, and the screen-reader limit on figures; the user docs name the canonical
   toggle's effect on a copy. The implementation PR adds its own
   `changelog.d/<id>.json` fragment, since it is user-visible. This note adds

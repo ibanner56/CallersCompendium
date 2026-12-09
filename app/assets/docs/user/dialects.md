@@ -94,10 +94,9 @@ At the top of **Settings ▸ Dialect**, choose **Contra**, **English (ECD)**, or
 **Square** to see and change that type's dialects. Everything else in this guide
 works the same way for each type.
 
-If you used a dialect before English and square dances had their own, your
-contra dialect is unchanged, and English and square dances start in
-Larks/Robins until you choose a dialect for them or copy one of yours across
-with **Duplicate from another type…** (see [Make your own dialect](#make-your-own-dialect)).
+Until you choose a dialect for a type, its dances read in **Larks/Robins**. To
+use a dialect you made for one type with another, copy it across with
+**Duplicate from another type…** (see [Make your own dialect](#make-your-own-dialect)).
 
 ## Choose your dialect
 
@@ -110,7 +109,7 @@ The built-in dialects carry a **Preset** badge and are read-only, so you can't
 change their wording by accident. Your own dialects appear in the same list and
 can be edited freely.
 
-![The Settings Dialect section listing the Canonical, Larks/Robins, and Leads/Follows presets with Larks/Robins selected, above switches for canonical figure text and discouraged terms](images/settings-dialect.png)
+![The Settings Dialect section with the Contra tab chosen, listing the Canonical, Larks/Robins, and Leads/Follows presets with Larks/Robins selected, above switches for canonical figure text and discouraged terms](images/settings-dialect.png)
 
 *The Dialect section lists the built-in presets and your own dialects, with the
 active one selected.*
@@ -257,11 +256,11 @@ condition's wording, put those words in their own square brackets:
 `[if who is ones then [everyone else] swing]`. The editor warns you when it
 looks like you meant that.
 
-Square brackets that start with "if" always hold a condition. A template you
-saved before conditions arrived, with brackets that start with "if" as
-ordinary words, keeps reading as it did: the editor shows those brackets
-starting with an empty `[]`, as in `[[]if needed, ]`, which keeps "if" as a
-word. Leave the `[]` in place when you change the template. It shows nothing.
+Square brackets that start with "if" always hold a condition. To start
+square brackets with the word "if" as ordinary text, begin them with an empty
+`[]`, as in `[[]if needed, ]`. The `[]` shows nothing. An older template whose
+brackets start with "if" as a word is shown this way in the editor and keeps
+reading as it did; leave the `[]` in place when you change it.
 
 Older versions of the app can't read conditions: on a device that hasn't been
 updated, a move with a conditional template keeps its normal wording, and one
@@ -281,14 +280,14 @@ single-file promenade, never quietly disappears. A **circle** uses one template
 for both forms, and the app adds "single file" for you when a circle is danced
 that way.
 
-If you made a long-wave or promenade template before the app split them into
-versions, it still applies — but only to the ordinary version (**In only** for a
-long wave, **Ordinary** for a promenade).
+A single long-wave or promenade template saved by an older version of the
+app applies only to the ordinary version: **In only** for a long wave,
+**Ordinary** for a promenade.
 
 ### Your own figures
 
-While **Custom Figures** is on, both sections also offer your own
-[new figures](./settings.md#glossary-and-custom-figures) for the dialect's
+While [Custom Figures](./custom-figures.md) is on, both sections also offer
+your own [new figures](./custom-figures.md#make-your-own-figure) for the dialect's
 dance form, listed by name after the moves that come with the app: an English
 dialect offers your English figures, and a contra one your contra figures. Give one a name of its own under **Move
 substitutions**, or reword it under **Move wording templates**: a new template
@@ -338,7 +337,7 @@ turn off **Auto-convert all discouraged terms** in **Settings ▸ Dialect ▸ Da
 details & shorthands**. Either way, it only changes what you see: your saved
 dances, notes, search, shared files, and backups are never altered.
 
-Text you write in the [Glossary](settings.md#glossary-and-custom-figures) — your
+Text you write in the [Glossary](./custom-figures.md) — your
 own figures and your notes on built-in figures — is the exception: those older
 terms are saved in today's wording as you save it, so "ladies chain" is kept as
 your dialect's role, and a later dialect change shows it in the new one. A word
@@ -444,11 +443,6 @@ The rest are in **Settings ▸ Dialect ▸ Dance details & shorthands**:
   figure text** is on; while that is off, dances open in your active dialect and
   the app remembers this choice for later.
 
-If an earlier version of the app was set to open dances in canonical terms, that
-choice was reset to your active dialect when **Canonical figure text** arrived.
-To get it back, turn on **Canonical figure text**, then **Open dance details in
-canonical terms**.
-
 For a full tour of everything under Settings, see the
 [Settings guide](./settings.md).
 
@@ -486,7 +480,7 @@ both recognize, then flip back to your own.
   [Share, print & export](./sharing.md#which-words-a-dance-export-uses).
 - **Some dances always use larks and robins.** Rachel ("Rae") Fifer has asked
   the dance community that her dances only ever be called with the role terms
-  **larks** and **robins**, so the app honours that: her dances show, perform,
+  **larks** and **robins**, so the app honors that: her dances show, perform,
   print and share with larks and robins whatever your dialect calls the roles.
   The rest of your dialect (your move names and wordings) still applies,
   except a move name or wording that uses a gendered role word such as
@@ -503,7 +497,7 @@ both recognize, then flip back to your own.
   there is no account. Like the rest of the app's data, they can be copied by
   [your device's own backup](./backup-portability.md#your-devices-own-backup).
   If you turn on the experimental
-  [Device Sync](./settings.md#device-sync), your own dialects and your choice of
+  [Device Sync](./device-sync.md), your own dialects and your choice of
   active dialect sync to your other connected devices along with your library.
 
 ## Where to go next

@@ -84,7 +84,13 @@ void main() {
 
     test('a move other than a do si do stays custom', () {
       expect(_parse('As couples, partner swing').isCustom, isTrue);
-      expect(_parse('As couples, go forward and back').isCustom, isTrue);
+      // `As couples, go forward and back` is read by another entry, as a
+      // forward and back; this one never claims it.
+      expect(
+        _parse('As couples, go forward and back').move,
+        'forward_and_back',
+      );
+      expect(_parse('As couples, partner balance').isCustom, isTrue);
     });
   });
 

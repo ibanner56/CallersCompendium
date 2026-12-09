@@ -1561,9 +1561,8 @@ class ImportPipeline {
   }) => Dance(
     id: id,
     title: src.title,
-    // A source that names no other title, or no Barnes reference (every
-    // adapter but the native archive), must not erase the ones the
-    // linked-over dance holds, as for [rating].
+    // A source that names no other title, or no Barnes reference, must not
+    // erase the ones the linked-over dance holds, as for [rating].
     alternateTitles: src.alternateTitles.isNotEmpty
         ? src.alternateTitles
         : keepFrom?.alternateTitles ?? const [],
@@ -1637,9 +1636,8 @@ class ImportPipeline {
     sourceCitations: src.sourceCitations,
     provenance: provenance,
     composedOn: src.composedOn,
-    // A source that names no interpreter (every adapter but the native
-    // archive) must not erase the ones the linked-over dance credits, as for
-    // [rating].
+    // A source that names no interpreter must not erase the ones the
+    // linked-over dance credits, as for [rating].
     interpreterIds: interpreterIds.isNotEmpty
         ? interpreterIds
         : keepFrom?.interpreterIds ?? const [],

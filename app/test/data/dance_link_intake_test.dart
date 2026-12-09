@@ -126,6 +126,11 @@ void main() {
       },
     );
 
+    test('a version 2 link with a changed digit is refused', () async {
+      expect(goodDanceLink(), startsWith('ccdance://2/'));
+      expect(await _refusalOf(changedDigitDanceLink()), isNotNull);
+    });
+
     test('a payload that inflates past the cap is refused', () async {
       expect(
         await _refusalOf(inflateBombDanceLink()),

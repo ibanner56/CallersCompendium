@@ -10,6 +10,14 @@ import 'app_shortcuts.dart';
 /// ([AppDropdownField.filterable]), for a field whose list length varies.
 const int appDropdownFilterFrom = 12;
 
+/// Whether the app runs on a phone or tablet here, where a tap on a
+/// filterable field raises the on-screen keyboard. A field whose value is
+/// picked, never typed (a figure's parameters), is filterable only where this
+/// is false: on a computer, typing narrows the list without a keyboard
+/// covering the screen.
+bool appDropdownOnTouch(BuildContext context) =>
+    !_AppDropdownFieldState._fieldTakesFocus(context);
+
 /// One choice in an [AppDropdownField].
 @immutable
 class AppDropdownEntry<T> {
@@ -134,6 +142,11 @@ class AppDropdownField<T> extends FormField<T> {
 
 /// [DropdownMenu]'s padding on each side of its arrow button.
 const double _arrowPadding = 4;
+
+/// A dense select-only field's arrow at a touch density: with
+/// [_arrowPadding] on each side, the field is 48 dp tall at 1x text, as a
+/// dense text field with an icon is, so the two line up in a row.
+const double _touchDenseArrow = 40;
 
 /// A compact field's arrow, as wide as a plain dropdown's.
 const double _compactArrow = 24;
@@ -622,9 +635,12 @@ class _AppDropdownFieldState<T> extends FormFieldState<T> {
             MediaQuery.textScalerOf(context),
           )
         : null;
-    final denseArrow =
-        (widget.decoration.isDense ?? false) &&
-        theme.visualDensity.vertical < 0;
+    final dense = widget.decoration.isDense ?? false;
+    final denseArrow = dense && theme.visualDensity.vertical < 0;
+    // On touch a select-only field opens from a tap anywhere on it, the arrow
+    // included, so the arrow need not be a full-size target of its own. A
+    // filterable field's arrow is a button of its own, and keeps its size.
+    final touchDenseArrow = dense && !denseArrow && !filterable && !compact;
     Widget field = DropdownMenu<int>(
       controller: _text,
       menuController: _menu,
@@ -673,7 +689,11 @@ class _AppDropdownFieldState<T> extends FormFieldState<T> {
           decorationTheme ?? theme.inputDecorationTheme,
           arrowWidth: compact
               ? _compactArrow + 2 * _arrowPadding
-              : (denseArrow ? 32 : kMinInteractiveDimension) +
+              : (denseArrow
+                        ? 32
+                        : touchDenseArrow
+                        ? _touchDenseArrow
+                        : kMinInteractiveDimension) +
                     2 * _arrowPadding,
         ),
         child: field,
@@ -692,21 +712,38 @@ class _AppDropdownFieldState<T> extends FormFieldState<T> {
         ),
         child: field,
       );
-    } else if (denseArrow) {
-      // A dense field stays dense at a compact (pointer) density: the menu's
-      // arrow button would otherwise hold it at a full-size button's height.
-      // At a touch density the arrow keeps its full-size target.
+    } else if (denseArrow || touchDenseArrow) {
+      // A dense field stays dense: the menu's arrow button would otherwise
+      // hold it at a full-size button's height plus its padding, taller than
+      // a dense text field beside it (at a touch density, 56 dp against 48).
+      // At a compact (pointer) density the arrow shrinks to 32; at a touch
+      // density a select-only field's arrow shrinks only to 40, so the field
+      // is 48 dp tall, the whole of it a touch target. A filterable field's
+      // arrow, a button of its own, keeps its full-size target at a touch
+      // density. Only the size changes: the theme's shape and High contrast
+      // outline are kept.
       field = IconButtonTheme(
         data: IconButtonThemeData(
           style: IconButton.styleFrom(
             padding: EdgeInsets.zero,
-            minimumSize: const Size.square(32),
+            minimumSize: Size.square(denseArrow ? 32 : _touchDenseArrow),
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          ),
+          ).merge(theme.iconButtonTheme.style),
         ),
         child: field,
       );
     }
+    // The open menu is drawn in the overlay, but its scroll notifications
+    // still bubble up through this field to the page around it. On a phone or
+    // tablet the app's scroll views drop the focus on a drag, to put the
+    // keyboard away (`keyboard_dismiss.dart`), and they do so for a drag
+    // reported from any scroll view inside them; the field closes its menu
+    // when it loses focus, so scrolling the menu's list would shut it. A
+    // scroll inside the field is the field's own: it goes no further.
+    field = NotificationListener<ScrollNotification>(
+      onNotification: (_) => true,
+      child: field,
+    );
     return Focus(
       focusNode: _ownFocus,
       onFocusChange: _onFocusChange,

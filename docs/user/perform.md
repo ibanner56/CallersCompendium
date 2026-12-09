@@ -151,8 +151,9 @@ opens at its top. A card that fits needs no scrolling, so every key changes slot
 at once.
 
 When you perform a single dance, the same **up**, **down**, **Page Up** and
-**Page Down** keys scroll a long card, most of a screen at a time. There is no
-next slot to move to, so they stop at the top and the end.
+**Page Down** keys scroll a long card, most of a screen at a time, or the
+walkthrough while it is open. There is no next slot to move to, so they stop at
+the top and the end.
 
 When you are calling a program and the walkthrough overlay is open, none of
 these change your slot: taps on
@@ -186,9 +187,9 @@ single dance, it shows:
 
 For a program, the status area additionally shows:
 
-- a **running program clock** for the whole evening, labelled **Program**;
+- a **running program clock** for the whole evening, labeled **Program**;
 - a **per-slot elapsed timer** that resets each time you move to a new slot,
-  labelled **Slot**;
+  labeled **Slot**;
 - the slot's planned length, when you have set one, shown as **planned N min
   (W:D)** — where W is the walkthrough minutes and D is the dance minutes;
 - once the slot's walkthrough minutes have passed, the words **walkthrough
@@ -246,9 +247,7 @@ From it you can:
   buttons);
 - **insert a dance** with **Insert dance from search**;
 - **add an ad-hoc note or break**;
-- **swap a dance** for another that keeps what matters, with a marker on any
-  dance that would break one of the program's
-  [event rules](./settings.md#event-rules) (see
+- **swap a dance** for another that keeps what matters (see
   [Swap a dance](#swap-a-dance)); and
 - **mark the current slot performed** (choose it again to clear the mark).
 
@@ -269,7 +268,7 @@ change is kept.
 
 Perform shows the program as it was when you opened it. If the program changes
 somewhere else while Perform is open — most often when
-[Device Sync](./settings.md#device-sync) brings in an edit from another device
+[Device Sync](./device-sync.md) brings in an edit from another device
 — your next change is usually saved on top of that edit rather than replacing
 it. Perform then switches to the newer program and says so: *This program had
 changed elsewhere since Perform opened. Perform now shows the latest version,
@@ -294,8 +293,8 @@ If you have set calling history to count
 only slots marked performed, this is where you mark them — see
 [Programs & matrix](./programs.md#track-what-you-have-called).
 
-This sheet belongs to program Perform. Performing a single dance has nothing to
-reorder, so it has no adjust sheet.
+**Adjust program** is only there when you perform a program. A single dance has
+nothing to reorder, so it has no adjust sheet.
 
 ### Swap a dance
 
@@ -336,8 +335,9 @@ panels hold your search: **Not already in tonight's program** still changes
 which dances are left out, but never undoes what you changed in the panels.
 
 If you have turned on **Suggest the next dance** and **Use in Perform's Swap
-this dance** (both in
-[Settings ▸ Experimental ▸ Suggestions](./settings.md#suggestions)), the dances
+this dance** (both in **Settings ▸ Experimental ▸ Suggestions**; see
+[Let the app suggest the next dance](./programs.md#let-the-app-suggest-the-next-dance)),
+the dances
 after **Your alternates** are listed in the **Suggested** order for the place of
 the dance you are swapping: compared with the dances before and after it, as if
 the dance you are swapping out were not there, with a reason under each, as in
@@ -345,18 +345,17 @@ the [program builder](./programs.md#let-the-app-suggest-the-next-dance). Your
 alternates stay first. Nothing is left out; the same dances are listed as
 without it, only in another order. Until the order is worked out the dances
 show in their usual order, and you can tap one at any time. English dances are
-not ranked yet: they come after the others and say so, and a dance already in
+not ranked: they come after the others and say so, and a dance already in
 tonight's program (with that Keep choice off) comes last. **Sort** offers the
 usual orders too, and **Suggested** there brings this order back. With either
 setting off, the swap sheet lists the dances in its usual order.
 
 If you have turned on
-[Event rules](./settings.md#event-rules) and the program uses
-[rules](./programs.md#check-your-program-against-your-rules), the swap sheet
-also checks each dance it lists against them, unless you have turned off
-**Check Perform's Swap this dance** in
-[Settings ▸ Experimental ▸ Event rules](./settings.md#event-rules) (it is on
-by default). A dance that would break a rule if it took the place of the
+[Event rules](./programs.md#check-your-program-against-your-rules) and the
+program uses rules, the swap sheet also checks each dance it lists against
+them, unless you have turned off **Check Perform's Swap this dance** in
+**Settings ▸ Experimental ▸ Event rules** (it is on by default; see
+[Rules in Perform mode](./programs.md#rules-in-perform-mode)). A dance that would break a rule if it took the place of the
 dance you are swapping shows a marker with the rule's nickname if it has
 one (a screen reader reads its sentence too), else its sentence, such as
 *Would break: At most 1 dance matching "Petronella" in the whole program*,
@@ -399,7 +398,7 @@ slots it touches meanwhile, it is not saved; see
 [Adjust on the fly](#adjust-on-the-fly). The swap searches only your
 collection, never online.
 
-For an English dance, Same formation is not offered, and its figures can be
+For an English dance, **Same formation** is not offered, and its figures can be
 kept but without the two phrase choices. The swap sheet says so.
 
 ## Screen readers and verbose figures
@@ -430,19 +429,16 @@ When the stage theme is on, this question — like the other panels Perform
 opens, such as **Tap tempo** and **Adjust program** — appears in the stage theme
 too, rather than as a bright panel over the dark stage.
 
-**Keep performing** returns you to the card; **Exit** leaves. When you are
-calling a program, your place and the clock are kept for as long as that
-program stays open, so you can step out to check something and choose **Perform
-this program** again to pick up where you left off. That holds when a tablet is
-rotated while you perform, too, even though the Programs screen switches
-between its one- and two-pane layouts: if it shows the list when you leave,
-open the program again. Closing the program — choosing another one, going
-back from it to the list, or archiving it (a two-pane screen also closes an
-archived program the list stops showing, including when you leave Programs
-with **Show archived** on) — or performing a single dance starts the next
-session fresh. For that reason the
-exit check on a single dance says so instead of promising a resume: *Performing
-a single dance doesn't keep your place, so the next time starts fresh.*
+**Keep performing** returns you to the card; **Exit** leaves.
+
+When you are calling a program, your place and the clock are kept for as long
+as that program stays open, so you can step out to check something and choose
+**Perform this program** again to pick up where you left off. This holds when
+you rotate a tablet, too; if the Programs screen shows the list when you leave,
+open the program again. Closing the program (choosing another one, going back
+to the list, or archiving it) or performing a single dance starts the next
+session fresh. So the exit check on a single dance says *Performing a single
+dance doesn't keep your place, so the next time starts fresh.*
 
 If you would rather leave in one tap, turn off **Confirm before leaving
 Perform mode** in [Settings ▸ Program ▸ Perform mode](./settings.md#perform-mode).

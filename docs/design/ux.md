@@ -12,8 +12,9 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
 ├ Programs               – event set lists
 ├ Glossary               – built-in figure reference, with the user's notes,
 │                          terms, and own figures, combinations and new
-│                          figures with their own wording (Experimental, off
-│                          by default; #695, #709, #1023)
+│                          figures with their own wording (off by default,
+│                          Settings ▸ Glossary & custom figures; #695, #709,
+│                          #1023)
 ├ Perform                – performance mode (entered from a program or dance)
 └ Settings               – dialect(s), data sources, custom fields, appearance
 ```
@@ -240,7 +241,8 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   drops down under the field on a wide window and is a bottom sheet on a
   phone or short window, above the keyboard.
 - **A figure's Who list** (an English figure's `who`, a `dancerList`) is the
-  same dropdown, without the create row or edit buttons: its rows are the
+  same dropdown, without the create row or edit buttons (and, on a phone or
+  tablet, without the search box, so it never brings up the keyboard): its rows are the
   selectors in the vocabulary's order, and the closed field reads the picked
   ones in the order picked. It replaced a wall of over forty filter chips,
   which the maintainer called "a disaster" (23 November 2026).
@@ -481,7 +483,8 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   slot to advance to, so those four keys only scroll its card (or its
   walkthrough while that is open), stopping at the ends.
 - Zero destructive actions reachable; exit via deliberate gesture/button with
-  confirm by default (Settings › Program › Performance). Optional: per-slot timer/clock display.
+  confirm by default (Settings ▸ Program ▸ Perform mode, **Confirm before
+  leaving Perform mode**). Optional: per-slot timer/clock display.
 - On-the-fly: reorder remaining slots, insert from quick-search, add ad-hoc
   note, swap the current or an upcoming dance — all in an "adjust" sheet,
   never disturbing the reading view.
@@ -514,8 +517,9 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
 - **Dialect manager**: named dialects, preset picker, role/move term editor
   with live preview + collision validation; discouraged-terms list editor;
   quick-switch also exposed on dance card / perform screens.
-- Data sources: snapshot URL(s), update check/download with progress + review
-  queue entry point; import from file (CC .USR, JSON).
+- Data sources: import from file (CC .USR, JSON) and published collections
+  (Settings ▸ General ▸ Import). The snapshot URL(s) and update check planned
+  here were cut with the hosted snapshot (storage.md, "Tables (abridged)").
 - Custom field definitions; appearance (theme gallery — System / Light / Dark /
   High-contrast plus IDE-inspired palettes; see ux-modernization.md §4A; text
   scale); backup/export.
@@ -550,8 +554,10 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
     prompt* setting (10 s unless changed; `undo_prompt_seconds`), stays while it
     is hovered or keyboard focus is inside it, and never times out with a
     screen reader running or when the user chose "Until I close it".
-- Empty states teach: first-run Collection offers "download the community
-  collection" (snapshot) and "import your data".
+- Empty states teach: while the sample dance is the only one, the first-run
+  Collection shows a **Bring your dances in** card offering **Import dances**,
+  **New dance** and **Browse published collections** (the hosted snapshot it
+  first proposed was cut; see storage.md).
   - Every screen and pane that can be empty uses `EmptyState` (a glyph, a
     heading that screen readers can jump to, a body, at most one action), not a
     bare line of text; a short list inside a section of a larger screen uses
@@ -619,4 +625,5 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
 
 Low-fi wireframes per screen (Excalidraw/Figma, committed as SVG/PNG under
 docs/design/wireframes/) before Phase 3 implementation of each screen; this
-doc is the contract for what they must contain.
+doc is the contract for what they must contain. Delivered as SVG: see
+[wireframes/README.md](wireframes/README.md).

@@ -3,7 +3,10 @@
 
 from __future__ import annotations
 
+import collections
 import contextlib
+import dataclasses
+import errno
 import importlib.abc
 import importlib.machinery
 import importlib.util
@@ -11,11 +14,14 @@ import io
 import os
 import queue
 import re
+import signal
 import subprocess
 import sys
 import tempfile
 import threading
 import time
+import types
+import _thread
 from pathlib import Path, PurePath
 
 SCRIPT = Path(__file__).resolve().with_name("preflight.py")
@@ -319,6 +325,2494 @@ def test_app_tests_cap_flutter_test_concurrency() -> None:
     # the cap. Not `TEST_JOBS <= MAX_TEST_JOBS`: `PREFLIGHT_TEST_JOBS` may ask
     # for more, and that is the choice of whoever set it, not a failure here.
     assert preflight.TEST_JOBS == preflight.test_jobs(os.environ, os.cpu_count())
+
+
+def test_app_core_and_server_tests_run_behind_utc() -> None:
+    """A UTC+0 runner cannot tell a local-date rule from a UTC one (#2700)."""
+    sys.path.insert(0, str(ROOT / "tools" / "ci"))
+    import run_app_tests_with_coverage as wrapper
+
+    core = _core_coverage_driver()
+    assert preflight.TEST_TZ == wrapper.APP_TEST_TZ == core.CORE_TEST_TZ, (
+        preflight.TEST_TZ,
+        wrapper.APP_TEST_TZ,
+        core.CORE_TEST_TZ,
+    )
+    for name in ("app-tests", "core-tests", "server-tests"):
+        (step,) = [step for step in preflight.STEPS if step.name == name]
+        assert dict(step.env).get("TZ") == preflight.TEST_TZ, (name, step.env)
+        seen: list[object] = []
+        real = preflight.run_command
+        preflight.run_command = (
+            lambda command, cwd, stopped, env=None: seen.append(env) or (0, "")
+        )
+        try:
+            status, _ = preflight.run_step(
+                dataclasses.replace(step, needs_binary=None, commands=(("noop",),))
+            )
+        finally:
+            preflight.run_command = real
+        assert status == "ok", (name, status)
+        assert seen == [{"TZ": preflight.TEST_TZ}], (name, seen)
+
+
+def test_ci_runs_the_server_suite_behind_utc() -> None:
+    """The server suite has no wrapper script, so `_checks.yml` sets its `TZ`
+    on the step that runs it."""
+    job = workflow_jobs((WORKFLOWS / "_checks.yml").read_text(encoding="utf-8"))[
+        "server-tests"
+    ]
+    steps = re.split(r"\n      - ", job)
+    (step,) = [step for step in steps if "dart test" in step]
+    env = re.search(r"\n        env:\n((?:          .*\n?)+)", step)
+    assert env, step
+    assert f"          TZ: {preflight.TEST_TZ}" in env.group(1).splitlines(), env.group(1)
+
+
+def test_a_command_s_env_is_laid_over_preflight_s_own() -> None:
+    command = (
+        sys.executable,
+        "-c",
+        "import os; print(os.environ['PREFLIGHT_TEST_VALUE'], 'PATH' in os.environ)",
+    )
+    code, output = preflight.run_command(
+        command, ROOT, threading.Event(), {"PREFLIGHT_TEST_VALUE": "seen"}
+    )
+    assert (code, output) == (0, "seen True\n"), (code, output)
+
+
+def test_default_gate_jobs_are_one_per_cpu_capped_at_eight() -> None:
+    assert preflight.gate_jobs({}, 16) == 8
+    assert preflight.gate_jobs({}, 8) == 8
+    assert preflight.gate_jobs({}, 4) == 4
+    assert preflight.gate_jobs({}, 1) == 1
+    assert preflight.gate_jobs({}, None) == 8
+    # What a run uses is what `gate_jobs` chose (see the same line for
+    # TEST_JOBS, and why it is not a comparison with the cap).
+    assert preflight.GATE_JOBS == preflight.gate_jobs(os.environ, os.cpu_count())
+
+
+def test_gate_jobs_override_is_honoured_and_validated() -> None:
+    assert preflight.gate_jobs({preflight.GATE_JOBS_ENV: "1"}, 16) == 1
+    assert preflight.gate_jobs({preflight.GATE_JOBS_ENV: "12"}, 4) == 12
+    # Each override is its own: one does not set the other.
+    assert preflight.gate_jobs({preflight.TEST_JOBS_ENV: "1"}, 4) == 4
+    assert preflight.test_jobs({preflight.GATE_JOBS_ENV: "1"}, 4) == 4
+    for bad in ("0", "-1", "", "four", "4.5"):
+        try:
+            preflight.gate_jobs({preflight.GATE_JOBS_ENV: bad}, 16)
+        except ValueError as error:
+            assert preflight.GATE_JOBS_ENV in str(error), error
+            continue
+        raise AssertionError(f"{bad!r} should be rejected, not silently defaulted")
+
+
+@contextlib.contextmanager
+def gate_jobs_for_test(jobs: int):
+    previous = preflight.GATE_JOBS
+    preflight.GATE_JOBS = jobs
+    try:
+        yield
+    finally:
+        preflight.GATE_JOBS = previous
+
+
+# Makes the file named first, then waits for the file named second: exits 0
+# once it is there, 1 if the seconds given third pass without it.
+MEET = (
+    "import os, sys, time\n"
+    "mine, theirs, patience = sys.argv[1], sys.argv[2], float(sys.argv[3])\n"
+    "open(mine, 'w').close()\n"
+    "deadline = time.monotonic() + patience\n"
+    "while not os.path.exists(theirs):\n"
+    "    if time.monotonic() > deadline:\n"
+    "        sys.exit(1)\n"
+    "    time.sleep(0.01)\n"
+)
+# Exit 7 is this script giving up by itself, which a test can tell from the
+# command having been killed.
+GAVE_UP = 7
+# Makes the file named first, then waits to be killed: for the file named
+# second, which the tests that use this never make while they are asserting.
+HANG = MEET.replace("sys.exit(1)", f"sys.exit({GAVE_UP})")
+# Long enough that a loaded host does not reach it; reached only by a run
+# that is already going to fail.
+PATIENCE = "120"
+TOUCH = "import sys; open(sys.argv[1], 'w').close()"
+
+
+def python_step(name: str, script: str, *arguments: object, fast: bool = True):
+    command = (sys.executable, "-c", script, *(str(argument) for argument in arguments))
+    return preflight.Step(name, f"test {name}", (command,), fast=fast)
+
+
+def wait_until(condition, seconds: float = 60) -> bool:
+    deadline = time.monotonic() + seconds
+    while not condition():
+        if time.monotonic() > deadline:
+            return False
+        time.sleep(0.01)
+    return True
+
+
+def wait_for(path: Path, seconds: float = 60) -> bool:
+    return wait_until(path.exists, seconds)
+
+
+@contextlib.contextmanager
+def started_processes():
+    """Every process preflight starts, so a test can ask how each one ended."""
+    started: list[subprocess.Popen] = []
+    real = preflight.subprocess.Popen
+
+    def recording(*args, **kwargs):
+        process = real(*args, **kwargs)
+        started.append(process)
+        return process
+
+    # preflight.subprocess is the process-wide module: restore it.
+    preflight.subprocess.Popen = recording
+    try:
+        yield started
+    finally:
+        preflight.subprocess.Popen = real
+
+
+def test_python_gates_run_at_the_same_time() -> None:
+    """The Python gates were run one after another, which left all but one of
+    a host's CPUs idle for as long as they took (incidents.md, "A full
+    preflight took 47 minutes", has the measurements). Each of the two here
+    waits for a file the other makes as it starts, so one after another the
+    first gives up."""
+    with tempfile.TemporaryDirectory() as directory:
+        one, two = Path(directory) / "one", Path(directory) / "two"
+        steps = (
+            python_step("first", MEET, one, two, PATIENCE),
+            python_step("second", MEET, two, one, PATIENCE),
+        )
+        with steps_for_test(*steps), gate_jobs_for_test(2):
+            code, output = invoke()
+    assert code == 0, output
+    assert "OK: 2 step(s) passed" in output, output
+
+
+def test_one_gate_job_runs_the_gates_one_after_another() -> None:
+    """`PREFLIGHT_GATE_JOBS=1` is the run as it was. The first gate cannot be
+    met by a second that has not started, however long it waits, so its wait
+    is short; the second finds the first's file already there."""
+    with tempfile.TemporaryDirectory() as directory:
+        one, two = Path(directory) / "one", Path(directory) / "two"
+        steps = (
+            python_step("first", MEET, one, two, "0.2"),
+            python_step("second", MEET, two, one, PATIENCE),
+        )
+        with steps_for_test(*steps), gate_jobs_for_test(1):
+            code, output = invoke()
+    assert code == 1, output
+    assert "FAIL first" in output and "ok   second" in output, output
+
+
+def test_step_lines_keep_the_order_of_the_steps() -> None:
+    """A gate that finishes first is not printed first: the lines come in the
+    order `--list` gives, whichever run they are from. The first gate here
+    ends only once the second has made its file, which is all the second does."""
+    with tempfile.TemporaryDirectory() as directory:
+        one, two = Path(directory) / "one", Path(directory) / "two"
+        steps = (
+            python_step("first", MEET, one, two, PATIENCE),
+            python_step("second", TOUCH, two),
+            python_step("third", TOUCH, Path(directory) / "three"),
+        )
+        with steps_for_test(*steps), gate_jobs_for_test(3):
+            code, output = invoke()
+    assert code == 0, output
+    assert [line.split()[1] for line in output.splitlines()[:3]] == [
+        "first",
+        "second",
+        "third",
+    ], output
+
+
+def test_a_toolchain_step_starts_after_every_python_gate() -> None:
+    """A Dart step is budgeted the machine's memory and timed on all its CPUs,
+    so no gate runs beside it: not even one listed after it, which is where
+    this one is. The gate waits a moment for the toolchain step to start, then
+    makes the file that step needs to find when it does."""
+    with tempfile.TemporaryDirectory() as directory:
+        early, done = Path(directory) / "early", Path(directory) / "done"
+        toolchain = (
+            "import os, sys\n"
+            "if not os.path.exists(sys.argv[1]):\n"
+            "    open(sys.argv[2], 'w').close()\n"
+            "    sys.exit(1)\n"
+        )
+        gate = (
+            "import os, sys, time\n"
+            "deadline = time.monotonic() + 0.3\n"
+            "while not os.path.exists(sys.argv[2]) and time.monotonic() < deadline:\n"
+            "    time.sleep(0.01)\n"
+            "open(sys.argv[1], 'w').close()\n"
+        )
+        steps = (
+            python_step("slow", toolchain, done, early, fast=False),
+            python_step("fast", gate, done, early),
+        )
+        with private_lock_path(), steps_for_test(*steps), gate_jobs_for_test(2):
+            code, output = invoke()
+        assert not early.exists(), "the toolchain step started beside a gate"
+    assert code == 0, output
+
+
+def test_a_stopped_run_starts_no_command() -> None:
+    """Asked of what was started, not of what a command got done: one that
+    is started and then killed can die before it has anything to show."""
+    stopped = threading.Event()
+    stopped.set()
+    with started_processes() as processes:
+        try:
+            preflight.run_command(NOOP, ROOT, stopped)
+        except preflight.RunStopped:
+            pass
+        else:
+            raise AssertionError("a command ran in a run that had been stopped")
+    assert not processes, "the command was started, then disowned"
+
+
+def test_a_command_s_output_is_what_subprocess_run_gave() -> None:
+    """The output is read by a thread of preflight's own, where
+    `subprocess.run` used to read it; the text has to be the same: every
+    kind of line ending as a newline, bytes that are not UTF-8 replaced,
+    stderr where it was written, and more than a pipe holds."""
+    script = (
+        "import os, sys\n"
+        "out = sys.stdout.buffer\n"
+        "out.write(b'one\\r\\ntwo\\rthree\\n\\xff\\xfe caf\\xc3\\xa9\\n')\n"
+        "out.write(b'x' * 300000 + b'\\n')\n"
+        "out.flush()\n"
+        "os.write(2, b'last, on stderr\\n')\n"
+        "sys.exit(5)\n"
+    )
+    command = (sys.executable, "-c", script)
+    expected = subprocess.run(
+        command,
+        cwd=ROOT,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        encoding="utf-8",
+        errors="replace",
+    )
+    assert expected.returncode == 5, expected
+    assert expected.stdout.startswith("one\ntwo\nthree\n\ufffd\ufffd caf\u00e9\nxxx"), (
+        expected.stdout[:40]
+    )
+    assert expected.stdout.endswith("xxx\nlast, on stderr\n"), expected.stdout[-40:]
+    code, output = preflight.run_command(command, ROOT, threading.Event())
+    assert (code, output) == (5, expected.stdout), (code, len(output), output[:40])
+
+
+def handed_on(directory: Path):
+    """A command that hands its output on, then waits to be killed, and the
+    four files that say how far things have got.
+
+    The process that ends up holding the output was started by one the
+    command started and waited for, which ended at once. So by the time the
+    command makes `started`, the holder is no longer the command's: a stop
+    that kills what a command started, as one on Linux does, does not find
+    it. It makes `child_started` once it is running, holds the output until
+    `release` is made, two minutes at most, and makes `gone` as it ends.
+    """
+    started, release = directory / "started", directory / "release"
+    child_started, gone = directory / "child-started", directory / "gone"
+    holder = (
+        "import os, sys, time\n"
+        "open(sys.argv[3], 'w').close()\n"
+        "deadline = time.monotonic() + 120\n"
+        "while not os.path.exists(sys.argv[1]) and time.monotonic() < deadline:\n"
+        "    time.sleep(0.01)\n"
+        "open(sys.argv[2], 'w').close()\n"
+    )
+    between = (
+        "import subprocess, sys\n"
+        f"subprocess.Popen([sys.executable, '-c', {holder!r}, *sys.argv[1:4]])\n"
+    )
+    parent = (
+        "import subprocess, sys\n"
+        f"subprocess.run([sys.executable, '-c', {between!r}, sys.argv[2], *sys.argv[4:6]], check=True)\n"
+        f"exec({HANG!r})\n"
+    )
+    command = (
+        sys.executable, "-c", parent,
+        str(started), str(release), PATIENCE, str(gone), str(child_started),
+    )
+    return command, started, child_started, release, gone
+
+
+def test_stopping_a_run_does_not_wait_for_what_a_command_started() -> None:
+    """A killed command's output stays open while anything that was handed it
+    still holds it, and not everything a gate's tests start is still theirs
+    to be killed with them. The command here hands its output to a process
+    that outlives it; the wait for the command must end when the run stops,
+    not when that process lets go."""
+    with tempfile.TemporaryDirectory() as directory:
+        command, started, child_started, release, gone = handed_on(Path(directory))
+        stopped = threading.Event()
+        outcome: list[object] = []
+
+        def run() -> None:
+            try:
+                outcome.append(preflight.run_command(command, ROOT, stopped))
+            except BaseException as error:  # noqa: BLE001 - recorded for the assertion
+                outcome.append(error)
+
+        with started_processes() as processes:
+            waiter = threading.Thread(target=run)
+            waiter.start()
+            try:
+                assert wait_for(started) and wait_for(child_started), "the command never started"
+                stopped.set()
+                waiter.join(timeout=30)
+                held = not gone.exists()
+                returned = not waiter.is_alive()
+            finally:
+                release.write_text("", encoding="utf-8")
+                waiter.join(timeout=180)
+                assert wait_for(gone, 180), "the started process did not end by itself"
+        assert held, "the started process had already let go; this showed nothing"
+        assert returned, "the wait went on until the started process let go"
+        assert isinstance(outcome[0], preflight.RunStopped), outcome
+        (process,) = processes
+        assert process.returncode not in (None, GAVE_UP), process.returncode
+
+
+@contextlib.contextmanager
+def exit_waited_for():
+    """An event set once preflight has waited for a process to exit."""
+    waited = threading.Event()
+    real = preflight.subprocess.Popen
+
+    class Watched(real):
+        def wait(self, timeout=None):
+            waited.set()
+            return super().wait(timeout)
+
+    # preflight.subprocess is the process-wide module: restore it.
+    preflight.subprocess.Popen = Watched
+    try:
+        yield waited
+    finally:
+        preflight.subprocess.Popen = real
+
+
+def test_stopping_a_run_does_not_wait_for_a_command_that_closed_its_output() -> None:
+    """A command can close its output and go on running. The end of its
+    output is then not the end of the wait for it, and a stop has to be
+    noticed in the wait that follows. The stop here comes only once that
+    wait has begun, so it is that wait which has to notice it."""
+    quiet = "import os\nos.close(1)\nos.close(2)\n" + HANG
+    with tempfile.TemporaryDirectory() as directory:
+        started, release = Path(directory) / "started", Path(directory) / "release"
+        command = (sys.executable, "-c", quiet, str(started), str(release), PATIENCE)
+        stopped = threading.Event()
+        outcome: list[object] = []
+
+        def run() -> None:
+            try:
+                outcome.append(preflight.run_command(command, ROOT, stopped))
+            except BaseException as error:  # noqa: BLE001 - recorded for the assertion
+                outcome.append(error)
+
+        with exit_waited_for() as waited, started_processes() as processes:
+            waiter = threading.Thread(target=run)
+            waiter.start()
+            try:
+                assert wait_for(started), "the command never started"
+                assert waited.wait(60), "the end of the output was never reached"
+                stopped.set()
+                waiter.join(timeout=30)
+                returned = not waiter.is_alive()
+            finally:
+                release.write_text("", encoding="utf-8")
+                waiter.join(timeout=180)
+        assert returned, "the wait went on until the command ended by itself"
+        assert isinstance(outcome[0], preflight.RunStopped), outcome
+        (process,) = processes
+        assert process.returncode not in (None, 0, GAVE_UP), process.returncode
+
+
+# A run of its own, as far as one command goes: it loads the preflight named
+# first, stops the command (the fourth argument on) once the two files named
+# second and third are there, says so, and ends by running off its end.
+STOPPED_RUN = (
+    "import importlib.util, os, sys, threading, time\n"
+    "spec = importlib.util.spec_from_file_location('preflight_in_a_run', sys.argv[1])\n"
+    "preflight = importlib.util.module_from_spec(spec)\n"
+    "sys.modules[spec.name] = preflight\n"
+    "spec.loader.exec_module(preflight)\n"
+    "stopped = threading.Event()\n"
+    "def stop():\n"
+    "    deadline = time.monotonic() + 120\n"
+    "    while not all(map(os.path.exists, sys.argv[2:4])) and time.monotonic() < deadline:\n"
+    "        time.sleep(0.01)\n"
+    "    stopped.set()\n"
+    "threading.Thread(target=stop, daemon=True).start()\n"
+    "try:\n"
+    "    preflight.run_command(sys.argv[4:], os.getcwd(), stopped)\n"
+    "except preflight.RunStopped:\n"
+    "    print('stopped', flush=True)\n"
+    "else:\n"
+    "    sys.exit(3)\n"
+)
+
+
+def test_a_run_ends_while_a_killed_command_s_output_is_still_held() -> None:
+    """The thread that reads a command's output ends only when everything
+    that was handed it has let go of it, and Python does not exit while a
+    thread that is not a daemon is running. A stopped run has to be able to
+    end all the same. The run here is an interpreter of its own: it stops
+    its one command, whose output a process that is no longer the command's
+    still holds, and has to have exited before that process lets go."""
+    with tempfile.TemporaryDirectory() as directory:
+        command, started, child_started, release, gone = handed_on(Path(directory))
+        said = Path(directory) / "said"
+        with said.open("w", encoding="utf-8") as output:
+            run = subprocess.Popen(
+                (
+                    sys.executable, "-c", STOPPED_RUN,
+                    str(SCRIPT), str(started), str(child_started), *command,
+                ),
+                cwd=ROOT,
+                stdout=output,
+                stderr=subprocess.STDOUT,
+            )
+        try:
+            began = wait_for(started) and wait_for(child_started)
+            try:
+                run.wait(timeout=30 if began else 0)
+            except subprocess.TimeoutExpired:
+                pass
+            ended = run.returncode is not None
+            held = not gone.exists()
+        finally:
+            release.write_text("", encoding="utf-8")
+            run.wait(timeout=180)
+            left = began and not wait_for(gone, 180)
+        text = said.read_text(encoding="utf-8")
+        assert began, f"the command never started: {text}"
+        assert not left, "the started process did not end by itself"
+        assert held, "the started process had already let go; this showed nothing"
+        assert ended, "the run did not end until the started process let go"
+        assert (run.returncode, text.strip()) == (0, "stopped"), (run.returncode, text)
+
+
+@contextlib.contextmanager
+def unreadable_output(error: BaseException):
+    """Every process preflight starts has output that raises `error` when read."""
+    real = preflight.subprocess.Popen
+
+    class Unreadable(real):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+
+            def read(*_size):
+                raise error
+
+            self.stdout.read = read
+
+    # preflight.subprocess is the process-wide module: restore it.
+    preflight.subprocess.Popen = Unreadable
+    try:
+        yield
+    finally:
+        preflight.subprocess.Popen = real
+
+
+class _Unreadable(BaseException):
+    """Not an Exception, so that it is passed on for what it is, not its kind."""
+
+
+def test_an_error_reading_a_command_s_output_ends_the_wait_for_it() -> None:
+    """The output is read in a thread of its own. An error there, of any
+    kind, has to come out where the output is waited for: left in that
+    thread, the wait would never end, and passed over, the command would be
+    waited for as if it had written nothing. The command is killed, as for
+    any other error."""
+    error = _Unreadable("the output could not be read")
+    with tempfile.TemporaryDirectory() as directory:
+        started, release = Path(directory) / "started", Path(directory) / "release"
+        command = (sys.executable, "-c", HANG, str(started), str(release), PATIENCE)
+        stopped = threading.Event()
+        outcome: list[object] = []
+
+        def run() -> None:
+            try:
+                outcome.append(preflight.run_command(command, ROOT, stopped))
+            except BaseException as raised:  # noqa: BLE001 - recorded for the assertion
+                outcome.append(raised)
+
+        with unreadable_output(error), started_processes() as processes:
+            waiter = threading.Thread(target=run)
+            waiter.start()
+            try:
+                waiter.join(timeout=30)
+                returned = not waiter.is_alive()
+            finally:
+                release.write_text("", encoding="utf-8")
+                stopped.set()
+                waiter.join(timeout=180)
+        assert returned, "the wait went on after the output could not be read"
+        assert outcome == [error], outcome
+        (process,) = processes
+        assert process.returncode not in (None, 0, GAVE_UP), process.returncode
+
+
+def test_a_command_s_output_is_closed_once_it_has_been_read() -> None:
+    """Each command has a pipe of its own. The thread that read it closes
+    it; left open, it would last until the garbage collector got to it."""
+    with started_processes() as processes:
+        code, _ = preflight.run_command(NOOP, ROOT, threading.Event())
+    (process,) = processes
+    assert code == 0 and process.stdout.closed, (code, process.stdout)
+
+
+class _ClosedOutput(io.StringIO):
+    """Where the run's lines go, once whatever was reading them has gone."""
+
+    def write(self, text: str) -> int:
+        raise BrokenPipeError(32, "Broken pipe")
+
+
+def test_a_run_that_fails_itself_stops_its_gates() -> None:
+    """With one step at a time, a run that died while printing a line had
+    nothing left running. Now the other gates are, in threads the run waits
+    for as it leaves. The first gate here ends once the second has started,
+    and its line cannot be written; the second never ends by itself."""
+    with tempfile.TemporaryDirectory() as directory:
+        one, two = Path(directory) / "one", Path(directory) / "two"
+        never = Path(directory) / "never"
+        steps = (
+            python_step("first", MEET, one, two, PATIENCE),
+            python_step("second", HANG, two, never, PATIENCE),
+        )
+        with steps_for_test(*steps), gate_jobs_for_test(2), started_processes() as processes:
+            try:
+                with contextlib.redirect_stdout(_ClosedOutput()):
+                    preflight.main([])
+            except BrokenPipeError:
+                pass
+            else:
+                raise AssertionError("the run went on without anywhere to print")
+    assert len(processes) == 2, processes
+    for process in processes:
+        assert process.returncode not in (None, GAVE_UP), process.returncode
+
+
+def _interrupted_run_stops(step_is_fast: bool) -> None:
+    with tempfile.TemporaryDirectory() as directory:
+        started, never = Path(directory) / "started", Path(directory) / "never"
+        step = python_step("hangs", HANG, started, never, PATIENCE, fast=step_is_fast)
+
+        def interrupt() -> None:
+            if wait_for(started):
+                _thread.interrupt_main()
+
+        # An interrupt is only an exception while Python's own handler is
+        # installed, and it is not in a process started with SIGINT ignored
+        # (a shell's background job, for one).
+        previous = signal.signal(signal.SIGINT, signal.default_int_handler)
+        interrupter = threading.Thread(target=interrupt)
+        try:
+            with private_lock_path(), steps_for_test(step), started_processes() as processes:
+                interrupter.start()
+                try:
+                    invoke()
+                except KeyboardInterrupt:
+                    pass
+                else:
+                    raise AssertionError("the run was not interrupted")
+        finally:
+            interrupter.join()
+            signal.signal(signal.SIGINT, previous)
+    (process,) = processes
+    assert process.returncode not in (None, GAVE_UP), process.returncode
+
+
+def test_an_interrupt_stops_a_python_gate() -> None:
+    """The run waits for a gate in turns: an interrupt is noted, acted on at
+    the next turn, and the gate is killed rather than waited for."""
+    _interrupted_run_stops(step_is_fast=True)
+
+
+def test_an_interrupt_stops_a_toolchain_step() -> None:
+    _interrupted_run_stops(step_is_fast=False)
+
+
+def _ended(pid: int) -> bool:
+    """Whether the process with this number has ended. One that has ended
+    and not been waited for is still listed, on Linux as a zombie."""
+    # Signal 0 asks and sends nothing, where signals are; on Windows `os.kill`
+    # would end the process instead.
+    assert os.name == "posix", os.name
+    try:
+        stat = Path("/proc", str(pid), "stat").read_bytes()
+    except OSError:
+        pass
+    else:
+        return stat.rpartition(b")")[2].split()[0] == b"Z"
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return True
+    except PermissionError:
+        pass
+    return False
+
+
+# One process in a line of them, the first argument saying how many more come
+# after it: it starts the next, writes its own number where the test reads it
+# (`pid-0` is the last of the line), and waits to be killed: for `release`,
+# which the tests that use this do not make while they are asserting. It is
+# given its own text as its last argument, to hand on.
+CHAIN = (
+    "import os, subprocess, sys, time\n"
+    "more, directory, patience = int(sys.argv[1]), sys.argv[2], float(sys.argv[3])\n"
+    "if more:\n"
+    "    subprocess.Popen([sys.executable, '-c', sys.argv[4], str(more - 1), *sys.argv[2:]])\n"
+    "name = os.path.join(directory, f'pid-{more}')\n"
+    "with open(name + '.part', 'w') as file:\n"
+    "    file.write(str(os.getpid()))\n"
+    "os.replace(name + '.part', name)\n"
+    "deadline = time.monotonic() + patience\n"
+    "while not os.path.exists(os.path.join(directory, 'release')):\n"
+    "    if time.monotonic() > deadline:\n"
+    f"        sys.exit({GAVE_UP})\n"
+    "    time.sleep(0.01)\n"
+)
+
+
+def chain(directory: str, more: int):
+    """A command that is the first of a line of `more + 1` processes, and the
+    files their numbers are read from, the command's own first."""
+    command = (sys.executable, "-c", CHAIN, str(more), directory, PATIENCE, CHAIN)
+    return command, [Path(directory) / f"pid-{left}" for left in range(more, -1, -1)]
+
+
+def numbers_in(files) -> list[int]:
+    return [int(file.read_text(encoding="utf-8")) for file in files]
+
+
+def test_stopping_a_command_kills_what_it_started() -> None:
+    """A killed command's own processes ran on behind the run that had
+    stopped it: a gate's test runner was killed and the tests it had started
+    were not (incidents.md, "A full preflight took 47 minutes"). The command
+    here starts a process that starts another. Both have to have ended once
+    the stop returns, and nothing but the stop has told them to.
+
+    Where the processes a command started cannot be listed they are left, as
+    they always were, and there is nothing here to ask."""
+    if not preflight._listed_here():
+        return
+    with tempfile.TemporaryDirectory() as directory:
+        command, files = chain(directory, more=2)
+        stopped = threading.Event()
+        outcome: list[object] = []
+        below: list[int] = []
+
+        def run() -> None:
+            try:
+                outcome.append(preflight.run_command(command, ROOT, stopped))
+            except BaseException as error:  # noqa: BLE001 - recorded for the assertion
+                outcome.append(error)
+
+        with started_processes() as processes:
+            waiter = threading.Thread(target=run)
+            waiter.start()
+            try:
+                assert all(wait_for(file) for file in files), "the processes never started"
+                below = numbers_in(files[1:])
+                stopped.set()
+                waiter.join(timeout=30)
+                returned = not waiter.is_alive()
+                ended = returned and wait_until(lambda: all(map(_ended, below)), 30)
+            finally:
+                (Path(directory) / "release").write_text("", encoding="utf-8")
+                waiter.join(timeout=180)
+                assert wait_until(lambda: all(map(_ended, below)), 180), (
+                    "the test left a process behind"
+                )
+        assert returned, "the stop did not end the wait for the command"
+        assert isinstance(outcome[0], preflight.RunStopped), outcome
+        assert ended, "what the command had started ran on after the stop"
+        (process,) = processes
+        assert process.returncode not in (None, 0, GAVE_UP), process.returncode
+
+
+# A process whose first thread ends and leaves another running, until
+# `release` is there or its patience (the second argument) is out. Before
+# that it starts the last of a line of processes (`CHAIN`, its third
+# argument), and it writes its own number to `first`.
+FIRST_THREAD_ENDS = (
+    "import ctypes, os, subprocess, sys, threading, time\n"
+    "directory, patience = sys.argv[1], float(sys.argv[2])\n"
+    "subprocess.Popen([sys.executable, '-c', sys.argv[3], '0', *sys.argv[1:4]])\n"
+    "def runs_on():\n"
+    "    deadline = time.monotonic() + patience\n"
+    "    while not os.path.exists(os.path.join(directory, 'release')):\n"
+    "        if time.monotonic() > deadline:\n"
+    "            break\n"
+    "        time.sleep(0.01)\n"
+    "threading.Thread(target=runs_on).start()\n"
+    "name = os.path.join(directory, 'first')\n"
+    "with open(name + '.part', 'w') as file:\n"
+    "    file.write(str(os.getpid()))\n"
+    "os.replace(name + '.part', name)\n"
+    # The C library's end of a thread: of this one, and not of the process.
+    "ctypes.CDLL(None).pthread_exit(None)\n"
+)
+# A command that starts one of those, and waits to be killed.
+STARTS_IT = (
+    "import subprocess, sys\n"
+    "subprocess.Popen([sys.executable, '-c', sys.argv[4], sys.argv[5], sys.argv[3], sys.argv[6]])\n"
+    + HANG
+)
+
+
+def _thread_states(pid: int) -> list[bytes]:
+    """The state of each thread of a process, read here and not by preflight."""
+    states = []
+    try:
+        for thread in os.listdir(f"/proc/{pid}/task"):
+            stat = Path("/proc", str(pid), "task", thread, "stat").read_bytes()
+            states.append(stat.rpartition(b")")[2].split()[0])
+    except OSError:
+        pass
+    return states
+
+
+def test_stopping_a_command_reaches_a_process_whose_first_thread_has_ended() -> None:
+    """The command here starts a process whose first thread ends while
+    another runs on, and which has started a process of its own. Linux lists
+    it as ended. Both have to have been killed once the stop returns: passed
+    over as ended, it ran on, and what it had started was never found."""
+    if not preflight._listed_here():
+        return
+    with tempfile.TemporaryDirectory() as directory:
+        started, first, last = (Path(directory) / name for name in ("started", "first", "pid-0"))
+        command = (
+            sys.executable, "-c", STARTS_IT,
+            str(started), str(Path(directory) / "release"), PATIENCE,
+            FIRST_THREAD_ENDS, directory, CHAIN,
+        )
+        stopped = threading.Event()
+        outcome: list[object] = []
+        numbers: list[int] = []
+
+        def run() -> None:
+            try:
+                outcome.append(preflight.run_command(command, ROOT, stopped))
+            except BaseException as error:  # noqa: BLE001 - recorded for the assertion
+                outcome.append(error)
+
+        def running(pid: int) -> bool:
+            return any(state not in (b"Z", b"X") for state in _thread_states(pid))
+
+        def first_thread_ended(pid: int) -> bool:
+            states = _thread_states(pid)
+            return len(states) == 2 and states.count(b"Z") == 1 and running(pid)
+
+        waiter = threading.Thread(target=run)
+        waiter.start()
+        try:
+            began = all(wait_for(file) for file in (started, first, last))
+            if began:
+                numbers = numbers_in((first, last))
+            as_meant = began and wait_until(lambda: first_thread_ended(numbers[0]))
+            listed_as = Path("/proc", str(numbers[0]), "stat").read_bytes() if as_meant else b""
+            stopped.set()
+            waiter.join(timeout=30)
+            returned = not waiter.is_alive()
+            ended = returned and wait_until(
+                lambda: not running(numbers[0]) and _ended(numbers[1]), 30
+            )
+        finally:
+            (Path(directory) / "release").write_text("", encoding="utf-8")
+            waiter.join(timeout=180)
+            assert wait_until(
+                lambda: not any(map(running, numbers)), 180
+            ), "the test left a process behind"
+    assert as_meant, "the process never came to have its first thread ended and another running"
+    assert listed_as.rpartition(b")")[2].split()[0] == b"Z", listed_as
+    assert returned, "the stop did not end the wait for the command"
+    assert isinstance(outcome[0], preflight.RunStopped), outcome
+    assert ended, "the process listed as ended, or what it had started, ran on after the stop"
+
+
+def test_the_process_table_is_read_past_a_name_that_looks_like_one() -> None:
+    """A process's name is its own to set, and sits in the line the parent is
+    read from, in brackets, before it. One with a bracket and numbers of its
+    own in it must not be read as the fields that follow. A process that has
+    ended and not been waited for is still listed, and is not one to stop."""
+    if not preflight._listed_here():
+        return
+    assert preflight._parents()[os.getpid()] == os.getppid()
+    with tempfile.TemporaryDirectory() as directory:
+        started, release = Path(directory) / "started", Path(directory) / "release"
+        renamed = "open('/proc/self/comm', 'w').write('a) R 1 (b')\n" + HANG
+        named = subprocess.Popen((sys.executable, "-c", renamed, str(started), str(release), "60"))
+        ended = subprocess.Popen(NOOP)
+        try:
+            assert wait_for(started), "the process never started"
+            assert wait_until(lambda: _ended(ended.pid)), "the process never ended"
+            parents = preflight._parents()
+        finally:
+            release.write_text("", encoding="utf-8")
+            named.wait(timeout=180)
+            ended.wait(timeout=180)
+    assert parents[named.pid] == os.getpid(), parents[named.pid]
+    assert ended.pid not in parents, parents[ended.pid]
+
+
+@contextlib.contextmanager
+def proc_for_test(directory: Path):
+    """A process table that is written out, so that a test can hold it still."""
+    previous = preflight.PROC
+    preflight.PROC = directory
+    try:
+        yield
+    finally:
+        preflight.PROC = previous
+
+
+def test_processes_are_listed_only_from_a_table_of_this_process_s_own() -> None:
+    """A process can be shown another's table: a container can be handed its
+    host's. The numbers in it are other processes' numbers here, and a
+    signal sent on the strength of them goes to the wrong ones. `self`, in
+    the table, names the process that is reading it and gives its parent.
+    Both have to be this process's: one number can be the same in two tables
+    by chance."""
+    if os.name != "posix":
+        return
+
+    def listed(itself: int | None, parent: int | None = None, group: int = 0) -> bool:
+        with tempfile.TemporaryDirectory() as name, proc_for_test(Path(name)):
+            if itself is not None:
+                os.symlink(str(itself), Path(name) / "self")
+            if parent is not None:
+                (Path(name) / str(itself)).mkdir()
+                # The name is the process's own to set, as it is in any line.
+                line = f"{itself} (a) R 1 (b) S {parent} {group} 0"
+                (Path(name) / str(itself) / "stat").write_text(line, encoding="utf-8")
+            return preflight._listed_here()
+
+    pid, parent = os.getpid(), os.getppid()
+    found = {
+        "no table": listed(None),
+        "another process": listed(pid + 1, parent),
+        "another parent": listed(pid, parent + 1),
+        # The field after the parent is the process group, which can have
+        # any process's number.
+        "another parent, in a group with this parent's number": listed(pid, parent + 1, parent),
+        "no parent to read": listed(pid),
+        "this process": listed(pid, parent),
+    }
+    assert found == {
+        "no table": False,
+        "another process": False,
+        "another parent": False,
+        "another parent, in a group with this parent's number": False,
+        "no parent to read": False,
+        "this process": True,
+    }, found
+    # The tests of what happens to real processes pass over a host that
+    # cannot list them, which a Linux host can be (the container above). The
+    # one CI runs these on must not be, or none of them would say anything.
+    if os.environ.get("GITHUB_ACTIONS") == "true" and sys.platform.startswith("linux"):
+        assert preflight._listed_here(), "the processes here are not listed"
+
+
+def written_process(directory: Path, pid: int, *threads: bytes) -> None:
+    """A process in a table that is written out: a line for each of its
+    threads, and for the process the line of its first, as Linux lists it."""
+    for number, stat in enumerate(threads):
+        thread = directory / str(pid) / "task" / str(pid + number)
+        thread.mkdir(parents=True)
+        (thread / "stat").write_bytes(stat)
+    (directory / str(pid) / "stat").write_bytes(threads[0])
+
+
+def test_a_process_is_listed_for_as_long_as_any_thread_of_it_runs() -> None:
+    """A process is listed in the state of its first thread, and that thread
+    can end and leave the others running. Such a process is listed as ended
+    and is as live as any, with everything it started still under it: passed
+    over, it and all of that ran on after a stop. A process all of whose
+    threads have ended starts nothing, and is not one to stop. An entry that
+    is not a process, or that went as it was being read, is passed over, and
+    a table that cannot be read lists nothing."""
+    with tempfile.TemporaryDirectory() as name, proc_for_test(Path(name)):
+        directory = Path(name)
+        written_process(directory, 100, b"100 (a) Z 1 0", b"101 (a) S 1 0")
+        written_process(directory, 200, b"200 (a) Z 1 0")
+        written_process(directory, 300, b"300 (a) Z 1 0", b"301 (a) X 1 0")
+        written_process(directory, 400, b"400 (a) S 100 0")
+        # Gone between the listing and the read: of the process, and of its
+        # threads.
+        (directory / "500").mkdir()
+        (directory / "600").mkdir()
+        (directory / "600" / "stat").write_bytes(b"600 (a) Z 1 0")
+        # Not a process, whatever is in it.
+        written_process(directory / "self", 700, b"700 (a) S 1 0")
+        (directory / "self" / "stat").write_bytes(b"700 (a) S 1 0")
+        parents = preflight._parents()
+    assert parents == {100: 1, 400: 100}, parents
+    with proc_for_test(Path(name)):
+        assert not os.path.exists(name)
+        assert preflight._parents() == {}
+
+
+def test_a_process_is_at_rest_once_every_thread_of_it_has_stopped() -> None:
+    """Any thread of a process can be the one that is in the middle of
+    starting another, so one stopped thread does not show that a process
+    will start nothing. A name is the process's own to set, and one that
+    looks like a state must not be read as one."""
+    with tempfile.TemporaryDirectory() as name, proc_for_test(Path(name)):
+        directory = Path(name)
+        written_process(directory, 100, b"100 (a) T 1 0", b"101 (a) T 1 0")
+        written_process(directory, 200, b"200 (a) T 1 0", b"201 (a) S 1 0")
+        written_process(directory, 300, b"300 (a) Z 1 0", b"301 (a) X 1 0")
+        written_process(directory, 400, b"400 (b) R 1 (c) t 1 0")
+        # A thread that ended between being listed and being read, and one
+        # whose line was read with nothing in it.
+        (directory / "500" / "task" / "500").mkdir(parents=True)
+        written_process(directory, 700, b"700 (a) T 1 0", b"")
+        at_rest = {pid: preflight._at_rest(pid) for pid in (100, 200, 300, 400, 500, 600, 700)}
+    assert at_rest == {
+        100: True, 200: False, 300: True, 400: True, 500: True, 600: True, 700: True
+    }, at_rest
+
+
+def test_the_wait_for_processes_to_stop_ends_when_they_have_or_gives_up() -> None:
+    """A process stops a moment after it is sent the signal, and one that
+    cannot be stopped never does: the wait is for the first, and must not
+    go on for the second. Here 1 is stopped from the start, 2 at the fourth
+    look and 3 never. The clock is the test's own, and a sleep is what moves
+    it, so nothing here takes the time it speaks of."""
+    looks: collections.Counter[int] = collections.Counter()
+
+    def at_rest(pid: int) -> bool:
+        looks[pid] += 1
+        if looks[pid] > 100_000:
+            raise AssertionError("the wait went on long after it should have given up")
+        return pid == 1 or (pid == 2 and looks[pid] > 3)
+
+    began = 1000.0
+    now = [began]
+
+    def sleep(seconds: float) -> None:
+        assert seconds > 0, seconds
+        now[0] += seconds
+
+    real = preflight._at_rest
+    preflight._at_rest = at_rest
+    try:
+        with clock_for_test(now, sleep):
+            stopped = preflight._rest((1, 2))
+            assert (stopped, looks[1], looks[2]) == (True, 1, 4), (stopped, looks)
+            assert now[0] - began < preflight.REST_SECONDS, now[0] - began
+            began = now[0]
+            assert preflight._rest((1, 3)) is False
+            # One that is at rest is not looked at again while another is
+            # waited for.
+            assert looks[1] == 2, looks
+            waited = now[0] - began
+            assert preflight.REST_SECONDS < waited < preflight.REST_SECONDS * 1.5, waited
+    finally:
+        preflight._at_rest = real
+
+
+def _another_request_to_stop_waits_for_the_gates(how: str) -> None:
+    """The run of the three tests below. "one gate": interrupted once its
+    command has started. "as handed over": something goes wrong as the gate
+    after that one is being handed to its thread. "two gates": interrupted
+    once both commands have started, and the first of them to be killed is
+    killed at once."""
+    if os.name != "posix":
+        return
+    left = threading.Event()
+    quick = threading.Semaphore(1 if how == "two gates" else 0)
+    order: list[str] = []
+    handed: list = []
+    real = preflight._kill_tree
+    real_threads = preflight.concurrent.futures.ThreadPoolExecutor
+
+    def kill_tree(process) -> None:
+        if quick.acquire(blocking=False):
+            real(process)
+            order.append("the command was killed")
+            return
+        if how == "two gates":
+            # Not until the other gate is done, which is when a run that
+            # waited for the first of its gates only would go on.
+            done = preflight.concurrent.futures.wait(
+                handed, timeout=60, return_when=preflight.concurrent.futures.FIRST_COMPLETED
+            ).done
+            assert done, "the gate whose command was killed at once never finished"
+        for _ in range(3):
+            os.kill(os.getpid(), signal.SIGTERM)
+            if left.wait(0.2):
+                order.append("the run ended")
+                break
+        real(process)
+        order.append("the command was killed")
+
+    with tempfile.TemporaryDirectory() as directory:
+        started, never = Path(directory) / "started", Path(directory) / "never"
+        next_started = Path(directory) / "next"
+        steps = (
+            python_step("hangs", HANG, started, never, PATIENCE),
+            python_step("next", HANG, next_started, never, PATIENCE),
+        )
+
+        class Watched(real_threads):
+            """Keeps what it hands over. "as handed over", its second gate is
+            not: an error is raised there instead, once the first gate's
+            command has started."""
+
+            def submit(self, *args, **kwargs):
+                if how == "as handed over" and handed:
+                    assert wait_for(started), "the first gate's command never started"
+                    raise KeyboardInterrupt
+                handed.append(super().submit(*args, **kwargs))
+                return handed[-1]
+
+        def interrupt() -> None:
+            if how == "as handed over" or not wait_for(started):
+                return
+            if how == "one gate" or wait_for(next_started):
+                _thread.interrupt_main()
+
+        previous = signal.signal(signal.SIGINT, signal.default_int_handler)
+        interrupter = threading.Thread(target=interrupt)
+        preflight._kill_tree = kill_tree
+        # preflight.concurrent is the process-wide module: restore it.
+        preflight.concurrent.futures.ThreadPoolExecutor = Watched
+        try:
+            # Two at a time, whatever this host or its environment would give.
+            running = steps[: 1 if how == "one gate" else 2]
+            with steps_for_test(*running), gate_jobs_for_test(2), signals_as(signal.SIG_DFL):
+                interrupter.start()
+                try:
+                    invoke()
+                except BaseException as raised:  # noqa: BLE001 - kept for the assertion
+                    outcome = raised
+                else:
+                    outcome = None
+                finally:
+                    left.set()
+                    # Every gate that was handed over, whatever became of it.
+                    preflight.concurrent.futures.wait(handed, timeout=180)
+        finally:
+            interrupter.join()
+            preflight.concurrent.futures.ThreadPoolExecutor = real_threads
+            preflight._kill_tree = real
+            signal.signal(signal.SIGINT, previous)
+    killed = 2 if how == "two gates" else 1
+    assert order == ["the command was killed"] * killed, order
+    # The run ends by the stop it acted on; the signals after it were noted,
+    # and nothing more.
+    assert type(outcome) is KeyboardInterrupt, outcome
+    assert outcome.__context__ is None, outcome.__context__
+
+
+def test_another_request_to_stop_waits_for_the_gates_to_be_killed() -> None:
+    """A run that is stopping waits for its gate threads, and each of those
+    has, for a moment, processes it has stopped and not yet killed. A signal
+    that ended the run during that wait would leave them stopped, for good.
+    The run here is interrupted. Its gate thread, as it comes to kill its
+    command, sends the run SIGTERM, more than once, and gives the main
+    thread time to leave the run on it, which it must not do before the
+    command has been killed. A stopping run notes such a signal and nothing
+    more, and ends by the interrupt.
+
+    The time given is a time in which a run that does not wait would have
+    left. A machine too busy for that hides such a run; it cannot make one
+    that waits look as if it had not."""
+    _another_request_to_stop_waits_for_the_gates("one gate")
+
+
+def test_the_wait_for_the_gates_to_be_killed_is_for_every_one_of_them() -> None:
+    """Gates do not take the same time to kill their commands. The run waits
+    for the last of them: here one gate's command is killed at once, and the
+    other's thread sends its signal only when that gate is done, which is
+    when a wait for the first gate to finish would be over."""
+    _another_request_to_stop_waits_for_the_gates("two gates")
+
+
+def test_a_stop_as_the_gates_are_handed_over_waits_for_those_that_were() -> None:
+    """The gates are handed to their threads one by one, and that can go
+    wrong part of the way through: a thread cannot always be started. The
+    gates already handed over are running commands, and the wait for them to
+    be killed is the same wait: a run that knew of its gates only once all
+    were handed over waited for none of them here."""
+    _another_request_to_stop_waits_for_the_gates("as handed over")
+
+
+def test_a_signal_as_the_gates_are_handed_over_is_acted_on_once_all_have_been() -> None:
+    """A gate's thread is started as the gate is handed over, and until that
+    returns the run has no record of the thread or of the gate. A signal
+    that ended the run there left a run that ended without a wait for that
+    thread, with the thread's command running on, or stopped and never
+    killed. The signal here comes once the first gate's command has started
+    and before the run is told that the gate was handed over. The run has
+    to act on it with both gates handed over, and leave with both commands
+    killed."""
+    if os.name != "posix":
+        return
+    order: list[str] = []
+    handed: list = []
+    known: list[int] = []
+    real = preflight._kill_tree
+    real_threads = preflight.concurrent.futures.ThreadPoolExecutor
+    real_stop = preflight.stop_if_asked
+
+    def kill_tree(process) -> None:
+        real(process)
+        order.append("a command was killed")
+
+    def stop_if_asked() -> None:
+        try:
+            real_stop()
+        except BaseException:
+            known.append(len(handed))
+            raise
+
+    with tempfile.TemporaryDirectory() as directory:
+        never = Path(directory) / "never"
+        started = [Path(directory) / "first", Path(directory) / "second"]
+        steps = [python_step(path.name, HANG, path, never, PATIENCE) for path in started]
+
+        class Signalled(real_threads):
+            """Sends the signal from inside the handing over of its first
+            gate, and hands over nothing more until a gate's command has
+            started."""
+
+            def submit(self, *args, **kwargs):
+                future = super().submit(*args, **kwargs)
+                assert wait_for(started[len(handed)]), "a gate's command never started"
+                if not handed:
+                    signal.raise_signal(signal.SIGTERM)
+                handed.append(future)
+                return future
+
+        preflight._kill_tree = kill_tree
+        preflight.stop_if_asked = stop_if_asked
+        # preflight.concurrent is the process-wide module: restore it.
+        preflight.concurrent.futures.ThreadPoolExecutor = Signalled
+        try:
+            # Two at a time, whatever this host or its environment would give.
+            with steps_for_test(*steps), gate_jobs_for_test(2), signals_as(signal.SIG_DFL):
+                try:
+                    invoke()
+                except BaseException as raised:  # noqa: BLE001 - kept for the assertion
+                    outcome = raised
+                else:
+                    outcome = None
+                finally:
+                    order.append("the run ended")
+                    preflight.concurrent.futures.wait(handed, timeout=180)
+        finally:
+            preflight.concurrent.futures.ThreadPoolExecutor = real_threads
+            preflight._kill_tree = real
+            preflight.stop_if_asked = real_stop
+    assert known == [2], known
+    assert order == ["a command was killed"] * 2 + ["the run ended"], order
+    assert type(outcome) is preflight.Terminated and outcome.signum == signal.SIGTERM, outcome
+
+
+def test_a_command_is_killed_whatever_becomes_of_killing_what_it_started() -> None:
+    """Killing what a command started is the longer way of killing it, with
+    more to go wrong. Whatever does, the command itself is killed and waited
+    for, as it was when that was all a stop did."""
+    error = _Unreadable("what the command started could not be killed")
+
+    def fails(process) -> None:
+        raise error
+
+    with tempfile.TemporaryDirectory() as directory:
+        started, release = Path(directory) / "started", Path(directory) / "release"
+        command = (sys.executable, "-c", HANG, str(started), str(release), PATIENCE)
+        stopped = threading.Event()
+        outcome: list[object] = []
+
+        def run() -> None:
+            try:
+                outcome.append(preflight.run_command(command, ROOT, stopped))
+            except BaseException as raised:  # noqa: BLE001 - recorded for the assertion
+                outcome.append(raised)
+
+        real = preflight._kill_tree
+        preflight._kill_tree = fails
+        try:
+            with started_processes() as processes:
+                waiter = threading.Thread(target=run)
+                waiter.start()
+                try:
+                    assert wait_for(started), "the command never started"
+                    stopped.set()
+                    waiter.join(timeout=30)
+                    returned = not waiter.is_alive()
+                finally:
+                    release.write_text("", encoding="utf-8")
+                    waiter.join(timeout=180)
+        finally:
+            preflight._kill_tree = real
+        (process,) = processes
+        ended = process.returncode
+        process.wait(timeout=180)
+    assert returned, "the stop did not end the wait for the command"
+    assert outcome == [error], outcome
+    assert ended not in (None, 0, GAVE_UP), ended
+
+
+def test_a_stop_while_a_command_is_being_started_waits_until_it_has_been() -> None:
+    """An interrupt that raised wherever the main thread had got to, raised
+    while a command was being started, left the command running with
+    nothing to say it had been started, so nothing killed it. The run notes
+    it, and acts on it at the first turn of the wait for the command, which
+    it then kills. The interrupt here comes as the command's start is on
+    the point of being returned."""
+    if os.name != "posix":
+        return
+    real = preflight.subprocess.Popen
+    made: list[subprocess.Popen] = []
+
+    class Interrupted(real):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            made.append(self)
+            signal.raise_signal(signal.SIGINT)
+
+    previous = signal.signal(signal.SIGINT, signal.default_int_handler)
+    # preflight.subprocess is the process-wide module: restore it.
+    preflight.subprocess.Popen = Interrupted
+    try:
+        with tempfile.TemporaryDirectory() as directory:
+            started, release = Path(directory) / "started", Path(directory) / "release"
+            command = (sys.executable, "-c", HANG, str(started), str(release), "30")
+            try:
+                with signals_as(signal.SIG_DFL), preflight.stopped_by_signals():
+                    preflight.run_command(command, ROOT, threading.Event())
+            except KeyboardInterrupt:
+                interrupted = True
+            else:
+                interrupted = False
+            finally:
+                (process,) = made
+                ended = process.returncode
+                release.write_text("", encoding="utf-8")
+                process.wait(timeout=180)
+    finally:
+        preflight.subprocess.Popen = real
+        signal.signal(signal.SIGINT, previous)
+    assert interrupted, "the interrupt was dropped"
+    # Killed: not left to run on to its end.
+    assert ended not in (None, 0, GAVE_UP), ended
+
+
+def test_a_stop_while_a_command_fails_to_start_is_not_lost() -> None:
+    """A stop that comes as a command cannot be started is not lost to the
+    failure, which ends the run with nowhere left to look: the run ends by
+    the stop, with the failure as its cause. Of two that came, it is the
+    first."""
+    if os.name != "posix":
+        return
+    error = OSError("the command could not be started")
+
+    def fails(*_args, **_kwargs):
+        signal.raise_signal(signal.SIGINT)
+        signal.raise_signal(signal.SIGTERM)
+        raise error
+
+    real = preflight.subprocess.Popen
+    previous = signal.signal(signal.SIGINT, signal.default_int_handler)
+    # preflight.subprocess is the process-wide module: restore it.
+    preflight.subprocess.Popen = fails
+    outcome = None
+    try:
+        with signals_as(signal.SIG_DFL), preflight.stopped_by_signals():
+            preflight.run_command((sys.executable, "-c", ""), ROOT, threading.Event())
+    except BaseException as raised:  # noqa: BLE001 - kept for the assertion
+        outcome = raised
+    finally:
+        preflight.subprocess.Popen = real
+        signal.signal(signal.SIGINT, previous)
+    assert type(outcome) is KeyboardInterrupt, outcome
+    assert outcome.__cause__ is error, outcome.__cause__
+
+
+def test_a_command_is_started_with_an_ignored_signal_still_ignored() -> None:
+    """A run started with a signal ignored, under `nohup` for one, is meant
+    to outlive it, and so are its commands: what a signal does is handed on
+    to a command only where that is nothing, since a handler is not carried
+    into a new program. A run that put its own handler in place of "ignore"
+    would start every command with the hangup doing what it does by
+    default, which is to end it. It takes over only signals that do what
+    they do by default: the interrupt here, and not the hangup."""
+    if not hasattr(signal, "SIGHUP"):
+        return
+    assert threading.current_thread() is threading.main_thread()
+    says = "import signal; print(signal.getsignal(signal.SIGHUP) is signal.SIG_IGN)"
+    hangup = signal.signal(signal.SIGHUP, signal.SIG_IGN)
+    interrupt = signal.signal(signal.SIGINT, signal.default_int_handler)
+    try:
+        with preflight.stopped_by_signals():
+            inside = signal.getsignal(signal.SIGHUP), signal.getsignal(signal.SIGINT)
+            code, said = preflight.run_command((sys.executable, "-c", says), ROOT, threading.Event())
+    finally:
+        signal.signal(signal.SIGINT, interrupt)
+        signal.signal(signal.SIGHUP, hangup)
+    assert inside[0] is signal.SIG_IGN, inside
+    # And the run's own handler stands in for the interrupt's.
+    assert inside[1] is not signal.default_int_handler, inside
+    assert (code, said.strip()) == (0, "True"), (code, said)
+
+
+COMMAND = 10
+
+
+class _FakeCommand:
+    """What `_kill_tree` asks of a command, and a record of what it was sent.
+
+    `ended` is a command that turns out to have ended when a signal is about
+    to be sent to it, which is when that is asked.
+    """
+
+    def __init__(self, events: list, ended: bool = False) -> None:
+        self.pid = COMMAND
+        self.returncode: int | None = None
+        self._events = events
+        self._ended = ended
+
+    def _send(self, what: object) -> None:
+        if self._ended:
+            self.returncode = 0
+        else:
+            self._events.append((what, self.pid))
+
+    def send_signal(self, signum: int) -> None:
+        self._send(signum)
+
+    def kill(self) -> None:
+        self._send("kill")
+
+
+@contextlib.contextmanager
+def listed_processes(
+    events: list, *listings: dict[int, int], during=lambda number: None, born_at_rest=()
+):
+    """Stand-ins for the process table, for the wait for processes to stop
+    and for the signals sent on the strength of the two.
+
+    Each listing is the next of `listings`, and the last of them from then
+    on; with none, the processes cannot be listed here. `born_at_rest` are
+    processes (number, parent) that are in every listing taken after the
+    first wait: started by one that had been sent the signal to stop and
+    had not stopped yet. `during` is called wherever the processes are
+    looked at: with -1 when it is asked whether they can be listed, and with
+    how many listings had been taken before each one. Every listing is added
+    to `events` as "listed", every wait as ("rested", the numbers waited
+    for), and every signal as (signal, number).
+    """
+    taken = 0
+    rested = False
+
+    def listed_here() -> bool:
+        during(-1)
+        return bool(listings)
+
+    def parents() -> dict[int, int]:
+        nonlocal taken
+        during(taken)
+        events.append("listed")
+        taken += 1
+        listing = dict(listings[min(taken, len(listings)) - 1])
+        if rested:
+            listing.update(born_at_rest)
+        return listing
+
+    def rest(pids) -> bool:
+        nonlocal rested
+        rested = True
+        events.append(("rested", frozenset(pids)))
+        return True
+
+    real = preflight._listed_here, preflight._parents, preflight._rest, preflight._signal
+    preflight._listed_here, preflight._parents, preflight._rest = listed_here, parents, rest
+    preflight._signal = lambda pid, signum: events.append((signum, pid))
+    try:
+        yield
+    finally:
+        preflight._listed_here, preflight._parents, preflight._rest, preflight._signal = real
+
+
+def between_listings(events: list) -> list[set]:
+    """What was sent before the first listing, between each two, and after
+    the last."""
+    groups: list[set] = [set()]
+    for event in events:
+        if event == "listed":
+            groups.append(set())
+        elif event[0] != "rested":
+            groups[-1].add(event)
+    return groups
+
+
+def test_where_processes_cannot_be_listed_a_stop_kills_the_command_alone() -> None:
+    """Which is everywhere but Linux, Windows among them, where there is no
+    signal to stop a process with either: the command is killed as it always
+    was, and nothing else is sent to anything."""
+    events: list = []
+    with listed_processes(events):
+        preflight._kill_tree(_FakeCommand(events))
+    assert events == [("kill", COMMAND)], events
+
+
+def test_a_command_s_processes_are_all_stopped_before_any_is_killed() -> None:
+    """Killed as they were listed, a process could start another between the
+    listing and its own end, and nothing would find that one: its parent
+    would be gone. So the command is stopped before anything is listed, each
+    process found is stopped, and none is killed until a listing finds no
+    more. Here 13 is in the second listing only: 12 started it before 12 was
+    stopped. 20 is someone else's throughout."""
+    if not hasattr(signal, "SIGSTOP"):
+        return
+    stop, kill = signal.SIGSTOP, signal.SIGKILL
+    first = {COMMAND: 1, 11: COMMAND, 12: 11, 20: 1}
+    events: list = []
+    with listed_processes(events, first, {**first, 13: 12}):
+        preflight._kill_tree(_FakeCommand(events))
+    assert between_listings(events) == [
+        {(stop, COMMAND)},
+        {(stop, 11), (stop, 12)},
+        {(stop, 13)},
+        {(kill, 11), (kill, 12), (kill, 13), ("kill", COMMAND)},
+    ], events
+
+
+def test_each_process_is_killed_before_the_one_that_started_it() -> None:
+    """A process that ends can leave a process group with no parent outside
+    it, and the kernel sets going whatever is stopped in such a group.
+    Stopped by this run and not yet killed, a process set going so could
+    start another that nothing would find. So everything a process started
+    is killed before it is, and the command last of all. Neither the numbers
+    here nor the listing are in the order the processes were started in."""
+    if not hasattr(signal, "SIGSTOP"):
+        return
+    started_by = {13: 12, 21: COMMAND, 12: 11, 15: 21, 11: COMMAND}
+    events: list = []
+    with listed_processes(events, {COMMAND: 1, **started_by, 20: 1}):
+        preflight._kill_tree(_FakeCommand(events))
+    killed = [
+        event[1]
+        for event in events
+        if isinstance(event, tuple) and event[0] in (signal.SIGKILL, "kill")
+    ]
+    assert sorted(killed) == sorted([COMMAND, *started_by]), killed
+    for pid, parent in started_by.items():
+        assert killed.index(pid) < killed.index(parent), (pid, parent, killed)
+
+
+def test_a_process_started_as_its_parent_was_stopping_is_found() -> None:
+    """A process does not stop the moment it is sent the signal, and one it
+    was in the middle of starting appears a moment later: after a listing
+    that shows nothing new, if that listing is taken at once. So what was
+    just sent the signal is waited for to have stopped before the listing
+    that is believed. Here 12 is one such, started by 11, and in no listing
+    taken before a wait."""
+    if not hasattr(signal, "SIGSTOP"):
+        return
+    stop, kill = signal.SIGSTOP, signal.SIGKILL
+    events: list = []
+    with listed_processes(events, {COMMAND: 1, 11: COMMAND}, born_at_rest={12: 11}.items()):
+        preflight._kill_tree(_FakeCommand(events))
+    assert between_listings(events) == [
+        {(stop, COMMAND)},
+        {(stop, 11)},
+        {(stop, 12)},
+        {(kill, 11), (kill, 12), ("kill", COMMAND)},
+    ], events
+    # Each wait comes after that round's stops and before the next listing.
+    # The first is for the command too, which is as likely as any to have
+    # been starting something. One that has been waited for is not waited
+    # for again: seen to have stopped, it stays stopped, and one that could
+    # not be stopped would be waited out every round.
+    def in_order() -> list:
+        return [event for event in events if event == "listed" or event[0] in (stop, "rested")]
+
+    assert in_order() == [
+        (stop, COMMAND),
+        "listed",
+        (stop, 11),
+        ("rested", frozenset({COMMAND, 11})),
+        "listed",
+        (stop, 12),
+        ("rested", frozenset({12})),
+        "listed",
+    ], in_order()
+    # The command can be the one: with nothing under it yet in a first
+    # listing, which is then no reason to stop looking.
+    events = []
+    with listed_processes(events, {COMMAND: 1}, born_at_rest={11: COMMAND}.items()):
+        preflight._kill_tree(_FakeCommand(events))
+    assert between_listings(events) == [
+        {(stop, COMMAND)},
+        set(),
+        {(stop, 11)},
+        {(kill, 11), ("kill", COMMAND)},
+    ], events
+    assert in_order() == [
+        (stop, COMMAND),
+        "listed",
+        ("rested", frozenset({COMMAND})),
+        "listed",
+        (stop, 11),
+        ("rested", frozenset({11})),
+        "listed",
+    ], in_order()
+
+
+def test_a_number_that_went_to_another_process_is_let_go() -> None:
+    """A process can end, and its number be given to an unrelated one, between
+    the listing that showed it and the signal sent on the strength of that.
+    So only a process that is still under the command in a listing taken
+    after it was stopped is killed. Here 12 is not: it was stopped, is let go
+    on, and is sent nothing else, in that round or the one after, which 13
+    is there to bring about."""
+    if not hasattr(signal, "SIGSTOP"):
+        return
+    stop, go_on, kill = signal.SIGSTOP, signal.SIGCONT, signal.SIGKILL
+    events: list = []
+    with listed_processes(
+        events,
+        {COMMAND: 1, 11: COMMAND, 12: COMMAND},
+        {COMMAND: 1, 11: COMMAND, 12: 1, 13: 11},
+    ):
+        preflight._kill_tree(_FakeCommand(events))
+    assert between_listings(events) == [
+        {(stop, COMMAND)},
+        {(stop, 11), (stop, 12)},
+        {(go_on, 12), (stop, 13)},
+        {(kill, 11), (kill, 13), ("kill", COMMAND)},
+    ], events
+    assert [event for event in events if isinstance(event, tuple) and event[1] == 12] == [
+        (stop, 12),
+        (go_on, 12),
+    ], events
+
+
+def test_nothing_is_looked_for_under_a_command_that_had_ended() -> None:
+    """A command that has ended, and been waited for, has nothing under it:
+    what it started was passed to another parent as it ended. Its number is
+    free to be given to an unrelated process, though, and whatever that one
+    started would be found under it."""
+    if not hasattr(signal, "SIGSTOP"):
+        return
+    events: list = []
+    with listed_processes(events, {COMMAND: 1, 11: COMMAND}):
+        preflight._kill_tree(_FakeCommand(events, ended=True))
+    assert events == [], events
+
+
+def test_listing_a_command_s_processes_gives_up_in_the_end() -> None:
+    """A command that starts processes faster than they are stopped would be
+    listed for ever. After `TREE_LISTINGS` of them, what has been seen
+    stopped is killed, and the one stopped since the last listing, which
+    nothing has shown to be the command's still, is let go on."""
+    if not hasattr(signal, "SIGSTOP"):
+        return
+    stop, go_on, kill = signal.SIGSTOP, signal.SIGCONT, signal.SIGKILL
+    listings = [{COMMAND: 1, **{pid: COMMAND for pid in range(11, last)}} for last in range(12, 20)]
+    events: list = []
+    previous = preflight.TREE_LISTINGS
+    preflight.TREE_LISTINGS = 3
+    try:
+        with listed_processes(events, *listings):
+            preflight._kill_tree(_FakeCommand(events))
+    finally:
+        preflight.TREE_LISTINGS = previous
+    assert between_listings(events) == [
+        {(stop, COMMAND)},
+        {(stop, 11)},
+        {(stop, 12)},
+        {(stop, 13), (go_on, 13), (kill, 11), (kill, 12), ("kill", COMMAND)},
+    ], events
+
+
+def test_listing_a_command_s_processes_gives_up_in_time_too() -> None:
+    """A hundred listings are soon over, unless each waits out a process
+    that does not stop, or the machine has processes enough to make a
+    listing slow: fifty seconds and more, of a stop that signals are kept
+    off for thirty. So the search has `TREE_SECONDS` as well. Each listing
+    here takes two fifths of that, on the test's own clock. The third is
+    the last, and what it shows for the first time is let go without having
+    been stopped: there is no time left for a listing to confirm it."""
+    if not hasattr(signal, "SIGSTOP"):
+        return
+    stop, go_on, kill = signal.SIGSTOP, signal.SIGCONT, signal.SIGKILL
+    listings = [{COMMAND: 1, **{pid: COMMAND for pid in range(11, last)}} for last in range(12, 20)]
+    events: list = []
+    now = [1000.0]
+
+    def during(number: int) -> None:
+        if number >= 0:
+            now[0] += preflight.TREE_SECONDS * 0.4
+
+    with clock_for_test(now), listed_processes(events, *listings, during=during):
+        preflight._kill_tree(_FakeCommand(events))
+    assert between_listings(events) == [
+        {(stop, COMMAND)},
+        {(stop, 11)},
+        {(stop, 12)},
+        {(go_on, 13), (kill, 11), (kill, 12), ("kill", COMMAND)},
+    ], events
+
+
+def test_the_limits_on_a_stop_change_with_the_guide() -> None:
+    """`docs/dev/agents/verification.md` tells whoever stops a run what a
+    stop gives up on and when, in numbers, and those are constants here. One
+    changed alone leaves the guide saying what is no longer so, so a change
+    to one fails here until the figures below are changed with it, and the
+    failure names the guide. (The guide itself is not read. A test that read
+    it would fail on a change to the guide alone, and CI does not run this
+    file for a change that is only Markdown.)"""
+    limits = {
+        name: getattr(preflight, name)
+        for name in ("STOP_POLL_SECONDS", "TREE_LISTINGS", "TREE_SECONDS")
+    }
+    assert limits == {
+        "STOP_POLL_SECONDS": 0.1,
+        "TREE_LISTINGS": 100,
+        "TREE_SECONDS": 10.0,
+    }, f"docs/dev/agents/verification.md gives these figures, and changes with them: {limits}"
+
+
+def test_a_signal_to_a_process_that_has_gone_is_not_an_error() -> None:
+    """A process can end between the listing that showed it and the signal
+    sent to it, and its number can by then be another user's process. Either
+    is the end of what there was to do to it, and must not end the killing
+    of the rest. Any other error is one."""
+    sent: list[tuple[int, int]] = []
+    refused = OSError(errno.EINVAL, "no such signal")
+    errors = {1: ProcessLookupError(), 2: PermissionError(), 3: refused}
+
+    def kill(pid: int, signum: int) -> None:
+        sent.append((pid, signum))
+        if pid in errors:
+            raise errors[pid]
+
+    real = os.kill
+    # preflight.os is the process-wide module: restore it.
+    preflight.os.kill = kill
+    try:
+        for pid in (0, 1, 2):
+            assert preflight._signal(pid, signal.SIGTERM) is None
+        try:
+            preflight._signal(3, signal.SIGTERM)
+        except OSError as error:
+            assert error is refused, error
+        else:
+            raise AssertionError("an error that is not a missing process was passed over")
+    finally:
+        preflight.os.kill = real
+    assert sent == [(pid, signal.SIGTERM) for pid in (0, 1, 2, 3)], sent
+
+
+class _Broke(BaseException):
+    """A signal's handler ran, and raised."""
+
+
+def test_a_second_signal_does_not_break_into_the_killing() -> None:
+    """Python runs a signal's handler in the main thread, which is where a
+    toolchain step's command is killed. A signal that raised there half-way
+    would cut the listing short, and could leave processes stopped and not
+    killed, for good. One of each that stops a run comes wherever the
+    processes are looked at here, from the first look on, and every process
+    is killed all the same. The run then acts on the first of them, once."""
+    if not hasattr(signal, "SIGSTOP"):
+        return
+    kill = signal.SIGKILL
+    signals = (signal.SIGINT, *preflight.STOP_SIGNALS)
+    # Not in the order they are taken over in.
+    signals = (*signals[-1:], *signals[:-1])
+    events: list = []
+    outcome = None
+    interrupt = signal.signal(signal.SIGINT, signal.default_int_handler)
+    try:
+        with signals_as(signal.SIG_DFL), preflight.stopped_by_signals():
+            with listed_processes(
+                events,
+                {COMMAND: 1, 11: COMMAND},
+                {COMMAND: 1, 11: COMMAND, 12: 11},
+                during=lambda number: [signal.raise_signal(signum) for signum in signals],
+            ):
+                preflight._kill_tree(_FakeCommand(events))
+                sent = list(events)
+            try:
+                preflight.stop_if_asked()
+            except BaseException as raised:  # noqa: BLE001 - kept for the assertion
+                outcome = raised
+            # Once: the others were noted, and the run has acted.
+            preflight.stop_if_asked()
+    finally:
+        signal.signal(signal.SIGINT, interrupt)
+    assert between_listings(sent)[-1] == {(kill, 11), (kill, 12), ("kill", COMMAND)}, sent
+    assert sent.count("listed") == 3, sent
+    assert type(outcome) is preflight.Terminated and outcome.signum == signals[0], outcome
+
+
+def test_a_signal_is_acted_on_between_the_turns_of_a_wait_and_not_in_one() -> None:
+    """The main thread waits in turns: for the gates, and for the output and
+    the end of a command it runs itself. Python's own waiting takes locks
+    and gives them back in several steps, and a handler that raised between
+    two of them ended a run with "RuntimeError: release unlocked lock", or
+    left a lock held that a gate thread then waited on for good. The signal
+    here comes in the middle of each of those in turn, and of the start of
+    the thread that reads a command's output: it has to be acted on only
+    once that is over, and then at once."""
+    if os.name != "posix":
+        return
+    order: list[str] = []
+    real_stop = preflight.stop_if_asked
+
+    def stop_if_asked() -> None:
+        try:
+            real_stop()
+        except BaseException:
+            order.append("the signal was acted on")
+            raise
+
+    def signalled(what):
+        """`what`, sent the signal as its first call begins."""
+
+        def during(*arguments, **named):
+            if not order:
+                signal.raise_signal(signal.SIGTERM)
+                order.append("what it came in went on")
+            return what(*arguments, **named)
+
+        return during
+
+    class Waited(subprocess.Popen):
+        """A command sent the signal in its first turn of a wait for it to end."""
+
+        def wait(self, timeout=None):
+            return (super().wait if timeout is None else signalled(super().wait))(timeout)
+
+    # Each wait ends by itself after this long, so that a signal which is
+    # never acted on fails this test and does not hang it.
+    limit = 30
+    sleeps = (sys.executable, "-c", f"import time; time.sleep({limit})")
+    closes = (sys.executable, "-c", f"import os, time; os.close(1); os.close(2); time.sleep({limit})")
+
+    def gates_wait() -> None:
+        gate = preflight.concurrent.futures.Future()
+        gives_up = threading.Timer(limit, gate.set_result, [("", "")])
+        gives_up.start()
+        try:
+            preflight._finished([gate])
+        finally:
+            gives_up.cancel()
+
+    def command(argv):
+        return lambda: preflight.run_command(argv, ROOT, threading.Event())
+
+    real_wait, real_output = preflight.concurrent.futures.wait, preflight._output
+    seen = {}
+    preflight.stop_if_asked = stop_if_asked
+    try:
+        for where, patched, run in (
+            ("a turn of the wait for the gates", ("wait", signalled(real_wait)), gates_wait),
+            ("a turn of the wait for a command's output", ("wait", signalled(real_wait)), command(sleeps)),
+            ("a turn of the wait for a command to end", ("Popen", Waited), command(closes)),
+            ("the start of the thread that reads a command's output", ("_output", signalled(real_output)), command(sleeps)),
+        ):
+            del order[:]
+            # preflight.concurrent and preflight.subprocess are the
+            # process-wide modules: restore them.
+            owner = {"wait": preflight.concurrent.futures, "Popen": preflight.subprocess, "_output": preflight}[patched[0]]
+            real = getattr(owner, patched[0])
+            setattr(owner, patched[0], patched[1])
+            started = time.monotonic()
+            try:
+                with signals_as(signal.SIG_DFL), preflight.stopped_by_signals():
+                    try:
+                        run()
+                    except preflight.Terminated as raised:
+                        outcome = raised.signum
+                    else:
+                        outcome = None
+            finally:
+                setattr(owner, patched[0], real)
+            seen[where] = (list(order), outcome, time.monotonic() - started < limit / 2)
+    finally:
+        preflight.stop_if_asked = real_stop
+    expected = (["what it came in went on", "the signal was acted on"], signal.SIGTERM, True)
+    assert seen == dict.fromkeys(seen, expected), seen
+
+
+@contextlib.contextmanager
+def signals_as(handler):
+    """The test's own process with each stop signal handled as given, then as
+    it was. SIGTERM and SIGHUP whatever preflight takes for stop signals: a
+    test that sends itself one has to get as far as saying what went wrong,
+    and not be ended by it."""
+    named = (getattr(signal, name) for name in ("SIGTERM", "SIGHUP") if hasattr(signal, name))
+    signals = dict.fromkeys((*preflight.STOP_SIGNALS, *named))
+    previous = {signum: signal.signal(signum, handler) for signum in signals}
+    try:
+        yield
+    finally:
+        for signum, was in previous.items():
+            signal.signal(signum, was)
+
+
+@contextlib.contextmanager
+def clock_for_test(now: list[float], sleep=None):
+    """preflight's clock read from `now`, so that a test says what time it
+    is, and with `sleep` what a sleep does."""
+    real = preflight.time
+    preflight.time = types.SimpleNamespace(monotonic=lambda: now[0], sleep=sleep or real.sleep)
+    try:
+        yield
+    finally:
+        preflight.time = real
+
+
+def test_a_signal_stops_a_run_once() -> None:
+    """The handler only notes a signal: it never raises, wherever it runs.
+    The run acts on the first that asked it to stop, once, and in the main
+    thread only; those that come after are noted and nothing more.
+    Afterwards each signal does again what it did. A handler is called as a
+    signal would call it, so that nothing here waits on a signal."""
+    assert signal.SIGTERM in preflight.STOP_SIGNALS
+    asked = (signal.SIGINT, *preflight.STOP_SIGNALS)
+    as_they_were = [signal.default_int_handler, *[signal.SIG_DFL] * len(preflight.STOP_SIGNALS)]
+
+    def sent(signum: int) -> BaseException | None:
+        try:
+            signal.getsignal(signum)(signum, None)
+        except BaseException as stop:  # noqa: BLE001 - returned for the assertion
+            return stop
+        return None
+
+    def acted() -> BaseException | None:
+        try:
+            preflight.stop_if_asked()
+        except BaseException as stop:  # noqa: BLE001 - returned for the assertion
+            return stop
+        return None
+
+    interrupt = signal.signal(signal.SIGINT, signal.default_int_handler)
+    try:
+        with signals_as(signal.SIG_DFL):
+            for first in asked:
+                with preflight.stopped_by_signals():
+                    handlers = [signal.getsignal(signum) for signum in asked]
+                    assert all(map(callable, handlers)), handlers
+                    assert signal.default_int_handler not in handlers
+                    assert acted() is None
+                    assert sent(first) is None
+                    # Not acted on in any thread but the main one.
+                    elsewhere: list = []
+                    other = threading.Thread(target=lambda: elsewhere.append(acted()))
+                    other.start()
+                    other.join()
+                    assert elsewhere == [None], elsewhere
+                    stop = acted()
+                    if first == signal.SIGINT:
+                        assert type(stop) is KeyboardInterrupt, stop
+                    else:
+                        assert type(stop) is preflight.Terminated, stop
+                        assert stop.signum == first, stop.signum
+                    noted = [sent(signum) for signum in asked]
+                    assert noted == [None] * len(asked), (first, noted)
+                    assert acted() is None
+                after = [signal.getsignal(signum) for signum in asked]
+                assert after == as_they_were, after
+    finally:
+        signal.signal(signal.SIGINT, interrupt)
+
+
+def test_a_signal_noted_and_not_yet_acted_on_is_raised_as_the_run_ends() -> None:
+    """A signal that comes after the run last looked, as its last line is
+    printed, is not lost: the run still ends by it, once the handlers have
+    been put back. So too when the run is ending by an error of its own,
+    which the stop carries as its cause."""
+    if not hasattr(signal, "SIGTERM"):
+        return
+    interrupt = signal.signal(signal.SIGINT, signal.default_int_handler)
+    try:
+        with signals_as(signal.SIG_DFL):
+            handlers = None
+            try:
+                with preflight.stopped_by_signals():
+                    signal.raise_signal(signal.SIGTERM)
+                    handlers = "the block went on"
+            except preflight.Terminated as stop:
+                outcome = stop.signum
+                put_back = signal.getsignal(signal.SIGTERM)
+            else:
+                outcome = put_back = None
+            error = ValueError("the run's own")
+            try:
+                with preflight.stopped_by_signals():
+                    signal.raise_signal(signal.SIGTERM)
+                    raise error
+            except BaseException as raised:  # noqa: BLE001 - kept for the assertion
+                instead = raised
+    finally:
+        signal.signal(signal.SIGINT, interrupt)
+    assert handlers == "the block went on", handlers
+    assert outcome == signal.SIGTERM, outcome
+    assert put_back is signal.SIG_DFL, put_back
+    assert type(instead) is preflight.Terminated, instead
+    assert instead.__cause__ is error, instead.__cause__
+    # A block already ending by a stop raises no second one, whatever raised
+    # the first.
+    for own in (KeyboardInterrupt(), preflight.Terminated(signal.SIGTERM)):
+        interrupt = signal.signal(signal.SIGINT, signal.default_int_handler)
+        try:
+            with signals_as(signal.SIG_DFL):
+                try:
+                    with preflight.stopped_by_signals():
+                        signal.raise_signal(signal.SIGTERM)
+                        raise own
+                except BaseException as raised:  # noqa: BLE001 - kept for the assertion
+                    ended = raised
+        finally:
+            signal.signal(signal.SIGINT, interrupt)
+        assert ended is own, (own, ended)
+
+
+def test_a_block_inside_another_leaves_the_signals_to_it() -> None:
+    """The outer block's handler is the one set, so the inner one takes over
+    no signal. Had it put a record of its own in the outer's place, nothing
+    would ever be noted in it, and a stop in the inner block would wait for
+    the outer one to end."""
+    if not hasattr(signal, "SIGTERM"):
+        return
+    inside = after = None
+    with signals_as(signal.SIG_DFL):
+        try:
+            with preflight.stopped_by_signals(), preflight.stopped_by_signals():
+                signal.raise_signal(signal.SIGTERM)
+                try:
+                    preflight.stop_if_asked()
+                except preflight.Terminated as stop:
+                    inside = stop.signum
+        except preflight.Terminated as stop:
+            after = stop.signum
+        put_back = signal.getsignal(signal.SIGTERM)
+    assert inside == signal.SIGTERM, (inside, after)
+    assert after is None, after
+    assert put_back is signal.SIG_DFL, put_back
+
+
+def test_an_interrupt_as_the_handlers_are_set_or_put_back_leaves_none_behind() -> None:
+    """An interrupt that comes before the run's handler for it is set, or
+    once Python's own is back, raises where it comes. Either way the run's
+    handlers are all put back, and its record cleared: left set, it would
+    make every later run take itself for one nested in this one, and set no
+    handler at all."""
+    if not hasattr(signal, "SIGTERM"):
+        return
+    real = preflight.signal.signal
+    left: list[tuple[object, object]] = []
+    interrupt = real(signal.SIGINT, signal.default_int_handler)
+    try:
+        for when in ("set", "set later", "put back"):
+            def interrupted(signum, handler, when=when):
+                # As Python's own handler would, on an interrupt that comes
+                # just before the run's is set, or just after it is back; or
+                # as a caller's own would, as a later signal's is being set.
+                ours = handler is signal.default_int_handler
+                if signum == signal.SIGINT and when == "set" and not ours:
+                    raise KeyboardInterrupt
+                if signum == preflight.STOP_SIGNALS[-1] and when == "set later" and callable(handler):
+                    raise KeyboardInterrupt
+                previous = real(signum, handler)
+                if signum == signal.SIGINT and when == "put back" and ours:
+                    raise KeyboardInterrupt
+                return previous
+
+            with signals_as(signal.SIG_DFL):
+                # preflight.signal is the process-wide module: restore it.
+                preflight.signal.signal = interrupted
+                try:
+                    with preflight.stopped_by_signals():
+                        pass
+                except KeyboardInterrupt:
+                    pass
+                finally:
+                    preflight.signal.signal = real
+                left.append((preflight._ASKED, signal.getsignal(signal.SIGTERM)))
+                preflight._ASKED = None
+    finally:
+        real(signal.SIGINT, interrupt)
+    assert left == [(None, signal.SIG_DFL)] * 3, left
+
+
+def test_a_command_is_not_started_once_a_stop_has_been_noted() -> None:
+    """A Dart step's commands run one after another in the main thread. A
+    stop noted as one ends, after the run last looked, is acted on before the
+    next is started, not once it is under way."""
+    if not hasattr(signal, "SIGTERM"):
+        return
+    real = preflight.subprocess.Popen
+    made: list[subprocess.Popen] = []
+
+    class Recorded(real):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            made.append(self)
+
+    outcome = None
+    # preflight.subprocess is the process-wide module: restore it.
+    preflight.subprocess.Popen = Recorded
+    try:
+        with signals_as(signal.SIG_DFL), preflight.stopped_by_signals():
+            signal.raise_signal(signal.SIGTERM)
+            preflight.run_command(NOOP, ROOT, threading.Event())
+    except preflight.Terminated as stop:
+        outcome = stop.signum
+    finally:
+        preflight.subprocess.Popen = real
+        for process in made:
+            process.wait(timeout=180)
+    assert not made, "a command was started after a stop was noted"
+    assert outcome == signal.SIGTERM, outcome
+
+
+def test_a_signal_between_steps_is_acted_on_before_the_next_step_is_reported() -> None:
+    """A signal that comes as one step's line is printed stops the run there,
+    though the next step's gate has finished: the run looks as each step
+    ends, and the next line is not printed. (The waits here are made whole,
+    so that only that look can act on it.)"""
+    if not hasattr(signal, "SIGTERM"):
+        return
+    lines: list[str] = []
+    real_finished = preflight._finished
+
+    def finished(futures) -> None:
+        preflight.concurrent.futures.wait(list(futures))
+
+    def reporting(*args, **_kwargs) -> None:
+        lines.append(" ".join(str(arg) for arg in args))
+        if lines[-1].startswith("ok   first"):
+            signal.raise_signal(signal.SIGTERM)
+
+    first = preflight.Step("first", "test first", (NOOP,))
+    second = preflight.Step("second", "test second", (NOOP,))
+    preflight._finished = finished
+    preflight.print = reporting
+    outcome = None
+    try:
+        with steps_for_test(first, second), signals_as(signal.SIG_DFL):
+            invoke()
+    except preflight.Terminated as stop:
+        outcome = stop.signum
+    finally:
+        preflight._finished = real_finished
+        del preflight.print
+    assert outcome == signal.SIGTERM, (outcome, lines)
+    assert [line.split()[:2] for line in lines if line.startswith("ok")] == [["ok", "first"]], lines
+
+
+def test_a_stop_that_ends_the_steps_command_too_is_not_reported_as_its_failure() -> None:
+    """A signal sent to the whole process group, as a terminal's Ctrl-C is,
+    kills the step's command as well as reaching the run, and the step ends
+    by it as a failure, with no wait left to time out and look. The run acts
+    on the signal before it reports the step: a FAIL line here would be a
+    failure that was only the stop. Both for a gate and for a step run in the
+    main thread."""
+    if not hasattr(signal, "SIGTERM"):
+        return
+    real_run_step, real_finished = preflight.run_step, preflight._finished
+    waiting = threading.Event()
+
+    def finished(futures) -> None:
+        waiting.set()
+        real_finished(futures)
+
+    def killed(_step, _stopped):
+        # A gate's ends while the run waits for it, not before.
+        if threading.current_thread() is not threading.main_thread():
+            assert waiting.wait(60), "the run never waited for the gate"
+        signal.raise_signal(signal.SIGTERM)
+        return "fail", "ended by the signal"
+
+    for fast in (True, False):
+        step = preflight.Step("killed", "test killed", (NOOP,), fast=fast)
+        preflight.run_step, preflight._finished = killed, finished
+        waiting.clear()
+        outcome = None
+        try:
+            with steps_for_test(step), signals_as(signal.SIG_DFL):
+                captured = io.StringIO()
+                with contextlib.redirect_stdout(captured):
+                    try:
+                        preflight.main(["--no-lock"])
+                    except preflight.Terminated as stop:
+                        outcome = stop.signum
+                output = captured.getvalue()
+        finally:
+            preflight.run_step, preflight._finished = real_run_step, real_finished
+        assert outcome == signal.SIGTERM, (fast, outcome, output)
+        assert "FAIL" not in output, (fast, output)
+
+
+def test_a_signal_between_steps_is_acted_on_before_the_toolchain_lock_is_taken() -> None:
+    """A signal that comes as a gate's line is printed, with a Dart step
+    next, stops the run before it takes the toolchain lock: a stopped run
+    that took it, or queued for it, would hold up another run for nothing.
+    (The waits here are made whole, so that only the look between steps can
+    act on it.)"""
+    if not hasattr(signal, "SIGTERM"):
+        return
+    lines: list[str] = []
+    tries: list[object] = []
+    real_finished, real_lock = preflight._finished, preflight._lock_exclusive
+
+    def finished(futures) -> None:
+        preflight.concurrent.futures.wait(list(futures))
+
+    def locking(handle) -> None:
+        tries.append(handle)
+        real_lock(handle)
+
+    def reporting(*args, **_kwargs) -> None:
+        lines.append(" ".join(str(arg) for arg in args))
+        if lines[-1].startswith("ok   gate"):
+            signal.raise_signal(signal.SIGTERM)
+
+    gate = preflight.Step("gate", "test gate", (NOOP,))
+    dart = preflight.Step("dart", "test dart", (NOOP,), fast=False)
+    preflight._finished, preflight._lock_exclusive = finished, locking
+    preflight.print = reporting
+    outcome = None
+    try:
+        with private_lock_path(), steps_for_test(gate, dart), signals_as(signal.SIG_DFL):
+            invoke()
+    except preflight.Terminated as stop:
+        outcome = stop.signum
+    finally:
+        preflight._finished, preflight._lock_exclusive = real_finished, real_lock
+        del preflight.print
+    assert outcome == signal.SIGTERM, (outcome, lines)
+    assert tries == [], (tries, lines)
+
+
+def test_a_stop_while_waiting_for_the_toolchain_lock_is_acted_on() -> None:
+    """Another run can hold the toolchain lock for as long as its Dart steps
+    take. A run waiting for it acts on a stop as soon as it would anywhere
+    else, and does not take the lock first."""
+    if not hasattr(signal, "SIGTERM"):
+        return
+    tries: list[float] = []
+    real_lock, real_poll, real_path = preflight._lock_exclusive, preflight.LOCK_POLL_SECONDS, preflight.TOOLCHAIN_LOCK
+    begun = time.monotonic()
+
+    def held_elsewhere(_handle) -> None:
+        tries.append(time.monotonic())
+        if len(tries) == 1:
+            # Comes once the lock has been found held, as the wait begins.
+            signal.raise_signal(signal.SIGTERM)
+        # Given up on after a while, so that a wait that never acts on the
+        # stop fails here and does not hang.
+        if time.monotonic() - begun < 20:
+            raise OSError("held by another run")
+
+    with tempfile.TemporaryDirectory() as directory:
+        preflight._lock_exclusive = held_elsewhere
+        preflight.LOCK_POLL_SECONDS = 5.0
+        preflight.TOOLCHAIN_LOCK = Path(directory) / "lock"
+        interrupt = signal.signal(signal.SIGINT, signal.default_int_handler)
+        try:
+            with signals_as(signal.SIG_DFL), preflight.stopped_by_signals(), contextlib.redirect_stdout(io.StringIO()):
+                try:
+                    with preflight.toolchain_lock():
+                        outcome = "the lock was taken"
+                except preflight.Terminated as stop:
+                    outcome = stop.signum
+        finally:
+            signal.signal(signal.SIGINT, interrupt)
+            preflight._lock_exclusive, preflight.LOCK_POLL_SECONDS, preflight.TOOLCHAIN_LOCK = real_lock, real_poll, real_path
+    assert outcome == signal.SIGTERM, outcome
+    # Acted on between the turns of the wait, not once the lock was tried
+    # again.
+    assert len(tries) == 1, tries
+
+
+def test_two_signals_at_once_raise_one_exception() -> None:
+    """Two signals that are both waiting when the main thread next looks have
+    their handlers run one straight after the other. A second handler that
+    raised would do so inside whatever was cleaning up after the first.
+    Both are sent to this thread while it holds them off, and let in
+    together: neither raises there, and the run acts on one."""
+    if not hasattr(signal, "pthread_sigmask"):
+        return
+    both = (signal.SIGINT, signal.SIGTERM)
+    raised: list[BaseException] = []
+    interrupt = signal.signal(signal.SIGINT, signal.default_int_handler)
+    try:
+        with signals_as(signal.SIG_DFL), preflight.stopped_by_signals():
+            signal.pthread_sigmask(signal.SIG_BLOCK, both)
+            try:
+                for signum in both:
+                    signal.pthread_kill(threading.get_ident(), signum)
+            finally:
+                signal.pthread_sigmask(signal.SIG_UNBLOCK, both)
+            try:
+                preflight.stop_if_asked()
+            except (KeyboardInterrupt, preflight.Terminated) as stop:
+                raised.append(stop)
+                while raised[-1].__context__ is not None:
+                    raised.append(raised[-1].__context__)
+    finally:
+        signal.signal(signal.SIGINT, interrupt)
+    assert len(raised) == 1, raised
+
+
+def test_a_signal_that_was_ignored_stays_ignored() -> None:
+    """A process started with a signal ignored was meant to be left running,
+    and a handler someone else set is theirs: neither is replaced."""
+
+    def theirs(signum: int, _frame: object) -> None:
+        raise _Broke(signum)
+
+    for handler in (signal.SIG_IGN, theirs):
+        with signals_as(handler), preflight.stopped_by_signals():
+            now = [signal.getsignal(signum) for signum in preflight.STOP_SIGNALS]
+            assert now == [handler] * len(now), now
+
+
+def test_a_run_outside_the_main_thread_takes_no_signal() -> None:
+    """Python has signal handlers set, and runs them, in the main thread
+    only. A run started from another has to go without, not fail."""
+    outcome: list[object] = []
+
+    def run() -> None:
+        try:
+            outcome.append(invoke())
+        except BaseException as error:  # noqa: BLE001 - recorded for the assertion
+            outcome.append(error)
+
+    with steps_for_test(RUNNABLE_FAST_STEP), signals_as(signal.SIG_DFL):
+        thread = threading.Thread(target=run)
+        thread.start()
+        thread.join()
+    (result,) = outcome
+    assert isinstance(result, tuple) and result[0] == 0, result
+
+
+def test_a_stop_while_a_module_is_looked_for_is_not_a_missing_module() -> None:
+    """A step that needs a module is skipped where the module cannot be
+    imported, whatever importing it raised. A stop raised in the middle of
+    that import, by a handler of a caller's own (the run's own only notes
+    it), is not the module's doing: taken for it, the run would skip
+    the step and go on, and never stop."""
+    step = preflight.Step("needs", "test needs", (NOOP,), needs_import="preflight_test_module")
+    real = preflight.importlib.import_module
+
+    def stopped(name: str):
+        raise preflight.Terminated(signal.SIGTERM)
+
+    # preflight.importlib is the process-wide module: restore it.
+    preflight.importlib.import_module = stopped
+    try:
+        preflight._unavailable(step)
+    except preflight.Terminated:
+        pass
+    else:
+        raise AssertionError("a stop was taken for a module that is not installed")
+    finally:
+        preflight.importlib.import_module = real
+    # Nor is it an error of a step's own, to anything that catches those.
+    assert not issubclass(preflight.Terminated, Exception)
+
+
+# A run of its own with one step, as the script runs it: it loads the
+# preflight named first and gives it the command (the fourth argument on) as
+# its only step, a Python gate if the second argument is "gate". The signal
+# named third does in it what it does by default, whatever the test's own
+# process was started with: one that is ignored is not this run's to take.
+SIGNALLED_RUN = (
+    "import importlib.util, signal, sys\n"
+    "spec = importlib.util.spec_from_file_location('preflight_in_a_run', sys.argv[1])\n"
+    "preflight = importlib.util.module_from_spec(spec)\n"
+    "sys.modules[spec.name] = preflight\n"
+    "spec.loader.exec_module(preflight)\n"
+    "kind, name = sys.argv[2:4]\n"
+    "step = preflight.Step('hangs', 'test hangs', (tuple(sys.argv[4:]),), fast=kind == 'gate')\n"
+    "preflight.STEPS = (step,)\n"
+    "signal.signal(getattr(signal, name), signal.SIG_DFL)\n"
+    "sys.argv[1:] = ['--all', '--no-lock']\n"
+    "preflight.script()\n"
+)
+
+
+def _signal_stops_the_run(name: str, step_is_fast: bool) -> None:
+    if os.name != "posix":
+        return
+    signum = getattr(signal, name)
+    with tempfile.TemporaryDirectory() as directory:
+        command, files = chain(directory, more=1)
+        said = Path(directory) / "said"
+        with said.open("w", encoding="utf-8") as output:
+            run = subprocess.Popen(
+                (
+                    sys.executable, "-c", SIGNALLED_RUN,
+                    str(SCRIPT), "gate" if step_is_fast else "toolchain", name, *command,
+                ),
+                cwd=ROOT,
+                stdout=output,
+                stderr=subprocess.STDOUT,
+            )
+        numbers: list[int] = []
+        try:
+            began = all(wait_for(file) for file in files)
+            if began:
+                numbers = numbers_in(files)
+                # To the run alone: not to its command, nor what that started.
+                run.send_signal(signum)
+            try:
+                run.wait(timeout=30 if began else 0)
+            except subprocess.TimeoutExpired:
+                pass
+            ended = run.returncode is not None
+            # The command, and where they can be listed, what it started.
+            its = numbers if preflight._listed_here() else numbers[:1]
+            stopped = ended and wait_until(lambda: all(map(_ended, its)), 30)
+        finally:
+            (Path(directory) / "release").write_text("", encoding="utf-8")
+            run.wait(timeout=180)
+            left = not wait_until(lambda: all(map(_ended, numbers)), 180)
+        text = said.read_text(encoding="utf-8")
+        assert began, f"the command never started: {text}"
+        assert not left, "the test left a process behind"
+        assert ended, f"the run went on after {name}: {text}"
+        assert stopped, f"the run ended and left its command running: {text}"
+        # As the signal ends a process that does not handle it, and with
+        # nothing said that the run's own lines do not say.
+        assert run.returncode == -signum, (run.returncode, text)
+        assert "Traceback" not in text, text
+
+
+def test_sigterm_stops_a_python_gate() -> None:
+    """SIGTERM is what `kill` sends, and `timeout --foreground`, and it goes
+    to the run alone. It ended the run where it stood, and the commands the
+    run had started ran on. Now the run stops them, as for an interrupt, and
+    then ends by the signal all the same. The run here is an interpreter of
+    its own, and its command has started a process of its own."""
+    _signal_stops_the_run("SIGTERM", step_is_fast=True)
+
+
+def test_sigterm_stops_a_toolchain_step() -> None:
+    _signal_stops_the_run("SIGTERM", step_is_fast=False)
+
+
+def test_sighup_stops_a_run_too() -> None:
+    """What a terminal sends as it closes, and it ended the run where it
+    stood in the same way."""
+    _signal_stops_the_run("SIGHUP", step_is_fast=True)
+
+
+def test_the_script_ends_through_the_entry_that_ends_by_the_signal() -> None:
+    """The runs above call `script` as the file does when it is run. This is
+    that it does: `main` called there instead would end a stopped run with a
+    traceback and exit 1."""
+    text = SCRIPT.read_text(encoding="utf-8")
+    assert text.endswith('\n\nif __name__ == "__main__":\n    script()\n'), text[-80:]
+
+
+# `script`, with a `main` that does nothing but end as one stopped by SIGTERM
+# does. Beforehand, as the second argument says: "handled" has a handler set
+# for the signal, and "held" has it do nothing to this process.
+STOPPED_SCRIPT = (
+    "import importlib.util, os, signal, sys\n"
+    "spec = importlib.util.spec_from_file_location('preflight_in_a_run', sys.argv[1])\n"
+    "preflight = importlib.util.module_from_spec(spec)\n"
+    "sys.modules[spec.name] = preflight\n"
+    "spec.loader.exec_module(preflight)\n"
+    "def main():\n"
+    "    if sys.argv[2] == 'interrupted':\n"
+    "        raise KeyboardInterrupt\n"
+    "    if sys.argv[2] == 'unheard':\n"
+    "        class Gone:\n"
+    "            def write(self, _text):\n"
+    "                raise OSError(5, 'the terminal has gone')\n"
+    "            def flush(self):\n"
+    "                raise OSError(5, 'the terminal has gone')\n"
+    "        sys.stderr = Gone()\n"
+    "    if sys.argv[2] in ('after an error', 'unheard'):\n"
+    "        with preflight.stopped_by_signals():\n"
+    "            signal.raise_signal(signal.SIGTERM)\n"
+    "            raise ValueError('the run is ending by its own')\n"
+    "    if sys.argv[2] == 'in a turn':\n"
+    "        try:\n"
+    "            raise preflight.subprocess.TimeoutExpired('a turn', 0.1)\n"
+    "        except preflight.subprocess.TimeoutExpired:\n"
+    "            raise preflight.Terminated(signal.SIGTERM)\n"
+    "    if sys.argv[2] == 'handled':\n"
+    "        signal.signal(signal.SIGTERM, lambda signum, frame: None)\n"
+    "    else:\n"
+    "        os.kill = lambda pid, signum: None\n"
+    "    raise preflight.Terminated(signal.SIGTERM)\n"
+    "preflight.main = main\n"
+    "preflight.script()\n"
+    "sys.exit(3)\n"
+)
+
+
+def test_a_stopped_script_ends_by_the_signal_or_as_a_shell_would_say_it_had() -> None:
+    """A run stopped by a signal ends the way the signal ends a process, so
+    that whoever waits for it is told what they were before a run stopped
+    its commands first: whatever was set for the signal in the meantime. And
+    where the signal does nothing to this process, as it does nothing to the
+    first process of a container, the run still ends, with the status a
+    shell gives a command the signal ended. An interrupt is left to Python,
+    which ends the process by it as it always did, having said where it was.
+    A stop that came as the run was ending by an error of its own says that
+    error first, once, and still ends by the signal where it cannot be said;
+    a stop raised in a wait's turn says nothing."""
+    if os.name != "posix":
+        return
+    ended = {}
+    for how in ("handled", "held", "interrupted", "after an error", "unheard", "in a turn"):
+        run = subprocess.run(
+            (sys.executable, "-c", STOPPED_SCRIPT, str(SCRIPT), how),
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=180,
+        )
+        said = run.stdout + run.stderr
+        if how == "interrupted":
+            assert run.stdout == "" and said.rstrip().endswith("KeyboardInterrupt"), said
+        elif how == "after an error":
+            assert run.stdout == "" and said.rstrip().endswith(
+                "ValueError: the run is ending by its own"
+            ), said
+            assert said.count("ValueError: the run is ending by its own") == 1, said
+        else:
+            assert said == "", (how, said)
+        ended[how] = run.returncode
+    assert ended == {
+        "handled": -signal.SIGTERM,
+        "held": 128 + signal.SIGTERM,
+        "interrupted": -signal.SIGINT,
+        "after an error": -signal.SIGTERM,
+        "unheard": -signal.SIGTERM,
+        "in a turn": -signal.SIGTERM,
+    }, ended
 
 
 def test_workflow_app_tests_pass_explicit_jobs() -> None:
@@ -1815,8 +4309,11 @@ def test_core_coverage_driver_forwards_jobs_to_dart_test() -> None:
     class _Done:
         returncode = 0
 
-    def fake_run(command, **_kwargs):
+    envs: list[dict[str, str]] = []
+
+    def fake_run(command, **kwargs):
         commands.append(list(command))
+        envs.append(kwargs.get("env") or {})
         return _Done()
 
     # driver.subprocess is the process-wide module: restore it, or every later
@@ -1835,6 +4332,9 @@ def test_core_coverage_driver_forwards_jobs_to_dart_test() -> None:
     (command,) = commands
     jobs_at = command.index("-j")
     assert command[jobs_at + 1] == "3", command
+    (env,) = envs
+    assert env.get("TZ") == driver.CORE_TEST_TZ, env.get("TZ")
+    assert env.get("PATH") == os.environ.get("PATH"), "the rest of the environment is kept"
 
     seen: list[int] = []
     driver.run = lambda core_dir=None, jobs=None: seen.append(jobs) or 0

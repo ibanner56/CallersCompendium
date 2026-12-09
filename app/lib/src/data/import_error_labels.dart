@@ -28,6 +28,7 @@ String importErrorMessage(AppLocalizations l10n, UrlFetchException error) {
     UrlFetchFailureReason.blockedHost => l10n.importErrorBlockedHost,
     UrlFetchFailureReason.tooManyRedirects => l10n.importErrorTooManyRedirects,
     UrlFetchFailureReason.responseTooLarge => l10n.importErrorResponseTooLarge,
+    UrlFetchFailureReason.backupFile => l10n.archiveIntakeRejectedBackup,
     UrlFetchFailureReason.timeout =>
       error.timeoutSeconds == null
           ? l10n.importErrorUnreachable

@@ -266,7 +266,10 @@ const Duration kDesktopRejectionCooldown = Duration(seconds: 4);
 
 /// Why an incoming file was refused before intake read it, so no path exists.
 enum IncomingFileRejection {
-  /// The file exceeded the incoming-archive size cap while being staged.
+  /// Refused as too large before intake read it: native staging stopped at
+  /// the incoming-archive size cap (or, for a file that opens a full backup's
+  /// envelope, at the backup cap), or a desktop open named a file over the
+  /// backup cap ([DesktopOpenRejection.tooLarge]).
   tooLarge('tooLarge'),
 
   /// A desktop open named a file the app will not read: a network-share or

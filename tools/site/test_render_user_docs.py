@@ -211,6 +211,24 @@ def test_build_refuses_the_build_and_temp_roots_themselves() -> None:
             raise AssertionError(f"container root accepted as --out: {target}")
 
 
+@contextlib.contextmanager
+def _probe_below_build():
+    """A non-empty directory strictly below the checkout's `build/`.
+
+    Under a name of its own each time. With one fixed name, two runs of these
+    tests in one checkout shared the directory, and whichever finished first
+    removed it under the other.
+    """
+    build = REPO_ROOT / "build"
+    build.mkdir(exist_ok=True)
+    probe = Path(tempfile.mkdtemp(prefix="_guard_probe_", dir=build))
+    try:
+        (probe / "index.html").write_text("x", encoding="utf-8")
+        yield probe
+    finally:
+        shutil.rmtree(probe, ignore_errors=True)
+
+
 def test_guard_still_protects_a_checkout_that_lives_under_the_temp_dir() -> None:
     """Regression: with the checkout itself below the system temp directory
     (a CI runner's or an agent's scratch clone), every path in the repository
@@ -229,13 +247,8 @@ def test_guard_still_protects_a_checkout_that_lives_under_the_temp_dir() -> None
                 assert exc.code == 2, target
             else:  # pragma: no cover - only on a regression
                 raise AssertionError(f"checkout path accepted as --out: {target}")
-        below_build = REPO_ROOT / "build" / "_guard_probe_temp_checkout"
-        below_build.mkdir(parents=True, exist_ok=True)
-        try:
-            (below_build / "index.html").write_text("x", encoding="utf-8")
+        with _probe_below_build() as below_build:
             rud._guard_out_dir(below_build)
-        finally:
-            shutil.rmtree(below_build, ignore_errors=True)
     finally:
         tempfile.gettempdir = real
 
@@ -248,13 +261,8 @@ def test_build_allows_directories_strictly_below_build_and_temp() -> None:
         (below_temp / "index.html").write_text("x", encoding="utf-8")
         rud._guard_out_dir(below_temp)
 
-    below_build = REPO_ROOT / "build" / "_guard_probe"
-    below_build.mkdir(parents=True, exist_ok=True)
-    try:
-        (below_build / "index.html").write_text("x", encoding="utf-8")
+    with _probe_below_build() as below_build:
         rud._guard_out_dir(below_build)
-    finally:
-        shutil.rmtree(below_build, ignore_errors=True)
 
 
 def test_build_allows_new_empty_build_and_temp_directories() -> None:

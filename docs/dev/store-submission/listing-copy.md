@@ -20,12 +20,12 @@ file.
 | Field | Store | Limit | Draft |
 |-------|-------|-------|-------|
 | App name | Both | 30 | `Caller's Compendium` |
-| Subtitle | Apple | 30 | `Organize & call contra dances` |
-| Short description | Play | 80 | `A local-first organizer for contra callers—catalog, program, and perform.` |
+| Subtitle | Apple | 30 | `Organize & call dances` |
+| Short description | Play | 80 | `A local-first organizer for dance callers—catalog, program, and perform.` |
 | Promotional text | Apple | 170 | `An open-source dance organizer for Contra, ECD, and Squares callers. Catalog your dances, build set lists, and call from a large-print stage view—completely free.` |
 
-`Caller's Compendium` = 19 chars. `The caller's notebook` = 21. The short
-description above is 73 chars. Verify counts in the console before saving.
+`Caller's Compendium` = 19 chars. `Organize & call dances` = 22. `The caller's notebook` = 21. The short
+description above is 72 chars. Verify counts in the console before saving.
 
 ## Keywords (Apple only)
 
@@ -45,7 +45,7 @@ description below front-loads the important terms naturally.
 ## Full description (both stores)
 
 Apple "Description" and Play "Full description" both allow up to 4000 chars. The
-text below is ~1.9k chars and works verbatim for both. (Apple doesn't render
+text below is ~2.5k chars and works verbatim for both. (Apple doesn't render
 Markdown; Play renders minimal formatting — the plain bullets below are fine for
 both.)
 
@@ -83,7 +83,8 @@ YOUR TERMS (DIALECT)
 
 IMPORTS
 - Bring dances in from The Caller's Box, ContraDB, and Caller's Companion, or from
-  a Caller's Compendium file — through a review-and-commit queue you can undo.
+  a Caller's Compendium file, a spreadsheet or a text file — through a
+  review-and-commit queue you can undo.
 
 YOUR DATA STAYS YOURS
 - Local-first: your collection lives on your device and the app works fully
@@ -126,14 +127,15 @@ GitHub. Tell us your device, the version, and what you were doing.
 
 - **Beta app description:**
   ```
-  Caller's Compendium is a free, offline organizer for contra dance callers:
-  catalog dances, build programs, and call from a large-print Perform mode. This
+  Caller's Compendium is a free, offline organizer for contra, English country
+  and square dance callers: catalog dances, build programs, and call from a
+  large-print Perform mode. This
   beta is for real callers to use it at real gigs and tell us what breaks. No
   account or sign-in; everything works offline. Optional: try an import (paste a
   ContraDB program link) to exercise a network feature.
   ```
 - **Feedback email:** compendium@contra.dance
-- **Marketing URL:** https://ibanner56.github.io/CallersCompendium/
+- **Marketing URL:** https://callerscompendium.com/
 - **Privacy Policy URL:** https://ibanner56.github.io/CallersCompendium/privacy/
 - **What to test:** Collection search, building a Program and viewing the matrix,
   Perform mode at a real dance, switching Dialect, and importing from a source.
@@ -231,8 +233,8 @@ Expected outcome: **Apple 4+ / Google "Everyone."**
 | Gambling / contests | None |
 | Horror / fear themes | None |
 | Mature/suggestive themes | None |
-| **Unrestricted web access / embedded browser** | **No** — the app only fetches specific import URLs the user explicitly provides (or a chosen source's endpoint), over HTTPS, and does not render arbitrary web pages; it is **not** a general web browser. Requests pass an SSRF guard that requires HTTPS and blocks localhost/LAN/reserved addresses. The Caller's Box and ContraDB import sources are further restricted to a fixed host allowlist (`ibiblio.org`/`www.ibiblio.org` under the `/contradance/thecallersbox/` mirror prefix for Caller's Box; `contradb.com`/`www.contradb.com` for ContraDB — #621, #667, #766); only the generic Caller's-Compendium-JSON-file import source still accepts any public DNS host the user supplies, by design, to support a user's own self-hosted JSON export |
-| User-generated content shared publicly / social features | No — sharing is device-to-device (AirDrop / files); there is no public feed or messaging |
+| **Unrestricted web access / embedded browser** | **No** — the app only fetches specific import URLs the user explicitly provides (or a chosen source's endpoint), over HTTPS, and does not render arbitrary web pages; it is **not** a general web browser. Requests pass an SSRF guard that requires HTTPS and blocks localhost/LAN/reserved addresses. The Caller's Box and ContraDB import sources are further restricted to a fixed host allowlist (`ibiblio.org`/`www.ibiblio.org` under the `/contradance/thecallersbox/` mirror prefix for Caller's Box; `contradb.com`/`www.contradb.com` for ContraDB — #621, #667, #766); the generic Caller's-Compendium-JSON-file import source and the calendar import still accept any public DNS host the user supplies, through the same guard, by design: a user's own self-hosted JSON export, and the user's own calendar's iCal address. Outside that guard: published collections and the update check fetch fixed, signed files from the project's own hosts (`analect.callerscompendium.com`, `callerscompendium.com`), and Device Sync talks only to the sync server the user connects to (the project's default or their own), over HTTPS, or plain HTTP to exactly `localhost`/`127.0.0.1` |
+| User-generated content shared publicly / social features | No — sharing is by file (AirDrop / files), and a Device Sync store is reachable by whoever has its sync phrase and readable by whoever runs the sync server; there is no public feed, directory or messaging |
 | Data collection for ads / tracking | None |
 | Made primarily for children | No — a utility for adult callers |
 

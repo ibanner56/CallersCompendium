@@ -336,15 +336,15 @@
   "@confirmDeleteBody": {
     "x-sourceSha256": "1982c62c17d7cede6a6d990e3bdd12866764df6b625654975ff5e3747d9cf404"
   },
-  "confirmDeleteDancesBody": "{count, plural, =1{1 danse sera supprimée. Vous pouvez annuler cette action.} other{{count} danses seront supprimées. Vous pouvez annuler cette action.}}",
+  "confirmDeleteDancesBody": "{count, plural, =1{{count} danse sera supprimée. Vous pouvez annuler cette action.} other{{count} danses seront supprimées. Vous pouvez annuler cette action.}}",
   "@confirmDeleteDancesBody": {
     "x-sourceSha256": "5bf4789578375243769bbeaa1a924d2dfe8584634cac8e15d22e0a36e5aa0519"
   },
-  "confirmDeleteDancesNotShownBody": "{count, plural, =1{1 danse sera supprimée. Votre recherche la masque. Vous pouvez annuler cette action.} other{{count} danses seront supprimées, dont {notShown} masquées par votre recherche. Vous pouvez annuler cette action.}}",
+  "confirmDeleteDancesNotShownBody": "{count, plural, =1{{count} danse sera supprimée. Votre recherche la masque. Vous pouvez annuler cette action.} other{{count} danses seront supprimées, dont {notShown} masquées par votre recherche. Vous pouvez annuler cette action.}}",
   "@confirmDeleteDancesNotShownBody": {
     "x-sourceSha256": "5eec5a5f7dd5f0845c6736bb763c8017983643cfaf238442db0a9c103f98044f"
   },
-  "confirmDeleteProgramHistoryBody": "« {itemLabel} » sera supprimé. {count, plural, =1{1 danse perdra ce programme de son historique d’appel.} other{{count} danses perdront ce programme de leur historique d’appel.}} Vous pouvez annuler cette action.",
+  "confirmDeleteProgramHistoryBody": "« {itemLabel} » sera supprimé. {count, plural, =1{{count} danse perdra ce programme de son historique d’appel.} other{{count} danses perdront ce programme de leur historique d’appel.}} Vous pouvez annuler cette action.",
   "@confirmDeleteProgramHistoryBody": {
     "x-sourceSha256": "30fad0b16608ed5989e0126025b129fb748e6a345ffb2fa0fff3849c477de3d8"
   },
@@ -512,11 +512,11 @@
   "@importCcTermsConfirm": {
     "x-sourceSha256": "1b0448de168148edd809f4ce4001f8c088a17c3cac96626d3314cf74b403b0d6"
   },
-  "importCcTermsAdded": "{count, plural, =1{1 terme ajouté à votre glossaire.} other{{count} termes ajoutés à votre glossaire.}}",
+  "importCcTermsAdded": "{count, plural, =1{{count} terme ajouté à votre glossaire.} other{{count} termes ajoutés à votre glossaire.}}",
   "@importCcTermsAdded": {
     "x-sourceSha256": "88e79ac1192a3ac97f816144d0231cc422aae7f22c000b270ef19b3b7276608f"
   },
-  "importCcTermsFailed": "{count, plural, =1{1 terme n’a pas pu être ajouté : il est trop long, ou votre glossaire est plein.} other{{count} termes n’ont pas pu être ajoutés : ils sont trop longs, ou votre glossaire est plein.}}",
+  "importCcTermsFailed": "{count, plural, =1{{count} terme n’a pas pu être ajouté : il est trop long, ou votre glossaire est plein.} other{{count} termes n’ont pas pu être ajoutés : ils sont trop longs, ou votre glossaire est plein.}}",
   "@importCcTermsFailed": {
     "x-sourceSha256": "8aac2e3b66b96bf668ab23514ffb16793275bb927815be11d3f355dcd4a10885"
   },
@@ -580,7 +580,7 @@
   "@userFigureSwitchConfirmKeepsWording": {
     "x-sourceSha256": "38cbf9dfabe885db16d60fc3b6b10594bf921426b00794f1c979e7307c3045c4"
   },
-  "userFigureSwitchConfirmShorthands": "{count, plural, =1{Son abréviation insérera {name}.} other{Ses {count} abréviations inséreront {name}.}}",
+  "userFigureSwitchConfirmShorthands": "{count, plural, =0{Ses {count} abréviations inséreront {name}.} =1{Son abréviation insérera {name}.} other{Ses {count} abréviations inséreront {name}.}}",
   "@userFigureSwitchConfirmShorthands": {
     "x-sourceSha256": "d4d2a6ad284fafd94197e4b565bfaedc778486cc6870c4ca4b32137325c8edc7"
   },
@@ -612,9 +612,9 @@
   "@glossaryAlsoKnownAs": {
     "x-sourceSha256": "4f8c470505d11f7da49d382956a128ebf4c524ac56893030dc0839da7fcad4f0"
   },
-  "settingsExperimentalGlossaryHeader": "Glossaire et figures personnalisées",
-  "@settingsExperimentalGlossaryHeader": {
-    "x-sourceSha256": "c9b0e297712544f1874fb91612cb2731138f56d1a4d0d9fa314869247b8abd00"
+  "settingsGlossaryTitle": "Glossaire et figures personnalisées",
+  "@settingsGlossaryTitle": {
+    "x-sourceSha256": "3e29d16c752202d44fd6906033da3f64b891c32236a1c3755b7ba9ce6f050762"
   },
   "settingsExperimentalShowGlossaryTitle": "Afficher le glossaire",
   "@settingsExperimentalShowGlossaryTitle": {
@@ -804,47 +804,47 @@
   "@settingsSyncNoticeNewerVersionItems": {
     "x-sourceSha256": "044b9538159b2d04fcd0feee8d85845fd0e4fe9f324f0b85d66408112f366c39"
   },
-  "settingsSyncNoticeCountDance": "{count, plural, =1{1 danse} other{{count} danses}}",
+  "settingsSyncNoticeCountDance": "{count, plural, =1{{count} danse} other{{count} danses}}",
   "@settingsSyncNoticeCountDance": {
     "x-sourceSha256": "494f9853fc3774e0f786711a47fd9eadd58c8bb7368cc1b789ad71cb16de9db3"
   },
-  "settingsSyncNoticeCountProgram": "{count, plural, =1{1 programme} other{{count} programmes}}",
+  "settingsSyncNoticeCountProgram": "{count, plural, =1{{count} programme} other{{count} programmes}}",
   "@settingsSyncNoticeCountProgram": {
     "x-sourceSha256": "a7b7d768632c302855b92c62c230f4bec8af1fd58ced4388e2407d9ecfd42e06"
   },
-  "settingsSyncNoticeCountChoreographer": "{count, plural, =1{1 auteur} other{{count} auteurs}}",
+  "settingsSyncNoticeCountChoreographer": "{count, plural, =1{{count} auteur} other{{count} auteurs}}",
   "@settingsSyncNoticeCountChoreographer": {
     "x-sourceSha256": "171a003eb2a4565b2c1265095bd307f25b7ef6ca9988db00a03c988d994f8c5e"
   },
-  "settingsSyncNoticeCountTag": "{count, plural, =1{1 tag} other{{count} tags}}",
+  "settingsSyncNoticeCountTag": "{count, plural, =1{{count} tag} other{{count} tags}}",
   "@settingsSyncNoticeCountTag": {
     "x-sourceSha256": "bff87bc7807598d089f0add825fc26ceaf1a3466bc048283b66b1445a36e4f29"
   },
-  "settingsSyncNoticeCountCustomField": "{count, plural, =1{1 champ personnalisé} other{{count} champs personnalisés}}",
+  "settingsSyncNoticeCountCustomField": "{count, plural, =1{{count} champ personnalisé} other{{count} champs personnalisés}}",
   "@settingsSyncNoticeCountCustomField": {
     "x-sourceSha256": "65fe8a7695ca928fc1d0a7fa5480f19f68d93ed5e594ec9a74a5fec649afa01b"
   },
-  "settingsSyncNoticeCountDifficulty": "{count, plural, =1{1 niveau de difficulté} other{{count} niveaux de difficulté}}",
+  "settingsSyncNoticeCountDifficulty": "{count, plural, =1{{count} niveau de difficulté} other{{count} niveaux de difficulté}}",
   "@settingsSyncNoticeCountDifficulty": {
     "x-sourceSha256": "04d40f392386c4bca2cc6ca506866b734028e4bc16c2f5abbef99af999cd5658"
   },
-  "settingsSyncNoticeCountPublishedSource": "{count, plural, =1{1 source publiée} other{{count} sources publiées}}",
+  "settingsSyncNoticeCountPublishedSource": "{count, plural, =1{{count} source publiée} other{{count} sources publiées}}",
   "@settingsSyncNoticeCountPublishedSource": {
     "x-sourceSha256": "5fd35655aeb3a7d41d9d815865997b7d085898256ddd11194eea5263b2c393ba"
   },
-  "settingsSyncNoticeCountVenue": "{count, plural, =1{1 lieu} other{{count} lieux}}",
+  "settingsSyncNoticeCountVenue": "{count, plural, =1{{count} lieu} other{{count} lieux}}",
   "@settingsSyncNoticeCountVenue": {
     "x-sourceSha256": "620c1fe04640cc57244f44a579d1c934cbf47edff3a59a7facc8cc3d9f5f877a"
   },
-  "settingsSyncNoticeCountSetting": "{count, plural, =1{1 paramètre} other{{count} paramètres}}",
+  "settingsSyncNoticeCountSetting": "{count, plural, =1{{count} paramètre} other{{count} paramètres}}",
   "@settingsSyncNoticeCountSetting": {
     "x-sourceSha256": "ff0a50b131bbe8edcf51dc54d23235e5089d53704d6a548605bf9b6f132da4c5"
   },
-  "settingsSyncNoticeCountGlossaryEntry": "{count, plural, =1{1 de vos propres figures} other{{count} de vos propres figures}}",
+  "settingsSyncNoticeCountGlossaryEntry": "{count, plural, =1{{count} de vos propres figures} other{{count} de vos propres figures}}",
   "@settingsSyncNoticeCountGlossaryEntry": {
     "x-sourceSha256": "68fc2e794fec98d4ce9e7ebdf6de306fae7ae2eae11a23e0c59f5033212b64ba"
   },
-  "settingsSyncNoticeCountFigureNote": "{count, plural, =1{vos notes sur 1 figure} other{vos notes sur {count} figures}}",
+  "settingsSyncNoticeCountFigureNote": "{count, plural, =1{vos notes sur {count} figure} other{vos notes sur {count} figures}}",
   "@settingsSyncNoticeCountFigureNote": {
     "x-sourceSha256": "d8a9a1a4ceb2c8d27210fecff6147fdceaceb98a415748dabd9f42851eb3176a"
   },
@@ -952,7 +952,7 @@
   "@settingsSyncNoticeAffectedMore": {
     "x-sourceSha256": "8dc9d0f45df2d0a3db76ebea5523ebe0c6c39caf7c19393565ab989263ef4433"
   },
-  "settingsSyncNoticeFromDevices": "{count, plural, =1{Provenant d’un autre appareil.} other{Provenant de {count} autres appareils.}}",
+  "settingsSyncNoticeFromDevices": "{count, plural, =0{Provenant de {count} autres appareils.} =1{Provenant d’un autre appareil.} other{Provenant de {count} autres appareils.}}",
   "@settingsSyncNoticeFromDevices": {
     "x-sourceSha256": "aad552755d7cc30b4282db05b93d127a3e46e698078bb3700d1f18a9ca4a38e4"
   },
@@ -1040,19 +1040,19 @@
   "@syncConflictDifferentHeader": {
     "x-sourceSha256": "84d6e0002322ad146264f381230162338ea145bfb764fddd711a2bee34f6d8e6"
   },
-  "syncConflictSameCount": "{count, plural, =1{1 autre est identique sur les deux} other{{count} autres sont identiques sur les deux}}",
+  "syncConflictSameCount": "{count, plural, =1{{count} autre est identique sur les deux} other{{count} autres sont identiques sur les deux}}",
   "@syncConflictSameCount": {
     "x-sourceSha256": "fcf52610012bbf88d2e76fff98fc39cfe4c7db92d70548c0bd3979679d338499"
   },
-  "syncConflictSummaryOnlyHere": "{count, plural, =1{1 uniquement sur cet appareil} other{{count} uniquement sur cet appareil}}",
+  "syncConflictSummaryOnlyHere": "{count, plural, =1{{count} uniquement sur cet appareil} other{{count} uniquement sur cet appareil}}",
   "@syncConflictSummaryOnlyHere": {
     "x-sourceSha256": "c6ede9b997fd8434dcd71d7de1f695358a5c9f20a3873477855a8363ec408247"
   },
-  "syncConflictSummaryOnlyThere": "{count, plural, =1{1 uniquement sur l’autre appareil} other{{count} uniquement sur l’autre appareil}}",
+  "syncConflictSummaryOnlyThere": "{count, plural, =1{{count} uniquement sur l’autre appareil} other{{count} uniquement sur l’autre appareil}}",
   "@syncConflictSummaryOnlyThere": {
     "x-sourceSha256": "bc95d781f8e6b538fdb271846536bccf10e3f33970ad52d5713862ef97275b38"
   },
-  "syncConflictSummaryChanged": "{count, plural, =1{1 différent} other{{count} différents}}",
+  "syncConflictSummaryChanged": "{count, plural, =1{{count} différent} other{{count} différents}}",
   "@syncConflictSummaryChanged": {
     "x-sourceSha256": "64391f3fa1178a475b7dc823360ab90a5810cbc7c53c63c0fa6ce06d9c59b830"
   },
@@ -1100,7 +1100,7 @@
   "@syncConflictCombineBoth": {
     "x-sourceSha256": "8017d383bfbdc52bb9f107f52e10ab4b2dac54983175f7e9e0c6eabad7f1155e"
   },
-  "syncConflictCombineSummary": "{count, plural, =1{Conserve l’élément des deux appareils} other{Conserve les {count} éléments des deux appareils}}",
+  "syncConflictCombineSummary": "{count, plural, =0{Conserve les {count} éléments des deux appareils} =1{Conserve l’élément des deux appareils} other{Conserve les {count} éléments des deux appareils}}",
   "@syncConflictCombineSummary": {
     "x-sourceSha256": "2208c32919b0b421c5b90c75d4a54c3de99a5e199ec5f64be5eef78c24b9d142"
   },
@@ -1232,7 +1232,7 @@
   "@syncSettingPerformStageTheme": {
     "x-sourceSha256": "371117cd13c35ddd31a24739c2e760f8c29c8dc91e5ae7142e7f4c080614c927"
   },
-  "settingsSyncConflictsSubtitle": "{count, plural, =1{1 élément a été modifié sur deux appareils et attend votre choix.} other{{count} éléments ont été modifiés sur deux appareils et attendent votre choix.}}",
+  "settingsSyncConflictsSubtitle": "{count, plural, =1{{count} élément a été modifié sur deux appareils et attend votre choix.} other{{count} éléments ont été modifiés sur deux appareils et attendent votre choix.}}",
   "@settingsSyncConflictsSubtitle": {
     "x-sourceSha256": "fda77cdb41bdca627b9072e4fd6eb1104fd8e1fdeb8b45a41a83a14cd07b6d01"
   },
@@ -1240,7 +1240,7 @@
   "@settingsSyncConflictsCheckFailed": {
     "x-sourceSha256": "4363c47bc4f05b1ff89993a92a0dc34fa5df1d6e380aec2daa4119bacb18f49e"
   },
-  "commonSyncNowConflictsTooltip": "{count, plural, =1{Synchroniser maintenant (1 élément attend votre choix)} other{Synchroniser maintenant ({count} éléments attendent votre choix)}}",
+  "commonSyncNowConflictsTooltip": "{count, plural, =1{Synchroniser maintenant ({count} élément attend votre choix)} other{Synchroniser maintenant ({count} éléments attendent votre choix)}}",
   "@commonSyncNowConflictsTooltip": {
     "x-sourceSha256": "9f484617ad8c5c7b7f348011989c3612a4c229fe322d59ff138f9d8a769a66d4"
   },
@@ -1268,7 +1268,7 @@
   "@settingsSyncNoticeDeferredInbound": {
     "x-sourceSha256": "395ee35f765d5cec102c6a529736ec0a86de8c5af7835967f616210a342acde2"
   },
-  "settingsSyncNoticePeerNotTaking": "{count, plural, =1{L’appareil {tag} se synchronise mais n’accepte pas 1 modification de cet appareil. Elle est en sécurité ici. L’autre appareil a peut-être besoin d’une mise à jour de l’application, ou la date et l’heure de cet appareil-ci sont peut-être fausses.} other{L’appareil {tag} se synchronise mais n’accepte pas {count} modifications de cet appareil. Elles sont en sécurité ici. L’autre appareil a peut-être besoin d’une mise à jour de l’application, ou la date et l’heure de cet appareil-ci sont peut-être fausses.}}",
+  "settingsSyncNoticePeerNotTaking": "{count, plural, =1{L’appareil {tag} se synchronise mais n’accepte pas {count} modification de cet appareil. Elle est en sécurité ici. L’autre appareil a peut-être besoin d’une mise à jour de l’application, ou la date et l’heure de cet appareil-ci sont peut-être fausses.} other{L’appareil {tag} se synchronise mais n’accepte pas {count} modifications de cet appareil. Elles sont en sécurité ici. L’autre appareil a peut-être besoin d’une mise à jour de l’application, ou la date et l’heure de cet appareil-ci sont peut-être fausses.}}",
   "@settingsSyncNoticePeerNotTaking": {
     "x-sourceSha256": "23d0a5d9e3852253a55eaf588f9a609c8082b70652fe7c8a1556438d0683bfe0"
   },
@@ -1348,15 +1348,15 @@
   "@settingsSyncDeviceLastSharedToday": {
     "x-sourceSha256": "5e3f46323fb0881c0d847cde65ea32c3ccb3141e783d93eeb66021f39d1c675f"
   },
-  "settingsSyncDeviceLastSharedDays": "{count, plural, =1{Dernières modifications partagées hier} other{Dernières modifications partagées il y a {count} jours}}",
+  "settingsSyncDeviceLastSharedDays": "{count, plural, =0{Dernières modifications partagées il y a {count} jours} =1{Dernières modifications partagées hier} other{Dernières modifications partagées il y a {count} jours}}",
   "@settingsSyncDeviceLastSharedDays": {
     "x-sourceSha256": "5130df4cb0edfceee6e54eaee5ce1cfad1d51c50ee88ae649b2ab7efb2b0bb4f"
   },
-  "settingsSyncDeviceLastSharedWeeks": "{count, plural, =1{Dernières modifications partagées il y a environ une semaine} other{Dernières modifications partagées il y a environ {count} semaines}}",
+  "settingsSyncDeviceLastSharedWeeks": "{count, plural, =0{Dernières modifications partagées il y a environ {count} semaines} =1{Dernières modifications partagées il y a environ une semaine} other{Dernières modifications partagées il y a environ {count} semaines}}",
   "@settingsSyncDeviceLastSharedWeeks": {
     "x-sourceSha256": "813cea14ea49014db851c80007f10b72d5a2a42fc61055b5def2c2f36988f3c1"
   },
-  "settingsSyncDeviceWaiting": "{count, plural, =1{1 modification de cet appareil l’attend encore.} other{{count} modifications de cet appareil l’attendent encore.}}",
+  "settingsSyncDeviceWaiting": "{count, plural, =1{{count} modification de cet appareil l’attend encore.} other{{count} modifications de cet appareil l’attendent encore.}}",
   "@settingsSyncDeviceWaiting": {
     "x-sourceSha256": "95b500fa9476a659caa02623419394239d7e50a8ff5311d7d9e7a355db42c042"
   },
@@ -2084,7 +2084,7 @@
   "@themeScreenNoMatches": {
     "x-sourceSha256": "32c5f0cd590d2ee36063a7db9d610bcd10d3236c04877c33ae755d8ff1235695"
   },
-  "themeScreenResultCount": "{count, plural, =1{1 thème} other{{count} thèmes}}",
+  "themeScreenResultCount": "{count, plural, =1{{count} thème} other{{count} thèmes}}",
   "@themeScreenResultCount": {
     "x-sourceSha256": "2933f82c1e64269711caa57b6ac3a996e45c91f2bef60a4e12ca1e6ab06f73e6"
   },
@@ -2632,7 +2632,7 @@
   "@settingsDefaultsDifficultyLevelDuplicate": {
     "x-sourceSha256": "299b0ac11fd2f4ec4a83777cb99396136360e43ecea80e3a74a20d7321b3458d"
   },
-  "settingsDefaultsDifficultyLevelInUse": "{count, plural, =1{1 danse utilise {label}. Modifiez-la d’abord.} other{{count} danses utilisent {label}. Modifiez-les d’abord.}}",
+  "settingsDefaultsDifficultyLevelInUse": "{count, plural, =1{{count} danse utilise {label}. Modifiez-la d’abord.} other{{count} danses utilisent {label}. Modifiez-les d’abord.}}",
   "@settingsDefaultsDifficultyLevelInUse": {
     "x-sourceSha256": "2bce31580a02cfe0023e6f49e9b4bf9ec1419fcc46343bb9a762dc3e6d4eeff7"
   },
@@ -2840,7 +2840,7 @@
   "@settingsDefaultsFigureShorthandsEmptySubtitle": {
     "x-sourceSha256": "382ce4dd053d7d00da7977ee2d015e0b45807365475e06525cbdc390f578b577"
   },
-  "settingsDefaultsFigureShorthandsCountSubtitle": "{count, plural, =1{1 abréviation définie.} other{{count} abréviations définies.}}",
+  "settingsDefaultsFigureShorthandsCountSubtitle": "{count, plural, =1{{count} abréviation définie.} other{{count} abréviations définies.}}",
   "@settingsDefaultsFigureShorthandsCountSubtitle": {
     "x-sourceSha256": "6d4432ee62f376ca6c9fb4472f9d054165689141b59cdf9b70645b0536fb55a1"
   },
@@ -3596,7 +3596,7 @@
   "@settingsGeneralUndoPromptSubtitle": {
     "x-sourceSha256": "a7413035c721cf3d6997e91ef4a1752303c1a97eed468990f59020ff3b97686b"
   },
-  "settingsGeneralUndoPromptSeconds": "{seconds, plural, =1{1 seconde} other{{seconds} secondes}}",
+  "settingsGeneralUndoPromptSeconds": "{seconds, plural, =1{{seconds} seconde} other{{seconds} secondes}}",
   "@settingsGeneralUndoPromptSeconds": {
     "x-sourceSha256": "d8a703be939152a8a89055024319ae900c7817591652a4c19725dc4cd28b77a6"
   },
@@ -3860,7 +3860,7 @@
   "@backupRestored": {
     "x-sourceSha256": "40383528e1b1ee32fcfe833921c4fe7e010762a1628901658710f272a0b15e7e"
   },
-  "backupRestoreRemovedEventRules": "{count, plural, =1{1 règle de soirée a été supprimée, car la sauvegarde ne contient pas sa recherche enregistrée.} other{{count} règles de soirée ont été supprimées, car la sauvegarde ne contient pas leurs recherches enregistrées.}}",
+  "backupRestoreRemovedEventRules": "{count, plural, =1{{count} règle de soirée a été supprimée, car la sauvegarde ne contient pas sa recherche enregistrée.} other{{count} règles de soirée ont été supprimées, car la sauvegarde ne contient pas leurs recherches enregistrées.}}",
   "@backupRestoreRemovedEventRules": {
     "x-sourceSha256": "57482705cc04a138371124f81fb2de69bc1b1aa2ae3970a69b43451f810fa927"
   },
@@ -4152,7 +4152,7 @@
   "@commonUndoFailed": {
     "x-sourceSha256": "e10956ec63c225f047950779827cff618012f8b9487508a0fcbf01222bfb6c8a"
   },
-  "commonUndoAlsoRestores": "{count, plural, =1{Annuler annule aussi 1 modification précédente.} other{Annuler annule aussi {count} modifications précédentes.}}",
+  "commonUndoAlsoRestores": "{count, plural, =1{Annuler annule aussi {count} modification précédente.} other{Annuler annule aussi {count} modifications précédentes.}}",
   "@commonUndoAlsoRestores": {
     "x-sourceSha256": "6f097044dced5882e210464869daf0aa5a6818cffb2ac104f776b5aaec80d510"
   },
@@ -4552,11 +4552,11 @@
   "@collectionGroupOther": {
     "x-sourceSha256": "f97e9da0e3b879f0a9df979ae260a5f7e1371edb127c1862d4f861981166cdc1"
   },
-  "collectionGroupSectionSemantics": "{label}, {count, plural, =1{1 danse} other{{count} danses}}",
+  "collectionGroupSectionSemantics": "{label}, {count, plural, =1{{count} danse} other{{count} danses}}",
   "@collectionGroupSectionSemantics": {
     "x-sourceSha256": "93af04a8f9319ec6cd414c9b5059eee420b4f991ee2c13c6ac74a455c63cdf06"
   },
-  "collectionGroupSectionSelectedSemantics": "{label}, {count, plural, =1{1 danse} other{{count} danses}}, {selected} sélectionnée(s)",
+  "collectionGroupSectionSelectedSemantics": "{label}, {count, plural, =1{{count} danse} other{{count} danses}}, {selected} sélectionnée(s)",
   "@collectionGroupSectionSelectedSemantics": {
     "x-sourceSha256": "a7b4ef10339716e07567ba3b5c66bc77e65bff16373e886fac11540ba76f45f3"
   },
@@ -4684,7 +4684,7 @@
   "@searchToolActiveCount": {
     "x-sourceSha256": "5b8a6a9e19d0ec31c4463cf80c078271b75f4c627707208de400747487479366"
   },
-  "collectionDanceCount": "{count, plural, =1{1 danse} other{{count} danses}}",
+  "collectionDanceCount": "{count, plural, =1{{count} danse} other{{count} danses}}",
   "@collectionDanceCount": {
     "x-sourceSha256": "494f9853fc3774e0f786711a47fd9eadd58c8bb7368cc1b789ad71cb16de9db3"
   },
@@ -4700,19 +4700,19 @@
   "@collectionBatchNoChanges": {
     "x-sourceSha256": "c699aa00b26d36f6dae847bbc716720c946489fb5ed3307a88be0c1f0bc9ee1d"
   },
-  "collectionBatchTagged": "{count, plural, =1{1 danse étiquetée} other{{count} danses étiquetées}}",
+  "collectionBatchTagged": "{count, plural, =1{{count} danse étiquetée} other{{count} danses étiquetées}}",
   "@collectionBatchTagged": {
     "x-sourceSha256": "cbe7b4fcbabe5cfa8891bf463b2152602241a797975bbdc635fe98f032038ccb"
   },
-  "collectionBatchUntagged": "{count, plural, =1{Tags supprimés de 1 danse} other{Tags supprimés de {count} danses}}",
+  "collectionBatchUntagged": "{count, plural, =1{Tags supprimés de {count} danse} other{Tags supprimés de {count} danses}}",
   "@collectionBatchUntagged": {
     "x-sourceSha256": "b83358d097d039e55ea6cd6bf23b1d4b9478ff4babb82aabc88163fccff7fd8e"
   },
-  "collectionBatchLevelSet": "{count, plural, =1{Niveau défini sur 1 danse} other{Niveau défini sur {count} danses}}",
+  "collectionBatchLevelSet": "{count, plural, =1{Niveau défini sur {count} danse} other{Niveau défini sur {count} danses}}",
   "@collectionBatchLevelSet": {
     "x-sourceSha256": "8b3750c7e02dfed410920e3b441f12acaee00b6b7d21855cf2ac7e075f84e5cd"
   },
-  "collectionBatchLevelCleared": "{count, plural, =1{Niveau effacé sur 1 danse} other{Niveau effacé sur {count} danses}}",
+  "collectionBatchLevelCleared": "{count, plural, =1{Niveau effacé sur {count} danse} other{Niveau effacé sur {count} danses}}",
   "@collectionBatchLevelCleared": {
     "x-sourceSha256": "0e77383038a935a4e753bd81028f34847adf85a5d5ee7532b0da2c6efd402971"
   },
@@ -4740,39 +4740,39 @@
   "@collectionEditCustomField": {
     "x-sourceSha256": "67e2b7bfc1b499cb99d02e7506feb51c17d48ecf03512d7aecf52b0ad364440a"
   },
-  "collectionBatchRatingSet": "{count, plural, =1{Note définie sur 1 danse} other{Note définie sur {count} danses}}",
+  "collectionBatchRatingSet": "{count, plural, =1{Note définie sur {count} danse} other{Note définie sur {count} danses}}",
   "@collectionBatchRatingSet": {
     "x-sourceSha256": "f66df4c67eca10b080ee1bbeee68fe7e6b10c095d02d51ee0e43fc59d13924c0"
   },
-  "collectionBatchRatingCleared": "{count, plural, =1{Note effacée sur 1 danse} other{Note effacée sur {count} danses}}",
+  "collectionBatchRatingCleared": "{count, plural, =1{Note effacée sur {count} danse} other{Note effacée sur {count} danses}}",
   "@collectionBatchRatingCleared": {
     "x-sourceSha256": "1431305adfa65f4bfff1262d0dbeb4340cc38ddc8e6e2d06fa4a076b5f0e7318"
   },
-  "collectionBatchStatusSet": "{count, plural, =1{Statut défini sur 1 danse} other{Statut défini sur {count} danses}}",
+  "collectionBatchStatusSet": "{count, plural, =1{Statut défini sur {count} danse} other{Statut défini sur {count} danses}}",
   "@collectionBatchStatusSet": {
     "x-sourceSha256": "94b316f760fe4c3e4fa0ed3b94162b7572848ef749e321ffcc5ec16c63a773b8"
   },
-  "collectionBatchTunesAdded": "{count, plural, =1{Airs ajoutés à 1 danse} other{Airs ajoutés à {count} danses}}",
+  "collectionBatchTunesAdded": "{count, plural, =1{Airs ajoutés à {count} danse} other{Airs ajoutés à {count} danses}}",
   "@collectionBatchTunesAdded": {
     "x-sourceSha256": "531998608282232b5aee10290b6d08465b2d7fb390d3fcb7eb13ab5863128c34"
   },
-  "collectionBatchTunesCleared": "{count, plural, =1{Airs effacés de 1 danse} other{Airs effacés de {count} danses}}",
+  "collectionBatchTunesCleared": "{count, plural, =1{Airs effacés de {count} danse} other{Airs effacés de {count} danses}}",
   "@collectionBatchTunesCleared": {
     "x-sourceSha256": "c9a615b026d869beeff3a4708859f100bef788ae08b867857f19699468fd4f16"
   },
-  "collectionBatchCustomFieldSet": "{count, plural, =1{Champ mis à jour sur 1 danse} other{Champ mis à jour sur {count} danses}}",
+  "collectionBatchCustomFieldSet": "{count, plural, =1{Champ mis à jour sur {count} danse} other{Champ mis à jour sur {count} danses}}",
   "@collectionBatchCustomFieldSet": {
     "x-sourceSha256": "384c0924d5e673359349dfd0ebeb34ff0bf1ae3296396f9eb406383a17b860b5"
   },
-  "collectionBatchCustomFieldCleared": "{count, plural, =1{Champ effacé sur 1 danse} other{Champ effacé sur {count} danses}}",
+  "collectionBatchCustomFieldCleared": "{count, plural, =1{Champ effacé sur {count} danse} other{Champ effacé sur {count} danses}}",
   "@collectionBatchCustomFieldCleared": {
     "x-sourceSha256": "8dc201ced3074421cced8200ab8a82fa8cbb079ad5f865a63a949d65d9f403e1"
   },
-  "collectionBatchDeleted": "{count, plural, =1{1 danse supprimée} other{{count} danses supprimées}}",
+  "collectionBatchDeleted": "{count, plural, =1{{count} danse supprimée} other{{count} danses supprimées}}",
   "@collectionBatchDeleted": {
     "x-sourceSha256": "1ef3b9ba3ecc644ac4da51df5ae5d330a6675b78d8f8784637904fd357bb96e5"
   },
-  "collectionBatchDeletedAnnouncement": "{count, plural, =1{1 danse supprimée. Restaurez-la depuis Récemment supprimées.} other{{count} danses supprimées. Restaurez-les depuis Récemment supprimées.}}",
+  "collectionBatchDeletedAnnouncement": "{count, plural, =1{{count} danse supprimée. Restaurez-la depuis Récemment supprimées.} other{{count} danses supprimées. Restaurez-les depuis Récemment supprimées.}}",
   "@collectionBatchDeletedAnnouncement": {
     "x-sourceSha256": "98143735b6d6afee2ff432c7e58e6599f9b858c2bb1a85405aa6071bbe59d47a"
   },
@@ -4784,7 +4784,7 @@
   "@collectionCalledBadge": {
     "x-sourceSha256": "fd459e1ff69128391990a06ff3815b46479e95b62712393f23167fb2ac383f22"
   },
-  "collectionCalledBadgeSemantic": "{count, plural, =1{appelée 1 fois} other{appelée {count} fois}}",
+  "collectionCalledBadgeSemantic": "{count, plural, =1{appelée {count} fois} other{appelée {count} fois}}",
   "@collectionCalledBadgeSemantic": {
     "x-sourceSha256": "4139e9f7325f076e6cc87e3ffac9d64feec7af9eadbeb0f7fb64c5e999e9a0c0"
   },
@@ -4852,7 +4852,7 @@
   "@collectionFacetVenueSheetTitle": {
     "x-sourceSha256": "aea1b15df626f337de5eb359dd6f7651b9f25a39ddb515b6ab765e1167456d87"
   },
-  "collectionFacetVenuePrograms": "{count, plural, =1{1 programme} other{{count} programmes}}",
+  "collectionFacetVenuePrograms": "{count, plural, =1{{count} programme} other{{count} programmes}}",
   "@collectionFacetVenuePrograms": {
     "x-sourceSha256": "a7b7d768632c302855b92c62c230f4bec8af1fd58ced4388e2407d9ecfd42e06"
   },
@@ -4872,11 +4872,11 @@
   "@collectionFacetWithinNever": {
     "x-sourceSha256": "a523b2ac225d3979beb78fe0272ba337772b159e4932f6e27b7df2bce6384a42"
   },
-  "collectionFacetWithinMonths": "{count, plural, =1{1 mois} other{{count} mois}}",
+  "collectionFacetWithinMonths": "{count, plural, =1{{count} mois} other{{count} mois}}",
   "@collectionFacetWithinMonths": {
     "x-sourceSha256": "66be719ed3455ce0c8690aabb3c822e941f268edc163a37a050194e1f6d12926"
   },
-  "collectionFacetWithinMonthsSaved": "{count, plural, =1{1 mois, enregistré} other{{count} mois, enregistrés}}",
+  "collectionFacetWithinMonthsSaved": "{count, plural, =1{{count} mois, enregistré} other{{count} mois, enregistrés}}",
   "@collectionFacetWithinMonthsSaved": {
     "x-sourceSha256": "e5c28ec8c3e855b65f5fa34934c782e7072929fddd7960b0195263ddf3a2670b"
   },
@@ -5248,7 +5248,7 @@
   "@collectionBatchTagRemoveConfirm": {
     "x-sourceSha256": "c3812fc4acb861d5182fc2b8155f327f736fbe5e5eb86a7bd7afcb6dc5497282"
   },
-  "collectionBatchRatingStars": "{count, plural, =1{1 étoile} other{{count} étoiles}}",
+  "collectionBatchRatingStars": "{count, plural, =1{{count} étoile} other{{count} étoiles}}",
   "@collectionBatchRatingStars": {
     "x-sourceSha256": "4f1f603d2061b857cfc0f58d80d85923467f62b25acd926d93467d42304aa1be"
   },
@@ -5320,7 +5320,7 @@
   "@danceFiguresEmpty": {
     "x-sourceSha256": "8f22773e556767be04a5cee8f2df5fe2bafb16d8c8b903018a8a7e8688652b09"
   },
-  "danceFigureBeats": "{beats, plural, =1{1 temps} other{{beats} temps}}",
+  "danceFigureBeats": "{beats, plural, =1{{beats} temps} other{{beats} temps}}",
   "@danceFigureBeats": {
     "x-sourceSha256": "b1c2cd5ecb9cd06da41bcdc00cc188ef57533504a89a622f5a0146c65ac22144"
   },
@@ -5328,11 +5328,11 @@
   "@exportNamedPhrases": {
     "x-sourceSha256": "6e23f847cf631cba44e5527430ca33c1bbc4601a0baa3b666316ec7100121909"
   },
-  "exportPhrasesOfBars": "{phrases, plural, =1{1 phrase} other{{phrases} phrases}} de {bars}",
+  "exportPhrasesOfBars": "{phrases, plural, =1{{phrases} phrase} other{{phrases} phrases}} de {bars}",
   "@exportPhrasesOfBars": {
     "x-sourceSha256": "a5fc6e852e22719b520ff09870833a509a26c2932c166d5be070e716834eab63"
   },
-  "exportBarsOfBeats": "{bars} à {beats, plural, =1{1 temps} other{{beats} temps}}",
+  "exportBarsOfBeats": "{bars} à {beats, plural, =1{{beats} temps} other{{beats} temps}}",
   "@exportBarsOfBeats": {
     "x-sourceSha256": "0a1d6b88d1e154c4f42490efb109a2798d5425b29e8e011eba70b73f73158ca0"
   },
@@ -5368,11 +5368,11 @@
   "@danceEditorHalfBarRefused": {
     "x-sourceSha256": "93140ef37e7658ae19604224df5f4f69822740dcf1121a0648c365663385774b"
   },
-  "danceEditorMeterFigureBarsKept": "Les temps des figures ont été modifiés pour que chacune garde ses mesures, désormais de {beatsPerBar, plural, =1{1 temps} other{{beatsPerBar} temps}}.",
+  "danceEditorMeterFigureBarsKept": "Les temps des figures ont été modifiés pour que chacune garde ses mesures, désormais de {beatsPerBar, plural, =1{{beatsPerBar} temps} other{{beatsPerBar} temps}}.",
   "@danceEditorMeterFigureBarsKept": {
     "x-sourceSha256": "6dd8845f7d30905e881b3012a37ed97ac11868106a6f9124446e6278d1a54689"
   },
-  "danceEditorMeterFigureBarsNotKept": "Temps des figures inchangés : toutes les figures ne pouvaient pas garder exactement leurs mesures, elles se lisent donc en mesures de {beatsPerBar, plural, =1{1 temps} other{{beatsPerBar} temps}}. Vérifiez-les.",
+  "danceEditorMeterFigureBarsNotKept": "Temps des figures inchangés : toutes les figures ne pouvaient pas garder exactement leurs mesures, elles se lisent donc en mesures de {beatsPerBar, plural, =1{{beatsPerBar} temps} other{{beatsPerBar} temps}}. Vérifiez-les.",
   "@danceEditorMeterFigureBarsNotKept": {
     "x-sourceSha256": "efc7fb0ae0879a42dc8ca78dac63969b6dad4a686b93bc5fffa490eb031faee1"
   },
@@ -5552,7 +5552,7 @@
   "@danceCallingHistoryError": {
     "x-sourceSha256": "6fd4c38aaf09f9e6346e81d53d4316cccd03bc7f638fc3b71133b1bd900d7947"
   },
-  "danceVenueCallCount": "{count, plural, =1{Appelée 1 fois à {venue}} other{Appelée {count} fois à {venue}}}",
+  "danceVenueCallCount": "{count, plural, =1{Appelée {count} fois à {venue}} other{Appelée {count} fois à {venue}}}",
   "@danceVenueCallCount": {
     "x-sourceSha256": "0046b9ca011ff24c3e6640bd63f208089cd477cee692ff4cceccdcf06ca835e1"
   },
@@ -5600,19 +5600,19 @@
   "@danceOpenProgramSemantic": {
     "x-sourceSha256": "ac9dc7d84be297484bafef672b35209e7ed6bd2f9bb2e73580e9ebde7bf2aca4"
   },
-  "danceHalfStatsFirstHalf": "{count, plural, =1{Appelée 1 fois en première partie} other{Appelée {count} fois en première partie}}",
+  "danceHalfStatsFirstHalf": "{count, plural, =1{Appelée {count} fois en première partie} other{Appelée {count} fois en première partie}}",
   "@danceHalfStatsFirstHalf": {
     "x-sourceSha256": "3efe62a8d2f8fb81914295b63d0f199cae90a012cd8a7a4ff01d91d73a9ccd8f"
   },
-  "danceHalfStatsSecondHalf": "{count, plural, =1{1 fois en deuxième partie} other{{count} fois en deuxième partie}}",
+  "danceHalfStatsSecondHalf": "{count, plural, =1{{count} fois en deuxième partie} other{{count} fois en deuxième partie}}",
   "@danceHalfStatsSecondHalf": {
     "x-sourceSha256": "bd5783a784edaec9e4a0ac1f862c42a215ea716263324626fbe1b866f96e6fda"
   },
-  "danceHalfStatsOpened": "{count, plural, =1{a ouvert la première partie 1 fois} other{a ouvert la première partie {count} fois}}",
+  "danceHalfStatsOpened": "{count, plural, =1{a ouvert la première partie {count} fois} other{a ouvert la première partie {count} fois}}",
   "@danceHalfStatsOpened": {
     "x-sourceSha256": "93519af92e402ac7b9912f42941572317240d39c12be12dbba42e5686ea73e2d"
   },
-  "danceHalfStatsClosed": "{count, plural, =1{a clôturé la soirée (dernière danse de la deuxième partie) 1 fois} other{a clôturé la soirée (dernière danse de la deuxième partie) {count} fois}}",
+  "danceHalfStatsClosed": "{count, plural, =1{a clôturé la soirée (dernière danse de la deuxième partie) {count} fois} other{a clôturé la soirée (dernière danse de la deuxième partie) {count} fois}}",
   "@danceHalfStatsClosed": {
     "x-sourceSha256": "c8dfd66c3baad96dc104467cb7386a2fbdbe41bf862b9099a1611454ec0cbbf7"
   },
@@ -5676,7 +5676,7 @@
   "@programsAddAgainTitle": {
     "x-sourceSha256": "f99872aa4d82f914408cba53f419d396218e55ec34b2757febfd2835fde9027c"
   },
-  "programsAddAgainBody": "{count, plural, =1{« {danceTitle} » est déjà dans « {programTitle} ». L’ajouter à nouveau ?} other{« {danceTitle} » est déjà {count} fois dans « {programTitle} ». L’ajouter à nouveau ?}}",
+  "programsAddAgainBody": "{count, plural, =0{« {danceTitle} » est déjà {count} fois dans « {programTitle} ». L’ajouter à nouveau ?} =1{« {danceTitle} » est déjà dans « {programTitle} ». L’ajouter à nouveau ?} other{« {danceTitle} » est déjà {count} fois dans « {programTitle} ». L’ajouter à nouveau ?}}",
   "@programsAddAgainBody": {
     "x-sourceSha256": "489e328703df7401f74e0d08100e3ed5f693229fa2296e272b58d3bf737011c9"
   },
@@ -6162,7 +6162,7 @@
     "description": "Helper text under the program dialect field: where the dialect applies.",
     "x-sourceSha256": "6fbb6e1c0ad1bfc6fe359ec31e2e33a162ea584cba751c917c105d4903950aa7"
   },
-  "programsWarningCount": "{count, plural, =1{1 avertissement} other{{count} avertissements}}",
+  "programsWarningCount": "{count, plural, =1{{count} avertissement} other{{count} avertissements}}",
   "@programsWarningCount": {
     "x-sourceSha256": "7f05e54a2893e67cbc9b430e4241be22129ef91244315d13ad8a33a56cb1bb5a"
   },
@@ -6218,7 +6218,7 @@
   "@programsListEmptyBody": {
     "x-sourceSha256": "ff56d4c33f7922abf4d4bfa250dc63518b46a2853c1c8e88d515525c6639bc83"
   },
-  "programsCount": "{count, plural, =1{1 programme} other{{count} programmes}}",
+  "programsCount": "{count, plural, =1{{count} programme} other{{count} programmes}}",
   "@programsCount": {
     "x-sourceSha256": "a7b7d768632c302855b92c62c230f4bec8af1fd58ced4388e2407d9ecfd42e06"
   },
@@ -6254,7 +6254,7 @@
   "@programsSummaryPay": {
     "x-sourceSha256": "edb750f88d3e102e12c717b828d27067d77e472f20bd2854687d637c09d4df1d"
   },
-  "programsSetListHeader": "Liste de sets ({count, plural, =1{1 danse} other{{count} danses}})",
+  "programsSetListHeader": "Liste de sets ({count, plural, =1{{count} danse} other{{count} danses}})",
   "@programsSetListHeader": {
     "x-sourceSha256": "2bdbaeaf4dad5019b3e017aae262fab73e2b630c3e675a2e8fcf0beb5daf11e8"
   },
@@ -6290,7 +6290,7 @@
   "@programsPerformed": {
     "x-sourceSha256": "ea15100e35349e59fe49158944d163a3b870118a2a893a797ff3a05bb806b388"
   },
-  "programsDanceCount": "{count, plural, =1{1 danse} other{{count} danses}}",
+  "programsDanceCount": "{count, plural, =1{{count} danse} other{{count} danses}}",
   "@programsDanceCount": {
     "x-sourceSha256": "494f9853fc3774e0f786711a47fd9eadd58c8bb7368cc1b789ad71cb16de9db3"
   },
@@ -6526,11 +6526,11 @@
   "@commonDone": {
     "x-sourceSha256": "11a6767d5674c7e45f7e00dc525762275b3a48491ad6045427d2609cc496c516"
   },
-  "programsMatrixSemanticLabel": "Matrice de programmation : {danceCount} danses par {moveCount, plural, =1{1 mouvement} other{{moveCount} mouvements}}",
+  "programsMatrixSemanticLabel": "Matrice de programmation : {danceCount} danses par {moveCount, plural, =1{{moveCount} mouvement} other{{moveCount} mouvements}}",
   "@programsMatrixSemanticLabel": {
     "x-sourceSha256": "796444e814dc03ab3c43c8c7c94eda4964bb7fd87e7c1e990ab53899efb712b0"
   },
-  "programsMatrixOmittedCaption": "{count, plural, =1{1 créneau texte libre} other{{count} créneaux texte libre}} (pauses, notes) omis — la matrice affiche uniquement les danses.",
+  "programsMatrixOmittedCaption": "{count, plural, =1{{count} créneau texte libre} other{{count} créneaux texte libre}} (pauses, notes) omis — la matrice affiche uniquement les danses.",
   "@programsMatrixOmittedCaption": {
     "x-sourceSha256": "82f5856ecf62b9ca32acf5c706251045400d2276e3a88d60a61d5a58f3f82d4c"
   },
@@ -6774,7 +6774,7 @@
   "@performAddNote": {
     "x-sourceSha256": "63565c0485fec4f743719849734553a5d7947f5962ec9e831e3bce131b3c47fb"
   },
-  "performAlternatesCount": "{count, plural, =1{1 alternative} other{{count} alternatives}}",
+  "performAlternatesCount": "{count, plural, =1{{count} alternative} other{{count} alternatives}}",
   "@performAlternatesCount": {
     "x-sourceSha256": "f1cae7b6c6d63028252b473eaae253f3bc9ae007e11b5becf7bb26b86b018678"
   },
@@ -6850,7 +6850,7 @@
   "@performPauseTimers": {
     "x-sourceSha256": "18b85c0574b83bcd592f1959021cfd910c460a5bfccd2c80a7280d81fb4fe196"
   },
-  "performTimingSemantic": "Temps du programme {programTime}, temps du créneau {slotTime}{hasPlanned, select, yes{, prévu {planned, plural, =1{1 minute} other{{planned} minutes}} : {walkthrough} minutes de déroulé et {dance} minutes de danse} other{}}{manual, select, yes{, déroulé terminé à {actual}{direction, select, over{, {delta} de plus que prévu} under{, {delta} de moins que prévu} other{, comme prévu}}} other{}}{walkthroughComplete, select, yes{, déroulé terminé} other{}}{over, select, yes{, dépassement du temps prévu} other{}}{paused, select, yes{, en pause} other{}}",
+  "performTimingSemantic": "Temps du programme {programTime}, temps du créneau {slotTime}{hasPlanned, select, yes{, prévu {planned, plural, =1{{planned} minute} other{{planned} minutes}} : {walkthrough} minutes de déroulé et {dance} minutes de danse} other{}}{manual, select, yes{, déroulé terminé à {actual}{direction, select, over{, {delta} de plus que prévu} under{, {delta} de moins que prévu} other{, comme prévu}}} other{}}{walkthroughComplete, select, yes{, déroulé terminé} other{}}{over, select, yes{, dépassement du temps prévu} other{}}{paused, select, yes{, en pause} other{}}",
   "@performTimingSemantic": {
     "x-sourceSha256": "01bd1a6f6039355065cf9bfeda8e220c463f9738472835c5838843737801f3dc"
   },
@@ -7198,7 +7198,7 @@
   "@exportSlotAuthorSuffix": {
     "x-sourceSha256": "79ac564bb32e62bcab69cdf18ff4753eae39a6616fe7569f062ab5795c484347"
   },
-  "exportBeatsLabel": "{count, plural, =1{1 temps} other{{count} temps}}",
+  "exportBeatsLabel": "{count, plural, =1{{count} temps} other{{count} temps}}",
   "@exportBeatsLabel": {
     "x-sourceSha256": "cea968646a87fe6d3b7829baf8627aa0f6250dfefffc3750240af12828a26f56"
   },
@@ -7314,7 +7314,7 @@
   "@exportMatrixLegendCollisionBeats": {
     "x-sourceSha256": "0a365ce270024cc558afcc42e8145ea39eac9b4782a421d840c23c22c66eafb4"
   },
-  "exportMatrixOmittedCaption": "{count, plural, =1{1 créneau texte libre} other{{count} créneaux texte libre}} (pauses, notes) omis — la matrice affiche uniquement les danses.",
+  "exportMatrixOmittedCaption": "{count, plural, =1{{count} créneau texte libre} other{{count} créneaux texte libre}} (pauses, notes) omis — la matrice affiche uniquement les danses.",
   "@exportMatrixOmittedCaption": {
     "x-sourceSha256": "e0d9473b7bc6d55ffa119bf9cca749256aaebb7ed7acc683270c9a3ca095b09d"
   },
@@ -7366,7 +7366,7 @@
   "@collectionOnlineSearchFieldHint": {
     "x-sourceSha256": "03053cc3b96975f6adb099758a30e45cfc058fcc55e2c276cf63d976d5253c79"
   },
-  "onlineResultCount": "{count, plural, =1{1 résultat en ligne} other{{count} résultats en ligne}}",
+  "onlineResultCount": "{count, plural, =1{{count} résultat en ligne} other{{count} résultats en ligne}}",
   "@onlineResultCount": {
     "x-sourceSha256": "70de997e28d65e0ec02101f962391063f42342840a6f2cac9cf35619abaead8e"
   },
@@ -7530,7 +7530,7 @@
   "@importProgramCreateError": {
     "x-sourceSha256": "2db69890bb968cc25ba47a694ad7d00d805ff5d229d7d8378a9641d962722ffe"
   },
-  "importProgramCommitted": "« {title} » importé — {slots, plural, =1{1 créneau} other{{slots} créneaux}} ({linked} liés, {notes, plural, =1{1 note} other{{notes} notes}}).",
+  "importProgramCommitted": "« {title} » importé — {slots, plural, =1{{slots} créneau} other{{slots} créneaux}} ({linked} liés, {notes, plural, =1{{notes} note} other{{notes} notes}}).",
   "@importProgramCommitted": {
     "x-sourceSha256": "a1a4877d16d3889771c3a497ebe7127e81b3ced85e2c2b7c060cb35c583b64ac"
   },
@@ -7634,7 +7634,7 @@
   "@importContraDbProgramCancelled": {
     "x-sourceSha256": "1d3503572c33320c378aa50426153e772cc031e22e055e58a5d02ac3cb4367aa"
   },
-  "importContraDbActivityCount": "{activities, plural, =1{1 activité} other{{activities} activités}} ({dances, plural, =1{1 danse} other{{dances} danses}}, {notes, plural, =1{1 note} other{{notes} notes}})",
+  "importContraDbActivityCount": "{activities, plural, =1{{activities} activité} other{{activities} activités}} ({dances, plural, =1{{dances} danse} other{{dances} danses}}, {notes, plural, =1{{notes} note} other{{notes} notes}})",
   "@importContraDbActivityCount": {
     "x-sourceSha256": "daa88207884e597a966a7016042d636ce053de951a712b16c3cb3d71b5167ffa"
   },
@@ -7710,7 +7710,7 @@
   "@importPlaintextSearchError": {
     "x-sourceSha256": "4065a25a0005fde71be5a269921a3b0de9413c328a2a3b19e3e02399f63bb85f"
   },
-  "importPlaintextSlotCount": "{count, plural, =1{1 créneau} other{{count} créneaux}}",
+  "importPlaintextSlotCount": "{count, plural, =1{{count} créneau} other{{count} créneaux}}",
   "@importPlaintextSlotCount": {
     "x-sourceSha256": "caa898d6da7283b1c6390e2d3c4bc26411578269d37aff2208672d7bc25efc30"
   },
@@ -7814,7 +7814,7 @@
   "@importReviewTitleListCount": {
     "x-sourceSha256": "623845c215ddf90e5c747169a737c77bef148631cae06d84cba17a1596422b58"
   },
-  "importReviewTitleListDuplicates": "{count, plural, =1{1 titre répété ignoré} other{{count} titres répétés ignorés}}",
+  "importReviewTitleListDuplicates": "{count, plural, =1{{count} titre répété ignoré} other{{count} titres répétés ignorés}}",
   "@importReviewTitleListDuplicates": {
     "x-sourceSha256": "572e699a910422ee893e9e03f9649fbbf42c3c1b8a3bdb84514f0403ec343ce9"
   },
@@ -7834,7 +7834,7 @@
   "@importReviewCommitProgress": {
     "x-sourceSha256": "638a82e1af18343b000eb7a1690db38a44a87a31536ccb6b4496c6ae9265759d"
   },
-  "importReviewTitleListPasted": "{count, plural, =1{1 titre collé} other{{count} titres collés}}",
+  "importReviewTitleListPasted": "{count, plural, =1{{count} titre collé} other{{count} titres collés}}",
   "@importReviewTitleListPasted": {
     "x-sourceSha256": "e524b5247662541304b96807c83d4083646529514f126b7c2fca33e917ac08b9"
   },
@@ -7858,19 +7858,19 @@
   "@importReviewMetadataSource": {
     "x-sourceSha256": "f8cd93f784e1604a9602292564fd69fc104ba62b0a0c595a327d6ecaa7e570e0"
   },
-  "importReviewTitleListToImport": "{count, plural, =1{1 à importer} other{{count} à importer}}",
+  "importReviewTitleListToImport": "{count, plural, =1{{count} à importer} other{{count} à importer}}",
   "@importReviewTitleListToImport": {
     "x-sourceSha256": "ed5d8c84d3679287fd91967f4079a251a82ce8eb09368aedb5721b0bba80d1c4"
   },
-  "importReviewTitleListAmbiguous": "{count, plural, =1{1 nécessite un choix} other{{count} nécessitent un choix}}",
+  "importReviewTitleListAmbiguous": "{count, plural, =1{{count} nécessite un choix} other{{count} nécessitent un choix}}",
   "@importReviewTitleListAmbiguous": {
     "x-sourceSha256": "8230a822286c32eb258d0ddcd3096a7404f6800f78a3ed9db0f147ffdc7949d4"
   },
-  "importReviewTitleListOwned": "{count, plural, =1{1 déjà dans votre collection} other{{count} déjà dans votre collection}}",
+  "importReviewTitleListOwned": "{count, plural, =1{{count} déjà dans votre collection} other{{count} déjà dans votre collection}}",
   "@importReviewTitleListOwned": {
     "x-sourceSha256": "072d9a081e67bab0b9cb3b84928f86726fdf0788d475110ddd406b389d71c98b"
   },
-  "importReviewTitleListNotFound": "{count, plural, =1{1 introuvable} other{{count} introuvables}}",
+  "importReviewTitleListNotFound": "{count, plural, =1{{count} introuvable} other{{count} introuvables}}",
   "@importReviewTitleListNotFound": {
     "x-sourceSha256": "08530aa2d73ef53a78148bfaec4f36b0d6765bdd14150018c086d2b9306830c9"
   },
@@ -8486,7 +8486,7 @@
   "@importReviewWillImport": {
     "x-sourceSha256": "5d3515671323ca3ab9c69f123456d4f616810c518680a31ffb0fe2de5ee85b92"
   },
-  "importReviewWillImportPrograms": "Comprend également {count, plural, =1{1 programme} other{{count} programmes}}.",
+  "importReviewWillImportPrograms": "Comprend également {count, plural, =1{{count} programme} other{{count} programmes}}.",
   "@importReviewWillImportPrograms": {
     "x-sourceSha256": "02d48a8f12ec1fab822e068e3abf116c9f5c51510fb336c183e9a110ccde3d04"
   },
@@ -8582,19 +8582,19 @@
   "@importReviewOptionLink": {
     "x-sourceSha256": "1810b96d67888bc8245f7786dc3583508c6180055b2fe28922df8ec4d13baf05"
   },
-  "importReviewOverwriteWarning": "{count, plural, =1{1 danse existante sera écrasée} other{{count} danses existantes seront écrasées}}",
+  "importReviewOverwriteWarning": "{count, plural, =1{{count} danse existante sera écrasée} other{{count} danses existantes seront écrasées}}",
   "@importReviewOverwriteWarning": {
     "x-sourceSha256": "32e898771354de5a51675debb5473f13fe146fec3e2bf8e86485fb3f27407f54"
   },
-  "importReviewReimportWarning": "{count, plural, =1{La ré-importation remplace les figures, la formation et la progression d’une danse existante, et peut changer sa forme de danse. Sa note, ses tags et ses notes restent.} other{La ré-importation remplace les figures, la formation et la progression de {count} danses existantes, et peut changer leur forme de danse. Leurs notes, tags et remarques restent.}}",
+  "importReviewReimportWarning": "{count, plural, =0{La ré-importation remplace les figures, la formation et la progression de {count} danses existantes, et peut changer leur forme de danse. Leurs notes, tags et remarques restent.} =1{La ré-importation remplace les figures, la formation et la progression d’une danse existante, et peut changer sa forme de danse. Sa note, ses tags et ses notes restent.} other{La ré-importation remplace les figures, la formation et la progression de {count} danses existantes, et peut changer leur forme de danse. Leurs notes, tags et remarques restent.}}",
   "@importReviewReimportWarning": {
     "x-sourceSha256": "d548797b9b55577a86321e62a9cd95264b667b0b4ee7d8341c4720c765bb06d3"
   },
-  "importReviewReimportTitleWarning": "{count, plural, =1{L’une d’elles reprend aussi le titre et l’auteur du fichier.} other{{count} d’entre elles reprennent aussi le titre et l’auteur du fichier.}}",
+  "importReviewReimportTitleWarning": "{count, plural, =0{{count} d’entre elles reprennent aussi le titre et l’auteur du fichier.} =1{L’une d’elles reprend aussi le titre et l’auteur du fichier.} other{{count} d’entre elles reprennent aussi le titre et l’auteur du fichier.}}",
   "@importReviewReimportTitleWarning": {
     "x-sourceSha256": "f1695458fa6aac28fb41eb780c35447bbbab515fceffe9ce59dd8866c14c0e4f"
   },
-  "importReviewReimportRemovesWarning": "{count, plural, =1{L’une d’elles change de forme de danse et perd sa référence Barnes ou sa marque « Commence improper », comme l’indique sa ligne.} other{{count} d’entre elles changent de forme de danse et perdent leur référence Barnes ou leur marque « Commence improper », comme l’indiquent leurs lignes.}}",
+  "importReviewReimportRemovesWarning": "{count, plural, =0{{count} d’entre elles changent de forme de danse et perdent leur référence Barnes ou leur marque « Commence improper », comme l’indiquent leurs lignes.} =1{L’une d’elles change de forme de danse et perd sa référence Barnes ou sa marque « Commence improper », comme l’indique sa ligne.} other{{count} d’entre elles changent de forme de danse et perdent leur référence Barnes ou leur marque « Commence improper », comme l’indiquent leurs lignes.}}",
   "@importReviewReimportRemovesWarning": {
     "x-sourceSha256": "3bd6dcb210e55143abec4c67880a29c51fee28c9fdfc2439acb1240a90e0dcd8"
   },
@@ -8606,11 +8606,11 @@
   "@importReviewComplete": {
     "x-sourceSha256": "a9c747fe220f0a9f1cf16923b4fd8d8dc7d11e9f15a58eeb28d1c7c769267185"
   },
-  "sharedImportSoftCapWarning": "{count, plural, =1{Cet import contient 1 élément — plus que prévu pour un partage normal.} other{Cet import contient {count} éléments — plus que prévu pour un partage normal.}}",
+  "sharedImportSoftCapWarning": "{count, plural, =1{Cet import contient {count} élément — plus que prévu pour un partage normal.} other{Cet import contient {count} éléments — plus que prévu pour un partage normal.}}",
   "@sharedImportSoftCapWarning": {
     "x-sourceSha256": "2d67a897d4ecda16b89d9690a2f7300c9969e2fc874a5f4b6e73a93961cfa5f6"
   },
-  "sharedImportProgramsOnly": "{count, plural, =1{Ce partage contient 1 programme et aucune danse.} other{Ce partage contient {count} programmes et aucune danse.}}",
+  "sharedImportProgramsOnly": "{count, plural, =1{Ce partage contient {count} programme et aucune danse.} other{Ce partage contient {count} programmes et aucune danse.}}",
   "@sharedImportProgramsOnly": {
     "x-sourceSha256": "15aefeb2289ff8575bb68e5527da094f93c18c28f4091aa9ed8884892f3b9253"
   },
@@ -8654,7 +8654,7 @@
   "@importReviewProgramNotes": {
     "x-sourceSha256": "f0d200093b45fbc3d9ec78cdcca8ee9337de0ccabec50527c532c3f2f3f6673b"
   },
-  "importReviewNotes": "{count, plural, =1{1 remarque :} other{{count} remarques :}}",
+  "importReviewNotes": "{count, plural, =1{{count} remarque :} other{{count} remarques :}}",
   "@importReviewNotes": {
     "x-sourceSha256": "024bca658e563e09d66070ddee25f4c452159aaef5acb22a0028f6d85accd77e"
   },
@@ -8762,7 +8762,7 @@
   "@importReviewVariationRemoved": {
     "x-sourceSha256": "4118fb4fed0ecec996876cae9dc97177e50fb5f8702ddd8a26eff63813cfd6aa"
   },
-  "importReviewVariationMoreDifferences": "{count, plural, =1{1 différence supplémentaire non affichée} other{{count} différences supplémentaires non affichées}}",
+  "importReviewVariationMoreDifferences": "{count, plural, =1{{count} différence supplémentaire non affichée} other{{count} différences supplémentaires non affichées}}",
   "@importReviewVariationMoreDifferences": {
     "x-sourceSha256": "05861c4863fa82211b37e5eb145d0720256a63c385e50a42afb8a7f38c12b728"
   },
@@ -8894,7 +8894,7 @@
   "@danceEditorPhraseRowsInvalid": {
     "x-sourceSha256": "136099aeff18e01fd168bc79ef22b4d6f416ab4f52bacc44c997852a7e31de66"
   },
-  "danceEditorPhraseRowsSummary": "{labels} · {beats, plural, =1{1 temps} other{{beats} temps}}",
+  "danceEditorPhraseRowsSummary": "{labels} · {beats, plural, =1{{beats} temps} other{{beats} temps}}",
   "@danceEditorPhraseRowsSummary": {
     "x-sourceSha256": "20214a3d4f5e9106147b26c337e5e7e79c565f84e9d2fd7add17b4345dbd5627"
   },
@@ -9042,7 +9042,7 @@
   "@settingsWalkthroughSnippetsEmptyBody": {
     "x-sourceSha256": "3c5ac18eb708b647a15b8448fd0d681ea743f557bf1abb49724a0ce43e6685ee"
   },
-  "settingsWalkthroughSnippetsCount": "{count, plural, =1{1 extrait} other{{count} extraits}}",
+  "settingsWalkthroughSnippetsCount": "{count, plural, =1{{count} extrait} other{{count} extraits}}",
   "@settingsWalkthroughSnippetsCount": {
     "x-sourceSha256": "69ad021cf25f5c7b69ff8a939a4181e955ddf77b53fc3c7ceb4d17e4ca12d9ab"
   },
@@ -9414,7 +9414,7 @@
   "@validationSequenceSpanNoRoom": {
     "x-sourceSha256": "97810e6b9ede26094cde824e19231d33c0149ab076d3f9157c2025a6a594fae9"
   },
-  "validationOtherFormFigures": "Cette danse est de type {danceForm}, mais {count, plural, =1{1 figure vient} other{{count} figures viennent}} de {figureForm}. Elles restent telles quelles, mais le sélecteur de figures ne propose que des figures {pickerForm}.",
+  "validationOtherFormFigures": "Cette danse est de type {danceForm}, mais {count, plural, =1{{count} figure vient} other{{count} figures viennent}} de {figureForm}. Elles restent telles quelles, mais le sélecteur de figures ne propose que des figures {pickerForm}.",
   "@validationOtherFormFigures": {
     "x-sourceSha256": "c9ecc275ac684f779261f8efede22076a2dd84f87b5d8b0f4ec812630fbc8e77"
   },
@@ -9726,11 +9726,11 @@
   "@danceEditorTypeFigureAnnouncement": {
     "x-sourceSha256": "6e79b14acebce619661dbe4568ca7be28d3755a35bf3f86da7e2636df5393af1"
   },
-  "danceEditorFreeTextFiguresAddedAnnouncement": "{count, plural, =1{1 figure ajoutée. Saisissez-en une autre ou appuyez sur Échap pour terminer.} other{{count} figures ajoutées. Saisissez-en une autre ou appuyez sur Échap pour terminer.}}",
+  "danceEditorFreeTextFiguresAddedAnnouncement": "{count, plural, =1{{count} figure ajoutée. Saisissez-en une autre ou appuyez sur Échap pour terminer.} other{{count} figures ajoutées. Saisissez-en une autre ou appuyez sur Échap pour terminer.}}",
   "@danceEditorFreeTextFiguresAddedAnnouncement": {
     "x-sourceSha256": "c4d66c29eef8a2480eeff9c01651a491f5f23569bc7a17aa9f6d79d0e522c6ed"
   },
-  "danceEditorFreeTextFiguresAddedConfirmation": "{count, plural, =1{1 figure ajoutée. Saisissez-en une autre ou choisissez « Terminer l’ajout » quand vous avez fini.} other{{count} figures ajoutées. Saisissez-en une autre ou choisissez « Terminer l’ajout » quand vous avez fini.}}",
+  "danceEditorFreeTextFiguresAddedConfirmation": "{count, plural, =1{{count} figure ajoutée. Saisissez-en une autre ou choisissez « Terminer l’ajout » quand vous avez fini.} other{{count} figures ajoutées. Saisissez-en une autre ou choisissez « Terminer l’ajout » quand vous avez fini.}}",
   "@danceEditorFreeTextFiguresAddedConfirmation": {
     "x-sourceSha256": "492ea68521c3329c5c4c55e7a94ffcd161f61c8240efbc69ae6d9bccc84aca55"
   },
@@ -9738,11 +9738,11 @@
   "@danceEditorFreeTextFinish": {
     "x-sourceSha256": "822ab693183cc7a79d852b38ab77f9b77de01e7a750b9e29d7aa0b4ce22e2c2a"
   },
-  "danceEditorFreeTextFinishedAnnouncement": "{count, plural, =1{1 figure ajoutée.} other{{count} figures ajoutées.}}",
+  "danceEditorFreeTextFinishedAnnouncement": "{count, plural, =1{{count} figure ajoutée.} other{{count} figures ajoutées.}}",
   "@danceEditorFreeTextFinishedAnnouncement": {
     "x-sourceSha256": "5b20631febe204eefea272194085884fb6a762be6f2643b898e4d183f96d4796"
   },
-  "danceEditorFreeTextRowReplacedAnnouncement": "{count, plural, =1{Figure remplacée.} other{Figure remplacée par {count} figures.}}",
+  "danceEditorFreeTextRowReplacedAnnouncement": "{count, plural, =0{Figure remplacée par {count} figures.} =1{Figure remplacée.} other{Figure remplacée par {count} figures.}}",
   "@danceEditorFreeTextRowReplacedAnnouncement": {
     "x-sourceSha256": "692f1ac40a943ce8eda3d48e21914b9660167c3563fa0bce6ed3422af96115de"
   },
@@ -9810,7 +9810,7 @@
   "@figureTextSheetSummary": {
     "x-sourceSha256": "8d628e840de30c093887423e7f1d919896e3bb934d2e8856bdf02ba9d3673733"
   },
-  "figureTextSheetUnrecognizedSummary": "{count, plural, =1{1 ligne n’est pas reconnue. Elle sera ajoutée comme figure non reconnue avec son texte, pour que vous la corrigiez.} other{{count} lignes ne sont pas reconnues. Elles seront ajoutées comme figures non reconnues avec leur texte, pour que vous les corrigiez.}}",
+  "figureTextSheetUnrecognizedSummary": "{count, plural, =1{{count} ligne n’est pas reconnue. Elle sera ajoutée comme figure non reconnue avec son texte, pour que vous la corrigiez.} other{{count} lignes ne sont pas reconnues. Elles seront ajoutées comme figures non reconnues avec leur texte, pour que vous les corrigiez.}}",
   "@figureTextSheetUnrecognizedSummary": {
     "x-sourceSha256": "c8437f40374bbc82b0a64d4ff94ab7ce5f2748c5d770c23cdbf0dc43431520ac"
   },
@@ -9922,7 +9922,7 @@
   "@danceEditorCompoundSemantic": {
     "x-sourceSha256": "24498eb89526ea5fa53aab4ce10493fcb73caadfba10f08eb270271d88f317be"
   },
-  "danceEditorCompoundExpandsTo": "Devient {count, plural, =1{1 figure} other{{count} figures}} ({timing}) à l’enregistrement de la danse.",
+  "danceEditorCompoundExpandsTo": "Devient {count, plural, =1{{count} figure} other{{count} figures}} ({timing}) à l’enregistrement de la danse.",
   "@danceEditorCompoundExpandsTo": {
     "x-sourceSha256": "6659b0dda494b4a7344193e7a6b1c4b05d0342a65903ec1044cfbb5704793685"
   },
@@ -10030,11 +10030,11 @@
   "@danceEditorSequenceGroupLabel": {
     "x-sourceSha256": "7e4967a5972cb2a9a45945a1f8f1df5edaa478ec05637dd024badf9f3001a4a5"
   },
-  "danceEditorSequenceGroupSemantic": "Groupe de séquence, {count, plural, =1{1 figure} other{{count} figures}} dans l’ordre, {timing} au total.",
+  "danceEditorSequenceGroupSemantic": "Groupe de séquence, {count, plural, =1{{count} figure} other{{count} figures}} dans l’ordre, {timing} au total.",
   "@danceEditorSequenceGroupSemantic": {
     "x-sourceSha256": "379574cf8af029a03f56b50e36c660416498bcb03690cfd6d86663c1eda2ffd0"
   },
-  "danceEditorSequenceTotalBeats": "{beats, plural, =1{1 temps au total} other{{beats} temps au total}}",
+  "danceEditorSequenceTotalBeats": "{beats, plural, =1{{beats} temps au total} other{{beats} temps au total}}",
   "@danceEditorSequenceTotalBeats": {
     "x-sourceSha256": "5939821f14dca9d0edb89c7b340aed8f7f16bc24d1b4d9b2a185dbf77b5e63c8"
   },
@@ -10070,7 +10070,7 @@
   "@danceEditorModifierGroupLabel": {
     "x-sourceSha256": "5fbaec7eb90bb422be9b4c33a4dc92db129cae61869384f857c3779a7d09d10b"
   },
-  "danceEditorModifierGroupSemantic": "Groupe de modificateurs, {count, plural, =1{1 figure} other{{count} figures}}, {timing}.",
+  "danceEditorModifierGroupSemantic": "Groupe de modificateurs, {count, plural, =1{{count} figure} other{{count} figures}}, {timing}.",
   "@danceEditorModifierGroupSemantic": {
     "x-sourceSha256": "d79126e8fc54e0abbc294a089b0693e192bdfea17971172bc5cf2b47c33ed888"
   },
@@ -10106,7 +10106,7 @@
   "@danceEditorMeanwhileGroupLabel": {
     "x-sourceSha256": "182377025ac57fc5f2a7008a610a8c7a268dda54f8f347f02758ccdc58a73dc1"
   },
-  "danceEditorMeanwhileGroupSemantic": "Groupe simultané, {count, plural, =1{1 figure simultanée} other{{count} figures simultanées}}, partageant {timing}.",
+  "danceEditorMeanwhileGroupSemantic": "Groupe simultané, {count, plural, =1{{count} figure simultanée} other{{count} figures simultanées}}, partageant {timing}.",
   "@danceEditorMeanwhileGroupSemantic": {
     "x-sourceSha256": "5db458c33f2241131c95a9250d7a50aad649320be1da2abdbf4e8967ea43cdcd"
   },
@@ -10166,7 +10166,7 @@
   "@danceEditorLingoStylingHelper": {
     "x-sourceSha256": "dad9477c721781411e575d8ab7388d8d97b37402d9399db55fad5096e3c992ca"
   },
-  "danceEditorBeatTotalFreeForm": "{total, plural, =1{Total : 1 temps} other{Total : {total} temps}}",
+  "danceEditorBeatTotalFreeForm": "{total, plural, =1{Total : {total} temps} other{Total : {total} temps}}",
   "@danceEditorBeatTotalFreeForm": {
     "x-sourceSha256": "a1cfbb9bd59bce9b9b0d49d0c2b52224055e648f0c2206584d0ffb345d4b2a88"
   },
@@ -10350,7 +10350,7 @@
   "@startupEcdConvertConfirm": {
     "x-sourceSha256": "5cd425f518c2e59a42b8b70008e62212d41060cc25916cfc47ad64383f9be745"
   },
-  "startupEcdConvertSnackbar": "{count, plural, one{1 danse convertie en Anglaise (ECD).} other{{count} danses converties en Anglaise (ECD).}}",
+  "startupEcdConvertSnackbar": "{count, plural, one{{count} danse convertie en Anglaise (ECD).} other{{count} danses converties en Anglaise (ECD).}}",
   "@startupEcdConvertSnackbar": {
     "x-sourceSha256": "eeac5cbd9f6ed8ecf6dde0028562b4784e4bb60d89a2a74630e423c760473b31"
   },
@@ -10462,7 +10462,7 @@
   "@commandPaletteHighlightedResult": {
     "x-sourceSha256": "cb00ceb52224a6c9e0a0a28855223161c92e559d446b086f116c9737f893e001"
   },
-  "commandPaletteResultCount": "{count, plural, =1{1 résultat} other{{count} résultats}}",
+  "commandPaletteResultCount": "{count, plural, =1{{count} résultat} other{{count} résultats}}",
   "@commandPaletteResultCount": {
     "x-sourceSha256": "62b6ed1de359687cf1d95537469cd963f3b78e80a0a9e90500f732beca07ee51"
   },
@@ -10746,15 +10746,15 @@
   "@importUserFiguresConfirm": {
     "x-sourceSha256": "4db8fd825e193f10caf5fed91a2fc807ae9c5bb1faa3d21ea564c14be4c32171"
   },
-  "importUserFiguresFailed": "{count, plural, =1{Impossible d’enregistrer 1 figure dans votre glossaire.} other{Impossible d’enregistrer {count} figures dans votre glossaire.}}",
+  "importUserFiguresFailed": "{count, plural, =1{Impossible d’enregistrer {count} figure dans votre glossaire.} other{Impossible d’enregistrer {count} figures dans votre glossaire.}}",
   "@importUserFiguresFailed": {
     "x-sourceSha256": "22e2e0776e691f202e12413984c593a93aab633789c1c71617a802521d0f556c"
   },
-  "importShorthandSeedComplete": "{count, plural, =1{1 abréviation créée} other{{count} abréviations créées}}",
+  "importShorthandSeedComplete": "{count, plural, =1{{count} abréviation créée} other{{count} abréviations créées}}",
   "@importShorthandSeedComplete": {
     "x-sourceSha256": "4b16fa73556a34ddd3b3e99d44b7d17d04410503bd5b3f367c763e98d681f8aa"
   },
-  "importShorthandSeedUnreadableNote": "{count, plural, =1{1 bouton d’appel a été ignoré, car son texte n’est pas lisible comme des figures.} other{{count} boutons d’appel ont été ignorés, car leur texte n’est pas lisible comme des figures.}}",
+  "importShorthandSeedUnreadableNote": "{count, plural, =1{{count} bouton d’appel a été ignoré, car son texte n’est pas lisible comme des figures.} other{{count} boutons d’appel ont été ignorés, car leur texte n’est pas lisible comme des figures.}}",
   "@importShorthandSeedUnreadableNote": {
     "x-sourceSha256": "0ec6d6e0d9fbfd5fc20298be7553040b5c2ad552b7114d7c8e7e5d97e77e2e28"
   },
@@ -10762,7 +10762,7 @@
   "@importShorthandSeedRoomHint": {
     "x-sourceSha256": "2486bd93c8a033677b79c781f5a84d088bf2c106a2af5d1539e6e21f8442a368"
   },
-  "importShorthandSeedLimitSkipped": "{skipped, plural, =1{1 abréviation n’a pas été ajoutée car la liste est pleine (limite {max}). Supprimez-en une pour en ajouter une autre.} other{{skipped} abréviations n’ont pas été ajoutées car la liste est pleine (limite {max}). Supprimez-en une pour en ajouter une autre.}}",
+  "importShorthandSeedLimitSkipped": "{skipped, plural, =1{{skipped} abréviation n’a pas été ajoutée car la liste est pleine (limite {max}). Supprimez-en une pour en ajouter une autre.} other{{skipped} abréviations n’ont pas été ajoutées car la liste est pleine (limite {max}). Supprimez-en une pour en ajouter une autre.}}",
   "@importShorthandSeedLimitSkipped": {
     "x-sourceSha256": "e7d4eb6a17610c93cd026e329d45fc8c38bc0bd0e121c083b2d852d61de0b4df"
   },
@@ -10778,7 +10778,7 @@
   "@themeEditorContrastAllPass": {
     "x-sourceSha256": "3526148d3eec7db5e89497fd44aae49f37df648165e297b90378a5827d8ad240"
   },
-  "themeEditorContrastFailing": "{count, plural, =1{1 paire de contraste inférieure au WCAG AA. Vous pouvez quand même enregistrer, mais certains textes pourraient être difficiles à lire.} other{{count} paires de contraste inférieures au WCAG AA. Vous pouvez quand même enregistrer, mais certains textes pourraient être difficiles à lire.}}",
+  "themeEditorContrastFailing": "{count, plural, =1{{count} paire de contraste inférieure au WCAG AA. Vous pouvez quand même enregistrer, mais certains textes pourraient être difficiles à lire.} other{{count} paires de contraste inférieures au WCAG AA. Vous pouvez quand même enregistrer, mais certains textes pourraient être difficiles à lire.}}",
   "@themeEditorContrastFailing": {
     "x-sourceSha256": "61b8535e31ee1a77c1b76417f564a9d45f32b7e6460cfc3bbb0f153c6d47d874"
   },
@@ -10818,7 +10818,7 @@
   "@reparseConfirmTitle": {
     "x-sourceSha256": "916df060629bfa63cab06226e6bba78c949e70efb4185b11cf48c355f3983643"
   },
-  "reparseConfirmBody": "Cette action va revérifier {figureCount, plural, =1{1 figure} other{{figureCount} figures}} dans {danceCount, plural, =1{1 danse} other{{danceCount} danses}}. Vos tags, notes, évaluations et tout le reste sur chaque danse sont conservés exactement tels quels. Seules les figures reconnaissant désormais un mouvement connu sont remplacées.",
+  "reparseConfirmBody": "Cette action va revérifier {figureCount, plural, =1{{figureCount} figure} other{{figureCount} figures}} dans {danceCount, plural, =1{{danceCount} danse} other{{danceCount} danses}}. Vos tags, notes, évaluations et tout le reste sur chaque danse sont conservés exactement tels quels. Seules les figures reconnaissant désormais un mouvement connu sont remplacées.",
   "@reparseConfirmBody": {
     "x-sourceSha256": "d844a10ea886eafd0e4255081864704d63617c33a29087f789a08eb53b62ae64"
   },
@@ -10834,7 +10834,7 @@
   "@reparseNothingUpgradedSnack": {
     "x-sourceSha256": "f8055ff64d4ee5d6480f683481f4b9150c9bc21f71b39e1c2b1eea0f0d2a448d"
   },
-  "reparseUpgradedSnack": "Figures non reconnues mises à niveau dans {danceCount, plural, =1{1 danse} other{{danceCount} danses}}.",
+  "reparseUpgradedSnack": "Figures non reconnues mises à niveau dans {danceCount, plural, =1{{danceCount} danse} other{{danceCount} danses}}.",
   "@reparseUpgradedSnack": {
     "x-sourceSha256": "6aaf67601c9e985f33be404cdd03e33972ca12ca7a26c04aedc584eb1c132723"
   },
@@ -10842,15 +10842,15 @@
   "@reparseScreenTitle": {
     "x-sourceSha256": "09986bfa1a3b540109bfbffa20fb6b90fe81a71981346b4804a92291624bb393"
   },
-  "reparseIntro": "La reconnaissance améliorée des figures peut mettre à niveau {figureCount, plural, =1{1 figure} other{{figureCount} figures}} dans {danceCount, plural, =1{1 danse} other{{danceCount} danses}}. Passez en revue ci-dessous, puis confirmez — rien ne change tant que vous ne le faites pas, et tous vos tags, évaluations et notes sont préservés.",
+  "reparseIntro": "La reconnaissance améliorée des figures peut mettre à niveau {figureCount, plural, =1{{figureCount} figure} other{{figureCount} figures}} dans {danceCount, plural, =1{{danceCount} danse} other{{danceCount} danses}}. Passez en revue ci-dessous, puis confirmez — rien ne change tant que vous ne le faites pas, et tous vos tags, évaluations et notes sont préservés.",
   "@reparseIntro": {
     "x-sourceSha256": "737df52db51313372af2268e3830207a5c447a3c16a05beebb547dc4dea57eb7"
   },
-  "reparsePreviewCount": "{count, plural, =1{1 figure} other{{count} figures}} à mettre à niveau",
+  "reparsePreviewCount": "{count, plural, =1{{count} figure} other{{count} figures}} à mettre à niveau",
   "@reparsePreviewCount": {
     "x-sourceSha256": "5e81ac6dc0e37912d485ad1ba526eb9b82757ce79179b64fa5ca085090e82128"
   },
-  "reparseUpgradeButton": "Mettre à niveau {danceCount, plural, =1{1 danse} other{{danceCount} danses}}",
+  "reparseUpgradeButton": "Mettre à niveau {danceCount, plural, =1{{danceCount} danse} other{{danceCount} danses}}",
   "@reparseUpgradeButton": {
     "x-sourceSha256": "d2809540e93bba422ed680f5259c97858f796e18ed6822198a5299032089ee9d"
   },
@@ -10874,15 +10874,15 @@
   "@ecdMigrationScreenTitle": {
     "x-sourceSha256": "d9775b54e95a37e98b9294d1d74a61f4f6323b05b6981526d9a9ff3970a6de1b"
   },
-  "ecdMigrationIntro": "{danceCount, plural, =1{1 danse anglaise utilise} other{{danceCount} danses anglaises utilisent}} encore des mouvements de contra, des figures non reconnues ou une formation de contra. Choisissez les danses à convertir, puis confirmez. Un mouvement sans équivalent anglais clair reste tel quel.",
+  "ecdMigrationIntro": "{danceCount, plural, =1{{danceCount} danse anglaise utilise} other{{danceCount} danses anglaises utilisent}} encore des mouvements de contra, des figures non reconnues ou une formation de contra. Choisissez les danses à convertir, puis confirmez. Un mouvement sans équivalent anglais clair reste tel quel.",
   "@ecdMigrationIntro": {
     "x-sourceSha256": "6f23acc161ddf9f456a5ec4b1019189fe79399382860a9d48e41118c5ea70325"
   },
-  "ecdMigrationPreviewMoves": "{count, plural, =1{1 mouvement à convertir} other{{count} mouvements à convertir}}",
+  "ecdMigrationPreviewMoves": "{count, plural, =1{{count} mouvement à convertir} other{{count} mouvements à convertir}}",
   "@ecdMigrationPreviewMoves": {
     "x-sourceSha256": "0f8ff9a408e38cc9f1500e27e949c83c3c8f6963cf8e6b78cb79fb06706a5e29"
   },
-  "ecdMigrationPreviewLines": "{count, plural, =1{1 figure non reconnue désormais lue} other{{count} figures non reconnues désormais lues}}",
+  "ecdMigrationPreviewLines": "{count, plural, =1{{count} figure non reconnue désormais lue} other{{count} figures non reconnues désormais lues}}",
   "@ecdMigrationPreviewLines": {
     "x-sourceSha256": "fbe73fbaf73be4a53f71d06e5a43b9a94f8b0ced16824bc4465ca1cc5c54b94f"
   },
@@ -10890,7 +10890,7 @@
   "@ecdMigrationPreviewShape": {
     "x-sourceSha256": "bb61ce45b99ce5325dd4fd39541815b8e3ff4ca0a5dac0ca5d333d789622684e"
   },
-  "ecdMigrationConvertButton": "Convertir {danceCount, plural, =1{1 danse} other{{danceCount} danses}}",
+  "ecdMigrationConvertButton": "Convertir {danceCount, plural, =1{{danceCount} danse} other{{danceCount} danses}}",
   "@ecdMigrationConvertButton": {
     "x-sourceSha256": "47cb97b506b6a165b9f9684beb34b846f018bdc09b14a13d1f8581ddf47ae377"
   },
@@ -10898,7 +10898,7 @@
   "@ecdMigrationConfirmTitle": {
     "x-sourceSha256": "d521ef97fc49216d751ebb1e92a36235526ba4266712d8adf5c4ece626205271"
   },
-  "ecdMigrationConfirmBody": "Cela modifie les figures et la formation de {danceCount, plural, =1{1 danse} other{{danceCount} danses}}. Les tags, notes, évaluations et tout le reste sont conservés. Cette action est irréversible : faites peut-être une sauvegarde d’abord.",
+  "ecdMigrationConfirmBody": "Cela modifie les figures et la formation de {danceCount, plural, =1{{danceCount} danse} other{{danceCount} danses}}. Les tags, notes, évaluations et tout le reste sont conservés. Cette action est irréversible : faites peut-être une sauvegarde d’abord.",
   "@ecdMigrationConfirmBody": {
     "x-sourceSha256": "9ddc48f2bad456b7159fee8e61bed0d76513bd74b92d3c91f13bc509e3165a4f"
   },
@@ -10906,7 +10906,7 @@
   "@ecdMigrationConfirmAction": {
     "x-sourceSha256": "5cd425f518c2e59a42b8b70008e62212d41060cc25916cfc47ad64383f9be745"
   },
-  "ecdMigrationDoneSnack": "{danceCount, plural, =1{1 danse convertie.} other{{danceCount} danses converties.}}",
+  "ecdMigrationDoneSnack": "{danceCount, plural, =1{{danceCount} danse convertie.} other{{danceCount} danses converties.}}",
   "@ecdMigrationDoneSnack": {
     "x-sourceSha256": "c93d396cef0ea9615f2b7ad0395c6fa5a3c94392f39eeedb4b268f76ecb431a3"
   },
@@ -10930,7 +10930,7 @@
   "@ecdMigrationErrorTitle": {
     "x-sourceSha256": "1a7715832f03dbfc860a97d03640b9113b20255c907b08dfffdd938636d60169"
   },
-  "customFieldsDeleteInUse": "Impossible de supprimer « {label} » : encore utilisé par {count, plural, =1{1 danse} other{{count} danses}}. Supprimez d’abord la valeur de toutes les danses.",
+  "customFieldsDeleteInUse": "Impossible de supprimer « {label} » : encore utilisé par {count, plural, =1{{count} danse} other{{count} danses}}. Supprimez d’abord la valeur de toutes les danses.",
   "@customFieldsDeleteInUse": {
     "x-sourceSha256": "3216847c71408f8c115cc0f639621a7a700926cf3c3d29fe2bcce0948156a556"
   },
@@ -11258,7 +11258,7 @@
   "@recentlyDeletedPurgeKept": {
     "x-sourceSha256": "29d344f488fbcbdbbdc8e17d8d6358128afea550a4c66dd889dd374a6e0b5350"
   },
-  "recentlyDeletedPurgeCountdown": "Suppression automatique dans {days, plural, =1{1 jour} other{{days} jours}}",
+  "recentlyDeletedPurgeCountdown": "Suppression automatique dans {days, plural, =1{{days} jour} other{{days} jours}}",
   "@recentlyDeletedPurgeCountdown": {
     "x-sourceSha256": "ef3aba7c4913f844ce760d972fe46fe202637a46bfe9e53bff33001ce63be0a6"
   },
@@ -11342,7 +11342,7 @@
   "@venueLinkOfferBody": {
     "x-sourceSha256": "51f75c042050f5a79ba5f14516a49da5b3bf3d2f11225d81acffb37a5b7b00f8"
   },
-  "venueLinkOfferRow": "« {name} » : {count, plural, =1{1 programme} other{{count} programmes}}",
+  "venueLinkOfferRow": "« {name} » : {count, plural, =1{{count} programme} other{{count} programmes}}",
   "@venueLinkOfferRow": {
     "x-sourceSha256": "4d04bde8d9bba17dd1863c976f0b44af90e5e4a552d45ff5d9110d7c1130d7e5"
   },
@@ -11354,7 +11354,7 @@
   "@venueLinkOfferDecline": {
     "x-sourceSha256": "a0e63d7c7125d29af84d6919af5550529be77c327324940c98c4b2cb13a99c8c"
   },
-  "venueLinkOfferDone": "{count, plural, =1{1 programme lié.} other{{count} programmes liés.}}",
+  "venueLinkOfferDone": "{count, plural, =1{{count} programme lié.} other{{count} programmes liés.}}",
   "@venueLinkOfferDone": {
     "x-sourceSha256": "431a1aa3f4e20271f7a7aece28cd1fb67ebe75cda7f2b539844ec62712c7a0bb"
   },
@@ -11610,29 +11610,57 @@
   "@publishedCollectionUnsupported": {
     "x-sourceSha256": "7bcb35dcc2b5b0c01fbdb7fae8eb4eee909ad16bda159641021e13a2814c1f7c"
   },
-  "publishedCollectionImportedVersion": "Version importée : {version}",
-  "@publishedCollectionImportedVersion": {
-    "x-sourceSha256": "8ca9a7cb8f393306ec52a9d3d6efa46fdba7ac540cc8c04b156f44a2b9f977a6"
-  },
-  "publishedCollectionHeldCount": "{held} danses sur {total} conservées",
-  "@publishedCollectionHeldCount": {
-    "x-sourceSha256": "e9782539b6eab4a6c801a4323da794be6567d4c71363b94c2a4ee6b57747b2b0"
-  },
-  "publishedCollectionDetails": "{id} · {version} · {count} danses",
-  "@publishedCollectionDetails": {
-    "x-sourceSha256": "ebb910dba0722f7dd04d3ea953aceee41ba0238f0dd1bbfb3c03a93663f7fd67"
-  },
-  "publishedCollectionPermission": "Licence : {license}\nAutorisation : {grantor} accorde à {holder} l’autorisation sur la base de {basis}. Champs couverts : {fields}",
-  "@publishedCollectionPermission": {
-    "x-sourceSha256": "1c4ef5b148a542934dd2d630141a4209a08b606bcc7d69b6705bda04e41bafb2"
-  },
   "publishedCollectionNoCoveredFields": "aucun",
   "@publishedCollectionNoCoveredFields": {
     "x-sourceSha256": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe"
   },
-  "publishedCollectionSupersedes": "Remplace la version {version}",
-  "@publishedCollectionSupersedes": {
-    "x-sourceSha256": "284aeb42ae95b58f9aafc2bf463c0cfbd95a7e3a6707441badaf38a7e0e037e1"
+  "publishedCollectionSummary": "{count, plural, =1{{count} danse} other{{count} danses}} · version {version}",
+  "@publishedCollectionSummary": {
+    "x-sourceSha256": "cdba438eab4e6776ce36665994ec99060e208ab64cc2d8e620a2c7ec89692467"
+  },
+  "publishedCollectionRightsLine": "{label} : {value}",
+  "@publishedCollectionRightsLine": {
+    "x-sourceSha256": "228959acecadf2e1bbb428ff3b98a8f7549ad658fa455925a1b10356ab2b4572"
+  },
+  "publishedCollectionLicenseLabel": "Licence",
+  "@publishedCollectionLicenseLabel": {
+    "x-sourceSha256": "c011d6097bfbc8e936280addcf2e3e7d06ea2223ffd596973191b800a7035c32"
+  },
+  "licenseNone": "Aucune licence",
+  "@licenseNone": {
+    "x-sourceSha256": "322fa1e6aa26b491809dbdc11fd2a6c4225e5d3b8f41d4bdbef87a467a686250"
+  },
+  "publishedCollectionGrantorLabel": "Autorisation de",
+  "@publishedCollectionGrantorLabel": {
+    "x-sourceSha256": "510289345d4366b26b2ad43e8b311a49ecac775285b11707841a8b1acd1a816b"
+  },
+  "publishedCollectionHolderLabel": "Accordée à",
+  "@publishedCollectionHolderLabel": {
+    "x-sourceSha256": "4c1a1b57e3306abc58e7f29807c6b7891bf0a7f11c939f0ac40f99182c5e6398"
+  },
+  "publishedCollectionBasisLabel": "Fondement",
+  "@publishedCollectionBasisLabel": {
+    "x-sourceSha256": "cb8d295f1603859ad0226452e9d2a5e6b772cba0cc8a94632fe9c4e73e18c09d"
+  },
+  "publishedCollectionCoversLabel": "Couvre",
+  "@publishedCollectionCoversLabel": {
+    "x-sourceSha256": "3f8d88db585d15e79b9d4b833b88b9bde9cb12b58a130379699b2d255198c810"
+  },
+  "publishedCollectionNotImported": "Pas encore dans votre bibliothèque",
+  "@publishedCollectionNotImported": {
+    "x-sourceSha256": "7e64a26b6811b1a47fd156ac7a4e8aa51535fc84da23c2ce8f7851363e55031c"
+  },
+  "publishedCollectionInLibrary": "{total, plural, =1{{held} sur {total} danse dans votre bibliothèque} other{{held} sur {total} danses dans votre bibliothèque}}",
+  "@publishedCollectionInLibrary": {
+    "x-sourceSha256": "15f86a71a830c38cfd8d77585115d053313821e8c9ee644e0a20bd2e22212fc5"
+  },
+  "publishedCollectionUpdateAvailable": "Mise à jour disponible : vous avez la version {version}",
+  "@publishedCollectionUpdateAvailable": {
+    "x-sourceSha256": "6f2aaf302306c7762e3bfd20d35a0cfeb269de0259379b24638ee9030f37ff7d"
+  },
+  "publishedCollectionNewerImported": "Vous avez déjà une version plus récente ({version}), celle-ci ne peut donc pas être importée",
+  "@publishedCollectionNewerImported": {
+    "x-sourceSha256": "e603ad144214c03c7ea4fb869baec235ecd5c3685942006ab5e970aa59cdd62c"
   },
   "dialectEditorSectionMoveWordings": "Modèles de formulation des mouvements",
   "@dialectEditorSectionMoveWordings": {
@@ -11760,7 +11788,7 @@
   },
   "settingsExperimentalCustomFiguresManageTitle": "Figures personnalisées",
   "@settingsExperimentalCustomFiguresManageTitle": {
-    "description": "Title of the row in the Experimental settings that opens the Custom Figures screen, where the user's own figures are added and edited.",
+    "description": "Title of the row in the Glossary & custom figures settings that opens the Custom Figures screen, where the user's own figures are added and edited.",
     "x-sourceSha256": "5678ffb9929561067862bd046b5b3a21f57923e2403c78826dece4b932e87462"
   },
   "settingsExperimentalCustomFiguresManageSubtitle": "Ajoutez, modifiez et supprimez vos propres figures.",
@@ -12022,7 +12050,7 @@
   "@compoundEditorInvalidFigures": {
     "x-sourceSha256": "96082f358b6508b3b0536adaad2e8ee1c60c177ccc833540cac1e5352695a1c8"
   },
-  "compoundEditorOtherFormFigures": "{count, plural, =1{1 figure vient} other{{count} figures viennent}} de {figureForm}, pas de {entryForm}. Rétablissez le type de danse, ou {count, plural, =1{retirez-la} other{retirez-les}}.",
+  "compoundEditorOtherFormFigures": "{count, plural, =1{{count} figure vient} other{{count} figures viennent}} de {figureForm}, pas de {entryForm}. Rétablissez le type de danse, ou {count, plural, =0{retirez-les} =1{retirez-la} other{retirez-les}}.",
   "@compoundEditorOtherFormFigures": {
     "x-sourceSha256": "2baf3f9a13d7903479a8857530f22813086f8d62acfc63215103902eb139fee0"
   },
@@ -12186,7 +12214,7 @@
   "@glossaryCustomExample": {
     "x-sourceSha256": "d029f87e3d80f8fd9b1be67c7426b4cc1ff47b4a9d0a8461c826a59d8c5eb6cd"
   },
-  "glossaryCustomDeleteTrash": "{count, plural, =1{1 danse dans « Récemment supprimées » l’utilise et garde la ligne qu’elle a enregistrée en dernier.} other{{count} danses dans « Récemment supprimées » l’utilisent et gardent les lignes qu’elles ont enregistrées en dernier.}}",
+  "glossaryCustomDeleteTrash": "{count, plural, =1{{count} danse dans « Récemment supprimées » l’utilise et garde la ligne qu’elle a enregistrée en dernier.} other{{count} danses dans « Récemment supprimées » l’utilisent et gardent les lignes qu’elles ont enregistrées en dernier.}}",
   "@glossaryCustomDeleteTrash": {
     "x-sourceSha256": "3210f31c3b2304778276b9f20fb3cc15971a2f344363a7a45e03ac2610db3b8e"
   },
@@ -12194,7 +12222,7 @@
   "@glossaryCustomDeleteDefaults": {
     "x-sourceSha256": "60f9d9b3c005db0b184ac777d688e5bdae100ee989fa1418bf1490b7f9475e7e"
   },
-  "glossaryCustomDeleteShorthands": "{count, plural, =1{Votre abréviation pour celle-ci est conservée, et la saisir donnera une ligne ordinaire.} other{Vos {count} abréviations pour celle-ci sont conservées, et les saisir donnera des lignes ordinaires.}}",
+  "glossaryCustomDeleteShorthands": "{count, plural, =0{Vos {count} abréviations pour celle-ci sont conservées, et les saisir donnera des lignes ordinaires.} =1{Votre abréviation pour celle-ci est conservée, et la saisir donnera une ligne ordinaire.} other{Vos {count} abréviations pour celle-ci sont conservées, et les saisir donnera des lignes ordinaires.}}",
   "@glossaryCustomDeleteShorthands": {
     "x-sourceSha256": "57cf5fa1c84c84032888ea8146381ebd3fd2c18fac1f6a427cf526e2c915d5af"
   },
@@ -12818,7 +12846,7 @@
   "@exportPrintCallingCards": {
     "x-sourceSha256": "755d6b903e0cbd21ae1058987b652ce42fc638222a9b378256db5f43aadf95f7"
   },
-  "exportCallingCardsCutOff": "{count, plural, =1{1 fiche ne tenait pas et est coupée en bas.} other{{count} fiches ne tenaient pas et sont coupées en bas.}}",
+  "exportCallingCardsCutOff": "{count, plural, =1{{count} fiche ne tenait pas et est coupée en bas.} other{{count} fiches ne tenaient pas et sont coupées en bas.}}",
   "@exportCallingCardsCutOff": {
     "x-sourceSha256": "b025c9efc4e669393a66c90e01c55ac6efbec97d37648335a1f21e420849592a"
   },
@@ -12830,13 +12858,53 @@
   "@settingsCallingCardsSheetsTitle": {
     "x-sourceSha256": "007bda11261b6308f8db8297b032d3c34ef5de13a70b016bbd3035eece0765a6"
   },
-  "settingsCallingCardsSheetsSubtitle": "Imprimer sur du papier ordinaire, autant de fiches par page qu’il en tient, avec des repères de coupe. Le papier est celui que vous choisissez à l’impression.",
+  "settingsCallingCardsSheetsSubtitle": "Imprimer sur du papier ordinaire, autant de fiches par page qu’il en tient, avec des repères de coupe. Le papier est celui que vous choisissez à l’impression. Une seule danse s’imprime ainsi ; pour un programme ou des danses sélectionnées, vous choisissez à chaque fois, en partant de ce réglage.",
   "@settingsCallingCardsSheetsSubtitle": {
-    "x-sourceSha256": "c8643e6ca58f504b9366e91a1f70cd69ffec7c376b4a588ae25dab4787a0f8c4"
+    "x-sourceSha256": "5bef22dadd7486bcd8b6545d20b741185116f459e7e948e5d71c1f5d537ae0e1"
   },
   "exportCallingCardsBiggerThanPaper": "Ces fiches sont plus grandes que le papier : chacune a donc été imprimée en plus petit, une par page.",
   "@exportCallingCardsBiggerThanPaper": {
     "x-sourceSha256": "b72cf3ae14970e26d9ca98cdea00c2c9a23b004b7d9084777486e2730750cbd6"
+  },
+  "callingCardsPrintPromptTitle": "Imprimer les fiches d’appel",
+  "@callingCardsPrintPromptTitle": {
+    "x-sourceSha256": "755d6b903e0cbd21ae1058987b652ce42fc638222a9b378256db5f43aadf95f7"
+  },
+  "callingCardsPrintPromptSheets": "Plusieurs fiches par page",
+  "@callingCardsPrintPromptSheets": {
+    "x-sourceSha256": "007bda11261b6308f8db8297b032d3c34ef5de13a70b016bbd3035eece0765a6"
+  },
+  "callingCardsPrintPromptSheetsDetail": "Sur du papier ordinaire, avec des repères de coupe",
+  "@callingCardsPrintPromptSheetsDetail": {
+    "x-sourceSha256": "d20f8aca76dbb09a702d619e0ac5e3a408a15e80a6825e70daaf68da98873868"
+  },
+  "callingCardsPrintPromptOnePerPage": "Une fiche par page",
+  "@callingCardsPrintPromptOnePerPage": {
+    "x-sourceSha256": "f25bd58ae22a1abaa39eb464d77c7fd481ce713bd5edd8d7717afddb9b14dff2"
+  },
+  "callingCardsPrintPromptOnePerPageDetail": "Chaque page a la taille de la fiche, pour du bristol",
+  "@callingCardsPrintPromptOnePerPageDetail": {
+    "x-sourceSha256": "568d2f7e0614dc35f2579a9ed048d41cc1eaf19c8de4bd3a37040c08b8eaab3d"
+  },
+  "callingCardsPrintPromptConfirm": "Imprimer",
+  "@callingCardsPrintPromptConfirm": {
+    "x-sourceSha256": "df0fe79898ef413ea686b3c25368cff678815b14862c796aa366ca40bdb547c7"
+  },
+  "collectionPrintCallingCards": "Imprimer les fiches d’appel",
+  "@collectionPrintCallingCards": {
+    "x-sourceSha256": "755d6b903e0cbd21ae1058987b652ce42fc638222a9b378256db5f43aadf95f7"
+  },
+  "callingCardsPrintJobName": "Fiches d’appel",
+  "@callingCardsPrintJobName": {
+    "x-sourceSha256": "4389f7e10c996f06485184f6693fc44368c344b1fecd4943096e833d3637fa01"
+  },
+  "collectionPrintCallingCardsNoneLeft": "Aucune de ces danses n’est plus dans votre collection : il n’y a rien à imprimer.",
+  "@collectionPrintCallingCardsNoneLeft": {
+    "x-sourceSha256": "cd614abb7038d3bbbf498ca2cf413ee1e3c1562d3fa69063d2e87bbdadc3fa4c"
+  },
+  "collectionPrintCallingCardsError": "Impossible d’imprimer ces fiches d’appel. Vos danses sont inchangées. Réessayez.",
+  "@collectionPrintCallingCardsError": {
+    "x-sourceSha256": "4f2d565e23511d9eb1881fade2c9d748519a11e3a24db350874df5356b8a9eeb"
   },
   "settingsProgramTemplatesTitle": "Modèles de programme",
   "@settingsProgramTemplatesTitle": {
@@ -12974,9 +13042,9 @@
   "@suggestionFactorFormationBalanceTitle": {
     "x-sourceSha256": "948e1d3e1cdc9b6021bfc1d18583bd5255d779d66b6c2775b82975a76199e3b3"
   },
-  "suggestionFactorFormationBalanceHelp": "Évite la formation de la danse précédente et celles que le programme compte déjà en nombre.",
+  "suggestionFactorFormationBalanceHelp": "Maintient une soirée de contra proche du mélange habituel : environ deux tiers en improper, un tiers en Becket, et toute autre formation une ou deux fois au plus.",
   "@suggestionFactorFormationBalanceHelp": {
-    "x-sourceSha256": "6a8cdbd5cb6482373bb9474f3e88ef810f87eb8106168e5959d11d46cd71a73f"
+    "x-sourceSha256": "d912c177a1f505f3002379c4fd5d133e86b6204d92170c2b565d74268b1a163d"
   },
   "suggestionFactorDifficultyCurveTitle": "Courbe de difficulté",
   "@suggestionFactorDifficultyCurveTitle": {
@@ -13038,7 +13106,7 @@
   "@collectionSortSuggested": {
     "x-sourceSha256": "93b63bab4c3a28d73a8bb83bcdfdcc5f6ddecfc8fc702296ca159d94c5dc6e53"
   },
-  "suggestionReasonNewMoves": "{count, plural, =1{Une nouvelle figure ce soir} other{{count} nouvelles figures ce soir}}",
+  "suggestionReasonNewMoves": "{count, plural, =0{{count} nouvelles figures ce soir} =1{Une nouvelle figure ce soir} other{{count} nouvelles figures ce soir}}",
   "@suggestionReasonNewMoves": {
     "x-sourceSha256": "d30adb9fb62f77dd9b437bb8e74f8c330309adb5b6c666d05fe8dd072badb774"
   },
@@ -13065,6 +13133,18 @@
   "suggestionReasonFirstFormation": "{formation} : la première ce soir",
   "@suggestionReasonFirstFormation": {
     "x-sourceSha256": "ef3625bb4abefc67d96f7b8d1ec7d438f2745445592d8c0c3c2a31ffe4718fc5"
+  },
+  "suggestionReasonFormationBelowShare": "Moins de danses en {formation} que d’habitude ce soir",
+  "@suggestionReasonFormationBelowShare": {
+    "x-sourceSha256": "a5691635192974886e7fd056c9d9410b2816df250a6e20f8463feb850474adcb"
+  },
+  "suggestionReasonUncommonFormations": "{count, plural, =1{Déjà {count} danse dans une formation moins courante ce soir} other{Déjà {count} danses dans des formations moins courantes ce soir}}",
+  "@suggestionReasonUncommonFormations": {
+    "x-sourceSha256": "1f685e1ea87fce91bd7819f1149891138dc6fa5c3f83f8155de85885ae08e142"
+  },
+  "suggestionReasonFormationRun": "Ferait {count} danses en {formation} d’affilée",
+  "@suggestionReasonFormationRun": {
+    "x-sourceSha256": "675ba78f321439ce3b43d92a3f3dd415fe426472f3aedcdf2387e9cad1daaf65"
   },
   "suggestionReasonFitsCurve": "Correspond à la courbe de difficulté ici",
   "@suggestionReasonFitsCurve": {
@@ -13158,11 +13238,11 @@
   "@suggestionWhyLowers": {
     "x-sourceSha256": "4d30ec73dfb3cce121d9a0280961912b0763722e858621a128ea683c19df4a98"
   },
-  "suggestionWouldBreak": "{count, plural, =1{Enfreindrait : {rules}} other{Enfreindrait {count} règles : {rules}}}",
+  "suggestionWouldBreak": "{count, plural, =0{Enfreindrait {count} règles : {rules}} =1{Enfreindrait : {rules}} other{Enfreindrait {count} règles : {rules}}}",
   "@suggestionWouldBreak": {
     "x-sourceSha256": "ba62c57b9608c6433d38ee478de902b732903ed135ddac282ce3e683624f19a1"
   },
-  "suggestionWouldBreakSemantic": "{count, plural, =1{Enfreindrait la règle de soirée : {rules}} other{Enfreindrait {count} règles de soirée : {rules}}}",
+  "suggestionWouldBreakSemantic": "{count, plural, =0{Enfreindrait {count} règles de soirée : {rules}} =1{Enfreindrait la règle de soirée : {rules}} other{Enfreindrait {count} règles de soirée : {rules}}}",
   "@suggestionWouldBreakSemantic": {
     "x-sourceSha256": "41b1cbca46a0417e9dda3aa53fb5af03152a3bea932554d475d36d7d6c9a2041"
   },
@@ -13274,7 +13354,7 @@
   "@calendarImportUntitled": {
     "x-sourceSha256": "a79be2403a6c8c5725fde28627c4120e71dd3cf1e9bfdce3698ffa73870ace8e"
   },
-  "calendarImportCommitted": "{count, plural, =1{1 programme brouillon ajouté depuis votre calendrier.} other{{count} programmes brouillons ajoutés depuis votre calendrier.}}",
+  "calendarImportCommitted": "{count, plural, =1{{count} programme brouillon ajouté depuis votre calendrier.} other{{count} programmes brouillons ajoutés depuis votre calendrier.}}",
   "@calendarImportCommitted": {
     "x-sourceSha256": "ffa27547f5038d8098ab37a2fbdbd80df7ff2d82697530f283850b17ccc2e8ba"
   },
@@ -13314,7 +13394,7 @@
   "@calendarImportUnreadableBody": {
     "x-sourceSha256": "697d99c6cd18247c5bddb75f7b3419a2c349c53ded906464dd966596ed154e33"
   },
-  "calendarImportSkippedNoUid": "{count, plural, =1{1 événement n’a pas d’identifiant et a été ignoré.} other{{count} événements n’ont pas d’identifiant et ont été ignorés.}}",
+  "calendarImportSkippedNoUid": "{count, plural, =1{{count} événement n’a pas d’identifiant et a été ignoré.} other{{count} événements n’ont pas d’identifiant et ont été ignorés.}}",
   "@calendarImportSkippedNoUid": {
     "x-sourceSha256": "957369e2925755b73b3b208a96574ba86511d5a84e9536ac01dd88d77eecff3c"
   },
@@ -13350,7 +13430,7 @@
   "@calendarWindowSubtitle": {
     "x-sourceSha256": "555b12bf8825781d801e41569f6bd36e40dba6f70ff2dfb6833289c40fa54215"
   },
-  "calendarWindowOption": "{months, plural, =1{1 mois} other{{months} mois}}",
+  "calendarWindowOption": "{months, plural, =1{{months} mois} other{{months} mois}}",
   "@calendarWindowOption": {
     "x-sourceSha256": "631f45b95cebbfa4d5b244bb0b7ca576b986f23baa4210e50e53f13cb4cda2c0"
   },
@@ -13706,7 +13786,7 @@
   "@repertoirePeriodAllTime": {
     "x-sourceSha256": "9755c8d7d44a62589c873ca19a4119a594b98fbf3744cda4eb14b87a199765cb"
   },
-  "repertoirePeriodMonths": "{count, plural, =1{Le dernier mois} other{Les {count} derniers mois}}",
+  "repertoirePeriodMonths": "{count, plural, =0{Les {count} derniers mois} =1{Le dernier mois} other{Les {count} derniers mois}}",
   "@repertoirePeriodMonths": {
     "x-sourceSha256": "a09e4dfbc620510b7de3ecf77e578fd3ba0ed50a6ce0a4b086c1aa4a212d3507"
   },
@@ -13746,11 +13826,11 @@
   "@repertoireNoCalls": {
     "x-sourceSha256": "86745f9130fff2ca0d915327740923a147bd5234bbbf4eb3192173031b0f9858"
   },
-  "repertoireDanceCalls": "{count, plural, =1{appelée une fois} other{appelée {count} fois}}",
+  "repertoireDanceCalls": "{count, plural, =0{appelée {count} fois} =1{appelée une fois} other{appelée {count} fois}}",
   "@repertoireDanceCalls": {
     "x-sourceSha256": "45189eb3c35920001f632a177ba87dc00a38fabca66625eaf78b54446abb5f8f"
   },
-  "repertoireDanceSemantics": "{title} : {count, plural, =1{appelée une fois} other{appelée {count} fois}}",
+  "repertoireDanceSemantics": "{title} : {count, plural, =0{appelée {count} fois} =1{appelée une fois} other{appelée {count} fois}}",
   "@repertoireDanceSemantics": {
     "x-sourceSha256": "f5ea6abe5e2415a57e19493b7734fcaf50fe98414349c428ef84e8214cf4d705"
   },
@@ -13790,11 +13870,11 @@
   "@repertoireNoFigures": {
     "x-sourceSha256": "5c7385dadaa29516f1c99a78658d745b5febfea33156da79906bf887323bca0e"
   },
-  "repertoireFigureValue": "dans {dances} danses sur {total} ({percent} %) · {calls, plural, =1{1 appel} other{{calls} appels}}",
+  "repertoireFigureValue": "dans {dances} danses sur {total} ({percent} %) · {calls, plural, =1{{calls} appel} other{{calls} appels}}",
   "@repertoireFigureValue": {
     "x-sourceSha256": "427959c91687de4ae08a3efef81f129115e22eeeb1a98aecc65bb219f34a59f2"
   },
-  "repertoireFigureSemantics": "{move} : dans {dances} danses sur {total}, {percent} pour cent ; {calls, plural, =1{1 appel} other{{calls} appels}} sur cette période",
+  "repertoireFigureSemantics": "{move} : dans {dances} danses sur {total}, {percent} pour cent ; {calls, plural, =1{{calls} appel} other{{calls} appels}} sur cette période",
   "@repertoireFigureSemantics": {
     "x-sourceSha256": "b0911685dfaa28d6fe4fd6587bfa6632fd8c7e7447a82a0db9131880913281d0"
   },
@@ -13814,11 +13894,11 @@
   "@repertoireAuthorsSummary": {
     "x-sourceSha256": "d2660bfb610f85406c90d761e3f01e3e6e8b58d9eae6849930f84759364cbfd0"
   },
-  "repertoireShareValue": "{calls, plural, =1{1 appel} other{{calls} appels}} ({percent} %)",
+  "repertoireShareValue": "{calls, plural, =1{{calls} appel} other{{calls} appels}} ({percent} %)",
   "@repertoireShareValue": {
     "x-sourceSha256": "b61b0042e986ce34f28b386ed7868e08cee4a26c6bac14c0809b05c8a63dbfcb"
   },
-  "repertoireShareSemantics": "{label} : {calls, plural, =1{1 appel} other{{calls} appels}}, {percent} pour cent des appels sur cette période",
+  "repertoireShareSemantics": "{label} : {calls, plural, =1{{calls} appel} other{{calls} appels}}, {percent} pour cent des appels sur cette période",
   "@repertoireShareSemantics": {
     "x-sourceSha256": "044bc4d54d2dcc9d96418d86f9ab95849c79e5edf4710e7c4e8f1da8db2de573"
   },
@@ -13838,11 +13918,11 @@
   "@repertoireVenueUnnamed": {
     "x-sourceSha256": "d05aef5da8914bd969562f34dd344d7251dd248c6e2cf2674efd76ee9f84704b"
   },
-  "repertoireVenueRepeats": "{count, plural, =1{1 danse répétée} other{{count} danses répétées}}",
+  "repertoireVenueRepeats": "{count, plural, =1{{count} danse répétée} other{{count} danses répétées}}",
   "@repertoireVenueRepeats": {
     "x-sourceSha256": "826159fbea4aac34da9274535e7f110d30128adbf08c0a99f39adf72d185c3cf"
   },
-  "repertoireVenueSemantics": "{venue} : {count, plural, =1{1 danse appelée plus d’une fois} other{{count} danses appelées plus d’une fois}}",
+  "repertoireVenueSemantics": "{venue} : {count, plural, =1{{count} danse appelée plus d’une fois} other{{count} danses appelées plus d’une fois}}",
   "@repertoireVenueSemantics": {
     "x-sourceSha256": "6ac25c6d56b7afe142098842bf969c16f8b147d1d7c2172c1dd1e492c9d467f2"
   },
@@ -14030,7 +14110,7 @@
   "@importCsvNoRows": {
     "x-sourceSha256": "38b4b25fdfbc56624e65823fcc8e0f756c7ce28b778905609c4a58344eaf71d2"
   },
-  "calendarImportUpdated": "{count, plural, =1{1 programme mis à jour depuis votre calendrier.} other{{count} programmes mis à jour depuis votre calendrier.}}",
+  "calendarImportUpdated": "{count, plural, =1{{count} programme mis à jour depuis votre calendrier.} other{{count} programmes mis à jour depuis votre calendrier.}}",
   "@calendarImportUpdated": {
     "x-sourceSha256": "6ac5eca3ccc48d48449bf0b5aaf3df3010042c0070d3992c45d66b011f754861"
   },
@@ -14130,7 +14210,7 @@
   "@calendarLastResultFailed": {
     "x-sourceSha256": "61b1f900991b944a3ffd641fbf2894a47c8b126d92c302610962fc5b4fc8eed1"
   },
-  "calendarLastResultAdded": "Vérifié au démarrage le {when} : {count, plural, =1{1 brouillon ajouté} other{{count} brouillons ajoutés}}",
+  "calendarLastResultAdded": "Vérifié au démarrage le {when} : {count, plural, =1{{count} brouillon ajouté} other{{count} brouillons ajoutés}}",
   "@calendarLastResultAdded": {
     "x-sourceSha256": "6c43cfcc9878b805367fb68a0535ec13f55441a994e4f9d8405b394139ce6865"
   },
@@ -14146,11 +14226,11 @@
   "@calendarStartupFailureHint": {
     "x-sourceSha256": "343be91960bc9ccfbdddda531b096feddbcab978c70c9541e3c0d3ccd7f7990d"
   },
-  "calendarStartupNewEvents": "{count, plural, =1{1 nouvel événement dans votre calendrier.} other{{count} nouveaux événements dans votre calendrier.}}",
+  "calendarStartupNewEvents": "{count, plural, =1{{count} nouvel événement dans votre calendrier.} other{{count} nouveaux événements dans votre calendrier.}}",
   "@calendarStartupNewEvents": {
     "x-sourceSha256": "5e69184159efd2e49b4fd85ca64c4eb0131543f83390c3d92e46ad65e9d83803"
   },
-  "calendarStartupChanges": "{count, plural, =1{1 modification vous attend.} other{{count} modifications vous attendent.}}",
+  "calendarStartupChanges": "{count, plural, =1{{count} modification vous attend.} other{{count} modifications vous attendent.}}",
   "@calendarStartupChanges": {
     "x-sourceSha256": "d24b0d697433b60ad385afb2f9e1bbe7bb31a1c7bd7554c1941fb6327d5271d7"
   },
@@ -14210,15 +14290,15 @@
   "@savedSearchNameLabel": {
     "x-sourceSha256": "dcd1d5223f73b3a965c07e3ff5dbee3eedcfedb806686a05b9b3868a2c3d6d50"
   },
-  "savedSearchWindowNotCalled": "{count, plural, =1{Pas appelée au cours du dernier mois} other{Pas appelée au cours des {count} derniers mois}}",
+  "savedSearchWindowNotCalled": "{count, plural, =0{Pas appelée au cours des {count} derniers mois} =1{Pas appelée au cours du dernier mois} other{Pas appelée au cours des {count} derniers mois}}",
   "@savedSearchWindowNotCalled": {
     "x-sourceSha256": "807c9cf19ca86d72282c54d666d7eac4617b1f66140020d7308c0b69c635a71c"
   },
-  "savedSearchWindowCalled": "{count, plural, =1{Appelée au cours du dernier mois} other{Appelée au cours des {count} derniers mois}}",
+  "savedSearchWindowCalled": "{count, plural, =0{Appelée au cours des {count} derniers mois} =1{Appelée au cours du dernier mois} other{Appelée au cours des {count} derniers mois}}",
   "@savedSearchWindowCalled": {
     "x-sourceSha256": "8d8eeb142c430ef9c1b2d4902074b3f1c3f5ab9cb5882f557d51df9d866573d2"
   },
-  "savedSearchWindowInert": "{count, plural, =1{Période d’historique conservée : le dernier mois} other{Période d’historique conservée : les {count} derniers mois}}",
+  "savedSearchWindowInert": "{count, plural, =0{Période d’historique conservée : les {count} derniers mois} =1{Période d’historique conservée : le dernier mois} other{Période d’historique conservée : les {count} derniers mois}}",
   "@savedSearchWindowInert": {
     "x-sourceSha256": "c2f2d0219a330f1ffd99a268d8de8b05f42768d9ecd8aeb4f094d3e219d5a11d"
   },
@@ -14234,7 +14314,7 @@
   "@savedSearchLimitTitle": {
     "x-sourceSha256": "18d7d9d6ebfe585acf2cf2fd57e02369d24a71aceeee520ef2d7b414f1137b86"
   },
-  "savedSearchLimitBody": "{count, plural, =1{Vous pouvez garder 1 recherche enregistrée. Supprimez-la pour en enregistrer une autre.} other{Vous pouvez garder jusqu’à {count} recherches enregistrées. Supprimez-en une pour en enregistrer une autre.}}",
+  "savedSearchLimitBody": "{count, plural, =1{Vous pouvez garder {count} recherche enregistrée. Supprimez-la pour en enregistrer une autre.} other{Vous pouvez garder jusqu’à {count} recherches enregistrées. Supprimez-en une pour en enregistrer une autre.}}",
   "@savedSearchLimitBody": {
     "x-sourceSha256": "a96518875331a0aba022b630c3a6f973e4c6bfa32ce7997203d7bd2813a2de00"
   },
@@ -14558,35 +14638,35 @@
   "@eventRulesDragToReorder": {
     "x-sourceSha256": "1149182cc679bfb40fdcff708a77a340f1a2f16a612518040ef423e06ebd8985"
   },
-  "eventRuleSentenceAtMostWhole": "{count, plural, =1{Au plus 1 danse correspondant à « {search} » dans tout le programme} other{Au plus {count} danses correspondant à « {search} » dans tout le programme}}",
+  "eventRuleSentenceAtMostWhole": "{count, plural, =1{Au plus {count} danse correspondant à « {search} » dans tout le programme} other{Au plus {count} danses correspondant à « {search} » dans tout le programme}}",
   "@eventRuleSentenceAtMostWhole": {
     "x-sourceSha256": "b1d2c5f25cfce4171b160bc3d11376ebfe142838127fa632a0641e30b4e58918"
   },
-  "eventRuleSentenceAtMostBefore": "{count, plural, =1{Au plus 1 danse correspondant à « {search} » avant la première pause} other{Au plus {count} danses correspondant à « {search} » avant la première pause}}",
+  "eventRuleSentenceAtMostBefore": "{count, plural, =1{Au plus {count} danse correspondant à « {search} » avant la première pause} other{Au plus {count} danses correspondant à « {search} » avant la première pause}}",
   "@eventRuleSentenceAtMostBefore": {
     "x-sourceSha256": "4bff420fdfe3c479b9b47aa8c9f4b3b7f5a87ccc0ec5586fd0157bd72646508e"
   },
-  "eventRuleSentenceAtMostAfter": "{count, plural, =1{Au plus 1 danse correspondant à « {search} » après la première pause} other{Au plus {count} danses correspondant à « {search} » après la première pause}}",
+  "eventRuleSentenceAtMostAfter": "{count, plural, =1{Au plus {count} danse correspondant à « {search} » après la première pause} other{Au plus {count} danses correspondant à « {search} » après la première pause}}",
   "@eventRuleSentenceAtMostAfter": {
     "x-sourceSha256": "d2d0dba8d9df61465b42afe9e114138366da3988bd8ec313c272699106fb2384"
   },
-  "eventRuleSentenceAtMostNeighbouring": "{count, plural, =1{Au plus 1 danse correspondant à « {search} » parmi deux danses voisines quelconques} other{Au plus {count} danses correspondant à « {search} » parmi deux danses voisines quelconques}}",
+  "eventRuleSentenceAtMostNeighbouring": "{count, plural, =1{Au plus {count} danse correspondant à « {search} » parmi deux danses voisines quelconques} other{Au plus {count} danses correspondant à « {search} » parmi deux danses voisines quelconques}}",
   "@eventRuleSentenceAtMostNeighbouring": {
     "x-sourceSha256": "b5abf2968ef1b21d1e35dc3d1b7671d96c1654bb7b73acf732ee006f8c0b3208"
   },
-  "eventRuleSentenceAtLeastWhole": "{count, plural, =1{Au moins 1 danse correspondant à « {search} » dans tout le programme} other{Au moins {count} danses correspondant à « {search} » dans tout le programme}}",
+  "eventRuleSentenceAtLeastWhole": "{count, plural, =1{Au moins {count} danse correspondant à « {search} » dans tout le programme} other{Au moins {count} danses correspondant à « {search} » dans tout le programme}}",
   "@eventRuleSentenceAtLeastWhole": {
     "x-sourceSha256": "e67146967b303da3ec65e19bf434bce4123113db352f502ca9a5945380a454cf"
   },
-  "eventRuleSentenceAtLeastBefore": "{count, plural, =1{Au moins 1 danse correspondant à « {search} » avant la première pause} other{Au moins {count} danses correspondant à « {search} » avant la première pause}}",
+  "eventRuleSentenceAtLeastBefore": "{count, plural, =1{Au moins {count} danse correspondant à « {search} » avant la première pause} other{Au moins {count} danses correspondant à « {search} » avant la première pause}}",
   "@eventRuleSentenceAtLeastBefore": {
     "x-sourceSha256": "9883906181c7d3aa00f161d444872f5a199ec0e192351b2ca5ea144676660eb2"
   },
-  "eventRuleSentenceAtLeastAfter": "{count, plural, =1{Au moins 1 danse correspondant à « {search} » après la première pause} other{Au moins {count} danses correspondant à « {search} » après la première pause}}",
+  "eventRuleSentenceAtLeastAfter": "{count, plural, =1{Au moins {count} danse correspondant à « {search} » après la première pause} other{Au moins {count} danses correspondant à « {search} » après la première pause}}",
   "@eventRuleSentenceAtLeastAfter": {
     "x-sourceSha256": "b740c8ae8f87374225c053b5377a90d71c2623acd381a675aa792befea9b4e29"
   },
-  "eventRuleSentenceAtLeastNeighbouring": "{count, plural, =1{Au moins 1 danse correspondant à « {search} » parmi deux danses voisines quelconques} other{Au moins {count} danses correspondant à « {search} » parmi deux danses voisines quelconques}}",
+  "eventRuleSentenceAtLeastNeighbouring": "{count, plural, =1{Au moins {count} danse correspondant à « {search} » parmi deux danses voisines quelconques} other{Au moins {count} danses correspondant à « {search} » parmi deux danses voisines quelconques}}",
   "@eventRuleSentenceAtLeastNeighbouring": {
     "x-sourceSha256": "67285c1fe20f6cd61469eb89f83a1eb824989f5b41fb394d03d5934fe6cd308f"
   },
@@ -14658,11 +14738,11 @@
   "@programsRulesPickerNewNamed": {
     "x-sourceSha256": "986f9d87beea6bcb67e36de5358f87b17c1c1b36e9abfded37e11c937a413ae1"
   },
-  "programsRulesStripBroken": "{count, plural, =1{1 règle non respectée} other{{count} règles non respectées}}",
+  "programsRulesStripBroken": "{count, plural, =1{{count} règle non respectée} other{{count} règles non respectées}}",
   "@programsRulesStripBroken": {
     "x-sourceSha256": "1fb0b843faebfb26f3e4ba5879e0ffee5a3a6376ab05a569734a68838505458a"
   },
-  "programsRulesStripAttention": "{count, plural, =1{1 règle à vérifier} other{{count} règles à vérifier}}",
+  "programsRulesStripAttention": "{count, plural, =1{{count} règle à vérifier} other{{count} règles à vérifier}}",
   "@programsRulesStripAttention": {
     "x-sourceSha256": "ec0838cda0eec1fc010ae1722b036458bd1bf977af7b21a346f8825c7d40b9a2"
   },
@@ -14670,7 +14750,7 @@
   "@programsRuleBreachMatching": {
     "x-sourceSha256": "eb4c408e495c3d070288d8b22b1f942b2cc733a1518f2dd71b54ca624aa6a1d2"
   },
-  "programsRuleBreachPairs": "{count, plural, =1{1 paire de danses voisines} other{{count} paires de danses voisines}}",
+  "programsRuleBreachPairs": "{count, plural, =1{{count} paire de danses voisines} other{{count} paires de danses voisines}}",
   "@programsRuleBreachPairs": {
     "x-sourceSha256": "728971ff11c39521ebeb66fd28310de339149de743d05611323488d4d31f3b96"
   },
@@ -14690,11 +14770,11 @@
   "@programsSlotRuleMarkerAlternate": {
     "x-sourceSha256": "1bd6c3d37c39df03ca7add4c643745fdfa9da22bf9ac801a12822ebf5bf593cc"
   },
-  "programsSlotRuleMarkerSemantic": "{count, plural, =1{Enfreint la règle : {rules}} other{Enfreint {count} règles : {rules}}}",
+  "programsSlotRuleMarkerSemantic": "{count, plural, =0{Enfreint {count} règles : {rules}} =1{Enfreint la règle : {rules}} other{Enfreint {count} règles : {rules}}}",
   "@programsSlotRuleMarkerSemantic": {
     "x-sourceSha256": "92662a4a9d4482c7c42d3ef81c41bb3f59ceb60a37e6096c5334df08584b56d7"
   },
-  "programsSlotRuleMarkerAlternateSemantic": "{count, plural, =1{Enfreint la règle si elle est appelée : {rules}} other{Enfreint {count} règles si elle est appelée : {rules}}}",
+  "programsSlotRuleMarkerAlternateSemantic": "{count, plural, =0{Enfreint {count} règles si elle est appelée : {rules}} =1{Enfreint la règle si elle est appelée : {rules}} other{Enfreint {count} règles si elle est appelée : {rules}}}",
   "@programsSlotRuleMarkerAlternateSemantic": {
     "x-sourceSha256": "255b3c7c450d5eaf9d96688258f0e69616c5a0cf9f12d3edb5ef7093f94f4909"
   },
@@ -14742,7 +14822,7 @@
   "@programTemplateRulesPickerFull": {
     "x-sourceSha256": "c936f81169534317cdce0fdb5bab9aafec0fb70b0c9fb047eb34bffe5ab8d6d2"
   },
-  "programsRulesPickerNotHere": "{count, plural, =1{1 règle absente de cet appareil} other{{count} règles absentes de cet appareil}}",
+  "programsRulesPickerNotHere": "{count, plural, =1{{count} règle absente de cet appareil} other{{count} règles absentes de cet appareil}}",
   "@programsRulesPickerNotHere": {
     "x-sourceSha256": "d1e47d6f22bef283a52643127816c87337c04d06523be6779f7a60039fb1db49"
   },
@@ -14766,7 +14846,7 @@
   "@eventRuleCountNeighbouringHelp": {
     "x-sourceSha256": "b4cea3037e5e4a0c4df3fc07f5c73fc4308fd15d5b1b0dbc5945fdbbe576d36e"
   },
-  "settingsSyncNoticeCountEventRule": "{count, plural, =1{1 règle de soirée} other{{count} règles de soirée}}",
+  "settingsSyncNoticeCountEventRule": "{count, plural, =1{{count} règle de soirée} other{{count} règles de soirée}}",
   "@settingsSyncNoticeCountEventRule": {
     "x-sourceSha256": "a4aa004ac29ba4eba718a66bd86bc458e366375979732357410c3328f076a1fb"
   },
@@ -14946,11 +15026,11 @@
   "@programsCombinedRepeatsEmptyBody": {
     "x-sourceSha256": "632883192f8e1827012fa822c15a552f7cb89fc3dcb26855dc4a171991100183"
   },
-  "programsCombinedRepeatsCount": "{count, plural, =1{1 danse apparaît dans plus d’un programme} other{{count} danses apparaissent dans plus d’un programme}}",
+  "programsCombinedRepeatsCount": "{count, plural, =1{{count} danse apparaît dans plus d’un programme} other{{count} danses apparaissent dans plus d’un programme}}",
   "@programsCombinedRepeatsCount": {
     "x-sourceSha256": "23cfa3491652e4b203d50794540fd944691ff5c56075e9a5b06fd8c6fc938fd7"
   },
-  "programsCombinedRepeatProgramCount": "{count, plural, =1{Dans 1 programme} other{Dans {count} programmes}}",
+  "programsCombinedRepeatProgramCount": "{count, plural, =1{Dans {count} programme} other{Dans {count} programmes}}",
   "@programsCombinedRepeatProgramCount": {
     "x-sourceSha256": "98c391ba4c69914a9d355dff7940bc66e8036796ac0e75d033af6eda80d9e9af"
   },

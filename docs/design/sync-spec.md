@@ -666,7 +666,7 @@ merely *dormant* device's manifest retires an alias it still needs, which
 `sync.md` records as the sharper of the two failures. The conforming statement
 is therefore that the identifier lives for the life of the store, with removal
 as the remedy for a device that is genuinely gone — offered in the app as
-Settings ▸ Device Sync ▸ *Other devices*, which issues
+Settings ▸ Experimental ▸ Device Sync ▸ *Other devices*, which issues
 `DELETE /v1/manifests/{deviceId}` for the peer the user picks, behind a warning
 that the removed device can pair again later. A disclosure implying a fixed
 per-device window would be false.
@@ -1382,9 +1382,9 @@ performed. The next open's generic pre-check would then see an owed rebuild that
 is not owed and perform a second full one before clearing it — self-healing, but
 paying a whole-library recomputation per repaired row, on app open. The
 reference implementation clears in exactly this position, between the rebuild
-and the marker (`:1011`–`:1016`), and gives this reason: otherwise *"the next
+and the marker (`_backfillChainHandIfNeeded` in `repositories.dart`), and gives this reason: otherwise *"the next
 call's unconditional top-of-`_runMigration` check would redo a rebuild that is
-no longer owed"* (`:1007`–`:1010`).
+no longer owed"* (its comment, in the same function).
 
 Bundling the marker into the mutation transaction instead — the shape of a sweep
 that has no rebuild — is unsafe here, and unsafe permanently rather than until
@@ -1407,8 +1407,8 @@ it. A private flag reproduces the shape while leaving the mechanism behind, and
 it reopens the exact gap this rule exists to close: a pass that checks and
 clears its own flag resumes after a crash, rescans, finds nothing left to
 rewrite, never fires its own rebuild, and leaves the flag and the stale index
-standing forever. `_backfillChainHandIfNeeded` states this in its own comment
-(`:939`–`:941`) — the owed rebuild is performed *"regardless of what this
+standing forever. `_backfillChainHandIfNeeded` states this in its own doc comment
+— the owed rebuild is performed *"regardless of what this
 sweep's own rescan finds"*, and it is performed by the next open's generic
 check, not by the sweep. An implementation that introduces a different key
 instead MUST first generalise that pre-check to cover it, since a key nothing
@@ -1425,15 +1425,15 @@ the next open retry rescans, finds nothing left to write, and is then forbidden
 from rebuilding. Retry is also the path that runs forever rather than once, so
 it is the likelier of the two to be interrupted in the field. The reference
 implementation makes exactly this choice, keying the flag off `rewroteAny`
-(`:985`) rather than off a pass lifecycle, and its comment names this case: the
+(`_backfillChainHandIfNeeded`) rather than off a pass lifecycle, and its comment names this case: the
 flag *"forces the owed rebuild on the next open, even though a retry's own
-rescan would find nothing left to rewrite"* (`:986`–`:990`).
+rescan would find nothing left to rewrite"* (in the same function's comment).
 
 That shape is `_backfillChainHandIfNeeded`'s: rewrites committed with the flag
-(`:991`) in one transaction, `runDerivedRebuild` outside it (`:1006`), the flag
-deleted once that returns, the done-marker last (`:1021`). It is deliberately
+in one transaction, `runDerivedRebuild` outside it, the flag
+deleted once that returns, the done-marker last. It is deliberately
 not the two-step shape used by sweeps with no derived
-data to rebuild (`_repairPurgeCorruptionIfNeeded`, `:557`, `:569`), which is
+data to rebuild (`_repairPurgeCorruptionIfNeeded`), which is
 where the simpler "marker in the same transaction" reading comes from. There is
 no single sweep convention in that file to appeal to — markers are written
 inside the mutation transaction in some sweeps and only after success in others
@@ -1493,9 +1493,9 @@ repair otherwise carries the largest cost in the design.
 Nothing in the schema records that `authors` comes from `choreographers.name`.
 The FTS tables are raw `fts5(...)` strings carrying column names and no
 provenance, and the indexed row is a positional Dart list assembled by hand
-(`:514`–`:523`) across joins and many-to-one relations: `authors` resolves
+(`DanceRepository._insertDerivedRows`) across joins and many-to-one relations: `authors` resolves
 through `dance.authorIds`, and `sources` concatenates *two* columns of
-`published_sources` (`:581`–`:582`). Reflection recovers the FTS column names,
+`published_sources` (`DanceRepository._resolveSourceTexts`). Reflection recovers the FTS column names,
 which is the half a skip does not depend on.
 
 An implementation that takes the permission MUST instead **declare the mapping
@@ -1696,7 +1696,7 @@ know the key keeps it verbatim (§6.7), so it needs no capability.
 present. A `figureNote` body is `id` and `notes`. Their timestamps travel on the
 envelope, as every kind's do. Text holds canonical role words, as stored.
 
-- `description` (shown to the user as "More Details") may be an empty string.
+- `description` (shown to the user as "More details") may be an empty string.
   Builds before this change required 1 to N units of text and skip such a
   record as malformed, so an entry saved with it blank, or an edit that clears
   it, does not reach a device on one of those builds, which keeps the version it
@@ -3035,7 +3035,7 @@ republishes, which is an ordinary upload and needs no special path.
    whether or not the baseline holds an entry. Both remaining combinations are
    ordinary rather than exotic — a peer whose manifest was deleted (§5.3)
    leaves every record it once carried baseline-present and remote-absent, and
-   purging a tombstone from Recently Deleted leaves one baseline-present and
+   purging a tombstone from Recently deleted leaves one baseline-present and
    locally absent.
 
    Neither action is a new policy; both are forced by rules stated elsewhere,
@@ -4431,7 +4431,7 @@ be applied. Such a device MUST:
 - **not** advance its baseline entry for that record;
 - apply the deletion when its last citation goes.
 
-Every kind counts live owners only. A dance or program in Recently Deleted
+Every kind counts live owners only. A dance or program in Recently deleted
 holds nothing back, exactly as the local delete guards do not count it.
 
 > **Amended 2026-10-30, by the maintainer's decision.** This paragraph made
@@ -4482,7 +4482,7 @@ A pending tombstone is cancelled by exactly two things, and by nothing else.
 **A deliberate local user edit**, gated on `existenceAt` per §6.4 — never on a
 newer `updatedAt`, since several sync mechanisms advance that without user
 involvement. This includes editing a row that is live *because* it is held: a
-held row never reaches Recently Deleted, so an explicit restore can never be
+held row never reaches Recently deleted, so an explicit restore can never be
 the cancellation for it, and without this the deferred deletion later overlays
 the retained tombstone body onto the edited row and discards the user's work.
 The cancellation is an existence decision and MUST stamp under §6.4's held-hold

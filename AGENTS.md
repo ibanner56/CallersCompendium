@@ -75,7 +75,7 @@ design docs, roadmap status, and code comments.
 - **Never hand-edit a generated file.** Generated files carry a
   `<!-- generated-by: ... -->` marker on the first line naming the tool that
   writes them and the source they are written from. Read the source, not the
-  rendering: `docs/dev/data-classification.md` is 45 KB of registry output whose
+  rendering: `docs/dev/data-classification.md` is mostly registry output whose
   source is `packages/compendium_core/lib/src/privacy/field_registry.dart`.
 - When a reviewer flags a claim as wrong, **grep for the claim across the repo**
   before fixing the line they cited — false claims are usually copy-pasted. But
