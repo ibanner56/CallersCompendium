@@ -1656,6 +1656,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       _doFacts = [
         for (final plan in batch.records) danceOrganiserFactsOf(plan.draft.raw),
       ];
+      _clearDanceOrganiserFilters();
       if (ambiguousReview != null) {
         for (var i = 0; i < _choices.length; i++) {
           if (_ambiguousGroupOfRow[i] != null) {
@@ -1725,6 +1726,8 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       _pasteController.clear();
     }
     _phase = _Phase.input;
+    _doFacts = const [];
+    _clearDanceOrganiserFilters();
     _csvMapping = null;
     _csvText = null;
     _textSource = null;
@@ -1947,6 +1950,16 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
             _choices[i],
       ];
     });
+  }
+
+  /// Puts the Dance Organiser filters back to none. They describe one batch:
+  /// a format or style the next file does not have would filter by a value
+  /// its dropdown cannot show. Caller is inside a [setState].
+  void _clearDanceOrganiserFilters() {
+    _doHasInstructions = false;
+    _doFormat = null;
+    _doStyle = null;
+    _doMinCalled.clear();
   }
 
   /// The filter [_doFacts] and the Dance Organiser filter controls select.
