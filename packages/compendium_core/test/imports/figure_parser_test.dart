@@ -561,7 +561,7 @@ void main() {
       // them as `forward_and_back` with that `formation` (taxonomy v39;
       // `callersbox_survey_wordings_test.dart`). A formation no token holds
       // stays custom.
-      'In a ring of six, go forward and back',
+      'In lines of eight, go forward and back',
       'In a line of two, go forward and back',
       // "Rory O'More" IS recognised now, but trailing structure (a second move)
       // or an out-of-domain dancer set forces custom:
@@ -599,10 +599,11 @@ void main() {
       //     star" and carries no direction/amount, so it stays custom.
       'form facing star',
       'Women walk forward, form facing star',
-      // Partial long-lines descriptors are not the canonical "forward and
-      // back", so they degrade to custom rather than a half-described figure.
+      // A partial long-lines descriptor is not the canonical "forward and
+      // back", so it degrades to custom rather than a half-described figure.
+      // (`long lines forward` is not partial: it is the figure going forward
+      // only, `goBack: false`, which the Caller's Box front end reads.)
       'long lines back',
-      'long lines forward',
       // --- hey (PR4): stays custom when the pass list can't be decoded ------
       // Bare "hey for four" carries no pass list (no pass1/shoulder source).
       'hey 1/2',

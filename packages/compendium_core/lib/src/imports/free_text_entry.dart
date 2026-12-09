@@ -1117,8 +1117,8 @@ final RegExp _closingStop = RegExp(r'\s*[.!]$');
 /// only here, so imports' grammar is unchanged: no source writes these
 /// formations in the display's words. The Caller's Box writes them its own
 /// way (`In lines of three, go forward and back`), which its front end reads
-/// (`_tcbGroupForwardAndBack`), and long lines the shared grammar already
-/// reads. The figure is returned under the id it would be stored with, so a
+/// (`_tcbGroupForwardAndBack`), and long lines going forward and back the
+/// shared grammar already reads. The figure is returned under the id it would be stored with, so a
 /// formation of long lines reads as `long_lines`.
 Figure? _displayedForwardAndBack(
   String text,

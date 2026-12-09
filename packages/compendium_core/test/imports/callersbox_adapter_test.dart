@@ -1364,7 +1364,7 @@ void main() {
           jsonEncode(
             _dance(
               phrases: [
-                _phrase('A2', ['(6) In a ring of six, go forward and back']),
+                _phrase('A2', ['(6) In a line of two, go forward and back']),
                 _phrase('B2', ['(2) Bend the line', '(8) Star left 1']),
               ],
             ),
@@ -1373,7 +1373,7 @@ void main() {
         expect(figuresOf(draft.dance)[0].isCustom, isTrue);
         expect(
           _text(figuresOf(draft.dance)[0]),
-          'In a ring of six, go forward and back',
+          'In a line of two, go forward and back',
         );
         expect(figuresOf(draft.dance)[1].isCustom, isTrue);
         expect(_text(figuresOf(draft.dance)[1]), 'Bend the line');
