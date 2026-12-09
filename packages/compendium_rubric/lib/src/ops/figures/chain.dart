@@ -63,7 +63,7 @@ enum ChainDirection {
 /// The closing courtesy turn places each chained dancer beside whoever turns
 /// them on the side of [hand], the pull-by hand: on the right after a
 /// right-hand chain, on the left after a left-hand one, whichever role pulls
-/// by (see [_courtesyTurned]) In a diagonal chain the turner stays where
+/// by (see [_courtesyTurned]). In a diagonal chain the turner stays where
 /// they stand, and an end dancer nobody traded with whose cell is taken
 /// crosses to the cell left free (see [_courtesyTurnedInPlace]).
 ///
@@ -284,13 +284,17 @@ final class Chain extends Operation {
         ..add(receiver);
     }
     final traded = formation.withUpdates(changes);
-    final chained =
-        (dir.isDiagonal
-            ? _courtesyTurnedInPlace(formation, traded, swapped)
-            : null) ??
-        _courtesyTurned(formation, traded, swapped);
+    if (!dir.isDiagonal) {
+      return Ok(_courtesyTurned(formation, traded, swapped));
+    }
+    final inPlace = _courtesyTurnedInPlace(formation, traded, swapped);
     return Ok(
-      dir.isDiagonal ? _rememberShadows(formation, chained, swapped) : chained,
+      _rememberShadows(
+        formation,
+        inPlace?.formation ?? _courtesyTurned(formation, traded, swapped),
+        swapped,
+        turnedBy: inPlace?.turnedBy,
+      ),
     );
   }
 
@@ -352,8 +356,10 @@ final class Chain extends Operation {
   /// placed in the rows of the hands four the chain was danced in, the turner
   /// keeps their cell and the chained dancer ends in the cell beside them on
   /// the side of [hand]. Where a Becket set's chaining dancers stand on a
-  /// diagonal of their own hands four, that is a row outside it: the chain
-  /// re-bands the set, and the hands fours it leaves are one row on.
+  /// diagonal of their own hands four, that is a row outside it. The chain
+  /// itself marks nobody waiting out; when it is the progression, the
+  /// change-over that follows finds the whole couples it left at the ends
+  /// and sends them out, and the hands fours it leaves are one row on.
   ///
   /// A chaining dancer with nobody on her diagonal whose cell a chained
   /// dancer lands in crosses to the one cell left free on the other line,
@@ -361,22 +367,25 @@ final class Chain extends Operation {
   /// robins cross over and their couples wait out). Every other dancer stays
   /// put, as the taxonomy says.
   ///
-  /// `null` (so [_courtesyTurned] applies) when any chained dancer has no
-  /// single turner, two share one, the cell beside a turner is off the set,
-  /// two chained dancers land in one cell, anyone but an unpaired chaining
-  /// dancer would be pushed out of their cell, or there is not exactly one
-  /// free cell for one who is. *(Agent's calls: the rule is applied to every
+  /// Returns the set with, for each chained dancer, the turner she ends
+  /// beside, which [_rememberShadows] reads her shadow from. `null` (so
+  /// [_courtesyTurned] applies) when any chained dancer has no single turner,
+  /// two share one, the cell beside a turner is off the set, two dancers
+  /// would end in one cell, anyone but an unpaired chaining dancer would be
+  /// pushed out of their cell, or there is not exactly one free cell for one
+  /// who is. *(Agent's calls: the rule is applied to every
   /// diagonal chain, not only a flagged one; measured against `rubric` at
   /// `d76b9dd4` it changed only Temporal Insanity and four variants of To
   /// Mike, from Jennifer among the dances that reach it.)*
-  Formation? _courtesyTurnedInPlace(
+  ({Formation formation, Map<DancerId, DancerId> turnedBy})?
+  _courtesyTurnedInPlace(
     Formation before,
     Formation after,
     Set<DancerId> swapped,
   ) {
     final bands = handsFourBands(before);
     final changes = <DancerId, DancerState>{};
-    final turners = <DancerId>{};
+    final turnedBy = <DancerId, DancerId>{};
     for (final id in swapped) {
       final at = after.stateOf(id).position;
       final band = bands
@@ -391,7 +400,8 @@ final class Chain extends Operation {
       ];
       if (found.length != 1) return null;
       final turner = found.single;
-      if (!turners.add(turner)) return null;
+      if (turnedBy.containsValue(turner)) return null;
+      turnedBy[id] = turner;
       final turnerAt = after.stateOf(turner).position;
       final rightIsDown = at.col == 0;
       final chainerDown = rightIsDown == (hand == Hand.right);
@@ -436,12 +446,14 @@ final class Chain extends Operation {
             facing: _facingIn(col),
           );
     }
-    final result = after.withUpdates(changes);
+    // Checked on the cells themselves before building the set, which throws
+    // on a collision: a chained dancer can land on another one's turner.
     final cells = {
-      for (final id in result.dancers.keys) result.stateOf(id).position,
+      for (final id in after.dancers.keys)
+        (changes[id] ?? after.stateOf(id)).position,
     };
-    if (cells.length != result.dancers.length) return null;
-    return result;
+    if (cells.length != after.dancers.length) return null;
+    return (formation: after.withUpdates(changes), turnedBy: turnedBy);
   }
 
   /// [after] with the shadows a diagonal chain makes remembered.
@@ -453,17 +465,20 @@ final class Chain extends Operation {
   /// chains to a neighbour and makes no shadow. A dancer who already has a
   /// shadow keeps the one they first danced with.
   ///
-  /// "Beside" is read in the hands fours the chain was danced in, before and
-  /// after alike: the chain moves no one between groupings' boundaries, but a
-  /// trade with a couple waiting out can leave the end rows looking like a
-  /// different grouping. A dancer who lands in a waiting couple's row, or
+  /// "Beside" before the chain is read in the hands fours it was danced in.
+  /// After it, a dancer in [turnedBy] is beside the turner she ends next to,
+  /// which on a diagonal can be across a hands-four boundary
+  /// ([_courtesyTurnedInPlace]); anyone else is read in the same hands fours
+  /// as before, since a trade with a couple waiting out can leave the end
+  /// rows looking like a different grouping. A dancer who lands in a waiting couple's row, or
   /// beside someone of her own role or her own partner, remembers nobody
   /// *(agent's calls)*.
   static Formation _rememberShadows(
     Formation before,
     Formation after,
-    Set<DancerId> swapped,
-  ) {
+    Set<DancerId> swapped, {
+    Map<DancerId, DancerId>? turnedBy,
+  }) {
     final bands = handsFourBands(before);
     final changes = <DancerId, DancerState>{};
     for (final id in swapped) {
@@ -473,7 +488,7 @@ final class Chain extends Operation {
           besideBefore.coupleIndex == id.coupleIndex) {
         continue;
       }
-      final shadow = _beside(after, bands, id);
+      final shadow = turnedBy?[id] ?? _beside(after, bands, id);
       if (shadow == null ||
           shadow.role == id.role ||
           shadow.coupleIndex == id.coupleIndex) {

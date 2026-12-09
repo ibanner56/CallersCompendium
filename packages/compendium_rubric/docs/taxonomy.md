@@ -878,7 +878,8 @@ To be defined later with worked examples.
     (user-ruled 2026-11-24: with no couple out at that end, she goes nowhere), unless a chained
     dancer lands in her cell, when she crosses over (see **normalization**). *(Agent's
     calls: the same rule for larks chaining; "beside" is read in the hands fours the chain was
-    danced in, so a dancer landing in a waiting couple's row, or beside her own partner or
+    danced in, except that a dancer courtesy turned in place on a diagonal (see
+    **normalization**) is beside the turner she ends next to, so a dancer landing in a waiting couple's row, or beside her own partner or
     someone of her own role, remembers nobody. Inside a `meanwhile`, "beside" is read in the
     chain part's own result.)*
   - **Straight after an N2 figure**, an `across` chain is danced in the grouping that figure
@@ -904,11 +905,13 @@ To be defined later with worked examples.
   **On a diagonal the turner stays where they stand** *(Hudson's positioning-sheet grids for
   Temporal Insanity, Caller's Box #1101, 2026-12-09)*: the chained dancer ends in the cell beside
   the turner on the pull-by side, which in a Becket set whose chaining dancers stand on a diagonal
-  of their own hands four is a row outside it, so the chain re-bands the set. A chaining dancer
-  at an end with nobody on her diagonal, whose cell a chained dancer lands in, crosses to the one
-  cell left free on the other line, leaving a whole couple in the end row (his grid: the end
-  robins cross over and their couples wait out). Where the set does not read that way (no single
-  turner, a shared turner, a landing off the set or shared, anyone else pushed out, no single free
+  of their own hands four is a row outside it. The chain marks nobody waiting out: when it is the
+  progression, the change-over after it finds the whole couples it left at the ends and sends
+  them out, and the hands fours are then one row on. A chaining dancer at an end with nobody on
+  her diagonal, whose cell a chained dancer lands in, crosses to the one cell left free on the
+  other line, leaving a whole couple in the end row (his grid: the end robins cross over and
+  their couples wait out). Where the set does not read that way (no single turner, a shared
+  turner, a landing off the set, two dancers in one cell, anyone else pushed out, no single free
   cell), the hands-four placement above stands. *(Agent's calls: applied to every diagonal chain,
   not only one flagged as the progression; measured in `status.md`.)* The hands-four placement
   was measured against
