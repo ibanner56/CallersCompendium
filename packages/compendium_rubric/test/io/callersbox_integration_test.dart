@@ -4337,7 +4337,7 @@ void main() {
       expect(diagonalTradeProgressionIndex(dance), isNull);
     });
 
-    test('the reading needs a Double dance and exactly one trade', () async {
+    test('needs a Double or Triple dance and exactly one trade', () async {
       final double = await danceOf(
         record(
           '16401',
@@ -4364,6 +4364,27 @@ void main() {
         }),
       );
       expect(diagonalTradeProgressionIndex(single), isNull);
+      Future<core.Dance> asProgression(String progression) => danceOf(
+        jsonEncode({
+          ...jsonDecode(
+                record(
+                  '16401',
+                  'Creme Fraiche',
+                  'Duple Minor - Improper',
+                  '',
+                  cremeFraiche,
+                ),
+              )
+              as Map<String, Object?>,
+          'Progression': progression,
+        }),
+      );
+      // A Triple's trade is two of its three (fundamentals §10.16).
+      expect(diagonalTradeProgressionIndex(await asProgression('Triple')), 5);
+      expect(
+        diagonalTradeProgressionIndex(await asProgression('Quadruple')),
+        isNull,
+      );
       // A second diagonal trade later in the dance.
       final twoTrades = await danceOf(
         record('16401', 'Creme Fraiche', 'Duple Minor - Improper', '', [

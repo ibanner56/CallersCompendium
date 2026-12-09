@@ -975,6 +975,121 @@ Map<DancerId, DancerState>? quarterTurnAcrossOntoSide(
   };
 }
 
+/// Where a quarter turn lands [pair] standing on a **diagonal** of one hands
+/// four, one dancer on each side line and one in each of the band's rows, with
+/// the hands four's other two dancers in its other two corners; or `null`
+/// when it cannot.
+///
+/// *(Hudson's positioning-sheet note on The Chinese Shoe Breakdown, Caller's
+/// Box 1012, 2026-12-09: "From the sides, a quarter turn either travels three
+/// columns forward, or wraps around a corner.")* Each dancer travels to the
+/// next corner of the hands four the way the turn goes (counter-clockwise for
+/// the left hand's quarter, clockwise for the right's; three quarters is a
+/// quarter the other way), and stops in the inner column on that corner's side
+/// (c1 or c3): a quarter carrying a dancer along their side line keeps their
+/// side, one carrying them across the set takes them to the other side. The
+/// pair ends as the centres of the band's short waves, holding [hand], and the
+/// two who were not turning stay on their side lines as the waves' ends.
+///
+/// Hudson's drawing compresses the result into one side per row (the larks of
+/// The Chinese Shoe Breakdown beside their partners). The agent's call is to
+/// keep §8.5.1's layout instead, one dancer on each side of each row, so the
+/// waves settle and read as any short wave does: the turners' rows are those
+/// in which the centres hold [hand] (a left-hand centre stands in c1 in the
+/// top row and c3 in the bottom row, §8.5.1's right-hand wave), and each end
+/// takes the other row of its own side line. Everyone faces as the wave
+/// rests, the top row Down and the bottom row Up *(agent's calls)*.
+///
+/// Everyone in the hands four must face into it along the set, the top row
+/// Down and the bottom row Up, as neighbours do, and neither of the other two
+/// may be in [turning], the dancers the figure turns; the caller checks no
+/// other pair claims the cells.
+Map<DancerId, DancerState>? quarterTurnAcrossToCorners(
+  Formation formation,
+  DancerPair pair, {
+  required Hand hand,
+  required bool threeQuarters,
+  required Set<DancerId> turning,
+}) {
+  final a = formation.stateOf(pair.a);
+  final b = formation.stateOf(pair.b);
+  const east = kColumnCount - 1;
+  if (a.row == b.row) return null;
+  if (!{a.col, b.col}.containsAll(const [0, east])) return null;
+  final band = handsFourBands(formation)
+      .where(
+        (band) => [
+          a.row,
+          b.row,
+        ].every((row) => row == band.topRow || row == band.bottomRow),
+      )
+      .firstOrNull;
+  if (band == null) return null;
+  // The other two stand in the other two corners, and do not turn.
+  final ends = <DancerId>[];
+  for (final row in [band.topRow, band.bottomRow]) {
+    final ids = formation.dancersInRow(row);
+    if (ids.length != 2) return null;
+    for (final id in ids) {
+      if (id == pair.a || id == pair.b) continue;
+      if (turning.contains(id)) return null;
+      final col = formation.stateOf(id).col;
+      if (col != 0 && col != east) return null;
+      ends.add(id);
+    }
+  }
+  if (ends.length != 2) return null;
+  // Everyone in the hands four faces into it along the set, the top row Down
+  // and the bottom row Up, as neighbours do: the turners meet with their
+  // hold along the set, so their quarter ends across it. A pair facing
+  // across (a Becket diagonal) turns into the centre column instead
+  // *(agent's call: turning every diagonal pair to the corners lost dances
+  // such as Half Nelson, Caller's Box 8039)*.
+  for (final (row, facing) in [
+    (band.topRow, Facing.down),
+    (band.bottomRow, Facing.up),
+  ]) {
+    for (final id in formation.dancersInRow(row)) {
+      if (formation.stateOf(id).facing != facing) return null;
+    }
+  }
+  // Counter-clockwise seen from above, the corners run top-east, top-west,
+  // bottom-west, bottom-east. On the diagonal through top-east a
+  // counter-clockwise quarter crosses the set; on the other it runs along the
+  // side line. Clockwise is the reverse.
+  final counterClockwise = (hand == Hand.left) != threeQuarters;
+  final topDancer = a.row < b.row ? a : b;
+  final onTopEastDiagonal = topDancer.col == east;
+  final crosses = onTopEastDiagonal == counterClockwise;
+  // The centres hold [hand]: a left-hand centre pair stands west in the top
+  // row and east in the bottom row (§8.5.1's right-hand wave), a right-hand
+  // pair the other way round.
+  final westRow = hand == Hand.left ? band.topRow : band.bottomRow;
+  final eastRow = westRow == band.topRow ? band.bottomRow : band.topRow;
+  Facing restingIn(int row) => row == band.topRow ? Facing.down : Facing.up;
+  final landing = <DancerId, DancerState>{};
+  for (final (id, state, other) in [(pair.a, a, b), (pair.b, b, a)]) {
+    final side = crosses ? other.col : state.col;
+    final row = side == 0 ? westRow : eastRow;
+    landing[id] = state.copyWith(
+      position: Position(row, side == 0 ? 1 : east - 1),
+      facing: restingIn(row),
+    );
+  }
+  if (landing[pair.a]!.position.col == landing[pair.b]!.position.col) {
+    return null;
+  }
+  for (final id in ends) {
+    final state = formation.stateOf(id);
+    final row = state.col == 0 ? eastRow : westRow;
+    landing[id] = state.copyWith(
+      position: Position(row, state.col),
+      facing: restingIn(row),
+    );
+  }
+  return landing;
+}
+
 /// Where an across-the-set quarter turn lands [pair], or `null` when it cannot.
 ///
 /// A pair standing across the set (whichever way they face: the landing sets

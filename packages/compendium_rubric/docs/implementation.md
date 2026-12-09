@@ -258,7 +258,16 @@ behind §3.5's equality rule.
                       raises a shadowPhaseRetry warning (fundamentals §10.15). Step
                       13's own compile runs this step too, so a turn rounded there
                       with the shadows' grouping is tried before this step alone
-   Steps 7 to 14 are skipped inside withoutWholeDanceRetries, which the
+15. into centre    <- on anything but Compiled, if steps 1-14 turned a
+                      diagonal pair to the corners (watchCornerTurns):
+                      the dance compiled again (steps 1-15) with every
+                      quarter or three-quarter allemande, containers'
+                      children included, turning a diagonal pair into the
+                      centre column rather than to the corners, kept only if it
+                      Compiles, with a turnIntoCentre warning at the first;
+                      step 13's own compile does not run this step
+                      (fundamentals §8.5.6)
+   Steps 7 to 15 are skipped inside withoutWholeDanceRetries, which the
    Caller's Box import uses to try every reading without them first.
    Inside withSwinglineStapler, step 3's start is first taken through the
    dance's last swing, facing the starting line's way (Swing.staplerStart),
@@ -562,6 +571,7 @@ index.
 | `shadowPhaseRetry` | engine (`compile`) | the dance was danced on from the shadows' grouping a figure naming shadows can leave (the set kept one band phase over after it, or a pass through naming shadows danced there), after the next figure or one further on refused, or the dance landed elsewhere, and then compiled; only in the last resort of §10.15 *(from Hudson's notes on three dances, 2026-12-09; the readings, the last-resort placement and the warning are the agent's calls)* |
 | `spinOrbitRetry` | engine (`compile`) | the dance was danced on with a centre same-role swing ended with each pair in the other's place (the Spin Orbit Decoupler), after the next figure or one further on refused, or the dance landed elsewhere, and then compiled *(retry user-ruled 2026-12-03; the warning, and the retry on a dance that lands elsewhere, are the agent's calls)* |
 | `extraQuarterWholeTurn` | engine (`compile`) | a mixed pair's turn a quarter past a whole or half that could not land in a wave, straight after a one-role turn, was danced as the nearest whole turn, and the dance then compiled *(agent's call, 2026-12-08, from Hudson's Wave Turns sheet notes)* |
+| `turnIntoCentre` | engine (`compile`) | a dance that did not compile with its diagonal pairs' quarter allemandes turning to the corners compiled with every such allemande turning into the centre column instead *(agent's call, 2026-12-09)* |
 | `endedColumnOffset` | engine (comparison) | the dance compiled with every dancer in the expected row but some one column off *(user-ruled 2026-11-24)* |
 | `endCoupleChangedOver` | engine (comparison) | the dance compiled with a couple waiting out alone at an end standing with its partners in each other's places *(Hudson's note on Moments of Transition, 2026-12-08; the waiting-out and number limits and the near miss are the agent's calls)* |
 
@@ -629,8 +639,9 @@ authority. Implementation notes:
   `rory_o_more`, `shift` and a quarter or three-quarter `allemande`
   (fundamentals §8.5.7), and those whose `keepsWaveOffsetsIn` reads the set
   they are handed (an odd-quarter `star_promenade` keeps the centre line it
-  stands in, §8.5.16, and a `right_left_through` across reads the long wave
-  down the centre, §8.5.17). A set standing in that line, or in the long
+  stands in, §8.5.16, a `right_left_through` across reads the long wave
+  down the centre, §8.5.17, and a `swing` that refuses from the settled set
+  walks a dancer in c2 forward to the side it faces, §8.5.19). A set standing in that line, or in the long
   wave down the centre (§8.5.17), refuses every figure but the ones that
   read it (`readsCentreLine`: such a star promenade, an odd-quarter
   `allemande` out of the wave, or a `right_left_through` across out of a
@@ -951,13 +962,19 @@ The path is `runCallersBoxPayload` → `runCoreDance` → `bridgeCoreDance` →
 > figure is both its progressions (`diagonalTradeProgressionIndex`). Both
 > figures already spend two progressions when flagged; this reading only
 > places the flag. It is tried right after the alternating reading and kept
-> if it compiles. *(Agent's calls: only a `Double` dance, only when one figure
-> qualifies, and that order. A half hey on the diagonal, which dances as the
+> if it compiles. *(Agent's calls: only a `Double` dance (and a `Triple`, below),
+> only when one figure qualifies, and that order. A half hey on the diagonal, which dances as the
 > diagonal right and left through (user-ruled 2026-12-05), is read too; a
 > diagonal partner promenade across is not,
 > which the import does not yet structure. An alternating dance, read as
 > `Double`, can get this reading when the same-figure one does not compile;
 > a single-file promenade around the major set keeps the progression.)*
+> A `Triple` dance gets the same reading *(agent's call, 2026-12-09, from
+> Hudson's positioning-sheet grids for Sail the Breakers, #14276)*: the one
+> diagonal couples trade is two of its progressions, and the third is placed
+> by the first mention of the fourth neighbours after it, or else by
+> `lastProgressionIndex` (the last hey marked "~", or the last figure),
+> `fundamentals.md` §10.16.
 >
 > **"Face next" figures** *(multiple progressions: agent's call, ratified
 > by Hudson 2026-12-03, from Hudson's answer on Pigtown Petronella, #10654:

@@ -327,6 +327,20 @@ enum WarningKind {
         'turn, counting the quarter the turn before it left its dancers in',
   ),
 
+  /// A pair on a diagonal of its hands four, turning a quarter or three
+  /// quarters from the side lines, was danced into the centre column
+  /// (`docs/fundamentals.md` §8.5.6), as every such turn of the dance was,
+  /// after the dance would not compile with them turning to the corners.
+  /// Raised by the engine at the first such allemande, as the very last
+  /// resort, only when the dance then compiles. *(Agent's call, 2026-12-09:
+  /// Snake in the Hey and Zoroastrian Contra state that theirs end in the
+  /// centre.)*
+  turnIntoCentre(
+    'turnIntoCentre',
+    'a diagonal pair\'s quarter or three-quarter allemande from the sides '
+        'was danced into the centre column, not to the corners',
+  ),
+
   /// A same-role swing danced in the centre was re-read with the two of each
   /// pair ending in each other's place (the Spin Orbit Decoupler, `docs/fundamentals.md`
   /// §8.5.9), after the figure that followed it or one further on refused, or
