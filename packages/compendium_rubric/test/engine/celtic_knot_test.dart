@@ -21,6 +21,24 @@ Formation _set(List<String> rows, {Set<int> outRows = const {}}) {
   });
 }
 
+/// [formation] reflected east to west: every dancer to the mirror column,
+/// facing the mirror way.
+Formation _mirror(Formation formation) => formation.withUpdates({
+  for (final entry in formation.dancers.entries)
+    entry.key: entry.value.copyWith(
+      position: Position(entry.value.row, kColumnCount - 1 - entry.value.col),
+      facing: switch (entry.value.facing) {
+        Facing.acrossEast => Facing.acrossWest,
+        Facing.acrossWest => Facing.acrossEast,
+        final other => other,
+      },
+    ),
+});
+
+Map<String, Facing> _facings(Formation state) => {
+  for (final entry in state.dancers.entries) '${entry.key}': entry.value.facing,
+};
+
 Formation _ok(Operation op, Formation input) {
   final result = op.apply(input);
   expect(result, isA<Ok<Formation, OpError>>(), reason: '$op: $result');
@@ -188,34 +206,94 @@ void main() {
       expect(_facing(passed, 'R-A'), Facing.acrossEast);
     });
 
-    test('the second quarter turns the line across the set, and the third '
-        'back down it', () {
-      final across = _ok(_larksQuarter, _ok(_pass, down()));
-      expect(across.toRolesNotation(), const [
-        'R2-B . . L1-A .',
-        '. L2-B . . R1-A',
-        'R2-D . . L1-C .',
-        '. L2-D . . R1-C',
-      ]);
-      expect(_facing(across, 'R-B'), Facing.acrossEast);
-      expect(_facing(across, 'L-B'), Facing.acrossWest);
-      final passed = _ok(_pass, across);
-      expect(passed.toRolesNotation(), const [
-        'L2-B . . R1-A .',
-        '. R2-B . . L1-A',
-        'L2-D . . R1-C .',
-        '. R2-D . . L1-C',
-      ]);
-      expect(_ok(_robinsQuarter, passed).toRolesNotation(), const [
-        '. . R2-B L2-B .',
-        '. L1-A R1-A . .',
-        '. . R2-D L2-D .',
-        '. L1-C R1-C . .',
-      ]);
+    test(
+      'the second quarter turns the line across the set, mirrored from '
+      'the left shoulder\'s (Hudson\'s ruling), and the third back down it',
+      () {
+        final across = _ok(_larksQuarter, _ok(_pass, down()));
+        expect(across.toRolesNotation(), const [
+          'R1-A . . L2-B .',
+          '. L1-A . . R2-B',
+          'R1-C . . L2-D .',
+          '. L1-C . . R2-D',
+        ]);
+        expect(_facing(across, 'R-A'), Facing.acrossEast);
+        expect(_facing(across, 'L-A'), Facing.acrossWest);
+        final passed = _ok(_pass, across);
+        expect(_ok(_robinsQuarter, passed).toRolesNotation(), const [
+          '. . R2-B L2-B .',
+          '. L1-A R1-A . .',
+          '. . R2-D L2-D .',
+          '. L1-C R1-C . .',
+        ]);
+      },
+    );
+
+    test('every step of the whole knot is the mirror image of the same knot '
+        'danced with the left shoulder', () {
+      Meanwhile left(Meanwhile quarter) {
+        final round = quarter.figures.whereType<ShoulderRound>().single;
+        final orbit = quarter.figures.whereType<Orbit>().single;
+        return Meanwhile([
+          ShoulderRound(who: round.who, shoulder: Hand.left, turn: round.turn),
+          Orbit(
+            who: orbit.who,
+            turn: SpinDirection.clockwise,
+            amount: orbit.amount,
+          ),
+        ]);
+      }
+
+      // Winter in the Highlands' sides, the end couples out: a left knot
+      // with nobody out is read as the long wave down the centre.
+      final sides = _set(
+        const [
+          'R2-A . . . L2-A',
+          'L1-C . . . R1-C',
+          'R2-B . . . L2-B',
+          'L1-D . . . R1-D',
+        ],
+        outRows: {0, 3},
+      );
+      Formation pass(Formation state) {
+        for (final who in const [WhoSet.partners, WhoSet.neighbors]) {
+          if (PassBy(who: who).apply(state) case Ok(:final value)) {
+            return value;
+          }
+        }
+        fail('no pass by: ${state.toRolesNotation()}');
+      }
+
+      var right = sides;
+      var mirrored = _mirror(sides);
+      for (final quarter in const [
+        _robinsQuarter,
+        _larksQuarter,
+        _robinsQuarter,
+        _larksQuarter,
+      ]) {
+        right = pass(_ok(quarter, right));
+        mirrored = pass(_ok(left(quarter), mirrored));
+        expect(
+          _mirror(right).toRolesNotation(),
+          mirrored.toRolesNotation(),
+          reason: 'after $quarter',
+        );
+        expect(
+          _facings(_mirror(right)),
+          _facings(mirrored),
+          reason: '$quarter',
+        );
+      }
+      // A whole knot brings everyone round to where they began.
+      expect(
+        settleCelticKnot(right)!.toRolesNotation(),
+        sides.toRolesNotation(),
+      );
     });
 
     test('after the whole knot, partners swing on the sides they began on: '
-        'the line across settles onto the other side for a right shoulder', () {
+        'the knot turns them a whole way round', () {
       var state = _knit;
       for (final op in const [
         _robinsQuarter,

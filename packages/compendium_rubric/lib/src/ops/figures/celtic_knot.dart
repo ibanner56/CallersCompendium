@@ -19,15 +19,15 @@ part of '../operation.dart';
 ///   west. For a left shoulder c1 and c4 are in the top row; for a right
 ///   one c0 and c3.
 ///
-/// For a right shoulder Hudson drew the line down the set as the mirror
-/// image of the left-shoulder one, but the line across in the same cells,
-/// so for a right shoulder its couples come out of it onto the sides
-/// opposite the columns they are drawn in ([settleCelticKnot]). The moves
-/// are therefore not mirror images of each other between the shoulders;
-/// no compile in the corpus depends on that (§8.5.18's open question). *(Hudson chose the compressed drawing; the
-/// moves below are the agent's reading of his three grids, which agree with
-/// each other. The quarter from the line across back down the set is read
-/// from Knit the Knot alone, and assumed the same for a left shoulder.)*
+/// Every right-shoulder move is the mirror image of the left-shoulder one,
+/// columns and facings both, so the knot turns the same either way round
+/// as danced *(Hudson ruled 2026-12-09: the right-shoulder line across is
+/// the mirror image of the left one, though he first drew Knit the Knot's
+/// in the left one's cells)*. *(Hudson chose the compressed drawing; the
+/// moves are the agent's reading of his grids for Knit the Knot, MacNugget's
+/// Reel and Winter in the Highlands. The quarter from the line across back
+/// down the set, which no left-shoulder grid shows, follows the line on
+/// round the way it turned.)*
 
 /// The two parts of a knot quarter: the turning role, its shoulder, and the
 /// orbiting role; `null` when [parts] are not one role's shoulder round
@@ -305,7 +305,8 @@ Formation? celticKnotQuarter(Formation formation, List<Operation> parts) {
     } else if (standing.down) {
       // From the line down the set, after the pass: it turns a quarter to
       // lie across the set, the top row's two going east and the bottom
-      // row's west, the turners inside.
+      // row's west for a left shoulder (mirrored for a right), the turners
+      // inside.
       if (standing.shoulder != shoulder) return null;
       final line = _knotLineDown(formation, band, shoulder);
       if (line == null || _lineDownFacing(formation, line) != false) {
@@ -316,11 +317,13 @@ Formation? celticKnotQuarter(Formation formation, List<Operation> parts) {
         return null;
       }
       if (topOuter.role == turning || bottomOuter.role == turning) return null;
+      // The top row's two go east for a left shoulder, west for a right.
+      int cell(int leftCol) => shoulder == Hand.left ? leftCol : 4 - leftCol;
       for (final (id, col) in [
-        (topOuter, 4),
-        (topMiddle, 3),
-        (bottomMiddle, 1),
-        (bottomOuter, 0),
+        (topOuter, cell(4)),
+        (topMiddle, cell(3)),
+        (bottomMiddle, cell(1)),
+        (bottomOuter, cell(0)),
       ]) {
         final row = _knotAcrossTop(col, shoulder)
             ? band.topRow
@@ -329,13 +332,16 @@ Formation? celticKnotQuarter(Formation formation, List<Operation> parts) {
       }
     } else {
       // From the line across the set, after the pass: it turns a quarter to
-      // lie down the set, the west half going to the top row.
+      // lie down the set, the west half going to the top row for a left
+      // shoulder and the east half for a right.
       if (standing.shoulder != shoulder) return null;
       final line = _knotLineAcross(formation, band, shoulder);
       if (line == null || _lineAcrossFacing(formation, line) != false) {
         return null;
       }
-      final (c0, c1, c3, c4) = line;
+      final (c0, c1, c3, c4) = shoulder == Hand.left
+          ? line
+          : (line.$4, line.$3, line.$2, line.$1);
       if (c1.role != turning || c3.role != turning) return null;
       if (c0.role == turning || c4.role == turning) return null;
       final topOuter = _knotOuterCell(top: true, shoulder: shoulder);
@@ -397,9 +403,7 @@ Formation? celticKnotPass(Formation formation, WhoSet who) {
 
 /// The set with a Celtic knot's line across the set settled onto the sides
 /// (§8.5.18), each dancer keeping their row and going to the side of their
-/// half of the line: as drawn for a left shoulder, and the other side for a
-/// right one, as Hudson drew Knit the Knot; `null` when the set does not
-/// stand in the line across.
+/// half of the line; `null` when the set does not stand in the line across.
 ///
 /// Everyone faces across into the set. The figure that follows decides
 /// where they turn from there.
@@ -410,14 +414,12 @@ Formation? settleCelticKnot(Formation formation) {
   for (final band in _knotBands(formation)!) {
     final line = _knotLineAcross(formation, band, standing.shoulder)!;
     final (c0, c1, c3, c4) = line;
-    final west = standing.shoulder == Hand.left;
-    for (final (id, drawnWest) in [
+    for (final (id, onWest) in [
       (c0, true),
       (c1, true),
       (c3, false),
       (c4, false),
     ]) {
-      final onWest = drawnWest == west;
       final state = formation.stateOf(id);
       changes[id] = state.copyWith(
         position: Position(state.row, onWest ? 0 : kColumnCount - 1),

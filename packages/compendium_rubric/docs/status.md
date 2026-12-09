@@ -438,12 +438,20 @@
 > Nelson in the core set, Chain of Fools, Joseph {Dream Dances version},
 > Kiss the Groom, Infinity Continued), none lost, 11 placements moved.
 >
+> **The Celtic knot mirrored (2026-12-09)**: every right-shoulder knot
+> move is now the mirror image of the left-shoulder one, the line across
+> the set included, and settling it puts each half on its own side
+> (`fundamentals.md` §8.5.18, user-ruled). Knit the Knot's line across is
+> drawn mirrored from Hudson's first grid. Against `rubric` at
+> `527784c2`: no dance changes outcome (still 5,146/6,010 in scope), no
+> placement moved.
+>
 > **The Celtic knot (2026-12-09)**: a `meanwhile` of one role's shoulder
 > round ¾ and the other role's orbit ¼ the other way round turns each
 > band's four into a line through the centre of its hands four, down the
 > set and then across it, with a `pass_by` of the line's facing pairs
 > between quarters; any other figure from the line across settles it onto
-> the sides, the other side for a right shoulder as Hudson drew it
+> the sides, a right shoulder's moves mirroring a left's (Hudson's ruling)
 > (`fundamentals.md` §8.5.18; Hudson's drawing, the moves the agent's
 > reading of his grids). Against `rubric` at `edf447b3`: 4 more dances
 > compile (The Evil Twin, Knit the Knot, MacNugget's Reel, Winter in the
