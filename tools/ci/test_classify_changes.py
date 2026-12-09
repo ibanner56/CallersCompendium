@@ -291,20 +291,94 @@ def test_validate_runs_the_reader_of_each_validate_input() -> None:
         return
     for path, reader in VALIDATE_INPUT_READERS.items():
         command = f"flutter test {reader}"
-        # The step itself: its name, working-directory and run: lines and
-        # nothing else, so an `if:` or `continue-on-error:` on it fails here.
-        step = re.compile(
-            r"^\s*- name:[^\n]*\n"
-            r"\s*working-directory:\s*app\s*\n"
-            r"\s*run:\s*(?:bash\s+\S*tools/ci/retry_transient\.sh\s+)?"
-            r"flutter test(?:\s+-\S+)*\s+" + re.escape(reader) + r"\s*$",
-            re.M,
-        )
-        if step.search(block):
+        if _runs_unconditionally(block, reader):
             print(f"  ok   validate runs `{command}` for {path.decode()}")
         else:
             FAILURES.append(f"_checks.yml validate job does not run `{command}` in app/")
             print(f"  FAIL validate does not run `{command}`")
+
+
+def _steps(block: str) -> list[dict[str, str]]:
+    """Each step of a job block as a mapping of its own top-level keys to
+    their one-line values. A step runs from its `- ` line to the next line
+    indented no deeper than that dash, so a key written in any order -- before
+    or after `run:` -- is part of it."""
+    steps: list[dict[str, str]] = []
+    lines = block.splitlines()
+    i = 0
+    while i < len(lines):
+        dash = re.match(r"^(\s*)- ", lines[i])
+        if dash:
+            indent = len(dash.group(1))
+            body = [" " * (indent + 2) + lines[i][indent + 2:]]
+            i += 1
+            while i < len(lines) and (
+                not lines[i].strip()
+                or len(lines[i]) - len(lines[i].lstrip()) > indent
+            ):
+                body.append(lines[i])
+                i += 1
+            keys: dict[str, str] = {}
+            for line in body:
+                key = re.match(r"^ {%d}([A-Za-z][\w-]*):\s*(.*)$" % (indent + 2), line)
+                if key:
+                    keys[key.group(1)] = key.group(2).strip()
+            steps.append(keys)
+        else:
+            i += 1
+    return steps
+
+
+def _runs_unconditionally(block: str, reader: str) -> bool:
+    """Whether some step of `block` runs `flutter test ... <reader>` in app/
+    (optionally through retry_transient.sh), with no `if:` and no
+    `continue-on-error:` anywhere on that step."""
+    run = re.compile(
+        r"^(?:bash\s+\S*tools/ci/retry_transient\.sh\s+)?"
+        r"flutter test(?:\s+-\S+)*\s+" + re.escape(reader) + r"$"
+    )
+    return any(
+        step.get("working-directory") == "app"
+        and run.match(step.get("run", ""))
+        and "if" not in step
+        and "continue-on-error" not in step
+        for step in _steps(block)
+    )
+
+
+def test_the_step_guard_reads_the_whole_step() -> None:
+    print("the validate step guard reads every key of the step, in any order:")
+    reader = "test/licenses_notice_test.dart"
+    step = (
+        "  validate:\n"
+        "    steps:\n"
+        "      - run: flutter pub get\n"
+        "      - name: Guard\n"
+        "        working-directory: app\n"
+        "        run: bash ../tools/ci/retry_transient.sh flutter test"
+        " --concurrency=4 test/licenses_notice_test.dart\n"
+    )
+    after = "      - run: echo next\n"
+    cases = {
+        "the step as written": (step + after, True),
+        "`if:` after run:": (step + "        if: false\n" + after, False),
+        "`continue-on-error:` after run:": (
+            step + "        continue-on-error: true\n" + after, False),
+        "`if:` before run:": (step.replace(
+            "        working-directory: app\n",
+            "        if: false\n        working-directory: app\n"), False),
+        "another directory": (step.replace("working-directory: app",
+                                           "working-directory: server"), False),
+        "the next step's `if:` does not count": (
+            step + after + "        if: false\n", True),
+    }
+    for name, (text, want) in cases.items():
+        got = _runs_unconditionally(text, reader)
+        if got == want:
+            print(f"  ok   {name}")
+        else:
+            FAILURES.append(f"step guard on {name}: got {got}, want {want}")
+            print(f"  FAIL {name}: got {got}, want {want}")
 
 
 def test_packaging_paths_trigger_builds_independently() -> None:
@@ -477,6 +551,7 @@ def main() -> int:
     test_test_input_paths_reach_the_suite_that_reads_them()
     test_validate_input_paths_reach_validate_alone()
     test_validate_runs_the_reader_of_each_validate_input()
+    test_the_step_guard_reads_the_whole_step()
     test_packaging_paths_trigger_builds_independently()
     test_apple_native_paths_run_the_swift_tests()
     test_docs_bundle_and_changelog_gates_run_on_markdown_only_diffs()
