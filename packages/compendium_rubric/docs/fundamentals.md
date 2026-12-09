@@ -409,8 +409,9 @@ band holding a line is skipped untouched, and so is any single row holding four 
 when the band's other row is occupied: a wave never puts more than two in a row (three for a
 centre wave), and a line formed beside a still-occupied row, as at an end of the set in Garden
 Gate (Caller's Box #18216), must not be collapsed. `c2` is never used by a line of four, so a centre dancer is
-a long wave — or a couple of the compressed long line down the centre (§8.5.16), which settling
-never meets: no figure but a star promenade a quarter past is danced from it, and a dance that ends
+a long wave — or a couple of the compressed long line down the centre (§8.5.16) or a Celtic knot line (§8.5.18),
+which settling never meets: no figure but a star promenade a quarter past is danced from the centre line, none but a
+pass by or a knot quarter from the knot's line down the set (any other figure settles its line across first), and a dance that ends
 in it is deferred before the end check settles anything — and they return to **the side column their rank has left free**,
 which is well defined precisely because a centre wave is role-scoped (§8.5.5).
 
@@ -1225,9 +1226,82 @@ cells, and the two face opposite ways across the set.
 
 Measured on the Caller's Box mirror against `rubric` at `02ff09d5`, together with §8.5.6's
 shoulder round: Pinehurst Road and Blue Persuasion compile, progressing on the last allemande.
-Not built: spin the top from the line (Matt's Maelstrom), a chain or other figure from it, a
+Not built: spin the top from the line (Matt's Maelstrom), a chain or other figure from it, and a
 shadow allemande ¾ whose two pairs share a band's centre (Robert's Progression, Bouncing Back
-Again), and a one-role turn ¾ while the other orbits ¼ (the Celtic knot).
+Again). A one-role shoulder round ¾ while the other role orbits ¼, the Celtic knot, is §8.5.18.
+
+### 8.5.18 The Celtic knot — one role's shoulder round ¾ while the other orbits ¼
+
+> **Status:** the drawing is Hudson's (Wave Turns sheet, 2026-12-08, Knit the Knot 18652 with a
+> right shoulder, MacNugget's Reel 20110 and Winter in the Highlands 20241 with a left). The
+> moves below are the agent's reading of his grids, which agree with each other (2026-12-09).
+> The quarter from the line across back down the set is read from Knit the Knot alone, and is
+> assumed the same for a left shoulder.
+
+A Celtic knot quarter is a `meanwhile` of one role's `shoulder_round` ¾ and the other role's
+`orbit` ¼, the orbit going the other way round from the turners (counterclockwise for a right
+shoulder, clockwise for a left), usually with a partner or neighbour `pass_by` between quarters.
+Each quarter leaves every band's four in one line through the centre of its hands four, the
+turners in the middle and the orbiters at its ends, and the line turns a quarter each time: down
+the set, then across it, then down again.
+
+Drawn compressed (the left-shoulder drawings shown). For a right shoulder Hudson drew the line
+down the set as their mirror image, columns and facings both, but the line across in the same
+columns and rows as below, so the moves into and out of it read the same cells for either shoulder:
+
+```
+From the sides:        First quarter:         Pass:                  Second quarter:
+R2A  .   .   .  L2A    R2A  .   .   .  L2A    R2A  .   .   .  L2A    R2A  .   .   .  L2A
+L1C  .   .   .  R1C     .  R2B> L1C<  .        .  L1C< R2B>  .        .  R1C<  .   .  L1C<
+R2B  .   .   .  L2B     .   .  L2B> R1C<       .   .  R1C< L2B>      L2B>  .   .  R2B>  .
+L1D  .   .   .  R1D    L1D  .   .   .  R1D    L1D  .   .   .  R1D    L1D  .   .   .  R1D
+     (Winter in the Highlands: the men turn, the women orbit; the end couples wait out)
+```
+
+- **From the sides** (each band's rows holding one turner and one orbiter in c0 and c4, the two
+  turners on a diagonal, the top one on the side the orbit carries an orbiter up from: east for a
+  right shoulder, west for a left): each turner keeps its row and goes to c2, facing the side it
+  came from; each orbiter goes into the other row on its own side, c1 or c3, facing in. Every row
+  then holds one pair facing each other: the **line down the set**.
+- **Pass by**: each pair facing each other in a line trades cells, each dancer keeping the way
+  they face, so the pairs stand back to back. In the line down the set the pairs are the rows';
+  in the line across, each half's two (c0 with c1, c3 with c4).
+- **From the line down the set, back to back**, with the middle dancers the role now turning: the
+  line turns to lie across the set. The top row's orbiter goes to c4 and its turner to c3, the
+  bottom row's turner to c1 and its orbiter to c0; for a left shoulder c1 and c4 are in the band's
+  top row, for a right one c0 and c3. c0 and c3 face east, c1 and c4 west, each half's pair facing
+  each other: the **line across the set**.
+- **From the line across the set, back to back**, with c1 and c3 the role now turning: the line
+  turns back down the set, the west half (c0, c1) taking the top row and the east half the bottom,
+  each turner in c2 facing its orbiter in the row's outer cell (c1 of the top row and c3 of the
+  bottom for a left shoulder, mirrored for a right).
+
+Any other figure from the line across the set settles it onto the sides first, each dancer keeping
+their row and going to the side of their half of the line, everyone facing across into the set.
+For a left shoulder that is the side of the column they are drawn in; for a right shoulder it is
+the other side, so the couples of Knit the Knot swing where they began, as Hudson drew. Every
+figure but a pass by is refused from the line down the set, and a pass by there or in the line
+across passes the line's facing pairs where they stand, refused when they are not a pair of its
+`who` (partners one couple, a role both of that role, a neighbour set two couples). A dance that
+ends in either line is deferred, as is a flagged figure whose change-over is not held and leaves
+the set in one, or a held progression finishing while one stands.
+
+**Open question (for Hudson):** the moves are not the mirror image of each other between the
+shoulders. From mirrored starts, a right shoulder's half knot ends with each side's two dancers in
+the other's row compared with the mirror of the left's, and so does its whole knot. Every
+right-shoulder dance in the corpus (Knit the Knot, The Evil Twin) dances the whole knot and then a
+partner swing, which places each couple by role, and no left-shoulder dance dances the whole knot,
+so no compile depends on which reading is right.
+
+A set in the long wave down the centre (§8.5.17) is read as that wave, never as the knot: a
+left-shoulder line down the set with nobody waiting out is drawn in the same cells and facings
+*(agent's call)*.
+
+Measured on the Caller's Box mirror against `rubric` at `edf447b3`: The Evil Twin, Knit the Knot,
+MacNugget's Reel and Winter in the Highlands compile, none lost, no placement moved. Not built: a
+one-role allemande ¾ while the other orbits ¼ (New Be Do Be Do, Spin Your Top), a knot entered
+from the other diagonal or from a line not reached by these moves, and a left-shoulder knot with
+nobody waiting out, which is read as the long wave and refused at its first pass.
 
 ## 9. Starting Formations
 

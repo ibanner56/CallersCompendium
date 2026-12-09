@@ -438,6 +438,17 @@
 > Nelson in the core set, Chain of Fools, Joseph {Dream Dances version},
 > Kiss the Groom, Infinity Continued), none lost, 11 placements moved.
 >
+> **The Celtic knot (2026-12-09)**: a `meanwhile` of one role's shoulder
+> round ¾ and the other role's orbit ¼ the other way round turns each
+> band's four into a line through the centre of its hands four, down the
+> set and then across it, with a `pass_by` of the line's facing pairs
+> between quarters; any other figure from the line across settles it onto
+> the sides, the other side for a right shoulder as Hudson drew it
+> (`fundamentals.md` §8.5.18; Hudson's drawing, the moves the agent's
+> reading of his grids). Against `rubric` at `edf447b3`: 4 more dances
+> compile (The Evil Twin, Knit the Knot, MacNugget's Reel, Winter in the
+> Highlands), none lost, no placement moved.
+>
 > **The long wave down the centre (2026-12-09)**: pairs standing across
 > every row that allemande an odd number of quarters go into a long wave
 > down the centre, drawn compressed with each pair in its own row; the
@@ -1509,7 +1520,7 @@ from this table because the compiler never ran against them. **Pass rate** is
 - `shift` defers a `left` or `right` step by a dancer facing up, down or
   Flexible.
 - `two_hand_turn` and `orbit` defer quarter and three-quarter amounts
-  entirely, `star_promenade` does unless the record states its centre pair
+  entirely, apart from an orbit ¼ in a Celtic knot quarter (§8.5.18), `star_promenade` does unless the record states its centre pair
   (§8.5.16), and `mad_robin` does unless its direction
   is stated and every hands four stands as column-mates on the side lines
   (§8.5.6). A mixed pair's `two_hand_turn`, `allemande` or `shoulder_round`

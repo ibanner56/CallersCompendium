@@ -137,9 +137,25 @@ final class PassBy extends Operation {
   @override
   bool get progressionEligible => true;
 
+  /// In a Celtic knot line the line's own facing pairs pass where they stand
+  /// ([celticKnotPass], §8.5.18); [Operation.apply] hands the set over
+  /// unsettled, with no reach or retry.
   @override
-  Result<Formation, OpError> perform(Formation formation) =>
-      Ok(swapPairs(formation, whoPairsInSet(formation, who)));
+  Result<Formation, OpError> perform(Formation formation) {
+    if (standsInCelticKnot(formation)) {
+      return switch (celticKnotPass(formation, who)) {
+        final passed? => Ok(passed),
+        null => Err(
+          OpError(
+            ErrorKind.whoMismatch,
+            'pass_by from a Celtic knot line needs each ${who.key} pair '
+            'facing each other in it (§8.5.18)',
+          ),
+        ),
+      };
+    }
+    return Ok(swapPairs(formation, whoPairsInSet(formation, who)));
+  }
 
   @override
   bool operator ==(Object other) =>

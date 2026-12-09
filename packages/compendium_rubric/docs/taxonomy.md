@@ -2974,6 +2974,9 @@ To be defined later with worked examples.
     couple's two dancers swap (row-mates in DI → column swap). Role, number, and couple-identity
     travel with each dancer.
   - **quarter** → **deferred** (`UnsupportedParam`); the verifier records "no clean 2x2 model."
+    The one exception is a Celtic knot quarter, a `meanwhile` of the other role's
+    `shoulder_round` ¾ and this orbit ¼ the other way round, which turns the band's four into a
+    line through the centre (fundamentals §8.5.18; Hudson's drawing, agent's call 2026-12-09).
 - **why the same-role case is provable:** in DI the two Larks stand at `(r0,c4)` and `(r1,c0)` —
   **diagonally opposite**. A true 180° rotation about the h4 centre maps exactly those two cells
   onto each other, so "orbit half way round" and "swap the pair" are the *same* operation. Same for

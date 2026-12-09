@@ -189,8 +189,12 @@ final class Allemande extends Operation {
     if (among == null) {
       return super.apply(formation, progressions: progressions);
     }
-    // Re-banding below would meet the line before the base guard (§8.5.16).
+    // Re-banding below would meet the line before the base guard (§8.5.16),
+    // and would read a Celtic knot line in a phase it does not stand in
+    // (§8.5.18).
     if (_refusedInCentreLine(formation) case final refused?) return refused;
+    if (_inCelticKnot(formation) case final refused?) return refused;
+    formation = settleCelticKnot(formation) ?? formation;
     if (!dancesOver(formation, progressions)) {
       return super.apply(formation, progressions: progressions);
     }

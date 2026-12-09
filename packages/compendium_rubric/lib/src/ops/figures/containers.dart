@@ -206,6 +206,12 @@ final class Meanwhile extends _Container {
     if (waveLineCentreTrade(formation, this.figures) case final traded?) {
       return Ok(traded);
     }
+    // A quarter of a Celtic knot turns the whole band's line (§8.5.18).
+    if (celticKnotQuarter(formation, this.figures) case final knotted?) {
+      return Ok(knotted);
+    }
+    if (_inCelticKnot(formation) case final refused?) return refused;
+    formation = settleCelticKnot(formation) ?? formation;
     // Refused in the centre line before settling, which would break it up
     // and hand the parts a set with dancers stranded in c2 (§8.5.16).
     if (_refusedInCentreLine(formation) case final refused?) return refused;
