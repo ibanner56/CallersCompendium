@@ -371,9 +371,39 @@ final class Allemande extends Operation {
         );
   }
 
+  /// An odd-quarter turn by the pairs of the long wave down the centre
+  /// turns them out of it (§8.5.17).
+  @override
+  bool readsCentreLine(Formation formation) => _waveLine(formation) != null;
+
+  /// The set after this turn takes the set into or out of the long wave
+  /// down the centre (§8.5.17), or `null` when it does neither: an
+  /// odd-quarter turn by pairs that stand one across each row, or one in
+  /// each row of the line.
+  Formation? _waveLine(Formation formation) {
+    final amount = rotationAmountOf(turn);
+    if (!amount.landsInWave || who.isCrossHandsFour) return null;
+    final threeQuarters = amount == RotationAmount.threeQuarter;
+    final pairs = whoPairsInSet(formation, who);
+    if (pairs.isEmpty) return null;
+    return turnOutOfWaveLine(
+          formation,
+          pairs,
+          hand: hand,
+          threeQuarters: threeQuarters,
+        ) ??
+        turnIntoWaveLine(
+          formation,
+          pairs,
+          hand: hand,
+          threeQuarters: threeQuarters,
+        );
+  }
+
   @override
   OpError? checkPreconditions(Formation formation) {
     if (!rotationAmountOf(turn).landsInWave) return null;
+    if (_waveLine(formation) != null) return null;
     for (final pair in whoPairsInSet(formation, who)) {
       final hold = waveHoldOf(formation, pair);
       if (hold == null ||
@@ -474,6 +504,7 @@ final class Allemande extends Operation {
   Result<Formation, OpError> perform(Formation formation) {
     final amount = rotationAmountOf(turn);
     if (amount == RotationAmount.whole) return Ok(formation);
+    if (_waveLine(formation) case final line?) return Ok(line);
     if (amount.landsInWave) {
       final threeQuarters = amount == RotationAmount.threeQuarter;
       final pairs = whoPairsInSet(formation, who);
@@ -768,6 +799,7 @@ final class ShoulderRound extends Operation {
     // along-the-set rule from the settled cells.
     final settled = normalizeWaveOffsets(formation, alsoOutsideBands: true);
     if (_ontoSides(formation) != null) return null;
+    if (_intoCentre(formation) != null) return null;
     return _requireAlongTheSet(
       settled,
       name,
@@ -816,6 +848,51 @@ final class ShoulderRound extends Operation {
     return settled.withUpdates(changes);
   }
 
+  /// The set after every pair, each standing across the set within one
+  /// hands four's band, turns into the centre column where an `allemande`
+  /// joined by this [shoulder]'s hand lands ([quarterTurnAcrossIntoCentre],
+  /// §8.5.6); `null` when a pair does not stand so, two would share a cell,
+  /// or one would land on a dancer who stays put. Each pair must stand on
+  /// the two side columns as handed (not in a wave's offsets or the centre
+  /// column); the landing is then read from the settled set, as the
+  /// allemande's is. *(Agent's call, 2026-12-09, from
+  /// Hudson's grid for For Brinda: the robins' right shoulder round ¾ from
+  /// the two sides of a band ends with them in the band's centre cells,
+  /// where the allemande's ratified landing puts them.)*
+  Formation? _intoCentre(Formation formation) {
+    final settled = normalizeWaveOffsets(formation, alsoOutsideBands: true);
+    final pairs = whoPairsInSet(settled, who);
+    if (pairs.isEmpty) return null;
+    final changes = <DancerId, DancerState>{};
+    for (final pair in pairs) {
+      // Both on the side columns as handed, one on each: a pair settling
+      // there out of a wave would turn from the wave, which is not known.
+      final cols = {
+        formation.stateOf(pair.a).col,
+        formation.stateOf(pair.b).col,
+      };
+      if (!(cols.length == 2 &&
+          cols.containsAll(const [0, kColumnCount - 1]))) {
+        return null;
+      }
+      final landing = quarterTurnAcrossIntoCentre(
+        settled,
+        pair,
+        hand: shoulder,
+        threeQuarters: rotationAmountOf(turn) == RotationAmount.threeQuarter,
+      );
+      if (landing == null) return null;
+      changes.addAll(landing);
+    }
+    final cells = <Position>{};
+    for (final state in changes.values) {
+      if (!cells.add(state.position)) return null;
+      final there = settled.dancerAt(state.position);
+      if (there != null && !changes.containsKey(there)) return null;
+    }
+    return settled.withUpdates(changes);
+  }
+
   /// Whether [pair] stands in a wave joined by this [shoulder]'s hand, and so
   /// turns rigidly from there, as an `allemande` holding that hand does
   /// (§8.5.7). A centre long-wave pair counts only when its band has a side
@@ -834,7 +911,7 @@ final class ShoulderRound extends Operation {
   Result<Formation, OpError> perform(Formation formation) {
     final amount = rotationAmountOf(turn);
     if (amount.landsInWave) {
-      final onto = _ontoSides(formation);
+      final onto = _ontoSides(formation) ?? _intoCentre(formation);
       if (onto != null) return Ok(onto);
       final pairs = whoPairsInSet(formation, who);
       final held = [

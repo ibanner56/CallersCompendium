@@ -438,6 +438,19 @@
 > Nelson in the core set, Chain of Fools, Joseph {Dream Dances version},
 > Kiss the Groom, Infinity Continued), none lost, 11 placements moved.
 >
+> **The long wave down the centre (2026-12-09)**: pairs standing across
+> every row that allemande an odd number of quarters go into a long wave
+> down the centre, drawn compressed with each pair in its own row; the
+> middle role's allemande 1½ while the other orbits ½ trades each band's
+> rows, and a second odd-quarter allemande turns them back across
+> (`fundamentals.md` §8.5.17; Hudson's drawing, the order along the line
+> the agent's call). A shoulder round ¾ of a pair across a band lands in
+> the centre column where the allemande's does (§8.5.6, agent's call).
+> Against `rubric` at `02ff09d5`: 4 more dances compile (Pinehurst Road,
+> Blue Persuasion, For Brinda, Are You 'Most Done? {Lisa Greenleaf
+> alternate}), none lost, no placement moved; One for Larry {Lynn Ackerson
+> variant} now refuses at its short waves instead of the shoulder round.
+>
 > **The long line down the centre (2026-12-09)**: a partner star promenade
 > of an odd number of quarters, with its centre pair stated in the record
 > (Caller's Box "(WR)", read from the note), goes into a long line down the

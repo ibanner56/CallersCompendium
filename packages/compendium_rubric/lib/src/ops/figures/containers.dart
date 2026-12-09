@@ -204,6 +204,9 @@ final class Meanwhile extends _Container {
   }) {
     // Refused in the centre line before settling, which would break it up
     // and hand the parts a set with dancers stranded in c2 (§8.5.16).
+    if (waveLineCentreTrade(formation, figures) case final traded?) {
+      return Ok(traded);
+    }
     if (_refusedInCentreLine(formation) case final refused?) return refused;
     // Settle any wave offsets once, up front, so every part starts from the
     // same cells and none is blamed for dancers that settling moved.
