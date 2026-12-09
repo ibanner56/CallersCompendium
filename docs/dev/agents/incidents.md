@@ -423,8 +423,8 @@ previous release from the tags HEAD can reach, so it judged the unchanged
 validation on every PR into `rubric` (#2794 needed its own `-s ours` merge of
 `5440676f`). The repair is the same merge on `rubric`. #2795 tried it but
 was squash-merged, which dropped the second parent, so the repair was opened
-again to be landed with "Create a merge commit" while merge commits were
-enabled for it.
+again (#2797) and landed with "Create a merge commit" while merge commits
+were enabled for it.
 
 Rule: [merging.md](merging.md#branch-sync-prs).
 

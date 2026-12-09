@@ -32,5 +32,5 @@ fvm dart test            # run tests
 fvm dart format .        # format
 ```
 
-This package is structured to drop into the CallersCompendium pub workspace as a
-pure-Dart member alongside `compendium_core`.
+This package is a pure-Dart member of the CallersCompendium pub workspace,
+alongside `compendium_core`.

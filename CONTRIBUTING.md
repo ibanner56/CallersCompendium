@@ -499,8 +499,8 @@ symlink you can point your editor/PATH at — see the FVM docs.)
    them; anything other than Dart source among the changes that select it (a
    pubspec, an ARB file, an asset, Markdown inside the package) runs it whole.
    Which suites run is narrower than CI in one case: a change to
-   `compendium_core` runs its own tests and leaves the app and server suites,
-   which depend on it, to the pull request's CI. A step left out
+   `compendium_core` runs its own tests and leaves the app, server and rubric
+   suites, which depend on it, to the pull request's CI. A step left out
    prints `omit` with the reason, a suite run in part says how many of its test
    files ran, and `--all` runs everything. The details are in
    [docs/dev/agents/verification.md](docs/dev/agents/verification.md#what-a-default-run-selects).
@@ -516,6 +516,7 @@ symlink you can point your editor/PATH at — see the FVM docs.)
    (cd packages/compendium_core && TZ=Pacific/Honolulu fvm dart test) # core unit tests
    (cd app && TZ=Pacific/Honolulu fvm flutter test)    # app / widget tests
    fvm dart analyze server && TZ=Pacific/Honolulu fvm dart test server/test # Athenaeum server
+   (cd packages/compendium_rubric && fvm dart test)    # Rubric choreography compiler
    ```
 
    CI and preflight run the core, app and server tests in a zone behind UTC

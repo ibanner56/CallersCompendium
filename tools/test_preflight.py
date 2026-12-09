@@ -3611,7 +3611,7 @@ def test_package_directories_are_the_workspace_s() -> None:
     listed = re.search(r"^workspace:\n((?:[ \t]+-[^\n]*\n)+)", pubspec, re.MULTILINE)
     assert listed, "the root pubspec lists no workspace"
     members = tuple(re.findall(r"-\s*(\S+)", listed.group(1)))
-    # The rubric branch's package: its preflight step runs its suite whole, so
+    # compendium_rubric: its preflight step runs its suite whole, so
     # no test files are chosen from its import graph.
     members = tuple(m for m in members if m != "packages/compendium_rubric")
     assert members == preflight.PACKAGE_DIRECTORIES, members
