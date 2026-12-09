@@ -63,7 +63,8 @@ The page presents the app as a product, not a progress report: hero, the Collect
 workflow, a Perform mode spotlight, "More in the box", privacy principles,
 downloads, the user guides, and a feedback call for the open beta. There is no
 per-feature status list to keep current; a feature that is not finished
-carries an *Experimental* chip (`<span class="chip">`), and what is planned
+carries a chip (`<span class="chip">`): *Experimental* for Device Sync, *Pilot*
+for squares (square support is a pilot in `docs/ROADMAP.md`), and what is planned
 but not shipped (store listings, Flathub) is one sentence under Downloads.
 
 ## The user guides are generated
@@ -121,7 +122,7 @@ checksums track each release automatically, with no edits to this page. If the
 fetch fails, the section falls back to a link to the Releases page.
 
 What is **not** automatic is the editorial copy (the feature copy, the
-*Experimental* chips, the planned-listings note under Downloads, screenshots). Keep that aligned each release — see the
+*Experimental*/*Pilot* chips, the planned-listings note under Downloads, screenshots). Keep that aligned each release — see the
 [release runbook](../docs/dev/releasing.md#keeping-the-landing-page-aligned)
 and the [release checklist](../docs/dev/release-checklist.md).
 
