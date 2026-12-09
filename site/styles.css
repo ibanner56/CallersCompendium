@@ -39,13 +39,12 @@
 }
 
 /* Dark "Blue Hour" (ColorScheme dark). The site is dark whatever the
-   visitor's system setting: the maintainer's call. */
+   visitor's system setting: the maintainer's decision, recorded in #2803. */
 :root {
   color-scheme: dark;
   --bg: #121A24;          /* surface */
   --bg-alt: #17202B;      /* surfaceContainerLow */
   --surface: #1C2632;     /* surfaceContainer */
-  --surface-hi: #253241;  /* surfaceContainerHighest */
   --ink: #E7ECF1;         /* onSurface */
   --ink-soft: #B4C1CE;    /* onSurfaceVariant */
   --ink-faint: #94A1AE;   /* between onSurfaceVariant and outline: 5.8:1 on --surface */
@@ -163,7 +162,6 @@ code { font-family: var(--mono); font-size: .9em; }
   --bg: var(--night);
   --bg-alt: #17202B;
   --surface: #1C2632;
-  --surface-hi: #253241;
   --honey-soft: #4F461F;
   --on-honey-soft: #F5E7A8;
   --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 32px rgba(0,0,0,.35);

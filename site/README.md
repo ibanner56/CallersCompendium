@@ -27,7 +27,7 @@ web as on their device:
   [`app/lib/src/theme/color_schemes.dart`](../app/lib/src/theme/color_schemes.dart)
   into the custom properties at the top of `styles.css`. The site uses the
   app's **dark** scheme whatever the visitor's system setting (the maintainer's
-  decision), and the hero and the Perform mode band sit on the soft-dark petrol
+  decision, recorded in #2803), and the hero and the Perform mode band sit on the soft-dark petrol
   tile the app icon uses. When the app palette changes, change those tokens to match.
 - **Type** is the app's pairing from
   [`app_typography.dart`](../app/lib/src/theme/app_typography.dart): Fraunces
