@@ -90,7 +90,7 @@ TEST_INPUT_PATHS = {
 # unrelated PR to set app_tests_changed. It then routed to the whole app suite
 # (about 30 minutes) for a 12-second test, so _checks.yml's validate job now
 # runs that one test file on every run, and this path only has to reach
-# validate (the maintainer's call, PR_NUMBER).
+# validate (the maintainer's call, #2818).
 VALIDATE_INPUT_PATHS = {
     b"THIRD_PARTY_NOTICES.md",
 }
