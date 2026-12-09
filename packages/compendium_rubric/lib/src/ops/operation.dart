@@ -284,9 +284,10 @@ sealed class Operation {
   /// Whether this figure is danced from the long line down the centre
   /// (`docs/fundamentals.md` §8.5.16) or the long wave down the centre
   /// (§8.5.17) when the set stands in it. Only an odd-quarter
-  /// [StarPromenade] from the line and an odd-quarter [Allemande] by the
-  /// wave's row pairs are (a [Meanwhile] trading the wave's middle role is
-  /// handled in its own [apply]); every other figure is refused there,
+  /// [StarPromenade] from the line, and an odd-quarter [Allemande] by the
+  /// wave's row pairs and a [RightLeftThrough] across when they hold right
+  /// hands, are (a [Meanwhile] trading the wave's middle role is handled in
+  /// its own [apply]); every other figure is refused there,
   /// since settling would read the line as wave offsets and strand the
   /// dancers in c2.
   bool readsCentreLine(Formation formation) => false;

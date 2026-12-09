@@ -1209,7 +1209,7 @@ Reading the order from the rotation puts in the middle of each band the role eac
 turns there: the women in Pinehurst Road (right hands in), the men in Blue Persuasion (left
 hands in), where Hudson's grid repeats Pinehurst Road's.
 
-Two figures are danced in the line; every other one is refused there, a dance that ends in it
+Three figures are danced in the line; every other one is refused there, a dance that ends in it
 is deferred, as in §8.5.16, and so is a flagged entry (its change-over would re-band the set
 under the wave) or a held progression finishing while it stands:
 
@@ -1220,12 +1220,38 @@ under the wave) or a held progression finishing while it stands:
   each pair back across its own row (clockwise, a quarter carries the northern dancer east and
   three quarters west), facing each other. As the progression, the fold changes the end couples
   over as for any figure.
+- a `right_left_through` across, when each row's pair holds right hands (its northern dancer
+  facing east): everyone pulls by their row-mate out to the side they face, and each side's two
+  courtesy-turn to face back in, so the one further north along the line ends in the band's bottom
+  row. The band's rows trade: the top row's middle dancer ends in the bottom row's c0 or c4, and
+  the bottom row's middle dancer in the top row's *(agent's call, from Hudson's grids for Spin Your
+  Top, 2026-12-09)*.
+
+The line is also entered from short waves: a `meanwhile` of one role's `allemande` ¾ and the other
+role's `orbit` ¼ the other way round, with each band's turning pair one in each of its rows and
+the same distance either side of c2, and its orbiting pair so too. Each dancer is turned about the
+middle of the hands four as a rigid wheel would turn them, the turners three quarters and the
+orbiters a quarter; the four must land on the line down the centre, the turners in its middle and
+the orbiters at its ends, facing across, and are drawn in the line's cells north first. In Spin
+Your Top the robins in the centres of the short waves allemande left ¾ while the larks orbit
+clockwise ¼:
+
+```
+After the partner allemande ½:   Robins left ¾ || larks orbit ¼:   Right and left through:
+ .   R1Av  .    .   L2Bv         .   L1A> R1A<  .    .             L2B> .  .  .  R2B<
+L1A^  .    .   R2B^  .           .    .   R2B> L2B<  .             R1A> .  .  .  L1A<
+```
+
+*(Agent's call, from Hudson's grids for Spin Your Top, 2026-12-09: only a left-hand allemande
+with a clockwise orbit is drawn; the other hand is the same move turned the other way.)*
 
 The set stands in the line when every row is in a band, holds exactly two dancers in its row's
 cells, and the two face opposite ways across the set.
 
 Measured on the Caller's Box mirror against `rubric` at `02ff09d5`, together with §8.5.6's
 shoulder round: Pinehurst Road and Blue Persuasion compile, progressing on the last allemande.
+Spin Your Top compiles from the short-wave entry and the right and left through (measured against
+`rubric` at `527784c2` with the right-shoulder knot mirrored: +1, none lost, no placement moved).
 Not built: spin the top from the line (Matt's Maelstrom), a chain or other figure from it, and a
 shadow allemande ¾ whose two pairs share a band's centre (Robert's Progression, Bouncing Back
 Again). A one-role shoulder round ¾ while the other role orbits ¼, the Celtic knot, is §8.5.18.
@@ -1293,9 +1319,10 @@ left-shoulder line down the set with nobody waiting out is drawn in the same cel
 
 Measured on the Caller's Box mirror against `rubric` at `edf447b3`: The Evil Twin, Knit the Knot,
 MacNugget's Reel and Winter in the Highlands compile, none lost, no placement moved. Not built: a
-one-role allemande ¾ while the other orbits ¼ (New Be Do Be Do, Spin Your Top), a knot entered
-from the other diagonal or from a line not reached by these moves, and a left-shoulder knot with
-nobody waiting out, which is read as the long wave and refused at its first pass.
+one-role allemande ¾ while the other orbits ¼ from where New Be Do Be Do dances it (Spin Your Top's
+is §8.5.17), a knot entered from the other diagonal or from a line not reached by these moves, and a
+left-shoulder knot with nobody waiting out, which is read as the long wave and refused at its first
+pass.
 
 ## 9. Starting Formations
 

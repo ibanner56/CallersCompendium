@@ -202,6 +202,11 @@ final class Meanwhile extends _Container {
     Formation formation, {
     int progressions = 0,
   }) {
+    // One role's allemande ¾ while the other orbits ¼ turns each hands four
+    // into the long wave down the centre (§8.5.17).
+    if (waveLineQuarterEntry(formation, this.figures) case final entered?) {
+      return Ok(entered);
+    }
     // The long wave's middle-role trade is danced in the wave (§8.5.17).
     if (waveLineCentreTrade(formation, this.figures) case final traded?) {
       return Ok(traded);
