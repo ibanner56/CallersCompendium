@@ -64,6 +64,12 @@ dependencies:
   wakelock_plus: ^1.8.2
   window_manager: ^0.5.2
   file_selector: ^1.1.0
+  # Reads the Microsoft Access database (`DanceOrg.mdb`) a Dance Organiser
+  # import is made from (#2806). Pure Dart, read-only, no runtime
+  # dependencies; the maintainer's own package, AGPL-3.0-only with this app's
+  # app-store exception. The MIT notices of the code it ports are bundled
+  # under assets/licenses/ (licenses.dart).
+  mdb_reader: ^0.1.1
   flutter_file_dialog: ^3.3.6
   http: ^1.6.0
   # In-app User Guide: render the bundled Markdown guides (headings, lists,
@@ -160,6 +166,11 @@ flutter:
     # The notice CALLERLAB asks for when its timing data is reproduced: the
     # square calls' default beats follow its timing lists (ADR-007 Q1).
     - assets/licenses/callerlab-NOTICE.txt
+    # The MIT notices of mdb-reader and iconv-lite, which the mdb_reader
+    # package (the Dance Organiser import's Access reader, #2806) ports code
+    # from. Flutter lists mdb_reader's own licence but not these.
+    - assets/licenses/mdb-reader-LICENSE.txt
+    - assets/licenses/iconv-lite-LICENSE.txt
     # pdfium's LICENSE (PDFium plus the notices of the libraries built into
     # it), from the pdfium-binaries release pinned in
     # packaging/pdfium/pdfium.cmake. The printing plugin ships that pdfium in

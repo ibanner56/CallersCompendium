@@ -11818,6 +11818,12 @@ abstract class AppLocalizations {
   /// **'Caller\'s Companion .USR'**
   String get fileDialogTypeCompanionUsr;
 
+  /// Name of the Dance Organiser database (.mdb) filter in the native import file dialog (#2806). Dance Organiser is a product name; not translated.
+  ///
+  /// In en, this message translates to:
+  /// **'Dance Organiser database'**
+  String get fileDialogTypeDanceOrganiser;
+
   /// Name of the diagnostics-log filter in the native save dialog.
   ///
   /// In en, this message translates to:
@@ -11853,6 +11859,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'a Caller\'s Companion .USR file'**
   String get importSourceLabelCallersCompanionUsr;
+
+  /// Import source: a Dance Organiser database file (DanceOrg.mdb, #2806). Fills "Import from {source}." and the source dropdown. Dance Organiser is a product name.
+  ///
+  /// In en, this message translates to:
+  /// **'a Dance Organiser database'**
+  String get importSourceLabelDanceOrganiser;
 
   /// Name of the pasted-dance-title-list import source (issue #823), shown in the import-source dropdown and in the 'Import dances from {source}.' heading.
   ///
@@ -12634,6 +12646,18 @@ abstract class AppLocalizations {
   /// **'A dance type wasn\'t recognized; imported as a contra and preserved in the notes.'**
   String get importIssueUnmappedType;
 
+  /// Import note on a Dance Organiser dance whose Style names no form (#2806). The caller decides: the note is never a silent guess.
+  ///
+  /// In en, this message translates to:
+  /// **'Its style doesn\'t say whether it\'s a contra, English or square dance. It will be imported as a contra, with its style and format in the notes; change the type when you edit it.'**
+  String get importIssueDanceOrganiserFormUndecided;
+
+  /// Import note: a Dance Organiser dance's RTF instructions were damaged or over a size limit (#2806).
+  ///
+  /// In en, this message translates to:
+  /// **'Its instructions couldn\'t be read in full; what was read is kept.'**
+  String get importIssueDanceOrganiserInstructionsIncomplete;
+
   /// Import note: a date value couldn't be parsed and was left unset. {field} is the localized date-field name (composed/revised).
   ///
   /// In en, this message translates to:
@@ -12772,6 +12796,24 @@ abstract class AppLocalizations {
   /// **'This isn\'t a Caller\'s Companion data file (.USR). In Caller\'s Companion, find the .USR file in its data folder.'**
   String get importRecordErrorNotUsrDatabase;
 
+  /// Import review: the file is not a readable Microsoft Access database (ImportErrorCode.notAccessDatabase, #2806). Typed; raw error detail is not shown (CWE-209).
+  ///
+  /// In en, this message translates to:
+  /// **'This isn\'t a Dance Organiser database. Choose DanceOrg.mdb from the Dance Organiser folder.'**
+  String get importRecordErrorNotAccessDatabase;
+
+  /// Import review: the Access database is encrypted (ImportErrorCode.encryptedDatabase, #2806).
+  ///
+  /// In en, this message translates to:
+  /// **'This database is encrypted, and Caller\'s Compendium can\'t read an encrypted database.'**
+  String get importRecordErrorEncryptedDatabase;
+
+  /// Import review: an Access database with no Dances table (ImportErrorCode.notDanceOrganiserDatabase, #2806).
+  ///
+  /// In en, this message translates to:
+  /// **'This database has no Dance Organiser dances. Choose DanceOrg.mdb from the Dance Organiser folder.'**
+  String get importRecordErrorNotDanceOrganiserDatabase;
+
   /// Import review: the file exceeds the import size or structure limits (ImportErrorCode.fileTooLarge). Typed; raw error detail is not shown (CWE-209).
   ///
   /// In en, this message translates to:
@@ -12819,6 +12861,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose .USR file…'**
   String get importReviewChooseUsr;
+
+  /// Subtitle of the Dance Organiser import input step (#2806). DanceOrg.mdb is a file name; Colin Hume is the program's author.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your Dance Organiser database, DanceOrg.mdb, to bring its dances across. It holds Colin Hume\'s repertoire as well as yours, so nothing is selected at first: choose the dances to import in the review. Nothing is added to your library until you confirm.'**
+  String get importDanceOrganiserHint;
+
+  /// Button that opens the file picker for a Dance Organiser database (#2806). DanceOrg.mdb is a file name.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose DanceOrg.mdb…'**
+  String get importDanceOrganiserPickFile;
+
+  /// Heading of the Dance Organiser review's filter card (#2806).
+  ///
+  /// In en, this message translates to:
+  /// **'Choose dances'**
+  String get importDanceOrganiserFiltersTitle;
+
+  /// Explains the Dance Organiser review's filters: the review opens with nothing selected (#2806).
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is selected yet. Set any of these and select the dances that match, or choose dances one by one below.'**
+  String get importDanceOrganiserFiltersHint;
+
+  /// Filter checkbox in the Dance Organiser review: only dances whose instructions are filled in (#2806).
+  ///
+  /// In en, this message translates to:
+  /// **'Only dances with instructions'**
+  String get importDanceOrganiserFilterHasInstructions;
+
+  /// Label of the number field filtering Dance Organiser dances by how many times they were called (#2806).
+  ///
+  /// In en, this message translates to:
+  /// **'Called at least'**
+  String get importDanceOrganiserFilterMinCalled;
+
+  /// Helper under the "Called at least" field: the count is Dance Organiser's own, which is not imported (#2806).
+  ///
+  /// In en, this message translates to:
+  /// **'Times called, as Dance Organiser counts them'**
+  String get importDanceOrganiserFilterMinCalledHelp;
+
+  /// Label of the Dance Organiser review's format filter, Dance Organiser's name for the formation (#2806).
+  ///
+  /// In en, this message translates to:
+  /// **'Format'**
+  String get importDanceOrganiserFilterFormat;
+
+  /// Label of the Dance Organiser review's style filter, Dance Organiser's name for the kind of dance (#2806).
+  ///
+  /// In en, this message translates to:
+  /// **'Style'**
+  String get importDanceOrganiserFilterStyle;
+
+  /// The first choice of the format and style filters: no filter (#2806).
+  ///
+  /// In en, this message translates to:
+  /// **'Any'**
+  String get importDanceOrganiserFilterAny;
+
+  /// Button that selects the Dance Organiser dances the filters match, and unselects the rest (#2806).
+  ///
+  /// In en, this message translates to:
+  /// **'Select matching dances'**
+  String get importDanceOrganiserSelectMatching;
+
+  /// Button that unselects every Dance Organiser dance (#2806).
+  ///
+  /// In en, this message translates to:
+  /// **'Select none'**
+  String get importDanceOrganiserSelectNone;
+
+  /// Count of Dance Organiser dances selected for import (#2806).
+  ///
+  /// In en, this message translates to:
+  /// **'{selected} of {total} selected'**
+  String importDanceOrganiserSelectedCount(int selected, int total);
 
   /// Confirmation that a binary import file was picked.
   ///

@@ -58,6 +58,9 @@ const Set<String> mappedImportIssueCodes = {
   'cc_user_field_key_adjusted',
   'cc_user_field_label_missing',
   'contradb_figures_unreadable',
+  'dance_organiser_form_undecided',
+  'dance_organiser_instructions_incomplete',
+  'dance_organiser_unmapped_formation',
   'contradb_formation_unclassified',
   'contradb_html_beats_unreadable',
   'contradb_html_formation_unclassified',
@@ -171,7 +174,12 @@ String? _localizedImportIssue(AppLocalizations l10n, ImportIssue issue) {
     case 'cc_rating_out_of_range':
       return l10n.importIssueRatingOutOfRange;
     case 'cc_unmapped_formation':
+    case 'dance_organiser_unmapped_formation':
       return l10n.importIssueUnmappedFormation;
+    case 'dance_organiser_form_undecided':
+      return l10n.importIssueDanceOrganiserFormUndecided;
+    case 'dance_organiser_instructions_incomplete':
+      return l10n.importIssueDanceOrganiserInstructionsIncomplete;
     case 'cc_unmapped_level':
     case 'cc_inactive_level':
       return l10n.importIssueUnmappedLevel;
@@ -238,24 +246,29 @@ String? _localizedImportIssue(AppLocalizations l10n, ImportIssue issue) {
 /// [ImportError.stage] discriminator for [ImportErrorCode.unknown]; the raw
 /// `message` (which may wrap opaque parser text or echo user content) is never
 /// rendered — it stays on the error for logging only (CWE-209).
-String importRecordErrorMessage(AppLocalizations l10n, ImportError error) =>
-    switch (error.code) {
-      ImportErrorCode.emptyFile => l10n.importRecordErrorEmptyFile,
-      ImportErrorCode.notJson => l10n.importRecordErrorNotJson,
-      ImportErrorCode.notCompendiumArchive =>
-        l10n.importRecordErrorNotCompendiumArchive,
-      ImportErrorCode.notCallersBoxDance =>
-        l10n.importRecordErrorNotCallersBoxDance,
-      ImportErrorCode.notContraDbDance =>
-        l10n.importRecordErrorNotContraDbDance,
-      ImportErrorCode.notUsrDatabase => l10n.importRecordErrorNotUsrDatabase,
-      ImportErrorCode.fileTooLarge => l10n.importRecordErrorFileTooLarge,
-      ImportErrorCode.noDanceAtId => l10n.importRecordErrorNoDanceAtId,
-      ImportErrorCode.unknown => switch (error.stage) {
-        ImportStage.discover => l10n.importRecordErrorDiscover,
-        ImportStage.fetch => l10n.importRecordErrorFetch,
-        ImportStage.parse => l10n.importRecordErrorParse,
-        ImportStage.dedupe => l10n.importRecordErrorDedupe,
-        ImportStage.commit => l10n.importRecordErrorCommit,
-      },
-    };
+String importRecordErrorMessage(
+  AppLocalizations l10n,
+  ImportError error,
+) => switch (error.code) {
+  ImportErrorCode.emptyFile => l10n.importRecordErrorEmptyFile,
+  ImportErrorCode.notJson => l10n.importRecordErrorNotJson,
+  ImportErrorCode.notCompendiumArchive =>
+    l10n.importRecordErrorNotCompendiumArchive,
+  ImportErrorCode.notCallersBoxDance =>
+    l10n.importRecordErrorNotCallersBoxDance,
+  ImportErrorCode.notContraDbDance => l10n.importRecordErrorNotContraDbDance,
+  ImportErrorCode.notUsrDatabase => l10n.importRecordErrorNotUsrDatabase,
+  ImportErrorCode.fileTooLarge => l10n.importRecordErrorFileTooLarge,
+  ImportErrorCode.noDanceAtId => l10n.importRecordErrorNoDanceAtId,
+  ImportErrorCode.notAccessDatabase => l10n.importRecordErrorNotAccessDatabase,
+  ImportErrorCode.encryptedDatabase => l10n.importRecordErrorEncryptedDatabase,
+  ImportErrorCode.notDanceOrganiserDatabase =>
+    l10n.importRecordErrorNotDanceOrganiserDatabase,
+  ImportErrorCode.unknown => switch (error.stage) {
+    ImportStage.discover => l10n.importRecordErrorDiscover,
+    ImportStage.fetch => l10n.importRecordErrorFetch,
+    ImportStage.parse => l10n.importRecordErrorParse,
+    ImportStage.dedupe => l10n.importRecordErrorDedupe,
+    ImportStage.commit => l10n.importRecordErrorCommit,
+  },
+};

@@ -13,6 +13,7 @@ import 'backup_io.dart' show kMaxBackupFileBytes;
 import 'file_dialog_labels.dart';
 import 'picker_copy.dart';
 import 'picker_extensions.dart';
+import 'dance_organiser_mdb_reader.dart';
 import 'usr_archive_isolate.dart';
 
 /// Hard cap on the size of a **local file** chosen for import, in bytes.
@@ -51,6 +52,17 @@ const int kMaxImportFileBytes = 25 * 1024 * 1024;
 /// `kMaxFmpSectors` is sized to this cap (256 MiB of 4 KiB sectors); raise them
 /// together, or the sector guard becomes the effective ceiling.
 const int kMaxImportUsrBytes = 256 * 1024 * 1024;
+
+/// Hard cap on the size of a picked Dance Organiser database (`DanceOrg.mdb`,
+/// #2806), in bytes.
+///
+/// The installer's own database, holding Colin Hume's ~3,000 dances and his
+/// events, is about 16 MB, and Access files grow with use and are compacted
+/// only by hand. The cap matches [kMaxImportUsrBytes], the other database
+/// import's, and is enforced the same way (a bounded stream that fails closed
+/// the moment it is crossed); `mdb_reader` bounds its own reads by the file's
+/// size beyond that.
+const int kMaxImportDanceOrganiserBytes = 256 * 1024 * 1024;
 
 /// Raised when a picked import file exceeds its cap ([kMaxImportFileBytes], or
 /// [kMaxImportUsrBytes] for a `.USR`), so the oversized case is rejected
@@ -350,9 +362,9 @@ typedef ImportFilePicker = Future<PickedImportFile?> Function();
 /// extension says nothing about the source.
 ///
 /// Only the dedicated file types are recognized: `.ccshare` (a Caller's
-/// Compendium share bundle), `.usr` (a Caller's Companion export), `.csv`
-/// (a spreadsheet, #2329) and `.txt` or `.md` (the caller's own notes,
-/// #2330). A plain
+/// Compendium share bundle), `.usr` (a Caller's Companion export), `.mdb` (a
+/// Dance Organiser database, #2806), `.csv` (a spreadsheet, #2329) and `.txt`
+/// or `.md` (the caller's own notes, #2330). A plain
 /// `.json` is deliberately **not** claimed: The Caller's Box and others serve
 /// JSON too, so the extension does not say which source it came from. Matching
 /// is case-insensitive (`.USR` is how Caller's Companion names its export).
@@ -360,6 +372,7 @@ ImportSourceKind? importSourceKindForFileName(String fileName) {
   final lower = fileName.toLowerCase();
   if (lower.endsWith('.ccshare')) return ImportSourceKind.genericJson;
   if (lower.endsWith('.usr')) return ImportSourceKind.callersCompanionUsr;
+  if (lower.endsWith('.mdb')) return ImportSourceKind.danceOrganiser;
   if (lower.endsWith('.csv')) return ImportSourceKind.csv;
   if (lower.endsWith('.txt') || lower.endsWith('.md')) {
     return ImportSourceKind.textDocument;
@@ -369,8 +382,9 @@ ImportSourceKind? importSourceKindForFileName(String fileName) {
 
 /// Default [ImportFilePicker]: opens the native open-file dialog restricted to
 /// the file types the import screen understands (`.ccshare`, `.json`, `.usr`,
-/// `.csv`, `.txt`, `.md`) and reads the chosen file's bytes — under
-/// [kMaxImportUsrBytes] for a `.usr`, [kMaxCsvImportBytes] for a `.csv`,
+/// `.mdb`, `.csv`, `.txt`, `.md`) and reads the chosen file's bytes — under
+/// [kMaxImportUsrBytes] for a `.usr`, [kMaxImportDanceOrganiserBytes] for a
+/// `.mdb`, [kMaxCsvImportBytes] for a `.csv`,
 /// `.txt` or `.md`, [kMaxImportFileBytes] otherwise. Returns `null` when the
 /// user cancels.
 Future<PickedImportFile?> pickImportAnyFile() async {
@@ -378,6 +392,7 @@ Future<PickedImportFile?> pickImportAnyFile() async {
     acceptedTypeGroups: [
       importJsonTypeGroup(),
       importUsrTypeGroup(),
+      importDanceOrganiserTypeGroup(),
       importCsvTypeGroup(),
       importTextDocumentTypeGroup(),
     ],
@@ -434,7 +449,8 @@ Future<List<int>> _readOpeningBytes(XFile file) async {
 }
 
 /// Reads a file chosen with [pickImportAnyFile] under the cap its extension
-/// names: [kMaxImportUsrBytes] for a `.usr`, [kMaxCsvImportBytes] for a
+/// names: [kMaxImportUsrBytes] for a `.usr`, [kMaxImportDanceOrganiserBytes]
+/// for a `.mdb`, [kMaxCsvImportBytes] for a
 /// `.csv`, `.txt` or `.md`, [kMaxImportFileBytes] otherwise. A full backup
 /// saved with a `.csv`, `.txt` or `.md` name throws [ImportFileIsBackupException]
 /// at any size ([readImportCsvTextBytesCapped]); with another extension, a
@@ -447,6 +463,10 @@ Future<Uint8List> readImportAnyFileBytes(XFile file) =>
       ImportSourceKind.callersCompanionUsr => readImportBytesCapped(
         file,
         maxBytes: kMaxImportUsrBytes,
+      ),
+      ImportSourceKind.danceOrganiser => readImportBytesCapped(
+        file,
+        maxBytes: kMaxImportDanceOrganiserBytes,
       ),
       ImportSourceKind.csv ||
       ImportSourceKind.textDocument => readImportCsvTextBytesCapped(file),
@@ -481,6 +501,41 @@ Future<Uint8List?> pickImportUsrFile() async {
   if (file == null) return null;
   return readPickedFile(file, readImportUsrBytesCapped);
 }
+
+/// Default [ImportBytePicker] for a Dance Organiser database (#2806): opens
+/// the native open-file dialog restricted to `.mdb` and reads the chosen
+/// file's bytes under [kMaxImportDanceOrganiserBytes]. The bytes go to
+/// `DanceOrganiserAdapter`, which reads them with `mdb_reader` on a
+/// background isolate. Returns `null` when the user cancels.
+Future<Uint8List?> pickImportDanceOrganiserFile() async {
+  final file = await openFile(
+    acceptedTypeGroups: [importDanceOrganiserTypeGroup()],
+  );
+  if (file == null) return null;
+  return readPickedFile(file, readImportDanceOrganiserBytesCapped);
+}
+
+/// Reads a picked Dance Organiser [file]'s bytes under
+/// [kMaxImportDanceOrganiserBytes]. Split out from
+/// [pickImportDanceOrganiserFile] so the cap is testable without the native
+/// picker.
+Future<Uint8List> readImportDanceOrganiserBytesCapped(
+  XFile file, {
+  int maxBytes = kMaxImportDanceOrganiserBytes,
+}) => readImportBytesCapped(file, maxBytes: maxBytes);
+
+/// The file-type filter behind [pickImportDanceOrganiserFile].
+@visibleForTesting
+XTypeGroup importDanceOrganiserTypeGroup({bool? isLinux}) => XTypeGroup(
+  label: FileDialogLabels.current.fileDialogTypeDanceOrganiser,
+  extensions: pickerExtensions(['mdb'], isLinux),
+  uniformTypeIdentifiers: const ['com.microsoft.access.mdb', 'public.data'],
+  mimeTypes: const [
+    'application/x-msaccess',
+    'application/vnd.ms-access',
+    'application/msaccess',
+  ],
+);
 
 /// Default [ImportBytePicker] for a spreadsheet (#2329): opens the native
 /// open-file dialog restricted to `.csv` and reads the chosen file's bytes,
@@ -1286,6 +1341,11 @@ enum ImportSourceKind {
   /// ([textDocumentToCsv]) and mapped label by label in the same step, then
   /// planned and committed as a spreadsheet is.
   textDocument,
+
+  /// A Dance Organiser database, `DanceOrg.mdb` (#2806). A byte source: the
+  /// Access file is read with `mdb_reader` on a background isolate and its
+  /// `Dances` rows are reviewed with nothing selected.
+  danceOrganiser,
 }
 
 class ImportSource {
@@ -1331,8 +1391,9 @@ class ImportSource {
   /// routed (that is gated on the concrete adapter type, so a future byte source
   /// can't accidentally inherit Caller's Companion program persistence).
   ///
-  /// The byte sources today are Caller's Companion `.USR` and the spreadsheet
-  /// (CSV) (see [defaultImportSources]).
+  /// The byte sources today are Caller's Companion `.USR`, a Dance Organiser
+  /// database, the spreadsheet (CSV) and the text document (see
+  /// [defaultImportSources]).
   final ImportBytePicker? bytePicker;
 
   /// When true this source's payload is **typed or pasted by the user**, not
@@ -2501,7 +2562,8 @@ bool _isContraDbUrl(Uri uri) => _contraDbHosts.contains(uri.host.toLowerCase());
 /// [ContraDbHtmlAdapter] ("ContraDB"), the generic [GenericJsonAdapter] ("a
 /// Caller's Compendium JSON file"), and the [CallersCompanionUsrAdapter] ("a
 /// Caller's Companion .USR file", a binary FileMaker 12 migration that also
-/// imports the program history).
+/// imports the program history), and the [DanceOrganiserAdapter] ("a Dance
+/// Organiser database", #2806).
 ///
 /// Order and default selection are separate concerns (see
 /// [ImportSource.preselected]): the title list leads the dropdown, while The
@@ -2547,6 +2609,13 @@ List<ImportSource> defaultImportSources() => [
     adapterFactory: () =>
         CallersCompanionUsrAdapter(reader: readCcUsrArchiveInIsolate),
     bytePicker: pickImportUsrFile,
+  ),
+  ImportSource(
+    kind: ImportSourceKind.danceOrganiser,
+    // Read on a background isolate, as a `.USR` is.
+    adapterFactory: () =>
+        DanceOrganiserAdapter(reader: readDanceOrganiserDatabaseInIsolate),
+    bytePicker: pickImportDanceOrganiserFile,
   ),
   ImportSource(
     kind: ImportSourceKind.csv,

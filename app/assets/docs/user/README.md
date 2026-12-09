@@ -36,6 +36,7 @@ Everything else can wait until you need it.
 | Install or update the app | [Installation](installation.md) |
 | Fill an empty collection quickly | [Imports & migration](imports.md) |
 | Bring my library across from Caller's Companion | [Imports & migration — Caller's Companion](imports.md#bring-your-library-across-from-callers-companion) |
+| Bring my dances across from Dance Organiser | [Imports & migration — Dance Organiser](imports.md#bring-your-dances-across-from-dance-organiser) |
 | Import a published collection | [Imports & migration — Import a published collection](imports.md#import-a-published-collection) |
 | **Work with my dances** | |
 | Find one dance in a big collection | [Collection & search — Search across your dances](collection.md#search-across-your-dances) |

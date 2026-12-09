@@ -37,6 +37,18 @@ enum ImportErrorCode {
 
   /// A Caller's Box payload was read but contains no dance.
   noDanceAtId,
+
+  /// The file is not a readable Microsoft Access database (a Dance Organiser
+  /// import, #2806).
+  notAccessDatabase,
+
+  /// The file is an encrypted or encoded Access database, which the import
+  /// cannot read.
+  encryptedDatabase,
+
+  /// The file is an Access database, but not a Dance Organiser one: it has
+  /// no `Dances` table.
+  notDanceOrganiserDatabase,
 }
 
 /// A structured import failure carrying source context, so the UI can report
