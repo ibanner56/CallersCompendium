@@ -994,11 +994,13 @@ Map<DancerId, DancerState>? quarterTurnAcrossOntoSide(
 /// Hudson's drawing compresses the result into one side per row (the larks of
 /// The Chinese Shoe Breakdown beside their partners). The agent's call is to
 /// keep §8.5.1's layout instead, one dancer on each side of each row, so the
-/// waves settle and read as any short wave does: the turners' rows are those
+/// waves settle and read as any short wave does. Each end takes the other row
+/// of its own side line, and everyone faces as the wave rests, the top row
+/// Down and the bottom row Up *(agent's calls)*. The turners' rows are those
 /// in which the centres hold [hand] (a left-hand centre stands in c1 in the
-/// top row and c3 in the bottom row, §8.5.1's right-hand wave), and each end
-/// takes the other row of its own side line. Everyone faces as the wave
-/// rests, the top row Down and the bottom row Up *(agent's calls)*.
+/// top row and c3 in the bottom row, §8.5.1's right-hand wave), so a right ¾
+/// reaches the same sides as a left ¼ in the other rows *(Hudson ruled
+/// 2026-12-09)*.
 ///
 /// Everyone in the hands four must face into it along the set, the top row
 /// Down and the bottom row Up, as neighbours do, and neither of the other two

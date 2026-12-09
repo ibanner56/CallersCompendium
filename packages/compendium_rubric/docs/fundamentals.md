@@ -567,7 +567,8 @@ hand they turned by** (§8.5.2: the hand is the geometry), so a left-hand pair t
 top row and c3 in the bottom row, §8.5.1's right-hand wave, and a right-hand pair the other
 way round. The two who were not turning stay on their side lines as the waves' ends, each in
 the row its side's turner left free. Everyone faces as the wave rests (top row Down, bottom row
-Up).
+Up). The rows follow the hand, so a right-hand ¾ goes to the same sides as a left-hand ¼ but in
+the other rows *(Hudson ruled 2026-12-09)*.
 
 *Agent's calls, not ratified:*
 - Hudson's grid draws the larks of The Chinese Shoe Breakdown where this rule puts them
@@ -575,8 +576,6 @@ Up).
   The rule keeps §8.5.1's layout instead, one dancer on each side of each row, so the robins
   each take the other row of their side line and the set settles (§8.5.4) as any short wave
   does. After settling, both drawings put the same dancers on each side line.
-- The rows follow the hand, so a right-hand ¾ goes to the same sides as a left-hand ¼ but in
-  the other rows.
 - Only a pair facing along the set: turning every diagonal pair to the corners lost dances
   whose pair faces across, Becket diagonals such as Half Nelson (Caller's Box 8039).
 - Only from the side lines: a pair already in a wave's offset columns, as §8.5.8's retry
