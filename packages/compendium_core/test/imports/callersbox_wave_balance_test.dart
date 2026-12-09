@@ -268,6 +268,9 @@ void main() {
     // "circular") was silently dropped — the merged figure then asserted a
     // balance of a wave that is not the one the source named. 33 corpus lines
     // hit this. The fold and the promotion now refuse the same wordings.
+    // Interlocking long waves have a reading since 2026-12-09
+    // (`form_a_long_wave`), but their balance still never folds into the wave
+    // before it, and after one it keeps its text.
     test(
       'the real TCB case: Gypsy Star B1 keeps its interlocking text',
       () async {
@@ -657,9 +660,10 @@ void main() {
       '(4) Balance wave of three (twos+threes face in)',
       '(4) Balance wave of six (PR,NL)',
       '(4) Balance wave of eight (OR,SRNL)',
-      // Exotic formations.
+      // Exotic formations. (Interlocking long waves read as
+      // `form_a_long_wave` since 2026-12-09:
+      // callersbox_interlocking_diagonal_waves_test.dart.)
       '(4) Balance intersecting waves of four (C2R,ML)',
-      '(4) Balance interlocking long waves in center',
       '(4) Balance circular wave',
       // Ambiguous / undecodable annotations.
       '(4) Balance wave of four (PL,?R)',

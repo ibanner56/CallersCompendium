@@ -3352,17 +3352,16 @@ role stepping in.
    explicitly-formed-then-balanced wave yields exactly ONE form figure. The
    balance line's annotation now also **enriches** the merged figure with any
    hand/pair it states that the forming line did not, instead of being
-   discarded. A balance naming an **unmodeled formation** (`interlocking`,
-   `intersecting`, `circular`) is refused here, exactly as the promotion refuses
-   it: it is not a balance of the wave the previous line formed, and folding it
-   would drop the qualifier from a structured figure that then asserts something
-   the source never said. **86** corpus lines carry such a qualifier, but that
-   is a census of the wording — **85** already fell to custom regardless, and
-   exactly **1** was actually being folded and losing the word: dance 2463
-   *Gypsy Star* B1, `form long waves in center` /
-   `Balance interlocking long waves in center`. (That one was a regression this
-   same change set introduced — recognizing `form long waves` is what made the
-   pair foldable.)
+   discarded. A balance naming an **unmodeled formation** (`intersecting`,
+   `circular`) is refused here, exactly as the promotion refuses it: it is not
+   a balance of the wave the previous line formed, and folding it would drop
+   the qualifier from a structured figure that then asserts something the
+   source never said. `interlocking` was refused for the same reason (#718);
+   when the guard was added, exactly **1** qualified line was actually being
+   folded and losing the word: dance 2463 *Gypsy Star* B1, `form long waves in
+   center` / `Balance interlocking long waves in center`. Interlocking long
+   waves now have a reading of their own (below), but their balance still
+   never folds into the wave before it.
 
    A forming line that already states its centre or centre hand (`Pass the
    ocean (to wave of four (NR,WL))`, readable since 2026-11-24) refuses a
@@ -3436,7 +3435,8 @@ Roles reach the decoder already canonicalized ("women face in" is stored as
 
 **Deliberately still custom** (prefer-custom — the whole line must be accounted
 for): wave sizes we do not model (`wave of two/three/five/six/seven/eight`),
-exotic formations (`intersecting`, `interlocking`, `circular wave`), two
+exotic formations (`intersecting`, `circular wave`), a diagonal wave of four
+that does not say which diagonal (`axis` has no value for it), two
 hand-holds by the same hand or with the same pair (`(N2R,N1R, women face in)`),
 people codes with no
 taxonomy slot (`C2`, `1CC`, `O`, `TB`, `SRN…`, `?` — the omissions documented
@@ -3449,6 +3449,30 @@ already is. The singular
 never guessed at either — a line meaning that reaches it through Fold 4 from the
 preceding `form long wave in center` line, or from a bare `form long wave`
 whose balance says `in center` (#2331).
+
+**Interlocking long waves** (maintainer ruling, 2026-12-09). `Balance
+interlocking long waves [in center] [(…)]` on its own line becomes
+`form_a_long_wave` with `in: true`, `out: false`, `balance: true` and the
+line's beats. Its `who` is `everyone`, because both roles stand in the
+interlocking waves and the move's default `role2s` would say one role formed
+them; the holds (`(Men (R;L), Women (L;R))`, `(ML)`) have no param on the
+move and are kept as the note. *(The `who` and the note are the agent's call,
+not the maintainer's.)* The pass runs over the whole dance, after the
+per-phrase merge. The line stays custom when a dancer leads it, when it says
+anything more, and straight after a figure that forms a wave or a custom line
+that leads with `form` and names a wave: the source already states a forming
+there (dance 2463 *Gypsy Star* B1). A walk-forward line before it (`Walk
+forward; form interlocking long waves in center`, or the same in a `||`
+branch) does not stop it, so the step in is stated by both figures there.
+
+**Diagonal waves of four** (same ruling). `Balance right diagonal wave of four
+(…)` and `Balance left diagonal wave of four (…)` read as `Balance wave of four
+(…)` does, plus `axis: rightDiagonal` or `leftDiagonal`. The trailing-balance
+fold carries the `axis` into a preceding `form_short_waves` and refuses a
+`pass_the_ocean`, which has no `axis`; the Rory O'More fold refuses a diagonal
+balance for the same reason. `Balance diagonal wave of four (…)` without a side
+stays custom: `axis` has no value for an unstated diagonal, and adding one is a
+taxonomy change.
 
 **Role balances in a centre wave.** A `<role> balance long wave in center` line
 that no fold or promotion claimed becomes `balance` with that role and the note

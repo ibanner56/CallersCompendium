@@ -1044,7 +1044,7 @@ class CallersBoxAdapter implements SourceAdapter {
   /// `form_long_waves` joined this set at taxonomy v21 (#295), which gave it the
   /// `balance` flag whose absence had previously excluded it. TCB writes the
   /// plural "form long waves" only once in the corpus (dance 2463 *Gypsy Star*
-  /// B1, whose `interlocking` balance [_unmodeledWaveQualifiers] refuses), but
+  /// B1, whose `interlocking` balance never folds: [_isBalanceWaveLine]), but
   /// since #2331 the TCB dialect reads the bare singular `form long wave` — a
   /// few hundred corpus lines — as `form_long_waves` too, and this is the fold
   /// its `Balance long wave (…, <role> face in)` line takes.
@@ -1300,28 +1300,33 @@ class CallersBoxAdapter implements SourceAdapter {
       !f.isCustom && _trailingBalanceMergeMoves.contains(f.move);
 
   /// Formation qualifiers The Caller's Box uses for waves the taxonomy has NO
-  /// model for: `Balance interlocking long waves`, `Balance intersecting waves
-  /// of four`, `Balance circular wave`. A balance line carrying one of these is
+  /// model for, or whose reading is undecided: `Balance intersecting waves of
+  /// four`, `Balance circular wave`. A balance line carrying one of these is
   /// not a balance of the wave a preceding line formed — it names a DIFFERENT
   /// formation — so neither the trailing-balance fold nor the balance-a-wave
   /// promotion may claim it (prefer-custom: the qualifier would be silently
   /// dropped from a structured figure that then asserts something the source
   /// never said).
   ///
-  /// Three DIFFERENT numbers, kept distinct on purpose: **86** corpus lines
-  /// carry one of these qualifiers (`interlocking` 43, `circular` 27,
-  /// `intersecting` 16) — that is a census of the wording, not of this guard's
-  /// effect. **85** of them already fell to custom on both paths and are
-  /// unaffected by it. Exactly **1** was being folded and losing the word
-  /// (dance 2463 *Gypsy Star* B1), and that was a regression introduced by this
-  /// same change set: teaching the recognizer `form long waves` is what made
-  /// the pair foldable in the first place. Measured end-to-end over the whole
-  /// mirror, the guard moves exactly one figure from structured to custom.
-  static const _unmodeledWaveQualifiers = {
-    'interlocking',
-    'intersecting',
-    'circular',
-  };
+  /// `interlocking` was in this set until the maintainer ruled (2026-12-09)
+  /// that interlocking long waves are `form_a_long_wave` with `in`, no `out`
+  /// and a balance. That balance still names a different formation from any
+  /// wave a preceding line formed, so it still never folds
+  /// ([_isInterlockingLongWavesBalance]); it is read on its own, over the
+  /// whole dance ([_interlockingLongWavesBalance]).
+  ///
+  /// Measured when the guard was added (#718): of the corpus lines carrying
+  /// one of the three qualifiers it then held, exactly **1** was being folded
+  /// and losing the word (dance 2463 *Gypsy Star* B1); the rest already fell
+  /// to custom on both paths.
+  static const _unmodeledWaveQualifiers = {'intersecting', 'circular'};
+
+  /// `Balance interlocking long waves …`: the line [_interlockingLongWavesBalance]
+  /// reads. It names the two interlocking waves in the centre, not the wave
+  /// a preceding line formed, so no fold may claim it, exactly as when
+  /// `interlocking` was an unmodeled qualifier.
+  static bool _isInterlockingLongWavesBalance(List<String> words) =>
+      words.contains('interlocking');
 
   /// A balance-WAVE line: a custom figure whose scrubbed text leads with
   /// "balance" — or with a known dancer-set prefix followed by "balance"
@@ -1334,7 +1339,8 @@ class CallersBoxAdapter implements SourceAdapter {
   /// the balance-wave forms fall through to custom. A line naming an unmodeled
   /// formation ([_unmodeledWaveQualifiers]) is excluded as well, so the fold
   /// and the promotion agree about exactly which wordings they are willing to
-  /// represent.
+  /// represent, and so is an interlocking-long-waves balance
+  /// ([_isInterlockingLongWavesBalance]), which only its own reading takes.
   static bool _isBalanceWaveLine(Figure f) {
     if (!f.isCustom) {
       return f.move == 'form_short_waves' && f.params['balance'] == true;
@@ -1348,6 +1354,7 @@ class CallersBoxAdapter implements SourceAdapter {
       return false;
     }
     if (words.any(_unmodeledWaveQualifiers.contains)) return false;
+    if (_isInterlockingLongWavesBalance(words)) return false;
     return words.any((w) => w == 'wave' || w == 'waves');
   }
 
@@ -1633,6 +1640,9 @@ class CallersBoxAdapter implements SourceAdapter {
     }
     final form = _balanceWaveAsFormMove(balanceWave);
     if (form == null || form.move != 'form_short_waves') return null;
+    // A Rory O'More has no param for a diagonal wave, so a diagonal balance
+    // (`Balance right diagonal wave of four`) keeps its own figure.
+    if (form.params.containsKey('axis')) return null;
     final slideDirection = _slideAlongSetDirection(slide);
     final longSlide = slideDirection == null ? _longSlide(slide) : null;
     final direction = slideDirection ?? longSlide?.slide;
@@ -1924,12 +1934,18 @@ class CallersBoxAdapter implements SourceAdapter {
     // compared: a balance line writes the current neighbours as `N` after a
     // forming line that said `with N2`, and the forming line wins there, as
     // it always has.
-    for (final key in const ['center', 'centerHand']) {
+    for (final key in const ['center', 'centerHand', 'axis']) {
       if (wave.params.containsKey(key) &&
           extra.containsKey(key) &&
           wave.params[key] != extra[key]) {
         return null;
       }
+    }
+    // A diagonal balance (`Balance right diagonal wave of four`) folds only
+    // into a figure that can hold its `axis`: `pass_the_ocean` has none, so
+    // folding there would drop the diagonal.
+    if (decoded?.params['axis'] != null && !extra.containsKey('axis')) {
+      return null;
     }
     // A balance line that says more than the balance itself (`Balance long
     // wave in center and slide left`) decodes to nothing, and the fold would
@@ -2290,7 +2306,7 @@ class CallersBoxAdapter implements SourceAdapter {
   ///
   /// `form_short_waves` and `pass_the_ocean` share one param schema
   /// (`center`/`centerHand`/`sides`), so a short-wave decode transfers to
-  /// either. A long-wave decode (`whom`/`whomHand`/`whom2`/`who`) transfers
+  /// either; a diagonal's `axis` transfers only to `form_short_waves`. A long-wave decode (`whom`/`whomHand`/`whom2`/`who`) transfers
   /// only to `form_long_waves`; `form_a_long_wave`'s `who` means something
   /// different (which pair dances IN to the centre), so nothing is transferred
   /// there. A wave value of `unspecified` (the bare `form long wave`'s `who`)
@@ -2299,12 +2315,16 @@ class CallersBoxAdapter implements SourceAdapter {
     String waveMove,
     Figure decoded,
   ) {
-    const shortWaveKeys = {'center', 'centerHand', 'sides'};
+    const shortWaveKeys = {'center', 'centerHand', 'sides', 'axis'};
     const longWaveKeys = {'who', 'whom', 'whomHand', 'whom2'};
     final Set<String> keys;
     if (decoded.move == 'form_short_waves' &&
         (waveMove == 'form_short_waves' || waveMove == 'pass_the_ocean')) {
-      keys = shortWaveKeys;
+      // `axis` is `form_short_waves`' own; `pass_the_ocean` has no such
+      // param, so a diagonal does not transfer there.
+      keys = waveMove == 'form_short_waves'
+          ? shortWaveKeys
+          : shortWaveKeys.difference(const {'axis'});
     } else if (decoded.move == 'form_long_waves' &&
         waveMove == 'form_long_waves') {
       keys = longWaveKeys;
@@ -2355,8 +2375,10 @@ class CallersBoxAdapter implements SourceAdapter {
   //
   // Fidelity: the whole line must be accounted for. A wave size we do not model
   // (`wave of two/three/six/…`), an exotic formation (`intersecting` /
-  // `interlocking` / `circular`), or an annotation we cannot fully decode leaves
-  // the line CUSTOM (prefer-custom) rather than dropping the detail TCB stated.
+  // `circular`), or an annotation we cannot fully decode leaves the line
+  // CUSTOM (prefer-custom) rather than dropping the detail TCB stated.
+  // Interlocking long waves are read by their own pass over the whole dance
+  // ([_interlockingLongWavesBalance]), never here.
 
   /// TCB people codes that name a ROLE/COUPLE pair — the dancers in the CENTRE
   /// of a short wave (`M`/`W` roles, `1`/`2` the ones/twos). Everything ELSE in
@@ -2459,10 +2481,80 @@ class CallersBoxAdapter implements SourceAdapter {
     final out = <Figure>[];
     for (final f in figures) {
       final previous = out.isEmpty ? null : out.last;
-      out.add(_roleBalanceInCentreWave(f, previous) ?? f);
+      out.add(
+        _roleBalanceInCentreWave(f, previous) ??
+            _interlockingLongWavesBalance(f, previous) ??
+            f,
+      );
     }
     return out;
   }
+
+  /// `Balance interlocking long waves [in center] [(<holds>)]` on its own line
+  /// becomes `form_a_long_wave` with `in: true`, `out: false` and
+  /// `balance: true` (maintainer ruling, 2026-12-09: interlocking long waves
+  /// are that existing figure, not a balance formation). It keeps the line's
+  /// own beats.
+  ///
+  /// `who` is `everyone`: both roles stand in the interlocking waves, and the
+  /// move's default (`role2s`) would say only one role forms the wave. The
+  /// holds (`(role1s (R;L), role2s (L;R))`, `(ML)`) have no param on this
+  /// move, so they are kept as the note, in the source's words. *(This `who`
+  /// and note reading is the agent's call, not the maintainer's.)*
+  ///
+  /// It runs over the whole dance, so the figure before a phrase's first line
+  /// is the previous phrase's last. The line stays custom when a dancer
+  /// leads it (`Men balance interlocking long waves`: one role cannot balance
+  /// both waves), when it says anything else, and straight after a figure
+  /// that forms a wave ([_isOceanWaveMove]) or a custom line that leads with
+  /// `form` and names a wave ([_isUnstructuredWaveFormingLine]): the source
+  /// has already stated a forming there, and a second one would double it.
+  /// That is the case of dance 2463 *Gypsy Star* B1, `form long waves in
+  /// center` / `Balance interlocking long waves in center`.
+  ///
+  /// A line that leads with the walk, `Walk forward; form interlocking long
+  /// waves in center`, or a `||` branch that says it (`Men walk forward; form
+  /// interlocking long waves`), does not stop it: TCB writes the walk before
+  /// nearly every interlocking balance, and the ruling's `in: true` is that
+  /// step in. The walk's own line stays as it was, so the stepping in is
+  /// stated twice there.
+  static Figure? _interlockingLongWavesBalance(Figure f, Figure? previous) {
+    if (!f.isCustom) return null;
+    if (previous != null &&
+        (_isOceanWaveMove(previous) ||
+            _isUnstructuredWaveFormingLine(previous))) {
+      return null;
+    }
+    final m = _interlockingLongWavesBalanceRe.firstMatch(_customText(f));
+    if (m == null) return null;
+    final holds = m[1]?.trim();
+    return Figure(
+      move: 'form_a_long_wave',
+      params: {
+        'who': 'everyone',
+        'in': true,
+        'out': false,
+        'balance': true,
+        'beats': f.beats,
+      },
+      note: combineFigureNotes(
+        f.note,
+        holds == null || holds.isEmpty ? null : holds,
+      ),
+      progression: f.progression,
+      walkthroughOverride: f.walkthroughOverride,
+      wordingOverride: f.wordingOverride,
+    );
+  }
+
+  /// The whole line, with at most one bracket of holds, which may itself
+  /// hold one level of brackets (`(role1s (R;L), role2s (L;R))`). Bounded, as
+  /// imported text is untrusted.
+  static final RegExp _interlockingLongWavesBalanceRe = RegExp(
+    r'^balance\s+interlocking\s+long\s+waves(?:\s+in\s+(?:the\s+)?center)?'
+    r'(?:\s*\(((?:[^()]|\([^()]{0,20}\)){1,80})\))?$',
+    caseSensitive: false,
+  );
 
   static Figure? _roleBalanceInCentreWave(Figure f, Figure? previous) {
     if (!f.isCustom ||
@@ -2510,12 +2602,15 @@ class CallersBoxAdapter implements SourceAdapter {
   /// The structured wave-formation figure for a balance-a-wave line, or `null`
   /// when the line cannot be mapped with full confidence (then it stays custom).
   ///
-  /// Recognised shapes, both carrying the line's OWN beats unchanged:
+  /// Recognised shapes, all carrying the line's OWN beats unchanged:
   ///  * `Balance wave of four[ (<pair><H>, <role><H'>)]` →
   ///    `form_short_waves{balance, sides, center, centerHand}`. The role pair is
   ///    the wave's centre and the relationship pair its sides (verified on the
   ///    corpus: 2,560 / 2,764 lines match `(<pair><H>, <role><H'>)` with the two
   ///    hands OPPOSITE, mirroring ContraDB's own centre/sides model).
+  ///  * `Balance right|left diagonal wave of four[ (…)]` → the same, plus
+  ///    `axis: rightDiagonal|leftDiagonal`. A diagonal with no side stays
+  ///    custom: `axis` has no value for an unstated diagonal.
   ///  * `Balance long wave (<pair><H>, <role> face in)` →
   ///    `form_long_waves{balance, whom, hand, who}`. `who` is the facing-IN
   ///    role, matching ContraDB's `form_long_waves` subject exactly.
@@ -2555,11 +2650,26 @@ class CallersBoxAdapter implements SourceAdapter {
         .toList();
     final annotation = annotations.isEmpty ? null : annotations.first;
 
-    if (_sameWords(head, const ['balance', 'wave', 'of', 'four'])) {
+    // `Balance right diagonal wave of four (…)` is the same wave on a
+    // diagonal (maintainer ruling, 2026-12-09): `axis` holds the side. A
+    // diagonal that does not say which (`Balance diagonal wave of four`)
+    // has no value `axis` can hold, so it stays custom.
+    final diagonal =
+        head.length == 6 &&
+            (head[1] == 'right' || head[1] == 'left') &&
+            _sameWords(
+              [head[0], ...head.sublist(2)],
+              const ['balance', 'diagonal', 'wave', 'of', 'four'],
+            )
+        ? '${head[1]}Diagonal'
+        : null;
+    if (diagonal != null ||
+        _sameWords(head, const ['balance', 'wave', 'of', 'four'])) {
+      final axis = {'axis': ?diagonal};
       if (annotation == null || annotation.isEmpty) {
         // No stated hands: the MoveDef defaults describe the wave, exactly as a
         // bare "Form a wave" line already does.
-        return _asFormFigure(f, 'form_short_waves', const {}, note: squareNote);
+        return _asFormFigure(f, 'form_short_waves', axis, note: squareNote);
       }
       final parts = _splitAnnotation(annotation);
       if (parts.length != 2) return null;
@@ -2572,6 +2682,7 @@ class CallersBoxAdapter implements SourceAdapter {
       }
 
       return _asFormFigure(f, 'form_short_waves', {
+        ...axis,
         'sides': sides.who,
         'center': center.who,
         'centerHand': center.hand,
