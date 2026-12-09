@@ -411,7 +411,7 @@ centre wave), and a line formed beside a still-occupied row, as at an end of the
 Gate (Caller's Box #18216), must not be collapsed. `c2` is never used by a line of four, so a centre dancer is
 a long wave — or a couple of the compressed long line down the centre (§8.5.16) or a Celtic knot line (§8.5.18),
 which settling never meets: no figure but a star promenade a quarter past is danced from the centre line, none but a
-pass by or a knot quarter from a knot line, and a dance that ends
+pass by or a knot quarter from the knot's line down the set (any other figure settles its line across first), and a dance that ends
 in it is deferred before the end check settles anything — and they return to **the side column their rank has left free**,
 which is well defined precisely because a centre wave is role-scoped (§8.5.5).
 

@@ -137,13 +137,9 @@ final class PassBy extends Operation {
   @override
   bool get progressionEligible => true;
 
-  /// The Celtic knot's lines are passed by where they stand (§8.5.18).
-  @override
-  bool keepsWaveOffsetsIn(Formation formation) => standsInCelticKnot(formation);
-
-  @override
-  bool readsCentreLine(Formation formation) => standsInCelticKnot(formation);
-
+  /// In a Celtic knot line the line's own facing pairs pass where they stand
+  /// ([celticKnotPass], §8.5.18); [Operation.apply] hands the set over
+  /// unsettled, with no reach or retry.
   @override
   Result<Formation, OpError> perform(Formation formation) {
     if (standsInCelticKnot(formation)) {
