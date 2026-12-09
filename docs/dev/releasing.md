@@ -1114,7 +1114,7 @@ refresh anything the release changed:
 
 - **Features** — the workflow steps, the Perform mode spotlight and the "More
   in the box" cards, for any newly shipped capability. Drop an *Experimental*
-  or *Pilot* chip once the feature it marks has graduated, and the "planned"
+  chip once the feature it marks is no longer experimental, and the "planned"
   sentence under Downloads once a store or Flathub listing exists (keep both in
   step with `README.md` and `docs/ROADMAP.md`).
 - **Screenshots** — replace captures for changed UI (see
