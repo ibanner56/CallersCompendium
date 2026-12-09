@@ -40,8 +40,12 @@ OpError? _requireWholeOrHalf(num amount, String moveName, String param) {
 /// The wave landing of §8.5.1 is defined over an along-the-set pair; an
 /// across-the-set quarter is a separate figure with its own geometry.
 /// `allemande` has one where [quarterTurnAcrossIntoCentre] lands the pair,
-/// and `shoulder_round` one where [quarterTurnAcrossOntoSide] does (§8.5.6),
-/// each checked before this; every other across pair is refused here. Shared by
+/// and pairs across every row turn into the long wave down the centre
+/// ([turnIntoWaveLine], §8.5.17); `shoulder_round` has one where
+/// [quarterTurnAcrossOntoSide] lands the pair (§8.5.6), and in a `meanwhile`
+/// with the other role's shift one into the centre column
+/// ([_ShoulderRoundIntoCentre]). Each is checked before this, or never
+/// reaches it; every other across pair is refused here. Shared by
 /// `do_si_do`, `allemande` and `shoulder_round` so they all refuse alike.
 OpError? _requireAlongTheSet(
   Formation formation,
