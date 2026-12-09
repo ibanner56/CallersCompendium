@@ -709,6 +709,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.13.0"
+  mdb_reader:
+    dependency: transitive
+    description:
+      name: mdb_reader
+      sha256: cf8d7f7cc468e9e7c5b8e5a52c0a754e02ff765b455b23da50b9d84a1addaeee
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.1"
   meta:
     dependency: transitive
     description:

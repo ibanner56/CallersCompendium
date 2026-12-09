@@ -78,6 +78,73 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
+## mdb-reader and iconv-lite
+
+The Dance Organiser import reads Microsoft Access databases with the
+[`mdb_reader`](https://pub.dev/packages/mdb_reader) package
+([source](https://github.com/ibanner56/mdbdart)). Flutter lists that package's
+own licence (AGPL-3.0-only, with an app-store exception) on the in-app license
+page by itself. Its code is ported from
+[mdb-reader](https://github.com/andipaetzold/mdb-reader), whose Windows-1252
+decoder uses a character table from
+[iconv-lite](https://github.com/ashtuchkin/iconv-lite). Both are MIT-licensed,
+and the package's own `THIRD_PARTY_NOTICES.md` carries their notices; they are
+registered here by hand, as
+[`app/assets/licenses/mdb-reader-LICENSE.txt`](app/assets/licenses/mdb-reader-LICENSE.txt)
+and
+[`app/assets/licenses/iconv-lite-LICENSE.txt`](app/assets/licenses/iconv-lite-LICENSE.txt).
+
+The mdb-reader license, verbatim:
+
+```text
+MIT License
+
+Copyright (c) 2020 Andi Pätzold
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+The iconv-lite license, verbatim:
+
+```text
+Copyright (c) 2011 Alexander Shtuchkin
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+```
+
 ## EFF Long Wordlist
 
 Device Sync identifies an account by a generated four-word ID drawn from the

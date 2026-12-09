@@ -48,6 +48,10 @@ const _sites = <String, List<(String, String)>>{
     ("const ValueKey('dialect-add-dancer')", 'false'),
   ],
   'lib/src/screens/import_review_screen.dart': [
+    // A Dance Organiser file's own formats and styles (#2806): as many as
+    // the caller's data holds.
+    ("const ValueKey('do-filter-format')", 'true'),
+    ("const ValueKey('do-filter-style')", 'true'),
     ("const ValueKey('import-source-select')", 'false'),
   ],
   'lib/src/screens/import_csv_mapping.dart': [

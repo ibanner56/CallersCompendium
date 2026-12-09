@@ -4,7 +4,8 @@ This guide shows you how to bring dances *into*
 [Caller's Compendium](./glossary.md#callers-compendium): one dance at a time
 from an online archive, a whole list of titles at once, a curated published
 collection, a file or code another caller shares with you, your own
-spreadsheet or typed notes, or your whole library from Caller's Companion.
+spreadsheet or typed notes, or your whole library from Caller's Companion or
+Dance Organiser.
 Every import shows you what it found before anything is added, and offers
 **Undo** afterwards.
 
@@ -28,6 +29,7 @@ Find what you have in the left column, then follow the link.
 | A spreadsheet of your dances | [Bring in your own spreadsheet](#bring-in-your-own-spreadsheet) |
 | Dances typed up in a text or Markdown file | [Bring in dances you typed up](#bring-in-dances-you-typed-up) |
 | A Caller's Companion `.USR` library | [Bring your library across from Caller's Companion](#bring-your-library-across-from-callers-companion) |
+| A Dance Organiser database (`DanceOrg.mdb`) | [Bring your dances across from Dance Organiser](#bring-your-dances-across-from-dance-organiser) |
 | A set list you want as a program, or a ContraDB event | [Importing whole programs](#importing-whole-programs) |
 | A newer version of a dance you already have | [Re-import an archive dance to pick up a correction](#re-import-an-archive-dance-to-pick-up-a-correction) |
 | A backup of your whole library | [Move your whole library: backup and restore](#move-your-whole-library-backup-and-restore) |
@@ -46,8 +48,9 @@ Most imports start on one screen, **Import dances**. You can open it three ways:
 At the top of the screen, **Source** says what you are importing from. It
 starts on **The Caller's Box**. Choose another source from the list:
 **a list of titles**, **ContraDB**, **a Caller's Compendium JSON file**,
-**a Caller's Companion .USR file**, **Your own spreadsheet (CSV)**, **Your own
-text or Markdown file** or **Published collections**. If you paste a link the
+**a Caller's Companion .USR file**, **a Dance Organiser database**, **Your own
+spreadsheet (CSV)**, **Your own text or Markdown file** or **Published
+collections**. If you paste a link the
 app recognizes, or choose a file of a kind it recognizes, it switches the
 source for you.
 
@@ -1147,6 +1150,109 @@ on the message takes the terms back out. A term that doesn't fit because your
 Glossary is full is left out, and the same message says how many. Choose
 **Skip** to add none.
 
+## Bring your dances across from Dance Organiser
+
+Moving from Colin Hume's **Dance Organiser**? It keeps everything in one
+Microsoft Access database, `DanceOrg.mdb`. Caller's Compendium reads the
+dances in it. It only reads the file: it never changes it.
+
+1. Open **Import dances** (see [Where to find Import](#where-to-find-import)).
+2. Under **Source**, choose **a Dance Organiser database**.
+3. Choose **Choose DanceOrg.mdb…** and pick the file (see
+   [Find DanceOrg.mdb](#find-danceorgmdb) below). Files over **256 MiB** are
+   refused.
+4. Choose the dances to import, then commit, as described in
+   [Choose the dances to bring across](#choose-the-dances-to-bring-across).
+
+### Find DanceOrg.mdb
+
+`DanceOrg.mdb` sits in the folder Dance Organiser is installed in, next to the
+program itself. Close Dance Organiser first, or import a copy of the file.
+
+- **On Windows:** right-click the Dance Organiser shortcut and choose **Open
+  file location**. `DanceOrg.mdb` is in the folder that opens. Copy it to a
+  USB stick or a shared folder if you are moving to another computer.
+- **On a Mac with CrossOver:** Dance Organiser lives inside its CrossOver
+  bottle. In CrossOver, select the bottle and choose **Open C: Drive**, then
+  open the folder Dance Organiser is installed in. In Finder the bottle is
+  under your home folder's `Library/Application Support/CrossOver/Bottles/`,
+  in the bottle's `drive_c` folder. (Your `Library` folder is hidden: in
+  Finder, choose **Go ▸ Go to Folder…** and type
+  `~/Library/Application Support/CrossOver/Bottles`.)
+
+If the file is not a Dance Organiser database, or is encrypted, the review
+says so and nothing is imported.
+
+### Choose the dances to bring across
+
+Every Dance Organiser database starts with Colin Hume's own repertoire of
+about 3,000 dances, and yours sit among them with nothing to tell them apart.
+So the review starts with **every dance at Skip**. Above the list, **Choose
+dances** offers filters:
+
+- **Only dances with instructions**: dances whose instructions are filled in.
+- **Called at least**: dances called at least that many times, as Dance
+  Organiser counts them. (A fresh install holds Colin Hume's own counts, so
+  this filter finds your dances only if you have kept the counts yourself.)
+- **Format** and **Style**: Dance Organiser's own words, such as "Longways
+  duple" and "American".
+
+Set any of them and choose **Select matching dances**: the dances that match
+are set to **New dance**, and every other new dance goes back to **Skip**.
+**Select none** clears the selection. You can still change any row by hand,
+and the count beside the buttons says how many are selected.
+
+### What comes across
+
+| In Dance Organiser | In Caller's Compendium |
+| --- | --- |
+| Title | The title. A title filed as "Phoenix, The" becomes "The Phoenix". |
+| Author | The dance's author, matched to one you already have by name or added. |
+| Style and Format | The dance type and formation (below). |
+| Rhythm | Meter. |
+| Key sig. | Key. |
+| Music | Tunes, one per line. |
+| Lvl | A custom field, **Dance Organiser level** (below). |
+| Collection | A published source the dance cites, matched by title to one you already have, or added. |
+| Notes | Calling notes. A web link in them (written `Link="…"` or as a plain address) becomes a source link on the dance instead. |
+| Instructions | Figures (below). |
+| Footer | Calling notes. |
+| Barnes | An English dance's Barnes reference; on any other dance, a calling note. |
+| Tempo and Timing | Calling notes ("Tempo: 120", "Timing: 10"). |
+
+**Dance type.** A style of "American" is a contra (or a square dance, when its
+format is "Square"); "Playford" is an English country dance. Dance Organiser's
+other styles, such as "General" and "Scottish", don't say which, so the app
+doesn't guess: such a dance is imported as a contra, with its style and format
+kept in its calling notes, and its review row says so. Change its type in the
+editor after you import it, or use **Import and edit** on its row.
+
+**Figures.** Dance Organiser keeps instructions as formatted text. The app
+reads the text and turns each phrase line (`A1:`, `B2:`…) into figures,
+sentence by sentence, as it reads figures you type. Any sentence it can't
+read stays a figure in plain text, so nothing is lost. Lines before the first
+phrase, such as the heading of formation and tunes, go to the calling notes.
+
+**Level.** Dance Organiser's levels run from 1 to 9 on a scale you set up
+there, so they are not matched to your difficulty levels. Each dance's level
+goes into a custom field called **Dance Organiser level**, which the first
+import creates; a later import fills the same field. Like any custom field it
+travels with your collection when you share it; turn off **Include in
+sharing** for it in the custom fields settings if you'd rather it didn't.
+
+**What doesn't come across:**
+
+- **Called counts.** They are bare totals with no dates, and in a fresh install
+  they are Colin Hume's own, so they don't become calling history.
+- **The OldDances table.** What it holds is not documented.
+- **Dance Organiser's tick boxes** (**Call it**, **Printed**, own tune and the
+  like) and its one-letter columns (popular, energy, swings).
+- **Your events.** Only dances come across for now.
+
+The dances record no link back to the file, like dances you type yourself or
+bring in from your own spreadsheet. If you import the same file again, the
+dances you already have show as possible matches and start at **Skip**.
+
 ## Review before anything changes
 
 Importing from a file, a link or a list opens the **import review** screen, and
@@ -1171,7 +1277,9 @@ whichever source you pick:
    - **Skip** leaves it out.
 
    Anything the app is unsure about starts at **Skip**, so it never guesses its
-   way into your collection. If something is wrong with the **whole file**,
+   way into your collection. A Dance Organiser database starts with **every**
+   dance at **Skip**, and offers filters to choose them (see
+   [Bring your dances across from Dance Organiser](#bring-your-dances-across-from-dance-organiser)). If something is wrong with the **whole file**,
    such as an incomplete `.USR` or a file from a newer version of the app, a
    warning at the top of the list says so and what to do about it.
 4. **Commit.** Choose **Import**. Only now are the dances you accepted written

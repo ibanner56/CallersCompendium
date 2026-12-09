@@ -219,6 +219,7 @@ String importSourceLabel(AppLocalizations l10n, ImportSourceKind kind) =>
         l10n.importSourceLabelPublishedCollection,
       ImportSourceKind.csv => l10n.importSourceLabelCsv,
       ImportSourceKind.textDocument => l10n.importSourceLabelTextDocument,
+      ImportSourceKind.danceOrganiser => l10n.importSourceLabelDanceOrganiser,
     };
 
 /// The message for a spreadsheet that could not be read (#2329).

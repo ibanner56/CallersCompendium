@@ -123,6 +123,33 @@ const List<_Notice> _notices = [
     ],
     // Timing data, not code: no source file carries the notice in its head.
   ),
+  // The Dance Organiser import reads `.mdb` files with `mdb_reader`, a port of
+  // mdb-reader. Flutter lists `mdb_reader`'s own AGPL licence by itself, but
+  // not the MIT notices its THIRD_PARTY_NOTICES.md carries for the code it
+  // ports (#2806). The code is in the package, so no source file here carries
+  // the notice in its head.
+  _Notice(
+    name: 'mdb-reader',
+    package: 'mdb-reader (MIT)',
+    asset: 'app/assets/licenses/mdb-reader-LICENSE.txt',
+    opening: 'MIT License Copyright (c) 2020 Andi Pätzold',
+    mustContain: [
+      'The above copyright notice and this permission notice shall be '
+          'included in all copies or substantial portions of the Software.',
+    ],
+  ),
+  // mdb-reader's Windows-1252 decoder, which `mdb_reader` ports into its
+  // `lib/`, uses a character table from iconv-lite.
+  _Notice(
+    name: 'iconv-lite',
+    package: 'iconv-lite (MIT)',
+    asset: 'app/assets/licenses/iconv-lite-LICENSE.txt',
+    opening: 'Copyright (c) 2011 Alexander Shtuchkin',
+    mustContain: [
+      'The above copyright notice and this permission notice shall be '
+          'included in all copies or substantial portions of the Software.',
+    ],
+  ),
 ];
 
 /// The repo root: the nearest ancestor of the test's working directory that

@@ -38,6 +38,11 @@ final _british = <RegExp>[
   ),
 ];
 
+/// Product names spelled the British way, which are names and keep their
+/// spelling: Colin Hume's Dance Organiser (#2806). Taken out of a string
+/// before the spelling check, and only these exact names.
+const _britishProductNames = <String>['Dance Organiser'];
+
 /// Keys whose value is text the user types, so its spelling is theirs.
 const _userTypedKeys = <String>{
   // Theme-search words (never shown): "grey" sits beside "gray" so a caller
@@ -49,6 +54,7 @@ const _userTypedKeys = <String>{
 /// not Title Case, so it is masked before the case check.
 const _names = <String>[
   "Caller's Compendium",
+  'Dance Organiser',
   "Caller's Companion",
   "Caller's Box",
   'ContraDB',
@@ -94,8 +100,12 @@ void main() {
     final hits = <String>[];
     for (final e in en.entries) {
       if (_userTypedKeys.contains(e.key)) continue;
+      var value = e.value;
+      for (final name in _britishProductNames) {
+        value = value.replaceAll(name, '');
+      }
       for (final pattern in _british) {
-        for (final m in pattern.allMatches(e.value)) {
+        for (final m in pattern.allMatches(value)) {
           // "color" is the US spelling; only "colour" is British.
           if (m.group(0)!.toLowerCase().startsWith('color')) continue;
           hits.add('${e.key}: "${m.group(0)}"');
@@ -127,5 +137,19 @@ void main() {
     expect(_looksTitleCase('Turn on Device Sync'), isFalse);
     expect(_looksTitleCase('Export JSON'), isFalse);
     expect(_looksTitleCase('Becket (CCW)'), isFalse);
+  });
+
+  test('the spelling check spares only the named product', () {
+    String masked(String v) {
+      for (final name in _britishProductNames) {
+        v = v.replaceAll(name, '');
+      }
+      return v;
+    }
+
+    bool flagged(String v) => _british.any((p) => p.hasMatch(masked(v)));
+    expect(flagged('a Dance Organiser database'), isFalse);
+    expect(flagged('an organiser of dances'), isTrue);
+    expect(flagged('Dance Organiser favourites'), isTrue);
   });
 }

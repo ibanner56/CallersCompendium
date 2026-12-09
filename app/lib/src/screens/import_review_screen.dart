@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 
 import '../../l10n/app_localizations.dart';
 import '../data/user_figures_scope.dart';
@@ -595,6 +596,16 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   ImportBatchResult? _batch;
   List<_RowChoice> _choices = const [];
 
+  /// The filter facts of each row of a Dance Organiser batch (#2806), or
+  /// nulls for any other source. Set with [_choices].
+  List<DanceOrganiserRowFacts?> _doFacts = const [];
+
+  /// The Dance Organiser review's filters (maintainer decision 1 on #2806).
+  bool _doHasInstructions = false;
+  String? _doFormat;
+  String? _doStyle;
+  final TextEditingController _doMinCalled = TextEditingController();
+
   /// Indices of review rows already committed on their own via the per-row
   /// **Edit** action. These are excluded from the batch [_commit] (so they are
   /// never imported twice) and render as "Imported" instead of offering actions.
@@ -799,6 +810,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   void dispose() {
     _pasteController.dispose();
     _urlController.dispose();
+    _doMinCalled.dispose();
     super.dispose();
   }
 
@@ -1641,6 +1653,9 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       _ambiguousGroupOfRow = _groupsForBatch(batch, ambiguousReview);
       _programLineOfRow = _programLinesForBatch(batch, ambiguousReview);
       _choices = [for (final plan in batch.records) _defaultChoice(plan)];
+      _doFacts = [
+        for (final plan in batch.records) danceOrganiserFactsOf(plan.draft.raw),
+      ];
       if (ambiguousReview != null) {
         for (var i = 0; i < _choices.length; i++) {
           if (_ambiguousGroupOfRow[i] != null) {
@@ -1882,6 +1897,12 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   _RowChoice _defaultChoice(ImportRecordPlan plan) {
     switch (plan.verdict.kind) {
       case DedupeKind.isNew:
+        // A Dance Organiser file starts with Hume's shipped repertoire, mixed
+        // with the caller's own and unmarked, so its review opens with nothing
+        // selected; the filters choose (maintainer decision 1 on #2806).
+        if (danceOrganiserFactsOf(plan.draft.raw) != null) {
+          return _RowChoice(_ActionKind.skip);
+        }
         return _RowChoice(_ActionKind.create);
       case DedupeKind.reimport:
         // Default to keep-local (skip) so a re-import never silently changes
@@ -1926,6 +1947,155 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
             _choices[i],
       ];
     });
+  }
+
+  /// The filter [_doFacts] and the Dance Organiser filter controls select.
+  DanceOrganiserFilter get _danceOrganiserFilter => DanceOrganiserFilter(
+    hasInstructions: _doHasInstructions,
+    minCalled: int.tryParse(_doMinCalled.text.trim()),
+    formats: {?_doFormat},
+    styles: {?_doStyle},
+  );
+
+  /// Selects, among the rows not yet written that would import as new
+  /// dances, exactly those the filters match, and unselects the rest. Rows
+  /// that match a dance already in the collection keep their own choice.
+  void _selectDanceOrganiserMatching(ImportBatchResult batch) {
+    final matching = danceOrganiserRowsMatching(
+      _doFacts,
+      _danceOrganiserFilter,
+    );
+    _setDanceOrganiserSelection(batch, matching);
+  }
+
+  void _setDanceOrganiserSelection(ImportBatchResult batch, Set<int> rows) {
+    setState(() {
+      for (var i = 0; i < _choices.length; i++) {
+        if (_committed.contains(i) || _doFacts[i] == null) continue;
+        if (batch.records[i].verdict.kind != DedupeKind.isNew) continue;
+        _choices[i].kind = rows.contains(i)
+            ? _ActionKind.create
+            : _ActionKind.skip;
+      }
+    });
+  }
+
+  /// The filters a Dance Organiser review opens with (#2806): nothing is
+  /// selected until the caller chooses, by these or row by row.
+  Widget _buildDanceOrganiserFilters(
+    BuildContext context,
+    ImportBatchResult batch,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    final formats = {
+      for (final f in _doFacts)
+        if (f != null && f.format.isNotEmpty) f.format,
+    }.toList()..sort();
+    final styles = {
+      for (final f in _doFacts)
+        if (f != null && f.style.isNotEmpty) f.style,
+    }.toList()..sort();
+    final selected = [
+      for (var i = 0; i < _choices.length; i++)
+        if (_doFacts[i] != null && _choices[i].kind != _ActionKind.skip) i,
+    ].length;
+    final total = _doFacts.where((f) => f != null).length;
+    // The file's own formats and styles: as many as the caller's data holds.
+    List<AppDropdownEntry<String?>> entries(List<String> values) => [
+      AppDropdownEntry<String?>(
+        value: null,
+        label: l10n.importDanceOrganiserFilterAny,
+      ),
+      for (final v in values) AppDropdownEntry<String?>(value: v, label: v),
+    ];
+    return Card(
+      key: const ValueKey('do-filters'),
+      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.sm),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.importDanceOrganiserFiltersTitle,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              l10n.importDanceOrganiserFiltersHint,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            CheckboxListTile(
+              key: const ValueKey('do-filter-instructions'),
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              value: _doHasInstructions,
+              title: Text(l10n.importDanceOrganiserFilterHasInstructions),
+              onChanged: (v) => setState(() => _doHasInstructions = v ?? false),
+            ),
+            TextField(
+              key: const ValueKey('do-filter-min-called'),
+              controller: _doMinCalled,
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              decoration: InputDecoration(
+                labelText: l10n.importDanceOrganiserFilterMinCalled,
+                helperText: l10n.importDanceOrganiserFilterMinCalledHelp,
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            AppDropdownField<String?>(
+              key: const ValueKey('do-filter-format'),
+              value: _doFormat,
+              decoration: InputDecoration(
+                labelText: l10n.importDanceOrganiserFilterFormat,
+              ),
+              filterable: true,
+              entries: entries(formats),
+              onChanged: (v) => setState(() => _doFormat = v),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            AppDropdownField<String?>(
+              key: const ValueKey('do-filter-style'),
+              value: _doStyle,
+              decoration: InputDecoration(
+                labelText: l10n.importDanceOrganiserFilterStyle,
+              ),
+              filterable: true,
+              entries: entries(styles),
+              onChanged: (v) => setState(() => _doStyle = v),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                FilledButton.tonal(
+                  key: const ValueKey('do-filter-select'),
+                  onPressed: _danceOrganiserFilter.isEmpty
+                      ? null
+                      : () => _selectDanceOrganiserMatching(batch),
+                  child: Text(l10n.importDanceOrganiserSelectMatching),
+                ),
+                TextButton(
+                  key: const ValueKey('do-filter-select-none'),
+                  onPressed: selected == 0
+                      ? null
+                      : () => _setDanceOrganiserSelection(batch, const {}),
+                  child: Text(l10n.importDanceOrganiserSelectNone),
+                ),
+                Text(
+                  l10n.importDanceOrganiserSelectedCount(selected, total),
+                  key: const ValueKey('do-selected-count'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   /// Bulk controls above the rows, so a large re-import is not one tap per row.
@@ -2242,8 +2412,14 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     final csvMapping = _selected.adapterFactory() is CsvAdapter
         ? _csvMapping
         : null;
+    // A Dance Organiser row carries placeholder field and source ids that only
+    // its importer resolves (#2806).
+    final isDanceOrganiser =
+        _selected.adapterFactory() is DanceOrganiserAdapter;
     // A spreadsheet row's commit, for the custom-field notice after it.
     CsvImportSession? csvResult;
+    // A Dance Organiser row's commit, for the custom-field notice after it.
+    DanceOrganiserImportResult? doResult;
     try {
       final rowBatch = ImportBatchResult(records: [plan]);
       final now = DateTime.now().toUtc();
@@ -2266,6 +2442,14 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
               resolutions: resolutions,
               defaultTagIds: defaultTagIds,
             )
+          : isDanceOrganiser
+          ? (doResult = await _danceOrganiserImporter(pipeline).commit(
+              rowBatch,
+              now: now,
+              newId: uuidV4,
+              resolutions: resolutions,
+              defaultTagIds: defaultTagIds,
+            )).session
           : csvMapping != null
           ? (csvResult = await _commitCsvForEdit(
               pipeline,
@@ -2309,8 +2493,11 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
         }
       });
       // After the committing view has gone, so no spinner runs behind it.
-      if (csvResult != null) {
-        await _noticeCreatedFields(csvResult);
+      final createdField =
+          (csvResult?.createdFieldIds.isNotEmpty ?? false) ||
+          doResult?.createdFieldId != null;
+      if (createdField) {
+        await _noticeCreatedFields(createdField);
         if (!mounted) return;
       }
       await Navigator.of(context).push(
@@ -2340,6 +2527,15 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     }
   }
 
+  /// The importer a Dance Organiser commit goes through (#2806): it resolves
+  /// the level field and the collections' published sources first.
+  DanceOrganiserImporter _danceOrganiserImporter(ImportPipeline pipeline) =>
+      DanceOrganiserImporter(
+        pipeline,
+        _repos.customFieldDefs,
+        _repos.publishedSources,
+      );
+
   /// Import and edit's commit of one spreadsheet row.
   Future<CsvImportSession> _commitCsvForEdit(
     ImportPipeline pipeline,
@@ -2362,14 +2558,15 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   }
 
   /// The one-time notice that custom fields travel with the collection, as
-  /// the custom fields screen shows it, when a spreadsheet import created a
-  /// field from a column (pre-release audit PRIV-04). A field the import
-  /// reused, the caller's own or one it adopted, is not one it created.
+  /// the custom fields screen shows it, when an import [created] a field: a
+  /// spreadsheet's from a column, or a Dance Organiser import's level field
+  /// (pre-release audit PRIV-04). A field the import reused, the caller's own
+  /// or one it adopted, is not one it created.
   ///
   /// The dances are already written when it runs, so a failure to read or set
   /// the notice's latch is logged and never reported as a failed import.
-  Future<void> _noticeCreatedFields(CsvImportSession result) async {
-    if (result.createdFieldIds.isEmpty || !mounted) return;
+  Future<void> _noticeCreatedFields(bool created) async {
+    if (!created || !mounted) return;
     try {
       await showCustomFieldSharingNoticeOnce(context, _repos.settings);
     } on Object catch (e, stackTrace) {
@@ -2526,7 +2723,26 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
         );
         if (!mounted) return;
         setState(() => _phase = _Phase.review);
-        await _noticeCreatedFields(result);
+        await _noticeCreatedFields(result.createdFieldIds.isNotEmpty);
+        if (!mounted) return;
+        await _showResult(
+          session: result.session,
+          skipped: skipped,
+          onUndo: () => importer.undo(result),
+        );
+      } else if (adapter is DanceOrganiserAdapter) {
+        final importer = _danceOrganiserImporter(pipeline);
+        final result = await importer.commit(
+          commitBatch,
+          now: DateTime.now().toUtc(),
+          newId: uuidV4,
+          resolutions: resolutions,
+          defaultTagIds: await resolveDefaultImportTagIds(_repos),
+          onProgress: _onCommitProgress,
+        );
+        if (!mounted) return;
+        setState(() => _phase = _Phase.review);
+        await _noticeCreatedFields(result.createdFieldId != null);
         if (!mounted) return;
         await _showResult(
           session: result.session,
@@ -3635,6 +3851,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
           Text(switch (_selected.kind) {
             ImportSourceKind.csv => l10n.importCsvSaveAsHint,
             ImportSourceKind.textDocument => l10n.importTextHint,
+            ImportSourceKind.danceOrganiser => l10n.importDanceOrganiserHint,
             _ => l10n.importReviewUsrSubtitle,
           }),
           const SizedBox(height: 16),
@@ -3645,6 +3862,8 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
             label: Text(switch (_selected.kind) {
               ImportSourceKind.csv => l10n.importCsvPickFile,
               ImportSourceKind.textDocument => l10n.importTextPickFile,
+              ImportSourceKind.danceOrganiser =>
+                l10n.importDanceOrganiserPickFile,
               _ => l10n.importReviewChooseUsr,
             }),
           ),
@@ -4067,6 +4286,8 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
               if (_showSoftCapWarning) _buildSoftCapWarning(context),
               ?batchWarnings,
               if (unreadable.isNotEmpty) _buildBatchErrors(context, unreadable),
+              if (_doFacts.any((f) => f != null))
+                _buildDanceOrganiserFilters(context, batch),
               if (_hasBulkTargets(batch)) _buildBulkControls(context, batch),
               if (titleList != null) _buildTitleListSummary(context, titleList),
               if (titleList != null && titleList.stoppedAfterConnectionFailure)
@@ -4748,11 +4969,13 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     );
     details.add(
       l10n.importReviewMetadataSource(
-        // A spreadsheet row records no provenance (#2329); its in-memory
-        // source label would misname it, so name the spreadsheet instead.
+        // A row from the caller's own file records no provenance (a
+        // spreadsheet, #2329; a text file, #2330; a Dance Organiser database,
+        // #2806); its in-memory source label would misname it, so name the
+        // source the file was chosen under instead.
         draft.raw.recordsProvenance
             ? provenanceSourceLabel(l10n, draft.raw.source)
-            : l10n.importSourceLabelCsv,
+            : importSourceLabel(l10n, _selected.kind),
       ),
     );
     return Padding(

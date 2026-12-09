@@ -7910,6 +7910,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get fileDialogTypeCompanionUsr => 'Caller’s Companion .USR';
 
   @override
+  String get fileDialogTypeDanceOrganiser => 'Dance Organiser-database';
+
+  @override
   String get fileDialogTypeDiagnosticsLog => 'Diagnostiklog';
 
   @override
@@ -7927,6 +7930,9 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get importSourceLabelCallersCompanionUsr =>
       'en Caller\'s Companion .USR-fil';
+
+  @override
+  String get importSourceLabelDanceOrganiser => 'en Dance Organiser-database';
 
   @override
   String get importSourceLabelTitleList => 'en liste med titler';
@@ -8515,6 +8521,14 @@ class AppLocalizationsDa extends AppLocalizations {
       'En dansetype blev ikke genkendt; importeret som en contra og bevaret i noterne.';
 
   @override
+  String get importIssueDanceOrganiserFormUndecided =>
+      'Stilen siger ikke, om det er en contra, en engelsk dans eller en square. Den importeres som contra med stil og format i noterne; skift typen, når du redigerer den.';
+
+  @override
+  String get importIssueDanceOrganiserInstructionsIncomplete =>
+      'Instruktionerne kunne ikke læses helt; det, der blev læst, er bevaret.';
+
+  @override
   String importIssueUnparsedDate(String field) {
     return 'Datoen ($field) kunne ikke læses; ikke angivet.';
   }
@@ -8608,6 +8622,18 @@ class AppLocalizationsDa extends AppLocalizations {
       'Det er ikke en Caller\'s Companion-datafil (.USR). Find .USR-filen i Caller\'s Companions datamappe.';
 
   @override
+  String get importRecordErrorNotAccessDatabase =>
+      'Det er ikke en Dance Organiser-database. Vælg DanceOrg.mdb i Dance Organisers mappe.';
+
+  @override
+  String get importRecordErrorEncryptedDatabase =>
+      'Databasen er krypteret, og Caller\'s Compendium kan ikke læse en krypteret database.';
+
+  @override
+  String get importRecordErrorNotDanceOrganiserDatabase =>
+      'Databasen indeholder ingen Dance Organiser-danse. Vælg DanceOrg.mdb i Dance Organisers mappe.';
+
+  @override
   String get importRecordErrorFileTooLarge =>
       'Filen er for stor til at blive importeret. Vælg en mindre fil, eller del den op i dele.';
 
@@ -8633,6 +8659,51 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get importReviewChooseUsr => 'Vælg .USR-fil…';
+
+  @override
+  String get importDanceOrganiserHint =>
+      'Vælg din Dance Organiser-database, DanceOrg.mdb, for at hente dens danse. Den indeholder Colin Humes repertoire ud over dit eget, så intet er valgt fra start: vælg de danse, der skal importeres, under gennemgangen. Intet tilføjes dit bibliotek, før du bekræfter.';
+
+  @override
+  String get importDanceOrganiserPickFile => 'Vælg DanceOrg.mdb…';
+
+  @override
+  String get importDanceOrganiserFiltersTitle => 'Vælg danse';
+
+  @override
+  String get importDanceOrganiserFiltersHint =>
+      'Intet er valgt endnu. Indstil et af disse filtre og vælg de danse, der passer, eller vælg danse én ad gangen nedenfor.';
+
+  @override
+  String get importDanceOrganiserFilterHasInstructions =>
+      'Kun danse med instruktioner';
+
+  @override
+  String get importDanceOrganiserFilterMinCalled => 'Callet mindst';
+
+  @override
+  String get importDanceOrganiserFilterMinCalledHelp =>
+      'Antal gange callet, som Dance Organiser tæller dem';
+
+  @override
+  String get importDanceOrganiserFilterFormat => 'Format';
+
+  @override
+  String get importDanceOrganiserFilterStyle => 'Stil';
+
+  @override
+  String get importDanceOrganiserFilterAny => 'Alle';
+
+  @override
+  String get importDanceOrganiserSelectMatching => 'Vælg passende danse';
+
+  @override
+  String get importDanceOrganiserSelectNone => 'Vælg ingen';
+
+  @override
+  String importDanceOrganiserSelectedCount(int selected, int total) {
+    return '$selected af $total valgt';
+  }
 
   @override
   String get importReviewFileReady => 'Filen er klar.';

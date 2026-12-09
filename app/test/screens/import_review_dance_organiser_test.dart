@@ -1,0 +1,208 @@
+import 'dart:typed_data';
+
+import 'package:compendium_app/src/data/import_io.dart';
+import 'package:compendium_app/src/data/repositories_scope.dart';
+import 'package:compendium_app/src/screens/import_review_screen.dart';
+import 'package:compendium_core/compendium_core.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../support/dropdown.dart';
+import '../support/l10n_harness.dart';
+import '../support/test_repositories.dart';
+
+/// The Dance Organiser review (#2806, maintainer decision 1): it opens with
+/// nothing selected, and its filters select the rows they match.
+///
+/// The rows are synthetic, as every Dance Organiser fixture must be.
+const String _rtf = r'{\rtf1 A1: Circle left.\par }';
+
+final List<Map<String, Object?>> _rows = [
+  {
+    'Title': 'Alpha Reel',
+    'Format': 'Longways duple',
+    'Style': 'American',
+    'Instructions': _rtf,
+    'Called': 0,
+    'Lvl': 3,
+  },
+  {
+    'Title': 'Bravo Square',
+    'Format': 'Square',
+    'Style': 'American',
+    'Called': 12,
+  },
+  {
+    'Title': 'Charlie Air',
+    'Format': 'Longways duple',
+    'Style': 'Playford',
+    'Instructions': _rtf,
+    'Called': 3,
+  },
+  {
+    'Title': 'Delta Circle',
+    'Format': 'Sicilian Circle',
+    'Style': 'General',
+    'Called': 0,
+  },
+];
+
+Future<void> _toReview(
+  WidgetTester tester,
+  CompendiumRepositories repos,
+) async {
+  await tester.binding.setSurfaceSize(const Size(1000, 5000));
+  addTearDown(() => tester.binding.setSurfaceSize(null));
+  final bytes = Uint8List.fromList([1, 2, 3]);
+  await tester.pumpWidget(
+    MaterialApp(
+      localizationsDelegates: testLocalizationsDelegates,
+      supportedLocales: testSupportedLocales,
+      home: RepositoriesScope(
+        repositories: repos,
+        child: ImportReviewScreen(
+          sources: [
+            ImportSource(
+              kind: ImportSourceKind.danceOrganiser,
+              adapterFactory: () => DanceOrganiserAdapter(
+                reader: (_) async => DanceOrganiserDatabase(dances: _rows),
+              ),
+              bytePicker: () async => bytes,
+            ),
+          ],
+          picker: () async => 'unused',
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const ValueKey('import-choose-usr-file')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const ValueKey('import-continue')));
+  await tester.pumpAndSettle();
+}
+
+/// Each row's chosen action, read from its radio group, in row order.
+List<String> _choices(WidgetTester tester) => [
+  for (var i = 0; i < _rows.length; i++)
+    tester
+        .widget<RadioGroup<String>>(
+          find
+              .ancestor(
+                of: find.byKey(ValueKey('import-row-$i-create')),
+                matching: find.byType(RadioGroup<String>),
+              )
+              .first,
+        )
+        .groupValue!,
+];
+
+/// The rows selected to import, by index.
+Set<int> _selected(WidgetTester tester) => {
+  for (final (i, c) in _choices(tester).indexed)
+    if (c != 'skip') i,
+};
+
+Future<void> _selectMatching(WidgetTester tester) async {
+  await tester.tap(find.byKey(const ValueKey('do-filter-select')));
+  await tester.pumpAndSettle();
+}
+
+Future<void> _pick(WidgetTester tester, String dropdown, String value) =>
+    pickDropdownEntry(tester, find.byKey(ValueKey(dropdown)), value);
+
+void main() {
+  testWidgets('the review opens with nothing selected', (tester) async {
+    await _toReview(tester, openTestRepositories());
+    expect(find.byKey(const ValueKey('do-filters')), findsOneWidget);
+    expect(_choices(tester), everyElement('skip'));
+    expect(find.text('0 of 4 selected'), findsOneWidget);
+    // Each row names the source it came from, not a spreadsheet.
+    expect(
+      find.textContaining('a Dance Organiser database'),
+      findsNWidgets(_rows.length),
+    );
+    // With no filter set there is nothing to select by.
+    expect(
+      tester
+          .widget<FilledButton>(find.byKey(const ValueKey('do-filter-select')))
+          .onPressed,
+      isNull,
+    );
+  });
+
+  testWidgets('"has instructions" selects the rows with instructions', (
+    tester,
+  ) async {
+    await _toReview(tester, openTestRepositories());
+    await tester.tap(find.byKey(const ValueKey('do-filter-instructions')));
+    await tester.pumpAndSettle();
+    await _selectMatching(tester);
+    expect(_selected(tester), {0, 2});
+    expect(find.text('2 of 4 selected'), findsOneWidget);
+  });
+
+  testWidgets('"called at least N times" selects the rows called that often', (
+    tester,
+  ) async {
+    await _toReview(tester, openTestRepositories());
+    await tester.enterText(
+      find.byKey(const ValueKey('do-filter-min-called')),
+      '3',
+    );
+    await tester.pumpAndSettle();
+    await _selectMatching(tester);
+    expect(_selected(tester), {1, 2});
+  });
+
+  testWidgets('format and style select the rows that have them', (
+    tester,
+  ) async {
+    await _toReview(tester, openTestRepositories());
+    await _pick(tester, 'do-filter-format', 'Longways duple');
+    await _selectMatching(tester);
+    expect(_selected(tester), {0, 2});
+
+    await _pick(tester, 'do-filter-style', 'Playford');
+    await _selectMatching(tester);
+    // A narrower filter unselects what it no longer matches.
+    expect(_selected(tester), {2});
+
+    await _pick(tester, 'do-filter-format', 'Any');
+    await _pick(tester, 'do-filter-style', 'General');
+    await _selectMatching(tester);
+    expect(_selected(tester), {3});
+  });
+
+  testWidgets('Select none clears the selection, and Import writes only what '
+      'is selected', (tester) async {
+    final repos = openTestRepositories();
+    await _toReview(tester, repos);
+    await tester.tap(find.byKey(const ValueKey('do-filter-instructions')));
+    await tester.pumpAndSettle();
+    await _selectMatching(tester);
+    await tester.tap(find.byKey(const ValueKey('do-filter-select-none')));
+    await tester.pumpAndSettle();
+    expect(_selected(tester), isEmpty);
+
+    await _selectMatching(tester);
+    // Nothing reached the collection before the caller confirms.
+    expect(await repos.dances.listAll(), isEmpty);
+    await tester.tap(find.byKey(const ValueKey('import-commit-button')));
+    await tester.pumpAndSettle();
+    final written = await repos.dances.listAll();
+    expect(
+      written.map((d) => d.title),
+      unorderedEquals(['Alpha Reel', 'Charlie Air']),
+    );
+    expect(written.every((d) => d.provenance == null), isTrue);
+    final level = (await repos.customFieldDefs.listAll()).single;
+    expect(level.key, kDanceOrganiserLevelFieldKey);
+    expect(
+      written.firstWhere((d) => d.title == 'Alpha Reel').customFields.single,
+      isA<CustomFieldValue>()
+          .having((v) => v.fieldId, 'fieldId', level.id)
+          .having((v) => v.value, 'value', 3),
+    );
+  });
+}

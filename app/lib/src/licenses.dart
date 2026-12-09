@@ -69,7 +69,12 @@ const List<_BundledLicense> _bundledFontLicenses = [
 /// sentence structure and modifier phrasing the dialect renderer follows.
 /// CALLERLAB's timing lists give the default beats of square calls no
 /// traditional source counts, and CALLERLAB asks for its notice wherever that
-/// data is reproduced (ADR-007 Q1).
+/// data is reproduced (ADR-007 Q1). The Dance Organiser import (#2806) reads
+/// Access databases with the `mdb_reader` package, a port of mdb-reader (MIT,
+/// © 2020 Andi Pätzold) whose Windows-1252 decoder carries a table from
+/// iconv-lite (MIT, © 2011 Alexander Shtuchkin). Flutter lists `mdb_reader`'s
+/// own licence by itself but not those two, which its THIRD_PARTY_NOTICES.md
+/// carries.
 /// `THIRD_PARTY_NOTICES.md` at the repo root carries the same texts (and the
 /// ported/copied source files carry them in their heads);
 /// `test/licenses_notice_test.dart` keeps the copies identical.
@@ -89,6 +94,14 @@ const List<_BundledLicense> _bundledCodeLicenses = [
   _BundledLicense(
     packages: ['CALLERLAB timing'],
     assetPath: 'assets/licenses/callerlab-NOTICE.txt',
+  ),
+  _BundledLicense(
+    packages: ['mdb-reader (MIT)'],
+    assetPath: 'assets/licenses/mdb-reader-LICENSE.txt',
+  ),
+  _BundledLicense(
+    packages: ['iconv-lite (MIT)'],
+    assetPath: 'assets/licenses/iconv-lite-LICENSE.txt',
   ),
 ];
 

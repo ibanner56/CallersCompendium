@@ -4,16 +4,16 @@
 (6.1) and per-source plans (6.2–6.6).*
 
 <!-- section-index -->
-> **Section index.** This document is ~246 KB — read the section you
+> **Section index.** This document is ~258 KB — read the section you
 > need rather than the whole file. Line counts indicate size, not position;
 > follow the anchor. Keep this index current when you add or retitle a
 > section.
 
 - [Pipeline](#pipeline) — 21 lines
 - [Author resolution (resolve-or-create seam)](#author-resolution-resolve-or-create-seam) — 404 lines
-- [Sources](#sources) — 3007 lines
+- [Sources](#sources) — 3194 lines
   - [1. CallersBox — by link (primary)](#1-callersbox--by-link-primary) — 211 lines
-  - [2. Caller's Companion migration (6.5)](#2-callers-companion-migration-65) — 414 lines
+  - [2. Caller's Companion migration (6.5)](#2-callers-companion-migration-65) — 417 lines
   - [3. ContraDB (6.4)](#3-contradb-64) — 47 lines
   - [Compound-shorthand fan-out: grand right and left (#295)](#compound-shorthand-fan-out-grand-right-and-left-295) — 244 lines
   - [4. Generic JSON (6.6)](#4-generic-json-66) — 117 lines
@@ -21,8 +21,9 @@
   - [5. A list of titles (#823)](#5-a-list-of-titles-823) — 99 lines
   - [6. A spreadsheet (CSV) (#2329)](#6-a-spreadsheet-csv-2329) — 232 lines
   - [7. A text or Markdown file (#2330)](#7-a-text-or-markdown-file-2330) — 85 lines
+  - [8. A Dance Organiser database (#2806)](#8-a-dance-organiser-database-2806) — 158 lines
   - [Simultaneous-action fan-out (`meanwhile`) (#591/#572)](#simultaneous-action-fan-out-meanwhile-591572) — 61 lines
-  - [Shared free-text figure parser (cross-cutting)](#shared-free-text-figure-parser-cross-cutting) — 1267 lines
+  - [Shared free-text figure parser (cross-cutting)](#shared-free-text-figure-parser-cross-cutting) — 1293 lines
   - [Balance-a-wave lines (CallersBox, #295 / taxonomy v21)](#balance-a-wave-lines-callersbox-295--taxonomy-v21) — 179 lines
 - [Error handling & testing](#error-handling--testing) — 16 lines
 <!-- /section-index -->
@@ -1954,6 +1955,164 @@ and labels (`kMaxCsvImportColumns` less the three fixed columns). A file that is
 not UTF-8 is refused (`decodeTextDocumentBytes`). Each refusal is a
 `TextDocumentReadException` the review screen shows by reason. As with a
 spreadsheet, the dances record no provenance.
+
+### 8. A Dance Organiser database (#2806)
+
+Colin Hume's **Dance Organiser** keeps its data in one Microsoft Access
+database, `DanceOrg.mdb`, and has no general export, so the import reads the
+database itself (maintainer, 2026-11-26). Only the `Dances` table is read;
+`Events` is #2807's, and `OldDances` (undocumented, and as large again) is
+ruled out.
+
+| piece | where |
+|---|---|
+| reading the Access file (`mdb_reader`), on a background isolate | `app/lib/src/data/dance_organiser_mdb_reader.dart` |
+| adapter (`SourceAdapter`), row mapping, review filters | `packages/compendium_core/lib/src/imports/dance_organiser_adapter.dart` |
+| RTF to plain text | `packages/compendium_core/lib/src/imports/rtf_text.dart` |
+| commit: level field and published sources, then the pipeline | `packages/compendium_core/lib/src/imports/dance_organiser_import.dart` (`DanceOrganiserImporter`) |
+| source, picker, cap | `app/lib/src/data/import_io.dart` (`ImportSourceKind.danceOrganiser`) |
+| synthetic fixtures and their generator (Jackcess, run by hand) | `app/test/fixtures/dance_organiser/`, `tools/dance_organiser_fixture/` |
+
+#### The core reads rows, not files
+
+`compendium_core` has no Access reader. The app reads the file with the
+maintainer's [`mdb_reader`](https://pub.dev/packages/mdb_reader) package
+(maintainer decisions of 2026-11-26) and hands the core a
+`DanceOrganiserDatabase`, the `Dances` rows as column maps, through the
+`DanceOrganiserDatabaseReader` seam on the adapter. The read runs on a
+short-lived isolate (`runOnIsolateWithBytes`, shared with the `.USR` reader).
+`mdb_reader`'s typed exceptions become a `DanceOrganiserReadException`, which
+the adapter turns into a typed `ImportError`: `MdbEncryptedException` is
+`encryptedDatabase`; any other `MdbException` is `notAccessDatabase`; a file
+with no `Dances` table (matched ignoring case, as Access names are) is
+`notDanceOrganiserDatabase`. Anything else `mdb_reader` throws is not one of
+its documented exceptions and is left to fail the plan loudly. The mapping,
+`mapDanceOrganiserDance`, is a pure function over one row's column map, so it
+is tested without a database.
+
+#### The mapping
+
+The column meanings were checked against Dance Organiser's help file
+(`DanceOrg.chm`, 6.103), read for this work; only what it confirms is mapped.
+
+| column | goes to |
+|---|---|
+| `Title` | title, a trailing article fronted (`frontTrailingArticle`; the help file says titles are filed "Phoenix, The") |
+| `Author` | `authorNames`, through the author seam (above) |
+| `Style`, `Format` | the form, by `danceOrganiserFormOf`: "American" is contra, or square when the format is a square; "Playford" is English. Every other style leaves the form undecided (below) |
+| `Format` | the formation, by `danceOrganiserFormationOf`: the shapes Dance Organiser names (duple, triple, Becket, Sicilian circle, circle mixer, a square, "N couples", longways); an English dance's through `ecdFormationFromContra`, except that an English "Longways duple" is a duple minor not marked improper, since the format does not say; anything else, or a shape the form does not offer, an `other` formation with the format as its detail |
+| `Rhythm` | meter, as written |
+| `KeySig` | key |
+| `Music` | tunes, one per line |
+| `Lvl` | the level custom field (below) |
+| `Collection` | a cited published source (below) |
+| `Notes` | calling notes; each http(s) address in it, bare or in Dance Organiser's `Link="…"` form, is a source link instead (a bare address ends before a sentence's closing punctuation, which stays in the note; `ccLinkUrl` decides what is a safe URL; a local file link stays in the note) |
+| `Instructions` | figures (below) |
+| `Footer` | calling notes |
+| `Barnes` | an English dance's `barnesReference`; another form's goes to the calling notes |
+| `Tempo` (a metronome marking), `Timing` (minutes the dance takes) | calling notes |
+
+Not imported: `Called` (a bare count, and Hume's own in a fresh install), and
+the columns the help file leaves to the user (`Popular`, `Energy`, the swing
+counts) or that describe Dance Organiser's own workflow (`Callit`, `Printed`,
+`OwnTune`, `CD`); `DFilter` is undocumented. `Called` is read for the review's
+filter only.
+
+**An undecided form is not guessed** (the mapping table approved on #2806).
+The draft is a contra, the row's Style and Format are kept in its calling
+notes, and a `dance_organiser_form_undecided` warning shows on the review row,
+so the caller decides: by **Import and edit**, or by editing the dance later.
+"American" with a square format being a square is the implementer's reading
+of the approved table, which names "American" + "Longways duple" only; the
+alternative, a contra in an `other` formation, would store a square dance as
+a contra.
+
+#### Instructions: RTF, then the free-text parser
+
+`Instructions` is RTF. `rtfToPlainText` is a small reader written for it
+rather than a new dependency (approved on #2806): groups and control words;
+the `\fonttbl`, `\colortbl`, `\*` and other non-text destinations skipped;
+`\par`, `\line` as line breaks and `\tab` as a tab; `\'hh` in code page 1252 (exactly two hex digits; anything else is not an escape);
+`\uN` with its `\ucN` fallback; `\~` as a non-breaking space; `\binN` skipped.
+It is bounded like every reader of untrusted input: `RtfTextLimits.maxDepth`
+(100) groups deep and `maxOutputLength` (100,000) characters out, a negative
+or overlong `\binN` stops the read, and a parameter is read from at most ten
+digits. It never throws: a read that stopped early is `complete: false`, and
+the dance carries a `dance_organiser_instructions_incomplete` warning with
+what was read.
+
+The text's lines before the first phrase label (Dance Organiser's heading of
+format and tunes, a set-up line) go to the calling notes. From the first label
+on, each line's label (`A1:`, or Dance Organiser's `A1/2:` for two phrases) is
+dropped and the rest is split at its sentences, since Dance Organiser ends
+each phrase with a full stop; each sentence goes to `parseFreeTextFigureEntry`
+with the dance's form, formation and (an English dance's `3/4`-style) meter.
+A sentence it cannot read is a custom figure (`CustomOrigin.importGap`).
+
+#### The review opens with nothing selected
+
+Every user's file starts with Hume's shipped repertoire of about 3,000
+dances, mixed with the caller's own and unmarked, so importing everything by
+default would flood a collection (maintainer decision 1 on #2806). A Dance
+Organiser row whose verdict is new starts at **Skip** (`_defaultChoice`,
+recognising the row by `danceOrganiserFactsOf`). Each fetched record carries
+its `DanceOrganiserRowFacts` (has instructions, `Called`, Format, Style) in its
+payload; the review's filter card builds a `DanceOrganiserFilter` from them,
+and `danceOrganiserRowsMatching` returns the rows it matches. **Select
+matching dances** sets exactly those new rows to **New dance** and the other
+new rows to **Skip**; rows matched to a dance already in the collection keep
+their own choice. An empty filter matches nothing.
+
+#### The level field, and collections
+
+Nothing is written before commit. The plan carries placeholders:
+`kDanceOrganiserLevelPlaceholder` for the level and
+`dance-organiser-source:<title>` for a collection. `DanceOrganiserImporter`
+resolves them before `ImportPipeline.commit`:
+
+- **Level** (maintainer decision 2 on #2806): a number field keyed
+  `dance_organiser_level`, labelled "Dance Organiser level", never mapped onto
+  the caller's difficulty levels. A number field with that key is reused
+  (restored from Recently deleted if it is there), so a re-import fills the
+  same field; a key held by a field of another type moves the field to
+  `dance_organiser_level_2` (or the next free suffix), where the same rule
+  finds it next time. A commit that creates it shows the one-time notice that
+  custom fields travel with the collection (pre-release audit PRIV-04), as a
+  spreadsheet's new field does.
+- **Collection**: a published source matched by `naturalKeyMatchKey` on its
+  title, live before tombstoned, as a `.USR` reference is; otherwise created.
+
+A failed commit removes what it created and re-tombstones what it restored;
+Undo reverts the dances, then does the same for anything no surviving dance
+uses. No new persisted field is introduced: the level field is an ordinary
+custom field, classified as custom fields already are.
+
+#### No provenance
+
+The dances record no provenance, following the spreadsheet import's precedent
+(#2329, above): `RawRecord.recordsProvenance` is `false` and no
+`ProvenanceSource` value is added (proposed on #2806 and approved with it).
+The reasons are the spreadsheet's and two of Dance Organiser's own: the file
+is the caller's own data, not a published source to cite; a dance has no id
+beyond its Format, Style and Title, which the caller edits freely, so an
+external id would not identify it across exports; and a provenance row would
+mark Hume's shipped dances and the caller's alike as "from Dance Organiser",
+which says nothing true about either. Dedupe is therefore the fuzzy
+title-and-author tier, and a re-imported file's dances surface as possible
+matches at **Skip**. The review row names the source it was chosen under
+(`importSourceLabel`), as a spreadsheet's does.
+
+#### Fixtures are synthetic
+
+No real Dance Organiser database may be used, read or committed: the one in
+Hume's installer holds his notes about named people, and a caller's own holds
+their private data. `tools/dance_organiser_fixture/` writes two small Access
+files with Jackcess (Apache-2.0, a developer tool whose licence notice sits
+beside it, not in the app's notices; maintainer decision 3 on #2806):
+`synthetic_danceorg.mdb`, six invented dances covering the mapping, and
+`synthetic_not_danceorg.mdb`, an Access file with no `Dances` table. The
+encrypted case is the first with one bit of its masked encoding key (offset
+`0x3E`) flipped, which is what marks a Jet 4 file as encoded.
 
 ### Simultaneous-action fan-out (`meanwhile`) (#591/#572)
 - Two source dialects write simultaneous action on one line instead of
