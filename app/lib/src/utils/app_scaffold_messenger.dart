@@ -30,8 +30,10 @@ import 'undo_snack_bar.dart';
 ///
 /// It also tells the Undo prompts ([showUndoSnackBar]) what the stock one
 /// does without saying: snackbars it drops from its queue when it is cleared
-/// ([undoPromptsQueueCleared]), a snackbar shown behind an Undo prompt that
-/// may give way to it ([undoPromptsSnackBarShown]), and its going away, with
+/// ([undoPromptsQueueCleared]), the snackbar at the front of its queue and
+/// those waiting behind it, each time a snackbar joins the queue or another
+/// reaches its front, so that an Undo prompt at the front may give way
+/// ([undoPromptsQueueChanged]), and its going away, with
 /// the messenger above it, where an Undo prompt that is the only way back is
 /// offered again ([undoPromptsMessengerGone]).
 ///
@@ -70,19 +72,17 @@ class AppScaffoldMessengerState extends ScaffoldMessengerState {
       snackBar,
       snackBarAnimationStyle: snackBarAnimationStyle,
     );
-    final shown = _Shown(text, controller);
+    final shown = _Shown(text, snackBar, controller);
     _shown.add(shown);
-    controller.closed.whenComplete(() => _shown.remove(shown));
-    // If the snackbar at the front of the queue is an Undo prompt offered
-    // again that has not come in yet, it gives way to this one, unless this
-    // one is an Undo prompt too ([undoPromptsSnackBarShown]).
-    if (_shown.length > 1) {
-      undoPromptsSnackBarShown(
-        this,
-        snackBar,
-        current: _shown.first.controller,
-      );
-    }
+    controller.closed.whenComplete(() {
+      // Closed at the front once it has gone out: the next one is at the
+      // front now, and has started coming in. (One taken out at once has
+      // left already: [_currentGone].)
+      final front = identical(_shown.firstOrNull, shown);
+      _shown.remove(shown);
+      if (front) _queueChanged();
+    });
+    _queueChanged();
     return controller;
   }
 
@@ -95,6 +95,7 @@ class AppScaffoldMessengerState extends ScaffoldMessengerState {
     final now = MediaQuery.maybeAccessibleNavigationOf(context) ?? false;
     now ? _currentGone() : _currentLeaves();
     super.hideCurrentSnackBar(reason: reason);
+    _queueChanged();
   }
 
   @override
@@ -103,6 +104,7 @@ class AppScaffoldMessengerState extends ScaffoldMessengerState {
   }) {
     _currentGone();
     super.removeCurrentSnackBar(reason: reason);
+    _queueChanged();
   }
 
   /// The nearest messenger above this one, if any: where an Undo prompt of
@@ -148,6 +150,21 @@ class AppScaffoldMessengerState extends ScaffoldMessengerState {
     if (_shown.isNotEmpty) _shown.removeAt(0);
   }
 
+  /// A snackbar has joined the queue, or another has reached its front: if
+  /// the snackbar at the front is an Undo prompt offered again that has not
+  /// come in, it may give way to the snackbars waiting behind it
+  /// ([undoPromptsQueueChanged]). A front snackbar still going out is left
+  /// to finish, even one the user closed: this looks again once it has
+  /// gone.
+  void _queueChanged() {
+    if (!mounted || _shown.length < 2 || _shown.first.leaving) return;
+    undoPromptsQueueChanged(
+      this,
+      current: _shown.first.controller,
+      behind: [for (final shown in _shown.skip(1)) shown.snackBar],
+    );
+  }
+
   static String? _plainText(SnackBar snackBar) {
     if (snackBar.action != null) return null;
     final content = snackBar.content;
@@ -156,10 +173,11 @@ class AppScaffoldMessengerState extends ScaffoldMessengerState {
 }
 
 class _Shown {
-  _Shown(this.text, this.controller);
+  _Shown(this.text, this.snackBar, this.controller);
 
   /// The message, for a plain notice; `null` for anything that never folds.
   final String? text;
+  final SnackBar snackBar;
   final ScaffoldFeatureController<SnackBar, SnackBarClosedReason> controller;
 
   /// Hidden, removed or cleared: on its way out, so it no longer absorbs a

@@ -37,12 +37,12 @@ import '../theme/app_spacing.dart';
 ///   again, queued behind whatever shows then; so is a prompt in a messenger
 ///   that is taken away (a split view's pane when the window narrows to
 ///   one), in the nearest messenger above it ([undoPromptsMessengerGone]).
-///   A prompt offered again gives way to a snackbar that is not an Undo
-///   prompt, if that snackbar is shown while the prompt is at the front of
-///   the queue and has not come in: the prompt is offered again behind that
-///   snackbar ([undoPromptsSnackBarShown]). A snackbar shown while the
-///   prompt still waits behind another does not make it give way, and
-///   nothing looks again when the prompt reaches the front. A prompt not
+///   A prompt offered again that is at the front of the queue and has not
+///   come in gives way to the snackbars waiting behind it, if at least one
+///   of them is not an Undo prompt and each of them will leave on its own,
+///   whether they were shown then or were already waiting when the prompt
+///   reached the front: the prompt is offered again at the back of the
+///   queue ([undoPromptsQueueChanged]). A prompt not
 ///   marked [onlyWayBack] is replaced as before: what it undid has another
 ///   way back.
 /// - with [replace] false, the prompt waits behind any snackbar already
@@ -226,11 +226,9 @@ class _UndoPrompt {
   final _ShownUndoPrompts shown;
 
   /// Offered again after the app closed the prompt that held its undos, or
-  /// took away the messenger it was in. It gives way to a snackbar that is
-  /// not an Undo prompt, if that snackbar is shown while this prompt is at
-  /// the front of the queue and has not come in
-  /// ([undoPromptsSnackBarShown]); one shown while another snackbar is ahead
-  /// of this prompt does not make it give way.
+  /// took away the messenger it was in. While it is at the front of the
+  /// queue and has not come in, it may give way to the snackbars waiting
+  /// behind it ([undoPromptsQueueChanged]).
   final bool revived;
 
   /// Withdrawn by its owner, who shows it again itself
@@ -367,7 +365,7 @@ class _UndoPrompt {
     if (orphans.isEmpty) return;
     // Closed by the app rather than the user (for example its owner closed
     // it, another screen hid it or cleared the queue, or it gave way:
-    // [undoPromptsSnackBarShown]): offered again, after whatever shows now.
+    // [undoPromptsQueueChanged]): offered again, after whatever shows now.
     // A prompt nobody asked for that was never seen comes back whole; of any
     // other, only an undo marked onlyWayBack (a delete, rename or merge
     // nothing else brings back).
@@ -481,25 +479,38 @@ void undoPromptsMessengerGone(
     ..ensureVisualUpdate();
 }
 
-/// For [AppScaffoldMessengerState.showSnackBar], once [snackBar] has joined
-/// [messenger]'s queue behind [current], the snackbar at the front of the
-/// queue (showing, coming in, or still going out after a hide).
+/// For [AppScaffoldMessengerState], each time a snackbar joins [messenger]'s
+/// queue or another reaches its front: [current] is the snackbar at the
+/// front (showing, or coming in), and [behind] those waiting behind it.
 ///
-/// If [snackBar] is not itself an Undo prompt, and [current] is an Undo
-/// prompt offered again (after the app closed the prompt that held its
-/// undos, or took away the messenger it was in) that has not come in yet,
-/// [current] gives way: it is taken out, and offered again behind
-/// [snackBar]. A screen that replaces a prompt and shows a message about it
-/// on the next frame (the program screens' failed-undo message) would
-/// otherwise find its message queued behind the prompt the replacing
-/// brought back, which under a screen reader never times out. A prompt that
-/// has come in stays: it is on screen.
-void undoPromptsSnackBarShown(
-  ScaffoldMessengerState messenger,
-  SnackBar snackBar, {
+/// If [current] is an Undo prompt offered again (after the app closed the
+/// prompt that held its undos, or took away the messenger it was in) that
+/// has not come in yet, it gives way to [behind] when at least one of them
+/// is not an Undo prompt and each of them will leave on its own
+/// ([_leavesOnItsOwn]): it is taken out, and offered again at the back of
+/// the queue, behind every snackbar then waiting. A screen that replaces a
+/// prompt and shows a message about it on the next frame (the program
+/// screens' failed-undo message) would otherwise find its message queued
+/// behind the prompt the replacing brought back, which under a screen reader
+/// never times out. A message shown while the prompt still waits behind
+/// another snackbar goes first too: the prompt gives way as it reaches the
+/// front.
+///
+/// A prompt that has come in stays: it is on screen. So does one with a
+/// snackbar behind it that stays until the user closes it (one with an
+/// action, such as the startup calendar message's Review, or an Undo prompt
+/// with no time limit): offered again behind it, the prompt would wait as
+/// long, and so would every snackbar it gave way to that is queued behind
+/// that one.
+void undoPromptsQueueChanged(
+  ScaffoldMessengerState messenger, {
   required ScaffoldFeatureController<SnackBar, SnackBarClosedReason> current,
+  required List<SnackBar> behind,
 }) {
-  if (snackBar.content is _UndoPromptContent) return;
+  if (behind.every((snackBar) => snackBar.content is _UndoPromptContent) ||
+      !behind.every(_leavesOnItsOwn)) {
+    return;
+  }
   final shown = _ShownUndoPrompts._byMessenger[messenger];
   if (shown == null) return;
   final yields = shown._prompts.any(
@@ -512,6 +523,16 @@ void undoPromptsSnackBarShown(
   if (yields) {
     messenger.removeCurrentSnackBar(reason: SnackBarClosedReason.remove);
   }
+}
+
+/// Whether [snackBar] will close without the user: an Undo prompt with a time
+/// limit (its own timer, not the scaffold's: it is shown with `persist`
+/// true), or any other snackbar that does not [SnackBar.persist], which by
+/// default is one without an action.
+bool _leavesOnItsOwn(SnackBar snackBar) {
+  final content = snackBar.content;
+  if (content is _UndoPromptContent) return content.hold.timeout != null;
+  return !snackBar.persist;
 }
 
 /// Takes away the Undo prompt that [context] is inside, at the front of

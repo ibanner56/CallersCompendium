@@ -1369,6 +1369,280 @@ void main() {
       expect(ran, ['S']);
     });
 
+    // Decision sheet question 83: the message comes while the Undo the
+    // clear brought back still waits behind another snackbar. However that
+    // one leaves (timing out, or taken out at once as a screen reader has
+    // it, or swiped away), the message goes next, and the Undo after it.
+    for (final (screenReader, swiped) in [
+      (false, false),
+      (true, false),
+      (false, true),
+    ]) {
+      testWidgets(
+        'a plain message shown while the Undo a clear brought back still '
+        'waits behind another goes ahead of it'
+        '${screenReader ? ', with a screen reader on' : ''}'
+        '${swiped ? ', when the one ahead is swiped away' : ''}',
+        (tester) async {
+          await tester.pumpWidget(
+            MaterialApp(
+              localizationsDelegates: testLocalizationsDelegates,
+              supportedLocales: testSupportedLocales,
+              builder: (context, child) => MediaQuery(
+                data: MediaQuery.of(
+                  context,
+                ).copyWith(accessibleNavigation: screenReader),
+                child: AppScaffoldMessenger(child: child!),
+              ),
+              home: Scaffold(body: SizedBox.expand(key: body)),
+            ),
+          );
+          final messenger = ScaffoldMessenger.of(body.currentContext!);
+          final ran = <String>[];
+          // Never times out, as under a screen reader.
+          show(
+            messenger,
+            'A',
+            onUndo: () => ran.add('A'),
+            onlyWayBack: true,
+            accessibleNavigation: true,
+          );
+          await tester.pumpAndSettle();
+
+          messenger
+            ..clearSnackBars()
+            ..showSnackBar(const SnackBar(content: Text('Saved.')));
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 500));
+          messenger.showSnackBar(const SnackBar(content: Text('Failed.')));
+          await tester.pumpAndSettle();
+          expect(find.text('Saved.'), findsOneWidget);
+          expect(find.text('A deleted.'), findsNothing);
+
+          if (swiped) {
+            messenger.removeCurrentSnackBar(reason: SnackBarClosedReason.swipe);
+          } else {
+            await tester.pump(const Duration(seconds: 4));
+          }
+          await tester.pumpAndSettle();
+          expect(find.text('Saved.'), findsNothing);
+          expect(find.text('Failed.'), findsOneWidget);
+          expect(find.text('A deleted.'), findsNothing);
+
+          await tester.pump(const Duration(seconds: 4));
+          await tester.pumpAndSettle();
+          expect(find.text('Failed.'), findsNothing);
+          expect(find.text('A deleted.'), findsOneWidget);
+          await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));
+          await tester.pumpAndSettle();
+          expect(ran, ['A']);
+        },
+      );
+    }
+
+    // An Undo prompt waiting behind the message does not keep the Undo the
+    // clear brought back from giving way to it.
+    testWidgets('a plain message with an Undo prompt behind it still goes '
+        'ahead of the Undo a clear brought back', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          builder: (context, child) => AppScaffoldMessenger(child: child!),
+          home: Scaffold(body: SizedBox.expand(key: body)),
+        ),
+      );
+      final messenger = ScaffoldMessenger.of(body.currentContext!);
+      show(
+        messenger,
+        'A',
+        onUndo: () {},
+        onlyWayBack: true,
+        accessibleNavigation: true,
+      );
+      await tester.pumpAndSettle();
+
+      messenger
+        ..clearSnackBars()
+        ..showSnackBar(const SnackBar(content: Text('Saved.')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      messenger.showSnackBar(const SnackBar(content: Text('Failed.')));
+      show(messenger, 'P', onUndo: () {}, replace: false);
+      await tester.pumpAndSettle();
+      expect(find.text('Saved.'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+      expect(find.text('Failed.'), findsOneWidget);
+      expect(find.text('A deleted.'), findsNothing);
+    });
+
+    // A snackbar that stays until it is closed would hold the Undo as long:
+    // the Undo does not give way to it, whether it is shown while the Undo is
+    // at the front or before.
+    testWidgets('the Undo a clear brought back does not give way to a '
+        'message that stays until it is closed', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          builder: (context, child) => AppScaffoldMessenger(child: child!),
+          home: Scaffold(body: SizedBox.expand(key: body)),
+        ),
+      );
+      final messenger = ScaffoldMessenger.of(body.currentContext!);
+      SnackBar review(String text) => SnackBar(
+        content: Text(text),
+        action: SnackBarAction(label: 'Review', onPressed: () {}),
+      );
+      for (final atFront in [false, true]) {
+        show(
+          messenger,
+          'A',
+          onUndo: () {},
+          onlyWayBack: true,
+          accessibleNavigation: true,
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('A deleted.'), findsOneWidget);
+
+        if (atFront) {
+          messenger
+            ..clearSnackBars()
+            ..removeCurrentSnackBar();
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            messenger.showSnackBar(review('New events.'));
+          });
+        } else {
+          messenger
+            ..clearSnackBars()
+            ..showSnackBar(const SnackBar(content: Text('Saved.')));
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 500));
+          messenger.showSnackBar(review('New events.'));
+          await tester.pumpAndSettle();
+          expect(find.text('Saved.'), findsOneWidget);
+          await tester.pump(const Duration(seconds: 4));
+        }
+        await tester.pumpAndSettle();
+        expect(find.text('A deleted.'), findsOneWidget, reason: '$atFront');
+        expect(find.text('New events.'), findsNothing, reason: '$atFront');
+
+        // Closing the Undo lets the message in; then it is closed too.
+        await tester.tap(find.byIcon(Icons.close));
+        await tester.pumpAndSettle();
+        expect(find.text('New events.'), findsOneWidget, reason: '$atFront');
+        messenger.hideCurrentSnackBar();
+        await tester.pumpAndSettle();
+        expect(find.byType(SnackBar), findsNothing, reason: '$atFront');
+      }
+    });
+
+    // Giving way puts the Undo at the back, so it gives way only if nothing
+    // waiting would then hold it until the user closes it: not a message with
+    // an action, and not an Undo prompt with no time limit, even with a plain
+    // message ahead of that one.
+    for (final reviewBehind in [true, false]) {
+      testWidgets(
+        'the Undo a clear brought back stays ahead of a plain message with '
+        '${reviewBehind ? 'a message with an action' : 'an Undo prompt with no time limit'} '
+        'behind it',
+        (tester) async {
+          await tester.pumpWidget(
+            MaterialApp(
+              localizationsDelegates: testLocalizationsDelegates,
+              supportedLocales: testSupportedLocales,
+              builder: (context, child) => AppScaffoldMessenger(child: child!),
+              home: Scaffold(body: SizedBox.expand(key: body)),
+            ),
+          );
+          final messenger = ScaffoldMessenger.of(body.currentContext!);
+          show(
+            messenger,
+            'A',
+            onUndo: () {},
+            onlyWayBack: true,
+            accessibleNavigation: true,
+          );
+          await tester.pumpAndSettle();
+
+          messenger
+            ..clearSnackBars()
+            ..showSnackBar(const SnackBar(content: Text('Saved.')));
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 500));
+          messenger.showSnackBar(const SnackBar(content: Text('Failed.')));
+          if (reviewBehind) {
+            messenger.showSnackBar(
+              SnackBar(
+                content: const Text('New events.'),
+                action: SnackBarAction(label: 'Review', onPressed: () {}),
+              ),
+            );
+          } else {
+            show(
+              messenger,
+              'P',
+              onUndo: () {},
+              replace: false,
+              accessibleNavigation: true,
+            );
+          }
+          await tester.pumpAndSettle();
+          expect(find.text('Saved.'), findsOneWidget);
+          await tester.pump(const Duration(seconds: 4));
+          await tester.pumpAndSettle();
+          expect(find.text('A deleted.'), findsOneWidget);
+          expect(find.text('Failed.'), findsNothing);
+        },
+      );
+    }
+
+    // A prompt the user closes as it comes back is gone, even if a message
+    // arrives while it is going out.
+    testWidgets('the Undo a clear brought back, closed by the user as it '
+        'comes in, is not offered again by a message shown as it goes', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          builder: (context, child) => AppScaffoldMessenger(child: child!),
+          home: Scaffold(body: SizedBox.expand(key: body)),
+        ),
+      );
+      final messenger = ScaffoldMessenger.of(body.currentContext!);
+      var gone = 0;
+      // No time limit, so it shows a close button ("Until I close it").
+      show(
+        messenger,
+        'A',
+        onUndo: () {},
+        onlyWayBack: true,
+        accessibleNavigation: true,
+        onGone: () => gone++,
+      );
+      await tester.pumpAndSettle();
+      messenger
+        ..clearSnackBars()
+        ..removeCurrentSnackBar();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text('A deleted.'), findsOneWidget, reason: 'coming in');
+
+      // What its close button does.
+      messenger.hideCurrentSnackBar(reason: SnackBarClosedReason.dismiss);
+      await tester.pump(const Duration(milliseconds: 50));
+      messenger.showSnackBar(const SnackBar(content: Text('Saved.')));
+      await tester.pumpAndSettle();
+      expect(find.text('Saved.'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsNothing);
+      expect(gone, 1);
+    });
+
     testWidgets('a message shown behind a prompt stays behind it when the '
         'prompt was not offered again, or has come in', (tester) async {
       await tester.pumpWidget(

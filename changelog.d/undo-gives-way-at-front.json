@@ -1,0 +1,10 @@
+{
+  "id": "undo-gives-way-at-front",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "When the app brings back an Undo message for something nothing else can reverse, a message it shows before that Undo has finished coming back now goes first even if another message was ahead of the Undo, as long as no message waiting stays until you close it. Before, it went first only if no other message was ahead of the Undo; otherwise it waited behind it, and with a screen reader running the Undo stays until you act on it or close it.",
+      "Closing an Undo message just as the app brings it back no longer brings it back again if another message appears while it is going."
+    ]
+  }
+}
