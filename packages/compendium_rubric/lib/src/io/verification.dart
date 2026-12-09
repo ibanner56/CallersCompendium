@@ -42,8 +42,10 @@ final class Works extends Verification {
 final class WorksIfProgressionAssumed extends Verification {
   const WorksIfProgressionAssumed(this.assumed);
 
-  /// The top-level figures Rubric assumed were the progressions, in order:
-  /// one for a single progression, one per progression of a Double or more.
+  /// The top-level figures Rubric assumed carry the progressions, in order.
+  /// Not one entry per progression: one figure can carry more than one (a
+  /// Double dance's one couples trade on the diagonal carries both), so the
+  /// list's length is not the dance's progression count.
   final List<int> assumed;
 
   @override

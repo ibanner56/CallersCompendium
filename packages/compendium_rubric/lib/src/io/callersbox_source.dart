@@ -812,7 +812,6 @@ DanceRun _runDance(
   );
 }
 
-/// The outcome of compiling one bridged reading of a dance.
 /// The figure index a [DanceParseError.path] starts with (`figures[2].move`
 /// is 2), or null when the error is not about one figure.
 int? _figureOfPath(String path) {
@@ -820,6 +819,7 @@ int? _figureOfPath(String path) {
   return match == null ? null : int.parse(match.group(1)!);
 }
 
+/// The outcome of compiling one bridged reading of a dance.
 typedef _Attempt = ({
   DanceOutcome outcome,
   String? detail,

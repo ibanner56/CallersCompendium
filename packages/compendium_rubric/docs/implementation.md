@@ -729,9 +729,10 @@ typed.
 
 ### 10.1 The Caller's Box import boundary
 
-`io/callersbox_source.dart` is the *second* IO surface, and with
-`io/verification.dart` (below) the only one that touches `compendium_core`.
-It turns a Caller's Box JSON payload into a
+`io/callersbox_source.dart` is the *second* IO surface, and the one that
+reads `compendium_core`'s dances (`io/verification.dart`, below, reads them
+through it; `io/dance_json.dart` and `io/failure_report.dart` import core only
+for its taxonomy and types). It turns a Caller's Box JSON payload into a
 `DanceRun` by way of `core.CallersBoxAdapter`, and it exists so that real
 choreography can be compiled without hand-authoring fixtures (§12).
 
