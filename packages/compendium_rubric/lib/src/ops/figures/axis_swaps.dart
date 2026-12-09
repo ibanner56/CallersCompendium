@@ -3,7 +3,9 @@ part of '../operation.dart';
 /// The axis reflections: `pass_through`, `pull_by_direction`, `zig_zag`,
 /// `poussette`, `cross_trails` and `square_through`.
 ///
-/// All six reduce to [reflectBands] over one or both axes of the hands four.
+/// All six reduce to [reflectBands] over one or both axes of the hands four,
+/// but for a `pass_through` on a diagonal, which trades couples with the next
+/// hands four as the diagonal `right_left_through` does ([PassThrough]).
 /// What separates them is which parameter chooses the axis, which values they
 /// refuse, and what facing they leave — not the permutation, which is shared.
 
@@ -38,6 +40,17 @@ OpError? _requireTravelAxis(Direction dir, String moveName) {
 /// descriptive and not checked *(agent's call, 2026-11-24: checking every set
 /// cost 19 compiling dances)*. A role or couple-number set, where only some
 /// dancers pass, is refused by the parser instead.
+///
+/// **On a diagonal** (`leftDiagonal`, `rightDiagonal`) each couple on a side
+/// line walks through to the other line of the grouping above or below, the
+/// couples a diagonal `right_left_through` trades, keeping their row order
+/// and ending faced out of the set ([diagonalCoupleTrade]). The corpus calls
+/// it as the first half of a "modified right and left through", with a
+/// California twirl after, which together land where the diagonal right and
+/// left through does *(agent's call, 2026-12-09, from Going Out to Denver;
+/// Hudson ruled a diagonal right and left through travels two places)*. The
+/// diagonal itself reaches the next grouping, so its [who] (the N2 the
+/// source annotates) is descriptive, as a diagonal hey's pass list is.
 final class PassThrough extends Operation {
   const PassThrough({
     this.dir = Direction.along,
@@ -60,10 +73,30 @@ final class PassThrough extends Operation {
   String get name => 'pass_through';
 
   @override
-  Iterable<WhoSet?> get dancerSets => [if (who?.isCrossHandsFour ?? false) who];
+  Iterable<WhoSet?> get dancerSets => [
+    if (!_isDiagonal && (who?.isCrossHandsFour ?? false)) who,
+  ];
 
   @override
   bool get progressionEligible => true;
+
+  /// Whether the pass is on a diagonal, across two hands fours.
+  bool get _isDiagonal =>
+      dir == Direction.leftDiagonal || dir == Direction.rightDiagonal;
+
+  /// A diagonal pass reaches one hands four further, as the diagonal right
+  /// and left through it begins does.
+  @override
+  int get hands4Contribution => _isDiagonal ? 1 : 0;
+
+  /// A diagonal pass trades couples with the next hands four, so it is a
+  /// Becket progression, as the diagonal right and left through is, and
+  /// spends the same count when flagged.
+  @override
+  bool get isItsOwnProgression => _isDiagonal;
+
+  @override
+  int get progressionsSpent => _isDiagonal ? 2 : 1;
 
   /// End crossing (§10.8): a couple in an end row outside every hands four
   /// trades places across the set. After a pass along the set they turn to
@@ -116,8 +149,18 @@ final class PassThrough extends Operation {
       dir == Direction.along && standsInShortWaves(formation);
 
   @override
-  OpError? checkPreconditions(Formation formation) =>
-      _requireTravelAxis(dir, name);
+  OpError? checkPreconditions(Formation formation) => _isDiagonal
+      ? _diagonalPlan(formation).errorOrNull
+      : _requireTravelAxis(dir, name);
+
+  Result<Map<DancerId, DancerState>, OpError> _diagonalPlan(
+    Formation formation,
+  ) => diagonalCoupleTrade(
+    formation,
+    dir: dir.key,
+    moveName: name,
+    wheel: false,
+  );
 
   /// Reports dancers who are not aligned with the travel axis.
   ///
@@ -134,7 +177,7 @@ final class PassThrough extends Operation {
         for (final id in formation.dancersInRow(row)) {
           final facing = formation.stateOf(id).facing;
           if (!facing.isConcrete) continue;
-          final aligned = dir == Direction.across
+          final aligned = dir == Direction.across || _isDiagonal
               ? facing.isAcross
               : facing.isAlongHall;
           if (aligned) continue;
@@ -153,13 +196,21 @@ final class PassThrough extends Operation {
   }
 
   @override
-  Result<Formation, OpError> perform(Formation formation) => Ok(
-    reflectBands(
-      formation,
-      rows: dir == Direction.along,
-      columns: dir == Direction.across,
-    ),
-  );
+  Result<Formation, OpError> perform(Formation formation) {
+    if (_isDiagonal) {
+      return switch (_diagonalPlan(formation)) {
+        Ok(:final value) => Ok(formation.withUpdates(value)),
+        Err(:final error) => Err(error),
+      };
+    }
+    return Ok(
+      reflectBands(
+        formation,
+        rows: dir == Direction.along,
+        columns: dir == Direction.across,
+      ),
+    );
+  }
 
   @override
   bool operator ==(Object other) =>

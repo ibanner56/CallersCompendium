@@ -1838,8 +1838,9 @@ To be defined later with worked examples.
   - `shoulder` — enum {`left`, `right`}, default `right`. Which shoulder passes; **no end-position
     effect** (styling).
   - `beats` — int, default 2 (baseline good=[2]).
-- **preconditions:** the only refusal is on `where` itself — `rightDiagonal` / `leftDiagonal` are
-  outside this family's along/across pair and raise `unsupportedParam`. Facing does **not**
+- **preconditions:** `where` on a diagonal is refused only where the diagonal
+  `right_left_through` is (couples already waiting out at the ends, or a side line with no couple
+  on it). Facing does **not**
   refuse: dancers are expected to face the `where` axis (`across` needs across-facing, `along`
   needs along-facing), and if they do not, the figure runs as though they turned to it first and
   reports the **`facingPrecondition` warning**. A **Flexible** facing is skipped silently — this
@@ -1848,6 +1849,17 @@ To be defined later with worked examples.
 - **effect:**
   - `where:across` → **column swap** within each row: `(r,c0) ↔ (r,c4)` for all dancers.
   - `dir:along` → **row swap** within each side column: `(r0,c) ↔ (r1,c)` for all dancers.
+  - `leftDiagonal` / `rightDiagonal` → the couple on each grouping's west line trades lines with
+    the couple on the east line of the grouping above / below, the couples the diagonal
+    `right_left_through` trades, each dancer keeping their row order and ending faced out of the
+    set. The end couple with no one on its diagonal trades ends of its line, faced out, and
+    takes the other of its number (`fundamentals.md` §10.2.2). A California twirl after it lands
+    where the diagonal right and left through does, which is how Caller's Box writes a "modified
+    right and left through" *(agent's call, 2026-12-09, from Going Out to Denver; Hudson's note
+    there: "Couples B and C are next neighbors in this case (since it's a CCW becket) and are on
+    each others left diagonal, so this diagonal pass through is valid")*. The diagonal reaches the
+    next grouping itself, so a distance `who` on it (the N2 Caller's Box annotates) is
+    descriptive, as a diagonal hey's pass list is.
   - Role/number/couple-identity travel with each dancer.
 - **normalization:** **none** — dancers pass through to a back-to-back / passed arrangement; they
   are not re-normalized. From **short waves**, a pass along the set keeps the wave's columns, so
@@ -1859,9 +1871,10 @@ To be defined later with worked examples.
 - **interaction scope:** within the hands four. **Progression is not baked in** — unlike the prior
   verifier, `pass_through dir:along` only moves to new neighbors when it carries `progression:true`
   (our explicit flag runs the §10.2 end-normalization); without the flag it is a plain in-h4 swap.
-- **h4 contribution** (D7): 0.
+- **h4 contribution** (D7): 0; `+1` on a diagonal, as the diagonal `right_left_through`.
 - **progression-eligible:** yes (per D5; `dir:along` + `progression:true` is the classic "pass
-  through to new neighbors"). Baseline marks `pass_through` `progressionCapable:false`, but our
+  through to new neighbors"). On a diagonal it is its own progression and a flag on it spends
+  two, as the diagonal `right_left_through` does. Baseline marks `pass_through` `progressionCapable:false`, but our
   model carries progression via the per-invocation flag.
 - **sources:** ContraDanceVerifier `TryPassThrough` (across = column swap; along = row swap, with
   their baked-in progression regrouping we deliberately omit, FigureSimulator.cs:2112);

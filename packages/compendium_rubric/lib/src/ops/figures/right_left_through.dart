@@ -95,84 +95,7 @@ final class RightLeftThrough extends Operation {
   /// waiting couple would trade from is unruled.
   Result<Map<DancerId, DancerState>, OpError> _diagonalPlan(
     Formation formation,
-  ) {
-    final groupings = groupingsDownTheSet(formation);
-    if (groupings.any((g) => g.isWaiting)) {
-      return Err(
-        OpError(
-          ErrorKind.unsupportedParam,
-          'right_left_through dir:$dir with couples waiting out at the ends '
-          'is deferred',
-        ),
-      );
-    }
-    final changes = <DancerId, DancerState>{};
-    List<DancerId>? lineOf(Grouping g, int col) {
-      final top = formation.dancerAt(Position(g.rows.first, col));
-      final bottom = formation.dancerAt(Position(g.rows.last, col));
-      if (top == null || bottom == null) return null;
-      return [top, bottom];
-    }
-
-    for (var i = 0; i < groupings.length; i++) {
-      final target = dir == 'leftDiagonal' ? i - 1 : i + 1;
-      if (target < 0 || target >= groupings.length) continue;
-      final west = lineOf(groupings[i], 0);
-      final east = lineOf(groupings[target], kColumnCount - 1);
-      if (west == null || east == null) {
-        return Err(
-          OpError(
-            ErrorKind.unresolvableDancerSet,
-            'right_left_through dir:$dir trades a couple on each side line, '
-            'but rows ${groupings[i].rows} or ${groupings[target].rows} have '
-            'no couple standing on the line it crosses from',
-          ),
-        );
-      }
-      void land(List<DancerId> couple, Grouping to, int col) {
-        // The wheel turns the couple end for end: top lands bottom.
-        final rows = [to.rows.last, to.rows.first];
-        for (var k = 0; k < 2; k++) {
-          changes[couple[k]] = formation
-              .stateOf(couple[k])
-              .copyWith(
-                position: Position(rows[k], col),
-                facing: col == 0 ? Facing.acrossEast : Facing.acrossWest,
-              );
-        }
-      }
-
-      land(west, groupings[target], kColumnCount - 1);
-      land(east, groupings[i], 0);
-    }
-
-    // The couple left at each end with no one on its diagonal has, for that
-    // moment, stood out at the end. Everyone else in its hands four has
-    // traded lines around it, so it comes back in as the other of its own
-    // number, facing into the set, and its hands four again holds one #1 and
-    // one #2 couple (fundamentals §10.2.2, the diagonal-trade exception).
-    // This happens flagged or not: the trade moves the couples either way.
-    // *(Agent's call, 2026-11-24.)* A line that is not one couple keeps its
-    // numbers, as an end row that is not one couple does (§10.2.1).
-    for (final (index, col) in [
-      (0, dir == 'leftDiagonal' ? 0 : kColumnCount - 1),
-      (groupings.length - 1, dir == 'leftDiagonal' ? kColumnCount - 1 : 0),
-    ]) {
-      if (groupings.isEmpty) break;
-      final grouping = groupings[index];
-      final line = lineOf(grouping, col);
-      if (line == null || changes.containsKey(line.first)) continue;
-      if (line[0].coupleIndex != line[1].coupleIndex) continue;
-      for (final id in line) {
-        final state = formation.stateOf(id);
-        changes[id] = state.copyWith(
-          number: state.number.flipped,
-          facing: col == 0 ? Facing.acrossEast : Facing.acrossWest,
-        );
-      }
-    }
-    return Ok(changes);
-  }
+  ) => diagonalCoupleTrade(formation, dir: dir, moveName: name, wheel: true);
 
   @override
   bool operator ==(Object other) =>
@@ -184,6 +107,126 @@ final class RightLeftThrough extends Operation {
   @override
   String toString() => 'right_left_through($dir)';
 }
+
+/// Where a trade of couples on the diagonal puts everyone: the couple on the
+/// west line (c0) of each grouping trades places with the couple on the east
+/// line (c4) of the grouping above, for `leftDiagonal` ([dir]), or below, for
+/// `rightDiagonal`.
+///
+/// With [wheel], the diagonal `right_left_through`: each couple crosses as a
+/// unit and courtesy-turns, so whoever crossed in the top row lands in the
+/// bottom one, and both face back into the set. Without it, the diagonal
+/// `pass_through`: each dancer walks straight on, keeping their row order
+/// and ending faced out of the set, ready for the turn the source calls next
+/// (a California twirl, in the corpus's "modified right and left through").
+///
+/// A couple with no grouping on its diagonal, at an end of the set, comes
+/// back in as the other of its own number (fundamentals §10.2.2, the
+/// diagonal-trade exception): after the wheel it stays where it is, facing
+/// in; after a pass through it trades ends of its line and faces out, so
+/// the twirl after brings it back to where it stood. A set with couples already waiting out is
+/// refused as deferred: which line a waiting couple would trade from is
+/// unruled.
+Result<Map<DancerId, DancerState>, OpError> diagonalCoupleTrade(
+  Formation formation, {
+  required String dir,
+  required String moveName,
+  required bool wheel,
+}) {
+  final groupings = groupingsDownTheSet(formation);
+  if (groupings.any((g) => g.isWaiting)) {
+    return Err(
+      OpError(
+        ErrorKind.unsupportedParam,
+        '$moveName dir:$dir with couples waiting out at the ends '
+        'is deferred',
+      ),
+    );
+  }
+  final changes = <DancerId, DancerState>{};
+  List<DancerId>? lineOf(Grouping g, int col) {
+    final top = formation.dancerAt(Position(g.rows.first, col));
+    final bottom = formation.dancerAt(Position(g.rows.last, col));
+    if (top == null || bottom == null) return null;
+    return [top, bottom];
+  }
+
+  for (var i = 0; i < groupings.length; i++) {
+    final target = dir == 'leftDiagonal' ? i - 1 : i + 1;
+    if (target < 0 || target >= groupings.length) continue;
+    final west = lineOf(groupings[i], 0);
+    final east = lineOf(groupings[target], kColumnCount - 1);
+    if (west == null || east == null) {
+      return Err(
+        OpError(
+          ErrorKind.unresolvableDancerSet,
+          '$moveName dir:$dir trades a couple on each side line, '
+          'but rows ${groupings[i].rows} or ${groupings[target].rows} have '
+          'no couple standing on the line it crosses from',
+        ),
+      );
+    }
+    void land(List<DancerId> couple, Grouping to, int col) {
+      // The wheel turns the couple end for end: top lands bottom. Walking
+      // straight on keeps the order.
+      final rows = wheel
+          ? [to.rows.last, to.rows.first]
+          : [to.rows.first, to.rows.last];
+      for (var k = 0; k < 2; k++) {
+        changes[couple[k]] = formation
+            .stateOf(couple[k])
+            .copyWith(
+              position: Position(rows[k], col),
+              facing: _facingAfterTrade(col, wheel: wheel),
+            );
+      }
+    }
+
+    land(west, groupings[target], kColumnCount - 1);
+    land(east, groupings[i], 0);
+  }
+
+  // The couple left at each end with no one on its diagonal has, for that
+  // moment, stood out at the end. Everyone else in its hands four has
+  // traded lines around it, so it comes back in as the other of its own
+  // number (facing as [_facingAfterTrade] says), and its hands four again holds one #1 and
+  // one #2 couple (fundamentals §10.2.2, the diagonal-trade exception).
+  // This happens flagged or not: the trade moves the couples either way.
+  // *(Agent's call, 2026-11-24.)* A line that is not one couple keeps its
+  // numbers, as an end row that is not one couple does (§10.2.1).
+  for (final (index, col) in [
+    (0, dir == 'leftDiagonal' ? 0 : kColumnCount - 1),
+    (groupings.length - 1, dir == 'leftDiagonal' ? kColumnCount - 1 : 0),
+  ]) {
+    if (groupings.isEmpty) break;
+    final grouping = groupings[index];
+    final line = lineOf(grouping, col);
+    if (line == null || changes.containsKey(line.first)) continue;
+    if (line[0].coupleIndex != line[1].coupleIndex) continue;
+    // Walking straight through, the couple trade ends of their line as they
+    // face out, so the twirl that follows brings each back to the place the
+    // diagonal right and left through leaves them in *(agent's call,
+    // 2026-12-09: Going Out to Denver's end couples, kept in place and
+    // faced out, finished swapped end for end)*.
+    final rows = wheel
+        ? [grouping.rows.first, grouping.rows.last]
+        : [grouping.rows.last, grouping.rows.first];
+    for (var k = 0; k < 2; k++) {
+      final state = formation.stateOf(line[k]);
+      changes[line[k]] = state.copyWith(
+        position: Position(rows[k], col),
+        number: state.number.flipped,
+        facing: _facingAfterTrade(col, wheel: wheel),
+      );
+    }
+  }
+  return Ok(changes);
+}
+
+/// The facing a diagonal trade leaves a dancer standing on line [col] with:
+/// into the set after the wheel, out of it after walking straight through.
+Facing _facingAfterTrade(int col, {required bool wheel}) =>
+    (col == 0) == wheel ? Facing.acrossEast : Facing.acrossWest;
 
 /// Each dancer trades with the one **diagonally across** their hands four and
 /// faces back into the set: `(top, west) ↔ (bottom, east)` and
