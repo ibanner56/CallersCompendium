@@ -11,7 +11,7 @@ gets served. The **user guides** at `/guide/` are generated (see below).
 ```
 site/
 ├── index.html      # the page
-├── styles.css      # styling for every page (dark-mode aware, responsive, a11y-minded)
+├── styles.css      # styling for every page (dark, responsive, a11y-minded)
 ├── app.js          # fetches beta.json and renders the download cards
 ├── CNAME           # the custom domain
 ├── privacy/        # the privacy policy page
@@ -25,10 +25,10 @@ web as on their device:
 
 - **Colours** are the app's "Blue Hour" palette, copied from
   [`app/lib/src/theme/color_schemes.dart`](../app/lib/src/theme/color_schemes.dart)
-  into the custom properties at the top of `styles.css` (light scheme by
-  default, dark scheme under `prefers-color-scheme: dark`). The hero and the
-  Perform mode band are always the dark scheme, on the same petrol tile as the
-  app icon. When the app palette changes, change those tokens to match.
+  into the custom properties at the top of `styles.css`. The site uses the
+  app's **dark** scheme whatever the visitor's system setting (the maintainer's
+  decision), and the hero and the Perform mode band sit on the soft-dark petrol
+  tile the app icon uses. When the app palette changes, change those tokens to match.
 - **Type** is the app's pairing from
   [`app_typography.dart`](../app/lib/src/theme/app_typography.dart): Fraunces
   for headings, Atkinson Hyperlegible for everything else.

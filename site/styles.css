@@ -1,9 +1,10 @@
 /* Caller's Compendium — site styles (landing page, privacy page, user guides).
-   Dependency-free, responsive, dark-mode aware, accessible.
+   Dependency-free, responsive, dark, accessible.
 
    The look is the app's own: colours are the "Blue Hour" palette from
    app/lib/src/theme/color_schemes.dart (cool petrol surfaces, lantern-amber
-   accents), and type is the app's pairing from app_typography.dart — Fraunces
+   accents; the dark scheme, which the site always uses), and type is the
+   app's pairing from app_typography.dart — Fraunces
    for headings, Atkinson Hyperlegible for everything else. The font files in
    assets/fonts/ are Latin subsets of the app's bundled fonts (see
    site/README.md). When the app palette changes, change the tokens here. */
@@ -37,34 +38,36 @@
   font-display: swap;
 }
 
-/* Light "Blue Hour" (ColorScheme light). */
+/* Dark "Blue Hour" (ColorScheme dark). The site is dark whatever the
+   visitor's system setting: the maintainer's call. */
 :root {
-  --bg: #F4F6FA;          /* surface */
-  --bg-alt: #ECEFF4;      /* surfaceContainer */
-  --surface: #FBFBFD;     /* surfaceContainerLowest */
-  --surface-hi: #E3E8EF;  /* surfaceContainerHighest */
-  --ink: #1A222C;         /* onSurface */
-  --ink-soft: #48515C;    /* onSurfaceVariant */
-  --ink-faint: #5C6570;   /* between onSurfaceVariant and outline: keeps 4.5:1 on --bg-alt */
-  --line: #C7CDD6;        /* outlineVariant */
-  --brand: #9A5312;       /* primary — lantern amber */
-  --on-brand: #FFFFFF;    /* onPrimary */
-  --brand-ink: #8A4A0F;   /* primary, a step deeper for link text on every tier */
-  --brand-soft: #FFDCC2;  /* primaryContainer */
-  --on-brand-soft: #331200;
-  --rose: #8C4A43;        /* secondary */
-  --honey-soft: #F5E7A8;  /* tertiaryContainer */
-  --on-honey-soft: #221B00;
+  color-scheme: dark;
+  --bg: #121A24;          /* surface */
+  --bg-alt: #17202B;      /* surfaceContainerLow */
+  --surface: #1C2632;     /* surfaceContainer */
+  --surface-hi: #253241;  /* surfaceContainerHighest */
+  --ink: #E7ECF1;         /* onSurface */
+  --ink-soft: #B4C1CE;    /* onSurfaceVariant */
+  --ink-faint: #94A1AE;   /* between onSurfaceVariant and outline: 5.8:1 on --surface */
+  --line: #384654;        /* outlineVariant */
+  --brand: #FFB784;       /* primary — lantern amber */
+  --on-brand: #4A2400;    /* onPrimary */
+  --brand-ink: #FFB784;
+  --brand-soft: #6B3D12;  /* primaryContainer */
+  --on-brand-soft: #FFDCC2;
+  --rose: #E4A9A0;        /* secondary */
+  --honey-soft: #4F461F;  /* tertiaryContainer */
+  --on-honey-soft: #F5E7A8;
   --radius: 16px;
   --radius-sm: 10px;
-  --shadow: 0 1px 2px rgba(26,34,44,.06), 0 10px 28px rgba(26,34,44,.07);
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 32px rgba(0,0,0,.35);
   --wrap: 1120px;
   --font: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --display: "Fraunces", Georgia, "Times New Roman", serif;
   --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
-  /* The night band (hero, Perform spotlight) is always the dark scheme, the
-     same petrol tile the app icon sits on. */
+  /* The night bands (hero, Perform spotlight) sit on the soft-dark petrol
+     tile the app icon sits on, a step lighter than the page. */
   --night: #121A24;       /* dark surface */
   --night-2: #1E2A38;     /* soft-dark surface — the icon tile */
   --night-ink: #E7ECF1;
@@ -73,29 +76,6 @@
   --amber: #FFB784;       /* dark primary */
   --on-amber: #4A2400;
   --rosy: #E4A9A0;        /* dark secondary */
-}
-
-/* Dark "Blue Hour" (ColorScheme dark). */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #121A24;
-    --bg-alt: #17202B;     /* surfaceContainerLow */
-    --surface: #1C2632;    /* surfaceContainer */
-    --surface-hi: #253241;
-    --ink: #E7ECF1;
-    --ink-soft: #B4C1CE;
-    --ink-faint: #94A1AE;  /* between onSurfaceVariant and outline: 5.8:1 on --surface */
-    --line: #384654;
-    --brand: #FFB784;
-    --on-brand: #4A2400;
-    --brand-ink: #FFB784;
-    --brand-soft: #6B3D12;
-    --on-brand-soft: #FFDCC2;
-    --rose: #E4A9A0;
-    --honey-soft: #4F461F;
-    --on-honey-soft: #F5E7A8;
-    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 32px rgba(0,0,0,.35);
-  }
 }
 
 * { box-sizing: border-box; }
@@ -339,7 +319,7 @@ section { padding: 84px 0; }
 /* ---------- Guide pages (rendered from docs/user by tools/site) ---------- */
 /* A two-column reading layout: a sticky guide switcher beside the prose. The
    prose column is capped at a comfortable measure; everything inherits the
-   colours, typography and dark-mode handling defined above, so the guides feel
+   colours and typography defined above, so the guides feel
    like part of the site rather than a bolted-on docs tool. */
 .guide-layout {
   display: grid;
