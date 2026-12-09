@@ -41,6 +41,7 @@ part 'figures/right_left_through.dart';
 part 'figures/rings.dart';
 part 'figures/shift.dart';
 part 'figures/slice.dart';
+part 'figures/star_promenade_line.dart';
 part 'figures/slide_along_set.dart';
 part 'figures/stand_still.dart';
 part 'figures/star.dart';

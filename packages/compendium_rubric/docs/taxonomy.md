@@ -2037,14 +2037,19 @@ To be defined later with worked examples.
     center pair while rendering as though it qualified `who`. We accept `hand` only as an ignored
     legacy key, never as a determinant of the effect.)*
   - `beats` — int, default 4 (baseline good=[4]).
+  - `centre`, `centreHand` — **Rubric only, not Compendium params**: the role whose dancers join
+    hands in the centre and the hand they join, which the Caller's Box bridge reads from the
+    note the import keeps for "(WR)", "(ML)" and the like ("role2s by the right in the
+    center"). Absent unless the record states them. *(Agent's call, 2026-12-09.)*
 - **preconditions:** four dancers present in the h4.
 - **effect:** by `turn` amount (ring O = `[(topRow,c0),(topRow,c4),(botRow,c4),(botRow,c0)]`):
   - **whole** (integer) → **no net position change**.
   - **half** (half-integer, incl. default 0.5) → **diagonal swap** `(r0,c0)↔(r1,c4)` and
     `(r0,c4)↔(r1,c0)` (180° rotation; direction-irrelevant). Verifier-confirmed.
-  - **quarter** → **deferred** (a 1-place rotation whose *direction* is undetermined — the
-    Compendium removed the `hand` param at v26 and the move carries no other direction token;
-    uncommon, so define later with the box_circulate chirality convention if needed).
+  - **quarter** (¼, ¾, 1¼…) → with `centre` and `centreHand` stated, into or out of the long line
+    down the centre, drawn compressed with each couple in one row (fundamentals §8.5.16, agent's
+    calls from Hudson's Wave Turns sheet). Without them **deferred** (a 1-place rotation whose
+    *direction* is undetermined: the Compendium removed the `hand` param at v26).
   Role/number/couple-identity travel with each dancer.
 - **normalization:** none.
 - **facing (output):** **flexible** (a promenade faces its direction of travel; left undetermined

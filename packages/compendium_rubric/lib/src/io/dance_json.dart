@@ -516,6 +516,8 @@ Operation _buildOrbit(_Params p) => Orbit(
 Operation _buildStarPromenade(_Params p) => StarPromenade(
   who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.role1s),
   turn: p.numberOr(['travel', 'turn'], 0.5),
+  centre: p.optionalEnum(['centre'], WhoSet.fromWhoKey),
+  centreHand: p.optionalEnum(['centreHand'], Hand.fromKey),
 );
 
 // Taxonomy default `twos` (the arch couple).

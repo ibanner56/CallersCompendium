@@ -1090,11 +1090,30 @@ final class Orbit extends Operation {
 /// travelling as units.
 ///
 /// A half is a 180° rotation of the whole ring, which is the diagonal swap.
-/// Quarters are deferred for a specific reason: the Compendium removed this
-/// move's `hand` parameter, so it carries **no direction token**, and a
-/// one-place rotation with no direction is undetermined.
+/// A quarter needs a direction, and the Compendium removed this move's
+/// `hand` parameter, so it is deferred unless the record states the centre
+/// pair and its hand (Caller's Box's "(WR)", kept as the note and read by
+/// the import into [centre] and [centreHand]). Then the couples go into, or
+/// out of, the long line down the centre (§8.5.16).
 final class StarPromenade extends Operation {
-  const StarPromenade({this.who = WhoSet.role1s, this.turn = 0.5});
+  const StarPromenade({
+    this.who = WhoSet.role1s,
+    this.turn = 0.5,
+    this.centre,
+    this.centreHand,
+  });
+
+  /// The role whose dancers join hands in the centre, when the record says.
+  final WhoSet? centre;
+
+  /// The hand the [centre] dancers join, when the record says. A right-hand
+  /// star turns clockwise.
+  final Hand? centreHand;
+
+  /// An odd quarter reads the centre line where it stands, so the set is not
+  /// settled first (§8.5.16).
+  @override
+  bool get preservesWaveOffsets => rotationAmountOf(turn).landsInWave;
 
   /// The dancer you pick up on the side. Descriptive; no positional effect at
   /// whole or half turns.
@@ -1110,22 +1129,61 @@ final class StarPromenade extends Operation {
   Iterable<WhoSet?> get dancerSets => [who];
 
   @override
-  OpError? checkPreconditions(Formation formation) =>
-      _requireWholeOrHalf(turn, name, 'turn');
+  OpError? checkPreconditions(Formation formation) {
+    final refused = _requireWholeOrHalf(turn, name, 'turn');
+    if (refused == null || _line(formation) != null) return null;
+    return refused;
+  }
+
+  /// The set after an odd-quarter turn into or out of the centre line, or
+  /// `null` when the record does not state the centre or the set stands
+  /// neither on the sides as couples nor in the line.
+  Formation? _line(Formation formation) {
+    final role = _roleOf(centre);
+    final hand = centreHand;
+    if (role == null || hand == null) return null;
+    final quarters = rotationAmountOf(turn) == RotationAmount.quarter ? 1 : 3;
+    final clockwise = hand == Hand.right;
+    return starPromenadeIntoLine(
+          formation,
+          whoPairsInSet(formation, who),
+          quarters: quarters,
+          clockwise: clockwise,
+          centre: role,
+        ) ??
+        starPromenadeOutOfLine(
+          formation,
+          quarters: quarters,
+          clockwise: clockwise,
+          centre: role,
+        );
+  }
 
   @override
   Result<Formation, OpError> perform(Formation formation) {
-    final half = rotationAmountOf(turn) == RotationAmount.half;
+    final amount = rotationAmountOf(turn);
+    if (amount.landsInWave) {
+      final refused = checkPreconditions(formation);
+      if (refused != null) return Err(refused);
+      return Ok(_line(formation)!);
+    }
+    final half = amount == RotationAmount.half;
     return Ok(reflectBands(formation, rows: half, columns: half));
   }
 
   @override
   bool operator ==(Object other) =>
-      other is StarPromenade && other.who == who && other.turn == turn;
+      other is StarPromenade &&
+      other.who == who &&
+      other.turn == turn &&
+      other.centre == centre &&
+      other.centreHand == centreHand;
 
   @override
-  int get hashCode => Object.hash(name, who, turn);
+  int get hashCode => Object.hash(name, who, turn, centre, centreHand);
 
   @override
-  String toString() => 'star_promenade(${who.key}, $turn)';
+  String toString() =>
+      'star_promenade(${who.key}, $turn'
+      '${centre == null ? '' : ', ${centre!.key} ${centreHand?.key}'})';
 }

@@ -1108,6 +1108,58 @@ again with whole turns kept in the wave too: unchanged, none gained or lost, no 
 compile: Hudson's note says the record leaves out the pass through that would take the
 dancers on to their next neighbours.*
 
+### 8.5.16 The long line down the centre — a star promenade a quarter past
+
+> **Status:** the drawing is Hudson's (Wave Turns sheet, 2026-12-08: he chose to represent the
+> line his compressed way in today's five-column grid). The rules below are the agent's calls,
+> read from his grids for "There is no Way to Peace; Peace is the Way" (10821), Whipped Butter
+> (10221), Beckler's Lament (5008) and Morning Glory (18705).
+
+A partner `star_promenade` of an odd number of quarters (¼, ¾, 1¼) does not end on the side
+lines: every couple ends in one long line down the centre of the set, couples side by side
+facing the way they travelled. Two rows per hands four cannot hold that line, so it is drawn
+**compressed**: each couple stands in **one row**, in two adjacent centre cells, c1 and c2 when
+it faces west and c2 and c3 when it faces east, with the dancer outside the star (not of the
+centre role) in c2, since that is usually the one catching hands with the next hands four.
+
+The direction comes from the record. The Compendium has no hand for a star promenade, but
+Caller's Box writes the centre pair as "(WR)", "(ML)" and so on, which the import keeps as the
+note "role2s by the right in the center". The bridge reads that note into the record's
+`centre` and `centreHand`, and a right-hand star turns clockwise. With no such note a quarter
+is still deferred.
+
+**Into the line.** From couples standing as column-mates on the side lines, each couple's place
+in its band's star (west or east) turns the stated number of quarters: a couple that reaches
+the top of the band takes the band's top row, one that reaches the bottom its bottom row, and
+it faces the way a couple there travels (clockwise: east at the top, west at the bottom).
+
+**Out of the line.** From the line, each star is two couples in adjacent rows whose upper couple
+faces the way a couple at the top of a star turning the stated way travels (east for a
+right-hand star). So which rows pair up is read from the facing: the second star of "Partner
+star promenade ¾ (WR); Partner star promenade ¾ (ML) [with N2]" pairs each couple with the
+next neighbours, one grouping over, and a couple left alone at an end of the set waits out
+there, facing in with its lark on its left; one already waiting out stays. Each couple of a star
+turns to the side line it reaches, in the star's two rows, facing in, the dancer outside the
+star in the row the couple is heading toward. The set is then banded one grouping over when the
+first star stands one row down, as after `slide_along_set`.
+
+```
+"There is no Way to Peace", after the robins' allemande 1½, with the first star the progression:
+
+L1A>  .    .    .   R2B<      WR ¾:   R1B  .    .    .   L1B   (out)     ML ¾ [with N2]:   R1B  .  .  .  L1B (out)
+R1A>  .    .    .   L2B<               .   R1A< L1A<  .    .                                L2D> .  .  .  R1A<
+L1C>  .    .    .   R2D<               .    .   L2D> R2D>  .                                R2D> .  .  .  L1A<
+R1C>  .    .    .   L2D<              L2C  .    .    .   R2C   (out)                        L2C  .  .  .  R2C (out)
+```
+
+Measured on the Caller's Box mirror against `rubric` at `4aa59427` with §8.5.6's quarter turns:
+6 dances that were deferred compile (There is no Way to Peace in the core set, Whipped Butter,
+Peace is Still the Way, Millennium, Beckler's Lament, Old Time Elixir #7), none lost, no
+placement moved. Not built: a `meanwhile` danced in the line (Morning Glory), a star promenade
+from a set that is neither on the sides as couples nor in the line (Joined at the Hip), the
+line entered by a partner allemande ¾ or a shoulder round ¾ from the sides, and other figures
+danced in the line.
+
 ## 9. Starting Formations
 
 | Formation | Description | Status |

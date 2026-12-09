@@ -438,6 +438,18 @@
 > Nelson in the core set, Chain of Fools, Joseph {Dream Dances version},
 > Kiss the Groom, Infinity Continued), none lost, 11 placements moved.
 >
+> **The long line down the centre (2026-12-09)**: a partner star promenade
+> of an odd number of quarters, with its centre pair stated in the record
+> (Caller's Box "(WR)", read from the note), goes into a long line down the
+> centre drawn compressed, each couple in one row, and a second one comes
+> out of it, pairing the couples by their facing, so a star with the next
+> neighbours forms one grouping over and the end couples wait out
+> (`fundamentals.md` §8.5.16; Hudson chose the drawing, the rules are the
+> agent's calls). Against `rubric` at `4aa59427` with the quarter turns
+> below: 6 more deferred dances compile (There is no Way to Peace in the
+> core set), none lost, no placement moved. Other figures in the line, and
+> entering it by an allemande or shoulder round ¾, are not built.
+>
 > **Quarter turns that land in a wave (2026-12-08)**: three readings from
 > Hudson's positions on the Wave Turns sheet, each the agent's call
 > (`fundamentals.md` §8.5.6). A `mad_robin` a quarter past a whole or half
@@ -1450,8 +1462,9 @@ from this table because the compiler never ran against them. **Pass rate** is
   (§8.5.7).
 - `shift` defers a `left` or `right` step by a dancer facing up, down or
   Flexible.
-- `two_hand_turn`, `orbit`, and `star_promenade` defer quarter and
-  three-quarter amounts entirely, and `mad_robin` does unless its direction
+- `two_hand_turn` and `orbit` defer quarter and three-quarter amounts
+  entirely, `star_promenade` does unless the record states its centre pair
+  (§8.5.16), and `mad_robin` does unless its direction
   is stated and every hands four stands as column-mates on the side lines
   (§8.5.6). A mixed pair's `two_hand_turn`, `allemande` or `shoulder_round`
   quarter that refuses straight after one role's turn may still compile, as
