@@ -11473,15 +11473,6 @@
   "@importDanceOrganiserEventsNotes": {
     "description": "Dance Organiser review: imported event notes (maintainer decision on #2807), and time or fee text the import could not read, are ordinary program notes."
   },
-  "importDanceOrganiserDancesUnreadable": "{count, plural, =1{{count} dance couldn't be read; the events can still be imported:} other{{count} dances couldn't be read; the events can still be imported:}}",
-  "@importDanceOrganiserDancesUnreadable": {
-    "description": "Dance Organiser review of a file none of whose dances could be read but which has events: heading above the dances that failed. No dance is imported; the events below still can be (#2807).",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "importDanceOrganiserEventTimeLabel": "Time",
   "@importDanceOrganiserEventTimeLabel": {
     "description": "Written before an imported event's time that is not read as one, in the program notes (\"Time: after tea\") (#2807)."
@@ -11852,6 +11843,24 @@
   "importReviewRecordsFailed": "{count, plural, =1{{count} record failed to import:} other{{count} records failed to import:}}",
   "@importReviewRecordsFailed": {
     "description": "Import result heading listing records that failed to import.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importReviewDancesUnreadableProgramsRemain": "{count, plural, =1{{count} dance couldn't be read; the programs can still be imported:} other{{count} dances couldn't be read; the programs can still be imported:}}",
+  "@importReviewDancesUnreadableProgramsRemain": {
+    "description": "Review of a file none of whose dances could be read but which still has programs to import (a Dance Organiser file's events, a Caller's Companion file's sets): heading above the dances that failed. No dance is imported.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importReviewUsrProgramsOnly": "{count, plural, =1{This file contains 1 program and no dances to import.} other{This file contains {count} programs and no dances to import.}}",
+  "@importReviewUsrProgramsOnly": {
+    "description": "Review of a Caller's Companion .USR file with sets (imported as programs) but no dances to import.",
     "placeholders": {
       "count": {
         "type": "int"

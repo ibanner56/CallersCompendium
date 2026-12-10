@@ -19,16 +19,9 @@ import 'dance_organiser_adapter.dart';
 import 'dance_organiser_programs.dart';
 import 'dedupe.dart';
 import 'import_pipeline.dart';
+import 'import_work_runner.dart';
 import 'source_adapter.dart';
 import 'structured_draft.dart';
-
-/// Runs [work] and completes with its result, possibly on another isolate
-/// (the app passes a short-lived worker, `Isolate.run`). Everything [work]
-/// reaches must then be sendable to that isolate.
-typedef DanceOrganiserWorkRunner = Future<T> Function<T>(T Function() work);
-
-/// The default [DanceOrganiserWorkRunner]: runs [work] here, at once.
-Future<T> runDanceOrganiserWorkInline<T>(T Function() work) async => work();
 
 /// What a commit needs to bring a file's events across as programs (#2807).
 class DanceOrganiserEvents {
@@ -153,7 +146,7 @@ class DanceOrganiserImporter {
     this.adapter,
     this.programStore,
     this.venueStore,
-    this.runWork = runDanceOrganiserWorkInline,
+    this.runWork = runImportWorkInline,
   });
 
   /// Where the events' programs are built ([buildDanceOrganiserPrograms]):
@@ -162,7 +155,7 @@ class DanceOrganiserImporter {
   /// `newId` runs there too, so with another isolate it must not depend on
   /// state shared with this one (a counter would mint the same ids twice);
   /// the app's `uuidV4` does not.
-  final DanceOrganiserWorkRunner runWork;
+  final ImportWorkRunner runWork;
 
   /// Where an import with events writes its programs (#2807); required for
   /// one, unused otherwise.
@@ -396,7 +389,7 @@ class DanceOrganiserImporter {
   /// holds only its arguments and never this importer's repositories, which
   /// cannot be sent to another isolate.
   static Future<DanceOrganiserEventsBuild> _buildPrograms(
-    DanceOrganiserWorkRunner runWork,
+    ImportWorkRunner runWork,
     List<Map<String, Object?>> rows, {
     required Map<DanceOrganiserDanceKey, String> danceIdByKey,
     required DateTime today,

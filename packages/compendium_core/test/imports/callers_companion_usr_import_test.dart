@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:compendium_core/compendium_core.dart';
@@ -645,6 +646,60 @@ void main() {
       await importer.undo(result);
       expect(await programs.listAll(includeDeleted: true), isEmpty);
       expect(await dances.listAll(includeDeleted: true), isEmpty);
+    });
+  });
+
+  group('commit (programs built on the worker it is given)', () {
+    CallersCompanionUsrImporter withRunner(ImportWorkRunner runWork) =>
+        CallersCompanionUsrImporter(
+          pipeline,
+          programs,
+          venues,
+          customFieldDefs,
+          publishedSources: PublishedSourceRepository(db),
+          difficultyLevels: DifficultyLevelRepository(db),
+          runWork: runWork,
+        );
+
+    test('which can be another isolate', () async {
+      // Thousands of sets take seconds to build, so the app builds them off
+      // the UI isolate. What crosses to the worker must be sendable: the
+      // importer's repositories hold a database and are not.
+      var runs = 0;
+      Future<T> onWorker<T>(T Function() work) {
+        runs++;
+        return Isolate.run(work);
+      }
+
+      final result = await withRunner(onWorker).import(
+        _ccUsrBytes(),
+        now: now,
+        venueEntityMode: false,
+        newId: uuidV4,
+        newSlotId: uuidV4,
+      );
+      expect(runs, 1);
+      final byExternal = await danceIdByExternalId(result.danceSession);
+      final loaded = await programs.getById(result.programs.single.id);
+      expect(loaded!.slots[0].danceId, byExternal['4']);
+      expect(loaded.slots[1].danceId, byExternal['7']);
+    });
+
+    test('a worker that fails takes back the dances already written', () async {
+      Future<T> failing<T>(T Function() work) async =>
+          throw StateError('worker did not start');
+
+      await expectLater(
+        withRunner(failing).import(
+          _ccUsrBytes(),
+          now: now,
+          venueEntityMode: false,
+          newId: nextId,
+        ),
+        throwsA(isA<StateError>()),
+      );
+      expect(await dances.listAll(includeDeleted: true), isEmpty);
+      expect(await programs.listAll(includeDeleted: true), isEmpty);
     });
   });
 

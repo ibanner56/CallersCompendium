@@ -8815,19 +8815,6 @@ class AppLocalizationsNl extends AppLocalizations {
       'Notities bij deze evenementen, en tijd- of honorariumtekst die niet als zodanig te lezen is, worden programmanotities, die naar je apparaten synchroniseren en in setlijsten en bestanden kunnen staan die je deelt.';
 
   @override
-  String importDanceOrganiserDancesUnreadable(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count dansen konden niet worden gelezen; de evenementen kunnen nog worden geïmporteerd:',
-      one:
-          '$count dans kon niet worden gelezen; de evenementen kunnen nog worden geïmporteerd:',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get importDanceOrganiserEventTimeLabel => 'Tijd';
 
   @override
@@ -9127,6 +9114,31 @@ class AppLocalizationsNl extends AppLocalizations {
       locale: localeName,
       other: '$count records konden niet worden geïmporteerd:',
       one: '$count record kon niet worden geïmporteerd:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importReviewDancesUnreadableProgramsRemain(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count dansen konden niet worden gelezen; de programma’s kunnen nog worden geïmporteerd:',
+      one:
+          '$count dans kon niet worden gelezen; de programma’s kunnen nog worden geïmporteerd:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importReviewUsrProgramsOnly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Dit bestand bevat $count programma’s en geen dansen om te importeren.',
+      one: 'Dit bestand bevat 1 programma en geen dansen om te importeren.',
     );
     return '$_temp0';
   }
