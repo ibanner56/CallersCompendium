@@ -13,6 +13,7 @@ void main() {
       (r'((a)?)+', 0),
       (r'(?<w>\w+\s?)+$', 0),
       (r'[(](?=a)+', 3),
+      (r'(?i:a|ab)+', 0),
     ]) {
       test('a repeated group in $pattern', () {
         expect(regExpRepeatHazards(RegExp(pattern)), [
@@ -58,11 +59,15 @@ void main() {
       // Nor does what may be left out, or a lookaround.
       (r'a+b?a+', 4, 'a+'),
       (r'a+b{0,3}a+', 8, 'a+'),
+      (r'a+b{0}a+', 6, 'a+'),
       (r'\s+(?:x)?\s+', 9, r'\s+'),
       (r'a+(?=a)a+', 7, 'a+'),
       // The first can end any alternative, the second start any.
       (r'(?:a+|b)c+', 8, 'c+'),
       (r'a+(?:c|b+)', 7, 'b+'),
+      // A group that sets flags opens like any other.
+      (r'a+(?i:a+)', 6, 'a+'),
+      (r'a+(?-i:a+)', 7, 'a+'),
     ]) {
       test('two unbounded repeats in a row in $pattern', () {
         expect(
@@ -71,6 +76,20 @@ void main() {
         );
       });
     }
+
+    test('two repeats of a character above U+FFFF in a Unicode pattern, '
+        'written as itself or as escapes', () {
+      expect(
+        regExpRepeatHazards(RegExp('\u{1F600}+\u{1F600}+', unicode: true)),
+        ['two unbounded repeats in a row at 3: \u{1F600}+'],
+      );
+      expect(
+        regExpRepeatHazards(
+          RegExp(r'\uD83D\uDE00+\uD83D\uDE00+', unicode: true),
+        ),
+        [r'two unbounded repeats in a row at 13: \uD83D\uDE00+'],
+      );
+    });
 
     test(r'a group that \p{ hides outside a Unicode pattern', () {
       // Without `unicode: true`, `\p` is a plain `p` and the group closes at
@@ -118,11 +137,24 @@ void main() {
       // What a lookaround holds pairs with nothing outside it.
       r'a+(?=b+)',
       r'(?!a+)b+',
+      // A group allowed no times matches nothing, so what it holds cannot
+      // end a pair.
+      r'(?:a+){0}b+',
+      r'(?:a+){0,0}b+',
+      // With no letter after it, `\c` is a backslash, which parts the two.
+      r'a+\c+',
     ]) {
       test(pattern, () {
         expect(regExpRepeatHazards(RegExp(pattern)), isEmpty);
       });
     }
+
+    test('the two halves of a character above U+FFFF outside a Unicode '
+        'pattern', () {
+      // There `+` repeats only the second half, and the first half of the
+      // next parts the two.
+      expect(regExpRepeatHazards(RegExp('\u{1F600}+\u{1F600}+')), isEmpty);
+    });
 
     test(r'the braces of \p{…} as a repeat', () {
       expect(regExpRepeatHazards(RegExp(r'(\p{L}){2}', unicode: true)), [

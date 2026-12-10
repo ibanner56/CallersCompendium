@@ -20,8 +20,9 @@ library;
 /// Each place in [regExp]'s pattern that makes a backtracking search cost
 /// more than it need, described with its offset; empty when there is none:
 ///
-/// * a group that can repeat: `(…)`, `(?:…)` or a lookaround followed by
-///   `*`, `+`, or a `{…}` that allows more than one, such as `(a+)+`,
+/// * a group that can repeat: `(…)`, `(?:…)`, a group that sets flags
+///   (`(?i:…)`) or a lookaround followed by `*`, `+`, or a `{…}` that allows
+///   more than one, such as `(a+)+`,
 ///   `(?:a|ab)*` or `(a|b){30}`. `?` on a group is not reported: a group
 ///   that is there at most once doubles the ways at most once.
 /// * a backreference, `\1` to `\9` or `\k<name>`, which can make matching
@@ -32,10 +33,13 @@ library;
 ///   `(\s+)\s+`, `a+b?a+` or `a+(?=a)a+`. What can match no character does
 ///   not part the two: an anchor (`^`, `$`, `\b`, `\B`), a lookaround, where a
 ///   group opens or closes, and a character or group that may be left out
-///   (`?`, `{0,n}`). Within a group, the first repeat can end any of its
-///   alternatives (`(?:a+|b)c+`) and the second can start any of them
+///   (`?`, `{0,n}`, `{0}`). Within a group, the first repeat can end any of
+///   its alternatives (`(?:a+|b)c+`) and the second can start any of them
 ///   (`a+(?:c|b+)`). This is reported even when the two cannot match the
-///   same character (`\d+[a-z]+`).
+///   same character (`\d+[a-z]+`). In a Unicode pattern, a character above
+///   U+FFFF is one character, whether written as itself or as two `\uHHHH`.
+///   A pair inside a group allowed no times (`(?:a+a+){0}`) is still
+///   reported, though that group never matches.
 ///
 /// A single repeat of one character, escape or class (`\s+`, `[-/.]*`,
 /// `\d{1,2}`) is not reported. Nor are these, which can cost as much:
@@ -98,7 +102,10 @@ List<String> regExpRepeatHazards(RegExp regExp) {
       // One escape is one character, however many it is written with: in a
       // Unicode pattern `\p{…}`, `\P{…}` and `\u{…}` carry braces that are
       // not a repeat (elsewhere `\p` is just `p`, and a `{` after it is read
-      // as usual); `\xHH`, `\uHHHH` and `\cX` are one character too.
+      // as usual); `\xHH`, `\uHHHH` and `\cX` are one character too, and in
+      // a Unicode pattern so is a surrogate pair written as two `\uHHHH`.
+      // Outside one, a `\c` with no letter after it is a backslash, and the
+      // `c` is read on its own.
       var end = i + 2;
       if (regExp.isUnicode &&
           'pPu'.contains(e) &&
@@ -110,10 +117,17 @@ List<String> regExpRepeatHazards(RegExp regExp) {
         end = i + 4;
       } else if (e == 'u' && _hexAt(s, i + 2, 4)) {
         end = i + 6;
-      } else if (e == 'c' &&
-          i + 2 < s.length &&
-          RegExp('[A-Za-z]').hasMatch(s[i + 2])) {
-        end = i + 3;
+        if (regExp.isUnicode &&
+            _isHighSurrogate(_hexValue(s, i + 2)) &&
+            s.startsWith(r'\u', end) &&
+            _hexAt(s, end + 2, 4) &&
+            _isLowSurrogate(_hexValue(s, end + 2))) {
+          end += 6;
+        }
+      } else if (e == 'c') {
+        final letter =
+            i + 2 < s.length && RegExp('[A-Za-z]').hasMatch(s[i + 2]);
+        end = letter ? i + 3 : i + 1;
       }
       atom(start, end);
       continue;
@@ -132,8 +146,9 @@ List<String> regExpRepeatHazards(RegExp regExp) {
     if (c == '(') {
       i++;
       var lookaround = false;
-      // `(?:`, `(?=`, `(?!`, `(?<=`, `(?<!` and `(?<name>` open a group; the
-      // `?` is not a repeat.
+      // `(?:`, `(?=`, `(?!`, `(?<=`, `(?<!`, `(?<name>` and a group that sets
+      // flags, such as `(?i:` or `(?-i:`, open a group; the `?` is not a
+      // repeat.
       if (i < s.length && s[i] == '?') {
         i++;
         if (i < s.length && s[i] == '<' && i + 1 < s.length) {
@@ -144,8 +159,14 @@ List<String> regExpRepeatHazards(RegExp regExp) {
             final close = s.indexOf('>', i);
             i = close < 0 ? s.length : close + 1;
           }
+        } else if (i < s.length && (s[i] == '=' || s[i] == '!')) {
+          lookaround = true;
+          i++;
         } else {
-          lookaround = i < s.length && (s[i] == '=' || s[i] == '!');
+          // `(?:`, or the flags before its `:`.
+          while (i < s.length && RegExp('[A-Za-z-]').hasMatch(s[i])) {
+            i++;
+          }
           i++;
         }
       }
@@ -174,8 +195,9 @@ List<String> regExpRepeatHazards(RegExp regExp) {
       final carriesOut =
           group != null &&
           (repeat == null || !repeat.repeats) &&
-          // A lookaround matches no character, whatever it holds.
-          (group.lookaround
+          // A lookaround, or a group allowed no times (`{0}`), matches no
+          // character, whatever it holds.
+          (group.lookaround || (repeat?.never ?? false)
               ? group.carriedIn
               : group.anAlternativeEndsInRepeat ||
                     (group.carriedIn && (repeat?.optional ?? false)));
@@ -194,7 +216,14 @@ List<String> regExpRepeatHazards(RegExp regExp) {
       anchor(start, i + 1);
       continue;
     }
-    atom(start, i + 1);
+    // In a Unicode pattern, a character above U+FFFF is one character,
+    // though a Dart string holds it as two code units.
+    final pair =
+        regExp.isUnicode &&
+        i + 1 < s.length &&
+        _isHighSurrogate(s.codeUnitAt(i)) &&
+        _isLowSurrogate(s.codeUnitAt(i + 1));
+    atom(start, i + (pair ? 2 : 1));
   }
   return hazards;
 }
@@ -223,6 +252,13 @@ class _Group {
   int alternativeStart(int i) => carriedIn && !lookaround ? i : -1;
 }
 
+bool _isHighSurrogate(int unit) => unit >= 0xD800 && unit <= 0xDBFF;
+
+bool _isLowSurrogate(int unit) => unit >= 0xDC00 && unit <= 0xDFFF;
+
+/// The four hexadecimal digits in [s] from [i], which [_hexAt] has checked.
+int _hexValue(String s, int i) => int.parse(s.substring(i, i + 4), radix: 16);
+
 /// Whether [s] holds [count] hexadecimal digits from [i].
 bool _hexAt(String s, int i, int count) =>
     i + count <= s.length &&
@@ -230,23 +266,26 @@ bool _hexAt(String s, int i, int count) =>
 
 /// The quantifier starting at [i] in [s], if there is one: where it ends
 /// (after a lazy `?`), whether it allows more than one of what it follows,
-/// whether it has no upper limit, and whether it allows none.
-({int end, bool repeats, bool unbounded, bool optional})? _repeatAt(
+/// whether it has no upper limit, whether it allows none, and whether it
+/// allows nothing else (`{0}`).
+({int end, bool repeats, bool unbounded, bool optional, bool never})? _repeatAt(
   String s,
   int i,
 ) {
   if (i >= s.length) return null;
   final c = s[i];
-  ({int end, bool repeats, bool unbounded, bool optional}) lazy(
+  ({int end, bool repeats, bool unbounded, bool optional, bool never}) lazy(
     int end, {
     required bool repeats,
     required bool unbounded,
     required bool optional,
+    bool never = false,
   }) => (
     end: end < s.length && s[end] == '?' ? end + 1 : end,
     repeats: repeats,
     unbounded: unbounded,
     optional: optional,
+    never: never,
   );
   if (c == '*' || c == '+') {
     return lazy(i + 1, repeats: true, unbounded: true, optional: c == '*');
@@ -267,6 +306,7 @@ bool _hexAt(String s, int i, int count) =>
       repeats: least == null || least > 1,
       unbounded: false,
       optional: optional,
+      never: optional,
     );
   }
   final mostText = match.group(3)!;
@@ -279,5 +319,6 @@ bool _hexAt(String s, int i, int count) =>
     repeats: most == null || most > 1,
     unbounded: false,
     optional: optional,
+    never: most == 0,
   );
 }
