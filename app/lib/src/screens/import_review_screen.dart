@@ -531,8 +531,9 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   (int, int)? _titleListProgress;
 
   /// How many records the running commit has handled, as `(done, total)`, or
-  /// `null` when none is running or the commit reports no progress (the Edit
-  /// single-dance commit, the shared-bundle commit).
+  /// `null` when none is running, the commit reports no progress (the Edit
+  /// single-dance commit, the shared-bundle commit), it has no dances to
+  /// count, or its dances are all written ([_onCommitProgress]).
   (int, int)? _commitProgress;
 
   /// How far through parsing the file/paste [_plan] is, 0–1, or `null` before
@@ -2824,11 +2825,13 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
 
   /// Records the commit's progress for the committing view. Ignored once the
   /// screen has gone, or has left the committing phase.
-  /// An empty batch reports `0 / 0` as its dances finish, before the
-  /// programs, which are the slow part; it keeps the spinner instead.
+  /// Once the dances are all written (`done == total`, and an empty batch's
+  /// `0 / 0`), what is left (a `.USR` file's sets, a Dance Organiser file's
+  /// events) has no count, and can be the slow part: the spinner shows
+  /// instead of a finished count.
   void _onCommitProgress(int done, int total) {
-    if (!mounted || _phase != _Phase.committing || total == 0) return;
-    setState(() => _commitProgress = (done, total));
+    if (!mounted || _phase != _Phase.committing) return;
+    setState(() => _commitProgress = done < total ? (done, total) : null);
   }
 
   Future<void> _commit() async {
@@ -2842,8 +2845,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       // Determinate from the first frame: `0 / total` until the first record
       // lands, instead of a spinner that only turns into a count later.
       // A batch with no dances (a Dance Organiser file's events alone, or a
-      // `.USR` re-import of its sets alone) has no count to show either;
-      // [_onCommitProgress] keeps the spinner for it.
+      // `.USR` re-import of its sets alone) has no count to show either.
       _commitProgress = sharedBundle == null && commitBatch.records.isNotEmpty
           ? (0, commitBatch.records.length)
           : null;
@@ -3961,9 +3963,11 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     );
   }
 
-  /// The committing view. Determinate (`n / total` beside the spinner) once the
-  /// commit reports progress; an indeterminate spinner until then, and for the
-  /// commits that report none (Edit's single dance, the shared-bundle commit).
+  /// The committing view. Determinate (`n / total` beside the spinner) while
+  /// the commit's dances are written; otherwise an indeterminate spinner: for
+  /// the commits that report no progress (Edit's single dance, the
+  /// shared-bundle commit), a batch with no dances, and the programs written
+  /// after the dances.
   Widget _buildCommitting(BuildContext context) {
     final progress = _commitProgress;
     if (progress == null) {
@@ -3978,7 +3982,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          CircularProgressIndicator(value: total == 0 ? null : done / total),
+          CircularProgressIndicator(value: done / total),
           const SizedBox(height: 16),
           Semantics(
             liveRegion: true,
@@ -4986,7 +4990,14 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
             padding: const EdgeInsets.all(AppSpacing.sm),
             children: [
               ?banner,
-              if (unreadable.isNotEmpty) _buildBatchErrors(context, unreadable),
+              if (unreadable.isNotEmpty)
+                _buildBatchErrors(
+                  context,
+                  unreadable,
+                  title: l10n.importDanceOrganiserDancesUnreadable(
+                    unreadable.length,
+                  ),
+                ),
               _buildDanceOrganiserEvents(context, preview),
             ],
           ),
@@ -4994,14 +5005,28 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
         SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.sm),
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: FilledButton.icon(
-                key: const ValueKey('import-commit-button'),
-                onPressed: _doImportEvents ? _commit : null,
-                icon: const Icon(Icons.download_done),
-                label: Text(l10n.importAction),
-              ),
+            // Back to the input step, as a file whose dances could not be
+            // read offered before it had this review: the wrong file can be
+            // swapped without closing the import.
+            child: OverflowBar(
+              alignment: MainAxisAlignment.spaceBetween,
+              overflowAlignment: OverflowBarAlignment.end,
+              spacing: AppSpacing.sm,
+              overflowSpacing: AppSpacing.xs,
+              children: [
+                OutlinedButton.icon(
+                  key: const ValueKey('import-back-to-input'),
+                  onPressed: () => setState(_resetToInput),
+                  icon: const Icon(Icons.arrow_back),
+                  label: Text(l10n.commonBack),
+                ),
+                FilledButton.icon(
+                  key: const ValueKey('import-commit-button'),
+                  onPressed: _doImportEvents ? _commit : null,
+                  icon: const Icon(Icons.download_done),
+                  label: Text(l10n.importAction),
+                ),
+              ],
             ),
           ),
         ),
@@ -5103,12 +5128,19 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     );
   }
 
-  Widget _buildBatchErrors(BuildContext context, List<ImportError> errors) {
+  ///
+  /// [title] replaces the heading, which otherwise says the rest can still
+  /// be imported.
+  Widget _buildBatchErrors(
+    BuildContext context,
+    List<ImportError> errors, {
+    String? title,
+  }) {
     final l10n = AppLocalizations.of(context);
     return NoticeCard(
       key: const ValueKey('import-batch-errors'),
       kind: NoticeKind.error,
-      title: l10n.importReviewBatchErrors(errors.length),
+      title: title ?? l10n.importReviewBatchErrors(errors.length),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

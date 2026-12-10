@@ -13000,6 +13000,12 @@ abstract class AppLocalizations {
   /// **'Notes on these events, and any time or fee text that can\'t be read as one, become program notes, which sync to your devices and can appear in set lists and files you share.'**
   String get importDanceOrganiserEventsNotes;
 
+  /// Dance Organiser review of a file none of whose dances could be read but which has events: heading above the dances that failed. No dance is imported; the events below still can be (#2807).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} dance couldn\'t be read; the events can still be imported:} other{{count} dances couldn\'t be read; the events can still be imported:}}'**
+  String importDanceOrganiserDancesUnreadable(int count);
+
   /// Written before an imported event's time that is not read as one, in the program notes ("Time: after tea") (#2807).
   ///
   /// In en, this message translates to:

@@ -11469,6 +11469,15 @@
   "@importDanceOrganiserEventsNotes": {
     "description": "Dance Organiser review: imported event notes (maintainer decision on #2807), and time or fee text the import could not read, are ordinary program notes."
   },
+  "importDanceOrganiserDancesUnreadable": "{count, plural, =1{{count} dance couldn't be read; the events can still be imported:} other{{count} dances couldn't be read; the events can still be imported:}}",
+  "@importDanceOrganiserDancesUnreadable": {
+    "description": "Dance Organiser review of a file none of whose dances could be read but which has events: heading above the dances that failed. No dance is imported; the events below still can be (#2807).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "importDanceOrganiserEventTimeLabel": "Time",
   "@importDanceOrganiserEventTimeLabel": {
     "description": "Written before an imported event's time that is not read as one, in the program notes (\"Time: after tea\") (#2807)."

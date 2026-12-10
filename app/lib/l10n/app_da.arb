@@ -8559,6 +8559,7 @@
     "x-sourceSha256": "dde083fda6442ce07e9125a6f283770a8a9afc7eae2ad33d0dbe2a308b19f183"
   },
   "importDanceOrganiserEventsNotes": "Noter om disse arrangementer og tids- eller honorartekst, der ikke kan læses som sådan, bliver programnoter, som synkroniseres til dine enheder og kan stå i programlister og filer, du deler.",
+  "importDanceOrganiserDancesUnreadable": "{count, plural, =1{{count} dans kunne ikke læses; arrangementerne kan stadig importeres:} other{{count} danse kunne ikke læses; arrangementerne kan stadig importeres:}}",
   "@importDanceOrganiserEventsNotes": {
     "x-sourceSha256": "8d239a5a4423b99e304a4fbe7941d15c290d10f61e9f5f834ffae1f1b691c4f1"
   },

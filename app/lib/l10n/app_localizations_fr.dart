@@ -8880,6 +8880,19 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les notes de ces événements, ainsi que les horaires ou cachets qui ne peuvent pas être lus comme tels, deviennent des notes de programme, qui se synchronisent avec vos appareils et peuvent figurer dans les listes et fichiers que vous partagez.';
 
   @override
+  String importDanceOrganiserDancesUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count danses n’ont pas pu être lues ; les événements peuvent toujours être importés :',
+      one:
+          '$count danse n’a pas pu être lue ; les événements peuvent toujours être importés :',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get importDanceOrganiserEventTimeLabel => 'Horaire';
 
   @override

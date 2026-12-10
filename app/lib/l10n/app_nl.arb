@@ -8559,6 +8559,7 @@
     "x-sourceSha256": "dde083fda6442ce07e9125a6f283770a8a9afc7eae2ad33d0dbe2a308b19f183"
   },
   "importDanceOrganiserEventsNotes": "Notities bij deze evenementen, en tijd- of honorariumtekst die niet als zodanig te lezen is, worden programmanotities, die naar je apparaten synchroniseren en in setlijsten en bestanden kunnen staan die je deelt.",
+  "importDanceOrganiserDancesUnreadable": "{count, plural, =1{{count} dans kon niet worden gelezen; de evenementen kunnen nog worden geïmporteerd:} other{{count} dansen konden niet worden gelezen; de evenementen kunnen nog worden geïmporteerd:}}",
   "@importDanceOrganiserEventsNotes": {
     "x-sourceSha256": "8d239a5a4423b99e304a4fbe7941d15c290d10f61e9f5f834ffae1f1b691c4f1"
   },

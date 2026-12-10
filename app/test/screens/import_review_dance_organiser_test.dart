@@ -430,6 +430,48 @@ void _eventTests() {
     expect(await repos.programs.listAll(), hasLength(2));
   });
 
+  testWidgets('the events-only review can go back to choose another file', (
+    tester,
+  ) async {
+    await _toReview(
+      tester,
+      openTestRepositories(),
+      events: _events(),
+      rows: const [],
+    );
+    await tester.tap(find.byKey(const ValueKey('import-back-to-input')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('do-events')), findsNothing);
+    expect(find.byKey(const ValueKey('import-continue')), findsOneWidget);
+  });
+
+  testWidgets('once the dances are written, the commit shows a spinner, not '
+      'a finished count, while the events are built', (tester) async {
+    final gate = Completer<void>();
+    var runs = 0;
+    danceOrganiserWorkRunner = <T>(T Function() work) async {
+      if (++runs > 1) await gate.future;
+      return work();
+    };
+    final repos = openTestRepositories();
+    await _toReview(tester, repos, events: _events());
+    await tester.tap(find.byKey(const ValueKey('do-filter-instructions')));
+    await tester.pumpAndSettle();
+    await _selectMatching(tester);
+    await tester.tap(find.byKey(const ValueKey('import-commit-button')));
+    for (var i = 0; i < 10 && runs < 2; i++) {
+      await tester.pump();
+    }
+    await tester.pump();
+    expect(runs, 2);
+    expect(await repos.dances.listAll(), hasLength(2));
+    expect(find.byKey(const ValueKey('import-committing')), findsOneWidget);
+    expect(find.byKey(const ValueKey('import-commit-progress')), findsNothing);
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(await repos.programs.listAll(), hasLength(2));
+  });
+
   testWidgets('a file whose dances cannot be read still offers its events', (
     tester,
   ) async {
@@ -443,6 +485,11 @@ void _eventTests() {
       ],
     );
     expect(find.byKey(const ValueKey('import-batch-errors')), findsOneWidget);
+    // No dance is imported, so not "the rest can still be imported".
+    expect(
+      find.text("1 dance couldn't be read; the events can still be imported:"),
+      findsOneWidget,
+    );
     expect(find.byKey(const ValueKey('do-events')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('import-commit-button')));
     await tester.pumpAndSettle();
