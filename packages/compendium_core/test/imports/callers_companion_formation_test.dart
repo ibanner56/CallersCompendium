@@ -397,7 +397,7 @@ void main() {
   });
 
   group('an English dance keeps a stated Improper on any shape '
-      '(#2786)', () {
+      '(ADR-009 §1.3)', () {
     Formation english(Map<String, String> columns) => mapCallersCompanionDance(
       CcDanceRecord(
         name: 'D',

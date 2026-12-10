@@ -74,14 +74,14 @@ Measured on the maintainer's Caller's Companion library (data only, not
 committed) on 8 December 2026: 222 English dances. Caller's Companion
 records a formation family (Duple Minor, Triple Minor, Triplet,
 Quadruplet, Square, Other), a start (Proper, Improper, Becket) and a Type.
-The import today:
+Until #2787 (merged 8 December 2026) the import:
 
-- **drops "Improper" silently** on triplets, quadruplets and formation
+- **dropped "Improper" silently** on triplets, quadruplets and formation
   Other: 12 dances (8 triplets, a quadruplet and 3 of formation Other),
   with no import note. A square keeps the word in its detail. The 4
   circle mixers marked Improper are left aside here: the word there looks
   like Caller's Companion's default rather than a statement;
-- **reads a Type of "Sicilian Circle" as a duple minor**: 3 dances, the
+- **read a Type of "Sicilian Circle" as a duple minor**: 3 dances, the
   Type kept only as a "Type: Sicilian Circle" note.
 
 Caller's Companion has no way to say **which** couples are improper. Six
@@ -248,7 +248,9 @@ whatever it said beyond the words a projection read.
 | Type "Circle Mixer" | circle, `mixer = true` |
 | Other | other, the source's words as the detail |
 
-This fixes both losses in §1.3.
+#2787 stopped both losses in §1.3 within today's shapes, as an improper
+flag and a Sicilian circle; these projections keep them, and say with
+`improperUnstated` that the source names no couples.
 
 **From ECDDB**, on import: field for field. Its 13+ is `many` unless the
 instructions state a number; its additional formation information is the
