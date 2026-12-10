@@ -13006,12 +13006,6 @@ abstract class AppLocalizations {
   /// **'Notes on these events, and any time or fee text that can\'t be read as one, become program notes, which sync to your devices and can appear in set lists and files you share.'**
   String get importDanceOrganiserEventsNotes;
 
-  /// Dance Organiser review of a file none of whose dances could be read but which has events: heading above the dances that failed. No dance is imported; the events below still can be (#2807).
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{{count} dance couldn\'t be read; the events can still be imported:} other{{count} dances couldn\'t be read; the events can still be imported:}}'**
-  String importDanceOrganiserDancesUnreadable(int count);
-
   /// Written before an imported event's time that is not read as one, in the program notes ("Time: after tea") (#2807).
   ///
   /// In en, this message translates to:
@@ -13359,6 +13353,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{{count} record failed to import:} other{{count} records failed to import:}}'**
   String importReviewRecordsFailed(int count);
+
+  /// Review of a file none of whose dances could be read but which still has programs to import (a Dance Organiser file's events, a Caller's Companion file's sets): heading above the dances that failed. No dance is imported.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} dance couldn\'t be read; the programs can still be imported:} other{{count} dances couldn\'t be read; the programs can still be imported:}}'**
+  String importReviewDancesUnreadableProgramsRemain(int count);
+
+  /// Review of a Caller's Companion .USR file with sets (imported as programs) but no dances to import.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{This file contains 1 program and no dances to import.} other{This file contains {count} programs and no dances to import.}}'**
+  String importReviewUsrProgramsOnly(int count);
 
   /// Heading above the list of records that could not be parsed from the import batch.
   ///

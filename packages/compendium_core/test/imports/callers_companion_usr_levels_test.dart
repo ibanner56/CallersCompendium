@@ -79,6 +79,7 @@ void main() {
     CallersCompanionUsrImporter importerWith(
       ProgramRepository programs, {
       DifficultyLevelRepository? levelRepository,
+      ImportWorkRunner runWork = runImportWorkInline,
     }) => CallersCompanionUsrImporter(
       ImportPipeline(
         dances,
@@ -90,6 +91,7 @@ void main() {
       CustomFieldDefRepository(db),
       publishedSources: PublishedSourceRepository(db),
       difficultyLevels: levelRepository ?? levels,
+      runWork: runWork,
     );
 
     setUp(() {
@@ -452,20 +454,27 @@ void main() {
       expect(await labels(), contains('Easy/Intermediate'));
     });
 
-    test('a failed commit removes the level it created', () async {
-      final failing = importerWith(_FailingProgramRepository(db));
-      await expectLater(
-        failing.import(
-          usr(['Easy\nIntermediate'], withSet: true),
-          now: now,
-          venueEntityMode: false,
-          newId: nextId,
-        ),
-        throwsA(isA<StateError>()),
-      );
-      expect(await dances.listAll(includeDeleted: true), isEmpty);
-      expect(await labels(), ['Beginner', 'Intermediate', 'Advanced']);
-    });
+    for (final (how, building) in [
+      ('program write', false),
+      ('program build', true),
+    ]) {
+      test('a failed $how removes the level the commit created', () async {
+        final failing = building
+            ? importerWith(ProgramRepository(db), runWork: _failingWorker)
+            : importerWith(_FailingProgramRepository(db));
+        await expectLater(
+          failing.import(
+            usr(['Easy\nIntermediate'], withSet: true),
+            now: now,
+            venueEntityMode: false,
+            newId: nextId,
+          ),
+          throwsA(isA<StateError>()),
+        );
+        expect(await dances.listAll(includeDeleted: true), isEmpty);
+        expect(await labels(), ['Beginner', 'Intermediate', 'Advanced']);
+      });
+    }
 
     test('a skipped dance leaves no level behind', () async {
       final batch = await importer.plan(usr(['Easy\nIntermediate']));
@@ -516,3 +525,8 @@ class _FailingPlacement extends DifficultyLevelRepository {
   Future<void> setPositions(Map<String, int> positions, {DateTime? at}) async =>
       throw StateError('simulated placement failure');
 }
+
+/// A program build that fails, as a worker isolate can (for instance when it
+/// runs out of memory).
+Future<T> _failingWorker<T>(T Function() work) async =>
+    throw StateError('simulated program build failure');

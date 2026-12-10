@@ -52,16 +52,19 @@ void main() {
   late String Function() nextId;
   final now = DateTime.utc(2026, 7, 15);
 
-  CallersCompanionUsrImporter importerWith({ProgramRepository? programs}) =>
-      CallersCompanionUsrImporter(
-        ImportPipeline(dances, ChoreographerRepository(db)),
-        programs ?? ProgramRepository(db),
-        VenueRepository(db),
-        defs,
-        publishedSources: PublishedSourceRepository(db),
-        difficultyLevels: DifficultyLevelRepository(db),
-        adapter: adapter,
-      );
+  CallersCompanionUsrImporter importerWith({
+    ProgramRepository? programs,
+    ImportWorkRunner runWork = runImportWorkInline,
+  }) => CallersCompanionUsrImporter(
+    ImportPipeline(dances, ChoreographerRepository(db)),
+    programs ?? ProgramRepository(db),
+    VenueRepository(db),
+    defs,
+    publishedSources: PublishedSourceRepository(db),
+    difficultyLevels: DifficultyLevelRepository(db),
+    adapter: adapter,
+    runWork: runWork,
+  );
 
   setUp(() {
     db = openTestDatabase();
@@ -523,69 +526,81 @@ void main() {
   });
 
   group('commit compensation', () {
-    test('a failed program write leaves no definitions behind', () async {
-      final failing = importerWith(programs: _FailingProgramRepository(db));
-      final bytes = Uint8List.fromList(
-        buildFmp12Fixture([
-          FmpFixtureTable(
-            index: 1,
-            name: 'Dance',
-            columnNames: [
-              'zk_Dance_ID',
-              'Name',
-              'UserDefined_1',
-              'UserDefined_1_Name',
-            ],
-            rows: [
-              MapEntry(10, {1: '4', 2: 'A', 3: 'blue', 4: 'Card colour'}),
-            ],
+    for (final (how, building) in [
+      ('program write', false),
+      ('program build', true),
+    ]) {
+      test('a failed $how leaves no definitions behind', () async {
+        final failing = building
+            ? importerWith(runWork: _failingWorker)
+            : importerWith(programs: _FailingProgramRepository(db));
+        final bytes = Uint8List.fromList(
+          buildFmp12Fixture([
+            FmpFixtureTable(
+              index: 1,
+              name: 'Dance',
+              columnNames: [
+                'zk_Dance_ID',
+                'Name',
+                'UserDefined_1',
+                'UserDefined_1_Name',
+              ],
+              rows: [
+                MapEntry(10, {1: '4', 2: 'A', 3: 'blue', 4: 'Card colour'}),
+              ],
+            ),
+            FmpFixtureTable(
+              index: 2,
+              name: 'Set',
+              columnNames: [
+                'zk_Set_ID',
+                'Date',
+                'Location',
+                'Band',
+                'Caller',
+                'Notes',
+              ],
+              rows: [
+                MapEntry(20, {
+                  1: '1',
+                  2: '3/14/2020',
+                  3: 'Hall',
+                  4: 'B',
+                  5: 'J',
+                  6: 'n',
+                }),
+              ],
+            ),
+            FmpFixtureTable(
+              index: 3,
+              name: 'SetItem',
+              columnNames: [
+                'zk_Set_ID',
+                'zk_SetItem_ID',
+                'zk_Dance_ID',
+                'Order',
+                'Time',
+                'Break',
+              ],
+              rows: [
+                MapEntry(30, {1: '1', 2: '101', 3: '4', 4: '1', 5: '8'}),
+              ],
+            ),
+          ]),
+        );
+        await expectLater(
+          failing.import(
+            bytes,
+            now: now,
+            venueEntityMode: false,
+            newId: nextId,
           ),
-          FmpFixtureTable(
-            index: 2,
-            name: 'Set',
-            columnNames: [
-              'zk_Set_ID',
-              'Date',
-              'Location',
-              'Band',
-              'Caller',
-              'Notes',
-            ],
-            rows: [
-              MapEntry(20, {
-                1: '1',
-                2: '3/14/2020',
-                3: 'Hall',
-                4: 'B',
-                5: 'J',
-                6: 'n',
-              }),
-            ],
-          ),
-          FmpFixtureTable(
-            index: 3,
-            name: 'SetItem',
-            columnNames: [
-              'zk_Set_ID',
-              'zk_SetItem_ID',
-              'zk_Dance_ID',
-              'Order',
-              'Time',
-              'Break',
-            ],
-            rows: [
-              MapEntry(30, {1: '1', 2: '101', 3: '4', 4: '1', 5: '8'}),
-            ],
-          ),
-        ]),
-      );
-      await expectLater(
-        failing.import(bytes, now: now, venueEntityMode: false, newId: nextId),
-        throwsA(isA<StateError>()),
-      );
-      expect(await dances.listAll(includeDeleted: true), isEmpty);
-      expect(await defs.listAllWithDeleted(), isEmpty);
-    });
+          throwsA(isA<StateError>()),
+        );
+        expect(await dances.listAll(includeDeleted: true), isEmpty);
+        expect(await defs.listAllWithDeleted(), isEmpty);
+      });
+    }
 
     test(
       'a failure while pruning unused definitions reverts the import',
@@ -704,3 +719,8 @@ class _ThrowingInUseDefs extends CustomFieldDefRepository {
   Future<bool> isInUse(String id) async =>
       throw StateError('simulated in-use check failure');
 }
+
+/// A program build that fails, as a worker isolate can (for instance when it
+/// runs out of memory).
+Future<T> _failingWorker<T>(T Function() work) async =>
+    throw StateError('simulated program build failure');
