@@ -5269,6 +5269,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get danceSectionLinks => 'リンク';
 
   @override
+  String danceSectionLinksFolded(int count) {
+    return 'リンク（$count）';
+  }
+
+  @override
   String get danceMissingRelated => '（ダンスが見つかりません）';
 
   @override
