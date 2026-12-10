@@ -4536,7 +4536,9 @@ def test_core_coverage_driver_stops_the_runner_when_interrupted() -> None:
             )
             proc = subprocess.Popen(
                 [sys.executable, "-c", code],
-                env={**os.environ, **env},
+                # A driver killed outright cannot remove its report's
+                # directory, so it makes it inside this test's own.
+                env={**os.environ, **env, "TMPDIR": tmp},
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
             )
