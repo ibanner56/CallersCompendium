@@ -119,7 +119,13 @@ void main() {
     expect(find.byKey(compoundOption), findsOneWidget);
     final tiles = tester.widgetList<ListTile>(find.byType(ListTile)).toList();
     expect(tiles.first.key, compoundOption, reason: 'before the moves');
-    expect(find.byTooltip('Custom'), findsWidgets);
+    // Not find.byTooltip: the marker's Tooltip excludes itself from
+    // semantics, and for such a tooltip flutter_test only matches the SDK's
+    // Tooltip type, not material_ui's (#2702).
+    expect(
+      find.byWidgetPredicate((w) => w is Tooltip && w.message == 'Custom'),
+      findsWidgets,
+    );
 
     await tester.tap(find.byKey(compoundOption));
     await tester.pumpAndSettle();
