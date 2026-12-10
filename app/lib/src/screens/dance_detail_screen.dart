@@ -1598,53 +1598,35 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
           const SizedBox(height: AppSpacing.lg),
           // Folded until asked for: a dance can carry a long list of videos
           // and sources that would push the sections below it off the screen.
-          // Collapsed, the rows are not built at all. The PageStorageKey keeps
-          // the open state when the page scrolls the section out of the
-          // ListView and back; the dance id stops it carrying over when the
-          // wide Collection pane swaps in another dance on the same route.
-          KeyedSubtree(
+          // Collapsed, the rows are not built at all; see [_LinksSection].
+          _LinksSection(
             key: const ValueKey('dance-links-section'),
-            child: ExpansionTile(
-              key: PageStorageKey<String>('dance-links-${dance.id}'),
-              dense: true,
-              // No outline: the other sections here are bare headings.
-              shape: const Border(),
-              collapsedShape: const Border(),
-              tilePadding: EdgeInsets.zero,
-              childrenPadding: EdgeInsets.zero,
-              expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-              title: SelectableLine(
-                child: Text(
-                  l10n.danceSectionLinks,
-                  style: theme.textTheme.titleMedium,
+            danceId: dance.id,
+            count: visibleLinks.length,
+            children: [
+              for (final link in visibleLinks)
+                _LinkRow(
+                  form: dance.form,
+                  key: ValueKey('link-row-${link.id}'),
+                  link: link,
+                  relatedDanceTitle: link.kind == LinkKind.relatedDance
+                      ? (detail.relatedDanceTitles[link.targetDanceId ?? ''] ??
+                            l10n.danceMissingRelated)
+                      : null,
+                  // Routed through [_openDance] rather than pushing inline:
+                  // this was a second, un-awaited copy of the same navigation,
+                  // so a dance renamed on the pushed screen left this row
+                  // showing the old title (issue #768).
+                  onTap:
+                      link.kind == LinkKind.relatedDance &&
+                          link.targetDanceId != null &&
+                          detail.relatedDanceTitles.containsKey(
+                            link.targetDanceId,
+                          )
+                      ? () => _openDance(link.targetDanceId!)
+                      : null,
                 ),
-              ),
-              children: [
-                for (final link in visibleLinks)
-                  _LinkRow(
-                    form: dance.form,
-                    key: ValueKey('link-row-${link.id}'),
-                    link: link,
-                    relatedDanceTitle: link.kind == LinkKind.relatedDance
-                        ? (detail.relatedDanceTitles[link.targetDanceId ??
-                                  ''] ??
-                              l10n.danceMissingRelated)
-                        : null,
-                    // Routed through [_openDance] rather than pushing inline:
-                    // this was a second, un-awaited copy of the same navigation,
-                    // so a dance renamed on the pushed screen left this row
-                    // showing the old title (issue #768).
-                    onTap:
-                        link.kind == LinkKind.relatedDance &&
-                            link.targetDanceId != null &&
-                            detail.relatedDanceTitles.containsKey(
-                              link.targetDanceId,
-                            )
-                        ? () => _openDance(link.targetDanceId!)
-                        : null,
-                  ),
-              ],
-            ),
+            ],
           ),
         ],
         if (dance.sourceCitations.isNotEmpty) ...[
@@ -1887,6 +1869,72 @@ class _ProvenanceLine extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The dance page's Links section: a heading that folds the link rows away
+/// until it is opened, and says how many there are while they are hidden.
+///
+/// The tile's PageStorageKey keeps the open state when the page scrolls the
+/// section out of the ListView and back (the tile is then rebuilt, and reads
+/// it back into [_controller]); the dance id stops it carrying over when the
+/// wide Collection pane swaps in another dance on the same route.
+class _LinksSection extends StatefulWidget {
+  const _LinksSection({
+    super.key,
+    required this.danceId,
+    required this.count,
+    required this.children,
+  });
+
+  final String danceId;
+
+  /// How many links the section holds, shown in the heading while folded.
+  final int count;
+
+  final List<Widget> children;
+
+  @override
+  State<_LinksSection> createState() => _LinksSectionState();
+}
+
+class _LinksSectionState extends State<_LinksSection> {
+  final _controller = ExpansibleController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final style = Theme.of(context).textTheme.titleMedium;
+    return ExpansionTile(
+      key: PageStorageKey<String>('dance-links-${widget.danceId}'),
+      controller: _controller,
+      dense: true,
+      // No outline: the other sections here are bare headings.
+      shape: const Border(),
+      collapsedShape: const Border(),
+      tilePadding: EdgeInsets.zero,
+      childrenPadding: EdgeInsets.zero,
+      expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+      title: SelectableLine(
+        child: ListenableBuilder(
+          listenable: _controller,
+          builder: (context, _) => Text(
+            _controller.isExpanded
+                ? l10n.danceSectionLinks
+                : l10n.danceSectionLinksFolded(widget.count),
+            key: const ValueKey('dance-links-heading'),
+            style: style,
+          ),
+        ),
+      ),
+      children: widget.children,
     );
   }
 }

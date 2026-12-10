@@ -5528,6 +5528,10 @@
   "@danceSectionLinks": {
     "x-sourceSha256": "9024c197d84940e47ff6aa631b7711c4cbff4e7fb2fe1a574a3592b662983a0d"
   },
+  "danceSectionLinksFolded": "Links ({count})",
+  "@danceSectionLinksFolded": {
+    "x-sourceSha256": "4fe810145e708c753af2cc02738e6cfcc150ab2f3440f6b929c68c4263eb6bad"
+  },
   "danceMissingRelated": "(fehlender Tanz)",
   "@danceMissingRelated": {
     "x-sourceSha256": "4aa4c04222bbb9da2207e669e5ac2f60ec017ec15fa6c189ce61728725468e2e"

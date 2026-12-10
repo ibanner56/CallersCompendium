@@ -2335,7 +2335,7 @@ void main() {
     // while the target is tombstoned.
     expect(find.byKey(const ValueKey('link-row-l1')), findsNothing);
     expect(find.text('(missing dance)'), findsNothing);
-    expect(find.text('Links'), findsNothing);
+    expect(find.byKey(const ValueKey('dance-links-section')), findsNothing);
 
     await repos.dances.restore(
       'gone-target',
@@ -2867,39 +2867,64 @@ void main() {
 
   // ── External-link launching ──────────────────────────────────────────────
 
-  testWidgets('the Links section starts collapsed and opens on tap', (
-    tester,
-  ) async {
-    installFakeUrlLauncher();
-    final repos = openTestRepositories();
-    await repos.dances.create(
-      _dance(
-        id: 'd1',
-        links: [
-          DanceLink(
-            id: 'l1',
-            kind: LinkKind.video,
-            url: 'https://v.example',
-            label: 'A video',
-          ),
-        ],
-      ),
-    );
+  testWidgets(
+    'the Links section starts collapsed, counts its links, and opens on tap',
+    (tester) async {
+      installFakeUrlLauncher();
+      final repos = openTestRepositories();
+      await repos.dances.create(_dance(id: 'gone-target', title: 'Gone'));
+      await repos.dances.create(
+        _dance(
+          id: 'd1',
+          links: [
+            DanceLink(
+              id: 'l1',
+              kind: LinkKind.video,
+              url: 'https://v.example',
+              label: 'A video',
+            ),
+            DanceLink(
+              id: 'l2',
+              kind: LinkKind.source,
+              url: 'https://s.example',
+              label: 'A source',
+            ),
+            // Hidden while its target is soft-deleted, so not counted.
+            DanceLink(
+              id: 'l3',
+              kind: LinkKind.relatedDance,
+              targetDanceId: 'gone-target',
+            ),
+          ],
+        ),
+      );
+      await repos.dances.softDelete('gone-target', at: DateTime.now().toUtc());
 
-    await _pumpDetail(tester, repos, 'd1');
+      await _pumpDetail(tester, repos, 'd1');
 
-    // The heading shows, so the reader knows there are links; the rows do
-    // not until it is opened.
-    expect(find.byKey(const ValueKey('dance-links-section')), findsOneWidget);
-    expect(find.text('Links'), findsOneWidget);
-    expect(find.byKey(const ValueKey('link-row-l1')), findsNothing);
-    expect(find.text('A video'), findsNothing);
+      // The heading shows how many links are folded away; the rows do not
+      // show until it is opened.
+      expect(find.byKey(const ValueKey('dance-links-section')), findsOneWidget);
+      expect(find.text('Links (2)'), findsOneWidget);
+      expect(find.byKey(const ValueKey('link-row-l1')), findsNothing);
+      expect(find.text('A video'), findsNothing);
 
-    await expandDanceLinks(tester);
+      await expandDanceLinks(tester);
 
-    expect(find.byKey(const ValueKey('link-row-l1')), findsOneWidget);
-    expect(find.text('A video'), findsOneWidget);
-  });
+      // Open, the rows are there to count, so the heading drops the number.
+      expect(find.text('Links'), findsOneWidget);
+      expect(find.text('Links (2)'), findsNothing);
+      expect(find.byKey(const ValueKey('link-row-l1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('link-row-l2')), findsOneWidget);
+      expect(find.byKey(const ValueKey('link-row-l3')), findsNothing);
+      expect(find.text('A video'), findsOneWidget);
+
+      // Closing it brings the number back.
+      await tester.tap(find.text('Links'));
+      await tester.pumpAndSettle();
+      expect(find.text('Links (2)'), findsOneWidget);
+    },
+  );
 
   testWidgets('an opened Links section stays open after scrolling away', (
     tester,
@@ -2952,6 +2977,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('link-row-l1')), findsOneWidget);
+    // The rebuilt heading reads the restored state, not the folded default.
+    expect(find.text('Links'), findsOneWidget);
   });
 
   testWidgets('tapping a video link launches its URL externally', (
