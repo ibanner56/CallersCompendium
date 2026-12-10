@@ -497,6 +497,13 @@ jobs:
         env:
           ARB_QUOTE_REQUIRE_FLUTTER: "1"  # a missing SDK must fail here, not skip
         run: python3 tools/ci/test_arb_quote_style_gen_l10n.py
+      # THIRD_PARTY_NOTICES.md is this test's input, and classify routes a
+      # change to it here (VALIDATE_INPUT_PATHS), not to the app suite: the
+      # file runs in about 12 seconds, where the whole suite takes about 30
+      # minutes. It also runs in app-tests, with the rest of app/test.
+      - name: Guard the third-party notices are carried in full
+        working-directory: app
+        run: bash ../tools/ci/retry_transient.sh flutter test --concurrency=4 test/licenses_notice_test.dart
   core-tests:
     name: Test compendium_core
     if: inputs.run_core_tests

@@ -13,6 +13,7 @@ import '../search/facet_labels.dart';
 import '../theme/app_spacing.dart';
 import '../theme/selected_row.dart';
 import '../theme/set_list_accents.dart';
+import 'dance_form_icon.dart';
 import 'program_status_chip.dart';
 import 'right_click_menu.dart';
 import 'tag_chip.dart';
@@ -177,7 +178,7 @@ class DanceListTile extends StatelessWidget {
                 radius: 20,
                 backgroundColor: theme.colorScheme.secondaryContainer,
                 foregroundColor: theme.colorScheme.onSecondaryContainer,
-                child: Icon(danceFormIcon(dance.form), size: 20),
+                child: DanceFormIcon(dance.form, size: 20),
               ),
             ),
       // The explicit style carries its own colour, which would hide

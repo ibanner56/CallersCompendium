@@ -1,0 +1,14 @@
+{
+  "id": "callersbox-interlocking-diagonal-waves",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "More Caller's Box wave balances now import as figures instead of plain text: \"Balance interlocking long waves\" becomes a long wave formed in the centre and balanced, and \"Balance right diagonal wave of four\" or \"left diagonal\" becomes short waves on that diagonal, balanced. A diagonal wave that does not say which side still imports as text."
+    ]
+  },
+  "core": {
+    "fixed": [
+      "The Caller's Box importer reads `Balance interlocking long waves [in center] [(…)]` as `form_a_long_wave` (`who: everyone`, `in`, no `out`, balanced, holds kept as the note), and `Balance right|left diagonal wave of four (…)` as `form_short_waves` with that `axis`. `interlocking` is no longer an unmodeled wave qualifier; `intersecting` and `circular` still are."
+    ]
+  }
+}

@@ -6,8 +6,8 @@ Figure _f(String move) => testFigure(move: move);
 
 void main() {
   group('whileModifierContainer', () {
-    test('the four named pairings build a modifier', () {
-      for (final core in ['long_lines', 'slice']) {
+    test('the six named pairings build a modifier', () {
+      for (final core in ['long_lines', 'forward_and_back', 'slice']) {
         for (final modifier in ['roll_away', 'give_and_take']) {
           final f = whileModifierContainer([_f(core), _f(modifier)], beats: 8);
           expect(f, isNotNull, reason: '$core + $modifier');

@@ -11,6 +11,7 @@ import '../data/sort_ignore_articles_scope.dart';
 import '../search/facet_labels.dart';
 import '../theme/app_motion.dart';
 import '../theme/app_spacing.dart';
+import 'dance_form_icon.dart';
 import 'skeleton.dart';
 
 /// The kind of entity a [CommandResult] points at, so the shell knows which
@@ -26,6 +27,7 @@ class CommandResult {
     required this.title,
     this.subtitle,
     this.icon = Icons.tag,
+    this.danceForm,
     this.forms,
   });
 
@@ -34,6 +36,10 @@ class CommandResult {
   final String title;
   final String? subtitle;
   final IconData icon;
+
+  /// A dance's form, whose [DanceFormIcon] leads the row in place of [icon].
+  /// Null for a program.
+  final DanceForm? danceForm;
 
   /// A program's dance forms as a label ([programFormsLabel]), which a search
   /// also matches: "english" lists the programs of English dances. Null for
@@ -153,7 +159,7 @@ class _CommandPaletteState extends State<CommandPalette> {
           id: d.id,
           title: d.title,
           subtitle: danceFormLabel(l10n, d.form),
-          icon: danceFormIcon(d.form),
+          danceForm: d.form,
         ),
       for (final p in programs)
         if (programFormsLabel(l10n, formsById[p.id]) case final forms)
@@ -518,7 +524,10 @@ class _ResultTile extends StatelessWidget {
       child: ListTile(
         key: ValueKey('command-result-${result.kind.name}-${result.id}'),
         dense: true,
-        leading: Icon(result.icon),
+        leading: switch (result.danceForm) {
+          final form? => DanceFormIcon(form),
+          null => Icon(result.icon),
+        },
         title: Text(result.title, maxLines: 1, overflow: TextOverflow.ellipsis),
         subtitle: result.subtitle == null ? null : Text(result.subtitle!),
         selected: highlighted,

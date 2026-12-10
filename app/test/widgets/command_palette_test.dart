@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/data/sort_ignore_articles_scope.dart';
 import 'package:compendium_app/src/widgets/command_palette.dart';
+import 'package:compendium_app/src/widgets/dance_form_icon.dart';
 
 import '../support/l10n_harness.dart';
 import '../support/test_repositories.dart';
@@ -97,6 +98,40 @@ void main() {
     expect(
       find.byKey(const ValueKey('command-result-program-p1')),
       findsNothing,
+    );
+  });
+
+  testWidgets('a dance row leads with its form glyph; a program row with '
+      'the program icon', (tester) async {
+    final repos = openTestRepositories();
+    await repos.dances.create(
+      _dance('e1', 'Hole in the Wall').copyWith(form: DanceForm.ecd),
+    );
+    await repos.dances.create(
+      _dance('s1', 'Grand Square Thing').copyWith(form: DanceForm.square),
+    );
+    await repos.programs.create(_program('p1', 'Spring Social'));
+
+    await _openPalette(tester, repos);
+
+    DanceForm? glyphIn(String key) => tester
+        .widgetList<DanceFormIcon>(
+          find.descendant(
+            of: find.byKey(ValueKey(key)),
+            matching: find.byType(DanceFormIcon),
+          ),
+        )
+        .singleOrNull
+        ?.form;
+    expect(glyphIn('command-result-dance-e1'), DanceForm.ecd);
+    expect(glyphIn('command-result-dance-s1'), DanceForm.square);
+    expect(glyphIn('command-result-program-p1'), isNull);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('command-result-program-p1')),
+        matching: find.byIcon(Icons.event_note_outlined),
+      ),
+      findsOneWidget,
     );
   });
 

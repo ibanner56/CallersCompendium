@@ -897,6 +897,15 @@ STEPS: tuple[Step, ...] = (
         needs_binary="fvm",
     ),
     Step(
+        "licence-notices",
+        "THIRD_PARTY_NOTICES.md carries every notice in full, as CI's validate job checks",
+        (fvm("flutter", "test", f"--concurrency={TEST_JOBS}", "test/licenses_notice_test.dart"),),
+        cwd=ROOT / "app",
+        fast=False,
+        scope=VALIDATE,
+        needs_binary="fvm",
+    ),
+    Step(
         "core-tests",
         "compendium_core suite with CI-equivalent LCOV generation",
         (fvm_py("tools/ci/run_core_tests_with_coverage.py", "-j", str(TEST_JOBS)),),

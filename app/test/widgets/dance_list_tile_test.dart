@@ -10,6 +10,7 @@ import 'package:compendium_app/src/data/require_event_date_for_history_scope.dar
 import 'package:compendium_app/src/data/require_performed_for_history_scope.dart';
 import 'package:compendium_app/src/models/dance_list_entry.dart';
 import 'package:compendium_app/src/theme/set_list_accents.dart';
+import 'package:compendium_app/src/widgets/dance_form_icon.dart';
 import 'package:compendium_app/src/widgets/dance_list_tile.dart';
 
 import '../support/test_repositories.dart';
@@ -271,7 +272,9 @@ void main() {
     expect(
       find.descendant(
         of: avatar,
-        matching: find.byIcon(Icons.diversity_3_outlined),
+        matching: find.byWidgetPredicate(
+          (w) => w is DanceFormIcon && w.form == DanceForm.ecd,
+        ),
       ),
       findsOneWidget,
     );
