@@ -14,8 +14,8 @@ import 'package:test/test.dart';
 // is either a live deployment's data or the previous run's, whose fixture
 // stores would answer 409.
 void main() {
-  // `dart test server/test` from the repository root (tools/preflight.py) and
-  // `dart test` from `server/` (CI) both reach this file.
+  // CI and tools/preflight.py run this suite from `server/`; the fallback
+  // lets this file run by hand from the repository root too.
   final serverDirectory = File('tool/load_test.dart').existsSync()
       ? '.'
       : 'server';

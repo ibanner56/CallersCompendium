@@ -370,6 +370,27 @@ def test_ci_runs_the_server_suite_behind_utc() -> None:
     assert f"          TZ: {preflight.TEST_TZ}" in env.group(1).splitlines(), env.group(1)
 
 
+def test_the_server_suite_runs_from_the_directory_ci_runs_it_from() -> None:
+    """Run from the repository root, `dart test server/test` gives the test VM
+    no native assets, and every test that opens package:sqlite3 fails to load
+    libsqlite3.so; CI runs the suite from the package, where it passes. A run
+    of part of the suite goes there too (`Suite.run_from`)."""
+    job = workflow_jobs((WORKFLOWS / "_checks.yml").read_text(encoding="utf-8"))[
+        "server-tests"
+    ]
+    steps = re.split(r"\n      - ", job)
+    directories = set()
+    for word in ("dart analyze", "dart test"):
+        (step,) = [step for step in steps if word in step]
+        found = re.search(r"\n        working-directory: (\S+)", step)
+        assert found, step
+        directories.add(found.group(1))
+    (directory,) = directories
+    (server,) = [step for step in preflight.STEPS if step.name == "server-tests"]
+    assert server.cwd == ROOT / directory, (server.cwd, directory)
+    assert server.suite.run_from == directory, (server.suite.run_from, directory)
+
+
 def test_a_command_s_env_is_laid_over_preflight_s_own() -> None:
     command = (
         sys.executable,
@@ -3669,9 +3690,9 @@ def test_every_suite_step_can_run_part_of_the_suite_it_runs_whole() -> None:
     server = suites["server-tests"]
     assert server.commands == (
         *server.suite.first,
-        (*server.suite.runner, "server/test"),
+        (*server.suite.runner, "test"),
     ), server.commands
-    assert server.suite.run_from == "" and server.cwd == ROOT
+    assert server.cwd == ROOT / server.suite.run_from, (server.cwd, server.suite.run_from)
     for step in preflight.STEPS:
         if step.whole is not None:
             assert step.whole in suites, (step.name, step.whole)
