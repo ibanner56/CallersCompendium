@@ -2513,7 +2513,16 @@ Which is which, derived from the code rather than from memory:
   the women on the second pass)*. `_eighthHey` takes the same trailing
   `(along the set)` as the pass by's `where`, and a `[with N2]` bracket as
   its note, as `_hey` does *(applying both to the eighth hey: agent's
-  call)*. `_tcbDolphinHey` reads `Dolphin hey 1 & 1/6 (twos pass W1R to
+  call)*. A `5/8` or `7/8` hey is `betweenHalfAndFull`, noted with its
+  fraction (maintainer's ruling, 2026-12-10). A hey past one whole hey
+  (`Ricochet hey 1 & 1/4 (<nine passes>)`) becomes two heys, by the
+  maintainer's ruling of the same day: `parseFigureLines`'
+  `_tcbHeyPastWhole` reads the first eight passes as a full hey with the
+  line's head, and the passes after them as a hey of the fraction after `1 &`
+  (`Ricochet hey 1/4 (ML)`), kept even if it stays `custom`. The first must
+  read, or the line stays `custom`; the full hey takes 16 beats when the line
+  has them, and the second the rest *(the beat split: agent's call)*.
+  `_tcbDolphinHey` reads `Dolphin hey 1 & 1/6 (twos pass W1R to
   begin) [with N2]` as a `dolphin_hey` by `who` (`ones`, `twos`, `role1s`
   or `role2s`) passing `whom` (`W1` is `onesRole2`, through `M4`/`W4`) by
   that shoulder; `dolphin_hey` has no length, so the fraction is the note
@@ -2524,8 +2533,8 @@ Which is which, derived from the code rather than from memory:
   no `where`. These stay `custom`: a pass code with no dancer (`N6`, `?R`,
   a bare `L`, `TB`, `O`), a compound code (`SRN2R`, `1CL`, `1SR`,
   `W1+M2R`); an `A // B (dancer's choice)` cell (every one in the corpus
-  also carries a `?` code); a hey fraction `length` cannot hold (`5/8`,
-  `7/8`, `1 & 1/4`: `length` stops at `full`); prose in or after the
+  also carries a `?` code); a hey past one whole hey whose list leaves no
+  pass after the first eight; prose in or after the
   list (`(role1s begin by looping left)`, `W ricochet to the left across
   the set`); `Ricochet hey 1/8 (W ricochet)`; a bare `Women ricochet`;
   `Double dolphin hey`; a dolphin hey started by `center two`; and a
