@@ -1608,6 +1608,20 @@ void main() {
         staysCustom('Neighbors set: turn single');
       });
 
+      test('an import reads a `;` line whole when a clause does not read '
+          'alone', () {
+        final read = readEcdLineFigures(
+          '2s cast up; while 1s lead down',
+          beats: 8,
+          ringDancers: 4,
+        );
+        expect(read.single.move, meanwhileMove);
+        expect(read.single.subFigures.map((f) => f.move), [
+          'ecd_cast',
+          'ecd_lead',
+        ]);
+      });
+
       test('an import still reads a `;` line as one figure per clause', () {
         expect(
           readEcdLineFigures(

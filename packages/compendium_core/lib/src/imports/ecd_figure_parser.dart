@@ -3030,13 +3030,15 @@ Figure _withSpan(Figure container, int beats) =>
 /// turn single`). A `;` line is read clause by clause first
 /// ([recognizeEcdLine]), as the dance editor reads one, unless it has a bar
 /// range, which the editor too keeps whole; only when a clause does not read
-/// on its own is the line read whole, where its `;` joins a sequence
-/// ([parseEcdFigureLine]). The line's count goes on its first
+/// on its own is the line's whole reading taken ([parseEcdFigureLine]): a
+/// custom, or a structured figure, where its `;` joins a sequence or, before
+/// a `while`/`as` clause (`1s cast down; while 2s lead up`), a meanwhile. The
+/// line's count goes on its first
 /// figure and its progression mark on the last; as an import reads any
 /// counted `;` line (#2602), and unlike the editor, a later figure with no
 /// count of its own stores 0, sharing the line's count (a sequence keeps the
-/// span it is read with). Any clause that does not read keeps the whole line
-/// one custom.
+/// span it is read with). Any clause that does not read leaves the line's
+/// whole reading, one figure.
 List<Figure> readEcdLineFigures(
   String text, {
   int beats = 0,

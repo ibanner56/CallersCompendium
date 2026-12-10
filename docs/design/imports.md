@@ -1825,7 +1825,9 @@ the row's meter and its formation's ring size (`ecdRingDancers`), as an
 English dance reads a typed line: a `;` line is read clause by clause first
 (`recognizeEcdLine`, as `parseFreeTextFigureEntry` reads one), unless it has a
 bar range, which both keep whole; only when a clause does not read alone is the
-line read whole, where its `;`s join one sequence. Its count goes on
+line's whole reading taken, one figure: a custom, or a structured figure where
+its `;`s join one sequence or, before a `while`/`as` clause (`1s cast down;
+while 2s lead up`), a meanwhile. Its count goes on
 the first figure; unlike the editor, and as this import reads any counted `;`
 line, a later figure with no count stores 0 (a sequence keeps its span). Where
 its clauses state their own counts, each clause is read as its own line (as
