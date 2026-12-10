@@ -383,6 +383,13 @@ void main() {
       _expectCustom('Ricochet hey 1/2 (NR;1 ricochet;NR;1 ricochet)');
     });
 
+    test('a ricochet after a first pass by corners stays custom', () {
+      // Not corpus wording. The display takes the first pass's pair, the
+      // first corners, as the centre pair, so a ricochet stored for the ones
+      // would be shown as the corners'.
+      _expectCustom('Ricochet hey 1/2 (C1R;1 ricochet;C1R;2L)');
+    });
+
     test('a ricochet by dancers who are not a centre pair stays custom', () {
       // Not corpus wording.
       _expectCustom('Ricochet hey 1/2 (WR;N ricochet;MR;PL)');
@@ -518,6 +525,10 @@ void main() {
       'Dolphin hey 1 & 3/12 (twos pass M1R to begin); form ring of four',
       // The twos passing one of themselves: which of them passes is not said.
       'Dolphin hey 1 & 1/6 (twos pass M2R to begin)',
+      // Not corpus wording: a role passing one of its own role, as above.
+      'Dolphin hey 1/2 (role1s pass M1L to begin)',
+      'Dolphin hey 1/2 (role2s pass W1L to begin)',
+      'Dolphin hey 1/2 (ones pass M1L to begin)',
       // Not corpus wording: no such dancer, no shoulder, a bracket that names
       // no dancers, prose after the start.
       'Dolphin hey (ones pass W5L to begin)',

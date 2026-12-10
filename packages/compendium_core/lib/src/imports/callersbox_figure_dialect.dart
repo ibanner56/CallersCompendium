@@ -5771,9 +5771,13 @@ FigureMatch? _hey(String scrubbed) {
   // that opens with the ends pass). Counting the even positions is the
   // agent's call, matching how the display names a hey's ricochets (the
   // first pair-token pass is the centre pair); the rejected alternative left
-  // every such line custom. `null` when neither pass is such a pair.
+  // every such line custom. `null` when neither pass is such a pair, and
+  // when the first pass is by another pair the display takes as the centre
+  // (`C1R`, the first corners): a ricochet then would be shown as theirs.
   final firstCenter = _heyRicochetPair(cells[0])
       ? 1
+      : _heyDisplayCentrePairs.contains(_heyCellPeople(cells[0]))
+      ? null
       : cells.length > 1 && _heyRicochetPair(cells[1])
       ? 2
       : null;
@@ -5874,6 +5878,17 @@ FigureMatch? _hey(String scrubbed) {
 
 /// The pairs whose pass through the centre of a hey can be a ricochet.
 const Set<String> _heyRicochetPairs = {'role1s', 'role2s', 'ones', 'twos'};
+
+/// The pairs the hey's display takes as the centre pair when one makes the
+/// first pass (`Renderer`'s pair tokens): [_heyRicochetPairs], the threes and
+/// fours, and the first and second corners.
+const Set<String> _heyDisplayCentrePairs = {
+  ..._heyRicochetPairs,
+  'threes',
+  'fours',
+  'firstCorners',
+  'secondCorners',
+};
 
 /// The other centre pair of a hey's [_heyRicochetPairs].
 const Map<String, String> _heyOtherPair = {
