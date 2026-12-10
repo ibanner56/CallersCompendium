@@ -226,19 +226,34 @@ void main() {
     });
 
     test('a title is read only as far as its first kMaxTitleScan '
-        'characters', () {
-      final setting = DateFormatSetting(DateFormatPref.mdy);
-      const date = '2024-03-15';
-      final within = '${' ' * (kMaxTitleScan - date.length)}$date';
-      expect(within, hasLength(kMaxTitleScan));
-      expect(
-        detectEventDateFromTitle(within, setting),
-        DateTime.utc(2024, 3, 15),
-      );
-      expect(
-        detectEventDateFromTitle('${' ' * kMaxTitleScan}$date', setting),
-        isNull,
-      );
+        'characters, in each tier', () {
+      // Each date here is one only its tier finds: the cut must reach all of
+      // them.
+      for (final (tier, setting, date) in [
+        ('ISO', const DateFormatSetting(DateFormatPref.mdy), '2024-03-15'),
+        (
+          'custom',
+          const DateFormatSetting(
+            DateFormatPref.custom,
+            customPattern: 'dd MM yy',
+          ),
+          '15 03 24',
+        ),
+        ('numeric', const DateFormatSetting(DateFormatPref.mdy), '03/15/2024'),
+      ]) {
+        final within = '${' ' * (kMaxTitleScan - date.length)}$date';
+        expect(within, hasLength(kMaxTitleScan));
+        expect(
+          detectEventDateFromTitle(within, setting),
+          DateTime.utc(2024, 3, 15),
+          reason: tier,
+        );
+        expect(
+          detectEventDateFromTitle('${' ' * kMaxTitleScan}$date', setting),
+          isNull,
+          reason: tier,
+        );
+      }
     });
 
     test('adversarial long title finds no date', () {

@@ -27,25 +27,31 @@ library;
 /// * a backreference, `\1` to `\9` or `\k<name>`, which can make matching
 ///   as hard as any search.
 /// * two unbounded repeats in a row: one character, escape or class repeated
-///   with `*`, `+` or `{n,}` right after another, with nothing or only an
-///   anchor (`^`, `$`, `\b`, `\B`) between them, such as `\s*\s*` or
-///   `[-/.]+[-/.]+`. This is reported even when the two cannot match the
+///   with `*`, `+` or `{n,}`, then another, with nothing between them that
+///   has to match a character, such as `\s*\s*`, `[-/.]+[-/.]+`,
+///   `(\s+)\s+`, `a+b?a+` or `a+(?=a)a+`. What can match no character does
+///   not part the two: an anchor (`^`, `$`, `\b`, `\B`), a lookaround, where a
+///   group opens or closes, and a character or group that may be left out
+///   (`?`, `{0,n}`). Within a group, the first repeat can end any of its
+///   alternatives (`(?:a+|b)c+`) and the second can start any of them
+///   (`a+(?:c|b+)`). This is reported even when the two cannot match the
 ///   same character (`\d+[a-z]+`).
 ///
 /// A single repeat of one character, escape or class (`\s+`, `[-/.]*`,
 /// `\d{1,2}`) is not reported. Nor are these, which can cost as much:
 ///
-/// * a pair with a group, an optional character or any other bounded repeat
-///   between them, such as `a+b?a+` or `\s+(?:x)?\s+`;
+/// * a pair with something between them that has to match a character, when
+///   both can match it too, such as `\s+ \s+`: the space between can be any
+///   of a run of spaces;
 /// * bounded repeats, however large their limit: on input shorter than its
 ///   limit, `a{0,1000}a{0,1000}` costs what `a*a*` does.
 List<String> regExpRepeatHazards(RegExp regExp) {
   final s = regExp.pattern;
   final hazards = <String>[];
-  final groupStarts = <int>[];
-  // Where the last unbounded repeat of one character, escape or class ended:
-  // an atom starting there and repeated without limit is the second of a
-  // pair.
+  final groups = <_Group>[];
+  // Where the last unbounded repeat of one character, escape or class ended,
+  // or the end of what has followed it while matching no character: an atom
+  // starting there and repeated without limit is the second of a pair.
   var lastRepeatEnd = -1;
   var i = 0;
 
@@ -53,7 +59,12 @@ List<String> regExpRepeatHazards(RegExp regExp) {
   void atom(int start, int end) {
     final repeat = _repeatAt(s, end);
     i = repeat?.end ?? end;
-    if (repeat == null || !repeat.unbounded) return;
+    if (repeat == null) return;
+    if (!repeat.unbounded) {
+      // Left out, it matches no character.
+      if (repeat.optional && start == lastRepeatEnd) lastRepeatEnd = i;
+      return;
+    }
     if (start == lastRepeatEnd) {
       hazards.add(
         'two unbounded repeats in a row at $start: '
@@ -119,27 +130,38 @@ List<String> regExpRepeatHazards(RegExp regExp) {
       continue;
     }
     if (c == '(') {
-      groupStarts.add(i);
       i++;
+      var lookaround = false;
       // `(?:`, `(?=`, `(?!`, `(?<=`, `(?<!` and `(?<name>` open a group; the
       // `?` is not a repeat.
       if (i < s.length && s[i] == '?') {
         i++;
         if (i < s.length && s[i] == '<' && i + 1 < s.length) {
           if (s[i + 1] == '=' || s[i + 1] == '!') {
+            lookaround = true;
             i += 2;
           } else {
             final close = s.indexOf('>', i);
             i = close < 0 ? s.length : close + 1;
           }
         } else {
+          lookaround = i < s.length && (s[i] == '=' || s[i] == '!');
           i++;
         }
       }
+      final group = _Group(
+        start,
+        lookaround: lookaround,
+        carriedIn: start == lastRepeatEnd,
+      );
+      groups.add(group);
+      lastRepeatEnd = group.alternativeStart(i);
       continue;
     }
     if (c == ')') {
-      final groupStart = groupStarts.isEmpty ? i : groupStarts.removeLast();
+      final group = groups.isEmpty ? null : groups.removeLast();
+      final groupStart = group?.start ?? i;
+      if (lastRepeatEnd == i) group?.anAlternativeEndsInRepeat = true;
       i++;
       final repeat = _repeatAt(s, i);
       if (repeat != null && repeat.repeats) {
@@ -149,12 +171,23 @@ List<String> regExpRepeatHazards(RegExp regExp) {
         );
       }
       i = repeat?.end ?? i;
+      final carriesOut =
+          group != null &&
+          (repeat == null || !repeat.repeats) &&
+          // A lookaround matches no character, whatever it holds.
+          (group.lookaround
+              ? group.carriedIn
+              : group.anAlternativeEndsInRepeat ||
+                    (group.carriedIn && (repeat?.optional ?? false)));
+      lastRepeatEnd = carriesOut ? i : -1;
       continue;
     }
     if (c == '|') {
-      // An alternative starts afresh.
-      lastRepeatEnd = -1;
+      final group = groups.isEmpty ? null : groups.last;
+      if (lastRepeatEnd == i) group?.anAlternativeEndsInRepeat = true;
       i++;
+      // Each alternative starts where its group did.
+      lastRepeatEnd = group?.alternativeStart(i) ?? -1;
       continue;
     }
     if (c == '^' || c == r'$') {
@@ -166,6 +199,30 @@ List<String> regExpRepeatHazards(RegExp regExp) {
   return hazards;
 }
 
+/// A group [regExpRepeatHazards] is inside, opened at [start].
+class _Group {
+  _Group(this.start, {required this.lookaround, required this.carriedIn});
+
+  final int start;
+
+  /// `(?=`, `(?!`, `(?<=` or `(?<!`: what it holds is matched where it
+  /// stands and then let go, so it pairs with nothing outside it.
+  final bool lookaround;
+
+  /// Whether an unbounded repeat, with nothing that has to match a character
+  /// after it, came right before the group.
+  final bool carriedIn;
+
+  /// Whether one of the group's alternatives so far ends in an unbounded
+  /// repeat, so that a repeat right after the group can follow it.
+  bool anAlternativeEndsInRepeat = false;
+
+  /// Where an unbounded repeat at [i], the start of one of the group's
+  /// alternatives, would follow the repeat before the group; -1 when nothing
+  /// would.
+  int alternativeStart(int i) => carriedIn && !lookaround ? i : -1;
+}
+
 /// Whether [s] holds [count] hexadecimal digits from [i].
 bool _hexAt(String s, int i, int count) =>
     i + count <= s.length &&
@@ -173,32 +230,54 @@ bool _hexAt(String s, int i, int count) =>
 
 /// The quantifier starting at [i] in [s], if there is one: where it ends
 /// (after a lazy `?`), whether it allows more than one of what it follows,
-/// and whether it has no upper limit.
-({int end, bool repeats, bool unbounded})? _repeatAt(String s, int i) {
+/// whether it has no upper limit, and whether it allows none.
+({int end, bool repeats, bool unbounded, bool optional})? _repeatAt(
+  String s,
+  int i,
+) {
   if (i >= s.length) return null;
   final c = s[i];
-  ({int end, bool repeats, bool unbounded}) lazy(
-    int end,
-    bool repeats,
-    bool unbounded,
-  ) => (
+  ({int end, bool repeats, bool unbounded, bool optional}) lazy(
+    int end, {
+    required bool repeats,
+    required bool unbounded,
+    required bool optional,
+  }) => (
     end: end < s.length && s[end] == '?' ? end + 1 : end,
     repeats: repeats,
     unbounded: unbounded,
+    optional: optional,
   );
-  if (c == '*' || c == '+') return lazy(i + 1, true, true);
-  if (c == '?') return lazy(i + 1, false, false);
+  if (c == '*' || c == '+') {
+    return lazy(i + 1, repeats: true, unbounded: true, optional: c == '*');
+  }
+  if (c == '?') {
+    return lazy(i + 1, repeats: false, unbounded: false, optional: true);
+  }
   if (c != '{') return null;
   final match = RegExp(r'\{(\d+)(,(\d*))?\}').matchAsPrefix(s, i);
   // A `{` that does not start `{n}`, `{n,}` or `{n,m}` is a literal brace.
   if (match == null) return null;
   // A count too large for an int is read as more than one.
   final least = int.tryParse(match.group(1)!);
+  final optional = least == 0;
   if (match.group(2) == null) {
-    return lazy(match.end, least == null || least > 1, false);
+    return lazy(
+      match.end,
+      repeats: least == null || least > 1,
+      unbounded: false,
+      optional: optional,
+    );
   }
   final mostText = match.group(3)!;
-  if (mostText.isEmpty) return lazy(match.end, true, true);
+  if (mostText.isEmpty) {
+    return lazy(match.end, repeats: true, unbounded: true, optional: optional);
+  }
   final most = int.tryParse(mostText);
-  return lazy(match.end, most == null || most > 1, false);
+  return lazy(
+    match.end,
+    repeats: most == null || most > 1,
+    unbounded: false,
+    optional: optional,
+  );
 }

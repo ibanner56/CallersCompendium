@@ -49,6 +49,20 @@ void main() {
       (r'\cA+\cA+', 4, r'\cA+'),
       (r'\s+\B\s+', 5, r'\s+'),
       (r'a+$b*', 3, 'b*'),
+      // Where a group opens or closes matches no character.
+      (r'(?:[-/. ,]+)(?:[-/. ,]+)', 15, '[-/. ,]+'),
+      (r'([-/. ,]+)[-/. ,]+', 10, '[-/. ,]+'),
+      (r'[-/. ,]+([-/. ,]+)', 9, '[-/. ,]+'),
+      (r'(\s*)\s*$', 5, r'\s*'),
+      (r'\s+(\d+)', 4, r'\d+'),
+      // Nor does what may be left out, or a lookaround.
+      (r'a+b?a+', 4, 'a+'),
+      (r'a+b{0,3}a+', 8, 'a+'),
+      (r'\s+(?:x)?\s+', 9, r'\s+'),
+      (r'a+(?=a)a+', 7, 'a+'),
+      // The first can end any alternative, the second start any.
+      (r'(?:a+|b)c+', 8, 'c+'),
+      (r'a+(?:c|b+)', 7, 'b+'),
     ]) {
       test('two unbounded repeats in a row in $pattern', () {
         expect(
@@ -95,8 +109,15 @@ void main() {
       r'\d{1,2}\d{1,2}',
       r'a+|b+',
       r'\x41+x\x41+',
-      r'\s+(\d+)',
       r'[-/. ,]{3,}(\d{1,2})',
+      // What has to match a character parts two repeats.
+      r'a+(?:b)c+',
+      r'a+b{1,2}a+',
+      r'(?:a+|b)c',
+      r'a+(?:c|b)d+',
+      // What a lookaround holds pairs with nothing outside it.
+      r'a+(?=b+)',
+      r'(?!a+)b+',
     ]) {
       test(pattern, () {
         expect(regExpRepeatHazards(RegExp(pattern)), isEmpty);

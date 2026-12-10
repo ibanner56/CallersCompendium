@@ -389,9 +389,10 @@ _matcherFor(CustomDatePattern pattern, List<String>? monthNames) {
   final fields = <({DateFieldKind kind, bool isMonthName})>[];
   // Any declared separator run is matched by one-or-more allowed separators,
   // so the user's chosen separator (and minor spacing) works without
-  // embedding user text into the pattern. The runs between two fields (" - "
-  // is three) are written as one repeat that needs as many separators as
-  // there are runs: one `[-/. ,]+` for each would match the same titles, but
+  // embedding user text into the pattern. The runs in a stretch between two
+  // fields, or before the first or after the last (" - " is three), are
+  // written as one repeat that needs at least as many separators as there
+  // are runs: one `[-/. ,]+` for each would match the same titles, but
   // side by side they let a failed search try every way of sharing a stretch
   // of separators out between them (ReDoS).
   var separatorRuns = 0;

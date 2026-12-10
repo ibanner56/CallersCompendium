@@ -250,6 +250,8 @@ void main() {
         'MMMM d, yyyy',
         'dd - MM - yyyy',
         'dd - - MM yyyy',
+        ' - - dd.MM.yyyy',
+        'dd.MM.yyyy - -',
         'yy-/-/-/-/-/-/-/-/-/-/-/-/-/MMd',
       ]) {
         final pattern = parseCustomDatePattern(source);
@@ -263,8 +265,8 @@ void main() {
       }
     });
 
-    test('a stretch of separators still needs as many separators in the '
-        'title as it has runs', () {
+    test('a stretch of separators needs at least as many separators in the '
+        'title as it has runs, and takes more', () {
       // "dd - MM - yyyy" has three runs (space, dash, space) between fields.
       final p = parseCustomDatePattern('dd - MM - yyyy')!;
       expect(
@@ -273,6 +275,10 @@ void main() {
       );
       expect(
         matchTitleWithCustomPattern('Dance 03---06,,,2026', p),
+        DateTime.utc(2026, 6, 3),
+      );
+      expect(
+        matchTitleWithCustomPattern('Dance 03 -- 06 ,  2026', p),
         DateTime.utc(2026, 6, 3),
       );
       expect(matchTitleWithCustomPattern('Dance 03-06-2026', p), isNull);

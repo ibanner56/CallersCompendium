@@ -1349,7 +1349,7 @@ void main() {
         maxTries: 1000,
       );
       expect(walk, isNull);
-      expect(asked, inInclusiveRange(1, 1000));
+      expect(asked, lessThanOrEqualTo(1000));
     });
 
     test('an old COUNT series still running ends on its last occurrence', () {

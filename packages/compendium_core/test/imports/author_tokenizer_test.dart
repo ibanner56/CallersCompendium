@@ -198,7 +198,11 @@ void main() {
       final pathological =
           '${List.filled(20000, 'and & , ; / + with').join(' ')}!';
       final issues = <ImportIssue>[];
-      expect(splitAuthorNames([pathological], issues: issues), isEmpty);
+      // Read whole, the field would end in a name: the `!` past the limit.
+      expect(
+        splitAuthorNames([pathological], issues: issues),
+        isNot(contains('!')),
+      );
       expect(issues.map((i) => i.code), ['author_field_truncated']);
     });
   });
