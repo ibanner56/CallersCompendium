@@ -16,8 +16,10 @@ watched: once the runner reports it is done, it gets ``EXIT_GRACE_SECONDS`` to
 exit and is then stopped; it is stopped regardless after ``DEADLINE_SECONDS``.
 When the only failures are files that failed to load with that message, the
 whole suite runs once more, coverage included, and that run's result is the
-step's. A failed test, any other load error, or the same drop twice fails the
-step as before.
+step's. A failed test (one that errors after passing included), any other load
+error, or a second drop in any file fails the step as before. If the driver is
+interrupted, it stops the runner first. On Windows only the runner's own
+process tree is ended, through ``taskkill``.
 """
 
 from __future__ import annotations
@@ -54,9 +56,10 @@ class Outcome:
     returncode: int
     done: bool = False
     stopped: bool = False
-    # Name of each failed test ("loading <file>" for a file that did not load)
-    # and the error messages reported for it.
-    failures: dict[str, list[str]] = field(default_factory=dict)
+    # Each test that failed or reported an error, by name ("loading <file>"
+    # for a file that did not load), with its error messages and whether it
+    # is a file's load test (one outside every group).
+    failures: dict[str, tuple[bool, list[str]]] = field(default_factory=dict)
 
     def load_drops(self) -> list[str]:
         """The files that failed only by losing the VM service connection
@@ -64,19 +67,24 @@ class Outcome:
         if not self.done or not self.failures:
             return []
         files = []
-        for name, errors in self.failures.items():
-            if not name.startswith("loading ") or not errors:
+        for name, (is_load, errors) in self.failures.items():
+            if not is_load or not name.startswith("loading ") or not errors:
                 return []
-            if not all(LOAD_DROP_MESSAGE in error for error in errors):
+            if not all(
+                error.startswith('Failed to load "') and LOAD_DROP_MESSAGE in error
+                for error in errors
+            ):
                 return []
             files.append(name[len("loading ") :])
         return files
 
 
-def read_report(report: Path) -> tuple[bool, dict[str, list[str]]]:
-    """Whether the JSON report has its final ``done`` event, and the failed
-    tests with their errors."""
+def read_report(report: Path) -> tuple[bool, dict[str, tuple[bool, list[str]]]]:
+    """Whether the JSON report has its final ``done`` event, and each test
+    that failed or reported an error (a test can error after it passed), with
+    whether it is a load test and its errors."""
     names: dict[int, str] = {}
+    load_tests: set[int] = set()
     errors: dict[int, list[str]] = {}
     failed: list[int] = []
     done = False
@@ -89,27 +97,39 @@ def read_report(report: Path) -> tuple[bool, dict[str, list[str]]]:
             continue  # the last line can be half written while the run goes on
         kind = event.get("type")
         if kind == "testStart":
-            names[event["test"]["id"]] = event["test"]["name"]
+            test = event["test"]
+            names[test["id"]] = test["name"]
+            if not test.get("groupIDs"):
+                load_tests.add(test["id"])
         elif kind == "error":
             errors.setdefault(event["testID"], []).append(event.get("error", ""))
         elif kind == "testDone" and event.get("result") != "success":
             failed.append(event["testID"])
         elif kind == "done":
             done = True
-    failures = {names.get(i, f"test {i}"): errors.get(i, []) for i in failed}
+    bad = [*failed, *(i for i in errors if i not in failed)]
+    failures = {
+        names.get(i, f"test {i}"): (i in load_tests, errors.get(i, [])) for i in bad
+    }
     return done, failures
 
 
 def _stop(process: subprocess.Popen) -> None:
     """Stop the runner and every process it started (the test VMs and the
     coverage service), which would otherwise keep the step's output open."""
-    try:
-        if os.name == "posix":
+    if os.name == "posix":
+        try:
             os.killpg(process.pid, signal.SIGKILL)
-        else:
-            process.kill()
-    except ProcessLookupError:
-        pass
+        except ProcessLookupError:
+            pass
+    else:
+        # `dart` resolves to dart.bat: kill() would end only cmd.exe.
+        subprocess.run(
+            ["taskkill", "/T", "/F", "/PID", str(process.pid)],
+            check=False,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
     process.wait()
 
 
@@ -131,8 +151,35 @@ def run_once(
         full, cwd=core_dir, env=env, start_new_session=os.name == "posix"
     )
     started = time.monotonic()
+    try:
+        stopped = _watch(process, report, started, deadline=deadline, grace=grace)
+    except BaseException:
+        # Ctrl-C or SIGTERM: the runner has its own session, so nothing else
+        # would stop it.
+        _stop(process)
+        raise
+    if not stopped and os.name == "posix":
+        try:  # anything the runner left behind in its group
+            os.killpg(process.pid, signal.SIGKILL)
+        except OSError:
+            pass
+    done, failures = read_report(report)
+    returncode = process.returncode
+    if stopped and returncode == 0:
+        returncode = 1
+    return Outcome(returncode=returncode, done=done, stopped=stopped, failures=failures)
+
+
+def _watch(
+    process: subprocess.Popen,
+    report: Path,
+    started: float,
+    *,
+    deadline: float,
+    grace: float,
+) -> bool:
+    """Waits for the runner to exit; stops it and returns True at a limit."""
     done_at: float | None = None
-    stopped = False
     while process.poll() is None:
         now = time.monotonic()
         if done_at is None and read_report(report)[0]:
@@ -146,13 +193,8 @@ def run_once(
             continue
         print(f"::error::dart test {reason}; stopping it.", flush=True)
         _stop(process)
-        stopped = True
-        break
-    done, failures = read_report(report)
-    returncode = process.returncode
-    if stopped and returncode == 0:
-        returncode = 1
-    return Outcome(returncode=returncode, done=done, stopped=stopped, failures=failures)
+        return True
+    return False
 
 
 def run(
@@ -191,7 +233,7 @@ def run(
         if retry.load_drops():
             print(
                 "::error::The test VM's service connection dropped again on the "
-                "second run: " + ", ".join(retry.load_drops()),
+                "second run, so the step fails: " + ", ".join(retry.load_drops()),
                 flush=True,
             )
         return retry.returncode
@@ -209,7 +251,14 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.jobs < 1:
         parser.error("--jobs must be at least 1")
+    if hasattr(signal, "SIGTERM"):
+        # As Ctrl-C does, so the runner is stopped on the way out.
+        signal.signal(signal.SIGTERM, _raise_interrupt)
     return run(jobs=args.jobs)
+
+
+def _raise_interrupt(signum, frame) -> None:
+    raise KeyboardInterrupt
 
 
 if __name__ == "__main__":
