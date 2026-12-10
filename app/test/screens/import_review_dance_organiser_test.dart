@@ -425,6 +425,7 @@ void _eventTests() {
     expect(runs, 2);
     expect(find.byKey(const ValueKey('import-committing')), findsOneWidget);
     expect(find.byKey(const ValueKey('import-commit-progress')), findsNothing);
+    expect(find.byKey(const ValueKey('import-commit-finishing')), findsNothing);
     gate.complete();
     await tester.pumpAndSettle();
     expect(await repos.programs.listAll(), hasLength(2));
@@ -441,8 +442,10 @@ void _eventTests() {
     );
     await tester.tap(find.byKey(const ValueKey('import-back-to-input')));
     await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('import-leave-dialog')), findsNothing);
     expect(find.byKey(const ValueKey('do-events')), findsNothing);
-    expect(find.byKey(const ValueKey('import-continue')), findsOneWidget);
+    final next = find.byKey(const ValueKey('import-continue'));
+    expect(tester.widget<FilledButton>(next).onPressed, isNotNull);
   });
 
   testWidgets('once the dances are written, the commit shows a spinner, not '
@@ -467,6 +470,8 @@ void _eventTests() {
     expect(await repos.dances.listAll(), hasLength(2));
     expect(find.byKey(const ValueKey('import-committing')), findsOneWidget);
     expect(find.byKey(const ValueKey('import-commit-progress')), findsNothing);
+    // Still announced, so a screen reader is not left silent.
+    expect(find.text('Finishing the import…'), findsOneWidget);
     gate.complete();
     await tester.pumpAndSettle();
     expect(await repos.programs.listAll(), hasLength(2));

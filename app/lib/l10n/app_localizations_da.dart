@@ -7987,6 +7987,9 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String get importReviewCommitFinishing => 'Afslutter importen…';
+
+  @override
   String importReviewTitleListPasted(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

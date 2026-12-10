@@ -8095,6 +8095,9 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get importReviewCommitFinishing => 'Finalisation de l’import…';
+
+  @override
   String importReviewTitleListPasted(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -8885,9 +8888,9 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count danses n’ont pas pu être lues ; les événements peuvent toujours être importés :',
+          '$count danses n’ont pas pu être lues ; les événements peuvent toujours être importés :',
       one:
-          '$count danse n’a pas pu être lue ; les événements peuvent toujours être importés :',
+          '$count danse n’a pas pu être lue ; les événements peuvent toujours être importés :',
     );
     return '$_temp0';
   }

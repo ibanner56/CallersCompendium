@@ -11920,6 +11920,12 @@ abstract class AppLocalizations {
   /// **'{done} / {total}'**
   String importReviewCommitProgress(int done, int total);
 
+  /// Line under the spinner once every dance of an import is written, while what follows them (a Caller's Companion file's sets, a Dance Organiser file's events) is written without a count.
+  ///
+  /// In en, this message translates to:
+  /// **'Finishing the import…'**
+  String get importReviewCommitFinishing;
+
   /// Heading of the review summary banner, naming how many titles were pasted.
   ///
   /// In en, this message translates to:

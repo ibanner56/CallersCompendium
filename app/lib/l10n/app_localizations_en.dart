@@ -7945,6 +7945,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get importReviewCommitFinishing => 'Finishing the import…';
+
+  @override
   String importReviewTitleListPasted(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

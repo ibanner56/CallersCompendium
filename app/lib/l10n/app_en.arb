@@ -10530,6 +10530,10 @@
       }
     }
   },
+  "importReviewCommitFinishing": "Finishing the import…",
+  "@importReviewCommitFinishing": {
+    "description": "Line under the spinner once every dance of an import is written, while what follows them (a Caller's Companion file's sets, a Dance Organiser file's events) is written without a count."
+  },
   "importReviewTitleListPasted": "{count, plural, =1{1 pasted title} other{{count} pasted titles}}",
   "@importReviewTitleListPasted": {
     "description": "Heading of the review summary banner, naming how many titles were pasted.",

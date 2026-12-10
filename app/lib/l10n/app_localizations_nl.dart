@@ -8030,6 +8030,9 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get importReviewCommitFinishing => 'Import wordt afgerond…';
+
+  @override
   String importReviewTitleListPasted(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

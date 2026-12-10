@@ -532,8 +532,8 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
 
   /// How many records the running commit has handled, as `(done, total)`, or
   /// `null` when none is running, the commit reports no progress (the Edit
-  /// single-dance commit, the shared-bundle commit), it has no dances to
-  /// count, or its dances are all written ([_onCommitProgress]).
+  /// single-dance commit, the shared-bundle commit) or it has no dances to
+  /// count ([_onCommitProgress]).
   (int, int)? _commitProgress;
 
   /// How far through parsing the file/paste [_plan] is, 0–1, or `null` before
@@ -2825,13 +2825,10 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
 
   /// Records the commit's progress for the committing view. Ignored once the
   /// screen has gone, or has left the committing phase.
-  /// Once the dances are all written (`done == total`, and an empty batch's
-  /// `0 / 0`), what is left (a `.USR` file's sets, a Dance Organiser file's
-  /// events) has no count, and can be the slow part: the spinner shows
-  /// instead of a finished count.
+  /// An empty batch's `0 / 0` is ignored: it has no count to show.
   void _onCommitProgress(int done, int total) {
-    if (!mounted || _phase != _Phase.committing) return;
-    setState(() => _commitProgress = done < total ? (done, total) : null);
+    if (!mounted || _phase != _Phase.committing || total == 0) return;
+    setState(() => _commitProgress = (done, total));
   }
 
   Future<void> _commit() async {
@@ -3964,10 +3961,12 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   }
 
   /// The committing view. Determinate (`n / total` beside the spinner) while
-  /// the commit's dances are written; otherwise an indeterminate spinner: for
+  /// the commit's dances are written. Once they all are, what follows (a
+  /// `.USR` file's sets, a Dance Organiser file's events) has no count and
+  /// can be the slow part, so the spinner turns indeterminate over "Finishing
+  /// the import…" rather than showing a finished count. A bare spinner for
   /// the commits that report no progress (Edit's single dance, the
-  /// shared-bundle commit), a batch with no dances, and the programs written
-  /// after the dances.
+  /// shared-bundle commit) and a batch with no dances.
   Widget _buildCommitting(BuildContext context) {
     final progress = _commitProgress;
     if (progress == null) {
@@ -3977,20 +3976,26 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       );
     }
     final (done, total) = progress;
+    final l10n = AppLocalizations.of(context);
+    final finishing = done >= total;
     return Center(
       key: const ValueKey('import-committing'),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          CircularProgressIndicator(value: done / total),
+          CircularProgressIndicator(value: finishing ? null : done / total),
           const SizedBox(height: 16),
           Semantics(
             liveRegion: true,
             child: Text(
-              AppLocalizations.of(
-                context,
-              ).importReviewCommitProgress(done, total),
-              key: const ValueKey('import-commit-progress'),
+              finishing
+                  ? l10n.importReviewCommitFinishing
+                  : l10n.importReviewCommitProgress(done, total),
+              key: ValueKey(
+                finishing
+                    ? 'import-commit-finishing'
+                    : 'import-commit-progress',
+              ),
             ),
           ),
         ],
@@ -5128,9 +5133,8 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     );
   }
 
-  ///
-  /// [title] replaces the heading, which otherwise says the rest can still
-  /// be imported.
+  /// The records of a batch that could not be read. [title] replaces the
+  /// heading, which otherwise says the rest can still be imported.
   Widget _buildBatchErrors(
     BuildContext context,
     List<ImportError> errors, {
