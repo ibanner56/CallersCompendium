@@ -32,15 +32,6 @@ String glossaryEntryFormLabel(AppLocalizations l10n, String form) {
   return form;
 }
 
-/// A representative icon for a dance form, used for the Collection tile's
-/// leading avatar. Always paired with a text label (form name) so meaning is
-/// never carried by the glyph alone.
-IconData danceFormIcon(DanceForm form) => switch (form) {
-  DanceForm.contra => Icons.view_stream_outlined,
-  DanceForm.ecd => Icons.diversity_3_outlined,
-  DanceForm.square => Icons.crop_square,
-};
-
 /// The one canonical glyph for the "formation" facet (the shape of the set:
 /// duple, becket, triple, square, …). Deliberately **distinct** from the Matrix
 /// feature's grid glyph (`Icons.grid_on_outlined`) so the two concepts never
