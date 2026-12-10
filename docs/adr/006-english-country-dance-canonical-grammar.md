@@ -1480,8 +1480,10 @@ A heading can be kept today in three ways, but none of them marks a part:
 - as the title of a container (§5.6). A container holds only 2–6
   figures, so it can't hold a whole part.
 
-The plain-text importer drops a section heading inside a dance and keeps
-its lines. The ECDDB importer isn't designed yet (§10).
+In a Markdown file, the plain-text importer drops a section heading
+(`##`) inside a dance and keeps its lines. In a file without headings, a
+heading line after a blank line starts a new dance. The ECDDB importer
+isn't designed yet (§10).
 
 **The open question:** does the figure list need a heading or part marker
 beyond these, or are they enough?
