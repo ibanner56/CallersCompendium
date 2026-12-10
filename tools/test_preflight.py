@@ -11,6 +11,7 @@ import importlib.abc
 import importlib.machinery
 import importlib.util
 import io
+import json
 import os
 import queue
 import re
@@ -4294,8 +4295,74 @@ def _core_coverage_driver():
         Path(__file__).resolve().parent / "ci" / "run_core_tests_with_coverage.py",
     )
     module = importlib.util.module_from_spec(spec)
+    # Registered first: its dataclasses look their module up while loading.
+    sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     return module
+
+
+_FAKE_DART = r"""#!/usr/bin/env python3
+# A stand-in for `dart test`: writes the JSON report the driver reads, as the
+# run numbered by the count in STATE says, then exits or hangs like the real
+# runner after a dropped VM service connection (#2702).
+import json, os, sys, time
+state = os.environ["FAKE_DART_STATE"]
+runs = json.load(open(state)) if os.path.exists(state) else []
+script = json.loads(os.environ["FAKE_DART_SCRIPT"])
+step = script[min(len(runs), len(script) - 1)]
+runs.append({"argv": sys.argv[1:], "tz": os.environ.get("TZ"), "path": os.environ.get("PATH")})
+json.dump(runs, open(state, "w"))
+report = next(a.split("json:", 1)[1] for a in sys.argv if a.startswith("--file-reporter=json:"))
+events = [{"type": "testStart", "test": {"id": 1, "name": "test/a_test.dart: works"}},
+          {"type": "testDone", "testID": 1, "result": "success"}]
+for i, (name, error) in enumerate(step.get("fail", []), start=2):
+    events += [{"type": "testStart", "test": {"id": i, "name": name}},
+               {"type": "error", "testID": i, "error": error},
+               {"type": "testDone", "testID": i, "result": "error"}]
+if not step.get("no_done"):
+    events.append({"type": "done", "success": not step.get("fail")})
+with open(report, "w") as f:
+    f.write("".join(json.dumps(e) + "\n" for e in events))
+if step.get("hang"):
+    time.sleep(3600)
+sys.exit(1 if step.get("fail") else 0)
+"""
+
+_DROP = (
+    "loading test/b_test.dart",
+    'Failed to load "test/b_test.dart": Connection closed before full header '
+    "was received, uri = http://127.0.0.1:1/x=/ws",
+)
+
+
+def _drive_core_coverage(script: list[dict], **kwargs) -> tuple[int, list[dict], str]:
+    """Runs the core coverage driver against _FAKE_DART, each run following
+    the next entry of [script]; returns its exit code, the runs, and output."""
+    driver = _core_coverage_driver()
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        core = root / "core"
+        (core / "test").mkdir(parents=True)
+        (core / "test" / "a_test.dart").write_text("", encoding="utf-8")
+        dart = root / "dart"
+        dart.write_text(_FAKE_DART, encoding="utf-8")
+        dart.chmod(0o755)
+        state = root / "runs.json"
+        saved = {k: os.environ.get(k) for k in ("FAKE_DART_STATE", "FAKE_DART_SCRIPT")}
+        os.environ["FAKE_DART_STATE"] = str(state)
+        os.environ["FAKE_DART_SCRIPT"] = json.dumps(script)
+        out = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(out):
+                code = driver.run(core, dart=str(dart), **kwargs)
+        finally:
+            for k, v in saved.items():
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
+        runs = json.loads(state.read_text()) if state.exists() else []
+    return code, runs, out.getvalue()
 
 
 def test_core_coverage_driver_forwards_jobs_to_dart_test() -> None:
@@ -4303,42 +4370,62 @@ def test_core_coverage_driver_forwards_jobs_to_dart_test() -> None:
     (`_checks.yml`), so the driver's own `-j` is what pins core-test
     concurrency there (CS-09 T1). Dropping it left every test green."""
     driver = _core_coverage_driver()
-    commands: list[list[str]] = []
-
-    class _Done:
-        returncode = 0
-
-    envs: list[dict[str, str]] = []
-
-    def fake_run(command, **kwargs):
-        commands.append(list(command))
-        envs.append(kwargs.get("env") or {})
-        return _Done()
-
-    # driver.subprocess is the process-wide module: restore it, or every later
-    # test that really runs a subprocess would get this fake instead.
-    real_run = driver.subprocess.run
-    driver.subprocess.run = fake_run
-    try:
-        with tempfile.TemporaryDirectory() as tmp:
-            core = Path(tmp)
-            (core / "test").mkdir()
-            (core / "test" / "a_test.dart").write_text("", encoding="utf-8")
-            assert driver.run(core, jobs=3) == 0
-    finally:
-        driver.subprocess.run = real_run
-    assert subprocess.run is real_run
-    (command,) = commands
+    code, runs, _ = _drive_core_coverage([{}])
+    assert code == 0
+    (only,) = runs
+    command = only["argv"]
     jobs_at = command.index("-j")
-    assert command[jobs_at + 1] == "3", command
-    (env,) = envs
-    assert env.get("TZ") == driver.CORE_TEST_TZ, env.get("TZ")
-    assert env.get("PATH") == os.environ.get("PATH"), "the rest of the environment is kept"
+    assert command[jobs_at + 1] == str(driver.DEFAULT_JOBS), command
+    assert "--coverage-path=coverage/lcov.info" in command, command
+    assert only["tz"] == driver.CORE_TEST_TZ, only["tz"]
+    assert only["path"] == os.environ.get("PATH"), "the rest of the environment is kept"
 
     seen: list[int] = []
     driver.run = lambda core_dir=None, jobs=None: seen.append(jobs) or 0
+    assert driver.main(["-j", "3"]) == 0
     assert driver.main([]) == 0
-    assert seen == [driver.DEFAULT_JOBS]
+    assert seen == [3, driver.DEFAULT_JOBS]
+
+
+def test_core_coverage_driver_reruns_once_after_a_dropped_load_that_hangs() -> None:
+    """The failure #2702 met on CI: a file fails to load because the VM
+    service connection dropped, and the runner never exits. The driver stops
+    it and runs the suite once more; that run decides the result."""
+    code, runs, out = _drive_core_coverage(
+        [{"fail": [_DROP], "hang": True}, {}], grace=1, deadline=60
+    )
+    assert code == 0, out
+    assert len(runs) == 2, runs
+    assert "did not exit" in out, out
+    assert "test/b_test.dart" in out, out
+
+
+def test_core_coverage_driver_fails_when_the_load_drops_twice() -> None:
+    code, runs, out = _drive_core_coverage([{"fail": [_DROP]}], grace=1, deadline=60)
+    assert code != 0
+    assert len(runs) == 2, runs
+    assert "dropped again" in out, out
+
+
+def test_core_coverage_driver_never_reruns_a_real_failure() -> None:
+    """A failed test, or a load failure with any other cause, fails the step
+    at once, even beside a dropped connection."""
+    failing = ("test/c_test.dart: adds", "Expected: 2 Actual: 3")
+    other_load = ("loading test/d_test.dart", 'Failed to load "test/d_test.dart": syntax')
+    for fail in ([failing], [_DROP, failing], [other_load], [_DROP, other_load]):
+        code, runs, out = _drive_core_coverage([{"fail": fail}, {}], grace=1, deadline=60)
+        assert code != 0, fail
+        assert len(runs) == 1, (fail, runs)
+
+
+def test_core_coverage_driver_stops_a_run_that_never_finishes() -> None:
+    """A run that hangs without a dropped connection is stopped at the
+    deadline and fails, rather than holding the job for hours; a clean report
+    from a run that then hangs fails too, as its coverage may be unwritten."""
+    for step in ({"fail": [_DROP], "hang": True, "no_done": True}, {"hang": True}):
+        code, runs, out = _drive_core_coverage([step, {}], grace=1, deadline=4)
+        assert code != 0, (step, out)
+        assert len(runs) == 1, (step, runs)
 
 
 def main() -> int:
