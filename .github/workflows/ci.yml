@@ -262,8 +262,8 @@ jobs:
           distribution: temurin
           java-version: "17"
           cache: gradle # caches ~/.gradle for the Android build
-      # flutter-action unpacks the SDK with `unzip`, which this Windows image
-      # lacks; see tools/ci/provide_unzip.sh.
+      # flutter-action unpacks the SDK with `unzip`, which the Windows image
+      # has lacked; see tools/ci/provide_unzip.sh.
       - name: Provide unzip for flutter-action (Windows)
         if: matrix.target == 'windows'
         shell: bash

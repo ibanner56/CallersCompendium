@@ -117,20 +117,36 @@ def _bin_with(root: Path, tools: list[str]) -> Path:
     return bin_dir
 
 
-def test_provide_adds_the_shim_only_when_unzip_is_missing() -> None:
+def test_provide_adds_the_shim_only_when_unzip_is_missing() -> bool | None:
     if os.name != "posix":
-        return  # the PATH set-up below uses symlinks
+        print("SKIP the PATH set-up below uses symlinks")
+        return False
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         github_path = root / "github_path"
         github_path.touch()
-        bin_dir = _bin_with(root, ["7z"])
+        bin_dir = _bin_with(root, ["7z", "bash", "env"])
         result = _provide([bin_dir], root, github_path)
         assert result.returncode == 0, result.stdout + result.stderr
         added = github_path.read_text().splitlines()
         assert added == [str(root / "unzip-shim")], added
         assert (root / "unzip-shim" / "unzip").read_text() == SHIM.read_text()
-        assert os.access(root / "unzip-shim" / "unzip", os.X_OK)
+        # Called as flutter-action calls it: by name, through PATH, so a lost
+        # shebang or executable bit fails here.
+        archive = root / "sdk.zip"
+        _zip(archive, {"flutter/version": "3.50.2"})
+        unpacked = subprocess.run(
+            ["unzip", "-q", "-o", str(archive), "-d", str(root / "out")],
+            env={"PATH": os.pathsep.join([str(root / "unzip-shim"), str(bin_dir)])},
+            cwd=root,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+        )
+        assert unpacked.returncode == 0, unpacked.stderr
+        assert (root / "out" / "flutter" / "version").read_text() == "3.50.2"
 
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -168,21 +184,50 @@ def _jobs(text: str) -> dict[str, str]:
     return {name: "\n".join(lines) for name, lines in jobs.items()}
 
 
+def _steps(block: str) -> list[str]:
+    """A job's steps, each as its text without comment lines."""
+    lines = [l for l in block.splitlines() if not l.strip().startswith("#")]
+    steps: list[list[str]] = []
+    for line in lines:
+        if re.match(r"      - ", line):
+            steps.append([line])
+        elif steps and (line.startswith("        ") or not line.strip()):
+            steps[-1].append(line)
+        elif steps and not line.startswith("      "):
+            break  # past the steps list
+    return ["\n".join(step) for step in steps]
+
+
 def test_every_windows_flutter_setup_runs_it_first() -> None:
-    """In each workflow job that can run on Windows and sets up Flutter, the
-    shim step comes before subosito/flutter-action."""
+    """In each workflow job with a Windows leg that sets up Flutter, a step
+    that runs the shim script, on exactly that leg, comes before
+    subosito/flutter-action."""
     seen = 0
     for name in ("ci.yml", "release.yml"):
         text = (REPO / ".github" / "workflows" / name).read_text(encoding="utf-8")
         for job, block in _jobs(text).items():
-            on_windows = re.search(r"^\s*(os|runs-on): windows-", block, re.M)
-            if not on_windows or "subosito/flutter-action@" not in block:
+            leg = re.search(
+                r"^\s*- (\w+): windows\n(?:[ \t]+\w+: .*\n)*?[ \t]+os: windows-", block, re.M
+            )
+            if not leg or "subosito/flutter-action@" not in block:
                 continue
             seen += 1
-            provide = block.find("bash tools/ci/provide_unzip.sh")
-            setup = block.find("subosito/flutter-action@")
-            assert provide != -1, f"{name} job {job} does not run provide_unzip.sh"
-            assert provide < setup, f"{name} job {job}: provide_unzip.sh runs after flutter-action"
+            key = leg.group(1)
+            steps = _steps(block)
+            setup = next(i for i, s in enumerate(steps) if "subosito/flutter-action@" in s)
+            shim = [
+                i
+                for i, s in enumerate(steps)
+                if re.search(r"^\s+run: bash tools/ci/provide_unzip\.sh$", s, re.M)
+            ]
+            assert shim, f"{name} job {job}: no step runs provide_unzip.sh"
+            step = steps[shim[0]]
+            assert shim[0] < setup, f"{name} job {job}: provide_unzip.sh runs after flutter-action"
+            condition = re.search(r"^\s+if: (.+)$", step, re.M)
+            assert condition and condition.group(1).strip() == f"matrix.{key} == 'windows'", (
+                f"{name} job {job}: the shim step must run on the Windows leg "
+                f"(if: matrix.{key} == 'windows'), not {condition.group(1) if condition else 'always'}"
+            )
     assert seen == 2, f"expected the build jobs of ci.yml and release.yml, saw {seen}"
 
 
@@ -197,8 +242,8 @@ def main() -> int:
         if not has_7z and test.__name__ != "test_every_windows_flutter_setup_runs_it_first":
             print(f"SKIP {test.__name__}: no 7z")
             continue
-        test()
-        ran += 1
+        if test() is not False:
+            ran += 1
     print(f"OK: {ran} unzip shim tests passed")
     return 0
 

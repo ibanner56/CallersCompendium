@@ -6,8 +6,8 @@
 # image CI ran on in December 2026 (version 20261207.335.1) had no `unzip`, so
 # the first Windows build on Flutter 3.50.2 failed with "unzip: command not
 # found" (#2702). When `unzip` is missing, this puts unzip_via_7z.sh on PATH
-# under that name. Runs in the Windows legs of ci.yml and release.yml, before
-# flutter-action; elsewhere it does nothing.
+# under that name, or fails if 7-Zip is missing too. Runs in the Windows legs of
+# ci.yml and release.yml, before flutter-action.
 set -euo pipefail
 
 if command -v unzip >/dev/null 2>&1; then
