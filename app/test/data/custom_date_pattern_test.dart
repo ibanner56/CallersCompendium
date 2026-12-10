@@ -277,6 +277,15 @@ void main() {
       expect(matchTitleWithCustomPattern('Dance 03 -06 - 2026', p), isNull);
     });
 
+    test('separators after the last field are still needed', () {
+      final p = parseCustomDatePattern('dd.MM.yyyy.')!;
+      expect(
+        matchTitleWithCustomPattern('Dance 03.06.2026. Contra', p),
+        DateTime.utc(2026, 6, 3),
+      );
+      expect(matchTitleWithCustomPattern('Dance 03.06.2026', p), isNull);
+    });
+
     test('adversarial input finds no date', () {
       final p = parseCustomDatePattern('MM.DD.YY')!;
       expect(matchTitleWithCustomPattern('${'1.' * 10000}x', p), isNull);
