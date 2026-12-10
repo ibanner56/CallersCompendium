@@ -3,7 +3,7 @@
 // accents folded) with the pinned New rule… line that offers the typed text
 // as a nickname when nothing matches, and Rule order (My order, Most used).
 import 'package:compendium_core/compendium_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:compendium_app/src/data/event_rules_scope.dart';

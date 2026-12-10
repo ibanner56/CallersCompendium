@@ -4,7 +4,7 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:compendium_core/compendium_core.dart';
 import 'dart:async';
 import 'dart:convert';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf/pdf.dart' show PdfPageFormat;
@@ -4306,7 +4306,7 @@ void main() {
       ) async {
         // Real glyph widths: under the full-em test font, large text overflows
         // rows that fit with the bundled fonts.
-        await loadBundledFonts();
+        await loadBundledFonts(tester);
         final repos = openTestRepositories();
         await repos.dances.create(
           _dance(

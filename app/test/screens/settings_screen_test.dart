@@ -5,7 +5,7 @@ import 'package:compendium_core/compendium_core.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey, SystemChannels;
 import 'package:flutter_test/flutter_test.dart';
@@ -358,7 +358,10 @@ _pumpSettings(
 
 /// Opens Settings ▸ Appearance ▸ Theme from an open Appearance section.
 Future<void> _openThemeScreen(WidgetTester tester) async {
-  await tester.tap(find.byKey(const ValueKey('appearance-theme')));
+  final theme = find.byKey(const ValueKey('appearance-theme'));
+  await tester.ensureVisible(theme);
+  await tester.pumpAndSettle();
+  await tester.tap(theme);
   await tester.pumpAndSettle();
 }
 
@@ -1316,7 +1319,7 @@ void main() {
     testWidgets('phone width: built-in cards sit in two columns', (
       tester,
     ) async {
-      await _pumpSettings(tester, surfaceSize: const Size(390, 9000));
+      await _pumpSettings(tester, surfaceSize: const Size(390, 844));
       await tester.tap(find.byKey(const ValueKey('settings-nav-appearance')));
       await tester.pumpAndSettle();
       await _openThemeScreen(tester);
@@ -1340,7 +1343,7 @@ void main() {
     });
 
     testWidgets('a 360 pt phone also gets two columns', (tester) async {
-      await _pumpSettings(tester, surfaceSize: const Size(360, 9000));
+      await _pumpSettings(tester, surfaceSize: const Size(360, 800));
       await tester.tap(find.byKey(const ValueKey('settings-nav-appearance')));
       await tester.pumpAndSettle();
       await _openThemeScreen(tester);
@@ -1360,7 +1363,7 @@ void main() {
     ) async {
       tester.platformDispatcher.textScaleFactorTestValue = 2.0;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      await _pumpSettings(tester, surfaceSize: const Size(390, 20000));
+      await _pumpSettings(tester, surfaceSize: const Size(390, 844));
       await tester.tap(find.byKey(const ValueKey('settings-nav-appearance')));
       await tester.pumpAndSettle();
       await _openThemeScreen(tester);
@@ -1374,6 +1377,26 @@ void main() {
       expect(dark.top, greaterThan(light.top));
       expect(light.width, greaterThan(390 * 0.8));
       expect(tester.takeException(), isNull);
+
+      // The gallery builds lazily, so only the cards scrolled to are laid out
+      // and could overflow: scroll the whole of it, checking at each step.
+      final list = find.byKey(const ValueKey('theme-list'));
+      final position = tester
+          .state<ScrollableState>(
+            find.descendant(of: list, matching: find.byType(Scrollable)),
+          )
+          .position;
+      expect(position.maxScrollExtent, greaterThan(0));
+      while (position.pixels < position.maxScrollExtent) {
+        await tester.drag(list, const Offset(0, -600));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      }
+      expect(
+        find.byKey(ValueKey('theme-${AppThemeSelection.values.last.name}')),
+        findsOneWidget,
+        reason: 'scrolled to the last card',
+      );
     });
 
     testWidgets('wide pane keeps the 220 pt cards', (tester) async {

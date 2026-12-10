@@ -1,6 +1,6 @@
 import 'package:compendium_core/compendium_core.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter/material.dart' show Icons;
+import 'package:material_ui/material_ui.dart' show Icons;
 
 import '../../l10n/app_localizations.dart';
 

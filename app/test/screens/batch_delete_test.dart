@@ -1,7 +1,7 @@
 // Collection's batch Delete (N4-S3): one transaction, Confirm before delete,
 // a counted snackbar with Undo, and a failure path.
 import 'package:compendium_core/compendium_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/batch_screen_harness.dart';

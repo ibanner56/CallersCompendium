@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:drift/drift.dart' show LazyDatabase, driftRuntimeOptions;
 import 'package:drift/native.dart' show NativeDatabase;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart'
     show MethodChannel, PlatformException, SystemChannels, rootBundle;
 import 'package:flutter_test/flutter_test.dart';
@@ -1653,11 +1653,21 @@ void main() {
     (tester) async {
       await tester.binding.setSurfaceSize(const Size(1200, 900));
       addTearDown(() => tester.binding.setSurfaceSize(null));
-      addTearDown(
-        () => tester.binding.handleAppLifecycleStateChanged(
+      // Back to resumed the way a platform comes back from wherever the test
+      // stopped: one step at a time, since AppLifecycleListener asserts on a
+      // skipped state.
+      addTearDown(() {
+        const back = [
+          AppLifecycleState.paused,
+          AppLifecycleState.hidden,
+          AppLifecycleState.inactive,
           AppLifecycleState.resumed,
-        ),
-      );
+        ];
+        final from = back.indexOf(tester.binding.lifecycleState!);
+        for (final state in back.skip(from + 1)) {
+          tester.binding.handleAppLifecycleStateChanged(state);
+        }
+      });
 
       final appData = openTestAppData();
       final drafts = EditorDraftShutdownController();

@@ -5,7 +5,7 @@ import 'package:compendium_app/src/data/photo_capture.dart';
 import 'package:compendium_app/src/data/text_recognition.dart';
 import 'package:compendium_app/src/widgets/figure_text_sheet.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';

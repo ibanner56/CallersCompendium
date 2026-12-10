@@ -1,6 +1,6 @@
 // Fill on an unfilled placeholder slot (#2338): what the picker opens with.
 import 'package:compendium_core/compendium_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../data/repositories_scope.dart';

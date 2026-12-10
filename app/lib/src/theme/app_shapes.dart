@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Corner-radius / shape tokens (§1d): 8 / 12 / 16, dialogs 28.
 class AppShapes {

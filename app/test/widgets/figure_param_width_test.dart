@@ -7,7 +7,7 @@ import 'package:compendium_app/src/data/active_dialect_scope.dart';
 import 'package:compendium_app/src/theme/app_theme.dart';
 import 'package:compendium_app/src/widgets/figure_param_editors.dart';
 import 'package:compendium_core/compendium_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/dropdown.dart';
@@ -91,7 +91,7 @@ final _specs = <String, ParamSpec>{
 };
 
 void main() {
-  setUpAll(loadBundledFonts);
+  setUpAll(registerBundledFonts);
 
   testWidgets('"counterclockwise" is shown in full at 1x', (tester) async {
     await setScreenSize(tester, _phone);

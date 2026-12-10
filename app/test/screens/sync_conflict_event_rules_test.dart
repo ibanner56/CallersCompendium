@@ -4,7 +4,7 @@
 // sentences, never the stored values.
 import 'package:compendium_app/src/screens/sync_conflict_details.dart';
 import 'package:compendium_core/compendium_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/l10n_harness.dart';

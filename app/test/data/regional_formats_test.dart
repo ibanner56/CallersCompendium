@@ -1,13 +1,9 @@
-import 'dart:ui' show Locale;
-
 import 'package:compendium_app/l10n/app_localizations_en.dart';
 import 'package:compendium_app/src/data/custom_date_pattern.dart';
 import 'package:compendium_app/src/data/regional_formats.dart';
-import 'package:flutter/material.dart' show DefaultMaterialLocalizations;
-import 'package:flutter_localizations/flutter_localizations.dart'
-    show GlobalMaterialLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart' show DateFormat;
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   // The app registers date symbols for every locale Flutter ships when its

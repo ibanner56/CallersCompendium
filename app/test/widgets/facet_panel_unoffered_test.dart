@@ -8,7 +8,7 @@
 // no value at all for that section) and selects one value, which is the
 // hardest case: the section itself would otherwise not be built.
 import 'package:compendium_core/compendium_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:compendium_app/l10n/app_localizations_en.dart';

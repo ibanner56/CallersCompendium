@@ -6,7 +6,7 @@
 // "⋮". Before this, the builder's title got 32dp, a slot title 8dp, and an
 // alternate slot row overflowed by 24dp.
 import 'package:compendium_core/compendium_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:compendium_app/src/data/active_dialect_scope.dart';

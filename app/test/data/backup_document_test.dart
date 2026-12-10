@@ -7,7 +7,7 @@ import 'package:compendium_app/src/data/backup_io.dart'
     show kMaxBackupFileBytes;
 import 'package:compendium_app/src/data/custom_theme.dart';
 import 'package:compendium_core/compendium_core.dart';
-import 'package:flutter/material.dart' show Brightness;
+import 'package:material_ui/material_ui.dart' show Brightness;
 import 'package:flutter_test/flutter_test.dart';
 
 BackupDocument _sampleDoc() => BackupDocument(

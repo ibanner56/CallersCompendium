@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'app_shapes.dart';
 import 'app_theme_extension.dart';
@@ -145,10 +145,18 @@ class ComponentThemes {
       borderRadius: BorderRadius.circular(AppShapes.radiusDialog),
       side: side,
     );
+    // The dimming behind dialogs (the date and time pickers included) and
+    // modal bottom sheets. material_ui's default is the scheme's scrim at 32%;
+    // the app keeps the 54% black it had before the move to material_ui
+    // (#2702), so a dialog stays as distinct from the page behind it,
+    // High contrast included, and a custom theme's scrim colour does not tint
+    // it.
+    const barrier = Colors.black54;
 
     return ComponentThemes(
       card: card,
       dialog: dialog.copyWith(
+        barrierColor: barrier,
         // Set here rather than left to Material's default so dialog titles
         // stay in the display face if that default changes.
         titleTextStyle: AppTypography.textTheme.headlineSmall!.copyWith(
@@ -166,6 +174,7 @@ class ComponentThemes {
       navigationBar: navigationBar,
       snackBar: snackBar,
       bottomSheet: BottomSheetThemeData(
+        modalBarrierColor: barrier,
         shape: RoundedRectangleBorder(
           borderRadius: const BorderRadius.vertical(
             top: Radius.circular(AppShapes.radiusDialog),

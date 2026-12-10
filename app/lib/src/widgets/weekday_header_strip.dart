@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../data/first_day_of_week_scope.dart';
 import '../data/regional_formats.dart';

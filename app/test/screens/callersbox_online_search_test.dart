@@ -10,7 +10,7 @@ import 'package:compendium_app/src/widgets/advanced_query_builder.dart';
 import 'package:compendium_app/src/widgets/facet_panel.dart';
 import 'package:compendium_app/src/widgets/online_result_tile.dart';
 import 'package:compendium_core/compendium_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/test_repositories.dart';
