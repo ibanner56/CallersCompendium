@@ -1,6 +1,6 @@
-# Maintainer decisions, pre-release audit (2026-11-26 to 2026-12-09)
+# Maintainer decisions, pre-release audit (2026-11-26 to 2026-12-10)
 
-The maintainer (ibanner56) answered these questions on the pre-release audit's decision sheet, a private page in the audit lead's session, between 2026-11-26 22:07 UTC and 2026-12-09 17:41 UTC. Questions 83 to 89, the last seven, came after v0.11.0-beta and v0.11.1-beta and settle the follow-ups the audit left. Code comments, tests and documents on `main` cite them as "decision sheet question N"; each has a heading below.
+The maintainer (ibanner56) answered these questions on the pre-release audit's decision sheet, a private page in the audit lead's session, between 2026-11-26 22:07 UTC and 2026-12-09 17:41 UTC. Questions 83 to 89, the last seven, came after v0.11.0-beta and v0.11.1-beta and settle the follow-ups the audit left. Questions 90 and 91 were asked after that in the audit lead's session, not on the sheet, and the maintainer answered them there on 2026-12-10. Code comments, tests and documents on `main` cite them as "decision sheet question N"; each has a heading below.
 
 Each entry gives the question as the sheet put it, the options it offered, the option the maintainer chose (or says that none was chosen), and the maintainer's own note verbatim where they left one. A paragraph in italics is the audit lead's, not the maintainer's. *(differs from the recommendation)* marks a choice other than the one the sheet recommended. The recommendations, and the wording of every question, were the audit lead's (an agent's), not the maintainer's. "S" numbers (S18, S26, ...) name the audit's fix sessions.
 
@@ -1144,7 +1144,7 @@ Since #2677, when the app takes away an Undo that is the only way back (a delete
 
 **Decision:** (a) Fix it: when a revived Undo reaches the front of the queue, check again, and let a plain message waiting behind it go first. Answered 2026-12-09 17:40 UTC.
 
-*Done in #2822. Two conditions in that fix, and a further fix it makes, were the implementer's choices, not this answer's; F-04's outcome in `findings.md` records them.*
+*Done in #2822. Two conditions in that fix, and a further fix it makes, were the implementer's choices, not this answer's; F-04's outcome in `findings.md` records them. The maintainer approved all three on 2026-12-10 (question 90).*
 
 ## Question 84: The App Store Connect key is written to the iOS build machine, where nothing reads it
 
@@ -1227,3 +1227,25 @@ You said on 3 December not to file these. Listed so the set is complete. First: 
 **Decision:** (a) Keep your answer: no issue and no fix. Answered 2026-12-09 17:41 UTC.
 
 *The maintainer had already answered this in chat on 2026-12-03 ("No", to filing them); the sheet listed it so the set was complete.*
+
+## Question 90: Approve the three calls the implementer made in question 83's fix?
+
+**Findings:** F-04
+
+None of the three was in the answer to question 83, and F-04's outcome in `findings.md` recorded them as the implementer's choices.
+
+- (a) An Undo the app brings back does not step aside for a message that stays until it is closed, such as the new-events message with Review. This narrows what #2677 did. The alternative the implementer rejected leaves the Undo behind Review until Review is closed.
+- (b) An Undo with a time limit stays in front if stepping aside would make it wait for the user to close another message. The alternative the implementer rejected could leave it waiting there with no end.
+- (c) An Undo the user closed, or that ran out of time, is no longer brought back, or merged into a later Undo, while it is leaving. The implementer found this bug during the work; the alternative was to leave it for a separate PR.
+
+**Options:** approve all three, or name the ones to undo. The recommendation was to approve all three.
+
+**Decision:** Yes. Answered 2026-12-10 04:28 UTC.
+
+## Question 91: The test time limits left after #2820: file an issue?
+
+Five test files still failed if a step took longer than a fixed time, nine checks in all: `ical_feed_test.dart`, `author_tokenizer_test.dart`, `program_title_date_test.dart`, `custom_date_pattern_test.dart` and `single_instance_guard_test.dart`. That breaks the maintainer's rule that tests must not depend on timing. #2820 replaced four others with a step count (questions 81 and 85). The two benchmark tests, which time by design, were left out. The recommendation was to file one issue and fix it later.
+
+**Decision:** "Fix them now" *(differs from the recommendation)*. Answered 2026-12-10 04:28 UTC.
+
+*Done in the change that adds this entry. The question said these could be fixed as #2820's were; none could be counted the same way, and how each is replaced was the implementer's choice. Six read text with Dart's RegExp, whose work cannot be counted from outside: their tests now check that the patterns repeat no group and use no backreference, and that the input is capped before it is read. The COUNT-series guard checks the feed's cap on days tried through which series are read. The trickling-peer guard keeps only its wait for the cut, which a deadline each byte restarted would never meet. The folded-line guard still has a deadline: the time it guards goes on copying strings, which no count can see, so the parse runs in its own isolate and is stopped after a minute.*
