@@ -827,6 +827,31 @@ reads callers' shorthand too:
 - In rights and lefts or a circular hey, passes in brackets such as
   `(PR, NL, PR, NL)` (partner right, neighbor left) name who it starts with and
   its first side, and `lefts and rights` starts by the left.
+- `M` and `W` are men and women, and `M1`, `W2` or `1M` one couple's man or
+  woman. `RHT` and `LHT` are right- and left-hand turns, `RHA` and `LHA` right-
+  and left-hand stars, `Rsh` and `Lsh` (or `R-sh`) the right and left shoulder,
+  `ptr` and `nbr` partner and neighbor, and `R-file` and `L-file` the right and
+  left file.
+- `the` before dancers changes nothing: `3s gate the 2s`.
+- `Everyone siding with neighbor` is neighbors siding.
+- `circle 6-hands to the right once round` and `hands six halfway` say the
+  size of the circle.
+- `slip down and back` is slipping down the set and back; `slipping circle
+  left` is a circle in slipping step.
+- `lead up a double and back` is a forward and back up the set. `lead down the
+  middle and back` is a lead down and a lead back, `ladies chain and back` a
+  chain and a chain back to place, and `corners balance forward and back` a balance
+  forward and one back.
+- Where a figure ends can follow it: `turn single, ending in original
+  places`, `cross and end in progressed places`.
+
+Several sentences on a line are one figure made of those figures in order,
+under the line's count: `Partners set. Turn single right.` is a set and a turn
+single. A sentence takes no dancers from the one before it. (Parts split by `;`
+are still a figure each.) A line with a `:` is kept as
+you typed it, because a `:` usually follows a name or a heading.
+`1s cross as 2s cast up as 3s set` is three groups dancing at once, and so is
+`As 1s cast down, 2s lead up` for two.
 
 A detail a figure has no option for is kept as its note: `turn single right
 forward` is a turn single with the note "forward", `turn single right face P`

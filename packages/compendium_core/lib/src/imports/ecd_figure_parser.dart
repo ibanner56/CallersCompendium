@@ -23,14 +23,21 @@
 ///   the movement has no place to hold (dancers named both before and after
 ///   a turn, a ring size with no fraction, a preposition the movement does not
 ///   show, such as `cast to 2s`), and a bracketed aside (`(on the side)`) is kept
-///   as the figure's note.
+///   as the figure's note. A few words are read as adding nothing the figure
+///   would hold differently: `the` before dancers, `lines` before a fall
+///   back, `the middle` after a lead or a galop down, `hands` beside a ring's
+///   size.
 /// - **Validated** against the ECD taxonomy on its own (no contra under it),
 ///   so a candidate with any error-severity issue degrades to custom.
 ///
 /// ## Grammar, in brief
 /// A line is one to four steps joined by `and`, `then` or a comma; two or
-/// more steps are one `sequence` (ADR-006 §5.4). A line with one `as` or
-/// `while` is a `meanwhile` of its two sides (§5.6). A step is an optional
+/// more steps are one `sequence` (ADR-006 §5.4). Sentences and `;` clauses
+/// are steps too, each read on its own ([_readSentences]), or, when they do
+/// not each read, the line with its stops ignored; a `:` is not read.
+/// A line with `as` or `while` is a `meanwhile` of its sides (§5.6), up to
+/// [kMaxMeanwhileSides]; one that opens with `as` ends its first side at the
+/// first comma. A step is an optional
 /// subject (`1s`, `1st corners`, `partners`, `1s and 2s`, a role), words that
 /// come before the movement (`right hand`, `half`, `single file`), the
 /// movement, and words after it (`by the left`, `once and a half`, `back to
@@ -38,7 +45,12 @@
 /// later one is the later step's too, as the ADR's worked example reads "1st
 /// corners set forward and turn single back to place" (§8.1), except for a
 /// ring movement (circle, star, chain, heys…), which more dancers dance. `and back` after
-/// a star is a second star back to place (§5.4, §8.1).
+/// a star or a chain is a second one back to place (§5.4, §8.1), and after a
+/// lead or a balance a second one back ([_Reader.readReturn]).
+///
+/// Callers' shorthand is read too: `M`/`W`, `M1`/`1M`, `RHT`, `RHA`, `Rsh`,
+/// `ptr`, `R-file`, `the` before dancers, `with partner` after a pair movement,
+/// a side or an ending after a comma.
 ///
 /// Role words arrive canonical: [scrubFigureText] turns gendered terms into
 /// `role1`/`role2`, and free-text entry retries a line with the dialect's own
@@ -279,14 +291,36 @@ Figure? recognizeEcdLine(String scrubbed, {int beats = 0, int? ringDancers}) {
     if (scrubbed.length > maxEcdLineLength) return null;
     final lexed = _lex(_withGoBelowAside(scrubbed));
     if (lexed == null || lexed.tokens.isEmpty) return null;
-    final figure = _Reader(
-      lexed.tokens,
-      ringDancers: ringDancers,
-      asideSides: {
-        for (final aside in lexed.notes)
-          for (final m in _sideWord.allMatches(aside)) m[0]!.toLowerCase(),
-      },
-    ).readLine(beats < 0 ? 0 : beats);
+    final asideSides = {
+      for (final aside in lexed.notes)
+        for (final m in _sideWord.allMatches(aside)) m[0]!.toLowerCase(),
+    };
+    // A reading the containers refuse (nested too deep) throws: it is no
+    // reading, and the other way is still tried.
+    Figure? readSplit(List<String> tokens) {
+      try {
+        return _readSentences(
+          _sentences(tokens),
+          beats < 0 ? 0 : beats,
+          ringDancers: ringDancers,
+          asideSides: asideSides,
+        );
+      } catch (_) {
+        return null;
+      }
+    }
+
+    // When the sentences do not each read, the line is read with its stops
+    // ignored, as it was before stops ended sentences, so a line that reads
+    // so (`partners set. Then turn single`, `1s turn R. Hand`) still does.
+    final figure =
+        readSplit(lexed.tokens) ??
+        (lexed.tokens.contains(_sentenceBreak)
+            ? readSplit([
+                for (final t in lexed.tokens)
+                  if (t != _sentenceBreak) t,
+              ])
+            : null);
     if (figure == null) return null;
     final read = _withPassList(figure, lexed.notes);
     if (read.asides.isEmpty) return read.figure;
@@ -298,6 +332,38 @@ Figure? recognizeEcdLine(String scrubbed, {int beats = 0, int? ringDancers}) {
   } catch (_) {
     return null;
   }
+}
+
+/// The figure [sentences] read as, or null when one does not read. One
+/// sentence is read as a line always was. Several (`Partners set. Turn single
+/// right.`, `circle left; star right`) are one `sequence` under the line's
+/// count [beats], in order, as steps joined by `then` are (§5.4), with a
+/// sentence's own sequence opened into it; a sentence is read on its own, so
+/// a later one takes no dancers from an earlier one. A line of more steps than
+/// a sequence holds ([kMaxSequenceFigures]) is not read.
+Figure? _readSentences(
+  List<List<String>> sentences,
+  int beats, {
+  required int? ringDancers,
+  required Set<String> asideSides,
+}) {
+  _Reader reader(List<String> tokens) =>
+      _Reader(tokens, ringDancers: ringDancers, asideSides: asideSides);
+  if (sentences.length == 1) return reader(sentences.single).readLine(beats);
+  final figures = <Figure>[];
+  for (final sentence in sentences) {
+    final read = reader(sentence).readLine(0);
+    if (read == null) return null;
+    if (read.move == sequenceMove) {
+      figures.addAll(read.subFigures);
+    } else {
+      figures.add(read);
+    }
+  }
+  if (figures.length > _maxSteps) return null;
+  final span = beats > 0 ? beats : figures.map(_beatsOf).fold(0, _sum);
+  if (!_beatsInRange(span)) return null;
+  return Figure.sequence(figures: figures, beats: span);
 }
 
 // ---------------------------------------------------------------------------
@@ -316,9 +382,52 @@ final RegExp _strayBracket = RegExp(r'[()\[\]{}]');
 /// A word the grammar reads: letters, digits, `/`, `.` and `'` ([_lex]).
 final RegExp _lexWord = RegExp(r"^[a-z0-9/.']+$");
 
+/// A word that ends a sentence: one ending in a stop (`set.`, `left!`).
+final RegExp _sentenceStop = RegExp(r'[.!]$');
+
+/// `;`, which ends a clause wherever it stands ([_lex]). A `:` is not one:
+/// callers write it after a name or a heading (`Chorus: circle left`,
+/// `Setting step: set right and left`), which says what the words after it
+/// are, not a figure before them, so a line with one is not read.
+final RegExp _clauseStop = RegExp(';');
+
+/// The token [_lex] puts where one sentence ends and the next begins (`. `,
+/// `! `).
+const String _sentenceBreak = '.';
+
+/// The token [_lex] puts where a `;` clause ends.
+const String _clauseBreak = ';';
+
+bool _isBreak(String token) => token == _sentenceBreak || token == _clauseBreak;
+
+/// Abbreviations the grammar reads (`fig. 8`, `R. hand`, `ptr.`): a stop after
+/// one ends the sentence only when the next word starts with a capital
+/// letter (`Turn P. Set`), so `half fig. 8` keeps reading as one figure.
+const Set<String> _abbreviations = {
+  'fig',
+  'r',
+  'l',
+  'p',
+  'n',
+  'm',
+  'w',
+  'ptr',
+  'ptnr',
+  'nbr',
+  'cpl',
+  'cpls',
+  'rh',
+  'lh',
+  'cw',
+  'ccw',
+  'acw',
+};
+
 /// [text] as lowercase tokens, with each bracketed aside lifted out as a note,
 /// or null when the text holds something the grammar never reads: an
-/// unbalanced bracket, or punctuation other than a comma and a closing stop.
+/// unbalanced bracket, or punctuation other than a comma, a stop or a `;`. A
+/// stop between sentences and a `;` become one [_sentenceBreak] token; one at
+/// either end states nothing.
 ({List<String> tokens, List<String> notes})? _lex(String text) {
   final notes = <String>[];
   var body = text.replaceAllMapped(_bracketGroup, (m) {
@@ -327,8 +436,9 @@ final RegExp _lexWord = RegExp(r"^[a-z0-9/.']+$");
     return ' ';
   });
   if (_strayBracket.hasMatch(body)) return null;
+  // Case is kept until each word is read: a capital after an abbreviation's
+  // stop starts a sentence ([_abbreviations]).
   body = body
-      .toLowerCase()
       .replaceAll('½', ' 1/2 ')
       .replaceAll('¼', ' 1/4 ')
       .replaceAll('¾', ' 3/4 ')
@@ -336,25 +446,78 @@ final RegExp _lexWord = RegExp(r"^[a-z0-9/.']+$");
       .replaceAll('+', ' and ')
       .replaceAll('’', "'")
       .replaceAll(_innerHyphen, ' ')
-      .replaceAll(_comma, ' , ');
+      .replaceAll(_comma, ' , ')
+      .replaceAllMapped(_clauseStop, (_) => ' $_clauseBreak ');
+  final raws = [
+    for (final raw in body.split(_spaceRun))
+      if (raw.isNotEmpty) raw,
+  ];
   final tokens = <String>[];
-  for (final raw in body.split(_spaceRun)) {
-    if (raw.isEmpty) continue;
-    final word = raw == ',' ? raw : raw.replaceAll(_edgeStops, '');
-    if (word.isEmpty) continue;
-    // A word with punctuation the grammar does not read (a dash between
-    // words, a colon, a quote) keeps the line out.
-    if (word != ',' && !_lexWord.hasMatch(word)) return null;
-    tokens.add(word);
+  for (final (i, raw) in raws.indexed) {
+    if (raw == ',' || _isBreak(raw)) {
+      tokens.add(raw);
+      continue;
+    }
+    final word = raw.toLowerCase().replaceAll(_edgeStops, '');
+    final stops = _sentenceStop.hasMatch(raw);
+    if (word.isNotEmpty) {
+      // A word with punctuation the grammar does not read (a dash between
+      // words, a quote) keeps the line out.
+      if (!_lexWord.hasMatch(word)) return null;
+      tokens.add(word);
+    }
+    if (!stops) continue;
+    final next = i + 1 < raws.length ? raws[i + 1] : null;
+    final capital = next == null || next[0] != next[0].toLowerCase();
+    if (word.isEmpty || !_abbreviations.contains(word) || capital) {
+      tokens.add(_sentenceBreak);
+    }
   }
-  // A comma at either end states nothing.
-  while (tokens.isNotEmpty && tokens.first == ',') {
-    tokens.removeAt(0);
+  // A break beside another is one (a `;` over a stop); a comma or a break at
+  // either end states nothing. A comma beside a break is kept, so a sentence
+  // that opens or ends with one does not read on its own.
+  final out = <String>[];
+  for (final token in tokens) {
+    if (_isBreak(token) && out.isNotEmpty && _isBreak(out.last)) {
+      if (token == _clauseBreak) out.last = _clauseBreak;
+      continue;
+    }
+    out.add(token);
   }
-  while (tokens.isNotEmpty && tokens.last == ',') {
-    tokens.removeLast();
+  bool edge(String t) => t == ',' || _isBreak(t);
+  while (out.isNotEmpty && edge(out.first)) {
+    out.removeAt(0);
   }
-  return (tokens: tokens, notes: notes);
+  while (out.isNotEmpty && edge(out.last)) {
+    out.removeLast();
+  }
+  return (tokens: out, notes: notes);
+}
+
+/// [tokens] split at each break ([_isBreak]): one list per sentence or
+/// clause.
+///
+/// A sentence that opens with `as` or `while` and holds no comma (`Role1s
+/// forward a double. While role2s fall back a double.`) is the other side of
+/// the sentence before it, so it stays with it. One with a comma (`As 1s
+/// cast, 2s lead up`) is a meanwhile of its own ([_Reader.readLine]).
+List<List<String>> _sentences(List<String> tokens) {
+  final out = <List<String>>[[]];
+  for (final token in tokens) {
+    if (_isBreak(token)) {
+      out.add([]);
+    } else {
+      out.last.add(token);
+    }
+  }
+  for (var i = out.length - 1; i > 0; i--) {
+    final sentence = out[i];
+    if ((sentence.first == 'as' || sentence.first == 'while') &&
+        !sentence.contains(',')) {
+      out[i - 1].addAll(out.removeAt(i));
+    }
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------------------
@@ -415,6 +578,8 @@ final Map<String, String> _dancerPhrases = {
   'your partner': 'partners',
   'ptnr': 'partners',
   'ptnrs': 'partners',
+  'ptr': 'partners',
+  'ptrs': 'partners',
   // `P` and `N` are callers' shorthand for partner and neighbour ("Pass P by
   // L"), as the contra grammar reads them.
   'p': 'partners',
@@ -458,6 +623,10 @@ final Map<String, String> _dancerPhrases = {
   'role1': 'role1s',
   'role2s': 'role2s',
   'role2': 'role2s',
+  // `M` and `W`, callers' shorthand for men and women, which the scrub reads
+  // as `role1` and `role2` when written out ([scrubFigureText]).
+  'm': 'role1s',
+  'w': 'role2s',
   'top couple': 'top',
   'top': 'top',
   'bottom couple': 'bottom',
@@ -476,6 +645,9 @@ final Map<String, String> _dancerPhrases = {
   'side couples': 'sideCouples',
   'left file': 'leftFile',
   'right file': 'rightFile',
+  // `L-file`, `R-file`: the hyphen is a space by now ([_lex]).
+  'l file': 'leftFile',
+  'r file': 'rightFile',
   'prev neighbors': 'prevNeighbors',
   'previous neighbors': 'prevNeighbors',
   'next neighbors': 'nextNeighbors',
@@ -535,6 +707,42 @@ final Map<String, String> _destinationPhrases = {
       'into $word place': _placeName(n),
       'to $word position': _placeName(n),
     },
+  // `finishing in same places`, `ending in original places`: the places
+  // above after words that say the movement ends there. (`back to` is not
+  // added: after a lead or a cast, `back` is the movement's `where`.)
+  for (final lead in const [
+    'finishing in',
+    'finish in',
+    'ending in',
+    'end in',
+    'ends in',
+    'to end in',
+    'to finish in',
+  ])
+    for (final MapEntry(key: place, value: value) in _endPlaces.entries)
+      '$lead $place': value,
+};
+
+/// The places a movement may end in, as [_destinationPhrases] reads them
+/// after `finishing in`. `same places` and `own places` are where
+/// the dancers began: `place`.
+final Map<String, String> _endPlaces = {
+  'place': 'place',
+  'places': 'place',
+  'same place': 'place',
+  'same places': 'place',
+  'own place': 'place',
+  'own places': 'place',
+  'their own places': 'place',
+  'original place': 'originalPlaces',
+  'original places': 'originalPlaces',
+  'progressed place': 'progressedPlace',
+  'progressed places': 'progressedPlace',
+  "partner's place": 'partnersPlace',
+  "neighbor's place": 'neighborsPlace',
+  "neighbour's place": 'neighborsPlace',
+  for (final MapEntry(key: word, value: n) in _ordinals.entries)
+    if (n <= 5) '$word place': _placeName(n),
 };
 
 String _placeName(int n) => const [
@@ -676,6 +884,9 @@ class _Bag {
 
   bool has(String slot) => _slots.containsKey(slot);
 
+  /// [slot]'s value, without reading it.
+  Object? peek(String slot) => _slots[slot];
+
   /// Sets [slot], or returns false when it is set already.
   bool put(String slot, Object value) {
     if (_slots.containsKey(slot)) return false;
@@ -742,6 +953,9 @@ final List<_VerbPhrase> _verbPhrases = [
   _v('turn around', 'turn_alone'),
   _v('hand turn', 'turn'),
   _v('turn', 'turn'),
+  // `RHT`, `LHT`: a right- or left-hand turn.
+  _v('rht', 'turn', {'hand': 'right'}),
+  _v('lht', 'turn', {'hand': 'left'}),
   _v('two hand turn', 'turn', {'hand': 'two'}),
   _v('arm turn', 'arm_turn'),
   _v('arm', 'arm_turn'),
@@ -763,9 +977,20 @@ final List<_VerbPhrase> _verbPhrases = [
   _v('ring', 'circle'),
   _v('chase', 'circle', {'singleFile': true}),
   _v('slip', 'circle', {'style': 'slipping'}),
+  // `hands four`, `hands six`: a circle of that many (`hands four once
+  // round`), whose size is held as a ring's (`circle four`, [_ringOf]).
+  for (final MapEntry(key: word, value: n) in _counts.entries)
+    if (n >= 4 && n.isEven) _v('hands $word', 'circle', {'ringSize': n}),
+  // `slip up`, `slip down`: slipping along the set is a galop; `slip left`
+  // stays a slipping circle.
+  for (final where in const ['up', 'down'])
+    _v('slip $where', 'galop', {'where': where}),
   _v('star', 'star'),
   _v('hands across', 'star'),
   _v('hand across', 'star'),
+  // `RHA`, `LHA`: right or left hands across.
+  _v('rha', 'star', {'hand': 'right'}),
+  _v('lha', 'star', {'hand': 'left'}),
   _v('form short waves', 'form_short_wave'),
   _v('form a short wave', 'form_short_wave'),
   _v('form long waves', 'form_long_wave'),
@@ -817,11 +1042,19 @@ final List<_VerbPhrase> _verbPhrases = [
   // `up` or `down` alone is a direction of travel (`robin up, lark down`),
   // so it names a forward and back only with its distance.
   for (final where in const ['up', 'down'])
-    for (final distance in const ['double', 'single'])
+    for (final distance in const ['double', 'single']) ...[
       _v('$where a $distance', 'forward_and_back', {
         'where': where,
         'distance': distance,
       }),
+      // `lead up a double (and back)`: partners led up a double are a
+      // forward and back up the set, the movement that holds a distance; a
+      // lead holds none.
+      _v('lead $where a $distance', 'forward_and_back', {
+        'where': where,
+        'distance': distance,
+      }),
+    ],
   _v('back to back', 'back_to_back'),
   _v('siding', 'siding'),
   _v('side', 'siding'),
@@ -863,10 +1096,31 @@ final List<_VerbPhrase> _verbPhrases = [
 ///
 /// A step that names dancers both before and after such a movement (`1s turn
 /// 2s`) has no place to hold both, so it is unreadable ([_fail]).
+///
+/// For such a movement, `with X` after it (`siding with neighbor`) names
+/// the same dancers as `X` straight after it would: the movement has no
+/// `whom` for it to name. And a subject of `all` beside the dancers named
+/// after it (`All siding with neighbor`) adds no one, as `All partners
+/// set` does not ([_Reader.takeSubject]).
 Object? _whoOf(_Bag bag, {bool objectIsWho = true}) {
-  final subject = bag.take<List<String>>('who');
+  var subject = bag.take<List<String>>('who');
   if (objectIsWho) {
-    final object = bag.take<List<String>>('object');
+    var object = bag.take<List<String>>('object');
+    if (bag.peek('whomVia') == 'with') {
+      final named = bag.take<List<String>>('whom');
+      bag.drop('whomVia');
+      // `side with partners and neighbours` is one after the other, not one
+      // set of dancers.
+      if (object != null || named == null || named.length != 1) return _fail;
+      object = named;
+    }
+    if (object != null &&
+        subject != null &&
+        subject.length == 1 &&
+        subject.single == 'everyone' &&
+        !object.contains('everyone')) {
+      subject = null;
+    }
     if (subject != null && object != null) return _fail;
     return subject ?? object;
   }
@@ -1354,7 +1608,9 @@ final Map<String, _MoveRule> _rules = {
   'fall_back': _MoveRule(
     'ecd_fall_back',
     (b, c) => _params({
-      'who': _whoOf(b, objectIsWho: false),
+      // `Lines fall back`: a bare `lines` states no formation and no
+      // dancers, as for a forward and back (§7.5).
+      'who': _whoOf(b..drop('lines'), objectIsWho: false),
       'whom': _whom(b, const {'with'}),
       'where': _where(b, const ['across', 'along', 'diagonally', 'up', 'down']),
       'distance': b.take<String>('distance'),
@@ -1542,7 +1798,8 @@ final Map<String, _MoveRule> _rules = {
   'lead': _MoveRule(
     'ecd_lead',
     (b, c) => _params({
-      'who': _whoOf(b, objectIsWho: false),
+      // `down the middle`: where a lead up or down always goes.
+      'who': _whoOf(b..drop('middle'), objectIsWho: false),
       'where': _where(b, const ['up', 'down', 'out', 'toTheMiddle', 'back']),
       'whom': _whom(b, const {'through'}),
       'destination': _dest(b),
@@ -1605,7 +1862,8 @@ final Map<String, _MoveRule> _rules = {
   'galop': _MoveRule(
     'ecd_galop',
     (b, c) => _params({
-      'who': _whoOf(b, objectIsWho: false),
+      // `slip down the middle`: where a galop up or down always goes.
+      'who': _whoOf(b..drop('middle'), objectIsWho: false),
       'where': _where(b, const ['up', 'down', 'along', 'across']),
       'goBack': _flag(b, 'goBack'),
       'destination': _dest(b),
@@ -1708,15 +1966,25 @@ class _Reader {
   }
 
   Figure? readLine(int beats) {
-    // Split at the one `as`/`while` a meanwhile may have.
+    // Split at each `as`/`while`: a meanwhile of up to [kMaxMeanwhileSides]
+    // sides. A line that opens with `as` or `while` (`As 1s cast, 2s lead
+    // up`) has its first side end at the first bare comma.
     final sides = <List<_Step>>[[]];
     String? lastConnector;
+    var opensWithAs = false;
+    if (at(pos) == 'as' || at(pos) == 'while') {
+      opensWithAs = true;
+      pos++;
+    }
     while (!atEnd) {
       if (sides.last.isNotEmpty) {
-        final connector = takeConnector();
+        var connector = takeConnector();
         if (connector == null) return null;
+        if (opensWithAs && sides.length == 1 && connector == ',') {
+          connector = 'as';
+        }
         if (connector == 'as' || connector == 'while') {
-          if (sides.length == 2) return null;
+          if (sides.length == kMaxMeanwhileSides) return null;
           sides.add([]);
         }
         lastConnector = connector;
@@ -1771,6 +2039,9 @@ class _Reader {
     if (lastConnector != null && sides.last.isEmpty) return null;
     final built = [for (final side in sides) _inheritWho(side)];
     if (built.any((side) => side.isEmpty)) return null;
+    // `As 1s cast` with no second side says nothing more than `1s cast`
+    // with a word left over.
+    if (opensWithAs && sides.length == 1) return null;
     if (sides.length == 1) return _assemble(built.single, beats);
     final figures = [for (final side in built) _assemble(side, 0)];
     if (figures.any((f) => f == null)) return null;
@@ -1828,12 +2099,23 @@ class _Reader {
     return word;
   }
 
-  /// `back [by the left] [to place]` as a return of the star before it, or
-  /// null when [pos] is not one.
+  /// `back` as a step of its own after the step before it, or null when
+  /// [pos] is not one:
+  /// - after a star, `back [by the left] [to place]` is a second star back to
+  ///   place (§5.4, §8.1); after a chain, which crosses back as a star turns
+  ///   back, a second chain back to place (implementer's call);
+  /// - after a lead or a balance, whose `where` holds `back`, `back` is a
+  ///   second one back (`lead down and back`, `corners balance forward and
+  ///   back`), with a lead's destination when the line states one.
   _Step? readReturn(List<_Step> side) {
     if (side.isEmpty || at(pos) != 'back') return null;
     final previous = side.last;
-    if (previous.move != 'ecd_star') return null;
+    if (previous.move == 'ecd_lead' || previous.move == 'ecd_balance') {
+      return readWhereBack(previous.move);
+    }
+    if (previous.move != 'ecd_star' && previous.move != 'ecd_chain') {
+      return null;
+    }
     // `back to place`/`back home` are destinations of the star's own reading.
     final start = pos;
     pos++;
@@ -1852,7 +2134,23 @@ class _Reader {
       pos = start;
       return null;
     }
-    return _Step('ecd_star', {'hand': ?hand, 'destination': 'place'});
+    return _Step(previous.move, {'hand': ?hand, 'destination': 'place'});
+  }
+
+  /// `back [to <destination>]` after a lead (a balance takes no destination):
+  /// [move] again with `where = back`.
+  _Step? readWhereBack(String move) {
+    final start = pos;
+    pos++;
+    final bag = _Bag();
+    if (move == 'ecd_lead' && !atEnd && !_boundaryWords.contains(at(pos))) {
+      takeDestination(bag);
+    }
+    if (!atEnd && !_boundaryWords.contains(at(pos))) {
+      pos = start;
+      return null;
+    }
+    return _Step(move, {'where': 'back', 'destination': ?_dest(bag)});
   }
 
   _Step? readStep() {
@@ -2010,9 +2308,26 @@ class _Reader {
   }
 
   /// The dancer phrase at [i]: its selector and length.
+  ///
+  /// One `the` before one (`3s gate the 2s`, `the first corners`) adds
+  /// nothing. (`to the top` after a movement is where it ends, which
+  /// [_Reader.takeDestination] reads before any dancers.)
   (String, int)? dancerAt(int i) {
     final word = at(i);
     if (word == null) return null;
+    if (word == 'the') {
+      if (at(i + 1) == 'the') return null;
+      final named = dancerAt(i + 1);
+      return named == null ? null : (named.$1, named.$2 + 1);
+    }
+    // `M1`, `W2`, `1M`: a couple's man or woman (`role1`, `role2`), as the
+    // contra vocabulary reads `M1` (`dance_vocabulary.dart`).
+    final code = _roleCode.firstMatch(word);
+    if (code != null) {
+      final n = int.parse(code[2] ?? code[3]!);
+      final role = (code[1] ?? code[4]) == 'm' ? 'Role1' : 'Role2';
+      return ('${_coupleTokens[n - 1]}$role', 1);
+    }
     // Single dancers: `1st role2`, `role2 1`, `first role1`.
     final ordinal = _ordinals[word];
     if (ordinal != null && ordinal <= 4) {
@@ -2079,6 +2394,9 @@ class _Reader {
     return null;
   }
 
+  /// `m1`, `w2`, `1m`, `2w`: couple 1 to 4.
+  static final RegExp _roleCode = RegExp(r'^(?:([mw])([1-4])|([1-4])([mw]))$');
+
   static String? _roleOf(String? word) => switch (word) {
     'role1' || 'role1s' => 'Role1',
     'role2' || 'role2s' => 'Role2',
@@ -2117,6 +2435,7 @@ class _Reader {
       takeRingSize(bag) ||
       takeFixed(bag) ||
       takeWhere(bag) ||
+      takeMiddle(bag) ||
       takeObject(bag);
 
   /// A phrase after a movement that starts with a comma or `and`: `and back`,
@@ -2139,7 +2458,17 @@ class _Reader {
     if (at(pos) == 'and' || at(pos) == ',') {
       pos++;
       if (takeFacing(bag)) return true;
-      if (at(start) == ',' && (takeDestination(bag) || takeStyleWho(bag))) {
+      // `, passing by the right shoulder`, `, by the right`: the side, as it
+      // would read with no comma. `, finishing in same places`, and after
+      // `and` a destination that says it ends the movement (`and finish in
+      // original places`).
+      final ends = at(start) == ','
+          ? takeDestination(bag) ||
+                takeStyleWho(bag) ||
+                takeShoulder(bag) ||
+                (const {'by', 'giving'}.contains(at(pos)) && takeHand(bag))
+          : _finishWords.contains(at(pos)) && takeDestination(bag);
+      if (ends) {
         final next = at(pos);
         if (next == null || _boundaryWords.contains(next)) return true;
       }
@@ -2147,6 +2476,15 @@ class _Reader {
     }
     return false;
   }
+
+  /// The words a destination may open with that say a movement ends there.
+  static const Set<String> _finishWords = {
+    'finishing',
+    'finish',
+    'ending',
+    'end',
+    'ends',
+  };
 
   bool _undo(int start) {
     pos = start;
@@ -2307,25 +2645,60 @@ class _Reader {
   bool takeShoulder(_Bag bag) {
     final start = pos;
     if (const {'by', 'passing', 'over', 'pass'}.contains(at(pos))) {
+      // `passing by the right shoulder`.
+      if (at(pos) == 'passing' && at(pos + 1) == 'by') pos++;
       pos++;
       if (at(pos) == 'the') pos++;
     }
-    final side = _sideWords[at(pos) ?? ''];
-    final noun = at(pos + 1);
-    if (side == null || (noun != 'shoulder' && noun != 'shoulders')) {
+    // `Rsh`, `Lsh`: one word for the side and the shoulder.
+    final short = _shoulderWords[at(pos) ?? ''];
+    final side = short ?? _sideWords[at(pos) ?? ''];
+    final noun = short != null ? null : at(pos + 1);
+    if (side == null ||
+        (short == null &&
+            noun != 'shoulder' &&
+            noun != 'shoulders' &&
+            noun != 'sh')) {
       return _undo(start);
     }
+    final length = short != null ? 1 : 2;
     // `right shoulder round` is the movement's own name.
-    if (at(pos + 2) == 'round') return _undo(start);
+    if (at(pos + length) == 'round') return _undo(start);
     if (!bag.put('shoulder', side)) return _undo(start);
+    pos += length;
+    return true;
+  }
+
+  /// `rsh`, `lsh`: a side and a shoulder in one word.
+  static const Map<String, String> _shoulderWords = {
+    'rsh': 'right',
+    'lsh': 'left',
+  };
+
+  /// `the middle` after `up` or `down` (`lead down the middle`), where a lead
+  /// or a galop up or down the set goes; no other movement reads it.
+  bool takeMiddle(_Bag bag) {
+    final where = bag.peek('where');
+    if (where != 'up' && where != 'down') return false;
+    if (at(pos) != 'the' ||
+        !const {'middle', 'centre', 'center'}.contains(at(pos + 1)) ||
+        const {'couple', 'couples'}.contains(at(pos + 2))) {
+      return false;
+    }
+    if (!bag.put('middle', true)) return false;
     pos += 2;
     return true;
   }
 
   bool takeSide(_Bag bag) {
     final start = pos;
-    final toThe = at(pos) == 'to' && at(pos + 1) == 'the';
-    if (toThe) pos += 2;
+    // `to the left`, or `to left` as some write it (but `to right file` is
+    // to the dancers).
+    final toThe =
+        at(pos) == 'to' &&
+        (at(pos + 1) == 'the' ||
+            (_sideWords.containsKey(at(pos + 1)) && dancerAt(pos + 1) == null));
+    if (toThe) pos += at(pos + 1) == 'the' ? 2 : 1;
     final side = _sideWords[at(pos) ?? ''];
     if (side == null || !bag.put('side', side)) return _undo(start);
     if (toThe) bag.put('sideToThe', true);
@@ -2410,9 +2783,9 @@ class _Reader {
   }
 
   bool takeRingSize(_Bag bag) {
-    // `circle four`, `circle of six`, `hands six`.
+    // `circle four`, `circle of six`, `circle hands six`, `circle 4 hands`.
     final start = pos;
-    if (at(pos) == 'of') pos++;
+    if (at(pos) == 'of' || at(pos) == 'hands') pos++;
     final n = _counts[at(pos) ?? ''];
     if (n == null || n < 4 || n.isOdd) return _undo(start);
     // A count before `places`/`changes` is not a ring.
@@ -2422,6 +2795,9 @@ class _Reader {
     }
     if (!bag.put('ringSize', n)) return _undo(start);
     pos++;
+    if (at(start) != 'hands' && at(pos) == 'hands' && at(pos + 1) != 'across') {
+      pos++;
+    }
     return true;
   }
 
@@ -2651,9 +3027,11 @@ Figure _withSpan(Figure container, int beats) =>
 /// import's English rows, and the export's join check, which must read a line
 /// back as the import will), by the ECD grammar
 /// ([parseEcdFigureLine], which reads a sequence such as `partners set and
-/// turn single`). A `;` line it keeps as one custom is read clause by clause
+/// turn single`). A `;` line is read clause by clause first
 /// ([recognizeEcdLine]), as the dance editor reads one, unless it has a bar
-/// range, which the editor too keeps whole. The line's count goes on its first
+/// range, which the editor too keeps whole; only when a clause does not read
+/// on its own is the line read whole, where its `;` joins a sequence
+/// ([parseEcdFigureLine]). The line's count goes on its first
 /// figure and its progression mark on the last; as an import reads any
 /// counted `;` line (#2602), and unlike the editor, a later figure with no
 /// count of its own stores 0, sharing the line's count (a sequence keeps the
@@ -2677,8 +3055,9 @@ List<Figure> readEcdLineFigures(
   // A line with a bar range (`(1-4) partners set; (5-8) turn single`) keeps
   // its one reading, as the editor keeps such a line whole: a clause read on
   // its own would take its range for a note and lose the count.
+  // Clauses first, though the whole line may read too (as a sequence): the
+  // export joins figures with `; ` and reads each back as its own figure.
   if (whole == null ||
-      !whole.isCustom ||
       clauses.length < 2 ||
       ecdBarCount(text, meter: meter) != null ||
       clauses.any((c) => ecdBarCount(c, meter: meter) != null)) {
