@@ -147,8 +147,9 @@ Finder _marker(String id) => find.descendant(
   matching: find.byKey(ValueKey('suggestion-rule-marker-$id')),
 );
 
-/// Chooses Suggested and pumps, with real time for the ranking isolate and
-/// the rule check, until [done] holds, failing after a deadline.
+/// Chooses Suggested and pumps, with real time for the ranking isolate, until
+/// [done] holds, failing after a deadline. The rule check needs no real time:
+/// it runs on fake time, in the pumps.
 Future<void> _suggest(WidgetTester tester, bool Function() done) async {
   await tester.tap(
     find.descendant(
@@ -223,18 +224,25 @@ void main() {
 
   testWidgets('with Event rules off, or no rules applied, nothing is marked '
       'and no candidate is checked', (tester) async {
-    for (final (rulesOn, applied) in [(false, true), (true, false)]) {
+    // The first case is the control: with rules on and applied, the same
+    // wait sees the mark, so a check the other two made would be seen too.
+    for (final (rulesOn, applied) in [
+      (true, true),
+      (false, true),
+      (true, false),
+    ]) {
       final (repos, dances) = await _seed(applied: applied);
       await _pump(tester, repos, rulesOn: rulesOn);
       await _suggest(tester, () => _ranked(tester));
-      // Give a stray check every chance to land.
-      for (var i = 0; i < 5; i++) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)),
-        );
-        await tester.pump();
-      }
+      // A check starts beside the ranking, not after it, and runs on fake
+      // time: settling once the ranking has landed lets any check land too.
+      await tester.pumpAndSettle();
       final reason = 'rules on: $rulesOn, applied: $applied';
+      if (rulesOn && applied) {
+        expect(_marker('d-n'), findsOneWidget, reason: 'control: $reason');
+        await tester.pumpWidget(const SizedBox());
+        continue;
+      }
       expect(
         find.descendant(
           of: _picker,

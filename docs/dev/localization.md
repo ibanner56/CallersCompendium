@@ -207,7 +207,10 @@ startup or select an unsupported option:
   `DateFormatPref.custom` is untrusted free-form input. `parseCustomDatePattern`
   length-caps it (`kMaxCustomDatePatternLength`), allowlists tokens (`yyyy`/`yy`,
   `MM`/`MMM`/`MMMM`, `d`/`dd`) and separators (`-` `/` `.` space `,`), builds
-  only bounded, backreference-free matchers (ReDoS-safe), never surfaces raw
+  only matchers that repeat no group, hold no backreference and put no two
+  repeats side by side (one separator repeat between two fields, however many
+  separators the pattern writes there), so a failed match cannot backtrack
+  out of control (ReDoS), never surfaces raw
   error text, and validates produced dates as real calendar dates within
   1900–2100. Written-out month tokens are matched against a **fixed allowlist**
   of the known month names (a finite, regex-escaped alternation — never a free

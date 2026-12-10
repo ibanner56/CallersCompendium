@@ -395,10 +395,7 @@ void main() {
           venueChoices: VenueChoiceSource(repos: repos),
           onChanged: () => changes++,
         );
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 200)),
-        );
-        await tester.pump();
+        await tester.pumpAndSettle();
 
         expect(find.text('Any venue'), findsOneWidget);
         await tester.tap(find.byKey(const ValueKey('facet-history-venue')));
@@ -440,10 +437,7 @@ void main() {
         venueChoices: VenueChoiceSource(repos: repos),
         onChanged: () {},
       );
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 200)),
-      );
-      await tester.pump();
+      await tester.pumpAndSettle();
       final chip = find.byKey(const ValueKey('facet-history-venue'));
       expect(
         find.descendant(of: chip, matching: find.text('Town Hall')),
@@ -456,10 +450,7 @@ void main() {
 
       // Renamed: the chip follows the record.
       await repos.venues.upsert(Venue(id: 'v1', name: 'Grange Hall'));
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 200)),
-      );
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(
         find.descendant(of: chip, matching: find.text('Grange Hall')),
         findsOneWidget,
@@ -477,10 +468,7 @@ void main() {
         venueChoices: VenueChoiceSource(repos: repos),
         onChanged: () {},
       );
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 200)),
-      );
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('facet-history-venue')), findsNothing);
       expect(within('3'), findsOneWidget);
     });

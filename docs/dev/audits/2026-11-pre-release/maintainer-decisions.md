@@ -1,8 +1,8 @@
-# Maintainer decisions, pre-release audit (2026-11-26 to 2026-12-09)
+# Maintainer decisions, pre-release audit (2026-11-26 to 2026-12-10)
 
-The maintainer (ibanner56) answered these questions on the pre-release audit's decision sheet, a private page in the audit lead's session, between 2026-11-26 22:07 UTC and 2026-12-09 17:41 UTC. Questions 83 to 89, the last seven, came after v0.11.0-beta and v0.11.1-beta and settle the follow-ups the audit left. Code comments, tests and documents on `main` cite them as "decision sheet question N"; each has a heading below.
+The maintainer (ibanner56) answered questions 1 to 89 on the pre-release audit's decision sheet, a private page in the audit lead's session, between 2026-11-26 22:07 UTC and 2026-12-09 17:41 UTC. Questions 83 to 89, the sheet's last seven, came after v0.11.0-beta and v0.11.1-beta and settle the follow-ups the audit left. Code comments, tests and documents on `main` cite them as "decision sheet question N"; each has a heading below. Questions 90 and 91 came after the sheet: the audit lead asked them in its session's chat on 2026-12-09 23:23 UTC, the maintainer answered there on 2026-12-10, and they are cited as "question 90" and "question 91". Question 91's five follow-ups, asked and answered in the same chat on 2026-12-10, are cited as its follow-ups 1 to 5.
 
-Each entry gives the question as the sheet put it, the options it offered, the option the maintainer chose (or says that none was chosen), and the maintainer's own note verbatim where they left one. A paragraph in italics is the audit lead's, not the maintainer's. *(differs from the recommendation)* marks a choice other than the one the sheet recommended. The recommendations, and the wording of every question, were the audit lead's (an agent's), not the maintainer's. "S" numbers (S18, S26, ...) name the audit's fix sessions.
+Each entry gives the question as the sheet put it (for questions 90 and 91, as the chat put it, word for word), the options it offered, the option the maintainer chose (or says that none was chosen), and the maintainer's own note verbatim where they left one. A paragraph in italics is the audit lead's, not the maintainer's. *(differs from the recommendation)* marks a choice other than the one the sheet recommended. The recommendations, and the wording of every question, were the audit lead's (an agent's), not the maintainer's. "S" numbers (S18, S26, ...) name the audit's fix sessions.
 
 ## Question 1: English and square dances lose the caller's dialect after the update
 
@@ -1144,7 +1144,7 @@ Since #2677, when the app takes away an Undo that is the only way back (a delete
 
 **Decision:** (a) Fix it: when a revived Undo reaches the front of the queue, check again, and let a plain message waiting behind it go first. Answered 2026-12-09 17:40 UTC.
 
-*Done in #2822. Two conditions in that fix, and a further fix it makes, were the implementer's choices, not this answer's; F-04's outcome in `findings.md` records them.*
+*Done in #2822. Two conditions in that fix, and a further fix it makes, were the implementer's choices, not this answer's; F-04's outcome in `findings.md` records them. The maintainer approved all three on 2026-12-10 (question 90), though that question stated only half of the first.*
 
 ## Question 84: The App Store Connect key is written to the iOS build machine, where nothing reads it
 
@@ -1227,3 +1227,48 @@ You said on 3 December not to file these. Listed so the set is complete. First: 
 **Decision:** (a) Keep your answer: no issue and no fix. Answered 2026-12-09 17:41 UTC.
 
 *The maintainer had already answered this in chat on 2026-12-03 ("No", to filing them); the sheet listed it so the set was complete.*
+
+## Question 90: Do you approve the three calls I made in Q83's fix?
+
+**Findings:** F-04
+
+None of them was in your answer, and `findings.md` records them as my choices. I recommend approving all three.
+
+- a) An Undo the app brings back doesn't step aside for a message that stays until you close it, such as new events with Review. This narrows what #2677 did. The alternative I rejected leaves the Undo stuck behind Review until you close Review.
+- b) An Undo with a time limit stays in front if stepping aside would make it wait for you to close another message. The alternative I rejected could leave it waiting there with no end.
+- c) An Undo you closed, or that ran out of time, is no longer brought back or merged into a later Undo while it's leaving. I found this bug during the work. The alternative was to leave it for a separate PR.
+
+**How to answer:** "90 yes", or "90 a no" for a call to undo.
+
+**Decision:** "Yes", all three. Answered 2026-12-10 04:28 UTC.
+
+*(a) gave half of the first condition in F-04's outcome: that the message must close by itself. It did not mention the other half, that nothing ahead of that message may wait for the user to close it. `findings.md` gives both.*
+
+## Question 91: Shall I file one issue for the test time limits left after #2820?
+
+Five test files still fail if a step takes longer than a fixed time (9 checks in all): `ical_feed_test`, `author_tokenizer_test`, `program_title_date_test`, `custom_date_pattern_test` and `single_instance_guard_test`. That breaks your rule that tests mustn't depend on timing. #2820 fixed four others the same way, with a step count. The two benchmark tests are timing by design and are left out. I recommend yes: one issue, fixed later.
+
+**Decision:** "Fix them now" *(differs from the recommendation)*. Answered 2026-12-10 04:28 UTC.
+
+*Eight of the nine are fixed in the change that adds this entry; the ninth is not. That was the implementer's call, which the maintainer accepted afterwards (follow-up 1 below). The question said "the same way, with a step count"; that held only for the COUNT-series guard, through a new test beside it, and how each was replaced was the implementer's choice:*
+
+- *The six that read text with Dart's RegExp, whose work cannot be counted from outside, check instead that the patterns repeat no group, hold no backreference and put no two repeats side by side, and that what is read is capped.*
+- *The COUNT-series guard checks the feed's cap through which series are read, and a new test beside it counts the days one walk asks about.*
+- *The trickling-peer guard keeps only its wait for the cut, which a deadline each byte restarted would never meet. That wait still runs on real timers, with a 10-second deadline, the form the maintainer's rules allow ("wait on a condition with a deadline"); it no longer checks that the cut comes at the configured 300 ms.*
+- *The ninth, the folded-line guard, still fails if the parse runs longer than a fixed time, now a one-minute deadline in place of 20 seconds. The time it guards goes on copying strings, which no count of the reader's steps can see.*
+
+*Checking the shapes also found that a custom date format with different separators side by side between two fields (`dd - - MM yyyy`) made the title-date reader take 40 seconds on a 200-character title; the same change fixes that.*
+
+### Question 91's follow-ups
+
+Asked in the same chat on 2026-12-10, once the change was ready, and answered there the same day. The chat numbered them 1 to 5; they are cited as question 91's follow-ups 1 to 5. As asked, word for word:
+
+1. **Folded-line test:** it still has a time limit, now a 1-minute deadline instead of 20 seconds. The old 20-second limit never actually fired on that bug, because the parse never returned. I recommend accepting it.
+2. **Trickling-connection test:** it no longer checks that the cut comes near the server's 300 ms deadline, so a server with a 6-second deadline would also pass. I recommend accepting it.
+3. **Custom date freeze:** I fixed it in this PR without asking, because the new test fails on the old code. I recommend approving that.
+4. **Fixed delays:** four of them in `single_instance_guard_test.dart` wait a fixed time and then assert. Two of those assert that something did not happen, which a wait-for-condition can't show without a new signal from the server. Survey them all and propose a fix? My recommendation: yes, as separate work after this PR, and I won't file an issue without your go-ahead.
+5. **Test-only annotation:** add `meta` as an app dependency, so the app's test-only custom-date accessor can carry `@visibleForTesting`. I recommend no; the `ForTesting` name suffix is enough.
+
+**Decision:** "1. Sure", "2. Sure", "3. Sure", "4. Fix it next", "5. Agreed". Answered 2026-12-10. Follow-ups 1, 2, 3 and 5 as recommended.
+
+*Follow-up 4's answer goes further than the recommendation: it asks for the fix itself, as the next piece of work, not only a survey and a proposal. No issue was filed.*

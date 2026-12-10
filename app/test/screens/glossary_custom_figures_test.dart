@@ -372,11 +372,7 @@ void main() {
     }
 
     Future<void> save(WidgetTester tester) async {
-      await tester.runAsync(() async {
-        await tester.tap(find.byKey(const ValueKey('compound-editor-save')));
-        await tester.pump();
-        await Future<void>.delayed(const Duration(milliseconds: 50));
-      });
+      await tester.tap(find.byKey(const ValueKey('compound-editor-save')));
       await tester.pumpAndSettle();
     }
 

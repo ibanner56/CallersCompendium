@@ -51,6 +51,7 @@ import 'support/saved_searches.dart';
 import 'support/test_repositories.dart';
 import 'support/l10n_harness.dart';
 import 'support/noop_sync_transport.dart';
+import 'support/pump_until.dart';
 import 'support/screen_size.dart';
 import 'support/text_scale.dart';
 
@@ -270,8 +271,11 @@ void main() {
       final originalShare = shareFilesViaSheet;
       final originalDesktop = isDesktopPlatform;
       PathProviderPlatform.instance = _TempPathProvider(temp.path);
-      shareFilesViaSheet = (_) async =>
-          ShareResult('', ShareResultStatus.dismissed);
+      var shared = 0;
+      shareFilesViaSheet = (_) async {
+        shared++;
+        return ShareResult('', ShareResultStatus.dismissed);
+      };
       isDesktopPlatform = () => false;
       addTearDown(() {
         PathProviderPlatform.instance = originalPaths;
@@ -283,12 +287,14 @@ void main() {
       await _pumpGeneral(tester, repos, saver: saveBackupToFile);
       await tester.tap(find.byKey(const ValueKey('backup-export-button')));
       // The real saver does temp-file I/O, which fake async can't advance.
-      for (var i = 0; i < 20; i++) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 50)),
-        );
-        await tester.pump(const Duration(milliseconds: 50));
-      }
+      // The share sheet is its last step; what follows a dismissal runs on
+      // fake time, so settling finishes it.
+      await pumpUntil(
+        tester,
+        () => shared == 1,
+        description: 'the share sheet to be offered',
+      );
+      await tester.pumpAndSettle();
 
       expect(find.text('Backup exported.'), findsNothing);
       expect(

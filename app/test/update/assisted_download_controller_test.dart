@@ -20,6 +20,7 @@ import 'package:http/testing.dart';
 import 'package:path/path.dart' as p;
 
 import '../support/test_repositories.dart';
+import '../support/wait_until.dart';
 
 /// A stable manifest whose only artifact targets [platform]/[arch].
 String _manifest({
@@ -239,10 +240,10 @@ void main() {
     // file open; stand in for what it leaves behind.
     final dir = captured!.parent..createSync(recursive: true);
     released.complete();
-    for (var i = 0; i < 20 && dir.existsSync(); i++) {
-      await Future<void>.delayed(const Duration(milliseconds: 10));
-    }
-    expect(dir.existsSync(), isFalse, reason: 'download dir left behind');
+    await waitUntil(
+      () => !dir.existsSync(),
+      description: 'the download directory to be removed',
+    );
   });
 
   test('a Linux reveal handoff completes and reports revealed', () async {
@@ -480,14 +481,14 @@ void main() {
     expect(c.downloadStatus, AssistedDownloadStatus.downloading);
     // Let the (async) temp-dir resolution + per-attempt subdirectory creation
     // run so the downloader is invoked and captures the cancel token before we
-    // cancel. Both are real (if fast) I/O ops, so poll briefly rather than
-    // assuming a single event-loop turn suffices.
-    for (var i = 0; i < 50 && captured == null; i++) {
-      await Future<void>.delayed(const Duration(milliseconds: 1));
-    }
+    // cancel. Both are real (if fast) I/O ops, so wait for the capture rather
+    // than assuming a single event-loop turn suffices.
+    await waitUntil(
+      () => captured != null,
+      description: 'the downloader to be invoked',
+    );
 
     c.cancelDownload();
-    expect(captured, isNotNull);
     expect(captured!.isCancelled, isTrue);
 
     gate.complete(DownloadOutcome.cancelled());

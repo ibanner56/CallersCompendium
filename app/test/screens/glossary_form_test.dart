@@ -151,11 +151,7 @@ void main() {
     await tester.ensureVisible(termChoice);
     await tester.tap(termChoice);
     await tester.pumpAndSettle();
-    await tester.runAsync(() async {
-      await tester.tap(find.byKey(const ValueKey('compound-editor-save')));
-      await tester.pump();
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-    });
+    await tester.tap(find.byKey(const ValueKey('compound-editor-save')));
     await tester.pumpAndSettle();
 
     final saved = (await tester.runAsync(repos.userGlossary.listAll))!;

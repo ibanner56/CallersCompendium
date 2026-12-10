@@ -1596,32 +1596,56 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
         ],
         if (visibleLinks.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.lg),
-          SelectableLine(
-            child: Text(
-              l10n.danceSectionLinks,
-              style: theme.textTheme.titleMedium,
+          // Folded until asked for: a dance can carry a long list of videos
+          // and sources that would push the sections below it off the screen.
+          // Collapsed, the rows are not built at all. The PageStorageKey keeps
+          // the open state when the page scrolls the section out of the
+          // ListView and back; the dance id stops it carrying over when the
+          // wide Collection pane swaps in another dance on the same route.
+          KeyedSubtree(
+            key: const ValueKey('dance-links-section'),
+            child: ExpansionTile(
+              key: PageStorageKey<String>('dance-links-${dance.id}'),
+              dense: true,
+              // No outline: the other sections here are bare headings.
+              shape: const Border(),
+              collapsedShape: const Border(),
+              tilePadding: EdgeInsets.zero,
+              childrenPadding: EdgeInsets.zero,
+              expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+              title: SelectableLine(
+                child: Text(
+                  l10n.danceSectionLinks,
+                  style: theme.textTheme.titleMedium,
+                ),
+              ),
+              children: [
+                for (final link in visibleLinks)
+                  _LinkRow(
+                    form: dance.form,
+                    key: ValueKey('link-row-${link.id}'),
+                    link: link,
+                    relatedDanceTitle: link.kind == LinkKind.relatedDance
+                        ? (detail.relatedDanceTitles[link.targetDanceId ??
+                                  ''] ??
+                              l10n.danceMissingRelated)
+                        : null,
+                    // Routed through [_openDance] rather than pushing inline:
+                    // this was a second, un-awaited copy of the same navigation,
+                    // so a dance renamed on the pushed screen left this row
+                    // showing the old title (issue #768).
+                    onTap:
+                        link.kind == LinkKind.relatedDance &&
+                            link.targetDanceId != null &&
+                            detail.relatedDanceTitles.containsKey(
+                              link.targetDanceId,
+                            )
+                        ? () => _openDance(link.targetDanceId!)
+                        : null,
+                  ),
+              ],
             ),
           ),
-          for (final link in visibleLinks)
-            _LinkRow(
-              form: dance.form,
-              key: ValueKey('link-row-${link.id}'),
-              link: link,
-              relatedDanceTitle: link.kind == LinkKind.relatedDance
-                  ? (detail.relatedDanceTitles[link.targetDanceId ?? ''] ??
-                        l10n.danceMissingRelated)
-                  : null,
-              // Routed through [_openDance] rather than pushing inline: this
-              // was a second, un-awaited copy of the same navigation, so a
-              // dance renamed on the pushed screen left this row showing the
-              // old title (issue #768).
-              onTap:
-                  link.kind == LinkKind.relatedDance &&
-                      link.targetDanceId != null &&
-                      detail.relatedDanceTitles.containsKey(link.targetDanceId)
-                  ? () => _openDance(link.targetDanceId!)
-                  : null,
-            ),
         ],
         if (dance.sourceCitations.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.lg),

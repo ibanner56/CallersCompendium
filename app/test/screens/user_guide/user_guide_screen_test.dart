@@ -9,6 +9,7 @@ import 'package:compendium_app/src/screens/user_guide/user_guide_doc_view.dart';
 
 import '../../support/fake_url_launcher.dart';
 import '../../support/l10n_harness.dart';
+import '../../support/pump_until.dart';
 
 Future<void> _pumpGuide(WidgetTester tester) async {
   // The guide is embeddable now (no self-Scaffold), so host it in a Scaffold —
@@ -467,10 +468,9 @@ void main() {
       tester,
       '![A screenshot that is missing](images/nope.png)',
     );
-    // Asset loading is real async; let the failed load land, then rebuild.
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 200)),
-    );
+    // Asset loading is real async. The caption is drawn only once the load
+    // has failed, so wait for it to appear.
+    await pumpUntilFound(tester, find.text('A screenshot that is missing'));
     await tester.pumpAndSettle();
 
     expect(find.text('A screenshot that is missing'), findsOneWidget);

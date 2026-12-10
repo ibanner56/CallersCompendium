@@ -168,11 +168,8 @@ void main() {
     final seeded = await _seed();
     final spy = _Spy();
     final on = await _pump(tester, seeded.repos, enabled: false, spy: spy);
-    // Give any stray check every chance to run before asserting none did.
-    for (var i = 0; i < 5; i++) {
-      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-      await tester.pump();
-    }
+    // A check runs on fake time, so settling lets any stray one land.
+    await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('program-rules')), findsNothing);
     expect(_strip, findsNothing);
@@ -180,9 +177,11 @@ void main() {
     expect(find.text('Breaks a rule'), findsNothing);
     expect(spy.calls, isEmpty);
 
-    // The same program with the feature on is checked: the seam is live.
+    // The same program with the feature on is checked: the seam is live,
+    // and the same wait sees the check.
     on.value = true;
-    await pumpUntilFound(tester, _strip);
+    await tester.pumpAndSettle();
+    expect(_strip, findsOneWidget);
     expect(spy.calls, isNotEmpty);
 
     // And turned off again, everything goes.

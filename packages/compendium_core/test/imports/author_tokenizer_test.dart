@@ -1,4 +1,5 @@
 import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/testing.dart';
 import 'package:test/test.dart';
 
 /// Unit tests for [splitAuthorNames] — the single canonical multi-author
@@ -185,16 +186,24 @@ void main() {
     });
   });
 
+  // Dart's RegExp backtracks, and its work cannot be counted from outside, so
+  // these check what keeps the split safe instead of timing it.
   group('ReDoS safety', () {
-    test('pathological repeated-delimiter input completes quickly', () {
+    test('the delimiter pattern repeats no group', () {
+      expect(regExpRepeatHazards(authorDelimiterPattern), isEmpty);
+    });
+
+    test('pathological repeated-delimiter input is cut to the field '
+        'limit', () {
       final pathological =
           '${List.filled(20000, 'and & , ; / + with').join(' ')}!';
-      final stopwatch = Stopwatch()..start();
-      splitAuthorNames([pathological]);
-      stopwatch.stop();
-      // A linear-time splitter processes this near-instantly; a backtracking
-      // regex on adversarial input would blow well past this bound.
-      expect(stopwatch.elapsed, lessThan(const Duration(seconds: 2)));
+      final issues = <ImportIssue>[];
+      // Read whole, the field would end in a name: the `!` past the limit.
+      expect(
+        splitAuthorNames([pathological], issues: issues),
+        isNot(contains('!')),
+      );
+      expect(issues.map((i) => i.code), ['author_field_truncated']);
     });
   });
 

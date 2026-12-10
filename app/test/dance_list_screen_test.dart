@@ -1360,9 +1360,6 @@ void main() {
       // Alpha's program moves to the Hall: its call count is still 1.
       final moved = (await repos.programs.getById('p1'))!;
       await repos.programs.update(moved.copyWith(venue: 'Hall'));
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 400)),
-      );
       await tester.pumpAndSettle();
       expect(_titles(tester), ['Bravo']);
     });

@@ -342,10 +342,7 @@ void main() {
     String text() => tester.widget<TextField>(field).controller!.text;
     expect(text(), '[if who is role2s then R else O]');
 
-    await tester.runAsync(() => repositories.userGlossary.upsert(zoom()));
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 50)),
-    );
+    await repositories.userGlossary.upsert(zoom());
     await tester.pumpAndSettle();
     expect(text(), '[if who is robins then R else O]');
     await save(tester);
