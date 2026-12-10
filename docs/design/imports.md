@@ -2450,7 +2450,39 @@ Which is which, derived from the code rather than from memory:
   still` as `stand_still`; and a whole `Hey 1 (…)` is a full hey, its pass
   list decoded as for `Hey (…)` (so `(WR;N2L;MR;PL)` is `pass1: role2s`,
   `pass2: nextNeighbors`, as the maintainer read it), and a hey's trailing
-  `, straightening out` is kept as its note. `parseFigureLines`
+  `, straightening out` is kept as its note. Six more came from the
+  2026-12-10 survey, each a wording the maintainer marked "Parser fix", and
+  each falls through unless the rest of its line reads:
+  `_tcbShoulderRoundGroup` reads `All four right shoulder round 1` as a
+  `shoulder_round` by `everyone`, and `First contra corner …` / `Second
+  contra corner …` by `firstCorners` / `secondCorners` (a shoulder round
+  that names its own dancer, `… shoulder round partner`, stays `custom`); `_tcbChainShifting`
+  keeps a chain's trailing `, shifting right to N2` as its note, after the
+  chain's own (`to partner; shifting right to N2`); `_tcbTwirlToSwap` reads
+  `Partner twirl to swap (ML,WR) (arky star through)` as `turn_as_couples`
+  (the maintainer's reading), its subject read as that move reads it (`N2
+  neighbor` is `nextNeighbors`) and its brackets kept as the note in the
+  source's words (`ML,WR; arky star through`); `_tcbTrailingPairCode` reads
+  `Men give-and-take neighbor N2` and `Partner P2 pass right` with the code
+  before the word, as `N2 neighbor` and `P2 partner` are read, for a give and
+  take or a pass by only (`P-1` and `N?` have no token and stay `custom`);
+  `_tcbArky` reads the line without `arky` and notes `role2 on the left,
+  role1 on the right` (the maintainer's "robin on the left, lark on the
+  right", stored in canonical role words so each dialect shows its own),
+  and keeps a right and left through's `with neighbor` or `with partner` in
+  the note, since the move has no dancer slot;
+  and `_tcbStarburst` reads `Starburst counterclockwise 1 (arc past N1)` as
+  a `starburst` with that direction and `travel` (the couples it arcs
+  past), the bracket as its note and `who`/`whom` marked assumed, since the
+  line names nobody. A starburst of `1/2` stays `custom` *(agent's call: a
+  count of couples passed is whole)*. These six sit in `tcbFigureFrontEnd`,
+  which `figureFanOutFrontEnds` also tries, so a typed figure (free-text
+  entry), a CSV import and Re-check of custom figures read these wordings
+  too, as they do every earlier entry of that front end. `parseFigureLines` also keeps
+  `Ones right shoulder round 1; woman one face out` as the shoulder round
+  with the note `role2 one face out` (a two-clause line only, after a
+  shoulder round only). `Ones do a right-hand Women chain to neighbor`
+  stays `custom`: `chain.who` holds only the roles. `parseFigureLines`
   also reads a Caller's Box line ending `, <group> shift <direction>` as the
   same line written with `||`, a `meanwhile` (the maintainer's reading). The
   sashay lines with a destination (`Ones sashay down center`) stay `custom`
@@ -2632,7 +2664,10 @@ has to be judged in its own context.
   `past each other`, or a bracket naming a dancer of that role, is that
   role's Rory O'More, `who: role2s`, bracket kept as the note (maintainer's
   choice, 2026-12-03; `ends`, a bracket naming anyone else, or a balance
-  naming another centre or hand keeps `twoPlaces`)), and directed promenade around the major set
+  naming another centre or hand keeps `twoPlaces`; the ones' or twos'
+  slide past their partner, `Ones slide right (past P)`, is theirs the same
+  way, and a couple's slide after a wave centred on other dancers is not
+  folded)), and directed promenade around the major set
   (→ structured turn plus a preserved note; a `to <dancer>` tail or
   `(to <dancer>)` annotation also fills `destination`, and its words stay in
   the note because the v30 render gate hides the clause at the `across`
@@ -3779,7 +3814,8 @@ Roles reach the decoder already canonicalized ("women face in" is stored as
 "role2s face in").
 
 **Deliberately still custom** (prefer-custom — the whole line must be accounted
-for): wave sizes we do not model (`wave of two/three/five/six/seven/eight`),
+for): wave sizes we do not model (`wave of two/three/five/six/seven/eight`;
+a subject's `balance wave of two` is the plain balance below),
 exotic formations (`intersecting`, `circular wave`), a diagonal wave of four
 that does not say which diagonal (`axis` has no value for it), two
 hand-holds by the same hand or with the same pair (`(N2R,N1R, women face in)`),
@@ -3838,6 +3874,32 @@ the wave carries its own beats and ends the previous phrase: that pair is not
 folded across the boundary, so the balance stays custom. Nothing checks that a wave is standing: a balance
 moves nobody, so the reading asserts no formation *(2026-11-24, Hudson: "try it and see"; the reading is
 the agent's call)*.
+
+Since the 2026-12-10 survey, where the maintainer marked these wordings
+"Parser fix", the ones and twos balance the same way (`Ones balance long wave
+in center (1R)`), and a one-hand code fills `balance.hand` (`R` right, `L`
+left) when its dancer is the subject's own (`1` the ones, `2` the twos, `M`
+the role1s, `W` the role2s) or is left out. A code naming other dancers, a
+numbered neighbour on the code (`(N1WL)`), or two hands (`(R;L)`, `(F;B)`)
+keeps the line custom *(agent's call: only the one-hand codes were asked for
+on this wave)*. The same pass reads a subject's `balance wave of two` as
+`balance` with the note `wave of two`, the maintainer's "the specified
+dancers balance, with hand set if specified": a one-hand code fills `hand`
+by the same rule, and a two-hand code (`(L;R)`) sets none and follows the
+note in its brackets (`wave of two; (L;R)`). A wave of two with no subject (`Balance wave of
+two (PR)`) stays custom.
+
+**A group's slide alone** (maintainer's ruling, 2026-12-10: a one-role slide
+reads as that role's Rory O'More). `Women slide right (past W)` on its own
+line, which no balance-wave fold took, becomes `rory_o_more` with that role
+as `who`, the slide's side, the bracket as the note, and `balance: false`
+stated (the move's default is a balance, which this line does not have). It
+is the slide the balance-wave fold reads, under the same rules: the bracket
+names no one, `each other`, or a dancer of that role, and a couple's
+(`Ones slide right (past P)`) names their partner. The fold still takes the
+slide when a balance wave precedes it. The slide stays custom straight after
+a wave whose stated centre is other dancers *(agent's call)*. The pass runs
+with the centre-wave balances above, over the whole dance.
 
 **Two-line give and take.** `<role> go forward` followed by `<role> bring back
 partner` (or `neighbor`), the same role on both lines, folds into one
