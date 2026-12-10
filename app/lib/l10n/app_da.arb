@@ -7842,6 +7842,10 @@
   "@importReviewCommitProgress": {
     "x-sourceSha256": "638a82e1af18343b000eb7a1690db38a44a87a31536ccb6b4496c6ae9265759d"
   },
+  "importReviewCommitFinishing": "Afslutter importen…",
+  "@importReviewCommitFinishing": {
+    "x-sourceSha256": "60f34aab3336f6605353144b0b30bac1e6092b7be9f1707a1c5ae0b2d20e816e"
+  },
   "importReviewTitleListPasted": "{count, plural, =1{1 indsat titel} other{{count} indsatte titler}}",
   "@importReviewTitleListPasted": {
     "x-sourceSha256": "e524b5247662541304b96807c83d4083646529514f126b7c2fca33e917ac08b9"
@@ -8561,6 +8565,10 @@
   "importDanceOrganiserEventsNotes": "Noter om disse arrangementer og tids- eller honorartekst, der ikke kan læses som sådan, bliver programnoter, som synkroniseres til dine enheder og kan stå i programlister og filer, du deler.",
   "@importDanceOrganiserEventsNotes": {
     "x-sourceSha256": "8d239a5a4423b99e304a4fbe7941d15c290d10f61e9f5f834ffae1f1b691c4f1"
+  },
+  "importDanceOrganiserDancesUnreadable": "{count, plural, =1{{count} dans kunne ikke læses; arrangementerne kan stadig importeres:} other{{count} danse kunne ikke læses; arrangementerne kan stadig importeres:}}",
+  "@importDanceOrganiserDancesUnreadable": {
+    "x-sourceSha256": "f41e41584199e6f1201e32827d5d874780adbba66b317712405b6c43b521e8ae"
   },
   "importDanceOrganiserEventTimeLabel": "Tid",
   "@importDanceOrganiserEventTimeLabel": {

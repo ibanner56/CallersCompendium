@@ -44,7 +44,7 @@ fetch → RawRecord → parse → StructuredDraft → canonicalize → dedupe �
 | **canonicalize** | Free text through the dialect `canonicalize()` chokepoint; terms/synonyms (incl. legacy "gypsy") mapped to canonical vocabulary; recognized formation strings map to the enum, with only source-specific detail retained separately. |
 | **dedupe** | Match by (source, externalId) first — re-import replaces only the matched dance's choreography (figures, formation, progression, with the form, meter, key and phrase structure they need) and updates its provenance; see *Re-import replaces only the choreography*. Otherwise fuzzy (NFC-composed, normalized title + author) → user chooses link/duplicate/skip. Each title is keyed as written and with any trailing article fronted (`dedupeTitleKeys`, #1976), and two titles match exactly when their keys overlap: a library dance stored as "Bastringue, La" matches an incoming "La Bastringue", while "Thanks, Les" still matches "Thanks Les". A title with a Caller's Companion date padded onto it (two or more spaces, then a year: `splitCcNameTail`) is keyed without the date too, fronted or not, so a dance imported as "Jack's Maggot   1702" before the importer took the date off matches the same dance pasted again as "Jack's Maggot" (implementer's call; the possible-match core keys drop the date the same way). In the fuzzy tier, only exactness uses the fronted and dateless keys: an exact entry scores as the same title, and every other entry is scored on the titles as written, so a near-miss is no closer for its article. `normalizeTitle` itself, the sync key, is unchanged. A title that normalizes to nothing (non-Latin or punctuation-only — `normalizeTitle` keeps `[a-z0-9]`) is never scored against another and never auto-linked: it carries no identity signal, and `'' == ''` once scored every such dance 1.0 against every other. The index is a pre-batch snapshot, so `plan` also tracks `(source, externalId)` within the batch: a repeat is dropped and the kept record carries a `duplicate_external_id_in_batch` warning, so one batch can never commit two dances under one provenance key. Free-text imports feed their raw author names (see *Author resolution*) into this signal. An exact-normalized-title match with an overlapping tokenized author set is always a **confident match** (`DedupeCandidate.confident` / `DedupeVerdict.hasConfidentMatch`, issue #685) — it is guaranteed to surface as `ambiguous` regardless of how the score threshold is tuned, so inconsistent author-string formatting across sources can never silently resolve to `isNew`. Non-interactive callers never silently duplicate a confident match whose figures are identical: the title-list program import skips it, and the ContraDB program import links its slot to the existing dance (INTAKE-3; see *Program-import path*). Below the fuzzy tier, `DedupeVerdict.possibleMatchIds` lists dances that are **possibly** the same under a differently written title (see *Possible matches under another title*); it never changes the verdict. |
 | **review** | Batch imports land in a review queue: per-dance parse quality score (% structured vs unrecognized figures), side-by-side raw vs parsed. Each row carries its own choice (new / re-import / link / duplicate / skip); a re-import match or possible match defaults to **skip** (#446), and bulk controls set every matched dance to Re-import or Skip and every possible match to Skip in one tap. A row whose only matches are *possible matches under another title* (#1907) is not a possible match in this sense: it keeps the **new** default and the bulk controls leave it alone. Two warnings count the existing dances a commit would change: one the dances links replace, one the dances re-imports update (only their choreography, and how many of them also take the title and credit). A target named by both counts as replaced. Nothing silently mutates existing user data. |
-| **commit** | Per-record: each dance commits in its own transaction and a failing record is rolled back on a best-effort basis (author writes and variation link-backs are separate operations, and a cleanup that itself fails leaves rows behind that Undo can remove); the batch as a whole is not one transaction. The commit reports `(done, total)` per record; the review screen shows that count for the generic, `.USR`, spreadsheet and published-collection commits, while the shared-bundle commit and per-row Edit show an indeterminate spinner; provenance row written (except for a spreadsheet's rows, which record none: see *6. A spreadsheet*); author names resolved to `Choreographer` associations (see *Author resolution*); import session log kept for undo, which reverts the records that did commit. A draft's links are in the source's id space (a shared file carries the sender's link ids and dance ids), so each gets a fresh id. A related-dance link names its target by the target's external id (the generic JSON and published-collection adapters rewrite the file's dance id to the target's record key when the file carries the target), and is added only after the whole batch is written: to the dance the batch wrote under that key, else a live dance already received from the same source under it, else a live dance whose id it is (a file this library wrote). One that resolves to neither is left out with an `archive_related_dance_unresolved` note on `ImportSession.issues`, which the import result lists with the rest of the commit's notes. |
+| **commit** | Per-record: each dance commits in its own transaction and a failing record is rolled back on a best-effort basis (author writes and variation link-backs are separate operations, and a cleanup that itself fails leaves rows behind that Undo can remove); the batch as a whole is not one transaction. The commit reports `(done, total)` per record; the review screen shows that count while the dances of a generic, `.USR`, spreadsheet, published-collection or Dance Organiser commit are written, then an indeterminate spinner over "Finishing the import…" (`importReviewCommitFinishing`, announced like the count) once they are all written, as a `.USR` file's sets and a Dance Organiser file's events follow uncounted; a bare spinner shows for a batch with no dances, the shared-bundle commit and per-row Edit; provenance row written (except for a spreadsheet's rows, which record none: see *6. A spreadsheet*); author names resolved to `Choreographer` associations (see *Author resolution*); import session log kept for undo, which reverts the records that did commit. A draft's links are in the source's id space (a shared file carries the sender's link ids and dance ids), so each gets a fresh id. A related-dance link names its target by the target's external id (the generic JSON and published-collection adapters rewrite the file's dance id to the target's record key when the file carries the target), and is added only after the whole batch is written: to the dance the batch wrote under that key, else a live dance already received from the same source under it, else a live dance whose id it is (a file this library wrote). One that resolves to neither is left out with an `archive_related_dance_unresolved` note on `ImportSession.issues`, which the import result lists with the rest of the commit's notes. |
 
 Adapters implement a small interface (`discover() / fetch() / parse()`) in the
 pure-Dart core → each adapter unit-tested against fixture files.
@@ -1970,6 +1970,7 @@ again) is ruled out.
 | adapter (`SourceAdapter`), row mapping, review filters | `packages/compendium_core/lib/src/imports/dance_organiser_adapter.dart` |
 | RTF to plain text | `packages/compendium_core/lib/src/imports/rtf_text.dart` |
 | commit: level field and published sources, then the pipeline | `packages/compendium_core/lib/src/imports/dance_organiser_import.dart` (`DanceOrganiserImporter`) |
+| building the events off the UI isolate (#2807) | `app/lib/src/data/dance_organiser_events_worker.dart` |
 | source, picker, cap | `app/lib/src/data/import_io.dart` (`ImportSourceKind.danceOrganiser`) |
 | synthetic fixtures and their generator (Jackcess, run by hand) | `app/test/fixtures/dance_organiser/`, `tools/dance_organiser_fixture/` |
 
@@ -2109,7 +2110,8 @@ The `Events` table, when the file has one, is read with the dances
 `buildDanceOrganiserPrograms` in
 `packages/compendium_core/lib/src/imports/dance_organiser_programs.dart`;
 `DanceOrganiserImporter` writes them after the dances and reverts them with
-them. The mapping table Claude proposed on #2807 (a proposal, not a ruling recorded on the issue), as built:
+them. The mapping table Claude proposed on #2807, which the maintainer approved
+with the rest of the issue (recorded on #2807 on 2026-12-10), as built:
 
 | column | goes to |
 |---|---|
@@ -2196,7 +2198,8 @@ no venue, and so no contact, is stored (the implementer's call; the
 alternative, always writing venue records, would store third-party contacts
 the caller has chosen not to keep as records). `planDanceOrganiserVenues`
 matches each venue by name and town (`danceOrganiserVenueKey`: trimmed,
-spaces collapsed, case ignored), as Claude proposed on #2807, against live venues:
+spaces collapsed, case ignored), as Claude proposed on #2807 and the maintainer
+approved, against live venues:
 one match is linked and never written to; two or more are not guessed
 between, and the event gets a new venue; events sharing a name and town
 share one new venue. The contact fields keep their classification
@@ -2212,6 +2215,37 @@ same before rethrowing.
 dances record none (#2806), so importing a file again creates its programs
 again. The review's events card has a box to leave the events out; it is on
 by default.
+
+**A file with events and no dances** (the maintainer asked for this fixed on
+2026-12-10, replying to the #2807 implementation report; recorded in the pull
+request that made this change), or with dances none of which could be read,
+gets a review of the events card, with any unreadable rows above it under
+their own heading (`importDanceOrganiserDancesUnreadable`), rather than the
+"no dances" message (`_buildDanceOrganiserEventsOnlyReview` in
+`import_review_screen.dart`). It has Back, to choose another file, and
+Import, which commits an empty dance batch with the events under a spinner;
+leaving it asks to discard it. Offering the events beside unreadable dances is Claude's
+call, as the reader reads either table without the other; the alternative was
+the shared bundle's rule, which offers its programs only when nothing failed.
+
+**Built off the UI isolate** (the maintainer asked for a look at how the
+`.USR` import handles large files on 2026-12-10, in the same reply, recorded
+in the same pull request; building on a worker is Claude's call, the
+alternative being a review card that only counts rows, as
+the `.USR` review counts sets). A file at the cap (`kDanceOrganiserMaxEvents`,
+20,000 events) took about 1.2 seconds to build in a desktop JIT run, so the
+review's events card (`summariseDanceOrganiserEvents`) and the commit
+(`DanceOrganiserImporter.runWork`) build the programs on a short-lived
+worker (`danceOrganiserWorkRunner`, `Isolate.run`) in
+`app/lib/src/data/dance_organiser_events_worker.dart`; widget tests swap in
+`runDanceOrganiserWorkInline`, as a worker's reply never arrives under fake
+time. The importer hands the worker only the rows and plain values
+(`_buildPrograms` is static), since its repositories hold a database that
+cannot be sent; the venue plan and the writes stay on the UI isolate. The
+commit's `newId` runs on the worker too, so it must not count from state the
+UI isolate also uses; the app passes `uuidV4`. The `.USR` import builds
+its programs (`buildCcPrograms`) on the UI isolate at commit, and only reads
+its file on a worker.
 
 #### Fixtures are synthetic
 

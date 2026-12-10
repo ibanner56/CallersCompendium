@@ -10530,6 +10530,10 @@
       }
     }
   },
+  "importReviewCommitFinishing": "Finishing the import…",
+  "@importReviewCommitFinishing": {
+    "description": "Line under the spinner once every dance of an import is written, while what follows them (a Caller's Companion file's sets, a Dance Organiser file's events) is written without a count."
+  },
   "importReviewTitleListPasted": "{count, plural, =1{1 pasted title} other{{count} pasted titles}}",
   "@importReviewTitleListPasted": {
     "description": "Heading of the review summary banner, naming how many titles were pasted.",
@@ -11468,6 +11472,15 @@
   "importDanceOrganiserEventsNotes": "Notes on these events, and any time or fee text that can't be read as one, become program notes, which sync to your devices and can appear in set lists and files you share.",
   "@importDanceOrganiserEventsNotes": {
     "description": "Dance Organiser review: imported event notes (maintainer decision on #2807), and time or fee text the import could not read, are ordinary program notes."
+  },
+  "importDanceOrganiserDancesUnreadable": "{count, plural, =1{{count} dance couldn't be read; the events can still be imported:} other{{count} dances couldn't be read; the events can still be imported:}}",
+  "@importDanceOrganiserDancesUnreadable": {
+    "description": "Dance Organiser review of a file none of whose dances could be read but which has events: heading above the dances that failed. No dance is imported; the events below still can be (#2807).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "importDanceOrganiserEventTimeLabel": "Time",
   "@importDanceOrganiserEventTimeLabel": {

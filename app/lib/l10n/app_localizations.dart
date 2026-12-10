@@ -11920,6 +11920,12 @@ abstract class AppLocalizations {
   /// **'{done} / {total}'**
   String importReviewCommitProgress(int done, int total);
 
+  /// Line under the spinner once every dance of an import is written, while what follows them (a Caller's Companion file's sets, a Dance Organiser file's events) is written without a count.
+  ///
+  /// In en, this message translates to:
+  /// **'Finishing the import…'**
+  String get importReviewCommitFinishing;
+
   /// Heading of the review summary banner, naming how many titles were pasted.
   ///
   /// In en, this message translates to:
@@ -12999,6 +13005,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Notes on these events, and any time or fee text that can\'t be read as one, become program notes, which sync to your devices and can appear in set lists and files you share.'**
   String get importDanceOrganiserEventsNotes;
+
+  /// Dance Organiser review of a file none of whose dances could be read but which has events: heading above the dances that failed. No dance is imported; the events below still can be (#2807).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} dance couldn\'t be read; the events can still be imported:} other{{count} dances couldn\'t be read; the events can still be imported:}}'**
+  String importDanceOrganiserDancesUnreadable(int count);
 
   /// Written before an imported event's time that is not read as one, in the program notes ("Time: after tea") (#2807).
   ///
