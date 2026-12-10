@@ -70,4 +70,39 @@ void main() {
       );
     });
   }
+  // The SDK SelectableText that flutter_markdown_plus builds labels its
+  // selection toolbar from the SDK MaterialLocalizations (and, on iOS and
+  // macOS, the SDK CupertinoLocalizations). The toolbar is built in the root
+  // overlay, outside the bridge, so the app installs those at its root
+  // (appLocalizationsDelegates, which testLocalizationsDelegates mirrors);
+  // without them, opening it throws (#2702).
+  testWidgets('guide body text opens its selection toolbar', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        localizationsDelegates: testLocalizationsDelegates,
+        supportedLocales: testSupportedLocales,
+        home: Scaffold(
+          body: UserGuideDocView(
+            docId: 'x.md',
+            data: '# Heading\n\nGuide body paragraph.',
+            onTapLink: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final paragraph = find.byWidgetPredicate(
+      (w) =>
+          w is EditableText &&
+          w.controller.text.contains('Guide body paragraph.'),
+    );
+    expect(paragraph, findsOneWidget);
+    await tester.longPress(paragraph);
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Copy'), findsOneWidget);
+  }, variant: TargetPlatformVariant.all());
 }

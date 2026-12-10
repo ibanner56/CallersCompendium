@@ -167,13 +167,16 @@ class _UserGuideDocViewState extends State<UserGuideDocView> {
               ),
             ),
           // flutter_markdown_plus still builds with Flutter's own Material
-          // library, not package:material_ui, so it reads the SDK `Theme` and
-          // `MaterialLocalizations`, which the app does not provide. The bridge
-          // maps the app's colour scheme, text theme and density onto them for
-          // this subtree only (#2702). Not app-wide: it inserts an SDK
-          // IconTheme whose default colour material_ui's IconButton does not
-          // recognise, which turns the app's unthemed icon buttons near-black.
-          // Deprecated only as a temporary migration aid: remove it once
+          // library, not package:material_ui, so it reads the SDK `Theme`,
+          // which the app does not provide. The bridge maps the app's colour
+          // scheme, text theme and density onto it for this subtree only
+          // (#2702). Not app-wide: it inserts an SDK IconTheme whose default
+          // colour material_ui's IconButton does not recognise, which turns
+          // the app's unthemed icon buttons near-black. The SDK localizations
+          // the text's selection toolbar needs are installed at the app's root
+          // instead (appLocalizationsDelegates), since that toolbar is built
+          // in the root overlay, outside this subtree. Deprecated only as a
+          // temporary migration aid: remove it, and that SDK pair, once
           // flutter_markdown_plus moves to material_ui.
           // ignore: deprecated_member_use
           MaterialUiCompatibilityBridge(
