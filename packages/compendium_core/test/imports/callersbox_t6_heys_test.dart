@@ -52,7 +52,43 @@ Future<Figure> _importOne(String line) async {
   return figures.single;
 }
 
+/// The figures of [line] as typed entry and Re-check read it: every source
+/// front end, demoting a reading that leaves words unread.
+List<Figure> _typed(String line) =>
+    parseFigureLinesFanOut(line, beats: 8, demoteNoteTails: true);
+
 void main() {
+  group('typed entry and Re-check', () {
+    for (final (line, move) in const [
+      ('Hey 1/2 (P pull by R;ML;NR;WL)', 'hey'),
+      ('Hey 3/4 (WR;NL;MR;PL;WR;NL) (along the set)', 'hey'),
+      ('Modified hey (WR;PL;MR;NL;WR;PL;MR;NL~)', 'hey'),
+      ('Ricochet hey (NR;2 ricochet;NR;1L;SRNR;2 ricochet;SRNR;1L)', 'hey'),
+      ('Dolphin hey (ones pass W2L to begin)', 'dolphin_hey'),
+      ('Dolphin hey (twos pass W1L to begin) [with N2]', 'dolphin_hey'),
+    ]) {
+      test('read "$line" as the import does', () {
+        final typed = _typed(line);
+        expect(typed.map((f) => f.move), [move]);
+        expect(typed.single.params, _one(line).params);
+        expect(typed.single.note, _one(line).note);
+      });
+    }
+
+    // A note that opens with an amount, on a figure with no amount param, is
+    // an amount the reading did not take (#1971), so these are read only when
+    // a Caller's Box dance is imported, as `Hey 1/8 (WR)` already was.
+    for (final line in const [
+      'Dolphin hey 1 & 1/6 (ones pass W2L to begin) [with N2]',
+      'Hey (1 pull by R;NL;2R;SRNL;1R;NL;2R;SRNL)',
+      'Hey 1/8 (WR) (along the set)',
+    ]) {
+      test('keep "$line" as text', () {
+        expect(_typed(line).map((f) => f.move), ['custom']);
+      });
+    }
+  });
+
   group('row 6: a pull by in a hey\'s pass list', () {
     test('the first pass a pull by: its dancer and hand, noted', () {
       final f = _one('Hey (N pull by L;WR;PL;MR;NL;WR;PL;MR;NL~)');
@@ -139,16 +175,23 @@ void main() {
       _expectCustom('Hey 1/2 (N pull by;WR;PL;MR)');
     });
 
-    test('a pull by whose hand breaks the shoulder alternation stays custom', () {
-      // Not corpus wording: `N pull by R` then `WR` passes the same shoulder
-      // twice running.
-      _expectCustom('Hey 1/2 (N pull by R;WR;PL;MR)');
-    });
+    test(
+      'a pull by whose hand breaks the shoulder alternation stays custom',
+      () {
+        // Not corpus wording: `N pull by R` then `WR` passes the same shoulder
+        // twice running.
+        _expectCustom('Hey 1/2 (N pull by R;WR;PL;MR)');
+      },
+    );
   });
 
   group('row 6: a trailing "(along the set)" or "(across …)"', () {
     for (final (line, where, length) in const [
-      ('Hey 3/4 (WR;NL;MR;PL;WR;NL) (along the set)', 'along', 'betweenHalfAndFull'),
+      (
+        'Hey 3/4 (WR;NL;MR;PL;WR;NL) (along the set)',
+        'along',
+        'betweenHalfAndFull',
+      ),
       ('Hey (WR;NL;MR;PL;WR;NL;MR;PL~) (along the set)', 'along', 'full'),
       ('Hey 1/2 (WR;PL;MR) (across the set)', 'across', 'half'),
       ('Hey 1/2 (WR;NL;MR;PL~) (along the set)', 'along', 'half'),
@@ -177,7 +220,9 @@ void main() {
     });
 
     test('any other trailing parenthetical stays custom', () {
-      _expectCustom('Hey (WR;N2L;MR;PL;WR;N2L;MR) (role1s begin by looping left)');
+      _expectCustom(
+        'Hey (WR;N2L;MR;PL;WR;N2L;MR) (role1s begin by looping left)',
+      );
       _expectCustom(
         'Hey 1/2 (W2+M3R;L;W1+W3R;L) (along the set, on role2s\'s side) '
         '[with role2s and M3]',
@@ -354,7 +399,7 @@ void main() {
       // Prose inside the pass list.
       'Ricochet hey 1/2 (M ricochet;NR;W ricochet to the left across the set;'
           'PR~)',
-      // A fifth centre pass has no ricochet flag.
+      // A length past a whole hey, which `length` cannot hold.
       'Ricochet hey 1 & 1/4 (W ricochet;PL;M ricochet;PL;W ricochet;PL;'
           'M ricochet;PL;WR)',
     ]) {
@@ -446,7 +491,10 @@ void main() {
       );
       expect(f.move, 'dolphin_hey');
       expect(f.params['whom'], 'onesRole2');
-      expect(f.note, 'on right diagonal; 1/2; with first contra corners (W1+W3)');
+      expect(
+        f.note,
+        'on right diagonal; 1/2; with first contra corners (W1+W3)',
+      );
     });
 
     test('reads the same when the whole dance is imported', () async {
@@ -468,6 +516,8 @@ void main() {
       // A second clause no reader takes keeps the whole line custom, as for
       // any other move.
       'Dolphin hey 1 & 3/12 (twos pass M1R to begin); form ring of four',
+      // The twos passing one of themselves: which of them passes is not said.
+      'Dolphin hey 1 & 1/6 (twos pass M2R to begin)',
       // Not corpus wording: no such dancer, no shoulder, a bracket that names
       // no dancers, prose after the start.
       'Dolphin hey (ones pass W5L to begin)',

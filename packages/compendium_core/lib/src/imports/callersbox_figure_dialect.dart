@@ -43,7 +43,7 @@ import 'while_container.dart';
 ///
 /// **Pre-recognizer ordering.** `_amountAlternativeAnnotation` is first: it
 /// writes a `(1 or 2)` line's first amount into the line and reads the result
-/// through every other entry. The next thirty entries (through
+/// through every other entry. The next thirty-nine entries (through
 /// `_singleFileCircleRecognizer`) all anchor on a move keyword (or, for
 /// `_tcbNumberedRolePair`, `_tcbBracketedRolePair`, `_asCouplesDoSiDo`,
 /// `_tcbDiagonalPrefix`, `_tcbNumberedCorner` and `_tcbGroupForwardAndBack`,
@@ -132,6 +132,9 @@ final FigureFrontEnd tcbFigureFrontEnd = FigureFrontEnd(
     // `Hey 1/8 (WR)` is one pass by, so it must claim the line before [_hey].
     _eighthHey,
     _hey,
+    // `Dolphin hey (ones pass W2L to begin)` anchors on `dolphin hey`, which
+    // [_hey] declines.
+    _tcbDolphinHey,
     // `N2 Men allemande left 3/4` is `next role1s allemande left 3/4`;
     // `N2 Men roll away neighbor` is `role1s` rolling away `nextNeighbors`;
     // anything else is read as `Men … [with N2]`. It reads the rest of the
@@ -1773,20 +1776,40 @@ FigureMatch _withLeadingNote(FigureMatch match, String note) => FigureMatch(
 /// note `1/8 hey` keeps the caller's word.
 ///
 /// Only a single cell the hey decoder can read is accepted. A `~` (the
-/// progression mark), a second cell or an annotation leaves the line custom.
-/// *(Which cells are accepted: agent's call.)*
+/// progression mark) or a second cell leaves the line custom *(which cells
+/// are accepted: agent's call)*. Two annotations a [_hey] line also takes are
+/// read: a trailing `(along the set)`, `(across the set)` or `(across the
+/// hall)` is the pass by's `where` (maintainer's ruling for a hey, 2026-12-10
+/// survey row 6), and a `[with N2]` bracket naming dancers is kept as the
+/// note, as on any hey *(applying both to the eighth hey: agent's call)*. Any
+/// other annotation leaves the line custom.
 FigureMatch? _eighthHey(String scrubbed) {
-  final m = _eighthHeyRe.firstMatch(scrubbed.trim());
+  var line = scrubbed.trim().toLowerCase();
+  String? bracketNote;
+  final bracket = _heyTrailingBracketRe.firstMatch(line);
+  if (bracket != null) {
+    final body = bracket[2]!.trim();
+    final relation = _squareBracketRelationRe.firstMatch(body);
+    if (relation == null || resolveDancerSetPhrase(relation[2]!) == null) {
+      return null;
+    }
+    bracketNote = _canonicalSquareBracketNote(body);
+    line = bracket[1]!.trim();
+  }
+  final stated = _heyTrailingWhere(line);
+  if (stated != null) line = stated.rest;
+  final m = _eighthHeyRe.firstMatch(line);
   if (m == null) return null;
-  final who = _heyPassPeople(m[1]!.toLowerCase());
+  final who = _heyPassPeople(m[1]!);
   if (who == null) return null;
   return FigureMatch(
     'pass_by',
     params: {
       'who': who,
-      'shoulder': m[2]!.toLowerCase() == 'r' ? 'right' : 'left',
+      'shoulder': m[2]! == 'r' ? 'right' : 'left',
+      'where': ?stated?.where,
     },
-    note: '1/8 hey',
+    note: combineFigureNotes('1/8 hey', bracketNote),
   );
 }
 
@@ -4795,8 +4818,13 @@ const Set<String> _filler = {'your', 'the', 'a', 'an'};
 //   * pass2     <- the *who* of the 2nd pass code (else the MoveDef default
 //                  `unspecified`),
 //   * rico1..4  <- ricochet flags, assigned SEQUENTIALLY to the 1st/2nd/3rd/4th
-//                  same-role center pass (the odd pass-list positions), capped
-//                  by what the hey length can physically reach.
+//                  center pass (the odd pass-list positions, or the even ones
+//                  when only the 2nd pass is by a center pair), capped by what
+//                  the hey length can physically reach; a ricochet must name
+//                  the pair the display names for its slot,
+//   * where     <- a leading diagonal or a trailing `(along the set)`.
+// A pass `N pull by L` is read as `NL` and noted; a leading `Modified` is
+// noted.
 // The `~` partial-last-pass marker on the LAST pass is kept only as the note
 // clause [_partialLastPassNote] (the glossary's "partial hey pass"); the hey's
 // params cannot represent it, so a `~` elsewhere is still dropped. Any token the decoder cannot fully account for
@@ -5580,6 +5608,17 @@ FigureMatch? _hey(String scrubbed) {
   // dolphin_hey is a DIFFERENT move; never match it here.
   if (lower.contains('dolphin')) return null;
 
+  // `Modified hey (…)`: "Modified" on any move is a note (maintainer's ruling,
+  // 2026-12-10 survey). Read here for the hey only, the move this batch
+  // covers; a recognizer for every move was the rejected alternative, since
+  // it would reach families no one has surveyed *(agent's call)*.
+  String? modifiedNote;
+  final modified = _heyModifiedRe.firstMatch(lower);
+  if (modified != null) {
+    modifiedNote = 'modified';
+    lower = modified[1]!;
+  }
+
   // One clause-final `[with …]` / `[around …]` bracket naming dancers the
   // notation resolves (`Hey 1/2 (WL;PR;ML) [with N1]`) is commentary on the
   // hey, read as [_bracketAnnotation] reads one on any other line: it becomes
@@ -5597,6 +5636,13 @@ FigureMatch? _hey(String scrubbed) {
     bracketNote = _canonicalSquareBracketNote(body);
     lower = bracket[1]!.trim();
   }
+
+  // A trailing `(along the set)`, `(across the set)` or `(across the hall)`
+  // after the pass list is the hey's `where` (maintainer's ruling, 2026-12-10
+  // survey row 6). Any other second parenthetical still leaves the line
+  // custom.
+  final statedWhere = _heyTrailingWhere(lower);
+  if (statedWhere != null) lower = statedWhere.rest;
 
   // A hey is only structured when it carries a parenthetical pass list — that
   // is the sole source of pass1/shoulder. No pass list -> custom.
@@ -5636,6 +5682,11 @@ FigureMatch? _hey(String scrubbed) {
       dir = outWords[i] == 'left' ? 'leftDiagonal' : 'rightDiagonal';
       outWords.removeRange(0, i + 2);
     }
+  }
+  if (statedWhere != null) {
+    // A diagonal and a stated direction on one hey contradict each other.
+    if (dir != null) return null;
+    dir = statedWhere.where;
   }
 
   // "Hey … with hands": the dancers take hands as they pass. It changes
@@ -5696,28 +5747,67 @@ FigureMatch? _hey(String scrubbed) {
   String? shoulderBase; // the shoulder implied at ODD positions.
   String? pass1;
   String? pass2;
+  String? pullByNote;
+
+  // Which positions are the centre passes, where a ricochet can fall: the
+  // odd ones when the first pass is by a pair that can ricochet, else the even
+  // ones when the second is (`Ricochet hey (NR;2 ricochet;NR;1L)`, a list
+  // that opens with the ends pass). Counting the even positions is the
+  // agent's call, matching how the display names a hey's ricochets (the
+  // first pair-token pass is the centre pair); the rejected alternative left
+  // every such line custom. `null` when neither pass is such a pair.
+  final firstCenter = _heyRicochetPair(cells[0])
+      ? 1
+      : cells.length > 1 && _heyRicochetPair(cells[1])
+      ? 2
+      : null;
+  final centerPair = firstCenter == null
+      ? null
+      : _heyCellPeople(cells[firstCenter - 1]);
 
   for (var i = 0; i < cells.length; i++) {
     final position = i + 1; // 1-based pass position.
-    final cell = cells[i].replaceAll('~', '').trim(); // drop the `~` marker.
+    var cell = cells[i].replaceAll('~', '').trim(); // drop the `~` marker.
     if (cell.isEmpty) return null;
 
     if (cell.endsWith('ricochet')) {
       final people = cell.substring(0, cell.length - 'ricochet'.length).trim();
       final who = _heyPassPeople(people);
-      // Only center same-role dancers ricochet — never neighbor/partner/etc.
-      if (who != 'role1s' && who != 'role2s') return null;
-      // The same-role center passes are the odd pass-list positions; enumerate
-      // them in order (pos1 = 1st, pos3 = 2nd, ...) to pick the ricochet slot.
-      // An even position is not a center pass, so it can't ricochet.
-      if (position.isEven) return null;
-      final slotIndex = (position + 1) ~/ 2; // 1st/2nd/3rd/4th center pass.
+      // Only a centre pair ricochets — the roles, or the ones and twos
+      // (`2 ricochet`, maintainer's ruling, 2026-12-10 survey row 12) — never
+      // neighbor/partner/etc.
+      if (!_heyRicochetPairs.contains(who)) return null;
+      // Only a centre pass can ricochet; enumerate them in order (the 1st,
+      // 2nd, ... centre pass) to pick the ricochet slot.
+      if (firstCenter == null || position.isOdd != firstCenter.isOdd) {
+        return null;
+      }
+      final slotIndex = (position - firstCenter) ~/ 2 + 1;
       // The length must physically reach this slot (e.g. a half hey has at
       // most two same-role passes, so rico3/rico4 are unreachable → custom).
       if (slotIndex > maxRicoSlot) return null;
+      // The centre pairs alternate, and the display names an odd slot's
+      // ricochet for the first centre pair and an even slot's for the other:
+      // a ricochet naming any other dancers would be shown as someone else's
+      // *(agent's call)*.
+      final expected = slotIndex.isOdd ? centerPair : _heyOtherPair[centerPair];
+      if (who != expected) return null;
       params['rico$slotIndex'] = true;
       if (position == 1) pass1 = who;
+      if (position == 2) pass2 = who;
       continue;
+    }
+
+    // `N pull by L`: the pass is a pull by, which passes the shoulder of the
+    // hand it pulls by. Read as that pass, with the pull by kept as the note
+    // (maintainer's ruling, 2026-12-10 survey row 6).
+    final pullBy = _heyPullByCellRe.firstMatch(cell);
+    if (pullBy != null) {
+      cell = '${pullBy[1]}${pullBy[2]}';
+      pullByNote = combineFigureNotes(
+        pullByNote,
+        '${pullBy[1]!.toUpperCase()} pull by ${pullBy[2]!.toUpperCase()}',
+      );
     }
 
     // Normal pass code: a trailing R/L shoulder plus a people-code prefix.
@@ -5755,15 +5845,73 @@ FigureMatch? _hey(String scrubbed) {
   return FigureMatch(
     'hey',
     params: params,
-    note: combineFigureNotes(
-      combineFigureNotes(
-        combineFigureNotes(withHands ? 'with hands' : null, bracketNote),
-        cells.last.trim().endsWith('~') ? _partialLastPassNote : null,
-      ),
+    note: [
+      modifiedNote,
+      pullByNote,
+      withHands ? 'with hands' : null,
+      bracketNote,
+      cells.last.trim().endsWith('~') ? _partialLastPassNote : null,
       straightening ? 'straightening out' : null,
-    ),
+    ].fold<String?>(null, combineFigureNotes),
   );
 }
+
+/// The pairs whose pass through the centre of a hey can be a ricochet.
+const Set<String> _heyRicochetPairs = {'role1s', 'role2s', 'ones', 'twos'};
+
+/// The other centre pair of a hey's [_heyRicochetPairs].
+const Map<String, String> _heyOtherPair = {
+  'role1s': 'role2s',
+  'role2s': 'role1s',
+  'ones': 'twos',
+  'twos': 'ones',
+};
+
+/// The dancers a pass-list [cell] names, whatever its marker: a shoulder, a
+/// `ricochet`, a `~`. `null` when it names none the hey reads.
+String? _heyCellPeople(String cell) {
+  final c = cell.replaceAll('~', '').trim();
+  if (c.endsWith('ricochet')) {
+    return _heyPassPeople(c.substring(0, c.length - 'ricochet'.length).trim());
+  }
+  final pullBy = _heyPullByCellRe.firstMatch(c);
+  if (pullBy != null) return _heyPassPeople(pullBy[1]!);
+  if (c.isEmpty) return null;
+  return _heyPassPeople(c.substring(0, c.length - 1));
+}
+
+/// Whether a pass-list [cell] is a pass by one of [_heyRicochetPairs].
+bool _heyRicochetPair(String cell) =>
+    _heyRicochetPairs.contains(_heyCellPeople(cell));
+
+/// A `<code> pull by <r|l>` pass-list cell, lower-cased: group 1 the people
+/// code, group 2 the hand.
+final RegExp _heyPullByCellRe = RegExp(
+  r'^([a-z0-9]{1,4})\s+pull\s+by\s+([rl])$',
+);
+
+/// `modified ` before the rest of a hey line (group 1).
+final RegExp _heyModifiedRe = RegExp(r'^\s*modified\s+(\S.*)$');
+
+/// A hey line's trailing `(along the set)`, `(across the set)` or `(across the
+/// hall)`, after a pass list's `)`: the [where] it states and the line before
+/// it. `null` when the line has no such trailer.
+({String where, String rest})? _heyTrailingWhere(String lower) {
+  final m = _heyTrailingWhereRe.firstMatch(lower);
+  if (m == null) return null;
+  return (
+    where: m[2]!.startsWith('along') ? 'along' : 'across',
+    rest: m[1]!.trim(),
+  );
+}
+
+/// Group 1 the line through the pass list's `)`, group 2 the direction words.
+/// "Across the hall" is read as across the set *(agent's call: the only
+/// across a hey runs is across the set; the alternative, leaving it custom,
+/// was rejected because the maintainer listed the wording as a `where`)*.
+final RegExp _heyTrailingWhereRe = RegExp(
+  r'^(.{1,400}\))\s*\(\s*(along\s+the\s+set|across\s+the\s+(?:set|hall))\s*\)$',
+);
 
 /// The note a hey carries when its pass list marks the last pass partial
 /// (`Hey 1/2 (ML;PR;WL;N0R~)`), Caller's Box's `~` ("partial hey pass").
@@ -5791,6 +5939,107 @@ String? _heyPassPeople(String code) =>
 const Map<String, String> _heyOnlyPassPeople = {
   'srn': 'sameRoles',
   'srn1': 'sameRoles',
+};
+
+// --- `Dolphin hey (ones pass W2L to begin)` ----------------------------------
+
+/// The Caller's Box's `Dolphin hey 1 & 1/6 (twos pass W1R to begin) [with
+/// N2]`: a `dolphin_hey` that starts with `who` (the ones, twos, men or
+/// women) passing `whom`, one dancer (`W2` is `twosRole2`), by `shoulder`
+/// (maintainer's ruling, 2026-12-10 survey row 26).
+///
+/// `dolphin_hey` has no length, so a fraction (`1/2`, `1`, `1 & 1/6`) is kept
+/// as the note, as is one clause-final `[with …]` bracket naming dancers the
+/// notation resolves (`[with N2]`) or the first or second contra corners
+/// (`[with second contra corners]`, maintainer's ruling). A bracket
+/// whose dancers are followed by their codes (`[with first contra corners
+/// (W1+W3)]`) is kept whole in the note when the words before the codes
+/// resolve *(agent's call: the codes restate the corners; the alternative,
+/// custom, was rejected)*. A diagonal before the line is noted by
+/// [_tcbDiagonalPrefix], since `dolphin_hey` has no `where`.
+///
+/// Anything else stays custom: a start by dancers other than those four (`center
+/// two`), a dancer past the fourth couple, a dancer among those who start, no
+/// shoulder, a second parenthetical, or other words (`Double dolphin hey`).
+FigureMatch? _tcbDolphinHey(String scrubbed) {
+  var line = scrubbed.trim().toLowerCase();
+  String? bracketNote;
+  final bracket = _heyTrailingBracketRe.firstMatch(line);
+  if (bracket != null) {
+    final body = bracket[2]!.trim();
+    final codes = _dolphinBracketCodesRe.firstMatch(body);
+    final words = codes == null ? body : codes[1]!.trim();
+    final relation = _squareBracketRelationRe.firstMatch(words);
+    if (relation == null ||
+        (resolveDancerSetPhrase(relation[2]!) == null &&
+            !_dolphinContraCornersRe.hasMatch(relation[2]!))) {
+      return null;
+    }
+    bracketNote = codes == null
+        ? _canonicalSquareBracketNote(body)
+        : '${_canonicalSquareBracketNote(words)} '
+              '(${codes[2]!.replaceAll(_wsRe, '').toUpperCase()})';
+    line = bracket[1]!.trim();
+  }
+  final m = _dolphinHeyRe.firstMatch(line);
+  if (m == null) return null;
+  final who = m[2]!;
+  final whom = _dolphinSingleDancer[m[3]];
+  if (whom == null) return null;
+  // `twos pass M2R to begin` (dance 19319) has the twos pass one of
+  // themselves; which of them passes is not said, so it stays custom
+  // *(agent's call; the rejected alternative stored it as written)*.
+  final whomIsWho = switch (who) {
+    'ones' => whom.startsWith('ones'),
+    'twos' => whom.startsWith('twos'),
+    'role1s' => whom.endsWith('Role1'),
+    _ => whom.endsWith('Role2'),
+  };
+  if (whomIsWho) return null;
+  final fraction = m[1]?.replaceAll(_wsRe, ' ');
+  return FigureMatch(
+    'dolphin_hey',
+    params: {
+      'who': who,
+      'whom': whom,
+      'shoulder': m[4] == 'r' ? 'right' : 'left',
+    },
+    note: combineFigureNotes(fraction, bracketNote),
+  );
+}
+
+/// Group 1 the fraction, if any (`1/2`, `1`, `1 & 1/6`); group 2 who starts;
+/// group 3 the dancer they pass (`w2`); group 4 the shoulder. Lower-cased,
+/// bounded, no nesting.
+final RegExp _dolphinHeyRe = RegExp(
+  r'^dolphin\s+hey(?:\s+(\d{1,2}(?:/\d{1,2})?(?:\s*&\s*\d{1,2}/\d{1,2})?))?'
+  r'\s*\(\s*(ones|twos|role1s|role2s)\s+pass\s+([mw][1-9])([rl])\s+to\s+begin'
+  r'\s*\)$',
+);
+
+/// A dolphin hey bracket's dancer words (group 1) followed by their codes in
+/// parentheses (group 2): `with first contra corners (w1+w3)`.
+final RegExp _dolphinBracketCodesRe = RegExp(
+  r'^(.{1,100}?)\s*\(\s*([mw][1-4]\s*\+\s*[mw][1-4])\s*\)$',
+);
+
+/// `first contra corners` / `second contra corners`, which the shared
+/// dancer words do not read (they read `second corners`).
+final RegExp _dolphinContraCornersRe = RegExp(
+  r'^(?:first|second)\s+contra\s+corners?$',
+);
+
+/// A dolphin hey's lead dancer code -> [ParamVocab.singleDancers]. `M5` and
+/// beyond have no token, so the line stays custom.
+const Map<String, String> _dolphinSingleDancer = {
+  'm1': 'onesRole1',
+  'w1': 'onesRole2',
+  'm2': 'twosRole1',
+  'w2': 'twosRole2',
+  'm3': 'threesRole1',
+  'w3': 'threesRole2',
+  'm4': 'foursRole1',
+  'w4': 'foursRole2',
 };
 
 // --- Grand right and left (TCB pass-list) decomposition (#295) ---------------
