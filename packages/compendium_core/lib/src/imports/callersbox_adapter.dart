@@ -1557,7 +1557,7 @@ class CallersBoxAdapter implements SourceAdapter {
       if (prefix != null && prefix != 'none') return null;
       return move.copyWith(
         params: {...move.params, 'prefix': 'balance', 'beats': ?beats},
-        note: note,
+        note: combineFigureNotes(note, balanceHandNote(balanceHand, null)),
       );
     }
 
@@ -1570,18 +1570,25 @@ class CallersBoxAdapter implements SourceAdapter {
     final handParam = move.move == 'form_long_waves' ? 'whomHand' : 'hand';
     final targetAcceptsHand =
         mergeTargetDef != null && mergeTargetDef.params.containsKey(handParam);
+    final threadHand =
+        !move.params.containsKey(handParam) &&
+        balanceHand != null &&
+        balanceHand != 'unspecified' &&
+        targetAcceptsHand;
     return move.copyWith(
       params: {
         ...move.params,
         'balance': true,
         'beats': ?beats,
-        if (!move.params.containsKey(handParam) &&
-            balanceHand != null &&
-            balanceHand != 'unspecified' &&
-            targetAcceptsHand)
-          handParam: balanceHand,
+        if (threadHand) handParam: balanceHand,
       },
-      note: note,
+      // A stated hand the merged move cannot hold stays as a note (#2810).
+      note: threadHand
+          ? note
+          : combineFigureNotes(
+              note,
+              balanceHandNote(balanceHand, move.params[handParam]),
+            ),
     );
   }
 
@@ -3592,6 +3599,16 @@ class _NamedCompound {
 /// shared with Caller's Companion's comma split so both sources fold the same
 /// moves (#1975).
 const Set<String> balanceFoldMoves = CallersBoxAdapter._balanceMergeMoves;
+
+/// The note that keeps a balance's stated [hand] when the move it folds into
+/// cannot hold it (a swing has no hand) or already states [heldHand]: "right
+/// hand". Null when the balance states no hand or the move holds the same one,
+/// so nothing is noted twice (#2810). Shared with Caller's Companion's comma
+/// split, which folds the same way.
+String? balanceHandNote(Object? hand, Object? heldHand) =>
+    hand is String && hand != 'unspecified' && hand != heldHand
+    ? '$hand hand'
+    : null;
 
 /// A TCB line whose figures end in a bare long wave: those [figures], in
 /// order, and the line as one custom figure, [asText] — what the line reads as
