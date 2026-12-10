@@ -17,7 +17,7 @@ void main() {
   final def = contraTaxonomy.resolve('poussette')!;
 
   Future<void> pump(WidgetTester tester, double scale, Locale locale) async {
-    await loadBundledFonts();
+    await loadBundledFonts(tester);
     await setScreenSize(tester, const Size(360, 780));
     Widget editor(String key, Object? value) => FigureParamEditor(
       keyPrefix: 'p',

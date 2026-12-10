@@ -1,6 +1,5 @@
 import 'package:compendium_core/compendium_core.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:compendium_app/src/data/active_dialect_scope.dart';
@@ -18,25 +17,7 @@ import 'package:compendium_app/src/widgets/by_phrase_panel.dart';
 import '../support/l10n_harness.dart';
 import '../support/screen_size.dart';
 import '../support/test_repositories.dart';
-
-/// The real fonts, so widths measured here are the app's, not the test font's
-/// (whose every glyph is a full em wide and would wrap the chips regardless).
-Future<void> _loadAppFonts() async {
-  Future<void> load(String family, List<String> assets) async {
-    final loader = FontLoader(family);
-    for (final asset in assets) {
-      loader.addFont(rootBundle.load(asset));
-    }
-    await loader.load();
-  }
-
-  await load('Fraunces', ['assets/fonts/Fraunces-VariableFont.ttf']);
-  await load('AtkinsonHyperlegible', [
-    'assets/fonts/AtkinsonHyperlegible-Regular.ttf',
-    'assets/fonts/AtkinsonHyperlegible-Bold.ttf',
-  ]);
-  await load('Roboto', ['assets/fonts/Roboto-VariableFont.ttf']);
-}
+import '../support/real_fonts.dart';
 
 /// The Collection on a 390×844 phone (or [size]), with two dances so every
 /// search tool is offered, and [extraDances] more to give the list length.
@@ -126,7 +107,7 @@ void _expectOnlineIconInRow(WidgetTester tester) {
 }
 
 void main() {
-  setUpAll(_loadAppFonts);
+  setUpAll(registerBundledFonts);
 
   testWidgets('on a phone, Search in sits beside the search box and the '
       'three search tools and the Online search icon share one row', (

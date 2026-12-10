@@ -358,7 +358,10 @@ _pumpSettings(
 
 /// Opens Settings ▸ Appearance ▸ Theme from an open Appearance section.
 Future<void> _openThemeScreen(WidgetTester tester) async {
-  await tester.tap(find.byKey(const ValueKey('appearance-theme')));
+  final theme = find.byKey(const ValueKey('appearance-theme'));
+  await tester.ensureVisible(theme);
+  await tester.pumpAndSettle();
+  await tester.tap(theme);
   await tester.pumpAndSettle();
 }
 
@@ -1316,7 +1319,7 @@ void main() {
     testWidgets('phone width: built-in cards sit in two columns', (
       tester,
     ) async {
-      await _pumpSettings(tester, surfaceSize: const Size(390, 9000));
+      await _pumpSettings(tester, surfaceSize: const Size(390, 844));
       await tester.tap(find.byKey(const ValueKey('settings-nav-appearance')));
       await tester.pumpAndSettle();
       await _openThemeScreen(tester);
@@ -1340,7 +1343,7 @@ void main() {
     });
 
     testWidgets('a 360 pt phone also gets two columns', (tester) async {
-      await _pumpSettings(tester, surfaceSize: const Size(360, 9000));
+      await _pumpSettings(tester, surfaceSize: const Size(360, 800));
       await tester.tap(find.byKey(const ValueKey('settings-nav-appearance')));
       await tester.pumpAndSettle();
       await _openThemeScreen(tester);
@@ -1360,7 +1363,7 @@ void main() {
     ) async {
       tester.platformDispatcher.textScaleFactorTestValue = 2.0;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      await _pumpSettings(tester, surfaceSize: const Size(390, 20000));
+      await _pumpSettings(tester, surfaceSize: const Size(390, 844));
       await tester.tap(find.byKey(const ValueKey('settings-nav-appearance')));
       await tester.pumpAndSettle();
       await _openThemeScreen(tester);

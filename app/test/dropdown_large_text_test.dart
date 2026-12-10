@@ -47,7 +47,7 @@ Future<void> _pump(
   Locale? locale,
   CompendiumRepositories? repos,
 }) async {
-  await loadBundledFonts();
+  await loadBundledFonts(tester);
   await setScreenSize(tester, _phone);
   final notifier = ValueNotifier<Dialect>(Dialect.larksRobins);
   addTearDown(notifier.dispose);

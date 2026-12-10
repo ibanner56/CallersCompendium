@@ -228,6 +228,11 @@ void main() {
   testWidgets('Move defaults links to each of your figures\' own defaults', (
     tester,
   ) async {
+    // The tap pushes a page, and Android's page transition snapshots the
+    // outgoing one into a bitmap: at the default 3x, this 1200 x 6000 page
+    // is larger than the test renderer can allocate (#2702).
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetDevicePixelRatio);
     await pump(tester);
     final link = find.byKey(const ValueKey('defaults-user-figure-zoom-id'));
     await tester.ensureVisible(link);

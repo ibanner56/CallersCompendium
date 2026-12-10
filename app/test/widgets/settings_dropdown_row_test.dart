@@ -133,7 +133,7 @@ void main() {
   for (final scale in [1.5, 2.0]) {
     testWidgets('inline at ${scale}x text on a wide screen, the value is not '
         'cut off', (tester) async {
-      await loadBundledFonts();
+      await loadBundledFonts(tester);
       await setScreenSize(tester, const Size(1600, 800));
       await tester.pumpWidget(
         MaterialApp(
@@ -186,7 +186,7 @@ void main() {
 
     testWidgets('inline at ${scale}x text on a wide desktop, the value is not '
         'cut off', (tester) async {
-      await loadBundledFonts();
+      await loadBundledFonts(tester);
       await setScreenSize(tester, const Size(1600, 800));
       await tester.pumpWidget(
         MaterialApp(

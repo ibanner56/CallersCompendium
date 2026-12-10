@@ -4147,7 +4147,7 @@ void main() {
       ) async {
         // Real glyph widths: under the full-em test font, large text overflows
         // rows that fit with the bundled fonts.
-        await loadBundledFonts();
+        await loadBundledFonts(tester);
         final repos = openTestRepositories();
         await repos.dances.create(
           _dance(

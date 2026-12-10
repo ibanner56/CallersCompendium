@@ -1072,7 +1072,7 @@ void main() {
 
     testWidgets('is as wide as its widest entry, never cuts a value off, and '
         'starts its value where the field starts', (tester) async {
-      await loadBundledFonts();
+      await loadBundledFonts(tester);
       for (final scale in [1.0, 2.0]) {
         // Enabled entries only, so the widest entry the field is sized by is
         // one of those measured.
@@ -1104,7 +1104,7 @@ void main() {
     testWidgets('right to left, too, never cuts its widest value off', (
       tester,
     ) async {
-      await loadBundledFonts();
+      await loadBundledFonts(tester);
       final entries = _entries.where((e) => e.enabled).toList();
       for (final entry in entries) {
         await tester.pumpWidget(
@@ -1195,7 +1195,7 @@ void main() {
 
   testWidgets('at 2x text on a phone, the field stays one line and the open '
       'entries wrap', (tester) async {
-    await loadBundledFonts();
+    await loadBundledFonts(tester);
     await setScreenSize(tester, const Size(360, 780));
     const long = 'A long entry that a translation or a user might well write';
     await _pump(

@@ -21,7 +21,7 @@ void main() {
     testWidgets('dance editor form fits at 360dp, ${scale}x text, real fonts', (
       tester,
     ) async {
-      await loadBundledFonts();
+      await loadBundledFonts(tester);
       final repos = openTestRepositories();
       await tester.binding.setSurfaceSize(const Size(360, 4800));
       addTearDown(() => tester.binding.setSurfaceSize(null));

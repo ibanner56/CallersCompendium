@@ -611,7 +611,7 @@ void _walkScreen(
   testWidgets(name, (tester) async {
     _window = tall ? _tallDesktop : _desktop;
     addTearDown(() => _window = _desktop);
-    await loadBundledFonts();
+    await loadBundledFonts(tester);
     installFakeWakelock();
     addTearDown(() {
       tester.view.resetDevicePixelRatio();

@@ -267,7 +267,7 @@ void _screen(
   Future<void> Function(WidgetTester tester)? atLargeText,
 }) {
   testWidgets(name, (tester) async {
-    await loadBundledFonts();
+    await loadBundledFonts(tester);
     installFakeWakelock();
     addTearDown(() {
       tester.view.resetDevicePixelRatio();
@@ -685,7 +685,7 @@ void main() {
   // A ratchet on [_settingsSections]: a section added to the hub is swept, or
   // named here as the exception.
   testWidgets('the Settings sweep lists every section', (tester) async {
-    await loadBundledFonts();
+    await loadBundledFonts(tester);
     installFakeWakelock();
     addTearDown(() {
       tester.view.resetDevicePixelRatio();
@@ -726,7 +726,7 @@ void main() {
 
   // Settings > Diagnostics, outside the full-app sweep (see `_settingsSections`).
   testWidgets('Settings, diagnostics', (tester) async {
-    await loadBundledFonts();
+    await loadBundledFonts(tester);
     addTearDown(() {
       tester.view.resetDevicePixelRatio();
       tester.view.resetPhysicalSize();

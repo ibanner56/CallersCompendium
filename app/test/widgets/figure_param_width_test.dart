@@ -91,7 +91,7 @@ final _specs = <String, ParamSpec>{
 };
 
 void main() {
-  setUpAll(loadBundledFonts);
+  setUpAll(registerBundledFonts);
 
   testWidgets('"counterclockwise" is shown in full at 1x', (tester) async {
     await setScreenSize(tester, _phone);

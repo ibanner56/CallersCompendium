@@ -389,7 +389,7 @@ void main() {
     for (final scale in [1.0, 1.3]) {
       testWidgets("a block heading shows a weekend session's whole title and "
           'date at text scale $scale', (tester) async {
-        await loadBundledFonts();
+        await loadBundledFonts(tester);
         final repos = openTestRepositories();
         await repos.dances.create(dance('jig', 'Chorus Jig', 'balance'));
         await repos.programs.create(
@@ -450,7 +450,7 @@ void main() {
 
     testWidgets('a block heading too long for two lines offers its whole '
         'label on long-press', (tester) async {
-      await loadBundledFonts();
+      await loadBundledFonts(tester);
       final repos = openTestRepositories();
       await repos.dances.create(dance('jig', 'Chorus Jig', 'balance'));
       const title =
