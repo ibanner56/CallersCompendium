@@ -5737,8 +5737,9 @@ FigureMatch? _hey(String scrubbed) {
 
   // A trailing `(along the set)` or `(across the set)` after the pass list is
   // the hey's `where` (maintainer's ruling, 2026-12-10 survey row 6), and
-  // `(across the hall)` is read as across ([_heyTrailingWhere], agent's
-  // call). Any other second parenthetical still leaves the line custom.
+  // `(across the hall)` is read as across ([_heyTrailingWhere], the agent's
+  // call, which the maintainer confirmed on 2026-12-10). Any other second
+  // parenthetical still leaves the line custom.
   final statedWhere = _heyTrailingWhere(lower);
   if (statedWhere != null) lower = statedWhere.rest;
 
@@ -5860,10 +5861,10 @@ FigureMatch? _hey(String scrubbed) {
   // Which positions are the centre passes, where a ricochet can fall: the
   // odd ones when the first pass is by a pair that can ricochet, else the even
   // ones when the second is (`Ricochet hey (NR;2 ricochet;NR;1L)`, a list
-  // that opens with the ends pass). Counting the even positions is the
+  // that opens with the ends pass). Counting the even positions was the
   // agent's call, matching how the display names a hey's ricochets (the
-  // first pair-token pass is the centre pair); the rejected alternative left
-  // every such line custom. `null` when neither pass is such a pair, and
+  // first pair-token pass is the centre pair), and the maintainer confirmed
+  // it on 2026-12-10; the rejected alternative left every such line custom. `null` when neither pass is such a pair, and
   // when the first pass is by another pair the display takes as the centre
   // (a first pass by the first corners, C1R): a ricochet then would be shown
   // as theirs.
@@ -6031,9 +6032,9 @@ final RegExp _heyModifiedRe = RegExp(r'^\s*modified\s+(\S.*)$');
 }
 
 /// Group 1 the line through the pass list's `)`, group 2 the direction words.
-/// "Across the hall" is read as across the set *(agent's call: the only
-/// across a hey runs is across the set; the alternative, leaving it custom,
-/// was rejected because the maintainer listed the wording as a `where`)*.
+/// "Across the hall" is read as across the set *(the agent's call, confirmed
+/// by the maintainer on 2026-12-10: the only across a hey runs is across the
+/// set)*.
 final RegExp _heyTrailingWhereRe = RegExp(
   r'^(.{1,400}\))\s*\(\s*(along\s+the\s+set|across\s+the\s+(?:set|hall))\s*\)$',
 );
@@ -6113,7 +6114,8 @@ FigureMatch? _tcbDolphinHey(String scrubbed) {
   if (whom == null) return null;
   // `twos pass M2R to begin` (dance 19319) has the twos pass one of
   // themselves; which of them passes is not said, so it stays custom
-  // *(agent's call; the rejected alternative stored it as written)*.
+  // *(the agent's call; the maintainer agreed on 2026-12-10, reading it as
+  // likely a transcription error)*.
   final whomIsWho = switch (who) {
     'ones' => whom.startsWith('ones'),
     'twos' => whom.startsWith('twos'),

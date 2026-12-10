@@ -2496,7 +2496,8 @@ Which is which, derived from the code rather than from memory:
   as that pass, its hand the pass's shoulder, noted `P pull by R`; a trailing
   `(along the set)`, `(across the set)` or `(across the hall)` as `where`
   (`along` or `across`; with a diagonal too, the line stays `custom`;
-  reading the hall as across the set is the agent's call); a
+  reading the hall as across the set is the agent's call, which the
+  maintainer confirmed on 2026-12-10); a
   leading `Modified` as the note `modified` (the maintainer ruled
   "Modified" a note on any move; reading it on the hey alone is the agent's
   call, as a reader for every move would reach families not yet surveyed);
@@ -2504,9 +2505,10 @@ Which is which, derived from the code rather than from memory:
   men or women. The ricochet slots count the centre passes: the odd places
   in the list when its first pass is by a pair that can ricochet (`role1s`,
   `role2s`, `ones`, `twos`), the even places when only its second is
-  (`Ricochet hey (NR;2 ricochet;NR;1L)`, `rico1`) *(agent's call, matching
-  how the display names a hey's ricochets; the rejected alternative left
-  those lines `custom`)*. A ricochet must name the pair the display will
+  (`Ricochet hey (NR;2 ricochet;NR;1L)`, `rico1`) *(the agent's call,
+  matching how the display names a hey's ricochets, and confirmed by the
+  maintainer on 2026-12-10; the rejected alternative left those lines
+  `custom`)*. A ricochet must name the pair the display will
   name for its slot, the first centre pair on an odd slot and the other on
   an even one, or the line stays `custom` *(agent's call; before this a
   `Ricochet hey 1/2 (M ricochet;NR;M ricochet;NR)` read as a ricochet by
@@ -2540,7 +2542,8 @@ Which is which, derived from the code rather than from memory:
   the set`); `Ricochet hey 1/8 (W ricochet)`; a bare `Women ricochet`;
   `Double dolphin hey`; a dolphin hey started by `center two`; and a
   dolphin hey whose starters include the dancer they pass (`twos pass M2R
-  to begin`, agent's call). `parseFigureLines` also keeps
+  to begin`, the agent's call; the maintainer agreed on 2026-12-10, reading
+  it as likely a transcription error). `parseFigureLines` also keeps
   `Ones right shoulder round 1; woman one face out` as the shoulder round
   with the note `role2 one face out` (a two-clause line only, after a
   shoulder round only). `Ones do a right-hand Women chain to neighbor`
