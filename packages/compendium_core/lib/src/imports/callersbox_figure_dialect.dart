@@ -2168,15 +2168,15 @@ final RegExp _tcbTwirlToSwapRe = RegExp(
 /// partner` is `nextPartners`). The line is read with the code moved before
 /// the word, and only for a give and take or a pass by: the maintainer
 /// (2026-12-10) reads these two, and other moves that write a code after the
-/// word (`chain to neighbor N2`) already keep it as their note. The code
-/// must be of the same relationship (`neighbor N2`, `partner P2`), and one
-/// with no token (`P-1`, `N?`) does not match.
+/// word (`chain to neighbor N2`) already keep it as their note. A code with
+/// no token (`P-1`, `N?`) does not match, and one of the other relationship
+/// (`neighbor P2`) does not read once moved (`P2 neighbor`), so such a line
+/// stays custom.
 FigureMatch? _tcbTrailingPairCode(String scrubbed) {
   final m = _tcbTrailingPairCodeRe.firstMatch(scrubbed.trim());
   if (m == null) return null;
   final word = m[2]!.toLowerCase();
   final code = m[3]!;
-  if (code[0].toLowerCase() != word[0]) return null;
   final inner = _tcbReadWithout(
     '${m[1]}$code $word${m[4]}',
     _tcbTrailingPairCode,

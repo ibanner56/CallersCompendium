@@ -341,7 +341,8 @@ void main() {
     }
 
     test('a code of another relationship stays custom', () {
-      // Not corpus wording: a neighbour is not a numbered partner.
+      // Not corpus wording: a neighbour is not a numbered partner. The
+      // shared grammar refuses `P2 neighbor`, so this guards that reading.
       expect(_one('Men give-and-take neighbor P2').isCustom, isTrue);
     });
 
