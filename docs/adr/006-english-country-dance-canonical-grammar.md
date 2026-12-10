@@ -8,7 +8,7 @@
   points 1, 2, 5 and 6) are revised by
   [ADR-009](009-ecd-formations-aligned-with-ecddb.md), proposed
   8 December 2026, which also corrects this record's account of ECDDB
-  (§2).
+  (§2). One question raised on 10 December 2026 is open (§9.5).
 - **Roadmap item**: "ECD and Squares support" (Later milestones in
   [ROADMAP.md](../ROADMAP.md))
 - **Deciders**: Maintainers, with community review
@@ -26,9 +26,9 @@ are the *context* (§1.1 states the requirements), §5–§7 and §12 the
 
 ### What changed when an open question was added (10 December 2026)
 
-The maintainer left one point open after acceptance: whether the figure list
-needs headings or part markers (§9.5). It will be followed up with ECDDB's
-maintainers.
+The maintainer raised a new question after acceptance: whether the figure
+list needs headings or part markers (§9.5). It is open, and will be followed
+up with ECDDB's maintainers.
 
 ### What changed when cast was aligned with contra (19 November 2026)
 
@@ -190,6 +190,7 @@ entry. Two-hand turns and arm turns are movements of their own (Q12).
 
 The registry (§7) has **52 movements**, each with parameters and a draft
 display, and two aliases. The points left open on acceptance have been answered (§9.1).
+One question raised since is open (§9.5).
 Movements left out on purpose are listed in §10.
 
 ### 1.1 Requirements
@@ -638,6 +639,9 @@ up") are recorded as two figures in order, even where dancers would read
 them as simultaneous (Q7). The contra transcriptions (§3) show that
 transcribers diverge on this unless the rule is spelled out with examples,
 so any ECD transcription guide should include them.
+
+§9.5 is the exception: a question raised after acceptance and not yet
+answered.
 
 ### 5.7 Shorthand is expanded only when it is unambiguous
 
@@ -1466,29 +1470,40 @@ followed up with ECDDB's maintainers before it is.
 
 English instructions often divide a dance into parts with a heading of
 their own, such as "Part 2", "Second figure", "Chorus", or a heading that
-introduces another version of a passage. A dance's figure list has no such
-divider today:
+introduces another version of a passage. Nothing in a dance's figure list
+marks where a part starts.
 
-- A heading can only become a note.
-- On import, the parts of a multi-part dance would run together in one
-  list.
+A heading can be kept today in three ways, but none of them marks a part:
 
-**The open question:** does the figure list need a heading or part marker,
-or are notes enough?
+- as a note;
+- as a free-text line (§5.3);
+- as the title of a container (§5.6). A container holds only 2–6
+  figures, so it can't hold a whole part.
 
-Two linked points are also open, so this section doesn't decide them:
+The plain-text importer drops a section heading inside a dance and keeps
+its lines. The ECDDB importer isn't designed yet (§10).
 
-- **Headings that introduce another version:** they overlap the wider
-  question of how a dance stores its variants, which affects contra too.
-- **Repeats:** headings that only say "repeat" need nothing new. With
-  structured entry, an author copies the figures.
+**The open question:** does the figure list need a heading or part marker
+beyond these, or are they enough?
+
+Linked points:
+
+- **Headings that introduce another version** overlap the wider question
+  of how a dance stores its variants, which affects contra too. That
+  question is open as well.
+- **Headings that only say "repeat"** are not part of this question. On
+  10 December 2026 the maintainer ruled that a repeat needs no special
+  handling: with structured entry, an author copies the figures and
+  changes their parameters. How shorthand is written out in a
+  transcription is in §5.7.
 
 ## 10. Out of scope
 
 - **ECDDB import.** It stays the import target (R5), but is not part of the
   first implementation round (§12, D1). Where its formations go is decided
   in ADR-009; the importer is not yet designed (ECDDB shared a database
-  snapshot for research on 10 December 2026).
+  snapshot for research on 10 December 2026). Whether it needs part
+  headings in the figure list is open (§9.5).
 - **Tracking dancer positions** (R9). The app won't work out where dancers
   are, compute a destination, or check that a dance works.
 - **Specialized chain families.** Dixie, teacup, spin chain.
@@ -1519,6 +1534,7 @@ Partial answers help:
   these parameters, ideally with a link to an **English-style** source
   (ECDDB record, published book, or a video with clear teaching).
 - Correct the worked examples in §8.
+- Say how you would mark the parts of a multi-part dance (§9.5).
 - Where ECDDB's own model decides something differently, please say so.
   The aim is to align with it (§2).
 
