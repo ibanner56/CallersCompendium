@@ -560,8 +560,8 @@ void main() {
     // Any local process (any user's) can connect to the loopback port, so a
     // peer must not be able to hold connections open indefinitely or open
     // without limit: each held connection is a file descriptor in the app.
-    test('a peer that trickles bytes is cut off at the deadline, not kept '
-        'alive by each byte', () async {
+    test('a peer that trickles bytes is cut off, not kept alive by each '
+        'byte', () async {
       server = LoopbackRaiseChannel(timeout: const Duration(milliseconds: 300));
       var raised = 0;
       final port = await server.listen(dir, () => raised++);
@@ -576,19 +576,24 @@ void main() {
       // Writes after the reset report their error on `done`, so drain it too.
       socket.listen((_) {}, onDone: markClosed, onError: (_) => markClosed());
       unawaited(socket.done.catchError((_) {}));
-      final sw = Stopwatch()..start();
+      // A byte every 100 ms, until the server cuts the connection: a deadline
+      // each byte restarted would never pass, so the wait below fails. Its
+      // own deadline is far above the server's 300 ms, so a slow machine
+      // does not fail a correct server.
       final trickle = Timer.periodic(const Duration(milliseconds: 100), (_) {
         try {
           socket.add([0x20]);
         } catch (_) {}
       });
-      await closed.future.timeout(
-        const Duration(seconds: 3),
-        onTimeout: () => fail('connection held open by a trickling peer'),
-      );
-      trickle.cancel();
-      socket.destroy();
-      expect(sw.elapsed, lessThan(const Duration(milliseconds: 900)));
+      try {
+        await closed.future.timeout(
+          const Duration(seconds: 10),
+          onTimeout: () => fail('connection held open by a trickling peer'),
+        );
+      } finally {
+        trickle.cancel();
+        socket.destroy();
+      }
       expect(raised, 0);
     });
 

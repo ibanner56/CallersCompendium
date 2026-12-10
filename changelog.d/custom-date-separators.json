@@ -1,0 +1,9 @@
+{
+  "id": "custom-date-separators",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "If your custom date format puts different separators side by side, such as `dd - - MM yyyy`, the app no longer freezes while it looks for a date in a program's title when you import a program **From ContraDB** and the title has a long run of spaces, dashes, slashes, dots or commas."
+    ]
+  }
+}

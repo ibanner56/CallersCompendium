@@ -4,7 +4,8 @@
 /// The pattern is **free-form, untrusted user input**, so every function here is
 /// defensive by design (OWASP): the raw string is length-capped and validated
 /// against a fixed token/separator allowlist before use, all matching is built
-/// from bounded, backreference-free constructs (no catastrophic backtracking),
+/// from expressions that repeat no group, hold no backreference and put no two
+/// repeats side by side (no catastrophic backtracking),
 /// no raw exception text is ever surfaced, and produced dates are validated as
 /// real calendar dates within [_minYear]–[_maxYear]. A `null`, empty,
 /// over-long, or otherwise unrecognized pattern resolves to `null` here so the
@@ -123,8 +124,9 @@ class CustomDatePattern {
   }
 }
 
-/// Allowed separator characters between fields. A fixed set, so matching them
-/// introduces no backtracking risk.
+/// Allowed separator characters between fields. A fixed set, so no user text
+/// reaches the expression; how a run of them is matched is
+/// [matchTitleWithCustomPattern]'s.
 const Set<String> _allowedSeparatorChars = {'-', '/', '.', ' ', ','};
 
 /// Parses [raw] into a [CustomDatePattern], or returns `null` for any invalid
@@ -270,20 +272,13 @@ String _formatMonth(int month, MonthStyle? style, MonthNames? monthNames) {
   }
 }
 
-/// Regex fragment matching one occurrence of a separator run in a title. Kept
-/// permissive-but-bounded: one or more of the allowed separator characters, so
-/// `MM.DD.YY` still matches `MM . DD . YY`-style spacing without introducing
-/// backtracking (single bounded quantifier, no nesting/backreferences).
+/// Regex class for one allowed separator character in a title. The matcher
+/// repeats it once between two fields (`+`, or `{n,}` for n declared runs), so
+/// `MM.DD.YY` still matches `MM . DD . YY`-style spacing. The repeat has no
+/// upper limit; it is safe because it is the only one between two fields,
+/// which are digits or letters it cannot match.
 const String _separatorClass = r'[-/. ,]'; // comma added, issue #668
 
-/// Builds a [RegExp] from a validated [pattern] and, on the first match within
-/// [title], returns the corresponding UTC-midnight [DateTime] — or `null` when
-/// nothing matches or the fields don't form a real in-range date.
-///
-/// Safety: the expression is assembled only from fixed literals and bounded
-/// character-class quantifiers (`\d{2}`, `\d{4}`, `\d{1,2}`, `[-/. ,]+`) with no
-/// nesting or backreferences, so an adversarial title cannot trigger
-/// catastrophic backtracking (ReDoS). Two-digit years expand to `2000 + yy`.
 /// Builds a [RegExp] from a validated [pattern] and, on the first match within
 /// [title], returns the corresponding UTC-midnight [DateTime] — or `null` when
 /// nothing matches or the fields don't form a real in-range date.
@@ -296,16 +291,70 @@ const String _separatorClass = r'[-/. ,]'; // comma added, issue #668
 /// not match (returns `null`) rather than falling back to a numeric field.
 ///
 /// Safety: the expression is assembled only from fixed literals, bounded
-/// character-class quantifiers (`\d{2}`, `\d{4}`, `\d{1,2}`, `[-/. ,]+`), and a
-/// finite alternation of the **allowlisted, regex-escaped** month names — no
-/// nesting, backreferences, or user text — so an adversarial title cannot
-/// trigger catastrophic backtracking (ReDoS). Two-digit years expand to
-/// `2000 + yy`.
+/// character-class quantifiers (`\d{2}`, `\d{4}`, `\d{1,2}`), one separator
+/// repeat (`[-/. ,]+`, or `[-/. ,]{n,}` for a stretch of n runs) between two
+/// fields, and a finite alternation of the **allowlisted, regex-escaped** month
+/// names — no nesting, backreferences, two repeats side by side, or user text —
+/// so an adversarial title cannot trigger catastrophic backtracking (ReDoS).
+/// Two-digit years expand to `2000 + yy`.
 DateTime? matchTitleWithCustomPattern(
   String title,
   CustomDatePattern pattern, {
   List<String>? monthNames,
 }) {
+  final matcher = _matcherFor(pattern, monthNames);
+  if (matcher == null) return null;
+  final (:regExp, :fields, :monthNumberByName) = matcher;
+
+  final match = regExp.firstMatch(title);
+  if (match == null) return null;
+
+  int? year;
+  int? month;
+  int? day;
+  for (var g = 0; g < fields.length; g++) {
+    final raw = match.group(g + 1);
+    if (raw == null) return null;
+    final field = fields[g];
+    if (field.isMonthName) {
+      final value = monthNumberByName[raw.toLowerCase()];
+      if (value == null) return null; // outside the allowlist → no match
+      month = value;
+      continue;
+    }
+    final value = int.tryParse(raw);
+    if (value == null) return null;
+    switch (field.kind) {
+      case DateFieldKind.year:
+        year = pattern.yearWidth == 2 ? 2000 + value : value;
+      case DateFieldKind.month:
+        month = value;
+      case DateFieldKind.day:
+        day = value;
+    }
+  }
+  if (year == null || month == null || day == null) return null;
+  return _buildValidDate(year: year, month: month, day: day);
+}
+
+/// The expression [matchTitleWithCustomPattern] matches a title against for
+/// [pattern], so that a test can check its shape; `null` when the pattern
+/// cannot match (a name-style month with no names to match). Nothing in
+/// production reads it.
+RegExp? customDatePatternRegExpForTesting(
+  CustomDatePattern pattern, {
+  List<String>? monthNames,
+}) => _matcherFor(pattern, monthNames)?.regExp;
+
+/// The expression for [pattern], the field each of its groups captures (and
+/// whether a month is captured as a name), and the month number of each name
+/// it accepts; `null` when the pattern cannot match.
+({
+  RegExp regExp,
+  List<({DateFieldKind kind, bool isMonthName})> fields,
+  Map<String, int> monthNumberByName,
+})?
+_matcherFor(CustomDatePattern pattern, List<String>? monthNames) {
   // Build a longest-first, regex-escaped alternation of the allowlisted month
   // names (full name + 3-letter prefix), plus a lookup from the lowercased word
   // to its 1-based month number. A name-style token with no usable name table
@@ -338,13 +387,26 @@ DateTime? matchTitleWithCustomPattern(
   // Per captured group, in order: the field kind and whether it is a month
   // captured as a name (so the group is looked up rather than int-parsed).
   final fields = <({DateFieldKind kind, bool isMonthName})>[];
+  // Any declared separator run is matched by one-or-more allowed separators,
+  // so the user's chosen separator (and minor spacing) works without
+  // embedding user text into the pattern. The runs in a stretch between two
+  // fields, or before the first or after the last (" - " is three), are
+  // written as one repeat that needs at least as many separators as there
+  // are runs: one `[-/. ,]+` for each would match the same titles, but
+  // side by side they let a failed search try every way of sharing a stretch
+  // of separators out between them (ReDoS).
+  var separatorRuns = 0;
+  void writeSeparators() {
+    if (separatorRuns == 1) buffer.write('$_separatorClass+');
+    if (separatorRuns > 1) buffer.write('$_separatorClass{$separatorRuns,}');
+    separatorRuns = 0;
+  }
+
   for (final segment in pattern._segments) {
     if (segment is _LiteralToken) {
-      // Any declared separator run is matched by one-or-more allowed
-      // separators, so the user's chosen separator (and minor spacing) works
-      // without embedding user text into the pattern.
-      buffer.write('$_separatorClass+');
+      separatorRuns++;
     } else if (segment is _FieldToken) {
+      writeSeparators();
       switch (segment.kind) {
         case DateFieldKind.year:
           fields.add((kind: DateFieldKind.year, isMonthName: false));
@@ -370,6 +432,7 @@ DateTime? matchTitleWithCustomPattern(
       }
     }
   }
+  writeSeparators();
   buffer.write(r'\b');
 
   final RegExp regExp;
@@ -380,36 +443,7 @@ DateTime? matchTitleWithCustomPattern(
     // expression; treats an unexpected construction error as no match.
     return null;
   }
-
-  final match = regExp.firstMatch(title);
-  if (match == null) return null;
-
-  int? year;
-  int? month;
-  int? day;
-  for (var g = 0; g < fields.length; g++) {
-    final raw = match.group(g + 1);
-    if (raw == null) return null;
-    final field = fields[g];
-    if (field.isMonthName) {
-      final value = monthNumberByName[raw.toLowerCase()];
-      if (value == null) return null; // outside the allowlist → no match
-      month = value;
-      continue;
-    }
-    final value = int.tryParse(raw);
-    if (value == null) return null;
-    switch (field.kind) {
-      case DateFieldKind.year:
-        year = pattern.yearWidth == 2 ? 2000 + value : value;
-      case DateFieldKind.month:
-        month = value;
-      case DateFieldKind.day:
-        day = value;
-    }
-  }
-  if (year == null || month == null || day == null) return null;
-  return _buildValidDate(year: year, month: month, day: day);
+  return (regExp: regExp, fields: fields, monthNumberByName: monthNumberByName);
 }
 
 /// Validates the calendar date and year bounds, returning a UTC-midnight

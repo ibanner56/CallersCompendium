@@ -1,4 +1,5 @@
 import 'package:compendium_app/src/data/custom_date_pattern.dart';
+import 'package:compendium_core/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -223,14 +224,88 @@ void main() {
       expect(matchTitleWithCustomPattern('Friday Night Contra', p), isNull);
     });
 
-    test('adversarial input stays fast (ReDoS)', () {
+    // Dart's RegExp backtracks, and its work cannot be counted from outside,
+    // so this checks the shape of the expression a pattern is matched with
+    // instead of timing it. With no group repeated, a failed search takes
+    // polynomial time, of a degree set by how many unbounded repeats come one
+    // after another. The patterns below include stretches of different
+    // separators. Each run of one separator once wrote its own repeat: a
+    // 32-character pattern could put 27 side by side, and "dd - - MM yyyy",
+    // with five, took 40 s on a 200-character title. What remains grows with
+    // the title, which the one caller, detectEventDateFromTitle, cuts to
+    // kMaxTitleScan characters first (program_title_date_test.dart tests
+    // that cap).
+    test('the expression built for a pattern repeats no group, and puts no '
+        'two repeats in a row (ReDoS)', () {
+      for (final source in [
+        'MM.DD.YY',
+        'yy.MM.dd',
+        'dd.MM.yy',
+        'MM/dd/yyyy',
+        'dd/MM/yyyy',
+        'yyyy-MM-dd',
+        'dd MMM yyyy',
+        'MMMM dd yyyy',
+        'd MMMM yyyy',
+        'MMMM d, yyyy',
+        'dd - MM - yyyy',
+        'dd - - MM yyyy',
+        ' - - dd.MM.yyyy',
+        'dd.MM.yyyy - -',
+        'yy-/-/-/-/-/-/-/-/-/-/-/-/-/MMd',
+      ]) {
+        final pattern = parseCustomDatePattern(source);
+        expect(pattern, isNotNull, reason: source);
+        final regExp = customDatePatternRegExpForTesting(
+          pattern!,
+          monthNames: _enMonthFullNames,
+        );
+        expect(regExp, isNotNull, reason: source);
+        expect(regExpRepeatHazards(regExp!), isEmpty, reason: source);
+      }
+    });
+
+    test('a stretch of separators needs at least as many separators in the '
+        'title as it has runs, and takes more', () {
+      // "dd - MM - yyyy" has three runs (space, dash, space) between fields.
+      final p = parseCustomDatePattern('dd - MM - yyyy')!;
+      expect(
+        matchTitleWithCustomPattern('Dance 03 - 06 - 2026', p),
+        DateTime.utc(2026, 6, 3),
+      );
+      expect(
+        matchTitleWithCustomPattern('Dance 03---06,,,2026', p),
+        DateTime.utc(2026, 6, 3),
+      );
+      expect(
+        matchTitleWithCustomPattern('Dance 03 -- 06 ,  2026', p),
+        DateTime.utc(2026, 6, 3),
+      );
+      expect(matchTitleWithCustomPattern('Dance 03-06-2026', p), isNull);
+      expect(matchTitleWithCustomPattern('Dance 03 -06 - 2026', p), isNull);
+    });
+
+    test('separators before the first field are still needed', () {
+      final p = parseCustomDatePattern('.dd.MM.yyyy')!;
+      expect(
+        matchTitleWithCustomPattern('Dance.03.06.2026', p),
+        DateTime.utc(2026, 6, 3),
+      );
+      expect(matchTitleWithCustomPattern('03.06.2026 Dance', p), isNull);
+    });
+
+    test('separators after the last field are still needed', () {
+      final p = parseCustomDatePattern('dd.MM.yyyy.')!;
+      expect(
+        matchTitleWithCustomPattern('Dance 03.06.2026. Contra', p),
+        DateTime.utc(2026, 6, 3),
+      );
+      expect(matchTitleWithCustomPattern('Dance 03.06.2026', p), isNull);
+    });
+
+    test('adversarial input finds no date', () {
       final p = parseCustomDatePattern('MM.DD.YY')!;
-      final hostile = '${'1.' * 10000}x';
-      final sw = Stopwatch()..start();
-      final result = matchTitleWithCustomPattern(hostile, p);
-      sw.stop();
-      expect(result, isNull);
-      expect(sw.elapsedMilliseconds, lessThan(1000));
+      expect(matchTitleWithCustomPattern('${'1.' * 10000}x', p), isNull);
     });
 
     group('written-out month tokens (#632)', () {
@@ -311,19 +386,21 @@ void main() {
         );
       });
 
-      test('month-name matching stays fast on adversarial input (ReDoS)', () {
+      // The expression's shape, month names included, is checked by "the
+      // expression built for a pattern repeats no group, and puts no two
+      // repeats in a row" above.
+      test('month-name matching finds no date in adversarial input', () {
         final p = parseCustomDatePattern('dd MMMM yyyy')!;
         // A long run of letters/separators that never completes a date.
         final hostile = '${'May ' * 10000}x';
-        final sw = Stopwatch()..start();
-        final result = matchTitleWithCustomPattern(
-          hostile,
-          p,
-          monthNames: _enMonthFullNames,
+        expect(
+          matchTitleWithCustomPattern(
+            hostile,
+            p,
+            monthNames: _enMonthFullNames,
+          ),
+          isNull,
         );
-        sw.stop();
-        expect(result, isNull);
-        expect(sw.elapsedMilliseconds, lessThan(1000));
       });
     });
 

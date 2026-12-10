@@ -1,3 +1,5 @@
+import 'dart:isolate';
+
 import 'package:compendium_core/compendium_core.dart';
 import 'package:test/test.dart';
 
@@ -17,6 +19,40 @@ String _cal(
     'END:VCALENDAR',
   ];
   return lines.join(lf ? '\n' : '\r\n') + (lf ? '\n' : '\r\n');
+}
+
+/// What [body] returns, run in an isolate of its own. Fails the test if
+/// [body] throws, if the isolate ends without a result, or if it has not
+/// finished by [deadline]; the isolate is stopped either way, so a body that
+/// would run on does not hold the run.
+Future<T> _finishesWithin<T>(Duration deadline, T Function() body) async {
+  final port = ReceivePort();
+  Isolate? isolate;
+  try {
+    isolate = await Isolate.spawn(
+      (SendPort reply) {
+        try {
+          reply.send((value: body(), error: null));
+        } catch (e, s) {
+          reply.send((value: null, error: '$e\n$s'));
+        }
+      },
+      port.sendPort,
+      // An isolate that ends without replying sends null.
+      onExit: port.sendPort,
+    );
+    final reply = await port.first.timeout(
+      deadline,
+      onTimeout: () => fail('still running after $deadline'),
+    );
+    if (reply == null) fail('ended without a result');
+    final (:value, :error) = reply as ({T? value, String? error});
+    if (error != null) fail(error);
+    return value as T;
+  } finally {
+    isolate?.kill(priority: Isolate.immediate);
+    port.close();
+  }
 }
 
 void main() {
@@ -1225,42 +1261,95 @@ void main() {
     });
 
     test('guard: a line folded hundreds of thousands of times after old-Mac '
-        '(bare CR) line ends is unfolded in linear time', () {
+        '(bare CR) line ends is unfolded in linear time', () async {
       // Unfixed, joining the lines one `+=` at a time took 2.8 s for 256,000
-      // folds; eight times as many took minutes.
+      // folds; eight times as many was still running after 400 s. That
+      // time goes on copying strings, which no count of the reader's steps
+      // can see, so the parse runs in its own isolate and the test waits
+      // for it with a deadline: the fixed reader takes well under a second,
+      // and the unfixed one is stopped at the deadline instead of holding
+      // the run until the job's own time limit.
       const folds = 2048000;
-      final body = StringBuffer(
-        'BEGIN:VCALENDAR\rBEGIN:VEVENT\rUID:a\rDTSTART;VALUE=DATE:20300620\r'
-        'SUMMARY:x',
-      );
-      for (var i = 0; i < folds; i++) {
-        body.write('\r y');
-      }
-      body.write('\rEND:VEVENT\rEND:VCALENDAR\r');
-      final watch = Stopwatch()..start();
-      final feed = parseICalFeed(body.toString());
-      expect(watch.elapsed, lessThan(const Duration(seconds: 20)));
-      expect(feed.events.single.summary, 'x${'y' * folds}');
-    });
+      final summary = await _finishesWithin(const Duration(minutes: 1), () {
+        final body = StringBuffer(
+          'BEGIN:VCALENDAR\rBEGIN:VEVENT\rUID:a\r'
+          'DTSTART;VALUE=DATE:20300620\rSUMMARY:x',
+        );
+        for (var i = 0; i < folds; i++) {
+          body.write('\r y');
+        }
+        body.write('\rEND:VEVENT\rEND:VCALENDAR\r');
+        return parseICalFeed(body.toString()).events.single.summary;
+      });
+      expect(summary, 'x${'y' * folds}');
+    }, timeout: const Timeout(Duration(minutes: 2)));
 
     test('guard: COUNT series dated far back are counted within a fixed '
         'amount of work, and one that would take longer is not read', () {
-      // Unfixed, each of these took about two seconds, walked one day at a
-      // time from year 1: minutes for the feed.
-      final body = _cal([
-        for (var i = 0; i < 200; i++)
-          [
-            'UID:z$i',
-            'DTSTART:00010101',
-            'RRULE:FREQ=DAILY;COUNT=999999999',
-            'SUMMARY:Daily $i',
-          ],
-      ]);
-      final watch = Stopwatch()..start();
-      final p = plan(body, windowMonths: 12);
-      expect(watch.elapsed, lessThan(const Duration(seconds: 20)));
-      expect(p.unreadableSeries, isNotEmpty);
+      // Unfixed, a series dated from year 1 took about two seconds, walked one
+      // day at a time: minutes for a feed of 200. The days tried are now a
+      // count, capped across the feed at iCalCountWorkLimit, so this checks
+      // the cap through which series are read rather than with a clock. Each
+      // of the first two needs three fifths of the cap: the first is counted
+      // and the second would pass it, so it is not read. Nor is the third,
+      // with some 70 days to count before the window, which the days left
+      // would cover: once the cap is reached, no later series with days to
+      // count is read.
+      String dtstart(int daysBack) {
+        final d = DateTime.utc(2030, 6, 15).subtract(Duration(days: daysBack));
+        return 'DTSTART:${d.year.toString().padLeft(4, '0')}'
+            '${d.month.toString().padLeft(2, '0')}'
+            '${d.day.toString().padLeft(2, '0')}';
+      }
+
+      List<String> daily(String title, int daysBack) => [
+        'UID:$title',
+        dtstart(daysBack),
+        'RRULE:FREQ=DAILY;COUNT=999999999',
+        'SUMMARY:$title',
+      ];
+      final farBack = iCalCountWorkLimit * 3 ~/ 5;
+      expect(
+        DateTime.utc(2030, 6, 15).subtract(Duration(days: farBack)).year,
+        greaterThanOrEqualTo(1),
+        reason:
+            'iCalCountWorkLimit has grown past the days back to year 1, the '
+            'earliest a feed can date a series',
+      );
+      final p = plan(
+        _cal([
+          daily('First', farBack),
+          daily('Second', farBack),
+          daily('Short', 100),
+        ]),
+        windowMonths: 12,
+      );
+      expect(p.unreadableSeries, ['Second', 'Short']);
+      expect({for (final c in p.candidates) c.title}, {'First'});
       expect(p.canJudgeMissing, isFalse);
+    });
+
+    test('guard: a COUNT walk stops once it has tried as many days as it '
+        'may, rather than finishing and then refusing', () {
+      // The feed's cap reaches each series as the walk's maxTries. A daily
+      // rule asks beforeOrAtUntil of every day it tries before the window,
+      // so counting those calls shows where the walk stopped without a
+      // clock: one that ran on from year 1 and only then compared its tries
+      // with the cap would make about 740,000.
+      final rule = ICalRecurrence.tryParse('FREQ=DAILY;COUNT=999999999')!;
+      var asked = 0;
+      final walk = rule.datesThrough(
+        DateTime.utc(1, 1, 1),
+        DateTime.utc(2030, 7, 15),
+        from: DateTime.utc(2030, 5, 15),
+        beforeOrAtUntil: (_) {
+          asked++;
+          return true;
+        },
+        maxTries: 1000,
+      );
+      expect(walk, isNull);
+      expect(asked, lessThanOrEqualTo(1000));
     });
 
     test('an old COUNT series still running ends on its last occurrence', () {
