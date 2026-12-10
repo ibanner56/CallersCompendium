@@ -1,7 +1,7 @@
 import '../model/figure.dart';
 import '../taxonomy/contra_taxonomy.dart';
 import '../taxonomy/gate_facing.dart';
-import 'callersbox_adapter.dart' show balanceFoldMoves;
+import 'callersbox_adapter.dart' show balanceFoldMoves, balanceHandNote;
 import 'callersbox_figure_dialect.dart' show splitTopLevel;
 import 'figure_front_end_fan_out.dart';
 import 'figure_parser.dart';
@@ -258,14 +258,21 @@ Figure? _foldBalance(Figure balance, Figure move) {
     assumed = false;
   }
   final hand = balance.params['hand'];
-  if (hand != null &&
+  final threadHand =
+      hand != null &&
       def.params.containsKey('hand') &&
-      !move.params.containsKey('hand')) {
-    params['hand'] = hand;
-  }
+      !move.params.containsKey('hand');
+  if (threadHand) params['hand'] = hand;
+  // A stated hand the move cannot hold (a swing has none) stays as a note.
+  final handNote = threadHand
+      ? null
+      : balanceHandNote(hand, move.params['hand']);
   return move.copyWith(
     params: params,
-    note: combineFigureNotes(balance.note, move.note),
+    note: combineFigureNotes(
+      combineFigureNotes(balance.note, handNote),
+      move.note,
+    ),
     assumedSubject: assumed,
   );
 }
