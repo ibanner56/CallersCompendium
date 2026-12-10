@@ -1653,11 +1653,17 @@ void main() {
     (tester) async {
       await tester.binding.setSurfaceSize(const Size(1200, 900));
       addTearDown(() => tester.binding.setSurfaceSize(null));
-      addTearDown(
-        () => tester.binding.handleAppLifecycleStateChanged(
+      // Back to resumed the way a platform comes back from paused: one step
+      // at a time, since AppLifecycleListener asserts on a skipped state.
+      addTearDown(() {
+        for (final state in [
+          AppLifecycleState.hidden,
+          AppLifecycleState.inactive,
           AppLifecycleState.resumed,
-        ),
-      );
+        ]) {
+          tester.binding.handleAppLifecycleStateChanged(state);
+        }
+      });
 
       final appData = openTestAppData();
       final drafts = EditorDraftShutdownController();
