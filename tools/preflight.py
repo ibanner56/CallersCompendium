@@ -830,6 +830,12 @@ STEPS: tuple[Step, ...] = (
         (py("tools/ci/test_check_flutter_version.py"),),
     ),
     Step(
+        "unzip-shim-tests",
+        "the 7-Zip stand-in for unzip that the Windows builds give flutter-action",
+        (py("tools/ci/test_unzip_via_7z.py"),),
+        needs_binary="7z",
+    ),
+    Step(
         "ios-sdk-floor-tests",
         "the App Store iOS SDK floor guard's version parsing and verdict",
         (py("tools/ci/test_check_ios_sdk_floor.py"),),

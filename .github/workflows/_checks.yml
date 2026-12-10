@@ -436,6 +436,10 @@ jobs:
         run: python3 tools/ci/test_check_flutter_version.py
       - name: Test the iOS SDK floor guard (version parsing, exit codes)
         run: python3 tools/ci/test_check_ios_sdk_floor.py
+      # The Windows build legs of ci.yml and release.yml run this shim when
+      # their image has no unzip; the Ubuntu runner has the 7-Zip it calls.
+      - name: Test the unzip shim for flutter-action on Windows
+        run: python3 tools/ci/test_unzip_via_7z.py
       # ci.yml's iOS leg must build on the runner image release.yml ships the
       # .ipa from, or CI proves a toolchain the release does not use.
       - name: Guard the iOS build runner (CI and release on one image)
