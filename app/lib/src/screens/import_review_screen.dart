@@ -23,6 +23,7 @@ import '../data/archive_intake_service.dart'
 import '../data/callersbox_online.dart';
 import '../data/dance_code_scanner.dart';
 import '../data/dance_link_intake.dart';
+import '../data/dance_organiser_events_worker.dart';
 import '../data/dance_reimport.dart';
 import '../export/dance_code.dart' show DanceLinkException;
 import '../data/import_diagnostic_labels.dart';
@@ -2596,6 +2597,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
         _repos.publishedSources,
         programStore: _repos.programs,
         venueStore: _repos.venues,
+        runWork: danceOrganiserWorkRunner,
       );
 
   /// The words an imported event's notes and fallback title are written in:
@@ -2671,37 +2673,33 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   }) async {
     final rows = database?.events ?? const [];
     if (rows.isEmpty) return null;
-    var n = 0;
-    final built = buildDanceOrganiserPrograms(
+    final existing = venueRecords ? await _repos.venues.listAll() : null;
+    // Built off the UI isolate: a large file takes over a second.
+    final summary = await summariseDanceOrganiserEvents(
       rows,
-      danceIdByKey: const {},
+      existingVenues: existing,
       today: _localToday(),
       locale: locale,
       now: DateTime.now().toUtc(),
-      newId: () => 'preview-${n++}',
     );
-    final performed = built.events
-        .where((e) => e.program.status == ProgramStatus.performed)
-        .length;
-    if (!venueRecords) {
+    if (existing == null) {
       return _DanceOrganiserEventsPreview(
-        events: built.events.length,
-        performed: performed,
+        events: summary.events,
+        performed: summary.performed,
         venueRecords: false,
       );
     }
-    final existing = await _repos.venues.listAll();
-    final plan = planDanceOrganiserVenues(built.events, existing);
     // With the town, so two halls of one name read as two.
     String named(Venue v) =>
         (v.city ?? '').isEmpty ? v.name : '${v.name} (${v.city})';
     final names = {for (final v in existing) v.id: named(v)};
     return _DanceOrganiserEventsPreview(
-      events: built.events.length,
-      performed: performed,
+      events: summary.events,
+      performed: summary.performed,
       venueRecords: true,
-      newVenues: [for (final v in plan.toCreate) named(v)],
-      matchedVenues: [for (final id in plan.matchedIds) ?names[id]]..sort(),
+      newVenues: [for (final v in summary.newVenues) named(v)],
+      matchedVenues: [for (final id in summary.matchedVenueIds) ?names[id]]
+        ..sort(),
     );
   }
 
@@ -2841,7 +2839,9 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     setState(() {
       // Determinate from the first frame: `0 / total` until the first record
       // lands, instead of a spinner that only turns into a count later.
-      _commitProgress = sharedBundle == null
+      // A batch with no dances (a Dance Organiser file's events alone)
+      // has no count to show either.
+      _commitProgress = sharedBundle == null && commitBatch.records.isNotEmpty
           ? (0, commitBatch.records.length)
           : null;
       _phase = _Phase.committing;
@@ -4459,6 +4459,16 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
           banner: batchWarnings,
         );
       }
+      // A Dance Organiser file can hold events and no dances (#2807): its
+      // events still come across as programs, so offer them.
+      if (_doEventsPreview case final preview?
+          when unreadable.isEmpty && preview.events > 0) {
+        return _buildDanceOrganiserEventsOnlyReview(
+          context,
+          preview,
+          banner: batchWarnings,
+        );
+      }
       return _buildMessage(
         context,
         banner: batchWarnings,
@@ -4941,6 +4951,42 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
               child: FilledButton.icon(
                 key: const ValueKey('import-commit-button'),
                 onPressed: _commit,
+                icon: const Icon(Icons.download_done),
+                label: Text(l10n.importAction),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// The review of a Dance Organiser file with events and no dances: the
+  /// events card alone, and Import while its events are ticked. Commits
+  /// through the same [_commit] as a file with dances, with no dance rows.
+  Widget _buildDanceOrganiserEventsOnlyReview(
+    BuildContext context,
+    _DanceOrganiserEventsPreview preview, {
+    Widget? banner,
+  }) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      children: [
+        Expanded(
+          child: ListView(
+            key: const ValueKey('import-review-list'),
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            children: [?banner, _buildDanceOrganiserEvents(context, preview)],
+          ),
+        ),
+        SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: FilledButton.icon(
+                key: const ValueKey('import-commit-button'),
+                onPressed: _doImportEvents ? _commit : null,
                 icon: const Icon(Icons.download_done),
                 label: Text(l10n.importAction),
               ),

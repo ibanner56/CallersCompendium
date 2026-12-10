@@ -1261,7 +1261,8 @@ list, **Events** says how many there are, how many are already past and how
 many are still to come. Untick **Bring its events across as programs** to
 import dances only; that is also the way to import a file again without its
 events coming in a second time, because the app does not recognise events it
-imported before.
+imported before. A file with events and no dances shows the **Events** card
+alone, and **Import** brings in its events.
 
 | In Dance Organiser | In the program |
 | --- | --- |

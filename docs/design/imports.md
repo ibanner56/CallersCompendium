@@ -1970,6 +1970,7 @@ again) is ruled out.
 | adapter (`SourceAdapter`), row mapping, review filters | `packages/compendium_core/lib/src/imports/dance_organiser_adapter.dart` |
 | RTF to plain text | `packages/compendium_core/lib/src/imports/rtf_text.dart` |
 | commit: level field and published sources, then the pipeline | `packages/compendium_core/lib/src/imports/dance_organiser_import.dart` (`DanceOrganiserImporter`) |
+| building the events off the UI isolate (#2807) | `app/lib/src/data/dance_organiser_events_worker.dart` |
 | source, picker, cap | `app/lib/src/data/import_io.dart` (`ImportSourceKind.danceOrganiser`) |
 | synthetic fixtures and their generator (Jackcess, run by hand) | `app/test/fixtures/dance_organiser/`, `tools/dance_organiser_fixture/` |
 
@@ -2109,7 +2110,8 @@ The `Events` table, when the file has one, is read with the dances
 `buildDanceOrganiserPrograms` in
 `packages/compendium_core/lib/src/imports/dance_organiser_programs.dart`;
 `DanceOrganiserImporter` writes them after the dances and reverts them with
-them. The mapping table Claude proposed on #2807 (a proposal, not a ruling recorded on the issue), as built:
+them. The mapping table Claude proposed on #2807, which the maintainer approved
+with the rest of the issue (recorded on #2807 on 2026-12-10), as built:
 
 | column | goes to |
 |---|---|
@@ -2196,7 +2198,8 @@ no venue, and so no contact, is stored (the implementer's call; the
 alternative, always writing venue records, would store third-party contacts
 the caller has chosen not to keep as records). `planDanceOrganiserVenues`
 matches each venue by name and town (`danceOrganiserVenueKey`: trimmed,
-spaces collapsed, case ignored), as Claude proposed on #2807, against live venues:
+spaces collapsed, case ignored), as Claude proposed on #2807 and the maintainer
+approved, against live venues:
 one match is linked and never written to; two or more are not guessed
 between, and the event gets a new venue; events sharing a name and town
 share one new venue. The contact fields keep their classification
@@ -2212,6 +2215,24 @@ same before rethrowing.
 dances record none (#2806), so importing a file again creates its programs
 again. The review's events card has a box to leave the events out; it is on
 by default.
+
+**A file with events and no dances** gets a review of the events card alone
+(`_buildDanceOrganiserEventsOnlyReview` in `import_review_screen.dart`),
+whose Import commits an empty dance batch with the events, rather than the
+"no dances" message.
+
+**Built off the UI isolate.** A file at the cap (`kDanceOrganiserMaxEvents`,
+20,000 events) took about 1.2 seconds to build in a desktop JIT run, so the
+review's events card (`summariseDanceOrganiserEvents`) and the commit
+(`DanceOrganiserImporter.runWork`) build the programs on a short-lived
+worker (`danceOrganiserWorkRunner`, `Isolate.run`) in
+`app/lib/src/data/dance_organiser_events_worker.dart`; widget tests swap in
+`runDanceOrganiserWorkInline`, as a worker's reply never arrives under fake
+time. The importer hands the worker only the rows and plain values
+(`_buildPrograms` is static), since its repositories hold a database that
+cannot be sent; the venue plan and the writes stay on the UI isolate. The
+`.USR` import builds its programs (`buildCcPrograms`) on the UI isolate at
+commit, and only reads its file on a worker.
 
 #### Fixtures are synthetic
 

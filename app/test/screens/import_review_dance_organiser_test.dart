@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:compendium_app/src/data/dance_organiser_events_worker.dart';
 import 'package:compendium_app/src/data/import_io.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/data/venue_entity_mode_scope.dart';
@@ -122,6 +123,9 @@ Future<void> _pick(WidgetTester tester, String dropdown, String value) =>
     pickDropdownEntry(tester, find.byKey(ValueKey(dropdown)), value);
 
 void main() {
+  // Under fake time a worker isolate's reply never arrives; build in place.
+  setUp(() => danceOrganiserWorkRunner = runDanceOrganiserWorkInline);
+  tearDown(() => danceOrganiserWorkRunner = runDanceOrganiserWorkOnWorker);
   group('events (#2807)', _eventTests);
   testWidgets('the review opens with nothing selected', (tester) async {
     await _toReview(tester, openTestRepositories());
@@ -358,6 +362,50 @@ void _eventTests() {
     );
     expect(club.slots.single.danceId, isNull);
     expect(club.slots.single.text, 'Alpha Reel');
+  });
+
+  testWidgets('a file with events and no dances offers its events, and '
+      'Import writes them', (tester) async {
+    final repos = openTestRepositories();
+    await _toReview(tester, repos, events: _events(), rows: const []);
+    expect(find.byKey(const ValueKey('do-events')), findsOneWidget);
+    expect(find.text('Bring its 2 events across as programs'), findsOneWidget);
+    final commit = find.byKey(const ValueKey('import-commit-button'));
+    // Unticked, there is nothing to import.
+    await tester.tap(find.byKey(const ValueKey('do-events-import')));
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilledButton>(commit).onPressed, isNull);
+    await tester.tap(find.byKey(const ValueKey('do-events-import')));
+    await tester.pumpAndSettle();
+    await tester.tap(commit);
+    await tester.pumpAndSettle();
+    expect(await repos.dances.listAll(), isEmpty);
+    final programs = await repos.programs.listAll();
+    expect(programs.map((p) => p.title).toSet(), {
+      'Example Club: Club Night',
+      'Example Club: Spring Dance',
+    });
+    // No dance to link to: the slot keeps its title.
+    final club = programs.firstWhere(
+      (p) => p.title == 'Example Club: Club Night',
+    );
+    expect(club.slots.single.text, 'Alpha Reel');
+  });
+
+  testWidgets('the events card and the commit build the programs on the '
+      'events worker', (tester) async {
+    var runs = 0;
+    danceOrganiserWorkRunner = <T>(T Function() work) {
+      runs++;
+      return runDanceOrganiserWorkInline(work);
+    };
+    final repos = openTestRepositories();
+    await _toReview(tester, repos, events: _events());
+    expect(runs, 1);
+    await tester.tap(find.byKey(const ValueKey('import-commit-button')));
+    await tester.pumpAndSettle();
+    expect(runs, 2);
+    expect(await repos.programs.listAll(), hasLength(2));
   });
 
   testWidgets('a file with no events shows no events card', (tester) async {
