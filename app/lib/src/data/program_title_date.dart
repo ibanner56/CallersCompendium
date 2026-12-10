@@ -37,11 +37,13 @@ import 'regional_formats.dart';
 /// otherwise ambiguous, so auto-filling would be an over-match.
 ///
 /// ## Safety
-/// The title is length-capped before matching and every pattern uses bounded
-/// quantifiers with no nesting or backreferences, so adversarial titles cannot
-/// trigger catastrophic backtracking (ReDoS). The custom-pattern matcher is
-/// built by [matchTitleWithCustomPattern] under the same guarantees. All
-/// candidates are validated as real calendar dates within [_minYear]–[_maxYear].
+/// The title is cut to [kMaxTitleScan] characters before matching, and no
+/// pattern repeats a group, holds a backreference or puts two repeats side by
+/// side (each of the month-name patterns' `\s+` sits between characters it
+/// cannot match), so adversarial titles cannot trigger catastrophic backtracking (ReDoS). The
+/// custom-pattern matcher is built by [matchTitleWithCustomPattern] under the
+/// same rules. All candidates are validated as real calendar dates within
+/// [_minYear]–[_maxYear].
 ///
 /// ## Precedence
 /// Formats are tried in **confidence-tier order** — ISO → month-name → explicit

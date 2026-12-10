@@ -3,7 +3,7 @@
   "user_visible": true,
   "app": {
     "fixed": [
-      "A custom date format with several spaces or separators in a row, such as `dd - - MM yyyy`, no longer makes **Import a program from ContraDB** stall while it looks for a date in the program's title."
+      "If your custom date format puts different separators side by side between two parts of the date, such as `dd - - MM yyyy`, the app no longer freezes while it looks for a date in a program's title when you import a program **From ContraDB** and the title has a long run of spaces or punctuation after a number."
     ]
   }
 }

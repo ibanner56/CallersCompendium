@@ -38,6 +38,14 @@
 /// test can bound how that work grows with the text without timing it. It
 /// counts only what the reader's scanning helpers do (`wording_steps.dart`
 /// says which), so a bound on it catches a slowdown only there.
+///
+/// ## Checking a regular expression's shape
+///
+/// [regExpRepeatHazards] reads a pattern for the shapes that let Dart's
+/// backtracking [RegExp] take time that grows steeply with its input, so a
+/// test of a reader that matches untrusted text can check its patterns
+/// rather than time them. `regex_shape.dart` says what it reports and what it
+/// does not. [authorDelimiterPattern] is one such pattern.
 library;
 
 import 'src/model/figure.dart';
@@ -45,6 +53,7 @@ import 'src/taxonomy/taxonomy_registry.dart';
 import 'src/validation/validation.dart';
 
 export 'src/dialect/wording_steps.dart' show countWordingSteps;
+export 'src/imports/author_tokenizer.dart' show authorDelimiterPattern;
 export 'src/util/regex_shape.dart' show regExpRepeatHazards;
 
 /// Builds a [Figure] and asserts it is valid under the shipped taxonomies

@@ -228,11 +228,13 @@ void main() {
     // so this checks the shape of the expression a pattern is matched with
     // instead of timing it. With no group repeated, a failed search takes
     // polynomial time, of a degree set by how many unbounded repeats come one
-    // after another; the patterns below include the separator stretches that
-    // once put up to sixteen side by side ("dd - - MM yyyy" took 40 s on a
-    // 200-character title). What remains grows with the title, which the one
-    // caller, detectEventDateFromTitle, cuts to kMaxTitleScan characters
-    // first (program_title_date_test.dart tests that cap).
+    // after another. The patterns below include stretches of different
+    // separators. Each run of one separator once wrote its own repeat: a
+    // 32-character pattern could put 27 side by side, and "dd - - MM yyyy",
+    // with five, took 40 s on a 200-character title. What remains grows with
+    // the title, which the one caller, detectEventDateFromTitle, cuts to
+    // kMaxTitleScan characters first (program_title_date_test.dart tests
+    // that cap).
     test('the expression built for a pattern repeats no group, and puts no '
         'two repeats in a row (ReDoS)', () {
       for (final source in [
@@ -275,6 +277,15 @@ void main() {
       );
       expect(matchTitleWithCustomPattern('Dance 03-06-2026', p), isNull);
       expect(matchTitleWithCustomPattern('Dance 03 -06 - 2026', p), isNull);
+    });
+
+    test('separators before the first field are still needed', () {
+      final p = parseCustomDatePattern('.dd.MM.yyyy')!;
+      expect(
+        matchTitleWithCustomPattern('Dance.03.06.2026', p),
+        DateTime.utc(2026, 6, 3),
+      );
+      expect(matchTitleWithCustomPattern('03.06.2026 Dance', p), isNull);
     });
 
     test('separators after the last field are still needed', () {
@@ -370,7 +381,8 @@ void main() {
       });
 
       // The expression's shape, month names included, is checked by "the
-      // expression built for any pattern repeats no group" above.
+      // expression built for a pattern repeats no group, and puts no two
+      // repeats in a row" above.
       test('month-name matching finds no date in adversarial input', () {
         final p = parseCustomDatePattern('dd MMMM yyyy')!;
         // A long run of letters/separators that never completes a date.

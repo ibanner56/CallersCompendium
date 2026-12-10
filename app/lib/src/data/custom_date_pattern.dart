@@ -124,8 +124,9 @@ class CustomDatePattern {
   }
 }
 
-/// Allowed separator characters between fields. A fixed set, so matching them
-/// introduces no backtracking risk.
+/// Allowed separator characters between fields. A fixed set, so no user text
+/// reaches the expression; how a run of them is matched is
+/// [matchTitleWithCustomPattern]'s.
 const Set<String> _allowedSeparatorChars = {'-', '/', '.', ' ', ','};
 
 /// Parses [raw] into a [CustomDatePattern], or returns `null` for any invalid
@@ -271,10 +272,11 @@ String _formatMonth(int month, MonthStyle? style, MonthNames? monthNames) {
   }
 }
 
-/// Regex fragment matching one occurrence of a separator run in a title. Kept
-/// permissive-but-bounded: one or more of the allowed separator characters, so
-/// `MM.DD.YY` still matches `MM . DD . YY`-style spacing without introducing
-/// backtracking (single bounded quantifier, no nesting/backreferences).
+/// Regex class for one allowed separator character in a title. The matcher
+/// repeats it once between two fields (`+`, or `{n,}` for n declared runs), so
+/// `MM.DD.YY` still matches `MM . DD . YY`-style spacing. The repeat has no
+/// upper limit; it is safe because it is the only one between two fields,
+/// which are digits or letters it cannot match.
 const String _separatorClass = r'[-/. ,]'; // comma added, issue #668
 
 /// Builds a [RegExp] from a validated [pattern] and, on the first match within

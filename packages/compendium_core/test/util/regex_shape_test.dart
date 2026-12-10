@@ -44,6 +44,11 @@ void main() {
       (r'a+?b{2,}', 3, 'b{2,}'),
       (r'\d+[a-z]+', 3, '[a-z]+'),
       (r'\p{L}+\p{N}*', 6, r'\p{N}*'),
+      (r'\x41+\x41+', 5, r'\x41+'),
+      (r'\u0041+\u0041*', 7, r'\u0041*'),
+      (r'\cA+\cA+', 4, r'\cA+'),
+      (r'\s+\B\s+', 5, r'\s+'),
+      (r'a+$b*', 3, 'b*'),
     ]) {
       test('two unbounded repeats in a row in $pattern', () {
         expect(
@@ -87,11 +92,10 @@ void main() {
       r'(?<name>a)\s+',
       r'(?<=a)b(?!c)d(?<!e)',
       r'/|&|\+|;|\band\b|\bwith\b',
-      r'a+b?a+',
       r'\d{1,2}\d{1,2}',
       r'a+|b+',
+      r'\x41+x\x41+',
       r'\s+(\d+)',
-      r'^a+$b*',
       r'[-/. ,]{3,}(\d{1,2})',
     ]) {
       test(pattern, () {

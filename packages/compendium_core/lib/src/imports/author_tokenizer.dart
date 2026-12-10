@@ -43,7 +43,9 @@ final RegExp _otherDelimiters = RegExp(
   caseSensitive: false,
 );
 
-/// [splitAuthorNames]' delimiter pattern, for a test of its shape.
+/// [splitAuthorNames]' delimiter pattern, for a test of its shape. Tests reach
+/// it through `package:compendium_core/testing.dart`; `compendium_core.dart`
+/// hides it.
 @visibleForTesting
 RegExp get authorDelimiterPattern => _otherDelimiters;
 

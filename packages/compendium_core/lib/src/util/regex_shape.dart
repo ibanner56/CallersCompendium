@@ -4,13 +4,13 @@
 /// Dart's [RegExp] backtracks, and its matching cannot be counted from
 /// outside, so a test cannot bound that work by counting it. What it can
 /// check is the shape. A part of the pattern that can repeat while matching
-/// the same text more than one way makes a failed match exponential: a
-/// repeated group, or a backreference. Without those, a failed search takes
-/// polynomial time, of a degree up to one more than the number of unbounded
-/// repeats one after another (the one more is for trying each start). Two of
-/// them side by side raise it for nothing, so they are reported too; what
-/// remains still grows with the input, so the readers these checks cover also
-/// cap what they read, and test that cap on its own.
+/// the same text more than one way can make a failed match exponential, and a
+/// repeated group or a backreference is where that can happen. Without those,
+/// a failed search takes polynomial time, of a degree up to one more than the
+/// number of unbounded repeats one after another (the one more is for trying
+/// each start). Two of them side by side raise it for nothing, so they are
+/// reported too; what remains still grows with the input, so the readers these
+/// checks cover also cap what they read, and test that cap on its own.
 ///
 /// Nothing in production reads this. `compendium_core.dart` does not export
 /// this file; tests reach [regExpRepeatHazards] through
@@ -27,13 +27,18 @@ library;
 /// * a backreference, `\1` to `\9` or `\k<name>`, which can make matching
 ///   as hard as any search.
 /// * two unbounded repeats in a row: one character, escape or class repeated
-///   with `*`, `+` or `{n,}` right after another, such as `\s*\s*` or
+///   with `*`, `+` or `{n,}` right after another, with nothing or only an
+///   anchor (`^`, `$`, `\b`, `\B`) between them, such as `\s*\s*` or
 ///   `[-/.]+[-/.]+`. This is reported even when the two cannot match the
-///   same character (`\d+[a-z]+`); a group or a bounded repeat between them
-///   hides the pair from this check.
+///   same character (`\d+[a-z]+`).
 ///
 /// A single repeat of one character, escape or class (`\s+`, `[-/.]*`,
-/// `\d{1,2}`) is not reported.
+/// `\d{1,2}`) is not reported. Nor are these, which can cost as much:
+///
+/// * a pair with a group, an optional character or any other bounded repeat
+///   between them, such as `a+b?a+` or `\s+(?:x)?\s+`;
+/// * bounded repeats, however large their limit: on input shorter than its
+///   limit, `a{0,1000}a{0,1000}` costs what `a*a*` does.
 List<String> regExpRepeatHazards(RegExp regExp) {
   final s = regExp.pattern;
   final hazards = <String>[];
@@ -58,6 +63,12 @@ List<String> regExpRepeatHazards(RegExp regExp) {
     lastRepeatEnd = i;
   }
 
+  // An anchor matches no character, so it does not part two repeats.
+  void anchor(int start, int end) {
+    if (start == lastRepeatEnd) lastRepeatEnd = end;
+    i = end;
+  }
+
   while (i < s.length) {
     final start = i;
     final c = s[i];
@@ -69,18 +80,31 @@ List<String> regExpRepeatHazards(RegExp regExp) {
       } else if (e == 'k' && i + 2 < s.length && s[i + 2] == '<') {
         hazards.add('a named backreference at $i');
       }
-      // In a Unicode pattern `\p{…}`, `\P{…}` and `\u{…}` carry braces that
-      // are not a repeat; elsewhere `\p` is just `p`, and a `{` after it is
-      // read as usual.
+      if (e == 'b' || e == 'B') {
+        anchor(start, i + 2);
+        continue;
+      }
+      // One escape is one character, however many it is written with: in a
+      // Unicode pattern `\p{…}`, `\P{…}` and `\u{…}` carry braces that are
+      // not a repeat (elsewhere `\p` is just `p`, and a `{` after it is read
+      // as usual); `\xHH`, `\uHHHH` and `\cX` are one character too.
+      var end = i + 2;
       if (regExp.isUnicode &&
           'pPu'.contains(e) &&
           i + 2 < s.length &&
           s[i + 2] == '{') {
         final close = s.indexOf('}', i + 3);
-        atom(start, close < 0 ? s.length : close + 1);
-      } else {
-        atom(start, i + 2);
+        end = close < 0 ? s.length : close + 1;
+      } else if (e == 'x' && _hexAt(s, i + 2, 2)) {
+        end = i + 4;
+      } else if (e == 'u' && _hexAt(s, i + 2, 4)) {
+        end = i + 6;
+      } else if (e == 'c' &&
+          i + 2 < s.length &&
+          RegExp('[A-Za-z]').hasMatch(s[i + 2])) {
+        end = i + 3;
       }
+      atom(start, end);
       continue;
     }
     if (c == '[') {
@@ -127,15 +151,25 @@ List<String> regExpRepeatHazards(RegExp regExp) {
       i = repeat?.end ?? i;
       continue;
     }
-    if (c == '|' || c == '^' || c == r'$') {
-      // An alternative starts afresh, and an anchor matches no character.
+    if (c == '|') {
+      // An alternative starts afresh.
+      lastRepeatEnd = -1;
       i++;
+      continue;
+    }
+    if (c == '^' || c == r'$') {
+      anchor(start, i + 1);
       continue;
     }
     atom(start, i + 1);
   }
   return hazards;
 }
+
+/// Whether [s] holds [count] hexadecimal digits from [i].
+bool _hexAt(String s, int i, int count) =>
+    i + count <= s.length &&
+    RegExp('^[0-9A-Fa-f]{$count}\$').hasMatch(s.substring(i, i + count));
 
 /// The quantifier starting at [i] in [s], if there is one: where it ends
 /// (after a lazy `?`), whether it allows more than one of what it follows,

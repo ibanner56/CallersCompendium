@@ -585,12 +585,15 @@ void main() {
           socket.add([0x20]);
         } catch (_) {}
       });
-      await closed.future.timeout(
-        const Duration(seconds: 10),
-        onTimeout: () => fail('connection held open by a trickling peer'),
-      );
-      trickle.cancel();
-      socket.destroy();
+      try {
+        await closed.future.timeout(
+          const Duration(seconds: 10),
+          onTimeout: () => fail('connection held open by a trickling peer'),
+        );
+      } finally {
+        trickle.cancel();
+        socket.destroy();
+      }
       expect(raised, 0);
     });
 

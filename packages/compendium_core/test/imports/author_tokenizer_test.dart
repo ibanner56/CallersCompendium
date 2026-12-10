@@ -193,8 +193,8 @@ void main() {
       expect(regExpRepeatHazards(authorDelimiterPattern), isEmpty);
     });
 
-    test('pathological repeated-delimiter input is cut to the field limit '
-        'before it is split', () {
+    test('pathological repeated-delimiter input is cut to the field '
+        'limit', () {
       final pathological =
           '${List.filled(20000, 'and & , ; / + with').join(' ')}!';
       final issues = <ImportIssue>[];

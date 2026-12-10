@@ -1,6 +1,6 @@
 # Maintainer decisions, pre-release audit (2026-11-26 to 2026-12-10)
 
-The maintainer (ibanner56) answered these questions on the pre-release audit's decision sheet, a private page in the audit lead's session, between 2026-11-26 22:07 UTC and 2026-12-09 17:41 UTC. Questions 83 to 89, the last seven, came after v0.11.0-beta and v0.11.1-beta and settle the follow-ups the audit left. Code comments, tests and documents on `main` cite them as "decision sheet question N"; each has a heading below. Questions 90 and 91 came after the sheet: the audit lead asked them in its session's chat on 2026-12-09 23:23 UTC, the maintainer answered there on 2026-12-10, and they are cited as "question 90" and "question 91".
+The maintainer (ibanner56) answered questions 1 to 89 on the pre-release audit's decision sheet, a private page in the audit lead's session, between 2026-11-26 22:07 UTC and 2026-12-09 17:41 UTC. Questions 83 to 89, the sheet's last seven, came after v0.11.0-beta and v0.11.1-beta and settle the follow-ups the audit left. Code comments, tests and documents on `main` cite them as "decision sheet question N"; each has a heading below. Questions 90 and 91 came after the sheet: the audit lead asked them in its session's chat on 2026-12-09 23:23 UTC, the maintainer answered there on 2026-12-10, and they are cited as "question 90" and "question 91".
 
 Each entry gives the question as the sheet put it (for questions 90 and 91, as the chat put it, word for word), the options it offered, the option the maintainer chose (or says that none was chosen), and the maintainer's own note verbatim where they left one. A paragraph in italics is the audit lead's, not the maintainer's. *(differs from the recommendation)* marks a choice other than the one the sheet recommended. The recommendations, and the wording of every question, were the audit lead's (an agent's), not the maintainer's. "S" numbers (S18, S26, ...) name the audit's fix sessions.
 
@@ -1144,7 +1144,7 @@ Since #2677, when the app takes away an Undo that is the only way back (a delete
 
 **Decision:** (a) Fix it: when a revived Undo reaches the front of the queue, check again, and let a plain message waiting behind it go first. Answered 2026-12-09 17:40 UTC.
 
-*Done in #2822. Two conditions in that fix, and a further fix it makes, were the implementer's choices, not this answer's; F-04's outcome in `findings.md` records them. The maintainer approved all three on 2026-12-10 (question 90).*
+*Done in #2822. Two conditions in that fix, and a further fix it makes, were the implementer's choices, not this answer's; F-04's outcome in `findings.md` records them. The maintainer approved all three on 2026-12-10 (question 90), though that question stated only half of the first.*
 
 ## Question 84: The App Store Connect key is written to the iOS build machine, where nothing reads it
 
@@ -1250,4 +1250,11 @@ Five test files still fail if a step takes longer than a fixed time (9 checks in
 
 **Decision:** "Fix them now" *(differs from the recommendation)*. Answered 2026-12-10 04:28 UTC.
 
-*Fixed in the change that adds this entry, without an issue. The question said "the same way, with a step count"; that was true of one of the nine, and how each was replaced was the implementer's choice, not the maintainer's. Eight no longer depend on time. The six that read text with Dart's RegExp, whose work cannot be counted from outside, check instead that the patterns repeat no group, hold no backreference and put no two repeats side by side, and that what is read is capped. The COUNT-series guard counts the days a walk asks about, and checks the feed's cap through which series are read. The trickling-peer guard keeps only its wait for the cut, which a deadline each byte restarted would never meet; it no longer checks that the cut comes at the configured 300 ms. The ninth, the folded-line guard, still has a time limit, a one-minute deadline in place of 20 seconds, because the time it guards goes on copying strings, which no count can see. Checking the shapes found a custom date format with several separators in a row (`dd - - MM yyyy`) making the title-date reader take 40 seconds on a 200-character title; the same change fixes that.*
+*Eight of the nine are fixed in the change that adds this entry; the ninth is not, and that was the implementer's call, which the maintainer has not ruled on. The question said "the same way, with a step count"; that held only for the COUNT-series guard, through a new test beside it, and how each was replaced was the implementer's choice:*
+
+- *The six that read text with Dart's RegExp, whose work cannot be counted from outside, check instead that the patterns repeat no group, hold no backreference and put no two repeats side by side, and that what is read is capped.*
+- *The COUNT-series guard checks the feed's cap through which series are read, and a new test beside it counts the days one walk asks about.*
+- *The trickling-peer guard keeps only its wait for the cut, which a deadline each byte restarted would never meet. That wait still runs on real timers, with a 10-second deadline, the form the maintainer's rules allow ("wait on a condition with a deadline"); it no longer checks that the cut comes at the configured 300 ms.*
+- *The ninth, the folded-line guard, still fails if the parse runs longer than a fixed time, now a one-minute deadline in place of 20 seconds. The time it guards goes on copying strings, which no count of the reader's steps can see.*
+
+*Checking the shapes also found that a custom date format with different separators side by side between two fields (`dd - - MM yyyy`) made the title-date reader take 40 seconds on a 200-character title; the same change fixes that.*
