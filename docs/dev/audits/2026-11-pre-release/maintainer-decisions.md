@@ -1,6 +1,6 @@
 # Maintainer decisions, pre-release audit (2026-11-26 to 2026-12-10)
 
-The maintainer (ibanner56) answered questions 1 to 89 on the pre-release audit's decision sheet, a private page in the audit lead's session, between 2026-11-26 22:07 UTC and 2026-12-09 17:41 UTC. Questions 83 to 89, the sheet's last seven, came after v0.11.0-beta and v0.11.1-beta and settle the follow-ups the audit left. Code comments, tests and documents on `main` cite them as "decision sheet question N"; each has a heading below. Questions 90 and 91 came after the sheet: the audit lead asked them in its session's chat on 2026-12-09 23:23 UTC, the maintainer answered there on 2026-12-10, and they are cited as "question 90" and "question 91".
+The maintainer (ibanner56) answered questions 1 to 89 on the pre-release audit's decision sheet, a private page in the audit lead's session, between 2026-11-26 22:07 UTC and 2026-12-09 17:41 UTC. Questions 83 to 89, the sheet's last seven, came after v0.11.0-beta and v0.11.1-beta and settle the follow-ups the audit left. Code comments, tests and documents on `main` cite them as "decision sheet question N"; each has a heading below. Questions 90 and 91 came after the sheet: the audit lead asked them in its session's chat on 2026-12-09 23:23 UTC, the maintainer answered there on 2026-12-10, and they are cited as "question 90" and "question 91". Question 91's five follow-ups, asked and answered in the same chat on 2026-12-10, are cited as its follow-ups 1 to 5.
 
 Each entry gives the question as the sheet put it (for questions 90 and 91, as the chat put it, word for word), the options it offered, the option the maintainer chose (or says that none was chosen), and the maintainer's own note verbatim where they left one. A paragraph in italics is the audit lead's, not the maintainer's. *(differs from the recommendation)* marks a choice other than the one the sheet recommended. The recommendations, and the wording of every question, were the audit lead's (an agent's), not the maintainer's. "S" numbers (S18, S26, ...) name the audit's fix sessions.
 
@@ -1250,7 +1250,7 @@ Five test files still fail if a step takes longer than a fixed time (9 checks in
 
 **Decision:** "Fix them now" *(differs from the recommendation)*. Answered 2026-12-10 04:28 UTC.
 
-*Eight of the nine are fixed in the change that adds this entry; the ninth is not, and that was the implementer's call, which the maintainer has not ruled on. The question said "the same way, with a step count"; that held only for the COUNT-series guard, through a new test beside it, and how each was replaced was the implementer's choice:*
+*Eight of the nine are fixed in the change that adds this entry; the ninth is not. That was the implementer's call, which the maintainer accepted afterwards (follow-up 1 below). The question said "the same way, with a step count"; that held only for the COUNT-series guard, through a new test beside it, and how each was replaced was the implementer's choice:*
 
 - *The six that read text with Dart's RegExp, whose work cannot be counted from outside, check instead that the patterns repeat no group, hold no backreference and put no two repeats side by side, and that what is read is capped.*
 - *The COUNT-series guard checks the feed's cap through which series are read, and a new test beside it counts the days one walk asks about.*
@@ -1258,3 +1258,17 @@ Five test files still fail if a step takes longer than a fixed time (9 checks in
 - *The ninth, the folded-line guard, still fails if the parse runs longer than a fixed time, now a one-minute deadline in place of 20 seconds. The time it guards goes on copying strings, which no count of the reader's steps can see.*
 
 *Checking the shapes also found that a custom date format with different separators side by side between two fields (`dd - - MM yyyy`) made the title-date reader take 40 seconds on a 200-character title; the same change fixes that.*
+
+### Question 91's follow-ups
+
+Asked in the same chat on 2026-12-10, once the change was ready, and answered there the same day. The chat numbered them 1 to 5; they are cited as question 91's follow-ups 1 to 5. As asked, word for word:
+
+1. **Folded-line test:** it still has a time limit, now a 1-minute deadline instead of 20 seconds. The old 20-second limit never actually fired on that bug, because the parse never returned. I recommend accepting it.
+2. **Trickling-connection test:** it no longer checks that the cut comes near the server's 300 ms deadline, so a server with a 6-second deadline would also pass. I recommend accepting it.
+3. **Custom date freeze:** I fixed it in this PR without asking, because the new test fails on the old code. I recommend approving that.
+4. **Fixed delays:** four of them in `single_instance_guard_test.dart` wait a fixed time and then assert. Two of those assert that something did not happen, which a wait-for-condition can't show without a new signal from the server. Survey them all and propose a fix? My recommendation: yes, as separate work after this PR, and I won't file an issue without your go-ahead.
+5. **Test-only annotation:** add `meta` as an app dependency, so the app's test-only custom-date accessor can carry `@visibleForTesting`. I recommend no; the `ForTesting` name suffix is enough.
+
+**Decision:** "1. Sure", "2. Sure", "3. Sure", "4. Fix it next", "5. Agreed". Answered 2026-12-10. Follow-ups 1, 2, 3 and 5 as recommended.
+
+*Follow-up 4's answer goes further than the recommendation: it asks for the fix itself, as the next piece of work, not only a survey and a proposal. No issue was filed.*
