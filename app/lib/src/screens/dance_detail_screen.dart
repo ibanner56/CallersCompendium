@@ -1598,27 +1598,15 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
           const SizedBox(height: AppSpacing.lg),
           // Folded until asked for: a dance can carry a long list of videos
           // and sources that would push the sections below it off the screen.
-          // Collapsed, the rows are not built at all. The PageStorageKey keeps
-          // the open state when the page scrolls the section out of the
-          // ListView and back; the dance id stops it carrying over when the
-          // wide Collection pane swaps in another dance on the same route.
+          // Collapsed, the rows are not built at all; see [_LinksSection].
           KeyedSubtree(
             key: const ValueKey('dance-links-section'),
-            child: ExpansionTile(
-              key: PageStorageKey<String>('dance-links-${dance.id}'),
-              dense: true,
-              // No outline: the other sections here are bare headings.
-              shape: const Border(),
-              collapsedShape: const Border(),
-              tilePadding: EdgeInsets.zero,
-              childrenPadding: EdgeInsets.zero,
-              expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-              title: SelectableLine(
-                child: Text(
-                  l10n.danceSectionLinks,
-                  style: theme.textTheme.titleMedium,
-                ),
-              ),
+            child: _LinksSection(
+              // Keyed by dance so another dance gets a new section, controller
+              // and all, rather than inheriting this one's open state.
+              key: ValueKey('dance-links-${dance.id}'),
+              danceId: dance.id,
+              count: visibleLinks.length,
               children: [
                 for (final link in visibleLinks)
                   _LinkRow(
@@ -1887,6 +1875,73 @@ class _ProvenanceLine extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The dance page's Links section: a heading that folds the link rows away
+/// until it is opened, and says how many there are while they are hidden.
+///
+/// The tile's PageStorageKey keeps the open state when the page scrolls the
+/// section out of the ListView and back (the tile is then rebuilt, and reads
+/// it back into [_controller]). The caller keys this widget by dance id, so a
+/// different dance gets a new state and controller instead of carrying this
+/// one's open state over; the dance id in the PageStorageKey keeps each
+/// dance's stored state apart.
+class _LinksSection extends StatefulWidget {
+  const _LinksSection({
+    super.key,
+    required this.danceId,
+    required this.count,
+    required this.children,
+  });
+
+  final String danceId;
+
+  /// How many links the section holds, shown in the heading while folded.
+  final int count;
+
+  final List<Widget> children;
+
+  @override
+  State<_LinksSection> createState() => _LinksSectionState();
+}
+
+class _LinksSectionState extends State<_LinksSection> {
+  final _controller = ExpansibleController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final style = Theme.of(context).textTheme.titleMedium;
+    return ExpansionTile(
+      key: PageStorageKey<String>('dance-links-${widget.danceId}'),
+      controller: _controller,
+      dense: true,
+      // No outline: the other sections here are bare headings.
+      shape: const Border(),
+      collapsedShape: const Border(),
+      tilePadding: EdgeInsets.zero,
+      childrenPadding: EdgeInsets.zero,
+      expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+      title: SelectableLine(
+        child: ListenableBuilder(
+          listenable: _controller,
+          builder: (context, _) => Text(
+            _controller.isExpanded
+                ? l10n.danceSectionLinks
+                : l10n.danceSectionLinksFolded(widget.count),
+            style: style,
+          ),
+        ),
+      ),
+      children: widget.children,
     );
   }
 }

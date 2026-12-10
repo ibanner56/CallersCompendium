@@ -7112,6 +7112,16 @@
   "@danceSectionLinks": {
     "description": "Heading of the links section on the dance detail screen."
   },
+  "danceSectionLinksFolded": "Links ({count})",
+  "@danceSectionLinksFolded": {
+    "description": "Heading of the links section on the dance detail screen while the section is folded away, with the number of links it hides. Once opened it reads danceSectionLinks.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
   "danceMissingRelated": "(missing dance)",
   "@danceMissingRelated": {
     "description": "Placeholder for a related-dance link whose target row is absent; soft-deleted targets are hidden instead."

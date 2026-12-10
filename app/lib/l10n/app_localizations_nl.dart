@@ -5554,6 +5554,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get danceSectionLinks => 'Links';
 
   @override
+  String danceSectionLinksFolded(int count) {
+    return 'Links ($count)';
+  }
+
+  @override
   String get danceMissingRelated => '(ontbrekende dans)';
 
   @override

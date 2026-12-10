@@ -8411,6 +8411,12 @@ abstract class AppLocalizations {
   /// **'Links'**
   String get danceSectionLinks;
 
+  /// Heading of the links section on the dance detail screen while the section is folded away, with the number of links it hides. Once opened it reads danceSectionLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'Links ({count})'**
+  String danceSectionLinksFolded(int count);
+
   /// Placeholder for a related-dance link whose target row is absent; soft-deleted targets are hidden instead.
   ///
   /// In en, this message translates to:
