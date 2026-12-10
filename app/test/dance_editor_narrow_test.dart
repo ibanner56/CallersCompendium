@@ -3,7 +3,7 @@ import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/screens/dance_editor_screen.dart';
 import 'package:compendium_app/src/theme/app_theme.dart';
 import 'package:compendium_core/compendium_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/dance_editor_setup.dart';
@@ -21,7 +21,7 @@ void main() {
     testWidgets('dance editor form fits at 360dp, ${scale}x text, real fonts', (
       tester,
     ) async {
-      await loadBundledFonts();
+      await loadBundledFonts(tester);
       final repos = openTestRepositories();
       await tester.binding.setSurfaceSize(const Size(360, 4800));
       addTearDown(() => tester.binding.setSurfaceSize(null));

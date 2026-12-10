@@ -2,7 +2,7 @@ import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/widgets/add_to_program_list.dart';
 import 'package:compendium_app/src/widgets/add_to_program_sheet.dart';
 import 'package:compendium_core/compendium_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/l10n_harness.dart';

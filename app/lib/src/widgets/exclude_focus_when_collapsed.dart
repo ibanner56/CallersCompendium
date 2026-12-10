@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Keeps keyboard focus out of an [ExpansionTile]'s children while it is
 /// collapsed.

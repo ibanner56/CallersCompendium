@@ -2,7 +2,7 @@ import 'dart:ui' show AccessibilityFeatures;
 
 import 'package:compendium_app/main.dart';
 import 'package:compendium_app/src/data/reduce_motion_scope.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/full_app_harness.dart';

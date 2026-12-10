@@ -102,7 +102,11 @@ names, not prose, and stay literals.
 ## How it's wired
 
 - **`app/pubspec.yaml`** declares `flutter_localizations` (SDK) and sets
-  `generate: true` under `flutter:`, which turns on `gen-l10n`.
+  `generate: true` under `flutter:`, which turns on `gen-l10n`. Because the app
+  also depends on `material_ui`, the generated
+  `AppLocalizations.localizationsDelegates` takes its Material, Cupertino and
+  Widgets delegates from `material_ui` (`GlobalMaterialLocalizations.delegates`)
+  rather than from `flutter_localizations` directly (#2702).
 - **`app/l10n.yaml`** configures generation:
   - `arb-dir: lib/l10n` — where the ARB translation files live.
   - `template-arb-file: app_en.arb` — the English source of truth.

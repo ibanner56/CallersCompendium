@@ -4,9 +4,8 @@ import 'dart:async';
 
 import 'package:compendium_core/compendium_core.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:compendium_app/src/data/active_dialect_scope.dart';
@@ -27,6 +26,7 @@ import 'package:compendium_app/src/theme/app_theme.dart';
 import '../support/l10n_harness.dart';
 import '../support/noop_sync_transport.dart';
 import '../support/test_repositories.dart';
+import '../support/real_fonts.dart';
 import 'package:compendium_app/src/theme/app_breakpoints.dart';
 
 final class _Network implements SyncNetworkClassifier {
@@ -46,27 +46,6 @@ final class _Network implements SyncNetworkClassifier {
 }
 
 const _glyph = ValueKey('sync-now-action');
-
-/// Registers the bundled families under their pubspec names. `flutter test`
-/// otherwise renders every glyph in the Ahem test font, whose advance widths
-/// bear no relation to the app's, so a truncation test would pass or fail for
-/// the wrong reason.
-Future<void> _loadAppFonts() async {
-  Future<void> load(String family, List<String> assets) async {
-    final loader = FontLoader(family);
-    for (final asset in assets) {
-      loader.addFont(rootBundle.load(asset));
-    }
-    await loader.load();
-  }
-
-  await load('Fraunces', ['assets/fonts/Fraunces-VariableFont.ttf']);
-  await load('AtkinsonHyperlegible', [
-    'assets/fonts/AtkinsonHyperlegible-Regular.ttf',
-    'assets/fonts/AtkinsonHyperlegible-Bold.ttf',
-  ]);
-  await load('Roboto', ['assets/fonts/Roboto-VariableFont.ttf']);
-}
 
 /// What a screen under test is hosted in: the controller, the network the
 /// controller consults, and the passes the coordinator has been asked to run.
@@ -591,7 +570,7 @@ void main() {
       bool compact = false,
       List<String> tags = const [],
     }) async {
-      await _loadAppFonts();
+      await loadBundledFonts(tester);
       await _pump(
         tester,
         const CollectionShell(),

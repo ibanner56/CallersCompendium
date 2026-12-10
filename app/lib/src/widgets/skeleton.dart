@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../data/reduce_motion_scope.dart';
 import '../theme/app_motion.dart';

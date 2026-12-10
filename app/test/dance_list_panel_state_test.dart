@@ -2,7 +2,7 @@
 // .applyPanelState, #2325): every part replaced, the sort included, and the
 // user's last-used Collection sort left as it was.
 import 'package:compendium_core/compendium_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:compendium_app/src/data/active_dialect_scope.dart';

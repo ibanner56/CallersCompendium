@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Contrast-safe [ColorScheme] derivation for the UX-6 theme gallery
 /// (`docs/design/ux-modernization.md` §4A).

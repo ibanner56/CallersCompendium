@@ -17,7 +17,7 @@ import 'package:compendium_app/src/screens/sync_conflict_details.dart';
 import 'package:compendium_app/src/widgets/shorthand_shadow_warning.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/dropdown.dart';

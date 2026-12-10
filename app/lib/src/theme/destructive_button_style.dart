@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The style for the confirm button of a dialog whose action deletes, wipes,
 /// resets, replaces or discards the user's data: a [FilledButton] in the theme's `error` /

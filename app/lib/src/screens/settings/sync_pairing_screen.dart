@@ -2,7 +2,7 @@
 import 'package:clock/clock.dart';
 import 'package:compendium_core/compendium_core.dart'
     show SyncCapabilityPolicy, SyncId, generateSyncId;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../data/backup_export_labels.dart';

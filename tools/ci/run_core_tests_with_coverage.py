@@ -7,15 +7,41 @@ runs in (``APP_TEST_TZ`` in ``run_app_tests_with_coverage.py`` says why, and
 of its own, such as the calendar feed's ``toLocal``, which a UTC+0 runner
 cannot tell from UTC. ``test/test_zone_test.dart`` fails if the zone did not
 take effect.
+
+With coverage on, ``dart test`` connects to each test file's VM service, and
+from Flutter 3.50 (``test`` 1.32) that connection sometimes drops while a file
+loads: the file fails with ``LOAD_DROP_MESSAGE`` before any of its tests run,
+and the runner then never exits (#2702; dart-lang/native#3738). So the run is
+watched: once the runner reports it is done, it gets ``EXIT_GRACE_SECONDS`` to
+exit and is then stopped; it is stopped regardless after ``DEADLINE_SECONDS``.
+When the only failures are files that failed to load with that message, the
+whole suite runs once more, coverage included, and that run's result is the
+step's. A failed test (one that errors after passing included), any other load
+error, or a second drop in any file fails the step as before.
+
+The runner has a process group of its own, so that stopping it reaches every
+process it started; a signal sent to the driver's group therefore no longer
+reaches it. On SIGINT, SIGTERM or SIGHUP the driver stops the runner before it
+exits. On Linux the runner is also killed if the driver dies some other way
+(SIGKILL), though anything it started may then be left. On Windows only the
+runner's own process tree is ended, through ``taskkill``.
+
+CI wraps this script in ``retry_transient.sh``, which reruns all of it after a
+failed download; each of those attempts can rerun the suite once more here.
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import shutil
+import signal
 import subprocess
 import sys
+import tempfile
+import time
+from dataclasses import dataclass, field
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -23,23 +49,221 @@ CORE_DIR = REPO_ROOT / "packages" / "compendium_core"
 DEFAULT_JOBS = 4
 CORE_TEST_TZ = "Pacific/Honolulu"
 
+LOAD_DROP_MESSAGE = "Connection closed before full header was received"
+# A clean run takes about 7 minutes on a CI runner.
+DEADLINE_SECONDS = 30 * 60
+# Writing the LCOV after the last test takes seconds; the hang never ends.
+EXIT_GRACE_SECONDS = 180
+POLL_SECONDS = 1.0
 
-def run(core_dir: Path = CORE_DIR, jobs: int = DEFAULT_JOBS) -> int:
+
+@dataclass
+class Outcome:
+    """What one ``dart test`` run did, read from its JSON report."""
+
+    returncode: int
+    done: bool = False
+    stopped: bool = False
+    # Each test that failed or reported an error, by name ("loading <file>"
+    # for a file that did not load), with its error messages and whether it
+    # is a file's load test (one outside every group).
+    failures: dict[str, tuple[bool, list[str]]] = field(default_factory=dict)
+
+    def load_drops(self) -> list[str]:
+        """The files that failed only by losing the VM service connection
+        while loading, or [] if any other failure (or none) is in the run."""
+        if not self.done or not self.failures:
+            return []
+        files = []
+        for name, (is_load, errors) in self.failures.items():
+            if not is_load or not name.startswith("loading ") or not errors:
+                return []
+            if not all(
+                error.startswith('Failed to load "') and LOAD_DROP_MESSAGE in error
+                for error in errors
+            ):
+                return []
+            files.append(name[len("loading ") :])
+        return files
+
+
+def read_report(report: Path) -> tuple[bool, dict[str, tuple[bool, list[str]]]]:
+    """Whether the JSON report has its final ``done`` event, and each test
+    that failed or reported an error (a test can error after it passed), with
+    whether it is a load test and its errors."""
+    names: dict[int, str] = {}
+    load_tests: set[int] = set()
+    errors: dict[int, list[str]] = {}
+    failed: list[int] = []
+    done = False
+    if not report.exists():
+        return False, {}
+    for line in report.read_text(encoding="utf-8", errors="replace").splitlines():
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue  # the last line can be half written while the run goes on
+        kind = event.get("type")
+        if kind == "testStart":
+            test = event["test"]
+            names[test["id"]] = test["name"]
+            if not test.get("groupIDs"):
+                load_tests.add(test["id"])
+        elif kind == "error":
+            errors.setdefault(event["testID"], []).append(event.get("error", ""))
+        elif kind == "testDone" and event.get("result") != "success":
+            failed.append(event["testID"])
+        elif kind == "done":
+            done = True
+    bad = [*failed, *(i for i in errors if i not in failed)]
+    failures = {
+        names.get(i, f"test {i}"): (i in load_tests, errors.get(i, [])) for i in bad
+    }
+    return done, failures
+
+
+def _stop(process: subprocess.Popen) -> None:
+    """Stop the runner and every process it started (the test VMs and the
+    coverage service), which would otherwise keep the step's output open."""
+    if os.name == "posix":
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+    else:
+        # `dart` resolves to dart.bat: kill() would end only cmd.exe.
+        subprocess.run(
+            ["taskkill", "/T", "/F", "/PID", str(process.pid)],
+            check=False,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+    try:
+        process.wait(timeout=60)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.wait()
+
+
+def _die_with_parent() -> None:
+    """In the runner, before exec: be killed if the driver dies, however it
+    dies (prctl PR_SET_PDEATHSIG), as its own group no longer shares the
+    driver's fate."""
+    import ctypes
+
+    libc = ctypes.CDLL(None, use_errno=True)
+    libc.prctl(1, signal.SIGKILL)  # 1 is PR_SET_PDEATHSIG
+
+
+def run_once(
+    command: list[str],
+    core_dir: Path,
+    env: dict[str, str],
+    report: Path,
+    *,
+    deadline: float = DEADLINE_SECONDS,
+    grace: float = EXIT_GRACE_SECONDS,
+) -> Outcome:
+    coverage_dir = core_dir / "coverage"
+    if coverage_dir.exists():
+        shutil.rmtree(coverage_dir)
+    report.unlink(missing_ok=True)
+    full = [*command, f"--file-reporter=json:{report}"]
+    process = subprocess.Popen(
+        full,
+        cwd=core_dir,
+        env=env,
+        start_new_session=os.name == "posix",
+        preexec_fn=_die_with_parent if sys.platform.startswith("linux") else None,
+    )
+    started = time.monotonic()
+    try:
+        stopped = _watch(process, report, started, deadline=deadline, grace=grace)
+    except BaseException:
+        # Ctrl-C, SIGTERM or SIGHUP: the runner has its own session, so the
+        # signal did not reach it.
+        _stop(process)
+        raise
+    if not stopped and os.name == "posix":
+        try:  # anything the runner left behind in its group
+            os.killpg(process.pid, signal.SIGKILL)
+        except OSError:
+            pass
+    done, failures = read_report(report)
+    returncode = process.returncode
+    if stopped and returncode == 0:
+        returncode = 1
+    return Outcome(returncode=returncode, done=done, stopped=stopped, failures=failures)
+
+
+def _watch(
+    process: subprocess.Popen,
+    report: Path,
+    started: float,
+    *,
+    deadline: float,
+    grace: float,
+) -> bool:
+    """Waits for the runner to exit; stops it and returns True at a limit."""
+    done_at: float | None = None
+    while process.poll() is None:
+        now = time.monotonic()
+        if done_at is None and read_report(report)[0]:
+            done_at = now
+        if done_at is not None and now - done_at > grace:
+            reason = f"did not exit {grace:.0f}s after reporting it was done"
+        elif now - started > deadline:
+            reason = f"was still running after {deadline:.0f}s"
+        else:
+            time.sleep(POLL_SECONDS)
+            continue
+        print(f"::error::dart test {reason}; stopping it.", flush=True)
+        _stop(process)
+        return True
+    return False
+
+
+def run(
+    core_dir: Path = CORE_DIR,
+    jobs: int = DEFAULT_JOBS,
+    *,
+    dart: str | None = None,
+    deadline: float = DEADLINE_SECONDS,
+    grace: float = EXIT_GRACE_SECONDS,
+) -> int:
     if not any((core_dir / "test").rglob("*_test.dart")):
         print("No tests yet; skipping coverage.")
         return 0
 
-    coverage_dir = core_dir / "coverage"
-    if coverage_dir.exists():
-        shutil.rmtree(coverage_dir)
-
     # which() applies PATHEXT, so Windows resolves the dart.bat shim.
-    dart = shutil.which("dart") or "dart"
+    dart = dart or shutil.which("dart") or "dart"
     # One pass: `dart test` writes the LCOV itself, so there is no separate
     # (and unpinned) `coverage` package to activate and format with.
     command = [dart, "test", "-j", str(jobs), "--coverage-path=coverage/lcov.info"]
     env = {**os.environ, "TZ": CORE_TEST_TZ}
-    return subprocess.run(command, cwd=core_dir, check=False, env=env).returncode
+    # A stopped runner on Windows can still hold the report open briefly.
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        report = Path(tmp) / "report.json"
+        outcome = run_once(command, core_dir, env, report, deadline=deadline, grace=grace)
+        drops = outcome.load_drops()
+        if not drops:
+            return outcome.returncode
+        print(
+            "::warning::These test files failed to load because the test VM's "
+            f"service connection dropped ({LOAD_DROP_MESSAGE!r}), before any of "
+            "their tests ran: "
+            + ", ".join(drops)
+            + ". No test failed. Running the whole suite once more (#2702).",
+            flush=True,
+        )
+        retry = run_once(command, core_dir, env, report, deadline=deadline, grace=grace)
+        if retry.load_drops():
+            print(
+                "::error::The test VM's service connection dropped again on the "
+                "second run, so the step fails: " + ", ".join(retry.load_drops()),
+                flush=True,
+            )
+        return retry.returncode
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -54,7 +278,15 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.jobs < 1:
         parser.error("--jobs must be at least 1")
+    for name in ("SIGTERM", "SIGHUP"):
+        if hasattr(signal, name):
+            # As Ctrl-C does, so the runner is stopped on the way out.
+            signal.signal(getattr(signal, name), _raise_interrupt)
     return run(jobs=args.jobs)
+
+
+def _raise_interrupt(signum, frame) -> None:
+    raise KeyboardInterrupt
 
 
 if __name__ == "__main__":

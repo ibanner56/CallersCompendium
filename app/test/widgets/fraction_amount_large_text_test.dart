@@ -6,7 +6,7 @@
 import 'package:compendium_app/src/theme/app_theme.dart';
 import 'package:compendium_app/src/widgets/figure_param_editors.dart';
 import 'package:compendium_core/compendium_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/l10n_harness.dart';
@@ -17,7 +17,7 @@ void main() {
   final def = contraTaxonomy.resolve('poussette')!;
 
   Future<void> pump(WidgetTester tester, double scale, Locale locale) async {
-    await loadBundledFonts();
+    await loadBundledFonts(tester);
     await setScreenSize(tester, const Size(360, 780));
     Widget editor(String key, Object? value) => FigureParamEditor(
       keyPrefix: 'p',

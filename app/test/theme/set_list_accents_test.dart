@@ -2,7 +2,7 @@ import 'package:compendium_core/compendium_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:compendium_app/src/theme/palette_schemes.dart';
 import 'package:compendium_app/src/theme/app_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:compendium_app/src/theme/set_list_accents.dart';
 import 'package:compendium_app/src/theme/wcag.dart';

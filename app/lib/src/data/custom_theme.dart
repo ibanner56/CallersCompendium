@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A user-authored theme that lives only on-device
 /// (`docs/design/ux-modernization.md` §4B). Rather than juggle the ~30 named

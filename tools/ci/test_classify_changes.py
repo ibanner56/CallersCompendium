@@ -434,6 +434,14 @@ def test_packaging_paths_trigger_builds_independently() -> None:
         "an all-Markdown packaging diff does not set builds_changed",
         (b"packaging/README.md",),
     )
+    for script in (b"tools/ci/provide_unzip.sh", b"tools/ci/unzip_via_7z.sh"):
+        expect(
+            f"the Windows legs' unzip shim alone builds ({script.decode()})",
+            (script,),
+            validation_changed=True,
+            builds_changed=True,
+            app_tests_changed=False,
+        )
 
 
 def test_apple_native_paths_run_the_swift_tests() -> None:

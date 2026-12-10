@@ -1,7 +1,7 @@
 import 'package:compendium_app/src/widgets/settings_dropdown_row.dart';
 import 'package:compendium_app/src/widgets/app_dropdown_field.dart';
 import 'package:compendium_app/src/theme/app_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -133,7 +133,7 @@ void main() {
   for (final scale in [1.5, 2.0]) {
     testWidgets('inline at ${scale}x text on a wide screen, the value is not '
         'cut off', (tester) async {
-      await loadBundledFonts();
+      await loadBundledFonts(tester);
       await setScreenSize(tester, const Size(1600, 800));
       await tester.pumpWidget(
         MaterialApp(
@@ -186,7 +186,7 @@ void main() {
 
     testWidgets('inline at ${scale}x text on a wide desktop, the value is not '
         'cut off', (tester) async {
-      await loadBundledFonts();
+      await loadBundledFonts(tester);
       await setScreenSize(tester, const Size(1600, 800));
       await tester.pumpWidget(
         MaterialApp(

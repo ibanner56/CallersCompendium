@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:compendium_app/l10n/app_localizations.dart';
 import 'package:compendium_app/src/widgets/app_bar_text_action.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/l10n_harness.dart';

@@ -7,7 +7,7 @@ import 'package:compendium_app/src/screens/settings/experimental_section.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:compendium_core/testing.dart' show testFigure;
 import 'package:drift/drift.dart' show driftRuntimeOptions;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf/pdf.dart' show PdfPageFormat;
@@ -389,7 +389,7 @@ void main() {
     for (final scale in [1.0, 1.3]) {
       testWidgets("a block heading shows a weekend session's whole title and "
           'date at text scale $scale', (tester) async {
-        await loadBundledFonts();
+        await loadBundledFonts(tester);
         final repos = openTestRepositories();
         await repos.dances.create(dance('jig', 'Chorus Jig', 'balance'));
         await repos.programs.create(
@@ -450,7 +450,7 @@ void main() {
 
     testWidgets('a block heading too long for two lines offers its whole '
         'label on long-press', (tester) async {
-      await loadBundledFonts();
+      await loadBundledFonts(tester);
       final repos = openTestRepositories();
       await repos.dances.create(dance('jig', 'Chorus Jig', 'balance'));
       const title =

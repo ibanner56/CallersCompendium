@@ -4,7 +4,7 @@ import 'package:compendium_app/src/export/json_export.dart';
 import 'package:compendium_app/src/export/share_file.dart';
 import 'package:compendium_app/src/widgets/json_export_dialog.dart';
 import 'package:file_selector/file_selector.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 

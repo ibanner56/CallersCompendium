@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Palette "Blue Hour" — cool daylight/petrol canvas with warm lantern-amber
 /// accents (evolved from the original warm "Hearth"). Full [ColorScheme]s (not

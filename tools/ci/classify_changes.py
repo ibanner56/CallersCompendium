@@ -45,6 +45,14 @@ SHARED_RUNTIME_PATHS = {
     b"tools/ci/retry_transient.sh",
 }
 
+# Scripts only the platform builds run: ci.yml's and release.yml's Windows legs
+# put the unzip shim on PATH before flutter-action. A broken copy has to meet a
+# Windows build on its own PR, as a packaging/ change does.
+BUILD_TOOL_PATHS = {
+    b"tools/ci/provide_unzip.sh",
+    b"tools/ci/unzip_via_7z.sh",
+}
+
 # The core suite's own coverage/guard drivers: a change here can break core
 # validation without touching anything under packages/compendium_core/.
 CORE_TEST_DRIVER_PATHS = {
@@ -234,7 +242,10 @@ def classify(paths):
     # other *_changed output above.
     builds_changed = app_source_changed or (
         validation_changed
-        and any(path.startswith(b"packaging/") for path in paths)
+        and any(
+            path.startswith(b"packaging/") or path in BUILD_TOOL_PATHS
+            for path in paths
+        )
     )
     # Runs `xcodebuild test` on ci.yml's ios and macos build legs. Those tests
     # are steps of the `build` job, so this must imply builds_changed or they

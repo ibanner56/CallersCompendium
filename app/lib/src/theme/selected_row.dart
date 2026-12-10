@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Width (logical pixels) of the bar that marks the selected list row. The
 /// same width as the set-list row accent (`program_slot_list_editor.dart`).

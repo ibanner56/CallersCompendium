@@ -19,7 +19,7 @@ import 'package:compendium_app/src/screens/glossary/compound_editor_screen.dart'
 import 'package:compendium_app/src/screens/settings_screen.dart';
 import 'package:compendium_app/src/widgets/figure_list_editor.dart';
 import 'package:compendium_core/compendium_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/l10n_harness.dart';
@@ -228,6 +228,11 @@ void main() {
   testWidgets('Move defaults links to each of your figures\' own defaults', (
     tester,
   ) async {
+    // The tap pushes a page, and Android's page transition snapshots the
+    // outgoing one into a bitmap: at the default 3x, this 1200 x 6000 page
+    // is larger than the test renderer can allocate (#2702).
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetDevicePixelRatio);
     await pump(tester);
     final link = find.byKey(const ValueKey('defaults-user-figure-zoom-id'));
     await tester.ensureVisible(link);

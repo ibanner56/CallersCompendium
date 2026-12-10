@@ -1,7 +1,7 @@
 import 'package:compendium_app/src/widgets/compound_argument_editor.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:compendium_core/testing.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/dropdown.dart';

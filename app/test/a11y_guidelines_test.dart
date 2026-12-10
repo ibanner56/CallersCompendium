@@ -47,7 +47,7 @@ import 'package:compendium_app/src/screens/program_editor_screen.dart';
 import 'package:compendium_app/src/screens/tag_manager_screen.dart';
 import 'package:compendium_app/src/widgets/advanced_query_builder.dart';
 import 'package:compendium_core/compendium_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/fake_wakelock.dart';
@@ -267,7 +267,7 @@ void _screen(
   Future<void> Function(WidgetTester tester)? atLargeText,
 }) {
   testWidgets(name, (tester) async {
-    await loadBundledFonts();
+    await loadBundledFonts(tester);
     installFakeWakelock();
     addTearDown(() {
       tester.view.resetDevicePixelRatio();
@@ -685,7 +685,7 @@ void main() {
   // A ratchet on [_settingsSections]: a section added to the hub is swept, or
   // named here as the exception.
   testWidgets('the Settings sweep lists every section', (tester) async {
-    await loadBundledFonts();
+    await loadBundledFonts(tester);
     installFakeWakelock();
     addTearDown(() {
       tester.view.resetDevicePixelRatio();
@@ -726,7 +726,7 @@ void main() {
 
   // Settings > Diagnostics, outside the full-app sweep (see `_settingsSections`).
   testWidgets('Settings, diagnostics', (tester) async {
-    await loadBundledFonts();
+    await loadBundledFonts(tester);
     addTearDown(() {
       tester.view.resetDevicePixelRatio();
       tester.view.resetPhysicalSize();

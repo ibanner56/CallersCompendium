@@ -1,6 +1,6 @@
 import 'package:compendium_core/compendium_core.dart';
 import 'package:flutter/foundation.dart' show mapEquals;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../data/user_figures_scope.dart';

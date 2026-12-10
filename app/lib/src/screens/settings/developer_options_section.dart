@@ -1,6 +1,6 @@
 // Part of the Settings screen: the Developer options group of the Experimental
 // pane.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../data/sync_writer_lifecycle_scope.dart';

@@ -3,7 +3,7 @@ import 'package:compendium_app/src/export/program_calendar_export.dart';
 import 'package:compendium_app/src/export/share_file.dart';
 import 'package:compendium_app/src/export/share_sanitization.dart';
 import 'package:compendium_core/compendium_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:share_plus/share_plus.dart';

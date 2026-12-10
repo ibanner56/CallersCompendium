@@ -86,7 +86,7 @@ session working for them under any account, does not need them.
 When no device or simulator is available, a golden image is acceptable
 evidence if it covers the whole surface that changed. The repository has no
 golden tests, so write a temporary one: pump the changed surface at a stated
-size, call `loadBundledFonts()` (`app/test/support/real_fonts.dart`) first so
+size, call `loadBundledFonts(tester)` (`app/test/support/real_fonts.dart`) first so
 the text is drawn in the app's fonts rather than the test font's boxes, and end
 with `matchesGoldenFile`. `fvm flutter test --update-goldens <that test>` writes
 the image. Attach it, say in the body that it is a golden and at which surface

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Typography for the design system (§1c). Two bundled, offline OFL families:
 ///

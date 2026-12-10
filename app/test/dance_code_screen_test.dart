@@ -10,7 +10,7 @@ import 'package:compendium_app/src/widgets/dance_code_view.dart';
 import 'package:compendium_app/src/widgets/dance_export_actions.dart';
 import 'package:compendium_app/src/widgets/dance_export_menu.dart';
 import 'package:compendium_core/compendium_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:share_plus/share_plus.dart';
 

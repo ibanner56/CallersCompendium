@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:compendium_core/compendium_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../data/formation_colors_scope.dart';
 import '../data/capitalize_figures_scope.dart';

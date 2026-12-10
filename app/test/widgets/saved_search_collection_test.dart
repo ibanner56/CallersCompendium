@@ -4,7 +4,7 @@
 // saved_search_picker_test.dart, the Settings list in
 // screens/settings_collection_section_test.dart.
 import 'package:compendium_core/compendium_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
