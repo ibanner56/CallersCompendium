@@ -804,6 +804,8 @@ void main() {
       await tester.pumpAndSettle();
       await tapDanceOverflowAction(tester, 'delete-dance');
 
+      // The whole section goes, not just a row folded away.
+      expect(find.byKey(const ValueKey('dance-links-section')), findsNothing);
       expect(find.byKey(const ValueKey('link-row-l1')), findsNothing);
       expect(find.text('(missing dance)'), findsNothing);
       expect(find.text('Bravo'), findsNothing);
