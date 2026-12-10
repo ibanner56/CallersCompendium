@@ -118,6 +118,17 @@ final FigureFrontEnd tcbFigureFrontEnd = FigureFrontEnd(
     _tcbGroupForwardAndBack,
     _tcbMoveUpOrDown,
     _tcbCouplePassThrough,
+    // Dancer forms the maintainer marked "Parser fix" on the 2026-12-10
+    // survey. Each anchors on its own whole-line shape and reads the rest
+    // through every other entry here. `_tcbTwirlToSwap` is listed before
+    // `_tcbArky` only for clarity: `arky` inside a twirl's bracket is not a
+    // word `_tcbArky` anchors on.
+    _tcbShoulderRoundGroup,
+    _tcbChainShifting,
+    _tcbTwirlToSwap,
+    _tcbTrailingPairCode,
+    _tcbArky,
+    _tcbStarburst,
     // `Hey 1/8 (WR)` is one pass by, so it must claim the line before [_hey].
     _eighthHey,
     _hey,
@@ -491,6 +502,15 @@ List<Figure> parseFigureLines(
   // line: `A;` structures via the normal edge-`;` strip, while a genuinely
   // malformed `A;;B` reaches no recognizer and stays honestly custom.
   if (clauses.any((c) => c.isEmpty)) return wholeAsList();
+  final facingNote = _tcbShoulderRoundFacingNote(
+    clauses,
+    beats: beats,
+    progression: progression,
+    taxonomy: taxonomy,
+    scrub: scrub,
+    frontEnd: frontEnd,
+  );
+  if (facingNote != null) return [facingNote];
   final fallBackNote = _fallBackNoteCompound(
     clauses,
     beats: beats,
@@ -2033,6 +2053,239 @@ FigureMatch? _tcbStandStill(String scrubbed) =>
 
 final RegExp _tcbStandStillRe = RegExp(
   r'^(?:do\s+nothing|stand\s+still)$',
+  caseSensitive: false,
+);
+
+// --- Dancer forms from the 2026-12-10 survey --------------------------------
+//
+// Wordings the maintainer marked "Parser fix" on the 2026-12-10 custom-figure
+// survey: the move, its dancers and its values are all in the contra taxonomy,
+// and only the way the line names them kept it free text. Each entry reads the
+// rest of its line through every other entry of [tcbFigureFrontEnd], so the
+// rest must read on its own, or the line stays custom.
+
+/// The Caller's Box's `All four right shoulder round 1` and `First contra
+/// corner right shoulder round 1`: a shoulder round whose dancers the shared
+/// grammar does not name. `All four` is `everyone`; the first and second
+/// contra corners are `firstCorners` and `secondCorners`. Read only when the
+/// rest is a shoulder round.
+FigureMatch? _tcbShoulderRoundGroup(String scrubbed) {
+  final m = _tcbShoulderRoundGroupRe.firstMatch(scrubbed.trim());
+  if (m == null) return null;
+  final who =
+      _tcbShoulderRoundGroups[m[1]!.toLowerCase().replaceAll(
+        _castWhitespaceRe,
+        ' ',
+      )];
+  if (who == null) return null;
+  final inner = _tcbReadWithout(m[2]!, _tcbShoulderRoundGroup);
+  if (inner == null || inner.forceCustom || inner.moveId != 'shoulder_round') {
+    return null;
+  }
+  return FigureMatch(
+    inner.moveId,
+    params: {...inner.params, 'who': who},
+    note: inner.note,
+  );
+}
+
+const Map<String, String> _tcbShoulderRoundGroups = {
+  'all four': 'everyone',
+  'first contra corner': 'firstCorners',
+  'second contra corner': 'secondCorners',
+};
+
+/// Group 1 the dancers, group 2 the shoulder round from its shoulder on.
+final RegExp _tcbShoulderRoundGroupRe = RegExp(
+  r'^(all\s+four|(?:first|second)\s+contra\s+corner)\s+'
+  r'((?:right|left)\s+shoulder\s+round\b.{0,200})$',
+  caseSensitive: false,
+);
+
+/// The Caller's Box's `Women chain to partner, shifting right to N2`: a
+/// chain followed by the shift that takes the dancers on to their next
+/// neighbours. No param holds the shift, so it is kept as the note after
+/// the chain's own (`to partner; shifting right to N2`), as the bracketed
+/// `(shifting right to N2)` already reads. Read only when the rest is a
+/// chain.
+FigureMatch? _tcbChainShifting(String scrubbed) {
+  final m = _tcbChainShiftingRe.firstMatch(scrubbed.trim());
+  if (m == null) return null;
+  final inner = _tcbReadWithout(m[1]!, _tcbChainShifting);
+  if (inner == null || inner.forceCustom || inner.moveId != 'chain') {
+    return null;
+  }
+  return FigureMatch(
+    inner.moveId,
+    params: inner.params,
+    note: combineFigureNotes(inner.note, m[2]!.trim()),
+    assumedSubject: inner.assumedSubject,
+  );
+}
+
+/// Group 1 the line before the comma, group 2 the shift.
+final RegExp _tcbChainShiftingRe = RegExp(
+  r'^(.{1,200}?),\s+(shifting\s+(?:right|left)(?:\s+to\s+[a-z0-9]{1,3})?)$',
+  caseSensitive: false,
+);
+
+/// The Caller's Box's `Partner twirl to swap (ML,WR) (arky star through)`:
+/// the maintainer reads a twirl to swap as `turn_as_couples` (2026-12-10).
+/// The line is read as the same subject with `turn as couples`, so the
+/// subject is read as that move reads it (`N2 neighbor` is `nextNeighbors`),
+/// and the brackets after it are kept as the note in the source's words. A
+/// subject that does not read (`Partner modified`) keeps the line custom.
+FigureMatch? _tcbTwirlToSwap(String scrubbed) {
+  final m = _tcbTwirlToSwapRe.firstMatch(scrubbed.trim());
+  if (m == null) return null;
+  final inner = _tcbReadWithout('${m[1]} turn as couples', _tcbTwirlToSwap);
+  if (inner == null ||
+      inner.forceCustom ||
+      inner.moveId != 'turn_as_couples' ||
+      inner.note != null) {
+    return null;
+  }
+  return FigureMatch(
+    inner.moveId,
+    params: inner.params,
+    note: _joinAnnotations([
+      for (final a in _parenAnnotationRe.allMatches(m[2] ?? ''))
+        if (a[1]!.trim().isNotEmpty) a[1]!.trim(),
+    ]),
+    assumedSubject: inner.assumedSubject,
+  );
+}
+
+/// Group 1 the subject, group 2 the trailing `(…)` brackets.
+final RegExp _tcbTwirlToSwapRe = RegExp(
+  r'^(\S.{0,120}?)\s+twirl\s+to\s+swap((?:\s*\([^()]{1,120}\)){0,4})$',
+  caseSensitive: false,
+);
+
+/// The Caller's Box's `Men give-and-take neighbor N2` and `Partner P2 pass
+/// right`: a numbered neighbour or partner written after the word, where the
+/// shared grammar reads it before (`N2 neighbor` is `nextNeighbors`, `P2
+/// partner` is `nextPartners`). The line is read with the code moved before
+/// the word, and only for a give and take or a pass by: the maintainer
+/// (2026-12-10) reads these two, and other moves that write a code after the
+/// word (`chain to neighbor N2`) already keep it as their note. The code
+/// must be of the same relationship (`neighbor N2`, `partner P2`), and one
+/// with no token (`P-1`, `N?`) does not match.
+FigureMatch? _tcbTrailingPairCode(String scrubbed) {
+  final m = _tcbTrailingPairCodeRe.firstMatch(scrubbed.trim());
+  if (m == null) return null;
+  final word = m[2]!.toLowerCase();
+  final code = m[3]!;
+  if (code[0].toLowerCase() != word[0]) return null;
+  final inner = _tcbReadWithout(
+    '${m[1]}$code $word${m[4]}',
+    _tcbTrailingPairCode,
+  );
+  if (inner == null ||
+      inner.forceCustom ||
+      !_tcbTrailingPairCodeMoves.contains(inner.moveId)) {
+    return null;
+  }
+  return inner;
+}
+
+const Set<String> _tcbTrailingPairCodeMoves = {'give_and_take', 'pass_by'};
+
+/// Group 1 the line before the word, group 2 the word, group 3 the code,
+/// group 4 the rest.
+final RegExp _tcbTrailingPairCodeRe = RegExp(
+  r'^(.{0,200}?)\b(neighbor|partner)\s+([NP][0-9])\b(.{0,200})$',
+  caseSensitive: false,
+);
+
+/// The Caller's Box's `Arky right and left through with neighbor`, `Neighbor
+/// arky promenade across`: the move danced with the roles on each other's
+/// sides. The maintainer reads `arky` as the note "robin on the left, lark on
+/// the right" on the move (2026-12-10). The note is stored in canonical role
+/// words, `role2 on the left, role1 on the right`, as every note is, so each
+/// dialect shows its own role names. The rest of the line, without `arky`,
+/// must read on its own, or the line stays custom.
+FigureMatch? _tcbArky(String scrubbed) {
+  final m = _tcbArkyRe.firstMatch(scrubbed.trim());
+  if (m == null) return null;
+  final rest = '${m[1] ?? ''}${m[2]!}';
+  final inner = _tcbReadWithout(rest, _tcbArky);
+  if (inner == null || inner.forceCustom) return null;
+  return _withLeadingNote(inner, _tcbArkyNote);
+}
+
+/// `robin on the left, lark on the right`, in canonical role words.
+const String _tcbArkyNote = 'role2 on the left, role1 on the right';
+
+/// `arky` as the line's first word, or its second after one subject word.
+/// Group 1 the subject with its space, group 2 the rest.
+final RegExp _tcbArkyRe = RegExp(
+  r'^(\S+\s+)?arky\s+(\S.{0,200})$',
+  caseSensitive: false,
+);
+
+/// The Caller's Box's `Starburst counterclockwise 1 (arc past N1)`: the
+/// starburst's direction and the number of couples it arcs past, which is its
+/// `travel`, with the bracket kept as the note. The line names nobody, so
+/// the figure takes the move's `who` and `whom` defaults and marks them
+/// assumed. Only a whole number of couples is read: `1/2 (arc past N1)` is
+/// not a count of couples passed, and stays custom *(agent's call)*.
+FigureMatch? _tcbStarburst(String scrubbed) {
+  final m = _tcbStarburstRe.firstMatch(scrubbed.trim());
+  if (m == null) return null;
+  final travel = int.tryParse(m[2]!);
+  if (travel == null || travel < 1) return null;
+  return FigureMatch(
+    'starburst',
+    params: {'direction': m[1]!.toLowerCase(), 'travel': travel},
+    note: m[3]!.trim(),
+    assumedSubject: true,
+  );
+}
+
+/// Group 1 the direction, group 2 the count, group 3 the bracket's body.
+final RegExp _tcbStarburstRe = RegExp(
+  r'^starburst\s+(clockwise|counterclockwise)\s+(\d{1,2})\s*'
+  r'\(\s*(arc\s+past\s+[^()]{1,100})\)$',
+  caseSensitive: false,
+);
+
+/// The Caller's Box's `Ones right shoulder round 1; woman one face out`: the
+/// facing of one dancer after a shoulder round, kept as the shoulder round's
+/// note in canonical role words (`role2 one face out`). Only a two-clause
+/// line whose first clause is a shoulder round, and whose second is exactly a
+/// numbered role facing in or out; anything else reads as before. A whole
+/// `; face …` clause is already a note everywhere ([_noteEligibleClause]).
+Figure? _tcbShoulderRoundFacingNote(
+  List<String> clauses, {
+  required int beats,
+  required bool progression,
+  required Taxonomy? taxonomy,
+  required String Function(String)? scrub,
+  required FigureFrontEnd frontEnd,
+}) {
+  if (!identical(frontEnd, tcbFigureFrontEnd) || clauses.length != 2) {
+    return null;
+  }
+  final scrubFn = scrub ?? scrubFigureText;
+  final facing = scrubFn(clauses[1]).trim();
+  if (!_tcbNumberedRoleFacingRe.hasMatch(facing)) return null;
+  final parent = parseFigureLine(
+    clauses.first,
+    beats: beats,
+    progression: progression,
+    taxonomy: taxonomy,
+    scrub: scrub,
+    frontEnd: frontEnd,
+  );
+  if (parent == null || parent.isCustom || parent.move != 'shoulder_round') {
+    return null;
+  }
+  return parent.copyWith(note: combineFigureNotes(parent.note, facing));
+}
+
+final RegExp _tcbNumberedRoleFacingRe = RegExp(
+  r'^role[12]\s+(?:one|two|three|four)\s+face\s+(?:in|out)$',
   caseSensitive: false,
 );
 

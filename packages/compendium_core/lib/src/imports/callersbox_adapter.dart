@@ -1729,6 +1729,9 @@ class CallersBoxAdapter implements SourceAdapter {
       final centerHand = form.params['centerHand'];
       if ((center != null && center != who) ||
           (centerHand != null && centerHand != direction)) {
+        // A couple is not one of `twoPlaces`' choices: the pair is not this
+        // Rory O'More, and both lines read on their own.
+        if (who == 'ones' || who == 'twos') return null;
         twoPlaces = who;
         who = null;
       }
@@ -1763,8 +1766,9 @@ class CallersBoxAdapter implements SourceAdapter {
   /// ([_groupSlideWho]). A group spelling that cannot be read that way keeps
   /// the `twoPlaces` reading.
   ///
-  /// Read only as the slide of a balance-wave pair
-  /// ([_foldBalanceWaveIntoRory]), so a line standing alone stays custom.
+  /// Read as the slide of a balance-wave pair ([_foldBalanceWaveIntoRory]).
+  /// A group's own slide standing alone is read by [_oneRoleSlideAsRory]
+  /// (maintainer's ruling, 2026-12-10); the longer slide alone stays custom.
   static ({String slide, String? twoPlaces, String? who, String? note})?
   _longSlide(Figure f) {
     if (!f.isCustom) return null;
@@ -1781,6 +1785,9 @@ class CallersBoxAdapter implements SourceAdapter {
     // note whose brackets do not balance is declined, not kept garbled.
     if (note != null && !_bracketsBalance(note)) return null;
     final who = group == null ? null : _groupSlideWho(named, note);
+    // A couple's slide that is not its own has no `twoPlaces` reading: that
+    // param holds the roles and the ends only.
+    if (who == null && (named == 'ones' || named == 'twos')) return null;
     return (
       slide: slide.toLowerCase(),
       twoPlaces: who == null ? named : null,
@@ -1797,9 +1804,12 @@ class CallersBoxAdapter implements SourceAdapter {
   /// hand they slide toward, and slide past each other while the men stay
   /// where they are. The maintainer chose (2026-12-03) to record it as a
   /// Rory O'More whose `who` is that role, replacing the 2026-11-24
-  /// `twoPlaces` reading of this spelling. Read for the two roles only, with
+  /// `twoPlaces` reading of this spelling. Read for the two roles, with
   /// no bracket, `past each other`, or a bracket naming a dancer of the same
-  /// role (`past W`, `past N2W`, `past W1`); `ends`, which `who` cannot name,
+  /// role (`past W`, `past N2W`, `past W1`), and since 2026-12-10 for the
+  /// ones and twos, whose bracket names their partner (`Ones slide right
+  /// (past P)`, the Rory O'More that couple dances in the centre, from the
+  /// survey row the maintainer ruled on); `ends`, which `who` cannot name,
   /// and a bracket naming anyone else (`past N`) keep `twoPlaces`, as does a
   /// balance naming another centre or hand ([_foldBalanceWaveIntoRory])
   /// *(agent's calls)*.
@@ -1807,6 +1817,8 @@ class CallersBoxAdapter implements SourceAdapter {
     final letter = switch (group) {
       'role1s' => 'M',
       'role2s' => 'W',
+      // A couple slides past its own partner (`Ones slide right (past P)`).
+      'ones' || 'twos' => 'P',
       _ => null,
     };
     if (letter == null) return null;
@@ -1817,18 +1829,20 @@ class CallersBoxAdapter implements SourceAdapter {
     return group;
   }
 
-  /// `past W`, `past N2W`, `past W1`: a group's slide bracket naming one
-  /// dancer of a role, optionally by neighbour or couple number.
+  /// `past W`, `past N2W`, `past W1`, `past P`: a group's slide bracket
+  /// naming one dancer of a role, or the partner, optionally by neighbour or
+  /// couple number.
   static final RegExp _pastSameRoleRe = RegExp(
-    r'^past\s+(?:N\d?\s*)?([MW])\d?$',
+    r'^past\s+(?:N\d?\s*)?([MWP])\d?$',
     caseSensitive: false,
   );
 
   /// A slide naming only the group that slides, `Men slide right (past M)`
-  /// after `Balance wave of four (NL,MR)` (Rick O'Shay's Hay, TCB #6185).
-  /// Read by [_groupSlideWho] as that group's slide alone.
+  /// after `Balance wave of four (NL,MR)` (Rick O'Shay's Hay, TCB #6185), or
+  /// a couple's (`Ones slide right (past P)`). Read by [_groupSlideWho] as
+  /// that group's slide alone.
   static final RegExp _groupSlideRe = RegExp(
-    r'^(role1s|role2s|ends) slide (left|right)(?: \((.*)\))?$',
+    r'^(role1s|role2s|ones|twos|ends) slide (left|right)(?: \((.*)\))?$',
     caseSensitive: false,
   );
 
@@ -2429,10 +2443,11 @@ class CallersBoxAdapter implements SourceAdapter {
   // wave that is balanced IS the wave-FORMATION move carrying its `balance`
   // flag, so such a line maps onto that move. This is a 1-line → 1-figure
   // mapping (the line keeps its own beats); no extra 0-beat form figure is ever
-  // emitted. One exception, applied later over the whole dance: a role's
-  // `balance long wave in center` that nothing claimed becomes a plain
-  // `balance` ([_promoteRoleCentreWaveBalances]), because `form_a_long_wave`
-  // would assert the role stepping in.
+  // emitted. Two exceptions, applied later over the whole dance: a role's or
+  // couple's `balance long wave in center` that nothing claimed becomes a
+  // plain `balance` ([_promoteRoleCentreWaveBalances]), because
+  // `form_a_long_wave` would assert the role stepping in, and so does one's
+  // `balance wave of two` ([_roleBalanceInWaveOfTwo]), a wave no move holds.
   //
   // Runs AFTER the fold walk, over leftovers only, so:
   //  * a balance that belongs to a FOLLOWING wave action (`Balance wave of
@@ -2445,7 +2460,8 @@ class CallersBoxAdapter implements SourceAdapter {
   //    into that figure by Fold 4, so exactly one form figure results.
   //
   // Fidelity: the whole line must be accounted for. A wave size we do not model
-  // (`wave of two/three/six/…`), an exotic formation (`intersecting` /
+  // (`wave of two/three/six/…`; a subject's wave of two is the plain
+  // balance above), an exotic formation (`intersecting` /
   // `circular`), or an annotation we cannot fully decode leaves the line
   // CUSTOM (prefer-custom) rather than dropping the detail TCB stated.
   // Interlocking long waves are read by their own pass over the whole dance
@@ -2525,7 +2541,9 @@ class CallersBoxAdapter implements SourceAdapter {
 
   /// `Men balance long wave in center` on its own line, which no fold and no
   /// wave-formation promotion claimed, becomes `balance` with that role and
-  /// the note `long wave in center`: the role in the centre wave balances
+  /// the note `long wave in center`, and since the 2026-12-10 survey the
+  /// ones' or twos' too, with a one-hand code as `hand` (`Ones balance long
+  /// wave in center (1R)`, [_roleWaveBalance]): the role in the centre wave balances
   /// where it stands, and a balance moves nobody, so no forming is asserted.
   /// This is the one balance-wave line that does not map onto a
   /// wave-formation move: `form_a_long_wave` defaults `in: true` and would
@@ -2548,6 +2566,10 @@ class CallersBoxAdapter implements SourceAdapter {
   /// role's centre wave, balanced ([_inCenterFollower]); a bare wave that
   /// carries its own beats and ends the previous phrase is not folded across
   /// the boundary, so its balance reaches here and stays custom.
+  ///
+  /// The same pass reads, after every fold has had its line, a subject's
+  /// `balance wave of two` ([_roleBalanceInWaveOfTwo]) and a group's own
+  /// slide alone ([_oneRoleSlideAsRory]).
   static List<Figure> _promoteRoleCentreWaveBalances(List<Figure> figures) {
     final out = <Figure>[];
     for (final f in figures) {
@@ -2555,6 +2577,8 @@ class CallersBoxAdapter implements SourceAdapter {
       out.add(
         _roleBalanceInCentreWave(f, previous) ??
             _interlockingLongWavesBalance(f, previous) ??
+            _roleBalanceInWaveOfTwo(f) ??
+            _oneRoleSlideAsRory(f, previous) ??
             f,
       );
     }
@@ -2638,20 +2662,103 @@ class CallersBoxAdapter implements SourceAdapter {
     }
     final m = _roleBalanceInCentreWaveRe.firstMatch(_customText(f));
     if (m == null) return null;
+    return _roleWaveBalance(f, m, 'long wave in center');
+  }
+
+  /// A role's or couple's balance where it stands, from a match of
+  /// [_roleBalanceInCentreWaveRe] or [_roleBalanceInWaveOfTwoRe]: group 1 the
+  /// subject, group 2 the dancer of a one-hand code, group 3 its hand, group
+  /// 4 a two-hand code (`L;R`), which no `hand` holds and is kept as the note
+  /// after [waveNote]. A code's dancer must be the subject's own (`1` the
+  /// ones, `2` the twos, `M` the role1s, `W` the role2s) or absent, or the
+  /// line stays custom (`null`): a hand held by other dancers is not the
+  /// subject's.
+  static Figure? _roleWaveBalance(Figure f, RegExpMatch m, String waveNote) {
+    final who = m[1]!.toLowerCase();
+    final codeDancer = m[2]?.toLowerCase();
+    if (codeDancer != null &&
+        codeDancer.isNotEmpty &&
+        _waveRoleCodes[codeDancer] != who) {
+      return null;
+    }
+    final hand = switch (m[3]?.toLowerCase()) {
+      'r' => 'right',
+      'l' => 'left',
+      _ => null,
+    };
+    final twoHands = m[4]?.replaceAll(RegExp(r'\s+'), '');
     return Figure(
       move: 'balance',
       params: {
-        'who': m[1]!.toLowerCase(),
+        'who': who,
+        'hand': ?hand,
         'beats': ?(f.beats > 0 ? f.beats : null),
       },
-      note: combineFigureNotes('long wave in center', f.note),
+      note: combineFigureNotes(combineFigureNotes(waveNote, twoHands), f.note),
     );
   }
 
+  /// `role1s balance long wave in center`, and since the 2026-12-10 survey
+  /// the ones' or twos' (`Ones balance long wave in center (1R)`), with a
+  /// one-hand code (maintainer, "Parser fix"). A two-hand code (`(R;L)`) or
+  /// a numbered neighbour on the code (`(N1WL)`) is not read here, and the
+  /// line stays custom *(agent's call: only the one-hand codes were asked
+  /// for on this wave)*.
   static final RegExp _roleBalanceInCentreWaveRe = RegExp(
-    r'^(role1s|role2s)\s+balance\s+long\s+wave\s+in\s+center$',
+    r'^(role1s|role2s|ones|twos)\s+balance\s+long\s+wave\s+in\s+center'
+    r'(?:\s*\(\s*([12mw]?)([rl])\s*\))?()$',
     caseSensitive: false,
   );
+
+  /// `Women balance wave of two`, `Ones balance wave of two (1R)`, `Men
+  /// balance wave of two (L;R)` on its own line: the maintainer's reading
+  /// (2026-12-10), "the specified dancers balance, with hand set if
+  /// specified". It is `balance` with the subject as `who` and the note
+  /// `wave of two`; a one-hand code sets `hand` ([_roleWaveBalance]), and a
+  /// two-hand one is kept after the note. No param holds a wave of two, so
+  /// no fold or wave-formation promotion claims this line before here.
+  static Figure? _roleBalanceInWaveOfTwo(Figure f) {
+    if (!f.isCustom) return null;
+    final m = _roleBalanceInWaveOfTwoRe.firstMatch(_customText(f));
+    if (m == null) return null;
+    return _roleWaveBalance(f, m, 'wave of two');
+  }
+
+  static final RegExp _roleBalanceInWaveOfTwoRe = RegExp(
+    r'^(role1s|role2s|ones|twos)\s+balance\s+wave\s+of\s+two'
+    r'(?:\s*\(\s*(?:([12mw]?)([rl])|([rl]\s*;\s*[rl]))\s*\))?$',
+    caseSensitive: false,
+  );
+
+  /// `Women slide right (past W)` on its own line, which no balance-wave fold
+  /// took ([_foldBalanceWaveIntoRory]): the maintainer's ruling, 2026-12-10,
+  /// that a one-role slide reads as that role's Rory O'More. It is the same
+  /// figure the fold makes of the slide, with `who` the role (or couple,
+  /// `Ones slide right (past P)`), the bracket as the note, and `balance:
+  /// false` stated, because the move's default is a balance and this line
+  /// has none. A slide [_longSlide] does not read as one group's own
+  /// (`past N`, `past M` on the role2s' slide) stays custom, and so does one
+  /// straight after a wave whose stated centre is other dancers (`Balance
+  /// wave of four (NR,WL)` / `Ones slide left (past P)`), which the fold
+  /// refused for that disagreement *(agent's call)*.
+  static Figure? _oneRoleSlideAsRory(Figure f, Figure? previous) {
+    if (!f.isCustom) return null;
+    final slide = _longSlide(f);
+    final who = slide?.who;
+    if (slide == null || who == null) return null;
+    final center = previous?.params['center'];
+    if (center != null && center != who) return null;
+    return f.copyWith(
+      move: 'rory_o_more',
+      params: {
+        'balance': false,
+        'slide': slide.slide,
+        'who': who,
+        'beats': ?(f.beats > 0 ? f.beats : null),
+      },
+      note: slide.note,
+    );
+  }
 
   /// A custom figure whose text leads with "form" and names a wave — a
   /// wave-forming line the recognizer could not structure (`form new wave, all

@@ -458,25 +458,35 @@ void main() {
     });
   });
 
-  group('must stay custom — "arky" (roles reversed, unmodeled)', () {
-    // "Arky" reverses the roles. The taxonomy has no model for that, and
-    // ContraDB has no such concept either (0 hits for "arky" repo-wide), so
-    // structuring the rest of the line would silently drop real choreography.
-    // No exclusion logic is written for this — the whole-line contract declines
-    // it because `arky` is left over.
-    for (final line in [
-      'Partner arky courtesy turn',
-      'Partner arky courtesy turn without hands',
-      'Partner arky courtesy turn clockwise (in center)',
+  group('"arky" is a note on the turn', () {
+    // "Arky" reverses the sides the roles stand on. The maintainer's ruling
+    // (2026-12-10 survey): it "turns into a note \"robin on the left, lark
+    // on the right\" on the parsed figure", stored in canonical role words
+    // so every dialect shows its own. The rest of the line must still read.
+    for (final (line, note) in [
+      ('Partner arky courtesy turn', 'role2 on the left, role1 on the right'),
+      (
+        'Partner arky courtesy turn clockwise (in center)',
+        'role2 on the left, role1 on the right; in center',
+      ),
     ]) {
-      test('"$line" stays custom, keeping the word "arky"', () {
+      test('"$line" is a courtesy turn noting the sides', () {
         final f = parseTcb(line, beats: 4);
         expect(f, isNotNull);
-        expect(f!.isCustom, isTrue);
-        expect(_text(f).toLowerCase(), contains('arky'));
+        expect(f!.move, 'courtesy_turn');
+        expect(f.params['who'], 'partners');
+        expect(f.note, note);
         expect(f.beats, 4);
       });
     }
+
+    test('a line whose rest does not read stays custom, keeping "arky"', () {
+      final f = parseTcb('Partner arky courtesy turn without hands', beats: 4);
+      expect(f, isNotNull);
+      expect(f!.isCustom, isTrue);
+      expect(_text(f).toLowerCase(), contains('arky'));
+      expect(f.beats, 4);
+    });
   });
 
   group(

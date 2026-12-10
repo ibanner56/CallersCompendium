@@ -2093,12 +2093,16 @@ void main() {
         }
       });
 
-      test('one group\'s slide stays custom alone, or when the group is not '
-          'a twoPlaces choice', () async {
-        // Alone: nothing says the dancers are in a wave.
+      test('one group\'s slide alone is its Rory O\'More, and stays custom '
+          'when the group is not a twoPlaces choice', () async {
+        // Alone: the maintainer's ruling, 2026-12-10, that a one-role slide
+        // reads as that role's Rory O'More, with no balance.
         final alone = await figuresFor(['(4) Women slide right (past W)']);
-        expect(alone.single.isCustom, isTrue);
-        // Ones are not one of twoPlaces' choices.
+        expect(alone.single.move, 'rory_o_more');
+        expect(alone.single.params['balance'], isFalse);
+        expect(alone.single.params['who'], 'role2s');
+        // Ones are not one of twoPlaces' choices, and the wave's centre is
+        // the role2s, not the ones.
         final ones = await figuresFor([
           '(4) Balance wave of four (NR,WL)',
           '(4) Ones slide left (past P)',

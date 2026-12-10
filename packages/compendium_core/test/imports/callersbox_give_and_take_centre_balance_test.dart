@@ -251,10 +251,22 @@ void main() {
       expect(figures.last.isCustom, isTrue);
     });
 
-    test('a qualified wave balance stays custom', () async {
+    test('a hand code the role holds is the balance\'s hand', () async {
+      // The maintainer marked this wording "Parser fix" (2026-12-10 survey).
       final figures = await _figuresFor([
         '(4) Men allemande left 3/4',
         '(4) Women balance long wave in center (WL)',
+      ]);
+      expect(figures.last.move, 'balance');
+      expect(figures.last.params['who'], 'role2s');
+      expect(figures.last.params['hand'], 'left');
+      expect(figures.last.note, 'long wave in center');
+    });
+
+    test('a qualified wave balance stays custom', () async {
+      final figures = await _figuresFor([
+        '(4) Men allemande left 3/4',
+        '(4) Women balance long wave in center (N1WL)',
       ]);
       expect(figures.last.isCustom, isTrue);
     });

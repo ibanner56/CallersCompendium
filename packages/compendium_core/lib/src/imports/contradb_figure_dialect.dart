@@ -1082,8 +1082,9 @@ FigureMatch? readDisplayedCourtesyTurnWithWhom(String text) {
 }
 
 /// A starburst in the app's display wording (taxonomy v39): "starburst SPIN
-/// around N, WHO lead WHOM out of the set". No source writes this figure, so
-/// only free-text entry calls it (`parseFreeTextFigureEntry`), so a figure the
+/// around N, WHO lead WHOM out of the set". No source writes this wording
+/// (the Caller's Box writes its own, `Starburst clockwise 2 (arc past …)`,
+/// which its front end reads), so only free-text entry calls it (`parseFreeTextFigureEntry`), so a figure the
 /// app displays reads back, and no import's grammar changes. Every slot is
 /// required and only the whole line is read: a line that leaves one out is
 /// not this display, and stays as typed.

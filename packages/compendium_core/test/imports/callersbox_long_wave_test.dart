@@ -567,40 +567,45 @@ void main() {
       },
     );
 
-    test(
-      'dance 8066: across a phrase, Ones … in center (1R) is refused, and '
-      'the wave\'s line stays as written (decision sheet question 67)',
-      () async {
-        final figures = await _import({
-          'A1': [
-            '(8) Neighbor do-si-do',
-            '(8) Ones do-si-do 1 & 1/4; form long wave',
-          ],
-          'A2': [
-            '(4) Ones balance long wave in center (1R)',
-            '(4) Ones balance long wave in center (1R)',
-            '(4) Ones allemande right 3/4',
-            '(4) Neighbor allemande left 1',
-          ],
-        });
-        // The balance that would decide the wave cannot be read into it, so
-        // the wave states no role defaults: its line stays text.
-        expect(figures[1].isCustom, isTrue);
-        expect(
-          figures[1].params['text'],
-          'Ones do si do 1 & 1/4; form long wave',
-        );
-        expect(figures[2].isCustom, isTrue);
-        expect(figures[3].isCustom, isTrue);
-        expect(
-          figures.any(
-            (f) => f.move == 'form_a_long_wave' || f.move == 'form_long_waves',
-          ),
-          isFalse,
-        );
-        expect(_total(figures), 32);
-      },
-    );
+    test('dance 8066: across a phrase, Ones … in center (1R) is refused by the '
+        'wave, and the wave\'s line stays as written (decision sheet question '
+        '67)', () async {
+      final figures = await _import({
+        'A1': [
+          '(8) Neighbor do-si-do',
+          '(8) Ones do-si-do 1 & 1/4; form long wave',
+        ],
+        'A2': [
+          '(4) Ones balance long wave in center (1R)',
+          '(4) Ones balance long wave in center (1R)',
+          '(4) Ones allemande right 3/4',
+          '(4) Neighbor allemande left 1',
+        ],
+      });
+      // The balance that would decide the wave cannot be read into it, so
+      // the wave states no role defaults: its line stays text.
+      expect(figures[1].isCustom, isTrue);
+      expect(
+        figures[1].params['text'],
+        'Ones do si do 1 & 1/4; form long wave',
+      );
+      // The balance lines themselves are the ones' balance where they
+      // stand, with the hand their code holds (the maintainer's "Parser
+      // fix", 2026-12-10 survey). That reads nothing into the wave.
+      for (final balance in [figures[2], figures[3]]) {
+        expect(balance.move, 'balance');
+        expect(balance.params['who'], 'ones');
+        expect(balance.params['hand'], 'right');
+        expect(balance.note, 'long wave in center');
+      }
+      expect(
+        figures.any(
+          (f) => f.move == 'form_a_long_wave' || f.move == 'form_long_waves',
+        ),
+        isFalse,
+      );
+      expect(_total(figures), 32);
+    });
   });
 
   group('a balance that says more keeps its other words as a note', () {

@@ -2165,9 +2165,11 @@ _Match? _chain(List<String> w) {
 //     `custom`. It must: emitting a standalone courtesy turn alongside the
 //     chain would double-count both the figure and its beats, and neither our
 //     `chain` nor ContraDB's has a slot for the qualifier to ride in.
-//   * `Partner arky courtesy turn` (7 lines) leaves `arky` over. "Arky" means
-//     the roles are reversed and we have no model for that, so structuring the
-//     rest would silently drop real choreography.
+//   * `Partner arky courtesy turn` (7 lines) leaves `arky` over here: this
+//     grammar has no model for the roles' reversed sides, so structuring the
+//     rest would silently drop real choreography. The Caller's Box front end
+//     reads it before this grammar does (`_tcbArky`), keeping `arky` as the
+//     note the maintainer chose (2026-12-10).
 //   * `Phantom partner`, `P1/P2/P4 partner`, `Next corner`, `Opposite
 //     neighbor`, `Bottom couple`, `Fives`, `Left-end partner and right-end
 //     partner` all leave their unmappable qualifier over. Those dancers are
