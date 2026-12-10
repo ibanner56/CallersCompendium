@@ -76,7 +76,7 @@ void main() {
     final ecd = FigureRenderer(ecdTaxonomy);
     String render(String move, Map<String, Object?> params, String name) =>
         ecd.render(
-          Figure(move: move, params: params),
+          testFigure(move: move, params: params),
           Dialect(name: 'ECD sides', moves: {move: name}),
         );
 
