@@ -4986,9 +4986,12 @@ const Map<String, String> _heyLength = {
 /// hey of the fraction after `1 &`, each read as its own line with the same
 /// head (`Ricochet hey`). The first must read, or the whole line stays custom
 /// as before; the second is kept even if it stays custom, so the line's
-/// passes are not lost. A list with no pass left for the second hey stays
-/// custom. Beats are shared by the passes each hey has, rounded, and the
-/// second keeps at least one: the corpus writes these lines as 16 beats, the
+/// passes are not lost. A list with no pass left for the second hey, or with
+/// a whole hey's passes or more left (sixteen passes are two whole heys),
+/// stays custom *(the upper bound: agent's call)*; the second hey's length
+/// is the fraction's, not checked against its pass count. Beats are shared
+/// by the passes each hey has, rounded, and on a line of two beats or more
+/// the second keeps at least one: the corpus writes these lines as 16 beats, the
 /// tail overlapping the next figure, so a full hey of 16 would leave the
 /// second none (`(16) … 1 & 1/4 (<nine passes>)` is 14 and 2) *(agent's
 /// call)*. The progression mark goes on the second.
@@ -5003,7 +5006,9 @@ List<Figure>? _tcbHeyPastWhole(
   final m = _tcbHeyPastWholeRe.firstMatch(rawText.trim());
   if (m == null || m[1]!.toLowerCase().contains('dolphin')) return null;
   final cells = _splitTopLevel(m[3]!, ';');
-  if (cells.length <= _heyFullPasses) return null;
+  if (cells.length <= _heyFullPasses || cells.length >= 2 * _heyFullPasses) {
+    return null;
+  }
   final head = m[1]!.trim();
   final firstText = '$head (${cells.take(_heyFullPasses).join(';')})';
   final restText = '$head ${m[2]} (${cells.skip(_heyFullPasses).join(';')})';
@@ -5864,8 +5869,9 @@ FigureMatch? _hey(String scrubbed) {
   // that opens with the ends pass). Counting the even positions was the
   // agent's call, matching how the display names a hey's ricochets (the
   // first pair-token pass is the centre pair), and the maintainer confirmed
-  // it on 2026-12-10; the rejected alternative left every such line custom. `null` when neither pass is such a pair, and
-  // when the first pass is by another pair the display takes as the centre
+  // it on 2026-12-10; the rejected alternative left every such line custom.
+  // `null` when neither pass is such a pair, and when the first pass is by
+  // another pair the display takes as the centre
   // (a first pass by the first corners, C1R): a ricochet then would be shown
   // as theirs.
   final firstCenter = _heyRicochetPair(cells[0])

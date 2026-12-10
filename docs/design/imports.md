@@ -2488,10 +2488,12 @@ Which is which, derived from the code rather than from memory:
   The same survey's hey rows (6, 12 and 26), also in `tcbFigureFrontEnd`
   (typed entry, CSV import and Re-check try them too, but keep no reading
   whose note opens with an amount, by the #1971 rule, so a dolphin hey with a
-  fraction, an eighth of a hey and a `1 pull by R` hey usually stay `custom`
-  there; another note clause before the amount, a diagonal or `Modified`
-  (`On left diagonal, dolphin hey 1 (…)`), lets them read there too, as on
-  import):
+  fraction, a `5/8` or `7/8` hey, an eighth of a hey and a `1 pull by R` hey
+  stay `custom` in typed entry and Re-check; CSV import, which does not
+  demote a note's tail, reads one whose note opens with another clause, a
+  diagonal or `Modified`, first. Typed entry and CSV import split a hey past
+  one whole hey only when both heys read, and Re-check, one figure per line,
+  never splits it):
   `_hey` reads a pull by in its pass list (`Hey 1/2 (P pull by R;ML;NR;WL)`)
   as that pass, its hand the pass's shoulder, noted `P pull by R`; a trailing
   `(along the set)`, `(across the set)` or `(across the hall)` as `where`
@@ -2522,9 +2524,12 @@ Which is which, derived from the code rather than from memory:
   `_tcbHeyPastWhole` reads the first eight passes as a full hey with the
   line's head, and the passes after them as a hey of the fraction after `1 &`
   (`Ricochet hey 1/4 (ML)`), kept even if it stays `custom`. The first must
-  read, or the line stays `custom`; the line's beats are shared by the passes
-  each hey has, the second keeping at least one (the corpus's `(16)` lines
-  give 14 and 2) *(the beat split: agent's call)*.
+  read, or the line stays `custom`, and so does one leaving a whole hey's
+  passes or more for the second; the second hey's length is the fraction's,
+  not checked against its pass count. The line's beats are shared by the
+  passes each hey has, the second keeping at least one on a line of two
+  beats or more (the corpus's `(16)` lines give 14 and 2) *(the beat split
+  and the upper bound: agent's calls)*.
   `_tcbDolphinHey` reads `Dolphin hey 1 & 1/6 (twos pass W1R to
   begin) [with N2]` as a `dolphin_hey` by `who` (`ones`, `twos`, `role1s`
   or `role2s`) passing `whom` (`W1` is `onesRole2`, through `M4`/`W4`) by

@@ -82,11 +82,52 @@ void main() {
       'Dolphin hey 1 & 1/6 (ones pass W2L to begin) [with N2]',
       'Hey (1 pull by R;NL;2R;SRNL;1R;NL;2R;SRNL)',
       'Hey 1/8 (WR) (along the set)',
+      'Hey 5/8 (WL;PR;ML;NR;WL)',
+      // A diagonal before the amount: typed entry still keeps it as text.
+      'On left diagonal, dolphin hey 1 & 1/6 (ones pass W2L to begin)',
     ]) {
       test('keep "$line" as text', () {
         expect(_typed(line).map((f) => f.move), ['custom']);
       });
     }
+
+    test(
+      'a CSV import reads a dolphin hey with a diagonal before its amount',
+      () {
+        // CSV import does not demote a note tail; the note then opens with the
+        // diagonal, not the amount.
+        final csv = parseFigureLinesFanOut(
+          'On left diagonal, dolphin hey 1 & 1/6 (ones pass W2L to begin)',
+          beats: 8,
+        );
+        expect(csv.map((f) => f.move), ['dolphin_hey']);
+        expect(csv.single.note, 'on left diagonal; 1 & 1/6');
+      },
+    );
+
+    const pastWhole =
+        'Ricochet hey 1 & 1/4 (M ricochet;NR;W ricochet;NR;M ricochet;NR;'
+        'W ricochet;NR;ML)';
+
+    test('typed entry splits a hey past one whole hey when both read', () {
+      expect(_typed(pastWhole).map((f) => f.move), ['hey', 'hey']);
+    });
+
+    test('typed entry keeps the line as text when the second hey does not '
+        'read', () {
+      // Corpus-shaped: a lone ricochet is no quarter hey.
+      expect(
+        _typed(
+          'Ricochet hey 1 & 1/4 (M ricochet;NR;W ricochet;NR;M ricochet;NR;'
+          'W ricochet;NR;M ricochet)',
+        ).map((f) => f.move),
+        ['custom'],
+      );
+    });
+
+    test('Re-check, one figure per line, never splits it', () {
+      expect(parseFigureLineFanOut(pastWhole, beats: 8)?.move, 'custom');
+    });
   });
 
   group('row 6: a pull by in a hey\'s pass list', () {
@@ -317,6 +358,45 @@ void main() {
       expect(figures.map((f) => f.beats), [14, 2]);
     });
 
+    test('a short line still leaves the second hey a beat', () {
+      final figures = parseFigureLines(
+        line,
+        beats: 4,
+        frontEnd: tcbFigureFrontEnd,
+      );
+      expect(figures.map((f) => f.beats), [3, 1]);
+    });
+
+    test('the progression mark goes on the second hey', () {
+      final figures = parseFigureLines(
+        line,
+        beats: 16,
+        progression: true,
+        frontEnd: tcbFigureFrontEnd,
+      );
+      expect(figures.map((f) => f.progression), [false, true]);
+    });
+
+    test('a second ricochet hey reads too', () {
+      // Corpus wording.
+      final figures = _parse(
+        'Ricochet hey 1 & 1/4 (W ricochet;PL;M ricochet;PL;W ricochet;PL;'
+        'M ricochet;PL;WR)',
+      );
+      expect(figures.map((f) => f.move), ['hey', 'hey']);
+      expect(figures.first.params['pass1'], 'role2s');
+      expect(figures.first.params['rico4'], isTrue);
+      expect(figures.last.params['length'], 'lessThanHalf');
+    });
+
+    test('a remainder of a whole hey or more stays custom', () {
+      // Not corpus wording: sixteen passes are two whole heys, not one and a
+      // quarter.
+      _expectCustom(
+        'Hey 1 & 1/4 (WR;PL;MR;NL;WR;PL;MR;NL;WR;PL;MR;NL;WR;PL;MR;NL)',
+      );
+    });
+
     test('a list with no pass left for the second hey stays custom', () {
       // Corpus wording: eight passes for one and a quarter heys.
       _expectCustom(
@@ -337,6 +417,8 @@ void main() {
     for (final (line, fraction) in const [
       ('Hey 5/8 (WL;PR;ML;NR;WL)', '5/8'),
       ('Hey 5/8 (ML;PR;WL;NR;ML)', '5/8'),
+      ('Hey 5/8 (NL;WR;SL;MR;NL)', '5/8'),
+      // Not corpus wording: the corpus's one 7/8 hey uses couple codes.
       ('Hey 7/8 (WL;PR;ML;NR;WL;PR;ML)', '7/8'),
     ]) {
       test('"$line" is between half and full, noted $fraction', () {
@@ -345,6 +427,15 @@ void main() {
         expect(f.params['length'], 'betweenHalfAndFull');
         expect(f.note, fraction);
       });
+    }
+
+    for (final line in const [
+      // Two fractions.
+      'Hey 1/2 5/8 (WL;PR;ML;NR;WL)',
+      // Corpus wording: couple codes the hey cannot name.
+      'Hey 7/8 (2+3L;R;1+4L;R;2+3L;R;1+4L) (along the set)',
+    ]) {
+      test('"$line" stays custom', () => _expectCustom(line));
     }
   });
 
