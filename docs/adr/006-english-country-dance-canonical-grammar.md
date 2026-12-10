@@ -640,9 +640,6 @@ them as simultaneous (Q7). The contra transcriptions (§3) show that
 transcribers diverge on this unless the rule is spelled out with examples,
 so any ECD transcription guide should include them.
 
-§9.5 is the exception: a question raised after acceptance and not yet
-answered.
-
 ### 5.7 Shorthand is expanded only when it is unambiguous
 
 `repeat`, `same`, `v.v.`, `similar`, "back again" and similar shorthand are
@@ -1050,6 +1047,9 @@ to each question is recorded below. Where the maintainer chose something
 other than the recommendation, it says so. The maintainer's notes are quoted
 as written, except where a paraphrase is marked. Outside reviewers can still challenge any answer after testing
 the implementation (§11).
+
+§9.5 is the exception: a question raised after acceptance and not yet
+answered.
 
 **Q1. Who dances, when the source doesn't say?** On acceptance the
 maintainer chose `["everyone"]`, not `["unspecified"]`, which was the
