@@ -306,6 +306,59 @@ DateTime? matchTitleWithCustomPattern(
   CustomDatePattern pattern, {
   List<String>? monthNames,
 }) {
+  final matcher = _matcherFor(pattern, monthNames);
+  if (matcher == null) return null;
+  final (:regExp, :fields, :monthNumberByName) = matcher;
+
+  final match = regExp.firstMatch(title);
+  if (match == null) return null;
+
+  int? year;
+  int? month;
+  int? day;
+  for (var g = 0; g < fields.length; g++) {
+    final raw = match.group(g + 1);
+    if (raw == null) return null;
+    final field = fields[g];
+    if (field.isMonthName) {
+      final value = monthNumberByName[raw.toLowerCase()];
+      if (value == null) return null; // outside the allowlist → no match
+      month = value;
+      continue;
+    }
+    final value = int.tryParse(raw);
+    if (value == null) return null;
+    switch (field.kind) {
+      case DateFieldKind.year:
+        year = pattern.yearWidth == 2 ? 2000 + value : value;
+      case DateFieldKind.month:
+        month = value;
+      case DateFieldKind.day:
+        day = value;
+    }
+  }
+  if (year == null || month == null || day == null) return null;
+  return _buildValidDate(year: year, month: month, day: day);
+}
+
+/// The expression [matchTitleWithCustomPattern] matches a title against for
+/// [pattern], so that a test can check its shape; `null` when the pattern
+/// cannot match (a name-style month with no names to match). Nothing in
+/// production reads it.
+RegExp? customDatePatternRegExpForTesting(
+  CustomDatePattern pattern, {
+  List<String>? monthNames,
+}) => _matcherFor(pattern, monthNames)?.regExp;
+
+/// The expression for [pattern], the field each of its groups captures (and
+/// whether a month is captured as a name), and the month number of each name
+/// it accepts; `null` when the pattern cannot match.
+({
+  RegExp regExp,
+  List<({DateFieldKind kind, bool isMonthName})> fields,
+  Map<String, int> monthNumberByName,
+})?
+_matcherFor(CustomDatePattern pattern, List<String>? monthNames) {
   // Build a longest-first, regex-escaped alternation of the allowlisted month
   // names (full name + 3-letter prefix), plus a lookup from the lowercased word
   // to its 1-based month number. A name-style token with no usable name table
@@ -380,36 +433,7 @@ DateTime? matchTitleWithCustomPattern(
     // expression; treats an unexpected construction error as no match.
     return null;
   }
-
-  final match = regExp.firstMatch(title);
-  if (match == null) return null;
-
-  int? year;
-  int? month;
-  int? day;
-  for (var g = 0; g < fields.length; g++) {
-    final raw = match.group(g + 1);
-    if (raw == null) return null;
-    final field = fields[g];
-    if (field.isMonthName) {
-      final value = monthNumberByName[raw.toLowerCase()];
-      if (value == null) return null; // outside the allowlist → no match
-      month = value;
-      continue;
-    }
-    final value = int.tryParse(raw);
-    if (value == null) return null;
-    switch (field.kind) {
-      case DateFieldKind.year:
-        year = pattern.yearWidth == 2 ? 2000 + value : value;
-      case DateFieldKind.month:
-        month = value;
-      case DateFieldKind.day:
-        day = value;
-    }
-  }
-  if (year == null || month == null || day == null) return null;
-  return _buildValidDate(year: year, month: month, day: day);
+  return (regExp: regExp, fields: fields, monthNumberByName: monthNumberByName);
 }
 
 /// Validates the calendar date and year bounds, returning a UTC-midnight

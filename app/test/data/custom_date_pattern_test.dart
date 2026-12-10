@@ -1,4 +1,5 @@
 import 'package:compendium_app/src/data/custom_date_pattern.dart';
+import 'package:compendium_core/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -223,14 +224,37 @@ void main() {
       expect(matchTitleWithCustomPattern('Friday Night Contra', p), isNull);
     });
 
-    test('adversarial input stays fast (ReDoS)', () {
+    // Dart's RegExp backtracks, and its work cannot be counted from outside,
+    // so this checks the shape of the expression a pattern is matched with
+    // instead of timing it: with no group repeated, a failed match cannot take
+    // exponential time. What remains grows with the title, which the one
+    // caller, detectEventDateFromTitle, cuts to kMaxTitleScan characters first
+    // (program_title_date_test.dart tests that cap).
+    test('the expression built for any pattern repeats no group (ReDoS)', () {
+      for (final source in [
+        'MM.DD.YY',
+        'yy.MM.dd',
+        'dd.MM.yy',
+        'MM/dd/yyyy',
+        'dd/MM/yyyy',
+        'yyyy-MM-dd',
+        'dd MMM yyyy',
+        'MMMM dd yyyy',
+        'd MMMM yyyy',
+        'MMMM d, yyyy',
+      ]) {
+        final regExp = customDatePatternRegExpForTesting(
+          parseCustomDatePattern(source)!,
+          monthNames: _enMonthFullNames,
+        );
+        expect(regExp, isNotNull, reason: source);
+        expect(regExpRepeatHazards(regExp!), isEmpty, reason: source);
+      }
+    });
+
+    test('adversarial input finds no date', () {
       final p = parseCustomDatePattern('MM.DD.YY')!;
-      final hostile = '${'1.' * 10000}x';
-      final sw = Stopwatch()..start();
-      final result = matchTitleWithCustomPattern(hostile, p);
-      sw.stop();
-      expect(result, isNull);
-      expect(sw.elapsedMilliseconds, lessThan(1000));
+      expect(matchTitleWithCustomPattern('${'1.' * 10000}x', p), isNull);
     });
 
     group('written-out month tokens (#632)', () {
@@ -311,19 +335,20 @@ void main() {
         );
       });
 
-      test('month-name matching stays fast on adversarial input (ReDoS)', () {
+      // The expression's shape, month names included, is checked by "the
+      // expression built for any pattern repeats no group" above.
+      test('month-name matching finds no date in adversarial input', () {
         final p = parseCustomDatePattern('dd MMMM yyyy')!;
         // A long run of letters/separators that never completes a date.
         final hostile = '${'May ' * 10000}x';
-        final sw = Stopwatch()..start();
-        final result = matchTitleWithCustomPattern(
-          hostile,
-          p,
-          monthNames: _enMonthFullNames,
+        expect(
+          matchTitleWithCustomPattern(
+            hostile,
+            p,
+            monthNames: _enMonthFullNames,
+          ),
+          isNull,
         );
-        sw.stop();
-        expect(result, isNull);
-        expect(sw.elapsedMilliseconds, lessThan(1000));
       });
     });
 

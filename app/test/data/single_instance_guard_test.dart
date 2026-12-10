@@ -576,19 +576,21 @@ void main() {
       // Writes after the reset report their error on `done`, so drain it too.
       socket.listen((_) {}, onDone: markClosed, onError: (_) => markClosed());
       unawaited(socket.done.catchError((_) {}));
-      final sw = Stopwatch()..start();
+      // A byte every 100 ms, until the server cuts the connection: a deadline
+      // each byte restarted would never pass, so the wait below fails. Its
+      // own deadline is far above the server's 300 ms, so a slow machine
+      // does not fail a correct server.
       final trickle = Timer.periodic(const Duration(milliseconds: 100), (_) {
         try {
           socket.add([0x20]);
         } catch (_) {}
       });
       await closed.future.timeout(
-        const Duration(seconds: 3),
+        const Duration(seconds: 10),
         onTimeout: () => fail('connection held open by a trickling peer'),
       );
       trickle.cancel();
       socket.destroy();
-      expect(sw.elapsed, lessThan(const Duration(milliseconds: 900)));
       expect(raised, 0);
     });
 

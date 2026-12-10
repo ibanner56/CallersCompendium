@@ -1,3 +1,5 @@
+import 'package:meta/meta.dart';
+
 import '../csv/csv_name_list.dart';
 import '../util/text_sanitizer.dart';
 import 'structured_draft.dart';
@@ -40,6 +42,10 @@ final RegExp _otherDelimiters = RegExp(
   r'/|&|\+|;|\band\b|\bwith\b',
   caseSensitive: false,
 );
+
+/// [splitAuthorNames]' delimiter pattern, for a test of its shape.
+@visibleForTesting
+RegExp get authorDelimiterPattern => _otherDelimiters;
 
 /// Splits one or more raw author-field strings into individual display
 /// names, using the ONE canonical delimiter/suffix policy shared by every

@@ -50,8 +50,8 @@ import 'regional_formats.dart';
 /// that pattern's first textual match in the title is used.
 DateTime? detectEventDateFromTitle(String title, DateFormatSetting setting) {
   // Cap work regardless of input size (ReDoS belt-and-suspenders).
-  final text = title.length > _kMaxTitleScan
-      ? title.substring(0, _kMaxTitleScan)
+  final text = title.length > kMaxTitleScan
+      ? title.substring(0, kMaxTitleScan)
       : title;
 
   final custom = setting.effectivePattern;
@@ -90,7 +90,15 @@ DateTime? detectEventDateFromTitle(String title, DateFormatSetting setting) {
 
 /// Upper bound on the number of title characters scanned. Program titles are
 /// short; anything beyond this is truncated before regex matching.
-const int _kMaxTitleScan = 200;
+const int kMaxTitleScan = 200;
+
+/// The fixed patterns [detectEventDateFromTitle] matches a title against, so
+/// that a test can check their shape. A custom pattern's expression is
+/// `customDatePatternRegExpForTesting`'s. Nothing in production reads this.
+List<RegExp> get titleDatePatternsForTesting => [
+  for (final matcher in _highConfidenceMatchers) matcher.pattern,
+  _ambiguousNumericPattern,
+];
 
 const int _minYear = 1900;
 const int _maxYear = 2100;

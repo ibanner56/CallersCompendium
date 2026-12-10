@@ -45,6 +45,7 @@ import 'src/taxonomy/taxonomy_registry.dart';
 import 'src/validation/validation.dart';
 
 export 'src/dialect/wording_steps.dart' show countWordingSteps;
+export 'src/util/regex_shape.dart' show regExpRepeatHazards;
 
 /// Builds a [Figure] and asserts it is valid under the shipped taxonomies
 /// (`shippedTaxonomies.anyForm`): contra's, ECD's `ecd_` moves and the

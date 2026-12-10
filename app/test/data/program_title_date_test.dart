@@ -1,5 +1,6 @@
 import 'package:compendium_app/src/data/program_title_date.dart';
 import 'package:compendium_app/src/data/regional_formats.dart';
+import 'package:compendium_core/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -211,16 +212,44 @@ void main() {
   });
 
   group('detectEventDateFromTitle — safety', () {
-    test('adversarial long title returns quickly without hanging (ReDoS)', () {
-      final hostile = '${'1/' * 5000}no date here';
-      final sw = Stopwatch()..start();
-      final result = detectEventDateFromTitle(
-        hostile,
-        DateFormatSetting(DateFormatPref.mdy),
+    // Dart's RegExp backtracks, and its work cannot be counted from outside,
+    // so the next two check what keeps reading a title safe instead of timing
+    // it. With no group repeated, a failed match cannot take exponential time;
+    // what remains grows with the text, which is cut to kMaxTitleScan
+    // characters first. A custom pattern's expression is checked in
+    // custom_date_pattern_test.dart.
+    test('the patterns a title is matched against repeat no group (ReDoS)', () {
+      expect(titleDatePatternsForTesting, isNotEmpty);
+      for (final pattern in titleDatePatternsForTesting) {
+        expect(regExpRepeatHazards(pattern), isEmpty, reason: pattern.pattern);
+      }
+    });
+
+    test('a title is read only as far as its first kMaxTitleScan '
+        'characters', () {
+      final setting = DateFormatSetting(DateFormatPref.mdy);
+      const date = '2024-03-15';
+      final within = '${' ' * (kMaxTitleScan - date.length)}$date';
+      expect(within, hasLength(kMaxTitleScan));
+      expect(
+        detectEventDateFromTitle(within, setting),
+        DateTime.utc(2024, 3, 15),
       );
-      sw.stop();
-      expect(result, isNull);
-      expect(sw.elapsedMilliseconds, lessThan(1000));
+      expect(
+        detectEventDateFromTitle('${' ' * kMaxTitleScan}$date', setting),
+        isNull,
+      );
+    });
+
+    test('adversarial long title finds no date', () {
+      final hostile = '${'1/' * 5000}no date here';
+      expect(
+        detectEventDateFromTitle(
+          hostile,
+          DateFormatSetting(DateFormatPref.mdy),
+        ),
+        isNull,
+      );
     });
 
     test('first high-confidence match wins', () {
@@ -296,13 +325,9 @@ void main() {
       expect(detectEventDateFromTitle('13.40.26', custom('MM.DD.YY')), isNull);
     });
 
-    test('adversarial title stays fast under a custom pattern (ReDoS)', () {
+    test('adversarial title under a custom pattern finds no date', () {
       final hostile = '${'1.' * 5000}no date here';
-      final sw = Stopwatch()..start();
-      final result = detectEventDateFromTitle(hostile, custom('MM.DD.YY'));
-      sw.stop();
-      expect(result, isNull);
-      expect(sw.elapsedMilliseconds, lessThan(1000));
+      expect(detectEventDateFromTitle(hostile, custom('MM.DD.YY')), isNull);
     });
   });
 
@@ -352,13 +377,9 @@ void main() {
       );
     });
 
-    test('adversarial month-name title stays fast (ReDoS)', () {
+    test('adversarial month-name title finds no date', () {
       final hostile = '${'May ' * 5000}no date';
-      final sw = Stopwatch()..start();
-      final result = detectEventDateFromTitle(hostile, custom('dd MMMM yyyy'));
-      sw.stop();
-      expect(result, isNull);
-      expect(sw.elapsedMilliseconds, lessThan(1000));
+      expect(detectEventDateFromTitle(hostile, custom('dd MMMM yyyy')), isNull);
     });
   });
 }
