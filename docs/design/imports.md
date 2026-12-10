@@ -2477,7 +2477,10 @@ Which is which, derived from the code rather than from memory:
   and `_tcbStarburst` reads `Starburst counterclockwise 1 (arc past N1)` as
   a `starburst` with that direction and `travel` (the couples it arcs
   past), the bracket as its note and `who`/`whom` marked assumed, since the
-  line names nobody. A starburst of `1/2` stays `custom` *(agent's call: a
+  line names nobody. A trailing `[with shadow]` follows that note as a
+  second one (maintainer, 2026-12-10), read as `_circulate` reads the same
+  bracket, so one naming no dancer (`[with phantom]`) or with text after it
+  keeps the line custom. A starburst of `1/2` stays `custom` *(agent's call: a
   count of couples passed is whole)*. These six sit in `tcbFigureFrontEnd`,
   which `figureFanOutFrontEnds` also tries, so a typed figure (free-text
   entry), a CSV import and Re-check of custom figures read these wordings
@@ -3926,9 +3929,11 @@ Since the 2026-12-10 survey, where the maintainer marked these wordings
 in center (1R)`), and a one-hand code fills `balance.hand` (`R` right, `L`
 left) when its dancer is the subject's own (`1` the ones, `2` the twos, `M`
 the role1s, `W` the role2s) or is left out. A code naming other dancers, a
-numbered neighbour on the code (`(N1WL)`), or two hands (`(R;L)`, `(F;B)`)
-keeps the line custom *(agent's call: only the one-hand codes were asked for
-on this wave)*. The same pass reads a subject's `balance wave of two` as
+numbered neighbour on the code (`(N1WL)`), or forward and back (`(F;B)`)
+keeps the line custom *(agent's call: only the subject's own codes were asked
+for on this wave)*. A two-hand code (`(R;L)`) sets no `hand` and follows the
+note in its brackets (`long wave in center; (R;L)`), as on a wave of two
+(maintainer, 2026-12-10). The same pass reads a subject's `balance wave of two` as
 `balance` with the note `wave of two`, the maintainer's "the specified
 dancers balance, with hand set if specified": a one-hand code fills `hand`
 by the same rule, and a two-hand code (`(L;R)`) sets none and follows the

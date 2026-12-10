@@ -2709,13 +2709,14 @@ class CallersBoxAdapter implements SourceAdapter {
 
   /// `role1s balance long wave in center`, and since the 2026-12-10 survey
   /// the ones' or twos' (`Ones balance long wave in center (1R)`), with a
-  /// one-hand code (maintainer, "Parser fix"). A two-hand code (`(R;L)`) or
-  /// a numbered neighbour on the code (`(N1WL)`) is not read here, and the
-  /// line stays custom *(agent's call: only the one-hand codes were asked
+  /// one-hand code (maintainer, "Parser fix"). A two-hand code (`(R;L)`) is
+  /// kept after the note, as on a wave of two (maintainer, 2026-12-10). A
+  /// numbered neighbour on the code (`(N1WL)`) is not read here, and the line
+  /// stays custom *(agent's call: only the subject's own codes were asked
   /// for on this wave)*.
   static final RegExp _roleBalanceInCentreWaveRe = RegExp(
     r'^(role1s|role2s|ones|twos)\s+balance\s+long\s+wave\s+in\s+center'
-    r'(?:\s*\(\s*([12mw]?)([rl])\s*\))?()$',
+    r'(?:\s*\(\s*(?:([12mw]?)([rl])|([rl]\s*;\s*[rl]))\s*\))?$',
     caseSensitive: false,
   );
 

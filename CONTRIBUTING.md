@@ -515,7 +515,7 @@ symlink you can point your editor/PATH at — see the FVM docs.)
    fvm flutter analyze --fatal-infos                   # lint (CI treats infos as errors)
    (cd packages/compendium_core && TZ=Pacific/Honolulu fvm dart test) # core unit tests
    (cd app && TZ=Pacific/Honolulu fvm flutter test)    # app / widget tests
-   fvm dart analyze server && TZ=Pacific/Honolulu fvm dart test server/test # Athenaeum server
+   (cd server && fvm dart analyze . && TZ=Pacific/Honolulu fvm dart test) # Athenaeum server
    (cd packages/compendium_rubric && fvm dart test)    # Rubric choreography compiler
    ```
 
