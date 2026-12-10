@@ -2258,23 +2258,39 @@ final RegExp _tcbArkyRe = RegExp(
 /// the figure takes the move's `who` and `whom` defaults and marks them
 /// assumed. Only a whole number of couples is read: `1/2 (arc past N1)` is
 /// not a count of couples passed, and stays custom *(agent's call)*.
+///
+/// One trailing square bracket naming dancers, `[with shadow]`, is kept as a
+/// second note (maintainer, 2026-12-10), in the words [_circulate] gives the
+/// same bracket; one that names no dancer [resolveDancerSetPhrase] knows
+/// (`[with phantom]`), or has text after it, leaves the line custom.
 FigureMatch? _tcbStarburst(String scrubbed) {
   final m = _tcbStarburstRe.firstMatch(scrubbed.trim());
   if (m == null) return null;
   final travel = int.tryParse(m[2]!);
   if (travel == null || travel < 1) return null;
+  String? bracketNote;
+  final bracket = m[4]?.trim();
+  if (bracket != null) {
+    final relation = _squareBracketRelationRe.firstMatch(bracket);
+    if (relation == null || resolveDancerSetPhrase(relation[2]!) == null) {
+      return null;
+    }
+    bracketNote = _canonicalSquareBracketNote(bracket);
+  }
   return FigureMatch(
     'starburst',
     params: {'direction': m[1]!.toLowerCase(), 'travel': travel},
-    note: m[3]!.trim(),
+    note: combineFigureNotes(m[3]!.trim(), bracketNote),
     assumedSubject: true,
   );
 }
 
-/// Group 1 the direction, group 2 the count, group 3 the bracket's body.
+/// Group 1 the direction, group 2 the count, group 3 the round bracket's
+/// body, group 4 a trailing square bracket's body.
 final RegExp _tcbStarburstRe = RegExp(
   r'^starburst\s+(clockwise|counterclockwise)\s+(\d{1,2})\s*'
-  r'\(\s*(arc\s+past\s+[^()]{1,100})\)$',
+  r'\(\s*(arc\s+past\s+[^()]{1,100})\)'
+  r'(?:\s*\[([^\[\]]{1,60})\])?$',
   caseSensitive: false,
 );
 

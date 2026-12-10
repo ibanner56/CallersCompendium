@@ -97,13 +97,34 @@ void main() {
       // A numbered neighbour on the code: not one of 1, 2, M or W.
       'Women balance long wave in center (N1WL)',
       'Men balance long wave in center (N1MR)',
-      // Two hands, or forward and back: no single hand.
-      'Women balance long wave in center (R;L)',
-      'Men balance long wave in center (L;R)',
+      // Forward and back: not a hand.
       'Women balance long wave in center (F;B)',
     ]) {
       test('"$line" stays custom', () async {
         expect((await _importOne(line)).isCustom, isTrue);
+      });
+    }
+
+    // Two hands: no `hand` holds them, so the code is kept after the note, as
+    // on a wave of two (maintainer, 2026-12-10).
+    for (final (line, who, note) in const [
+      (
+        'Women balance long wave in center (R;L)',
+        'role2s',
+        'long wave in center; (R;L)',
+      ),
+      (
+        'Men balance long wave in center (L;R)',
+        'role1s',
+        'long wave in center; (L;R)',
+      ),
+    ]) {
+      test('"$line" is a balance with its hands in the note', () async {
+        final f = await _importOne(line);
+        expect(f.move, 'balance');
+        expect(f.params['who'], who);
+        expect(f.params.containsKey('hand'), isFalse);
+        expect(f.note, note);
       });
     }
   });
@@ -458,6 +479,28 @@ void main() {
       'Starburst counterclockwise 1/2 (arc past N1)',
       'Modified starburst clockwise 1 (arc past N1) (arc is a v-shape, and '
           'you always face the same direction)',
+    ]) {
+      test('"$line" stays custom', () {
+        expect(_one(line).isCustom, isTrue);
+      });
+    }
+
+    test('a trailing [with shadow] is kept as a second note', () {
+      // Corpus wording; the maintainer, 2026-12-10: read the bracket as a note.
+      final f = _one(
+        'Starburst counterclockwise 2 (arc past N1;N2) [with shadow]',
+      );
+      expect(f.move, 'starburst');
+      expect(f.params['direction'], 'counterclockwise');
+      expect(f.params['travel'], 2);
+      expect(f.note, 'arc past N1;N2; with shadow');
+    });
+
+    for (final line in const [
+      // Not corpus wording: a bracket naming no dancer, and one with text
+      // after it.
+      'Starburst clockwise 1 (arc past N1) [with phantom]',
+      'Starburst clockwise 1 (arc past N1) [with shadow] twice',
     ]) {
       test('"$line" stays custom', () {
         expect(_one(line).isCustom, isTrue);
