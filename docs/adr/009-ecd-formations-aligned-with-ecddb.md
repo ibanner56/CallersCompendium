@@ -1,6 +1,7 @@
 # ADR-009: English Country Dance formations, aligned with ECDDB
 
-- **Status**: Proposed (8 December 2026). Revises ADR-006 §12.1 F2 and
+- **Status**: Proposed (8 December 2026); amended 10 December 2026 with
+  findings from an ECDDB database snapshot. Revises ADR-006 §12.1 F2 and
   §9.2 points 1, 2, 5 and 6 for English dances only.
 - **Roadmap item**: "ECD and Squares support" (Later milestones in
   [ROADMAP.md](../ROADMAP.md))
@@ -27,7 +28,9 @@ an invitation-only alpha. Its team asks that testers "not distribute
 anything they obtain from the database" until it launches, so this record
 describes the **shape** of its data, which is what alignment needs, and
 reproduces none of its records. The maintainer reviewed it with tester
-access on 8 December 2026.
+access on 8 December 2026, and ECDDB shared a snapshot of its database on
+10 December 2026 (not committed). Where this record gives proportions from
+that snapshot, they are rounded and describe the data in aggregate.
 
 ECDDB records a dance's starting formation as six structured fields plus
 free text, and a dance may have more than one starting formation ("variant
@@ -40,16 +43,21 @@ formations"):
 | Unit | Couple, Person, Trio |
 | Minor set size | blank, 2, 3, 4 |
 | Arrangement (any number of) | 1s improper … 12s improper, Becket, Sicilian |
-| Progression | Single, Double, Triple, Quadruple, None, Reverse, Mixer, Other |
+| Progression | blank, Single, Double, Triple, Quadruple, None, Reverse, Mixer, Other |
 | Additional formation information | free text, one per dance |
 
 A duple minor is Longways, Many, Couple, minor set 2. A Sicilian circle is
 Circle with the Sicilian arrangement. Which couples start improper is
-recorded couple by couple.
+recorded couple by couple. The snapshot uses Becket on two- and
+four-couple longways sets more often than on duple minors, and on a few
+circles, so Becket is an arrangement of a set, not a kind of duple
+minor.
 
 ECDDB records instructions as text, phrase by phrase, with bars and steps
 for each line. A structured list of the figures in each dance is on its
-roadmap but not built. ADR-006 §2 had assumed otherwise; its text is
+roadmap but not built: the snapshot's schema has a figure glossary (named
+figures, which can name parent figures) and a dance-to-figure link, both
+empty. ADR-006 §2 had assumed otherwise; its text is
 corrected alongside this record.
 
 ### 1.2 The app today
@@ -266,6 +274,13 @@ the derived shape (D6) and the display. If ECDDB's answer differs, only the
 reading changes, not stored data. Only `none` reads this way: a minor set
 that is `unspecified` says nothing, and derives `longways`.
 
+The snapshot does not settle it. Most many-couple longways dances there
+**state** a minor set of 2 (about four in five; most of the rest state 3),
+and the blanks are few, about one in twenty. More than half of the blanks
+come from four or five transcription sources; otherwise they look like
+the dances that state the 2. That reads as much like an entry left
+incomplete as like a convention, so the question stays open (§6).
+
 ### D9. When sources disagree
 
 - **A value imported from Caller's Companion gives way to ECDDB** (D1): a
@@ -329,14 +344,17 @@ Editing a formation by hand makes it `entered`.
 - Figures. Dilip Sequeira's review of ADR-006's figure registry is a
   separate revision of ADR-006.
 - Importing from ECDDB. This record defines where its formations go; the
-  importer waits for ECDDB's data export.
+  importer is not yet designed. ECDDB shared a database snapshot on
+  10 December 2026 for research.
 - Contra and square formations.
 
 ## 6. Questions for ECDDB
 
 1. **A blank minor set.** Is a many-couple longways with no minor set a
-   duple minor by convention (D8)? If so, how does ECDDB record a longways
-   dance for as many as will that has no minor set at all?
+   duple minor by convention (D8)? Most many-couple longways dances state
+   the 2, so are the blanks deliberate, or entries left incomplete? And how does ECDDB
+   record a longways dance for as many as will that has no minor set at
+   all?
 2. **Improper couples not stated.** Would ECDDB take a value for "some
    couples improper, which not stated" (D4)? It is what most older sources
    and Caller's Companion libraries say.
@@ -350,6 +368,7 @@ Editing a formation by hand makes it `entered`.
 ## 7. Revisit triggers
 
 - ECDDB answers any question in §6 differently from this record's reading.
-- ECDDB publishes its data export or changes its formation fields.
+- ECDDB publishes its data, fills in its figure glossary, or changes its
+  formation fields.
 - Contra or square dances need a formation the shape list can't express,
   which would argue for one model for every form.
