@@ -1456,7 +1456,8 @@ The taxonomy had not been released, so its version 1 was amended in place
 
 - **ECDDB import.** It stays the import target (R5), but is not part of the
   first implementation round (§12, D1). Where its formations go is decided
-  in ADR-009; the importer waits for ECDDB's data export.
+  in ADR-009; the importer is not yet designed (ECDDB shared a database
+  snapshot for research on 10 December 2026).
 - **Tracking dancer positions** (R9). The app won't work out where dancers
   are, compute a destination, or check that a dance works.
 - **Specialized chain families.** Dixie, teacup, spin chain.
