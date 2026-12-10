@@ -70,8 +70,6 @@ Future<void> _confirm(WidgetTester tester) async {
   await tester.tap(
     find.byKey(const ValueKey('calling-card-sheets-prompt-confirm')),
   );
-  // The dances and their people load from the database: real async.
-  await tester.runAsync(() => Future<void>.delayed(Duration.zero));
   await tester.pumpAndSettle();
 }
 

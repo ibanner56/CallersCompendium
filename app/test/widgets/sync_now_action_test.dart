@@ -251,11 +251,7 @@ void main() {
         final host = await _pump(tester, build());
         await tester.runAsync(() => _queueConflict(host.repos, 'theme_mode'));
         // A pass ending is what re-reads the count.
-        await tester.runAsync(() async {
-          await tester.tap(find.byKey(_glyph));
-          await tester.pump();
-          await Future<void>.delayed(const Duration(milliseconds: 100));
-        });
+        await tester.tap(find.byKey(_glyph));
         await tester.pumpAndSettle();
         // The conflict was already waiting before the tap, so the choice
         // stays closed and the badge shows it.
@@ -282,11 +278,7 @@ void main() {
           duringPass: (repos) => _queueConflict(repos, 'theme_mode'),
         );
 
-        await tester.runAsync(() async {
-          await tester.tap(find.byKey(_glyph));
-          await tester.pump();
-          await Future<void>.delayed(const Duration(milliseconds: 100));
-        });
+        await tester.tap(find.byKey(_glyph));
         await tester.pumpAndSettle();
 
         expect(find.byType(SyncConflictChoice), findsOneWidget);
@@ -298,11 +290,7 @@ void main() {
         // Queued with no pass ending, so the badge still reads zero.
         await tester.runAsync(() => _queueConflict(host.repos, 'theme_mode'));
 
-        await tester.runAsync(() async {
-          await tester.tap(find.byKey(_glyph));
-          await tester.pump();
-          await Future<void>.delayed(const Duration(milliseconds: 100));
-        });
+        await tester.tap(find.byKey(_glyph));
         await tester.pumpAndSettle();
 
         expect(find.byType(SyncConflictChoice), findsNothing);
@@ -322,21 +310,13 @@ void main() {
             await _queueConflict(repos, 'theme_mode');
           },
         );
-        await tester.runAsync(() async {
-          await tester.tap(find.byKey(_glyph));
-          await tester.pump();
-          await Future<void>.delayed(const Duration(milliseconds: 100));
-        });
+        await tester.tap(find.byKey(_glyph));
         await tester.pumpAndSettle();
         expect(find.byType(SyncConflictChoice), findsOneWidget);
         await tester.tap(find.byKey(const ValueKey('sync-conflict-later')));
         await tester.pumpAndSettle();
 
-        await tester.runAsync(() async {
-          await tester.tap(find.byKey(_glyph));
-          await tester.pump();
-          await Future<void>.delayed(const Duration(milliseconds: 100));
-        });
+        await tester.tap(find.byKey(_glyph));
         await tester.pumpAndSettle();
 
         expect(find.byType(SyncConflictChoice), findsNothing);
