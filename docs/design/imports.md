@@ -3517,7 +3517,7 @@ string still takes any "square"), so an unknown family is kept as its `cc_unmapp
   which keeps the word in its detail, and a circle or scatter mixer, whose
   Improper is Caller's Companion's default: until
   8 December 2026 only a duple minor kept it, and a triplet, quadruplet or
-  Other formation marked Improper lost the word, with no warning (#2786).
+  Other formation marked Improper lost the word, with no warning (ADR-009 §1.3).
   A start the source states otherwise (a `ContraForm` of Proper, Becket or
   Indecent) wins over "improper" in its description. Caller's Companion
   does not say which couples are improper, and the flag says no more than
