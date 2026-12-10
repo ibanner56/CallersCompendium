@@ -40,7 +40,7 @@ built figure.
 
 - `%S` placeholder injects direction/handedness into a move substitution
   (renders "right shoulder round" / "left shoulder round"). An `unspecified`
-  side injects nothing, together with a joiner written against it (`%S-hand`
+  side injects nothing, together with a hyphen written against it (`%S-hand`
   → `hand`). On the display path the default line then empties the side's own
   slot (`renderer.dart` `_sideStatedByMoveName`): the template slot (for an
   ECD move, its ECD words such as "by the left" too), and the bare side of the

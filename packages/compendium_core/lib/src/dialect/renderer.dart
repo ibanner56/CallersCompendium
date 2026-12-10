@@ -2356,10 +2356,9 @@ class FigureRenderer {
     return _squareRoleWords(token, dialect) ?? _humanizeDancer(token);
   }
 
-  /// `%S` with a non-space joiner written against it (`%S-`, `-%S`), or bare.
-  static final RegExp _sideWithJoiner = RegExp(
-    r'%S[^\sA-Za-z0-9%]?|[^\sA-Za-z0-9%]%S',
-  );
+  /// `%S` with a hyphen written against it (`%S-`, `-%S`), or bare. Only the
+  /// hyphen: a bracket or quote has a partner that would be left unpaired.
+  static final RegExp _sideWithJoiner = RegExp(r'%S-?|-%S');
 
   static String _applyMoveSubstitution(
     String? substitution,

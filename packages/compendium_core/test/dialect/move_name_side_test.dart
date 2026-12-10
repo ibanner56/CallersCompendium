@@ -69,6 +69,14 @@ void main() {
           reason: move,
         );
       }
+      // Only a hyphen is a joiner: a bracket keeps its partner.
+      expect(
+        renderer.render(
+          testFigure(move: 'balance', params: {'hand': ParamVocab.unspecified}),
+          named('balance', 'balance (%S)'),
+        ),
+        'neighbor balance ()',
+      );
     });
   });
 
