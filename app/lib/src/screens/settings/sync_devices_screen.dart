@@ -1,7 +1,7 @@
 // The Device Sync device list and the two server-side removals beside it
 // (spec §3.3 `DELETE /v1/manifests/{deviceId}`, glossary *wipe* / §5.3
 // `DELETE /v1/store`).
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../sync/sync_controller.dart';

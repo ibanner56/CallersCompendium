@@ -7,7 +7,7 @@ import 'package:compendium_app/src/widgets/calling_card_print.dart';
 import 'package:compendium_app/src/widgets/dance_export_menu.dart';
 import 'package:compendium_app/src/widgets/program_export_menu.dart';
 import 'package:compendium_core/compendium_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';

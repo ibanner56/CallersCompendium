@@ -2,7 +2,7 @@ import 'package:compendium_app/l10n/app_localizations.dart';
 import 'package:compendium_app/src/search/facet_labels.dart';
 import 'package:compendium_app/src/widgets/program_status_labels.dart';
 import 'package:compendium_core/compendium_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/l10n_harness.dart';

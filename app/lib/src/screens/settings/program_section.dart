@@ -3,7 +3,7 @@
 // mode, and calling history — that previously lived under General (issue #935).
 import 'package:compendium_core/compendium_core.dart'
     show CallingHistoryTracking;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import 'calendar_settings_tiles.dart';

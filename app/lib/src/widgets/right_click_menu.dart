@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Opens a list row's ⋮ menu when the row is right-clicked (PLAT-7), so a
 /// pointer user gets the same actions, in the same menu, as the button.

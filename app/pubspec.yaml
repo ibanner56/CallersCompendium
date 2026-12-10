@@ -20,6 +20,11 @@ dependencies:
   compendium_core:
     path: ../packages/compendium_core
   cupertino_icons: ^2.0.0
+  # Material and Cupertino widgets (#2702). Flutter 3.50 deprecates the SDK's
+  # package:flutter/material.dart and cupertino.dart in favour of these
+  # standalone packages; the app imports them instead.
+  material_ui: ^1.13.0
+  cupertino_ui: ^1.1.8
   # Assisted-download (A11b): sha256 integrity verification of a downloaded
   # update artifact against the manifest's `sha256` (ADR-002 §2/§6, "Stage 1.5").
   # Already resolved transitively; promoted to a direct dependency because
@@ -86,9 +91,8 @@ dependencies:
   # to reveal a Delete button (tapping it is the confirmation), replacing the
   # old swipe-to-dismiss. Flutter's Dismissible deletes on drag and can't reveal
   # a persistent action, so we use flutter_slidable's Slidable/SlidableAction.
-  # 5.x reads its theme from package:material_ui, so it waits for the app's
-  # move off package:flutter/material.dart, which Flutter 3.50 deprecates.
-  flutter_slidable: ^4.0.3
+  # 5.x reads its theme from package:material_ui, as the app does (#2702).
+  flutter_slidable: ^5.2.0
   # Brand mark / app icon (issue: new "dancers rising from a book" illustration).
   # The in-app mark (nav rail, empty states, About) renders the committed brand
   # SVGs in app/assets/brand/ so it stays pixel-identical to the launcher icons.

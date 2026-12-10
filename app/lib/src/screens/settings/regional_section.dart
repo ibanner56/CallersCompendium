@@ -1,5 +1,5 @@
 // Part of the Settings screen, split by section (Stage-7 item 7.2).
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../data/date_format_scope.dart';
 import '../../data/custom_date_pattern.dart';

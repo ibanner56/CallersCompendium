@@ -1,7 +1,7 @@
 /// Which keyboard-shortcut vocabulary a tooltip should use.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The `platform` argument of the shortcut-hint tooltips in the ARB: `apple`
 /// where shortcuts use Command (macOS, and iPadOS with a keyboard), `other`

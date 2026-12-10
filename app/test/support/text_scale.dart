@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A `MaterialApp.builder` that applies [scale] as the system text scale, as a
 /// phone with a larger font-size setting does. Null (the default scale) leaves

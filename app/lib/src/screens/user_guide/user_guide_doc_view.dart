@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:markdown/markdown.dart' as md;
 
@@ -166,37 +166,53 @@ class _UserGuideDocViewState extends State<UserGuideDocView> {
                 ),
               ),
             ),
-          Markdown(
-            key: ValueKey('user-guide-doc-${widget.docId}'),
-            data: widget.data,
-            selectable: true,
-            // The enclosing scroll view does the scrolling; the renderer's own list
-            // must lay every block out so heading anchors are reachable.
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            padding: EdgeInsets.zero,
-            builders: {
-              for (final tag in const ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'])
-                tag: headings,
-            },
-            styleSheet: MarkdownStyleSheet.fromTheme(theme).copyWith(
-              // Give tables a visible frame in both light and dark themes.
-              tableBorder: TableBorder.all(
-                color: theme.colorScheme.outlineVariant,
+          // flutter_markdown_plus still builds with Flutter's own Material
+          // library, not package:material_ui, so it reads the SDK `Theme` and
+          // `MaterialLocalizations`, which the app does not provide. The bridge
+          // maps the app's colour scheme, text theme and density onto them for
+          // this subtree only (#2702). Not app-wide: it inserts an SDK
+          // IconTheme whose default colour material_ui's IconButton does not
+          // recognise, which turns the app's unthemed icon buttons near-black.
+          // Deprecated only as a temporary migration aid: remove it once
+          // flutter_markdown_plus moves to material_ui.
+          // ignore: deprecated_member_use
+          MaterialUiCompatibilityBridge(
+            child: Markdown(
+              key: ValueKey('user-guide-doc-${widget.docId}'),
+              data: widget.data,
+              selectable: true,
+              // The enclosing scroll view does the scrolling; the renderer's own list
+              // must lay every block out so heading anchors are reachable.
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              padding: EdgeInsets.zero,
+              builders: {
+                for (final tag in const ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'])
+                  tag: headings,
+              },
+              // Only the app's overrides: flutter_markdown_plus merges them onto
+              // its default sheet, built from the SDK Material theme the bridge
+              // above maps from the app's (#2702).
+              styleSheet: MarkdownStyleSheet(
+                // Give tables a visible frame in both light and dark themes.
+                tableBorder: TableBorder.all(
+                  color: theme.colorScheme.outlineVariant,
+                ),
+                tableCellsPadding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.xs,
+                  vertical: AppSpacing.xxs,
+                ),
+                blockquoteDecoration: BoxDecoration(
+                  color: theme.colorScheme.surfaceContainerHighest,
+                  borderRadius: AppShapes.borderRadiusSmall,
+                ),
               ),
-              tableCellsPadding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.xs,
-                vertical: AppSpacing.xxs,
-              ),
-              blockquoteDecoration: BoxDecoration(
-                color: theme.colorScheme.surfaceContainerHighest,
-                borderRadius: AppShapes.borderRadiusSmall,
-              ),
+              onTapLink: (text, href, title) {
+                if (href != null) widget.onTapLink(href);
+              },
+              imageBuilder: (uri, title, alt) =>
+                  _GuideImage(uri: uri, alt: alt),
             ),
-            onTapLink: (text, href, title) {
-              if (href != null) widget.onTapLink(href);
-            },
-            imageBuilder: (uri, title, alt) => _GuideImage(uri: uri, alt: alt),
           ),
         ],
       ),

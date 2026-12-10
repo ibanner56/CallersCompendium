@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:compendium_app/src/data/user_figures_scope.dart';
 import 'package:compendium_app/src/widgets/user_figure_use_editor.dart';
 import 'package:compendium_core/compendium_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/l10n_harness.dart';

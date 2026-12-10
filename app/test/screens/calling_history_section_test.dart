@@ -7,7 +7,7 @@ import 'package:compendium_app/src/data/regional_formats.dart';
 import 'package:compendium_app/src/screens/dance_detail/calling_history_section.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/l10n_harness.dart';

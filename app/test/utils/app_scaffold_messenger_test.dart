@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:compendium_app/src/utils/app_scaffold_messenger.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// A Scaffold under an [AppScaffoldMessenger], with the messenger handed to

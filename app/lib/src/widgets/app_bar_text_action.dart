@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// An [AppBar] action that reads as its [label] while the label fits, and as
 /// [icon], with [label] as its tooltip and screen-reader label, when it

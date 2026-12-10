@@ -3,7 +3,7 @@
 // picker title, where the dance lands with alternates, the online-import path,
 // the one-shot rule and the screen-reader announcement.
 import 'package:compendium_core/compendium_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

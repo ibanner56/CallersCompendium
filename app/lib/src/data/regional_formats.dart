@@ -11,7 +11,7 @@ library;
 
 import 'dart:ui' show Locale, PlatformDispatcher;
 
-import 'package:flutter/material.dart'
+import 'package:material_ui/material_ui.dart'
     show BuildContext, MaterialLocalizations, MediaQuery;
 import 'package:intl/intl.dart' show DateFormat, Intl;
 

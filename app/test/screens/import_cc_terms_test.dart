@@ -10,7 +10,7 @@ import 'package:compendium_app/src/glossary/cc_term_import.dart';
 import 'package:compendium_app/src/screens/import_cc_terms_screen.dart';
 import 'package:compendium_app/src/screens/import_review_screen.dart';
 import 'package:compendium_core/compendium_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fmp_fixture_builder.dart';

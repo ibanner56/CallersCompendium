@@ -4,7 +4,7 @@ import 'dart:async';
 import 'package:compendium_core/compendium_core.dart'
     show CompendiumRepositories, SyncReport, syncIdWordCount;
 import 'package:flutter/foundation.dart' show listEquals;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 
 import '../../../l10n/app_localizations.dart';

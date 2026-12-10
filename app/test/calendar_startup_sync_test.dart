@@ -12,7 +12,7 @@ import 'package:compendium_app/src/data/settings_keys.dart'
 import 'package:compendium_app/src/sync/sync_coordinator.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/full_app_harness.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A borderless expandable section whose title is set in the section-header
 /// style (`labelLarge`, primary colour, as in `SectionHeader`), for grouping a long screen

@@ -2,7 +2,7 @@
 // above it, Back, and a swipe-down. A swipe pops the route directly, past
 // `PopScope`, so the sheet must not be draggable at all.
 import 'package:compendium_core/compendium_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:compendium_app/src/screens/venue_editor_sheet.dart';

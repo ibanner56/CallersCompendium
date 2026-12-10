@@ -1,6 +1,6 @@
 import 'package:compendium_app/src/widgets/empty_state.dart';
 import 'package:compendium_app/src/widgets/load_error_view.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/l10n_harness.dart';

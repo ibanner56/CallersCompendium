@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Exposes the app shell's programs-only search to the Programs list so it can
 /// show a one-tap search action in its app bar.
