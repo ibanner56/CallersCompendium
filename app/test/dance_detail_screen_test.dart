@@ -2926,6 +2926,42 @@ void main() {
     },
   );
 
+  testWidgets('the folded Links count follows a reload of the dance', (
+    tester,
+  ) async {
+    installFakeUrlLauncher();
+    final repos = openTestRepositories();
+    await repos.dances.create(_dance(id: 'gone-target', title: 'Gone'));
+    await repos.dances.create(
+      _dance(
+        id: 'd1',
+        links: [
+          DanceLink(id: 'l1', kind: LinkKind.video, url: 'https://v.example'),
+          DanceLink(
+            id: 'l2',
+            kind: LinkKind.relatedDance,
+            targetDanceId: 'gone-target',
+          ),
+        ],
+      ),
+    );
+    await repos.dances.softDelete('gone-target', at: DateTime.now().toUtc());
+
+    await _pumpDetail(tester, repos, 'd1');
+    expect(find.text('Links (1)'), findsOneWidget);
+
+    // Restoring the target brings its link back while the section is still
+    // mounted and folded.
+    await repos.dances.restore(
+      'gone-target',
+      at: DateTime.now().toUtc().add(const Duration(seconds: 1)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Links (2)'), findsOneWidget);
+    expect(find.text('Links (1)'), findsNothing);
+  });
+
   testWidgets('an opened Links section stays open after scrolling away', (
     tester,
   ) async {

@@ -1599,34 +1599,40 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
           // Folded until asked for: a dance can carry a long list of videos
           // and sources that would push the sections below it off the screen.
           // Collapsed, the rows are not built at all; see [_LinksSection].
-          _LinksSection(
+          KeyedSubtree(
             key: const ValueKey('dance-links-section'),
-            danceId: dance.id,
-            count: visibleLinks.length,
-            children: [
-              for (final link in visibleLinks)
-                _LinkRow(
-                  form: dance.form,
-                  key: ValueKey('link-row-${link.id}'),
-                  link: link,
-                  relatedDanceTitle: link.kind == LinkKind.relatedDance
-                      ? (detail.relatedDanceTitles[link.targetDanceId ?? ''] ??
-                            l10n.danceMissingRelated)
-                      : null,
-                  // Routed through [_openDance] rather than pushing inline:
-                  // this was a second, un-awaited copy of the same navigation,
-                  // so a dance renamed on the pushed screen left this row
-                  // showing the old title (issue #768).
-                  onTap:
-                      link.kind == LinkKind.relatedDance &&
-                          link.targetDanceId != null &&
-                          detail.relatedDanceTitles.containsKey(
-                            link.targetDanceId,
-                          )
-                      ? () => _openDance(link.targetDanceId!)
-                      : null,
-                ),
-            ],
+            child: _LinksSection(
+              // Keyed by dance so another dance gets a new section, controller
+              // and all, rather than inheriting this one's open state.
+              key: ValueKey('dance-links-${dance.id}'),
+              danceId: dance.id,
+              count: visibleLinks.length,
+              children: [
+                for (final link in visibleLinks)
+                  _LinkRow(
+                    form: dance.form,
+                    key: ValueKey('link-row-${link.id}'),
+                    link: link,
+                    relatedDanceTitle: link.kind == LinkKind.relatedDance
+                        ? (detail.relatedDanceTitles[link.targetDanceId ??
+                                  ''] ??
+                              l10n.danceMissingRelated)
+                        : null,
+                    // Routed through [_openDance] rather than pushing inline:
+                    // this was a second, un-awaited copy of the same navigation,
+                    // so a dance renamed on the pushed screen left this row
+                    // showing the old title (issue #768).
+                    onTap:
+                        link.kind == LinkKind.relatedDance &&
+                            link.targetDanceId != null &&
+                            detail.relatedDanceTitles.containsKey(
+                              link.targetDanceId,
+                            )
+                        ? () => _openDance(link.targetDanceId!)
+                        : null,
+                  ),
+              ],
+            ),
           ),
         ],
         if (dance.sourceCitations.isNotEmpty) ...[
@@ -1878,8 +1884,10 @@ class _ProvenanceLine extends StatelessWidget {
 ///
 /// The tile's PageStorageKey keeps the open state when the page scrolls the
 /// section out of the ListView and back (the tile is then rebuilt, and reads
-/// it back into [_controller]); the dance id stops it carrying over when the
-/// wide Collection pane swaps in another dance on the same route.
+/// it back into [_controller]). The caller keys this widget by dance id, so a
+/// different dance gets a new state and controller instead of carrying this
+/// one's open state over; the dance id in the PageStorageKey keeps each
+/// dance's stored state apart.
 class _LinksSection extends StatefulWidget {
   const _LinksSection({
     super.key,
@@ -1929,7 +1937,6 @@ class _LinksSectionState extends State<_LinksSection> {
             _controller.isExpanded
                 ? l10n.danceSectionLinks
                 : l10n.danceSectionLinksFolded(widget.count),
-            key: const ValueKey('dance-links-heading'),
             style: style,
           ),
         ),
