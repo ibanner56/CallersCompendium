@@ -2442,7 +2442,19 @@ Which is which, derived from the code rather than from memory:
   through an alias, so `pass_by` takes `pass_through`'s), adding the note
   `slight right diagonal` for a slight one; a line the shared grammar already
   read with a diagonal comes out as the same figure. `In a line of two`,
-  `In lines of eight` and `Others move up` stay `custom`. A forward and back
+  `In lines of eight` and `Others move up` stay `custom`. Three more came
+  from the 2026-12-09 re-survey: `_tcbToNumberedTarget` reads `role2s chain
+  to shadow S2` and `role1s orbit … to corner C1` as the chain or orbit with
+  the target as its note (no param holds it), and leaves any other move to
+  read as before; `_tcbStandStill` reads `Do nothing` and a bare `Stand
+  still` as `stand_still`; and a whole `Hey 1 (…)` is a full hey, its pass
+  list decoded as for `Hey (…)` (so `(WR;N2L;MR;PL)` is `pass1: role2s`,
+  `pass2: nextNeighbors`, as the maintainer read it), and a hey's trailing
+  `, straightening out` is kept as its note. `parseFigureLines`
+  also reads a Caller's Box line ending `, <group> shift <direction>` as the
+  same line written with `||`, a `meanwhile` (the maintainer's reading). The
+  sashay lines with a destination (`Ones sashay down center`) stay `custom`
+  by the maintainer's choice. A forward and back
   in any formation is also a core `whileModifierContainer` takes, so `In
   lines of four, go forward and back while partner roll away (…)` is a
   `modifier`, as the long-lines line always was.
@@ -2829,8 +2841,10 @@ has to be judged in its own context.
   note. It also reads the display's own wording ("cast back right 2 places
   around twos to partner's place"). The front end's `_tcbCast` adds TCB's
   `(cw)`/`(ccw)` annotation on a cast (its shoulder) and `(past twos;
-  threes)`: when every item is a dancer, the count fills `places` and the list
-  is kept as a note; otherwise the line stays `custom`. **Only the adapter**
+  threes)`: when every item (split on `;` or `and`) is a dancer or a number
+  of couples (`top two couples`), the count fills `places` and the list is
+  kept as a note; otherwise the line stays `custom`. A trailing `, inverting
+  lines` is kept as the note. **Only the adapter**
   then assumes a shoulder for a role's cast that states none (role2s right,
   role1s left; `CallersBoxAdapter._assumeCastShoulders`, the maintainer's
   ruling). A re-check of stored lines, a Caller's Companion import and
