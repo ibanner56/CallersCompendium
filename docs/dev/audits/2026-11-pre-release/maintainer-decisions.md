@@ -1,6 +1,6 @@
 # Maintainer decisions, pre-release audit (2026-11-26 to 2026-12-10)
 
-The maintainer (ibanner56) answered questions 1 to 89 on the pre-release audit's decision sheet, a private page in the audit lead's session, between 2026-11-26 22:07 UTC and 2026-12-09 17:41 UTC. Questions 83 to 89, the sheet's last seven, came after v0.11.0-beta and v0.11.1-beta and settle the follow-ups the audit left. Code comments, tests and documents on `main` cite them as "decision sheet question N"; each has a heading below. Questions 90 and 91 came after the sheet: the audit lead asked them in its session's chat on 2026-12-09 23:23 UTC, the maintainer answered there on 2026-12-10, and they are cited as "question 90" and "question 91". Question 91's five follow-ups, asked and answered in the same chat on 2026-12-10, are cited as its follow-ups 1 to 5.
+The maintainer (ibanner56) answered questions 1 to 89 on the pre-release audit's decision sheet, a private page in the audit lead's session, between 2026-11-26 22:07 UTC and 2026-12-09 17:41 UTC. Questions 83 to 89, the sheet's last seven, came after v0.11.0-beta and v0.11.1-beta and settle the follow-ups the audit left. Code comments, tests and documents on `main` cite them as "decision sheet question N"; each has a heading below. Questions 90 and 91 came after the sheet: the audit lead asked them in its session's chat on 2026-12-09 23:23 UTC, the maintainer answered there on 2026-12-10, and they are cited as "question 90" and "question 91". Question 91's five follow-ups, asked and answered in the same chat on 2026-12-10, are cited as its follow-ups 1 to 5. Two more questions, asked later that day while follow-up 4 was being fixed, are cited as follow-up 4's questions 1 and 2.
 
 Each entry gives the question as the sheet put it (for questions 90 and 91, as the chat put it, word for word), the options it offered, the option the maintainer chose (or says that none was chosen), and the maintainer's own note verbatim where they left one. A paragraph in italics is the audit lead's, not the maintainer's. *(differs from the recommendation)* marks a choice other than the one the sheet recommended. The recommendations, and the wording of every question, were the audit lead's (an agent's), not the maintainer's. "S" numbers (S18, S26, ...) name the audit's fix sessions.
 
@@ -1272,3 +1272,23 @@ Asked in the same chat on 2026-12-10, once the change was ready, and answered th
 **Decision:** "1. Sure", "2. Sure", "3. Sure", "4. Fix it next", "5. Agreed". Answered 2026-12-10. Follow-ups 1, 2, 3 and 5 as recommended.
 
 *Follow-up 4's answer goes further than the recommendation: it asks for the fix itself, as the next piece of work, not only a survey and a proposal. No issue was filed.*
+
+#### Follow-up 4's questions
+
+Asked in the same chat on 2026-12-10, while follow-up 4's fixes were under way, and answered there the same day. The chat numbered them 1 and 2; they are cited as follow-up 4's questions 1 and 2. They were asked more than once, at the end of each reply while they were open, and the wording changed between askings. This is the last asking (12:00 UTC), word for word:
+
+1. **May I add `fake_async` as a dev dependency of the app?** It is for the debounce, retry and data-watch tests, which check that nothing happened during a timer window. Only a fake clock can show that. It is already in the lock file at 1.3.3, pulled in by `flutter_test`, so nothing new is downloaded. The alternatives are rewriting those tests as widget tests to get the fake clock, or adding timer hooks to production code. **I recommend yes.**
+2. **The sync HTTP client keeps downloading an over-limit response after it throws "sync response exceeds size limit".** A test server saw all 64 MiB arrive anyway, and `client.close()` did not stop it.
+   - (a) Fix the client to drop the connection, in its own PR, and make the two size-limit tests check the cut-off without any timing.
+   - (b) Leave the client as is and test only that it throws.
+   - (c) Leave both alone.
+
+   **I recommend (a).**
+
+**Decision:** "1. Do not add it to production code, fine if it's pulled in as a test dependency", "2a". Answered 2026-12-10. Both as recommended.
+
+*Here the implementer, the agent that made the fixes, is the audit lead itself. It reads question 1's answer as allowing `fake_async` as a declared test dependency of the app (`dev_dependencies`), never in its production `dependencies`. The answer could also be read as "only as the transitive dependency of `flutter_test` it already is", but that cannot be used without suppressing a lint, which nothing in the repository does: the `depend_on_referenced_packages` lint, which the app's analysis options enable through `flutter_lints`, flags importing a package the app does not declare, and the analysis gate (`flutter analyze --fatal-infos`) fails on it.*
+
+*Question 2's finding was wrong. A later probe by the implementer, using a raw-socket server and a control client that keeps its connection open, showed that the client closes the connection as soon as a response read by its general `request` method passes its limit, plain or gzip. The earlier probe's server wrote through `HttpResponse`, whose writes go on succeeding after the client has gone, so it could not tell.*
+
+*Leaving the client unchanged was the implementer's call, not the maintainer's. The implementer told the maintainer in the same chat that the finding was wrong and that it would do only (a)'s second half; the maintainer had not ruled on that when this entry was written, on 2026-12-10. The change that adds this entry does that half, and more: the two size-limit tests, the manifest and blob limits' test, and the blob batch's decoded and encoded caps' test each answer with less body than they declare, and wait for the client to close the connection. None waits a fixed time; each wait has a deadline that matters only if the test fails.*
