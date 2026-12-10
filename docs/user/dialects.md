@@ -157,7 +157,9 @@ say out loud. If you always call a move by a particular name, set it here and th
 app uses your wording on every dance that contains that move. For moves that come
 in left- and right-handed versions, type `%S` where the side belongs — for
 example `%S shoulder round` — and the app fills in "left" or "right" for you, so
-you don't have to write two versions. The Collection search bar understands your
+you don't have to write two versions. When your name already says the side, the
+line doesn't say it again: with `%S hand balance`, a balance reads "neighbor
+right hand balance". If the dance doesn't say which side, `%S` is left empty. The Collection search bar understands your
 names too: searching your name for a move finds every dance with that move.
 A name with `%S` in it is the exception; search for the move by its usual
 name instead.
