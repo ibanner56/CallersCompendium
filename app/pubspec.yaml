@@ -10,10 +10,13 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  # Flutter's bundled localizations + delegates (Material/Cupertino/Widgets) and
-  # the i18n framework. Declared directly (not just transitively) because the
-  # gen-l10n output imports `package:intl` and its setup instructions require it;
-  # `any` lets `flutter pub get` select the version the Flutter SDK pins.
+  # Flutter's bundled localizations and the i18n framework. The app's
+  # Material/Cupertino/Widgets delegates come from material_ui
+  # (`GlobalMaterialLocalizations.delegates`, which gen-l10n emits), built on
+  # this package (#2702). Declared directly (not just transitively) because
+  # gen-l10n's setup instructions require it, and the gen-l10n output imports
+  # `package:intl`; `any` lets `flutter pub get` select the version the
+  # Flutter SDK pins.
   flutter_localizations:
     sdk: flutter
   intl: any
