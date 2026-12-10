@@ -2520,8 +2520,9 @@ Which is which, derived from the code rather than from memory:
   `_tcbHeyPastWhole` reads the first eight passes as a full hey with the
   line's head, and the passes after them as a hey of the fraction after `1 &`
   (`Ricochet hey 1/4 (ML)`), kept even if it stays `custom`. The first must
-  read, or the line stays `custom`; the full hey takes 16 beats when the line
-  has them, and the second the rest *(the beat split: agent's call)*.
+  read, or the line stays `custom`; the line's beats are shared by the passes
+  each hey has, the second keeping at least one (the corpus's `(16)` lines
+  give 14 and 2) *(the beat split: agent's call)*.
   `_tcbDolphinHey` reads `Dolphin hey 1 & 1/6 (twos pass W1R to
   begin) [with N2]` as a `dolphin_hey` by `who` (`ones`, `twos`, `role1s`
   or `role2s`) passing `whom` (`W1` is `onesRole2`, through `M4`/`W4`) by

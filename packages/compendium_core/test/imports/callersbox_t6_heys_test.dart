@@ -309,14 +309,13 @@ void main() {
       expect(rest['shoulder'], 'left');
     });
 
-    test(
-      'a whole dance gives the full hey 16 beats and the rest the others',
-      () async {
-        final figures = await _import(['(20) $line']);
-        expect(figures.map((f) => f.move), ['hey', 'hey']);
-        expect(figures.map((f) => f.beats), [16, 4]);
-      },
-    );
+    test('a whole dance shares the beats by passes', () async {
+      // Corpus beats: nine passes in sixteen beats, eight of them the full
+      // hey's.
+      final figures = await _import(['(16) $line']);
+      expect(figures.map((f) => f.move), ['hey', 'hey']);
+      expect(figures.map((f) => f.beats), [14, 2]);
+    });
 
     test('a list with no pass left for the second hey stays custom', () {
       // Corpus wording: eight passes for one and a quarter heys.

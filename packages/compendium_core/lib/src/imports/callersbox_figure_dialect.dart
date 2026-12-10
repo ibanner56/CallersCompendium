@@ -4987,9 +4987,11 @@ const Map<String, String> _heyLength = {
 /// head (`Ricochet hey`). The first must read, or the whole line stays custom
 /// as before; the second is kept even if it stays custom, so the line's
 /// passes are not lost. A list with no pass left for the second hey stays
-/// custom. Beats: the full hey takes 16 when the line has at least 16, and
-/// the second the rest; a shorter line is shared by the passes each hey has
-/// *(agent's call)*. The progression mark goes on the second.
+/// custom. Beats are shared by the passes each hey has, rounded, and the
+/// second keeps at least one: the corpus writes these lines as 16 beats, the
+/// tail overlapping the next figure, so a full hey of 16 would leave the
+/// second none (`(16) … 1 & 1/4 (<nine passes>)` is 14 and 2) *(agent's
+/// call)*. The progression mark goes on the second.
 List<Figure>? _tcbHeyPastWhole(
   String rawText, {
   required int beats,
@@ -5005,9 +5007,12 @@ List<Figure>? _tcbHeyPastWhole(
   final head = m[1]!.trim();
   final firstText = '$head (${cells.take(_heyFullPasses).join(';')})';
   final restText = '$head ${m[2]} (${cells.skip(_heyFullPasses).join(';')})';
-  final firstBeats = beats >= 16
-      ? 16
-      : (beats * _heyFullPasses / cells.length).round();
+  final byPasses = (beats * _heyFullPasses / cells.length).round();
+  final firstBeats = beats <= 1
+      ? beats
+      : byPasses < beats
+      ? byPasses
+      : beats - 1;
   final first = parseFigureLine(
     firstText,
     beats: firstBeats,
