@@ -38,8 +38,9 @@ library;
 ///   (`a+(?:c|b+)`). This is reported even when the two cannot match the
 ///   same character (`\d+[a-z]+`). In a Unicode pattern, a character above
 ///   U+FFFF is one character, whether written as itself or as two `\uHHHH`.
-///   A pair inside a group allowed no times (`(?:a+a+){0}`) is still
-///   reported, though that group never matches.
+///   What a group allowed no times holds pairs with nothing outside it, but
+///   a pair inside it (`(?:a+a+){0}`) is still reported, though that group
+///   never matches.
 ///
 /// A single repeat of one character, escape or class (`\s+`, `[-/.]*`,
 /// `\d{1,2}`) is not reported. Nor are these, which can cost as much:
@@ -173,6 +174,7 @@ List<String> regExpRepeatHazards(RegExp regExp) {
       final group = _Group(
         start,
         lookaround: lookaround,
+        never: _repeatAt(s, _closeOf(s, start) + 1)?.never ?? false,
         carriedIn: start == lastRepeatEnd,
       );
       groups.add(group);
@@ -197,7 +199,7 @@ List<String> regExpRepeatHazards(RegExp regExp) {
           (repeat == null || !repeat.repeats) &&
           // A lookaround, or a group allowed no times (`{0}`), matches no
           // character, whatever it holds.
-          (group.lookaround || (repeat?.never ?? false)
+          (group.lookaround || group.never
               ? group.carriedIn
               : group.anAlternativeEndsInRepeat ||
                     (group.carriedIn && (repeat?.optional ?? false)));
@@ -230,13 +232,22 @@ List<String> regExpRepeatHazards(RegExp regExp) {
 
 /// A group [regExpRepeatHazards] is inside, opened at [start].
 class _Group {
-  _Group(this.start, {required this.lookaround, required this.carriedIn});
+  _Group(
+    this.start, {
+    required this.lookaround,
+    required this.never,
+    required this.carriedIn,
+  });
 
   final int start;
 
   /// `(?=`, `(?!`, `(?<=` or `(?<!`: what it holds is matched where it
   /// stands and then let go, so it pairs with nothing outside it.
   final bool lookaround;
+
+  /// Allowed no times (`{0}`): it never matches, so what it holds pairs with
+  /// nothing outside it either.
+  final bool never;
 
   /// Whether an unbounded repeat, with nothing that has to match a character
   /// after it, came right before the group.
@@ -249,7 +260,34 @@ class _Group {
   /// Where an unbounded repeat at [i], the start of one of the group's
   /// alternatives, would follow the repeat before the group; -1 when nothing
   /// would.
-  int alternativeStart(int i) => carriedIn && !lookaround ? i : -1;
+  int alternativeStart(int i) => carriedIn && !lookaround && !never ? i : -1;
+}
+
+/// Where the group opened at [open] in [s] closes, or [s]'s length when it
+/// does not; escapes and classes are skipped as [regExpRepeatHazards] skips
+/// them.
+int _closeOf(String s, int open) {
+  var depth = 0;
+  var i = open;
+  while (i < s.length) {
+    final c = s[i];
+    if (c == r'\') {
+      i += 2;
+      continue;
+    }
+    if (c == '[') {
+      i++;
+      while (i < s.length && s[i] != ']') {
+        i += s[i] == r'\' ? 2 : 1;
+      }
+      i++;
+      continue;
+    }
+    if (c == '(') depth++;
+    if (c == ')' && --depth == 0) return i;
+    i++;
+  }
+  return s.length;
 }
 
 bool _isHighSurrogate(int unit) => unit >= 0xD800 && unit <= 0xDBFF;

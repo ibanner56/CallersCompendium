@@ -68,6 +68,8 @@ void main() {
       // A group that sets flags opens like any other.
       (r'a+(?i:a+)', 6, 'a+'),
       (r'a+(?-i:a+)', 7, 'a+'),
+      // A group allowed no times never matches, but what it holds is read.
+      (r'(?:a+a+){0}', 5, 'a+'),
     ]) {
       test('two unbounded repeats in a row in $pattern', () {
         expect(
@@ -141,6 +143,8 @@ void main() {
       // end a pair.
       r'(?:a+){0}b+',
       r'(?:a+){0,0}b+',
+      r'a+(?:a+){0}',
+      r'a+(?:b|a+){0,0}',
       // With no letter after it, `\c` is a backslash, which parts the two.
       r'a+\c+',
     ]) {
