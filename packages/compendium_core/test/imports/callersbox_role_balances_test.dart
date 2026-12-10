@@ -203,6 +203,17 @@ void main() {
       expect(figures[1].params['who'], 'role1s');
     });
 
+    test('typed text keeps the wave\'s own reading', () {
+      // Dance 135's wording, read by the canonical front end: the reading is
+      // the Caller's Box importer's alone.
+      final figures = parseFigureLines(
+        'Men allemande left 1 & 3/4; form long wave in center',
+        beats: 8,
+      );
+      final wave = figures.singleWhere((f) => f.move == 'form_a_long_wave');
+      expect(wave.params.containsKey('who'), isFalse);
+    });
+
     test('only the clause straight before the wave gives it a subject', () {
       // Not corpus wording: a clause the line keeps as a note stands
       // between the allemande and the wave.
