@@ -729,12 +729,13 @@ class FigureRenderer {
         final displayTemplate = displayBase != null
             ? _displayTemplate({
                 ...wordingSlots,
-                ..._withoutSideStatedByName(
-                  displayBase(this, def, params, dialect, verbose, decimals),
-                  figure,
+                ...displayBase(
+                  this,
                   def,
                   params,
                   dialect,
+                  verbose,
+                  decimals,
                 ).slots,
               }, wording)
             : _displayTemplate(wordingSlots, wording);
@@ -1410,7 +1411,9 @@ class FigureRenderer {
     final pinned = !forCanonical && isUnnormalisedLegacyAlias
         ? const <String, Object?>{}
         : alias?.pinnedParams ?? const <String, Object?>{};
-    final statedSide = forCanonical
+    // Only the default line drops it: a dialect wording (which passes
+    // [includeSilencedDefaults]) that writes the slot out keeps it as written.
+    final statedSide = forCanonical || includeSilencedDefaults
         ? null
         : _sideStatedByMoveName(figure, def, params, dialect);
     final slots = <String, String>{};
@@ -2364,11 +2367,12 @@ class FigureRenderer {
 
   /// The param whose side a `%S` in [figure]'s DISPLAY move name already
   /// states (`shoulder`, else `hand`: the one [_applyMoveSubstitution] reads),
-  /// or null when the name has no `%S` or the side is unstated. The line then
-  /// leaves that param's own slot empty, so a dialect name such as "%S hand
-  /// balance" reads "neighbor right hand balance", not "... balance right
-  /// hand" (#2810 follow-up). Never on the canonical path, which applies no
-  /// move-name substitution.
+  /// or null when the name has no `%S` or the side is unstated. The default
+  /// line then leaves that param's own slot empty, so a dialect name such as
+  /// "%S hand balance" reads "neighbor right hand balance", not "... balance
+  /// right hand" (#2810 follow-up). A dialect wording keeps every slot it
+  /// writes out: it chose where the side goes. Never on the canonical path,
+  /// which applies no move-name substitution.
   String? _sideStatedByMoveName(
     Figure figure,
     MoveDef def,

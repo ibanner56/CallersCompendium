@@ -172,8 +172,8 @@ class Dialect {
 
   /// Canonical move id → display substitution. `%S` injects the figure's
   /// shoulder/hand side ("%S shoulder round" → "right shoulder round"), or
-  /// nothing when the side is unstated; the line then omits its own slot for
-  /// that side (`FigureRenderer`), so the side is said once.
+  /// nothing when the side is unstated; the default line then omits its own
+  /// slot for that side (`FigureRenderer`), so the side is said once.
   final Map<String, String> moves;
 
   /// Canonical positional/relational dancer token (e.g. `neighbors`,

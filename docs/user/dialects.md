@@ -159,7 +159,10 @@ in left- and right-handed versions, type `%S` where the side belongs — for
 example `%S shoulder round` — and the app fills in "left" or "right" for you, so
 you don't have to write two versions. When your name already says the side, the
 line doesn't say it again: with `%S hand balance`, a balance reads "neighbor
-right hand balance". If the dance doesn't say which side, `%S` is left empty. The Collection search bar understands your
+right hand balance". A move wording of your own still shows `{hand}` or
+`{shoulder}` wherever you put it. Where a move's side can go unsaid, as a
+balance's hand can, and the dance doesn't say it, `%S` is left empty; a move
+with a usual side, such as an allemande's right hand, fills in that side. The Collection search bar understands your
 names too: searching your name for a move finds every dance with that move.
 A name with `%S` in it is the exception; search for the move by its usual
 name instead.

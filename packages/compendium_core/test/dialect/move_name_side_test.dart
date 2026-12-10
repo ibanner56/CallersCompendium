@@ -81,6 +81,63 @@ void main() {
     );
   });
 
+  test('a wording that writes the slot out keeps it', () {
+    for (final (move, wording, line) in [
+      (
+        'allemande',
+        '{who} {move} by the {hand}',
+        'neighbor right-hand turn by the right',
+      ),
+      (
+        'balance',
+        '{who} {move} with {hand} hands',
+        'neighbor right-hand turn with right hands',
+      ),
+    ]) {
+      final dialect = Dialect(
+        name: 'Written',
+        moves: {move: '%S-hand turn'},
+        moveWordings: {move: wording},
+      );
+      expect(
+        renderer.render(
+          testFigure(move: move, params: {'hand': 'right'}),
+          dialect,
+        ),
+        line,
+        reason: move,
+      );
+    }
+  });
+
+  test('a move with a usual side fills %S with it', () {
+    // An allemande's hand defaults to right; nothing is unstated.
+    expect(
+      renderer.render(
+        testFigure(move: 'allemande'),
+        named('allemande', '%S-hand turn'),
+      ),
+      'neighbor right-hand turn 1½',
+    );
+  });
+
+  test('the built-in %S names under no dialect are unchanged', () {
+    expect(
+      renderer.render(
+        testFigure(move: 'shoulder_round', params: {'shoulder': 'left'}),
+        Dialect.canonical,
+      ),
+      'neighbor left shoulder round once',
+    );
+    expect(
+      renderer.render(
+        testFigure(move: 'pass_by', params: {'shoulder': 'left'}),
+        Dialect.canonical,
+      ),
+      'neighbor pass by left shoulders',
+    );
+  });
+
   test('a side worded inside a phrase keeps its phrase', () {
     // "take {hand} hands" would not read as "take hands"; the revolving door
     // states the side in its clause whatever the name says.
