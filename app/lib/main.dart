@@ -138,7 +138,6 @@ import 'src/screens/settings_screen.dart'
 import 'src/theme/app_motion.dart';
 import 'src/theme/app_theme.dart';
 import 'src/app_metadata.dart';
-import 'src/app_localizations_delegates.dart';
 import 'src/sync/restored_copy_check.dart';
 import 'src/sync/sync_controller.dart';
 import 'src/sync/sync_coordinator.dart';
@@ -3552,7 +3551,7 @@ class _CompendiumAppState extends State<CompendiumApp>
           return MaterialApp(
             onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
             locale: _localeNotifier.value,
-            localizationsDelegates: appLocalizationsDelegates,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             localeListResolutionCallback: (locales, supported) =>
                 resolveSystemLocale(locales, supported),

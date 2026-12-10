@@ -70,12 +70,11 @@ void main() {
       );
     });
   }
-  // The SDK SelectableText that flutter_markdown_plus builds labels its
-  // selection toolbar from the SDK MaterialLocalizations (and, on iOS and
-  // macOS, the SDK CupertinoLocalizations). The toolbar is built in the root
-  // overlay, outside the bridge, so the app installs those at its root
-  // (appLocalizationsDelegates, which testLocalizationsDelegates mirrors);
-  // without them, opening it throws (#2702).
+  // The selection toolbar of the guide's text is built in the root overlay,
+  // outside the bridge. flutter_markdown_plus's default SDK toolbar finds no
+  // SDK MaterialLocalizations (or, on iOS and macOS, CupertinoLocalizations)
+  // there and throws, so the doc view passes the app's material_ui toolbar
+  // instead (#2702).
   testWidgets('guide body text opens its selection toolbar', (tester) async {
     await tester.pumpWidget(
       MaterialApp(

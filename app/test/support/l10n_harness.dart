@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 
 import 'package:compendium_app/l10n/app_localizations.dart';
-import 'package:compendium_app/src/app_localizations_delegates.dart';
 
 /// Localizations wiring for widget tests that render l10n-dependent widgets
 /// (the AppShell nav labels, the Settings screen, the Language & region
@@ -18,7 +17,7 @@ import 'package:compendium_app/src/app_localizations_delegates.dart';
 /// );
 /// ```
 const List<LocalizationsDelegate<dynamic>> testLocalizationsDelegates =
-    appLocalizationsDelegates;
+    AppLocalizations.localizationsDelegates;
 
 /// The locales the app ships translations for (the six shipped locales).
 const List<Locale> testSupportedLocales = AppLocalizations.supportedLocales;

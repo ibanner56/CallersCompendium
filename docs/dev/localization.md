@@ -106,13 +106,7 @@ names, not prose, and stay literals.
   also depends on `material_ui`, the generated
   `AppLocalizations.localizationsDelegates` takes its Material, Cupertino and
   Widgets delegates from `material_ui` (`GlobalMaterialLocalizations.delegates`)
-  rather than from `flutter_localizations` directly (#2702). `main.dart`
-  installs `appLocalizationsDelegates`
-  (`app/lib/src/app_localizations_delegates.dart`), which adds the SDK's own
-  Material and Cupertino delegates for the User Guide's flutter_markdown_plus
-  text, still built on the SDK's Material library: its selection toolbar
-  needs them at the app's root. Widget tests get the same list through
-  `testLocalizationsDelegates`.
+  rather than from `flutter_localizations` directly (#2702).
 - **`app/l10n.yaml`** configures generation:
   - `arb-dir: lib/l10n` — where the ARB translation files live.
   - `template-arb-file: app_en.arb` — the English source of truth.
