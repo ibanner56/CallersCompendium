@@ -935,8 +935,15 @@ class FigureRenderer {
         : _displayRenderTemplates[def.id] ?? def.renderTemplate;
     final String line;
     if (isEcdMove(def.id)) {
-      // ECD's own wording and optional groups (ADR-006 §6.3).
+      // ECD's own wording and optional groups (ADR-006 §6.3). A side the
+      // display move name's `%S` already states stays empty
+      // ([_renderTemplateSlots]); its ECD words ("by the right") would say it
+      // again.
+      final statedSide = forCanonical
+          ? null
+          : _sideStatedByMoveName(figure, def, params, dialect);
       for (final name in [...slots.keys]) {
+        if (name == statedSide) continue;
         final words = ecdSlotWords(
           def.id,
           name,
@@ -2349,6 +2356,11 @@ class FigureRenderer {
     return _squareRoleWords(token, dialect) ?? _humanizeDancer(token);
   }
 
+  /// `%S` with a non-space joiner written against it (`%S-`, `-%S`), or bare.
+  static final RegExp _sideWithJoiner = RegExp(
+    r'%S[^\sA-Za-z0-9%]?|[^\sA-Za-z0-9%]%S',
+  );
+
   static String _applyMoveSubstitution(
     String? substitution,
     String displayName,
@@ -2359,15 +2371,21 @@ class FigureRenderer {
     // %S injects the figure's shoulder/hand side word; an unstated side
     // (`unspecified`) injects nothing, never the word.
     final side = params['shoulder'] ?? params['hand'];
-    return substitution.replaceAll(
-      '%S',
-      side is String && side != ParamVocab.unspecified ? side : '',
-    );
+    if (side is String && side != ParamVocab.unspecified) {
+      return substitution.replaceAll('%S', side);
+    }
+    // No side: drop `%S` with the joiner written against it, so "%S-hand
+    // balance" reads "hand balance", not "-hand balance".
+    return substitution
+        .replaceAll(_sideWithJoiner, '')
+        .replaceAll(_whitespaceRun, ' ')
+        .trim();
   }
 
   /// The param whose side a `%S` in [figure]'s DISPLAY move name already
   /// states (`shoulder`, else `hand`: the one [_applyMoveSubstitution] reads),
-  /// or null when the name has no `%S` or the side is unstated. The default
+  /// or null when the name has no `%S`, the line does not show the move name,
+  /// or the side is unstated. The default
   /// line then leaves that param's own slot empty, so a dialect name such as
   /// "%S hand balance" reads "neighbor right hand balance", not "... balance
   /// right hand" (#2810 follow-up). A dialect wording keeps every slot it
@@ -2387,6 +2405,9 @@ class FigureRenderer {
       substitution = dialect.moves[def.id] ?? _displayMoveNameOverrides[def.id];
     }
     if (substitution == null || !substitution.contains('%S')) return null;
+    // A line that never shows the move name (ECD's "{hand} hands across",
+    // "arm {hand}") would lose the side altogether.
+    if (!def.renderTemplate.contains('{move}')) return null;
     final name = params['shoulder'] != null ? 'shoulder' : 'hand';
     final side = params[name];
     return side is String && side != ParamVocab.unspecified ? name : null;

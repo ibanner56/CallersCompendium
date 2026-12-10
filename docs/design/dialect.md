@@ -40,11 +40,14 @@ built figure.
 
 - `%S` placeholder injects direction/handedness into a move substitution
   (renders "right shoulder round" / "left shoulder round"). An `unspecified`
-  side injects nothing. On the display path the default line then empties the
-  side's own slot (`renderer.dart` `_sideStatedByMoveName`): every template
-  slot, and the bare side of the balance, star and pass-through base lines. A
-  side worded inside a phrase ("take {hand} hands"), and any slot a dialect
-  wording writes out, keeps its words.
+  side injects nothing, together with a joiner written against it (`%S-hand`
+  → `hand`). On the display path the default line then empties the side's own
+  slot (`renderer.dart` `_sideStatedByMoveName`): the template slot (for an
+  ECD move, its ECD words such as "by the left" too), and the bare side of the
+  balance, star and pass-through base lines. A line whose template never shows
+  the move name (ECD's `{hand} hands across`, `arm {hand}`) keeps its side, as
+  do a side worded inside a phrase ("take {hand} hands") and any slot a
+  dialect wording writes out.
 - `dancers` substitutes the dancer tokens (ContraDB's parallel `dancers` map) —
   the positional/relational sets (`neighbors`, `ones`, `partners`,
   `nextNeighbors`, `centers`) **and** the single-dancer identities

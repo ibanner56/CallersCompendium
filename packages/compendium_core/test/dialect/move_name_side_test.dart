@@ -54,6 +54,47 @@ void main() {
         expect(line, isNot(contains('unspecified')));
       });
     }
+
+    test('with the joiner written against it', () {
+      for (final (move, line) in [
+        ('balance', 'neighbor hand balance'),
+        ('chain', 'role2s hand chain'),
+      ]) {
+        expect(
+          renderer.render(
+            testFigure(move: move, params: {'hand': ParamVocab.unspecified}),
+            named(move, '%S-hand $move'),
+          ),
+          line,
+          reason: move,
+        );
+      }
+    });
+  });
+
+  group('English country dance lines', () {
+    final ecd = FigureRenderer(ecdTaxonomy);
+    String render(String move, Map<String, Object?> params, String name) =>
+        ecd.render(
+          Figure(move: move, params: params),
+          Dialect(name: 'ECD sides', moves: {move: name}),
+        );
+
+    test('the ECD words for the side are not added again', () {
+      expect(
+        render('ecd_change_places', {'hand': 'left'}, '%S change places'),
+        'left change places',
+      );
+    });
+
+    test('a line that never shows the name keeps its side', () {
+      // "{hand} hands across" and "arm {hand}" leave no room for the name.
+      expect(
+        render('ecd_star', {'hand': 'left'}, '%S star'),
+        'left hands across',
+      );
+      expect(render('ecd_arm_turn', {'hand': 'left'}, '%S arm'), 'arm left');
+    });
   });
 
   test('a name without %S keeps the side in its slot', () {
