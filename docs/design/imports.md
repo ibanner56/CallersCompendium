@@ -2488,12 +2488,15 @@ Which is which, derived from the code rather than from memory:
   The same survey's hey rows (6, 12 and 26), also in `tcbFigureFrontEnd`
   (typed entry, CSV import and Re-check try them too, but keep no reading
   whose note opens with an amount, by the #1971 rule, so a dolphin hey with a
-  fraction, an eighth of a hey and a `1 pull by R` hey are read on a Caller's
-  Box import only):
+  fraction, an eighth of a hey and a `1 pull by R` hey usually stay `custom`
+  there; another note clause before the amount, a diagonal or `Modified`
+  (`On left diagonal, dolphin hey 1 (…)`), lets them read there too, as on
+  import):
   `_hey` reads a pull by in its pass list (`Hey 1/2 (P pull by R;ML;NR;WL)`)
   as that pass, its hand the pass's shoulder, noted `P pull by R`; a trailing
   `(along the set)`, `(across the set)` or `(across the hall)` as `where`
-  (`along` or `across`; with a diagonal too, the line stays `custom`); a
+  (`along` or `across`; with a diagonal too, the line stays `custom`;
+  reading the hall as across the set is the agent's call); a
   leading `Modified` as the note `modified` (the maintainer ruled
   "Modified" a note on any move; reading it on the hey alone is the agent's
   call, as a reader for every move would reach families not yet surveyed);

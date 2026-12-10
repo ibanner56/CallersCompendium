@@ -5653,10 +5653,10 @@ FigureMatch? _hey(String scrubbed) {
     lower = bracket[1]!.trim();
   }
 
-  // A trailing `(along the set)`, `(across the set)` or `(across the hall)`
-  // after the pass list is the hey's `where` (maintainer's ruling, 2026-12-10
-  // survey row 6). Any other second parenthetical still leaves the line
-  // custom.
+  // A trailing `(along the set)` or `(across the set)` after the pass list is
+  // the hey's `where` (maintainer's ruling, 2026-12-10 survey row 6), and
+  // `(across the hall)` is read as across ([_heyTrailingWhere], agent's
+  // call). Any other second parenthetical still leaves the line custom.
   final statedWhere = _heyTrailingWhere(lower);
   if (statedWhere != null) lower = statedWhere.rest;
 
