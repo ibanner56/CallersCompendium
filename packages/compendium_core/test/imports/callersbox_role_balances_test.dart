@@ -203,15 +203,27 @@ void main() {
       expect(figures[1].params['who'], 'role1s');
     });
 
-    test('typed text keeps the wave\'s own reading', () {
-      // Dance 135's wording, read by the canonical front end: the reading is
-      // the Caller's Box importer's alone.
+    test('the canonical front end keeps the wave\'s own reading', () {
+      // Dance 135's wording: the reading belongs to the Caller's Box front
+      // end, not to the shared clause split.
       final figures = parseFigureLines(
         'Men allemande left 1 & 3/4; form long wave in center',
         beats: 8,
       );
       final wave = figures.singleWhere((f) => f.move == 'form_a_long_wave');
       expect(wave.params.containsKey('who'), isFalse);
+    });
+
+    test('typed text reads it too, through the Caller\'s Box front end', () {
+      // Dance 135's wording. Free-text entry fans out across the front ends,
+      // and only the Caller's Box one reads this line cleanly.
+      final figures = parseFigureLinesFanOut(
+        'Men allemande left 1 & 3/4; form long wave in center',
+        beats: 8,
+        demoteNoteTails: true,
+      );
+      final wave = figures.singleWhere((f) => f.move == 'form_a_long_wave');
+      expect(wave.params['who'], 'role1s');
     });
 
     test('only the clause straight before the wave gives it a subject', () {

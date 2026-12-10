@@ -2556,7 +2556,9 @@ class CallersBoxAdapter implements SourceAdapter {
   /// It runs over the whole dance, after the per-phrase merge, so the figure
   /// before a phrase's first line is the previous phrase's last. The line
   /// stays custom straight after a `form_a_long_wave` (Fold 4 refused it there:
-  /// the role differs from the wave's, or the wave was already balanced),
+  /// the role differs from the wave's, the wave was already balanced, or the
+  /// line carries a hand code; or the wave ends the previous phrase, where
+  /// Fold 4 does not reach),
   /// after a wave-forming line the importer could not structure, and after a
   /// `form long wave` that stayed the side-of-set long waves ([_isTcbLongWave]:
   /// one that states holds is the long waves across the set, never a centre
@@ -2570,7 +2572,11 @@ class CallersBoxAdapter implements SourceAdapter {
   ///
   /// The same pass reads, after every fold has had its line, a subject's
   /// `balance wave of two` ([_roleBalanceInWaveOfTwo]) and a group's own
-  /// slide alone ([_oneRoleSlideAsRory]).
+  /// slide alone ([_oneRoleSlideAsRory]), and the two balance readings on
+  /// each side of a `||` meanwhile ([_meanwhileRoleBalances]). A centre wave
+  /// whose clause names no dancers takes the subject of the clause before it
+  /// in the dialect (`Men allemande left 1 & 3/4; form long wave in center`,
+  /// `_tcbCentreWaveTakesSubject`), so the men's balance after it folds.
   static List<Figure> _promoteRoleCentreWaveBalances(List<Figure> figures) {
     final out = <Figure>[];
     for (final f in figures) {

@@ -3866,7 +3866,9 @@ nobody, so no forming is asserted. The free-text dialect already reads the line
 this way. The pass runs over the whole dance, after the per-phrase merge, so
 the figure before a phrase's first line is the previous phrase's last. The line
 stays custom straight after a `form_a_long_wave` (Fold 4 refused it there: the
-role differs from the wave's, or the wave was already balanced), after a
+role differs from the wave's, the wave was already balanced, or the line
+carries a hand code; or the wave ends the previous phrase, where Fold 4 does
+not reach), after a
 wave-forming line the importer could not structure, and after a `form long
 wave` that states holds (`form_long_waves`): holds and a facing such as
 `(P2L,P3R, women face in)` name the long waves across the set, never a centre
@@ -3893,6 +3895,34 @@ dancers balance, with hand set if specified": a one-hand code fills `hand`
 by the same rule, and a two-hand code (`(L;R)`) sets none and follows the
 note in its brackets (`wave of two; (L;R)`). A wave of two with no subject (`Balance wave of
 two (PR)`) stays custom.
+
+The two balance readings also apply to each side of a `||` meanwhile
+(`Women balance long wave in center (L;R) || Men balance wave of two (R;L)`,
+dance 2478); a side neither reading covers stays custom. The figure before a
+side is the figure before the meanwhile, never a sibling: the sides happen at
+the same time. So a side's centre-wave balance straight after the same role's
+`form long wave in center` stays custom, as it would at the top level
+*(agent's call, 2026-12-10; the alternative, no figure before a side, would
+read that balance after a wave that already states one)*. The interlocking and
+slide readings are not applied to a side.
+
+**A centre wave formed after a role's clause.** In `Men allemande left 1 &
+3/4; form long wave in center` (dance 135) the wave clause names no dancers.
+When the clause straight before it has one role or couple as its subject
+(`role1s`, `role2s`, `ones`, `twos`), the wave is that subject's: the men who
+turned in the centre form the wave there. Without this the wave took the
+move's default, `role2s`, and the men's balance on the next line disagreed
+with it and stayed custom; now Fold 4 folds it as it does for any wave with
+that `who` *(agent's call, 2026-12-10; the alternative was keeping the
+default, which gives the wave to the other role)*. A wave clause with its own
+subject keeps it, a subject such as `N2 men` (`nextRole1s`) is not carried,
+and a clause kept as a note between the two stops it. The reading belongs to
+the Caller's Box front end, so the readers that try every front end (typing a
+figure, CSV import, Re-check) reach it too; the folds after it are the Caller's
+Box importer's only. A balance
+that opens the next phrase is still not folded into a centre wave that ends
+the previous one, and a balance with a hand code (`(1R)`, `(WL)`) is still
+refused by the fold, so both stay custom after the wave.
 
 **A group's slide alone** (maintainer's ruling, 2026-12-10: a one-role slide
 reads as that role's Rory O'More). `Women slide right (past W)` on its own

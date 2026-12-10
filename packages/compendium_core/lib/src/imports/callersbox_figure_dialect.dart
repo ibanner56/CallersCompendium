@@ -391,6 +391,9 @@ final RegExp _tcbCommaShiftRe = RegExp(
 ///   all-or-nothing rule above, discard the formation clause with it). The fold
 ///   consumes both clauses and preserves the pair's beats budget; a bare
 ///   `walk forward` with no foldable follower still degrades to custom.
+/// - **A centre wave with no subject takes the clause before it's (Caller's
+///   Box only).** `Men allemande left 1 & 3/4; form long wave in center` is
+///   the men's wave; see [_tcbCentreWaveTakesSubject].
 List<Figure> parseFigureLines(
   String rawText, {
   int beats = 0,
@@ -635,7 +638,9 @@ List<Figure> parseFigureLines(
 /// before the wave's, so a clause kept as a note between the two (`…; face
 /// out; form long wave in center`) stops it. A `walk forward` clause gives
 /// its subject to the wave through [_walkForwardIntoFormation] instead.
-/// Caller's Box front end only.
+/// Caller's Box front end only, which the readers that try every front end
+/// (`figureFanOutFrontEnds`: typing a figure, CSV import, Re-check) also
+/// reach.
 Figure _tcbCentreWaveTakesSubject(Figure wave, Figure previous) {
   if (wave.move != 'form_a_long_wave' || wave.params.containsKey('who')) {
     return wave;

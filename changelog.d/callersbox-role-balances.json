@@ -1,0 +1,14 @@
+{
+  "id": "callersbox-role-balances",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "More Caller's Box figures now import as figures instead of plain text: a role balancing the long wave in the center or a wave of two on one side of a \"||\" line (\"Women balance long wave in center (L;R) || Men balance wave of two (R;L)\"), and a long wave formed in the center after one role's or couple's figure (\"Men allemande left 1 & 3/4; form long wave in center\"), which is now that role's wave instead of the robins', so the men's balance on the next line joins it. Typing a figure, and re-checking custom figures, reads that wave the same way; the balances are read only when a Caller's Box dance is imported."
+    ]
+  },
+  "core": {
+    "fixed": [
+      "`CallersBoxAdapter`'s whole-dance pass reads a role's or couple's `balance long wave in center` and `balance wave of two` on each side of a `meanwhile` too (`_meanwhileRoleBalances`), taking the figure before the meanwhile, never a sibling, as the figure before each side; and with the Caller's Box front end, `parseFigureLines` gives a `form_a_long_wave` clause that states no `who` the `who` of the clause straight before it when that is `role1s`, `role2s`, `ones` or `twos` (`_tcbCentreWaveTakesSubject`), so the role's balance after it folds. The meanwhile pass runs on Caller's Box import only; the front-end reading also serves `figureFanOutFrontEnds` (free-text entry, CSV import, Re-check)."
+    ]
+  }
+}
