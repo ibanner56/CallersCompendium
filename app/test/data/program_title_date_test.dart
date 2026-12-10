@@ -219,8 +219,8 @@ void main() {
     // characters first. A custom pattern's expression is checked in
     // custom_date_pattern_test.dart.
     test('the patterns a title is matched against repeat no group (ReDoS)', () {
-      expect(titleDatePatternsForTesting, isNotEmpty);
-      for (final pattern in titleDatePatternsForTesting) {
+      expect(titleDatePatterns, isNotEmpty);
+      for (final pattern in titleDatePatterns) {
         expect(regExpRepeatHazards(pattern), isEmpty, reason: pattern.pattern);
       }
     });

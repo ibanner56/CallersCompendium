@@ -226,11 +226,15 @@ void main() {
 
     // Dart's RegExp backtracks, and its work cannot be counted from outside,
     // so this checks the shape of the expression a pattern is matched with
-    // instead of timing it: with no group repeated, a failed match cannot take
-    // exponential time. What remains grows with the title, which the one
-    // caller, detectEventDateFromTitle, cuts to kMaxTitleScan characters first
-    // (program_title_date_test.dart tests that cap).
-    test('the expression built for any pattern repeats no group (ReDoS)', () {
+    // instead of timing it. With no group repeated, a failed search takes
+    // polynomial time, of a degree set by how many unbounded repeats come one
+    // after another; the patterns below include the separator stretches that
+    // once put up to sixteen side by side ("dd - - MM yyyy" took 40 s on a
+    // 200-character title). What remains grows with the title, which the one
+    // caller, detectEventDateFromTitle, cuts to kMaxTitleScan characters
+    // first (program_title_date_test.dart tests that cap).
+    test('the expression built for a pattern repeats no group, and puts no '
+        'two repeats in a row (ReDoS)', () {
       for (final source in [
         'MM.DD.YY',
         'yy.MM.dd',
@@ -242,14 +246,35 @@ void main() {
         'MMMM dd yyyy',
         'd MMMM yyyy',
         'MMMM d, yyyy',
+        'dd - MM - yyyy',
+        'dd - - MM yyyy',
+        'yy-/-/-/-/-/-/-/-/-/-/-/-/-/MMd',
       ]) {
+        final pattern = parseCustomDatePattern(source);
+        expect(pattern, isNotNull, reason: source);
         final regExp = customDatePatternRegExpForTesting(
-          parseCustomDatePattern(source)!,
+          pattern!,
           monthNames: _enMonthFullNames,
         );
         expect(regExp, isNotNull, reason: source);
         expect(regExpRepeatHazards(regExp!), isEmpty, reason: source);
       }
+    });
+
+    test('a stretch of separators still needs as many separators in the '
+        'title as it has runs', () {
+      // "dd - MM - yyyy" has three runs (space, dash, space) between fields.
+      final p = parseCustomDatePattern('dd - MM - yyyy')!;
+      expect(
+        matchTitleWithCustomPattern('Dance 03 - 06 - 2026', p),
+        DateTime.utc(2026, 6, 3),
+      );
+      expect(
+        matchTitleWithCustomPattern('Dance 03---06,,,2026', p),
+        DateTime.utc(2026, 6, 3),
+      );
+      expect(matchTitleWithCustomPattern('Dance 03-06-2026', p), isNull);
+      expect(matchTitleWithCustomPattern('Dance 03 -06 - 2026', p), isNull);
     });
 
     test('adversarial input finds no date', () {

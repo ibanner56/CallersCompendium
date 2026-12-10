@@ -1,8 +1,8 @@
 # Maintainer decisions, pre-release audit (2026-11-26 to 2026-12-10)
 
-The maintainer (ibanner56) answered these questions on the pre-release audit's decision sheet, a private page in the audit lead's session, between 2026-11-26 22:07 UTC and 2026-12-09 17:41 UTC. Questions 83 to 89, the last seven, came after v0.11.0-beta and v0.11.1-beta and settle the follow-ups the audit left. Questions 90 and 91 were asked after that in the audit lead's session, not on the sheet, and the maintainer answered them there on 2026-12-10. Code comments, tests and documents on `main` cite them as "decision sheet question N"; each has a heading below.
+The maintainer (ibanner56) answered these questions on the pre-release audit's decision sheet, a private page in the audit lead's session, between 2026-11-26 22:07 UTC and 2026-12-09 17:41 UTC. Questions 83 to 89, the last seven, came after v0.11.0-beta and v0.11.1-beta and settle the follow-ups the audit left. Code comments, tests and documents on `main` cite them as "decision sheet question N"; each has a heading below. Questions 90 and 91 came after the sheet: the audit lead asked them in its session's chat on 2026-12-09 23:23 UTC, the maintainer answered there on 2026-12-10, and they are cited as "question 90" and "question 91".
 
-Each entry gives the question as the sheet put it, the options it offered, the option the maintainer chose (or says that none was chosen), and the maintainer's own note verbatim where they left one. A paragraph in italics is the audit lead's, not the maintainer's. *(differs from the recommendation)* marks a choice other than the one the sheet recommended. The recommendations, and the wording of every question, were the audit lead's (an agent's), not the maintainer's. "S" numbers (S18, S26, ...) name the audit's fix sessions.
+Each entry gives the question as the sheet put it (for questions 90 and 91, as the chat put it, word for word), the options it offered, the option the maintainer chose (or says that none was chosen), and the maintainer's own note verbatim where they left one. A paragraph in italics is the audit lead's, not the maintainer's. *(differs from the recommendation)* marks a choice other than the one the sheet recommended. The recommendations, and the wording of every question, were the audit lead's (an agent's), not the maintainer's. "S" numbers (S18, S26, ...) name the audit's fix sessions.
 
 ## Question 1: English and square dances lose the caller's dialect after the update
 
@@ -1228,24 +1228,26 @@ You said on 3 December not to file these. Listed so the set is complete. First: 
 
 *The maintainer had already answered this in chat on 2026-12-03 ("No", to filing them); the sheet listed it so the set was complete.*
 
-## Question 90: Approve the three calls the implementer made in question 83's fix?
+## Question 90: Do you approve the three calls I made in Q83's fix?
 
 **Findings:** F-04
 
-None of the three was in the answer to question 83, and F-04's outcome in `findings.md` recorded them as the implementer's choices.
+None of them was in your answer, and `findings.md` records them as my choices. I recommend approving all three.
 
-- (a) An Undo the app brings back does not step aside for a message that stays until it is closed, such as the new-events message with Review. This narrows what #2677 did. The alternative the implementer rejected leaves the Undo behind Review until Review is closed.
-- (b) An Undo with a time limit stays in front if stepping aside would make it wait for the user to close another message. The alternative the implementer rejected could leave it waiting there with no end.
-- (c) An Undo the user closed, or that ran out of time, is no longer brought back, or merged into a later Undo, while it is leaving. The implementer found this bug during the work; the alternative was to leave it for a separate PR.
+- a) An Undo the app brings back doesn't step aside for a message that stays until you close it, such as new events with Review. This narrows what #2677 did. The alternative I rejected leaves the Undo stuck behind Review until you close Review.
+- b) An Undo with a time limit stays in front if stepping aside would make it wait for you to close another message. The alternative I rejected could leave it waiting there with no end.
+- c) An Undo you closed, or that ran out of time, is no longer brought back or merged into a later Undo while it's leaving. I found this bug during the work. The alternative was to leave it for a separate PR.
 
-**Options:** approve all three, or name the ones to undo. The recommendation was to approve all three.
+**How to answer:** "90 yes", or "90 a no" for a call to undo.
 
-**Decision:** Yes. Answered 2026-12-10 04:28 UTC.
+**Decision:** "Yes", all three. Answered 2026-12-10 04:28 UTC.
 
-## Question 91: The test time limits left after #2820: file an issue?
+*(a) gave half of the first condition in F-04's outcome: that the message must close by itself. It did not mention the other half, that nothing ahead of that message may wait for the user to close it. `findings.md` gives both.*
 
-Five test files still failed if a step took longer than a fixed time, nine checks in all: `ical_feed_test.dart`, `author_tokenizer_test.dart`, `program_title_date_test.dart`, `custom_date_pattern_test.dart` and `single_instance_guard_test.dart`. That breaks the maintainer's rule that tests must not depend on timing. #2820 replaced four others with a step count (questions 81 and 85). The two benchmark tests, which time by design, were left out. The recommendation was to file one issue and fix it later.
+## Question 91: Shall I file one issue for the test time limits left after #2820?
+
+Five test files still fail if a step takes longer than a fixed time (9 checks in all): `ical_feed_test`, `author_tokenizer_test`, `program_title_date_test`, `custom_date_pattern_test` and `single_instance_guard_test`. That breaks your rule that tests mustn't depend on timing. #2820 fixed four others the same way, with a step count. The two benchmark tests are timing by design and are left out. I recommend yes: one issue, fixed later.
 
 **Decision:** "Fix them now" *(differs from the recommendation)*. Answered 2026-12-10 04:28 UTC.
 
-*Done in the change that adds this entry. The question said these could be fixed as #2820's were; none could be counted the same way, and how each is replaced was the implementer's choice. Six read text with Dart's RegExp, whose work cannot be counted from outside: their tests now check that the patterns repeat no group and use no backreference, and that the input is capped before it is read. The COUNT-series guard checks the feed's cap on days tried through which series are read. The trickling-peer guard keeps only its wait for the cut, which a deadline each byte restarted would never meet. The folded-line guard still has a deadline: the time it guards goes on copying strings, which no count can see, so the parse runs in its own isolate and is stopped after a minute.*
+*Fixed in the change that adds this entry, without an issue. The question said "the same way, with a step count"; that was true of one of the nine, and how each was replaced was the implementer's choice, not the maintainer's. Eight no longer depend on time. The six that read text with Dart's RegExp, whose work cannot be counted from outside, check instead that the patterns repeat no group, hold no backreference and put no two repeats side by side, and that what is read is capped. The COUNT-series guard counts the days a walk asks about, and checks the feed's cap through which series are read. The trickling-peer guard keeps only its wait for the cut, which a deadline each byte restarted would never meet; it no longer checks that the cut comes at the configured 300 ms. The ninth, the folded-line guard, still has a time limit, a one-minute deadline in place of 20 seconds, because the time it guards goes on copying strings, which no count can see. Checking the shapes found a custom date format with several separators in a row (`dd - - MM yyyy`) making the title-date reader take 40 seconds on a 200-character title; the same change fixes that.*

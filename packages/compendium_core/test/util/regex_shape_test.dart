@@ -37,12 +37,44 @@ void main() {
         'a backreference \\1 at 9',
       ]);
     });
+
+    for (final (pattern, offset, pair) in [
+      (r'\s*\s*$', 3, r'\s*'),
+      (r'x[-/. ,]+[-/. ,]+y', 9, '[-/. ,]+'),
+      (r'a+?b{2,}', 3, 'b{2,}'),
+      (r'\d+[a-z]+', 3, '[a-z]+'),
+      (r'\p{L}+\p{N}*', 6, r'\p{N}*'),
+    ]) {
+      test('two unbounded repeats in a row in $pattern', () {
+        expect(
+          regExpRepeatHazards(RegExp(pattern, unicode: pattern.contains('p{'))),
+          ['two unbounded repeats in a row at $offset: $pair'],
+        );
+      });
+    }
+
+    test(r'a group that \p{ hides outside a Unicode pattern', () {
+      // Without `unicode: true`, `\p` is a plain `p` and the group closes at
+      // the `)`.
+      expect(regExpRepeatHazards(RegExp(r'(\p{)+x}')), [
+        startsWith('a repeated group at 0'),
+      ]);
+    });
+
+    test('a count too large for an int', () {
+      expect(regExpRepeatHazards(RegExp(r'(a){99999999999999999999}')), [
+        startsWith('a repeated group at 0'),
+      ]);
+      expect(regExpRepeatHazards(RegExp(r'(a){0,99999999999999999999}')), [
+        startsWith('a repeated group at 0'),
+      ]);
+    });
   });
 
   group('regExpRepeatHazards does not report', () {
     for (final pattern in [
       r'\(a\)+',
-      r'[(]+[)]*',
+      r'[(]+x[)]*',
       r'[\]()]+',
       r'[^)]+(x)',
       r'[)+]',
@@ -55,6 +87,12 @@ void main() {
       r'(?<name>a)\s+',
       r'(?<=a)b(?!c)d(?<!e)',
       r'/|&|\+|;|\band\b|\bwith\b',
+      r'a+b?a+',
+      r'\d{1,2}\d{1,2}',
+      r'a+|b+',
+      r'\s+(\d+)',
+      r'^a+$b*',
+      r'[-/. ,]{3,}(\d{1,2})',
     ]) {
       test(pattern, () {
         expect(regExpRepeatHazards(RegExp(pattern)), isEmpty);

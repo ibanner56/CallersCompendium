@@ -1,0 +1,9 @@
+{
+  "id": "custom-date-separators",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "A custom date format with several spaces or separators in a row, such as `dd - - MM yyyy`, no longer makes **Import a program from ContraDB** stall while it looks for a date in the program's title."
+    ]
+  }
+}

@@ -22,27 +22,35 @@ String _cal(
 }
 
 /// What [body] returns, run in an isolate of its own. Fails the test if
-/// [body] throws, or if it has not finished by [deadline]; the isolate is
-/// stopped either way, so a body that would run on does not hold the run.
+/// [body] throws, if the isolate ends without a result, or if it has not
+/// finished by [deadline]; the isolate is stopped either way, so a body that
+/// would run on does not hold the run.
 Future<T> _finishesWithin<T>(Duration deadline, T Function() body) async {
   final port = ReceivePort();
-  final isolate = await Isolate.spawn((SendPort reply) {
-    try {
-      reply.send((value: body(), error: null));
-    } catch (e, s) {
-      reply.send((value: null, error: '$e\n$s'));
-    }
-  }, port.sendPort);
+  Isolate? isolate;
   try {
+    isolate = await Isolate.spawn(
+      (SendPort reply) {
+        try {
+          reply.send((value: body(), error: null));
+        } catch (e, s) {
+          reply.send((value: null, error: '$e\n$s'));
+        }
+      },
+      port.sendPort,
+      // An isolate that ends without replying sends null.
+      onExit: port.sendPort,
+    );
     final reply = await port.first.timeout(
       deadline,
       onTimeout: () => fail('still running after $deadline'),
     );
+    if (reply == null) fail('ended without a result');
     final (:value, :error) = reply as ({T? value, String? error});
     if (error != null) fail(error);
     return value as T;
   } finally {
-    isolate.kill(priority: Isolate.immediate);
+    isolate?.kill(priority: Isolate.immediate);
     port.close();
   }
 }
@@ -1301,6 +1309,13 @@ void main() {
         'SUMMARY:$title',
       ];
       final farBack = iCalCountWorkLimit * 3 ~/ 5;
+      expect(
+        DateTime.utc(2030, 6, 15).subtract(Duration(days: farBack)).year,
+        greaterThanOrEqualTo(1),
+        reason:
+            'iCalCountWorkLimit has grown past the days back to year 1, the '
+            'earliest a feed can date a series',
+      );
       final p = plan(
         _cal([
           daily('First', farBack),
@@ -1312,6 +1327,29 @@ void main() {
       expect(p.unreadableSeries, ['Second', 'Short']);
       expect({for (final c in p.candidates) c.title}, {'First'});
       expect(p.canJudgeMissing, isFalse);
+    });
+
+    test('guard: a COUNT walk stops once it has tried as many days as it '
+        'may, rather than finishing and then refusing', () {
+      // The feed's cap reaches each series as the walk's maxTries. A daily
+      // rule asks beforeOrAtUntil of every day it tries before the window,
+      // so counting those calls shows where the walk stopped without a
+      // clock: one that ran on from year 1 and only then compared its tries
+      // with the cap would make about 740,000.
+      final rule = ICalRecurrence.tryParse('FREQ=DAILY;COUNT=999999999')!;
+      var asked = 0;
+      final walk = rule.datesThrough(
+        DateTime.utc(1, 1, 1),
+        DateTime.utc(2030, 7, 15),
+        from: DateTime.utc(2030, 5, 15),
+        beforeOrAtUntil: (_) {
+          asked++;
+          return true;
+        },
+        maxTries: 1000,
+      );
+      expect(walk, isNull);
+      expect(asked, inInclusiveRange(1, 1000));
     });
 
     test('an old COUNT series still running ends on its last occurrence', () {

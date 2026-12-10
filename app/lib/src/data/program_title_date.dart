@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import 'custom_date_pattern.dart';
 import 'regional_formats.dart';
 
@@ -94,8 +96,9 @@ const int kMaxTitleScan = 200;
 
 /// The fixed patterns [detectEventDateFromTitle] matches a title against, so
 /// that a test can check their shape. A custom pattern's expression is
-/// `customDatePatternRegExpForTesting`'s. Nothing in production reads this.
-List<RegExp> get titleDatePatternsForTesting => [
+/// `customDatePatternRegExpForTesting`'s.
+@visibleForTesting
+List<RegExp> get titleDatePatterns => [
   for (final matcher in _highConfidenceMatchers) matcher.pattern,
   _ambiguousNumericPattern,
 ];

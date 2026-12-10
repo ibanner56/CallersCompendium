@@ -4,7 +4,8 @@
 /// The pattern is **free-form, untrusted user input**, so every function here is
 /// defensive by design (OWASP): the raw string is length-capped and validated
 /// against a fixed token/separator allowlist before use, all matching is built
-/// from bounded, backreference-free constructs (no catastrophic backtracking),
+/// from expressions that repeat no group, hold no backreference and put no two
+/// repeats side by side (no catastrophic backtracking),
 /// no raw exception text is ever surfaced, and produced dates are validated as
 /// real calendar dates within [_minYear]–[_maxYear]. A `null`, empty,
 /// over-long, or otherwise unrecognized pattern resolves to `null` here so the
@@ -280,14 +281,6 @@ const String _separatorClass = r'[-/. ,]'; // comma added, issue #668
 /// [title], returns the corresponding UTC-midnight [DateTime] — or `null` when
 /// nothing matches or the fields don't form a real in-range date.
 ///
-/// Safety: the expression is assembled only from fixed literals and bounded
-/// character-class quantifiers (`\d{2}`, `\d{4}`, `\d{1,2}`, `[-/. ,]+`) with no
-/// nesting or backreferences, so an adversarial title cannot trigger
-/// catastrophic backtracking (ReDoS). Two-digit years expand to `2000 + yy`.
-/// Builds a [RegExp] from a validated [pattern] and, on the first match within
-/// [title], returns the corresponding UTC-midnight [DateTime] — or `null` when
-/// nothing matches or the fields don't form a real in-range date.
-///
 /// Written-out month tokens (`MMM`/`MMMM`, issue #632) match a **localized-name
 /// allowlist**: [monthNames] supplies the full names (January first) and the
 /// matcher accepts each full name *or* its 3-letter prefix, case-insensitively,
@@ -296,11 +289,12 @@ const String _separatorClass = r'[-/. ,]'; // comma added, issue #668
 /// not match (returns `null`) rather than falling back to a numeric field.
 ///
 /// Safety: the expression is assembled only from fixed literals, bounded
-/// character-class quantifiers (`\d{2}`, `\d{4}`, `\d{1,2}`, `[-/. ,]+`), and a
-/// finite alternation of the **allowlisted, regex-escaped** month names — no
-/// nesting, backreferences, or user text — so an adversarial title cannot
-/// trigger catastrophic backtracking (ReDoS). Two-digit years expand to
-/// `2000 + yy`.
+/// character-class quantifiers (`\d{2}`, `\d{4}`, `\d{1,2}`), one separator
+/// repeat (`[-/. ,]+`, or `[-/. ,]{n,}` for a stretch of n runs) between two
+/// fields, and a finite alternation of the **allowlisted, regex-escaped** month
+/// names — no nesting, backreferences, two repeats side by side, or user text —
+/// so an adversarial title cannot trigger catastrophic backtracking (ReDoS).
+/// Two-digit years expand to `2000 + yy`.
 DateTime? matchTitleWithCustomPattern(
   String title,
   CustomDatePattern pattern, {
@@ -391,13 +385,25 @@ _matcherFor(CustomDatePattern pattern, List<String>? monthNames) {
   // Per captured group, in order: the field kind and whether it is a month
   // captured as a name (so the group is looked up rather than int-parsed).
   final fields = <({DateFieldKind kind, bool isMonthName})>[];
+  // Any declared separator run is matched by one-or-more allowed separators,
+  // so the user's chosen separator (and minor spacing) works without
+  // embedding user text into the pattern. The runs between two fields (" - "
+  // is three) are written as one repeat that needs as many separators as
+  // there are runs: one `[-/. ,]+` for each would match the same titles, but
+  // side by side they let a failed search try every way of sharing a stretch
+  // of separators out between them (ReDoS).
+  var separatorRuns = 0;
+  void writeSeparators() {
+    if (separatorRuns == 1) buffer.write('$_separatorClass+');
+    if (separatorRuns > 1) buffer.write('$_separatorClass{$separatorRuns,}');
+    separatorRuns = 0;
+  }
+
   for (final segment in pattern._segments) {
     if (segment is _LiteralToken) {
-      // Any declared separator run is matched by one-or-more allowed
-      // separators, so the user's chosen separator (and minor spacing) works
-      // without embedding user text into the pattern.
-      buffer.write('$_separatorClass+');
+      separatorRuns++;
     } else if (segment is _FieldToken) {
+      writeSeparators();
       switch (segment.kind) {
         case DateFieldKind.year:
           fields.add((kind: DateFieldKind.year, isMonthName: false));
@@ -423,6 +429,7 @@ _matcherFor(CustomDatePattern pattern, List<String>? monthNames) {
       }
     }
   }
+  writeSeparators();
   buffer.write(r'\b');
 
   final RegExp regExp;

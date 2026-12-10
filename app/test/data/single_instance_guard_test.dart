@@ -560,8 +560,8 @@ void main() {
     // Any local process (any user's) can connect to the loopback port, so a
     // peer must not be able to hold connections open indefinitely or open
     // without limit: each held connection is a file descriptor in the app.
-    test('a peer that trickles bytes is cut off at the deadline, not kept '
-        'alive by each byte', () async {
+    test('a peer that trickles bytes is cut off, not kept alive by each '
+        'byte', () async {
       server = LoopbackRaiseChannel(timeout: const Duration(milliseconds: 300));
       var raised = 0;
       final port = await server.listen(dir, () => raised++);
