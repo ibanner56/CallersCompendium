@@ -4310,19 +4310,25 @@ state = os.environ["FAKE_DART_STATE"]
 runs = json.load(open(state)) if os.path.exists(state) else []
 script = json.loads(os.environ["FAKE_DART_SCRIPT"])
 step = script[min(len(runs), len(script) - 1)]
-child = subprocess.Popen(["sleep", "3600"]).pid if step.get("child") else None
+child = subprocess.Popen(["sleep", "120"]).pid if step.get("child") else None
 runs.append({"argv": sys.argv[1:], "tz": os.environ.get("TZ"),
-             "path": os.environ.get("PATH"), "pid": os.getpid(), "child": child})
-json.dump(runs, open(state, "w"))
+             "path": os.environ.get("PATH"), "pid": os.getpid(), "child": child,
+             "stale_coverage": os.path.exists("coverage/lcov.info")})
+with open(state + ".tmp", "w") as f:
+    json.dump(runs, f)
+os.replace(state + ".tmp", state)  # a reader never sees it half written
+os.makedirs("coverage", exist_ok=True)
+open("coverage/lcov.info", "w").close()
 report = next(a.split("json:", 1)[1] for a in sys.argv if a.startswith("--file-reporter=json:"))
 events = [{"type": "testStart", "test": {"id": 1, "name": "test/a_test.dart: works", "groupIDs": [9]}},
           {"type": "testDone", "testID": 1, "result": "success"}]
 if step.get("late_error"):
     events.append({"type": "error", "testID": 1, "error": step["late_error"]})
-for i, (name, error) in enumerate(step.get("fail", []), start=2):
+for i, (name, error, *groups) in enumerate(step.get("fail", []), start=2):
     # A file's load test sits outside every group; a test or setUpAll in a
-    # group named "loading ..." does not.
+    # group named "loading ..." does not. A third entry overrides this.
     group = [] if name.startswith("loading ") and "(setUpAll)" not in name else [9]
+    group = groups[0] if groups else group
     events += [{"type": "testStart", "test": {"id": i, "name": name, "groupIDs": group}},
                {"type": "error", "testID": i, "error": error},
                {"type": "testDone", "testID": i, "result": "error"}]
@@ -4331,7 +4337,7 @@ if not step.get("no_done"):
 with open(report, "w") as f:
     f.write("".join(json.dumps(e) + "\n" for e in events))
 if step.get("hang"):
-    time.sleep(3600)
+    time.sleep(120)  # long enough for any test; a broken driver still ends
 sys.exit(1 if step.get("fail") or step.get("late_error") else 0)
 """
 
@@ -4430,6 +4436,20 @@ def test_core_coverage_driver_reruns_once_after_a_dropped_load_that_hangs() -> N
     assert "test/b_test.dart" in out, out
     assert not _alive(runs[0]["pid"]), "the hung runner is stopped"
     assert not _alive(runs[0]["child"]), "and so is what it started"
+    assert not runs[1]["stale_coverage"], "the rerun starts without the first run's LCOV"
+
+
+def test_core_coverage_driver_leaves_nothing_running_after_a_clean_run() -> None:
+    """A runner that exits but leaves a process behind in its group would
+    keep the step's output open; the driver ends it."""
+    if os.name != "posix":
+        return
+    code, runs, out = _drive_core_coverage([{"child": True}], grace=3, deadline=60)
+    assert code == 0, out
+    give_up = time.monotonic() + 10
+    while _alive(runs[0]["child"]) and time.monotonic() < give_up:
+        time.sleep(0.1)
+    assert not _alive(runs[0]["child"]), "the runner's leftover process is ended"
 
 
 def test_core_coverage_driver_fails_when_the_load_drops_twice() -> None:
@@ -4457,6 +4477,10 @@ def test_core_coverage_driver_never_reruns_a_real_failure() -> None:
     )
     # Worded exactly like a drop, so only its group gives it away.
     grouped_drop = ("loading screen (setUpAll)", _DROP[1])
+    # Outside every group and worded like a drop, but not named as a load test.
+    misnamed = ("test/e_test.dart: top level", _DROP[1], [])
+    # A load test whose error names the drop but is not a load failure.
+    unprefixed = ("loading test/f_test.dart", "HttpException: " + _DROP[1], [])
     for step in (
         {"fail": [failing]},
         {"fail": [_DROP, failing]},
@@ -4464,6 +4488,8 @@ def test_core_coverage_driver_never_reruns_a_real_failure() -> None:
         {"fail": [_DROP, other_load]},
         {"fail": [lookalike]},
         {"fail": [grouped_drop]},
+        {"fail": [misnamed]},
+        {"fail": [unprefixed]},
         {"fail": [_DROP], "late_error": "Bad state: timer still pending"},
     ):
         code, runs, out = _drive_core_coverage([step, {}], grace=3, deadline=60)
@@ -4478,19 +4504,24 @@ def test_core_coverage_driver_stops_a_run_that_never_finishes() -> None:
     if os.name != "posix":
         return
     for step in ({"fail": [_DROP], "hang": True, "no_done": True}, {"hang": True}):
-        code, runs, out = _drive_core_coverage([step, {}], grace=1, deadline=4)
+        code, runs, out = _drive_core_coverage([step, {}], grace=1, deadline=15)
         assert code != 0, (step, out)
         assert len(runs) == 1, (step, runs)
 
 
 def test_core_coverage_driver_stops_the_runner_when_interrupted() -> None:
-    """The runner has a session of its own, so Ctrl-C at a terminal, or
-    preflight's SIGTERM, reaches only the driver: it must stop the runner on
-    its way out, or a hung `dart test` outlives it."""
+    """The runner has a session of its own, so a signal sent to the driver's
+    process group (Ctrl-C at a terminal, a closed terminal's SIGHUP, a CI
+    cancel's SIGTERM) does not reach it: the driver must stop it on its way
+    out, or a hung `dart test` outlives it. On Linux the runner dies with the
+    driver even when the driver is killed outright (SIGKILL)."""
     if os.name != "posix":
         return
     driver_path = Path(__file__).resolve().parent / "ci" / "run_core_tests_with_coverage.py"
-    for sig in (signal.SIGINT, signal.SIGTERM):
+    signals = [signal.SIGINT, signal.SIGTERM, signal.SIGHUP]
+    if sys.platform.startswith("linux"):
+        signals.append(signal.SIGKILL)
+    for sig in signals:
         with tempfile.TemporaryDirectory() as tmp:
             core, dart, state, env = _fake_dart_setup(Path(tmp), [{"hang": True, "child": True}])
             code = (
@@ -4498,9 +4529,10 @@ def test_core_coverage_driver_stops_the_runner_when_interrupted() -> None:
                 f"spec = importlib.util.spec_from_file_location('d', {str(driver_path)!r})\n"
                 "m = importlib.util.module_from_spec(spec); sys.modules['d'] = m\n"
                 "spec.loader.exec_module(m)\n"
-                "signal.signal(signal.SIGTERM, m._raise_interrupt)\n"
-                f"m.run(__import__('pathlib').Path({str(core)!r}), dart={str(dart)!r},"
-                " deadline=600, grace=600)\n"
+                "run = m.run\n"
+                f"m.run = lambda jobs: run(__import__('pathlib').Path({str(core)!r}),"
+                f" jobs, dart={str(dart)!r}, deadline=600, grace=600)\n"
+                "m.main([])\n"
             )
             proc = subprocess.Popen(
                 [sys.executable, "-c", code],
@@ -4516,10 +4548,16 @@ def test_core_coverage_driver_stops_the_runner_when_interrupted() -> None:
             proc.send_signal(sig)
             proc.wait(timeout=30)
             give_up = time.monotonic() + 10
-            while (_alive(run["pid"]) or _alive(run["child"])) and time.monotonic() < give_up:
+            tied = [run["pid"]] if sig == signal.SIGKILL else [run["pid"], run["child"]]
+            while any(map(_alive, tied)) and time.monotonic() < give_up:
                 time.sleep(0.1)
             assert not _alive(run["pid"]), (sig, "runner outlived the driver")
-            assert not _alive(run["child"]), (sig, "its child outlived the driver")
+            if sig == signal.SIGKILL:
+                # Only the runner itself is tied to the driver's death.
+                with contextlib.suppress(ProcessLookupError):
+                    os.kill(run["child"], signal.SIGKILL)
+            else:
+                assert not _alive(run["child"]), (sig, "its child outlived the driver")
 
 
 def main() -> int:

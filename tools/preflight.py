@@ -61,7 +61,8 @@ first and last few lines of that step's output are shown, so both the cause at
 the start and the error at the end are on screen. When there is more than that, the
 whole output (stderr merged in the order it was written) goes to a log file
 whose path is printed with them. Nothing is retried: a red step is reported as
-it failed.
+it failed. The one exception is inside `core-tests`, whose driver runs the
+suite once more when a file's VM connection drops while it loads (#2702).
 
 Missing toolchains are visibly skipped by default, so cloud and local sessions
 without FVM still run every applicable Python gate. Pass --require-available

@@ -17,9 +17,17 @@ exit and is then stopped; it is stopped regardless after ``DEADLINE_SECONDS``.
 When the only failures are files that failed to load with that message, the
 whole suite runs once more, coverage included, and that run's result is the
 step's. A failed test (one that errors after passing included), any other load
-error, or a second drop in any file fails the step as before. If the driver is
-interrupted, it stops the runner first. On Windows only the runner's own
-process tree is ended, through ``taskkill``.
+error, or a second drop in any file fails the step as before.
+
+The runner has a process group of its own, so that stopping it reaches every
+process it started; a signal sent to the driver's group therefore no longer
+reaches it. On SIGINT, SIGTERM or SIGHUP the driver stops the runner before it
+exits. On Linux the runner is also killed if the driver dies some other way
+(SIGKILL), though anything it started may then be left. On Windows only the
+runner's own process tree is ended, through ``taskkill``.
+
+CI wraps this script in ``retry_transient.sh``, which reruns all of it after a
+failed download; each of those attempts can rerun the suite once more here.
 """
 
 from __future__ import annotations
@@ -130,7 +138,21 @@ def _stop(process: subprocess.Popen) -> None:
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
-    process.wait()
+    try:
+        process.wait(timeout=60)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.wait()
+
+
+def _die_with_parent() -> None:
+    """In the runner, before exec: be killed if the driver dies, however it
+    dies (prctl PR_SET_PDEATHSIG), as its own group no longer shares the
+    driver's fate."""
+    import ctypes
+
+    libc = ctypes.CDLL(None, use_errno=True)
+    libc.prctl(1, signal.SIGKILL)  # 1 is PR_SET_PDEATHSIG
 
 
 def run_once(
@@ -148,14 +170,18 @@ def run_once(
     report.unlink(missing_ok=True)
     full = [*command, f"--file-reporter=json:{report}"]
     process = subprocess.Popen(
-        full, cwd=core_dir, env=env, start_new_session=os.name == "posix"
+        full,
+        cwd=core_dir,
+        env=env,
+        start_new_session=os.name == "posix",
+        preexec_fn=_die_with_parent if sys.platform.startswith("linux") else None,
     )
     started = time.monotonic()
     try:
         stopped = _watch(process, report, started, deadline=deadline, grace=grace)
     except BaseException:
-        # Ctrl-C or SIGTERM: the runner has its own session, so nothing else
-        # would stop it.
+        # Ctrl-C, SIGTERM or SIGHUP: the runner has its own session, so the
+        # signal did not reach it.
         _stop(process)
         raise
     if not stopped and os.name == "posix":
@@ -215,7 +241,8 @@ def run(
     # (and unpinned) `coverage` package to activate and format with.
     command = [dart, "test", "-j", str(jobs), "--coverage-path=coverage/lcov.info"]
     env = {**os.environ, "TZ": CORE_TEST_TZ}
-    with tempfile.TemporaryDirectory() as tmp:
+    # A stopped runner on Windows can still hold the report open briefly.
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         report = Path(tmp) / "report.json"
         outcome = run_once(command, core_dir, env, report, deadline=deadline, grace=grace)
         drops = outcome.load_drops()
@@ -251,9 +278,10 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.jobs < 1:
         parser.error("--jobs must be at least 1")
-    if hasattr(signal, "SIGTERM"):
-        # As Ctrl-C does, so the runner is stopped on the way out.
-        signal.signal(signal.SIGTERM, _raise_interrupt)
+    for name in ("SIGTERM", "SIGHUP"):
+        if hasattr(signal, name):
+            # As Ctrl-C does, so the runner is stopped on the way out.
+            signal.signal(getattr(signal, name), _raise_interrupt)
     return run(jobs=args.jobs)
 
 
