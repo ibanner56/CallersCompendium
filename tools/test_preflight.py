@@ -4403,12 +4403,12 @@ def test_core_coverage_driver_forwards_jobs_to_dart_test() -> None:
     if os.name != "posix":
         return  # the fake runner is a shebang script
     driver = _core_coverage_driver()
-    code, runs, _ = _drive_core_coverage([{}], grace=3)
+    code, runs, _ = _drive_core_coverage([{}], grace=3, jobs=3)
     assert code == 0
     (only,) = runs
     command = only["argv"]
     jobs_at = command.index("-j")
-    assert command[jobs_at + 1] == str(driver.DEFAULT_JOBS), command
+    assert command[jobs_at + 1] == "3", command
     assert "--coverage-path=coverage/lcov.info" in command, command
     assert only["tz"] == driver.CORE_TEST_TZ, only["tz"]
     assert only["path"] == os.environ.get("PATH"), "the rest of the environment is kept"
