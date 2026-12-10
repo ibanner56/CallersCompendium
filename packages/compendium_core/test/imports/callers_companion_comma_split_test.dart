@@ -199,6 +199,21 @@ void main() {
       expect(f.params['who'], 'neighbors');
     });
 
+    test('a hand a swing cannot hold stays as a note (#2810)', () async {
+      for (final line in [
+        '(16) Neighbor balance right hand, swing',
+        '(16) Neighbor right hand balance, swing',
+      ]) {
+        final f = (await _ccFigures(line)).single;
+        expect(f.move, 'swing', reason: line);
+        expect(f.params['prefix'], 'balance', reason: line);
+        expect(f.note, 'right hand', reason: line);
+      }
+      // A balance that states no hand adds no note.
+      final plain = (await _ccFigures('(16) Neighbor balance, swing')).single;
+      expect(plain.note, isNull);
+    });
+
     test('stays its own figure before other dancers or another move', () async {
       final others = await _ccFigures(
         '(8) Partner R-hand balance, Neighbor box the gnat',

@@ -1,0 +1,18 @@
+{
+  "id": "2810-balance-hand",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "You now see a balance's hand in its line when the dance states one: \"neighbor balance right hand\". Balances you imported from The Caller's Box with (RH) or (LH) already carried the hand; it just never showed. You can type or paste \"partner balance left hand\" and the hand is kept, and your dialect's wording for the balance can place it with `{hand}`.",
+      "When you import a balance with a stated hand that runs into a swing, as in \"Neighbor balance right hand, swing\", the hand is now kept in the swing's note instead of being lost."
+    ]
+  },
+  "core": {
+    "changed": [
+      "`FigureRenderer` displays `balance.hand` after the move when it is stated; `renderCanonical` is unchanged, so no index rebuild is needed. Free-text entry reads a balance's hand after the move (`neighbor balance right hand`) as well as before it."
+    ],
+    "fixed": [
+      "The Caller's Box and Caller's Companion balance folds keep a stated hand the merged move cannot hold (a swing) as a note, via the new `balanceHandNote`."
+    ]
+  }
+}

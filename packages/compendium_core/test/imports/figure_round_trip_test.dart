@@ -20,7 +20,7 @@ import '../test_package_root.dart';
 /// again. A figure passes only when it reads back as exactly one figure of the
 /// same move whose rendering is the same text. Comparing renderings, not
 /// params, allows for details the display hides on purpose, such as a
-/// balance's hand.
+/// chain's hand when its dancers already imply it.
 ///
 /// [_knownFailuresPath] lists the figures that do not read back yet, so the
 /// count can only go down:
