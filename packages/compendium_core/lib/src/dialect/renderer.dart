@@ -780,7 +780,13 @@ class FigureRenderer {
       final displayBase = _displayBaseFor(figure, def);
       if (displayBase != null) {
         final line = _assembleDisplayTemplate(
-          displayBase(this, def, params, dialect, verbose, decimals),
+          _withoutSideStatedByName(
+            displayBase(this, def, params, dialect, verbose, decimals),
+            figure,
+            def,
+            params,
+            dialect,
+          ),
         );
         // Base lines tag the subject's exact end with [_subjectMarkSentinel]
         // (via [_subjectWho]); splice the marker there when the subject was
@@ -929,8 +935,15 @@ class FigureRenderer {
         : _displayRenderTemplates[def.id] ?? def.renderTemplate;
     final String line;
     if (isEcdMove(def.id)) {
-      // ECD's own wording and optional groups (ADR-006 §6.3).
+      // ECD's own wording and optional groups (ADR-006 §6.3). A side the
+      // display move name's `%S` already states stays empty
+      // ([_renderTemplateSlots]); its ECD words ("by the right") would say it
+      // again.
+      final statedSide = forCanonical
+          ? null
+          : _sideStatedByMoveName(figure, def, params, dialect);
       for (final name in [...slots.keys]) {
+        if (name == statedSide) continue;
         final words = ecdSlotWords(
           def.id,
           name,
@@ -1405,6 +1418,11 @@ class FigureRenderer {
     final pinned = !forCanonical && isUnnormalisedLegacyAlias
         ? const <String, Object?>{}
         : alias?.pinnedParams ?? const <String, Object?>{};
+    // Only the default line drops it: a dialect wording (which passes
+    // [includeSilencedDefaults]) that writes the slot out keeps it as written.
+    final statedSide = forCanonical || includeSilencedDefaults
+        ? null
+        : _sideStatedByMoveName(figure, def, params, dialect);
     final slots = <String, String>{};
     for (final match in _placeholder.allMatches(def.renderTemplate)) {
       final name = match[1]!;
@@ -1421,6 +1439,11 @@ class FigureRenderer {
         continue;
       }
       if (!forceAll && pinned.containsKey(name)) {
+        slots[name] = '';
+        continue;
+      }
+      // The display move name already states this side (`%S`).
+      if (!forCanonical && !forceAll && name == statedSide) {
         slots[name] = '';
         continue;
       }
@@ -2333,6 +2356,10 @@ class FigureRenderer {
     return _squareRoleWords(token, dialect) ?? _humanizeDancer(token);
   }
 
+  /// `%S` with a hyphen written against it (`%S-`, `-%S`), or bare. Only the
+  /// hyphen: a bracket or quote has a partner that would be left unpaired.
+  static final RegExp _sideWithJoiner = RegExp(r'%S-?|-%S');
+
   static String _applyMoveSubstitution(
     String? substitution,
     String displayName,
@@ -2340,9 +2367,75 @@ class FigureRenderer {
   ) {
     if (substitution == null) return displayName;
     if (!substitution.contains('%S')) return substitution;
-    // %S injects the figure's shoulder/hand side word.
+    // %S injects the figure's shoulder/hand side word; an unstated side
+    // (`unspecified`) injects nothing, never the word.
     final side = params['shoulder'] ?? params['hand'];
-    return substitution.replaceAll('%S', side is String ? side : '');
+    if (side is String && side != ParamVocab.unspecified) {
+      return substitution.replaceAll('%S', side);
+    }
+    // No side: drop `%S` with the joiner written against it, so "%S-hand
+    // balance" reads "hand balance", not "-hand balance".
+    return substitution
+        .replaceAll(_sideWithJoiner, '')
+        .replaceAll(_whitespaceRun, ' ')
+        .trim();
+  }
+
+  /// The param whose side a `%S` in [figure]'s DISPLAY move name already
+  /// states (`shoulder`, else `hand`: the one [_applyMoveSubstitution] reads),
+  /// or null when the name has no `%S`, the line does not show the move name,
+  /// or the side is unstated. The default
+  /// line then leaves that param's own slot empty, so a dialect name such as
+  /// "%S hand balance" reads "neighbor right hand balance", not "... balance
+  /// right hand" (#2810 follow-up). A dialect wording keeps every slot it
+  /// writes out: it chose where the side goes. Never on the canonical path,
+  /// which applies no move-name substitution.
+  String? _sideStatedByMoveName(
+    Figure figure,
+    MoveDef def,
+    Map<String, Object?> params,
+    Dialect dialect,
+  ) {
+    final String? substitution;
+    if (_listedAsMove(figure.move)) {
+      substitution =
+          dialect.moves[figure.move] ?? _displayMoveNameOverrides[figure.move];
+    } else {
+      substitution = dialect.moves[def.id] ?? _displayMoveNameOverrides[def.id];
+    }
+    if (substitution == null || !substitution.contains('%S')) return null;
+    // A line that never shows the move name (ECD's "{hand} hands across",
+    // "arm {hand}") would lose the side altogether.
+    if (!def.renderTemplate.contains('{move}')) return null;
+    final name = params['shoulder'] != null ? 'shoulder' : 'hand';
+    final side = params[name];
+    return side is String && side != ParamVocab.unspecified ? name : null;
+  }
+
+  /// The [_displayBaseRenderers] whose `hand`/`shoulder` slot is the bare
+  /// side on the main line, which a `%S` move name can take over
+  /// ([_sideStatedByMoveName]). Every other base line words the side inside
+  /// a phrase ("take {hand} hands", "passing … by {shoulder}") that would
+  /// not read with it removed, so it keeps its slot.
+  static const Set<String> _baseLinesWithBareSide = {
+    'balance',
+    'star',
+    'pass_through',
+  };
+
+  /// [base] with the slot of the side a `%S` move name states emptied, for
+  /// the base lines in [_baseLinesWithBareSide].
+  _DisplayTemplate _withoutSideStatedByName(
+    _DisplayTemplate base,
+    Figure figure,
+    MoveDef def,
+    Map<String, Object?> params,
+    Dialect dialect,
+  ) {
+    if (!_baseLinesWithBareSide.contains(def.id)) return base;
+    final side = _sideStatedByMoveName(figure, def, params, dialect);
+    if (side == null || !base.slots.containsKey(side)) return base;
+    return (slots: {...base.slots, side: ''}, template: base.template);
   }
 
   /// The display (or, with [forCanonical], canonical) words for one param
