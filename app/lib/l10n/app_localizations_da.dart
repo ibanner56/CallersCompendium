@@ -9085,8 +9085,9 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Denne fil indeholder $count programmer og ingen danse.',
-      one: 'Denne fil indeholder 1 program og ingen danse.',
+      other:
+          'Denne fil indeholder $count programmer og ingen danse at importere.',
+      one: 'Denne fil indeholder 1 program og ingen danse at importere.',
     );
     return '$_temp0';
   }

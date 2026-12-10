@@ -2260,7 +2260,8 @@ worker (`importWorkRunner`, `Isolate.run`, in
 cannot be sent; the venue plan and the writes stay on the UI isolate. The
 commit's `newId` runs on the worker too, so it must not count from state the
 UI isolate also uses; the app passes `uuidV4`. The `.USR` import builds
-its sets' programs the same way (below).
+its sets' programs the same way (see **Built off the UI isolate** in the
+`.USR` section above).
 
 #### Fixtures are synthetic
 

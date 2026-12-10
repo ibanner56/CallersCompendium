@@ -13363,7 +13363,7 @@ abstract class AppLocalizations {
   /// Review of a Caller's Companion .USR file with sets (imported as programs) but no dances to import.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{This file contains 1 program and no dances.} other{This file contains {count} programs and no dances.}}'**
+  /// **'{count, plural, =1{This file contains 1 program and no dances to import.} other{This file contains {count} programs and no dances to import.}}'**
   String importReviewUsrProgramsOnly(int count);
 
   /// Heading above the list of records that could not be parsed from the import batch.

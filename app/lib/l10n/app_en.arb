@@ -11858,7 +11858,7 @@
       }
     }
   },
-  "importReviewUsrProgramsOnly": "{count, plural, =1{This file contains 1 program and no dances.} other{This file contains {count} programs and no dances.}}",
+  "importReviewUsrProgramsOnly": "{count, plural, =1{This file contains 1 program and no dances to import.} other{This file contains {count} programs and no dances to import.}}",
   "@importReviewUsrProgramsOnly": {
     "description": "Review of a Caller's Companion .USR file with sets (imported as programs) but no dances to import.",
     "placeholders": {

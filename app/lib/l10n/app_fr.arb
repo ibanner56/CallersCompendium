@@ -8802,9 +8802,9 @@
   "@importReviewDancesUnreadableProgramsRemain": {
     "x-sourceSha256": "64c9f090f5cdc20526fecf33ffaf7a1dcc5bd3b3ab589fc3a413303be043f1cb"
   },
-  "importReviewUsrProgramsOnly": "{count, plural, =1{Ce fichier contient {count} programme et aucune danse.} other{Ce fichier contient {count} programmes et aucune danse.}}",
+  "importReviewUsrProgramsOnly": "{count, plural, =1{Ce fichier contient {count} programme et aucune danse à importer.} other{Ce fichier contient {count} programmes et aucune danse à importer.}}",
   "@importReviewUsrProgramsOnly": {
-    "x-sourceSha256": "f53e52c79a3d41d3d91ee4dc0b0b2d5ededaaf48552d3ef575250903498abcc5"
+    "x-sourceSha256": "f86c5a51f97c4263853bc929c890a8583b64826ea145363a522d107ded7be5fb"
   },
   "importReviewBatchErrors": "{count, plural, =1{{count} enregistrement n’a pas pu être lu (les autres peuvent toujours être importés) :} other{{count} enregistrements n’ont pas pu être lus (les autres peuvent toujours être importés) :}}",
   "@importReviewBatchErrors": {

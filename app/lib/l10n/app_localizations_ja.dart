@@ -8708,7 +8708,7 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'このファイルには$count件のプログラムが含まれており、ダンスはありません。',
+      other: 'このファイルには$count件のプログラムが含まれており、インポートできるダンスはありません。',
     );
     return '$_temp0';
   }

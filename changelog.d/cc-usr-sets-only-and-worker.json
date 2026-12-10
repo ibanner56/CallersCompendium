@@ -3,10 +3,10 @@
   "user_visible": true,
   "app": {
     "fixed": [
-      "A Caller's Companion .USR file with sets and no dances now brings its sets across as programs, instead of stopping at **No dances found**."
+      "When you import a Caller's Companion .USR file with sets and no dances to import, its sets now come across as programs, instead of the import stopping at **No dances found**."
     ],
     "changed": [
-      "A Caller's Companion import with thousands of sets builds its programs without holding up the screen."
+      "When you import a Caller's Companion file with thousands of sets, its programs are built in the background, so the screen keeps responding."
     ]
   },
   "core": {

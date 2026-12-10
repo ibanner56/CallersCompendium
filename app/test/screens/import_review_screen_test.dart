@@ -2848,7 +2848,7 @@ void main() {
       await chooseAndReview(tester);
       expect(find.text('No dances found'), findsNothing);
       expect(
-        find.text('This file contains 1 program and no dances.'),
+        find.text('This file contains 1 program and no dances to import.'),
         findsOneWidget,
       );
       await tester.tap(find.byKey(const ValueKey('import-commit-button')));
