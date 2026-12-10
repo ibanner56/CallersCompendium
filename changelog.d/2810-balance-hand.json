@@ -1,0 +1,14 @@
+{
+  "id": "2810-balance-hand",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "A balance with a stated hand now shows it: \"neighbor balance right hand\". Balances imported from Caller's Box with (RH) or (LH) already carried the hand, but nothing on screen showed it. Typing or pasting \"partner balance left hand\" reads the hand too, and a dialect's wording for the balance can phrase it with `{hand}`."
+    ]
+  },
+  "core": {
+    "changed": [
+      "`FigureRenderer` displays `balance.hand` after the move when it is stated; `renderCanonical` is unchanged, so no index rebuild is needed. Free-text entry reads a balance's hand after the move (`neighbor balance right hand`) as well as before it."
+    ]
+  }
+}

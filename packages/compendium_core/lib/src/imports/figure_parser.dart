@@ -968,7 +968,11 @@ String? _takeSide(List<String> w) {
 /// else a spaced `left hand`/`right hand` pair, else a bare side
 /// ([_takeSide]). Any second side word stays in [w], so a contradictory line
 /// (`right-hand star left`) is left over and declines to custom.
-String? _takeHand(List<String> w) {
+String? _takeHand(List<String> w) => _takeStatedHand(w) ?? _takeSide(w);
+
+/// [_takeHand] without the bare-side fallback: only a hyphenated
+/// `left-hand`/`right-hand` token or a spaced `left hand`/`right hand` pair.
+String? _takeStatedHand(List<String> w) {
   for (var i = 0; i < w.length; i++) {
     if (w[i] == 'left-hand' || w[i] == 'right-hand') {
       return w.removeAt(i) == 'left-hand' ? 'left' : 'right';
@@ -981,7 +985,7 @@ String? _takeHand(List<String> w) {
       return side;
     }
   }
-  return _takeSide(w);
+  return null;
 }
 
 /// TCB N-prefix neighbor tags (`N0`..`N4`). Used to absorb a trailing numeric
@@ -1514,11 +1518,16 @@ _Match? _balance(List<String> w) {
   final hand = _takeBalanceHand(w);
   if (!_consumePhrase(w, ['balance'])) return null;
   final who2 = who ?? _takeDancer(w);
+  // The hand after the move, as the app displays it (#2810): "neighbor
+  // balance right hand". Only a stated hand (`right hand`, `right-hand`), not
+  // a bare side; a second hand after one already read is left over, so the
+  // line declines to custom.
+  final stated = hand ?? _takeStatedHand(w);
   _dropFiller(w);
   if (w.isNotEmpty) return null;
   return _Match(
     'balance',
-    {'who': who2 ?? 'neighbors', 'hand': ?hand},
+    {'who': who2 ?? 'neighbors', 'hand': ?stated},
     null,
     who2 == null,
   );
