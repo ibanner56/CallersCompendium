@@ -809,9 +809,10 @@ const int importMaxRedirects = 5;
 /// - A value made only of numbers between dots, other than a dotted quad, is
 ///   rejected whatever address it names. The system resolver reads such a
 ///   host as an IPv4 address (`2130706433`, `0x7f.0.0.1`, `0177.0.0.1` and
-///   `127.1` are all 127.0.0.1), but [InternetAddress.tryParse] does not, so
-///   it cannot be checked against the ranges above; no real host is written
-///   that way.
+///   `127.1` are all 127.0.0.1), but [InternetAddress.tryParse] does not, or
+///   (on Apple platforms, for a part with a leading zero) reads it as decimal,
+///   so it cannot be checked against the ranges above; no real host is
+///   written that way.
 /// - A value with a `:` that does not parse (an IPv6 literal with a zone, such
 ///   as `fe80::1%25eth0`) is rejected: no DNS hostname contains one.
 /// - Any other value (a real DNS hostname) is **allowed**. Per #332,
@@ -835,10 +836,16 @@ bool isBlockedImportHost(String host) {
   if (h == 'localhost' || h.endsWith('.localhost') || h.endsWith('.local')) {
     return true;
   }
+  // A numeric host that is not a plain dotted quad is refused before
+  // [InternetAddress.tryParse] sees it, because what `tryParse` makes of one
+  // depends on the platform: glibc's `inet_pton` rejects `0177.0.0.1`, but
+  // Apple's reads it as decimal, 177.0.0.1 (public), while the resolver that
+  // makes the request reads it as octal, 127.0.0.1.
+  if (_isNumericHost(h) && !_isPlainDottedQuad(h)) return true;
   final addr = InternetAddress.tryParse(h);
   if (addr != null) return _isBlockedIp(addr);
   // Not an address Dart reads, but one the system resolver may: see above.
-  if (h.contains(':') || _isNumericHost(h)) return true;
+  if (h.contains(':')) return true;
   // A DNS hostname (not an IP literal) — allow; see the dartdoc non-goal note.
   return false;
 }
@@ -858,6 +865,20 @@ bool _isNumericHost(String host) {
       if (!isDigit && !(hex && isHexLetter)) return false;
     }
     if (!hex && digits.isEmpty) return false;
+  }
+  return true;
+}
+
+/// Whether [host] is four decimal parts from 0 to 255 with no leading zero:
+/// the one numeric spelling every `inet_pton` and resolver read alike.
+bool _isPlainDottedQuad(String host) {
+  final parts = host.split('.');
+  if (parts.length != 4) return false;
+  for (final part in parts) {
+    if (part.isEmpty || part.length > 3) return false;
+    if (part.length > 1 && part.startsWith('0')) return false;
+    final value = int.tryParse(part);
+    if (value == null || value > 255) return false;
   }
   return true;
 }
