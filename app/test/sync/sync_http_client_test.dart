@@ -16,6 +16,121 @@ Future<HttpServer> _startServer(
   return server;
 }
 
+/// A raw HTTP/1.1 server, for checking that the client cuts a connection.
+///
+/// The first request on each connection is answered, as soon as its headers
+/// arrive, with the bytes `respond` gives for its request line: a status
+/// line, headers and as much body as the test wants sent, or nothing at all
+/// for a request left unanswered. Nothing after it
+/// is: each test here leaves the connection mid-response, where a client
+/// cannot send another. A response that declares more body than it sends
+/// leaves the connection waiting for the rest, so only a client that gives up
+/// on it ends it.
+///
+/// A raw socket, not an [HttpServer]: an [HttpResponse]'s writes report
+/// nothing after the client has gone, so a handler cannot see the cut from
+/// them. Here the client's end shows as the end of what the server reads, and
+/// [ended] completes then, however fast either side is.
+final class _CutServer {
+  _CutServer._(this._server);
+
+  static Future<_CutServer> start(
+    List<int> Function(String requestLine) respond,
+  ) async {
+    final server = _CutServer._(await ServerSocket.bind('127.0.0.1', 0));
+    server._server.listen((socket) => server._serve(socket, respond));
+    return server;
+  }
+
+  final ServerSocket _server;
+  final _sockets = <Socket>[];
+  final _ended = <int, Completer<void>>{};
+
+  int get port => _server.port;
+
+  /// How many requests have arrived.
+  int requests = 0;
+
+  /// Completes when the client's side of the connection that carried request
+  /// number [request], counting from 1, has ended.
+  Future<void> ended(int request) =>
+      _ended.putIfAbsent(request, Completer<void>.new).future;
+
+  void _serve(Socket socket, List<int> Function(String) respond) {
+    _sockets.add(socket);
+    final received = <int>[];
+    var request = 0;
+    void end() {
+      if (request > 0) {
+        final ended = _ended.putIfAbsent(request, Completer<void>.new);
+        if (!ended.isCompleted) ended.complete();
+      }
+      socket.destroy();
+    }
+
+    socket.listen(
+      (data) {
+        if (request > 0) return;
+        received.addAll(data);
+        final head = latin1.decode(received);
+        if (!head.contains('\r\n\r\n')) return;
+        request = ++requests;
+        socket.add(respond(head.substring(0, head.indexOf('\r\n'))));
+        // The client may be gone before this lands; that is what is tested.
+        socket.flush().ignore();
+      },
+      onDone: end,
+      onError: (Object _) => end(),
+      cancelOnError: true,
+    );
+  }
+
+  Future<void> close() async {
+    for (final socket in _sockets) {
+      socket.destroy();
+    }
+    await _server.close();
+  }
+}
+
+/// A status line and headers ([head]), then [body].
+List<int> _response(String head, List<int> body) =>
+    (BytesBuilder(copy: false)
+          ..add(latin1.encode(head))
+          ..add(body))
+        .takeBytes();
+
+/// Expects [call] to fail with [error], then the client to end the connection
+/// that carried request number [request] on [server] rather than keep it.
+///
+/// The deadline matters only on failure. It is short enough that a client
+/// that throws [error] as late as a 10-second request deadline and then keeps
+/// the connection fails here, not at the runner's 30-second limit.
+Future<void> _expectCut(
+  Future<Object?> call,
+  Matcher error,
+  _CutServer server, {
+  int request = 1,
+}) async {
+  await expectLater(call, throwsA(error));
+  await server
+      .ended(request)
+      .timeout(
+        const Duration(seconds: 15),
+        onTimeout: () => fail(
+          'the client did not end the connection that carried request '
+          '$request (${server.requests} arrived)',
+        ),
+      );
+}
+
+/// The client's answer to a response over its size limit.
+final _overLimit = isA<SyncEndpointException>().having(
+  (e) => e.message,
+  'message',
+  'sync response exceeds size limit',
+);
+
 void main() {
   group('SyncHttpClient transport', () {
     test('issues non-ASCII credentials with the Bearer scheme', () async {
@@ -93,13 +208,27 @@ void main() {
         final context = SecurityContext()
           ..useCertificateChain('test/sync/fixtures/untrusted_sync_cert.pem')
           ..usePrivateKey('test/sync/fixtures/untrusted_sync_key.pem');
-        var requests = 0;
-        final server = await HttpServer.bindSecure('localhost', 0, context);
-        server.listen((request) {
-          requests++;
-          request.response.close();
-        });
-        addTearDown(() => server.close(force: true));
+        // A raw secure socket, not HttpServer.bindSecure: that one drops a
+        // failed handshake silently, where this reports it, so the test can
+        // wait for the server to be done with the connection.
+        final server = await SecureServerSocket.bind('localhost', 0, context);
+        addTearDown(server.close);
+        var connections = 0;
+        final handshakeFailed = Completer<void>();
+        final otherErrors = <Object>[];
+        server.listen(
+          (socket) {
+            connections++;
+            socket.destroy();
+          },
+          onError: (Object error) {
+            if (error is! HandshakeException) {
+              otherErrors.add(error);
+            } else if (!handshakeFailed.isCompleted) {
+              handshakeFailed.complete();
+            }
+          },
+        );
 
         final client = SyncHttpClient(
           endpoint: Uri.parse('https://localhost:${server.port}/'),
@@ -111,8 +240,17 @@ void main() {
           client.request('GET', 'store'),
           throwsA(isA<HandshakeException>()),
         );
-        await Future<void>.delayed(const Duration(milliseconds: 50));
-        expect(requests, 0);
+        await handshakeFailed.future.timeout(
+          const Duration(seconds: 20),
+          onTimeout: () => fail(
+            'the server saw no failed handshake; other errors: $otherErrors',
+          ),
+        );
+        expect(
+          connections,
+          0,
+          reason: 'no connection, so no Authorization header, got through',
+        );
       },
     );
 
@@ -171,80 +309,71 @@ void main() {
     test(
       'cancels stalled header and body waits at the request deadline',
       () async {
-        var requests = 0;
-        final holdFirstResponse = Completer<void>();
-        final holdSecondResponse = Completer<void>();
-        final server = await _startServer((request) async {
-          requests++;
-          if (requests == 1) {
-            await holdFirstResponse.future;
-            return;
-          }
-          request.response.add([0x61]);
-          await request.response.flush();
-          await holdSecondResponse.future;
-        });
-        addTearDown(() {
-          holdFirstResponse.complete();
-          holdSecondResponse.complete();
-          return server.close(force: true);
-        });
+        // The first request gets no answer at all; the second gets its
+        // headers and one byte of a two-byte body.
+        var answered = 0;
+        final server = await _CutServer.start(
+          (_) => ++answered == 1
+              ? const <int>[]
+              : _response(
+                  'HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n',
+                  const [0x61],
+                ),
+        );
+        addTearDown(server.close);
 
         final client = SyncHttpClient(
           endpoint: Uri.parse('http://127.0.0.1:${server.port}/'),
           syncId: 'one-two-three-four',
-          requestTimeout: const Duration(milliseconds: 50),
+          // Real time, since the deadline is what is tested. Long enough that
+          // a slow connect is unlikely to spend it before the stall starts:
+          // the test would then fail, or pass without reaching the body wait.
+          requestTimeout: const Duration(milliseconds: 500),
         );
         addTearDown(client.close);
 
-        await expectLater(
-          client.getStore(previouslyUsed: false),
-          throwsA(isA<SyncTransportException>()),
+        final timedOut = isA<SyncTransportException>().having(
+          (e) => e.message,
+          'message',
+          'sync request timed out',
         );
-        await expectLater(
+        await _expectCut(
           client.getStore(previouslyUsed: false),
-          throwsA(isA<SyncTransportException>()),
+          timedOut,
+          server,
         );
-        expect(requests, 2);
+        await _expectCut(
+          client.getStore(previouslyUsed: false),
+          timedOut,
+          server,
+          request: 2,
+        );
+        expect(server.requests, 2);
       },
-      timeout: const Timeout(Duration(seconds: 1)),
     );
 
     test('enforces the absolute decoded response-size cap', () async {
-      var sentChunks = 0;
-      final chunks = [
-        for (var offset = 0; offset < 1024; offset += 8)
-          List<int>.filled(min(8, 1024 - offset), 0x61),
-      ];
-      final server = await _startServer((request) async {
-        request.response.bufferOutput = false;
-        try {
-          for (final chunk in chunks) {
-            request.response.add(chunk);
-            await request.response.flush();
-            sentChunks++;
-            await Future<void>.delayed(const Duration(milliseconds: 1));
-          }
-          await request.response.close();
-        } on IOException {
-          // The client canceled the response after the limit was exceeded.
-        }
-      });
-      addTearDown(() => server.close(force: true));
+      // Twice the 100-byte cap arrives; a megabyte more is declared and never
+      // sent, so only a client that gives up ends the connection.
+      final server = await _CutServer.start(
+        (_) => _response(
+          'HTTP/1.1 200 OK\r\nContent-Length: ${200 + 1000000}\r\n\r\n',
+          List<int>.filled(200, 0x61),
+        ),
+      );
+      addTearDown(server.close);
 
       final client = SyncHttpClient(
         endpoint: Uri.parse('http://127.0.0.1:${server.port}/'),
         syncId: 'one-two-three-four',
         maxResponseBytes: 100,
+        // Below the runner's 30 s, so a client that waits for the rest fails
+        // on its own deadline instead.
+        requestTimeout: const Duration(seconds: 10),
       );
       addTearDown(client.close);
 
-      await expectLater(
-        client.request('GET', 'store'),
-        throwsA(isA<SyncEndpointException>()),
-      );
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-      expect(sentChunks, lessThan(chunks.length));
+      await _expectCut(client.request('GET', 'store'), _overLimit, server);
     });
 
     test('buffers plain and gzip response bodies as Uint8List', () async {
@@ -276,41 +405,27 @@ void main() {
     });
 
     test('aborts a gzip response exceeding the decompression ratio', () async {
+      // A mebibyte of one byte compresses about a thousandfold, far past the
+      // tenfold the client allows; a megabyte more is declared and never sent.
       final compressed = gzip.encode(List<int>.filled(1024 * 1024, 0x61));
-      var sentChunks = 0;
-      final chunks = [
-        for (var offset = 0; offset < compressed.length; offset += 8)
-          compressed.sublist(offset, min(offset + 8, compressed.length)),
-      ];
-      final server = await _startServer((request) async {
-        request.response.headers.set('content-encoding', 'gzip');
-        request.response.bufferOutput = false;
-        try {
-          for (final chunk in chunks) {
-            request.response.add(chunk);
-            await request.response.flush();
-            sentChunks++;
-            await Future<void>.delayed(const Duration(milliseconds: 1));
-          }
-          await request.response.close();
-        } on IOException {
-          // The client canceled the response after the limit was exceeded.
-        }
-      });
-      addTearDown(() => server.close(force: true));
+      final server = await _CutServer.start(
+        (_) => _response(
+          'HTTP/1.1 200 OK\r\n'
+          'Content-Encoding: gzip\r\n'
+          'Content-Length: ${compressed.length + 1000000}\r\n\r\n',
+          compressed,
+        ),
+      );
+      addTearDown(server.close);
 
       final client = SyncHttpClient(
         endpoint: Uri.parse('http://127.0.0.1:${server.port}/'),
         syncId: 'one-two-three-four',
+        requestTimeout: const Duration(seconds: 10),
       );
       addTearDown(client.close);
 
-      await expectLater(
-        client.request('GET', 'store'),
-        throwsA(isA<SyncEndpointException>()),
-      );
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-      expect(sentChunks, lessThan(chunks.length));
+      await _expectCut(client.request('GET', 'store'), _overLimit, server);
     });
 
     test('refuses every redirect from a configured non-default port', () async {
@@ -637,28 +752,35 @@ void main() {
     test(
       'enforces manifest and blob response limits before allocation',
       () async {
-        final server = await _startServer((request) async {
-          final limit = request.uri.path.contains('/manifests/')
+        // One byte over each limit arrives, and a megabyte more is declared
+        // and never sent. A client that read the whole body before checking
+        // would wait for the rest until its deadline; only one that stops at
+        // the limit fails on it and ends the connection.
+        final server = await _CutServer.start((line) {
+          final limit = line.contains('/manifests/')
               ? syncMaxManifestResponseBytes
               : syncMaxBlobResponseBytes;
-          request.response.add(List<int>.filled(limit + 1, 0x61));
-          await request.response.close();
+          return _response(
+            'HTTP/1.1 200 OK\r\n'
+            'Content-Length: ${limit + 1 + 1000000}\r\n\r\n',
+            List<int>.filled(limit + 1, 0x61),
+          );
         });
-        addTearDown(() => server.close(force: true));
+        addTearDown(server.close);
 
         final client = SyncHttpClient(
           endpoint: Uri.parse('http://127.0.0.1:${server.port}/'),
           syncId: 'one-two-three-four',
+          requestTimeout: const Duration(seconds: 10),
         );
         addTearDown(client.close);
 
-        await expectLater(
-          client.getManifest('device'),
-          throwsA(isA<SyncEndpointException>()),
-        );
-        await expectLater(
+        await _expectCut(client.getManifest('device'), _overLimit, server);
+        await _expectCut(
           client.getBlob('hash'),
-          throwsA(isA<SyncEndpointException>()),
+          _overLimit,
+          server,
+          request: 2,
         );
       },
     );
@@ -801,39 +923,68 @@ void main() {
           ...blobFrame(hash, List<int>.filled(syncMaxBlobResponseBytes, 0x61)),
       ];
       expect(body.length, greaterThan(syncMaxBlobBatchResponseBytes));
-      final plain = await clientFor((request) async {
-        await request.drain<void>();
-        request.response.headers.set('content-type', syncBlobBatchMediaType);
-        request.response.add(body);
-        await request.response.close();
-      });
-      await expectLater(
+      // Each response declares a megabyte more than it sends, so only a client
+      // that stops at the cap ends the connection.
+      Future<SyncHttpClient> cutClient(_CutServer server) async {
+        addTearDown(server.close);
+        final client = SyncHttpClient(
+          endpoint: Uri.parse('http://127.0.0.1:${server.port}/'),
+          syncId: 'one-two-three-four',
+          requestTimeout: const Duration(seconds: 10),
+        );
+        addTearDown(client.close);
+        return client;
+      }
+
+      // One byte over the decoded cap, plain. The encoded cap is a little
+      // above it, so only the decoded cap can stop this, however the bytes
+      // arrive.
+      final overCap = body.sublist(0, syncMaxBlobBatchResponseBytes + 1);
+      final plainServer = await _CutServer.start(
+        (_) => _response(
+          'HTTP/1.1 200 OK\r\n'
+          'Content-Type: $syncBlobBatchMediaType\r\n'
+          'Content-Length: ${overCap.length + 1000000}\r\n\r\n',
+          overCap,
+        ),
+      );
+      final plain = await cutClient(plainServer);
+      await _expectCut(
         plain.postBlobBatch(hashes, onFrame: (_) {}),
-        throwsA(isA<SyncEndpointException>()),
+        _overLimit,
+        plainServer,
       );
 
-      // Empty gzip members decode to nothing, so only the encoded cap stops
-      // them.
-      final emptyMember = gzip.encode(const []);
-      final members = [
+      // A gzip header, then stored blocks of no bytes, none of them final:
+      // this decodes to nothing however it is split, so only the encoded cap
+      // stops it. Not a run of empty gzip members: on SDK 3.13.7, Dart's gzip
+      // decoder does not reliably decode such a run, so the test would pass
+      // only when the encoded cap saw the run first.
+      const gzipHeader = [0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 0xff];
+      const emptyStoredBlock = [0, 0, 0, 0xff, 0xff];
+      final emptyBlocks = [
+        ...gzipHeader,
         for (
           var i = 0;
-          i * emptyMember.length <= syncMaxBlobBatchResponseBytes * 2;
+          i * emptyStoredBlock.length <= syncMaxBlobBatchResponseBytes * 2;
           i++
         )
-          ...emptyMember,
+          ...emptyStoredBlock,
       ];
-      final bomb = await clientFor((request) async {
-        await request.drain<void>();
-        request.response.headers
-          ..set('content-type', syncBlobBatchMediaType)
-          ..set('content-encoding', 'gzip');
-        request.response.add(members);
-        await request.response.close();
-      });
-      await expectLater(
+      final bombServer = await _CutServer.start(
+        (_) => _response(
+          'HTTP/1.1 200 OK\r\n'
+          'Content-Type: $syncBlobBatchMediaType\r\n'
+          'Content-Encoding: gzip\r\n'
+          'Content-Length: ${emptyBlocks.length + 1000000}\r\n\r\n',
+          emptyBlocks,
+        ),
+      );
+      final bomb = await cutClient(bombServer);
+      await _expectCut(
         bomb.postBlobBatch([first], onFrame: (_) {}),
-        throwsA(isA<SyncEndpointException>()),
+        _overLimit,
+        bombServer,
       );
     });
   });
