@@ -497,7 +497,19 @@ List<Figure> parseFigureLines(
       taxonomy: taxonomy,
       scrub: scrub,
     );
-    return grandRightAndLeft ?? wholeAsList();
+    if (grandRightAndLeft != null) return grandRightAndLeft;
+    if (identical(frontEnd, tcbFigureFrontEnd)) {
+      final split = _tcbHeyPastWhole(
+        rawText,
+        beats: beats,
+        progression: progression,
+        taxonomy: taxonomy,
+        scrub: scrub,
+        frontEnd: frontEnd,
+      );
+      if (split != null) return split;
+    }
+    return wholeAsList();
   }
   // An empty clause means a malformed / degenerate separator run (`A;;B`,
   // `A; ;B`) or a leading/trailing `;` (`A;`). We do NOT silently drop it — that
@@ -4967,6 +4979,71 @@ const Map<String, String> _heyLength = {
   'whole': 'full',
 };
 
+/// The Caller's Box's `Ricochet hey 1 & 1/4 (<nine passes>)`: a hey past one
+/// whole hey, which `length` cannot hold. The maintainer's ruling
+/// (2026-12-10): two heys, the first full, the second the rest. The first
+/// [_heyFullPasses] passes are the full hey, and the passes after them a
+/// hey of the fraction after `1 &`, each read as its own line with the same
+/// head (`Ricochet hey`). The first must read, or the whole line stays custom
+/// as before; the second is kept even if it stays custom, so the line's
+/// passes are not lost. A list with no pass left for the second hey stays
+/// custom. Beats: the full hey takes 16 when the line has at least 16, and
+/// the second the rest; a shorter line is shared by the passes each hey has
+/// *(agent's call)*. The progression mark goes on the second.
+List<Figure>? _tcbHeyPastWhole(
+  String rawText, {
+  required int beats,
+  required bool progression,
+  required Taxonomy? taxonomy,
+  required String Function(String)? scrub,
+  required FigureFrontEnd frontEnd,
+}) {
+  final m = _tcbHeyPastWholeRe.firstMatch(rawText.trim());
+  if (m == null || m[1]!.toLowerCase().contains('dolphin')) return null;
+  final cells = _splitTopLevel(m[3]!, ';');
+  if (cells.length <= _heyFullPasses) return null;
+  final head = m[1]!.trim();
+  final firstText = '$head (${cells.take(_heyFullPasses).join(';')})';
+  final restText = '$head ${m[2]} (${cells.skip(_heyFullPasses).join(';')})';
+  final firstBeats = beats >= 16
+      ? 16
+      : (beats * _heyFullPasses / cells.length).round();
+  final first = parseFigureLine(
+    firstText,
+    beats: firstBeats,
+    taxonomy: taxonomy,
+    scrub: scrub,
+    frontEnd: frontEnd,
+  );
+  if (first == null || first.isCustom || first.move != 'hey') return null;
+  final rest = parseFigureLine(
+    restText,
+    beats: beats - firstBeats,
+    progression: progression,
+    taxonomy: taxonomy,
+    scrub: scrub,
+    frontEnd: frontEnd,
+  );
+  if (rest == null) return null;
+  return [first, rest];
+}
+
+/// The passes of one whole hey in the Caller's Box's pass lists.
+const int _heyFullPasses = 8;
+
+/// Group 1 the head up to `hey`, group 2 the fraction after `1 &`, group 3
+/// the pass list's body. Nothing may follow the list. Bounded, as imported
+/// text is untrusted.
+final RegExp _tcbHeyPastWholeRe = RegExp(
+  r'^([a-z ]{0,40}\bhey)\s+1\s*&\s*(\d{1,2}/\d{1,2})\s*\(([^()]{1,400})\)$',
+  caseSensitive: false,
+);
+
+/// Fractions of a hey between a half and a whole other than `3/4`, read as
+/// `betweenHalfAndFull` with the fraction kept as the note (maintainer's
+/// ruling, 2026-12-10).
+const Set<String> _heyBetweenHalfAndFullFractions = {'5/8', '7/8'};
+
 /// The highest reachable ricochet slot for a hey [length]. Ricochets fall on
 /// the same-role center passes, and how far a hey progresses caps which ones
 /// can occur: each named length reaches one more slot than the previous —
@@ -5732,6 +5809,7 @@ FigureMatch? _hey(String scrubbed) {
   var sawHey = false;
   var length = 'full';
   var sawFraction = false;
+  String? lengthNote;
   for (final word in outWords) {
     if (word == 'hey') {
       sawHey = true;
@@ -5746,6 +5824,15 @@ FigureMatch? _hey(String scrubbed) {
     if (len != null) {
       if (sawFraction) return null; // two fractions -> ambiguous
       length = len;
+      sawFraction = true;
+      continue;
+    }
+    // `Hey 5/8 (…)`, `Hey 7/8 (…)`: between half and full, the fraction kept
+    // as the note (maintainer's ruling, 2026-12-10).
+    if (_heyBetweenHalfAndFullFractions.contains(word)) {
+      if (sawFraction) return null;
+      length = 'betweenHalfAndFull';
+      lengthNote = word;
       sawFraction = true;
       continue;
     }
@@ -5867,6 +5954,7 @@ FigureMatch? _hey(String scrubbed) {
     params: params,
     note: [
       modifiedNote,
+      lengthNote,
       pullByNote,
       withHands ? 'with hands' : null,
       bracketNote,

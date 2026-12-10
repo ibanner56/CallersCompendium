@@ -281,12 +281,71 @@ void main() {
       // carries a `?` code.
       'Hey (ML//M ricochet;?R;WL//W ricochet;?R;ML//M ricochet;?R;'
           'WL//W ricochet;?R~) (dancer\'s choice)',
-      // A fraction the hey's length cannot hold.
-      'Hey 5/8 (NL;WR;SL;MR;NL)',
-      'Ricochet hey 1 & 1/4 (M ricochet;NR;W ricochet;NR;M ricochet;NR;'
-          'W ricochet;NR;ML)',
     ]) {
       test('"$line"', () => _expectCustom(line));
+    }
+  });
+
+  group('row 6: a hey longer than one whole hey', () {
+    // The maintainer, 2026-12-10: split it into two heys, one full and one
+    // for the rest; if the second stays custom, that is looked at later.
+    const line =
+        'Ricochet hey 1 & 1/4 (M ricochet;NR;W ricochet;NR;M ricochet;NR;'
+        'W ricochet;NR;ML)';
+
+    test('"$line" is a full ricochet hey, then a quarter hey', () {
+      final figures = _parse(line);
+      expect(figures.map((f) => f.move), ['hey', 'hey']);
+      final full = figures.first.params;
+      expect(full['length'], 'full');
+      expect(full['pass1'], 'role1s');
+      expect(full['pass2'], 'neighbors');
+      for (final slot in ['rico1', 'rico2', 'rico3', 'rico4']) {
+        expect(full[slot], isTrue, reason: slot);
+      }
+      final rest = figures.last.params;
+      expect(rest['length'], 'lessThanHalf');
+      expect(rest['pass1'], 'role1s');
+      expect(rest['shoulder'], 'left');
+    });
+
+    test(
+      'a whole dance gives the full hey 16 beats and the rest the others',
+      () async {
+        final figures = await _import(['(20) $line']);
+        expect(figures.map((f) => f.move), ['hey', 'hey']);
+        expect(figures.map((f) => f.beats), [16, 4]);
+      },
+    );
+
+    test('a list with no pass left for the second hey stays custom', () {
+      // Corpus wording: eight passes for one and a quarter heys.
+      _expectCustom(
+        'Ricochet hey 1 & 1/4 (M ricochet;NR;W ricochet;NR;M ricochet;NR;'
+        'W ricochet;NR)',
+      );
+    });
+
+    test('a first hey that does not read keeps the whole line custom', () {
+      // Not corpus wording: the first eight passes do not alternate.
+      _expectCustom('Hey 1 & 1/4 (WR;PL;MR;NR;WR;PL;MR;NL;WR)');
+    });
+  });
+
+  group('row 6: five and seven eighths of a hey', () {
+    // The maintainer, 2026-12-10: between half and full, the fraction kept
+    // as a note.
+    for (final (line, fraction) in const [
+      ('Hey 5/8 (WL;PR;ML;NR;WL)', '5/8'),
+      ('Hey 5/8 (ML;PR;WL;NR;ML)', '5/8'),
+      ('Hey 7/8 (WL;PR;ML;NR;WL;PR;ML)', '7/8'),
+    ]) {
+      test('"$line" is between half and full, noted $fraction', () {
+        final f = _one(line);
+        expect(f.move, 'hey');
+        expect(f.params['length'], 'betweenHalfAndFull');
+        expect(f.note, fraction);
+      });
     }
   });
 
@@ -406,9 +465,6 @@ void main() {
       // Prose inside the pass list.
       'Ricochet hey 1/2 (M ricochet;NR;W ricochet to the left across the set;'
           'PR~)',
-      // A length past a whole hey, which `length` cannot hold.
-      'Ricochet hey 1 & 1/4 (W ricochet;PL;M ricochet;PL;W ricochet;PL;'
-          'M ricochet;PL;WR)',
     ]) {
       test('"$line" stays custom', () => _expectCustom(line));
     }
