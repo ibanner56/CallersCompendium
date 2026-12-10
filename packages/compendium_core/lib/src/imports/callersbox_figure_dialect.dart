@@ -5055,7 +5055,7 @@ final RegExp _tcbHeyPastWholeRe = RegExp(
 const Set<String> _heyBetweenHalfAndFullFractions = {'5/8', '7/8'};
 
 /// The highest reachable ricochet slot for a hey [length]. Ricochets fall on
-/// the same-role center passes, and how far a hey progresses caps which ones
+/// the centre passes (by a pair in [_heyRicochetPairs]), and how far a hey progresses caps which ones
 /// can occur: each named length reaches one more slot than the previous —
 /// `lessThanHalf` → rico1, `half` → rico2, `betweenHalfAndFull` → rico3,
 /// `full` → rico4 (the "whole" input token is decoded to `full` before it
@@ -5904,7 +5904,7 @@ FigureMatch? _hey(String scrubbed) {
       }
       final slotIndex = (position - firstCenter) ~/ 2 + 1;
       // The length must physically reach this slot (e.g. a half hey has at
-      // most two same-role passes, so rico3/rico4 are unreachable → custom).
+      // most two centre passes, so rico3/rico4 are unreachable → custom).
       if (slotIndex > maxRicoSlot) return null;
       // The centre pairs alternate, and the display names an odd slot's
       // ricochet for the first centre pair and an even slot's for the other:
