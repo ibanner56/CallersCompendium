@@ -734,7 +734,9 @@ choosers, defaults, `goodBeats`, aliases) is archived in the session files as
   Canonical keys change (`hand=unspecified` joins every
   balance key); the derived rebuild rides the one-time
   `inversePairNormalisationDoneKey` pass, NOT the version bump — nothing reads
-  `Taxonomy.version` at runtime.
+  `Taxonomy.version` at runtime. The hand is not in the `renderTemplate`, so
+  the canonical text never shows it; since #2810 the display render does
+  ("neighbor balance right hand"), and free-text entry reads it back.
 
 - **v26 (`star_promenade` loses `hand`, issue #843):** the first param REMOVAL
   in this taxonomy — v19 retired a whole move and v21 renamed one, but no
