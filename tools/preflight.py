@@ -986,9 +986,14 @@ STEPS: tuple[Step, ...] = (
         "server-tests",
         "Athenaeum server analyzer and endpoint suite",
         (
-            fvm("dart", "analyze", "server"),
-            fvm("dart", "test", "server/test"),
+            fvm("dart", "analyze", "."),
+            fvm("dart", "test", "test"),
         ),
+        # From the package, as `_checks.yml`'s server job runs it. From the
+        # repository root, `dart test server/test` hands the test VM no native
+        # assets, so every test that opens package:sqlite3 fails to load
+        # libsqlite3.so; from here the same suite passes.
+        cwd=ROOT / "server",
         fast=False,
         scope=SERVER,
         needs_binary="fvm",
@@ -999,8 +1004,8 @@ STEPS: tuple[Step, ...] = (
         suite=Suite(
             "server",
             fvm("dart", "test"),
-            run_from="",
-            first=(fvm("dart", "analyze", "server"),),
+            run_from="server",
+            first=(fvm("dart", "analyze", "."),),
         ),
     ),
 )
