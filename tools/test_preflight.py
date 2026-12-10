@@ -388,7 +388,7 @@ def test_the_server_suite_runs_from_the_directory_ci_runs_it_from() -> None:
     (directory,) = directories
     (server,) = [step for step in preflight.STEPS if step.name == "server-tests"]
     assert server.cwd == ROOT / directory, (server.cwd, directory)
-    assert server.suite.run_from == directory, server.suite.run_from
+    assert server.suite.run_from == directory, (server.suite.run_from, directory)
 
 
 def test_a_command_s_env_is_laid_over_preflight_s_own() -> None:
