@@ -362,40 +362,51 @@ void main() {
       expect(await allSources(), isEmpty);
     });
 
-    test('a failed commit removes the source it created', () async {
-      final failing = CallersCompanionUsrImporter(
-        ImportPipeline(dances, ChoreographerRepository(db)),
-        _FailingProgramRepository(db),
-        VenueRepository(db),
-        CustomFieldDefRepository(db),
-        publishedSources: sources,
-        difficultyLevels: DifficultyLevelRepository(db),
-      );
-      final bytes = buildFmp12Fixture([
-        FmpFixtureTable(
-          index: 1,
-          name: 'Dance',
-          columnNames: ['zk_Dance_ID', 'Name', 'Reference'],
-          rows: [
-            MapEntry(10, {1: '4', 2: 'A', 3: 'Zesty Contras'}),
-          ],
-        ),
-        FmpFixtureTable(
-          index: 2,
-          name: 'Set',
-          columnNames: ['zk_Set_ID', 'Location'],
-          rows: [
-            MapEntry(20, {1: '1', 2: 'Hall'}),
-          ],
-        ),
-      ]);
-      await expectLater(
-        failing.import(bytes, now: now, venueEntityMode: false, newId: nextId),
-        throwsA(isA<StateError>()),
-      );
-      expect(await dances.listAll(includeDeleted: true), isEmpty);
-      expect(await allSources(), isEmpty);
-    });
+    for (final (how, building) in [
+      ('program write', false),
+      ('program build', true),
+    ]) {
+      test('a failed $how removes the source the commit created', () async {
+        final failing = CallersCompanionUsrImporter(
+          ImportPipeline(dances, ChoreographerRepository(db)),
+          building ? ProgramRepository(db) : _FailingProgramRepository(db),
+          VenueRepository(db),
+          CustomFieldDefRepository(db),
+          publishedSources: sources,
+          difficultyLevels: DifficultyLevelRepository(db),
+          runWork: building ? _failingWorker : runImportWorkInline,
+        );
+        final bytes = buildFmp12Fixture([
+          FmpFixtureTable(
+            index: 1,
+            name: 'Dance',
+            columnNames: ['zk_Dance_ID', 'Name', 'Reference'],
+            rows: [
+              MapEntry(10, {1: '4', 2: 'A', 3: 'Zesty Contras'}),
+            ],
+          ),
+          FmpFixtureTable(
+            index: 2,
+            name: 'Set',
+            columnNames: ['zk_Set_ID', 'Location'],
+            rows: [
+              MapEntry(20, {1: '1', 2: 'Hall'}),
+            ],
+          ),
+        ]);
+        await expectLater(
+          failing.import(
+            bytes,
+            now: now,
+            venueEntityMode: false,
+            newId: nextId,
+          ),
+          throwsA(isA<StateError>()),
+        );
+        expect(await dances.listAll(includeDeleted: true), isEmpty);
+        expect(await allSources(), isEmpty);
+      });
+    }
     test(
       'a failure reading back an earlier dance removes the source',
       () async {
@@ -630,3 +641,8 @@ class _ThrowingGetDances extends DanceRepository {
     );
   }
 }
+
+/// A program build that fails, as a worker isolate can (for instance when it
+/// runs out of memory).
+Future<T> _failingWorker<T>(T Function() work) async =>
+    throw StateError('simulated program build failure');

@@ -904,6 +904,22 @@ declines the collapse.
   below). A slot with no dance that carries the flag is
   the break itself. `Set.SetList_HideALT` is `Program.hideAlternates`,
   re-applied from the file on re-import like the program's other fields.
+- **Built off the UI isolate.** `buildCcPrograms` takes about 0.6 seconds for
+  5,000 sets and 2.2 seconds for 20,000 (20 items each, desktop JIT run), so
+  `CallersCompanionUsrImporter.runWork` builds them on the app's worker
+  (`importWorkRunner`, shared with the Dance Organiser import; the maintainer
+  asked for this on 2026-12-10, recorded in the pull request that made the
+  change). Its static `_buildPrograms` hands over only the archive and plain
+  values; `newId` and `newSlotId` run there too, so must not depend on state
+  the UI isolate shares (the app passes `uuidV4`). A worker that fails takes
+  the committed dances, fields, sources and levels back, as the steps before
+  it do. The writes and the venues stay on the UI isolate.
+- **A file with sets and no dances to import** (the same request) gets a
+  review of its program count (`importReviewUsrProgramsOnly`), any dance rows
+  that could not be read above it, Back and Import, rather than the "no
+  dances" message: the review `_buildFileProgramsOnlyReview` that a Dance
+  Organiser file with events alone gets. Its Import commits an empty dance
+  batch, and the sets' programs follow; leaving it asks to discard it.
 - **Dances that did not commit (#1976).** A set slot whose CC dance resolves to
   no dance (not in the batch's commit, an earlier Edit, or a skipped re-import
   row's target) is built by `buildCcPrograms` from what the importer passes it,
@@ -1970,7 +1986,7 @@ again) is ruled out.
 | adapter (`SourceAdapter`), row mapping, review filters | `packages/compendium_core/lib/src/imports/dance_organiser_adapter.dart` |
 | RTF to plain text | `packages/compendium_core/lib/src/imports/rtf_text.dart` |
 | commit: level field and published sources, then the pipeline | `packages/compendium_core/lib/src/imports/dance_organiser_import.dart` (`DanceOrganiserImporter`) |
-| building the events off the UI isolate (#2807) | `app/lib/src/data/dance_organiser_events_worker.dart` |
+| building the events off the UI isolate (#2807) | `app/lib/src/data/import_work_runner.dart`, `app/lib/src/data/dance_organiser_events_worker.dart` |
 | source, picker, cap | `app/lib/src/data/import_io.dart` (`ImportSourceKind.danceOrganiser`) |
 | synthetic fixtures and their generator (Jackcess, run by hand) | `app/test/fixtures/dance_organiser/`, `tools/dance_organiser_fixture/` |
 
@@ -2220,8 +2236,8 @@ by default.
 2026-12-10, replying to the #2807 implementation report; recorded in the pull
 request that made this change), or with dances none of which could be read,
 gets a review of the events card, with any unreadable rows above it under
-their own heading (`importDanceOrganiserDancesUnreadable`), rather than the
-"no dances" message (`_buildDanceOrganiserEventsOnlyReview` in
+their own heading (`importReviewDancesUnreadableProgramsRemain`), rather than the
+"no dances" message (`_buildFileProgramsOnlyReview` in
 `import_review_screen.dart`). It has Back, to choose another file, and
 Import, which commits an empty dance batch with the events under a spinner;
 leaving it asks to discard it. Offering the events beside unreadable dances is Claude's
@@ -2236,16 +2252,16 @@ the `.USR` review counts sets). A file at the cap (`kDanceOrganiserMaxEvents`,
 20,000 events) took about 1.2 seconds to build in a desktop JIT run, so the
 review's events card (`summariseDanceOrganiserEvents`) and the commit
 (`DanceOrganiserImporter.runWork`) build the programs on a short-lived
-worker (`danceOrganiserWorkRunner`, `Isolate.run`) in
-`app/lib/src/data/dance_organiser_events_worker.dart`; widget tests swap in
-`runDanceOrganiserWorkInline`, as a worker's reply never arrives under fake
-time. The importer hands the worker only the rows and plain values
+worker (`importWorkRunner`, `Isolate.run`, in
+`app/lib/src/data/import_work_runner.dart`; the card's count is
+`app/lib/src/data/dance_organiser_events_worker.dart`); widget tests swap in
+`runImportWorkInline`, as a worker's reply never arrives under fake time. The importer hands the worker only the rows and plain values
 (`_buildPrograms` is static), since its repositories hold a database that
 cannot be sent; the venue plan and the writes stay on the UI isolate. The
 commit's `newId` runs on the worker too, so it must not count from state the
 UI isolate also uses; the app passes `uuidV4`. The `.USR` import builds
-its programs (`buildCcPrograms`) on the UI isolate at commit, and only reads
-its file on a worker.
+its sets' programs the same way (see **Built off the UI isolate** under
+"Caller's Companion migration (6.5)" above).
 
 #### Fixtures are synthetic
 
@@ -2426,7 +2442,19 @@ Which is which, derived from the code rather than from memory:
   through an alias, so `pass_by` takes `pass_through`'s), adding the note
   `slight right diagonal` for a slight one; a line the shared grammar already
   read with a diagonal comes out as the same figure. `In a line of two`,
-  `In lines of eight` and `Others move up` stay `custom`. A forward and back
+  `In lines of eight` and `Others move up` stay `custom`. Three more came
+  from the 2026-12-09 re-survey: `_tcbToNumberedTarget` reads `role2s chain
+  to shadow S2` and `role1s orbit … to corner C1` as the chain or orbit with
+  the target as its note (no param holds it), and leaves any other move to
+  read as before; `_tcbStandStill` reads `Do nothing` and a bare `Stand
+  still` as `stand_still`; and a whole `Hey 1 (…)` is a full hey, its pass
+  list decoded as for `Hey (…)` (so `(WR;N2L;MR;PL)` is `pass1: role2s`,
+  `pass2: nextNeighbors`, as the maintainer read it), and a hey's trailing
+  `, straightening out` is kept as its note. `parseFigureLines`
+  also reads a Caller's Box line ending `, <group> shift <direction>` as the
+  same line written with `||`, a `meanwhile` (the maintainer's reading). The
+  sashay lines with a destination (`Ones sashay down center`) stay `custom`
+  by the maintainer's choice. A forward and back
   in any formation is also a core `whileModifierContainer` takes, so `In
   lines of four, go forward and back while partner roll away (…)` is a
   `modifier`, as the long-lines line always was.
@@ -2813,8 +2841,10 @@ has to be judged in its own context.
   note. It also reads the display's own wording ("cast back right 2 places
   around twos to partner's place"). The front end's `_tcbCast` adds TCB's
   `(cw)`/`(ccw)` annotation on a cast (its shoulder) and `(past twos;
-  threes)`: when every item is a dancer, the count fills `places` and the list
-  is kept as a note; otherwise the line stays `custom`. **Only the adapter**
+  threes)`: when every item (split on `;` or `and`) is a dancer or a number
+  of couples (`top two couples`), the count fills `places` and the list is
+  kept as a note; otherwise the line stays `custom`. A trailing `, inverting
+  lines` is kept as the note. **Only the adapter**
   then assumes a shoulder for a role's cast that states none (role2s right,
   role1s left; `CallersBoxAdapter._assumeCastShoulders`, the maintainer's
   ruling). A re-check of stored lines, a Caller's Companion import and

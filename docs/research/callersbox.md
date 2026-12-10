@@ -1103,6 +1103,12 @@ What stays `custom` (443), by shape:
 | `behind <dancer>` | 13 | `Men allemande left 1/2 \|\| Women cast clockwise behind partner` |
 | a `(past …)` that is not a list of dancers | 6 | `Twos cast up (past ones and threes)`, `role2s cast up (past S; to partner)` |
 
+These counts are as measured at v40. Since #2828, `and` separates `(past …)`
+items and a number of couples counts as that many places, so `Twos cast up
+(past ones and threes)` and `(past top couple)` now read; a trailing
+`, inverting lines` is a cast's note, though an `Others follow` rider still
+keeps the line custom.
+
 The "dancers no move reads" rows are not a cast gap: they name ends, a pair of
 named dancers, or a dancer and a second action, which no move reads either.
 (Before the v40 dancer additions this row was 49, and also held `Threes` and

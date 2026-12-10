@@ -27,6 +27,7 @@ import 'callers_companion_usr_archive.dart';
 import 'dedupe.dart';
 import 'import_error.dart';
 import 'import_pipeline.dart';
+import 'import_work_runner.dart';
 import 'source_adapter.dart';
 import 'structured_draft.dart';
 import 'venue_dedupe.dart';
@@ -214,6 +215,7 @@ class CallersCompanionUsrImporter {
     required PublishedSourceRepository publishedSources,
     required DifficultyLevelRepository difficultyLevels,
     CallersCompanionUsrAdapter? adapter,
+    this.runWork = runImportWorkInline,
   }) : _sources = publishedSources,
        _levels = difficultyLevels,
        _adapter = adapter ?? CallersCompanionUsrAdapter();
@@ -246,6 +248,13 @@ class CallersCompanionUsrImporter {
 
   final CallersCompanionUsrAdapter _adapter;
 
+  /// Where the sets' programs are built ([buildCcPrograms]): a file with
+  /// thousands of sets takes seconds, so the app builds them off the UI
+  /// isolate. The writes stay here. [commit]'s `newId` and `newSlotId` run
+  /// there too, so with another isolate they must not depend on state shared
+  /// with this one; the default [uuidV4] does not.
+  final ImportWorkRunner runWork;
+
   /// Plans the dance side of a `.USR` [bytes] payload non-destructively (the CC
   /// dances run through the same `discover → fetch → parse → dedupe` pipeline as
   /// every other source). The returned batch is committed with [commit]. The
@@ -265,6 +274,30 @@ class CallersCompanionUsrImporter {
         'bytes': bytes,
         if (englishDances) CallersCompanionUsrAdapter.englishDancesOption: true,
       },
+    ),
+  );
+
+  /// Builds the programs on [runWork]. Static, so the work it hands over
+  /// holds only its arguments and never this importer's repositories, which
+  /// cannot be sent to another isolate.
+  static Future<CcProgramsResult> _buildPrograms(
+    ImportWorkRunner runWork,
+    CcUsrArchive archive, {
+    required Map<String, String> danceIdByCcRowId,
+    required Map<String, String> danceTitleByCcRowId,
+    required Set<String> failedCcRowIds,
+    required String Function() newId,
+    required String Function() newSlotId,
+    required DateTime now,
+  }) => runWork(
+    () => buildCcPrograms(
+      archive,
+      danceIdByCcRowId: danceIdByCcRowId,
+      danceTitleByCcRowId: danceTitleByCcRowId,
+      failedCcRowIds: failedCcRowIds,
+      newId: newId,
+      newSlotId: newSlotId,
+      now: now,
     ),
   );
 
@@ -432,23 +465,35 @@ class CallersCompanionUsrImporter {
     }
 
     // What a slot whose dance did not commit shows (#1976): the dance's title,
-    // and whether it failed rather than being left out.
-    final built = buildCcPrograms(
-      archive,
-      danceIdByCcRowId: slotDanceIdByCcRowId,
-      danceTitleByCcRowId: {
-        ...danceTitleByCcRowId,
-        for (final plan in batch.records)
-          ?plan.draft.raw.externalId: plan.draft.dance.title,
-      },
-      failedCcRowIds: {
-        for (final record in danceSession.records)
-          if (!record.succeeded) ?record.externalId,
-      },
-      newId: mintId,
-      newSlotId: newSlotId ?? uuidV4,
-      now: now,
-    );
+    // and whether it failed rather than being left out. Built on [runWork],
+    // which can fail where the pure builder cannot (a worker that does not
+    // start), so the dances are taken back as above.
+    final CcProgramsResult built;
+    try {
+      built = await _buildPrograms(
+        runWork,
+        archive,
+        danceIdByCcRowId: slotDanceIdByCcRowId,
+        danceTitleByCcRowId: {
+          ...danceTitleByCcRowId,
+          for (final plan in batch.records)
+            ?plan.draft.raw.externalId: plan.draft.dance.title,
+        },
+        failedCcRowIds: {
+          for (final record in danceSession.records)
+            if (!record.succeeded) ?record.externalId,
+        },
+        newId: mintId,
+        newSlotId: newSlotId ?? uuidV4,
+        now: now,
+      );
+    } catch (_) {
+      await _pipeline.undo(danceSession);
+      await _revertUserFieldDefinitions(keptInserted, keptRestored);
+      await _revertPublishedSources(keptSourcesInserted, keptSourcesRestored);
+      await _revertDifficultyLevels(keptLevelsInserted, keptLevelsRestored);
+      rethrow;
+    }
     final issues = List<ImportIssue>.of(built.issues);
 
     // Persist the programs, deduping on provenance. A built program whose

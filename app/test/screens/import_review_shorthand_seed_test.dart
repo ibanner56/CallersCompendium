@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:compendium_app/src/data/active_dialect_scope.dart';
 import 'package:compendium_app/src/data/import_io.dart';
+import 'package:compendium_app/src/data/import_work_runner.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/data/shorthand_mappings_controller.dart';
 import 'package:compendium_app/src/data/shorthand_mappings_scope.dart';
@@ -53,6 +54,10 @@ Uint8List _usrWithCallButtons({
 ]);
 
 void main() {
+  // A .USR commit builds its sets on [importWorkRunner]; under fake time a
+  // worker isolate's reply never arrives, so build in place.
+  setUp(() => importWorkRunner = runImportWorkInline);
+  tearDown(() => importWorkRunner = runImportWorkOnWorker);
   TestWidgetsFlutterBinding.ensureInitialized();
 
   /// Opens [ImportReviewScreen] over [usr], imports it, and taps Done on the
