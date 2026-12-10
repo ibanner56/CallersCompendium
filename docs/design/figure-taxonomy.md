@@ -2327,14 +2327,19 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     line, `Men cast back (cw) || Women go forward`, which the assumption above
     would otherwise have read as the left), and `(past twos; threes)`: the
     count fills `places` and the text is kept as a note. Only a list of dancers counts (`twos`, `N2`,
-    `W1`, `N2 twos`, `shadow S1`); `(past ones and threes)`, `(past twos,
-    threes)`, `(past S; to partner)`, `(past top couple)`, a second `(past …)`
-    in the clause, or a count the line contradicts keep the line custom.
+    `W1`, `N2 twos`, `shadow S1`), separated by `;` or `and` (`(past ones and
+    threes)`), and a number of couples counts that many places (`(past top
+    couple)` is 1, `(past 2 couples)` is 2). `(past twos, threes)`, `(past S;
+    to partner)`, `(past two role2s)`, a plural `(past couples)` that states no
+    number, a second `(past …)` in the clause, or a count the line contradicts
+    keep the line custom.
     `[with N1]` is a note, as on other moves.
   - **Not modelled, so still custom:** multi-step `;` lines whose other
     clauses do not parse (207 lines, mostly `lead through …; separate; cast
     …`, which keeps the maintainer's "lead through; separate; cast back to
-    place" group custom), "others follow"/"inverting lines" riders (95),
+    place" group custom), "others follow"/"inverting lines" riders (95; a
+    cast whose only rider is a trailing `, inverting lines` now reads, with
+    the rider as its note, but `Others follow` still keeps a line custom),
     casts by dancers no move reads (`Ends`, `Inside ends`, two named
     dancers at once, which keeps "Ends cast back to P2" custom; 23), inside a
     double figure eight
