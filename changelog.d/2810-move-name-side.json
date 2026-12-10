@@ -1,0 +1,14 @@
+{
+  "id": "2810-move-name-side",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "If your dialect names a move with `%S` (as in \"%S hand balance\"), the line now states the hand or shoulder once instead of twice, and a figure with no stated side no longer reads \"unspecified\" in its name."
+    ]
+  },
+  "core": {
+    "fixed": [
+      "`FigureRenderer` empties a figure's `hand`/`shoulder` slot on the display path when the display move name's `%S` already states that side (template slots, and the balance, star and pass-through base lines), and `%S` expands to nothing for an `unspecified` side."
+    ]
+  }
+}
