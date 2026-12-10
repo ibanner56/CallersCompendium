@@ -673,8 +673,10 @@ const List<String> _sidecarSuffixes = ['-wal', '-shm'];
 /// production default deletes via [File]. A legacy file in
 /// [documentsDirectory] is reported as [DatabaseCopyLocation.documents], any
 /// other as [DatabaseCopyLocation.earlierAppFolder]. [lockPrimitive] (default
-/// [AdvisoryFileLock]), [lockTimeout] and [afterRename] (called after each
-/// file is renamed into place) are test seams.
+/// [AdvisoryFileLock]), [lockTimeout], [afterRename] (called after each file
+/// is renamed into place) and [whileQueued] (called each time this call finds
+/// another relocation in this process running, just before it waits for that
+/// one to end) are test seams.
 Future<bool> relocateLegacyDatabase({
   required File target,
   required List<File> legacy,
@@ -684,6 +686,7 @@ Future<bool> relocateLegacyDatabase({
   @visibleForTesting InstanceLockPrimitive? lockPrimitive,
   @visibleForTesting Duration lockTimeout = const Duration(seconds: 30),
   @visibleForTesting Future<void> Function(File renamed)? afterRename,
+  @visibleForTesting void Function()? whileQueued,
 }) async {
   // Checked before the lock, because it must also bite when no legacy
   // database is visible: that is exactly what an unreachable Documents looks
@@ -701,6 +704,7 @@ Future<bool> relocateLegacyDatabase({
     target.parent,
     lockPrimitive ?? const AdvisoryFileLock(),
     lockTimeout,
+    whileQueued,
     () => _relocateWhileLocked(
       target: target,
       legacy: legacy,
@@ -731,9 +735,11 @@ Future<bool> _whileHoldingRelocationLock(
   Directory dir,
   InstanceLockPrimitive primitive,
   Duration timeout,
+  void Function()? whileQueued,
   Future<bool> Function() body,
 ) async {
   while (_relocationInProgress != null) {
+    whileQueued?.call();
     await _relocationInProgress;
   }
   final done = Completer<void>();

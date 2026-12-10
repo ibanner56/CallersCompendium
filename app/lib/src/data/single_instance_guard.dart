@@ -237,6 +237,25 @@ class LoopbackRaiseChannel implements InstanceRaiseChannel {
   File? _portFile;
   int? _port;
   int _serving = 0;
+  int _received = 0;
+  int _finished = 0;
+
+  /// Connections the listener has been handed since this channel was made,
+  /// including those closed at once for being over [kMaxRaiseConnections].
+  ///
+  /// With [connectionsFinished], this lets a test wait until the listener has
+  /// dealt with every connection it was sent, and then check that a request
+  /// did nothing, instead of waiting a fixed time and hoping it was enough.
+  @visibleForTesting
+  int get connectionsReceived => _received;
+
+  /// Connections the listener has finished with since this channel was made:
+  /// served, dropped as malformed or over-long, cut at [timeout], or closed at
+  /// once for being over [kMaxRaiseConnections]. A connection counts here only
+  /// after the `onRaise` and `onOpen` it called, if any, have returned; work
+  /// they start without awaiting it may still be running.
+  @visibleForTesting
+  int get connectionsFinished => _finished;
 
   File _portFileIn(Directory dir) => File(p.join(dir.path, portFileName));
 
@@ -251,13 +270,18 @@ class LoopbackRaiseChannel implements InstanceRaiseChannel {
     _server = server;
     server.listen(
       (socket) {
+        _received++;
         if (_serving >= kMaxRaiseConnections) {
           socket.destroy();
+          _finished++;
           return;
         }
         _serving++;
         unawaited(
-          _serve(socket, onRaise, onOpen).whenComplete(() => _serving--),
+          _serve(socket, onRaise, onOpen).whenComplete(() {
+            _serving--;
+            _finished++;
+          }),
         );
       },
       onError: (Object error, StackTrace stackTrace) {

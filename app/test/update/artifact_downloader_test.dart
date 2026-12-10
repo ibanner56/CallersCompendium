@@ -859,16 +859,21 @@ void main() {
       expect(body.isPaused, isTrue, reason: 'flush outstanding');
 
       token.cancel();
-      expect((await result).kind, DownloadResultKind.cancelled);
+      final outcome = await result;
+      expect(outcome.kind, DownloadResultKind.cancelled);
       expect(dest.existsSync(), isFalse);
+      expect(outcome.released, isNotNull, reason: 'the flush is still held');
 
       // A new Save As download now owns the same path.
       dest.writeAsStringSync('replacement');
       consumer.gate.complete();
-      for (var i = 0; i < 20 && !consumer.closed; i++) {
-        await Future<void>.delayed(const Duration(milliseconds: 10));
-      }
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      // `released` completes once the deferred cleanup has closed the file and
+      // decided whether to delete it. Here it must not: the delete before
+      // returning already removed the cancelled file.
+      await outcome.released!.timeout(
+        const Duration(seconds: 20),
+        onTimeout: () => fail('released never completed'),
+      );
       expect(consumer.closed, isTrue);
       expect(dest.existsSync(), isTrue, reason: 'replacement was deleted');
       expect(dest.readAsStringSync(), 'replacement');
@@ -893,10 +898,14 @@ void main() {
       token.cancel();
       body.add(bytes(half ~/ 2)); // onData observes the cancel
 
-      expect((await result).kind, DownloadResultKind.cancelled);
-      for (var i = 0; i < 20 && dest.existsSync(); i++) {
-        await Future<void>.delayed(const Duration(milliseconds: 10));
-      }
+      final outcome = await result;
+      expect(outcome.kind, DownloadResultKind.cancelled);
+      // Deleted before returning, or by the deferred cleanup that `released`
+      // waits for if closing the file outlasted its budget.
+      await outcome.released?.timeout(
+        const Duration(seconds: 20),
+        onTimeout: () => fail('released never completed'),
+      );
       expect(consumer.closeCalls, 1);
       expect(dest.existsSync(), isFalse, reason: 'partial file left behind');
     });
