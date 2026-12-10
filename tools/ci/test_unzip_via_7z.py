@@ -35,9 +35,22 @@ def _zip(path: Path, files: dict[str, str]) -> None:
 
 
 def _shim(*args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(
-        [BASH, str(SHIM), *args], capture_output=True, text=True, check=False
-    )
+    # From an empty directory, with no input and a time limit: a shim that
+    # ignored -d, or let 7-Zip ask before overwriting, fails here instead of
+    # writing into the checkout or waiting forever.
+    with tempfile.TemporaryDirectory() as cwd:
+        try:
+            return subprocess.run(
+                [BASH, str(SHIM), *args],
+                cwd=cwd,
+                stdin=subprocess.DEVNULL,
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=60,
+            )
+        except subprocess.TimeoutExpired:
+            raise AssertionError(f"unzip shim did not finish: {args}") from None
 
 
 def test_unpacks_the_way_flutter_action_calls_it() -> None:
