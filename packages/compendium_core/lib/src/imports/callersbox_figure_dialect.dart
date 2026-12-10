@@ -5860,7 +5860,8 @@ FigureMatch? _hey(String scrubbed) {
   // first pair-token pass is the centre pair); the rejected alternative left
   // every such line custom. `null` when neither pass is such a pair, and
   // when the first pass is by another pair the display takes as the centre
-  // (`C1R`, the first corners): a ricochet then would be shown as theirs.
+  // (a first pass by the first corners, C1R): a ricochet then would be shown
+  // as theirs.
   final firstCenter = _heyRicochetPair(cells[0])
       ? 1
       : _heyDisplayCentrePairs.contains(_heyCellPeople(cells[0]))
