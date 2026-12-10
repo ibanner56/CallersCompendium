@@ -4,7 +4,11 @@
   revised 18 November 2026 after the first round of review. The maintainer
   answered the open questions on 19 November 2026 (§9) and made the
   implementation decisions in §12. The points left open on acceptance were
-  answered the same day (§9.1).
+  answered the same day (§9.1). English formations (§12.1 F2, §9.2
+  points 1, 2, 5 and 6) are revised by
+  [ADR-009](009-ecd-formations-aligned-with-ecddb.md), proposed
+  8 December 2026, which also corrects this record's account of ECDDB
+  (§2).
 - **Roadmap item**: "ECD and Squares support" (Later milestones in
   [ROADMAP.md](../ROADMAP.md))
 - **Deciders**: Maintainers, with community review
@@ -196,7 +200,7 @@ ADR's.
 | **R2. Never lose or change what the source states.** | A stored figure may drop wording that carries no information and restore it when displayed ("back to place" is stored as `destination = place`). It may never say something different from the source. If structuring a line would lose a stated detail, the detail goes in a note on the structured figure, or the line stays free text. What the source leaves out is stored as `unspecified` (§5.3), including who dances. The maintainer made one exception: `forward_and_back` with no stated distance is stored as a double (§7.5, §9.1). |
 | **R3. Search.** | Dances can be found by a movement with any of its parameter values, by an alias ("arm right" finds turns stored with an arm hold), and by ordered runs of figures ("X then Y"). |
 | **R4. Render as calling language, in any dialect.** | Every stored line reads back as a line a caller could say aloud, keeping its stated meaning ("Right hands across and back by the left"). The app's full [dialect system](../design/dialect.md) applies, as it does for contra: spelling, role and dancer terms, and per-movement display formulas, including the conditional `[if … then … else …]` groups. |
-| **R5. Import without inventing, aimed at ECDDB.** | The main import target is ECDDB, integrated as the app integrates The Caller's Box: not every dance will have published figures. Aligning on a shared taxonomy should keep the adapter small. Heywood's catalogue and the UpaDouble videos inform the vocabulary (§3), but are not import sources (§2). A line an importer can't resolve keeps its source text. |
+| **R5. Import without inventing, aimed at ECDDB.** | The main import target is ECDDB. It holds each dance's instructions as text, phrase by phrase with bars, rather than as structured figures, so its import reads every line with the ECD parser (*corrected 8 December 2026*, ADR-009 §1.1). Aligning on a shared taxonomy should keep the adapter small. Heywood's catalogue and the UpaDouble videos inform the vocabulary (§3), but are not import sources (§2). A line an importer can't resolve keeps its source text. |
 | **R6. Minimal and canonical.** | One movement per pattern of travel (§4). Hand, hold, extent, direction, who dances and where they end are parameters. Familiar names are aliases that can be entered, searched and displayed, while the stored form stays compact. The `sequence` container (§5.6) groups runs without adding combined movements. |
 | **R7. Timing in bars.** | Users enter timing in bars, imports bring bars where the source gives them, and the app shows bars. The app stores beats, converted by the dance's meter or, failing that, its phrase structure (§5.5). In ECD, a sequence can give one span of bars for several actions without timing each step. |
 | **R8. Independent of contra.** | ECD owns its movements. Stored IDs carry an `ecd_` prefix. Parameter names are shared with contra where the concept is the same, but definitions are not (§5.1). |
@@ -229,10 +233,16 @@ what a contra `poussette` means just because the words match. Where an ECD
 movement is deliberately identical to its contra counterpart, §7 says so,
 and Appendix A shows how the contra version displays.
 
-**Import sources.** ECDDB is the import the app is designed for, in the way
-it already imports from The Caller's Box: dances whose figures are published
-come in structured, and others come in with their metadata. The sources in
-§3 serve a different purpose:
+**Import sources.** ECDDB, the English Country Dance Database, is the import
+the app is designed for. *Corrected 8 December 2026:* this paragraph first
+said ECDDB would come in as The Caller's Box does, with published figures
+structured. In fact ECDDB records instructions as text, phrase by phrase
+with bars and steps; a structured list of each dance's figures is on its
+roadmap but not built. So its import reads every line with the ECD parser
+and keeps any line it can't resolve as text (R2). Its formations are
+structured, and [ADR-009](009-ecd-formations-aligned-with-ecddb.md) aligns
+the app's English formations with them. The sources in §3 serve a
+different purpose:
 
 - Heywood's catalogue lists which figures a dance contains, but not their
   order or the choreography, so it informs vocabulary only.
@@ -241,11 +251,14 @@ come in structured, and others come in with their metadata. The sources in
   app. They are evidence for this proposal, not an import path.
 
 **Alignment with ECDDB.** The more closely this grammar matches ECDDB's own
-model, the smaller the adapter. In the long term the maintainer will
-probably treat the ECDDB taxonomy as the authoritative model, and propose
-changes there before adopting them in the app, to help prevent the two
-drifting apart. That is the maintainer's expectation, not yet an agreement
-with ECDDB.
+model, the smaller the adapter. *Updated 8 December 2026:* the maintainer
+decided that the app aligns with ECDDB where ECDDB already has a feature,
+keeps its own design where it goes further (as this grammar's structured
+figures do, since ECDDB has no figure taxonomy yet), and proposes any
+difference to ECDDB rather than diverging silently. The usage and
+expertise of the ECD community, ECDDB's contributors among them, guide
+this grammar (ADR-009 D1). That is the maintainer's policy, not yet an
+agreement with ECDDB.
 
 ## 3. Research basis
 
@@ -1442,7 +1455,8 @@ The taxonomy had not been released, so its version 1 was amended in place
 ## 10. Out of scope
 
 - **ECDDB import.** It stays the import target (R5), but is not part of the
-  first implementation round (§12, D1).
+  first implementation round (§12, D1). Where its formations go is decided
+  in ADR-009; the importer waits for ECDDB's data export.
 - **Tracking dancer positions** (R9). The app won't work out where dancers
   are, compute a destination, or check that a dance works.
 - **Specialized chain families.** Dixie, teacup, spin chain.
@@ -1508,7 +1522,9 @@ an all-English evening.
   contra's existing `longways` shape, a longways set of no set number of
   couples, and an English dance given a contra Becket shape becomes
   `longways` with "Becket" as its formation detail; ECD still has no Becket
-  shape.
+  shape. *Revised by ADR-009 (proposed 8 December 2026):* an English
+  formation gains ECDDB's fields (shape, set size, unit, minor set,
+  arrangement, progression), and these shapes are derived from them.
 - **F3. Meter and key.** A dance gains optional meter and key text fields,
   shown on the dance and the program sheet, and searchable. Phrase
   structure still records beats per bar, but a meter that states one decides
@@ -1562,7 +1578,8 @@ an all-English evening.
 
 - **D1. ECDDB import** is a later round, not part of the first
   implementation (§10). The recommendation was to survey ECDDB first and
-  then build the importer in this round.
+  then build the importer in this round. The survey was made on
+  8 December 2026; its findings are in ADR-009 §1.1.
 
 ---
 
@@ -1604,6 +1621,8 @@ value is stored as `unspecified`.
 
 ## Appendix B: sources
 
+- ECDDB, the English Country Dance Database (in alpha, by invitation, at
+  the time of the 8 December 2026 corrections): <https://alpha.ecddb.org>
 - Antony Heywood, figure catalogue and dance cards:
   <https://barndances.org.uk/Antony/>
 - UpaDouble figure definitions, dance records and teaching videos:
