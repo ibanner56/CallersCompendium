@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Registers the bundled font files under the family names the theme uses, so
 /// a widget test measures text with real glyph widths. Call it from inside a
-/// test, before pumping; from `setUpAll`, use [registerBundledFonts].
+/// test, before pumping; from a setUpAll callback, use [registerBundledFonts].
 ///
 /// The default Ahem test font draws every glyph as a full-em box, which
 /// roughly doubles some overflows and hides others (it misled an earlier
@@ -21,10 +21,10 @@ import 'package:flutter_test/flutter_test.dart';
 Future<void> loadBundledFonts(WidgetTester tester) =>
     tester.runAsync(registerBundledFonts);
 
-/// [loadBundledFonts] for code outside a test's fake-async zone, such as
-/// `setUpAll`. Inside a `testWidgets` body it would never return.
+/// [loadBundledFonts] for code outside a test's fake-async zone, such as a
+/// setUpAll callback. Inside a widget test's body it would never return.
 ///
-/// Each font file the engine loads posts a `fontsChange` system message, and
+/// Each font file the engine loads posts a "fontsChange" system message, and
 /// every text render object that hears it schedules a frame callback to
 /// re-measure. This returns only once all of those messages have been
 /// handled. One handled after the test has pumped its widgets leaves a frame

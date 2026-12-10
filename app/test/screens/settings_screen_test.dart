@@ -1377,6 +1377,26 @@ void main() {
       expect(dark.top, greaterThan(light.top));
       expect(light.width, greaterThan(390 * 0.8));
       expect(tester.takeException(), isNull);
+
+      // The gallery builds lazily, so only the cards scrolled to are laid out
+      // and could overflow: scroll the whole of it, checking at each step.
+      final list = find.byKey(const ValueKey('theme-list'));
+      final position = tester
+          .state<ScrollableState>(
+            find.descendant(of: list, matching: find.byType(Scrollable)),
+          )
+          .position;
+      expect(position.maxScrollExtent, greaterThan(0));
+      while (position.pixels < position.maxScrollExtent) {
+        await tester.drag(list, const Offset(0, -600));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      }
+      expect(
+        find.byKey(ValueKey('theme-${AppThemeSelection.values.last.name}')),
+        findsOneWidget,
+        reason: 'scrolled to the last card',
+      );
     });
 
     testWidgets('wide pane keeps the 220 pt cards', (tester) async {

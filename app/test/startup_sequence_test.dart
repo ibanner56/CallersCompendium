@@ -1653,14 +1653,18 @@ void main() {
     (tester) async {
       await tester.binding.setSurfaceSize(const Size(1200, 900));
       addTearDown(() => tester.binding.setSurfaceSize(null));
-      // Back to resumed the way a platform comes back from paused: one step
-      // at a time, since AppLifecycleListener asserts on a skipped state.
+      // Back to resumed the way a platform comes back from wherever the test
+      // stopped: one step at a time, since AppLifecycleListener asserts on a
+      // skipped state.
       addTearDown(() {
-        for (final state in [
+        const back = [
+          AppLifecycleState.paused,
           AppLifecycleState.hidden,
           AppLifecycleState.inactive,
           AppLifecycleState.resumed,
-        ]) {
+        ];
+        final from = back.indexOf(tester.binding.lifecycleState!);
+        for (final state in back.skip(from + 1)) {
           tester.binding.handleAppLifecycleStateChanged(state);
         }
       });
