@@ -24,6 +24,12 @@ are the *context* (§1.1 states the requirements), §5–§7 and §12 the
 *decision*, §3 and §5 the *rationale*, and §9–§10 the *consequences* and
 *revisit triggers*.
 
+### What changed when an open question was added (10 December 2026)
+
+The maintainer left one point open after acceptance: whether the figure list
+needs headings or part markers (§9.5). It will be followed up with ECDDB's
+maintainers.
+
 ### What changed when cast was aligned with contra (19 November 2026)
 
 Contra gained a `cast` movement of its own in contra taxonomy v40 (issue
@@ -1451,6 +1457,31 @@ shape from the start, so that re-reading a contra-imported English dance
 
 The taxonomy had not been released, so its version 1 was amended in place
 ([figure-taxonomy.md](../design/figure-taxonomy.md#ecd-taxonomy-versions)).
+
+### 9.5 Still open: headings in the figure list
+
+Raised by the maintainer on 10 December 2026, while English dance sources
+were being checked against the taxonomy. It is not decided, and will be
+followed up with ECDDB's maintainers before it is.
+
+English instructions often divide a dance into parts with a heading of
+their own, such as "Part 2", "Second figure", "Chorus", or a heading that
+introduces another version of a passage. A dance's figure list has no such
+divider today:
+
+- A heading can only become a note.
+- On import, the parts of a multi-part dance would run together in one
+  list.
+
+**The open question:** does the figure list need a heading or part marker,
+or are notes enough?
+
+Two linked points are also open, so this section doesn't decide them:
+
+- **Headings that introduce another version:** they overlap the wider
+  question of how a dance stores its variants, which affects contra too.
+- **Repeats:** headings that only say "repeat" need nothing new. With
+  structured entry, an author copies the figures.
 
 ## 10. Out of scope
 
