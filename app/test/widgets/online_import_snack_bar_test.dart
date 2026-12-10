@@ -85,16 +85,11 @@ Future<int Function()> _show(
   return () => removed;
 }
 
-/// Taps Undo and lets its database work finish: the repository runs on real
-/// async I/O, which fake-async pumping alone does not advance.
+/// Taps Undo and lets its database work finish. The in-memory database runs
+/// on fake time, so settling carries the Undo to its end.
 Future<void> _tapUndo(WidgetTester tester) async {
   await tester.tap(find.byKey(const ValueKey('online-import-undo')));
-  for (var i = 0; i < 5; i++) {
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 20)),
-    );
-    await tester.pumpAndSettle();
-  }
+  await tester.pumpAndSettle();
 }
 
 void main() {

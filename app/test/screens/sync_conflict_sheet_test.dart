@@ -226,11 +226,13 @@ Future<CompendiumRepositories> _pump(
 }
 
 Future<void> _open(WidgetTester tester) async {
-  await tester.runAsync(() async {
-    await tester.tap(find.byKey(const ValueKey('open')));
-    await tester.pump();
-    await Future<void>.delayed(const Duration(milliseconds: 50));
-  });
+  await tester.tap(find.byKey(const ValueKey('open')));
+  await tester.pumpAndSettle();
+}
+
+/// Taps Save and lets the save, the reload and any close run to the end.
+Future<void> _apply(WidgetTester tester) async {
+  await tester.tap(find.byKey(const ValueKey('sync-conflict-apply')));
   await tester.pumpAndSettle();
 }
 
@@ -436,12 +438,7 @@ void main() {
 
     await tester.tap(find.text('Another device'));
     await tester.pump();
-    await tester.runAsync(() async {
-      await tester.tap(find.byKey(const ValueKey('sync-conflict-apply')));
-      await tester.pump();
-      await Future<void>.delayed(const Duration(milliseconds: 200));
-    });
-    await tester.pumpAndSettle();
+    await _apply(tester);
 
     expect(find.byType(SyncConflictChoice), findsNothing);
     final value = await tester.runAsync(() => repos.settings.get('theme_mode'));
@@ -504,12 +501,7 @@ void main() {
       reason: 'choosing is not saving',
     );
 
-    await tester.runAsync(() async {
-      await tester.tap(find.byKey(const ValueKey('sync-conflict-apply')));
-      await tester.pump();
-      await Future<void>.delayed(const Duration(milliseconds: 200));
-    });
-    await tester.pumpAndSettle();
+    await _apply(tester);
 
     expect(
       await tester.runAsync(() => repos.settings.get('theme_mode')),
@@ -1086,12 +1078,7 @@ void main() {
       await tester.pump();
       expect(apply().onPressed, isNotNull);
 
-      await tester.runAsync(() async {
-        await tester.tap(find.byKey(const ValueKey('sync-conflict-apply')));
-        await tester.pump();
-        await Future<void>.delayed(const Duration(milliseconds: 200));
-      });
-      await tester.pumpAndSettle();
+      await _apply(tester);
 
       expect(
         await tester.runAsync(() => repos.settings.get('custom_dialects')),
@@ -1148,12 +1135,7 @@ void main() {
       await _open(tester);
       await tester.tap(find.text('Another device'));
       await tester.pump();
-      await tester.runAsync(() async {
-        await tester.tap(find.byKey(const ValueKey('sync-conflict-apply')));
-        await tester.pump();
-        await Future<void>.delayed(const Duration(milliseconds: 200));
-      });
-      await tester.pumpAndSettle();
+      await _apply(tester);
     }
 
     testWidgets('the saved prompt is transient: it floats and times out '
@@ -1186,10 +1168,6 @@ void main() {
 
       await tester.tap(find.byKey(const ValueKey('sync-conflict-undo')));
       await tester.pumpAndSettle();
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)),
-      );
-      await tester.pumpAndSettle();
 
       expect(
         find.text(
@@ -1208,12 +1186,7 @@ void main() {
 
       await tester.tap(find.text('This device'));
       await tester.pump();
-      await tester.runAsync(() async {
-        await tester.tap(find.byKey(const ValueKey('sync-conflict-apply')));
-        await tester.pump();
-        await Future<void>.delayed(const Duration(milliseconds: 200));
-      });
-      await tester.pumpAndSettle();
+      await _apply(tester);
 
       expect(
         await tester.runAsync(() => repos.settings.get('theme_mode')),
@@ -1227,10 +1200,6 @@ void main() {
       await saveOtherDevicesTheme(tester, repos);
 
       await tester.tap(find.byKey(const ValueKey('sync-conflict-undo')));
-      await tester.pumpAndSettle();
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)),
-      );
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('sync-conflict-later')));
       await tester.pumpAndSettle();
