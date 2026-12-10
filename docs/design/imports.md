@@ -2455,7 +2455,8 @@ Which is which, derived from the code rather than from memory:
   each falls through unless the rest of its line reads:
   `_tcbShoulderRoundGroup` reads `All four right shoulder round 1` as a
   `shoulder_round` by `everyone`, and `First contra corner …` / `Second
-  contra corner …` by `firstCorners` / `secondCorners`; `_tcbChainShifting`
+  contra corner …` by `firstCorners` / `secondCorners` (a shoulder round
+  that names its own dancer, `… shoulder round partner`, stays `custom`); `_tcbChainShifting`
   keeps a chain's trailing `, shifting right to N2` as its note, after the
   chain's own (`to partner; shifting right to N2`); `_tcbTwirlToSwap` reads
   `Partner twirl to swap (ML,WR) (arky star through)` as `turn_as_couples`
@@ -2467,12 +2468,17 @@ Which is which, derived from the code rather than from memory:
   take or a pass by only (`P-1` and `N?` have no token and stay `custom`);
   `_tcbArky` reads the line without `arky` and notes `role2 on the left,
   role1 on the right` (the maintainer's "robin on the left, lark on the
-  right", stored in canonical role words so each dialect shows its own);
+  right", stored in canonical role words so each dialect shows its own),
+  and keeps a right and left through's `with neighbor` or `with partner` in
+  the note, since the move has no dancer slot;
   and `_tcbStarburst` reads `Starburst counterclockwise 1 (arc past N1)` as
   a `starburst` with that direction and `travel` (the couples it arcs
   past), the bracket as its note and `who`/`whom` marked assumed, since the
   line names nobody. A starburst of `1/2` stays `custom` *(agent's call: a
-  count of couples passed is whole)*. `parseFigureLines` also keeps
+  count of couples passed is whole)*. These six sit in `tcbFigureFrontEnd`,
+  which `figureFanOutFrontEnds` also tries, so a typed figure (free-text
+  entry), a CSV import and Re-check of custom figures read these wordings
+  too, as they do every earlier entry of that front end. `parseFigureLines` also keeps
   `Ones right shoulder round 1; woman one face out` as the shoulder round
   with the note `role2 one face out` (a two-clause line only, after a
   shoulder round only). `Ones do a right-hand Women chain to neighbor`
@@ -3880,7 +3886,7 @@ on this wave)*. The same pass reads a subject's `balance wave of two` as
 `balance` with the note `wave of two`, the maintainer's "the specified
 dancers balance, with hand set if specified": a one-hand code fills `hand`
 by the same rule, and a two-hand code (`(L;R)`) sets none and follows the
-note (`wave of two; L;R`). A wave of two with no subject (`Balance wave of
+note in its brackets (`wave of two; (L;R)`). A wave of two with no subject (`Balance wave of
 two (PR)`) stays custom.
 
 **A group's slide alone** (maintainer's ruling, 2026-12-10: a one-role slide

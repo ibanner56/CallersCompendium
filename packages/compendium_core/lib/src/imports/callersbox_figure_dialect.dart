@@ -2068,7 +2068,9 @@ final RegExp _tcbStandStillRe = RegExp(
 /// corner right shoulder round 1`: a shoulder round whose dancers the shared
 /// grammar does not name. `All four` is `everyone`; the first and second
 /// contra corners are `firstCorners` and `secondCorners`. Read only when the
-/// rest is a shoulder round.
+/// rest is a shoulder round that names no dancer of its own: in `First
+/// contra corner left shoulder round partner` the group would overwrite the
+/// line's `partner`, so it stays custom.
 FigureMatch? _tcbShoulderRoundGroup(String scrubbed) {
   final m = _tcbShoulderRoundGroupRe.firstMatch(scrubbed.trim());
   if (m == null) return null;
@@ -2079,7 +2081,10 @@ FigureMatch? _tcbShoulderRoundGroup(String scrubbed) {
       )];
   if (who == null) return null;
   final inner = _tcbReadWithout(m[2]!, _tcbShoulderRoundGroup);
-  if (inner == null || inner.forceCustom || inner.moveId != 'shoulder_round') {
+  if (inner == null ||
+      inner.forceCustom ||
+      inner.moveId != 'shoulder_round' ||
+      !inner.assumedSubject) {
     return null;
   }
   return FigureMatch(
@@ -2204,15 +2209,38 @@ final RegExp _tcbTrailingPairCodeRe = RegExp(
 /// the right" on the move (2026-12-10). The note is stored in canonical role
 /// words, `role2 on the left, role1 on the right`, as every note is, so each
 /// dialect shows its own role names. The rest of the line, without `arky`,
-/// must read on its own, or the line stays custom.
+/// must read on its own, or the line stays custom. A right and left through
+/// has no `who`, so its `with neighbor` / `with partner` is kept in the note
+/// (`with N2` already is), and the line loses nothing it held as text.
 FigureMatch? _tcbArky(String scrubbed) {
   final m = _tcbArkyRe.firstMatch(scrubbed.trim());
   if (m == null) return null;
   final rest = '${m[1] ?? ''}${m[2]!}';
-  final inner = _tcbReadWithout(rest, _tcbArky);
+  var inner = _tcbReadWithout(rest, _tcbArky);
   if (inner == null || inner.forceCustom) return null;
+  final withWhom = _tcbArkyWithRe.firstMatch(rest);
+  if (inner.moveId == 'right_left_through' &&
+      withWhom != null &&
+      !(inner.note ?? '').contains('with ')) {
+    inner = FigureMatch(
+      inner.moveId,
+      params: inner.params,
+      note: combineFigureNotes(
+        inner.note,
+        'with ${withWhom[1]!.toLowerCase()}',
+      ),
+      assumedSubject: inner.assumedSubject,
+    );
+  }
   return _withLeadingNote(inner, _tcbArkyNote);
 }
+
+/// A right and left through's `with neighbor` or `with partner`, group 1 the
+/// dancers.
+final RegExp _tcbArkyWithRe = RegExp(
+  r'\bwith\s+(neighbor|partner)\s*$',
+  caseSensitive: false,
+);
 
 /// `robin on the left, lark on the right`, in canonical role words.
 const String _tcbArkyNote = 'role2 on the left, role1 on the right';

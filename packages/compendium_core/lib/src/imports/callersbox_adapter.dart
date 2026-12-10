@@ -1730,7 +1730,8 @@ class CallersBoxAdapter implements SourceAdapter {
       if ((center != null && center != who) ||
           (centerHand != null && centerHand != direction)) {
         // A couple is not one of `twoPlaces`' choices: the pair is not this
-        // Rory O'More, and both lines read on their own.
+        // Rory O'More. The wave reads on its own, and the slide stays custom
+        // ([_oneRoleSlideAsRory] refuses it for the same disagreement).
         if (who == 'ones' || who == 'twos') return null;
         twoPlaces = who;
         who = null;
@@ -2543,8 +2544,8 @@ class CallersBoxAdapter implements SourceAdapter {
   /// wave-formation promotion claimed, becomes `balance` with that role and
   /// the note `long wave in center`, and since the 2026-12-10 survey the
   /// ones' or twos' too, with a one-hand code as `hand` (`Ones balance long
-  /// wave in center (1R)`, [_roleWaveBalance]): the role in the centre wave balances
-  /// where it stands, and a balance moves nobody, so no forming is asserted.
+  /// wave in center (1R)`, [_roleWaveBalance]): the role in the centre wave
+  /// balances where it stands, and a balance moves nobody, so no forming is asserted.
   /// This is the one balance-wave line that does not map onto a
   /// wave-formation move: `form_a_long_wave` defaults `in: true` and would
   /// assert the role stepping in. The free-text dialect already reads
@@ -2668,8 +2669,10 @@ class CallersBoxAdapter implements SourceAdapter {
   /// A role's or couple's balance where it stands, from a match of
   /// [_roleBalanceInCentreWaveRe] or [_roleBalanceInWaveOfTwoRe]: group 1 the
   /// subject, group 2 the dancer of a one-hand code, group 3 its hand, group
-  /// 4 a two-hand code (`L;R`), which no `hand` holds and is kept as the note
-  /// after [waveNote]. A code's dancer must be the subject's own (`1` the
+  /// 4 a two-hand code (`L;R`), which no `hand` holds and is kept, in its
+  /// brackets, as the note after [waveNote] (`wave of two; (L;R)`: bare, its
+  /// `;` would read as a note separator). The line's other fields
+  /// (progression, overrides) carry over. A code's dancer must be the subject's own (`1` the
   /// ones, `2` the twos, `M` the role1s, `W` the role2s) or absent, or the
   /// line stays custom (`null`): a hand held by other dancers is not the
   /// subject's.
@@ -2687,14 +2690,20 @@ class CallersBoxAdapter implements SourceAdapter {
       _ => null,
     };
     final twoHands = m[4]?.replaceAll(RegExp(r'\s+'), '');
-    return Figure(
+    return f.copyWith(
       move: 'balance',
       params: {
         'who': who,
         'hand': ?hand,
         'beats': ?(f.beats > 0 ? f.beats : null),
       },
-      note: combineFigureNotes(combineFigureNotes(waveNote, twoHands), f.note),
+      note: combineFigureNotes(
+        combineFigureNotes(
+          waveNote,
+          twoHands == null || twoHands.isEmpty ? null : '($twoHands)',
+        ),
+        f.note,
+      ),
     );
   }
 

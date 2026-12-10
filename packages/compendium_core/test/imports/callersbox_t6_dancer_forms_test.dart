@@ -117,8 +117,8 @@ void main() {
       ('Ones balance wave of two (1R)', 'ones', 'right', 'wave of two'),
       ('Women balance wave of two (WR)', 'role2s', 'right', 'wave of two'),
       ('Women balance wave of two (WL)', 'role2s', 'left', 'wave of two'),
-      ('Men balance wave of two (L;R)', 'role1s', null, 'wave of two; L;R'),
-      ('Women balance wave of two (R;L)', 'role2s', null, 'wave of two; R;L'),
+      ('Men balance wave of two (L;R)', 'role1s', null, 'wave of two; (L;R)'),
+      ('Women balance wave of two (R;L)', 'role2s', null, 'wave of two; (R;L)'),
     ]) {
       test('"$line" is a balance', () async {
         final f = await _importOne(line);
@@ -238,6 +238,19 @@ void main() {
       // Not corpus wording.
       expect(
         _one('Ones modified right shoulder round; woman one face out').isCustom,
+        isTrue,
+      );
+    });
+
+    test('a shoulder round that names its own dancer stays custom', () {
+      // Not corpus wording. The line's own `partner` would be overwritten by
+      // the group's dancers and lost.
+      expect(
+        _one('First contra corner left shoulder round partner').isCustom,
+        isTrue,
+      );
+      expect(
+        _one('All four right shoulder round partner 1 & 1/2').isCustom,
         isTrue,
       );
     });
@@ -363,11 +376,18 @@ void main() {
     // note is, so each dialect shows its own.
     const arky = 'role2 on the left, role1 on the right';
 
-    test('an arky right and left through', () {
-      final f = _one('Arky right and left through with neighbor');
-      expect(f.move, 'right_left_through');
-      expect(f.note, arky);
-    });
+    // `right_left_through` has no `who`, so the line's `with neighbor` is
+    // kept in the note: the line was lossless custom text before it read.
+    for (final (line, withWhom) in const [
+      ('Arky right and left through with neighbor', 'with neighbor'),
+      ('Arky right and left through with partner', 'with partner'),
+    ]) {
+      test('"$line" keeps "$withWhom"', () {
+        final f = _one(line);
+        expect(f.move, 'right_left_through');
+        expect(f.note, '$arky; $withWhom');
+      });
+    }
 
     test('an arky right and left through keeps its other note', () {
       final f = _one('Arky right and left through with neighbor N2');
