@@ -6,8 +6,9 @@
 /// criterion. See `docs/architecture.md` (execution model) and
 /// `docs/fundamentals.md` (domain state-model).
 ///
-/// This barrel exposes the domain model, geometry, and the operation
-/// framework; the compiler entry point lands with the engine phase.
+/// This barrel exposes the domain model, geometry, the operation framework,
+/// the compiler ([compile]) and the readers around it. An app showing whether
+/// a stored dance works needs only [verifyDance] (`src/io/verification.dart`).
 library;
 
 export 'src/domain/couple_number.dart';
@@ -32,6 +33,7 @@ export 'src/io/dance_json.dart';
 export 'src/io/failure_report.dart';
 export 'src/io/failure_report_page.dart';
 export 'src/io/roles_notation.dart';
+export 'src/io/verification.dart';
 export 'src/ops/diagnostics.dart';
 export 'src/ops/operation.dart';
 export 'src/ops/params.dart';

@@ -34,3 +34,21 @@ fvm dart format .        # format
 
 This package is a pure-Dart member of the CallersCompendium pub workspace,
 alongside `compendium_core`.
+
+## Checking a stored dance
+
+`verifyDance(dance)` (in `lib/src/io/verification.dart`) takes a
+`compendium_core` `Dance` and returns one of ADR-008 §3.1's five states:
+`Works`, `WorksIfProgressionAssumed`, `DoesNotProgress`, `FigureDidNotFit` or
+`CannotCheckYet`. Their figure indexes count the dance's top-level figures,
+and the three that can rest on an assumed progression list every figure
+Rubric assumed.
+It runs the same readings as the Caller's Box harness, carries no text (the
+app words each state itself), and never throws. Rubric has its own `Dance`
+type, so import one of the two packages with a prefix.
+
+One call is pure and synchronous. Timed once over the Caller's Box mirror on
+2026-12-09 (20,516 dances that import, one JIT run, not a benchmark): the
+median call took microseconds, because most of those dances stop before
+compiling (a free-text figure), and the 99th percentile took about 31 ms. A
+screen should run it off the UI thread.
