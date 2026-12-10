@@ -2556,7 +2556,12 @@ has to be judged in its own context.
   crossing subject as `who` and explicit loop direction as `hand`, scrubbed/
   canonicalized clause retained as a note, balance folded), hall + turn as couples
   (→ `ender: turnCouple`), hall + turn alone
-  (→ `ender: turnAlone` when dancer subjects agree), shoulder round + swing
+  (→ `ender: turnAlone` when dancer subjects agree), hall +
+  `Form cozy line[: …]` / `Form cloverleaf[: …]` (→ `ender: cozy` /
+  `cloverleaf`, the words after the colon kept as the note), hall +
+  `<dancer> right hand high and left hand low || <dancer> turn alone`
+  (→ `ender: rightHandHigh`, the hand-high clause kept as the note; a left
+  hand high stays its own figure), shoulder round + swing
   (→ meltdown swing with adjacent source beats), balance wave + slide
   (→ balanced Rory O'More; a slide whose role or ends `slide two places`,
   TCB #1797's `Slide left, women slide two places (…)`, fills `twoPlaces`
