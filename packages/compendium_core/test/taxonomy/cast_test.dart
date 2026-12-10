@@ -387,6 +387,9 @@ void main() {
         'Ones cast down (past twos) (past threes)',
         // Not a count of couples: two dancers of one role.
         'role1s cast up to place (past two role2s)',
+        // A plural with no number states no count.
+        'Ones cast down (past couples)',
+        'Ones cast down (past top couples)',
       ]) {
         expect(tcb(line).isCustom, isTrue, reason: line);
       }

@@ -1898,7 +1898,8 @@ const Map<String, String> _tcbForwardAndBackFormations = {
 /// A ring with its size (`in a ring of six`, `in a big ring of eight`), group 1
 /// the size as written. Only an even count of four to twelve dancers, in
 /// words, is a size: the corpus never writes one in digits, and
-/// [_tcbGroupForwardAndBackRe]'s phrase is letters only, so `In a ring of 6`
+/// [_tcbGroupForwardAndBackRe]'s phrase is words of letters (each may be
+/// quoted, as `"cozy"`), so `In a ring of 6`
 /// stays custom.
 final RegExp _tcbSizedRingRe = RegExp(
   r'^in a (?:big )?ring of (four|six|eight|ten|twelve)$',
@@ -1906,7 +1907,7 @@ final RegExp _tcbSizedRingRe = RegExp(
 
 /// Group 1 the formation phrase (looked up in [_tcbForwardAndBackFormations],
 /// or a [_tcbSizedRingRe] ring), group 2 `and back` when the dancers come back,
-/// group 3 the trailing annotations. Each annotation body is capped at 120
+/// group 3 `with two-step`, group 4 the trailing annotations. Each annotation body is capped at 120
 /// characters, as [_annotationRe]'s is.
 final RegExp _tcbGroupForwardAndBackRe = RegExp(
   r'^((?:in\s+)?[a-z]+(?:\s+"?[a-z]+"?){0,5}?)\s*,?\s+(?:go\s+)?forward(\s+and\s+back)?'
@@ -2222,11 +2223,6 @@ final RegExp _castPastRe = RegExp(
   caseSensitive: false,
 );
 
-/// One item of a `(past …)` list: a numbered dancer code (`N2`, `W1`, `M3`,
-/// `S1`, `C1`, `P2`), a group (`ones` … `fives`, `partner`, `shadow`,
-/// `neighbor`), or a code and a group together in either order (`N2 twos`,
-/// `shadow S1`). Every form the 1,563 public dances that mention a cast write,
-/// except the ones [_tcbCast] deliberately leaves custom.
 /// How many places one `(past …)` item counts for: one for a dancer or group
 /// ([_castPastItemRe]), or the number of couples a `top couple` / `top two
 /// couples` item names. `null` for anything else, which keeps the line custom.
@@ -2238,9 +2234,11 @@ int? _castPastItemCount(String item) {
   return count == null ? 1 : _castCoupleCounts[count.toLowerCase()];
 }
 
-/// `top couple`, `top two couples`, `two couples`: group 1 the count, if any.
+/// `top couple`, `one couple`, `top two couples`, `2 couples`: group 1 the
+/// count of a plural. A singular is one couple; a plural must state its count,
+/// so a bare `couples` keeps the line custom.
 final RegExp _castPastCouplesRe = RegExp(
-  r'^(?:top\s+)?(?:(one|two|three|four|1|2|3|4)\s+)?couples?$',
+  r'^(?:top\s+)?(?:(?:one\s+|1\s+)?couple|(two|three|four|2|3|4)\s+couples)$',
   caseSensitive: false,
 );
 
@@ -2268,6 +2266,11 @@ final RegExp _castInvertingRe = RegExp(
   caseSensitive: false,
 );
 
+/// One item of a `(past …)` list: a numbered dancer code (`N2`, `W1`, `M3`,
+/// `S1`, `C1`, `P2`), a group (`ones` … `fives`, `partner`, `shadow`,
+/// `neighbor`), or a code and a group together in either order (`N2 twos`,
+/// `shadow S1`). Every form the 1,563 public dances that mention a cast write,
+/// except the ones [_tcbCast] deliberately leaves custom.
 final RegExp _castPastItemRe = RegExp(
   r'^(?:(?:[mwnpsc]\d\s+)?(?:ones|twos|threes|fours|fives|partners?|shadows?|neighbors?)(?:\s+[mwnpsc]\d)?|[mwnpsc]\d)$',
   caseSensitive: false,
