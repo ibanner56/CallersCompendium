@@ -2824,8 +2824,10 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
 
   /// Records the commit's progress for the committing view. Ignored once the
   /// screen has gone, or has left the committing phase.
+  /// An empty batch reports `0 / 0` as its dances finish, before the
+  /// programs, which are the slow part; it keeps the spinner instead.
   void _onCommitProgress(int done, int total) {
-    if (!mounted || _phase != _Phase.committing) return;
+    if (!mounted || _phase != _Phase.committing || total == 0) return;
     setState(() => _commitProgress = (done, total));
   }
 
@@ -2839,8 +2841,9 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     setState(() {
       // Determinate from the first frame: `0 / total` until the first record
       // lands, instead of a spinner that only turns into a count later.
-      // A batch with no dances (a Dance Organiser file's events alone)
-      // has no count to show either.
+      // A batch with no dances (a Dance Organiser file's events alone, or a
+      // `.USR` re-import of its sets alone) has no count to show either;
+      // [_onCommitProgress] keeps the spinner for it.
       _commitProgress = sharedBundle == null && commitBatch.records.isNotEmpty
           ? (0, commitBatch.records.length)
           : null;
@@ -3798,7 +3801,8 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
 
   /// Whether leaving now would throw away a review: the review phase with
   /// something on it to decide. Mirrors the branches of [_buildReview] that
-  /// show rows; its error and "no dances" messages hold nothing to lose, so
+  /// show rows, a shared bundle's programs or a Dance Organiser file's
+  /// events; its error and "no dances" messages hold nothing to lose, so
   /// leaving them does not ask.
   bool get _hasReviewToLose {
     if (!widget.isActive || _phase != _Phase.review || _planError != null) {
@@ -3808,6 +3812,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     if (batch == null) return false;
     if (batch.records.isNotEmpty) return true;
     if (_titleList?.rows.isNotEmpty ?? false) return true;
+    if ((_doEventsPreview?.events ?? 0) > 0) return true;
     return batch.errors.isEmpty &&
         (_effectiveSharedBundle?.archive.programs.isNotEmpty ?? false);
   }
@@ -4459,14 +4464,15 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
           banner: batchWarnings,
         );
       }
-      // A Dance Organiser file can hold events and no dances (#2807): its
-      // events still come across as programs, so offer them.
-      if (_doEventsPreview case final preview?
-          when unreadable.isEmpty && preview.events > 0) {
+      // A Dance Organiser file can hold events and no dances (#2807), or
+      // dances none of which could be read: its events still come across as
+      // programs, so offer them, as the reader reads either without the other.
+      if (_doEventsPreview case final preview? when preview.events > 0) {
         return _buildDanceOrganiserEventsOnlyReview(
           context,
           preview,
           banner: batchWarnings,
+          unreadable: unreadable,
         );
       }
       return _buildMessage(
@@ -4961,13 +4967,15 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     );
   }
 
-  /// The review of a Dance Organiser file with events and no dances: the
-  /// events card alone, and Import while its events are ticked. Commits
-  /// through the same [_commit] as a file with dances, with no dance rows.
+  /// The review of a Dance Organiser file with events and no dances to
+  /// import: the events card, any dance rows that could not be read, and
+  /// Import while its events are ticked. Commits through the same [_commit]
+  /// as a file with dances, with no dance rows.
   Widget _buildDanceOrganiserEventsOnlyReview(
     BuildContext context,
     _DanceOrganiserEventsPreview preview, {
     Widget? banner,
+    List<ImportError> unreadable = const [],
   }) {
     final l10n = AppLocalizations.of(context);
     return Column(
@@ -4976,7 +4984,11 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
           child: ListView(
             key: const ValueKey('import-review-list'),
             padding: const EdgeInsets.all(AppSpacing.sm),
-            children: [?banner, _buildDanceOrganiserEvents(context, preview)],
+            children: [
+              ?banner,
+              if (unreadable.isNotEmpty) _buildBatchErrors(context, unreadable),
+              _buildDanceOrganiserEvents(context, preview),
+            ],
           ),
         ),
         SafeArea(

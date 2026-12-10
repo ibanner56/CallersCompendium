@@ -1,3 +1,5 @@
+import 'dart:isolate';
+
 import 'package:compendium_app/src/data/dance_organiser_events_worker.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,7 +7,20 @@ import 'package:flutter_test/flutter_test.dart';
 /// The review's events card is counted on a worker isolate (#2807); what
 /// crosses to it must be sendable. Every value is synthetic, as every Dance
 /// Organiser fixture must be.
+/// Set by work run on [runDanceOrganiserWorkOnWorker]: a worker isolate has
+/// its own copy, so this one stays false.
+bool _touched = false;
+
 void main() {
+  test('the production runner runs the work on another isolate', () async {
+    final name = await runDanceOrganiserWorkOnWorker(() {
+      _touched = true;
+      return Isolate.current.debugName;
+    });
+    expect(_touched, isFalse);
+    expect(name, isNot(Isolate.current.debugName));
+  });
+
   Map<String, Object?> event(int year, String venue) => {
     'EDate': DateTime.utc(year, 5, 1),
     'Event': 'Club Night',

@@ -158,7 +158,10 @@ class DanceOrganiserImporter {
 
   /// Where the events' programs are built ([buildDanceOrganiserPrograms]):
   /// a file at [kDanceOrganiserMaxEvents] takes over a second, so the app
-  /// builds them off the UI isolate. The writes stay here.
+  /// builds them off the UI isolate. The writes stay here. The commit's
+  /// `newId` runs there too, so with another isolate it must not depend on
+  /// state shared with this one (a counter would mint the same ids twice);
+  /// the app's `uuidV4` does not.
   final DanceOrganiserWorkRunner runWork;
 
   /// Where an import with events writes its programs (#2807); required for

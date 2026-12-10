@@ -2216,12 +2216,20 @@ dances record none (#2806), so importing a file again creates its programs
 again. The review's events card has a box to leave the events out; it is on
 by default.
 
-**A file with events and no dances** gets a review of the events card alone
+**A file with events and no dances** (the maintainer asked for this fixed,
+2026-12-10), or with dances none of which could be read, gets a review of the
+events card, with any unreadable rows above it
 (`_buildDanceOrganiserEventsOnlyReview` in `import_review_screen.dart`),
-whose Import commits an empty dance batch with the events, rather than the
-"no dances" message.
+rather than the "no dances" message; its Import commits an empty dance batch
+with the events, under a spinner rather than a `0 / 0` count, and leaving it
+asks to discard it. Offering the events beside unreadable dances is Claude's
+call, as the reader reads either table without the other; the alternative was
+the shared bundle's rule, which offers its programs only when nothing failed.
 
-**Built off the UI isolate.** A file at the cap (`kDanceOrganiserMaxEvents`,
+**Built off the UI isolate** (the maintainer asked for a look at how the
+`.USR` import handles large files, 2026-12-10; building on a worker is
+Claude's call, the alternative being a review card that only counts rows, as
+the `.USR` review counts sets). A file at the cap (`kDanceOrganiserMaxEvents`,
 20,000 events) took about 1.2 seconds to build in a desktop JIT run, so the
 review's events card (`summariseDanceOrganiserEvents`) and the commit
 (`DanceOrganiserImporter.runWork`) build the programs on a short-lived
@@ -2231,6 +2239,8 @@ worker (`danceOrganiserWorkRunner`, `Isolate.run`) in
 time. The importer hands the worker only the rows and plain values
 (`_buildPrograms` is static), since its repositories hold a database that
 cannot be sent; the venue plan and the writes stay on the UI isolate. The
+commit's `newId` runs on the worker too, so it must not count from state the
+UI isolate also uses; the app passes `uuidV4`. The
 `.USR` import builds its programs (`buildCcPrograms`) on the UI isolate at
 commit, and only reads its file on a worker.
 

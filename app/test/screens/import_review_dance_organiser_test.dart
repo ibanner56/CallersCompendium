@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:compendium_app/src/data/dance_organiser_events_worker.dart';
@@ -390,6 +391,63 @@ void _eventTests() {
       (p) => p.title == 'Example Club: Club Night',
     );
     expect(club.slots.single.text, 'Alpha Reel');
+  });
+
+  testWidgets('leaving the events-only review asks to discard it', (
+    tester,
+  ) async {
+    await _toReview(
+      tester,
+      openTestRepositories(),
+      events: _events(),
+      rows: const [],
+    );
+    await tester.state<NavigatorState>(find.byType(Navigator)).maybePop();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('import-leave-dialog')), findsOneWidget);
+  });
+
+  testWidgets('an events-only commit shows a spinner, not "0 / 0", while '
+      'the events are built', (tester) async {
+    final gate = Completer<void>();
+    var runs = 0;
+    // The review's card builds at once; the commit's build waits on [gate].
+    danceOrganiserWorkRunner = <T>(T Function() work) async {
+      if (++runs > 1) await gate.future;
+      return work();
+    };
+    final repos = openTestRepositories();
+    await _toReview(tester, repos, events: _events(), rows: const []);
+    await tester.tap(find.byKey(const ValueKey('import-commit-button')));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump();
+    }
+    expect(runs, 2);
+    expect(find.byKey(const ValueKey('import-committing')), findsOneWidget);
+    expect(find.byKey(const ValueKey('import-commit-progress')), findsNothing);
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(await repos.programs.listAll(), hasLength(2));
+  });
+
+  testWidgets('a file whose dances cannot be read still offers its events', (
+    tester,
+  ) async {
+    final repos = openTestRepositories();
+    await _toReview(
+      tester,
+      repos,
+      events: _events(),
+      rows: const [
+        {'Title': '', 'Format': 'Square', 'Style': 'American'},
+      ],
+    );
+    expect(find.byKey(const ValueKey('import-batch-errors')), findsOneWidget);
+    expect(find.byKey(const ValueKey('do-events')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('import-commit-button')));
+    await tester.pumpAndSettle();
+    expect(await repos.dances.listAll(), isEmpty);
+    expect(await repos.programs.listAll(), hasLength(2));
   });
 
   testWidgets('the events card and the commit build the programs on the '
