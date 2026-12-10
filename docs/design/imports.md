@@ -3398,7 +3398,8 @@ ECD dance.
   as before, a size with no fraction is not read. `slip up`/`slip down` is a
   galop; `slip left` stays a slipping circle. `lead up a double` stays
   custom: a lead holds no distance, and is not always a forward and back
-  (the maintainer, 10 December 2026). `down the middle` after
+  (the maintainer, 10 December 2026); its shape is an open question
+  ([ADR-006 §9.6](../adr/006-english-country-dance-canonical-grammar.md#96-open-the-shape-of-a-lead-10-december-2026)). `down the middle` after
   a lead or a galop adds nothing to `down`. `Lines fall back` states no
   dancers, as `lines` before a forward and back does not (§7.5). `with X` after
   a movement whose `who` is the pair and which has no `whom` (back to back,

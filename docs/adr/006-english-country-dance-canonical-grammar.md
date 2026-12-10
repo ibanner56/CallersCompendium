@@ -8,7 +8,8 @@
   points 1, 2, 5 and 6) are revised by
   [ADR-009](009-ecd-formations-aligned-with-ecddb.md), proposed
   8 December 2026, which also corrects this record's account of ECDDB
-  (§2).
+  (§2). One question is open again: the shape of a lead (§9.6, 10 December
+  2026).
 - **Roadmap item**: "ECD and Squares support" (Later milestones in
   [ROADMAP.md](../ROADMAP.md))
 - **Deciders**: Maintainers, with community review
@@ -23,6 +24,13 @@ readers outside this repository. In the template's terms: §1.1 and §2–§3
 are the *context* (§1.1 states the requirements), §5–§7 and §12 the
 *decision*, §3 and §5 the *rationale*, and §9–§10 the *consequences* and
 *revisit triggers*.
+
+### What changed when the line reader met a lead with a distance (10 December 2026)
+
+The maintainer opened one question (§9.6): the shape of `lead`, which has no
+distance, although callers write "lead up a double". It is to be put to
+ECDDB's maintainers before it is answered. Until then the line reader keeps
+"lead up a double" as source text.
 
 ### What changed when cast was aligned with contra (19 November 2026)
 
@@ -159,7 +167,8 @@ request that made it.
 6. [Shared parameter vocabulary](#6-shared-parameter-vocabulary)
 7. [The figure registry](#7-the-figure-registry)
 8. [Worked examples](#8-worked-examples)
-9. [Answers to the open questions](#9-answers-to-the-open-questions)
+9. [Answers to the open questions](#9-answers-to-the-open-questions) (§9.6
+   is open)
 10. [Out of scope](#10-out-of-scope)
 11. [How to respond](#11-how-to-respond)
 12. [Implementation decisions](#12-implementation-decisions)
@@ -1450,6 +1459,42 @@ shape from the start, so that re-reading a contra-imported English dance
    nothing: an unstated shoulder stays unstated.
 
 The taxonomy had not been released, so its version 1 was amended in place
+([figure-taxonomy.md](../design/figure-taxonomy.md#ecd-taxonomy-versions)).
+
+### 9.6 Open: the shape of a lead (10 December 2026)
+
+**Status: open.** The maintainer opened this question on 10 December 2026,
+to be put to ECDDB's maintainers for input before it is answered (§11).
+
+`lead` (§7.5) holds `who`, `where` (`up`, `down`, `out`, `toTheMiddle`,
+`back`), `whom` (the route, "lead through 2s") and `destination`. Measuring
+the line reader against a large set of English dance instructions showed
+wordings it cannot hold:
+
+- **A distance.** "Lead up a double" is common, usually followed by "and
+  fall back" or "and back". The distance stated is nearly always a double;
+  a single is rare. `lead` has no `distance`, and `forward_and_back` is not
+  always the same movement (the maintainer, 10 December 2026), so such a
+  line stays source text.
+- **More directions.** Callers also lead in, away, forward, across and
+  between, which `where` does not list.
+- **The dancer led.** "Lead partner up a double" names who is led, which
+  is neither `who` nor the route `whom`.
+- **"In the lead"** names who goes first in a chase or a hey. It is not the
+  movement, and is out of scope here.
+
+Questions for review:
+
+1. Should `lead` gain `distance` (`double`, `single`), as `fall_back` has?
+   Then "lead up a double and fall back" is a lead and a fall back, and
+   "lead up a double and back" a lead and a lead back.
+2. Or is "lead up a double and back" a forward and back led by the hand,
+   better held by `forward_and_back` with a flag?
+3. Which further `where` values does a lead need?
+4. Does the dancer led need a parameter, or is "lead partner" always the
+   partners leading together (`who = partners`)?
+
+Any answer is a taxonomy change with a version bump
 ([figure-taxonomy.md](../design/figure-taxonomy.md#ecd-taxonomy-versions)).
 
 ## 10. Out of scope
