@@ -13,6 +13,7 @@ import 'package:compendium_core/compendium_core.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/fake_clock.dart';
 import '../support/noop_sync_transport.dart';
 import '../support/test_repositories.dart';
 
@@ -229,18 +230,21 @@ void main() {
       });
     }
 
-    test('the retry runs a pass of its own when the wait is over', () async {
-      final controller = await paired([
-        _failed(SyncFailureCause.unreachable),
-        _completed,
-      ]);
-      await controller.syncNow();
-      await Future<void>.delayed(_backoff[0] * 3);
+    testOnFakeClock(
+      'the retry runs a pass of its own when the wait is over',
+      () async {
+        final controller = await paired([
+          _failed(SyncFailureCause.unreachable),
+          _completed,
+        ]);
+        await controller.syncNow();
+        await Future<void>.delayed(_backoff[0] * 3);
 
-      expect(coordinator.triggers, [SyncTrigger.manual, SyncTrigger.retry]);
-      expect(controller.lastResult?.status, SyncPassStatus.completed);
-      expect(controller.pendingRetryDelay, isNull);
-    });
+        expect(coordinator.triggers, [SyncTrigger.manual, SyncTrigger.retry]);
+        expect(controller.lastResult?.status, SyncPassStatus.completed);
+        expect(controller.pendingRetryDelay, isNull);
+      },
+    );
 
     test('each consecutive failure waits twice as long, up to the last '
         'step, which repeats', () async {
@@ -363,20 +367,23 @@ void main() {
       expect(controller.pendingRetryDelay, kSyncRetryAfterCeiling);
     });
 
-    test('a needs-you failure cancels a retry already pending', () async {
-      final controller = await paired([
-        _failed(SyncFailureCause.unreachable),
-        _failed(SyncFailureCause.storeFull),
-      ]);
-      await controller.syncNow();
-      expect(controller.pendingRetryDelay, isNotNull);
-      await controller.syncNow();
-      expect(controller.pendingRetryDelay, isNull);
-      await Future<void>.delayed(_backoff[0] * 3);
-      expect(coordinator.triggers, [SyncTrigger.manual, SyncTrigger.manual]);
-    });
+    testOnFakeClock(
+      'a needs-you failure cancels a retry already pending',
+      () async {
+        final controller = await paired([
+          _failed(SyncFailureCause.unreachable),
+          _failed(SyncFailureCause.storeFull),
+        ]);
+        await controller.syncNow();
+        expect(controller.pendingRetryDelay, isNotNull);
+        await controller.syncNow();
+        expect(controller.pendingRetryDelay, isNull);
+        await Future<void>.delayed(_backoff[0] * 3);
+        expect(coordinator.triggers, [SyncTrigger.manual, SyncTrigger.manual]);
+      },
+    );
 
-    test(
+    testOnFakeClock(
       'a retry the connection gate suppresses waits for the next trigger',
       () async {
         final controller = await paired([
@@ -395,20 +402,25 @@ void main() {
       },
     );
 
-    test('an automatic retry on a metered connection is suppressed while '
-        'WiFi-only is on', () async {
-      final controller = await paired([_failed(SyncFailureCause.unreachable)]);
-      await controller.syncNow();
-      network.kind = SyncNetworkKind.metered;
-      await Future<void>.delayed(_backoff[0] * 3);
+    testOnFakeClock(
+      'an automatic retry on a metered connection is suppressed while '
+      'WiFi-only is on',
+      () async {
+        final controller = await paired([
+          _failed(SyncFailureCause.unreachable),
+        ]);
+        await controller.syncNow();
+        network.kind = SyncNetworkKind.metered;
+        await Future<void>.delayed(_backoff[0] * 3);
 
-      expect(coordinator.triggers, [SyncTrigger.manual]);
-      expect(
-        controller.wifiSettingRequests.value,
-        0,
-        reason: 'only a manual attempt is routed to the setting',
-      );
-    });
+        expect(coordinator.triggers, [SyncTrigger.manual]);
+        expect(
+          controller.wifiSettingRequests.value,
+          0,
+          reason: 'only a manual attempt is routed to the setting',
+        );
+      },
+    );
 
     group('is cancelled', () {
       Future<void> expectCancelled(
@@ -426,24 +438,24 @@ void main() {
         );
       }
 
-      test('when sync is turned off', () async {
+      testOnFakeClock('when sync is turned off', () async {
         final controller = await paired([_failed(SyncFailureCause.timedOut)]);
         await expectCancelled(controller, () => controller.setEnabled(false));
       });
 
-      test('when this device disconnects', () async {
+      testOnFakeClock('when this device disconnects', () async {
         final controller = await paired([_failed(SyncFailureCause.timedOut)]);
         await expectCancelled(controller, controller.detach);
       });
 
-      test('when the store is wiped', () async {
+      testOnFakeClock('when the store is wiped', () async {
         final controller = await paired([_failed(SyncFailureCause.timedOut)]);
         // The wipe itself fails at the server; the retry is cancelled at the
         // start of the attempt either way.
         await expectCancelled(controller, controller.wipeStore);
       });
 
-      test('when the controller is disposed', () async {
+      testOnFakeClock('when the controller is disposed', () async {
         final controller = await paired([
           _failed(SyncFailureCause.timedOut),
         ], disposeInTearDown: false);

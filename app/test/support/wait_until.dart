@@ -11,7 +11,9 @@ import 'package:flutter_test/flutter_test.dart';
 /// The timeout is not a measurement. It is far above what any machine needs,
 /// only decides how long a failing test takes to say so, and is below the
 /// test runner's own 30 s limit so this message is the one reported. Widget
-/// tests use `pumpUntil` (`pump_until.dart`) instead.
+/// tests use `pumpUntil` (`pump_until.dart`) instead, and a test whose code
+/// waits only on timers should run on a fake clock (`fake_clock.dart`), where
+/// a check that something did not happen can be made.
 Future<void> waitUntil(
   bool Function() condition, {
   required String description,

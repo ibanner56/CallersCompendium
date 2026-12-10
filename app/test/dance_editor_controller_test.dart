@@ -10,6 +10,7 @@ import 'package:compendium_app/src/data/display_defaults.dart';
 import 'package:compendium_app/src/data/validation_issue_labels.dart';
 import 'package:compendium_app/src/screens/dance_editor/dance_editor_controller.dart';
 
+import 'support/fake_clock.dart';
 import 'support/test_repositories.dart';
 import 'support/new_dance_draft.dart';
 import 'figures_support.dart';
@@ -20,9 +21,10 @@ import 'figures_support.dart';
 /// complements the widget-level `editor_autosave_undo_test.dart` by exercising
 /// the extracted controller in isolation.
 ///
-/// The controller's debounce timers are real [Timer]s, so tests build it with a
-/// short [testDebounce] and wait a little past that window (`settleDebounce`)
-/// to let them fire.
+/// Tests build the controller with a short [testDebounce]. A test that waits a
+/// fixed time for its debounce timers (`settleDebounce`) runs on a fake clock
+/// (`testOnFakeClock`), so the timers have fired when the wait ends. One that
+/// polls until the draft is written (`draftPersisted`) may run on real timers.
 void main() {
   const testDebounce = Duration(milliseconds: 10);
   final now = DateTime.utc(2026, 1, 1);
@@ -55,7 +57,9 @@ void main() {
   }
 
   /// Waits past the injected undo/autosave [testDebounce] window, then lets the
-  /// async draft write settle.
+  /// async draft write settle. Its callers run on a fake clock
+  /// ([testOnFakeClock]), so the timer has fired when the wait ends, however
+  /// loaded the machine is.
   Future<void> settleDebounce() => Future<void>.delayed(testDebounce * 2);
 
   /// Polls until the autosave draft exists (or times out), tolerating the async
@@ -387,112 +391,121 @@ void main() {
       expect(controller.phraseController.text, '6*8*2');
     });
 
-    test('a draft restored while the dance is another form keeps phrases the '
-        'Meter left alone', () async {
-      final repos = openTestRepositories();
-      final first = await openEnglish(
-        repos,
-        meter: '3/4',
-        phraseStructure: '6*8*2',
-      );
-      first.setForm(DanceForm.contra);
-      expect(await draftPersisted(repos, first.draftKey), isTrue);
-      await settleDebounce();
-      first.dispose();
+    testOnFakeClock(
+      'a draft restored while the dance is another form keeps phrases the '
+      'Meter left alone',
+      () async {
+        final repos = openTestRepositories();
+        final first = await openEnglish(
+          repos,
+          meter: '3/4',
+          phraseStructure: '6*8*2',
+        );
+        first.setForm(DanceForm.contra);
+        expect(await draftPersisted(repos, first.draftKey), isTrue);
+        await settleDebounce();
+        first.dispose();
 
-      final second = DanceEditorController(
-        repositories: repos,
-        danceId: 'd1',
-        dialects: DialectsByForm.all(Dialect.larksRobins),
-        debounce: testDebounce,
-      );
-      addTearDown(second.dispose);
-      await second.load(
-        dance: await repos.dances.getById('d1'),
-        fieldDefs: const [],
-      );
-      second.applyRestoredDraft(second.pendingDraft!);
-      expect(second.form, DanceForm.contra);
-      second.setForm(DanceForm.ecd);
-      expect(second.phraseController.text, '6*8*2');
-    });
+        final second = DanceEditorController(
+          repositories: repos,
+          danceId: 'd1',
+          dialects: DialectsByForm.all(Dialect.larksRobins),
+          debounce: testDebounce,
+        );
+        addTearDown(second.dispose);
+        await second.load(
+          dance: await repos.dances.getById('d1'),
+          fieldDefs: const [],
+        );
+        second.applyRestoredDraft(second.pendingDraft!);
+        expect(second.form, DanceForm.contra);
+        second.setForm(DanceForm.ecd);
+        expect(second.phraseController.text, '6*8*2');
+      },
+    );
 
-    test('a draft written before it recorded the Meter\'s beats still '
-        'restores, and the Meter applies as for a dance just opened', () async {
-      final repos = openTestRepositories();
-      final first = await openEnglish(
-        repos,
-        meter: '3/4',
-        phraseStructure: '6*8*2',
-      );
-      first.setForm(DanceForm.contra);
-      expect(await draftPersisted(repos, first.draftKey), isTrue);
-      await settleDebounce();
-      first.dispose();
-      // The draft as a build before the key wrote it.
-      final json =
-          jsonDecode(await repos.settings.get('editor_draft:d1') as String)
-              as Map<String, Object?>;
-      json.remove('meterBeatsApplied');
-      await repos.settings.set('editor_draft:d1', jsonEncode(json));
+    testOnFakeClock(
+      'a draft written before it recorded the Meter\'s beats still '
+      'restores, and the Meter applies as for a dance just opened',
+      () async {
+        final repos = openTestRepositories();
+        final first = await openEnglish(
+          repos,
+          meter: '3/4',
+          phraseStructure: '6*8*2',
+        );
+        first.setForm(DanceForm.contra);
+        expect(await draftPersisted(repos, first.draftKey), isTrue);
+        await settleDebounce();
+        first.dispose();
+        // The draft as a build before the key wrote it.
+        final json =
+            jsonDecode(await repos.settings.get('editor_draft:d1') as String)
+                as Map<String, Object?>;
+        json.remove('meterBeatsApplied');
+        await repos.settings.set('editor_draft:d1', jsonEncode(json));
 
-      final second = DanceEditorController(
-        repositories: repos,
-        danceId: 'd1',
-        dialects: DialectsByForm.all(Dialect.larksRobins),
-        debounce: testDebounce,
-      );
-      addTearDown(second.dispose);
-      await second.load(
-        dance: await repos.dances.getById('d1'),
-        fieldDefs: const [],
-      );
-      second.applyRestoredDraft(second.pendingDraft!);
-      expect(second.form, DanceForm.contra);
-      expect(second.phraseController.text, '6*8*2');
-      expect(second.meterController.text, '3/4');
-      second.setForm(DanceForm.ecd);
-      expect(second.phraseController.text, '6*8*3');
-    });
+        final second = DanceEditorController(
+          repositories: repos,
+          danceId: 'd1',
+          dialects: DialectsByForm.all(Dialect.larksRobins),
+          debounce: testDebounce,
+        );
+        addTearDown(second.dispose);
+        await second.load(
+          dance: await repos.dances.getById('d1'),
+          fieldDefs: const [],
+        );
+        second.applyRestoredDraft(second.pendingDraft!);
+        expect(second.form, DanceForm.contra);
+        expect(second.phraseController.text, '6*8*2');
+        expect(second.meterController.text, '3/4');
+        second.setForm(DanceForm.ecd);
+        expect(second.phraseController.text, '6*8*3');
+      },
+    );
 
-    test('an English draft written before it recorded the Meter\'s beats '
-        'takes them from its Meter', () async {
-      final repos = openTestRepositories();
-      final first = await openEnglish(
-        repos,
-        meter: '3/4',
-        phraseStructure: '6*8*2',
-      );
-      first.titleController.text = 'Triple Time, reworked';
-      first.onTextEdited();
-      expect(await draftPersisted(repos, first.draftKey), isTrue);
-      await settleDebounce();
-      first.dispose();
-      final json =
-          jsonDecode(await repos.settings.get('editor_draft:d1') as String)
-              as Map<String, Object?>;
-      expect(json.remove('meterBeatsApplied'), 3);
-      await repos.settings.set('editor_draft:d1', jsonEncode(json));
+    testOnFakeClock(
+      'an English draft written before it recorded the Meter\'s beats '
+      'takes them from its Meter',
+      () async {
+        final repos = openTestRepositories();
+        final first = await openEnglish(
+          repos,
+          meter: '3/4',
+          phraseStructure: '6*8*2',
+        );
+        first.titleController.text = 'Triple Time, reworked';
+        first.onTextEdited();
+        expect(await draftPersisted(repos, first.draftKey), isTrue);
+        await settleDebounce();
+        first.dispose();
+        final json =
+            jsonDecode(await repos.settings.get('editor_draft:d1') as String)
+                as Map<String, Object?>;
+        expect(json.remove('meterBeatsApplied'), 3);
+        await repos.settings.set('editor_draft:d1', jsonEncode(json));
 
-      final second = DanceEditorController(
-        repositories: repos,
-        danceId: 'd1',
-        dialects: DialectsByForm.all(Dialect.larksRobins),
-        debounce: testDebounce,
-      );
-      addTearDown(second.dispose);
-      await second.load(
-        dance: await repos.dances.getById('d1'),
-        fieldDefs: const [],
-      );
-      second.applyRestoredDraft(second.pendingDraft!);
-      expect(second.titleController.text, 'Triple Time, reworked');
-      // The Meter's 3/4 counted these phrases, so a word added to it is no
-      // change to them.
-      second.meterController.text = '3/4 waltz';
-      second.onMeterChanged();
-      expect(second.phraseController.text, '6*8*2');
-    });
+        final second = DanceEditorController(
+          repositories: repos,
+          danceId: 'd1',
+          dialects: DialectsByForm.all(Dialect.larksRobins),
+          debounce: testDebounce,
+        );
+        addTearDown(second.dispose);
+        await second.load(
+          dance: await repos.dances.getById('d1'),
+          fieldDefs: const [],
+        );
+        second.applyRestoredDraft(second.pendingDraft!);
+        expect(second.titleController.text, 'Triple Time, reworked');
+        // The Meter's 3/4 counted these phrases, so a word added to it is no
+        // change to them.
+        second.meterController.text = '3/4 waltz';
+        second.onMeterChanged();
+        expect(second.phraseController.text, '6*8*2');
+      },
+    );
 
     test('a contra dance saved with a Meter takes its beats when it is made '
         'English', () async {
@@ -616,29 +629,32 @@ void main() {
       );
     });
 
-    test('one Undo takes back the Meter, the phrases and the counts, and '
-        'Redo puts them all back', () async {
-      for (final settle in [false, true]) {
-        final repos = openTestRepositories();
-        final controller = await openDance(repos);
-        addTearDown(controller.dispose);
+    testOnFakeClock(
+      'one Undo takes back the Meter, the phrases and the counts, and '
+      'Redo puts them all back',
+      () async {
+        for (final settle in [false, true]) {
+          final repos = openTestRepositories();
+          final controller = await openDance(repos);
+          addTearDown(controller.dispose);
 
-        typeMeter(controller, '3/2');
-        if (settle) await settleDebounce();
-        expect(counts(controller), List.filled(8, 12), reason: '$settle');
+          typeMeter(controller, '3/2');
+          if (settle) await settleDebounce();
+          expect(counts(controller), List.filled(8, 12), reason: '$settle');
 
-        controller.undo();
-        expect(controller.meterController.text, '', reason: '$settle');
-        expect(controller.phraseController.text, '', reason: '$settle');
-        expect(counts(controller), List.filled(8, 8), reason: '$settle');
-        expect(controller.canUndo, isFalse, reason: '$settle');
+          controller.undo();
+          expect(controller.meterController.text, '', reason: '$settle');
+          expect(controller.phraseController.text, '', reason: '$settle');
+          expect(counts(controller), List.filled(8, 8), reason: '$settle');
+          expect(controller.canUndo, isFalse, reason: '$settle');
 
-        controller.redo();
-        expect(controller.meterController.text, '3/2', reason: '$settle');
-        expect(controller.phraseController.text, '4*8*3', reason: '$settle');
-        expect(counts(controller), List.filled(8, 12), reason: '$settle');
-      }
-    });
+          controller.redo();
+          expect(controller.meterController.text, '3/2', reason: '$settle');
+          expect(controller.phraseController.text, '4*8*3', reason: '$settle');
+          expect(counts(controller), List.filled(8, 12), reason: '$settle');
+        }
+      },
+    );
 
     test('the autosave draft holds the counts in the new bars', () async {
       final repos = openTestRepositories();
@@ -911,43 +927,46 @@ void main() {
       expect(controller.figureBarsChange, isNull);
     });
 
-    test("the notice's Undo takes back the Meter change while it is the "
-        'latest step, and nothing after', () async {
-      final repos = openTestRepositories();
-      final controller = await openDance(repos);
-      addTearDown(controller.dispose);
-      controller.titleController.text = 'Renamed';
-      controller.onTextEdited();
-      await settleDebounce();
+    testOnFakeClock(
+      "the notice's Undo takes back the Meter change while it is the "
+      'latest step, and nothing after',
+      () async {
+        final repos = openTestRepositories();
+        final controller = await openDance(repos);
+        addTearDown(controller.dispose);
+        controller.titleController.text = 'Renamed';
+        controller.onTextEdited();
+        await settleDebounce();
 
-      controller.meterController.text = '3/2';
-      final change = controller.onMeterChanged()!;
-      // While its step waits out the debounce.
-      expect(controller.canUndoFigureBarsChange(change), isTrue);
-      await settleDebounce();
-      expect(controller.canUndoFigureBarsChange(change), isTrue);
-      expect(controller.undoFigureBarsChange(change), isTrue);
-      expect(controller.meterController.text, '');
-      expect(counts(controller), List.filled(8, 8));
-      expect(controller.titleController.text, 'Renamed');
-      // Undone already: a second tap does not undo the title too.
-      expect(controller.canUndoFigureBarsChange(change), isFalse);
-      expect(controller.undoFigureBarsChange(change), isFalse);
-      expect(controller.titleController.text, 'Renamed');
-      // Redone, it is the latest step again.
-      controller.redo();
-      expect(controller.canUndoFigureBarsChange(change), isTrue);
+        controller.meterController.text = '3/2';
+        final change = controller.onMeterChanged()!;
+        // While its step waits out the debounce.
+        expect(controller.canUndoFigureBarsChange(change), isTrue);
+        await settleDebounce();
+        expect(controller.canUndoFigureBarsChange(change), isTrue);
+        expect(controller.undoFigureBarsChange(change), isTrue);
+        expect(controller.meterController.text, '');
+        expect(counts(controller), List.filled(8, 8));
+        expect(controller.titleController.text, 'Renamed');
+        // Undone already: a second tap does not undo the title too.
+        expect(controller.canUndoFigureBarsChange(change), isFalse);
+        expect(controller.undoFigureBarsChange(change), isFalse);
+        expect(controller.titleController.text, 'Renamed');
+        // Redone, it is the latest step again.
+        controller.redo();
+        expect(controller.canUndoFigureBarsChange(change), isTrue);
 
-      // A later edit, pending or pushed, is not the Meter's to take back.
-      controller.notesController.text = 'Later';
-      controller.onTextEdited();
-      expect(controller.canUndoFigureBarsChange(change), isFalse);
-      await settleDebounce();
-      expect(controller.canUndoFigureBarsChange(change), isFalse);
-      expect(controller.undoFigureBarsChange(change), isFalse);
-      expect(controller.notesController.text, 'Later');
-      expect(counts(controller), List.filled(8, 12));
-    });
+        // A later edit, pending or pushed, is not the Meter's to take back.
+        controller.notesController.text = 'Later';
+        controller.onTextEdited();
+        expect(controller.canUndoFigureBarsChange(change), isFalse);
+        await settleDebounce();
+        expect(controller.canUndoFigureBarsChange(change), isFalse);
+        expect(controller.undoFigureBarsChange(change), isFalse);
+        expect(controller.notesController.text, 'Later');
+        expect(counts(controller), List.filled(8, 12));
+      },
+    );
 
     test('a Meter corrected back after counts that could not follow it '
         'leaves them as they were', () async {
@@ -1030,21 +1049,24 @@ void main() {
       expect(controller.walkthroughController.text, 'Walk it.');
     });
 
-    test('typing after the Meter step tells the editor at once that the '
-        "notice's Undo no longer applies", () async {
-      final repos = openTestRepositories();
-      final controller = await openDance(repos);
-      addTearDown(controller.dispose);
-      controller.meterController.text = '3/2';
-      final change = controller.onMeterChanged()!;
-      await settleDebounce();
-      var notified = 0;
-      controller.addListener(() => notified++);
-      controller.titleController.text = 'Renamed';
-      controller.onTextEdited();
-      expect(controller.canUndoFigureBarsChange(change), isFalse);
-      expect(notified, greaterThan(0));
-    });
+    testOnFakeClock(
+      'typing after the Meter step tells the editor at once that the '
+      "notice's Undo no longer applies",
+      () async {
+        final repos = openTestRepositories();
+        final controller = await openDance(repos);
+        addTearDown(controller.dispose);
+        controller.meterController.text = '3/2';
+        final change = controller.onMeterChanged()!;
+        await settleDebounce();
+        var notified = 0;
+        controller.addListener(() => notified++);
+        controller.titleController.text = 'Renamed';
+        controller.onTextEdited();
+        expect(controller.canUndoFigureBarsChange(change), isFalse);
+        expect(notified, greaterThan(0));
+      },
+    );
 
     // Decision sheet question 48 (the maintainer, building on question 14):
     // the same rule for a named phrase's Beats per bar and for a structure
@@ -1054,24 +1076,27 @@ void main() {
       controller.onPhraseChanged();
     }
 
-    test('a structure typed with no Meter keeps each figure\'s bars, in one '
-        'undo step with the typing', () async {
-      final repos = openTestRepositories();
-      final controller = await openDance(repos);
-      addTearDown(controller.dispose);
-      for (final text in ['4', '4*', '4*8', '4*8*', '4*8*3']) {
-        typePhrases(controller, text);
-      }
-      expect(counts(controller), List.filled(8, 12));
-      expect(bars(controller, 12), '4');
-      expect(controller.warnings, isEmpty);
-      await settleDebounce();
-      controller.undo();
-      expect(controller.phraseController.text, '');
-      expect(counts(controller), List.filled(8, 8));
-      controller.redo();
-      expect(counts(controller), List.filled(8, 12));
-    });
+    testOnFakeClock(
+      'a structure typed with no Meter keeps each figure\'s bars, in one '
+      'undo step with the typing',
+      () async {
+        final repos = openTestRepositories();
+        final controller = await openDance(repos);
+        addTearDown(controller.dispose);
+        for (final text in ['4', '4*', '4*8', '4*8*', '4*8*3']) {
+          typePhrases(controller, text);
+        }
+        expect(counts(controller), List.filled(8, 12));
+        expect(bars(controller, 12), '4');
+        expect(controller.warnings, isEmpty);
+        await settleDebounce();
+        controller.undo();
+        expect(controller.phraseController.text, '');
+        expect(counts(controller), List.filled(8, 8));
+        controller.redo();
+        expect(counts(controller), List.filled(8, 12));
+      },
+    );
 
     test("a named phrase's Beats per bar keeps the bars of the figures in "
         'it, and the next keeps them all', () async {
@@ -1182,30 +1207,39 @@ void main() {
       expect(counts(controller), [3, 8]);
     });
 
-    test('a phrase\'s Bars after counts were left in their bars counts from '
-        'the bars they were entered in', () async {
-      final repos = openTestRepositories();
-      final controller = await openDance(
-        repos,
-        phraseStructure: 'A:1*4*2 + B:1*4*2',
-        figures: [
-          testFigure(move: 'ecd_set', params: {'beats': 3}),
-          testFigure(move: 'ecd_set', params: {'beats': 8}),
-        ],
-      );
-      addTearDown(controller.dispose);
-      // A bar and a half of 2/2 cannot follow A into 3/4: left as it was.
-      controller.setPhraseStructureText('A:1*4*3 + B:1*4*2');
-      expect(controller.figureBarsChange!.outcome, FigureBarsRescale.notExact);
-      // In an undo step of its own, so the counts are read in the bars they
-      // were left in.
-      await settleDebounce();
-      // A down to one bar of 3: the figure's bar and a half (entered in 2/2)
-      // is that bar, then half a bar of 2 in B.
-      controller.setPhraseStructureText('A:1*1*3 + B:1*4*2');
-      expect(counts(controller), [4, 8]);
-      expect(controller.figureBarsChange!.outcome, FigureBarsRescale.rescaled);
-    });
+    testOnFakeClock(
+      'a phrase\'s Bars after counts were left in their bars counts from '
+      'the bars they were entered in',
+      () async {
+        final repos = openTestRepositories();
+        final controller = await openDance(
+          repos,
+          phraseStructure: 'A:1*4*2 + B:1*4*2',
+          figures: [
+            testFigure(move: 'ecd_set', params: {'beats': 3}),
+            testFigure(move: 'ecd_set', params: {'beats': 8}),
+          ],
+        );
+        addTearDown(controller.dispose);
+        // A bar and a half of 2/2 cannot follow A into 3/4: left as it was.
+        controller.setPhraseStructureText('A:1*4*3 + B:1*4*2');
+        expect(
+          controller.figureBarsChange!.outcome,
+          FigureBarsRescale.notExact,
+        );
+        // In an undo step of its own, so the counts are read in the bars they
+        // were left in.
+        await settleDebounce();
+        // A down to one bar of 3: the figure's bar and a half (entered in 2/2)
+        // is that bar, then half a bar of 2 in B.
+        controller.setPhraseStructureText('A:1*1*3 + B:1*4*2');
+        expect(counts(controller), [4, 8]);
+        expect(
+          controller.figureBarsChange!.outcome,
+          FigureBarsRescale.rescaled,
+        );
+      },
+    );
 
     test('removing the last named phrase of a dance with no Meter keeps the '
         'bars in the two beats it falls back to', () async {
@@ -1279,28 +1313,31 @@ void main() {
       expect(counts(controller), [8, 3]);
     });
 
-    test('a phrase edit says what it did, with the beats to the bar only '
-        'where the phrases agree, and its Undo takes it back', () async {
-      final repos = openTestRepositories();
-      final controller = await openDance(
-        repos,
-        phraseStructure: 'A:2*8*2 + B:2*8*2',
-      );
-      addTearDown(controller.dispose);
-      controller.setPhraseStructureText('A:2*8*3 + B:2*8*2');
-      final mixed = controller.figureBarsChange!;
-      expect(mixed.outcome, FigureBarsRescale.rescaled);
-      expect(mixed.beatsPerBar, isNull);
-      await settleDebounce();
-      controller.setPhraseStructureText('A:2*8*3 + B:2*8*3');
-      final uniform = controller.figureBarsChange!;
-      expect(uniform, isNot(same(mixed)));
-      expect(uniform.beatsPerBar, 3);
-      expect(controller.canUndoFigureBarsChange(mixed), isFalse);
-      expect(controller.undoFigureBarsChange(uniform), isTrue);
-      expect(controller.phraseController.text, 'A:2*8*3 + B:2*8*2');
-      expect(counts(controller), [12, 12, 12, 12, 8, 8, 8, 8]);
-    });
+    testOnFakeClock(
+      'a phrase edit says what it did, with the beats to the bar only '
+      'where the phrases agree, and its Undo takes it back',
+      () async {
+        final repos = openTestRepositories();
+        final controller = await openDance(
+          repos,
+          phraseStructure: 'A:2*8*2 + B:2*8*2',
+        );
+        addTearDown(controller.dispose);
+        controller.setPhraseStructureText('A:2*8*3 + B:2*8*2');
+        final mixed = controller.figureBarsChange!;
+        expect(mixed.outcome, FigureBarsRescale.rescaled);
+        expect(mixed.beatsPerBar, isNull);
+        await settleDebounce();
+        controller.setPhraseStructureText('A:2*8*3 + B:2*8*3');
+        final uniform = controller.figureBarsChange!;
+        expect(uniform, isNot(same(mixed)));
+        expect(uniform.beatsPerBar, 3);
+        expect(controller.canUndoFigureBarsChange(mixed), isFalse);
+        expect(controller.undoFigureBarsChange(uniform), isTrue);
+        expect(controller.phraseController.text, 'A:2*8*3 + B:2*8*2');
+        expect(counts(controller), [12, 12, 12, 12, 8, 8, 8, 8]);
+      },
+    );
 
     test('counts a Meter edit could not move keep their bars through a '
         'phrase edit', () async {
@@ -1546,29 +1583,32 @@ void main() {
     },
   );
 
-  test('a text edit is debounced into a single undo entry', () async {
-    final repos = openTestRepositories();
-    final controller = await newDanceController(repos);
-    addTearDown(controller.dispose);
+  testOnFakeClock(
+    'a text edit is debounced into a single undo entry',
+    () async {
+      final repos = openTestRepositories();
+      final controller = await newDanceController(repos);
+      addTearDown(controller.dispose);
 
-    // Simulate rapid typing: several edits within one debounce window.
-    controller.titleController.text = 'A';
-    controller.onTextEdited();
-    controller.titleController.text = 'Ab';
-    controller.onTextEdited();
-    controller.titleController.text = 'Abc';
-    controller.onTextEdited();
+      // Simulate rapid typing: several edits within one debounce window.
+      controller.titleController.text = 'A';
+      controller.onTextEdited();
+      controller.titleController.text = 'Ab';
+      controller.onTextEdited();
+      controller.titleController.text = 'Abc';
+      controller.onTextEdited();
 
-    // Not yet flushed to the undo stack.
-    expect(controller.canUndo, isFalse);
+      // Not yet flushed to the undo stack.
+      expect(controller.canUndo, isFalse);
 
-    await settleDebounce();
+      await settleDebounce();
 
-    // Exactly one undo entry captured for the whole burst.
-    expect(controller.canUndo, isTrue);
-    controller.undo();
-    expect(controller.titleController.text, isEmpty);
-  });
+      // Exactly one undo entry captured for the whole burst.
+      expect(controller.canUndo, isTrue);
+      controller.undo();
+      expect(controller.titleController.text, isEmpty);
+    },
+  );
 
   test('undo during the typing debounce undoes the typing, not the step '
       'before it (AUTH-6)', () async {
@@ -1614,7 +1654,7 @@ void main() {
     expect(notified, greaterThan(0));
   });
 
-  test('the injected debounce governs the autosave timer', () async {
+  testOnFakeClock('the injected debounce governs the autosave timer', () async {
     final repos = openTestRepositories();
     final controller = DanceEditorController(
       repositories: repos,
@@ -1747,7 +1787,7 @@ void main() {
     },
   );
 
-  test(
+  testOnFakeClock(
     'shutdown flush writes the newest edit before the debounce fires',
     () async {
       final delayed = openTestRepositoriesWithDelayedSettings();
@@ -1761,7 +1801,9 @@ void main() {
       var completed = false;
       final observed = flush.whenComplete(() => completed = true);
 
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      // Half the debounce: on the fake clock the autosave timer cannot have
+      // fired yet, so only the flush can have started this write.
+      await Future<void>.delayed(testDebounce ~/ 2);
       expect(
         delayed.settings.writesStarted,
         1,
@@ -1780,85 +1822,94 @@ void main() {
     },
   );
 
-  test('a pending-autosave flush writes the edit now and leaves autosave '
-      'running (PLAT-19)', () async {
-    final repos = openTestRepositories();
-    final controller = await newDanceController(repos);
-    addTearDown(controller.dispose);
+  testOnFakeClock(
+    'a pending-autosave flush writes the edit now and leaves autosave '
+    'running (PLAT-19)',
+    () async {
+      final repos = openTestRepositories();
+      final controller = await newDanceController(repos);
+      addTearDown(controller.dispose);
 
-    await controller.flushPendingAutosave();
-    expect(
-      await repos.settings.contains(controller.draftKey),
-      isFalse,
-      reason: 'nothing was waiting on the debounce, so nothing is written',
-    );
+      await controller.flushPendingAutosave();
+      expect(
+        await repos.settings.contains(controller.draftKey),
+        isFalse,
+        reason: 'nothing was waiting on the debounce, so nothing is written',
+      );
 
-    controller.titleController.text = 'Backgrounded title';
-    controller.onTextEdited();
-    // Awaited directly, with no time for the debounce to fire.
-    await controller.flushPendingAutosave();
-    expect(
-      decodeDraft(await repos.settings.get(controller.draftKey)).title,
-      'Backgrounded title',
-    );
+      controller.titleController.text = 'Backgrounded title';
+      controller.onTextEdited();
+      // Awaited directly, with no time for the debounce to fire.
+      await controller.flushPendingAutosave();
+      expect(
+        decodeDraft(await repos.settings.get(controller.draftKey)).title,
+        'Backgrounded title',
+      );
 
-    // Not a final flush: an edit after resuming still autosaves.
-    controller.titleController.text = 'Resumed title';
-    controller.onTextEdited();
-    await settleDebounce();
-    expect(
-      decodeDraft(await repos.settings.get(controller.draftKey)).title,
-      'Resumed title',
-    );
-  });
+      // Not a final flush: an edit after resuming still autosaves.
+      controller.titleController.text = 'Resumed title';
+      controller.onTextEdited();
+      await settleDebounce();
+      expect(
+        decodeDraft(await repos.settings.get(controller.draftKey)).title,
+        'Resumed title',
+      );
+    },
+  );
 
-  test('clearDraft awaits an in-flight autosave so it cannot resurrect the '
-      'draft afterwards (issue #616)', () async {
-    final delayed = openTestRepositoriesWithDelayedSettings();
-    final controller = await newDanceController(delayed.repos);
-    addTearDown(controller.dispose);
+  testOnFakeClock(
+    'clearDraft awaits an in-flight autosave so it cannot resurrect the '
+    'draft afterwards (issue #616)',
+    () async {
+      final delayed = openTestRepositoriesWithDelayedSettings();
+      final controller = await newDanceController(delayed.repos);
+      addTearDown(controller.dispose);
 
-    controller.titleController.text = 'Racing Title';
-    controller.onTextEdited();
+      controller.titleController.text = 'Racing Title';
+      controller.onTextEdited();
 
-    // Arm the gate so the debounced autosave's settings.set() suspends
-    // right after starting, simulating a write already "in flight" when
-    // cleanup runs.
-    delayed.settings.holdNextWrite();
-    await settleDebounce();
-    await delayed.settings.writeStarted;
+      // Arm the gate so the debounced autosave's settings.set() suspends
+      // right after starting, simulating a write already "in flight" when
+      // cleanup runs.
+      delayed.settings.holdNextWrite();
+      await settleDebounce();
+      await delayed.settings.writeStarted;
 
-    // Fire the cleanup while the autosave write is still suspended. If
-    // clearDraft() didn't wait for it, the held write would complete after
-    // the remove() below and resurrect the draft.
-    final clearFuture = controller.clearDraft();
-    delayed.settings.releaseWrite();
-    await clearFuture;
+      // Fire the cleanup while the autosave write is still suspended. If
+      // clearDraft() didn't wait for it, the held write would complete after
+      // the remove() below and resurrect the draft.
+      final clearFuture = controller.clearDraft();
+      delayed.settings.releaseWrite();
+      await clearFuture;
 
-    expect(
-      await hasNewDanceDraft(delayed.repos),
-      isFalse,
-      reason:
-          'the draft must stay removed even though an autosave write was '
-          'in flight when clearDraft ran',
-    );
-  });
+      expect(
+        await hasNewDanceDraft(delayed.repos),
+        isFalse,
+        reason:
+            'the draft must stay removed even though an autosave write was '
+            'in flight when clearDraft ran',
+      );
+    },
+  );
 
-  test('a late autosave scheduled before clearDraft cannot resurrect the draft '
-      'once cleanup has started (issue #616)', () async {
-    final repos = openTestRepositories();
-    final controller = await newDanceController(repos);
-    addTearDown(controller.dispose);
+  testOnFakeClock(
+    'a late autosave scheduled before clearDraft cannot resurrect the draft '
+    'once cleanup has started (issue #616)',
+    () async {
+      final repos = openTestRepositories();
+      final controller = await newDanceController(repos);
+      addTearDown(controller.dispose);
 
-    controller.titleController.text = 'Discarded Title';
-    controller.onTextEdited();
-    await controller.clearDraft();
+      controller.titleController.text = 'Discarded Title';
+      controller.onTextEdited();
+      await controller.clearDraft();
 
-    // Autosave was scheduled before the discard; clearDraft cancels the
-    // timer, so waiting past the debounce window must not resurrect it.
-    await settleDebounce();
-    expect(await hasNewDanceDraft(repos), isFalse);
-  });
+      // Autosave was scheduled before the discard; clearDraft cancels the
+      // timer, so waiting past the debounce window must not resurrect it.
+      await settleDebounce();
+      expect(await hasNewDanceDraft(repos), isFalse);
+    },
+  );
 
   test('autosave preserves staged tags for restored drafts', () async {
     final repos = openTestRepositories();
@@ -1896,48 +1947,51 @@ void main() {
     });
   });
 
-  test('clearDraft awaits every queued autosave, not just the most recently '
-      'scheduled one, when writes overlap (issue #616)', () async {
-    final delayed = openTestRepositoriesWithDelayedSettings();
-    final controller = await newDanceController(delayed.repos);
-    addTearDown(controller.dispose);
+  testOnFakeClock(
+    'clearDraft awaits every queued autosave, not just the most recently '
+    'scheduled one, when writes overlap (issue #616)',
+    () async {
+      final delayed = openTestRepositoriesWithDelayedSettings();
+      final controller = await newDanceController(delayed.repos);
+      addTearDown(controller.dispose);
 
-    // First autosave: fire the debounce and hold its write open.
-    controller.titleController.text = 'First Edit';
-    controller.onTextEdited();
-    delayed.settings.holdNextWrite();
-    await settleDebounce();
-    await delayed.settings.writeStarted;
+      // First autosave: fire the debounce and hold its write open.
+      controller.titleController.text = 'First Edit';
+      controller.onTextEdited();
+      delayed.settings.holdNextWrite();
+      await settleDebounce();
+      await delayed.settings.writeStarted;
 
-    // While the first write is still suspended, make a second edit. Its
-    // debounced autosave is scheduled (and later fires) while the first
-    // write is still in flight — an overlapping-writes scenario. Tracking
-    // only "the most recent" in-flight future would let clearDraft miss
-    // this still-earlier write.
-    controller.titleController.text = 'Second Edit';
-    controller.onTextEdited();
-    delayed.settings.holdNextWrite();
-    await settleDebounce();
+      // While the first write is still suspended, make a second edit. Its
+      // debounced autosave is scheduled (and later fires) while the first
+      // write is still in flight — an overlapping-writes scenario. Tracking
+      // only "the most recent" in-flight future would let clearDraft miss
+      // this still-earlier write.
+      controller.titleController.text = 'Second Edit';
+      controller.onTextEdited();
+      delayed.settings.holdNextWrite();
+      await settleDebounce();
 
-    // The second write is queued behind the still-suspended first write,
-    // so it hasn't started yet.
-    expect(delayed.settings.secondWriteStarted, isFalse);
+      // The second write is queued behind the still-suspended first write,
+      // so it hasn't started yet.
+      expect(delayed.settings.secondWriteStarted, isFalse);
 
-    // Fire cleanup while both writes are outstanding (one in flight, one
-    // queued behind it), then release the first write so the queue can
-    // drain.
-    final clearFuture = controller.clearDraft();
-    delayed.settings.releaseWrite();
-    await clearFuture;
+      // Fire cleanup while both writes are outstanding (one in flight, one
+      // queued behind it), then release the first write so the queue can
+      // drain.
+      final clearFuture = controller.clearDraft();
+      delayed.settings.releaseWrite();
+      await clearFuture;
 
-    expect(
-      await hasNewDanceDraft(delayed.repos),
-      isFalse,
-      reason:
-          'the draft must stay removed even though an earlier autosave '
-          'was still queued behind an in-flight write when clearDraft ran',
-    );
-  });
+      expect(
+        await hasNewDanceDraft(delayed.repos),
+        isFalse,
+        reason:
+            'the draft must stay removed even though an earlier autosave '
+            'was still queued behind an in-flight write when clearDraft ran',
+      );
+    },
+  );
 
   test('buildDance assembles a new Dance from the trimmed draft', () async {
     final repos = openTestRepositories();
@@ -3782,52 +3836,58 @@ void main() {
       ],
     );
 
-    test('undo keeps a typed beat count protected (AUTH-5)', () async {
-      final controller = DanceEditorController(
-        repositories: openTestRepositories(),
-        danceId: 'd1',
-        dialects: DialectsByForm.all(Dialect.larksRobins),
-        debounce: testDebounce,
-      );
-      addTearDown(controller.dispose);
-      await controller.load(dance: noteDance(), fieldDefs: const []);
-      expect(controller.figureDrafts.first.beatsTouched, isTrue);
+    testOnFakeClock(
+      'undo keeps a typed beat count protected (AUTH-5)',
+      () async {
+        final controller = DanceEditorController(
+          repositories: openTestRepositories(),
+          danceId: 'd1',
+          dialects: DialectsByForm.all(Dialect.larksRobins),
+          debounce: testDebounce,
+        );
+        addTearDown(controller.dispose);
+        await controller.load(dance: noteDance(), fieldDefs: const []);
+        expect(controller.figureDrafts.first.beatsTouched, isTrue);
 
-      controller.titleController.text = 'Renamed';
-      controller.onTextEdited();
-      await settleDebounce();
-      controller.undo();
+        controller.titleController.text = 'Renamed';
+        controller.onTextEdited();
+        await settleDebounce();
+        controller.undo();
 
-      expect(controller.figureDrafts.first.beatsTouched, isTrue);
-    });
+        expect(controller.figureDrafts.first.beatsTouched, isTrue);
+      },
+    );
 
-    test('a restored draft keeps which counts were typed (AUTH-5)', () async {
-      final repos = openTestRepositories();
-      final first = await newDanceController(repos);
-      first.addFigure();
-      first.figureDrafts.last
-        ..move = 'swing'
-        ..params['beats'] = 12
-        ..beatsTouched = true;
-      first.addFigure();
-      first.figureDrafts.last
-        ..move = 'swing'
-        ..params['beats'] = 8
-        ..beatsTouched = false;
-      first.onFiguresChanged();
-      expect(await draftPersisted(repos, first.draftKey), isTrue);
-      await settleDebounce();
-      first.dispose();
+    testOnFakeClock(
+      'a restored draft keeps which counts were typed (AUTH-5)',
+      () async {
+        final repos = openTestRepositories();
+        final first = await newDanceController(repos);
+        first.addFigure();
+        first.figureDrafts.last
+          ..move = 'swing'
+          ..params['beats'] = 12
+          ..beatsTouched = true;
+        first.addFigure();
+        first.figureDrafts.last
+          ..move = 'swing'
+          ..params['beats'] = 8
+          ..beatsTouched = false;
+        first.onFiguresChanged();
+        expect(await draftPersisted(repos, first.draftKey), isTrue);
+        await settleDebounce();
+        first.dispose();
 
-      final second = await newDanceController(repos);
-      addTearDown(second.dispose);
-      second.applyRestoredDraft(second.pendingDraft!);
-      final touched = [
-        for (final d in second.figureDrafts)
-          if (d.move == 'swing') d.beatsTouched,
-      ];
-      expect(touched, [true, false]);
-    });
+        final second = await newDanceController(repos);
+        addTearDown(second.dispose);
+        second.applyRestoredDraft(second.pendingDraft!);
+        final touched = [
+          for (final d in second.figureDrafts)
+            if (d.move == 'swing') d.beatsTouched,
+        ];
+        expect(touched, [true, false]);
+      },
+    );
 
     test('a draft records when it was saved and the dance version it was '
         'edited from (AUTH-10)', () async {
@@ -3908,7 +3968,7 @@ void main() {
     });
 
     group('each new dance has its own draft (AUTH-10)', () {
-      test('two new dances never share a draft key', () async {
+      testOnFakeClock('two new dances never share a draft key', () async {
         final repos = openTestRepositories();
         final a = await newDanceController(repos);
         addTearDown(a.dispose);
@@ -3954,41 +4014,44 @@ void main() {
         expect(other.pendingDraft, isNull);
       });
 
-      test('an abandoned new dance is offered as itself; restoring continues '
-          'it under its own key, and saving clears it', () async {
-        final repos = openTestRepositories();
-        final abandoned = await newDanceController(repos);
-        abandoned.titleController.text = 'Abandoned';
-        abandoned.onTextEdited();
-        expect(await draftPersisted(repos, abandoned.draftKey), isTrue);
-        await settleDebounce();
-        final abandonedKey = abandoned.draftKey;
-        abandoned.dispose();
+      testOnFakeClock(
+        'an abandoned new dance is offered as itself; restoring continues '
+        'it under its own key, and saving clears it',
+        () async {
+          final repos = openTestRepositories();
+          final abandoned = await newDanceController(repos);
+          abandoned.titleController.text = 'Abandoned';
+          abandoned.onTextEdited();
+          expect(await draftPersisted(repos, abandoned.draftKey), isTrue);
+          await settleDebounce();
+          final abandonedKey = abandoned.draftKey;
+          abandoned.dispose();
 
-        final next = await newDanceController(repos);
-        addTearDown(next.dispose);
-        expect(next.pendingDraft?.title, 'Abandoned');
-        expect(next.pendingDraftIsAnotherNewDance, isTrue);
+          final next = await newDanceController(repos);
+          addTearDown(next.dispose);
+          expect(next.pendingDraft?.title, 'Abandoned');
+          expect(next.pendingDraftIsAnotherNewDance, isTrue);
 
-        final draft = next.pendingDraft!;
-        next.clearPendingDraft();
-        next.applyRestoredDraft(draft);
-        expect(next.draftKey, abandonedKey);
-        expect(next.pendingDraftIsAnotherNewDance, isFalse);
+          final draft = next.pendingDraft!;
+          next.clearPendingDraft();
+          next.applyRestoredDraft(draft);
+          expect(next.draftKey, abandonedKey);
+          expect(next.pendingDraftIsAnotherNewDance, isFalse);
 
-        next.titleController.text = 'Abandoned, finished';
-        next.onTextEdited();
-        await settleDebounce();
-        await settleDebounce();
-        expect(await newDanceDraftKeys(repos), [abandonedKey]);
-        expect(
-          decodeDraft(await repos.settings.get(abandonedKey)).title,
-          'Abandoned, finished',
-        );
+          next.titleController.text = 'Abandoned, finished';
+          next.onTextEdited();
+          await settleDebounce();
+          await settleDebounce();
+          expect(await newDanceDraftKeys(repos), [abandonedKey]);
+          expect(
+            decodeDraft(await repos.settings.get(abandonedKey)).title,
+            'Abandoned, finished',
+          );
 
-        await next.clearDraft();
-        expect(await hasNewDanceDraft(repos), isFalse);
-      });
+          await next.clearDraft();
+          expect(await hasNewDanceDraft(repos), isFalse);
+        },
+      );
 
       test('a draft one editor is offering is not offered to another until '
           'that editor lets it go', () async {
@@ -4059,7 +4122,7 @@ void main() {
     });
 
     group('figure text follows the dialect it was written in (AUTH-17)', () {
-      test(
+      testOnFakeClock(
         'a draft restored under another dialect saves the right roles',
         () async {
           final repos = openTestRepositories();
@@ -4095,7 +4158,7 @@ void main() {
         },
       );
 
-      test(
+      testOnFakeClock(
         'a group title restored under another dialect saves the right roles',
         () async {
           Dance titleDance() => sampleDance(id: 'd1').copyWith(
@@ -4148,7 +4211,7 @@ void main() {
         },
       );
 
-      test(
+      testOnFakeClock(
         'a draft restored under the same dialect keeps the text as typed',
         () async {
           final repos = openTestRepositories();
@@ -4287,7 +4350,7 @@ void main() {
         },
       );
 
-      test(
+      testOnFakeClock(
         'undo across a dialect change shows the text in the new dialect',
         () async {
           final controller = DanceEditorController(
