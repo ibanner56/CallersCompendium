@@ -7987,6 +7987,9 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String get importReviewCommitFinishing => 'Afslutter importen…';
+
+  @override
   String importReviewTitleListPasted(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -8765,6 +8768,19 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get importDanceOrganiserEventsNotes =>
       'Noter om disse arrangementer og tids- eller honorartekst, der ikke kan læses som sådan, bliver programnoter, som synkroniseres til dine enheder og kan stå i programlister og filer, du deler.';
+
+  @override
+  String importDanceOrganiserDancesUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count danse kunne ikke læses; arrangementerne kan stadig importeres:',
+      one:
+          '$count dans kunne ikke læses; arrangementerne kan stadig importeres:',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get importDanceOrganiserEventTimeLabel => 'Tid';

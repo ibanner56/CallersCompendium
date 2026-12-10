@@ -23,6 +23,7 @@ import '../data/archive_intake_service.dart'
 import '../data/callersbox_online.dart';
 import '../data/dance_code_scanner.dart';
 import '../data/dance_link_intake.dart';
+import '../data/dance_organiser_events_worker.dart';
 import '../data/dance_reimport.dart';
 import '../export/dance_code.dart' show DanceLinkException;
 import '../data/import_diagnostic_labels.dart';
@@ -530,8 +531,9 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   (int, int)? _titleListProgress;
 
   /// How many records the running commit has handled, as `(done, total)`, or
-  /// `null` when none is running or the commit reports no progress (the Edit
-  /// single-dance commit, the shared-bundle commit).
+  /// `null` when none is running, the commit reports no progress (the Edit
+  /// single-dance commit, the shared-bundle commit) or it has no dances to
+  /// count ([_onCommitProgress]).
   (int, int)? _commitProgress;
 
   /// How far through parsing the file/paste [_plan] is, 0–1, or `null` before
@@ -2596,6 +2598,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
         _repos.publishedSources,
         programStore: _repos.programs,
         venueStore: _repos.venues,
+        runWork: danceOrganiserWorkRunner,
       );
 
   /// The words an imported event's notes and fallback title are written in:
@@ -2671,37 +2674,33 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   }) async {
     final rows = database?.events ?? const [];
     if (rows.isEmpty) return null;
-    var n = 0;
-    final built = buildDanceOrganiserPrograms(
+    final existing = venueRecords ? await _repos.venues.listAll() : null;
+    // Built off the UI isolate: a large file takes over a second.
+    final summary = await summariseDanceOrganiserEvents(
       rows,
-      danceIdByKey: const {},
+      existingVenues: existing,
       today: _localToday(),
       locale: locale,
       now: DateTime.now().toUtc(),
-      newId: () => 'preview-${n++}',
     );
-    final performed = built.events
-        .where((e) => e.program.status == ProgramStatus.performed)
-        .length;
-    if (!venueRecords) {
+    if (existing == null) {
       return _DanceOrganiserEventsPreview(
-        events: built.events.length,
-        performed: performed,
+        events: summary.events,
+        performed: summary.performed,
         venueRecords: false,
       );
     }
-    final existing = await _repos.venues.listAll();
-    final plan = planDanceOrganiserVenues(built.events, existing);
     // With the town, so two halls of one name read as two.
     String named(Venue v) =>
         (v.city ?? '').isEmpty ? v.name : '${v.name} (${v.city})';
     final names = {for (final v in existing) v.id: named(v)};
     return _DanceOrganiserEventsPreview(
-      events: built.events.length,
-      performed: performed,
+      events: summary.events,
+      performed: summary.performed,
       venueRecords: true,
-      newVenues: [for (final v in plan.toCreate) named(v)],
-      matchedVenues: [for (final id in plan.matchedIds) ?names[id]]..sort(),
+      newVenues: [for (final v in summary.newVenues) named(v)],
+      matchedVenues: [for (final id in summary.matchedVenueIds) ?names[id]]
+        ..sort(),
     );
   }
 
@@ -2826,8 +2825,9 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
 
   /// Records the commit's progress for the committing view. Ignored once the
   /// screen has gone, or has left the committing phase.
+  /// An empty batch's `0 / 0` is ignored: it has no count to show.
   void _onCommitProgress(int done, int total) {
-    if (!mounted || _phase != _Phase.committing) return;
+    if (!mounted || _phase != _Phase.committing || total == 0) return;
     setState(() => _commitProgress = (done, total));
   }
 
@@ -2841,7 +2841,9 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     setState(() {
       // Determinate from the first frame: `0 / total` until the first record
       // lands, instead of a spinner that only turns into a count later.
-      _commitProgress = sharedBundle == null
+      // A batch with no dances (a Dance Organiser file's events alone, or a
+      // `.USR` re-import of its sets alone) has no count to show either.
+      _commitProgress = sharedBundle == null && commitBatch.records.isNotEmpty
           ? (0, commitBatch.records.length)
           : null;
       _phase = _Phase.committing;
@@ -3798,7 +3800,8 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
 
   /// Whether leaving now would throw away a review: the review phase with
   /// something on it to decide. Mirrors the branches of [_buildReview] that
-  /// show rows; its error and "no dances" messages hold nothing to lose, so
+  /// show rows, a shared bundle's programs or a Dance Organiser file's
+  /// events; its error and "no dances" messages hold nothing to lose, so
   /// leaving them does not ask.
   bool get _hasReviewToLose {
     if (!widget.isActive || _phase != _Phase.review || _planError != null) {
@@ -3808,6 +3811,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     if (batch == null) return false;
     if (batch.records.isNotEmpty) return true;
     if (_titleList?.rows.isNotEmpty ?? false) return true;
+    if ((_doEventsPreview?.events ?? 0) > 0) return true;
     return batch.errors.isEmpty &&
         (_effectiveSharedBundle?.archive.programs.isNotEmpty ?? false);
   }
@@ -3956,9 +3960,13 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     );
   }
 
-  /// The committing view. Determinate (`n / total` beside the spinner) once the
-  /// commit reports progress; an indeterminate spinner until then, and for the
-  /// commits that report none (Edit's single dance, the shared-bundle commit).
+  /// The committing view. Determinate (`n / total` beside the spinner) while
+  /// the commit's dances are written. Once they all are, what follows (a
+  /// `.USR` file's sets, a Dance Organiser file's events) has no count and
+  /// can be the slow part, so the spinner turns indeterminate over "Finishing
+  /// the import…" rather than showing a finished count. A bare spinner for
+  /// the commits that report no progress (Edit's single dance, the
+  /// shared-bundle commit) and a batch with no dances.
   Widget _buildCommitting(BuildContext context) {
     final progress = _commitProgress;
     if (progress == null) {
@@ -3968,20 +3976,26 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       );
     }
     final (done, total) = progress;
+    final l10n = AppLocalizations.of(context);
+    final finishing = done >= total;
     return Center(
       key: const ValueKey('import-committing'),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          CircularProgressIndicator(value: total == 0 ? null : done / total),
+          CircularProgressIndicator(value: finishing ? null : done / total),
           const SizedBox(height: 16),
           Semantics(
             liveRegion: true,
             child: Text(
-              AppLocalizations.of(
-                context,
-              ).importReviewCommitProgress(done, total),
-              key: const ValueKey('import-commit-progress'),
+              finishing
+                  ? l10n.importReviewCommitFinishing
+                  : l10n.importReviewCommitProgress(done, total),
+              key: ValueKey(
+                finishing
+                    ? 'import-commit-finishing'
+                    : 'import-commit-progress',
+              ),
             ),
           ),
         ],
@@ -4457,6 +4471,17 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
           context,
           sharedBundle.archive.programs.length,
           banner: batchWarnings,
+        );
+      }
+      // A Dance Organiser file can hold events and no dances (#2807), or
+      // dances none of which could be read: its events still come across as
+      // programs, so offer them, as the reader reads either without the other.
+      if (_doEventsPreview case final preview? when preview.events > 0) {
+        return _buildDanceOrganiserEventsOnlyReview(
+          context,
+          preview,
+          banner: batchWarnings,
+          unreadable: unreadable,
         );
       }
       return _buildMessage(
@@ -4951,6 +4976,69 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     );
   }
 
+  /// The review of a Dance Organiser file with events and no dances to
+  /// import: the events card, any dance rows that could not be read, and
+  /// Import while its events are ticked. Commits through the same [_commit]
+  /// as a file with dances, with no dance rows.
+  Widget _buildDanceOrganiserEventsOnlyReview(
+    BuildContext context,
+    _DanceOrganiserEventsPreview preview, {
+    Widget? banner,
+    List<ImportError> unreadable = const [],
+  }) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      children: [
+        Expanded(
+          child: ListView(
+            key: const ValueKey('import-review-list'),
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            children: [
+              ?banner,
+              if (unreadable.isNotEmpty)
+                _buildBatchErrors(
+                  context,
+                  unreadable,
+                  title: l10n.importDanceOrganiserDancesUnreadable(
+                    unreadable.length,
+                  ),
+                ),
+              _buildDanceOrganiserEvents(context, preview),
+            ],
+          ),
+        ),
+        SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            // Back to the input step, as a file whose dances could not be
+            // read offered before it had this review: the wrong file can be
+            // swapped without closing the import.
+            child: OverflowBar(
+              alignment: MainAxisAlignment.spaceBetween,
+              overflowAlignment: OverflowBarAlignment.end,
+              spacing: AppSpacing.sm,
+              overflowSpacing: AppSpacing.xs,
+              children: [
+                OutlinedButton.icon(
+                  key: const ValueKey('import-back-to-input'),
+                  onPressed: () => setState(_resetToInput),
+                  icon: const Icon(Icons.arrow_back),
+                  label: Text(l10n.commonBack),
+                ),
+                FilledButton.icon(
+                  key: const ValueKey('import-commit-button'),
+                  onPressed: _doImportEvents ? _commit : null,
+                  icon: const Icon(Icons.download_done),
+                  label: Text(l10n.importAction),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   /// The re-import counterpart of [_buildOverwriteWarning], styled and
   /// announced the same way: how many existing dances get new choreography,
   /// how many of those also take the file's title and credit, and how many
@@ -5045,12 +5133,18 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     );
   }
 
-  Widget _buildBatchErrors(BuildContext context, List<ImportError> errors) {
+  /// The records of a batch that could not be read. [title] replaces the
+  /// heading, which otherwise says the rest can still be imported.
+  Widget _buildBatchErrors(
+    BuildContext context,
+    List<ImportError> errors, {
+    String? title,
+  }) {
     final l10n = AppLocalizations.of(context);
     return NoticeCard(
       key: const ValueKey('import-batch-errors'),
       kind: NoticeKind.error,
-      title: l10n.importReviewBatchErrors(errors.length),
+      title: title ?? l10n.importReviewBatchErrors(errors.length),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

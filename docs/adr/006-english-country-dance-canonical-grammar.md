@@ -1593,7 +1593,7 @@ its notes in §7 say so.
 
 | Contra move | Contra parameters (default) | Contra display pattern |
 | --- | --- | --- |
-| `balance` | `who` (neighbors), `hand` (unspecified) | `{who} balance` |
+| `balance` | `who` (neighbors), `hand` (unspecified) | `{who} balance [{hand} hand]` |
 | `balance_the_ring` | none | `balance the ring` |
 | `allemande` (a model for ECD `hand_turn`) | `who` (neighbors), `hand` (right), `travel` (1.5) | `{who} allemande {hand} {travel}` |
 | `two_hand_turn` (a model for ECD `two_hand_turn`) | `who` (partners), `travel` (1) | `{who} two hand turn {travel}` |

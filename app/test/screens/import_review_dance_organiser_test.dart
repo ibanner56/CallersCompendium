@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:compendium_app/src/data/dance_organiser_events_worker.dart';
 import 'package:compendium_app/src/data/import_io.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/data/venue_entity_mode_scope.dart';
@@ -122,6 +124,9 @@ Future<void> _pick(WidgetTester tester, String dropdown, String value) =>
     pickDropdownEntry(tester, find.byKey(ValueKey(dropdown)), value);
 
 void main() {
+  // Under fake time a worker isolate's reply never arrives; build in place.
+  setUp(() => danceOrganiserWorkRunner = runDanceOrganiserWorkInline);
+  tearDown(() => danceOrganiserWorkRunner = runDanceOrganiserWorkOnWorker);
   group('events (#2807)', _eventTests);
   testWidgets('the review opens with nothing selected', (tester) async {
     await _toReview(tester, openTestRepositories());
@@ -358,6 +363,159 @@ void _eventTests() {
     );
     expect(club.slots.single.danceId, isNull);
     expect(club.slots.single.text, 'Alpha Reel');
+  });
+
+  testWidgets('a file with events and no dances offers its events, and '
+      'Import writes them', (tester) async {
+    final repos = openTestRepositories();
+    await _toReview(tester, repos, events: _events(), rows: const []);
+    expect(find.byKey(const ValueKey('do-events')), findsOneWidget);
+    expect(find.text('Bring its 2 events across as programs'), findsOneWidget);
+    final commit = find.byKey(const ValueKey('import-commit-button'));
+    // Unticked, there is nothing to import.
+    await tester.tap(find.byKey(const ValueKey('do-events-import')));
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilledButton>(commit).onPressed, isNull);
+    await tester.tap(find.byKey(const ValueKey('do-events-import')));
+    await tester.pumpAndSettle();
+    await tester.tap(commit);
+    await tester.pumpAndSettle();
+    expect(await repos.dances.listAll(), isEmpty);
+    final programs = await repos.programs.listAll();
+    expect(programs.map((p) => p.title).toSet(), {
+      'Example Club: Club Night',
+      'Example Club: Spring Dance',
+    });
+    // No dance to link to: the slot keeps its title.
+    final club = programs.firstWhere(
+      (p) => p.title == 'Example Club: Club Night',
+    );
+    expect(club.slots.single.text, 'Alpha Reel');
+  });
+
+  testWidgets('leaving the events-only review asks to discard it', (
+    tester,
+  ) async {
+    await _toReview(
+      tester,
+      openTestRepositories(),
+      events: _events(),
+      rows: const [],
+    );
+    await tester.state<NavigatorState>(find.byType(Navigator)).maybePop();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('import-leave-dialog')), findsOneWidget);
+  });
+
+  testWidgets('an events-only commit shows a spinner, not "0 / 0", while '
+      'the events are built', (tester) async {
+    final gate = Completer<void>();
+    var runs = 0;
+    // The review's card builds at once; the commit's build waits on [gate].
+    danceOrganiserWorkRunner = <T>(T Function() work) async {
+      if (++runs > 1) await gate.future;
+      return work();
+    };
+    final repos = openTestRepositories();
+    await _toReview(tester, repos, events: _events(), rows: const []);
+    await tester.tap(find.byKey(const ValueKey('import-commit-button')));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump();
+    }
+    expect(runs, 2);
+    expect(find.byKey(const ValueKey('import-committing')), findsOneWidget);
+    expect(find.byKey(const ValueKey('import-commit-progress')), findsNothing);
+    expect(find.byKey(const ValueKey('import-commit-finishing')), findsNothing);
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(await repos.programs.listAll(), hasLength(2));
+  });
+
+  testWidgets('the events-only review can go back to choose another file', (
+    tester,
+  ) async {
+    await _toReview(
+      tester,
+      openTestRepositories(),
+      events: _events(),
+      rows: const [],
+    );
+    await tester.tap(find.byKey(const ValueKey('import-back-to-input')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('import-leave-dialog')), findsNothing);
+    expect(find.byKey(const ValueKey('do-events')), findsNothing);
+    final next = find.byKey(const ValueKey('import-continue'));
+    expect(tester.widget<FilledButton>(next).onPressed, isNotNull);
+  });
+
+  testWidgets('once the dances are written, the commit shows a spinner, not '
+      'a finished count, while the events are built', (tester) async {
+    final gate = Completer<void>();
+    var runs = 0;
+    danceOrganiserWorkRunner = <T>(T Function() work) async {
+      if (++runs > 1) await gate.future;
+      return work();
+    };
+    final repos = openTestRepositories();
+    await _toReview(tester, repos, events: _events());
+    await tester.tap(find.byKey(const ValueKey('do-filter-instructions')));
+    await tester.pumpAndSettle();
+    await _selectMatching(tester);
+    await tester.tap(find.byKey(const ValueKey('import-commit-button')));
+    for (var i = 0; i < 10 && runs < 2; i++) {
+      await tester.pump();
+    }
+    await tester.pump();
+    expect(runs, 2);
+    expect(await repos.dances.listAll(), hasLength(2));
+    expect(find.byKey(const ValueKey('import-committing')), findsOneWidget);
+    expect(find.byKey(const ValueKey('import-commit-progress')), findsNothing);
+    // Still announced, so a screen reader is not left silent.
+    expect(find.text('Finishing the import…'), findsOneWidget);
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(await repos.programs.listAll(), hasLength(2));
+  });
+
+  testWidgets('a file whose dances cannot be read still offers its events', (
+    tester,
+  ) async {
+    final repos = openTestRepositories();
+    await _toReview(
+      tester,
+      repos,
+      events: _events(),
+      rows: const [
+        {'Title': '', 'Format': 'Square', 'Style': 'American'},
+      ],
+    );
+    expect(find.byKey(const ValueKey('import-batch-errors')), findsOneWidget);
+    // No dance is imported, so not "the rest can still be imported".
+    expect(
+      find.text("1 dance couldn't be read; the events can still be imported:"),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('do-events')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('import-commit-button')));
+    await tester.pumpAndSettle();
+    expect(await repos.dances.listAll(), isEmpty);
+    expect(await repos.programs.listAll(), hasLength(2));
+  });
+
+  testWidgets('the events card and the commit build the programs on the '
+      'events worker', (tester) async {
+    var runs = 0;
+    danceOrganiserWorkRunner = <T>(T Function() work) {
+      runs++;
+      return runDanceOrganiserWorkInline(work);
+    };
+    final repos = openTestRepositories();
+    await _toReview(tester, repos, events: _events());
+    expect(runs, 1);
+    await tester.tap(find.byKey(const ValueKey('import-commit-button')));
+    await tester.pumpAndSettle();
+    expect(runs, 2);
+    expect(await repos.programs.listAll(), hasLength(2));
   });
 
   testWidgets('a file with no events shows no events card', (tester) async {

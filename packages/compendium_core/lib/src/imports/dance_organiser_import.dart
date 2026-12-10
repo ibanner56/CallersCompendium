@@ -22,6 +22,14 @@ import 'import_pipeline.dart';
 import 'source_adapter.dart';
 import 'structured_draft.dart';
 
+/// Runs [work] and completes with its result, possibly on another isolate
+/// (the app passes a short-lived worker, `Isolate.run`). Everything [work]
+/// reaches must then be sendable to that isolate.
+typedef DanceOrganiserWorkRunner = Future<T> Function<T>(T Function() work);
+
+/// The default [DanceOrganiserWorkRunner]: runs [work] here, at once.
+Future<T> runDanceOrganiserWorkInline<T>(T Function() work) async => work();
+
 /// What a commit needs to bring a file's events across as programs (#2807).
 class DanceOrganiserEvents {
   DanceOrganiserEvents({
@@ -145,7 +153,16 @@ class DanceOrganiserImporter {
     this.adapter,
     this.programStore,
     this.venueStore,
+    this.runWork = runDanceOrganiserWorkInline,
   });
+
+  /// Where the events' programs are built ([buildDanceOrganiserPrograms]):
+  /// a file at [kDanceOrganiserMaxEvents] takes over a second, so the app
+  /// builds them off the UI isolate. The writes stay here. The commit's
+  /// `newId` runs there too, so with another isolate it must not depend on
+  /// state shared with this one (a counter would mint the same ids twice);
+  /// the app's `uuidV4` does not.
+  final DanceOrganiserWorkRunner runWork;
 
   /// Where an import with events writes its programs (#2807); required for
   /// one, unused otherwise.
@@ -334,7 +351,8 @@ class DanceOrganiserImporter {
       danceIdByKey[DanceOrganiserDanceKey(who.title, who.format, who.style)] =
           id;
     }
-    final built = buildDanceOrganiserPrograms(
+    final built = await _buildPrograms(
+      runWork,
       events.rows,
       danceIdByKey: danceIdByKey,
       today: events.today,
@@ -373,6 +391,30 @@ class DanceOrganiserImporter {
     }
     return (programs: programs, matched: matched, issues: built.issues);
   }
+
+  /// Builds the programs on [runWork]. Static, so the work it hands over
+  /// holds only its arguments and never this importer's repositories, which
+  /// cannot be sent to another isolate.
+  static Future<DanceOrganiserEventsBuild> _buildPrograms(
+    DanceOrganiserWorkRunner runWork,
+    List<Map<String, Object?>> rows, {
+    required Map<DanceOrganiserDanceKey, String> danceIdByKey,
+    required DateTime today,
+    required String locale,
+    required DateTime now,
+    required String Function() newId,
+    required DanceOrganiserEventLabels labels,
+  }) => runWork(
+    () => buildDanceOrganiserPrograms(
+      rows,
+      danceIdByKey: danceIdByKey,
+      today: today,
+      locale: locale,
+      now: now,
+      newId: newId,
+      labels: labels,
+    ),
+  );
 
   /// Runs one step of a failed commit's rollback, swallowing its own error
   /// so the next step still runs and the commit's error is the one reported.

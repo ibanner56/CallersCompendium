@@ -3001,6 +3001,23 @@ class FigureRenderer {
         'end_facing': _swingEndFacingClause(params['endFacing']),
       }, '{who} {prefix} {move}{end_facing}');
     },
+    // Balance (#2810): the terse `{who} {move}` line, with the stated hand
+    // after it ("neighbor balance right hand"). `balance.hand` (taxonomy v25)
+    // is not in the move's `renderTemplate`, so this is DISPLAY-ONLY and
+    // `renderCanonical` (the persisted FTS/dedupe text) is unchanged. The
+    // `unspecified` default — most balances state no hand — renders no
+    // clause, so an unstated hand reads exactly as before. Any other value
+    // humanizes, surfacing malformed data rather than hiding it. The slot
+    // holds the bare side, so a dialect wording can phrase it its own way
+    // (`[with {hand} hands]`).
+    'balance': (r, def, params, dialect, verbose, decimals) {
+      final hand = params['hand'];
+      return _displayTemplate({
+        'who': r._subjectWho(params, dialect),
+        'move': r._renderMoveName(def.id, def.displayName, params, dialect),
+        'hand': _isUnspecified(hand) ? '' : _displayScalar(hand),
+      }, '{who} {move}[ {hand} hand]');
+    },
     // Give-and-take's `give` flag changes the spoken move name. The canonical
     // template keeps the full "give & take" vocabulary; display omits "give &"
     // for take-only figures.

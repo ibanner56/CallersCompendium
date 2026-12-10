@@ -506,6 +506,19 @@ void main() {
       expect(figures.single.params['balance'], true);
     });
 
+    test(
+      'a balance hand a swing cannot hold stays as a note (#2810)',
+      () async {
+        final figures = await _importTcb([
+          '(4) Neighbor balance (LH)',
+          '(12) Neighbor swing',
+        ]);
+        expect(figures.single.move, 'swing');
+        expect(figures.single.params['prefix'], 'balance');
+        expect(figures.single.note, 'left hand');
+      },
+    );
+
     test('a star promenade center note still fires (#843 Part A)', () async {
       final f = await _importTcbLine('(4) Neighbor star promenade 1/2 (WR)');
       expect(f.move, 'star_promenade');

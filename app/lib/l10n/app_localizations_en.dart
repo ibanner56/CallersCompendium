@@ -7945,6 +7945,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get importReviewCommitFinishing => 'Finishing the import…';
+
+  @override
   String importReviewTitleListPasted(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -8724,6 +8727,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get importDanceOrganiserEventsNotes =>
       'Notes on these events, and any time or fee text that can\'t be read as one, become program notes, which sync to your devices and can appear in set lists and files you share.';
+
+  @override
+  String importDanceOrganiserDancesUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count dances couldn\'t be read; the events can still be imported:',
+      one: '$count dance couldn\'t be read; the events can still be imported:',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get importDanceOrganiserEventTimeLabel => 'Time';

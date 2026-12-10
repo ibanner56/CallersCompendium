@@ -1,3 +1,4 @@
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:compendium_core/compendium_core.dart';
@@ -599,6 +600,59 @@ void main() {
       final future = written.firstWhere((p) => p.id != past.id);
       expect(future.status, ProgramStatus.draft);
       expect(future.slots.single.performedAt, isNull);
+    });
+
+    test('a file with events and no dances writes its events', () async {
+      final r = await commit(importer(const [], events));
+      expect(await dances.listAll(), isEmpty);
+      expect(r.programs, hasLength(2));
+      expect(await programs.listAll(), hasLength(2));
+      for (final p in r.programs) {
+        expect(p.slots.single.text, 'Example Reel');
+      }
+    });
+
+    test('the programs are built on the worker it is given, which can be '
+        'another isolate', () async {
+      // A 20,000-event file takes over a second to build (#2807), so the app
+      // builds it off the UI isolate. What crosses to the worker must be
+      // sendable: the importer's repositories hold a database and are not.
+      var runs = 0;
+      Future<T> onWorker<T>(T Function() work) {
+        runs++;
+        return Isolate.run(work);
+      }
+
+      final imp = DanceOrganiserImporter(
+        pipeline,
+        CustomFieldDefRepository(db),
+        PublishedSourceRepository(db),
+        programStore: programs,
+        venueStore: venues,
+        runWork: onWorker,
+        adapter: DanceOrganiserAdapter(
+          reader: (_) async =>
+              DanceOrganiserDatabase(dances: [reelRow], events: events),
+        ),
+      );
+      final r = await imp.commit(
+        await imp.plan(Uint8List.fromList([1])),
+        now: _now,
+        newId: uuidV4,
+        events: DanceOrganiserEvents(
+          rows: events,
+          today: _today,
+          locale: 'en_GB',
+          venueRecords: true,
+        ),
+      );
+      expect(runs, 1);
+      final dance = (await dances.listAll()).single;
+      expect(r.programs, hasLength(2));
+      for (final p in await programs.listAll()) {
+        expect(p.slots.single.danceId, dance.id);
+      }
+      expect(await venues.listAll(), hasLength(1));
     });
 
     test('one venue is created for both events, and undo removes it with '
