@@ -20,11 +20,11 @@ library;
 /// Each place in [regExp]'s pattern that makes a backtracking search cost
 /// more than it need, described with its offset; empty when there is none:
 ///
-/// * a group that can repeat: `(…)`, `(?:…)`, a group that sets flags
-///   (`(?i:…)`) or a lookaround followed by `*`, `+`, or a `{…}` that allows
-///   more than one, such as `(a+)+`,
-///   `(?:a|ab)*` or `(a|b){30}`. `?` on a group is not reported: a group
-///   that is there at most once doubles the ways at most once.
+/// * a group that can repeat: `(…)`, `(?:…)`, a group that sets or clears
+///   flags (`(?i:…)`, `(?-i:…)`) or a lookaround followed by `*`, `+`, or a
+///   `{…}` that allows more than one, such as `(a+)+`, `(?:a|ab)*` or
+///   `(a|b){30}`. `?` on a group is not reported: a group that is there at
+///   most once doubles the ways at most once.
 /// * a backreference, `\1` to `\9` or `\k<name>`, which can make matching
 ///   as hard as any search.
 /// * two unbounded repeats in a row: one character, escape or class repeated
@@ -38,9 +38,9 @@ library;
 ///   (`a+(?:c|b+)`). This is reported even when the two cannot match the
 ///   same character (`\d+[a-z]+`). In a Unicode pattern, a character above
 ///   U+FFFF is one character, whether written as itself or as two `\uHHHH`.
-///   What a group allowed no times holds pairs with nothing outside it, but
-///   a pair inside it (`(?:a+a+){0}`) is still reported, though that group
-///   never matches.
+///   What a group allowed no times (`{0}`) holds pairs with nothing outside
+///   it, but it is still read: a pair (`(?:a+a+){0}`), a repeated group or a
+///   backreference inside it is reported, though that group never matches.
 ///
 /// A single repeat of one character, escape or class (`\s+`, `[-/.]*`,
 /// `\d{1,2}`) is not reported. Nor are these, which can cost as much:
@@ -264,8 +264,9 @@ class _Group {
 }
 
 /// Where the group opened at [open] in [s] closes, or [s]'s length when it
-/// does not; escapes and classes are skipped as [regExpRepeatHazards] skips
-/// them.
+/// does not. A parenthesis in a class or after a backslash is not counted,
+/// as [regExpRepeatHazards] does not count it. Every escape is skipped as
+/// two characters: enough, since no longer escape holds a parenthesis.
 int _closeOf(String s, int open) {
   var depth = 0;
   var i = open;

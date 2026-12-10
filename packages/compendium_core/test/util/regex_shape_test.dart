@@ -68,7 +68,9 @@ void main() {
       // A group that sets flags opens like any other.
       (r'a+(?i:a+)', 6, 'a+'),
       (r'a+(?-i:a+)', 7, 'a+'),
-      // A group allowed no times never matches, but what it holds is read.
+      // A group allowed no times never matches, so it parts nothing; what it
+      // holds is still read.
+      (r'a+(?:b){0}a+', 10, 'a+'),
       (r'(?:a+a+){0}', 5, 'a+'),
     ]) {
       test('two unbounded repeats in a row in $pattern', () {
@@ -145,6 +147,9 @@ void main() {
       r'(?:a+){0,0}b+',
       r'a+(?:a+){0}',
       r'a+(?:b|a+){0,0}',
+      // A parenthesis in a class or escaped does not close the group.
+      r'(?:[)]a+){0}b+',
+      r'(?:\)a+){0}b+',
       // With no letter after it, `\c` is a backslash, which parts the two.
       r'a+\c+',
     ]) {
