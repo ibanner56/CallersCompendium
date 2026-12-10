@@ -97,6 +97,7 @@ class DanceRun {
     this.customFigures = 0,
     this.blockedByDeferral = false,
     this.assumedProgressionAt,
+    this.stoppedAt,
   });
 
   final String title;
@@ -149,6 +150,14 @@ class DanceRun {
   /// [dancedFigures], not in the source's lines: after a `sequence` the two
   /// differ, and this index can exceed [totalFigures].
   final int? assumedProgressionAt;
+
+  /// The figure the run stopped at, when the reason names one: the refusing
+  /// figure of a [DanceOutcome.figureRefused] run, or the figure a
+  /// [DanceOutcome.unsupported] run could not read or defers. A position in
+  /// [dancedFigures], like [assumedProgressionAt]. Null otherwise, including
+  /// the dance-level refusal (`unperformedProgression`), which names no
+  /// figure.
+  final int? stoppedAt;
 
   bool get ran =>
       outcome == DanceOutcome.compiled || outcome == DanceOutcome.mismatch;
@@ -463,10 +472,55 @@ bool _tradesCouplesOnTheDiagonal(core.Figure figure) => switch (figure.move) {
 
 /// Translates one [core.StructuredDraft] into a record, compiles it, and
 /// reports the verdict.
-DanceRun runCoreDance(core.StructuredDraft draft, {String label = '<draft>'}) {
-  final dance = danceAsDanced(draft);
-  final alternating = isAlternating(draft);
-  final sourceId = draft.raw.externalId;
+DanceRun runCoreDance(core.StructuredDraft draft, {String label = '<draft>'}) =>
+    _runDance(
+      danceAsDanced(draft),
+      callersBoxRecord: true,
+      alternating: isAlternating(draft),
+      sourceId: draft.raw.externalId,
+      quality: draft.quality,
+      label: label,
+    );
+
+/// [runCoreDance] for a dance with no import record behind it: one stored in
+/// a library, or being entered by hand.
+///
+/// Two things differ from an import:
+///
+/// - The alternating reading is skipped: an alternating dance
+///   ([isAlternating]) is recognised by the source's phrase names, which a
+///   stored dance does not keep, so a stored `Single` dance that goes through
+///   the tune twice is read as written.
+/// - The two pre-compile stops that read a Caller's Box import's own
+///   conventions (a promenade with no `where`, a "slight diagonal" note) apply
+///   only when the dance's provenance is The Caller's Box: another source, or
+///   a dance entered by hand, may leave a promenade's `where` to the
+///   taxonomy's default (`_promenadeWithNoWhere`). *(Agent's call, 2026-12-09;
+///   the rejected alternative was applying them to every stored dance.)*
+///
+/// Its quality is counted over its top-level figures, as
+/// [core.StructuredDraft] counts it by default.
+DanceRun runStoredDance(core.Dance dance, {String label = '<stored>'}) =>
+    _runDance(
+      dance,
+      callersBoxRecord:
+          dance.provenance?.source == core.ProvenanceSource.callersbox,
+      alternating: false,
+      sourceId: null,
+      quality: core.ParseQuality.ofFigures(
+        decodedFigures(dance) ?? const <core.Figure>[],
+      ),
+      label: label,
+    );
+
+DanceRun _runDance(
+  core.Dance dance, {
+  required bool callersBoxRecord,
+  required bool alternating,
+  required String? sourceId,
+  required core.ParseQuality quality,
+  required String label,
+}) {
   final figures = dancedFigures(dance);
   final moves = {
     for (final figure in figures ?? const <core.Figure>[]) ..._movesIn(figure),
@@ -477,6 +531,7 @@ DanceRun runCoreDance(core.StructuredDraft draft, {String label = '<draft>'}) {
     String? detail,
     List<Warning>? extra,
     int? assumedAt,
+    int? stoppedAt,
     bool deferred = false,
   }) => DanceRun(
     title: dance.title,
@@ -486,10 +541,11 @@ DanceRun runCoreDance(core.StructuredDraft draft, {String label = '<draft>'}) {
     detail: detail,
     warnings: extra ?? const [],
     moves: moves,
-    totalFigures: draft.quality.totalFigures,
-    customFigures: draft.quality.customFigures,
+    totalFigures: quality.totalFigures,
+    customFigures: quality.customFigures,
     blockedByDeferral: deferred,
     assumedProgressionAt: assumedAt,
+    stoppedAt: stoppedAt,
   );
 
   if (figures == null) {
@@ -504,19 +560,21 @@ DanceRun runCoreDance(core.StructuredDraft draft, {String label = '<draft>'}) {
   if (figures.isEmpty) {
     return finish(DanceOutcome.empty, detail: 'the source carried no figures');
   }
-  if (draft.quality.customFigures > 0) {
+  if (quality.customFigures > 0) {
     // Rejected before the compiler sees it, not after it fails: a `custom`
     // figure is text, and there is no reading of it that would make the dance
     // around it meaningful. *(User-ruled.)*
     return finish(
       DanceOutcome.unstructured,
       detail:
-          '${draft.quality.customFigures} of ${draft.quality.totalFigures} '
+          '${quality.customFigures} of ${quality.totalFigures} '
           'figures stayed free text',
     );
   }
 
-  final unreadPromenade = _promenadeWithNoWhere(figures);
+  final unreadPromenade = callersBoxRecord
+      ? _promenadeWithNoWhere(figures)
+      : null;
   if (unreadPromenade != null) {
     // An import problem, so it is reported before the compiler is asked,
     // exactly as a free-text figure is (see [DanceOutcome.unstructured]).
@@ -529,9 +587,9 @@ DanceRun runCoreDance(core.StructuredDraft draft, {String label = '<draft>'}) {
     );
   }
 
-  final slightDiagonal = figures.indexWhere(
-    (figure) => _noteSays(figure, _slightDiagonal),
-  );
+  final slightDiagonal = callersBoxRecord
+      ? figures.indexWhere((figure) => _noteSays(figure, _slightDiagonal))
+      : -1;
   if (slightDiagonal >= 0) {
     // The import writes "On slight left diagonal, …" as the plain diagonal
     // `where` and keeps "slight left diagonal" only as the note. Danced as a
@@ -544,6 +602,7 @@ DanceRun runCoreDance(core.StructuredDraft draft, {String label = '<draft>'}) {
           'figure ${slightDiagonal + 1} (${figures[slightDiagonal].move}) '
           'unsupportedParam: a slight diagonal is deferred: the import keeps '
           '"slight" only as a note on a full diagonal where',
+      stoppedAt: slightDiagonal,
       deferred: true,
     );
   }
@@ -748,8 +807,16 @@ DanceRun runCoreDance(core.StructuredDraft draft, {String label = '<draft>'}) {
     detail: attempt.detail,
     extra: attempt.warnings,
     assumedAt: attempt.assumedAt,
+    stoppedAt: attempt.stoppedAt,
     deferred: attempt.deferred,
   );
+}
+
+/// The figure index a [DanceParseError.path] starts with (`figures[2].move`
+/// is 2), or null when the error is not about one figure.
+int? _figureOfPath(String path) {
+  final match = RegExp(r'^figures\[(\d+)\]').firstMatch(path);
+  return match == null ? null : int.parse(match.group(1)!);
 }
 
 /// The outcome of compiling one bridged reading of a dance.
@@ -758,6 +825,7 @@ typedef _Attempt = ({
   String? detail,
   List<Warning> warnings,
   int? assumedAt,
+  int? stoppedAt,
   bool deferred,
 });
 
@@ -811,12 +879,14 @@ _Attempt _attempt(BridgedDance bridged) {
     DanceOutcome outcome, {
     String? detail,
     List<Warning>? extra,
+    int? stoppedAt,
     bool deferred = false,
   }) => (
     outcome: outcome,
     detail: detail,
     warnings: extra ?? bridged.warnings,
     assumedAt: bridged.assumedProgressionAt,
+    stoppedAt: stoppedAt,
     deferred: deferred,
   );
 
@@ -825,6 +895,7 @@ _Attempt _attempt(BridgedDance bridged) {
       return done(
         DanceOutcome.unsupported,
         detail: '$error',
+        stoppedAt: _figureOfPath(error.path),
         deferred: error.deferred,
       );
     case Ok(:final value):
@@ -852,6 +923,7 @@ _Attempt _attempt(BridgedDance bridged) {
               : 'figure ${opIndex + 1} ($opName) '
                     '${error.kind.name}: ${error.message}',
           extra: warnings,
+          stoppedAt: opIndex,
           deferred: error.kind == ErrorKind.unsupportedParam,
         ),
       };

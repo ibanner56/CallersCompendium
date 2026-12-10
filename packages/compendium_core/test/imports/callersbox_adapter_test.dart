@@ -1749,6 +1749,67 @@ void main() {
         },
       );
 
+      group('a hall ender written as its own line', () {
+        test('a cozy line after a down the hall is its cozy ender', () async {
+          // Corpus wording (Cool and Cozy, TCB #10043).
+          final figures = await figuresFor([
+            '(6) In a line of four, go down the hall (M2-W1-M1-W2)',
+            '(2) Form cozy line: Holding hands ones turn away from each other, '
+                'bring hands over heads; twos join hands behind',
+          ]);
+          expect(figures, hasLength(1));
+          expect(figures.single.move, 'down_the_hall');
+          expect(figures.single.params['ender'], 'cozy');
+          expect(figures.single.params['beats'], 8);
+          expect(
+            figures.single.note,
+            contains('Holding hands ones turn away from each other'),
+          );
+        });
+
+        test(
+          'a cloverleaf after an up the hall is its cloverleaf ender',
+          () async {
+            final figures = await figuresFor([
+              '(6) In a cozy line of four, go up the hall (M2-W1-M1-W2)',
+              '(2) Form cloverleaf: Keeping hands joined, twos arch, ones dive '
+                  '(ones backwards)',
+            ]);
+            expect(figures, hasLength(1));
+            expect(figures.single.move, 'up_the_hall');
+            expect(figures.single.params['ender'], 'cloverleaf');
+            expect(figures.single.note, contains('twos arch, ones dive'));
+          },
+        );
+
+        test(
+          'hand high with the other end turning alone is rightHandHigh',
+          () async {
+            // Corpus wording (Heisenberg Swap, TCB #10211).
+            final figures = await figuresFor([
+              '(5) In a line of four, go down the hall (M2-W1-M1-W2)',
+              '(4) Woman one right hand high and left hand low || '
+                  'Woman two turn alone',
+            ]);
+            expect(figures, hasLength(1));
+            expect(figures.single.move, 'down_the_hall');
+            expect(figures.single.params['ender'], 'rightHandHigh');
+            expect(figures.single.params['beats'], 9);
+            expect(figures.single.note, contains('right hand high'));
+          },
+        );
+
+        test('left hand high is not the rightHandHigh ender', () async {
+          final figures = await figuresFor([
+            '(5) In a line of four, go down the hall (M2-W1-M1-W2)',
+            '(4) Woman one left hand high and right hand low || '
+                'Woman two turn alone',
+          ]);
+          expect(figures, hasLength(2));
+          expect(figures.first.params['ender'], 'none');
+        });
+      });
+
       test('bend the line → down_the_hall upgrades the ender', () async {
         final figures = await figuresFor([
           '(8) Go down the hall',

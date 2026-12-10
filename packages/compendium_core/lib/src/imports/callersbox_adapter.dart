@@ -1067,6 +1067,10 @@ class CallersBoxAdapter implements SourceAdapter {
   ///    petronella, and a balance-WAVE line only into a wave move;
   ///  - a bend-the-line LINE immediately following a structured down/up the hall
   ///    folds in as `ender: 'bendTheLine'` (upgrading the neutral `'none'`).
+  ///  - a `Form cozy line`, `Form cloverleaf`, or right-hand-high-and-turn-
+  ///    alone LINE immediately following a structured down/up the hall folds
+  ///    in as `ender: 'cozy'`, `'cloverleaf'` or `'rightHandHigh'`
+  ///    ([_hallEnderLine]);
   ///  - a balance-WAVE LINE immediately following a `pass_the_ocean` /
   ///    `form_short_waves` / `form_a_long_wave` / `form_long_waves` folds into
   ///    that move as `balance: true` with the summed beats (#577 — the reverse
@@ -1171,6 +1175,19 @@ class CallersBoxAdapter implements SourceAdapter {
           merged.add(_foldEnderIntoHall(current, next, 'bendTheLine'));
           i += 2;
           continue;
+        }
+        // TCB writes the cozy, cloverleaf and right-hand-high hall enders as
+        // their own adjacent line too.
+        if (_isHall(current)) {
+          final ender = _hallEnderLine(next);
+          if (ender != null) {
+            final folded = _foldEnderIntoHall(current, next, ender.$1);
+            merged.add(
+              folded.copyWith(note: combineFigureNotes(folded.note, ender.$2)),
+            );
+            i += 2;
+            continue;
+          }
         }
         // TCB writes the turn-alone hall ender as its own adjacent line.
         if (_isHall(current) &&
@@ -1406,6 +1423,53 @@ class CallersBoxAdapter implements SourceAdapter {
 
   static bool _isHall(Figure f) =>
       f.move == 'down_the_hall' || f.move == 'up_the_hall';
+
+  /// The hall ender a following Caller's Box line states, with the note it
+  /// keeps, or null. Three shapes, each the hall's existing ender:
+  ///
+  /// * `Form cozy line[: <how>]` is `cozy`;
+  /// * `Form cloverleaf[: <how>]` is `cloverleaf`;
+  /// * `<dancer> right hand high and left hand low || <dancer> turn alone`
+  ///   is `rightHandHigh`, which is that pair of actions.
+  ///
+  /// The words after the colon say how the shape is made, which the ender does
+  /// not, so they are the note; the hand-high line's own words are its note,
+  /// since they say which dancer raises the hand. A left hand high is not
+  /// this ender, and stays its own figure.
+  static (String, String?)? _hallEnderLine(Figure line) {
+    if (line.isCustom) {
+      final text = '${line.params['text'] ?? ''}'.trim();
+      final shape = _hallEnderShapeRe.firstMatch(text);
+      if (shape == null) return null;
+      final how = shape[2]?.trim();
+      final ender = shape[1]!.toLowerCase().startsWith('cozy')
+          ? 'cozy'
+          : 'cloverleaf';
+      return (ender, how == null || how.isEmpty ? null : how);
+    }
+    if (line.move != 'meanwhile' || line.subFigures.length != 2) return null;
+    final hand = line.subFigures.where(
+      (f) =>
+          f.isCustom &&
+          _rightHandHighRe.hasMatch('${f.params['text'] ?? ''}'.trim()),
+    );
+    final turn = line.subFigures.where((f) => f.move == 'turn_alone');
+    if (hand.length != 1 || turn.length != 1) return null;
+    return ('rightHandHigh', '${hand.single.params['text']}'.trim());
+  }
+
+  /// `Form cozy line` / `Form cloverleaf`, group 1 the shape, group 2 what
+  /// follows a colon. Bounded, no nesting.
+  static final RegExp _hallEnderShapeRe = RegExp(
+    r'^form\s+(?:a\s+)?(cozy\s+line|cloverleaf)(?:\s*:\s*(.{1,300}))?$',
+    caseSensitive: false,
+  );
+
+  /// One dancer's `right hand high and left hand low`.
+  static final RegExp _rightHandHighRe = RegExp(
+    r'^[a-z0-9 ]{1,40}\sright\s+hand\s+high\s+and\s+left\s+hand\s+low$',
+    caseSensitive: false,
+  );
 
   /// Fold-1 targets whose balance is a balance of a RING (petronella) or of a
   /// WAVE (Rory O'More, box circulate). Every other target in
