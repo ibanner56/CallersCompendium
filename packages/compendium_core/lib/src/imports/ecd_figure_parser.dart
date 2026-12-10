@@ -46,7 +46,8 @@
 /// corners set forward and turn single back to place" (§8.1), except for a
 /// ring movement (circle, star, chain, heys…), which more dancers dance. `and back` after
 /// a star or a chain is a second one back to place (§5.4, §8.1), and after a
-/// lead or a balance a second one back ([_Reader.readReturn]).
+/// lead a second lead back ([_Reader.readReturn]); `balance forward and back`
+/// is one balance forward.
 ///
 /// Callers' shorthand is read too: `M`/`W`, `M1`/`1M`, `RHT`, `RHA`, `Rsh`,
 /// `ptr`, `R-file`, `the` before dancers, `with partner` after a pair movement,
@@ -1042,19 +1043,11 @@ final List<_VerbPhrase> _verbPhrases = [
   // `up` or `down` alone is a direction of travel (`robin up, lark down`),
   // so it names a forward and back only with its distance.
   for (final where in const ['up', 'down'])
-    for (final distance in const ['double', 'single']) ...[
+    for (final distance in const ['double', 'single'])
       _v('$where a $distance', 'forward_and_back', {
         'where': where,
         'distance': distance,
       }),
-      // `lead up a double (and back)`: partners led up a double are a
-      // forward and back up the set, the movement that holds a distance; a
-      // lead holds none.
-      _v('lead $where a $distance', 'forward_and_back', {
-        'where': where,
-        'distance': distance,
-      }),
-    ],
   _v('back to back', 'back_to_back'),
   _v('siding', 'siding'),
   _v('side', 'siding'),
@@ -2103,14 +2096,14 @@ class _Reader {
   /// [pos] is not one:
   /// - after a star, `back [by the left] [to place]` is a second star back to
   ///   place (§5.4, §8.1); after a chain, which crosses back as a star turns
-  ///   back, a second chain back to place (implementer's call);
-  /// - after a lead or a balance, whose `where` holds `back`, `back` is a
-  ///   second one back (`lead down and back`, `corners balance forward and
-  ///   back`), with a lead's destination when the line states one.
+  ///   back, a second chain back to place (the maintainer, 10 December 2026);
+  /// - after a lead, whose `where` holds `back`, `back` is a second lead
+  ///   back (`lead down and back`), with its destination when the line
+  ///   states one. (A balance's `and back` is its own: [takeContinuation].)
   _Step? readReturn(List<_Step> side) {
     if (side.isEmpty || at(pos) != 'back') return null;
     final previous = side.last;
-    if (previous.move == 'ecd_lead' || previous.move == 'ecd_balance') {
+    if (previous.move == 'ecd_lead') {
       return readWhereBack(previous.move);
     }
     if (previous.move != 'ecd_star' && previous.move != 'ecd_chain') {
@@ -2137,8 +2130,8 @@ class _Reader {
     return _Step(previous.move, {'hand': ?hand, 'destination': 'place'});
   }
 
-  /// `back [to <destination>]` after a lead (a balance takes no destination):
-  /// [move] again with `where = back`.
+  /// `back [to <destination>]` after a lead: [move] again with `where =
+  /// back`.
   _Step? readWhereBack(String move) {
     final start = pos;
     pos++;
@@ -2448,6 +2441,19 @@ class _Reader {
         if (bag.has('goBack')) return false;
         pos += 2;
         bag.put('goBack', true);
+        return true;
+      }
+    }
+    // `balance forward and back` is one balance: forward, then back, is what
+    // a balance is (the maintainer, 10 December 2026).
+    if (rule == 'balance' &&
+        bag.peek('where') == 'forward' &&
+        wordsAt(pos, const ['and', 'back'])) {
+      final next = at(pos + 2);
+      if ((next == null || _boundaryWords.contains(next)) &&
+          bag.put('balanceBack', true)) {
+        bag.drop('balanceBack');
+        pos += 2;
         return true;
       }
     }

@@ -3298,7 +3298,7 @@ ECD dance.
   read then stops reading (`partners set. Then turn single`, `1s turn R.
   Hand`). A `;` line read whole here (Re-check unrecognized figures, a Caller's
   Companion line) is one sequence, where the CSV import and the editor, which
-  split at `;` first, make a figure of each clause. A `:` is not read (implementer's call): callers write it after a
+  split at `;` first, make a figure of each clause. A `:` is not read (the maintainer agreed, 10 December 2026): callers write it after a
   heading or a name (`Chorus: circle left`), so splitting there
   would add a figure the line names rather than dances. `as` or `while` makes
   a `meanwhile`, of up to six sides (`2s cast up as 1s lead down as 3s set`);
@@ -3310,9 +3310,11 @@ ECD dance.
   star, chain, rights and lefts, the heys, poussette) never takes it: "1s set
   and circle left" does not say the 1s circle alone. `and back` after a star is a
   star back to place (§8.1), and after a chain a chain back to place, as a
-  chain crosses back as a star turns back; after a lead or a balance, whose
-  `where` holds `back`, it is a second one with `where = back` (`lead down the
-  middle and back`, `corners balance forward and back`); after a forward and back or a
+  chain crosses back as a star turns back (the maintainer, 10 December 2026);
+  after a lead, whose `where` holds `back`, it is a second lead with `where =
+  back` (`lead down the middle and back`); after a balance forward it is the
+  balance's own return, so `balance forward and back` is one balance with
+  `where = forward` (the maintainer, same day); after a forward and back or a
   galop it is that movement's `goBack`.
 - **Not guessed.** A bare `hey` (no number of dancers), a turn with no hand,
   `up` or `down` without a distance (`robin up`), and a bare side after
@@ -3394,9 +3396,9 @@ ECD dance.
   movement is still where it ends. `to left` is `to the left`. A ring's size
   may be written with `hands` (`circle 4-hands`, `hands six halfway`), and,
   as before, a size with no fraction is not read. `slip up`/`slip down` is a
-  galop; `slip left` stays a slipping circle. `lead up a double` is a forward
-  and back up the set, the movement that holds a distance (implementer's
-  call; reading it as a lead would drop the distance). `down the middle` after
+  galop; `slip left` stays a slipping circle. `lead up a double` stays
+  custom: a lead holds no distance, and is not always a forward and back
+  (the maintainer, 10 December 2026). `down the middle` after
   a lead or a galop adds nothing to `down`. `Lines fall back` states no
   dancers, as `lines` before a forward and back does not (§7.5). `with X` after
   a movement whose `who` is the pair and which has no `whom` (back to back,
@@ -3409,8 +3411,8 @@ ECD dance.
   `finishing in`/`ending in`/`end in` take `place` (`same places`, `own
   places`), `original places`, `progressed places`, a numbered place or
   partner's place. Not read: `#1L`/`#1R`, which name a dancer by position in
-  the couple rather than by role (no selector holds that; implementer's
-  call), and `to new places`, which is not one of the destinations.
+  the couple rather than by role (no selector holds that; the maintainer
+  agreed, 10 December 2026), and `to new places`, which is not one of the destinations.
 - **Rings.** A circle's or star's fraction ("half way") is a number of places
   from the size of the ring (§7.3): a size the line states (`circle six left
   half way`), the couples the subject names, or the dance's formation

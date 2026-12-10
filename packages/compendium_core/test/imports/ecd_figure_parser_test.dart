@@ -1742,13 +1742,11 @@ void main() {
         ]);
       });
 
-      test('a lead down a double and back is a forward and back', () {
-        reads('2s lead down a double and back', 'ecd_forward_and_back', {
-          'who': ['twos'],
-          'where': 'down',
-          'distance': 'double',
-          'goBack': true,
-        });
+      test('a lead up or down a double is not a forward and back', () {
+        // A lead is not always a forward and back, and holds no distance
+        // (the maintainer, 10 December 2026).
+        staysCustom('2s lead down a double and back');
+        staysCustom('Partners lead up a single');
       });
 
       test('a chain and back is a chain, then one back to place', () {
@@ -1763,23 +1761,13 @@ void main() {
         ], beats: 16);
       });
 
-      test('a balance forward and back is a balance forward, then back', () {
-        readsSteps('Neighbors balance forward and back', [
-          (
-            'ecd_balance',
-            {
-              'who': ['neighbors'],
-              'where': 'forward',
-            },
-          ),
-          (
-            'ecd_balance',
-            {
-              'who': ['neighbors'],
-              'where': 'back',
-            },
-          ),
-        ]);
+      test('a balance forward and back is one balance forward', () {
+        // The maintainer, 10 December 2026.
+        reads('Neighbors balance forward and back', 'ecd_balance', {
+          'who': ['neighbors'],
+          'where': 'forward',
+        });
+        staysCustom('Neighbors balance across and back');
       });
     });
 

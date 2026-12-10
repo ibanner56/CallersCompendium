@@ -838,10 +838,9 @@ reads callers' shorthand too:
   size of the circle.
 - `slip down and back` is slipping down the set and back; `slipping circle
   left` is a circle in slipping step.
-- `lead up a double and back` is a forward and back up the set. `lead down the
-  middle and back` is a lead down and a lead back, `ladies chain and back` a
-  chain and a chain back to place, and `corners balance forward and back` a balance
-  forward and one back.
+- `lead down the middle and back` is a lead down and a lead back, `ladies
+  chain and back` a chain and a chain back to place, and `corners balance
+  forward and back` one balance forward.
 - Where a figure ends can follow it: `turn single, ending in original
   places`, `cross and end in progressed places`.
 
