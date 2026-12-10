@@ -7,7 +7,10 @@ databases the Dance Organiser import's tests read (#2806):
   shaped like Dance Organiser's `DanceOrg.mdb`, with six invented dances that
   cover the import's mapping (an American contra with RTF instructions, a
   square, a Playford dance with a Barnes reference, two dances whose style
-  names no form, and one whose instructions the figure parser cannot read).
+  names no form, and one whose instructions the figure parser cannot read),
+  and an `Events` table with three invented events (#2807): a past one whose
+  programme holds notes, dances in and not in the file and an `O` item, a
+  future one, and one with no venue, an unread time and an unread fee.
 - `app/test/fixtures/dance_organiser/synthetic_not_danceorg.mdb`: an Access
   database with no `Dances` table, which the import refuses.
 

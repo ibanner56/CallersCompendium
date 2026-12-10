@@ -45,11 +45,28 @@ import 'title_article.dart';
 /// `DateTime`, and a blank cell `null`).
 @immutable
 class DanceOrganiserDatabase {
-  DanceOrganiserDatabase({required List<Map<String, Object?>> dances})
-    : dances = List.unmodifiable(dances);
+  DanceOrganiserDatabase({
+    required List<Map<String, Object?>> dances,
+    List<Map<String, Object?>> events = const [],
+    this.eventsLeftOut = 0,
+    this.eventsUnreadable = false,
+  }) : dances = List.unmodifiable(dances),
+       events = List.unmodifiable(events);
 
   /// The `Dances` table, in table order.
   final List<Map<String, Object?>> dances;
+
+  /// The `Events` table, in table order, or empty when the file has none
+  /// (#2807). Built into programs by `buildDanceOrganiserPrograms`.
+  final List<Map<String, Object?>> events;
+
+  /// Events past the reader's cap, not read. The dances are read whatever
+  /// the events hold.
+  final int eventsLeftOut;
+
+  /// Whether the `Events` table could not be read at all (damaged). The
+  /// dances still are.
+  final bool eventsUnreadable;
 }
 
 /// Why a file could not be read as a Dance Organiser database.
@@ -153,6 +170,13 @@ abstract final class DanceOrganiserIssueCodes {
   /// what was read is kept.
   static const String instructionsIncomplete =
       'dance_organiser_instructions_incomplete';
+
+  /// A whole-file warning: the file has more events than are read.
+  static const String eventsSkipped = 'dance_organiser_events_skipped';
+
+  /// A whole-file warning: the `Events` table could not be read; the
+  /// dances were.
+  static const String eventsUnreadable = 'dance_organiser_events_unreadable';
 }
 
 /// Longest text kept from one memo column (Music, Notes, Footer). A real
@@ -162,6 +186,46 @@ const int kDanceOrganiserMaxMemoLength = 20000;
 /// Longest text kept from one text column (Title, Format, Style…). Dance
 /// Organiser's are at most 40 characters wide.
 const int kDanceOrganiserMaxTextLength = 200;
+
+/// The `Events` columns the import reads (#2807). `Prv` (a private event),
+/// `Acknowledged` (the band acknowledged the programme) and `Updated` (the
+/// dances' called counts were updated from it) are confirmed by Dance
+/// Organiser's help file but have no home in a program, so they are not read.
+const List<String> kDanceOrganiserEventColumns = [
+  'EDate',
+  'Event',
+  'Org',
+  'Venue',
+  'Town',
+  'Postcode',
+  'ETime',
+  'Fee',
+  'Contact',
+  'Phone',
+  'Email',
+  'WebSite',
+  'Band',
+  'Programme',
+];
+
+/// The Dance Organiser identity (Title, Format, Style, as written) of the
+/// dance [raw] was fetched from, or null when [raw] is not a Dance
+/// Organiser record.
+({String title, String format, String style})? danceOrganiserIdentityOf(
+  RawRecord raw,
+) {
+  if (raw.contentType != DanceOrganiserAdapter.contentType) return null;
+  try {
+    final decoded = jsonDecode(raw.payload);
+    final row = decoded is Map ? decoded['row'] : null;
+    if (row is! Map) return null;
+    String cell(String column) =>
+        _text(row[column], kDanceOrganiserMaxTextLength);
+    return (title: cell('Title'), format: cell('Format'), style: cell('Style'));
+  } on FormatException {
+    return null;
+  }
+}
 
 /// What the review's filters read about one row (maintainer decision 1 on
 /// #2806): whether it has instructions, how often it was called, and its
@@ -763,7 +827,7 @@ int? _intText(Object? value) =>
 /// repertoire, so the import follows the spreadsheet import (#2329): the
 /// dances are the caller's own and record no provenance
 /// ([RawRecord.recordsProvenance] false), and dedupe is by title and author.
-class DanceOrganiserAdapter implements SourceAdapter {
+class DanceOrganiserAdapter implements SourceAdapter, BatchWarningSource {
   DanceOrganiserAdapter({required this.reader});
 
   /// Reads the file's tables (the app's runs `mdb_reader` on a background
@@ -787,9 +851,18 @@ class DanceOrganiserAdapter implements SourceAdapter {
   @override
   ProvenanceSource get source => ProvenanceSource.manual;
 
+  List<ImportIssue> _batchWarnings = const [];
+
+  /// Warnings about the file's events from the last [discover] (#2807):
+  /// some left out past the cap, or the table unreadable. Shown above the
+  /// review; the dances are read either way.
+  @override
+  List<ImportIssue> get batchWarnings => _batchWarnings;
+
   @override
   Future<List<DiscoveredRecord>> discover(ImportRequest request) async {
     _discovered = null;
+    _batchWarnings = const [];
     final bytes = request.options['bytes'];
     if (bytes is! Uint8List || bytes.isEmpty) {
       throw ImportError(
@@ -827,6 +900,20 @@ class DanceOrganiserAdapter implements SourceAdapter {
       );
     }
     _discovered = database;
+    _batchWarnings = [
+      if (database.eventsLeftOut > 0)
+        ImportIssue(
+          severity: ImportIssueSeverity.warning,
+          code: DanceOrganiserIssueCodes.eventsSkipped,
+          message: '${database.eventsLeftOut} events were left out.',
+        ),
+      if (database.eventsUnreadable)
+        const ImportIssue(
+          severity: ImportIssueSeverity.warning,
+          code: DanceOrganiserIssueCodes.eventsUnreadable,
+          message: 'The Events table could not be read.',
+        ),
+    ];
     return [
       for (final (i, row) in database.dances.indexed)
         DiscoveredRecord(

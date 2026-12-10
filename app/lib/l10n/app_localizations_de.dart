@@ -8598,6 +8598,18 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Anleitung konnte nicht vollständig gelesen werden; was gelesen wurde, bleibt erhalten.';
 
   @override
+  String get importIssueDanceOrganiserProgrammeIncomplete =>
+      'Einige Veranstaltungsprogramme waren zu lang, um vollständig gelesen zu werden; was gelesen wurde, bleibt erhalten.';
+
+  @override
+  String get importIssueDanceOrganiserEventsSkipped =>
+      'Die Datei enthält mehr Veranstaltungen, als auf einmal importiert werden können; der Rest wurde ausgelassen.';
+
+  @override
+  String get importIssueDanceOrganiserEventsUnreadable =>
+      'Die Veranstaltungen in dieser Datei konnten nicht gelesen werden, daher können nur ihre Tänze importiert werden.';
+
+  @override
   String importIssueUnparsedDate(String field) {
     return 'Das Datum ($field) konnte nicht gelesen werden; nicht gesetzt.';
   }
@@ -8778,6 +8790,65 @@ class AppLocalizationsDe extends AppLocalizations {
   String importDanceOrganiserSelectedCount(int selected, int total) {
     return '$selected von $total ausgewählt';
   }
+
+  @override
+  String get importDanceOrganiserEventsTitle => 'Veranstaltungen';
+
+  @override
+  String importDanceOrganiserEventsImport(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Die $count Veranstaltungen als Programme übernehmen',
+      one: 'Die 1 Veranstaltung als Programm übernehmen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importDanceOrganiserEventsSummary(int performed, int drafts) {
+    return 'Bereits stattgefunden, als aufgeführt markiert: $performed. Noch bevorstehend, als Entwürfe: $drafts.';
+  }
+
+  @override
+  String importDanceOrganiserVenuesNew(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count neue Veranstaltungsorte: $names',
+      one: 'Neuer Veranstaltungsort: $names',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importDanceOrganiserVenuesMatched(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count vorhandene Veranstaltungsorte: $names',
+      one: 'Vorhandener Veranstaltungsort: $names',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importDanceOrganiserVenuesAsText =>
+      'Veranstaltungsorte als Einträge sind ausgeschaltet, daher behält jedes Programm seinen Ort als Text, und Kontakte der Orte werden nicht übernommen.';
+
+  @override
+  String get importDanceOrganiserEventsNotes =>
+      'Notizen zu diesen Veranstaltungen sowie Zeit- oder Honorarangaben, die sich nicht als solche lesen lassen, werden zu Programmnotizen, die mit deinen Geräten synchronisiert werden und in Programmlisten und Dateien erscheinen können, die du teilst.';
+
+  @override
+  String get importDanceOrganiserEventTimeLabel => 'Zeit';
+
+  @override
+  String get importDanceOrganiserEventFeeLabel => 'Honorar';
+
+  @override
+  String get importDanceOrganiserEventUntitled =>
+      'Dance-Organiser-Veranstaltung';
 
   @override
   String get importReviewFileReady => 'Datei bereit.';

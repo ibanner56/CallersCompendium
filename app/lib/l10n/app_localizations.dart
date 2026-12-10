@@ -12658,6 +12658,24 @@ abstract class AppLocalizations {
   /// **'Its instructions couldn\'t be read in full; what was read is kept.'**
   String get importIssueDanceOrganiserInstructionsIncomplete;
 
+  /// Import note: a Dance Organiser event programme was over a size bound (#2807).
+  ///
+  /// In en, this message translates to:
+  /// **'Some events\' programs were too long to read in full; what was read is kept.'**
+  String get importIssueDanceOrganiserProgrammeIncomplete;
+
+  /// Import note: a Dance Organiser file had more events than the import reads (#2807).
+  ///
+  /// In en, this message translates to:
+  /// **'The file has more events than can be imported at once; the rest were left out.'**
+  String get importIssueDanceOrganiserEventsSkipped;
+
+  /// Whole-file warning: a Dance Organiser file's Events table is damaged; its dances still import (#2807).
+  ///
+  /// In en, this message translates to:
+  /// **'The events in this file couldn\'t be read, so only its dances can be imported.'**
+  String get importIssueDanceOrganiserEventsUnreadable;
+
   /// Import note: a date value couldn't be parsed and was left unset. {field} is the localized date-field name (composed/revised).
   ///
   /// In en, this message translates to:
@@ -12939,6 +12957,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{selected} of {total} selected'**
   String importDanceOrganiserSelectedCount(int selected, int total);
+
+  /// Heading of the Dance Organiser review card for the file's events, which become programs (#2807).
+  ///
+  /// In en, this message translates to:
+  /// **'Events'**
+  String get importDanceOrganiserEventsTitle;
+
+  /// Checkbox in the Dance Organiser review: import the file's events as programs (#2807).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Bring its 1 event across as a program} other{Bring its {count} events across as programs}}'**
+  String importDanceOrganiserEventsImport(int count);
+
+  /// Under the events checkbox: past events become performed programs (calling history), later ones drafts (#2807).
+  ///
+  /// In en, this message translates to:
+  /// **'Already held, marked performed: {performed}. Still to come, as drafts: {drafts}.'**
+  String importDanceOrganiserEventsSummary(int performed, int drafts);
+
+  /// Dance Organiser review: venues the import will create, by name (#2807).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{New venue: {names}} other{{count} new venues: {names}}}'**
+  String importDanceOrganiserVenuesNew(int count, String names);
+
+  /// Dance Organiser review: existing venues (same name and town) the programs will link to (#2807).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Venue you already have: {names}} other{{count} venues you already have: {names}}}'**
+  String importDanceOrganiserVenuesMatched(int count, String names);
+
+  /// Dance Organiser review: venue-entity mode is off (#2807).
+  ///
+  /// In en, this message translates to:
+  /// **'Venue records are off, so each program keeps its venue as text, and venue contacts are not brought across.'**
+  String get importDanceOrganiserVenuesAsText;
+
+  /// Dance Organiser review: imported event notes (maintainer decision on #2807), and time or fee text the import could not read, are ordinary program notes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes on these events, and any time or fee text that can\'t be read as one, become program notes, which sync to your devices and can appear in set lists and files you share.'**
+  String get importDanceOrganiserEventsNotes;
+
+  /// Written before an imported event's time that is not read as one, in the program notes ("Time: after tea") (#2807).
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get importDanceOrganiserEventTimeLabel;
+
+  /// Written before an imported event's fee that is not read as an amount, in the program notes ("Fee: £80 + travel") (#2807).
+  ///
+  /// In en, this message translates to:
+  /// **'Fee'**
+  String get importDanceOrganiserEventFeeLabel;
+
+  /// Title of an imported event with no organisation, event name or venue (#2807). Dance Organiser is a product name.
+  ///
+  /// In en, this message translates to:
+  /// **'Dance Organiser event'**
+  String get importDanceOrganiserEventUntitled;
 
   /// Confirmation that a binary import file was picked.
   ///

@@ -8334,6 +8334,18 @@
   "@importIssueDanceOrganiserInstructionsIncomplete": {
     "x-sourceSha256": "c1537b9c470f67691e171d23a18d71488281710318a68d3ed7df8d8e22cbda2d"
   },
+  "importIssueDanceOrganiserProgrammeIncomplete": "Nogle arrangementers programmer var for lange til at blive læst helt; det, der blev læst, er bevaret.",
+  "@importIssueDanceOrganiserProgrammeIncomplete": {
+    "x-sourceSha256": "e312e20c621a559983070a9aa575c54194b5a6ae76588e20f471932c92e3ae4f"
+  },
+  "importIssueDanceOrganiserEventsSkipped": "Filen har flere arrangementer, end der kan importeres på én gang; resten blev udeladt.",
+  "@importIssueDanceOrganiserEventsSkipped": {
+    "x-sourceSha256": "986ad24f61b31f54f4dc95dbc6670f2d8e28cccd4651cb4bdd52402501986186"
+  },
+  "importIssueDanceOrganiserEventsUnreadable": "Arrangementerne i filen kunne ikke læses, så kun dens danse kan importeres.",
+  "@importIssueDanceOrganiserEventsUnreadable": {
+    "x-sourceSha256": "0e56bb258eda0ac8ec42c8060cd4c77e70082ae93a254327e1089ec2d583b23a"
+  },
   "importIssueUnparsedDate": "Datoen ({field}) kunne ikke læses; ikke angivet.",
   "@importIssueUnparsedDate": {
     "x-sourceSha256": "db2976559bc7a91166b1bad756bd6c1e906372bfd313dca6838581059d945134"
@@ -8521,6 +8533,46 @@
   "importDanceOrganiserSelectedCount": "{selected} af {total} valgt",
   "@importDanceOrganiserSelectedCount": {
     "x-sourceSha256": "73ffb823f5889bf19ae15483067d49f127a0fdfde057f4828fd4027065c9681b"
+  },
+  "importDanceOrganiserEventsTitle": "Arrangementer",
+  "@importDanceOrganiserEventsTitle": {
+    "x-sourceSha256": "8d14f6e72de8f18ab1ee5c5330f00653c0c3ce099e63024454f80af97e72d333"
+  },
+  "importDanceOrganiserEventsImport": "{count, plural, =1{Hent dens 1 arrangement som program} other{Hent dens {count} arrangementer som programmer}}",
+  "@importDanceOrganiserEventsImport": {
+    "x-sourceSha256": "33af5acfd634afa73a5695bbbd44400a926f7f2529e68dfcd4004c7a6c882d81"
+  },
+  "importDanceOrganiserEventsSummary": "Allerede afholdt, markeret som udført: {performed}. Endnu ikke afholdt, som kladder: {drafts}.",
+  "@importDanceOrganiserEventsSummary": {
+    "x-sourceSha256": "aee899ee56035e024a57742d3816c25a0357fbe00d38f2275def52974a19554d"
+  },
+  "importDanceOrganiserVenuesNew": "{count, plural, =1{Nyt sted: {names}} other{{count} nye steder: {names}}}",
+  "@importDanceOrganiserVenuesNew": {
+    "x-sourceSha256": "e77c0e36f9122c28c8e360a3753686e4513779798a0ebb88f9a89938adc6545a"
+  },
+  "importDanceOrganiserVenuesMatched": "{count, plural, =1{Sted, du allerede har: {names}} other{{count} steder, du allerede har: {names}}}",
+  "@importDanceOrganiserVenuesMatched": {
+    "x-sourceSha256": "466b8238b9617e09a5a6db7a63fb6626cbfbbfaa0c7923141bf0fc32684d1bfb"
+  },
+  "importDanceOrganiserVenuesAsText": "Steder som poster er slået fra, så hvert program beholder sit sted som tekst, og stedernes kontakter hentes ikke.",
+  "@importDanceOrganiserVenuesAsText": {
+    "x-sourceSha256": "dde083fda6442ce07e9125a6f283770a8a9afc7eae2ad33d0dbe2a308b19f183"
+  },
+  "importDanceOrganiserEventsNotes": "Noter om disse arrangementer og tids- eller honorartekst, der ikke kan læses som sådan, bliver programnoter, som synkroniseres til dine enheder og kan stå i programlister og filer, du deler.",
+  "@importDanceOrganiserEventsNotes": {
+    "x-sourceSha256": "8d239a5a4423b99e304a4fbe7941d15c290d10f61e9f5f834ffae1f1b691c4f1"
+  },
+  "importDanceOrganiserEventTimeLabel": "Tid",
+  "@importDanceOrganiserEventTimeLabel": {
+    "x-sourceSha256": "33b93476cf597a3330653b66a658983d892ac264b5d6029a2dc642b9b1f30870"
+  },
+  "importDanceOrganiserEventFeeLabel": "Honorar",
+  "@importDanceOrganiserEventFeeLabel": {
+    "x-sourceSha256": "f842c3e1858df8c85794efacd06871f806afab04e0458c44488d2ffb3f071075"
+  },
+  "importDanceOrganiserEventUntitled": "Dance Organiser-arrangement",
+  "@importDanceOrganiserEventUntitled": {
+    "x-sourceSha256": "3fab154e49b3e28d43c6c54c4d85a6f1312aac6143404bac451686eb9198d7b7"
   },
   "importReviewFileReady": "Filen er klar.",
   "@importReviewFileReady": {

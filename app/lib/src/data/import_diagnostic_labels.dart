@@ -58,8 +58,11 @@ const Set<String> mappedImportIssueCodes = {
   'cc_user_field_key_adjusted',
   'cc_user_field_label_missing',
   'contradb_figures_unreadable',
+  'dance_organiser_events_skipped',
+  'dance_organiser_events_unreadable',
   'dance_organiser_form_undecided',
   'dance_organiser_instructions_incomplete',
+  'dance_organiser_programme_incomplete',
   'dance_organiser_unmapped_formation',
   'contradb_formation_unclassified',
   'contradb_html_beats_unreadable',
@@ -180,6 +183,12 @@ String? _localizedImportIssue(AppLocalizations l10n, ImportIssue issue) {
       return l10n.importIssueDanceOrganiserFormUndecided;
     case 'dance_organiser_instructions_incomplete':
       return l10n.importIssueDanceOrganiserInstructionsIncomplete;
+    case 'dance_organiser_programme_incomplete':
+      return l10n.importIssueDanceOrganiserProgrammeIncomplete;
+    case 'dance_organiser_events_skipped':
+      return l10n.importIssueDanceOrganiserEventsSkipped;
+    case 'dance_organiser_events_unreadable':
+      return l10n.importIssueDanceOrganiserEventsUnreadable;
     case 'cc_unmapped_level':
     case 'cc_inactive_level':
       return l10n.importIssueUnmappedLevel;

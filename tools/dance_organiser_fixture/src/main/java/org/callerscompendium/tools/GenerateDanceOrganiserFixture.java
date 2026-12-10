@@ -9,6 +9,7 @@ import com.healthmarketscience.jackcess.TableBuilder;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.time.LocalDateTime;
 
 /**
  * Writes a small Microsoft Access database shaped like Dance Organiser's
@@ -123,6 +124,9 @@ public final class GenerateDanceOrganiserFixture {
           "", "https://example.org/unread", rtf("\\b A1\\b0 :\\tab Zigzag the flibbertigibbet."),
           "");
     }
+    try (Database db = DatabaseBuilder.open(out)) {
+      writeEvents(db);
+    }
     System.out.println("Wrote " + out.getCanonicalPath());
 
     File other = new File(dir, "synthetic_not_danceorg.mdb");
@@ -132,6 +136,58 @@ public final class GenerateDanceOrganiserFixture {
       recipes.addRow("Example Soup");
     }
     System.out.println("Wrote " + other.getCanonicalPath());
+  }
+
+  /** Dance Organiser's programme separator, a middle dot (U+00B7). */
+  private static final String DOT = "\u00B7";
+
+  /** The Events table (#2807): three invented events. */
+  private static void writeEvents(Database db) throws IOException {
+    Table events =
+        new TableBuilder("Events")
+            .addColumn(text("Org", 35))
+            .addColumn(new ColumnBuilder("EDate", DataType.SHORT_DATE_TIME))
+            .addColumn(text("Event", 28))
+            .addColumn(text("Venue", 35))
+            .addColumn(text("Town", 25))
+            .addColumn(text("Postcode", 10))
+            .addColumn(text("ETime", 13))
+            .addColumn(text("Fee", 15))
+            .addColumn(text("Contact", 30))
+            .addColumn(text("Phone", 20))
+            .addColumn(text("Email", 40))
+            .addColumn(text("WebSite", 60))
+            .addColumn(text("Band", 30))
+            .addColumn(text("Prv", 1))
+            .addColumn(text("Acknowledged", 1))
+            .addColumn(text("Updated", 1))
+            .addColumn(new ColumnBuilder("Programme", DataType.MEMO))
+            .toTable(db);
+    // Org, EDate, Event, Venue, Town, Postcode, ETime, Fee, Contact, Phone,
+    // Email, WebSite, Band, Prv, Acknowledged, Updated, Programme.
+    events.addRow(
+        "Example Folk Club", LocalDateTime.of(2025, 3, 14, 0, 0), "Club Night",
+        "Example Hall", "Exampleton", "EX1 2MP", "7.30-11pm", "\u00A380",
+        "Pat Sample", "01234 567890", "pat@example.com", "https://example.com/club",
+        "The Example Band", "N", "Y", "Y",
+        DOT + "N|Hall was cold"
+            + DOT + "D|Example Phoenix, The|Longways duple|American"
+            + DOT + "D|Example Square|Square|American"
+            + DOT + "O|Interval"
+            + DOT + "D|Not In This File|Longways duple|American"
+            + DOT + "N|Second note");
+    events.addRow(
+        "Example Folk Club", LocalDateTime.of(2030, 6, 1, 0, 0), "Summer Dance",
+        "Example Hall", "Exampleton", "EX1 2MP", "20:00-23:00", "\u00A390",
+        "Pat Sample", "01234 567890", "pat@example.com", "https://example.com/club",
+        "", "N", "N", "N",
+        DOT + "D|Example Playford Air|Longways duple|Playford");
+    events.addRow(
+        "Sample Society", LocalDateTime.of(2025, 9, 20, 0, 0), "Workshop",
+        "", "", "", "after tea", "Expenses",
+        "", "", "", "",
+        "", "N", "Y", "Y",
+        "");
   }
 
   private static ColumnBuilder text(String name, int length) {

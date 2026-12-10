@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:compendium_app/src/data/import_io.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
+import 'package:compendium_app/src/data/venue_entity_mode_scope.dart';
 import 'package:compendium_app/src/screens/import_review_screen.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:flutter/material.dart';
@@ -49,8 +50,11 @@ final List<Map<String, Object?>> _rows = [
 
 Future<void> _toReview(
   WidgetTester tester,
-  CompendiumRepositories repos,
-) async {
+  CompendiumRepositories repos, {
+  List<Map<String, Object?>> events = const [],
+  bool venueRecords = false,
+  List<Map<String, Object?>>? rows,
+}) async {
   await tester.binding.setSurfaceSize(const Size(1000, 5000));
   addTearDown(() => tester.binding.setSurfaceSize(null));
   final bytes = Uint8List.fromList([1, 2, 3]);
@@ -60,17 +64,23 @@ Future<void> _toReview(
       supportedLocales: testSupportedLocales,
       home: RepositoriesScope(
         repositories: repos,
-        child: ImportReviewScreen(
-          sources: [
-            ImportSource(
-              kind: ImportSourceKind.danceOrganiser,
-              adapterFactory: () => DanceOrganiserAdapter(
-                reader: (_) async => DanceOrganiserDatabase(dances: _rows),
+        child: VenueEntityModeScope(
+          notifier: ValueNotifier(venueRecords),
+          child: ImportReviewScreen(
+            sources: [
+              ImportSource(
+                kind: ImportSourceKind.danceOrganiser,
+                adapterFactory: () => DanceOrganiserAdapter(
+                  reader: (_) async => DanceOrganiserDatabase(
+                    dances: rows ?? _rows,
+                    events: events,
+                  ),
+                ),
+                bytePicker: () async => bytes,
               ),
-              bytePicker: () async => bytes,
-            ),
-          ],
-          picker: () async => 'unused',
+            ],
+            picker: () async => 'unused',
+          ),
         ),
       ),
     ),
@@ -89,7 +99,7 @@ List<String> _choices(WidgetTester tester) => [
         .widget<RadioGroup<String>>(
           find
               .ancestor(
-                of: find.byKey(ValueKey('import-row-$i-create')),
+                of: find.byKey(ValueKey('import-row-$i-skip')),
                 matching: find.byType(RadioGroup<String>),
               )
               .first,
@@ -112,6 +122,7 @@ Future<void> _pick(WidgetTester tester, String dropdown, String value) =>
     pickDropdownEntry(tester, find.byKey(ValueKey(dropdown)), value);
 
 void main() {
+  group('events (#2807)', _eventTests);
   testWidgets('the review opens with nothing selected', (tester) async {
     await _toReview(tester, openTestRepositories());
     expect(find.byKey(const ValueKey('do-filters')), findsOneWidget);
@@ -204,5 +215,153 @@ void main() {
           .having((v) => v.fieldId, 'fieldId', level.id)
           .having((v) => v.value, 'value', 3),
     );
+  });
+}
+
+/// Two synthetic events: one long past (Performed) and one far ahead (a
+/// Draft), so the review's counts do not depend on today's date.
+List<Map<String, Object?>> _events() => [
+  {
+    'EDate': DateTime.utc(2001, 5, 1),
+    'Event': 'Club Night',
+    'Org': 'Example Club',
+    'Venue': 'Example Hall',
+    'Town': 'Exampleton',
+    'Programme': '\u00B7D|Alpha Reel|Longways duple|American',
+  },
+  {
+    'EDate': DateTime.utc(2099, 5, 1),
+    'Event': 'Spring Dance',
+    'Org': 'Example Club',
+    'Venue': 'Other Hall',
+    'Town': 'Exampleton',
+  },
+];
+
+void _eventTests() {
+  testWidgets('the events card counts what the events become, and Import '
+      'writes them as programs', (tester) async {
+    final repos = openTestRepositories();
+    await _toReview(tester, repos, events: _events());
+    expect(find.byKey(const ValueKey('do-events')), findsOneWidget);
+    expect(find.text('Bring its 2 events across as programs'), findsOneWidget);
+    expect(
+      find.text(
+        'Already held, marked performed: 1. Still to come, as drafts: 1.',
+      ),
+      findsOneWidget,
+    );
+    // Venue records are off: venues stay text, contacts are not imported.
+    expect(
+      find.byKey(const ValueKey('do-events-venues-as-text')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('do-events-notes')), findsOneWidget);
+    // Nothing selected, but the events still count as something to import.
+    await tester.tap(find.byKey(const ValueKey('import-commit-button')));
+    await tester.pumpAndSettle();
+    final programs = await repos.programs.listAll();
+    expect(programs.map((p) => p.title).toSet(), {
+      'Example Club: Club Night',
+      'Example Club: Spring Dance',
+    });
+    expect(await repos.venues.listAll(), isEmpty);
+  });
+
+  testWidgets('unticking the events writes no programs', (tester) async {
+    final repos = openTestRepositories();
+    await _toReview(tester, repos, events: _events());
+    await tester.tap(find.byKey(const ValueKey('do-events-import')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('do-filter-instructions')));
+    await tester.pumpAndSettle();
+    await _selectMatching(tester);
+    await tester.tap(find.byKey(const ValueKey('import-commit-button')));
+    await tester.pumpAndSettle();
+    expect(await repos.dances.listAll(), isNotEmpty);
+    expect(await repos.programs.listAll(), isEmpty);
+  });
+
+  testWidgets('with venue records on, it lists the venues to create and the '
+      'ones already there', (tester) async {
+    final repos = openTestRepositories();
+    await repos.venues.upsert(
+      Venue(id: 'mine', name: 'Example Hall', city: 'Exampleton'),
+    );
+    await _toReview(tester, repos, events: _events(), venueRecords: true);
+    // With the town, so two halls of one name read as two.
+    expect(find.text('New venue: Other Hall (Exampleton)'), findsOneWidget);
+    expect(
+      find.text('Venue you already have: Example Hall (Exampleton)'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a file imported again for its events links each slot to the '
+      'dance its first import wrote', (tester) async {
+    final repos = openTestRepositories();
+    // First import: the dances alone.
+    await _toReview(tester, repos);
+    await tester.tap(find.byKey(const ValueKey('do-filter-instructions')));
+    await tester.pumpAndSettle();
+    await _selectMatching(tester);
+    await tester.tap(find.byKey(const ValueKey('import-commit-button')));
+    await tester.pumpAndSettle();
+    final alpha = (await repos.dances.listAll()).firstWhere(
+      (d) => d.title == 'Alpha Reel',
+    );
+    // Again, for the events, on a fresh screen: every row stays at Skip.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+    await _toReview(tester, repos, events: _events());
+    expect(_selected(tester), isEmpty);
+    await tester.tap(find.byKey(const ValueKey('import-commit-button')));
+    await tester.pumpAndSettle();
+    final club = (await repos.programs.listAll()).firstWhere(
+      (p) => p.title == 'Example Club: Club Night',
+    );
+    expect(club.slots.single.danceId, alpha.id);
+    final history = await repos.programs.callingHistoryForDance(
+      alpha.id,
+      performedOnly: true,
+    );
+    expect(history.map((h) => h.programId), [club.id]);
+  });
+
+  testWidgets('a slot is not linked to another author\'s dance of the same '
+      'title', (tester) async {
+    final repos = openTestRepositories();
+    final _ = await repos.choreographers.upsert(
+      Choreographer(id: 'other', name: 'Someone Else'),
+    );
+    await repos.dances.create(
+      Dance(
+        id: 'theirs',
+        title: 'Alpha Reel',
+        authorIds: const ['other'],
+        createdAt: DateTime.utc(2026),
+        updatedAt: DateTime.utc(2026),
+      ),
+    );
+    await _toReview(
+      tester,
+      repos,
+      events: _events(),
+      rows: [
+        {..._rows.first, 'Author': 'Ann Example'},
+      ],
+    );
+    await tester.tap(find.byKey(const ValueKey('import-commit-button')));
+    await tester.pumpAndSettle();
+    final club = (await repos.programs.listAll()).firstWhere(
+      (p) => p.title == 'Example Club: Club Night',
+    );
+    expect(club.slots.single.danceId, isNull);
+    expect(club.slots.single.text, 'Alpha Reel');
+  });
+
+  testWidgets('a file with no events shows no events card', (tester) async {
+    await _toReview(tester, openTestRepositories());
+    expect(find.byKey(const ValueKey('do-events')), findsNothing);
   });
 }

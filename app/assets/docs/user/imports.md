@@ -1154,7 +1154,8 @@ Glossary is full is left out, and the same message says how many. Choose
 
 Moving from Colin Hume's **Dance Organiser**? It keeps everything in one
 Microsoft Access database, `DanceOrg.mdb`. Caller's Compendium reads the
-dances in it. It only reads the file: it never changes it.
+dances in it, and your events, which become programs. It only reads the file:
+it never changes it.
 
 1. Open **Import dances** (see [Where to find Import](#where-to-find-import)).
 2. Under **Source**, choose **a Dance Organiser database**.
@@ -1246,12 +1247,65 @@ sharing** for it in the custom fields settings if you'd rather it didn't.
   they are Colin Hume's own, so they don't become calling history.
 - **The OldDances table.** What it holds is not documented.
 - **Dance Organiser's tick boxes** (**Call it**, **Printed**, own tune and the
-  like) and its one-letter columns (popular, energy, swings).
-- **Your events.** Only dances come across for now.
+  like) and its one-letter columns (popular, energy, swings), and on events
+  the **Prv** (private), **Acknowledged** and **Updated** boxes.
 
 The dances record no link back to the file, like dances you type yourself or
 bring in from your own spreadsheet. If you import the same file again, the
 dances you already have show as possible matches and start at **Skip**.
+
+### Your events become programs
+
+Each event in Dance Organiser becomes a [program](./programs.md). Above the
+list, **Events** says how many there are, how many are already past and how
+many are still to come. Untick **Bring its events across as programs** to
+import dances only; that is also the way to import a file again without its
+events coming in a second time, because the app does not recognise events it
+imported before.
+
+| In Dance Organiser | In the program |
+| --- | --- |
+| Org and Event | The title, "Org: Event" |
+| Date | The event date |
+| Venue and Town | The venue's name, and a venue record with the town (below) |
+| Time | The start and end times, when it reads as a time or a range such as "7.30-11pm", "8pm-11" or "20:00 to 23:00". Otherwise it goes in the notes ("Time: after tea"). A time with no am or pm, such as "8-11", or a range ending at twelve with no am or pm on its start, such as "9-12pm", is kept as text rather than guessed. |
+| Fee | The pay, when it is an amount with a currency symbol or code, such as "£80", "GBP 80" or "€120". A comma is read as a decimal point ("€ 120,50") only when the app's language writes one, as Danish, Dutch, French and German do. Otherwise it goes in the notes ("Fee: £80 + travel"). A `$` is read as your own region's dollar in the United States, Canada, Australia and New Zealand (the region your device is set to, when it speaks the app's language), and kept as text anywhere else. |
+| Band | The band |
+| The programme's dances | Slots, each linked to the dance you imported with that title, format and style, or with that title alone when only one dance has it. A dance you left at **Skip** because you already have it links to the dance you have when its row shows exactly one match with the same title and, if the Dance Organiser dance names an author, the same author, so importing a file again for its events keeps your calling history. Any other dance is a slot holding its title. |
+| The programme's notes | The program's notes, in their order |
+| Any other programme line | A slot holding the line as written |
+
+**Past events are performed.** An event before today becomes a performed
+program, with its dances marked performed, so it counts in each dance's
+[calling history](./programs.md#track-what-you-have-called). An event today or
+later becomes a draft.
+
+**Venues.** With **Use reusable venue records** turned on (see
+[Venues](./settings.md#venues)), each event's venue becomes a venue record:
+its name, town, postcode, website, the organisation as its sponsor, and the
+contact's name, phone and email. A venue you already have with the same name
+and town is used instead of a new one (and nothing from the file is written
+into it); if you have two with that name and town, the app makes a new one
+rather than guess. The review lists the venues it will add and the ones you
+already have. A venue's contact stays on your devices, as every venue contact
+does: it is left out of Device Sync, and out of anything you share unless you
+tick it when you share. With venue records off, each program keeps its venue as text
+(the venue's name alone), and the town and contacts are not brought
+across.
+
+> **Event notes become ordinary program notes.** Your notes on an event in
+> Dance Organiser, which may mention people by name, become the program's
+> notes, and so does a time or fee the app can't read as one ("Fee: £80 +
+> travel"). Program notes sync to your other devices and can appear in set
+> lists and files you share, exactly like notes typed in the app. Check them
+> before you share a program.
+
+If the file's events can't be read (a damaged file), or there are more than
+20,000 of them, the review says so above the list: the dances still import,
+with none of the events or only the first 20,000.
+
+**Undo** after the import removes the programs and the venues it added, as
+well as the dances. Venues you already had stay.
 
 ## Review before anything changes
 
