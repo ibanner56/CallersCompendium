@@ -539,6 +539,9 @@ List<Figure> parseFigureLines(
   // takes this path).
   final noteFallbackReachable = clauses.length <= _maxNoteFallbackClauses;
   final declined = <_DeclinedClause>[];
+  // The clause the last figure in `parsed` came from, for
+  // [_tcbCentreWaveTakesSubject].
+  var lastFigureClause = -1;
   for (var i = 0; i < clauses.length; i++) {
     // Option A beats distribution: the source's combined total rides on the
     // first clause; every later clause is parsed beats-absent (then, for an
@@ -569,6 +572,7 @@ List<Figure> parseFigureLines(
       if (folded != null) {
         parsed.addAll(folded);
         i++; // both clauses consumed
+        lastFigureClause = i;
         continue;
       }
     }
@@ -594,7 +598,14 @@ List<Figure> parseFigureLines(
       // clauses for one).
       declined.add(_DeclinedClause(i, parsed.length - 1));
     } else {
-      parsed.add(f);
+      parsed.add(
+        identical(frontEnd, tcbFigureFrontEnd) &&
+                parsed.isNotEmpty &&
+                lastFigureClause == i - 1
+            ? _tcbCentreWaveTakesSubject(f, parsed.last)
+            : f,
+      );
+      lastFigureClause = i;
     }
   }
   _moveTurnAloneWithNotes(parsed, declined);
@@ -606,6 +617,40 @@ List<Figure> parseFigureLines(
       ? _laterClausesShareLineCount(split, beats, taxonomy)
       : split;
 }
+
+/// The Caller's Box's `Men allemande left 1 & 3/4; form long wave in center`
+/// (dance 135): a centre wave whose clause names no dancers, straight after a
+/// clause whose subject is one role or couple, is that subject's wave. The
+/// dancers who turned in the centre are the ones who form the wave there, so
+/// [wave] takes [previous]'s `who` and its subject is no longer assumed.
+/// Without it the wave keeps the move's default, `role2s`, and the men's
+/// balance on the next line disagrees with it and stays text. *(Agent's call,
+/// 2026-12-10: the alternative was leaving the default, which gives the wave
+/// to the other role.)*
+///
+/// Only `role1s`, `role2s`, `ones` and `twos` carry over: a subject such as
+/// `N2 men` (`nextRole1s`) is not a role the wave's `who` names. A wave
+/// clause that states its own subject (`…; men form long wave in center`)
+/// keeps it, and the caller passes only the figure of the clause straight
+/// before the wave's, so a clause kept as a note between the two (`…; face
+/// out; form long wave in center`) stops it. A `walk forward` clause gives
+/// its subject to the wave through [_walkForwardIntoFormation] instead.
+/// Caller's Box front end only.
+Figure _tcbCentreWaveTakesSubject(Figure wave, Figure previous) {
+  if (wave.move != 'form_a_long_wave' || wave.params.containsKey('who')) {
+    return wave;
+  }
+  if (previous.isCustom) return wave;
+  final who = previous.params['who'];
+  if (who is! String || !_centreWaveSubjects.contains(who)) return wave;
+  return wave.copyWith(
+    params: {...wave.params, 'who': who},
+    assumedSubject: false,
+  );
+}
+
+/// The subjects [_tcbCentreWaveTakesSubject] carries onto a centre wave.
+const Set<String> _centreWaveSubjects = {'role1s', 'role2s', 'ones', 'twos'};
 
 /// Stores an explicit `beats: 0` on every figure after the first of a `;`
 /// line that states a count ([lineBeats] > 0) and leaves the count out, so a

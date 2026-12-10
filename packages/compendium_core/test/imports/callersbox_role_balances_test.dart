@@ -1,0 +1,232 @@
+import 'dart:convert';
+
+import 'package:compendium_core/compendium_core.dart';
+import 'package:test/test.dart';
+
+import '../figures_support.dart';
+
+/// A role's or couple's `balance long wave in center` and `balance wave of
+/// two`, in the two places the whole-dance reading of those lines did not
+/// reach on the 2026-12-10 corpus dump: inside a `||` meanwhile, and after a
+/// `; form long wave in center` clause that names no dancers of its own.
+/// Each line is corpus wording unless it says otherwise; the corpus writes
+/// `Men` and `Women`, which the scrubber reads as `role1s` and `role2s`.
+
+/// The figures of one line read on its own through the Caller's Box front end
+/// (a `;` line is split as the importer splits it).
+List<Figure> _parse(String line) =>
+    parseFigureLines(line, beats: 8, frontEnd: tcbFigureFrontEnd);
+
+/// The figures of [phrases], each a list of lines, read through the whole
+/// Caller's Box importer, so its cross-line passes run.
+Future<List<Figure>> _importPhrases(List<List<String>> phrases) async {
+  final payload = jsonEncode({
+    'ID': '42',
+    'Name': 'Test Dance',
+    'Permission': 'full',
+    'phrases': [
+      for (final (i, lines) in phrases.indexed)
+        {
+          'name': const ['A1', 'A2', 'B1', 'B2'][i],
+          'figures': lines,
+        },
+    ],
+  });
+  final adapter = CallersBoxAdapter();
+  final discovered = await adapter.discover(ImportRequest(payload: payload));
+  final raw = await adapter.fetch(discovered.single);
+  return figuresOf(adapter.parse(raw).dance);
+}
+
+Future<List<Figure>> _import(List<String> lines) => _importPhrases([lines]);
+
+/// The one meanwhile in [figures].
+Figure _meanwhile(List<Figure> figures) =>
+    figures.singleWhere((f) => f.move == meanwhileMove);
+
+void main() {
+  group('a role\'s balance inside a meanwhile', () {
+    test('dance 2478: both sides read, with their two-hand codes', () async {
+      final figures = await _import([
+        '(4) Women balance long wave in center (L;R) || Men balance wave of '
+            'two (R;L)',
+      ]);
+      final sides = _meanwhile(figures).subFigures;
+      expect(sides, hasLength(2));
+      expect(sides[0].move, 'balance');
+      expect(sides[0].params['who'], 'role2s');
+      expect(sides[0].note, 'long wave in center; (L;R)');
+      expect(sides[1].move, 'balance');
+      expect(sides[1].params['who'], 'role1s');
+      expect(sides[1].note, 'wave of two; (R;L)');
+      // The container keeps its beats; its sides state none.
+      expect(_meanwhile(figures).beats, 4);
+      expect(sides[0].params.containsKey('beats'), isFalse);
+    });
+
+    test(
+      'dance 16333: a one-hand code on the wave of two is its hand',
+      () async {
+        final figures = await _import([
+          '(4) Men balance long wave in center || Women balance wave of two '
+              '(WR)',
+        ]);
+        final sides = _meanwhile(figures).subFigures;
+        expect(sides[0].move, 'balance');
+        expect(sides[0].params['who'], 'role1s');
+        expect(sides[0].note, 'long wave in center');
+        expect(sides[1].move, 'balance');
+        expect(sides[1].params['who'], 'role2s');
+        expect(sides[1].params['hand'], 'right');
+      },
+    );
+
+    test(
+      'dance 11689: the side that balances reads, the shift is kept',
+      () async {
+        final figures = await _import([
+          '(4) Women balance long wave in center || Men shift left',
+        ]);
+        final sides = _meanwhile(figures).subFigures;
+        expect(sides[0].move, 'balance');
+        expect(sides[0].params['who'], 'role2s');
+        expect(sides[1].move, 'shift');
+      },
+    );
+
+    test('a side the readings do not cover stays custom', () async {
+      // Dance 4572.
+      final figures = await _import([
+        '(4) Women balance long wave in center || Men balance long wave '
+            'between sets',
+      ]);
+      final sides = _meanwhile(figures).subFigures;
+      expect(sides[0].move, 'balance');
+      expect(sides[1].isCustom, isTrue);
+    });
+
+    test('after the same role\'s centre wave it stays custom, as at the top '
+        'level', () async {
+      // Dance 11689 B1: the figure before the meanwhile is the wave, and the
+      // balance is the one that wave's own balance would state.
+      final figures = await _import([
+        '(2) Men walk forward; form long wave in center',
+        '(4) Men balance long wave in center || Women shift left',
+      ]);
+      expect(figures.first.move, 'form_a_long_wave');
+      final sides = _meanwhile(figures).subFigures;
+      expect(sides[0].isCustom, isTrue);
+      expect(sides[1].move, 'shift');
+    });
+
+    test(
+      'a sibling is not the figure before: the sides happen together',
+      () async {
+        // Not corpus wording: a wave formed on one side of the meanwhile would
+        // keep the other side's balance custom if a sibling counted as the
+        // figure before it.
+        final figures = await _import([
+          '(4) Men form long wave in center || Women balance long wave in '
+              'center',
+        ]);
+        final sides = _meanwhile(figures).subFigures;
+        expect(sides[0].move, 'form_a_long_wave');
+        expect(sides[1].move, 'balance');
+        expect(sides[1].params['who'], 'role2s');
+      },
+    );
+  });
+
+  group('a centre wave formed after a role\'s or couple\'s clause', () {
+    test(
+      'dance 135: the men who allemande form the wave and balance it',
+      () async {
+        final figures = await _import([
+          '(8) Men allemande left 1 & 3/4; form long wave in center',
+          '(4) Men balance long wave in center',
+        ]);
+        expect(figures, hasLength(2));
+        expect(figures[0].move, 'allemande');
+        expect(figures[0].params['who'], 'role1s');
+        expect(figures[1].move, 'form_a_long_wave');
+        expect(figures[1].params['who'], 'role1s');
+        expect(figures[1].params['balance'], isTrue);
+        expect(figures[1].assumedSubject, isFalse);
+        // 8 + 0 for the line, then the balance's 4.
+        expect(figures.fold(0, (sum, f) => sum + f.beats), 12);
+      },
+    );
+
+    for (final (line, who) in const [
+      // Dance 4014.
+      ('Ones do-si-do 1 & 1/4; form long wave in center', 'ones'),
+      // Dance 5741.
+      ('Women allemande left 3/4; form long wave in center', 'role2s'),
+      // Dance 7032.
+      ('Men allemande right 3/4; form long wave in center', 'role1s'),
+    ]) {
+      test('"$line": the wave is $who\'s', () {
+        final figures = _parse(line);
+        expect(figures, hasLength(2));
+        expect(figures[1].move, 'form_a_long_wave');
+        expect(figures[1].params['who'], who);
+      });
+    }
+
+    test('a balance by the other role still stays custom', () async {
+      // Not corpus wording: the women balance a wave the men formed.
+      final figures = await _import([
+        '(8) Men allemande left 1 & 3/4; form long wave in center',
+        '(4) Women balance long wave in center',
+      ]);
+      expect(figures, hasLength(3));
+      expect(figures[1].move, 'form_a_long_wave');
+      expect(figures[1].params['who'], 'role1s');
+      expect(figures[2].isCustom, isTrue);
+    });
+
+    test('a subject that is not one role or couple gives the wave none', () {
+      // Dance 292: the N2 men are not a role the wave's `who` names.
+      final figures = _parse(
+        'N2 men allemande left 3/4; form long wave in center',
+      );
+      expect(figures[1].move, 'form_a_long_wave');
+      expect(figures[1].params.containsKey('who'), isFalse);
+    });
+
+    test('a subject the wave clause states is kept', () {
+      // Not corpus wording.
+      final figures = _parse(
+        'Women allemande right 3/4; men form long wave in center',
+      );
+      expect(figures[1].move, 'form_a_long_wave');
+      expect(figures[1].params['who'], 'role1s');
+    });
+
+    test('only the clause straight before the wave gives it a subject', () {
+      // Not corpus wording: a clause the line keeps as a note stands
+      // between the allemande and the wave.
+      final figures = _parse(
+        'Men allemande left 3/4; face out; form long wave in center',
+      );
+      final wave = figures.singleWhere((f) => f.move == 'form_a_long_wave');
+      expect(wave.params.containsKey('who'), isFalse);
+    });
+
+    test('a wave that ends the phrase takes the subject too; its balance in '
+        'the next phrase stays custom', () async {
+      // Dance 953 A1/A2: the fold does not cross the phrase boundary for a
+      // centre wave.
+      final figures = await _importPhrases([
+        [
+          '(8) In long lines, go forward and back',
+          '(8) Men allemande right 1 & 1/4; form long wave in center',
+        ],
+        ['(4) Men balance long wave in center'],
+      ]);
+      final wave = figures.singleWhere((f) => f.move == 'form_a_long_wave');
+      expect(wave.params['who'], 'role1s');
+      expect(figures.last.isCustom, isTrue);
+    });
+  });
+}

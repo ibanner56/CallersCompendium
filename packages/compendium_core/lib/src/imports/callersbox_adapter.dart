@@ -2580,10 +2580,41 @@ class CallersBoxAdapter implements SourceAdapter {
             _interlockingLongWavesBalance(f, previous) ??
             _roleBalanceInWaveOfTwo(f) ??
             _oneRoleSlideAsRory(f, previous) ??
+            _meanwhileRoleBalances(f, previous) ??
             f,
       );
     }
     return out;
+  }
+
+  /// The sides of a `||` meanwhile (`Women balance long wave in center (L;R)
+  /// || Men balance wave of two (R;L)`, dance 2478) take the two balance
+  /// readings a line takes on its own: [_roleBalanceInCentreWave] and
+  /// [_roleBalanceInWaveOfTwo]. Returns `null` when no side changes.
+  ///
+  /// The figure before each side is [previous], the figure before the
+  /// meanwhile, never a sibling: the sides happen at the same time, so none
+  /// of them comes before another. So a side's centre-wave balance straight
+  /// after the same role's `form long wave in center` stays custom, as it
+  /// would at the top level (dance 11689, `Men walk forward; form long wave
+  /// in center` / `Men balance long wave in center || Women shift left`).
+  /// *(Agent's call, 2026-12-10. The alternative, no figure before a side,
+  /// would read that balance and state the wave's balance twice.)* The
+  /// interlocking-waves and slide readings are not applied to a side: no
+  /// corpus side was measured for them.
+  static Figure? _meanwhileRoleBalances(Figure f, Figure? previous) {
+    if (f.move != meanwhileMove) return null;
+    var changed = false;
+    final read = <Figure>[];
+    for (final side in f.subFigures) {
+      final balance =
+          _roleBalanceInCentreWave(side, previous) ??
+          _roleBalanceInWaveOfTwo(side);
+      if (balance != null) changed = true;
+      read.add(balance ?? side);
+    }
+    if (!changed) return null;
+    return f.copyWith(params: {...f.params, 'figures': read});
   }
 
   /// `Balance interlocking long waves [in center] [(<holds>)]` on its own line
