@@ -567,7 +567,9 @@ The detail view brings together:
   **Fill from snippets** can build it from wording you have used for the same
   figures before — see [Walkthrough](./authoring.md#walkthrough).
 - **Tunes** you like with the dance.
-- **Links** — to the source, a video, and related dances.
+- **Links** — to the source, a video, and related dances. The section starts
+  folded so a long list doesn't push the rest of the page down; select
+  **Links** to open it.
 - **Calling history** — which of your [programs](./glossary.md#program) include
   this dance, the venues where you have called it more than once, and, for
   programs with a break, how often it fell in the first or second half.

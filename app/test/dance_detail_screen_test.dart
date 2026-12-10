@@ -2273,6 +2273,7 @@ void main() {
     );
 
     await _pumpDetail(tester, repos, 'd1');
+    await expandDanceLinks(tester);
 
     // Title is shown, not the raw id.
     expect(find.text('Petronella Jig'), findsOneWidget);
@@ -2299,6 +2300,7 @@ void main() {
     );
 
     await _pumpDetail(tester, repos, 'd1');
+    await expandDanceLinks(tester);
 
     // Label takes priority.
     expect(find.text('See this one'), findsOneWidget);
@@ -2340,6 +2342,7 @@ void main() {
       at: DateTime.now().toUtc().add(const Duration(seconds: 1)),
     );
     await tester.pumpAndSettle();
+    await expandDanceLinks(tester);
 
     expect(find.byKey(const ValueKey('link-row-l1')), findsOneWidget);
     expect(find.text('Was Here'), findsOneWidget);
@@ -2361,6 +2364,7 @@ void main() {
     await repos.db.customStatement('PRAGMA foreign_keys = ON');
 
     await _pumpDetail(tester, repos, 'd1');
+    await expandDanceLinks(tester);
 
     expect(find.byKey(const ValueKey('link-row-l1')), findsOneWidget);
     expect(find.text('(missing dance)'), findsOneWidget);
@@ -2387,6 +2391,7 @@ void main() {
     );
 
     await _pumpDetail(tester, repos, 'd1');
+    await expandDanceLinks(tester);
 
     // Tap the related-dance link row.
     await tester.tap(find.byKey(const ValueKey('link-row-l1')));
@@ -2862,6 +2867,93 @@ void main() {
 
   // ── External-link launching ──────────────────────────────────────────────
 
+  testWidgets('the Links section starts collapsed and opens on tap', (
+    tester,
+  ) async {
+    installFakeUrlLauncher();
+    final repos = openTestRepositories();
+    await repos.dances.create(
+      _dance(
+        id: 'd1',
+        links: [
+          DanceLink(
+            id: 'l1',
+            kind: LinkKind.video,
+            url: 'https://v.example',
+            label: 'A video',
+          ),
+        ],
+      ),
+    );
+
+    await _pumpDetail(tester, repos, 'd1');
+
+    // The heading shows, so the reader knows there are links; the rows do
+    // not until it is opened.
+    expect(find.byKey(const ValueKey('dance-links-section')), findsOneWidget);
+    expect(find.text('Links'), findsOneWidget);
+    expect(find.byKey(const ValueKey('link-row-l1')), findsNothing);
+    expect(find.text('A video'), findsNothing);
+
+    await expandDanceLinks(tester);
+
+    expect(find.byKey(const ValueKey('link-row-l1')), findsOneWidget);
+    expect(find.text('A video'), findsOneWidget);
+  });
+
+  testWidgets('an opened Links section stays open after scrolling away', (
+    tester,
+  ) async {
+    installFakeUrlLauncher();
+    final repos = openTestRepositories();
+    // Enough cited sources below the links to scroll the Links section well
+    // past the list's cache extent, so it is dropped and rebuilt.
+    for (var i = 0; i < 60; i++) {
+      await repos.publishedSources.upsert(
+        PublishedSource(id: 's$i', title: 'Source $i'),
+      );
+    }
+    await repos.dances.create(
+      _dance(
+        id: 'd1',
+        links: [
+          DanceLink(
+            id: 'l1',
+            kind: LinkKind.video,
+            url: 'https://v.example',
+            label: 'A video',
+          ),
+        ],
+      ).copyWith(
+        sourceCitations: [
+          for (var i = 0; i < 60; i++) SourceCitation(sourceId: 's$i'),
+        ],
+      ),
+    );
+
+    await _pumpDetail(tester, repos, 'd1', surfaceSize: const Size(400, 800));
+    await expandDanceLinks(tester);
+    expect(find.byKey(const ValueKey('link-row-l1')), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('source-citation-s59')),
+      500,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    // Fixture check: the section really left the tree.
+    expect(find.byKey(const ValueKey('dance-links-section')), findsNothing);
+
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('dance-links-section')),
+      -500,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('link-row-l1')), findsOneWidget);
+  });
+
   testWidgets('tapping a video link launches its URL externally', (
     tester,
   ) async {
@@ -2883,6 +2975,7 @@ void main() {
     );
 
     await _pumpDetail(tester, repos, 'd1');
+    await expandDanceLinks(tester);
     await tester.tap(find.byKey(const ValueKey('link-row-l1')));
     await tester.pumpAndSettle();
 
@@ -2933,6 +3026,7 @@ void main() {
     );
 
     await _pumpDetail(tester, repos, 'd1');
+    await expandDanceLinks(tester);
 
     // Plain-text row: not exposed as a button, and tapping launches nothing.
     final semantics = tester.getSemantics(
@@ -2962,6 +3056,7 @@ void main() {
     );
 
     await _pumpDetail(tester, repos, 'd1');
+    await expandDanceLinks(tester);
     await tester.tap(find.byKey(const ValueKey('link-row-l1')));
     await tester.pump();
 
@@ -2989,6 +3084,7 @@ void main() {
     );
 
     await _pumpDetail(tester, repos, 'd1');
+    await expandDanceLinks(tester);
 
     final semantics = tester.getSemantics(
       find.byKey(const ValueKey('link-row-l1')),

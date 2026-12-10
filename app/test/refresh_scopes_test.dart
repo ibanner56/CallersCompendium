@@ -747,6 +747,7 @@ void main() {
       // The only thing that can refresh the row here is the awaited push's
       // follow-up reload, which is the change under test.
       await pump(tester, repos, const DanceDetailScreen(danceId: 'd1'));
+      await expandDanceLinks(tester);
 
       // Fixture check: the link row really resolves and renders d2's title, so
       // the assertion below is about a refresh rather than a missing row.
@@ -793,6 +794,7 @@ void main() {
       // The target's soft-delete updates the dances table observed by
       // DanceDetailData.watch, so the owner detail rehydrates and hides it.
       await pump(tester, repos, const DanceDetailScreen(danceId: 'd1'));
+      await expandDanceLinks(tester);
 
       // Fixture check: the link resolves to a real dance before deletion.
       expect(find.text('Bravo'), findsOne);
@@ -802,6 +804,8 @@ void main() {
       await tester.pumpAndSettle();
       await tapDanceOverflowAction(tester, 'delete-dance');
 
+      // The whole section goes, not just a row folded away.
+      expect(find.byKey(const ValueKey('dance-links-section')), findsNothing);
       expect(find.byKey(const ValueKey('link-row-l1')), findsNothing);
       expect(find.text('(missing dance)'), findsNothing);
       expect(find.text('Bravo'), findsNothing);

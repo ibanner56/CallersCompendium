@@ -13,3 +13,15 @@ Future<void> tapDanceOverflowAction(WidgetTester tester, String key) async {
   await tester.tap(find.byKey(ValueKey(key)).last);
   await tester.pumpAndSettle();
 }
+
+/// Opens the dance-detail Links section, which starts collapsed: its rows are
+/// not built until it is expanded.
+Future<void> expandDanceLinks(WidgetTester tester) async {
+  final header = find.byKey(const ValueKey('dance-links-section'));
+  await tester.ensureVisible(header);
+  await tester.pumpAndSettle();
+  await tester.tap(
+    find.descendant(of: header, matching: find.byType(ListTile)).first,
+  );
+  await tester.pumpAndSettle();
+}
