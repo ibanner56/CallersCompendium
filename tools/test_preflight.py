@@ -4445,7 +4445,8 @@ def test_core_coverage_driver_never_reruns_a_real_failure() -> None:
     """A failed test, a test that errors after passing, or a load failure
     with any other cause fails the step at once, even beside a dropped
     connection; so does a group's setUpAll that a group named "loading ..."
-    makes look like a file's load test."""
+    makes look like a file's load test, even when its error reads like a
+    drop."""
     if os.name != "posix":
         return
     failing = ("test/c_test.dart: adds", "Expected: 2 Actual: 3")
@@ -4454,12 +4455,15 @@ def test_core_coverage_driver_never_reruns_a_real_failure() -> None:
         "loading screen (setUpAll)",
         "HttpException: Connection closed before full header was received",
     )
+    # Worded exactly like a drop, so only its group gives it away.
+    grouped_drop = ("loading screen (setUpAll)", _DROP[1])
     for step in (
         {"fail": [failing]},
         {"fail": [_DROP, failing]},
         {"fail": [other_load]},
         {"fail": [_DROP, other_load]},
         {"fail": [lookalike]},
+        {"fail": [grouped_drop]},
         {"fail": [_DROP], "late_error": "Bad state: timer still pending"},
     ):
         code, runs, out = _drive_core_coverage([step, {}], grace=3, deadline=60)
