@@ -8566,10 +8566,6 @@
   "@importDanceOrganiserEventsNotes": {
     "x-sourceSha256": "8d239a5a4423b99e304a4fbe7941d15c290d10f61e9f5f834ffae1f1b691c4f1"
   },
-  "importDanceOrganiserDancesUnreadable": "{count, plural, other{{count}件のダンスを読み取れませんでした（イベントはインポートできます）:}}",
-  "@importDanceOrganiserDancesUnreadable": {
-    "x-sourceSha256": "f41e41584199e6f1201e32827d5d874780adbba66b317712405b6c43b521e8ae"
-  },
   "importDanceOrganiserEventTimeLabel": "時刻",
   "@importDanceOrganiserEventTimeLabel": {
     "x-sourceSha256": "33b93476cf597a3330653b66a658983d892ac264b5d6029a2dc642b9b1f30870"
@@ -8801,6 +8797,14 @@
   "importReviewRecordsFailed": "{count, plural, other{{count}件のレコードのインポートに失敗しました:}}",
   "@importReviewRecordsFailed": {
     "x-sourceSha256": "77e664c3a3baa24416c98c7367788f331590945ef9bd6bbfccdf741fd9bae6a9"
+  },
+  "importReviewDancesUnreadableProgramsRemain": "{count, plural, other{{count}件のダンスを読み取れませんでした（プログラムはインポートできます）:}}",
+  "@importReviewDancesUnreadableProgramsRemain": {
+    "x-sourceSha256": "64c9f090f5cdc20526fecf33ffaf7a1dcc5bd3b3ab589fc3a413303be043f1cb"
+  },
+  "importReviewUsrProgramsOnly": "{count, plural, other{このファイルには{count}件のプログラムが含まれており、ダンスはありません。}}",
+  "@importReviewUsrProgramsOnly": {
+    "x-sourceSha256": "f53e52c79a3d41d3d91ee4dc0b0b2d5ededaaf48552d3ef575250903498abcc5"
   },
   "importReviewBatchErrors": "{count, plural, other{{count}件のレコードを読み取れませんでした（残りはインポートできます）:}}",
   "@importReviewBatchErrors": {

@@ -7,6 +7,7 @@ import 'package:compendium_app/l10n/app_localizations.dart';
 import 'package:compendium_app/src/data/display_defaults.dart';
 import 'package:compendium_app/src/data/active_dialect_scope.dart';
 import 'package:compendium_app/src/data/import_io.dart';
+import 'package:compendium_app/src/data/import_work_runner.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/screens/dance_editor_screen.dart';
 import 'package:compendium_app/src/screens/import_review_screen.dart';
@@ -203,6 +204,10 @@ Future<void> _pumpForEdit(
 }
 
 void main() {
+  // A .USR commit builds its sets on [importWorkRunner]; under fake time a
+  // worker isolate's reply never arrives, so build in place.
+  setUp(() => importWorkRunner = runImportWorkInline);
+  tearDown(() => importWorkRunner = runImportWorkOnWorker);
   TestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('planning shows determinate progress that tracks the parse', (
@@ -2652,9 +2657,11 @@ void main() {
     // is produced.
     // [secondSet] adds a later set ("Second Hall", using dance 4), as a fresher
     // export of the same library would.
+    // [dances] false leaves the `Dance` table empty: a file with sets alone.
     Uint8List ccUsrBytes({
       bool thirdDance = false,
       bool secondSet = false,
+      bool dances = true,
       String? userField,
       List<(String, String)> related = const [],
     }) => buildFmp12Fixture([
@@ -2663,13 +2670,14 @@ void main() {
         name: 'Dance',
         columnNames: ['zk_Dance_ID', 'Name', 'Author1', 'UserDefined_1'],
         rows: [
-          MapEntry(10, {
-            1: '4',
-            2: 'Simplicity Swing',
-            3: 'Becky Hill',
-            4: ?userField,
-          }),
-          MapEntry(11, {1: '7', 2: 'Petronella', 3: 'Trad'}),
+          if (dances)
+            MapEntry(10, {
+              1: '4',
+              2: 'Simplicity Swing',
+              3: 'Becky Hill',
+              4: ?userField,
+            }),
+          if (dances) MapEntry(11, {1: '7', 2: 'Petronella', 3: 'Trad'}),
           if (thirdDance) MapEntry(12, {1: '9', 2: 'Chorus Jig', 3: 'Trad'}),
         ],
       ),
@@ -2823,6 +2831,85 @@ void main() {
         'Petronella',
         'Waltz break',
       ]);
+    });
+
+    testWidgets('a file with sets and no dances offers its sets, and Import '
+        'writes them as programs', (tester) async {
+      final repos = openTestRepositories();
+      final bytes = ccUsrBytes(dances: false);
+      await _pump(
+        tester,
+        repos,
+        payload: 'unused',
+        sources: sourcesFor(() async => bytes),
+        bytePicker: () async => bytes,
+      );
+      await selectUsr(tester);
+      await chooseAndReview(tester);
+      expect(find.text('No dances found'), findsNothing);
+      expect(
+        find.text('This file contains 1 program and no dances.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const ValueKey('import-commit-button')));
+      await tester.pumpAndSettle();
+      expect(await repos.dances.listAll(), isEmpty);
+      final program = (await repos.programs.listAll()).single;
+      expect(program.title, '2020/03/14 - Grange Hall');
+      // Its dances are not in the file, so only the break is left.
+      expect(program.slots.map((s) => s.text), ['Waltz break']);
+    });
+
+    testWidgets('leaving the sets-only review asks to discard it, and Back '
+        'returns to choosing a file', (tester) async {
+      final repos = openTestRepositories();
+      final bytes = ccUsrBytes(dances: false);
+      await _pump(
+        tester,
+        repos,
+        payload: 'unused',
+        sources: sourcesFor(() async => bytes),
+        bytePicker: () async => bytes,
+      );
+      await selectUsr(tester);
+      await chooseAndReview(tester);
+      await tester.state<NavigatorState>(find.byType(Navigator)).maybePop();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('import-leave-dialog')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('discard-cancel')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('import-back-to-input')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('import-count-label')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('import-choose-usr-file')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the commit builds the sets on the import worker', (
+      tester,
+    ) async {
+      var runs = 0;
+      importWorkRunner = <T>(T Function() work) {
+        runs++;
+        return runImportWorkInline(work);
+      };
+      final repos = openTestRepositories();
+      final bytes = ccUsrBytes();
+      await _pump(
+        tester,
+        repos,
+        payload: 'unused',
+        sources: sourcesFor(() async => bytes),
+        bytePicker: () async => bytes,
+      );
+      await selectUsr(tester);
+      await chooseAndReview(tester);
+      await tester.tap(find.byKey(const ValueKey('import-commit-button')));
+      await tester.pumpAndSettle();
+      expect(runs, 1);
+      expect(await repos.programs.listAll(), hasLength(1));
     });
 
     // A dance re-imported through Import and edit reached the batch Import

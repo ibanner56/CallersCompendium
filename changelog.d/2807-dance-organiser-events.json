@@ -8,7 +8,7 @@
   },
   "core": {
     "added": [
-      "Add `buildDanceOrganiserPrograms`, `parseDanceOrganiserProgramme`, `parseDanceOrganiserTime`, `parseDanceOrganiserFee` and `planDanceOrganiserVenues`, `DanceOrganiserDatabase.events`, and an `events` option on `DanceOrganiserImporter.commit` that writes and undoes the programs and venues, built on a worker the caller passes as `runWork` (`DanceOrganiserWorkRunner`; `runDanceOrganiserWorkInline` by default)."
+      "Add `buildDanceOrganiserPrograms`, `parseDanceOrganiserProgramme`, `parseDanceOrganiserTime`, `parseDanceOrganiserFee` and `planDanceOrganiserVenues`, `DanceOrganiserDatabase.events`, and an `events` option on `DanceOrganiserImporter.commit` that writes and undoes the programs and venues, built on a worker the caller passes as `runWork` (an `ImportWorkRunner`; `runImportWorkInline` by default)."
     ]
   }
 }

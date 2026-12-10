@@ -24,6 +24,7 @@ import '../data/callersbox_online.dart';
 import '../data/dance_code_scanner.dart';
 import '../data/dance_link_intake.dart';
 import '../data/dance_organiser_events_worker.dart';
+import '../data/import_work_runner.dart';
 import '../data/dance_reimport.dart';
 import '../export/dance_code.dart' show DanceLinkException;
 import '../data/import_diagnostic_labels.dart';
@@ -1765,6 +1766,9 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     _doDatabase = null;
     _doEventsPreview = null;
     _doImportEvents = true;
+    // The next plan reads the file again (its bytes are released after a
+    // plan), so a kept archive could only offer the last file's sets.
+    _usrArchive = null;
     _clearDanceOrganiserFilters();
     _csvMapping = null;
     _csvText = null;
@@ -2598,7 +2602,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
         _repos.publishedSources,
         programStore: _repos.programs,
         venueStore: _repos.venues,
-        runWork: danceOrganiserWorkRunner,
+        runWork: importWorkRunner,
       );
 
   /// The words an imported event's notes and fallback title are written in:
@@ -2888,6 +2892,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
           _repos.customFieldDefs,
           publishedSources: _repos.publishedSources,
           difficultyLevels: _repos.difficultyLevels,
+          runWork: importWorkRunner,
         );
         // Read up front: a BuildContext must not be used across an async gap,
         // and the commit below is one.
@@ -3800,8 +3805,9 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
 
   /// Whether leaving now would throw away a review: the review phase with
   /// something on it to decide. Mirrors the branches of [_buildReview] that
-  /// show rows, a shared bundle's programs or a Dance Organiser file's
-  /// events; its error and "no dances" messages hold nothing to lose, so
+  /// show rows, a shared bundle's programs, a Dance Organiser file's events
+  /// or a `.USR` file's sets; its error and "no dances" messages hold nothing
+  /// to lose, so
   /// leaving them does not ask.
   bool get _hasReviewToLose {
     if (!widget.isActive || _phase != _Phase.review || _planError != null) {
@@ -3812,6 +3818,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     if (batch.records.isNotEmpty) return true;
     if (_titleList?.rows.isNotEmpty ?? false) return true;
     if ((_doEventsPreview?.events ?? 0) > 0) return true;
+    if (_usrArchive?.sets.isNotEmpty ?? false) return true;
     return batch.errors.isEmpty &&
         (_effectiveSharedBundle?.archive.programs.isNotEmpty ?? false);
   }
@@ -4477,9 +4484,35 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       // dances none of which could be read: its events still come across as
       // programs, so offer them, as the reader reads either without the other.
       if (_doEventsPreview case final preview? when preview.events > 0) {
-        return _buildDanceOrganiserEventsOnlyReview(
+        return _buildFileProgramsOnlyReview(
           context,
-          preview,
+          summary: _buildDanceOrganiserEvents(context, preview),
+          canImport: _doImportEvents,
+          banner: batchWarnings,
+          unreadable: unreadable,
+        );
+      }
+      // Likewise a `.USR` file with sets and no dances to import: its sets
+      // come across as programs whatever happens to its dances.
+      if (_usrArchive?.sets case final sets? when sets.isNotEmpty) {
+        return _buildFileProgramsOnlyReview(
+          context,
+          summary: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(Icons.event_note_outlined),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  AppLocalizations.of(
+                    context,
+                  ).importReviewUsrProgramsOnly(sets.length),
+                  key: const ValueKey('import-count-label'),
+                ),
+              ),
+            ],
+          ),
+          canImport: true,
           banner: batchWarnings,
           unreadable: unreadable,
         );
@@ -4976,13 +5009,15 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     );
   }
 
-  /// The review of a Dance Organiser file with events and no dances to
-  /// import: the events card, any dance rows that could not be read, and
-  /// Import while its events are ticked. Commits through the same [_commit]
+  /// The review of a file with programs and no dances to import (a Dance
+  /// Organiser file's events, a `.USR` file's sets): [summary] of what comes
+  /// across, any dance rows that could not be read, Back to choose another
+  /// file, and Import while [canImport]. Commits through the same [_commit]
   /// as a file with dances, with no dance rows.
-  Widget _buildDanceOrganiserEventsOnlyReview(
-    BuildContext context,
-    _DanceOrganiserEventsPreview preview, {
+  Widget _buildFileProgramsOnlyReview(
+    BuildContext context, {
+    required Widget summary,
+    required bool canImport,
     Widget? banner,
     List<ImportError> unreadable = const [],
   }) {
@@ -4999,11 +5034,11 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
                 _buildBatchErrors(
                   context,
                   unreadable,
-                  title: l10n.importDanceOrganiserDancesUnreadable(
+                  title: l10n.importReviewDancesUnreadableProgramsRemain(
                     unreadable.length,
                   ),
                 ),
-              _buildDanceOrganiserEvents(context, preview),
+              summary,
             ],
           ),
         ),
@@ -5027,7 +5062,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
                 ),
                 FilledButton.icon(
                   key: const ValueKey('import-commit-button'),
-                  onPressed: _doImportEvents ? _commit : null,
+                  onPressed: canImport ? _commit : null,
                   icon: const Icon(Icons.download_done),
                   label: Text(l10n.importAction),
                 ),

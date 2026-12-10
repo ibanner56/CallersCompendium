@@ -1,23 +1,6 @@
-import 'dart:isolate';
-
 import 'package:compendium_core/compendium_core.dart';
 
-/// Where a Dance Organiser file's events are built into programs, for the
-/// review's events card ([summariseDanceOrganiserEvents]) and for the commit
-/// (`DanceOrganiserImporter.runWork`): a worker isolate ([Isolate.run]),
-/// since a file at [kDanceOrganiserMaxEvents] takes over a second to build
-/// and would hold up the screen. The file itself is read on a worker too
-/// (`readDanceOrganiserDatabaseInIsolate`).
-///
-/// A widget test runs under fake time, where a worker's reply never arrives,
-/// so it sets this to [runDanceOrganiserWorkInline] and puts it back when
-/// done; production never reassigns it.
-DanceOrganiserWorkRunner danceOrganiserWorkRunner =
-    runDanceOrganiserWorkOnWorker;
-
-/// The production [danceOrganiserWorkRunner].
-Future<T> runDanceOrganiserWorkOnWorker<T>(T Function() work) =>
-    Isolate.run(work);
+import 'import_work_runner.dart';
 
 /// What a file's events become, as the review's events card counts them.
 typedef DanceOrganiserEventsSummary = ({
@@ -34,7 +17,8 @@ typedef DanceOrganiserEventsSummary = ({
   List<String> matchedVenueIds,
 });
 
-/// Builds [rows] into programs on [danceOrganiserWorkRunner] and counts them,
+/// Builds [rows] into programs on [importWorkRunner] (a worker isolate: a file
+/// at [kDanceOrganiserMaxEvents] takes over a second) and counts them,
 /// with no dance links, which do not change the counts. With
 /// [existingVenues] (venue records on) it also plans the venues against
 /// them ([planDanceOrganiserVenues]); null leaves venues as text.
@@ -46,7 +30,7 @@ Future<DanceOrganiserEventsSummary> summariseDanceOrganiserEvents(
   required DateTime today,
   required String locale,
   required DateTime now,
-}) => danceOrganiserWorkRunner(() {
+}) => importWorkRunner(() {
   var n = 0;
   final built = buildDanceOrganiserPrograms(
     rows,

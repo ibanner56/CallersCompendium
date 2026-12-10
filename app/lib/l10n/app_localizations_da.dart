@@ -8770,19 +8770,6 @@ class AppLocalizationsDa extends AppLocalizations {
       'Noter om disse arrangementer og tids- eller honorartekst, der ikke kan læses som sådan, bliver programnoter, som synkroniseres til dine enheder og kan stå i programlister og filer, du deler.';
 
   @override
-  String importDanceOrganiserDancesUnreadable(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count danse kunne ikke læses; arrangementerne kan stadig importeres:',
-      one:
-          '$count dans kunne ikke læses; arrangementerne kan stadig importeres:',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get importDanceOrganiserEventTimeLabel => 'Tid';
 
   @override
@@ -9077,6 +9064,29 @@ class AppLocalizationsDa extends AppLocalizations {
       locale: localeName,
       other: '$count poster kunne ikke importeres:',
       one: '$count post kunne ikke importeres:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importReviewDancesUnreadableProgramsRemain(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count danse kunne ikke læses; programmerne kan stadig importeres:',
+      one: '$count dans kunne ikke læses; programmerne kan stadig importeres:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importReviewUsrProgramsOnly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Denne fil indeholder $count programmer og ingen danse.',
+      one: 'Denne fil indeholder 1 program og ingen danse.',
     );
     return '$_temp0';
   }

@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:compendium_app/src/data/dance_organiser_events_worker.dart';
+import 'package:compendium_app/src/data/import_work_runner.dart';
 import 'package:compendium_app/src/data/import_io.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/data/venue_entity_mode_scope.dart';
@@ -125,8 +125,8 @@ Future<void> _pick(WidgetTester tester, String dropdown, String value) =>
 
 void main() {
   // Under fake time a worker isolate's reply never arrives; build in place.
-  setUp(() => danceOrganiserWorkRunner = runDanceOrganiserWorkInline);
-  tearDown(() => danceOrganiserWorkRunner = runDanceOrganiserWorkOnWorker);
+  setUp(() => importWorkRunner = runImportWorkInline);
+  tearDown(() => importWorkRunner = runImportWorkOnWorker);
   group('events (#2807)', _eventTests);
   testWidgets('the review opens with nothing selected', (tester) async {
     await _toReview(tester, openTestRepositories());
@@ -412,7 +412,7 @@ void _eventTests() {
     final gate = Completer<void>();
     var runs = 0;
     // The review's card builds at once; the commit's build waits on [gate].
-    danceOrganiserWorkRunner = <T>(T Function() work) async {
+    importWorkRunner = <T>(T Function() work) async {
       if (++runs > 1) await gate.future;
       return work();
     };
@@ -452,7 +452,7 @@ void _eventTests() {
       'a finished count, while the events are built', (tester) async {
     final gate = Completer<void>();
     var runs = 0;
-    danceOrganiserWorkRunner = <T>(T Function() work) async {
+    importWorkRunner = <T>(T Function() work) async {
       if (++runs > 1) await gate.future;
       return work();
     };
@@ -492,7 +492,9 @@ void _eventTests() {
     expect(find.byKey(const ValueKey('import-batch-errors')), findsOneWidget);
     // No dance is imported, so not "the rest can still be imported".
     expect(
-      find.text("1 dance couldn't be read; the events can still be imported:"),
+      find.text(
+        "1 dance couldn't be read; the programs can still be imported:",
+      ),
       findsOneWidget,
     );
     expect(find.byKey(const ValueKey('do-events')), findsOneWidget);
@@ -505,9 +507,9 @@ void _eventTests() {
   testWidgets('the events card and the commit build the programs on the '
       'events worker', (tester) async {
     var runs = 0;
-    danceOrganiserWorkRunner = <T>(T Function() work) {
+    importWorkRunner = <T>(T Function() work) {
       runs++;
-      return runDanceOrganiserWorkInline(work);
+      return runImportWorkInline(work);
     };
     final repos = openTestRepositories();
     await _toReview(tester, repos, events: _events());

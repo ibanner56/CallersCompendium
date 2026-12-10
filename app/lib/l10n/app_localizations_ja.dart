@@ -8412,16 +8412,6 @@ class AppLocalizationsJa extends AppLocalizations {
       'これらのイベントのメモと、時刻や報酬として読み取れなかったテキストはプログラムのメモになり、あなたの端末に同期され、共有するセットリストやファイルにも含まれることがあります。';
 
   @override
-  String importDanceOrganiserDancesUnreadable(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count件のダンスを読み取れませんでした（イベントはインポートできます）:',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get importDanceOrganiserEventTimeLabel => '時刻';
 
   @override
@@ -8699,6 +8689,26 @@ class AppLocalizationsJa extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count件のレコードのインポートに失敗しました:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importReviewDancesUnreadableProgramsRemain(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のダンスを読み取れませんでした（プログラムはインポートできます）:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importReviewUsrProgramsOnly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'このファイルには$count件のプログラムが含まれており、ダンスはありません。',
     );
     return '$_temp0';
   }

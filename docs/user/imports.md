@@ -781,7 +781,8 @@ imported before are recognized and offered as updates rather than duplicated,
 so you can import a fresher export whenever you like. The review says how many
 programs the file includes, and they are imported even when you leave every
 dance at **Skip**, so importing a fresher export to pick up new sets works when
-you already have all its dances. A dance you bring in early with **Import and
+you already have all its dances. A file with sets and no dances brings its sets
+across the same way. A dance you bring in early with **Import and
 edit** still takes its place in your programs and related dances when you then
 import the rest of the file (one you re-imported that way gets no new
 related-dance links, as with any re-import).

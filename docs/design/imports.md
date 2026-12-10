@@ -904,6 +904,22 @@ declines the collapse.
   below). A slot with no dance that carries the flag is
   the break itself. `Set.SetList_HideALT` is `Program.hideAlternates`,
   re-applied from the file on re-import like the program's other fields.
+- **Built off the UI isolate.** `buildCcPrograms` takes about 0.6 seconds for
+  5,000 sets and 2.2 seconds for 20,000 (20 items each, desktop JIT run), so
+  `CallersCompanionUsrImporter.runWork` builds them on the app's worker
+  (`importWorkRunner`, shared with the Dance Organiser import; the maintainer
+  asked for this on 2026-12-10, recorded in the pull request that made the
+  change). Its static `_buildPrograms` hands over only the archive and plain
+  values; `newId` and `newSlotId` run there too, so must not depend on state
+  the UI isolate shares (the app passes `uuidV4`). A worker that fails takes
+  the committed dances, fields, sources and levels back, as the steps before
+  it do. The writes and the venues stay on the UI isolate.
+- **A file with sets and no dances to import** (the same request) gets a
+  review of its program count (`importReviewUsrProgramsOnly`), any dance rows
+  that could not be read above it, Back and Import, rather than the "no
+  dances" message: the review `_buildFileProgramsOnlyReview` that a Dance
+  Organiser file with events alone gets. Its Import commits an empty dance
+  batch, and the sets' programs follow; leaving it asks to discard it.
 - **Dances that did not commit (#1976).** A set slot whose CC dance resolves to
   no dance (not in the batch's commit, an earlier Edit, or a skipped re-import
   row's target) is built by `buildCcPrograms` from what the importer passes it,
@@ -1970,7 +1986,7 @@ again) is ruled out.
 | adapter (`SourceAdapter`), row mapping, review filters | `packages/compendium_core/lib/src/imports/dance_organiser_adapter.dart` |
 | RTF to plain text | `packages/compendium_core/lib/src/imports/rtf_text.dart` |
 | commit: level field and published sources, then the pipeline | `packages/compendium_core/lib/src/imports/dance_organiser_import.dart` (`DanceOrganiserImporter`) |
-| building the events off the UI isolate (#2807) | `app/lib/src/data/dance_organiser_events_worker.dart` |
+| building the events off the UI isolate (#2807) | `app/lib/src/data/import_work_runner.dart`, `app/lib/src/data/dance_organiser_events_worker.dart` |
 | source, picker, cap | `app/lib/src/data/import_io.dart` (`ImportSourceKind.danceOrganiser`) |
 | synthetic fixtures and their generator (Jackcess, run by hand) | `app/test/fixtures/dance_organiser/`, `tools/dance_organiser_fixture/` |
 
@@ -2220,8 +2236,8 @@ by default.
 2026-12-10, replying to the #2807 implementation report; recorded in the pull
 request that made this change), or with dances none of which could be read,
 gets a review of the events card, with any unreadable rows above it under
-their own heading (`importDanceOrganiserDancesUnreadable`), rather than the
-"no dances" message (`_buildDanceOrganiserEventsOnlyReview` in
+their own heading (`importReviewDancesUnreadableProgramsRemain`), rather than the
+"no dances" message (`_buildFileProgramsOnlyReview` in
 `import_review_screen.dart`). It has Back, to choose another file, and
 Import, which commits an empty dance batch with the events under a spinner;
 leaving it asks to discard it. Offering the events beside unreadable dances is Claude's
@@ -2236,16 +2252,15 @@ the `.USR` review counts sets). A file at the cap (`kDanceOrganiserMaxEvents`,
 20,000 events) took about 1.2 seconds to build in a desktop JIT run, so the
 review's events card (`summariseDanceOrganiserEvents`) and the commit
 (`DanceOrganiserImporter.runWork`) build the programs on a short-lived
-worker (`danceOrganiserWorkRunner`, `Isolate.run`) in
-`app/lib/src/data/dance_organiser_events_worker.dart`; widget tests swap in
-`runDanceOrganiserWorkInline`, as a worker's reply never arrives under fake
-time. The importer hands the worker only the rows and plain values
+worker (`importWorkRunner`, `Isolate.run`, in
+`app/lib/src/data/import_work_runner.dart`; the card's count is
+`app/lib/src/data/dance_organiser_events_worker.dart`); widget tests swap in
+`runImportWorkInline`, as a worker's reply never arrives under fake time. The importer hands the worker only the rows and plain values
 (`_buildPrograms` is static), since its repositories hold a database that
 cannot be sent; the venue plan and the writes stay on the UI isolate. The
 commit's `newId` runs on the worker too, so it must not count from state the
 UI isolate also uses; the app passes `uuidV4`. The `.USR` import builds
-its programs (`buildCcPrograms`) on the UI isolate at commit, and only reads
-its file on a worker.
+its sets' programs the same way (below).
 
 #### Fixtures are synthetic
 

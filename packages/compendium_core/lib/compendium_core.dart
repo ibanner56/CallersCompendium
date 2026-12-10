@@ -42,6 +42,7 @@ export 'src/imports/csv_import.dart';
 export 'src/imports/dance_organiser_adapter.dart';
 export 'src/imports/dance_organiser_import.dart';
 export 'src/imports/dance_organiser_programs.dart';
+export 'src/imports/import_work_runner.dart';
 export 'src/imports/rtf_text.dart';
 export 'src/imports/ical_feed.dart';
 export 'src/imports/callers_companion_mapping.dart';
