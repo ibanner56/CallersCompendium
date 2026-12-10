@@ -1,9 +1,0 @@
-{
-  "id": "2702-material-ui",
-  "user_visible": true,
-  "app": {
-    "changed": [
-      "Dialogs, date pickers and bottom sheets now dim the screen behind them more lightly, as Material 3 recommends."
-    ]
-  }
-}
