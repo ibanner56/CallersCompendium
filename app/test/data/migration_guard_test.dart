@@ -23,6 +23,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart' as sql;
 
+import '../support/wait_until.dart';
+
 /// Creates a SQLite fixture at [path] stamped with [userVersion], optionally
 /// seeding a row so copy-fidelity can be asserted.
 void _createFixture(
@@ -1410,18 +1412,34 @@ void main() {
           await letFirstFinish.future;
         },
       ).whenComplete(() => order.add('first'));
+      // A failure before the release below would leave the first relocation
+      // holding this process's queue, and every later relocation test would
+      // wait on it until it timed out.
+      addTearDown(() async {
+        if (letFirstFinish.isCompleted) return;
+        letFirstFinish.complete();
+        await first.then<void>((_) {}, onError: (Object _) {});
+      });
       await firstRenamed.future;
 
+      var queued = false;
       final second = relocateLegacyDatabase(
         target: target,
         legacy: [legacy],
+        whileQueued: () => queued = true,
       ).whenComplete(() => order.add('second'));
       final secondOutcome = second.then<Object?>(
         (moved) => moved,
         onError: (Object error) => error,
       );
-      await Future<void>.delayed(const Duration(milliseconds: 200));
-      expect(order, isEmpty, reason: 'the second attempt must wait');
+      // The queue is checked before the call's first await, so `queued` is
+      // already set here; the wait matters only if an await is ever added
+      // ahead of it. An attempt that did not queue would run on and finish.
+      await waitUntil(
+        () => queued || order.isNotEmpty,
+        description: 'the second attempt to queue or finish',
+      );
+      expect(queued, isTrue, reason: 'the second attempt must wait');
 
       letFirstFinish.complete();
       expect(await first, isTrue);

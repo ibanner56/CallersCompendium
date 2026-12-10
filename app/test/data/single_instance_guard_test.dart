@@ -6,6 +6,8 @@ import 'package:compendium_app/src/data/single_instance_guard.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
+import '../support/wait_until.dart';
+
 /// A fake [InstanceLockHandle] that records whether it was released.
 class _FakeHandle implements InstanceLockHandle {
   bool released = false;
@@ -444,6 +446,15 @@ void main() {
 
     File portFile() => File(p.join(dir.path, kSingleInstancePortFileName));
 
+    /// Waits until the server has finished with every connection it has been
+    /// handed, at least [count] of them.
+    Future<void> untilIdle({required int count}) => waitUntil(
+      () =>
+          server.connectionsReceived >= count &&
+          server.connectionsFinished == server.connectionsReceived,
+      description: 'the server to finish $count connection(s)',
+    );
+
     test(
       'the first instance listens and invokes onRaise when a peer connects',
       () async {
@@ -509,15 +520,17 @@ void main() {
         kMaxSingleInstanceRequestBytes,
       );
       await send(utf8.encode('$kOpenRequestPrefix$fits\n'));
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await untilIdle(count: 3);
 
+      expect(server.connectionsReceived, 3);
       expect(opened, [fits]);
       expect(raised, 1);
     });
 
     test('requestOpen refuses a path it cannot carry on one line', () async {
       var raised = 0;
-      await server.listen(dir, () => raised++, onOpen: (_) {});
+      final opened = <String>[];
+      await server.listen(dir, () => raised++, onOpen: opened.add);
 
       expect(await client.requestOpen(dir, '/a\nraise.ccshare'), isFalse);
       expect(
@@ -527,8 +540,19 @@ void main() {
         ),
         isFalse,
       );
-      await Future<void>.delayed(const Duration(milliseconds: 200));
-      expect(raised, 0);
+      // A request that does go through, after the two refused ones. The
+      // listener takes connections in the order they were made, so once it
+      // has finished with this one it has seen any the refusals had opened.
+      expect(await client.requestOpen(dir, '/ok.ccshare'), isTrue);
+      await untilIdle(count: 1);
+
+      expect(
+        server.connectionsReceived,
+        1,
+        reason: 'a refused request opens no connection',
+      );
+      expect(opened, ['/ok.ccshare']);
+      expect(raised, 1);
     });
 
     test('ignores anything other than the raise line', () async {
@@ -552,8 +576,9 @@ void main() {
       oversized.destroy();
       // A valid request after the junk proves the listener survived it.
       expect(await client.requestRaise(dir), isTrue);
-      await Future<void>.delayed(const Duration(milliseconds: 200));
+      await untilIdle(count: 6);
 
+      expect(server.connectionsReceived, 6);
       expect(raised, 1);
     });
 
@@ -598,29 +623,47 @@ void main() {
     });
 
     test('connections beyond the cap are dropped at once', () async {
-      server = LoopbackRaiseChannel(timeout: const Duration(seconds: 5));
+      // A deadline the test never reaches, so a connection the server served
+      // instead of dropping would stay open: "at once" is then told from "at
+      // the deadline" by what the server did, not by how long it took.
+      server = LoopbackRaiseChannel(timeout: const Duration(hours: 1));
       final port = await server.listen(dir, () {});
-      final held = [
-        for (var i = 0; i < kMaxRaiseConnections; i++)
-          await Socket.connect(InternetAddress.loopbackIPv4, port),
-      ];
-      // Let the listener accept the held ones before the extra arrives.
-      await Future<void>.delayed(const Duration(milliseconds: 100));
-      final extra = await Socket.connect(InternetAddress.loopbackIPv4, port);
-      final dropped = Completer<void>();
-      extra.listen(
-        (_) {},
-        onDone: dropped.complete,
-        onError: (_) {
-          if (!dropped.isCompleted) dropped.complete();
-        },
-      );
-      await dropped.future.timeout(
-        const Duration(seconds: 2),
-        onTimeout: () => fail('connection over the cap was kept open'),
-      );
-      for (final s in [...held, extra]) {
-        s.destroy();
+      final sockets = <Socket>[];
+      try {
+        for (var i = 0; i < kMaxRaiseConnections; i++) {
+          sockets.add(await Socket.connect(InternetAddress.loopbackIPv4, port));
+        }
+        await waitUntil(
+          () => server.connectionsReceived == kMaxRaiseConnections,
+          description: 'the listener to take the held connections',
+        );
+        final extra = await Socket.connect(InternetAddress.loopbackIPv4, port);
+        sockets.add(extra);
+        final dropped = Completer<void>();
+        extra.listen(
+          (_) {},
+          onDone: () {
+            if (!dropped.isCompleted) dropped.complete();
+          },
+          onError: (_) {
+            if (!dropped.isCompleted) dropped.complete();
+          },
+        );
+        await waitUntil(
+          () => server.connectionsReceived == kMaxRaiseConnections + 1,
+          description: 'the listener to take the extra connection',
+        );
+        // Closed in the same step that took it, while the held ones are still
+        // open and still being served.
+        expect(server.connectionsFinished, 1);
+        await dropped.future.timeout(
+          const Duration(seconds: 20),
+          onTimeout: () => fail('connection over the cap was kept open'),
+        );
+      } finally {
+        for (final s in sockets) {
+          s.destroy();
+        }
       }
     });
 
