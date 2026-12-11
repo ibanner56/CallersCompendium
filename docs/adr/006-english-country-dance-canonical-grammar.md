@@ -12,7 +12,10 @@
   Rulings made on 10 and 11 December 2026, after the taxonomy was checked
   against English dance sources, are recorded in §9.7 with the issues that
   track them, beside one item tracked at the maintainer's request but not
-  yet ruled on.
+  yet ruled on. §12.2 S1 is revised for figures borrowed
+  between contra and English dances by
+  [ADR-010](010-figures-borrowed-across-dance-forms.md), accepted
+  11 December 2026, and not yet implemented.
 - **Roadmap item**: "ECD and Squares support" (Later milestones in
   [ROADMAP.md](../ROADMAP.md))
 - **Deciders**: Maintainers, with community review
@@ -1716,10 +1719,10 @@ an all-English evening.
   forms I call" setting. Each form has its own dialect, with everything a
   contra dialect has today (§9.1, point 1).
 
-  *[ADR-010](010-figures-borrowed-across-dance-forms.md) (proposed
-  11 December 2026) would let contra and English dances borrow each
-  other's figures where the dance's own form has nothing standing for
-  them (ADR-010 §3).*
+  *Revised by [ADR-010](010-figures-borrowed-across-dance-forms.md)
+  (accepted 11 December 2026, not yet implemented): contra and English
+  dances may borrow each other's figures where the dance's own form has
+  nothing standing for them (ADR-010 §3).*
 - **S2. A new dance's form** comes from a setting: "Make this a user
   setting with each dance form as an option along with "last used"". The
   recommendation was the last form used on the device, with no setting.
