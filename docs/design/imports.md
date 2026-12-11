@@ -1538,8 +1538,8 @@ alternative through them; no other reader read such a line before it. The
 `;` tail notes, the `balance while` meanwhile and the grand right and left's
 facing note each need a clause or side that does not read on its own, so
 they read only lines that were custom before. Measured on the
-full-permission corpus against `main` at 5845716b2: 194 dances change, custom
-figures fall from 12,230 to 11,983, no dance's total beats change, and no
+full-permission corpus against `main` at 5845716b2: 192 dances change, custom
+figures fall from 12,230 to 11,985, no dance's total beats change, and no
 structured figure is lost. Seven balance lines in five dances now fold into
 the figure they balance, kept as `balance: true`, as the existing cross-line
 folds do: a `Balance ring` into the `As couples, petronella turn` after it
