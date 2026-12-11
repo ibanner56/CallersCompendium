@@ -832,7 +832,7 @@ void main() {
   });
 
   group('Re-check keeps a sequence to the phrase it starts in', () {
-    Figure stored(String text) => Figure(
+    Figure stored(String text) => testFigure(
       move: 'custom',
       params: {'text': text, 'beats': 12},
       customOrigin: CustomOrigin.importGap,
@@ -873,7 +873,7 @@ void main() {
       // 8, 8, then 16: the same 12-count line is too long at beat 8 and fits
       // at beat 16.
       final uneven = PhraseStructure.parseOrStandard('2*4*2 + 1*8*2');
-      Figure swing(int beats) => Figure(
+      Figure swing(int beats) => testFigure(
         move: 'custom',
         params: {'text': 'Partner swing and twirl', 'beats': beats},
       );
