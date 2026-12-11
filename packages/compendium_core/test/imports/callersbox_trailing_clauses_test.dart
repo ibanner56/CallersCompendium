@@ -323,6 +323,12 @@ void main() {
       _expectCustom('In lines of four, circle left 1');
     });
 
+    test('a move that takes a formation stays custom', () {
+      // Not corpus wording: the prefix would contradict the move's own
+      // formation.
+      _expectCustom('In a line of two, long lines forward and back');
+    });
+
     test('a hall line keeps its reading (agent\'s call)', () {
       // Dance 1308 writes the line; the prefix is how the corpus names the
       // hall's line, and reading it here folds the turn after it differently.
@@ -366,6 +372,20 @@ void main() {
     test('"modified" twice stays custom', () {
       // Not corpus wording.
       _expectCustom('Modified partner modified swing');
+      _expectCustom('Modified role2s chain (modified)');
+    });
+
+    test('"modified" followed by no word stays custom (agent\'s call)', () {
+      // Not corpus wording.
+      _expectCustom('Hey modified (WR;PL;MR;NL)');
+    });
+
+    test('"modified" after a formation prefix reads both notes', () {
+      // Not corpus wording. Each reader re-reads the line through the other,
+      // so this guards against the two calling each other without end.
+      final f = _one('As couples, partner modified swing');
+      expect(f.move, 'swing');
+      expect(f.note, 'modified; as couples');
     });
 
     test('a header whose steps all read keeps its titled sequence', () async {
@@ -445,6 +465,20 @@ void main() {
       expect(f.note, 'face opposite neighbor');
       expect(f.subFigures, hasLength(4));
       expect(f.beats, 12);
+    });
+
+    test('any other trailing clause keeps the line custom', () {
+      // Not corpus wording.
+      _expectCustom('Grand right and left (PR;C3L;C2R;C1L); separate', 12);
+    });
+
+    test('a grand right and left too long for a sequence keeps the line '
+        'custom', () {
+      // Not corpus wording.
+      _expectCustom(
+        'Grand right and left (PR;C2L;C1R;PL;C2R;C1L); face across',
+        12,
+      );
     });
 
     test('a grand right and left that does not read keeps the line custom', () {
