@@ -324,9 +324,12 @@ class CallersBoxAdapter implements SourceAdapter {
   /// The cross-line merge ([_mergeCrossLineFigures]) runs PER-PHRASE: TCB
   /// phrase entries map to the A1/A2/… sections, and the balance+move /
   /// hall+bend pairs it folds are always written within a single phrase entry.
-  /// The one exception is a bare `form long wave` ending a phrase and its
-  /// balance opening the next ([_foldLongWaveAcrossPhrases], #2331): the wave
-  /// takes no beats, so folding it forward moves no beat across the boundary.
+  /// The exceptions are a wave ending a phrase and the balance or slide
+  /// opening the next: a bare `form long wave` ([_foldLongWaveAcrossPhrases],
+  /// #2331), a balance wave and its Rory O'More slide
+  /// ([_foldRoryWaveAcrossPhrases]), and one role's 0-beat centre wave and
+  /// that role's balance ([_foldCentreWaveAcrossPhrases]). The wave takes no
+  /// beats, so folding it forward moves no beat across the boundary.
   ///
   /// [structure] is the dance's phrase structure: a named compound longer
   /// than the phrase it starts in is not grouped ([_groupNamedCompounds]).
@@ -520,7 +523,10 @@ class CallersBoxAdapter implements SourceAdapter {
   /// the move's default), so the pair stays apart when the balance is
   /// another role's or names none, when the wave is already balanced, and
   /// when the wave has beats of its own (`(2) Men walk forward; form long
-  /// wave in center`, dance 15285).
+  /// wave in center`, dance 15285). The caller also keeps them apart when an
+  /// empty phrase lies between. *(The no-role, own-beats and empty-phrase
+  /// limits are agent's calls, 2026-12-11, not the ruling's: each keeps
+  /// a pair the ruling did not describe custom rather than guess.)*
   static void _foldCentreWaveAcrossPhrases(
     List<Figure> figures,
     List<Figure> next,
@@ -2637,7 +2643,8 @@ class CallersBoxAdapter implements SourceAdapter {
   /// stays custom straight after a `form_a_long_wave` that the fold refused
   /// it for (the role differs from the wave's, the line carries a code other
   /// than the role's own one-hand code, or the wave has beats of its own and
-  /// ends the previous phrase, [_foldCentreWaveAcrossPhrases]); straight
+  /// ends the previous phrase, or an empty phrase lies between them,
+  /// [_foldCentreWaveAcrossPhrases]); straight
   /// after the same role's wave already balanced it is that role's balance
   /// again (dance 4483, `Ones balance long wave in center (1R)` twice)
   /// *(agent's call, 2026-12-11: it was read so before the first one folded
@@ -2705,7 +2712,9 @@ class CallersBoxAdapter implements SourceAdapter {
       read.add(balance ?? side);
     }
     if (!changed) return null;
-    return f.copyWith(params: {...f.params, 'figures': read});
+    return f.copyWith(
+      params: {...f.params, 'figures': List<Figure>.unmodifiable(read)},
+    );
   }
 
   /// `Balance interlocking long waves [in center] [(<holds>)]` on its own line

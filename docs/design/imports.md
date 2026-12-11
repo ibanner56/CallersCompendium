@@ -3987,8 +3987,8 @@ this way. The pass runs over the whole dance, after the per-phrase merge, so
 the figure before a phrase's first line is the previous phrase's last. The line
 stays custom straight after a `form_a_long_wave` the fold refused it for (the
 role differs from the wave's, the line carries a code other than the role's
-own one-hand code, or the wave has beats of its own and ends the previous
-phrase); straight after the same role's wave already balanced, it is that
+own one-hand code, the wave has beats of its own and ends the previous
+phrase, or an empty phrase lies between them); straight after the same role's wave already balanced, it is that
 role's balance again (dance 4483, `Ones balance long wave in center (1R)`
 twice) *(agent's call, 2026-12-11: it was read so before the first one
 folded in)*. It also stays custom after a
@@ -4031,9 +4031,13 @@ slide readings are not applied to a side.
 
 **A centre wave formed after a role's clause.** In `Men allemande left 1 &
 3/4; form long wave in center` (dance 135) the wave clause names no dancers.
-When the clause straight before it has one role or couple as its subject
-(`role1s`, `role2s`, `ones`, `twos`), the wave is that subject's: the men who
-turned in the centre form the wave there. Without this the wave took the
+When the clause straight before it is an allemande or a do si do with one
+role or couple as its subject (`role1s`, `role2s`, `ones`, `twos`), the wave
+is that subject's: the men who turned in the centre form the wave there. After
+any other move (`Ones swing; form long wave in center`) the wave keeps its
+default *(agent's call, 2026-12-11: the corpus has this wording only
+after an allemande, a do si do or a walk forward, and a swing or a chain does
+not leave its dancers in the centre)*. Without this the wave took the
 move's default, `role2s`, and the men's balance on the next line disagreed
 with it and stayed custom; now Fold 4 folds it as it does for any wave with
 that `who` *(agent's call, 2026-12-10; the alternative was keeping the
@@ -4044,9 +4048,10 @@ role1s." `N2 women` (`nextRole2s`) gives it to the role2s by the same reading
 *(agent's call, not ruled)*. Any other subject (`partners`) is not carried, a
 wave clause with its own subject keeps it, and a clause kept as a note between
 the two stops it. The reading belongs to the Caller's Box front end, so the
-readers that try every front end (typing a figure, CSV import, Re-check) reach
-it too *(agent's call, 2026-12-11: the wording means the same wave when
-typed)*; the folds after it are the Caller's Box importer's only.
+readers that split a line and try every front end (typing a figure, CSV
+import) reach it too *(agent's call, 2026-12-11: the wording means the
+same wave when typed)*. Re-check does not: it reads a line whole, never
+splitting it at `;`. The folds after it are the Caller's Box importer's only.
 
 A role's balance with a one-hand code of its own (`Ones balance long wave in
 center (1R)`, `Women balance long wave in center (WL)`) folds into that role's
@@ -4067,7 +4072,9 @@ immediately following line is the same wave but with a balance." The wave
 takes no beats, so no section moves. The pair stays apart when the balance is
 another role's or names none, when the wave is already balanced, when the wave
 has beats of its own (`(2) Men walk forward; form long wave in center`, dance
-15285), and when an empty phrase lies between them.
+15285), and when an empty phrase lies between them *(these last three limits
+are agent's calls, 2026-12-11, not the ruling's: each keeps a pair the
+ruling did not describe custom rather than guess)*.
 
 **A group's slide alone** (maintainer's ruling, 2026-12-10: a one-role slide
 reads as that role's Rory O'More). `Women slide right (past W)` on its own

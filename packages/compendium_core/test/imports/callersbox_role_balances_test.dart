@@ -253,6 +253,31 @@ void main() {
       expect(wave.params['who'], 'role1s');
     });
 
+    for (final line in const [
+      'Ones swing; form long wave in center',
+      'Women chain; form long wave in center',
+    ]) {
+      test('"$line": only an allemande or do si do gives its subject', () {
+        // Not corpus wording: these moves do not leave their dancers in the
+        // centre, so the wave keeps its default.
+        final figures = _parse(line);
+        final wave = figures.singleWhere((f) => f.move == 'form_a_long_wave');
+        expect(wave.params.containsKey('who'), isFalse);
+      });
+    }
+
+    test('Re-check reads a line whole, so it does not give the subject', () {
+      // Dance 135's wording. Re-check (parseFigureLineFanOut) never splits a
+      // line at ";", so the docs do not claim this reading for it.
+      final figure = parseFigureLineFanOut(
+        'Men allemande left 1 & 3/4; form long wave in center',
+        beats: 8,
+        demoteNoteTails: true,
+      );
+      expect(figure?.move, isNot('form_a_long_wave'));
+      expect(figure?.params['who'], isNot('role1s'));
+    });
+
     test('only the clause straight before the wave gives it a subject', () {
       // Not corpus wording: a clause the line keeps as a note stands
       // between the allemande and the wave.
@@ -328,7 +353,7 @@ void main() {
       ]);
       expect(figures[1].move, 'form_a_long_wave');
       expect(figures[1].beats, 0);
-      expect(figures[2].move, isNot('form_a_long_wave'));
+      expect(figures[2].isCustom, isTrue);
     });
 
     test('a wave with beats of its own stays in its phrase', () async {

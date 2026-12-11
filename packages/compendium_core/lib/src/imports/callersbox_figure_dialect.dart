@@ -638,10 +638,15 @@ List<Figure> parseFigureLines(
 
 /// The Caller's Box's `Men allemande left 1 & 3/4; form long wave in center`
 /// (dance 135): a centre wave whose clause names no dancers, straight after a
-/// clause whose subject is one role or couple, is that subject's wave. The
+/// clause whose subject is one role or couple, is that subject's wave, when
+/// that clause is an allemande or a do si do ([_centreWaveTurningMoves]). The
 /// dancers who turned in the centre are the ones who form the wave there, so
 /// [wave] takes [previous]'s role as `who` and its subject is no longer
-/// assumed. Without it the wave keeps the move's default, `role2s`, and the
+/// assumed. After any other move (`Ones swing; form long wave in center`)
+/// the wave keeps its default *(agent's call, 2026-12-11: the corpus
+/// has this wording only after an allemande, a do si do or a walk forward,
+/// and a swing or a chain does not leave its dancers in the centre; the
+/// alternative, any move with a role subject, was rejected)*. Without it the wave keeps the move's default, `role2s`, and the
 /// men's balance on the next line disagrees with it and stays text. *(Agent's
 /// call, 2026-12-10: the alternative was leaving the default, which gives the
 /// wave to the other role.)*
@@ -658,15 +663,18 @@ List<Figure> parseFigureLines(
 /// long wave in center`) stops it. A `walk forward` clause gives its subject
 /// to the wave through [_walkForwardIntoFormation] instead.
 ///
-/// Caller's Box front end only, which the readers that try every front end
-/// (`figureFanOutFrontEnds`: typing a figure, CSV import, Re-check) also
-/// reach *(agent's call, 2026-12-11: the wording means the same wave when
-/// typed)*.
+/// Caller's Box front end only, which the readers that split a line and try
+/// every front end (`parseFigureLinesFanOut`: typing a figure, CSV import)
+/// also reach *(agent's call, 2026-12-11: the wording means the same
+/// wave when typed)*. Re-check does not: it reads one line whole
+/// (`parseFigureLineFanOut`), never `;`-splitting it, so this reading never
+/// runs there.
 Figure _tcbCentreWaveTakesSubject(Figure wave, Figure previous) {
   if (wave.move != 'form_a_long_wave' || wave.params.containsKey('who')) {
     return wave;
   }
   if (previous.isCustom) return wave;
+  if (!_centreWaveTurningMoves.contains(previous.move)) return wave;
   final who = _centreWaveSubjects[previous.params['who']];
   if (who == null) return wave;
   return wave.copyWith(
@@ -674,6 +682,10 @@ Figure _tcbCentreWaveTakesSubject(Figure wave, Figure previous) {
     assumedSubject: false,
   );
 }
+
+/// The moves after which [_tcbCentreWaveTakesSubject] gives a centre wave the
+/// clause's subject: the ones that leave their dancers in the centre.
+const Set<String> _centreWaveTurningMoves = {'allemande', 'do_si_do'};
 
 /// The subjects [_tcbCentreWaveTakesSubject] carries onto a centre wave, and
 /// the role each gives it.
