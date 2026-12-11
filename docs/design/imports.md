@@ -2378,10 +2378,13 @@ shared reading", "becomes an unrecognized figure") over the bare verb.
 
 Which is which, derived from the code rather than from memory:
 
-- `tcbFigureFrontEnd` registers **thirty-six** pre-recognizers:
-  `_amountAlternativeAnnotation`, `_tcbDiagonalPrefix`, `_tcbNumberedCorner`,
+- `tcbFigureFrontEnd` registers **forty-five** pre-recognizers:
+  `_amountAlternativeAnnotation`, `_tcbDiagonalPrefix`,
+  `_tcbToNumberedTarget`, `_tcbStandStill`, `_tcbNumberedCorner`,
   `_tcbGroupForwardAndBack`, `_tcbMoveUpOrDown`, `_tcbCouplePassThrough`,
-  `_eighthHey`, `_hey`, `_tcbNumberedRolePair`,
+  `_tcbShoulderRoundGroup`, `_tcbChainShifting`, `_tcbTwirlToSwap`,
+  `_tcbTrailingPairCode`, `_tcbArky`, `_tcbStarburst`,
+  `_eighthHey`, `_hey`, `_tcbDolphinHey`, `_tcbNumberedRolePair`,
   `_tcbBracketedRolePair`, `_passTheOceanToWave`, `_asCouplesDoSiDo`,
   `_jerseyTwirl`, `_circulate`,
   `_waveBalanceCirculate`, `_circulateCrossBracket`,
@@ -2425,7 +2428,7 @@ Which is which, derived from the code rather than from memory:
   with the note `Jersey twirl`) re-read the same way, and fall through unless
   the re-read gives that move. `_eighthHey` reads `Hey 1/8 (WR)` as one pass by
   (`pass_by`, note `1/8 hey`) and falls through on anything but a single cell
-  it decodes. The five after `_amountAlternativeAnnotation` (2026-12-08,
+  it decodes, followed by nothing or by the annotations listed for it below. The five after `_amountAlternativeAnnotation` (2026-12-08,
   from a run of the importer over the full-permission Caller's Box corpus) are
   the falls-through kind too, and none makes a `custom` result itself:
   `_tcbGroupForwardAndBack` reads `In lines of three, go forward and back`
@@ -2481,7 +2484,71 @@ Which is which, derived from the code rather than from memory:
   count of couples passed is whole)*. These six sit in `tcbFigureFrontEnd`,
   which `figureFanOutFrontEnds` also tries, so a typed figure (free-text
   entry), a CSV import and Re-check of custom figures read these wordings
-  too, as they do every earlier entry of that front end. `parseFigureLines` also keeps
+  too, as they do every earlier entry of that front end.
+  The same survey's hey rows (6, 12 and 26), also in `tcbFigureFrontEnd`
+  (typed entry, CSV import and Re-check try them too, but keep no reading
+  whose note opens with an amount, by the #1971 rule, so a dolphin hey with a
+  fraction, a `5/8` or `7/8` hey, an eighth of a hey and a `1 pull by R` hey
+  stay `custom` in typed entry and Re-check; CSV import, which does not
+  demote a note's tail, reads one whose note opens with another clause, a
+  diagonal or `Modified`, first. Typed entry and CSV import split a hey past
+  one whole hey only when both heys read, and Re-check, one figure per line,
+  never splits it):
+  `_hey` reads a pull by in its pass list (`Hey 1/2 (P pull by R;ML;NR;WL)`)
+  as that pass, its hand the pass's shoulder, noted `P pull by R`; a trailing
+  `(along the set)`, `(across the set)` or `(across the hall)` as `where`
+  (`along` or `across`; with a diagonal too, the line stays `custom`;
+  reading the hall as across the set is the agent's call, which the
+  maintainer confirmed on 2026-12-10); a
+  leading `Modified` as the note `modified` (the maintainer ruled
+  "Modified" a note on any move; reading it on the hey alone is the agent's
+  call, as a reader for every move would reach families not yet surveyed);
+  and a ricochet by the ones or twos (`2 ricochet`) as it reads one by the
+  men or women. The ricochet slots count the centre passes: the odd places
+  in the list when its first pass is by a pair that can ricochet (`role1s`,
+  `role2s`, `ones`, `twos`), the even places when only its second is
+  (`Ricochet hey (NR;2 ricochet;NR;1L)`, `rico1`) *(the agent's call,
+  matching how the display names a hey's ricochets, and confirmed by the
+  maintainer on 2026-12-10; the rejected alternative left those lines
+  `custom`)*. A ricochet must name the pair the display will
+  name for its slot, the first centre pair on an odd slot and the other on
+  an even one, or the line stays `custom` *(agent's call; before this a
+  `Ricochet hey 1/2 (M ricochet;NR;M ricochet;NR)` read as a ricochet by
+  the women on the second pass)*. `_eighthHey` takes the same trailing
+  `(along the set)` as the pass by's `where`, and a `[with N2]` bracket as
+  its note, as `_hey` does *(applying both to the eighth hey: agent's
+  call)*. A `5/8` or `7/8` hey is `betweenHalfAndFull`, noted with its
+  fraction (maintainer's ruling, 2026-12-10). A hey past one whole hey
+  (`Ricochet hey 1 & 1/4 (<nine passes>)`) becomes two heys, by the
+  maintainer's ruling of the same day: `parseFigureLines`'
+  `_tcbHeyPastWhole` reads the first eight passes as a full hey with the
+  line's head, and the passes after them as a hey of the fraction after `1 &`
+  (`Ricochet hey 1/4 (ML)`), kept even if it stays `custom`. The first must
+  read, or the line stays `custom`, and so does one leaving a whole hey's
+  passes or more for the second; the second hey's length is the fraction's,
+  not checked against its pass count. The line's beats are shared by the
+  passes each hey has, the second keeping at least one on a line of two
+  beats or more (the corpus's `(16)` lines give 14 and 2) *(the beat split
+  and the upper bound: agent's calls)*.
+  `_tcbDolphinHey` reads `Dolphin hey 1 & 1/6 (twos pass W1R to
+  begin) [with N2]` as a `dolphin_hey` by `who` (`ones`, `twos`, `role1s`
+  or `role2s`) passing `whom` (`W1` is `onesRole2`, through `M4`/`W4`) by
+  that shoulder; `dolphin_hey` has no length, so the fraction is the note
+  (`1 & 1/6; with N2`), as is a `[with …]` bracket naming dancers or the
+  first or second contra corners, the corners' codes kept when the bracket
+  gives them (`with first contra corners (W1+W3)`, agent's call). A
+  diagonal before it is noted by `_tcbDiagonalPrefix`, since the move has
+  no `where`. These stay `custom`: a pass code with no dancer (`N6`, `?R`,
+  a bare `L`, `TB`, `O`), a compound code (`SRN2R`, `1CL`, `1SR`,
+  `W1+M2R`); an `A // B (dancer's choice)` cell (every one in the corpus
+  also carries a `?` code); a hey past one whole hey whose list leaves no
+  pass after the first eight; prose in or after the
+  list (`(role1s begin by looping left)`, `W ricochet to the left across
+  the set`); `Ricochet hey 1/8 (W ricochet)`; a bare `Women ricochet`;
+  `Double dolphin hey`; a dolphin hey started by `center two`; and a
+  dolphin hey whose starters include the dancer they pass (`twos pass M2R
+  to begin`, the agent's call; the maintainer agreed on 2026-12-10, reading
+  it as likely a transcription error). `parseFigureLines` also keeps
   `Ones right shoulder round 1; woman one face out` as the shoulder round
   with the note `role2 one face out` (a two-clause line only, after a
   shoulder round only). `Ones do a right-hand Women chain to neighbor`
