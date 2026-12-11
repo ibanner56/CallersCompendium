@@ -20,7 +20,6 @@ import 'import_error.dart';
 import 'raw_record.dart';
 import 'source_adapter.dart';
 import 'structured_draft.dart';
-import 'while_container.dart' show whileConnective;
 import '../taxonomy/contra_taxonomy.dart' show contraTaxonomy;
 import '../taxonomy/param_types.dart' show ParamVocab, roryTwoPlacesParam;
 
@@ -345,11 +344,9 @@ class CallersBoxAdapter implements SourceAdapter {
     // [_promoteRoleCentreWaveBalances]: over the whole dance, since that pass
     // does.
     final batchDCentreWaveLines = Map<Figure, _WaveLine>.identity();
-    // Figures from either-or lines (custom ones included) and figures read
-    // with a batch D note: over the whole dance, since the folds across a
-    // phrase boundary consult them too ([_mergeCrossLineFigures]).
+    // Figures from either-or lines: over the whole dance, since the folds
+    // across a phrase boundary consult them too ([_foldsAcrossPhrases]).
     final eitherOrFigures = Set<Figure>.identity();
-    final qualifiedFigures = Set<Figure>.identity();
     // Whether the phrase before this one gave figures, so its last figure
     // is `figures.last` ([_foldCentreWaveAcrossPhrases]).
     var previousPhraseHadFigures = false;
@@ -375,6 +372,7 @@ class CallersBoxAdapter implements SourceAdapter {
       final waveLines = Map<Figure, _WaveLine>.identity();
       final roryBalances = Map<Figure, Figure>.identity();
       final passListLines = Map<Figure, Figure>.identity();
+      final qualifiedFigures = Set<Figure>.identity();
       // Where this phrase's figures start: the beats of every figure before
       // them, as `deriveSections` will count the dance.
       final phraseStart = figures.fold(0, (sum, f) => sum + f.beats);
@@ -417,15 +415,9 @@ class CallersBoxAdapter implements SourceAdapter {
             null => f,
           },
       ];
-      // An either-or line takes part in no fold across the boundary either,
-      // and a figure read with a batch D note is not folded away into the
-      // wave ([_foldsAcrossPhrases]).
-      if (_foldsAcrossPhrases(
-        figures,
-        phraseFigures,
-        eitherOrFigures,
-        qualifiedFigures,
-      )) {
+      // An either-or line takes part in no fold across the boundary either
+      // ([_foldsAcrossPhrases]).
+      if (_foldsAcrossPhrases(figures, phraseFigures, eitherOrFigures)) {
         _foldLongWaveAcrossPhrases(
           figures,
           phraseFigures,
@@ -446,19 +438,20 @@ class CallersBoxAdapter implements SourceAdapter {
 
   /// Whether the folds across a phrase boundary may join the last figure of
   /// [figures] and the first of [next]: neither may be from an either-or line
-  /// (a custom line with a top-level `//` included, [_isEitherOr]), and the
-  /// first of [next], which each of those folds takes into the wave, may not
-  /// carry a batch D note (T6 batch D, a review's finding, 2026-12-11).
+  /// (a custom line with a top-level `//` included, [_isEitherOr]) *(agent's
+  /// call, T6 batch D, a review's finding, 2026-12-11)*. A figure with a
+  /// batch D note needs no check here: what these folds take from [next] is
+  /// a custom balance line, a balanced `form_short_waves` the import never
+  /// reads with such a note, or a Rory O'More whose in-phrase fold already
+  /// declines one ([_mergeCrossLineFigures]).
   static bool _foldsAcrossPhrases(
     List<Figure> figures,
     List<Figure> next,
     Set<Figure> eitherOrFigures,
-    Set<Figure> qualifiedFigures,
   ) {
     if (figures.isEmpty || next.isEmpty) return true;
     return !_isEitherOr(figures.last, eitherOrFigures) &&
-        !_isEitherOr(next.first, eitherOrFigures) &&
-        !qualifiedFigures.contains(next.first);
+        !_isEitherOr(next.first, eitherOrFigures);
   }
 
   /// Whether [f] is read from an either-or line: recorded in
@@ -1406,11 +1399,7 @@ class CallersBoxAdapter implements SourceAdapter {
     final text = (next.params['text'] as String? ?? '').trim();
     if (text.isEmpty ||
         text.length > kMaxClauseNote ||
-        !_formFacingStarLine.hasMatch(text) ||
-        hasTopLevelSeparator(text, ';') ||
-        hasTopLevelSeparator(text, '||') ||
-        hasTopLevelSeparator(text, '//') ||
-        splitTopLevelOnWord(text, whileConnective) != null) {
+        !_formFacingStarLine.hasMatch(text)) {
       return null;
     }
     final note = '${text[0].toLowerCase()}${text.substring(1)}';
@@ -1430,7 +1419,8 @@ class CallersBoxAdapter implements SourceAdapter {
 
   /// `Form (a) facing star`, then at most one `(…)` or `[…]`, and nothing
   /// else: the corpus's forms (`Form facing star (MR, WL, free hand to
-  /// neighbor)`, `Form facing star [with N2]`).
+  /// neighbor)`, `Form facing star [with N2]`). Anchored at both ends, so a
+  /// line with a top-level `;`, `||`, `//` or `while` never matches.
   static final RegExp _formFacingStarLine = RegExp(
     r'^form\s+(?:a\s+)?facing\s+star(?:\s*(?:\([^()]*\)|\[[^\[\]]*\]))?$',
     caseSensitive: false,
