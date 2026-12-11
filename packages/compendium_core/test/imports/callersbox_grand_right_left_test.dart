@@ -451,7 +451,9 @@ void main() {
         params: const {'text': 'Grand right and left (N3R;N2L)', 'beats': 4},
         customOrigin: CustomOrigin.importGap,
       );
-      final outcome = reparseImportGapFigures([stored]);
+      final outcome = reparseImportGapFigures([
+        stored,
+      ], phraseStructure: PhraseStructure.standard);
       expect(outcome.upgradedCount, 1);
       final upgraded = outcome.figures.single;
       expect(upgraded.containerTitle, 'Grand right and left');
@@ -584,24 +586,26 @@ void main() {
       expect(figures.last.subFigures.map((f) => f.beats), [5, 5]);
     });
 
-    test('a compound child is not rebalanced', () async {
+    test('a 6-count compound sharing the phrase is read as before, children '
+        'and all (Not corpus wording)', () async {
+      // The grand right and left and the compound's parent are a 10 and a 6,
+      // but the phrase entry is four lines, not two.
       final figures = await _import({
         'A2': [
-          '(16) Mixer:',
-          '     (6) P0 partner allemande left',
-          '     (10) Grand right and left (P1R;P2L;P3R;P4L)',
+          '(10) Grand right and left (P1R;P2L;P3R;P4L)',
+          '(6) Mixer swing:',
+          '     (2) Partner balance',
+          '     (4) Partner swing',
         ],
       });
-      expect(
-        figures
-            .expand((f) => f.isContainer ? f.subFigures : [f])
-            .map((f) => f.beats),
-        isNot(contains(8)),
-      );
+      expect(figures.first.isCustom, isTrue);
+      expect(figures.first.beats, 10);
+      expect(_total(figures.skip(1).toList()), 6);
+      expect(figures.skip(1).map((f) => f.beats), isNot(contains(8)));
       expect(_total(figures), 16);
     });
 
-    test('typed entry, CSV import and Re-check have no phrase: the line '
+    test('typed entry, CSV import and Re-check read the line alone: it '
         'stays custom', () {
       const line = 'Grand right and left (P1R;P2L;P3R;P4L)';
       expect(
@@ -633,9 +637,12 @@ void main() {
       final meanwhile = imported.last;
       expect(meanwhile.isMeanwhile, isTrue);
       expect(meanwhile.subFigures.last.isCustom, isTrue);
+      // The dance's own phrases, as the app's Re-check passes them, so the
+      // side is not kept custom only for want of a phrase.
       final outcome = reparseImportGapFigures(
         imported,
         taxonomy: contraTaxonomy,
+        phraseStructure: PhraseStructure.standard,
       );
       final side = outcome.figures.last.subFigures.last;
       expect(side.isCustom, isTrue, reason: '$side');
@@ -658,7 +665,9 @@ void main() {
         ],
         beats: 8,
       );
-      final outcome = reparseImportGapFigures([stored]);
+      final outcome = reparseImportGapFigures([
+        stored,
+      ], phraseStructure: PhraseStructure.standard);
       expect(outcome.figures.single.subFigures.last.isCustom, isTrue);
     });
 
@@ -819,6 +828,110 @@ void main() {
           expect(figures.single.beats, 12);
         },
       );
+    });
+  });
+
+  group('Re-check keeps a sequence to the phrase it starts in', () {
+    Figure stored(String text) => Figure(
+      move: 'custom',
+      params: {'text': text, 'beats': 12},
+      customOrigin: CustomOrigin.importGap,
+    );
+    final eightBeatPhrases = PhraseStructure.parseOrStandard('8*4*2');
+    for (final text in [
+      'Weave the ring (P1R;P2L;P3R;P4L)',
+      'Grand right and left (PR;C1L;C2R;C3L) [with N2]',
+      'Grand right and left (PR;C1L;C2R;C3L)',
+    ]) {
+      test('`$text` in 12 counts (Not corpus wording)', () {
+        // Too long for an 8-beat phrase: stays custom.
+        final short = reparseImportGapFigures([
+          stored(text),
+        ], phraseStructure: eightBeatPhrases);
+        expect(short.upgradedCount, 0);
+        expect(short.figures.single.isCustom, isTrue);
+        // Fits a 16-beat one.
+        final long = reparseImportGapFigures([
+          stored(text),
+        ], phraseStructure: PhraseStructure.standard);
+        expect(long.figures.single.isSequence, isTrue);
+        expect(
+          sequenceExceedsPhrase(
+            long.figures.single,
+            PhraseStructure.standard,
+            startBeat: 0,
+          ),
+          isFalse,
+        );
+        // With no phrases to check against, it stays custom.
+        final unknown = reparseImportGapFigures([stored(text)]);
+        expect(unknown.figures.single.isCustom, isTrue);
+      });
+    }
+
+    test('counted from where the figure starts (Not corpus wording)', () {
+      // 8, 8, then 16: the same 12-count line is too long at beat 8 and fits
+      // at beat 16.
+      final uneven = PhraseStructure.parseOrStandard('2*4*2 + 1*8*2');
+      Figure swing(int beats) => Figure(
+        move: 'custom',
+        params: {'text': 'Partner swing and twirl', 'beats': beats},
+      );
+      final atEight = reparseImportGapFigures([
+        swing(8),
+        stored('Weave the ring (P1R;P2L;P3R;P4L)'),
+      ], phraseStructure: uneven);
+      expect(atEight.figures.last.isCustom, isTrue);
+      final atSixteen = reparseImportGapFigures([
+        swing(16),
+        stored('Weave the ring (P1R;P2L;P3R;P4L)'),
+      ], phraseStructure: uneven);
+      expect(atSixteen.figures.last.isSequence, isTrue);
+    });
+  });
+
+  group('a compound child is never a pass-list sequence', () {
+    const mixer = [
+      '(16) Mixer:',
+      '     (4) P0 partner allemande left',
+      '     (12) Grand right and left (P1R;P2L;P3R;P4L)',
+    ];
+    for (final structure in ['8*4*2', '2*8*2']) {
+      test('a grand right and left child is its flat run ($structure; Not '
+          'corpus wording)', () async {
+        final figures = await _import({
+          'A1': mixer,
+        }, phraseStructure: structure);
+        expect(figures.any(isPassListSequence), isFalse);
+        expect(
+          figures
+              .expand((f) => f.isContainer ? f.subFigures : [f])
+              .any((f) => f.isContainer),
+          isFalse,
+        );
+        expect(
+          figures
+              .expand((f) => f.isContainer ? f.subFigures : [f])
+              .where((f) => f.move == 'pull_by')
+              .map((f) => f.beats),
+          [3, 3, 3, 3],
+        );
+        expect(_total(figures), 16);
+      });
+    }
+
+    test('a weave the ring child keeps the block custom (Not corpus '
+        'wording)', () async {
+      final figures = await _import({
+        'A1': [
+          '(16) Mixer:',
+          '     (4) P0 partner allemande left',
+          '     (12) Weave the ring (P1R;P2L;P3R;P4L)',
+        ],
+      }, phraseStructure: '8*4*2');
+      expect(figures, hasLength(1));
+      expect(figures.single.isCustom, isTrue);
+      expect(figures.single.beats, 16);
     });
   });
 }

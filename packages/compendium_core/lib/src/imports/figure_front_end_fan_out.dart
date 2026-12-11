@@ -559,9 +559,10 @@ List<Figure> _attemptLines(
 /// A grand right and left of more passes than a sequence holds is several
 /// figures, which this single-figure path never returns, so it stays custom
 /// here *(agent's call, accepted by the session, 2026-12-11)*. Re-check
-/// keeps such a sequence out of a meanwhile's side ([reparseImportGapFigures])
-/// and, with no phrase, neither rebalances a 10-count line nor checks the
-/// phrase fit the Caller's Box importer does.
+/// ([reparseImportGapFigures]) also keeps such a sequence out of a
+/// meanwhile's side or a modifier's part, and keeps it only where it fits the
+/// phrase it starts in. It does not rebalance a 10-count line, which only the
+/// Caller's Box importer does, reading the line with its phrase partner.
 Figure? _attemptLine(
   String rawText,
   FigureFrontEnd frontEnd, {

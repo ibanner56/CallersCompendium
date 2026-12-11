@@ -976,7 +976,22 @@ class CallersBoxAdapter implements SourceAdapter {
         laterClausesShareLineCount: true,
       );
       if (parsed.isEmpty || parsed.any((f) => f.isCustom)) return null;
-      out.addAll(parsed);
+      for (final figure in parsed) {
+        if (!isPassListSequence(figure)) {
+          out.add(figure);
+          continue;
+        }
+        // A grand right and left or weave the ring child is never a sequence
+        // of its own: nothing here knows where it starts, so its fit to the
+        // phrase could not be checked ([_fitPassListSequences] sees only
+        // top-level lines). A plain grand right and left is its flat run,
+        // as before the 2026-12-11 ruling; any other keeps the block on its
+        // custom fallback *(agent's call, 2026-12-11: the corpus writes no
+        // such child)*.
+        final run = grandRightAndLeftFlatRun(figure);
+        if (run == null) return null;
+        out.addAll(run);
+      }
     }
     return out.isEmpty ? null : out;
   }
@@ -1120,13 +1135,16 @@ class CallersBoxAdapter implements SourceAdapter {
   /// (a compound's parent and its children are never just two lines of 10 and
   /// 6); the grand right and left reads as a
   /// four-pass sequence at 8 beats; and the other line reads the same at 8
-  /// beats as at 6 but for its count, so a line whose count implies more,
-  /// such as a balance, is left alone. The other line may itself be custom
+  /// beats as at 6 but for its count, so a line whose count implies a
+  /// balance at 8 and not at 6 (`Square through 2`, a box circulate:
+  /// [withBeatImpliedBalance]) is left alone. A line that is itself a
+  /// balance (`Partner balance`, `Balance the ring`) reads the same at
+  /// either count, so it takes the 8. The other line may itself be custom
   /// (`(6) N2 C1 corner allemande left 1`, dance 17836): the ruling hands the
   /// remainder to "whatever" 6-count figure, and a custom figure's count is
   /// as much the dancers' time as any other's *(agent's call, 2026-12-11)*.
-  /// Typed entry, CSV import and Re-check read one line with no phrase, so
-  /// there the 10-count line stays custom.
+  /// Typed entry, CSV import and Re-check read one line, not its phrase entry,
+  /// so there the 10-count line stays custom.
   static List<String> _rebalanceTenCountGrandRightAndLeft(List<String> lines) {
     if (lines.length != 2) return lines;
     final prefixes = [for (final l in lines) _beatsPrefix.firstMatch(l)];

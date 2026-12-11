@@ -56,6 +56,11 @@ const int maxReparseTextLength = 2000;
 /// as long as the phrase it falls in ([BarTiming.byPhrase]). A figure starts
 /// where the figures before it, as re-read, end; a step of a sequence where
 /// the steps before it end.
+///
+/// A line that re-reads as a sequence (a Caller's Box grand right and left or
+/// weave the ring) is upgraded only where it is no longer than
+/// [phraseStructure]'s phrase at the beat it starts; with no
+/// [phraseStructure] it stays custom.
 FigureReparseOutcome reparseImportGapFigures(
   List<Figure> figures, {
   Taxonomy? taxonomy,
@@ -84,6 +89,7 @@ FigureReparseOutcome reparseImportGapFigures(
             containerDepth: 1,
             meter: meter,
             timing: timing,
+            phraseStructure: phraseStructure,
             startBeat: startBeat,
           )
         : _tryUpgradeLeaf(
@@ -91,6 +97,7 @@ FigureReparseOutcome reparseImportGapFigures(
             taxonomy,
             meter: meter,
             timing: timing,
+            phraseStructure: phraseStructure,
             startBeat: startBeat,
           );
     final replacement = result?.figure;
@@ -128,6 +135,7 @@ FigureReparseOutcome reparseImportGapFigures(
   required int containerDepth,
   String? meter,
   BarTiming? timing,
+  PhraseStructure? phraseStructure,
   int startBeat = 0,
 }) {
   if (!figure.isContainer) return null;
@@ -146,6 +154,7 @@ FigureReparseOutcome reparseImportGapFigures(
             containerDepth: containerDepth + 1,
             meter: meter,
             timing: timing,
+            phraseStructure: phraseStructure,
             startBeat: childStart,
           )
         : _tryUpgradeLeaf(
@@ -154,6 +163,7 @@ FigureReparseOutcome reparseImportGapFigures(
             allowContainerReplacement: containerDepth < kMaxContainerDepth,
             meter: meter,
             timing: timing,
+            phraseStructure: phraseStructure,
             startBeat: childStart,
           );
     final replacement = result?.figure;
@@ -207,6 +217,7 @@ bool _isLegalContainerChild(Figure parent, Figure child) {
   bool allowContainerReplacement = true,
   String? meter,
   BarTiming? timing,
+  PhraseStructure? phraseStructure,
   int startBeat = 0,
 }) {
   final replacement = _tryUpgrade(
@@ -214,6 +225,7 @@ bool _isLegalContainerChild(Figure parent, Figure child) {
     taxonomy,
     meter: meter,
     timing: timing,
+    phraseStructure: phraseStructure,
     startBeat: startBeat,
   );
   if (replacement == null ||
@@ -230,6 +242,7 @@ Figure? _tryUpgrade(
   Taxonomy? taxonomy, {
   String? meter,
   BarTiming? timing,
+  PhraseStructure? phraseStructure,
   int startBeat = 0,
 }) {
   if (!figure.isCustom || figure.customOrigin != CustomOrigin.importGap) {
@@ -291,6 +304,16 @@ Figure? _tryUpgrade(
   // grammar reads a square's line into contra's calls, so until squares have
   // a grammar of their own such a line stays as it is.
   if (taxonomy != null && !figureFitsForm(parsed, taxonomy.form)) return null;
+  // A sequence read from one line (a grand right and left or weave the ring)
+  // must fit the phrase it starts in, as the Caller's Box importer requires
+  // and the editor will not hold a longer one. With no [phraseStructure] it
+  // cannot be checked, so the line stays custom *(agent's call, 2026-12-11:
+  // the fail-safe; the app's Re-check always passes the dance's own)*.
+  if (parsed.isSequence &&
+      (phraseStructure == null ||
+          parsed.beats > phraseStructure.phraseBeatsAt(startBeat))) {
+    return null;
+  }
 
   // Carry the authored per-figure walkthrough snippet across the upgrade: the
   // editor persists one for a custom figure, and an "upgrade" must not discard
