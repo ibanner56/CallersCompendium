@@ -352,33 +352,41 @@ class CallersBoxAdapter implements SourceAdapter {
       // Preserve the raw line strings (indentation intact): TCB's compound
       // convention is signalled by leading indentation, which `_parseFigureLine`
       // trims away, so grouping must run on the untrimmed lines first.
-      final rawLines = <String>[];
+      final sourceLines = <String>[];
       for (final line in lines) {
         final text = _asString(line);
         if (text == null) continue;
-        rawLines.add(text);
+        sourceLines.add(text);
       }
+      final rawLines = _rebalanceTenCountGrandRightAndLeft(sourceLines);
       final standaloneSquareThroughs = Map<Figure, String>.identity();
       final namedCompounds = <_NamedCompound>[];
       final promotedFrom = Map<Figure, Figure>.identity();
       final waveLines = Map<Figure, _WaveLine>.identity();
       final roryBalances = Map<Figure, Figure>.identity();
+      final passListLines = Map<Figure, Figure>.identity();
       // Where this phrase's figures start: the beats of every figure before
       // them, as `deriveSections` will count the dance.
       final phraseStart = figures.fold(0, (sum, f) => sum + f.beats);
-      final merged = _groupNamedCompounds(
-        _mergeCrossLineFigures(
-          _parsePhraseFigures(
-            rawLines,
-            standaloneSquareThroughs,
-            namedCompounds,
-            waveLines,
+      final merged = _fitPassListSequences(
+        _groupNamedCompounds(
+          _mergeCrossLineFigures(
+            _parsePhraseFigures(
+              rawLines,
+              standaloneSquareThroughs,
+              namedCompounds,
+              waveLines,
+              passListLines,
+            ),
+            promotedFrom: promotedFrom,
+            waveLines: waveLines,
+            roryBalances: roryBalances,
           ),
-          promotedFrom: promotedFrom,
-          waveLines: waveLines,
-          roryBalances: roryBalances,
+          namedCompounds,
+          structure: structure,
+          startBeat: phraseStart,
         ),
-        namedCompounds,
+        passListLines,
         structure: structure,
         startBeat: phraseStart,
       );
@@ -565,6 +573,7 @@ class CallersBoxAdapter implements SourceAdapter {
     Map<Figure, String> standaloneSquareThroughs,
     List<_NamedCompound> namedCompounds,
     Map<Figure, _WaveLine> waveLines,
+    Map<Figure, Figure> passListLines,
   ) {
     final out = <Figure>[];
     var i = 0;
@@ -577,7 +586,12 @@ class CallersBoxAdapter implements SourceAdapter {
         continue;
       }
       out.addAll(
-        _parseFigureLine(rawLines[i], standaloneSquareThroughs, waveLines),
+        _parseFigureLine(
+          rawLines[i],
+          standaloneSquareThroughs,
+          waveLines,
+          passListLines,
+        ),
       );
       i += 1;
     }
@@ -962,7 +976,22 @@ class CallersBoxAdapter implements SourceAdapter {
         laterClausesShareLineCount: true,
       );
       if (parsed.isEmpty || parsed.any((f) => f.isCustom)) return null;
-      out.addAll(parsed);
+      for (final figure in parsed) {
+        if (!isPassListSequence(figure)) {
+          out.add(figure);
+          continue;
+        }
+        // A grand right and left or weave the ring child is never a sequence
+        // of its own: nothing here knows where it starts, so its fit to the
+        // phrase could not be checked ([_fitPassListSequences] sees only
+        // top-level lines). A plain grand right and left is its flat run,
+        // as before the 2026-12-11 ruling; any other keeps the block on its
+        // custom fallback *(agent's call, 2026-12-11: the corpus writes no
+        // such child)*.
+        final run = grandRightAndLeftFlatRun(figure);
+        if (run == null) return null;
+        out.addAll(run);
+      }
     }
     return out.isEmpty ? null : out;
   }
@@ -1020,10 +1049,16 @@ class CallersBoxAdapter implements SourceAdapter {
   /// into it. Applying it first would stop Fold 1 taking in a balance line
   /// before a square through long enough for its own balance, which main
   /// folds: `(4) Partner balance` + `(12) Square through 4 (…)`.
+  ///
+  /// A line read as one sequence (a grand right and left or weave the ring,
+  /// [grandRightAndLeftFromPassList], [weaveTheRingFromPassList]) is recorded
+  /// in [passListLines] with the custom figure the line was before, for
+  /// [_fitPassListSequences].
   List<Figure> _parseFigureLine(
     String line,
     Map<Figure, String> standaloneSquareThroughs, [
     Map<Figure, _WaveLine>? waveLines,
+    Map<Figure, Figure>? passListLines,
   ]) {
     final match = _beatsPrefix.firstMatch(line);
     int beats = 0;
@@ -1059,6 +1094,15 @@ class CallersBoxAdapter implements SourceAdapter {
       standaloneSquareThroughs[figures.single] = text;
       return figures;
     }
+    if (passListLines != null &&
+        figures.length == 1 &&
+        isPassListSequence(figures.single)) {
+      passListLines[figures.single] = customFigure(
+        scrubFigureText(text),
+        beats: beats,
+        origin: CustomOrigin.importGap,
+      );
+    }
     final out = withBeatImpliedBalance(text, figures);
     if (waveLines != null && out.isNotEmpty && _isBareLongWave(out.last)) {
       waveLines[out.last] = _WaveLine(
@@ -1069,6 +1113,114 @@ class CallersBoxAdapter implements SourceAdapter {
           origin: CustomOrigin.importGap,
         ),
       );
+    }
+    return out;
+  }
+
+  /// The maintainer's ruling for a 10-count, four-pass grand right and left
+  /// (2026-12-11): "Read them as 2 beats each and hand the extra remainder
+  /// back to whatever 6-count figure shares the phrase with them". So when a
+  /// phrase holds exactly two top-level lines, a 10-count four-pass grand right
+  /// and left (`(10) Grand right and left (P1R;P2L;P3R;P4L)`) and one other
+  /// line stating `(6)`, in either order, both
+  /// are read as `(8)`: the grand right and left becomes its sequence of four
+  /// 2-beat pull-bys, the other figure gets 8 beats, and the phrase total is
+  /// unchanged (dance 17836: `(6) N2 C1 corner allemande left 1` / `(10)
+  /// Grand right and left (PR;C3L;C2R;C1L) [with N2]`).
+  ///
+  /// Only that shape is rebalanced *(the coordinator's call, 2026-12-11: three
+  /// passes in 8 or 10, 16 over 6 or 7, the `begin with` lines and 5 over 2
+  /// stay custom)*. The lines are returned unchanged, and so read as before
+  /// (the grand right and left custom), unless: neither line states a span
+  /// (a compound's parent and its children are never just two lines of 10 and
+  /// 6); the grand right and left reads as a
+  /// four-pass sequence at 8 beats; and the other line reads the same at 8
+  /// beats as at 6 but for its count, so a line whose count implies a
+  /// balance at 8 and not at 6 (`Square through 2`, a box circulate:
+  /// [withBeatImpliedBalance]) is left alone. A line that is itself a
+  /// balance (`Partner balance`, `Balance the ring`) reads the same at
+  /// either count, so it takes the 8. The other line may itself be custom
+  /// (`(6) N2 C1 corner allemande left 1`, dance 17836): the ruling hands the
+  /// remainder to "whatever" 6-count figure, and a custom figure's count is
+  /// as much the dancers' time as any other's *(agent's call, 2026-12-11)*.
+  /// Typed entry, CSV import and Re-check read one line, not its phrase entry,
+  /// so there the 10-count line stays custom.
+  static List<String> _rebalanceTenCountGrandRightAndLeft(List<String> lines) {
+    if (lines.length != 2) return lines;
+    final prefixes = [for (final l in lines) _beatsPrefix.firstMatch(l)];
+    for (var i = 0; i < 2; i++) {
+      final m = prefixes[i];
+      if (m == null || m.group(2) != null) return lines;
+    }
+    final counts = [for (final m in prefixes) int.tryParse(m!.group(1)!)];
+    final g = counts.indexOf(10);
+    if (g == -1 || counts[1 - g] != 6) return lines;
+    final grandText = prefixes[g]!.group(3)!.trim();
+    final otherText = prefixes[1 - g]!.group(3)!.trim();
+    final grand = grandRightAndLeftFromPassList(
+      grandText,
+      beats: 8,
+      progression: false,
+      taxonomy: null,
+      scrub: null,
+    );
+    if (grand == null ||
+        grand.length != 1 ||
+        !grand.single.isSequence ||
+        grand.single.subFigures.length != 4) {
+      return lines;
+    }
+    List<Figure> readAt(int beats) => withBeatImpliedBalance(
+      otherText,
+      parseFigureLines(
+        otherText,
+        beats: beats,
+        frontEnd: tcbFigureFrontEnd,
+        laterClausesShareLineCount: true,
+      ),
+    );
+    final six = readAt(6);
+    final eight = readAt(8);
+    if (six.isEmpty || six.length != eight.length) {
+      return lines;
+    }
+    Figure uncounted(Figure f) =>
+        f.copyWith(params: {...f.params}..remove('beats'));
+    for (var i = 0; i < six.length; i++) {
+      if (uncounted(six[i]) != uncounted(eight[i])) return lines;
+    }
+    return [
+      for (var i = 0; i < 2; i++) '(8) ${i == g ? grandText : otherText}',
+    ];
+  }
+
+  /// Keeps a grand right and left or weave the ring sequence read from one
+  /// line ([passListLines]) only where it fits the phrase it starts in, by the
+  /// check [_groupNamedCompounds] makes: its beats no more than
+  /// [PhraseStructure.phraseBeatsAt] where it starts, counted from
+  /// [startBeat]. One that does not fit becomes the flat run of pull-bys a
+  /// plain grand right and left was before the 2026-12-11 ruling
+  /// ([grandRightAndLeftFlatRun]), or, for any other such sequence (a weave
+  /// the ring, or a grand right and left with a note or hand-only codes, read
+  /// only since that ruling), the custom figure the line was before. Either
+  /// way the beats are the line's, so the section totals do not change.
+  static List<Figure> _fitPassListSequences(
+    List<Figure> figures,
+    Map<Figure, Figure> passListLines, {
+    required PhraseStructure structure,
+    required int startBeat,
+  }) {
+    if (passListLines.isEmpty) return figures;
+    final out = <Figure>[];
+    var beat = startBeat;
+    for (final figure in figures) {
+      final asText = passListLines[figure];
+      if (asText != null && figure.beats > structure.phraseBeatsAt(beat)) {
+        out.addAll(grandRightAndLeftFlatRun(figure) ?? [asText]);
+      } else {
+        out.add(figure);
+      }
+      beat += figure.beats;
     }
     return out;
   }
