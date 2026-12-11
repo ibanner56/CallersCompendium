@@ -479,6 +479,21 @@ void main() {
       expect(_total(figures), 8);
     });
 
+    test('after a group of figures it stays custom (agent\'s call)', () async {
+      // Not corpus wording. A sequence's count is its parts'.
+      final figures = await _import({
+        'A1': [
+          '(4) Grand right and left (N1R;N2L)',
+          '(4) Form facing star',
+          '(8) Facing star clockwise 1',
+        ],
+      });
+      expect(figures.first.isSequence, isTrue);
+      expect(figures.first.beats, 4);
+      expect(figures[1].isCustom, isTrue);
+      expect(_total(figures), 16);
+    });
+
     test('after an either-or figure it stays custom', () async {
       // Not corpus wording.
       final figures = await _import({
