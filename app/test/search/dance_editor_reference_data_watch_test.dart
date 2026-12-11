@@ -3,6 +3,7 @@ import 'package:compendium_core/compendium_core.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/fake_clock.dart';
 import '../support/test_repositories.dart';
 
 /// Tests for the live [DanceEditorReferenceData] stream (issue #768, PR 9).
@@ -40,7 +41,7 @@ void main() {
     expect(seen.single.choreographers.map((c) => c.name), contains('Gene'));
   });
 
-  test('re-emits when a choreographer is added elsewhere', () async {
+  testOnFakeClock('re-emits when a choreographer is added elsewhere', () async {
     final repos = openTestRepositories();
 
     final seen = <DanceEditorReferenceData>[];
@@ -57,7 +58,7 @@ void main() {
     expect(seen.last.choreographerNames['c1'], 'Gene Hubert');
   });
 
-  test('re-emits when a tag is renamed elsewhere', () async {
+  testOnFakeClock('re-emits when a tag is renamed elsewhere', () async {
     final repos = openTestRepositories();
     // ignore: unused_result
     await repos.tags.upsert(Tag(id: 't1', name: 'flowy'));
@@ -77,7 +78,7 @@ void main() {
     expect(seen.last.tagNames['t1'], 'flowing');
   });
 
-  test('re-emits when a dance is retitled elsewhere', () async {
+  testOnFakeClock('re-emits when a dance is retitled elsewhere', () async {
     final repos = openTestRepositories();
     await repos.dances.create(dance(id: 'd1', title: 'Alpha'));
 
@@ -93,26 +94,29 @@ void main() {
     expect(seen.last.danceNamesById['d1'], 'Renamed');
   });
 
-  test('re-emits when a published source is added elsewhere', () async {
-    final repos = openTestRepositories();
+  testOnFakeClock(
+    're-emits when a published source is added elsewhere',
+    () async {
+      final repos = openTestRepositories();
 
-    final seen = <DanceEditorReferenceData>[];
-    final sub = DanceEditorReferenceData.watch(repos).listen(seen.add);
-    addTearDown(sub.cancel);
-    await pumpEventQueue();
+      final seen = <DanceEditorReferenceData>[];
+      final sub = DanceEditorReferenceData.watch(repos).listen(seen.add);
+      addTearDown(sub.cancel);
+      await pumpEventQueue();
 
-    await repos.publishedSources.upsert(
-      PublishedSource(id: 's1', title: 'Zesty Contras'),
-    );
-    await Future<void>.delayed(const Duration(milliseconds: 120));
+      await repos.publishedSources.upsert(
+        PublishedSource(id: 's1', title: 'Zesty Contras'),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 120));
 
-    expect(
-      seen.last.publishedSources.map((s) => s.title),
-      contains('Zesty Contras'),
-    );
-  });
+      expect(
+        seen.last.publishedSources.map((s) => s.title),
+        contains('Zesty Contras'),
+      );
+    },
+  );
 
-  test('a program-side write does NOT wake this stream', () async {
+  testOnFakeClock('a program-side write does NOT wake this stream', () async {
     final repos = openTestRepositories();
     await repos.dances.create(dance(id: 'd1', title: 'Alpha'));
 
@@ -156,57 +160,63 @@ void main() {
     );
   });
 
-  test('a burst of writes to OTHER dances does not re-read once per write', () {
-    // Mirrors DanceDetailData's #340 guard: a batch operation (e.g. batch
-    // tagging, which writes one dance per transaction in a loop) must not
-    // re-run this fan-out per row it touches.
-    return _burst(repos: openTestRepositories(), writes: 10).then((emits) {
-      expect(
-        emits,
-        lessThan(10),
-        reason: 'a 10-write burst must not produce one re-read per write',
+  testOnFakeClock(
+    'a burst of writes to OTHER dances does not re-read once per write',
+    () {
+      // Mirrors DanceDetailData's #340 guard: a batch operation (e.g. batch
+      // tagging, which writes one dance per transaction in a loop) must not
+      // re-run this fan-out per row it touches.
+      return _burst(repos: openTestRepositories(), writes: 10).then((emits) {
+        expect(
+          emits,
+          lessThan(10),
+          reason: 'a 10-write burst must not produce one re-read per write',
+        );
+      });
+    },
+  );
+
+  testOnFakeClock(
+    'the coalescing window holds back re-reads for a sequentially-written '
+    'burst',
+    () async {
+      // Not "windowed < unwindowed" over two wall-clock bursts: that comparison
+      // depended on every write landing inside the real 24 ms window, and failed
+      // on a slow runner with `windowed=2 unwindowed=2`. A window far longer
+      // than the test makes the outcome independent of write speed: the leading
+      // emit is the initial load, so every later notification must be held and
+      // none may reload before the window ends. Without the window each write
+      // can reload, so a missing or mis-wired transformer fails this at once.
+      const heldOpen = Duration(minutes: 5);
+      final windowed = await _burst(
+        repos: openTestRepositories(),
+        writes: 10,
+        coalesce: heldOpen,
       );
-    });
-  });
+      // The control arm: the same burst, same stream, no window. It shows the
+      // stream is live and that `windowed == 0` is not a dead stream.
+      final unwindowed = await _burst(
+        repos: openTestRepositories(),
+        writes: 10,
+        coalesce: _noCoalescing,
+      );
 
-  test('the coalescing window holds back re-reads for a sequentially-written '
-      'burst', () async {
-    // Not "windowed < unwindowed" over two wall-clock bursts: that comparison
-    // depended on every write landing inside the real 24 ms window, and failed
-    // on a slow runner with `windowed=2 unwindowed=2`. A window far longer
-    // than the test makes the outcome independent of write speed: the leading
-    // emit is the initial load, so every later notification must be held and
-    // none may reload before the window ends. Without the window each write
-    // can reload, so a missing or mis-wired transformer fails this at once.
-    const heldOpen = Duration(minutes: 5);
-    final windowed = await _burst(
-      repos: openTestRepositories(),
-      writes: 10,
-      coalesce: heldOpen,
-    );
-    // The control arm: the same burst, same stream, no window. It shows the
-    // stream is live and that `windowed == 0` is not a dead stream.
-    final unwindowed = await _burst(
-      repos: openTestRepositories(),
-      writes: 10,
-      coalesce: _noCoalescing,
-    );
-
-    expect(
-      windowed,
-      0,
-      reason:
-          'writes inside the coalescing window must not re-read before it '
-          'ends. Saw windowed=$windowed unwindowed=$unwindowed',
-    );
-    expect(
-      unwindowed,
-      greaterThan(0),
-      reason:
-          'the unwindowed control must re-read, or windowed==0 proves '
-          'nothing',
-    );
-  });
+      expect(
+        windowed,
+        0,
+        reason:
+            'writes inside the coalescing window must not re-read before it '
+            'ends. Saw windowed=$windowed unwindowed=$unwindowed',
+      );
+      expect(
+        unwindowed,
+        greaterThan(0),
+        reason:
+            'the unwindowed control must re-read, or windowed==0 proves '
+            'nothing',
+      );
+    },
+  );
 }
 
 /// Subscribes, writes [writes] other dances one transaction at a time, and

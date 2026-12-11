@@ -17,6 +17,7 @@ import 'package:compendium_app/src/search/collection_data.dart';
 import 'package:compendium_app/src/search/dance_detail_data.dart';
 import 'package:compendium_app/src/search/dance_editor_reference_data.dart';
 
+import 'support/fake_clock.dart';
 import 'support/l10n_harness.dart';
 import 'support/test_repositories.dart';
 
@@ -339,51 +340,57 @@ void main() {
   });
 
   group('the read set stays the consumer\'s', () {
-    // A plain `test`, not `testWidgets`: the claim is about which tables a
-    // stream watches, which is a repository property with no widget in it. It
-    // also needs real timers — under `pumpAndSettle`'s fake clock the drift
-    // emit does not arrive, and the first version of this test read that as
-    // "the stream did not fire", which is the same observation the property
-    // predicts. A test that cannot tell those two apart proves nothing.
-    test('a venue write does not disturb a consumer that renders none', () async {
-      // The mirror of the four surface tests, and the reason `includeVenues` is
-      // a parameter rather than a widening of the shared set: the Collection
-      // list renders no venue, so waking it on every venue write would be issue
-      // #340's failure — over-firing — bought with the fix for this one.
-      final repos = openTestRepositories();
-      await repos.venues.upsert(Venue(id: 'v1', name: 'Grange Hall'));
+    // Not `testWidgets`: the claim is about which tables a stream watches,
+    // which is a repository property with no widget in it. Under
+    // `pumpAndSettle` the drift emit did not arrive, and the first version of
+    // this test read that as "the stream did not fire", which is the same
+    // observation the property predicts. A test that cannot tell those two
+    // apart proves nothing. These run on `runOnFakeClock`'s clock instead,
+    // which moves while a test waits, so the emit does arrive, and every
+    // check that a stream did not wake is paired with one that it did.
+    testOnFakeClock(
+      'a venue write does not disturb a consumer that renders none',
+      () async {
+        // The mirror of the four surface tests, and the reason `includeVenues` is
+        // a parameter rather than a widening of the shared set: the Collection
+        // list renders no venue, so waking it on every venue write would be issue
+        // #340's failure — over-firing — bought with the fix for this one.
+        final repos = openTestRepositories();
+        await repos.venues.upsert(Venue(id: 'v1', name: 'Grange Hall'));
 
-      var plain = 0;
-      final plainSub = repos.watchCollectionSources().listen((_) => plain++);
-      addTearDown(plainSub.cancel);
+        var plain = 0;
+        final plainSub = repos.watchCollectionSources().listen((_) => plain++);
+        addTearDown(plainSub.cancel);
 
-      var opted = 0;
-      final optedSub = repos
-          .watchCollectionSources(includeVenues: true)
-          .listen((_) => opted++);
-      addTearDown(optedSub.cancel);
+        var opted = 0;
+        final optedSub = repos
+            .watchCollectionSources(includeVenues: true)
+            .listen((_) => opted++);
+        addTearDown(optedSub.cancel);
 
-      await Future<void>.delayed(const Duration(milliseconds: 100));
-      final plainBefore = plain;
-      final optedBefore = opted;
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        final plainBefore = plain;
+        final optedBefore = opted;
 
-      await repos.venues.upsert(Venue(id: 'v1', name: 'The Grange'));
-      await Future<void>.delayed(const Duration(milliseconds: 100));
+        await repos.venues.upsert(Venue(id: 'v1', name: 'The Grange'));
+        await Future<void>.delayed(const Duration(milliseconds: 100));
 
-      // Both halves matter. Without the second, the first would pass against a
-      // stream that never fires at all — which is the failure this whole issue
-      // is about, asserted as if it were the fix.
-      expect(
-        plain,
-        plainBefore,
-        reason: 'a venue rename must not wake a consumer that renders no venue',
-      );
-      expect(
-        opted,
-        greaterThan(optedBefore),
-        reason: 'the same write must wake the consumer that does render one',
-      );
-    });
+        // Both halves matter. Without the second, the first would pass against a
+        // stream that never fires at all — which is the failure this whole issue
+        // is about, asserted as if it were the fix.
+        expect(
+          plain,
+          plainBefore,
+          reason:
+              'a venue rename must not wake a consumer that renders no venue',
+        );
+        expect(
+          opted,
+          greaterThan(optedBefore),
+          reason: 'the same write must wake the consumer that does render one',
+        );
+      },
+    );
 
     /// Subscribes to both sentinels — in the order given — writes a program
     /// slot, and reports how many times each woke.
@@ -445,7 +452,7 @@ void main() {
 
     for (final danceFirst in [true, false]) {
       final label = danceFirst ? 'dance sentinel first' : 'collection first';
-      test(
+      testOnFakeClock(
         'a program write wakes only the collection sentinel ($label)',
         () async {
           final wakes = await wakesForProgramWrite(danceFirst: danceFirst);
@@ -524,7 +531,7 @@ void main() {
           ? 'editor sentinel first'
           : 'detail sentinel first';
 
-      test('a choreographer write wakes both ($label)', () async {
+      testOnFakeClock('a choreographer write wakes both ($label)', () async {
         final wakes = await wakesFor(
           editorFirst: editorFirst,
           write: (repos) async {
@@ -547,7 +554,7 @@ void main() {
         );
       });
 
-      test('a program write wakes neither ($label)', () async {
+      testOnFakeClock('a program write wakes neither ($label)', () async {
         final wakes = await wakesFor(
           editorFirst: editorFirst,
           write: (repos) async {
@@ -701,7 +708,7 @@ void main() {
           ),
         ];
     for (final w in writes) {
-      test('a ${w.table} write is a '
+      testOnFakeClock('a ${w.table} write is a '
           '${w.counted ? 'counts-only' : 'full'} reload', () async {
         final result = await classify(watchVenues: false, write: w.write);
         expect(result.emits, greaterThan(0), reason: 'the write must wake it');
@@ -709,7 +716,7 @@ void main() {
       });
     }
 
-    test(
+    testOnFakeClock(
       'a venues write wakes only a watchVenues subscriber, counts-only',
       () async {
         Future<void> write(CompendiumRepositories r) =>
