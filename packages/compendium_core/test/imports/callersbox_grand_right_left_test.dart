@@ -415,7 +415,7 @@ void main() {
 
     test('Re-check upgrades a stored custom grand right and left', () {
       final stored = Figure(
-        move: customMove,
+        move: 'custom',
         params: const {'text': 'Grand right and left (N3R;N2L)', 'beats': 4},
         customOrigin: CustomOrigin.importGap,
       );
