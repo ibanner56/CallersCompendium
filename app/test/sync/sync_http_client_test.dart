@@ -7,6 +7,7 @@ import 'dart:typed_data';
 import 'package:compendium_app/src/sync/sync_http_client.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 
 Future<HttpServer> _startServer(
   FutureOr<void> Function(HttpRequest request) handler,
@@ -25,7 +26,8 @@ Future<HttpServer> _startServer(
 /// is: each test here leaves the connection mid-response, where a client
 /// cannot send another. A response that declares more body than it sends
 /// leaves the connection waiting for the rest, so only a client that gives up
-/// on it ends it.
+/// on it ends it, unless `hangUp` is set: then the server closes its side once
+/// the response is sent, as a dropped connection would end it.
 ///
 /// A raw socket, not an [HttpServer]: an [HttpResponse]'s writes report
 /// nothing after the client has gone, so a handler cannot see the cut from
@@ -35,10 +37,11 @@ final class _CutServer {
   _CutServer._(this._server);
 
   static Future<_CutServer> start(
-    List<int> Function(String requestLine) respond,
-  ) async {
+    List<int> Function(String requestLine) respond, {
+    bool hangUp = false,
+  }) async {
     final server = _CutServer._(await ServerSocket.bind('127.0.0.1', 0));
-    server._server.listen((socket) => server._serve(socket, respond));
+    server._server.listen((socket) => server._serve(socket, respond, hangUp));
     return server;
   }
 
@@ -56,7 +59,7 @@ final class _CutServer {
   Future<void> ended(int request) =>
       _ended.putIfAbsent(request, Completer<void>.new).future;
 
-  void _serve(Socket socket, List<int> Function(String) respond) {
+  void _serve(Socket socket, List<int> Function(String) respond, bool hangUp) {
     _sockets.add(socket);
     final received = <int>[];
     var request = 0;
@@ -77,7 +80,9 @@ final class _CutServer {
         request = ++requests;
         socket.add(respond(head.substring(0, head.indexOf('\r\n'))));
         // The client may be gone before this lands; that is what is tested.
-        socket.flush().ignore();
+        // Closing sends what was added first, then ends this side only, so
+        // the client reads all of it before it sees the end.
+        (hangUp ? socket.close() : socket.flush()).ignore();
       },
       onDone: end,
       onError: (Object _) => end(),
@@ -123,6 +128,20 @@ Future<void> _expectCut(
         ),
       );
 }
+
+/// A gzip member of no bytes, its one deflate block stored and empty. A run of
+/// them is a body that dart:io's gzip decoder mishandles before Dart 3.15 (see
+/// `strictGzipDecoder`).
+const _emptyGzipMember = [
+  ...[0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 0xff], // header
+  ...[1, 0, 0, 0xff, 0xff], // the last deflate block, stored and empty
+  ...[0, 0, 0, 0, 0, 0, 0, 0], // the CRC-32 and the length of no bytes
+];
+
+/// A run of [_emptyGzipMember]s at least [bytes] long.
+List<int> _emptyGzipMembers(int bytes) => [
+  for (var i = 0; i * _emptyGzipMember.length < bytes; i++) ..._emptyGzipMember,
+];
 
 /// The client's answer to a response over its size limit.
 final _overLimit = isA<SyncEndpointException>().having(
@@ -404,6 +423,32 @@ void main() {
       }
     });
 
+    test('reads a run of empty gzip members as nothing, and refuses one after '
+        'a member with data', () async {
+      final run = _emptyGzipMembers(3 << 19);
+      final server = await _startServer((request) async {
+        request.response.headers.set('content-encoding', 'gzip');
+        if (request.uri.path.endsWith('/after-data')) {
+          request.response.add(gzip.encode(utf8.encode('{"n":1}')));
+        }
+        request.response.add(run);
+        await request.response.close();
+      });
+      addTearDown(() => server.close(force: true));
+
+      final client = SyncHttpClient(
+        endpoint: Uri.parse('http://127.0.0.1:${server.port}/'),
+        syncId: 'one-two-three-four',
+      );
+      addTearDown(client.close);
+
+      expect((await client.request('GET', 'alone')).body, isEmpty);
+      await expectLater(
+        client.request('GET', 'after-data'),
+        throwsA(isA<FormatException>()),
+      );
+    });
+
     test('aborts a gzip response exceeding the decompression ratio', () async {
       // A mebibyte of one byte compresses about a thousandfold, far past the
       // tenfold the client allows; a megabyte more is declared and never sent.
@@ -540,6 +585,32 @@ void main() {
         (await client.request('GET', 'store')).kind,
         SyncResponseKind.unexpectedStatus,
       );
+    });
+
+    test('reads an empty response labelled as gzip as an empty body', () async {
+      // HTTP sends no content with a 304, and a proxy may still label it gzip.
+      final server = await _startServer((request) async {
+        request.response
+          ..statusCode = request.uri.path.contains('manifests')
+              ? HttpStatus.notModified
+              : HttpStatus.ok
+          ..headers.set('content-encoding', 'gzip');
+        await request.response.close();
+      });
+      addTearDown(() => server.close(force: true));
+
+      final client = SyncHttpClient(
+        endpoint: Uri.parse('http://127.0.0.1:${server.port}/'),
+        syncId: 'one-two-three-four',
+      );
+      addTearDown(client.close);
+
+      final notModified = await client.getManifest('device', etag: '"hash"');
+      expect(notModified.kind, SyncResponseKind.notModified);
+      expect(notModified.body, isEmpty);
+      final empty = await client.request('GET', 'store');
+      expect(empty.kind, SyncResponseKind.success);
+      expect(empty.body, isEmpty);
     });
 
     test('sends ETags and blob content types on the correct paths', () async {
@@ -913,6 +984,85 @@ void main() {
       );
     });
 
+    test('reads a run of empty gzip members as no frames, and one after a '
+        'member of frames as a malformed reply', () async {
+      final run = _emptyGzipMembers(3 << 19);
+      var requests = 0;
+      final client = await clientFor((request) async {
+        await request.drain<void>();
+        request.response.headers
+          ..set('content-type', syncBlobBatchMediaType)
+          ..set('content-encoding', 'gzip');
+        if (++requests == 2) {
+          request.response.add(
+            gzip.encode(blobFrame(first, utf8.encode('{"n":1}'))),
+          );
+        }
+        request.response.add(run);
+        await request.response.close();
+      });
+
+      await expectLater(
+        client.postBlobBatch([first], onFrame: (_) {}),
+        throwsA(
+          isA<HttpException>().having(
+            (e) => e.message,
+            'message',
+            'blob batch response ended early',
+          ),
+        ),
+      );
+      await expectLater(
+        client.postBlobBatch([first], onFrame: (_) {}),
+        throwsA(
+          isA<SyncEndpointException>().having(
+            (e) => e.message,
+            'message',
+            'malformed blob batch response',
+          ),
+        ),
+      );
+    });
+
+    test('a response cut off just before its gzip trailer hands on every '
+        'frame first', () async {
+      // Two frames, then the connection ends where the gzip member's 8-byte
+      // trailer would begin: every byte of both frames has arrived, the last
+      // ones in the last 8 bytes received.
+      final body = gzip.encode([
+        ...blobFrame(first, utf8.encode('first')),
+        ...blobFrame(second, utf8.encode('second')),
+      ]);
+      final server = await _CutServer.start(
+        (_) => _response(
+          'HTTP/1.1 200 OK\r\n'
+          'Content-Type: $syncBlobBatchMediaType\r\n'
+          'Content-Encoding: gzip\r\n'
+          'Content-Length: ${body.length}\r\n\r\n',
+          body.sublist(0, body.length - 8),
+        ),
+        hangUp: true,
+      );
+      addTearDown(server.close);
+      final client = SyncHttpClient(
+        endpoint: Uri.parse('http://127.0.0.1:${server.port}/'),
+        syncId: 'one-two-three-four',
+      );
+      addTearDown(client.close);
+      final frames = <String>[];
+
+      await expectLater(
+        client.postBlobBatch([
+          first,
+          second,
+        ], onFrame: (frame) => frames.add(frame.hash)),
+        // The cut, not a malformed reply: the caller keeps what arrived.
+        throwsA(isA<http.ClientException>()),
+      );
+
+      expect(frames, [first, second]);
+    });
+
     test('caps the decoded response, and the encoded one', () async {
       // Blob frames of 1 MB each, more of them than the cap allows.
       final hashes = [
@@ -957,9 +1107,7 @@ void main() {
 
       // A gzip header, then stored blocks of no bytes, none of them final:
       // this decodes to nothing however it is split, so only the encoded cap
-      // stops it. Not a run of empty gzip members: on SDK 3.13.7, Dart's gzip
-      // decoder does not reliably decode such a run, so the test would pass
-      // only when the encoded cap saw the run first.
+      // stops it.
       const gzipHeader = [0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 0xff];
       const emptyStoredBlock = [0, 0, 0, 0xff, 0xff];
       final emptyBlocks = [
@@ -985,6 +1133,25 @@ void main() {
         bomb.postBlobBatch([first], onFrame: (_) {}),
         _overLimit,
         bombServer,
+      );
+
+      // A run of empty gzip members decodes to nothing too, so again only
+      // the encoded cap stops it.
+      final emptyMembers = _emptyGzipMembers(syncMaxBlobBatchResponseBytes * 2);
+      final membersServer = await _CutServer.start(
+        (_) => _response(
+          'HTTP/1.1 200 OK\r\n'
+          'Content-Type: $syncBlobBatchMediaType\r\n'
+          'Content-Encoding: gzip\r\n'
+          'Content-Length: ${emptyMembers.length + 1000000}\r\n\r\n',
+          emptyMembers,
+        ),
+      );
+      final members = await cutClient(membersServer);
+      await _expectCut(
+        members.postBlobBatch([first], onFrame: (_) {}),
+        _overLimit,
+        membersServer,
       );
     });
   });
