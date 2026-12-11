@@ -2693,8 +2693,8 @@ has to be judged in its own context.
   `form_long_waves` with an unstated facing (its own line's beats aside, a
   bare wave states nothing else), its `Balance long wave (…, <role>
   face in)` fills the facing and the holds — also when the balance opens the
-  next phrase, the one fold that crosses a section, since the wave takes no
-  beats — a balance whose other words that wave cannot carry (`Men balance
+  next phrase, a fold that crosses a section (as a 0-beat centre wave's
+  does, below), since the wave takes no beats — a balance whose other words that wave cannot carry (`Men balance
   long wave`, `… for all`) stays custom, and one that says `in center` makes
   the pair the centre wave (or, when that balance cannot be read into it,
   leaves the wave's line as text, decision sheet question 67), `form_a_long_wave`, as `form long wave in center`
@@ -3865,10 +3865,13 @@ that no fold or promotion claimed becomes `balance` with that role and the note
 nobody, so no forming is asserted. The free-text dialect already reads the line
 this way. The pass runs over the whole dance, after the per-phrase merge, so
 the figure before a phrase's first line is the previous phrase's last. The line
-stays custom straight after a `form_a_long_wave` (Fold 4 refused it there: the
-role differs from the wave's, the wave was already balanced, or the line
-carries a hand code; or the wave ends the previous phrase, where Fold 4 does
-not reach), after a
+stays custom straight after a `form_a_long_wave` the fold refused it for (the
+role differs from the wave's, the line carries a code other than the role's
+own one-hand code, or the wave has beats of its own and ends the previous
+phrase); straight after the same role's wave already balanced, it is that
+role's balance again (dance 4483, `Ones balance long wave in center (1R)`
+twice) *(agent's call, 2026-12-11: it was read so before the first one
+folded in)*. It also stays custom after a
 wave-forming line the importer could not structure, and after a `form long
 wave` that states holds (`form_long_waves`): holds and a facing such as
 `(P2L,P3R, women face in)` name the long waves across the set, never a centre
@@ -3901,7 +3904,7 @@ The two balance readings also apply to each side of a `||` meanwhile
 dance 2478); a side neither reading covers stays custom. The figure before a
 side is the figure before the meanwhile, never a sibling: the sides happen at
 the same time. So a side's centre-wave balance straight after the same role's
-`form long wave in center` stays custom, as it would at the top level
+`form long wave in center`, not yet balanced, stays custom, as it would at the top level
 *(agent's call, 2026-12-10; the alternative, no figure before a side, would
 read that balance after a wave that already states one)*. The interlocking and
 slide readings are not applied to a side.
@@ -3914,15 +3917,37 @@ turned in the centre form the wave there. Without this the wave took the
 move's default, `role2s`, and the men's balance on the next line disagreed
 with it and stayed custom; now Fold 4 folds it as it does for any wave with
 that `who` *(agent's call, 2026-12-10; the alternative was keeping the
-default, which gives the wave to the other role)*. A wave clause with its own
-subject keeps it, a subject such as `N2 men` (`nextRole1s`) is not carried,
-and a clause kept as a note between the two stops it. The reading belongs to
-the Caller's Box front end, so the readers that try every front end (typing a
-figure, CSV import, Re-check) reach it too; the folds after it are the Caller's
-Box importer's only. A balance
-that opens the next phrase is still not folded into a centre wave that ends
-the previous one, and a balance with a hand code (`(1R)`, `(WL)`) is still
-refused by the fold, so both stay custom after the wave.
+default, which gives the wave to the other role)*. `N2 men` (`nextRole1s`)
+gives the wave to the role1s: the maintainer's ruling, 2026-12-11, "N2 men is
+the Callers Box wording for next role1s. Yes, the long wave goes to the
+role1s." `N2 women` (`nextRole2s`) gives it to the role2s by the same reading
+*(agent's call, not ruled)*. Any other subject (`partners`) is not carried, a
+wave clause with its own subject keeps it, and a clause kept as a note between
+the two stops it. The reading belongs to the Caller's Box front end, so the
+readers that try every front end (typing a figure, CSV import, Re-check) reach
+it too *(agent's call, 2026-12-11: the wording means the same wave when
+typed)*; the folds after it are the Caller's Box importer's only.
+
+A role's balance with a one-hand code of its own (`Ones balance long wave in
+center (1R)`, `Women balance long wave in center (WL)`) folds into that role's
+centre wave, and the code is kept as the wave's note, `(1R)`: the maintainer's
+ruling, 2026-12-11, "Yes", keep the code as the note. A two-hand code
+(`(R;L)`) or a code naming other dancers still keeps the balance custom.
+
+**A centre wave that ends a phrase.** A 0-beat `form_a_long_wave` that is the
+last figure of its phrase (`Men allemande right 1 & 1/4; form long wave in
+center`, dance 953 A1), followed by its own role's balance as the first figure
+of the next (`Men balance long wave in center`, A2), moves into the next phrase
+as one `form_a_long_wave` with `balance: true` and the balance's beats; the
+allemande stays where it was. The maintainer's ruling, 2026-12-11: "in this
+case the allemande would remain in B1 but the form long wave would move to the
+B2 to join the balance - this is preferable to multiple "form long/short
+waves" lines where the first one is a 0 beat form-a-wave figure and the
+immediately following line is the same wave but with a balance." The wave
+takes no beats, so no section moves. The pair stays apart when the balance is
+another role's or names none, when the wave is already balanced, when the wave
+has beats of its own (`(2) Men walk forward; form long wave in center`, dance
+15285), and when an empty phrase lies between them.
 
 **A group's slide alone** (maintainer's ruling, 2026-12-10: a one-role slide
 reads as that role's Rory O'More). `Women slide right (past W)` on its own
