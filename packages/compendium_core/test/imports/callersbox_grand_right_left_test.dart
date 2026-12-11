@@ -564,6 +564,18 @@ void main() {
       });
     });
 
+    test('a two-pass one in 10 already splits evenly and is left alone (Not '
+        'corpus wording)', () async {
+      final figures = await _import({
+        'A2': [
+          '(6) P0 partner allemande left',
+          '(10) Grand right and left (N1R;N2L)',
+        ],
+      });
+      expect(figures.map((f) => f.beats), [6, 10]);
+      expect(figures.last.subFigures.map((f) => f.beats), [5, 5]);
+    });
+
     test('a compound child is not rebalanced', () async {
       final figures = await _import({
         'A2': [

@@ -1113,11 +1113,12 @@ class CallersBoxAdapter implements SourceAdapter {
   /// unchanged (dance 17836: `(6) N2 C1 corner allemande left 1` / `(10)
   /// Grand right and left (PR;C3L;C2R;C1L) [with N2]`).
   ///
-  /// Only that shape is rebalanced *(the session's call, 2026-12-11: three
+  /// Only that shape is rebalanced *(the coordinator's call, 2026-12-11: three
   /// passes in 8 or 10, 16 over 6 or 7, the `begin with` lines and 5 over 2
   /// stay custom)*. The lines are returned unchanged, and so read as before
-  /// (the grand right and left custom), unless: neither line is indented (a
-  /// compound's child) or states a span; the grand right and left reads as a
+  /// (the grand right and left custom), unless: neither line states a span
+  /// (a compound's parent and its children are never just two lines of 10 and
+  /// 6); the grand right and left reads as a
   /// four-pass sequence at 8 beats; and the other line reads the same at 8
   /// beats as at 6 but for its count, so a line whose count implies more,
   /// such as a balance, is left alone. The other line may itself be custom
@@ -1131,9 +1132,7 @@ class CallersBoxAdapter implements SourceAdapter {
     final prefixes = [for (final l in lines) _beatsPrefix.firstMatch(l)];
     for (var i = 0; i < 2; i++) {
       final m = prefixes[i];
-      if (m == null || m.group(2) != null || _leadingSpace.hasMatch(lines[i])) {
-        return lines;
-      }
+      if (m == null || m.group(2) != null) return lines;
     }
     final counts = [for (final m in prefixes) int.tryParse(m!.group(1)!)];
     final g = counts.indexOf(10);
@@ -1176,8 +1175,6 @@ class CallersBoxAdapter implements SourceAdapter {
       for (var i = 0; i < 2; i++) '(8) ${i == g ? grandText : otherText}',
     ];
   }
-
-  static final RegExp _leadingSpace = RegExp(r'^\s');
 
   /// Keeps a grand right and left or weave the ring sequence read from one
   /// line ([passListLines]) only where it fits the phrase it starts in, by the
