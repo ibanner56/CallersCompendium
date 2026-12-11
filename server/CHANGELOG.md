@@ -8,6 +8,20 @@ the app and of `compendium_core`; version headings below refer to
 
 ## [Unreleased]
 
+### Changed
+
+- Gzip request bodies are read with `compendium_core`'s `strictGzipDecoder`,
+  not `dart:io`'s gzip decoder, which before Dart 3.15 can throw or lose data
+  on a body of several gzip members (dart-lang/sdk#64218). A gzip body is now
+  read as one gzip member. A second member, or other bytes after the first, is
+  refused with `400`, unless its last eight bytes repeat the first member's
+  checksum and length; then everything after the first member's compressed
+  data is ignored. A gzip body cut short is refused with `400` too, where it
+  used to be read as far as it went, unless what is left still ends in a
+  matching checksum and length, as an empty member of one empty fixed-Huffman
+  block (zlib's at any level but 0) cut by one byte does. An empty gzip body
+  still reads as empty.
+
 ## [0.6.0] - 2026-12-03
 
 ### Changed

@@ -6,6 +6,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/strict_gzip.dart';
 import 'package:shelf/shelf.dart';
 
 import 'athenaeum_config.dart';
@@ -1322,7 +1323,9 @@ class AthenaeumApp {
       compressed,
       encoding == 'gzip' ? encodedCeiling : null,
     );
-    if (encoding == 'gzip') input = gzip.decoder.bind(input);
+    // Not dart:io's gzip decoder, which before Dart 3.15 mishandles a body of
+    // several gzip members (see [strictGzipDecoder]).
+    if (encoding == 'gzip') input = strictGzipDecoder.bind(input);
     final output = BytesBuilder(copy: false);
     var size = 0;
     var tooLarge =

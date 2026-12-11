@@ -19,6 +19,7 @@ import 'package:compendium_core/compendium_core.dart'
         normalizeSyncId,
         syncBlobBatchMaxResponseBytes,
         syncBlobBatchMediaType;
+import 'package:compendium_core/strict_gzip.dart';
 
 /// The project-operated Athenaeum, pre-filled in the pairing form. A user may
 /// replace it with a self-hosted server; see `isDefaultSyncEndpoint`.
@@ -569,7 +570,9 @@ class SyncHttpClient {
       }
       return chunk;
     });
-    if (encoding == 'gzip') decoded = gzip.decoder.bind(decoded);
+    // Not dart:io's gzip decoder, which before Dart 3.15 mishandles a body of
+    // several gzip members (see [strictGzipDecoder]).
+    if (encoding == 'gzip') decoded = strictGzipDecoder.bind(decoded);
     final reader = SyncBlobBatchFrameReader(
       hashes,
       maxBlobBytes: syncMaxBlobResponseBytes,
@@ -627,7 +630,7 @@ class SyncHttpClient {
         compressedBytes += chunk.length;
         return chunk;
       });
-      decoded = gzip.decoder.bind(source);
+      decoded = strictGzipDecoder.bind(source);
     }
     await for (final chunk in decoded) {
       decodedBytes += chunk.length;
