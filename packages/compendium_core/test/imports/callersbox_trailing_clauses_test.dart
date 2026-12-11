@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:compendium_core/compendium_core.dart';
-import 'package:compendium_core/testing.dart';
 import 'package:test/test.dart';
 
 import '../figures_support.dart';
@@ -19,8 +18,8 @@ import '../figures_support.dart';
 ///   corners"; intersecting waves, `Person one and person five …` and `P-1
 ///   partner` stay custom.
 /// - The coordinator's proposed readings, approved for the batch: the do si
-///   do, star and allemande tail notes; `Right and left through in a
-///   triangle`; `<role> balance while <move>` as a meanwhile; a grand right
+///   do, star and allemande tail notes; a right and left through in a
+///   triangle; `<role> balance while <move>` as a meanwhile; a grand right
 ///   and left's trailing facing as its note.
 /// - The agent's calls, each named where it is tested: `for all` waves and
 ///   `Form facing star` stay custom; the hall lines and the held moves keep
