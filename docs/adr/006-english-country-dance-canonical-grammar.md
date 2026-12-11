@@ -11,7 +11,8 @@
   (§2). Two questions raised on 10 December 2026 are open (§9.5, §9.6).
   Rulings made on 10 and 11 December 2026, after the taxonomy was checked
   against English dance sources, are recorded in §9.7 with the issues that
-  track them.
+  track them, beside one item tracked at the maintainer's request but not
+  yet ruled on.
 - **Roadmap item**: "ECD and Squares support" (Later milestones in
   [ROADMAP.md](../ROADMAP.md))
 - **Deciders**: Maintainers, with community review
@@ -39,12 +40,13 @@ ruling with the issue that tracks it. They cover:
 - a standalone facing step;
 - a `double` Mad Robin;
 - `crosses` and `casts` in a double figure eight;
-- head couples;
+- head couples (tracked at the maintainer's request, not yet ruled on);
 - mirror figures;
 - a citation for Antony's Database.
 
-None is implemented yet. The taxonomy changes are held for a version bump
-after the assessment.
+None is implemented yet. The maintainer held the one-sided set for a
+version bump after the assessment; holding the other taxonomy changes for
+the same bump is this ADR's call (§9.7).
 
 ### What changed when the line reader met a lead with a distance (10 December 2026)
 
@@ -703,9 +705,9 @@ movements*. They are not deleted from any source.
 | `fraction` | A fractional extent of a figure | `quarter`, `half`, `threeQuarter`, `full` |
 | `places` | Places moved around a ring or star, or up or down the set in a `cast` | a positive whole number, or `unspecified` |
 | `changes` | Changes in a hey, chain or rights-and-lefts | a positive whole number |
-| `endFacing` | Which way dancers face at the end | `up`, `down`, `in`, `out`; values built from selectors, a `custom` fallback and a standalone facing step are decided (§9.7, #2861) |
+| `endFacing` | Which way dancers face at the end | `up`, `down`, `in`, `out`; values built from selectors, a `custom` fallback and a standalone facing step are decided (§9.7, [#2861](https://github.com/ibanner56/CallersCompendium/issues/2861)) |
 | `singleFile` | Single-file variant (yes/no) | |
-| `destination` | Where dancers end, when **stated** (§6.4) | `place`, `secondPlace`, `originalPlaces`, `progressedPlace`, `allImproper` ; a `custom` value and "place of" any selector are decided (§9.7, #2860) |
+| `destination` | Where dancers end, when **stated** (§6.4) | The values in §6.4; a `custom` value and "place of" any selector are decided (§9.7, [#2860](https://github.com/ibanner56/CallersCompendium/issues/2860)) |
 | `goBack` | The movement returns the way it came ("and back") (yes/no) | |
 | `distance` | A named distance travelled | `double`, `single`, `unspecified` (not for `forward_and_back`, which stores `double` when none is stated, §7.5) |
 | `formation` | The grouping a movement is danced in, where it varies | `linesOfThree`, `linesOfFour` |
@@ -744,7 +746,7 @@ set as the caller sees it, facing down the hall (the maintainer's answer,
 
 `unspecified` is a valid value of both `who` and `whom` (§5.2).
 
-There is no selector for the head couples yet. One is tracked in #2864
+There is no selector for the head couples yet. One is tracked in [#2864](https://github.com/ibanner56/CallersCompendium/issues/2864)
 (§9.7).
 
 For a single named dancer: `onesRole1`, `onesRole2`, `twosRole1`,
@@ -840,7 +842,7 @@ already means the dancers end where the line began. It doesn't take
   the limit for now. Longer sets may extend it.
 - **"Back to" is display.** `place` is one value, whichever words the
   source used for it.
-- **Decided since (§9.7, #2860):** a `custom` value with free text, and
+- **Decided since (§9.7, [#2860](https://github.com/ibanner56/CallersCompendium/issues/2860)):** a `custom` value with free text, and
   "place of" any selector.
 - **The list may grow.** It ships as it is, and values are added as
   testers find gaps (Q3). Adding a value doesn't break stored dances.
@@ -862,7 +864,7 @@ transcriptions (§3). Each count is of captions, not of performances.
 
 | Movement | Parameters | Draft display | Notes |
 | --- | --- | --- | --- |
-| `set` | `who`, `whom`, `where`, `direction` | `{who} set [{direction}] [{where}] [to {whom}]` | `direction` is left/right, rendered only when not right. `whom` is used when dancers set to someone other than each other ("set to partner"). `where` is the line the dancers face along, or `forward`. Evidence: 13 captions in 7 dances. Only *The Shrewsbury Lasses* states a direction ("set right and honor, set left and honor to [Robin 2]"), and it names a single dancer as `whom`. A set takes no `destination` (§6.4). Setting while falling back ("fall back setting") is a `modifier` whose core is the travelling figure (§5.6). "Set forward" is `where = forward`: in the maintainer's words, "kind of the opposite of "fall back setting", but forward instead of backward" (§9.1). Making it a value of `set` is this ADR's call, and departs from the analogy, which points to a `modifier` like "fall back setting" with a forward movement as its core. The reason: `fall_back` has values of its own to record (`whom`, `distance`), while the step forward in "set forward" has none, so a modifier would add a figure that states nothing. A set to one side only can't yet be told apart from a set that starts on that side (§9.7, #2850). |
+| `set` | `who`, `whom`, `where`, `direction` | `{who} set [{direction}] [{where}] [to {whom}]` | `direction` is left/right, rendered only when not right. `whom` is used when dancers set to someone other than each other ("set to partner"). `where` is the line the dancers face along, or `forward`. Evidence: 13 captions in 7 dances. Only *The Shrewsbury Lasses* states a direction ("set right and honor, set left and honor to [Robin 2]"), and it names a single dancer as `whom`. A set takes no `destination` (§6.4). Setting while falling back ("fall back setting") is a `modifier` whose core is the travelling figure (§5.6). "Set forward" is `where = forward`: in the maintainer's words, "kind of the opposite of "fall back setting", but forward instead of backward" (§9.1). Making it a value of `set` is this ADR's call, and departs from the analogy, which points to a `modifier` like "fall back setting" with a forward movement as its core. The reason: `fall_back` has values of its own to record (`whom`, `distance`), while the step forward in "set forward" has none, so a modifier would add a figure that states nothing. A set to one side only can't yet be told apart from a set that starts on that side (§9.7, [#2850](https://github.com/ibanner56/CallersCompendium/issues/2850)). |
 | `honor` | `who`, `whom` | `{who} step and honor {whom}` | "Honour"/"Honor" is a display dialect, not two entries. |
 | `clap` | none | `clap` | |
 | `set_and_link` | none | `set and link` | One named movement, distinct from a bare `set` (§5.4). Everyone sets and everyone links: in the maintainer's words, "it's not a matter of who sets and who links though - everyone does both" (Q9), and "Everyone does it at once" (§9.1). So it takes no `who`, and no `tandem` flag either: in the maintainer's words, "You don't need an in-tandem flag, everyone does the thing all the time. If that changes, we'll make the update." Recording no facing is this ADR's proposal. |
@@ -871,18 +873,18 @@ transcriptions (§3). Each count is of captions, not of performances.
 
 | Movement | Parameters | Draft display | Notes |
 | --- | --- | --- | --- |
-| `turn_single` | `who`, `shoulder`, `destination` | `{who} turn single [{shoulder}] [{to \| back to} {destination}]`; "cloverleaf turn single" when `shoulder = cloverleaf` | Renders "back to" when `destination = place`, otherwise "to". Evidence: 13 captions in 7 dances. 5 state a side, always as "turn single left/right", never as a shoulder. 2 state a destination. The side stays a `shoulder` parameter (Q13c, the maintainer's answer), so "turn single left" is stored as `shoulder = left`. Its values are `right`, `left`, `cloverleaf` and `unspecified`: the maintainer added cloverleaf to that list rather than as a yes/no flag (§9.3). A side relative to the partner ("turn single away from partner") is a mirror turn, tracked with mirror figures (§9.7, #2829). |
+| `turn_single` | `who`, `shoulder`, `destination` | `{who} turn single [{shoulder}] [{to \| back to} {destination}]`; "cloverleaf turn single" when `shoulder = cloverleaf` | Renders "back to" when `destination = place`, otherwise "to". Evidence: 13 captions in 7 dances. 5 state a side, always as "turn single left/right", never as a shoulder. 2 state a destination. The side stays a `shoulder` parameter (Q13c, the maintainer's answer), so "turn single left" is stored as `shoulder = left`. Its values are `right`, `left`, `cloverleaf` and `unspecified`: the maintainer added cloverleaf to that list rather than as a yes/no flag (§9.3). A side relative to the partner ("turn single away from partner") is a mirror turn, tracked with mirror figures (§9.7, [#2829](https://github.com/ibanner56/CallersCompendium/issues/2829)). |
 | `turn_alone` | `who`, `custom` | *as contra*: `{who} turn alone` | Identical to contra `turn_alone` apart from the optional `destination` ("turn alone back to place", §6.4). A separate movement from `turn_single`, not an alias of it. `custom` is contra's free-text note. |
 | `hand_turn` | `who`, `hand`, `travel`, `endFacing` | `{who} {hand}-hand turn {travel}` | A turn of two dancers joined by one hand. `hand` is `right`, `left` or `unspecified`. Aliases, which can all be entered and searched: "right-hand turn", "turn by the right", "RH turn" (`hand=right`), and the same for the left. They fix the same values, so which of them a line shows is a dialect choice (§4). Two-hand and arm turns are separate movements (Q12). The parameters are modelled on contra `allemande`, but "allemande" is **not** an ECD alias. `endFacing` was added on acceptance (Q13d). Evidence: 6 captions in 3 dances, 2 with an extent ("right turn half"). |
 | `two_hand_turn` | `who`, `travel`, `direction`, `endFacing` | `{who} two-hand turn [{direction}] {travel}` | Split from `hand_turn` on acceptance (Q12). `direction` is the rotation, worded clockwise or counter-clockwise; "anticlockwise" is a spelling the dialect can choose (Q13f). It is for sources such as Heywood's "two-hand turn anticlockwise". `endFacing` was added on acceptance (Q13d). Contra's `two_hand_turn` is a model, but the ECD movement is defined independently (§5.1). Evidence: 21 captions in 12 dances. 12 state an extent (9 half, 3 once and a half), 2 an ending facing ("and face down", "open to face new neighbors"), and none a rotation. |
 | `arm_turn` | `who`, `hand`, `travel`, `endFacing` | `{who} arm {hand} [{travel}]` | Split from `hand_turn` on acceptance (Q12). `hand` is `right`, `left` or `unspecified`. Aliases: "arm right", "arm left". Q13d added `endFacing` to `hand_turn` while it still covered arm turns, so this ADR gives it to all three turns. Evidence: no arm-turn caption states an extent other than once around. |
-| `shoulder_round` | `who`, `shoulder`, `travel` | *as contra* | Not a turn (§4). Alias: "gyre". "Gypsy" is **not** an alias. It is a discouraged term: the app recognizes it in imported or typed text, stores it as shoulder round, and flags it in the editor, but never offers it. Siding is a separate movement (§7.5). A mirror shoulder round is tracked in #2829 (§9.7). |
+| `shoulder_round` | `who`, `shoulder`, `travel` | *as contra* | Not a turn (§4). Alias: "gyre". "Gypsy" is **not** an alias. It is a discouraged term: the app recognizes it in imported or typed text, stores it as shoulder round, and flags it in the editor, but never offers it. Siding is a separate movement (§7.5). A mirror shoulder round is tracked in [#2829](https://github.com/ibanner56/CallersCompendium/issues/2829) (§9.7). |
 | `swing` | `who`, `endFacing` | *as contra* | Rare in ECD, included for coverage. Unlike contra's `swing`, it has no `prefix`: "balance and swing" is a sequence or two lines (§5.4). |
 | `box_the_gnat` | `who`, `hand`, `balance` | *as contra*: `{who} box the gnat` | Identical to contra `box_the_gnat`, including its `balance` flag (§5.4), apart from the optional `destination` (§6.4). Occurs as a figure in its own right (*Honeysuckle Cottage*). |
 | `swat_the_flea` | as `box_the_gnat`, with `hand` fixed to `left` | *as contra*: `{who} swat the flea` | Identical to contra apart from the optional `destination`. A separately named entry stored as `box_the_gnat` with the hand fixed, so the two names never merge. |
 | `gate` | `who`, `whom`, `pair`, `direction`, `travel`, `endFacing` | *as contra* | Not a turn: one dancer pivots while the other travels around (§4). A "hand cast" is a gate: `hand_cast` is an alias of `gate` that pins nothing, listed as a movement of its own so search can name it and a dialect's name for gate never renames it (the maintainer's decision, §9.4). |
 | `orbit` | `who`, `whom`, `direction`, `travel` | `{who} orbit {direction} {travel} [around {whom}]` | Evidence: 3 captions in *The Shrewsbury Lasses* ("orbit outside, same direction, ending improper"). "Ending improper" is `destination = allImproper` (§6.4). |
-| `mad_robin` | `who`, `whom`, `travel`, `direction` | *as contra* | In ECD the standard figure has one couple moving round while the other stands. A `double` flag for both couples moving is decided (§9.7, #2862). |
+| `mad_robin` | `who`, `whom`, `travel`, `direction` | *as contra* | In ECD the standard figure has one couple moving round while the other stands. A `double` flag for both couples moving is decided (§9.7, [#2862](https://github.com/ibanner56/CallersCompendium/issues/2862)). |
 
 ### 7.3 Rings, stars and balances
 
@@ -903,7 +905,7 @@ transcriptions (§3). Each count is of captions, not of performances.
 | `circular_hey` | `who`, `whom`, `slow`, `changes`, `where`, `shoulder` | `[{who} dance] {changes} [slow] changes of a circular hey, {whom} pass {shoulder} {where}` | Alias: "square hey". Passes by shoulders rather than hands. Evidence: 5 captions in 4 dances, all stating `changes` and whom to start with. One is captioned "(no hands)", which suggests hands are what separate it from rights and lefts. |
 | `rights_and_lefts` | `who`, `whom`, `slow`, `changes`, `where`, `hand` | `[{who} dance] {changes} [slow] changes of rights and lefts, {whom} pull by {hand} {where} to start` | Not contra's "right and left through". Closer to a contra square through without a balance. Evidence: 9 captions in 6 dances. 8 state `changes`, several name the starting partner or neighbor, and none states a hand. |
 | `chain` | `who`, `hand`, `where`, `open` | `{who} {hand}-hand [open] chain [{where}]` | Always shows the hand. `open` is a yes/no flag. |
-| `figure_eight` | `who`, `whom`, `where`, `fraction`, `lead`, `double` | *as contra `figure_8`*; renders "double figure eight" when `double` is set | `double` means both couples move. Contra's `figure_8` gained the same flag in v39. `whom` names the couple danced around, which is ambiguous in non-duple dances. Evidence: "1s half figure 8 up through 2s", "Middles half figure 8 through nearest end". In a double figure eight, which couple crosses and which casts to start are to be named `crosses` and `casts` (§9.7, #2863). |
+| `figure_eight` | `who`, `whom`, `where`, `fraction`, `lead`, `double` | *as contra `figure_8`*; renders "double figure eight" when `double` is set | `double` means both couples move. Contra's `figure_8` gained the same flag in v39. `whom` names the couple danced around, which is ambiguous in non-duple dances. Evidence: "1s half figure 8 up through 2s", "Middles half figure 8 through nearest end". In a double figure eight, which couple crosses and which casts to start are to be named `crosses` and `casts` (§9.7, [#2863](https://github.com/ibanner56/CallersCompendium/issues/2863)). |
 | `dolphin_hey` | `who`, `whom`, `shoulder`, `where`, `fraction`, `endFacing` | `{fraction} dolphin hey {where}: {who} pass {whom} {shoulder} shoulder to start, end facing {endFacing}` | |
 | `hey_for_three` | `who`, `whom`, `shoulder`, `where`, `fraction` | `[{fraction}] hey for three [{where}], {who} pass {whom} {shoulder} shoulder to start` | Heys are separate movements by the number of dancers (Q4, the maintainer's answer). `who` starts the hey by passing `whom` first. `where` is the path (`along`, `across`, `diagonally`). Heys danced at the same time by different groups are a `meanwhile`, and parallel or end heys are stored that way, or as source text where that would lose a stated detail. Those storage rules are this ADR's. Contra's `hey_for_three` (v39) is a starting point, but the ECD movement is defined independently. Evidence: "1s left shoulder heys with end couples". |
 | `hey_for_four` | as `hey_for_three` | `[{fraction}] hey for four [{where}], {who} pass {whom} {shoulder} shoulder to start` | As `hey_for_three`, for four dancers (Q4). |
@@ -1571,7 +1573,7 @@ Questions for review:
 Any answer is a taxonomy change with a version bump
 ([figure-taxonomy.md](../design/figure-taxonomy.md#ecd-taxonomy-versions)).
 
-### 9.7 Rulings after checking the taxonomy against English sources
+### 9.7 Rulings and tracked items after checking the taxonomy against English sources
 
 In December 2026 the taxonomy was checked against the instructions in
 ECDDB, line by line. The maintainer ruled on what that found on 10 and
@@ -1579,22 +1581,22 @@ ECDDB, line by line. The maintainer ruled on what that found on 10 and
 
 Each taxonomy change below needs a version bump
 ([figure-taxonomy.md](../design/figure-taxonomy.md#ecd-taxonomy-versions)).
-The maintainer decided to hold the first of these (#2850) until the
+The maintainer decided to hold the first of these ([#2850](https://github.com/ibanner56/CallersCompendium/issues/2850)) until the
 assessment is done. The issues hold the rest the same way, which is this
 ADR's call, so the changes can share one bump. The shapes in each issue are
 proposals; the rulings here are not.
 
 | Ruling | Who decided | Tracked in |
 | --- | --- | --- |
-| **A set to one side only** ("set left", not left and right) gets its own value, apart from a set that starts on that side (`set`, §7.1). | The maintainer, 10 December | #2850 |
-| **A `custom` destination:** a value of `destination` that opens a free-text field, which is cleared when another value is chosen. It is a fallback beside the standard values, not free text on every figure (§6.4). | The maintainer, 10 December | #2860 |
-| **Destinations built from selectors:** "to the place of" any selector, not a value per relationship (§6.4). | The maintainer, 10 December, approving the author's recommendation. A flat list was rejected because it needs a value for every relationship. | #2860 |
-| **End facing:** a structured list with a `custom` fallback, with values built from selectors ("facing first corner"). It is held on travelling movements, and also as a facing step of its own ("all face up") (§6.1). | The maintainer, 10 December. The list with a fallback is the maintainer's own; building it from selectors and the standalone step approve the author's recommendations. | #2861 |
-| **Mad Robin:** in ECD the standard figure has one couple moving while the other stands, so `mad_robin` needs a `double` flag like `figure_eight`'s (§7.2). | The maintainer, 10 December | #2862 |
-| **Double figure eight:** the couple that starts by crossing and the couple that starts by casting are named `crosses` and `casts` (§7.4). | The maintainer, 10 December. The author had proposed reusing `who` and `whom`. | #2863 |
-| **Head couples** as a selector, beside `sideCouples` (§6.2). | The author's recommendation; the maintainer asked on 11 December for it to be tracked. Its shape is not yet ruled on. | #2864 |
-| **Mirror figures:** mirror directions in English dances are tracked with contra's. They include a mirror shoulder round, and turn single "away from" or "toward" partner, which is a mirror turn (§7.2). | The maintainer, 10 and 11 December | #2829 |
-| **Antony's Database** (Antony Heywood's catalogue, §3): a dance's ID there is a source citation, with the ID as the citation's number. It is not a new field and not the import provenance. | The maintainer, 10 December, approving the author's recommendation. `Provenance.externalId` was rejected because a dance has one provenance, which records where it was imported from. | #2865 |
+| **A set to one side only** ("set left", not left and right) gets its own value, apart from a set that starts on that side (`set`, §7.1). | The maintainer, 10 December | [#2850](https://github.com/ibanner56/CallersCompendium/issues/2850) |
+| **A `custom` destination:** a value of `destination` that opens a free-text field, which is cleared when another value is chosen. It is a fallback beside the standard values, not free text on every figure (§6.4). | The maintainer, 10 December | [#2860](https://github.com/ibanner56/CallersCompendium/issues/2860) |
+| **Destinations built from selectors:** "to the place of" any selector, not a value per relationship (§6.4). The names, and what happens to the existing per-relationship values, are open in the issue. | The maintainer, 10 December, approving the author's recommendation. A flat list was rejected because it needs a value for every relationship. | [#2860](https://github.com/ibanner56/CallersCompendium/issues/2860) |
+| **End facing:** a structured list with a `custom` fallback, with values built from selectors ("facing first corner"). It is held on travelling movements, and also as a facing step of its own ("all face up") (§6.1). | The maintainer, 10 December. The list with a fallback is the maintainer's own; building it from selectors, and holding it on travelling movements and as a standalone step, approve the author's recommendations. | [#2861](https://github.com/ibanner56/CallersCompendium/issues/2861) |
+| **Mad Robin:** in ECD the standard figure has one couple moving while the other stands, so `mad_robin` needs a `double` flag like `figure_eight`'s (§7.2). | The maintainer, 10 December | [#2862](https://github.com/ibanner56/CallersCompendium/issues/2862) |
+| **Double figure eight:** the couple that starts by crossing and the couple that starts by casting are named `crosses` and `casts` (§7.4). | The maintainer, 10 December. The author had proposed reusing `who` and `whom`. | [#2863](https://github.com/ibanner56/CallersCompendium/issues/2863) |
+| **Head couples** as a selector, beside `sideCouples` (§6.2). | The author's recommendation; the maintainer asked on 11 December for it to be tracked. Its shape is not yet ruled on. | [#2864](https://github.com/ibanner56/CallersCompendium/issues/2864) |
+| **Mirror figures:** mirror directions in English dances are tracked with contra's. They include a mirror shoulder round, and turn single "away from" or "toward" partner, which is a mirror turn (§7.2). | The maintainer, 10 and 11 December | [#2829](https://github.com/ibanner56/CallersCompendium/issues/2829) |
+| **Antony's Database** (Antony Heywood's catalogue, §3): a dance's ID there is recorded as a source citation, not as the import provenance. How the ID is held in the citation is proposed in the issue. | The maintainer, 10 December, approving the author's recommendation. The author rejected `Provenance.externalId`, because a dance has one provenance, which records where it was imported from. | [#2865](https://github.com/ibanner56/CallersCompendium/issues/2865) |
 
 These need no change to the taxonomy:
 
