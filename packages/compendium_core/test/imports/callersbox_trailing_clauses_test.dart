@@ -863,11 +863,11 @@ void main() {
 
   // CSV import reads a line as the importer does. Typed entry and Re-check
   // keep the leftover rule (#1971): a line whose note names a move or a turn
-  // amount stays custom there. Of the 42 distinct either-or wordings the
-  // import reads (full-permission corpus, 2026-12-11: lines with a top-level
-  // `//`, beat count and indentation removed, deduplicated, not a
-  // meanwhile), that keeps 11 custom; one of them is tested below, and the
-  // others are the same rule. Re-check also reads one stored line and
+  // amount stays custom there. Of the corpus's 66 distinct wordings with a
+  // top-level `//` (beat count removed, 2026-12-11), the import reads 38
+  // with no custom part, and that rule keeps 11 of those 38 custom on typed
+  // entry and Re-check. One of the 11 is tested below; the others are the
+  // same rule. Re-check also reads one stored line and
   // never splits it at a `;`, so it leaves a `;` tail's custom as it is. The
   // lines tested for all three here read as the import does everywhere.
   group('typed entry, CSV import and Re-check', () {

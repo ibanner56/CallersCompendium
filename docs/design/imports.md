@@ -1657,13 +1657,15 @@ and takes the reading that leaves least unexplained. ContraDB reads `A // B`
 as `A` with the note `// B`, so the tie-break does not count the `or` that
 joins an either-or note's alternatives and counts a `//` left in a note as
 two, and the Caller's Box reading, with its hand or subject (`Ones balance
-(RH) // …` keeps `hand: right`), wins on every path. CSV import then reads
-all 42 either-or wordings the import reads as the import does. Typed entry
+(RH) // …` keeps `hand: right`), wins on every path. Of the corpus's 66
+distinct wordings with a top-level `//` (beat count removed; the same 66 in
+full-permission dances), the import reads 38 with no custom part (counted
+2026-12-11), and CSV import reads all 38 as the import does. Typed entry
 and Re-check keep the leftover rule (#1971), which keeps custom a line whose
-note names a move or a turn amount: 11 of the 42 (`Partner allemande left 1
+note names a move or a turn amount: 11 of the 38 (`Partner allemande left 1
 // Partner allemande left 1 & 1/2 (dancer's choice)`, `Circle left 3/4 //
 Circle right 3/4`) and `Right and left through in a triangle (pull right by
-current corner; courtesy turn next)` stay custom there; the other 31 read as
+current corner; courtesy turn next)` stay custom there; the other 27 read as
 the import does (`Ones swing // Neighbor swing (ones' choice)`). Re-check
 (`reparseImportGapFigures`, through `parseFigureLineFanOut`) reads one stored
 line and never splits it at a `;`, so it reads the either-or, `Modified`,
