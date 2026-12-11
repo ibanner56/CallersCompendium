@@ -320,6 +320,17 @@ void main() {
       expect(figures[2].isCustom, isTrue);
     });
 
+    test('a balance that names no role leaves both where they are', () async {
+      // Not corpus wording: only the wave's own role's balance moves it.
+      final figures = await _importPhrases([
+        ['(8) Men allemande right 1 & 1/4; form long wave in center'],
+        ['(4) Balance long wave in center'],
+      ]);
+      expect(figures[1].move, 'form_a_long_wave');
+      expect(figures[1].beats, 0);
+      expect(figures[2].move, isNot('form_a_long_wave'));
+    });
+
     test('a wave with beats of its own stays in its phrase', () async {
       // Dance 15285 A2/B1.
       final figures = await _importPhrases([
