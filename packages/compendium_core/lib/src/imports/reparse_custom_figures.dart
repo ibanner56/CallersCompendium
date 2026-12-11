@@ -6,6 +6,7 @@ import '../storage/figure_reparse.dart';
 import '../taxonomy/form_figures.dart';
 import '../taxonomy/taxonomy.dart';
 import 'beat_implied_balance.dart';
+import 'callersbox_figure_dialect.dart';
 import 'ecd_bars.dart';
 import 'ecd_figure_parser.dart';
 import 'figure_front_end_fan_out.dart';
@@ -156,11 +157,18 @@ FigureReparseOutcome reparseImportGapFigures(
             startBeat: childStart,
           );
     final replacement = result?.figure;
+    // A side of a meanwhile or a part of a modifier is read on import one
+    // figure at a time, never as a sequence, so a grand right and left or
+    // weave the ring there stays custom (dance 1834, `Square through 4 (…) ||
+    // Grand right and left (…)`). Re-check keeps it so too, rather than give
+    // it a sequence of the side's 0 beats that no even split checked. Other
+    // sequences (an ECD line's bars) are not affected.
     final declined =
         replacement == null ||
         (replacement.isContainer &&
             (containerDepth >= kMaxContainerDepth ||
-                !_isLegalContainerChild(figure, replacement)));
+                !_isLegalContainerChild(figure, replacement) ||
+                (!figure.isSequence && isPassListSequence(replacement))));
     // The next step starts where this one ends as it will be saved: a
     // replacement that is declined leaves the step as it was.
     if (figure.isSequence) {

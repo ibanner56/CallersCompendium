@@ -67,6 +67,28 @@ void _expectCustom(String text, int beats) {
   expect(figures.single.beats, beats);
 }
 
+/// A dance of [phrases] (name to lines) imported by the Caller's Box adapter,
+/// with [phraseStructure] when given; its top-level figures.
+Future<List<Figure>> _import(
+  Map<String, List<String>> phrases, {
+  String? phraseStructure,
+}) async {
+  final adapter = CallersBoxAdapter();
+  final payload = jsonEncode({
+    'ID': '9001',
+    'Name': 'Grand right and left',
+    'Permission': 'full',
+    'PhraseStructure': ?phraseStructure,
+    'phrases': [
+      for (final e in phrases.entries) {'name': e.key, 'figures': e.value},
+    ],
+  });
+  final found = await adapter.discover(ImportRequest(payload: payload));
+  return figuresOf(adapter.parse(await adapter.fetch(found.single)).dance);
+}
+
+int _total(List<Figure> figures) => figures.fold(0, (sum, f) => sum + f.beats);
+
 void main() {
   group('grand right and left is a titled sequence of pull-bys', () {
     test('two passes (dance 10042), which used to import flat', () {
@@ -168,7 +190,9 @@ void main() {
 
   group('grand right and left stays custom when it cannot be read', () {
     final custom = <String, (String, int)>{
-      // Uneven: 10 beats over 4 passes would invent a per-pass count.
+      // Uneven: 10 beats over 4 passes would invent a per-pass count. On its
+      // own, as here, the line stays custom; in its phrase the importer
+      // rebalances it (see the 10-count group below).
       'dance 10467': ('Grand right and left (P1R;P2L;P3R;P4L)', 10),
       'dance 17827': ('Grand right and left (PR;C3L;C2R;C1L) [with N2]', 10),
       // Who starts with whom differs by dancer: no one `who` per pass.
@@ -428,6 +452,310 @@ void main() {
         'thirdNeighbors',
         'nextNeighbors',
       ]);
+    });
+  });
+
+  group('a 10-count, four-pass grand right and left shares its phrase with a '
+      '6-count figure', () {
+    // The maintainer's ruling (2026-12-11): "Read them as 2 beats each and
+    // hand the extra remainder back to whatever 6-count figure shares the
+    // phrase with them".
+    test(
+      'the custom figure before it takes the remainder (dance 17836)',
+      () async {
+        final figures = await _import({
+          'A2': [
+            '(6) N2 C1 corner allemande left 1',
+            '(10) Grand right and left (PR;C3L;C2R;C1L) [with N2]',
+          ],
+        });
+        expect(figures, hasLength(2));
+        expect(figures.first.isCustom, isTrue);
+        expect(figures.first.params['text'], 'N2 C1 corner allemande left 1');
+        expect(figures.first.beats, 8);
+        final grand = figures.last;
+        expect(grand.containerTitle, 'Grand right and left');
+        expect(grand.note, 'with N2');
+        expect(grand.beats, 8);
+        expect(grand.subFigures.map((f) => f.beats), [2, 2, 2, 2]);
+        expect(_total(figures), 16);
+      },
+    );
+
+    test('the allemande before it takes the remainder (dance 10467)', () async {
+      final figures = await _import({
+        'A2': [
+          '(6) P0 partner allemande left',
+          '(10) Grand right and left (P1R;P2L;P3R;P4L)',
+        ],
+      });
+      expect(figures.map((f) => f.move), ['allemande', sequenceMove]);
+      expect(figures.first.beats, 8);
+      expect(figures.last.subFigures, hasLength(4));
+      expect(figures.last.subFigures.map((f) => f.beats), [2, 2, 2, 2]);
+      expect(_total(figures), 16);
+    });
+
+    test('the do-si-do after it takes the remainder (dance 10369)', () async {
+      final figures = await _import({
+        'B1': [
+          '(10) Grand right and left (PR;C3L;C2R;C1L)',
+          '(6) Partner do-si-do',
+        ],
+      });
+      expect(figures.map((f) => f.move), [sequenceMove, 'do_si_do']);
+      expect(figures.map((f) => f.beats), [8, 8]);
+    });
+
+    final unchanged = <String, List<String>>{
+      // Three passes in 10: not the shape the ruling was asked about.
+      'dance 18651, three passes': [
+        '(6) Partner allemande left 1',
+        '(10) Grand right and left (C1R;C2L;C3R)',
+      ],
+      // Passes the importer does not read stay custom, so nothing moves.
+      'dance 6586, negative partners': [
+        '(10) Grand right and left (P-1R;P0L;P1R;P2L)',
+        '(6) P3 partner do-si-do',
+      ],
+      'dance 17613, hand-only codes with no formation': [
+        '(10) Grand right and left (R;L;R;L)',
+        '(6) Partner do-si-do (in center)',
+      ],
+      // The 6-count figure is not the only other one in the phrase.
+      'Not corpus wording: a third line': [
+        '(6) P0 partner allemande left',
+        '(10) Grand right and left (P1R;P2L;P3R;P4L)',
+        '(0) Face partner',
+      ],
+      // The other figure does not state 6.
+      'Not corpus wording: the other figure states 4': [
+        '(4) Partner do-si-do',
+        '(10) Grand right and left (P1R;P2L;P3R;P4L)',
+      ],
+      'Not corpus wording: the other figure states a span': [
+        '(1-6) Partner do-si-do',
+        '(10) Grand right and left (P1R;P2L;P3R;P4L)',
+      ],
+      // A count that implies more than its beats: square through 2 in 8 is
+      // balanced and in 6 is not, so 8 would change the figure.
+      'Not corpus wording: the other figure reads differently at 8': [
+        '(6) Square through 2',
+        '(10) Grand right and left (P1R;P2L;P3R;P4L)',
+      ],
+    };
+    unchanged.forEach((label, lines) {
+      test('$label: the phrase is read as before', () async {
+        final figures = await _import({'A2': lines});
+        final grand = figures
+            .where(
+              (f) =>
+                  f.isContainer ||
+                  (f.isCustom &&
+                      (f.params['text']! as String).contains('rand right')),
+            )
+            .toList();
+        expect(grand, hasLength(1), reason: '$figures');
+        expect(grand.single.isCustom, isTrue);
+        expect(grand.single.beats, 10);
+        for (final f in figures.where((f) => !identical(f, grand.single))) {
+          expect(f.beats, isNot(8), reason: '$f');
+        }
+      });
+    });
+
+    test('a compound child is not rebalanced', () async {
+      final figures = await _import({
+        'A2': [
+          '(16) Mixer:',
+          '     (6) P0 partner allemande left',
+          '     (10) Grand right and left (P1R;P2L;P3R;P4L)',
+        ],
+      });
+      expect(
+        figures
+            .expand((f) => f.isContainer ? f.subFigures : [f])
+            .map((f) => f.beats),
+        isNot(contains(8)),
+      );
+      expect(_total(figures), 16);
+    });
+
+    test('typed entry, CSV import and Re-check have no phrase: the line '
+        'stays custom', () {
+      const line = 'Grand right and left (P1R;P2L;P3R;P4L)';
+      expect(
+        parseFigureLinesFanOut(
+          line,
+          beats: 10,
+          demoteNoteTails: true,
+        ).single.isCustom,
+        isTrue,
+      );
+      expect(parseFigureLinesFanOut(line, beats: 10).single.isCustom, isTrue);
+      expect(
+        parseFigureLineFanOut(line, beats: 10, demoteNoteTails: true)!.isCustom,
+        isTrue,
+      );
+    });
+  });
+
+  group('Re-check reads a line as import does', () {
+    test('a grand right and left side of a meanwhile stays custom (dance '
+        '1834)', () async {
+      final imported = await _import({
+        'A2': [
+          '(6) Partner do-si-do',
+          '(10) Square through 4 (PR;NL;PR;NL) || Grand right and left '
+              '(PR;C3L;C2R;C1L)',
+        ],
+      });
+      final meanwhile = imported.last;
+      expect(meanwhile.isMeanwhile, isTrue);
+      expect(meanwhile.subFigures.last.isCustom, isTrue);
+      final outcome = reparseImportGapFigures(
+        imported,
+        taxonomy: contraTaxonomy,
+      );
+      final side = outcome.figures.last.subFigures.last;
+      expect(side.isCustom, isTrue, reason: '$side');
+    });
+
+    test('a weave the ring side of a meanwhile stays custom (Not corpus '
+        'wording)', () {
+      final stored = Figure.meanwhile(
+        figures: [
+          Figure(
+            move: 'custom',
+            params: const {'text': 'Men pass through', 'beats': 0},
+            customOrigin: CustomOrigin.importGap,
+          ),
+          Figure(
+            move: 'custom',
+            params: const {'text': 'Weave the ring (P1R;P2L)', 'beats': 0},
+            customOrigin: CustomOrigin.importGap,
+          ),
+        ],
+        beats: 8,
+      );
+      final outcome = reparseImportGapFigures([stored]);
+      expect(outcome.figures.single.subFigures.last.isCustom, isTrue);
+    });
+
+    for (final line in [
+      'Grand right and left (N1R;N2L);',
+      'Grand right and left; (N1R;N2L)',
+      'Weave the ring (P1R;P2L);',
+    ]) {
+      test(
+        'a stray `;` keeps `$line` custom everywhere (Not corpus wording)',
+        () {
+          bool allCustom(List<Figure> f) => f.every((x) => x.isCustom);
+          expect(allCustom(_line(line, 4)), isTrue);
+          expect(
+            allCustom(
+              parseFigureLinesFanOut(line, beats: 4, demoteNoteTails: true),
+            ),
+            isTrue,
+          );
+          expect(allCustom(parseFigureLinesFanOut(line, beats: 4)), isTrue);
+          expect(
+            parseFigureLineFanOut(
+              line,
+              beats: 4,
+              demoteNoteTails: true,
+            )!.isCustom,
+            isTrue,
+          );
+        },
+      );
+    }
+  });
+
+  group('a grand right and left longer than a sequence holds', () {
+    // Five or six passes only ever read as the old flat run, and only from a
+    // plain line: a note or hand-only codes have nowhere to go in it.
+    test('with `[with N2]` it stays custom (Not corpus wording)', () {
+      _expectCustom('Grand right and left (PR;C3L;C2R;C1L;PR) [with N2]', 10);
+    });
+
+    test('in columns across the hall it stays custom (Not corpus wording)', () {
+      _expectCustom(
+        'In columns across the hall, grand right and left (R;L;R;L;R)',
+        10,
+      );
+    });
+
+    test('a plain line is the flat run (Not corpus wording)', () {
+      final figures = _line('Grand right and left (PR;C3L;C2R;C1L;PR)', 10);
+      expect(figures, hasLength(5));
+      expect(figures.map((f) => f.move), everyElement('pull_by'));
+    });
+  });
+
+  group('a sequence must fit the phrase it starts in', () {
+    // Eight-beat phrases; the editor will not hold a sequence longer than
+    // its phrase.
+    const shortPhrases = '8*4*2';
+
+    test('a plain grand right and left too long for it is the flat run '
+        '(Not corpus wording)', () async {
+      final figures = await _import({
+        'A1': ['(12) Grand right and left (PR;C1L;C2R;C3L)'],
+      }, phraseStructure: shortPhrases);
+      expect(figures.any((f) => f.isContainer), isFalse);
+      expect(figures.map((f) => f.move), List.filled(4, 'pull_by'));
+      expect(figures.first.note, 'grand right and left');
+      expect(_total(figures), 12);
+    });
+
+    test('the phrase is the one it starts in, counted from the dance\'s '
+        'start (Not corpus wording)', () async {
+      // A1 and A2 are 8 beats each, B is 16: the same 12-beat line is too
+      // long for A2 and fits B.
+      const unevenPhrases = '2*4*2 + 1*8*2';
+      const line = '(12) Grand right and left (PR;C1L;C2R;C3L)';
+      final inA2 = await _import({
+        'A1': ['(8) Neighbor swing'],
+        'A2': [line],
+      }, phraseStructure: unevenPhrases);
+      expect(inA2.any((f) => f.isContainer), isFalse);
+      expect(inA2.map((f) => f.beats), [8, 3, 3, 3, 3]);
+
+      final inB = await _import({
+        'A1': ['(8) Neighbor swing'],
+        'A2': ['(8) Partner swing'],
+        'B': [line],
+      }, phraseStructure: unevenPhrases);
+      expect(inB.last.containerTitle, 'Grand right and left');
+      expect(inB.last.beats, 12);
+    });
+
+    test('one that fits is still a sequence', () async {
+      final figures = await _import({
+        'A1': ['(8) Grand right and left (PR;C1L;C2R;C3L)'],
+      }, phraseStructure: shortPhrases);
+      expect(figures.single.containerTitle, 'Grand right and left');
+    });
+
+    final custom = <String, String>{
+      'with a note': 'Grand right and left (PR;C1L;C2R;C3L) [with N2]',
+      'in columns': 'In columns across the hall, grand right and left (R;L)',
+      'weave the ring': 'Weave the ring (P1R;P2L;P3R;P4L)',
+    };
+    custom.forEach((label, line) {
+      test(
+        '$label, too long for it, stays custom (Not corpus wording)',
+        () async {
+          final figures = await _import({
+            'A1': ['(12) $line'],
+          }, phraseStructure: shortPhrases);
+          expect(figures, hasLength(1));
+          expect(figures.single.isCustom, isTrue);
+          expect(figures.single.params['text'], line);
+          expect(figures.single.beats, 12);
+        },
+      );
     });
   });
 }

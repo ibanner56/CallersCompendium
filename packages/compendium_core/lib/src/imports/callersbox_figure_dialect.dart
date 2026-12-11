@@ -6459,7 +6459,7 @@ List<Figure>? grandRightAndLeftFromPassList(
 }) {
   try {
     final scrubbed = (scrub ?? scrubFigureText)(rawText);
-    if (scrubbed.isEmpty) return null;
+    if (scrubbed.isEmpty || _hasTopLevelClauseSeparator(scrubbed)) return null;
     final read = _decodeGrandRightAndLeftPasses(scrubbed);
     if (read == null) return null;
     final passes = read.passes;
@@ -6534,7 +6534,7 @@ Figure? weaveTheRingFromPassList(
 }) {
   try {
     final scrubbed = (scrub ?? scrubFigureText)(rawText);
-    if (scrubbed.isEmpty) return null;
+    if (scrubbed.isEmpty || _hasTopLevelClauseSeparator(scrubbed)) return null;
     final m = _weaveTheRingRe.firstMatch(scrubbed.trim().toLowerCase());
     if (m == null) return null;
     final cells = _boundedPassListCells(m[1]!);
@@ -6565,6 +6565,48 @@ Figure? weaveTheRingFromPassList(
   } catch (_) {
     return null;
   }
+}
+
+/// Whether [scrubbed] has a `;` or `||` outside brackets. [parseFigureLines]
+/// splits such a line before either pass-list reader sees it, and a stray
+/// `;` (`Grand right and left (N1R;N2L);`) leaves it custom there, so the
+/// readers decline it too: Re-check, which calls them on the whole line,
+/// then reads it as typed entry and CSV import do.
+bool _hasTopLevelClauseSeparator(String scrubbed) =>
+    hasTopLevelSeparator(scrubbed, ';') || hasTopLevelSeparator(scrubbed, '||');
+
+/// Whether [figure] is a sequence read from one pass-list line: titled
+/// "Grand right and left" ([grandRightAndLeftFromPassList]) or "Weave the
+/// ring" ([weaveTheRingFromPassList]).
+bool isPassListSequence(Figure figure) =>
+    figure.isSequence &&
+    (figure.containerTitle == _grandRightAndLeftTitle ||
+        figure.containerTitle == _weaveTheRingTitle);
+
+/// The flat run of pull-bys a grand right and left [sequence] read from a
+/// plain line stands for: its passes, the first noted `grand right and
+/// left` and the last carrying the sequence's progression, as every grand
+/// right and left imported before the 2026-12-11 ruling. `null` when
+/// [sequence] is not such a sequence: another title, a note (`with N2`, `in
+/// columns across the hall`), or a pass that names no dancer. The Caller's
+/// Box importer uses it for a sequence too long for its phrase.
+List<Figure>? grandRightAndLeftFlatRun(Figure sequence) {
+  if (!sequence.isSequence ||
+      sequence.containerTitle != _grandRightAndLeftTitle ||
+      sequence.note != null) {
+    return null;
+  }
+  final passes = sequence.subFigures;
+  if (passes.any((p) => p.move != 'pull_by' || p.params['who'] == null)) {
+    return null;
+  }
+  return [
+    for (var i = 0; i < passes.length; i++)
+      passes[i].copyWith(
+        note: i == 0 ? _grandRightAndLeftNote : null,
+        progression: sequence.progression && i == passes.length - 1,
+      ),
+  ];
 }
 
 /// `weave the ring (<cells>)`, lower-cased: group 1 the pass list. Bounded by
