@@ -339,9 +339,17 @@ void main() {
       // Not corpus wording.
       const line = 'Partner balance while men cross by left // Swing';
       _expectCustom(line, 4);
+      // The fan-out also tries ContraDB, whose own `while` reading (a
+      // meanwhile with the unread side custom) predates batch D; no side
+      // may read by the either-or.
       final p = _paths(line, 4);
-      expect(p.csv.single.isCustom, isTrue);
-      expect(p.recheck!.isCustom, isTrue);
+      for (final f in [...p.csv, p.recheck!]) {
+        expect(
+          f.subFigures.where((s) => s.note?.startsWith('or ') ?? false),
+          isEmpty,
+        );
+        expect(f.subFigures.where((s) => s.isCustom), isNotEmpty);
+      }
     });
 
     test('a three-line fold takes no either-or line (agent\'s call)', () async {
