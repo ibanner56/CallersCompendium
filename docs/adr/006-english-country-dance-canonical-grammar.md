@@ -1715,6 +1715,7 @@ an all-English evening.
   dance's own form. This ADR reads the note as meaning there is no "dance
   forms I call" setting. Each form has its own dialect, with everything a
   contra dialect has today (§9.1, point 1).
+
   *[ADR-010](010-figures-borrowed-across-dance-forms.md) (proposed
   11 December 2026) would let contra and English dances borrow each
   other's figures where the dance's own form has nothing standing for

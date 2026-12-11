@@ -224,8 +224,9 @@ must find and understand before borrowing a figure.
 
 ### 4.4 Reading text
 
-This departs from the ruling of 24 November 2026 for figures that are not
-shadowed, between contra and English dances.
+In the author's reading of the ruling of 24 November 2026 (open question
+1), this departs from it for figures that are not shadowed, between contra
+and English dances.
 
 - *Author's proposal, contingent on open question 1.* A line is read with
   the dance's own form's grammar first, as today; when that reads it,
@@ -258,12 +259,16 @@ this order:
 3. **Any other shadowed figure**, by a twin whose mapping cannot carry the
    figure's values, a namesake or a listed pair (a contra Mad Robin in an
    English dance): counted by the dance's warning, and no switch is
-   offered, since there is no mapping that carries it.
+   offered, since there is no mapping that carries it. "Convert English
+   dances" may still propose converting such a contra figure by re-reading
+   its words, unless F5 keeps it as unlike in English dancing (a Mad Robin
+   is kept; a promenade may be read again).
 4. **Not shadowed**: the row carries its form's label and nothing more.
    "Convert English dances" may still propose converting such a contra
    figure, if the ECD grammar reads its words (§4.6, point 5).
 
-The dance's one warning keeps its place but counts only cases 1 and 3, and
+The dance's one warning keeps its place but counts only cases 1 and 3,
+naming the most frequent of their forms as it does today, and
 its wording changes, since the picker no longer offers only the dance's own
 figures: it says that the figures have a figure of the dance's own form
 standing for them, or are square calls. Square dances keep today's warning
@@ -272,7 +277,9 @@ are new to the editor.
 
 ### 4.6 Twins and listed pairs: copying a figure into a taxonomy
 
-*Author's proposal*, for R3 and R4.
+*Author's proposal*, for R3 and R4. Twins and listed pairs are useful on
+their own, for "Convert English dances" and for search; the shadowing in
+point 2 matters only if borrowing is accepted (open question 1).
 
 **A twin is declared by the copy (the target), which names the figures it
 copies (its sources)** and maps each source's parameters and values to its
@@ -376,8 +383,9 @@ suggestion, and a mapping that moves uses from one figure to another.
 1. **Borrowing between contra and English.** Let a contra dance hold
    English figures and an English dance contra figures, offered by the
    picker (§4.3) and read by free-text entry (§4.4) where not shadowed?
-   This revises ADR-006 §12.2 S1 and departs from the ruling of
-   24 November 2026 (ADR-007 §12.3). *Recommendation: yes.*
+   This revises ADR-006 §12.2 S1, and departs from the ruling of
+   24 November 2026 (ADR-007 §12.3) if, as the author reads it, that
+   ruling covers every form and not only squares. *Recommendation: yes.*
 2. **Switching to a twin.** When a mapping carries every value a use holds,
    switch it without asking, or always leave it to the caller?
    *Recommendation: leave it to the caller,* as F5 does: the borrowed
