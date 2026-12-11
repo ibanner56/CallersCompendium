@@ -6459,7 +6459,11 @@ List<Figure>? grandRightAndLeftFromPassList(
 }) {
   try {
     final scrubbed = (scrub ?? scrubFigureText)(rawText);
-    if (scrubbed.isEmpty || _hasTopLevelClauseSeparator(scrubbed)) return null;
+    // A stray top-level `;` (`Grand right and left (N1R;N2L);`) makes
+    // [parseFigureLines] split the line and keep it custom; Re-check, which
+    // calls this on the whole line, declines it too, so all three read it
+    // alike.
+    if (scrubbed.isEmpty || hasTopLevelSeparator(scrubbed, ';')) return null;
     final read = _decodeGrandRightAndLeftPasses(scrubbed);
     if (read == null) return null;
     final passes = read.passes;
@@ -6534,7 +6538,8 @@ Figure? weaveTheRingFromPassList(
 }) {
   try {
     final scrubbed = (scrub ?? scrubFigureText)(rawText);
-    if (scrubbed.isEmpty || _hasTopLevelClauseSeparator(scrubbed)) return null;
+    if (scrubbed.isEmpty) return null;
+    // Anchored at both ends, so a stray top-level `;` never matches.
     final m = _weaveTheRingRe.firstMatch(scrubbed.trim().toLowerCase());
     if (m == null) return null;
     final cells = _boundedPassListCells(m[1]!);
@@ -6566,14 +6571,6 @@ Figure? weaveTheRingFromPassList(
     return null;
   }
 }
-
-/// Whether [scrubbed] has a `;` or `||` outside brackets. [parseFigureLines]
-/// splits such a line before either pass-list reader sees it, and a stray
-/// `;` (`Grand right and left (N1R;N2L);`) leaves it custom there, so the
-/// readers decline it too: Re-check, which calls them on the whole line,
-/// then reads it as typed entry and CSV import do.
-bool _hasTopLevelClauseSeparator(String scrubbed) =>
-    hasTopLevelSeparator(scrubbed, ';') || hasTopLevelSeparator(scrubbed, '||');
 
 /// Whether [figure] is a sequence read from one pass-list line: titled
 /// "Grand right and left" ([grandRightAndLeftFromPassList]) or "Weave the

@@ -534,7 +534,7 @@ void main() {
         '(10) Grand right and left (P1R;P2L;P3R;P4L)',
       ],
       'Not corpus wording: the other figure states a span': [
-        '(1-6) Partner do-si-do',
+        '(6-11) Partner do-si-do',
         '(10) Grand right and left (P1R;P2L;P3R;P4L)',
       ],
       // A count that implies more than its beats: square through 2 in 8 is
@@ -742,6 +742,49 @@ void main() {
       expect(inB.last.containerTitle, 'Grand right and left');
       expect(inB.last.beats, 12);
     });
+
+    test('a line later in its phrase entry starts after the figures before '
+        'it (Not corpus wording)', () async {
+      // One 16-beat phrase, then 8-beat ones: one entry's second line starts
+      // at beat 16, in an 8-beat phrase.
+      final figures = await _import({
+        'A': [
+          '(16) Neighbor balance and swing',
+          '(12) Grand right and left (PR;C1L;C2R;C3L)',
+        ],
+      }, phraseStructure: '1*8*2 + 2*4*2');
+      expect(figures.any((f) => f.isContainer), isFalse);
+      expect(figures.map((f) => f.beats), [16, 3, 3, 3, 3]);
+    });
+
+    test(
+      'the flat run is only for a plain line whose passes name a dancer',
+      () {
+        Figure pass(String hand, [String? who]) => Figure(
+          move: 'pull_by',
+          params: {'who': ?who, 'hand': hand, 'beats': 2},
+        );
+        final named = Figure.sequence(
+          figures: [pass('right', 'partners'), pass('left', 'neighbors')],
+          beats: 4,
+          title: 'Grand right and left',
+        );
+        expect(grandRightAndLeftFlatRun(named), hasLength(2));
+        final handOnly = Figure.sequence(
+          figures: [pass('right'), pass('left')],
+          beats: 4,
+          title: 'Grand right and left',
+        );
+        expect(grandRightAndLeftFlatRun(handOnly), isNull);
+        final noted = Figure.sequence(
+          figures: [pass('right', 'partners'), pass('left', 'neighbors')],
+          beats: 4,
+          title: 'Grand right and left',
+          note: 'with N2',
+        );
+        expect(grandRightAndLeftFlatRun(noted), isNull);
+      },
+    );
 
     test('one that fits is still a sequence', () async {
       final figures = await _import({
