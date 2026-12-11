@@ -370,6 +370,7 @@ class CallersBoxAdapter implements SourceAdapter {
       final roryBalances = Map<Figure, Figure>.identity();
       final passListLines = Map<Figure, Figure>.identity();
       final eitherOrFigures = Set<Figure>.identity();
+      final qualifiedFigures = Set<Figure>.identity();
       // Where this phrase's figures start: the beats of every figure before
       // them, as `deriveSections` will count the dance.
       final phraseStart = figures.fold(0, (sum, f) => sum + f.beats);
@@ -384,11 +385,13 @@ class CallersBoxAdapter implements SourceAdapter {
               passListLines,
               batchDCentreWaveLines,
               eitherOrFigures,
+              qualifiedFigures,
             ),
             promotedFrom: promotedFrom,
             waveLines: waveLines,
             roryBalances: roryBalances,
             eitherOrFigures: eitherOrFigures,
+            qualifiedFigures: qualifiedFigures,
           ),
           namedCompounds,
           structure: structure,
@@ -584,6 +587,7 @@ class CallersBoxAdapter implements SourceAdapter {
     Map<Figure, Figure> passListLines,
     Map<Figure, _WaveLine> batchDCentreWaveLines,
     Set<Figure> eitherOrFigures,
+    Set<Figure> qualifiedFigures,
   ) {
     final out = <Figure>[];
     var i = 0;
@@ -603,6 +607,7 @@ class CallersBoxAdapter implements SourceAdapter {
           passListLines,
           batchDCentreWaveLines,
           eitherOrFigures,
+          qualifiedFigures,
         ),
       );
       i += 1;
@@ -1090,6 +1095,7 @@ class CallersBoxAdapter implements SourceAdapter {
     Map<Figure, Figure>? passListLines,
     Map<Figure, _WaveLine>? batchDCentreWaveLines,
     Set<Figure>? eitherOrFigures,
+    Set<Figure>? qualifiedFigures,
   ]) {
     final match = _beatsPrefix.firstMatch(line);
     int beats = 0;
@@ -1137,6 +1143,23 @@ class CallersBoxAdapter implements SourceAdapter {
     final out = withBeatImpliedBalance(text, figures);
     if (eitherOrFigures != null && hasTopLevelSeparator(text, '//')) {
       eitherOrFigures.addAll(out.where((f) => !f.isCustom));
+    }
+    // A figure only the T6 batch D readers give, with the note they add
+    // (`modified`, a formation prefix, a trailing clause), is held out of
+    // any fold that would move that note onto another figure
+    // ([_mergeCrossLineFigures]).
+    if (qualifiedFigures != null &&
+        out.any((f) => !f.isCustom && f.note != null)) {
+      final plain = withBeatImpliedBalance(
+        text,
+        parseTcbFigureLinesWithoutQualifierNotes(
+          text,
+          beats: beats,
+        ).map(_preserveBalanceWaveBracketNote).toList(),
+      );
+      qualifiedFigures.addAll(
+        out.where((f) => !f.isCustom && f.note != null && !plain.contains(f)),
+      );
     }
     if (batchDCentreWaveLines != null &&
         out.length > 1 &&
@@ -1382,6 +1405,7 @@ class CallersBoxAdapter implements SourceAdapter {
     Map<Figure, _WaveLine> waveLines = const {},
     Map<Figure, Figure>? roryBalances,
     Set<Figure> eitherOrFigures = const {},
+    Set<Figure> qualifiedFigures = const {},
   }) {
     // A copy: a fold that joins two lines writes the result in place.
     figures = List.of(figures);
@@ -1390,14 +1414,23 @@ class CallersBoxAdapter implements SourceAdapter {
     while (i < figures.length) {
       var current = figures[i];
       final next = i + 1 < figures.length ? figures[i + 1] : null;
+      final third = i + 2 < figures.length ? figures[i + 2] : null;
       if (eitherOrFigures.contains(current) ||
           (next != null && eitherOrFigures.contains(next))) {
         merged.add(current);
         i += 1;
         continue;
       }
+      // An either-or figure takes part in no fold, the third line of a
+      // three-line fold included. A figure read with a batch D note
+      // (`modified`, a formation prefix, a trailing clause) may take in the
+      // line beside it, but is never folded away into another figure, which
+      // would then wear its note.
+      final thirdEitherOr = third != null && eitherOrFigures.contains(third);
+      final currentHeld = qualifiedFigures.contains(current);
+      final nextHeld = next != null && qualifiedFigures.contains(next);
       if (next != null) {
-        if (i + 2 < figures.length) {
+        if (third != null && !thirdEitherOr && !currentHeld && !nextHeld) {
           final meltdown = _foldMeltdownSetupIntoSwing(
             current,
             next,
@@ -1410,7 +1443,7 @@ class CallersBoxAdapter implements SourceAdapter {
           }
         }
         // Fold 1: balance line → following mergeable move.
-        if (_isBalanceLine(current)) {
+        if (!currentHeld && _isBalanceLine(current)) {
           final folded = _foldBalanceIntoMove(current, next);
           if (folded != null) {
             merged.add(folded);
@@ -1421,7 +1454,9 @@ class CallersBoxAdapter implements SourceAdapter {
         // TCB writes a meltdown swing as adjacent right shoulder-round and
         // swing lines. This is a source-specific composition, not a generic
         // shoulder-round/swing grammar.
-        final meltdown = _foldShoulderRoundIntoSwing(current, next);
+        final meltdown = currentHeld
+            ? null
+            : _foldShoulderRoundIntoSwing(current, next);
         if (meltdown != null) {
           merged.add(meltdown);
           i += 2;
@@ -1430,7 +1465,9 @@ class CallersBoxAdapter implements SourceAdapter {
         // TCB's Rory O'More is a balance-wave line followed immediately by a
         // slide. Promote the pair before the generic balance-wave promotion so
         // the wave is not left as a separate formation figure.
-        final rory = _foldBalanceWaveIntoRory(current, next);
+        final rory = currentHeld
+            ? null
+            : _foldBalanceWaveIntoRory(current, next);
         if (rory != null) {
           roryBalances?[rory] = current;
           merged.add(rory);
@@ -1439,21 +1476,23 @@ class CallersBoxAdapter implements SourceAdapter {
         }
         // TCB writes a give and take as two lines, `Men go forward` /
         // `Men bring back partner`.
-        final giveAndTake = _foldGoForwardIntoGiveAndTake(current, next);
+        final giveAndTake = currentHeld
+            ? null
+            : _foldGoForwardIntoGiveAndTake(current, next);
         if (giveAndTake != null) {
           merged.add(giveAndTake);
           i += 2;
           continue;
         }
         // Fold 2: structured hall → following bend-the-line line.
-        if (_isHall(current) && _isBendLine(next)) {
+        if (!nextHeld && _isHall(current) && _isBendLine(next)) {
           merged.add(_foldEnderIntoHall(current, next, 'bendTheLine'));
           i += 2;
           continue;
         }
         // TCB writes the cozy, cloverleaf and right-hand-high hall enders as
         // their own adjacent line too.
-        if (_isHall(current)) {
+        if (!nextHeld && _isHall(current)) {
           final ender = _hallEnderLine(next);
           if (ender != null) {
             final folded = _foldEnderIntoHall(current, next, ender.$1);
@@ -1465,7 +1504,8 @@ class CallersBoxAdapter implements SourceAdapter {
           }
         }
         // TCB writes the turn-alone hall ender as its own adjacent line.
-        if (_isHall(current) &&
+        if (!nextHeld &&
+            _isHall(current) &&
             next.move == 'turn_alone' &&
             _sameEffectiveWho(current, next)) {
           merged.add(_foldEnderIntoHall(current, next, 'turnAlone'));
@@ -1478,7 +1518,7 @@ class CallersBoxAdapter implements SourceAdapter {
         // hall / bend the line"). turn_as_couples has no taxonomy move (custom;
         // tracked on #295), but it IS a valid hall `ender` — fold it in so the
         // hall carries `ender: turnCouple` and the standalone custom is removed.
-        if (_isHall(current) && _isTurnAsCouplesLine(next)) {
+        if (!nextHeld && _isHall(current) && _isTurnAsCouplesLine(next)) {
           merged.add(_foldEnderIntoHall(current, next, 'turnCouple'));
           i += 2;
           continue;
@@ -1520,16 +1560,21 @@ class CallersBoxAdapter implements SourceAdapter {
         // in)` (dance 15461, #2331 follow-up), never two long-waves figures.
         // The joined figure takes the second line's place, so the balance
         // after both still folds into it.
-        if (_foldLongWaveLines(current, next) case final both?) {
+        final joinedWaves = currentHeld
+            ? null
+            : _foldLongWaveLines(current, next);
+        if (joinedWaves case final both?) {
           figures[i + 1] = both;
           i += 1;
           continue;
         }
-        if (_isOceanWaveMove(current) && _isBalanceWaveLine(next)) {
+        if (!nextHeld &&
+            _isOceanWaveMove(current) &&
+            _isBalanceWaveLine(next)) {
           // Forming line, balance and slide: the wave is formed, then
           // balanced and slid as a Rory O'More, as the last two lines read
           // without the forming line before them.
-          if (i + 2 < figures.length) {
+          if (third != null && !thirdEitherOr) {
             final formed = _foldFormedWaveIntoRory(
               current,
               next,

@@ -450,6 +450,23 @@ List<Figure> parseFigureLines(
   FigureFrontEnd frontEnd = canonicalFigureFrontEnd,
   bool laterClausesShareLineCount = false,
 }) {
+  if (_eitherOrSpansClauses(rawText, frontEnd) &&
+      (hasTopLevelSeparator(rawText, ';') ||
+          hasTopLevelSeparator(rawText, '||') ||
+          splitTopLevelOnWord(rawText, whileConnective) != null)) {
+    return runZoned(
+      () => parseFigureLines(
+        rawText,
+        beats: beats,
+        progression: progression,
+        taxonomy: taxonomy,
+        scrub: scrub,
+        frontEnd: frontEnd,
+        laterClausesShareLineCount: laterClausesShareLineCount,
+      ),
+      zoneValues: {_eitherOrOffKey: true},
+    );
+  }
   Figure? whole() => parseFigureLine(
     rawText,
     beats: beats,
@@ -1103,6 +1120,19 @@ Figure? fallBackLongWaveFromDoublePipe(
   required String Function(String)? scrub,
   required FigureFrontEnd frontEnd,
 }) {
+  if (_eitherOrSpansClauses(rawText, frontEnd)) {
+    return runZoned(
+      () => fallBackLongWaveFromDoublePipe(
+        rawText,
+        beats: beats,
+        progression: progression,
+        taxonomy: taxonomy,
+        scrub: scrub,
+        frontEnd: frontEnd,
+      ),
+      zoneValues: {_eitherOrOffKey: true},
+    );
+  }
   final sides = _splitTopLevel(rawText, '||');
   if (sides.length != 2 || sides.any((side) => side.isEmpty)) return null;
   final scrubFn = scrub ?? scrubFigureText;
@@ -1217,6 +1247,19 @@ Figure? meanwhileFromDoublePipe(
   required String Function(String)? scrub,
   required FigureFrontEnd frontEnd,
 }) {
+  if (_eitherOrSpansClauses(rawText, frontEnd)) {
+    return runZoned(
+      () => meanwhileFromDoublePipe(
+        rawText,
+        beats: beats,
+        progression: progression,
+        taxonomy: taxonomy,
+        scrub: scrub,
+        frontEnd: frontEnd,
+      ),
+      zoneValues: {_eitherOrOffKey: true},
+    );
+  }
   final sides = _splitTopLevel(rawText, '||');
   if (sides.length < 2 ||
       sides.length > kMaxMeanwhileSides ||
@@ -1268,7 +1311,8 @@ Figure? balanceWhileMeanwhile(
 }) {
   if (_qualifierNotesOff ||
       hasTopLevelSeparator(rawText, ';') ||
-      hasTopLevelSeparator(rawText, '||')) {
+      hasTopLevelSeparator(rawText, '||') ||
+      hasTopLevelSeparator(rawText, '//')) {
     return null;
   }
   final sides = splitTopLevelOnWord(rawText, whileConnective);
@@ -1361,6 +1405,19 @@ Figure? modifierFromWhile(
   required String Function(String)? scrub,
   required FigureFrontEnd frontEnd,
 }) {
+  if (_eitherOrSpansClauses(rawText, frontEnd)) {
+    return runZoned(
+      () => modifierFromWhile(
+        rawText,
+        beats: beats,
+        progression: progression,
+        taxonomy: taxonomy,
+        scrub: scrub,
+        frontEnd: frontEnd,
+      ),
+      zoneValues: {_eitherOrOffKey: true},
+    );
+  }
   final sides = splitTopLevelOnWord(rawText, whileConnective);
   if (sides == null || sides.any((s) => s.isEmpty)) return null;
 
@@ -2170,7 +2227,19 @@ final RegExp _asCouplesRe = RegExp(
 // a line (`_tcbModified`, `_tcbFormationPrefix`, `_tcbCentreWaveOfRole`,
 // `_tcbTriangleRightLeftThrough`) first read the whole line through every
 // other entry and keep that reading when there is one, so they only ever
-// claim a line that would otherwise stay custom. They are also switched off by
+// claim a line that would otherwise stay custom. `_tcbEitherOr` is not one
+// of them: it is listed first and claims a `//` line before the others,
+// reading its first alternative through them. The `;` tail notes,
+// [balanceWhileMeanwhile] and [grandRightAndLeftWithFacingTail] each need a
+// clause or side that does not read on its own, so they too only read lines
+// that stayed custom before.
+//
+// Where a batch D note goes among a figure's notes: each reader puts its note
+// before the notes of the reading it wraps. The batch D readers claim a line
+// only after every other entry declines it, so another reader that claims
+// the line wraps them and its note comes first (`Partner modified Jersey
+// twirl` is `Jersey twirl; modified`). Between two of them the one listed
+// first claims the line (`modified; in lines of three`). They are also switched off by
 // [parseTcbFigureLineWithoutQualifierNotes], which the Caller's Box importer's
 // compound reader uses to tell a named compound's parent that reads only
 // through one of them, so a block whose children all read stays the titled
@@ -2259,14 +2328,17 @@ final Set<String> _qualifierReadsInProgress = {};
 /// the fan-out's clean tier, so `Partner swing (in center) // …` and a rounded
 /// `5/8` stay custom rather than stack two notes)*. A first alternative that
 /// does not read (`Person one and person five …`, `P-1 partner …`, a hey pass
-/// list with a `?` code) leaves the line custom. Declines a line with a
-/// top-level `;` or `||`, which the splitters own, more than
-/// [_maxEitherOrAlternatives] alternatives, an empty one, a later one that
-/// opens with a bracket, or a note longer than [kMaxClauseNote]. A line it
-/// declines reads exactly as it did before this reader: every other entry
-/// reads it with this one switched off, and it stays custom when none does.
-/// The Caller's Box importer folds no either-or figure into a line beside
-/// it (`CallersBoxAdapter`).
+/// list with a `?` code) leaves the line custom. It is switched off for a
+/// whole line whose `//` shares it with a `;`, `||` or `while` clause
+/// ([_eitherOrSpansClauses]: `A // B || C // D`, `Partner swing // Neighbor
+/// swing; face across`), so no clause or side of such a line reads by it.
+/// It also declines more than [_maxEitherOrAlternatives] alternatives, an
+/// empty one, a later one that opens with a bracket, and a note longer than
+/// [kMaxClauseNote]. A line it declines reads exactly as it did before this
+/// reader: every other entry reads it with this one switched off, and it
+/// stays custom when none does. The Caller's Box importer folds no either-or
+/// figure into a line beside it, nor any line a fold would consume with it
+/// (`CallersBoxAdapter`).
 FigureMatch? _tcbEitherOr(String scrubbed) {
   if (_qualifierNotesOff || Zone.current[_eitherOrOffKey] == true) {
     return null;
@@ -2312,6 +2384,17 @@ FigureMatch? _readEitherOr(String scrubbed) {
 /// declined the way the line read before it.
 final Object _eitherOrOffKey = Object();
 
+/// Whether [rawText] is a Caller's Box line whose top-level `//` shares the
+/// line with clauses another reader splits it into (`;`, `||`, `while`). Its
+/// alternatives' scope is then unclear (`A // B || C // D` does not mean the
+/// first alternatives danced together; in `A // B; face across` the facing
+/// may belong to either), so the line is read with [_tcbEitherOr] off, as it
+/// read before that reader *(agent's call, from a review, 2026-12-11)*.
+bool _eitherOrSpansClauses(String rawText, FigureFrontEnd frontEnd) =>
+    identical(frontEnd, tcbFigureFrontEnd) &&
+    Zone.current[_eitherOrOffKey] != true &&
+    hasTopLevelSeparator(rawText, '//');
+
 final RegExp _opensWithLetter = RegExp('^[A-Za-z]');
 
 /// Bound on the alternatives of one `//` line (OWASP: untrusted import text).
@@ -2322,8 +2405,9 @@ const int _maxEitherOrAlternatives = 4;
 /// modified right shoulder round`, `Ones modified turn contra corners`): the
 /// maintainer's ruling 2 on the 2026-12-10 survey, "'Modified' on any move
 /// … becomes a note, as on contra corners". The line is read without the one
-/// word `modified` through every other entry here, and `modified` leads the
-/// note. A line with the word twice, or one marked `(continued)` (the second
+/// word `modified` through every other entry here, and `modified` goes before
+/// the notes of that reading (the batch D section comment says where it goes
+/// when another reader claims the line). A line with the word twice, or one marked `(continued)` (the second
 /// half of a modified contra corners split across phrases, which as a figure
 /// of its own would state a second contra corners), stays as it read before
 /// *(the `(continued)` exclusion: agent's call)*. So does a line whose
@@ -2358,7 +2442,8 @@ final RegExp _wordFollowsRe = RegExp(r'^\s+[A-Za-z]');
 /// (`In lines of three, neighbor do si do`, `As couples, partner right
 /// shoulder round`): the maintainer's ruling 1 on the 2026-12-10 survey, "keep
 /// it as a note on the move". The rest of the line is read through every other
-/// entry here, and the prefix, lower-cased, leads the note.
+/// entry here, and the prefix, lower-cased, goes before the notes of that
+/// reading (see the batch D section comment).
 ///
 /// The prefixes are [_formationPrefixRe]'s, the group formations the corpus
 /// writes before a comma *(which phrases count as a formation: agent's call; a
@@ -2804,7 +2889,9 @@ final RegExp _tcbChainShiftingRe = RegExp(
 /// The line is read as the same subject with `turn as couples`, so the
 /// subject is read as that move reads it (`N2 neighbor` is `nextNeighbors`),
 /// and the brackets after it are kept as the note in the source's words. A
-/// subject that does not read (`Partner modified`) keeps the line custom.
+/// subject that does not read keeps the line custom here. (`Partner modified
+/// twirl to swap` reads, through `_tcbModified`, which removes the word and
+/// reads the rest here: T6 batch D.)
 FigureMatch? _tcbTwirlToSwap(String scrubbed) {
   final m = _tcbTwirlToSwapRe.firstMatch(scrubbed.trim());
   if (m == null) return null;
@@ -6364,9 +6451,8 @@ FigureMatch? _hey(String scrubbed) {
   if (lower.contains('dolphin')) return null;
 
   // `Modified hey (…)`: "Modified" on any move is a note (maintainer's ruling,
-  // 2026-12-10 survey). Read here for the hey only, the move this batch
-  // covers; a recognizer for every move was the rejected alternative, since
-  // it would reach families no one has surveyed *(agent's call)*.
+  // 2026-12-10 survey). The hey reads its own leading `Modified` here, with
+  // its pass list; every other move's is read by `_tcbModified` (T6 batch D).
   String? modifiedNote;
   final modified = _heyModifiedRe.firstMatch(lower);
   if (modified != null) {

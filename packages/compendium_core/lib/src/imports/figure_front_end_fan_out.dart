@@ -271,15 +271,35 @@ const Set<ParamKind> _amountKinds = {
 /// their notes, sub-figures included. Brackets and punctuation do not count, so
 /// a front-end that only tidies `(NR)` to `NR` does not outrank one that kept
 /// the brackets (#1971).
+///
+/// Either-or lines (T6 batch D): the Caller's Box reads `A // B` as `A` with
+/// the note `or B`, and another front-end can read `A` with the note `// B`.
+/// The word `or` that joins an either-or note's alternatives does not count,
+/// and a `//` left in a note counts as two, since it is the source's either-or
+/// operator kept unread. So the reading that explained the `//` wins, rather
+/// than tying and falling to precedence.
 int _unexplainedChars(List<Figure> figures) {
   var n = 0;
   for (final note in _allNotes(figures)) {
-    n += note.replaceAll(_notLetterOrDigit, '').length;
+    for (final part in note.split(';')) {
+      final text = _eitherOrNote.hasMatch(part)
+          ? part.replaceAll(_orWord, ' ')
+          : part;
+      n += text.replaceAll(_notLetterOrDigit, '').length;
+      n += 2 * _eitherOrOperator.allMatches(text).length;
+    }
   }
   return n;
 }
 
+final RegExp _eitherOrOperator = RegExp('//');
+
 final RegExp _notLetterOrDigit = RegExp(r'[^A-Za-z0-9]');
+
+/// A note clause that opens with `or `: an either-or note's alternatives.
+final RegExp _eitherOrNote = RegExp(r'^\s*or\s', caseSensitive: false);
+
+final RegExp _orWord = RegExp(r'\bor\b', caseSensitive: false);
 
 /// Every non-null note on [figures] and, recursively, their sub-figures.
 Iterable<String> _allNotes(
