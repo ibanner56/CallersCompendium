@@ -1415,8 +1415,8 @@ import-gap lines keep a square's line as a custom line rather than reading
 it into contra's calls (`figureFitsForm`). A stand still stays a square's
 placeholder. The importers' reading of squares is left to the square
 parser.
-*ADR-010 (proposed 11 December 2026) would revise this ruling for contra
-and English dances, for figures the dance's own form has no counterpart for.*
+*[ADR-010](010-figures-borrowed-across-dance-forms.md) (proposed 11 December 2026) would revise this ruling for contra
+and English dances, for figures the dance's own form has no counterpart for (ADR-010 §2).*
 
 ### 12.4 Forward only and the promenade's direction
 
