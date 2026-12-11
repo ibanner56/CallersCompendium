@@ -153,17 +153,19 @@ another that:
 
 ## 3. Decision
 
-*The maintainer decided* (§7, questions 1, 2, 4 and 6). A contra dance may
-hold English figures, and an English dance contra figures. A borrowed
-figure is stored under its home ID, and edited, checked and shown with its
-home form's taxonomy, as it would be in a dance of its own form. The editor
+*The maintainer decided* (§7, questions 1, 2, 4 and 6): a contra dance
+may hold English figures, and an English dance contra figures; the editor
 and every reader of text (free-text entry, the re-read of unrecognized
-lines, and the importers) offer or read another form's figure only where
-the dance's own form has no counterpart for it, and no control is added
-for it. A borrowed figure that a twin in the dance's own form maps fully is
-upgraded to that twin silently. When a later taxonomy version copies a
-figure into another form, the copy is recorded as a twin, so the borrowed
-figure is from then on shadowed and its fully mapped uses are upgraded.
+lines, and the importers) offer or read another form's figure where the
+dance's own form has no counterpart for it; and a borrowed figure that a
+twin in the dance's own form maps fully is upgraded to that twin silently.
+
+*Author's call* (§4): a borrowed figure is stored under its home ID, and
+edited, checked and shown with its home form's taxonomy, as it would be in
+a dance of its own form; no control is added for it; and when a later
+taxonomy version copies a figure into another form, the copy is recorded
+as a twin, so the borrowed figure is from then on shadowed and its fully
+mapped uses are upgraded.
 
 ## 4. The parts of the decision
 
@@ -178,8 +180,9 @@ not stored data.
 
 The prefix does not say whether a figure was borrowed on purpose or left
 over from a change of form or an import. This record does not record that.
-A figure that is not shadowed reads correctly either way, and one that a
-twin maps fully is upgraded either way (§4.6).
+A figure that is not shadowed reads correctly either way, and, in this
+record's reading of question 2 (§7), one that a twin maps fully is
+upgraded either way (§4.6).
 
 *Rejected:* a per-figure "borrowed on purpose" field. It is a new
 persisted field that every importer and the editor would have to set, and
@@ -249,9 +252,10 @@ English dances. *Author's call* on how:
   them shadowed. Otherwise the line stays an unrecognized figure, as today.
   In free-text entry the user sees the result as they type, labelled with
   its form.
-- The importers reach this through the shared reading code. Work on the
-  import adapters themselves, such as reading a Caller's Box dance's form,
-  follows once this support is in place (§7, question 6).
+- *Author's call:* the importers reach this through the shared reading
+  code. The maintainer's "work will follow to address changes to the
+  import adapters" (§7, question 6) is separate work; reading a Caller's
+  Box dance's form would be an example.
 
 ### 4.5 What the editor says about borrowed figures
 
@@ -267,8 +271,8 @@ order:
    case.
 3. **Any other shadowed figure**, by a twin that does not map it fully, a
    namesake or a listed pair (a contra Mad Robin in an English dance):
-   counted by the dance's warning, and no switch is offered, since there is
-   no mapping that carries it. "Convert English dances" may still propose
+   counted by the dance's warning, and left as it is, since no mapping
+   carries it. "Convert English dances" may still propose
    converting such a contra figure by re-reading its words, unless it keeps
    the figure as unlike in English dancing (a Mad Robin is kept; a
    promenade may be read again).
@@ -288,7 +292,8 @@ unchanged (§4.8). The row labels are new to the editor.
 *The maintainer decided* that twins and listed pairs are recorded as tables
 in code, as `_twins` is today, with no field on figure definitions (§7,
 question 7), and that a figure a twin maps fully is upgraded to it silently
-(§7, question 2). *Author's call* on the rest:
+(§7, question 2). *Author's call* on the rest, including how far the
+upgrade reaches, which follows this record's reading of question 2:
 
 - **A twin table** maps figures of one form (the sources) to a figure of
   another (the target), with each source's parameters and values mapped to
@@ -309,8 +314,18 @@ question 7), and that a figure a twin maps fully is upgraded to it silently
   build first has a twin table entry it did not have before; each upgrade
   is an ordinary edit that syncs. A figure the twin does not map fully
   stays as it is (case 3 of §4.5). The upgrade applies only to borrowed
-  figures, a dance of one form holding figures of another; it never
-  changes a figure in a dance of its own form.
+  figures, a dance of one form holding figures of another. It never
+  changes a figure in a dance of its own form, and never changes a dance's
+  form: a dance stored as contra that is really English keeps its contra
+  figures until its form is changed. The first build with the shared
+  tables counts today's `_twins` entries as new, so its pass over the
+  collection upgrades the contra figures in English dances that those
+  entries map fully, which today wait for "Convert English dances".
+  *Rejected:* leaving those to "Convert English dances"; the maintainer
+  expects to retire it (§7, question 2).
+- **Sync.** Two devices may upgrade the same figure before they sync. Both
+  write the same twin with the same values; how sync settles two such
+  edits is to be checked when this is implemented (§6).
 - **Copying a figure into a taxonomy.** When contra gains a set modelled on
   `ecd_set`, the same version adds an `ecd_set` to contra `set` entry to an
   ECD-to-contra twin table. From that version on, `ecd_set` is shadowed in
@@ -334,9 +349,11 @@ question 2); retiring it is not part of this record.
 *The maintainer decided* (§7, question 3): a borrowed figure's name and
 wording come from its home form's dialect, and its role terms from the
 dance's form's dialect, so a contra dance that calls larks and robins does
-not show gents in a borrowed figure. The dialect editor still lists only a
-form's own figures, so a borrowed figure cannot be given a name in the
-borrowing form's dialect.
+not show gents in a borrowed figure.
+
+*Author's note:* the dialect editor lists only a form's own figures, so a
+borrowed figure cannot be given a name in the borrowing form's dialect
+(§6).
 
 ### 4.8 Scope of the first implementation
 
@@ -344,7 +361,8 @@ borrowing form's dialect.
 dances, and English figures in contra dances. Square calls are not offered
 in either, and squares follow once their imports read square lines with the
 square grammar; today a square imported from text reads as contra figures
-(ADR-007 §12.3), and quiet labels on those figures would hide that gap.
+(ADR-007 §12.3), and, in the author's view, quiet labels on those figures
+would hide that gap.
 
 ## 5. Rationale
 
@@ -374,6 +392,10 @@ suggestion, and a table that maps one figure onto another.
 - **Stored figures change without the user acting.** The upgrade rewrites
   borrowed figures as edits that sync. A build older than the taxonomy
   version that added the twin shows the upgraded figure as an unknown move.
+- **The dialect editor** lists only a form's own figures
+  (`dialect_editor_screen.dart`), so a borrowed figure cannot be given a
+  name in the borrowing form's dialect.
+- **Two devices may upgrade the same figure** before they sync (§4.6).
 - **A dance can read in two vocabularies.** A borrowed English figure names
   its dancers with English selectors and a list, a contra figure with one
   contra selector.
@@ -400,8 +422,9 @@ suggestion, and a table that maps one figure onto another.
 The maintainer answered on 11 December 2026. Questions 2 and 7 needed a
 follow-up the same day.
 
-1. **Borrowing between contra and English.** Let the picker and the readers
-   reach another form's figures that are not shadowed, revising ADR-006
+1. **Borrowing between contra and English.** Let the picker (§4.3) and
+   free-text entry (§4.4) reach another form's figures that are not
+   shadowed, between contra and English dances, revising ADR-006
    §12.2 S1, and departing from the ruling of 24 November 2026 if, as the
    author reads it, that ruling covers every form? **Answer: yes.**
 2. **Switching to a twin.** When a twin's mapping carries every value a use
@@ -424,9 +447,9 @@ follow-up the same day.
    imports use the square grammar? **Answer: yes.**
 5. **The user's own figures and combinations** across forms, as
    counterparts, and as targets of "Switch to the app's figure"?
-   **Answer: defer.** Until then the user's own figures count only as
-   matches in §4.3, and the combination editor keeps refusing another
-   form's figures.
+   **Answer: defer.** Until then, this record keeps the user's own figures
+   as matches only in §4.3, and the combination editor keeps refusing
+   another form's figures.
 6. **Importers and the re-read.** Should imports and "Re-check
    unrecognized figures" also read another form's figures? **Answer:**
    "both are in-scope for this, and work will follow to address changes to
