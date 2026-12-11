@@ -1416,6 +1416,11 @@ it into contra's calls (`figureFitsForm`). A stand still stays a square's
 placeholder. The importers' reading of squares is left to the square
 parser.
 
+*[ADR-010](010-figures-borrowed-across-dance-forms.md) (proposed
+11 December 2026) reads this ruling as covering every form, and proposes
+that contra and English dances may read each other's figures where the
+dance's own form has nothing standing for them (ADR-010 §3 and §4.4).*
+
 ### 12.4 Forward only and the promenade's direction
 
 The maintainer answered two questions from the held-squares archive work on
