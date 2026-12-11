@@ -16,6 +16,7 @@ import 'package:drift/drift.dart' show Variable, driftRuntimeOptions;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/controllable_sync_transport.dart';
+import '../support/fake_clock.dart';
 import '../support/noop_sync_transport.dart';
 import '../support/test_repositories.dart';
 
@@ -391,7 +392,7 @@ void main() {
       expect(controller.lastSuccessAt, isNull);
     });
 
-    test(
+    testOnFakeClock(
       'changes inside the debounce window share one automatic pass',
       () async {
         final controller = build(debounce: const Duration(milliseconds: 20));
@@ -406,46 +407,58 @@ void main() {
       },
     );
 
-    test('bookkeeping-only table updates schedule nothing', () async {
-      final controller = build(debounce: const Duration(milliseconds: 10));
-      await controller.load();
-      await controller.setEnabled(true);
-      passes.clear();
-      controller.notifyTableUpdates({'baseline_entries', 'review_queue'});
-      await Future<void>.delayed(const Duration(milliseconds: 80));
-      expect(passes, isEmpty);
-    });
+    testOnFakeClock(
+      'bookkeeping-only table updates schedule nothing',
+      () async {
+        final controller = build(debounce: const Duration(milliseconds: 10));
+        await controller.load();
+        await controller.setEnabled(true);
+        passes.clear();
+        controller.notifyTableUpdates({'baseline_entries', 'review_queue'});
+        await Future<void>.delayed(const Duration(milliseconds: 80));
+        expect(passes, isEmpty);
+      },
+    );
 
-    test('a content table alongside a bookkeeping table still schedules a '
-        'pass', () async {
-      final controller = build(debounce: const Duration(milliseconds: 10));
-      await controller.load();
-      await controller.setEnabled(true);
-      passes.clear();
-      controller.notifyTableUpdates({'baseline_state', 'dances'});
-      await Future<void>.delayed(const Duration(milliseconds: 80));
-      expect(passes, hasLength(1));
-    });
+    testOnFakeClock(
+      'a content table alongside a bookkeeping table still schedules a '
+      'pass',
+      () async {
+        final controller = build(debounce: const Duration(milliseconds: 10));
+        await controller.load();
+        await controller.setEnabled(true);
+        passes.clear();
+        controller.notifyTableUpdates({'baseline_state', 'dances'});
+        await Future<void>.delayed(const Duration(milliseconds: 80));
+        expect(passes, hasLength(1));
+      },
+    );
 
-    test('settings plus a bookkeeping table is a settings-only write, so the '
-        'controller\'s own write is swallowed', () async {
-      final controller = build(debounce: const Duration(milliseconds: 10));
-      await controller.load();
-      await controller.setEnabled(true);
-      passes.clear();
-      controller.expectOwnSettingsWrite();
-      controller.notifyTableUpdates({'baseline_entries', 'settings'});
-      await Future<void>.delayed(const Duration(milliseconds: 80));
-      expect(passes, isEmpty);
-    });
+    testOnFakeClock(
+      'settings plus a bookkeeping table is a settings-only write, so the '
+      'controller\'s own write is swallowed',
+      () async {
+        final controller = build(debounce: const Duration(milliseconds: 10));
+        await controller.load();
+        await controller.setEnabled(true);
+        passes.clear();
+        controller.expectOwnSettingsWrite();
+        controller.notifyTableUpdates({'baseline_entries', 'settings'});
+        await Future<void>.delayed(const Duration(milliseconds: 80));
+        expect(passes, isEmpty);
+      },
+    );
 
-    test('local changes while sync is off schedule nothing', () async {
-      final controller = build(debounce: const Duration(milliseconds: 10));
-      await controller.load();
-      controller.notifyLocalChange();
-      await Future<void>.delayed(const Duration(milliseconds: 60));
-      expect(passes, isEmpty);
-    });
+    testOnFakeClock(
+      'local changes while sync is off schedule nothing',
+      () async {
+        final controller = build(debounce: const Duration(milliseconds: 10));
+        await controller.load();
+        controller.notifyLocalChange();
+        await Future<void>.delayed(const Duration(milliseconds: 60));
+        expect(passes, isEmpty);
+      },
+    );
   });
 
   group('in-flight bookkeeping and change notifications', () {
@@ -487,205 +500,223 @@ void main() {
       },
     );
 
-    test('an edit during a pass is queued as one follow-up pass', () async {
-      final controller = build(debounce: const Duration(milliseconds: 10));
-      final gate = Completer<void>();
-      coordinator = SyncCoordinator(
-        syncId: 'configured',
-        deviceId: 'device',
-        store: CompendiumSyncCoordinatorStore(repos),
-        transport: NoopSyncCoordinatorTransport(),
-        passOperation: ({initialStore}) async {
-          passes.add(1);
-          if (passes.length == 1) await gate.future;
-          return const SyncPassResult(SyncPassStatus.completed);
-        },
-      );
-      addTearDown(coordinator!.dispose);
-      await controller.load();
-      await controller.setEnabled(true);
+    testOnFakeClock(
+      'an edit during a pass is queued as one follow-up pass',
+      () async {
+        final controller = build(debounce: const Duration(milliseconds: 10));
+        final gate = Completer<void>();
+        coordinator = SyncCoordinator(
+          syncId: 'configured',
+          deviceId: 'device',
+          store: CompendiumSyncCoordinatorStore(repos),
+          transport: NoopSyncCoordinatorTransport(),
+          passOperation: ({initialStore}) async {
+            passes.add(1);
+            if (passes.length == 1) await gate.future;
+            return const SyncPassResult(SyncPassStatus.completed);
+          },
+        );
+        addTearDown(coordinator!.dispose);
+        await controller.load();
+        await controller.setEnabled(true);
 
-      final pass = controller.syncNow();
-      await Future<void>.delayed(Duration.zero);
-      controller
-        ..notifyLocalChange()
-        ..notifyLocalChange();
-      gate.complete();
-      await pass;
-      await Future<void>.delayed(const Duration(milliseconds: 120));
-      expect(passes, hasLength(2));
-    });
+        final pass = controller.syncNow();
+        await Future<void>.delayed(Duration.zero);
+        controller
+          ..notifyLocalChange()
+          ..notifyLocalChange();
+        gate.complete();
+        await pass;
+        await Future<void>.delayed(const Duration(milliseconds: 120));
+        expect(passes, hasLength(2));
+      },
+    );
 
-    test("a pass's own applied-kinds invalidation does not schedule a "
-        'follow-up pass', () async {
-      // Mirrors production timing exactly: the isolate boundary's
-      // `onAppliedKinds` hook (wired through `main.dart` to
-      // `expectSyncAppliedInvalidation`) fires, and the resulting
-      // `tableUpdates()` notification reaches `notifyLocalChange` — all
-      // before the pass's own `passOperation` returns, i.e. while this
-      // trigger's `coordinator.trigger()` call is still unresolved.
-      final controller = build(debounce: const Duration(milliseconds: 10));
-      coordinator = SyncCoordinator(
-        syncId: 'configured',
-        deviceId: 'device',
-        store: CompendiumSyncCoordinatorStore(repos),
-        transport: NoopSyncCoordinatorTransport(),
-        passOperation: ({initialStore}) async {
-          passes.add(1);
-          controller.expectSyncAppliedInvalidation();
-          controller.notifyLocalChange();
-          return const SyncPassResult(
-            SyncPassStatus.completed,
-            appliedKinds: [SyncRecordKind.dance],
-          );
-        },
-      );
-      addTearDown(coordinator!.dispose);
-      await controller.load();
-      await controller.setEnabled(true);
-
-      await controller.syncNow();
-      await Future<void>.delayed(const Duration(milliseconds: 120));
-      expect(
-        passes,
-        hasLength(1),
-        reason:
-            'the pass reporting its own applied kinds must not queue a '
-            'redundant follow-up pass',
-      );
-    });
-
-    test('a user edit during a pass whose own applied-kinds invalidation also '
-        'fires still schedules exactly one follow-up pass', () async {
-      final controller = build(debounce: const Duration(milliseconds: 10));
-      coordinator = SyncCoordinator(
-        syncId: 'configured',
-        deviceId: 'device',
-        store: CompendiumSyncCoordinatorStore(repos),
-        transport: NoopSyncCoordinatorTransport(),
-        passOperation: ({initialStore}) async {
-          passes.add(1);
-          if (passes.length == 1) {
-            // The pass's own self-invalidation...
+    testOnFakeClock(
+      "a pass's own applied-kinds invalidation does not schedule a "
+      'follow-up pass',
+      () async {
+        // Mirrors production timing exactly: the isolate boundary's
+        // `onAppliedKinds` hook (wired through `main.dart` to
+        // `expectSyncAppliedInvalidation`) fires, and the resulting
+        // `tableUpdates()` notification reaches `notifyLocalChange` — all
+        // before the pass's own `passOperation` returns, i.e. while this
+        // trigger's `coordinator.trigger()` call is still unresolved.
+        final controller = build(debounce: const Duration(milliseconds: 10));
+        coordinator = SyncCoordinator(
+          syncId: 'configured',
+          deviceId: 'device',
+          store: CompendiumSyncCoordinatorStore(repos),
+          transport: NoopSyncCoordinatorTransport(),
+          passOperation: ({initialStore}) async {
+            passes.add(1);
             controller.expectSyncAppliedInvalidation();
             controller.notifyLocalChange();
-            // ...and an independent, genuine local edit landing in the
-            // same instant. Only the latter is a reason to run again.
-            controller.notifyLocalChange();
-          }
-          return const SyncPassResult(
-            SyncPassStatus.completed,
-            appliedKinds: [SyncRecordKind.dance],
-          );
-        },
-      );
-      addTearDown(coordinator!.dispose);
-      await controller.load();
-      await controller.setEnabled(true);
+            return const SyncPassResult(
+              SyncPassStatus.completed,
+              appliedKinds: [SyncRecordKind.dance],
+            );
+          },
+        );
+        addTearDown(coordinator!.dispose);
+        await controller.load();
+        await controller.setEnabled(true);
 
-      await controller.syncNow();
-      await Future<void>.delayed(const Duration(milliseconds: 120));
-      expect(
-        passes,
-        hasLength(2),
-        reason: 'the genuine edit still earns exactly one follow-up pass',
-      );
-    });
+        await controller.syncNow();
+        await Future<void>.delayed(const Duration(milliseconds: 120));
+        expect(
+          passes,
+          hasLength(1),
+          reason:
+              'the pass reporting its own applied kinds must not queue a '
+              'redundant follow-up pass',
+        );
+      },
+    );
 
-    test('an applied-kinds invalidation left pending across a disable does not '
-        'swallow the next genuine edit after re-enabling', () async {
-      final controller = build(debounce: const Duration(milliseconds: 10));
-      await controller.load();
-      await controller.setEnabled(true);
+    testOnFakeClock(
+      'a user edit during a pass whose own applied-kinds invalidation also '
+      'fires still schedules exactly one follow-up pass',
+      () async {
+        final controller = build(debounce: const Duration(milliseconds: 10));
+        coordinator = SyncCoordinator(
+          syncId: 'configured',
+          deviceId: 'device',
+          store: CompendiumSyncCoordinatorStore(repos),
+          transport: NoopSyncCoordinatorTransport(),
+          passOperation: ({initialStore}) async {
+            passes.add(1);
+            if (passes.length == 1) {
+              // The pass's own self-invalidation...
+              controller.expectSyncAppliedInvalidation();
+              controller.notifyLocalChange();
+              // ...and an independent, genuine local edit landing in the
+              // same instant. Only the latter is a reason to run again.
+              controller.notifyLocalChange();
+            }
+            return const SyncPassResult(
+              SyncPassStatus.completed,
+              appliedKinds: [SyncRecordKind.dance],
+            );
+          },
+        );
+        addTearDown(coordinator!.dispose);
+        await controller.load();
+        await controller.setEnabled(true);
 
-      // The hook fires (as it would from a pass's own applied-kinds
-      // invalidation)...
-      controller.expectSyncAppliedInvalidation();
-      // ...but sync is disabled before the resulting table invalidation
-      // reaches `notifyLocalChange` (e.g. the applying pass is torn down
-      // mid-apply). The early return for a disabled controller must not
-      // skip consuming the counter, or it outlives this pass entirely.
-      await controller.setEnabled(false);
-      controller.notifyLocalChange();
+        await controller.syncNow();
+        await Future<void>.delayed(const Duration(milliseconds: 120));
+        expect(
+          passes,
+          hasLength(2),
+          reason: 'the genuine edit still earns exactly one follow-up pass',
+        );
+      },
+    );
 
-      await controller.setEnabled(true);
-      passes.clear();
+    testOnFakeClock(
+      'an applied-kinds invalidation left pending across a disable does not '
+      'swallow the next genuine edit after re-enabling',
+      () async {
+        final controller = build(debounce: const Duration(milliseconds: 10));
+        await controller.load();
+        await controller.setEnabled(true);
 
-      // A genuine edit after re-enabling must schedule a pass, not be
-      // mistaken for the invalidation that was already accounted for.
-      controller.notifyLocalChange();
-      await Future<void>.delayed(const Duration(milliseconds: 80));
-      expect(
-        passes,
-        hasLength(1),
-        reason:
-            'a stale pending-invalidation counter must not survive a '
-            'disable/re-enable cycle and swallow a real edit',
-      );
-    });
+        // The hook fires (as it would from a pass's own applied-kinds
+        // invalidation)...
+        controller.expectSyncAppliedInvalidation();
+        // ...but sync is disabled before the resulting table invalidation
+        // reaches `notifyLocalChange` (e.g. the applying pass is torn down
+        // mid-apply). The early return for a disabled controller must not
+        // skip consuming the counter, or it outlives this pass entirely.
+        await controller.setEnabled(false);
+        controller.notifyLocalChange();
 
-    test('a shareable-settings change schedules a pass, but the controller\'s '
-        'own bookkeeping write does not', () async {
-      final controller = build(debounce: const Duration(milliseconds: 10));
-      await controller.load();
-      await controller.setEnabled(true);
+        await controller.setEnabled(true);
+        passes.clear();
 
-      // The enable write's own change notification arrives first, exactly as
-      // it would from the real database stream, and must not schedule a pass.
-      controller.notifyLocalChange(settingsOnly: true);
-      await Future<void>.delayed(const Duration(milliseconds: 80));
-      expect(passes, isEmpty, reason: 'the enable write is not a user edit');
+        // A genuine edit after re-enabling must schedule a pass, not be
+        // mistaken for the invalidation that was already accounted for.
+        controller.notifyLocalChange();
+        await Future<void>.delayed(const Duration(milliseconds: 80));
+        expect(
+          passes,
+          hasLength(1),
+          reason:
+              'a stale pending-invalidation counter must not survive a '
+              'disable/re-enable cycle and swallow a real edit',
+        );
+      },
+    );
 
-      // A genuine shareable-preference change is a record and must be synced.
-      controller.notifyLocalChange(settingsOnly: true);
-      await Future<void>.delayed(const Duration(milliseconds: 80));
-      expect(passes, hasLength(1), reason: 'a user preference is a record');
+    testOnFakeClock(
+      'a shareable-settings change schedules a pass, but the controller\'s '
+      'own bookkeeping write does not',
+      () async {
+        final controller = build(debounce: const Duration(milliseconds: 10));
+        await controller.load();
+        await controller.setEnabled(true);
 
-      // The pass that just ran recorded its own success; that settings
-      // write's own notification is not a user edit and must not start
-      // another pass.
-      passes.clear();
-      await controller.syncNow();
-      passes.clear();
-      controller.notifyLocalChange(settingsOnly: true);
-      await Future<void>.delayed(const Duration(milliseconds: 80));
-      expect(passes, isEmpty);
-    });
+        // The enable write's own change notification arrives first, exactly as
+        // it would from the real database stream, and must not schedule a pass.
+        controller.notifyLocalChange(settingsOnly: true);
+        await Future<void>.delayed(const Duration(milliseconds: 80));
+        expect(passes, isEmpty, reason: 'the enable write is not a user edit');
 
-    test('the self-write expectation from a disable cannot leak into the next '
-        'enabled session', () async {
-      final controller = build(debounce: const Duration(milliseconds: 10));
-      await controller.load();
+        // A genuine shareable-preference change is a record and must be synced.
+        controller.notifyLocalChange(settingsOnly: true);
+        await Future<void>.delayed(const Duration(milliseconds: 80));
+        expect(passes, hasLength(1), reason: 'a user preference is a record');
 
-      // Enable and consume its own bookkeeping write, exactly as the real
-      // settings stream would deliver it.
-      await controller.setEnabled(true);
-      controller.notifyLocalChange(settingsOnly: true);
-      await Future<void>.delayed(const Duration(milliseconds: 80));
-      passes.clear();
+        // The pass that just ran recorded its own success; that settings
+        // write's own notification is not a user edit and must not start
+        // another pass.
+        passes.clear();
+        await controller.syncNow();
+        passes.clear();
+        controller.notifyLocalChange(settingsOnly: true);
+        await Future<void>.delayed(const Duration(milliseconds: 80));
+        expect(passes, isEmpty);
+      },
+    );
 
-      // Disabling also expects a self write, but `notifyLocalChange` bails
-      // out before it ever inspects the counter once `enabled` is false —
-      // exactly as it does in production — so nothing here consumes it.
-      await controller.setEnabled(false);
+    testOnFakeClock(
+      'the self-write expectation from a disable cannot leak into the next '
+      'enabled session',
+      () async {
+        final controller = build(debounce: const Duration(milliseconds: 10));
+        await controller.load();
 
-      // Re-enable and consume this session's own bookkeeping write too.
-      await controller.setEnabled(true);
-      controller.notifyLocalChange(settingsOnly: true);
-      await Future<void>.delayed(const Duration(milliseconds: 80));
-      passes.clear();
+        // Enable and consume its own bookkeeping write, exactly as the real
+        // settings stream would deliver it.
+        await controller.setEnabled(true);
+        controller.notifyLocalChange(settingsOnly: true);
+        await Future<void>.delayed(const Duration(milliseconds: 80));
+        passes.clear();
 
-      // A genuine user settings-only edit after re-enabling must still
-      // schedule a pass. On the leaking code the disable's uncollected
-      // expectation is still outstanding and swallows this call instead.
-      controller.notifyLocalChange(settingsOnly: true);
-      await Future<void>.delayed(const Duration(milliseconds: 80));
-      expect(
-        passes,
-        hasLength(1),
-        reason: 'a real preference edit after re-enabling is a record',
-      );
-    });
+        // Disabling also expects a self write, but `notifyLocalChange` bails
+        // out before it ever inspects the counter once `enabled` is false —
+        // exactly as it does in production — so nothing here consumes it.
+        await controller.setEnabled(false);
+
+        // Re-enable and consume this session's own bookkeeping write too.
+        await controller.setEnabled(true);
+        controller.notifyLocalChange(settingsOnly: true);
+        await Future<void>.delayed(const Duration(milliseconds: 80));
+        passes.clear();
+
+        // A genuine user settings-only edit after re-enabling must still
+        // schedule a pass. On the leaking code the disable's uncollected
+        // expectation is still outstanding and swallows this call instead.
+        controller.notifyLocalChange(settingsOnly: true);
+        await Future<void>.delayed(const Duration(milliseconds: 80));
+        expect(
+          passes,
+          hasLength(1),
+          reason: 'a real preference edit after re-enabling is a record',
+        );
+      },
+    );
   });
 
   group('peer summaries (the Other devices list)', () {
@@ -1251,97 +1282,103 @@ void main() {
       expect(rows, isEmpty, reason: 'a tombstone would keep the old ID');
     });
 
-    test('pairing a device that holds no device ID leaves no self-write '
-        'expectation armed to swallow the next edit', () async {
-      // Wired as `main.dart` wires production: table updates on the settings
-      // table alone are reported as settings-only changes. Without the
-      // wiring, no expectation is ever consumed and a leaked one is
-      // invisible.
-      final controller = SyncController(
-        settings: repos.settings,
-        syncLocal: repos.syncLocal,
-        coordinator: () => coordinator,
-        reconfigure: ({bool startPass = true}) async {},
-        classifier: network,
-        debounce: const Duration(milliseconds: 1),
-      );
-      addTearDown(controller.dispose);
-      final subscription = repos.db.tableUpdates().listen((updates) {
-        final tables = {for (final u in updates) u.table};
-        controller.notifyLocalChange(
-          settingsOnly: tables.length == 1 && tables.contains('settings'),
+    testOnFakeClock(
+      'pairing a device that holds no device ID leaves no self-write '
+      'expectation armed to swallow the next edit',
+      () async {
+        // Wired as `main.dart` wires production: table updates on the settings
+        // table alone are reported as settings-only changes. Without the
+        // wiring, no expectation is ever consumed and a leaked one is
+        // invisible.
+        final controller = SyncController(
+          settings: repos.settings,
+          syncLocal: repos.syncLocal,
+          coordinator: () => coordinator,
+          reconfigure: ({bool startPass = true}) async {},
+          classifier: network,
+          debounce: const Duration(milliseconds: 1),
         );
-      });
-      addTearDown(subscription.cancel);
-      await controller.setEnabled(true);
-      await controller.completePairing(
-        'correct horse battery staple',
-        Uri.parse('https://sync.example.test/'),
-      );
-      await pumpEventQueue();
-      await Future<void>.delayed(const Duration(milliseconds: 20));
-      final before = passes.length;
-
-      await repos.settings.set('confirm_before_delete', true);
-      await pumpEventQueue();
-      await Future<void>.delayed(const Duration(milliseconds: 20));
-
-      expect(
-        passes.length,
-        before + 1,
-        reason: 'a genuine preference change must schedule a pass',
-      );
-    });
-
-    test('pairing runs exactly one pass, although the coordinator mints a '
-        'device ID as it is built', () async {
-      // Production wiring: table updates on `settings` alone reach the
-      // controller as settings-only changes, and reconfigure resolves the
-      // device ID the way `ConfiguredSyncCoordinatorFactory` does, with the
-      // factory's mint hook pointed at the controller.
-      late SyncController controller;
-      controller = SyncController(
-        settings: repos.settings,
-        syncLocal: repos.syncLocal,
-        coordinator: () => coordinator,
-        reconfigure: ({bool startPass = true}) async {
-          if (await repos.settings.get(kSyncIdKey) == null) return;
-          await resolveSyncDeviceId(
-            repos.settings,
-            beforeMint: controller.expectOwnSettingsWrite,
+        addTearDown(controller.dispose);
+        final subscription = repos.db.tableUpdates().listen((updates) {
+          final tables = {for (final u in updates) u.table};
+          controller.notifyLocalChange(
+            settingsOnly: tables.length == 1 && tables.contains('settings'),
           );
-        },
-        classifier: network,
-        debounce: const Duration(milliseconds: 1),
-      );
-      addTearDown(controller.dispose);
-      final subscription = repos.db.tableUpdates().listen((updates) {
-        final tables = {for (final u in updates) u.table};
-        controller.notifyLocalChange(
-          settingsOnly: tables.length == 1 && tables.contains('settings'),
+        });
+        addTearDown(subscription.cancel);
+        await controller.setEnabled(true);
+        await controller.completePairing(
+          'correct horse battery staple',
+          Uri.parse('https://sync.example.test/'),
         );
-      });
-      addTearDown(subscription.cancel);
-      await controller.setEnabled(true);
-      await pumpEventQueue();
-      final before = passes.length;
+        await pumpEventQueue();
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        final before = passes.length;
 
-      await controller.completePairing(
-        'correct horse battery staple',
-        Uri.parse('https://sync.example.test/'),
-      );
-      await pumpEventQueue();
-      await Future<void>.delayed(const Duration(milliseconds: 20));
+        await repos.settings.set('confirm_before_delete', true);
+        await pumpEventQueue();
+        await Future<void>.delayed(const Duration(milliseconds: 20));
 
-      expect(await repos.settings.get(kSyncDeviceIdKey), isNotNull);
-      expect(
-        passes.length - before,
-        1,
-        reason:
-            'the minted ID is bookkeeping; treating it as an edit schedules '
-            'a second, debounced pass after every attach',
-      );
-    });
+        expect(
+          passes.length,
+          before + 1,
+          reason: 'a genuine preference change must schedule a pass',
+        );
+      },
+    );
+
+    testOnFakeClock(
+      'pairing runs exactly one pass, although the coordinator mints a '
+      'device ID as it is built',
+      () async {
+        // Production wiring: table updates on `settings` alone reach the
+        // controller as settings-only changes, and reconfigure resolves the
+        // device ID the way `ConfiguredSyncCoordinatorFactory` does, with the
+        // factory's mint hook pointed at the controller.
+        late SyncController controller;
+        controller = SyncController(
+          settings: repos.settings,
+          syncLocal: repos.syncLocal,
+          coordinator: () => coordinator,
+          reconfigure: ({bool startPass = true}) async {
+            if (await repos.settings.get(kSyncIdKey) == null) return;
+            await resolveSyncDeviceId(
+              repos.settings,
+              beforeMint: controller.expectOwnSettingsWrite,
+            );
+          },
+          classifier: network,
+          debounce: const Duration(milliseconds: 1),
+        );
+        addTearDown(controller.dispose);
+        final subscription = repos.db.tableUpdates().listen((updates) {
+          final tables = {for (final u in updates) u.table};
+          controller.notifyLocalChange(
+            settingsOnly: tables.length == 1 && tables.contains('settings'),
+          );
+        });
+        addTearDown(subscription.cancel);
+        await controller.setEnabled(true);
+        await pumpEventQueue();
+        final before = passes.length;
+
+        await controller.completePairing(
+          'correct horse battery staple',
+          Uri.parse('https://sync.example.test/'),
+        );
+        await pumpEventQueue();
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+
+        expect(await repos.settings.get(kSyncDeviceIdKey), isNotNull);
+        expect(
+          passes.length - before,
+          1,
+          reason:
+              'the minted ID is bookkeeping; treating it as an edit schedules '
+              'a second, debounced pass after every attach',
+        );
+      },
+    );
 
     test('completePairing awaits the fresh-attach pass so lastResult carries '
         'the real W8 duplicate count', () async {
@@ -2851,7 +2888,7 @@ void main() {
       },
     );
 
-    test(
+    testOnFakeClock(
       'an edit during a confirmation is followed by a debounced pass',
       () async {
         final transport = ControllableSyncTransport();
