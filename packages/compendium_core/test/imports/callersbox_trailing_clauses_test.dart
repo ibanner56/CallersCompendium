@@ -185,9 +185,12 @@ void main() {
       );
     });
 
-    test('"Form facing star" stays custom (agent\'s call)', () {
-      // facing_star has no unspecified number of places, so the line would
-      // gain a turn amount it never states.
+    test('"Form facing star" on its own line stays custom', () {
+      // The maintainer (2026-12-11): "forming a facing star could just be a
+      // note on the preceding figure". On its own there is no preceding
+      // figure, so the line, typed or stored, stays custom; the importer
+      // moves it onto the figure before it (below). Not a facing_star of its
+      // own.
       _expectCustom('Form facing star [with N2]', 0);
     });
 
@@ -417,6 +420,79 @@ void main() {
       expect(figures.map((f) => f.move), ['down_the_hall', 'turn_alone']);
       expect(figures.last.note, 'as couples');
       expect(_total(figures), 8);
+    });
+  });
+
+  group('forming a facing star is a note on the figure before it', () {
+    // The maintainer, 2026-12-11: "I imagine the next figure *is* the facing
+    // star, so forming a facing star could just be a note on the preceding
+    // figure".
+    test('dance 7595: the line\'s count goes to the figure before it '
+        '(agent\'s call)', () async {
+      final figures = await _import({
+        'A2': [
+          '(4) Partner star promenade 1/2 (ML)',
+          '(1) Form facing star',
+          '(3) Facing star clockwise 1/2 (ML, WR, free hand to partner)',
+        ],
+      });
+      expect(figures.map((f) => f.move), ['star_promenade', 'facing_star']);
+      expect(figures.first.beats, 5);
+      expect(figures.first.note, endsWith('form facing star'));
+      expect(_total(figures), 8);
+    });
+
+    test('dance 11400: with its bracket', () async {
+      final figures = await _import({
+        'A1': [
+          '(8) Slice left',
+          '(4) Form facing star (MR, WL, free hand to neighbor)',
+          '(4) Balance facing star',
+        ],
+      });
+      expect(figures.first.move, 'slice');
+      expect(figures.first.beats, 12);
+      expect(
+        figures.first.note,
+        'form facing star (MR, WL, free hand to neighbor)',
+      );
+      expect(_total(figures), 16);
+    });
+
+    test('with no figure before it in the phrase it stays custom', () async {
+      // Not corpus wording.
+      final figures = await _import({
+        'A1': ['(8) Slice left'],
+        'A2': ['(4) Form facing star', '(4) Balance facing star'],
+      });
+      expect(figures[1].isCustom, isTrue);
+      expect(figures[1].beats, 4);
+      expect(_total(figures), 16);
+    });
+
+    test('after a line that does not read it stays custom', () async {
+      // Not corpus wording.
+      final figures = await _import({
+        'A1': ['(4) Ones wobble about', '(4) Form facing star'],
+      });
+      expect(figures.map((f) => f.isCustom), [true, true]);
+      expect(_total(figures), 8);
+    });
+
+    test('after an either-or figure it stays custom', () async {
+      // Not corpus wording.
+      final figures = await _import({
+        'A1': ['(4) Partner swing // Neighbor swing', '(4) Form facing star'],
+      });
+      expect(figures.last.isCustom, isTrue);
+      expect(figures.first.note, 'or Neighbor swing');
+    });
+
+    test('dance 6871: after a `;` it is the line\'s note (agent\'s call)', () {
+      final f = _one('Pass through across (PR); form facing star', 4);
+      expect(f.move, 'pass_through');
+      expect(f.note, endsWith('form facing star'));
+      expect(f.beats, 4);
     });
   });
 
